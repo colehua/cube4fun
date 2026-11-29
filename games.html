@@ -1376,8 +1376,14 @@
         }
         body.switch-fullscreen-mode .game-panel.active > .game-header-bar,
         body.switch-fullscreen-mode .game-panel.active > #runner-status,
+        body.switch-fullscreen-mode .game-panel.active > #hopper-status,
+        body.switch-fullscreen-mode .game-panel.active > #catch-status,
+        body.switch-fullscreen-mode .game-panel.active > #bubble-status,
+        body.switch-fullscreen-mode .game-panel.active > #dunk-status,
+        body.switch-fullscreen-mode .game-panel.active > #dodge-status,
+        body.switch-fullscreen-mode .game-panel.active > #pong-status,
         body.switch-fullscreen-mode .game-panel.active > .loadout-pill-strip,
-        body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.cubetube-theater-wrap) {
+        body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.hopper-direct-stage):not(.cubetube-theater-wrap) {
             display: none !important;
         }
         body.switch-fullscreen-mode .runner-arena {
@@ -1393,7 +1399,8 @@
         body.switch-fullscreen-mode .nintendo-switch-console.no-switch-deck.console-wide,
         body.switch-fullscreen-mode .nintendo-switch-console.console-wide,
         body.switch-fullscreen-mode .nintendo-switch-console.console-medium,
-        body.switch-fullscreen-mode .nintendo-switch-console.console-compact {
+        body.switch-fullscreen-mode .nintendo-switch-console.console-compact,
+        body.switch-fullscreen-mode .hopper-direct-stage {
             width: 100% !important;
             max-width: min(1560px, 100%) !important;
             height: 100% !important;
@@ -1402,12 +1409,24 @@
         }
         body.switch-fullscreen-mode .switch-screen-unit {
             height: 100% !important;
+            width: 100% !important;
             justify-content: flex-start !important;
         }
-        body.switch-fullscreen-mode .runner-canvas-container {
+        body.switch-fullscreen-mode .runner-canvas-container,
+        body.switch-fullscreen-mode .flappy-canvas-wrap,
+        body.switch-fullscreen-mode .stacker-container {
             flex: 1 1 auto !important;
+            width: 100% !important;
+            max-width: 100% !important;
             height: 100% !important;
             min-height: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.switch-fullscreen-mode #canvas-stacker {
+            width: min(100%, calc((100dvh - 150px) * 380 / 460)) !important;
+            max-height: calc(100dvh - 150px) !important;
         }
         body.switch-fullscreen-mode .cubetube-theater-wrap {
             max-width: 100dvw !important;
@@ -1427,16 +1446,239 @@
             flex: 1 1 auto !important;
             min-height: 0 !important;
         }
+        /* Per-canvas exact intrinsic aspect ratios so Big Screen enlarges the ACTUAL game canvas cleanly with zero stretch! */
+        #canvas-runner { --fs-ar: calc(1200 / 675); }
+        #canvas-snake { --fs-ar: calc(560 / 400); }
+        #canvas-breaker,
+        #canvas-flappy,
+        #canvas-hopper,
+        #canvas-dunk,
+        #canvas-dodge { --fs-ar: calc(640 / 420); }
+        #canvas-space,
+        #canvas-bubble { --fs-ar: calc(640 / 440); }
+        #canvas-stacker { --fs-ar: calc(380 / 460); }
+        #canvas-pong,
+        #canvas-catch { --fs-ar: calc(640 / 400); }
+
+        /* Clean full-bleed canvases inside standalone decks in normal mode */
+        .nintendo-switch-console.no-switch-deck .switch-screen-unit canvas.arcade-canvas {
+            width: 100%;
+            height: auto;
+            aspect-ratio: var(--fs-ar, 1.5238);
+        }
+
+        /* TRUE BIG SCREEN CANVAS SCALING: enlarges the actual game screen to fill the Big Screen box! */
         body.switch-fullscreen-mode canvas.runner-canvas-super,
         body.switch-fullscreen-mode .switch-screen-unit canvas.arcade-canvas,
+        body.switch-fullscreen-mode .hopper-direct-stage canvas.arcade-canvas,
         body.switch-fullscreen-mode .switch-screen-unit #canvas-flappy,
+        body.switch-fullscreen-mode .switch-screen-unit #canvas-stacker {
+            width: min(100%, calc((100dvh - 64px) * var(--fs-ar, 1.5238))) !important;
+            height: auto !important;
+            max-width: 100% !important;
+            max-height: calc(100dvh - 64px) !important;
+            aspect-ratio: var(--fs-ar, 1.5238) !important;
+            margin: auto !important;
+            display: block !important;
+        }
         body.switch-fullscreen-mode .cinema-video-el {
             max-height: calc(100dvh - 58px) !important;
-            width: auto !important;
+            width: 100% !important;
             max-width: 100% !important;
-            height: auto !important;
+            height: 100% !important;
             margin: auto !important;
             object-fit: contain !important;
+        }
+        /* TRUE BIG SCREEN SCALING FOR DOM-GRID GAMES (Simon, Reflex, Whack, Pairs, Blitz) */
+        body.switch-fullscreen-mode #panel-simon .simon-grid {
+            grid-template-columns: repeat(3, min(26vw, 32dvh, 220px)) !important;
+            gap: 20px !important;
+            margin: auto !important;
+        }
+        body.switch-fullscreen-mode #panel-simon .simon-cube-btn {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1 !important;
+            font-size: clamp(1.1rem, 2.2vw, 1.8rem) !important;
+        }
+        body.switch-fullscreen-mode #panel-reflex .reflex-grid {
+            grid-template-columns: repeat(4, min(19vw, 17dvh, 165px)) !important;
+            gap: 16px !important;
+            margin: auto !important;
+        }
+        body.switch-fullscreen-mode #panel-reflex .reflex-cell {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1 !important;
+            font-size: clamp(1.5rem, 3vw, 2.5rem) !important;
+        }
+        body.switch-fullscreen-mode #panel-whack .whack-grid {
+            grid-template-columns: repeat(3, min(25vw, 23dvh, 205px)) !important;
+            gap: 18px !important;
+            margin: auto !important;
+        }
+        body.switch-fullscreen-mode #panel-whack .whack-hole {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1 !important;
+        }
+        body.switch-fullscreen-mode #panel-pairs .pairs-grid {
+            grid-template-columns: repeat(4, min(19vw, 17dvh, 165px)) !important;
+            gap: 14px !important;
+            margin: auto !important;
+        }
+        body.switch-fullscreen-mode #panel-pairs .pair-card {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 1 !important;
+        }
+        body.switch-fullscreen-mode #panel-blitz .blitz-card {
+            width: min(760px, 94%) !important;
+            max-width: 94% !important;
+            margin: auto !important;
+        }
+        /* CUBE HOPPER DIRECT CROSSY-ROAD STAGE (ZERO NINTENDO SWITCH OUTSIDE SHELL!) */
+        .hopper-direct-stage {
+            width: 100%;
+            max-width: min(760px, 96vw);
+            margin: 2px auto 8px auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .hopper-direct-toolbar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 6px 12px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(74, 222, 128, 0.35);
+            box-sizing: border-box;
+        }
+        .hopper-direct-toolbar-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .hopper-canvas-direct {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 640 / 420;
+            border-radius: 18px !important;
+            border: 2.5px solid rgba(74, 222, 128, 0.55) !important;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.6), 0 0 24px rgba(74, 222, 128, 0.16) !important;
+            display: block;
+        }
+        /* NATIVE MODAL <dialog> FOR CUBE HOPPER 4x4 / 5x5 / 6x6 SKIN SHOP */
+        dialog.hopper-skins-dialog {
+            padding: 0;
+            border: 2px solid rgba(74, 222, 128, 0.6);
+            border-radius: 22px;
+            background: linear-gradient(180deg, #0f172a 0%, #020617 100%);
+            color: #f8fafc;
+            width: min(520px, 92vw);
+            max-height: 86dvh;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            overflow: auto;
+        }
+        dialog.hopper-skins-dialog[open] {
+            display: flex;
+            flex-direction: column;
+        }
+        dialog.hopper-skins-dialog:modal {
+            overscroll-behavior: contain;
+        }
+        dialog.hopper-skins-dialog::backdrop {
+            background: rgba(2, 6, 23, 0.78);
+            overflow: hidden;
+            overscroll-behavior: contain;
+        }
+        .hopper-skins-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1.5px solid rgba(74, 222, 128, 0.25);
+        }
+        .hopper-skins-header h1 {
+            margin: 0;
+            font-family: 'DynaPuff', cursive;
+            font-size: 1.35rem;
+            color: #fde047;
+        }
+        .hopper-skins-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 16px 18px;
+        }
+        @media (max-width: 480px) {
+            .hopper-skins-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        .hopper-skin-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 2px solid rgba(148, 163, 184, 0.3);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+        .hopper-skin-card.equipped {
+            border-color: #4ade80;
+            box-shadow: 0 0 18px rgba(74, 222, 128, 0.3);
+        }
+        .hopper-skin-preview {
+            display: grid;
+            gap: 2px;
+            width: 58px;
+            height: 58px;
+            padding: 4px;
+            border-radius: 10px;
+            background: #020617;
+            border: 2px solid #4ade80;
+            box-sizing: border-box;
+        }
+        .hopper-skin-preview span {
+            border-radius: 2px;
+        }
+        .hopper-skin-btn {
+            width: 100%;
+            border-radius: 999px;
+            padding: 7px 12px;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            border: 1.5px solid transparent;
+            transition: scale 0.12s ease, filter 0.14s ease;
+        }
+        .hopper-skin-btn:active { scale: 0.97; }
+        .hopper-skin-btn.btn-buy {
+            background: linear-gradient(135deg, #f59e0b, #ea580c);
+            color: #ffffff;
+            border-color: #fef08a;
+        }
+        .hopper-skin-btn.btn-equip {
+            background: linear-gradient(135deg, #0284c7, #2563eb);
+            color: #ffffff;
+            border-color: #7dd3fc;
+        }
+        .hopper-skin-btn.btn-equipped {
+            background: linear-gradient(135deg, #16a34a, #22c55e);
+            color: #020617;
+            border-color: #bbf7d0;
         }
         body.switch-fullscreen-mode .cubetube-quickbar,
         body.switch-fullscreen-mode .cubetube-info-card,
@@ -1481,7 +1723,7 @@
             padding: 4px 10px 8px !important;
         }
         body.switch-fullscreen-mode #panel-2048 .grid-2048 {
-            width: min(calc(100dvh - 102px), calc(100dvw - 260px), 800px) !important;
+            width: min(calc(100dvh - 102px), calc(100dvw - 48px), 820px) !important;
             max-width: calc(100% - 8px) !important;
             max-height: calc(100dvh - 102px) !important;
             margin: auto !important;
@@ -5100,7 +5342,7 @@
                             Press SPACE or Joy-Con buttons to build the God Cube Tower!
                         </div>
                         <div class="stacker-container" style="display: flex; flex-direction: column; align-items: center; gap: 8px;">
-                            <canvas id="canvas-stacker" width="380" height="460" style="background: #020617; border: 2px solid #38bdf8; border-radius: 12px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); touch-action: none; cursor: pointer;"></canvas>
+                            <canvas id="canvas-stacker" class="arcade-canvas" width="380" height="460" style="background: #020617; border: 2px solid #38bdf8; border-radius: 12px; box-shadow: 0 0 20px rgba(56, 189, 248, 0.25); touch-action: none; cursor: pointer;"></canvas>
                             <button id="btn-stack-trigger" class="btn-stack-action" onclick="stackLayer()" style="margin: 0;">
                                 🧱 STACK LAYER! (Space)
                             </button>
@@ -5554,7 +5796,7 @@
             </div>
 
             <!-- ============================================== -->
-            <!-- GAME 15: CUBE HOPPER (SUPER CROSSY CUBE WORLD) -->
+            <!-- GAME 15: CUBE HOPPER (CROSSY ROAD RUBIK'S CUBE EDITION — NO SWITCH SHELL!) -->
             <!-- ============================================== -->
             <div id="panel-hopper" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
@@ -5567,34 +5809,42 @@
                     </div>
                 </div>
                 <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #4ade80; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, 🌊 Hover-Raft Rivers, &amp; 🚄 Express Trains! Keep moving or the 👹 5x5x5 Boss will get you!
+                    🖐️ Crossy Road Rubik's Cubes! Watch 🚦 Red Train Lights, empty 🚨⚡ Police Roads, &amp; NEVER stay in one spot for 7s!
                 </div>
-                <div class="nintendo-switch-console no-switch-deck console-wide">
-                    <div class="switch-screen-unit screen-flush">
-                        <div class="switch-bezel-bar">
-                            <div class="switch-bezel-left">
-                                <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">ARCADE • HOPPER</span>
-                            </div>
-                            <div class="switch-bezel-center">
-                                <button id="btn-hopper-pause" type="button" class="deck-pause-btn" onclick="togglePauseHopper()" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-hopper-start" type="button" class="switch-bezel-start-btn" onclick="startHopperGame()" title="Start / Restart Cube Hopper">
-                                    <span class="plus-symbol">▶</span> START
-                                </button>
-                            </div>
-                            <div class="switch-bezel-right">
-                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
-                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-                                    <span class="fs-btn-text">Big</span>
-                                </button>
-                            </div>
+                <div class="hopper-direct-stage">
+                    <div class="hopper-direct-toolbar">
+                        <div class="hopper-direct-toolbar-group">
+                            <button id="btn-hopper-pause" type="button" class="deck-pause-btn" onclick="togglePauseHopper()" title="Pause / Resume (P)">⏸️ Pause</button>
+                            <button id="btn-hopper-start" type="button" class="switch-bezel-start-btn" onclick="startHopperGame()" title="Start / Restart Cube Hopper">
+                                <span class="plus-symbol">▶</span> START
+                            </button>
+                            <button id="btn-hopper-skins" type="button" class="deck-action-btn" onclick="openHopperSkinsDialog()" title="Unlock &amp; Equip 4x4x4, 5x5x5, &amp; 6x6x6 Cube Skins!">🎨 Skins (<span id="hopper-skin-label">3×3</span>)</button>
                         </div>
-                        <canvas id="canvas-hopper" class="arcade-canvas" width="640" height="420" title="Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop across the road!"></canvas>
+                        <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                            <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                            <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                            <span class="fs-btn-text">Big</span>
+                        </button>
                     </div>
+                    <canvas id="canvas-hopper" class="arcade-canvas hopper-canvas-direct" width="640" height="420" title="Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop across Crossy Cube World!"></canvas>
                 </div>
+                <dialog id="hopper-skins-dialog" class="hopper-skins-dialog" closedby="any" aria-labelledby="hopper-skins-title">
+                    <div class="hopper-skins-header">
+                        <h1 id="hopper-skins-title">🎨 Cube Hopper Skins</h1>
+                        <div style="display: inline-flex; align-items: center; gap: 10px;">
+                            <span style="font-family: 'DynaPuff', cursive; color: #fde047; font-weight: 800;">💰 <span id="hopper-skins-coins">0</span></span>
+                            <form method="dialog" style="margin: 0;">
+                                <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close skins shop">✕ Close</button>
+                            </form>
+                        </div>
+                    </div>
+                    <p style="margin: 10px 18px 0; color: #94a3b8; font-size: 0.9rem; line-height: 1.45;">
+                        Unlock higher-order Rubik's Cubes (<strong>4×4×4</strong>, <strong>5×5×5</strong>, &amp; <strong>6×6×6</strong>) — compact hero size so you can still dodge traffic smoothly!
+                    </p>
+                    <div id="hopper-skins-grid" class="hopper-skins-grid"></div>
+                </dialog>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🌊 Ride Hover-Rafts • 🚄 Watch Train Lights • ⚡ Spring Pads (+3 rows) • 👹 Stay too long in one spot and the <strong>5x5x5 Boss</strong> crushes you!
+                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🚦 Red train track lights = Train coming • 🚨⚡ Empty roads = Lightning Police • 🎨 Unlock 4×4×4, 5×5×5 &amp; 6×6×6 skins • 👹 Stand still for 7s = Huge <strong>5x5x5 Monster</strong> (NO ESCAPE)!
                 </div>
             </div>
 
@@ -7607,6 +7857,7 @@
             }
             if (typeof hopperBest !== 'undefined') {
                 hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
+            if (typeof loadHopperSkinState === 'function') loadHopperSkinState();
                 const el = document.getElementById('hopper-best'); if (el) el.textContent = hopperBest;
             }
             if (typeof bubbleBest !== 'undefined') {
@@ -9315,11 +9566,11 @@
                 ctx.fillRect(x - size * 0.20 + t * size * 0.11, y + size * 0.15, size * 0.06, size * 0.06);
             }
 
-            // Floating 5x5x5 BOSS crown label
-            ctx.font = 'bold 14px "DynaPuff", cursive';
+            // Floating 5x5x5 MONSTER crown label & NO ESCAPE tag
+            ctx.font = 'bold 15px "DynaPuff", cursive';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#fef08a';
-            ctx.fillText('👹 5x5x5 BOSS', x, y - half - 10);
+            ctx.fillText('👹 5x5x5 MONSTER — NO ESCAPE!', x, y - half - 12);
             ctx.restore();
         }
 
@@ -9650,7 +9901,7 @@
         }
 
         function moveRunnerLane(dir) {
-            if (!runnerActive || runnerPaused) return;
+            if (!runnerActive || runnerPaused || runnerBossAttack) return;
             const nextLane = Math.max(0, Math.min(2, runnerTargetLane + dir));
             if (nextLane !== runnerTargetLane) {
                 runnerTargetLane = nextLane;
@@ -9661,7 +9912,7 @@
         }
 
         function runnerJumpAction() {
-            if (!runnerActive || runnerPaused) return;
+            if (!runnerActive || runnerPaused || runnerBossAttack) return;
             runnerLaneCampSec = 0;
             runnerBossWarned = false;
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
@@ -9693,7 +9944,7 @@
         }
 
         function runnerSlideAction() {
-            if (!runnerActive || runnerPaused) return;
+            if (!runnerActive || runnerPaused || runnerBossAttack) return;
             runnerLaneCampSec = 0;
             runnerBossWarned = false;
             if (runnerIsJumping) {
@@ -9897,23 +10148,23 @@
             if (runnerInvulnerable > 0) runnerInvulnerable = Math.max(0, runnerInvulnerable - stepFactor);
             if (runnerRobotWarningTimer > 0) runnerRobotWarningTimer = Math.max(0, runnerRobotWarningTimer - stepFactor);
 
-            // 5x5x5 Boss Anti-Camping Check (staying in the same lane without moving/jumping/sliding for 9.5s!)
+            // 5x5x5 Monster Anti-Camping Check (staying in the same lane for 7.0s -> NO ESCAPE!)
             if (runnerBossAttack) {
-                runnerBossAttack.prog += dtMs / 420;
+                runnerBossAttack.prog += dtMs / 460;
                 if (runnerBossAttack.prog >= 1) {
-                    triggerScreenShake(14);
+                    triggerScreenShake(16);
                     playSfx('explosion');
                     draw3DHighway();
-                    gameOverRunner('👹 CRUSHED BY THE 5x5x5 BOSS! Keep moving lanes!');
+                    gameOverRunner('👹 KILLED BY THE HUGE 5x5x5 MONSTER! No escape after 7s!');
                     return;
                 }
             } else {
                 runnerLaneCampSec += dtMs / 1000;
-                if (runnerLaneCampSec >= 7.0 && !runnerBossWarned) {
+                if (runnerLaneCampSec >= 4.5 && !runnerBossWarned) {
                     runnerBossWarned = true;
                     playSfx('warning');
                 }
-                if (runnerLaneCampSec >= 9.5) {
+                if (runnerLaneCampSec >= 7.0) {
                     const pX = runnerCanvas.width / 2 + (runnerCurrentLaneX - 1) * (runnerCanvas.width * 0.24);
                     runnerBossAttack = { x: pX, targetY: runnerCanvas.height * 0.78, prog: 0 };
                     playSfx('turbo');
@@ -11829,16 +12080,16 @@
                 rCtx.restore();
             }
 
-            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            // 5x5x5 Monster Anti-Camping Warning & Giant Unescapable Swoop Slam!
             if (runnerActive) {
                 const campTargetX = w / 2 + (runnerCurrentLaneX - 1) * (w * 0.24);
                 const campTargetY = h * 0.78;
                 if (runnerBossAttack) {
                     const p = Math.min(1, runnerBossAttack.prog);
-                    const bossY = -90 + (campTargetY + 90) * (p * p);
-                    drawFiveByFiveBoss(rCtx, campTargetX, bossY, 118, runnerFrame, p);
-                } else if (runnerLaneCampSec >= 7.0) {
-                    drawFiveByFiveBossWarning(rCtx, w, campTargetX, campTargetY, 9.5 - runnerLaneCampSec, runnerFrame, `⚠️ MOVE LANES! 5x5x5 BOSS COMING IN ${Math.max(0.1, 9.5 - runnerLaneCampSec).toFixed(1)}s!`);
+                    const bossY = -100 + (campTargetY + 100) * (p * p);
+                    drawFiveByFiveBoss(rCtx, campTargetX, bossY, 146, runnerFrame, p);
+                } else if (runnerLaneCampSec >= 4.5) {
+                    drawFiveByFiveBossWarning(rCtx, w, campTargetX, campTargetY, 7.0 - runnerLaneCampSec, runnerFrame, `⚠️ MOVE LANES! 5x5x5 MONSTER IN ${Math.max(0.1, 7.0 - runnerLaneCampSec).toFixed(1)}s!`);
                 }
             }
 
@@ -16447,7 +16698,7 @@
         if (document.getElementById('catch-best')) document.getElementById('catch-best').textContent = catchBest;
 
         function nudgeCatchBasket(dx) {
-            if (!catchActive || catchPaused) return;
+            if (!catchActive || catchPaused || catchBossAttack) return;
             catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(640 - CATCH_BASKET_W / 2 - 6, catchBasketX + dx));
         }
 
@@ -16558,11 +16809,11 @@
                 catchCtx.fillText(p.text, p.x, p.y);
             }
 
-            // 5x5x5 Boss Anti-Camping Warning & Swoop
+            // 5x5x5 Monster Anti-Camping Warning & Huge Swoop Slam!
             if (catchBossAttack) {
                 const p = Math.min(1, catchBossAttack.prog);
-                const bossY = -80 + ((h - 42) + 80) * (p * p);
-                drawFiveByFiveBoss(catchCtx, catchBasketX, bossY, 108, catchFrame, p);
+                const bossY = -95 + ((h - 42) + 95) * (p * p);
+                drawFiveByFiveBoss(catchCtx, catchBasketX, bossY, 132, catchFrame, p);
             } else if (catchActive && catchIdleSec >= 4.5) {
                 drawFiveByFiveBossWarning(catchCtx, w, catchBasketX, h - 30, 7.0 - catchIdleSec, catchFrame);
             }
@@ -16641,22 +16892,22 @@
             catchFrame++;
             const w = catchCanvas.width, h = catchCanvas.height;
 
-            // 5x5x5 Boss Anti-Camping Check (staying in same spot for 7s!)
-            if (Math.abs(catchBasketX - catchIdleAnchorX) >= 38) {
-                if (catchBossWarned) catchPopups.push({ x: catchBasketX, y: h - 70, text: '😅 DODGED 5x5x5 BOSS!', color: '#4ade80', life: 36 });
-                catchIdleAnchorX = catchBasketX;
-                catchIdleSec = 0;
-                catchBossWarned = false;
-            } else if (catchBossAttack) {
-                catchBossAttack.prog += dt / 26;
+            // 5x5x5 Monster Anti-Camping Check (7.0s -> ZERO ESCAPE!)
+            if (catchBossAttack) {
+                catchBossAttack.prog += dt / 28;
                 if (catchBossAttack.prog >= 1) {
                     catchLives = 0;
                     catchActive = false;
                     playSfx('explosion');
                     updateCatchHud();
-                    drawCatchScene('💀 CRUSHED BY 5x5x5 BOSS!', `Don't stay in the same spot! Score: ${catchScore} • Tap or START to play again!`);
+                    drawCatchScene('💀 KILLED BY 5x5x5 MONSTER!', `No escape after 7s in one spot! Score: ${catchScore} • Tap or START to play again!`);
                     return;
                 }
+            } else if (Math.abs(catchBasketX - catchIdleAnchorX) >= 38) {
+                if (catchBossWarned) catchPopups.push({ x: catchBasketX, y: h - 70, text: '😅 DODGED 5x5x5 MONSTER!', color: '#4ade80', life: 36 });
+                catchIdleAnchorX = catchBasketX;
+                catchIdleSec = 0;
+                catchBossWarned = false;
             } else {
                 catchIdleSec += dt / 60;
                 if (catchIdleSec >= 4.5 && !catchBossWarned) {
@@ -16775,6 +17026,7 @@
             let catchPtrId = null, catchRect = null;
             window.addEventListener('blur', () => { catchPtrId = null; catchRect = null; });
             const moveCatchToClientX = (clientX) => {
+                if (catchBossAttack) return;
                 const rect = catchRect || (catchRect = catchCanvas.getBoundingClientRect());
                 const px = ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width;
                 catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(catchCanvas.width - CATCH_BASKET_W / 2 - 6, px));
@@ -16824,17 +17076,161 @@
         let hopperBossWarned = false;
         let hopperBossAttack = null;
 
+        // Unlockable Compact Higher-Order Rubik's Cube Skins (NOT too big — crisp 3x3, 4x4, 5x5, 6x6!)
+        const HOPPER_SKINS = [
+            { id: '3x3', order: 3, label: '3×3', name: '3×3×3 Classic Cubie', cost: 0, size: 30, desc: 'Classic speedcuber hero!' },
+            { id: '4x4', order: 4, label: '4×4', name: '4×4×4 Revenge Cube', cost: 40, size: 31, desc: 'Compact 4×4 sticker grid!' },
+            { id: '5x5', order: 5, label: '5×5', name: '5×5×5 Professor Cube', cost: 80, size: 32, desc: 'Compact 5×5 hero cube!' },
+            { id: '6x6', order: 6, label: '6×6', name: '6×6×6 Master Cube', cost: 140, size: 33, desc: 'Ultimate compact 6×6 cube!' }
+        ];
+        const HOPPER_RUBIK_PALETTE = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316'];
+        let hopperActiveSkinId = '3x3';
+        let hopperUnlockedSkins = new Set(['3x3']);
+
+        function loadHopperSkinState() {
+            try {
+                const raw = localStorage.getItem('cube_hopper_unlocked_skins');
+                const parsed = raw ? JSON.parse(raw) : ['3x3'];
+                hopperUnlockedSkins = new Set(Array.isArray(parsed) ? parsed : ['3x3']);
+                hopperUnlockedSkins.add('3x3');
+            } catch (_) {
+                hopperUnlockedSkins = new Set(['3x3']);
+            }
+            const saved = localStorage.getItem('cube_hopper_skin') || '3x3';
+            hopperActiveSkinId = hopperUnlockedSkins.has(saved) ? saved : '3x3';
+            const lbl = document.getElementById('hopper-skin-label');
+            const skin = HOPPER_SKINS.find(s => s.id === hopperActiveSkinId) || HOPPER_SKINS[0];
+            if (lbl) lbl.textContent = skin.label;
+        }
+
+        function saveHopperSkinState() {
+            localStorage.setItem('cube_hopper_skin', hopperActiveSkinId);
+            localStorage.setItem('cube_hopper_unlocked_skins', JSON.stringify(Array.from(hopperUnlockedSkins)));
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            const lbl = document.getElementById('hopper-skin-label');
+            const skin = HOPPER_SKINS.find(s => s.id === hopperActiveSkinId) || HOPPER_SKINS[0];
+            if (lbl) lbl.textContent = skin.label;
+        }
+
+        function getActiveHopperSkin() {
+            return HOPPER_SKINS.find(s => s.id === hopperActiveSkinId) || HOPPER_SKINS[0];
+        }
+
+        function renderHopperSkinsDialog() {
+            const grid = document.getElementById('hopper-skins-grid');
+            const coinEl = document.getElementById('hopper-skins-coins');
+            const coins = typeof getArcadeCoins === 'function' ? getArcadeCoins() : 0;
+            if (coinEl) coinEl.textContent = coins;
+            if (!grid) return;
+            grid.innerHTML = '';
+            HOPPER_SKINS.forEach((sk) => {
+                const unlocked = hopperUnlockedSkins.has(sk.id);
+                const equipped = hopperActiveSkinId === sk.id;
+                const card = document.createElement('div');
+                card.className = 'hopper-skin-card' + (equipped ? ' equipped' : '');
+
+                const prev = document.createElement('div');
+                prev.className = 'hopper-skin-preview';
+                prev.style.gridTemplateColumns = `repeat(${sk.order}, 1fr)`;
+                const total = sk.order * sk.order;
+                for (let i = 0; i < total; i++) {
+                    const tile = document.createElement('span');
+                    tile.style.background = HOPPER_RUBIK_PALETTE[(i + Math.floor(i / sk.order) * 2) % HOPPER_RUBIK_PALETTE.length];
+                    prev.appendChild(tile);
+                }
+
+                const title = document.createElement('div');
+                title.style.cssText = 'font-family: "DynaPuff", cursive; font-weight: 800; color: #f8fafc; font-size: 0.98rem;';
+                title.textContent = sk.name;
+
+                const desc = document.createElement('div');
+                desc.style.cssText = 'color: #94a3b8; font-size: 0.78rem;';
+                desc.textContent = sk.desc;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'hopper-skin-btn ' + (equipped ? 'btn-equipped' : (unlocked ? 'btn-equip' : 'btn-buy'));
+                if (equipped) {
+                    btn.textContent = '✅ Equipped';
+                } else if (unlocked) {
+                    btn.textContent = `Equip ${sk.label}`;
+                    btn.onclick = () => selectHopperSkin(sk.id);
+                } else {
+                    btn.textContent = `🔓 Unlock (${sk.cost} 💰)`;
+                    btn.onclick = () => selectHopperSkin(sk.id);
+                }
+
+                card.append(prev, title, desc, btn);
+                grid.appendChild(card);
+            });
+        }
+
+        function selectHopperSkin(skinId) {
+            const sk = HOPPER_SKINS.find(s => s.id === skinId);
+            if (!sk) return;
+            if (!hopperUnlockedSkins.has(sk.id)) {
+                const coins = typeof getArcadeCoins === 'function' ? getArcadeCoins() : 0;
+                if (coins < sk.cost) {
+                    playSfx('bonk');
+                    if (typeof showToast === 'function') showToast(`Need ${sk.cost - coins} more 💰 coins to unlock ${sk.name}!`, '🔒');
+                    return;
+                }
+                addArcadeCoins(-sk.cost, `Unlocked ${sk.name}!`);
+                hopperUnlockedSkins.add(sk.id);
+                playSfx('upgrade');
+                if (typeof showToast === 'function') showToast(`Unlocked & equipped ${sk.name}!`, '🎉');
+            } else {
+                playSfx('jump');
+            }
+            hopperActiveSkinId = sk.id;
+            saveHopperSkinState();
+            renderHopperSkinsDialog();
+            if (!hopperActive) renderHopperIdle();
+            else drawHopperScene(null, null);
+        }
+
+        function openHopperSkinsDialog() {
+            const dlg = document.getElementById('hopper-skins-dialog');
+            if (!dlg) return;
+            if (hopperActive && !hopperPaused) togglePauseHopper();
+            renderHopperSkinsDialog();
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+        }
+        window.openHopperSkinsDialog = openHopperSkinsDialog;
+        window.selectHopperSkin = selectHopperSkin;
+
+        (function initHopperSkinsDialogFallbacks() {
+            const dlg = document.getElementById('hopper-skins-dialog');
+            if (!dlg) return;
+            dlg.addEventListener('close', () => { dlg.returnValue = ''; });
+            // Safari fallback for closedby="any" light dismiss (bounding-rect test on press & release outside)
+            if (!('closedBy' in HTMLDialogElement.prototype)) {
+                const outside = (e) => {
+                    const r = dlg.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+                dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+            }
+        })();
+
+        loadHopperSkinState();
         if (document.getElementById('hopper-best')) document.getElementById('hopper-best').textContent = hopperBest;
 
         function ensureHopperLane(rowIdx) {
             if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
-            // Rich 4-biome layout + Police Pursuit Roads (barely any cars = warning of ultra-fast lightning Police Car!)
+            // Crossy Road Rubik's Cube World: Safe Voxel Grass, Busy Roads, Barely-Any-Car Lightning Police Roads, Rivers, & Train Tracks (with lights on EVERY row!)
             let kind = 'road';
-            if (rowIdx <= 1 || rowIdx % 5 === 0) kind = 'safe';
-            else if (rowIdx >= 11 && rowIdx % 11 === 0) kind = 'train';
-            else if (rowIdx >= 6 && (rowIdx % 5 === 3 || (rowIdx >= 16 && rowIdx % 5 === 4))) kind = 'river';
+            if (rowIdx <= 1 || rowIdx % 8 === 0 || rowIdx === 5) kind = 'safe';
+            else if (rowIdx >= 6 && (rowIdx % 9 === 6 || rowIdx % 18 === 7)) kind = 'train';
+            else if (rowIdx >= 9 && (rowIdx % 8 === 3 || (rowIdx >= 17 && rowIdx % 8 === 4))) kind = 'river';
 
-            const isPoliceLane = (kind === 'road' && rowIdx >= 4 && (rowIdx % 5 === 2 || rowIdx % 7 === 4));
+            const isPoliceLane = (kind === 'road' && rowIdx >= 4 && (rowIdx % 5 === 4 || rowIdx % 7 === 2));
             const dir = (rowIdx % 2 === 0) ? 1 : -1;
 
             const lane = {
@@ -16848,10 +17244,10 @@
                 coinCol: -1,
                 powerup: null, // { col, type: 'shield' | 'spring' }
                 speed: 0,
-                // Express Train state
-                trainTimer: 110 + Math.floor(Math.random() * 110),
+                // Express Train state (permanent crossing light posts on EVERY train track row!)
+                trainTimer: 95 + Math.floor(Math.random() * 110),
                 trainWarn: 0,
-                trainX: -480,
+                trainX: dir > 0 ? -420 : 720,
                 trainDir: dir,
                 trainActive: false,
                 // Ultra-Fast Lightning Police Car state (only on barely-any-car Police Pursuit roads!)
@@ -16866,9 +17262,11 @@
                 lane.coinCol = Math.floor(Math.random() * HOP_COLS);
             }
             if (kind === 'safe' && rowIdx > 2) {
-                // Cute glowing cyber trees on edges (never blocking middle cols 2..6 so path is always 100% open!)
-                if (Math.random() < 0.65) lane.trees.push(0);
-                if (Math.random() < 0.65) lane.trees.push(HOP_COLS - 1);
+                // Chunky Crossy-Road Rubik's voxel trees on outer edges & occasional side rock (middle cols 2..6 always wide open!)
+                if (Math.random() < 0.72) lane.trees.push(0);
+                if (Math.random() < 0.72) lane.trees.push(HOP_COLS - 1);
+                if (Math.random() < 0.38 && lane.coinCol !== 1) lane.trees.push(1);
+                if (Math.random() < 0.38 && lane.coinCol !== HOP_COLS - 2) lane.trees.push(HOP_COLS - 2);
                 const roll = Math.random();
                 if (roll < 0.36) {
                     const pCol = 2 + Math.floor(Math.random() * 5);
@@ -16883,12 +17281,12 @@
                     // Barely any cars (0 or 1 lone slow car) — that eerie empty road warns a lightning-fast Police Car is coming!
                     const loneCar = (rowIdx % 2 === 1);
                     if (loneCar) {
-                        lane.cars.push({ x: 180 + Math.random() * 240, w: 54, color: palette[rowIdx % palette.length], style: 'car' });
+                        lane.cars.push({ x: 180 + Math.random() * 240, w: 56, color: palette[rowIdx % palette.length], style: 'car' });
                     }
                     lane.speed = 0.72 * dir;
                 } else {
-                    const style = Math.random() < 0.32 ? 'truck' : 'car';
-                    const carW = style === 'truck' ? 92 : 62;
+                    const style = Math.random() < 0.34 ? 'truck' : 'car';
+                    const carW = style === 'truck' ? 94 : 64;
                     const baseSpd = style === 'truck' ? 0.95 : 1.25;
                     const spd = Math.min(2.65, baseSpd + Math.floor(rowIdx / 12) * 0.16) * dir;
                     const carCount = 2;
@@ -16981,7 +17379,8 @@
         }
 
         function hopCubie(dCol, dRow) {
-            if (!hopperActive || hopperPaused) return;
+            // Once the 5x5x5 Monster comes at 7s, there is ZERO ESCAPE!
+            if (!hopperActive || hopperPaused || hopperBossAttack) return;
             const curCol = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
             const nextCol = Math.max(0, Math.min(HOP_COLS - 1, curCol + dCol));
             const minRow = Math.max(0, Math.floor(hopperCamRow) - 1);
@@ -17079,80 +17478,134 @@
                 const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
                 if (sy < -HOP_ROW_H || sy > h + HOP_ROW_H) continue;
 
-                // 1. Biome lane background
+                // 1. Crossy-Road 3D Voxel Biome Lane Background
                 if (lane.kind === 'safe') {
-                    hopperCtx.fillStyle = (r % 2 === 0) ? '#065f46' : '#047857';
+                    hopperCtx.fillStyle = (r % 2 === 0) ? '#15803d' : '#16a34a';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                    hopperCtx.fillStyle = 'rgba(110, 231, 183, 0.14)';
+                    // 3D voxel grass top highlight & darker bottom bevel lip
+                    hopperCtx.fillStyle = 'rgba(187, 247, 208, 0.20)';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, 4);
+                    hopperCtx.fillStyle = '#064e3b';
+                    hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 4, w, 4);
                 } else if (lane.kind === 'river') {
-                    hopperCtx.fillStyle = '#0c4a6e';
+                    hopperCtx.fillStyle = '#0284c7';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                    hopperCtx.fillStyle = '#075985';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, 5); // sunken 3D bank lip
                     // Animated water ripples
-                    hopperCtx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                    hopperCtx.fillStyle = 'rgba(186, 230, 253, 0.35)';
                     const waveShift = (hopperFrame * (lane.speed > 0 ? 0.8 : -0.8)) % 90;
                     for (let wx = -90; wx < w + 90; wx += 90) {
-                        hopperCtx.fillRect(wx + waveShift, sy - 6, 36, 3);
-                        hopperCtx.fillRect(wx + waveShift + 40, sy + 7, 28, 3);
+                        hopperCtx.fillRect(wx + waveShift, sy - 5, 36, 3);
+                        hopperCtx.fillRect(wx + waveShift + 40, sy + 8, 28, 3);
                     }
-                    // Wide glowing Hover-Rafts / Drift Logs
+                    // Wide 3D Crossy-Road Wooden-Cube Hover-Logs
                     for (let li = 0; li < lane.logs.length; li++) {
                         const lg = lane.logs[li];
-                        hopperCtx.fillStyle = '#b45309';
-                        hopperCtx.fillRect(lg.x, sy - 15, lg.w, 30);
+                        hopperCtx.fillStyle = '#78350f'; // 3D bottom bevel
+                        hopperCtx.fillRect(lg.x, sy - 11, lg.w, 28);
+                        hopperCtx.fillStyle = '#d97706';
+                        hopperCtx.fillRect(lg.x, sy - 16, lg.w, 24);
                         hopperCtx.fillStyle = '#f59e0b';
-                        hopperCtx.fillRect(lg.x + 4, sy - 11, lg.w - 8, 22);
+                        hopperCtx.fillRect(lg.x + 4, sy - 13, lg.w - 8, 17);
                         hopperCtx.strokeStyle = '#fef08a';
                         hopperCtx.lineWidth = 2;
-                        hopperCtx.strokeRect(lg.x, sy - 15, lg.w, 30);
-                        // Neon hover thrusters on raft ends
+                        hopperCtx.strokeRect(lg.x, sy - 16, lg.w, 24);
+                        // Cube grain dividers + neon hover thrusters
                         hopperCtx.fillStyle = '#38bdf8';
-                        hopperCtx.fillRect(lg.x + 2, sy - 4, 5, 8);
-                        hopperCtx.fillRect(lg.x + lg.w - 7, sy - 4, 5, 8);
+                        hopperCtx.fillRect(lg.x + 2, sy - 6, 5, 8);
+                        hopperCtx.fillRect(lg.x + lg.w - 7, sy - 6, 5, 8);
                     }
                 } else if (lane.kind === 'train') {
-                    hopperCtx.fillStyle = '#1e1b4b';
+                    // Crossy Road Gravel Bed + Timber Ties + Metallic Steel Rails
+                    hopperCtx.fillStyle = '#1e293b';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                    // Metallic rails & wooden ties
-                    hopperCtx.fillStyle = '#475569';
-                    for (let tx = 8; tx < w; tx += 24) hopperCtx.fillRect(tx, sy - 16, 7, 32);
-                    hopperCtx.fillStyle = '#cbd5e1';
-                    hopperCtx.fillRect(0, sy - 12, w, 3);
-                    hopperCtx.fillRect(0, sy + 9, w, 3);
-                    // Flashing Railroad Crossing Warning Lights when train is approaching!
-                    if (lane.trainWarn > 0 || lane.trainActive) {
-                        const blink = Math.floor(hopperFrame / 5) % 2 === 0;
-                        hopperCtx.fillStyle = blink ? 'rgba(239, 68, 68, 0.32)' : 'rgba(253, 224, 71, 0.18)';
+                    hopperCtx.fillStyle = '#0f172a';
+                    hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 4, w, 4);
+                    hopperCtx.fillStyle = '#78350f';
+                    for (let tx = 8; tx < w; tx += 22) hopperCtx.fillRect(tx, sy - 15, 7, 30);
+                    hopperCtx.fillStyle = '#e2e8f0';
+                    hopperCtx.fillRect(0, sy - 11, w, 3.5);
+                    hopperCtx.fillRect(0, sy + 8, w, 3.5);
+
+                    const redAlert = (lane.trainWarn > 0 || lane.trainActive);
+                    const blinkA = (Math.floor(hopperFrame / 5) % 2 === 0);
+
+                    if (redAlert) {
+                        hopperCtx.fillStyle = blinkA ? 'rgba(239, 68, 68, 0.30)' : 'rgba(185, 28, 28, 0.20)';
                         hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                        hopperCtx.fillStyle = blink ? '#ef4444' : '#fde047';
-                        hopperCtx.beginPath();
-                        hopperCtx.arc(24, sy, 9, 0, Math.PI * 2);
-                        hopperCtx.arc(w - 24, sy, 9, 0, Math.PI * 2);
-                        hopperCtx.fill();
                         if (!lane.trainActive) {
-                            hopperCtx.font = 'bold 14px "DynaPuff", cursive';
+                            hopperCtx.font = 'bold 13px "DynaPuff", cursive';
                             hopperCtx.textAlign = 'center';
-                            hopperCtx.fillStyle = '#fef08a';
-                            hopperCtx.fillText('⚠️ EXPRESS TRAIN COMING! ⚠️', w / 2, sy + 5);
+                            hopperCtx.fillStyle = '#fecaca';
+                            hopperCtx.fillText('🚨 RED LIGHTS! EXPRESS TRAIN COMING! 🚨', w / 2, sy + 5);
                         }
                     }
-                    // Glowing Bullet Train
+
+                    // PERMANENT RAILROAD CROSSING LIGHT SIGNALS ON EVERY SINGLE ROW OF TRAIN TRACKS!
+                    const signalXs = [26, w - 26];
+                    for (let si = 0; si < 2; si++) {
+                        const sx = signalXs[si];
+                        // Dark steel signal housing bar & post
+                        hopperCtx.fillStyle = '#020617';
+                        hopperCtx.fillRect(sx - 2, sy - 4, 4, 20);
+                        hopperCtx.fillRect(sx - 16, sy - 13, 32, 16);
+                        hopperCtx.strokeStyle = '#94a3b8';
+                        hopperCtx.lineWidth = 1.5;
+                        hopperCtx.strokeRect(sx - 16, sy - 13, 32, 16);
+
+                        // Left & Right twin signal lamps (DIM/OFF when safe -> BRIGHT FLASHING RED when train is coming!)
+                        const leftRed = redAlert && blinkA;
+                        const rightRed = redAlert && !blinkA;
+
+                        if (leftRed) {
+                            hopperCtx.fillStyle = 'rgba(255, 30, 66, 0.45)';
+                            hopperCtx.beginPath();
+                            hopperCtx.arc(sx - 8, sy - 5, 11, 0, Math.PI * 2);
+                            hopperCtx.fill();
+                        }
+                        hopperCtx.fillStyle = leftRed ? '#ff1e42' : (redAlert ? '#7f1d1d' : '#334155');
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(sx - 8, sy - 5, 5.2, 0, Math.PI * 2);
+                        hopperCtx.fill();
+
+                        if (rightRed) {
+                            hopperCtx.fillStyle = 'rgba(255, 30, 66, 0.45)';
+                            hopperCtx.beginPath();
+                            hopperCtx.arc(sx + 8, sy - 5, 11, 0, Math.PI * 2);
+                            hopperCtx.fill();
+                        }
+                        hopperCtx.fillStyle = rightRed ? '#ff1e42' : (redAlert ? '#7f1d1d' : '#334155');
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(sx + 8, sy - 5, 5.2, 0, Math.PI * 2);
+                        hopperCtx.fill();
+                    }
+
+                    // 3D Rubik's Express Bullet Train
                     if (lane.trainActive) {
+                        hopperCtx.fillStyle = '#881337'; // 3D front bevel
+                        hopperCtx.fillRect(lane.trainX, sy - 12, 360, 30);
                         hopperCtx.fillStyle = '#e11d48';
-                        hopperCtx.fillRect(lane.trainX, sy - 16, 360, 32);
+                        hopperCtx.fillRect(lane.trainX, sy - 17, 360, 27);
                         hopperCtx.strokeStyle = '#fde047';
                         hopperCtx.lineWidth = 2.5;
-                        hopperCtx.strokeRect(lane.trainX, sy - 16, 360, 32);
-                        hopperCtx.fillStyle = '#38bdf8';
-                        for (let win = 20; win < 330; win += 36) {
-                            hopperCtx.fillRect(lane.trainX + win, sy - 9, 22, 18);
+                        hopperCtx.strokeRect(lane.trainX, sy - 17, 360, 27);
+                        // Colorful Rubik's sticker stripe cars along the train
+                        for (let win = 16; win < 336; win += 36) {
+                            hopperCtx.fillStyle = HOPPER_RUBIK_PALETTE[(win / 36) % HOPPER_RUBIK_PALETTE.length];
+                            hopperCtx.fillRect(lane.trainX + win, sy - 11, 22, 15);
+                            hopperCtx.strokeStyle = '#020617';
+                            hopperCtx.lineWidth = 1.5;
+                            hopperCtx.strokeRect(lane.trainX + win, sy - 11, 22, 15);
                         }
                     }
                 } else {
-                    // Neon Highway Road (Police Pursuit Roads have barely any cars -> warning of Lightning Police Interceptor!)
-                    hopperCtx.fillStyle = lane.policeLane ? '#0b132b' : '#0f172a';
+                    // Neon Crossy-Road Highway (Police Pursuit Roads have barely any cars -> warning of Lightning Police Interceptor!)
+                    hopperCtx.fillStyle = lane.policeLane ? '#172038' : '#1e293b';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.28)' : 'rgba(253, 224, 71, 0.25)';
+                    hopperCtx.fillStyle = '#0f172a';
+                    hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 3, w, 3);
+                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.30)' : 'rgba(253, 224, 71, 0.28)';
                     for (let dx = 12; dx < w; dx += 48) hopperCtx.fillRect(dx, sy - 1, 22, 2);
 
                     // Police Pursuit Warning Flash (right before Lightning Interceptor blasts across the barely-any-car road!)
@@ -17160,7 +17613,6 @@
                         const redFlash = Math.floor(hopperFrame / 3) % 2 === 0;
                         hopperCtx.fillStyle = redFlash ? 'rgba(239, 68, 68, 0.22)' : 'rgba(56, 189, 248, 0.22)';
                         hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                        // Flashing edge police beacons
                         hopperCtx.fillStyle = redFlash ? '#ef4444' : '#38bdf8';
                         hopperCtx.fillRect(4, sy - 14, 10, 14);
                         hopperCtx.fillStyle = redFlash ? '#38bdf8' : '#ef4444';
@@ -17178,19 +17630,23 @@
                     }
                 }
 
-                // 2. Cute Glowing Cyber Trees on Safe Grass Edges
+                // 2. Chunky 3D Crossy-Road Voxel Rubik's Trees on Safe Grass
                 if (lane.trees && lane.trees.length > 0) {
                     for (let ti = 0; ti < lane.trees.length; ti++) {
                         const tx = (lane.trees[ti] + 0.5) * HOP_COL_W;
+                        // Trunk
                         hopperCtx.fillStyle = '#78350f';
-                        hopperCtx.fillRect(tx - 5, sy + 2, 10, 14);
+                        hopperCtx.fillRect(tx - 6, sy + 1, 12, 14);
+                        // Stacked 3D blocky voxel leaf cubes
+                        hopperCtx.fillStyle = '#15803d';
+                        hopperCtx.fillRect(tx - 15, sy - 12, 30, 18);
                         hopperCtx.fillStyle = '#22c55e';
-                        hopperCtx.beginPath();
-                        hopperCtx.arc(tx, sy - 5, 14, 0, Math.PI * 2);
-                        hopperCtx.fill();
-                        hopperCtx.strokeStyle = '#86efac';
-                        hopperCtx.lineWidth = 2;
-                        hopperCtx.stroke();
+                        hopperCtx.fillRect(tx - 15, sy - 18, 30, 14);
+                        hopperCtx.fillStyle = '#86efac';
+                        hopperCtx.fillRect(tx - 10, sy - 22, 20, 7);
+                        hopperCtx.strokeStyle = '#064e3b';
+                        hopperCtx.lineWidth = 1.5;
+                        hopperCtx.strokeRect(tx - 15, sy - 18, 30, 24);
                     }
                 }
 
@@ -17239,23 +17695,37 @@
                     hopperCtx.stroke();
                 }
 
-                // 5. Distinct Neon Vehicles (Sports Cars, Long Cyber Trucks, Flashing Police Cruisers!)
+                // 5. 3D Crossy-Road Voxel Rubik's Vehicles (Cube Cars & Long Cube Trucks!)
                 for (let ci = 0; ci < lane.cars.length; ci++) {
                     const car = lane.cars[ci];
+                    // 3D bottom chassis depth shadow
+                    hopperCtx.fillStyle = '#020617';
+                    hopperCtx.fillRect(car.x, sy - 9, car.w, 26);
+                    // Main vehicle body
                     hopperCtx.fillStyle = car.color;
-                    hopperCtx.fillRect(car.x, sy - 14, car.w, 28);
+                    hopperCtx.fillRect(car.x, sy - 16, car.w, 27);
                     hopperCtx.strokeStyle = '#ffffff';
                     hopperCtx.lineWidth = 2;
-                    hopperCtx.strokeRect(car.x, sy - 14, car.w, 28);
+                    hopperCtx.strokeRect(car.x, sy - 16, car.w, 27);
+                    // Mini 3x3 Rubik's sticker roof decal on top of car/truck!
+                    const decalX = lane.speed > 0 ? (car.x + 8) : (car.x + car.w - 28);
+                    hopperCtx.fillStyle = '#0f172a';
+                    hopperCtx.fillRect(decalX, sy - 11, 20, 17);
+                    for (let mr = 0; mr < 3; mr++) {
+                        for (let mc = 0; mc < 3; mc++) {
+                            hopperCtx.fillStyle = HOPPER_RUBIK_PALETTE[(mr * 3 + mc + ci) % HOPPER_RUBIK_PALETTE.length];
+                            hopperCtx.fillRect(decalX + 2 + mc * 5.5, sy - 9.5 + mr * 5, 4.2, 3.8);
+                        }
+                    }
                     // Cab windshield
                     hopperCtx.fillStyle = '#0f172a';
                     const cabX = lane.speed > 0 ? (car.x + car.w - 22) : (car.x + 8);
-                    hopperCtx.fillRect(cabX, sy - 10, 14, 20);
+                    hopperCtx.fillRect(cabX, sy - 11, 14, 18);
                     // Headlights
                     hopperCtx.fillStyle = '#fde047';
                     const headX = lane.speed > 0 ? (car.x + car.w - 5) : (car.x + 1);
-                    hopperCtx.fillRect(headX, sy - 10, 4, 6);
-                    hopperCtx.fillRect(headX, sy + 4, 4, 6);
+                    hopperCtx.fillRect(headX, sy - 11, 4, 6);
+                    hopperCtx.fillRect(headX, sy + 1, 4, 6);
                 }
 
                 // 6. ULTRA-FAST LIGHTNING-SPEED POLICE INTERCEPTOR (zero-allocation lightning trail + flashing sirens!)
@@ -17325,19 +17795,32 @@
             hopperCtx.save();
             if (blinkDim) hopperCtx.globalAlpha = 0.48;
             {
-                const sz = 30;
+                // Draw equipped compact 3x3, 4x4, 5x5, or 6x6 Rubik's Cube Hero (NOT too big!) with 3D Crossy-Road bevel!
+                const activeSkin = getActiveHopperSkin();
+                const sz = activeSkin.size;
+                const ord = activeSkin.order;
                 const drawY = py - hopLift;
+                // 3D lower cube depth lip
+                hopperCtx.fillStyle = '#020617';
+                hopperCtx.fillRect(px - sz / 2, drawY - sz / 2 + 5, sz, sz);
+                // Top cube chassis
                 hopperCtx.fillStyle = '#0f172a';
                 hopperCtx.fillRect(px - sz / 2, drawY - sz / 2, sz, sz);
                 hopperCtx.strokeStyle = hopperShield ? '#38bdf8' : '#4ade80';
-                hopperCtx.lineWidth = hopperShield ? 3.5 : 2.5;
+                hopperCtx.lineWidth = hopperShield ? 3.5 : 2.2;
                 hopperCtx.strokeRect(px - sz / 2, drawY - sz / 2, sz, sz);
-                const sub = (sz - 6) / 3;
-                const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#fde047', '#22c55e'];
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        hopperCtx.fillStyle = cols[r * 3 + c];
-                        hopperCtx.fillRect(px - sz / 2 + 3 + c * sub + 1, drawY - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                const pad = 2.5;
+                const sub = (sz - pad * 2) / ord;
+                const gap = ord >= 5 ? 0.7 : 1.0;
+                for (let r = 0; r < ord; r++) {
+                    for (let c = 0; c < ord; c++) {
+                        hopperCtx.fillStyle = HOPPER_RUBIK_PALETTE[(r * ord + c + r * 2) % HOPPER_RUBIK_PALETTE.length];
+                        hopperCtx.fillRect(
+                            px - sz / 2 + pad + c * sub + gap * 0.5,
+                            drawY - sz / 2 + pad + r * sub + gap * 0.5,
+                            sub - gap,
+                            sub - gap
+                        );
                     }
                 }
                 // Cute glowing eyes looking in hop direction
@@ -17369,13 +17852,13 @@
                 hopperCtx.fillText(p.text, p.x, p.y);
             }
 
-            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            // HUGE 5x5x5 Monster Anti-Camping Warning & Unescapable Swoop Slam!
             if (hopperBossAttack) {
                 const p = Math.min(1, hopperBossAttack.prog);
-                const bossY = -85 + (py + 85) * (p * p);
-                drawFiveByFiveBoss(hopperCtx, px, bossY, 110, hopperFrame, p);
+                const bossY = -95 + (py + 95) * (p * p);
+                drawFiveByFiveBoss(hopperCtx, px, bossY, 134, hopperFrame, p);
             } else if (hopperActive && hopperIdleSec >= 4.5) {
-                drawFiveByFiveBossWarning(hopperCtx, w, px, py, 7.0 - hopperIdleSec, hopperFrame);
+                drawFiveByFiveBossWarning(hopperCtx, w, px, py, 7.0 - hopperIdleSec, hopperFrame, `⚠️ MOVE! HUGE 5x5x5 MONSTER IN ${Math.max(0.1, 7.0 - hopperIdleSec).toFixed(1)}s!`);
             }
 
             if (overlayTitle) {
@@ -17464,16 +17947,16 @@
             hopperLastTime = now;
             hopperFrame++;
 
-            // 5x5x5 Boss Anti-Camping Check (staying in the same spot for 7.0s!)
+            // 5x5x5 Monster Anti-Camping Check (staying in the same spot for 7.0s -> NO ESCAPE!)
             if (hopperBossAttack) {
-                hopperBossAttack.prog += dt / 25;
+                hopperBossAttack.prog += dt / 28;
                 if (hopperBossAttack.prog >= 1) {
                     hopperLives = 0;
                     hopperShield = false;
                     hopperActive = false;
                     playSfx('explosion');
                     updateHopperHud();
-                    drawHopperScene('💀 CRUSHED BY 5x5x5 BOSS!', `Don't stay in the same spot! Row ${hopperScore} • Tap or START to hop again!`);
+                    drawHopperScene('💀 KILLED BY 5x5x5 MONSTER!', `No escape after 7s in one spot! Row ${hopperScore} • Tap or START to hop again!`);
                     return;
                 }
             } else {
@@ -18602,7 +19085,7 @@
         if (document.getElementById('dodge-best')) document.getElementById('dodge-best').textContent = dodgeBest;
 
         function nudgeDodgeShip(dx, dy) {
-            if (!dodgeActive || dodgePaused) return;
+            if (!dodgeActive || dodgePaused || dodgeBossAttack) return;
             dodgePlayer.tx = Math.max(22, Math.min(618, dodgePlayer.tx + dx));
             dodgePlayer.ty = Math.max(22, Math.min(398, dodgePlayer.ty + dy));
         }
@@ -18749,11 +19232,11 @@
                 dodgeCtx.fillText(p.text, p.x, p.y);
             }
 
-            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            // 5x5x5 Monster Anti-Camping Warning & Huge Swoop Slam!
             if (dodgeBossAttack) {
                 const p = Math.min(1, dodgeBossAttack.prog);
-                const bossY = -85 + (dodgePlayer.y + 85) * (p * p);
-                drawFiveByFiveBoss(dodgeCtx, dodgePlayer.x, bossY, 112, dodgeFrame, p);
+                const bossY = -95 + (dodgePlayer.y + 95) * (p * p);
+                drawFiveByFiveBoss(dodgeCtx, dodgePlayer.x, bossY, 132, dodgeFrame, p);
             } else if (dodgeActive && dodgeIdleSec >= 4.5) {
                 drawFiveByFiveBossWarning(dodgeCtx, w, dodgePlayer.x, dodgePlayer.y, 7.0 - dodgeIdleSec, dodgeFrame);
             }
@@ -18843,23 +19326,17 @@
             dodgeWave = 1 + Math.floor(dodgeScore / 120);
             if (dodgePlayer.invuln > 0) dodgePlayer.invuln = Math.max(0, dodgePlayer.invuln - dt);
 
-            // Smooth buttery glide toward hand target
-            dodgePlayer.x += (dodgePlayer.tx - dodgePlayer.x) * Math.min(1, 0.24 * dt);
-            dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
+            // Smooth buttery glide toward hand target (frozen once 5x5x5 Monster attacks -> ZERO ESCAPE!)
+            if (!dodgeBossAttack) {
+                dodgePlayer.x += (dodgePlayer.tx - dodgePlayer.x) * Math.min(1, 0.24 * dt);
+                dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
+            }
             dodgePlayer.trail.push({ x: dodgePlayer.x, y: dodgePlayer.y });
             if (dodgePlayer.trail.length > 12) dodgePlayer.trail.shift();
 
-            // 5x5x5 Boss Anti-Camping Check (staying in the same spot for 7.0s!)
-            if (Math.hypot(dodgePlayer.x - dodgeIdleAnchorX, dodgePlayer.y - dodgeIdleAnchorY) >= 34) {
-                if (dodgeBossWarned && !dodgeBossAttack) {
-                    dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 20, text: '😅 DODGED 5x5x5 BOSS!', color: '#4ade80', life: 38 });
-                }
-                dodgeIdleAnchorX = dodgePlayer.x;
-                dodgeIdleAnchorY = dodgePlayer.y;
-                dodgeIdleSec = 0;
-                dodgeBossWarned = false;
-            } else if (dodgeBossAttack) {
-                dodgeBossAttack.prog += dt / 25;
+            // 5x5x5 Monster Anti-Camping Check (7.0s -> ZERO ESCAPE!)
+            if (dodgeBossAttack) {
+                dodgeBossAttack.prog += dt / 28;
                 if (dodgeBossAttack.prog >= 1) {
                     dodgeLives = 0;
                     dodgePlayer.shield = false;
@@ -18872,9 +19349,17 @@
                         if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                     }
                     updateDodgeHud();
-                    drawDodgeScene('💀 CRUSHED BY 5x5x5 BOSS!', `Keep gliding! Wave ${dodgeWave} • Score: ${fin} • Tap or START to fly again!`);
+                    drawDodgeScene('💀 KILLED BY 5x5x5 MONSTER!', `No escape after 7s in one spot! Wave ${dodgeWave} • Score: ${fin} • Tap or START to fly again!`);
                     return;
                 }
+            } else if (Math.hypot(dodgePlayer.x - dodgeIdleAnchorX, dodgePlayer.y - dodgeIdleAnchorY) >= 34) {
+                if (dodgeBossWarned) {
+                    dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 20, text: '😅 DODGED 5x5x5 MONSTER!', color: '#4ade80', life: 38 });
+                }
+                dodgeIdleAnchorX = dodgePlayer.x;
+                dodgeIdleAnchorY = dodgePlayer.y;
+                dodgeIdleSec = 0;
+                dodgeBossWarned = false;
             } else {
                 dodgeIdleSec += dt / 60;
                 if (dodgeIdleSec >= 4.5 && !dodgeBossWarned) {

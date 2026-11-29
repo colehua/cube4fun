@@ -47,6 +47,8 @@
         cube_pong_best: '0',
         cube_catch_best: '0',
         cube_hopper_best: '0',
+        cube_hopper_skin: '3x3',
+        cube_hopper_unlocked_skins: '["3x3"]',
         cube_bubble_best: '0',
         cube_dunk_best: '0',
         cube_dodge_best: '0',
