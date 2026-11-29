@@ -450,17 +450,6 @@
             border: 1px solid #334155;
             overflow: hidden;
         }
-        .hyper-meter-freeze-zone {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 6%;
-            background: rgba(125, 211, 252, 0.35);
-            border-right: 2px solid #7dd3fc;
-            pointer-events: none;
-            z-index: 2;
-        }
         .hyper-meter-fill {
             height: 100%;
             width: 100%;
@@ -962,12 +951,11 @@
                         </div>
                     </div>
                     <p class="ninja-desc-text">
-                        Swipe across launching <strong>Rubik's Cube Fruits (+10)</strong> like Fruit Ninja and avoid <strong>Bombs (💣)</strong>! Don't let <strong>more than 4 fruits</strong> hit the ground (5th drop = Game Over; letting bombs fall is safe)! Every cube you slice slows down the bouncing <strong>⚡ Hyper-Cube</strong> — press it for <strong>+250 pts &amp; +25 💰</strong>, OR slow it down until it is <strong>almost not moving (🧊 &le;3%) for a +200 💰 JACKPOT!</strong>
+                        Swipe across launching <strong>Rubik's Cube Fruits (+10)</strong> like Fruit Ninja and avoid <strong>Bombs (💣)</strong>! Don't let <strong>more than 4 fruits</strong> hit the ground (5th drop = Game Over; letting bombs fall is safe)! Every cube you slice slows down the bouncing <strong>⚡ Hyper-Cube</strong> until you can <strong>PRESS IT (+250 pts &amp; +25 💰)</strong>!
                     </p>
                     <div class="hyper-meter-wrap" aria-live="polite">
                         <span>⚡ Hyper-Cube Speed: <strong id="hyper-speed-pct">100%</strong></span>
-                        <div class="hyper-meter-track" title="Left icy zone (<=3%): Almost stopped = +200 Coins Jackpot!">
-                            <div class="hyper-meter-freeze-zone" aria-hidden="true"></div>
+                        <div class="hyper-meter-track">
                             <div id="hyper-meter-fill" class="hyper-meter-fill"></div>
                         </div>
                         <span id="hyper-status-tag" style="color: #fda4af;">SUPER FAST! SLICE CUBES!</span>
@@ -1399,13 +1387,13 @@
             if (pctEl) pctEl.textContent = `${pct}%`;
             if (fillEl) fillEl.style.width = `${pct}%`;
             const wrapEl = document.querySelector('.hyper-meter-wrap');
-            if (wrapEl) wrapEl.classList.toggle('freeze-near', pct <= 12 || curSpd <= HYPER_FREEZE_SPEED);
+            if (wrapEl) wrapEl.classList.toggle('freeze-near', curSpd <= HYPER_FREEZE_SPEED);
             if (tagEl) {
                 if (curSpd <= HYPER_FREEZE_SPEED) {
-                    tagEl.textContent = '🧊 ALMOST STILL! +200 💰 WON! PRESS IT!';
+                    tagEl.textContent = '🧊 SECRET BONUS! +200 💰! PRESS IT!';
                     tagEl.style.color = '#7dd3fc';
                 } else if (pct <= 25) {
-                    tagEl.textContent = '🟢 SLOWED! PRESS IT — OR SLOW TO ≤3% FOR +200 💰!';
+                    tagEl.textContent = '🟢 SLOWED! PRESS IT NOW!';
                     tagEl.style.color = '#4ade80';
                 } else if (pct <= 55) {
                     tagEl.textContent = '🟡 SLOWING DOWN... KEEP SLICING!';
@@ -1588,7 +1576,7 @@
             updateNinjaHUD();
             syncPauseButtonUI();
             playSpaceTone(340, 920, 0.2, 'sawtooth', 0.14);
-            showVaultToast('⚔️ Cube Ninja started! Don\'t drop >4 cubes — slow Hyper-Cube to ≤3% for +200 💰!');
+            showVaultToast('⚔️ Cube Ninja started! Slice cubes to slow the ⚡ Hyper-Cube — don\'t drop >4 fruits!');
         }
 
         // Backward-compatible alias
@@ -2905,21 +2893,19 @@
                 } else if (!ninjaActive) {
                     aCtx.save();
                     aCtx.fillStyle = 'rgba(2, 6, 23, 0.72)';
-                    aCtx.fillRect(w * 0.08, h * 0.28, w * 0.84, h * 0.42);
+                    aCtx.fillRect(w * 0.10, h * 0.32, w * 0.80, h * 0.36);
                     aCtx.strokeStyle = '#00f0ff';
                     aCtx.lineWidth = 2.5;
-                    aCtx.strokeRect(w * 0.08, h * 0.28, w * 0.84, h * 0.42);
+                    aCtx.strokeRect(w * 0.10, h * 0.32, w * 0.80, h * 0.36);
                     aCtx.textAlign = 'center';
                     aCtx.font = 'bold 28px "DynaPuff", cursive';
                     aCtx.fillStyle = '#fde047';
-                    aCtx.fillText('⚔️ CUBE NINJA: HYPER-CUBE CHASE', w / 2, h * 0.40);
-                    aCtx.font = 'bold 15px "Outfit", sans-serif';
+                    aCtx.fillText('⚔️ CUBE NINJA: HYPER-CUBE CHASE', w / 2, h * 0.44);
+                    aCtx.font = 'bold 16px "Outfit", sans-serif';
                     aCtx.fillStyle = '#e0f2fe';
-                    aCtx.fillText('Swipe fruits/cubes to slow the ⚡ Hyper-Cube • Avoid 💣 Bombs • Don\'t drop >4 fruits!', w / 2, h * 0.50);
-                    aCtx.fillStyle = '#7dd3fc';
-                    aCtx.fillText('🧊 Slow Hyper-Cube until it ALMOST STOPS (≤3%) for a +200 💰 JACKPOT!', w / 2, h * 0.57);
+                    aCtx.fillText('Swipe fruits/cubes to slow the ⚡ Hyper-Cube • Avoid 💣 Bombs • Don\'t drop >4 fruits!', w / 2, h * 0.54);
                     aCtx.fillStyle = '#4ade80';
-                    aCtx.fillText('▶ TAP ARENA OR CLICK "START CUBE NINJA" TO PLAY!', w / 2, h * 0.65);
+                    aCtx.fillText('▶ TAP ARENA OR CLICK "START CUBE NINJA" TO PLAY!', w / 2, h * 0.62);
                     aCtx.restore();
                 }
             }
