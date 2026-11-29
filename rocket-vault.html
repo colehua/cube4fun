@@ -893,14 +893,17 @@
             </div>
             <div id="vault-panel-signin" style="display:flex; flex-direction:column; gap:10px;">
                 <form class="vault-acct-box" onsubmit="submitVaultSignIn(event)">
-                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Type your account name to sign in (works on any device ☁️):</label>
+                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">🔍 Search or type any account name (finds accounts from ALL devices ☁️):</label>
                     <div class="vault-acct-row">
-                        <input id="vault-signin-input" name="vault_signin_username" type="text" class="vault-acct-input" maxlength="20" placeholder="Type your account name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required>
+                        <input id="vault-signin-input" name="vault_signin_username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search accounts from any device (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" oninput="handleVaultSearchInput(this.value)" required>
                         <button id="vault-signin-submit" type="submit" class="vault-btn">🔑 Sign In</button>
                     </div>
                     <div id="vault-signin-msg" class="vault-acct-msg" role="status" aria-live="polite"></div>
                 </form>
-                <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#94a3b8;">Saved Accounts on This Device:</div>
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <div id="vault-list-heading" style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#94a3b8;">☁️ All Cloud &amp; Device Accounts:</div>
+                    <button id="btn-vault-refresh-cloud" type="button" class="cmd-chip" onclick="refreshVaultCloudSearch(true)">🔄 Refresh Cloud</button>
+                </div>
                 <div id="vault-acct-list" class="vault-acct-list"></div>
                 <div id="vault-signout-row" style="display:none; justify-content:flex-end;">
                     <button type="button" class="vault-btn" onclick="signOutVaultAccount()">🚪 Sign Out (Play as Guest)</button>
@@ -1724,25 +1727,83 @@
             });
         }
 
+        let vaultSearchQuery = '';
+        let vaultSearchLoading = false;
+        let vaultSearchTimer = null;
+
+        function handleVaultSearchInput(val) {
+            vaultSearchQuery = String(val || '').trim();
+            renderVaultAccountModal();
+            if (vaultSearchTimer) clearTimeout(vaultSearchTimer);
+            vaultSearchTimer = setTimeout(() => refreshVaultCloudSearch(false), 220);
+        }
+
+        async function refreshVaultCloudSearch(force) {
+            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.searchAccountsAsync !== 'function') return;
+            const btn = document.getElementById('btn-vault-refresh-cloud');
+            vaultSearchLoading = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Searching...'; }
+            try {
+                await CubeAccounts.searchAccountsAsync(vaultSearchQuery, { force: !!force });
+            } catch (e) {} finally {
+                vaultSearchLoading = false;
+                if (btn) { btn.disabled = false; btn.textContent = '🔄 Refresh Cloud'; }
+                const m = document.getElementById('vault-account-modal');
+                if (m && m.classList.contains('open')) renderVaultAccountModal();
+            }
+        }
+
         function renderVaultAccountModal() {
             updateVaultAccountUI();
             renderVaultAvatarPicker();
             const listEl = document.getElementById('vault-acct-list');
             const countEl = document.getElementById('vault-acct-count');
+            const headEl = document.getElementById('vault-list-heading');
             if (!listEl || typeof CubeAccounts === 'undefined') return;
-            const accounts = CubeAccounts.listAccounts();
+            const cachedCloud = typeof CubeAccounts.getCachedCloudDirectory === 'function' ? CubeAccounts.getCachedCloudDirectory() : [];
+            const accounts = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
+                ? CubeAccounts.mergeAndFilterAccounts(vaultSearchQuery, cachedCloud)
+                : CubeAccounts.listAccounts();
+            const totalCount = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
+                ? CubeAccounts.mergeAndFilterAccounts('', cachedCloud).length
+                : accounts.length;
             const cloud = typeof CubeAccounts.getCloudStatus === 'function' ? CubeAccounts.getCloudStatus() : { enabled: false, state: 'idle' };
             if (countEl) {
                 const cloudLabel = !cloud.enabled
                     ? 'Local device'
-                    : (cloud.state === 'offline' ? '⚠️ Offline' : (cloud.state === 'syncing' ? '☁️ Syncing...' : '☁️ Cloud Sync On'));
-                countEl.textContent = `${cloudLabel} • ${accounts.length} saved account${accounts.length === 1 ? '' : 's'}`;
+                    : (cloud.state === 'offline' ? '⚠️ Offline' : ((cloud.state === 'syncing' || vaultSearchLoading) ? '☁️ Searching...' : '☁️ Cloud Search Ready'));
+                countEl.textContent = `${cloudLabel} • ${totalCount} account${totalCount === 1 ? '' : 's'}`;
+            }
+            if (headEl) {
+                headEl.textContent = vaultSearchQuery
+                    ? `🔍 Search Results for "${vaultSearchQuery}" (${accounts.length}):`
+                    : `☁️ All Cloud & Device Accounts (${accounts.length}):`;
             }
             listEl.replaceChildren();
             if (accounts.length === 0) {
                 const empty = document.createElement('div');
-                empty.style.cssText = 'padding:12px; text-align:center; color:#94a3b8; font-size:0.86rem; border:1.5px dashed #334155; border-radius:10px;';
-                empty.textContent = 'No accounts cached on this device yet! Type your cloud account name above to sign in, or click "✨ Make Account".';
+                empty.style.cssText = 'padding:12px; text-align:center; color:#94a3b8; font-size:0.86rem; border:1.5px dashed #334155; border-radius:10px; display:flex; flex-direction:column; align-items:center; gap:6px;';
+                const msg = document.createElement('span');
+                if (vaultSearchLoading) {
+                    msg.textContent = '☁️ Searching cloud accounts across all devices...';
+                    empty.appendChild(msg);
+                } else if (vaultSearchQuery) {
+                    msg.textContent = `No account matching "${vaultSearchQuery}" found yet.`;
+                    empty.appendChild(msg);
+                    const mk = document.createElement('button');
+                    mk.type = 'button';
+                    mk.className = 'cmd-chip';
+                    mk.textContent = `✨ Make "${vaultSearchQuery}"`;
+                    mk.addEventListener('click', () => {
+                        switchVaultAccountTab('create');
+                        const ci = document.getElementById('vault-create-input');
+                        if (ci) { ci.value = vaultSearchQuery; ci.focus(); }
+                    });
+                    empty.appendChild(mk);
+                } else {
+                    msg.textContent = 'No accounts yet! Click "✨ Make Account" above to create one.';
+                    empty.appendChild(msg);
+                }
                 listEl.appendChild(empty);
                 return;
             }
@@ -1756,7 +1817,7 @@
                 const meta = document.createElement('div');
                 const nm = document.createElement('div');
                 nm.style.cssText = "font-family:'DynaPuff',cursive; font-size:0.95rem;";
-                nm.textContent = acc.cloudSynced ? `${acc.name} ☁️` : acc.name;
+                nm.textContent = acc.isCloud ? (acc.isLocal ? `${acc.name} ☁️` : `${acc.name} ☁️ Cloud`) : acc.name;
                 const sub = document.createElement('div');
                 sub.style.cssText = 'font-size:0.78rem; color:#94a3b8;';
                 sub.textContent = `💰 ${acc.coins} Coins • ⚔️ Cube Ninja ${acc.vaultBest}`;
@@ -1807,12 +1868,13 @@
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress({ immediate: true });
             const modal = document.getElementById('vault-account-modal');
             if (modal) modal.classList.add('open');
+            const inp = document.getElementById('vault-signin-input');
+            vaultSearchQuery = inp ? String(inp.value || '').trim() : '';
             switchVaultAccountTab(defaultTab || 'signin');
             if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
-                CubeAccounts.syncActiveNow().then(() => {
-                    const m = document.getElementById('vault-account-modal');
-                    if (m && m.classList.contains('open')) renderVaultAccountModal();
-                }).catch(() => {});
+                CubeAccounts.syncActiveNow().then(() => refreshVaultCloudSearch(true)).catch(() => refreshVaultCloudSearch(true));
+            } else {
+                refreshVaultCloudSearch(true);
             }
         }
 
@@ -1869,6 +1931,7 @@
                     return;
                 }
                 if (inp) inp.value = '';
+                vaultSearchQuery = '';
                 refreshVaultForActiveAccount();
                 playSpaceTone(440, 880, 0.2, 'sine', 0.16);
                 const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
@@ -1946,6 +2009,9 @@
                     setVaultAcctMsg('vault-signin-msg', res.error, 'error');
                     return;
                 }
+                const inp = document.getElementById('vault-signin-input');
+                if (inp) inp.value = '';
+                vaultSearchQuery = '';
                 refreshVaultForActiveAccount();
                 playSpaceTone(440, 880, 0.2, 'sine', 0.16);
                 const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';

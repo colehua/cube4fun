@@ -5184,18 +5184,21 @@
                 <button id="account-tab-create" type="button" class="shop-tab-btn" onclick="switchAccountTab('create')">✨ Make Account</button>
             </div>
 
-            <!-- TAB 1: SIGN IN BY TYPING ACCOUNT NAME + SAVED ACCOUNTS LIST -->
+            <!-- TAB 1: LIVE CLOUD SEARCH & SIGN IN ACROSS ALL DEVICES -->
             <div id="account-panel-signin" style="display: flex; flex-direction: column; gap: 12px;">
                 <form id="account-signin-form" class="account-form-box" onsubmit="submitAccountSignIn(event)">
-                    <label for="account-signin-input" class="account-form-label">Type your account name to sign in (works on any device ☁️):</label>
+                    <label for="account-signin-input" class="account-form-label">🔍 Search or type any account name (finds accounts from ALL devices ☁️):</label>
                     <div class="account-input-row">
-                        <input id="account-signin-input" name="arcade_signin_username" type="text" class="account-input" maxlength="20" placeholder="Type your account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required>
+                        <input id="account-signin-input" name="arcade_signin_username" type="search" class="account-input" maxlength="20" placeholder="Search accounts from any device (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" oninput="handleAccountSearchInput(this.value)" required>
                         <button id="account-signin-submit" type="submit" class="account-submit-btn">🔑 Sign In</button>
                     </div>
                     <div id="account-signin-msg" class="account-msg" role="status" aria-live="polite"></div>
                 </form>
 
-                <div class="account-list-heading">Saved Accounts on This Device (tap to switch):</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                    <div id="account-list-heading-text" class="account-list-heading" style="margin: 0;">☁️ All Cloud &amp; Device Accounts (tap to sign in):</div>
+                    <button id="btn-refresh-cloud-accounts" type="button" class="account-mini-btn" onclick="refreshCloudAccountSearch(true)" title="Search latest cloud accounts across all devices">🔄 Refresh Cloud</button>
+                </div>
                 <div id="account-saved-list" class="account-list"></div>
 
                 <div id="account-signout-row" class="account-signout-row" style="display: none;">
@@ -6271,30 +6274,97 @@
             renderAvatarPreviews();
         }
 
+        let accountSearchQuery = '';
+        let accountSearchLoading = false;
+        let accountSearchTimer = null;
+
+        function handleAccountSearchInput(val) {
+            accountSearchQuery = String(val || '').trim();
+            renderAccountModal();
+            if (accountSearchTimer) clearTimeout(accountSearchTimer);
+            accountSearchTimer = setTimeout(() => {
+                refreshCloudAccountSearch(false);
+            }, 220);
+        }
+
+        async function refreshCloudAccountSearch(force) {
+            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.searchAccountsAsync !== 'function') return;
+            const refreshBtn = document.getElementById('btn-refresh-cloud-accounts');
+            accountSearchLoading = true;
+            if (refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.textContent = '⏳ Searching...';
+            }
+            try {
+                await CubeAccounts.searchAccountsAsync(accountSearchQuery, { force: !!force });
+            } catch (e) {} finally {
+                accountSearchLoading = false;
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = '🔄 Refresh Cloud';
+                }
+                const m = document.getElementById('account-modal');
+                if (m && m.classList.contains('open')) renderAccountModal();
+            }
+        }
+
         function renderAccountModal() {
             updateAccountHeaderUI();
             renderAccountAvatarPicker();
             const listEl = document.getElementById('account-saved-list');
             const countEl = document.getElementById('account-count-label');
+            const headingEl = document.getElementById('account-list-heading-text');
             if (!listEl || typeof CubeAccounts === 'undefined') return;
 
-            const accounts = CubeAccounts.listAccounts();
+            const cachedCloud = typeof CubeAccounts.getCachedCloudDirectory === 'function' ? CubeAccounts.getCachedCloudDirectory() : [];
+            const accounts = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
+                ? CubeAccounts.mergeAndFilterAccounts(accountSearchQuery, cachedCloud)
+                : CubeAccounts.listAccounts();
+            const totalAccounts = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
+                ? CubeAccounts.mergeAndFilterAccounts('', cachedCloud).length
+                : accounts.length;
+
             const cloud = typeof CubeAccounts.getCloudStatus === 'function' ? CubeAccounts.getCloudStatus() : { enabled: false, state: 'idle' };
             if (countEl) {
                 const cloudLabel = !cloud.enabled
                     ? 'Local device'
-                    : (cloud.state === 'offline' ? '⚠️ Offline (local saved)' : (cloud.state === 'syncing' ? '☁️ Syncing...' : '☁️ Cloud Sync On'));
-                const countLabel = accounts.length === 1
-                    ? '1 saved account'
-                    : `${accounts.length} saved accounts`;
+                    : (cloud.state === 'offline' ? '⚠️ Offline (local saved)' : ((cloud.state === 'syncing' || accountSearchLoading) ? '☁️ Searching cloud...' : '☁️ Cloud Search Ready'));
+                const countLabel = totalAccounts === 1
+                    ? '1 account found'
+                    : `${totalAccounts} accounts found`;
                 countEl.textContent = `${cloudLabel} • ${countLabel}`;
+            }
+            if (headingEl) {
+                headingEl.textContent = accountSearchQuery
+                    ? `🔍 Search Results for "${accountSearchQuery}" (${accounts.length}):`
+                    : `☁️ All Cloud & Device Accounts (${accounts.length} — tap to sign in):`;
             }
 
             listEl.replaceChildren();
             if (accounts.length === 0) {
                 const empty = document.createElement('div');
-                empty.style.cssText = 'padding: 14px; text-align: center; color: #94a3b8; font-size: 0.9em; background: rgba(15,23,42,0.7); border: 1.5px dashed #334155; border-radius: 12px;';
-                empty.textContent = 'No accounts cached on this device yet! Type your existing cloud account name above to sign in, or click "✨ Make Account" to create a new one.';
+                empty.style.cssText = 'padding: 14px; text-align: center; color: #94a3b8; font-size: 0.9em; background: rgba(15,23,42,0.7); border: 1.5px dashed #334155; border-radius: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px;';
+                const msg = document.createElement('span');
+                if (accountSearchLoading) {
+                    msg.textContent = '☁️ Searching cloud accounts across all devices...';
+                    empty.appendChild(msg);
+                } else if (accountSearchQuery) {
+                    msg.textContent = `No account matching "${accountSearchQuery}" found across any device yet.`;
+                    empty.appendChild(msg);
+                    const mkBtn = document.createElement('button');
+                    mkBtn.type = 'button';
+                    mkBtn.className = 'account-mini-btn';
+                    mkBtn.textContent = `✨ Make "${accountSearchQuery}"`;
+                    mkBtn.addEventListener('click', () => {
+                        switchAccountTab('create');
+                        const ci = document.getElementById('account-create-input');
+                        if (ci) { ci.value = accountSearchQuery; ci.focus(); }
+                    });
+                    empty.appendChild(mkBtn);
+                } else {
+                    msg.textContent = 'No accounts yet! Click "✨ Make Account" above to create your first cloud account.';
+                    empty.appendChild(msg);
+                }
                 listEl.appendChild(empty);
                 return;
             }
@@ -6312,7 +6382,8 @@
                 const textWrap = document.createElement('div');
                 const nameEl = document.createElement('div');
                 nameEl.className = 'account-card-name';
-                nameEl.textContent = acc.cloudSynced ? `${acc.name} ☁️` : acc.name;
+                const cloudBadgeText = acc.isCloud ? (acc.isLocal ? ' ☁️' : ' ☁️ Cloud') : '';
+                nameEl.textContent = `${acc.name}${cloudBadgeText}`;
                 const metaEl = document.createElement('div');
                 metaEl.className = 'account-card-meta';
                 metaEl.textContent = `💰 ${acc.coins} Coins • ⭐ ${acc.xp} XP • 🏆 Runner ${acc.runnerBest}m`;
@@ -6339,14 +6410,16 @@
                     actions.appendChild(switchBtn);
                 }
 
-                const delBtn = document.createElement('button');
-                delBtn.type = 'button';
-                delBtn.className = 'account-mini-btn danger';
-                delBtn.title = `Remove ${acc.name} from this device`;
-                delBtn.setAttribute('aria-label', `Remove ${acc.name} from this device`);
-                delBtn.textContent = '🗑️';
-                delBtn.addEventListener('click', () => deleteSavedAccount(acc.name));
-                actions.appendChild(delBtn);
+                if (acc.isLocal) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'account-mini-btn danger';
+                    delBtn.title = `Remove ${acc.name} from this device`;
+                    delBtn.setAttribute('aria-label', `Remove ${acc.name} from this device`);
+                    delBtn.textContent = '🗑️';
+                    delBtn.addEventListener('click', () => deleteSavedAccount(acc.name));
+                    actions.appendChild(delBtn);
+                }
 
                 card.appendChild(info);
                 card.appendChild(actions);
@@ -6379,12 +6452,13 @@
             if (shopModal) shopModal.classList.remove('open');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.add('open');
+            const signInput = document.getElementById('account-signin-input');
+            accountSearchQuery = signInput ? String(signInput.value || '').trim() : '';
             switchAccountTab(defaultTab || 'signin');
             if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
-                CubeAccounts.syncActiveNow().then(() => {
-                    const m = document.getElementById('account-modal');
-                    if (m && m.classList.contains('open')) renderAccountModal();
-                }).catch(() => {});
+                CubeAccounts.syncActiveNow().then(() => refreshCloudAccountSearch(true)).catch(() => refreshCloudAccountSearch(true));
+            } else {
+                refreshCloudAccountSearch(true);
             }
         }
 
@@ -6501,6 +6575,7 @@
                     return;
                 }
                 if (input) input.value = '';
+                accountSearchQuery = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
                 const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
@@ -6584,6 +6659,9 @@
                     setAccountMsg('account-signin-msg', res.error, 'error');
                     return;
                 }
+                const inp = document.getElementById('account-signin-input');
+                if (inp) inp.value = '';
+                accountSearchQuery = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
                 const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';
@@ -11523,27 +11601,50 @@
         }
 
         // ==========================================
-        // 13. GAME 11: FLAPPY CUBIE (SKY SCRAMBLE)
+        // 13. GAME 11: FLAPPY CUBIE (SKY SCRAMBLE — PRO FLOATY EDITION)
         // ==========================================
         const flappyCanvas = document.getElementById('canvas-flappy');
         const fCtx = flappyCanvas ? flappyCanvas.getContext('2d') : null;
         let flappyActive = false;
+        let flappyReady = false; // Hovering in place waiting for player's first tap!
         let flappyPaused = false;
         let flappyScore = 0;
         let flappyPipes = 0;
         let flappyBest = parseInt(localStorage.getItem('cube_flappy_best') || '0', 10);
         document.getElementById('flappy-best').textContent = flappyBest;
 
-        let flappyY = 180;
+        let flappyY = 185;
         let flappyVy = 0;
-        const flappyGravity = 0.38;
-        const flappyJump = -6.8;
+        const flappyGravity = 0.21;
+        const flappyJump = -5.5;
+        const flappyMaxFall = 4.1;
         let flappyObstacles = [];
+        let flappyCoins = [];
+        let flappyParticles = [];
+        let flappyPopups = [];
         let flappyAnimId = null;
         let flappyFrame = 0;
+        let flappyLastTs = 0;
+        let flappySpawnAccum = 0;
+        let flappyWingBoost = 0;
+        let flappyScrollX = 0;
         let flappySurviveBtnRect = null;
         let flappyShieldCharges = 0;
         let flappyInvulnTimer = 0;
+        let flappyGameOverAt = 0;
+        let flappyLastInputAt = 0;
+
+        const flappyStars = Array.from({ length: 34 }, (_, i) => ({
+            x: (i * 97) % 640,
+            y: 18 + ((i * 53) % 210),
+            r: (i % 3 === 0) ? 2 : 1.2,
+            twinkle: i * 0.7
+        }));
+        const flappyClouds = [
+            { x: 90, y: 74, w: 88, speed: 0.22 },
+            { x: 310, y: 54, w: 110, speed: 0.16 },
+            { x: 520, y: 92, w: 78, speed: 0.26 }
+        ];
 
         function drawFlappyCubieSprite(ctx, size, skin) {
             let bodyColor = '#00f0ff';
@@ -11577,37 +11678,103 @@
                 }
             }
 
-            // Cute cartoon eye
+            // Expressive cartoon eye
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(size * 0.22, -size * 0.08, size * 0.18, 0, Math.PI * 2);
+            ctx.arc(size * 0.22, -size * 0.08, size * 0.19, 0, Math.PI * 2);
             ctx.fill();
-            ctx.fillStyle = '#000000';
+            ctx.fillStyle = '#0f172a';
             ctx.beginPath();
-            ctx.arc(size * 0.28, -size * 0.08, size * 0.09, 0, Math.PI * 2);
+            ctx.arc(size * 0.28, -size * 0.08, size * 0.095, 0, Math.PI * 2);
             ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(size * 0.25, -size * 0.12, size * 0.035, 0, Math.PI * 2);
+            ctx.fill();
+        }
+
+        function spawnFlappySparkles(x, y, count, palette) {
+            const cols = palette || ['#38bdf8', '#fde047', '#ffffff', '#f472b6'];
+            for (let i = 0; i < count; i++) {
+                const ang = Math.PI * 0.65 + (Math.random() - 0.5) * 1.4;
+                const spd = 1.2 + Math.random() * 2.6;
+                flappyParticles.push({
+                    x: x,
+                    y: y,
+                    vx: Math.cos(ang) * spd - 0.8,
+                    vy: Math.sin(ang) * spd + (Math.random() - 0.5) * 1.4,
+                    life: 1.0,
+                    size: 2.5 + Math.random() * 3.5,
+                    color: cols[i % cols.length]
+                });
+            }
+        }
+
+        function addFlappyPopup(x, y, text, color) {
+            flappyPopups.push({ x: x, y: y, text: text, color: color || '#4ade80', life: 1.0 });
+        }
+
+        function spawnFlappyObstacle() {
+            if (!flappyCanvas) return;
+            const h = flappyCanvas.height;
+            // Generous starting gap (162px) gently tightening to 134px as score grows
+            const gap = Math.max(134, 162 - Math.min(28, flappyPipes * 1.4));
+            const minTop = 44;
+            const maxTop = Math.max(minTop + 20, h - 22 - gap - 50);
+            const topH = Math.floor(Math.random() * (maxTop - minTop)) + minTop;
+            const pipeX = flappyCanvas.width + 24;
+            flappyObstacles.push({
+                x: pipeX,
+                topH: topH,
+                bottomY: topH + gap,
+                bottomH: h - (topH + gap),
+                width: 58,
+                passed: false
+            });
+            // Spawn a gleaming bonus coin inside 65% of pillar gaps!
+            if (Math.random() < 0.65) {
+                flappyCoins.push({
+                    x: pipeX + 29,
+                    y: topH + gap / 2 + (Math.random() - 0.5) * 26,
+                    r: 11,
+                    collected: false,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
         }
 
         function startFlappyGame() {
             getAudioContext();
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             flappyActive = true;
+            flappyReady = true; // Hover peacefully until player touches screen / presses Space!
             flappyPaused = false;
             flappySurviveBtnRect = null;
             flappyScore = 0;
             flappyPipes = 0;
-            flappyY = 180;
+            flappyY = flappyCanvas ? Math.round(flappyCanvas.height * 0.43) : 180;
             flappyVy = 0;
             flappyObstacles = [];
+            flappyCoins = [];
+            flappyParticles = [];
+            flappyPopups = [];
             flappyFrame = 0;
+            flappyLastTs = 0;
+            flappySpawnAccum = 86; // First pillar rolls in smoothly shortly after first tap
+            flappyWingBoost = 0;
             flappyShieldCharges = upg.shield >= 4 ? 2 : (upg.shield >= 1 ? 1 : 0);
             flappyInvulnTimer = 0;
+
             const scoreEl = document.getElementById('flappy-score');
             if (scoreEl) scoreEl.textContent = '0';
             const pipesEl = document.getElementById('flappy-pipes');
             if (pipesEl) pipesEl.textContent = '0';
             const statusEl = document.getElementById('flappy-status');
-            if (statusEl) statusEl.textContent = flappyShieldCharges > 0 ? `🛡️ ${flappyShieldCharges} Bubble Shield active! Flap through the Scramble Pillars!` : '🪂 Flap through the Scramble Pillars!';
+            if (statusEl) {
+                statusEl.textContent = flappyShieldCharges > 0
+                    ? `🪂 GET READY! (${flappyShieldCharges} Shield ready) — Tap the screen to start flying!`
+                    : '🪂 GET READY! Tap the screen, press Space, or tap any Joy-Con button to start flying!';
+            }
             const startBtn = document.getElementById('btn-flappy-start');
             if (startBtn) startBtn.innerHTML = '<span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>';
 
@@ -11620,7 +11787,7 @@
                 pauseBtn.innerHTML = '⏸️ Pause';
             }
             if (flappyAnimId) cancelAnimationFrame(flappyAnimId);
-            flappyLoop();
+            flappyAnimId = requestAnimationFrame(flappyLoop);
         }
 
         function togglePauseFlappy() {
@@ -11647,6 +11814,7 @@
                 }
             } else {
                 playSfx('resume');
+                flappyLastTs = 0;
                 if (btn) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
@@ -11656,77 +11824,173 @@
         }
 
         function flapCubie() {
+            const now = performance.now();
+            // Dedupe touch + synthetic click double-fires within 45ms without blocking rapid human taps!
+            if (now - flappyLastInputAt < 45) return;
+            flappyLastInputAt = now;
+
             if (!flappyActive) {
+                if (now - flappyGameOverAt < 320) return;
                 startFlappyGame();
                 return;
             }
             if (flappyPaused) return;
+
+            getAudioContext();
+            if (flappyReady) {
+                flappyReady = false;
+                flappyLastTs = 0;
+                const statusEl = document.getElementById('flappy-status');
+                if (statusEl) {
+                    statusEl.textContent = flappyShieldCharges > 0
+                        ? `🛡️ ${flappyShieldCharges} Bubble Shield active! Fly through the Scramble Pillars & grab 🪙 coins!`
+                        : '🪂 Flying! Tap steadily to glide through the Scramble Pillars & grab 🪙 coins!';
+                }
+            }
+
             flappyVy = flappyJump;
+            flappyWingBoost = 1.0;
+            spawnFlappySparkles(112, flappyY + 18, 7);
             playSfx('flap');
         }
 
-        function flappyLoop() {
+        function flappyLoop(ts) {
             if (!flappyActive || flappyPaused) return;
-            flappyFrame++;
+            const now = typeof ts === 'number' ? ts : performance.now();
+            const dt = flappyLastTs ? Math.min(2.0, Math.max(0.2, (now - flappyLastTs) / 16.6667)) : 1.0;
+            flappyLastTs = now;
+            flappyFrame += dt;
+            flappyWingBoost = Math.max(0, flappyWingBoost - 0.08 * dt);
 
-            // Physics
-            flappyVy += flappyGravity;
-            flappyY += flappyVy;
-
-            // Spawn obstacles
-            if (flappyFrame % 110 === 0) {
-                const gap = 130;
-                const topH = Math.floor(Math.random() * (flappyCanvas.height - gap - 90)) + 40;
-                flappyObstacles.push({
-                    x: flappyCanvas.width,
-                    topH: topH,
-                    bottomY: topH + gap,
-                    bottomH: flappyCanvas.height - (topH + gap),
-                    width: 58,
-                    passed: false
-                });
+            // Drift clouds gently even in Ready hover state
+            for (let c of flappyClouds) {
+                c.x -= c.speed * dt;
+                if (c.x + c.w < -20) c.x = (flappyCanvas ? flappyCanvas.width : 640) + 40;
             }
+
+            // READY / HOVER STATE: Cubie hovers peacefully without falling until player taps!
+            if (flappyReady) {
+                const baseY = flappyCanvas ? flappyCanvas.height * 0.43 : 180;
+                flappyY = baseY + Math.sin(flappyFrame * 0.09) * 9;
+                flappyVy = Math.cos(flappyFrame * 0.09) * 0.45;
+                drawFlappy();
+                flappyAnimId = requestAnimationFrame(flappyLoop);
+                return;
+            }
+
+            // Smooth progressive scroll speed (gentle 2.25 -> 3.05)
+            const scrollSpeed = Math.min(3.05, 2.25 + flappyPipes * 0.035);
+            flappyScrollX = (flappyScrollX + scrollSpeed * dt) % 36;
+
+            // Floaty, controlled physics (gentle gravity + air-glide cap so Cubie NEVER drops like a rock!)
+            flappyVy += flappyGravity * dt;
+            if (flappyVy > 2.8) {
+                flappyVy -= (flappyVy - 2.8) * 0.08 * dt;
+            }
+            if (flappyVy > flappyMaxFall) flappyVy = flappyMaxFall;
+            flappyY += flappyVy * dt;
+
+            // Soft ceiling cushion (nudge gently back down instead of unfair instant ceiling death!)
+            if (flappyY < 4) {
+                flappyY = 4;
+                if (flappyVy < 0) flappyVy = 0.85;
+            }
+
+            // Spawn obstacles on smooth 60Hz-normalized accumulator
+            flappySpawnAccum += dt;
+            const spawnInterval = Math.max(96, 122 - Math.min(22, flappyPipes * 0.9));
+            if (flappySpawnAccum >= spawnInterval) {
+                flappySpawnAccum = 0;
+                spawnFlappyObstacle();
+            }
+
+            const cubieSize = 30;
+            const cubieX = 115;
+            const hitPad = 4; // Forgiving inner hitbox!
 
             // Update obstacles
             for (let i = flappyObstacles.length - 1; i >= 0; i--) {
                 const p = flappyObstacles[i];
-                p.x -= 2.6;
+                p.x -= scrollSpeed * dt;
 
                 // Pass score
-                if (!p.passed && p.x + p.width < 90) {
+                if (!p.passed && p.x + p.width < cubieX) {
                     p.passed = true;
                     flappyPipes++;
                     flappyScore += 10;
                     playSfx('score');
                     addArcadeCoins(2, 'Flappy Pillar!');
+                    addFlappyPopup(cubieX + 18, Math.max(36, flappyY - 12), '+10', '#4ade80');
                     document.getElementById('flappy-score').textContent = flappyScore;
                     document.getElementById('flappy-pipes').textContent = flappyPipes;
                     if (flappyScore > flappyBest) {
                         flappyBest = flappyScore;
                         localStorage.setItem('cube_flappy_best', flappyBest);
-                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                         document.getElementById('flappy-best').textContent = flappyBest;
                     }
                 }
 
-                if (p.x + p.width < -10) {
+                if (p.x + p.width < -20) {
                     flappyObstacles.splice(i, 1);
                 }
             }
 
-            // Collision check
-            const cubieSize = 28;
-            const cubieX = 90;
-            if (flappyInvulnTimer > 0) flappyInvulnTimer--;
+            // Update collectible golden bonus coins!
+            for (let i = flappyCoins.length - 1; i >= 0; i--) {
+                const cn = flappyCoins[i];
+                cn.x -= scrollSpeed * dt;
+                cn.phase += 0.1 * dt;
+                if (!cn.collected) {
+                    const dx = (cubieX + cubieSize / 2) - cn.x;
+                    const dy = (flappyY + cubieSize / 2) - cn.y;
+                    if (dx * dx + dy * dy <= (cubieSize * 0.55 + cn.r) ** 2) {
+                        cn.collected = true;
+                        flappyScore += 5;
+                        addArcadeCoins(5, 'Flappy Sky Coin!');
+                        playSfx('coin');
+                        spawnFlappySparkles(cn.x, cn.y, 10, ['#fde047', '#f59e0b', '#ffffff']);
+                        addFlappyPopup(cn.x, cn.y - 10, '+5 💰', '#fde047');
+                        document.getElementById('flappy-score').textContent = flappyScore;
+                        if (flappyScore > flappyBest) {
+                            flappyBest = flappyScore;
+                            localStorage.setItem('cube_flappy_best', flappyBest);
+                            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                            document.getElementById('flappy-best').textContent = flappyBest;
+                        }
+                    }
+                }
+                if (cn.collected || cn.x < -30) {
+                    flappyCoins.splice(i, 1);
+                }
+            }
 
-            // Ground/ceiling
-            if (flappyY <= 0 || flappyY + cubieSize >= flappyCanvas.height - 15) {
+            // Update wing sparkles & popups
+            for (let i = flappyParticles.length - 1; i >= 0; i--) {
+                const pt = flappyParticles[i];
+                pt.x += pt.vx * dt;
+                pt.y += pt.vy * dt;
+                pt.life -= 0.036 * dt;
+                if (pt.life <= 0) flappyParticles.splice(i, 1);
+            }
+            for (let i = flappyPopups.length - 1; i >= 0; i--) {
+                const pop = flappyPopups[i];
+                pop.y -= 0.9 * dt;
+                pop.life -= 0.025 * dt;
+                if (pop.life <= 0) flappyPopups.splice(i, 1);
+            }
+
+            if (flappyInvulnTimer > 0) flappyInvulnTimer = Math.max(0, flappyInvulnTimer - dt);
+
+            // Ground collision (with shield save!)
+            if (flappyY + cubieSize - hitPad >= flappyCanvas.height - 20) {
                 if (flappyShieldCharges > 0 && flappyInvulnTimer <= 0) {
                     flappyShieldCharges--;
-                    flappyInvulnTimer = 50;
-                    flappyY = flappyCanvas.height / 2;
-                    flappyVy = -5;
+                    flappyInvulnTimer = 65;
+                    flappyY = flappyCanvas.height * 0.48;
+                    flappyVy = -4.8;
                     playSfx('revive');
+                    spawnFlappySparkles(cubieX + 15, flappyY + 15, 14, ['#00f0ff', '#fde047', '#ffffff']);
                     showToast(`🛡️ Flappy Shield Blocked Crash! (${flappyShieldCharges} left)`, '🛡️');
                 } else {
                     gameOverFlappy();
@@ -11734,15 +11998,21 @@
                 }
             }
 
+            // Pillar collision check (with forgiving inner hitbox)
             if (flappyInvulnTimer <= 0) {
+                const bx1 = cubieX + hitPad;
+                const bx2 = cubieX + cubieSize - hitPad;
+                const by1 = flappyY + hitPad;
+                const by2 = flappyY + cubieSize - hitPad;
                 for (let p of flappyObstacles) {
-                    if (cubieX + cubieSize > p.x && cubieX < p.x + p.width) {
-                        if (flappyY < p.topH || flappyY + cubieSize > p.bottomY) {
+                    if (bx2 > p.x && bx1 < p.x + p.width) {
+                        if (by1 < p.topH || by2 > p.bottomY) {
                             if (flappyShieldCharges > 0) {
                                 flappyShieldCharges--;
-                                flappyInvulnTimer = 55;
-                                flappyVy = -5.5;
+                                flappyInvulnTimer = 65;
+                                flappyVy = -4.6;
                                 playSfx('revive');
+                                spawnFlappySparkles(cubieX + 15, flappyY + 15, 14, ['#00f0ff', '#fde047', '#ffffff']);
                                 showToast(`🛡️ Flappy Shield Smashed Pillar! (${flappyShieldCharges} left)`, '🛡️');
                                 break;
                             } else {
@@ -11754,9 +12024,58 @@
                 }
             }
 
-            // Draw
             drawFlappy();
             flappyAnimId = requestAnimationFrame(flappyLoop);
+        }
+
+        function drawFlappyBackdrop(w, h) {
+            // Rich twilight synthwave sky
+            const skyGrad = fCtx.createLinearGradient(0, 0, 0, h - 20);
+            skyGrad.addColorStop(0, '#020617');
+            skyGrad.addColorStop(0.55, '#0f172a');
+            skyGrad.addColorStop(1, '#1e1b4b');
+            fCtx.fillStyle = skyGrad;
+            fCtx.fillRect(0, 0, w, h);
+
+            // Twinkling parallax stars
+            for (let s of flappyStars) {
+                const alpha = 0.35 + 0.55 * Math.abs(Math.sin(flappyFrame * 0.04 + s.twinkle));
+                fCtx.fillStyle = `rgba(224, 242, 254, ${alpha.toFixed(2)})`;
+                fCtx.beginPath();
+                fCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                fCtx.fill();
+            }
+
+            // Soft glowing neon clouds
+            for (let c of flappyClouds) {
+                fCtx.fillStyle = 'rgba(56, 189, 248, 0.10)';
+                fCtx.beginPath();
+                fCtx.ellipse(c.x, c.y, c.w * 0.5, 16, 0, 0, Math.PI * 2);
+                fCtx.ellipse(c.x - c.w * 0.22, c.y + 4, c.w * 0.3, 12, 0, 0, Math.PI * 2);
+                fCtx.ellipse(c.x + c.w * 0.24, c.y + 4, c.w * 0.32, 13, 0, 0, Math.PI * 2);
+                fCtx.fill();
+            }
+
+            // Distant retro skyline silhouette
+            fCtx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+            for (let bx = 0; bx < w; bx += 46) {
+                const bh = 26 + ((bx * 17) % 44);
+                fCtx.fillRect(bx, h - 20 - bh, 38, bh);
+            }
+
+            // Scrolling neon floor strip
+            fCtx.fillStyle = '#0f172a';
+            fCtx.fillRect(0, h - 20, w, 20);
+            fCtx.fillStyle = '#22c55e';
+            fCtx.fillRect(0, h - 20, w, 3);
+            fCtx.strokeStyle = 'rgba(34, 197, 94, 0.38)';
+            fCtx.lineWidth = 2;
+            for (let gx = -flappyScrollX; gx < w + 36; gx += 36) {
+                fCtx.beginPath();
+                fCtx.moveTo(gx, h - 17);
+                fCtx.lineTo(gx - 12, h);
+                fCtx.stroke();
+            }
         }
 
         function drawFlappy() {
@@ -11764,16 +12083,9 @@
             const w = flappyCanvas.width;
             const h = flappyCanvas.height;
 
-            fCtx.fillStyle = '#020617';
-            fCtx.fillRect(0, 0, w, h);
+            drawFlappyBackdrop(w, h);
 
-            // Ground strip
-            fCtx.fillStyle = '#1e293b';
-            fCtx.fillRect(0, h - 15, w, 15);
-            fCtx.fillStyle = '#22c55e';
-            fCtx.fillRect(0, h - 15, w, 3);
-
-            // Draw Rubik pillar obstacles
+            // Draw glossy Rubik's Cube pillar obstacles with metallic caps
             const rColors = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#ffffff'];
             flappyObstacles.forEach((p, pIdx) => {
                 // Top pillar
@@ -11783,12 +12095,17 @@
                 fCtx.lineWidth = 2;
                 fCtx.strokeRect(p.x, 0, p.width, p.topH);
 
-                // Blocks inside top pillar
                 const blockSize = 24;
-                for (let y = 0; y < p.topH - 4; y += blockSize) {
-                    fCtx.fillStyle = rColors[(pIdx + Math.floor(y / blockSize)) % rColors.length];
-                    fCtx.fillRect(p.x + 4, y + 2, p.width - 8, blockSize - 4);
+                for (let y = 0; y < p.topH - 12; y += blockSize) {
+                    const col = rColors[(pIdx + Math.floor(y / blockSize)) % rColors.length];
+                    fCtx.fillStyle = col;
+                    fCtx.fillRect(p.x + 5, y + 3, p.width - 10, Math.min(blockSize - 5, p.topH - 12 - y));
                 }
+                // Metallic top lip cap
+                fCtx.fillStyle = '#1e293b';
+                fCtx.fillRect(p.x - 4, p.topH - 12, p.width + 8, 12);
+                fCtx.strokeStyle = '#7dd3fc';
+                fCtx.strokeRect(p.x - 4, p.topH - 12, p.width + 8, 12);
 
                 // Bottom pillar
                 fCtx.fillStyle = '#0f172a';
@@ -11796,43 +12113,120 @@
                 fCtx.strokeStyle = '#38bdf8';
                 fCtx.strokeRect(p.x, p.bottomY, p.width, p.bottomH);
 
-                // Blocks inside bottom pillar
-                for (let y = p.bottomY; y < h - 15; y += blockSize) {
-                    fCtx.fillStyle = rColors[(pIdx + Math.floor(y / blockSize)) % rColors.length];
-                    fCtx.fillRect(p.x + 4, y + 2, p.width - 8, blockSize - 4);
+                for (let y = p.bottomY + 12; y < h - 22; y += blockSize) {
+                    const col = rColors[(pIdx + Math.floor(y / blockSize)) % rColors.length];
+                    fCtx.fillStyle = col;
+                    fCtx.fillRect(p.x + 5, y + 2, p.width - 10, Math.min(blockSize - 5, h - 22 - y));
                 }
+                // Metallic bottom lip cap
+                fCtx.fillStyle = '#1e293b';
+                fCtx.fillRect(p.x - 4, p.bottomY, p.width + 8, 12);
+                fCtx.strokeStyle = '#7dd3fc';
+                fCtx.strokeRect(p.x - 4, p.bottomY, p.width + 8, 12);
             });
 
-            // Draw Cubie
-            const cubieX = 90;
-            const cubieSize = 28;
+            // Draw spinning golden bonus coins!
+            for (let cn of flappyCoins) {
+                const bobY = cn.y + Math.sin(cn.phase) * 4;
+                const rx = Math.max(4, Math.abs(Math.cos(cn.phase)) * cn.r);
+                fCtx.save();
+                fCtx.fillStyle = '#fbbf24';
+                fCtx.strokeStyle = '#fef08a';
+                fCtx.lineWidth = 2;
+                fCtx.beginPath();
+                fCtx.ellipse(cn.x, bobY, rx, cn.r, 0, 0, Math.PI * 2);
+                fCtx.fill();
+                fCtx.stroke();
+                fCtx.restore();
+            }
 
+            // Draw wing sparkle particles
+            for (let pt of flappyParticles) {
+                fCtx.save();
+                fCtx.globalAlpha = Math.max(0, pt.life);
+                fCtx.fillStyle = pt.color;
+                fCtx.beginPath();
+                fCtx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                fCtx.fill();
+                fCtx.restore();
+            }
+
+            // Draw Cubie
+            const cubieX = 115;
+            const cubieSize = 30;
             fCtx.save();
             fCtx.translate(cubieX + cubieSize / 2, flappyY + cubieSize / 2);
-            const rot = Math.min(Math.PI / 4, Math.max(-Math.PI / 4, flappyVy * 0.08));
+            const rot = flappyReady
+                ? Math.sin(flappyFrame * 0.09) * 0.1
+                : Math.min(0.45, Math.max(-0.42, flappyVy * 0.08));
             fCtx.rotate(rot);
 
-            // Wings
-            const wingY = Math.sin(flappyFrame * 0.3) * 6;
-            fCtx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            // Animated flapping wings!
+            const wingAngle = -0.35 - flappyWingBoost * 0.85 + Math.sin(flappyFrame * 0.28) * 0.25;
+            fCtx.save();
+            fCtx.translate(-12, 1);
+            fCtx.rotate(wingAngle);
+            fCtx.fillStyle = 'rgba(224, 242, 254, 0.92)';
+            fCtx.strokeStyle = '#38bdf8';
+            fCtx.lineWidth = 1.5;
             fCtx.beginPath();
-            fCtx.ellipse(-14, wingY, 12, 6, -0.4, 0, Math.PI * 2);
+            fCtx.ellipse(-5, 0, 14, 7, 0, 0, Math.PI * 2);
             fCtx.fill();
+            fCtx.stroke();
+            fCtx.restore();
 
             const activeFlappySkin = (typeof getArcadeUpgrades === 'function') ? (getArcadeUpgrades().cubeSkin || 'default') : 'default';
             drawFlappyCubieSprite(fCtx, cubieSize, activeFlappySkin);
 
             if (flappyShieldCharges > 0 || flappyInvulnTimer > 0) {
-                fCtx.strokeStyle = (flappyInvulnTimer > 0 && flappyFrame % 4 < 2) ? '#fde047' : '#00f0ff';
+                fCtx.strokeStyle = (flappyInvulnTimer > 0 && Math.floor(flappyFrame) % 6 < 3) ? '#fde047' : '#00f0ff';
                 fCtx.lineWidth = 2.5;
                 fCtx.fillStyle = 'rgba(0, 240, 255, 0.16)';
                 fCtx.beginPath();
-                fCtx.arc(0, 0, cubieSize * 0.85, 0, Math.PI * 2);
+                fCtx.arc(0, 0, cubieSize * 0.86, 0, Math.PI * 2);
                 fCtx.fill();
                 fCtx.stroke();
             }
-
             fCtx.restore();
+
+            // Draw floating score/coin popups
+            for (let pop of flappyPopups) {
+                fCtx.save();
+                fCtx.globalAlpha = Math.max(0, pop.life);
+                fCtx.font = 'bold 17px "DynaPuff", cursive';
+                fCtx.fillStyle = pop.color;
+                fCtx.textAlign = 'center';
+                fCtx.fillText(pop.text, pop.x, pop.y);
+                fCtx.restore();
+            }
+
+            // READY / HOVER OVERLAY (Cubie floats calmly until player taps screen!)
+            if (flappyReady) {
+                const pulse = 0.88 + 0.12 * Math.sin(flappyFrame * 0.14);
+                fCtx.save();
+                fCtx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                fCtx.strokeStyle = '#38bdf8';
+                fCtx.lineWidth = 2.5;
+                const bx = w / 2 - 195, by = h * 0.62, bw = 390, bh = 86;
+                if (fCtx.roundRect) {
+                    fCtx.beginPath();
+                    fCtx.roundRect(bx, by, bw, bh, 18);
+                    fCtx.fill();
+                    fCtx.stroke();
+                } else {
+                    fCtx.fillRect(bx, by, bw, bh);
+                    fCtx.strokeRect(bx, by, bw, bh);
+                }
+                fCtx.textAlign = 'center';
+                fCtx.font = 'bold 22px "DynaPuff", cursive';
+                fCtx.fillStyle = '#fde047';
+                fCtx.fillText('🪂 GET READY!', w / 2, by + 34);
+                fCtx.globalAlpha = pulse;
+                fCtx.font = 'bold 15px "Outfit", sans-serif';
+                fCtx.fillStyle = '#7dd3fc';
+                fCtx.fillText('👆 TAP SCREEN OR PRESS SPACE TO FLY!', w / 2, by + 64);
+                fCtx.restore();
+            }
         }
 
         function renderFlappyIdle() {
@@ -11840,53 +12234,39 @@
             const w = flappyCanvas.width;
             const h = flappyCanvas.height;
 
-            // Sky gradient
-            const skyGrad = fCtx.createLinearGradient(0, 0, 0, h - 15);
-            skyGrad.addColorStop(0, '#020617');
-            skyGrad.addColorStop(0.6, '#0f172a');
-            skyGrad.addColorStop(1, '#1e1b4b');
-            fCtx.fillStyle = skyGrad;
-            fCtx.fillRect(0, 0, w, h);
-
-            // Ground strip
-            fCtx.fillStyle = '#1e293b';
-            fCtx.fillRect(0, h - 15, w, 15);
-            fCtx.fillStyle = '#22c55e';
-            fCtx.fillRect(0, h - 15, w, 3);
+            drawFlappyBackdrop(w, h);
 
             // Floating preview cubie in center
             const cubieX = w / 2 - 20;
-            const cubieY = h / 2 - 35;
+            const cubieY = h / 2 - 42;
             const cubieSize = 38;
 
             fCtx.save();
             fCtx.translate(cubieX + cubieSize / 2, cubieY + cubieSize / 2);
-
-            // Wings
-            fCtx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+            fCtx.fillStyle = 'rgba(224, 242, 254, 0.9)';
             fCtx.beginPath();
             fCtx.ellipse(-18, 0, 16, 8, -0.3, 0, Math.PI * 2);
             fCtx.fill();
 
             const activeIdleSkin = (typeof getArcadeUpgrades === 'function') ? (getArcadeUpgrades().cubeSkin || 'default') : 'default';
             drawFlappyCubieSprite(fCtx, cubieSize, activeIdleSkin);
-
             fCtx.restore();
 
-            // Overlay text
             fCtx.font = '26px "DynaPuff", cursive';
-            fCtx.fillStyle = '#f59e0b';
+            fCtx.fillStyle = '#fde047';
             fCtx.textAlign = 'center';
-            fCtx.fillText('🪂 READY TO FLAP!', w / 2, h / 2 + 48);
+            fCtx.fillText('🪂 FLAPPY CUBIE', w / 2, h / 2 + 44);
 
             fCtx.font = 'bold 15px "Outfit", sans-serif';
             fCtx.fillStyle = '#38bdf8';
-            fCtx.fillText('Tap screen, click "▶ Start", or press Spacebar to flap!', w / 2, h / 2 + 78);
+            fCtx.fillText('Press ▶ START, then tap the screen when ready to fly!', w / 2, h / 2 + 74);
         }
 
         function gameOverFlappy() {
             flappyActive = false;
+            flappyReady = false;
             flappyPaused = false;
+            flappyGameOverAt = performance.now();
             playSfx('crash');
             
             if (flappyScore > flappyBest) {
@@ -11939,7 +12319,6 @@
                 fCtx.fillStyle = '#cbd5e1';
                 fCtx.fillText(`Score: ${flappyScore}  |  Pillars Passed: ${flappyPipes}  |  Record: ${flappyBest}`, flappyCanvas.width / 2, flappyCanvas.height / 2 - 42);
 
-                // Draw on-canvas Survive button
                 const sBtnW = Math.min(420, flappyCanvas.width - 40);
                 const sBtnH = 54;
                 const sBtnX = (flappyCanvas.width - sBtnW) / 2;
@@ -11969,7 +12348,7 @@
                     fCtx.fillStyle = '#ffffff';
                     fCtx.textAlign = 'center';
                     fCtx.textBaseline = 'middle';
-                    fCtx.fillText('🛡️ CLICK HERE TO SURVIVE! (100 💰)', flappyCanvas.width / 2, sBtnY + sBtnH / 2);
+                    fCtx.fillText('🛡️ TAP HERE TO SURVIVE! (100 💰)', flappyCanvas.width / 2, sBtnY + sBtnH / 2);
 
                     fCtx.textBaseline = 'alphabetic';
                     fCtx.font = '13px "Outfit", sans-serif';
@@ -11998,14 +12377,14 @@
                     fCtx.textBaseline = 'alphabetic';
                     fCtx.font = '13px "Outfit", sans-serif';
                     fCtx.fillStyle = '#fb7185';
-                    fCtx.fillText(`Earn coins in Cube Runner by blasting monsters with lasers!`, flappyCanvas.width / 2, sBtnY + sBtnH + 24);
+                    fCtx.fillText(`Earn coins in Cube Runner or by collecting Flappy sky coins!`, flappyCanvas.width / 2, sBtnY + sBtnH + 24);
                 }
                 fCtx.restore();
 
                 fCtx.font = 'bold 15px "DynaPuff", cursive';
                 fCtx.fillStyle = '#00f0ff';
                 fCtx.textAlign = 'center';
-                fCtx.fillText('👆 Tap screen or click "▶ Play Again" on top to restart!', flappyCanvas.width / 2, flappyCanvas.height / 2 + 105);
+                fCtx.fillText('👆 Tap screen or click "▶ START" on Switch to play again!', flappyCanvas.width / 2, flappyCanvas.height / 2 + 105);
             }
         }
 
@@ -12014,36 +12393,42 @@
             const coins = getArcadeCoins();
             if (coins < 100) {
                 playSfx('bonk');
-                alert(`⚠️ You need 100 coins to survive!\nYou currently have ${coins} 💰.\nEarn coins across any arcade game to earn enough coins!`);
+                showToast(`Need 100 💰 to survive! You have ${coins} 💰.`, '🛡️');
                 return;
             }
             spendArcadeCoins(100);
 
             flappyActive = true;
+            flappyReady = true; // Hover safely after revive until player taps!
             flappyPaused = false;
             flappySurviveBtnRect = null;
-            flappyY = flappyCanvas.height / 2;
-            flappyVy = -4.5;
-            // Clear obstacles within immediate proximity
-            flappyObstacles = flappyObstacles.filter(p => p.x > 90 + 170 || p.x + p.width < 90 - 40);
+            flappyY = Math.round(flappyCanvas.height * 0.43);
+            flappyVy = 0;
+            flappyInvulnTimer = 85;
+            flappyLastTs = 0;
+            // Clear nearby obstacles so revive is 100% fair
+            flappyObstacles = flappyObstacles.filter(p => p.x > 115 + 210 || p.x + p.width < 115 - 50);
 
             const surviveBtn = document.getElementById('btn-flappy-survive') || document.getElementById('btn-flappy-revive');
             if (surviveBtn) surviveBtn.style.display = 'none';
 
             const statusEl = document.getElementById('flappy-status');
-            if (statusEl) statusEl.innerHTML = `🛡️ <strong>SURVIVED!</strong> 100 💰 used. Keep flapping!`;
+            if (statusEl) statusEl.innerHTML = `🛡️ <strong>SURVIVED!</strong> 100 💰 used — Tap the screen when ready to keep flying!`;
             const startBtn = document.getElementById('btn-flappy-start');
             if (startBtn) startBtn.innerHTML = '<span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>';
 
             playSfx('revive');
             if (flappyAnimId) cancelAnimationFrame(flappyAnimId);
-            flappyLoop();
+            flappyAnimId = requestAnimationFrame(flappyLoop);
         }
         const reviveFlappyWithCoins = surviveFlappyWithCoins;
 
+        // Instant zero-latency pointerdown controls on canvas AND all Flappy Joy-Con buttons!
         if (flappyCanvas) {
-            flappyCanvas.addEventListener('click', (e) => {
+            flappyCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
                 if (!flappyActive) {
+                    if (performance.now() - flappyGameOverAt < 320) return;
                     if (flappySurviveBtnRect) {
                         const rect = flappyCanvas.getBoundingClientRect();
                         const scaleX = flappyCanvas.width / rect.width;
@@ -12060,8 +12445,16 @@
                     return;
                 }
                 flapCubie();
-            });
+            }, { passive: false });
         }
+
+        // Bind instant pointerdown on Flappy Joy-Con buttons so tapping them never lags or drops!
+        document.querySelectorAll('#panel-flappy .dpad-btn-round, #panel-flappy .abxy-btn, #panel-flappy .switch-square-btn, #panel-flappy .switch-stick-cap').forEach(ctrl => {
+            ctrl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                flapCubie();
+            }, { passive: false });
+        });
 
         // ==========================================
         // 14. GAME 12: SCRAMBLE MATCH PAIRS
@@ -12393,7 +12786,12 @@
                 }
             }
 
-            // Spacebar Action for Runner Start, Reflex, Stacker, and Flappy
+            // Spacebar / Up / W Action for Runner Start, Reflex, Stacker, and Flappy
+            if (activePanel.id === 'panel-flappy' && (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W')) {
+                e.preventDefault();
+                if (!e.repeat) flapCubie();
+                return;
+            }
             if (e.code === 'Space') {
                 if (activePanel.id === 'panel-runner' && !runnerActive) {
                     e.preventDefault();
@@ -12406,10 +12804,6 @@
                 } else if (activePanel.id === 'panel-stacker') {
                     e.preventDefault();
                     stackLayer();
-                    return;
-                } else if (activePanel.id === 'panel-flappy') {
-                    e.preventDefault();
-                    flapCubie();
                     return;
                 }
             }
@@ -12461,11 +12855,11 @@
             e.preventDefault();
         }, { passive: false });
 
-        // Prevent double-tap zoom on touchscreens and trackpads
+        // Prevent double-tap zoom on touchscreens and trackpads (never swallow canvas or Flappy rapid taps!)
         let lastTouchEndTime = 0;
         document.addEventListener('touchend', (e) => {
             const target = e.target;
-            if (target && target.closest && target.closest('input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
+            if (target && target.closest && target.closest('canvas, #panel-flappy, input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
             const now = Date.now();
             if (now - lastTouchEndTime <= 300) {
                 e.preventDefault();

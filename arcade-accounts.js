@@ -54,6 +54,9 @@
 
     let cloudState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline'
     let lastCloudSyncAt = 0;
+    let cloudDirectoryCache = [];
+    let cloudDirectoryFetchedAt = 0;
+    const CLOUD_DIRECTORY_TTL_MS = 15000;
 
     // ----------------------------------------------------------
     // Safe Storage Helpers (with in-memory fallback if storage is blocked)
@@ -427,11 +430,18 @@
             }
             cloudState = 'synced';
             lastCloudSyncAt = Date.now();
-            // Mark local cache as cloudSynced
+            // Mark local cache as cloudSynced & keep cloud directory cache fresh
             const map = readAccountsMap();
             if (map[account.id]) {
                 map[account.id].cloudSynced = true;
                 writeAccountsMap(map);
+            }
+            const syncedCopy = Object.assign({}, account, { cloudSynced: true });
+            const idx = cloudDirectoryCache.findIndex(function (item) { return item && item.id === account.id; });
+            if (idx >= 0) {
+                cloudDirectoryCache[idx] = syncedCopy;
+            } else {
+                cloudDirectoryCache.push(syncedCopy);
             }
             return { ok: true };
         } catch (err) {
@@ -964,33 +974,190 @@
         return res;
     }
 
-    function listAccounts() {
+    function getCloudCollectionUrl(pageToken) {
+        const projectId = getFirebaseProjectId();
+        let url = 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(projectId) +
+            '/databases/(default)/documents/' +
+            CLOUD_COLLECTION + '?pageSize=100';
+        if (pageToken) {
+            url += '&pageToken=' + encodeURIComponent(pageToken);
+        }
+        return url;
+    }
+
+    function toAccountSummary(acc, isActive, isLocal, liveSnap) {
+        const d = (isActive && liveSnap) ? liveSnap : (acc.data || {});
+        return {
+            id: acc.id,
+            name: acc.name || acc.id,
+            avatar: acc.avatar || '😎',
+            avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
+            isActive: !!isActive,
+            isLocal: !!isLocal,
+            isCloud: !!acc.cloudSynced,
+            cloudSynced: !!acc.cloudSynced,
+            lastPlayedAt: Number(acc.lastPlayedAt || acc.createdAt || 0) || 0,
+            coins: parseInt(d.cube_arcade_coins || '100', 10) || 0,
+            xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
+            runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
+            vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
+        };
+    }
+
+    async function listCloudAccounts(options) {
+        const opts = options || {};
+        if (!isCloudSupported()) {
+            return { ok: false, offline: true, accounts: cloudDirectoryCache.slice() };
+        }
+        const now = Date.now();
+        if (!opts.force && cloudDirectoryFetchedAt > 0 && (now - cloudDirectoryFetchedAt) < CLOUD_DIRECTORY_TTL_MS) {
+            return { ok: true, offline: false, cached: true, accounts: cloudDirectoryCache.slice() };
+        }
+        try {
+            const collected = [];
+            let pageToken = '';
+            for (let page = 0; page < 3; page++) {
+                const reqInit = { method: 'GET', cache: 'no-store' };
+                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                if (sig) reqInit.signal = sig;
+                const res = await fetch(getCloudCollectionUrl(pageToken), reqInit);
+                if (!res.ok) {
+                    cloudState = 'offline';
+                    return { ok: false, offline: true, accounts: cloudDirectoryCache.slice(), status: res.status };
+                }
+                const payload = await res.json();
+                const docs = Array.isArray(payload.documents) ? payload.documents : [];
+                for (let i = 0; i < docs.length; i++) {
+                    const parsed = parseAccountFromFirestore(docs[i], '');
+                    if (parsed) {
+                        collected.push(parsed);
+                    }
+                }
+                if (!payload.nextPageToken) break;
+                pageToken = payload.nextPageToken;
+            }
+            cloudDirectoryCache = collected;
+            cloudDirectoryFetchedAt = Date.now();
+            cloudState = 'synced';
+            lastCloudSyncAt = cloudDirectoryFetchedAt;
+            return { ok: true, offline: false, accounts: collected.slice() };
+        } catch (err) {
+            cloudState = 'offline';
+            return { ok: false, offline: true, accounts: cloudDirectoryCache.slice() };
+        }
+    }
+
+    function mergeAndFilterAccounts(rawQuery, cloudAccounts) {
+        const cleanQuery = normalizeDisplayName(rawQuery);
+        const q = cleanQuery.toLowerCase();
         const activeKey = getActiveAccountKey();
         const liveSnap = snapshotCurrentStorage();
-        const map = readAccountsMap();
-        const items = Object.keys(map).map(function (k) {
-            const acc = map[k];
-            const d = (k === activeKey) ? liveSnap : (acc.data || {});
-            return {
-                id: acc.id || k,
-                name: acc.name || k,
-                avatar: acc.avatar || '😎',
-                avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
-                isActive: k === activeKey,
-                cloudSynced: !!acc.cloudSynced,
-                lastPlayedAt: acc.lastPlayedAt || acc.createdAt || 0,
-                coins: parseInt(d.cube_arcade_coins || '100', 10) || 0,
-                xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
-                runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
-                vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
-            };
-        });
+        const localMap = readAccountsMap();
+        const byId = Object.create(null);
+
+        // 1. Add all local accounts first
+        const localKeys = Object.keys(localMap);
+        for (let i = 0; i < localKeys.length; i++) {
+            const k = localKeys[i];
+            const acc = localMap[k];
+            if (!acc) continue;
+            byId[k] = toAccountSummary(
+                Object.assign({}, acc, { id: acc.id || k }),
+                k === activeKey,
+                true,
+                liveSnap
+            );
+        }
+
+        // 2. Merge cloud accounts (deduplicate by id, keeping freshest stats & photo)
+        const list = Array.isArray(cloudAccounts) ? cloudAccounts : cloudDirectoryCache;
+        for (let i = 0; i < list.length; i++) {
+            const c = list[i];
+            if (!c || !c.id) continue;
+            const k = String(c.id).toLowerCase();
+            const existing = byId[k];
+            const cSum = toAccountSummary(c, k === activeKey, !!existing, liveSnap);
+            cSum.isCloud = true;
+            cSum.cloudSynced = true;
+            if (!existing) {
+                byId[k] = cSum;
+            } else if (k === activeKey) {
+                existing.isCloud = true;
+                existing.cloudSynced = true;
+                if (!existing.avatarPhoto && cSum.avatarPhoto) existing.avatarPhoto = cSum.avatarPhoto;
+            } else if (cSum.lastPlayedAt >= existing.lastPlayedAt) {
+                cSum.isLocal = true;
+                if (!cSum.avatarPhoto && existing.avatarPhoto) cSum.avatarPhoto = existing.avatarPhoto;
+                byId[k] = cSum;
+            } else {
+                existing.isCloud = true;
+                existing.cloudSynced = true;
+            }
+        }
+
+        let merged = Object.keys(byId).map(function (k) { return byId[k]; });
+        if (q) {
+            merged = merged.filter(function (item) {
+                const nm = String(item.name || '').toLowerCase();
+                const id = String(item.id || '').toLowerCase();
+                return nm.includes(q) || id.includes(q);
+            });
+        }
+
         const compare = function (a, b) {
+            if (q) {
+                const aExact = a.id === q || a.name.toLowerCase() === q;
+                const bExact = b.id === q || b.name.toLowerCase() === q;
+                if (aExact && !bExact) return -1;
+                if (!aExact && bExact) return 1;
+                const aStarts = a.name.toLowerCase().startsWith(q);
+                const bStarts = b.name.toLowerCase().startsWith(q);
+                if (aStarts && !bStarts) return -1;
+                if (!aStarts && bStarts) return 1;
+            }
             if (a.isActive && !b.isActive) return -1;
             if (!a.isActive && b.isActive) return 1;
             return b.lastPlayedAt - a.lastPlayedAt;
         };
-        return typeof items.toSorted === 'function' ? items.toSorted(compare) : items.sort(compare);
+
+        return typeof merged.toSorted === 'function' ? merged.toSorted(compare) : merged.sort(compare);
+    }
+
+    async function searchAccountsAsync(rawQuery, options) {
+        const opts = options || {};
+        const cleanQuery = normalizeDisplayName(rawQuery);
+        const q = cleanQuery.toLowerCase();
+        const dirRes = await listCloudAccounts({ force: !!opts.force });
+        let cloudList = dirRes.accounts || [];
+
+        // If user typed a specific name not in the cached list yet, check direct doc lookup too
+        if (q && q !== 'guest' && !cloudList.some(function (a) { return a.id === q; })) {
+            const direct = await fetchCloudAccount(q);
+            if (direct.ok && direct.found && direct.account) {
+                cloudList = cloudList.concat([direct.account]);
+                if (!cloudDirectoryCache.some(function (a) { return a.id === direct.account.id; })) {
+                    cloudDirectoryCache.push(direct.account);
+                }
+            }
+        }
+
+        const accounts = mergeAndFilterAccounts(cleanQuery, cloudList);
+        return {
+            ok: true,
+            query: cleanQuery,
+            accounts: accounts,
+            totalCloudCount: cloudList.length,
+            offline: !!dirRes.offline
+        };
+    }
+
+    function getCachedCloudDirectory() {
+        return cloudDirectoryCache.slice();
+    }
+
+    function listAccounts() {
+        return mergeAndFilterAccounts('', []);
     }
 
     function onChange(cb) {
@@ -1054,6 +1221,10 @@
         captureVideoToAvatar: captureVideoToAvatar,
         sanitizeAvatarPhoto: sanitizeAvatarPhoto,
         listAccounts: listAccounts,
+        listCloudAccounts: listCloudAccounts,
+        searchAccountsAsync: searchAccountsAsync,
+        mergeAndFilterAccounts: mergeAndFilterAccounts,
+        getCachedCloudDirectory: getCachedCloudDirectory,
         syncAllWithCloud: syncAllWithCloud,
         syncActiveNow: syncActiveNow,
         getCloudStatus: getCloudStatus,
