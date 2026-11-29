@@ -1,37 +1,39 @@
 # Summary
 - What changed:
-  - **Root Causes Fixed for Non-Talking Video Playback (`cube-comedy.mp4`, `games.html`):**
-    1. **Stale browser/CDN cache on `cube-comedy.mp4`:** GitHub Pages serves `Cache-Control: max-age=600` and browsers aggressively cache HTTP byte-range media for identical URLs, causing browsers that previously watched silent Episode 1 to keep playing the cached non-talking file. Added `?v=talk4` cache-busting query strings to ALL 4 episode `.mp4`, poster `.jpg`, and caption `.vtt` URLs AND set direct `vid.src = ep.src` alongside `<source>` so Safari/iOS/Chrome always fetch the fresh voiced file.
-    2. **Animated Talking Mouths Added to Episode 1 (`cube-comedy.mp4`):** Re-rendered Episode 1 keeping 100% of its original scenes, studio, jokes, and Switch 1×1 finale while adding real audio-driven lip-sync talking mouths on Cubie, Devil Cube, and WCA Judge synced to every spoken syllable.
-    3. **Unmuted Gesture Play Overlay & Safari Lazy-Load Guard (`games.html`):** Added a crisp center `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) that hides on play and explicitly sets `vid.defaultMuted = false; vid.muted = false; vid.volume = 1.0;` inside the user click gesture; added `ensureCinemaReady()` on `switchGame('cinema')` so the `IntersectionObserver` fallback never interrupts active playback; upgraded `#btn-cinema-mute` to display `🔊 Voices ON (100%)` / red `🔇 TAP TO UNMUTE!`.
-- How verified: Extracted and directly auditioned real audio streams from ALL 4 final `.mp4` files (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`) — confirmed all 13 expressive character voices and SFX are present and loud. Visually inspected 3 newly rendered Episode 1 lip-sync frames (`Cubie`, `Devil Cube`, `WCA Judge` mouths open on speech) and 1 live Chrome screenshot of `#cinema-play-overlay`. Verified live in Chrome DevTools MCP across ALL 4 episodes: `src` contains `?v=talk4`, `paused: false`, `muted: false`, `volume: 1`, `currentTime > 0.68s`, `webkitAudioDecodedByteCount` `19,734–25,204` bytes decoded within 850ms, and `0` console errors. Passed `verify_static_all.mjs` (550 CSS braces balanced, all 12 media assets OK). Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors): no changes (`bc-rankings.html` untouched).
-- What to review: `cube-comedy.mp4`, `games.html`, and `PROGRESS.md`.
+  - Replaced robotic, over-shifted voices (`-26Hz` to `+18Hz`, `flanger`, `aecho`) across all 4 CubeTube episodes with 10 warm human Microsoft Neural voices (`edge-tts`) using gentle per-line emotion prosody (`excited`, `happy`, `panic`, `angry`, `sly`, `whisper`, `sad`, `dizzy`, `deadpan`, `amazed`, `chill`).
+  - Removed the confusing off-screen Announcer and redundant screen-reading lines from all 4 episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`) and updated all 4 `.vtt` caption files so only visible cubes speak.
+  - Added a color-matched active-speaker glow ring behind the talking cube in Episodes 2, 3, and 4, and kept lip-sync talking mouths synced to every spoken line across all 4 episodes.
+  - Updated `games.html` cache-busting query strings to `?v=feel5`, removed the Announcer chip from Episode 1, and updated episode durations (`0:40`, `1:11`, `0:58`, `1:05`) and scene descriptions.
+- How verified: Extracted and listened directly to real audio clips from all 4 final `.mp4` files (zero robotic buzz, warm human feeling, zero clipped or truncated words, clear cartoon SFX). Inspected rendered PNG frames from all 4 episodes showing lip-sync mouths and active-speaker halos. Verified live in Chrome DevTools MCP across all 4 episodes (`?v=feel5`, `readyState: 4`, `muted: false`, `volume: 1`, `webkitAudioDecodedByteCount` 20,909–23,701 bytes in 900ms, `hasAnnouncer: false`, `0` console errors). Passed `verify_static_all.mjs` (550 CSS braces balanced, all 12 media assets OK). Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: Change review page at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_1001_cubetube-emotional-voices.html`, updated script text at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_cubetube-all-4-episodes-scripts.txt`, `games.html`, and the 4 re-rendered `.mp4`/`.vtt` pairs.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Diagnose why cubes appeared not to talk in the user's browser (cached old silent `cube-comedy.mp4`, static Episode 1 mouths, and Safari `<source>`/`IntersectionObserver` reload edge case).
-2. Add real audio-driven lip-sync talking mouths to Episode 1 while keeping its original look & story intact.
-3. Cache-bust all 4 episode URLs (`?v=talk4`), assign `vid.src` directly, guard `IntersectionObserver` hydration, and add an explicit unmuted center Play overlay.
-4. Audition final `.mp4` audio, verify live Chrome audio decoding across all 4 episodes, verify BC rankings (`0` changes), update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Replace robotic/metallic voices in all 4 CubeTube episodes with warm, expressive, non-robotic character voices with real feeling (zero paid APIs).
+2. Remove the confusing disembodied Announcer and unnecessary screen-reading lines so only visible cubes speak, and add active-speaker glow halos on Episodes 2–4.
+3. Update `games.html` (`?v=feel5`, durations, cast chips, descriptions), save script text and offline HTML review page outside the repo, verify audio/frames/Chrome playback and BC rankings, commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
-- [x] Pre-sync (`git pull origin main`) and check live Cole Hua BC rankings across all 18 events (`0` errors, no changes; `bc-rankings.html` untouched)
-- [x] Audit final `.mp4` audio streams across all 4 episodes + GitHub Pages cache headers (`max-age=600` stale cache root cause confirmed)
-- [x] Re-render Episode 1 (`cube-comedy.mp4`) with real audio-driven lip-sync talking mouths on Cubie, Devil Cube, and WCA Judge
-- [x] Add `?v=talk4` cache-busting, direct `vid.src` switching, `ensureCinemaReady()` hydration guard, and `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) in `games.html`
-- [x] Verify static checks, Episode 1 lip-sync frames, and live Chrome audio decoding (`webkitAudioDecodedByteCount > 19KB` across all 4 episodes, `0` console errors)
-- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Pre-sync (`git pull origin main`) and verify live Cole Hua BC rankings across all 18 events (`0` errors, no changes; `bc-rankings.html` untouched)
+- [x] Audition warm Gen-2/expressive Microsoft Neural voices (`edge-tts`) and remove metallic DSP (`flanger`, `aecho`, `-26Hz`/`+18Hz`)
+- [x] Rewrite all 4 episode scripts to remove the off-screen Announcer and add active-speaker glow halos (`draw_speaker_halo`) + truncation-retry guard
+- [x] Re-render all 4 HD episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`) and `.vtt` captions
+- [x] Audition extracted WAV audio from all 4 final `.mp4` files and inspect rendered speaker-halo / lip-sync frames
+- [x] Update `games.html` (`?v=feel5`, durations `0:40` / `1:11` / `0:58` / `1:05`, Ep 1 cast chip), pass `verify_static_all.mjs`, and verify live Chrome DevTools MCP audio decoding (`0` errors)
+- [x] Save updated script text and offline HTML review page in `C:\Users\S\ClaudeReports\cube4fun\`, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Used `?v=talk4` cache-busting query strings on all 4 episode media URLs so existing browsers bypass GitHub Pages' 10-minute `Cache-Control: max-age=600` and Safari/Chrome range caches immediately on reload.
+- Used free Microsoft Edge Neural voices (`edge-tts`) with gentle per-line rate/pitch emotion offsets because paid TTS APIs (such as ElevenLabs) are excluded.
+- Removed the off-screen Announcer completely across all 4 episodes so every spoken voice belongs to a visible cube on screen.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; upgraded all 4 CubeTube episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`, `.vtt`) to warm expressive neural voices with per-line emotion, removed the confusing off-screen Announcer and metallic DSP, added active-speaker glow halos (Ep 2–4), updated `games.html` (`?v=feel5`, durations, cast), verified via direct audio listening + Chrome DevTools MCP, and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; fixed video talking reliability by adding `?v=talk4` cache-busting & direct `vid.src` loading to bypass stale cached silent `cube-comedy.mp4`, adding animated lip-sync talking mouths to Episode 1 (`cube-comedy.mp4`), adding `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) and Safari `ensureCinemaReady()` guard in `games.html`; verified live Chrome audio decoding across all 4 episodes and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; upgraded 2048 Cubes in `games.html` with fluid `cqi` Big Screen full-scale board (`#2048-bezel-hud`), direct hand/finger swipe & drag-to-add controls, merge `+val` pop animations, and `has2048MovesLeft()` Game Over detection; verified live in Chrome and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; upgraded Episode 1 (`cube-comedy.mp4`) with 4 distinct neural character voices & SFX (keeping video visuals identical), added 3 brand-new longer HD voiced cartoon episodes (`cube-ep2-heist.mp4` 1:40, `cube-ep3-kitchen.mp4` 1:23, `cube-ep4-space.mp4` 1:30) with 13 distinct character voices, lip sync & SFX, and replaced the Switch video wrapper in `games.html` with a dedicated widescreen CubeTube Theater & 2×2 playlist; verified live and pushed to `origin/main`.
