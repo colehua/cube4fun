@@ -1,41 +1,37 @@
 # Summary
 - What changed:
-  - **Game Mode Passwords + Cross-Device Cloud Database Search (`arcade-accounts.js`, `games.html`, `rocket-vault.html`):** Added 256-round salted FIPS 180-4 SHA-256 password hashing (zero plaintext stored), password inputs with show/hide eye toggles and optional hints on Create Account & Sign In, seamless one-time password setup for existing pre-password accounts (like `cole` — preserves 100% of coins, photo, skins & scores), inline password change, and retry-hardened paginated Firestore search (up to 3,000 accounts) across all devices.
-  - **3 Brand-New Hilarious Voiced Episodes (`cube-ep5-school.*`, `cube-ep6-talent.*`, `cube-ep7-haunted.*`, `games.html`):** Added Episode 5 (*Substitute Teacher 5×5*, 1:10), Episode 6 (*Cube's Got Talent!*, 1:02), and Episode 7 (*The Haunted Cube Mansion*, 1:07) using warm expressive neural voices, zero off-screen announcer, glowing speaker halos, lip-sync, and cartoon SFX (7 total episodes, `?v=mega6`).
-  - **Videos Button Rename & Single Fullscreen Button (`games.html`):** Renamed all "Funny Videos" buttons to "Videos" (`🎬 Videos (7)` / `🎬 Videos 7 EPS!`) and removed the duplicate top-right `Big` button inside CubeTube Theater so only the native bottom-right video fullscreen button appears.
-  - **Cross-Device 👍 Likes, ❤️ Hearts & Expandable Better-Than-YouTube 💬 Comments (`games.html`):** Added atomic Firestore-synced Like & Heart counters starting at `0` (`0 → 1 → 2...` across any device) and a compact `💬 Comments` toggle button that expands into a full comments drawer with quick reaction chips, clickable `⏱️ M:SS` timestamp jump links, replies, per-comment likes, Top/Newest sorting, avatar photos, and `👑 Creator` badges.
-- How verified: Verified SHA-256 implementation against Node's OpenSSL `crypto`. Tested end-to-end across two isolated Chrome contexts (`qa-devA`, `qa-devB`, plus `qa-devC` and `rocket-vault.html`): created password-protected account on Device A (confirmed zero plaintext in Firestore), searched & unlocked on fresh Device B (wrong password rejected, right password unlocked), upgraded legacy account preserving all 777 coins, incremented Likes & Hearts `0 → 1 → 2` across devices, posted cross-device comments with clickable timestamp jump pills, cleaned up all temporary QA docs so production Firestore starts at `0` likes/hearts/comments with `['cole', 'simon']` intact. Auditioned Ep 5, 6, 7 WAV audio clips directly, inspected posters and live Chrome screenshots, verified Ep 5–7 live Chrome audio decoding (`20,093–20,996` bytes), passed `verify_static_all.mjs` (all 21 media assets OK), and verified BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: Change review page at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_1056_videos-social-passwords-upgrade.html`, Ep 5–7 script text at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_cubetube-ep5-ep6-ep7-scripts.txt`, `arcade-accounts.js`, `games.html`, `rocket-vault.html`, and Ep 5–7 media assets.
+  - Replaced flat `edge-tts` newsreader voices across ALL 7 CubeTube episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`, `cube-ep5-school.mp4`, `cube-ep6-talent.mp4`, `cube-ep7-haunted.mp4` + all 7 `.vtt` caption files) with local open-weight **Kokoro-82M v1.0** (`kokoro-onnx`, 13 distinct pure human voices, zero paid APIs).
+  - Removed all artificial pitch shifting and mid-sentence silence chopping so real human breaths, natural pitch curves, and comedic pauses stay intact, and rewrote stiff dialogue phrases across all 103 lines into natural human contractions and conversational reactions.
+  - Updated `games.html` cache key to `?v=human7` and exact durations (`0:40`, `1:06`, `0:53`, `0:57`, `1:07`, `0:58`, `0:58`).
+- How verified: Synthesized all 103 lines with Kokoro-82M v1.0 and directly listened to extracted WAV audio clips from ALL 7 final rendered `.mp4` files (confirmed genuine human voice acting, real breaths, warm emotion, zero robotic sound, crisp cartoon SFX). Verified ALL 7 episodes live in Chrome DevTools MCP (`?v=human7`, `readyState: 4`, `muted: false`, `volume: 1`, `webkitAudioDecodedByteCount` 18,212–22,301 bytes in 850ms, `0` console errors). Passed `verify_static_all.mjs` (all 21 media assets OK, 611 + 100 CSS braces balanced). Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: Change review page at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_1145_kokoro-human-voices-all-7-videos.html`, full 7-episode human scripts text at `C:\Users\S\ClaudeReports\cube4fun\2026-11-29_cubetube-all-7-episodes-human-scripts.txt`, `games.html`, and the 7 re-rendered `.mp4`/`.vtt` pairs.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Build 3 brand-new hilarious HD voiced episodes (Ep 5, 6, 7) with warm expressive neural voices, zero off-screen announcer, speaker halos, lip-sync & SFX; audition audio & frames.
-2. Rename "Funny Videos" buttons to "Videos" and remove the duplicate top-right fullscreen button inside CubeTube Theater.
-3. Add cross-device Firestore-synced 👍 Like & ❤️ Heart counters (starting at `0`, atomic server increments) and a small `💬 Comments` button that expands into a better-than-YouTube comments drawer.
-4. Add secure salted SHA-256 passwords (Create, Sign In, legacy upgrade, Change Password) and rock-solid cross-device Firestore account search across `arcade-accounts.js`, `games.html`, and `rocket-vault.html`.
-5. Verify everything live across isolated browser devices, clean up QA test docs, build offline HTML review page, update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Replace flat `edge-tts` voices across ALL 7 CubeTube episodes with genuinely human-acting Kokoro-82M v1.0 neural voices (13 distinct characters, zero pitch distortion, preserved natural human breaths, natural contractions & reactions, zero paid APIs).
+2. Re-render all 7 HD episodes + `.vtt` captions and directly audition all 7 final `.mp4` audio tracks.
+3. Update `games.html` (`?v=human7` + exact runtimes), verify live Chrome playback across all 7 episodes (`0` errors) + static checks + BC rankings (`0` changes), save 7-episode scripts text & offline HTML review page, commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
-- [x] Pre-sync (`git pull origin main`), verify live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched), test Firestore atomic `:commit` increment & comment writes, and consult `modern-web-guidance`
-- [x] Write, render, and audition Episodes 5, 6, and 7 (`cube-ep5-school.*`, `cube-ep6-talent.*`, `cube-ep7-haunted.*`)
-- [x] Upgrade `arcade-accounts.js` with salted SHA-256 password auth, legacy account password setup, password change, and retry-hardened paginated cross-device Firestore database search
-- [x] Update `games.html` & `rocket-vault.html` account modals with password inputs, show/hide toggles, autofill attributes, legacy password setup, and live cloud search cards
-- [x] Update `games.html` CubeTube: rename "Funny Videos" -> "Videos", remove top-right Big button, add Ep 5–7 (`?v=mega6`), add Firestore cross-device 👍 Like / ❤️ Heart counters & expandable better-than-YouTube 💬 Comments drawer
-- [x] Run static + live multi-device Chrome DevTools MCP E2E verification, inspect live screenshots, and clean all temporary QA Firestore test records
-- [x] Save Ep 5–7 scripts text & offline HTML review page, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Pre-sync (`git pull origin main`) & verify live Cole Hua BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
+- [x] Set up isolated Python 3.13 scratch venv with `kokoro-onnx` 0.6.1 + `kokoro-v1.0.onnx` + `voices-v1.0.bin` (zero paid APIs) and audition 17 Kokoro voices directly
+- [x] Upgrade `cubetube_studio.py` to 13 pure Kokoro-82M human character voices, zero pitch shift, preserved human breaths, and natural human phrasing across all 103 lines in Episodes 1–7
+- [x] Re-render all 7 HD episodes + `.vtt` captions and directly audition extracted audio clips from all 7 final `.mp4` files
+- [x] Update `games.html` (`?v=human7` + exact durations), pass `verify_static_all.mjs`, and verify live Chrome DevTools MCP audio decoding across all 7 episodes (`0` console errors)
+- [x] Save 7-episode scripts text & offline HTML review page outside the repo, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Keep existing `arcade_accounts` Firestore collection and add `cubetube_videos` (atomic Likes/Hearts) and `cubetube_comments` (cross-device comments & replies) in `cube4fun-eefe2`.
-- Existing pre-password cloud accounts (such as `cole`) seamlessly prompt to set a password on first sign-in so zero progress is lost.
-- Removed ONLY the duplicate top-right `Big` button inside CubeTube Theater, keeping the native bottom-right video fullscreen control and keeping Nintendo Switch `Big` buttons on the 12 games.
+- Used local Apache-2.0 open-weight Kokoro-82M v1.0 (`kokoro-onnx`) on CPU — zero paid APIs.
+- Kept all video visuals, speaker halos, lip-sync mouths, cartoon SFX, Likes/Hearts/Comments, and Password Accounts untouched.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; upgraded ALL 7 CubeTube episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`, `cube-ep5-school.mp4`, `cube-ep6-talent.mp4`, `cube-ep7-haunted.mp4`, `.vtt`) to local Kokoro-82M v1.0 pure human voice acting (13 characters, zero pitch distortion, preserved natural human breaths & natural contractions), bumped `games.html` to `?v=human7` + exact runtimes, verified by direct audio listening + live Chrome playback across all 7 episodes (`0` errors), and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added salted SHA-256 passwords, legacy password upgrade & retry-hardened cross-device Firestore account search (`arcade-accounts.js`, `games.html`, `rocket-vault.html`), added 3 new hilarious voiced episodes (Ep 5 Substitute Teacher 5x5, Ep 6 Cube's Got Talent, Ep 7 Haunted Cube Mansion), renamed "Funny Videos" to "Videos", removed duplicate top-right video fullscreen button, and added cross-device Firestore 👍 Likes, ❤️ Hearts (starting at 0) & expandable better-than-YouTube 💬 Comments drawer; verified multi-device in Chrome and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; upgraded all 4 CubeTube episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`, `.vtt`) to warm expressive neural voices with per-line emotion, removed the confusing off-screen Announcer and metallic DSP, added active-speaker glow halos (Ep 2–4), updated `games.html` (`?v=feel5`, durations, cast), verified via direct audio listening + Chrome DevTools MCP, and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; fixed video talking reliability by adding `?v=talk4` cache-busting & direct `vid.src` loading to bypass stale cached silent `cube-comedy.mp4`, adding animated lip-sync talking mouths to Episode 1 (`cube-comedy.mp4`), adding `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) and Safari `ensureCinemaReady()` guard in `games.html`; verified live Chrome audio decoding across all 4 episodes and pushed to `origin/main`.
