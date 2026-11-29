@@ -442,9 +442,28 @@
         }
         .game-panel.active {
             display: flex;
+            content-visibility: auto;
+            contain-intrinsic-size: auto none auto 620px;
+        }
+        @supports not (content-visibility: auto) {
+            .game-panel.active {
+                contain: layout style paint;
+            }
         }
 
-        /* CANVAS GAMES */
+        /* CANVAS GAMES (Zero-lag touch-action: none so mobile browsers never steal swipes!) */
+        canvas.arcade-canvas,
+        canvas.runner-canvas-super,
+        #canvas-flappy,
+        .runner-canvas-container,
+        .board-2048-stage,
+        .grid-2048,
+        .tile-2048 {
+            touch-action: none !important;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
         canvas.arcade-canvas {
             background: #020617;
             border: 2px solid #1e293b;
@@ -452,7 +471,18 @@
             box-shadow: inset 0 0 20px rgba(0,0,0,0.8), 0 0 20px rgba(0, 240, 255, 0.15);
             max-width: 100%;
             display: block;
-            touch-action: none;
+        }
+
+        /* AUTO-EXPIRING 4-DAY NEW BADGE */
+        .badge-new-auto {
+            background: linear-gradient(135deg, #06b6d4 0%, #22c55e 100%) !important;
+            color: #020617 !important;
+            font-weight: 900 !important;
+            letter-spacing: 0.6px;
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.5);
+        }
+        .badge-new-auto[hidden] {
+            display: none !important;
         }
 
         /* ============================================================== */
@@ -538,7 +568,7 @@
             width: 100%;
             max-width: 98vw;
             box-sizing: border-box;
-            filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.75));
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.68);
             border-radius: 40px;
             margin: 2px auto 8px auto;
         }
@@ -553,6 +583,71 @@
 
         .nintendo-switch-console.console-compact {
             max-width: min(920px, 98vw);
+        }
+
+        /* STANDALONE NEON ARCADE DECK (NO NINTENDO SWITCH JOY-CONS FOR DIRECT-TOUCH/SWIPE GAMES!) */
+        .nintendo-switch-console.no-switch-deck {
+            max-width: min(820px, 96vw);
+            border-radius: 22px;
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba(56, 189, 248, 0.16);
+        }
+        .nintendo-switch-console.no-switch-deck.console-wide {
+            max-width: min(860px, 96vw);
+        }
+        .nintendo-switch-console.no-switch-deck .switch-screen-unit {
+            border-radius: 22px;
+            border: 2.5px solid rgba(56, 189, 248, 0.42);
+            box-shadow: inset 0 0 28px rgba(0, 0, 0, 0.9), 0 0 22px rgba(56, 189, 248, 0.18);
+        }
+        .nintendo-switch-console.no-switch-deck .switch-bezel-bar {
+            padding: 7px 12px;
+            background: linear-gradient(180deg, #131c33 0%, #0a1020 100%);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.3);
+        }
+        .deck-pause-btn,
+        .deck-action-btn {
+            border-radius: 999px;
+            padding: 3px 10px;
+            min-height: 25px;
+            font-size: 0.72em;
+            font-weight: 800;
+            font-family: 'DynaPuff', cursive;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #e2e8f0;
+            background: rgba(30, 41, 59, 0.92);
+            border: 1.5px solid rgba(148, 163, 184, 0.55);
+            transition: transform 0.12s ease, scale 0.12s ease, box-shadow 0.14s ease, background 0.14s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .deck-pause-btn:hover,
+        .deck-action-btn:hover {
+            background: rgba(51, 65, 85, 0.96);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .deck-pause-btn:active,
+        .deck-action-btn:active,
+        .game-tab-btn:active {
+            scale: 0.97;
+        }
+        .deck-pause-btn.paused {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            border-color: #fef08a;
+            color: #ffffff;
+        }
+        .deck-action-btn {
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            border-color: #c4b5fd;
+            color: #ffffff;
+        }
+        :where(.deck-pause-btn, .deck-action-btn, .switch-bezel-start-btn, .switch-fullscreen-btn, .game-tab-btn):focus-visible {
+            outline: 2px solid #38bdf8;
+            outline-offset: 3px;
         }
 
         /* JOY-CON BASE STYLES */
@@ -1294,6 +1389,8 @@
             justify-content: center !important;
         }
         body.switch-fullscreen-mode .nintendo-switch-console,
+        body.switch-fullscreen-mode .nintendo-switch-console.no-switch-deck,
+        body.switch-fullscreen-mode .nintendo-switch-console.no-switch-deck.console-wide,
         body.switch-fullscreen-mode .nintendo-switch-console.console-wide,
         body.switch-fullscreen-mode .nintendo-switch-console.console-medium,
         body.switch-fullscreen-mode .nintendo-switch-console.console-compact {
@@ -4059,12 +4156,11 @@
             width: 100% !important;
         }
         body.switch-page-frozen .nintendo-switch-console {
-            filter: drop-shadow(0 0 16px rgba(56, 189, 248, 0.55)) drop-shadow(0 15px 35px rgba(0, 0, 0, 0.75));
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.55), 0 18px 36px rgba(0, 0, 0, 0.72);
         }
         body.switch-page-frozen .joycon button,
         body.switch-page-frozen .switch-stick-cap,
         body.switch-page-frozen .game-tab-btn,
-        body.switch-page-frozen .arcade-canvas,
         body.switch-page-frozen #btn-freeze-switch-page {
             touch-action: manipulation !important;
         }
@@ -4212,22 +4308,22 @@
                 🃏 Scramble Match
             </button>
             <button class="game-tab-btn" onclick="switchGame('pong')">
-                🏓 Cube Pong
+                🏓 Cube Pong <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
             </button>
             <button class="game-tab-btn" onclick="switchGame('catch')">
-                🧺 Cube Catcher
+                🧺 Cube Catcher <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
             </button>
             <button class="game-tab-btn" onclick="switchGame('hopper')">
                 🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">SUPER!</span>
             </button>
             <button class="game-tab-btn" onclick="switchGame('bubble')">
-                🫧 Bubble Pop <span class="badge-best" style="background: linear-gradient(135deg, #0ea5e9, #a855f7);">NEW!</span>
+                🫧 Bubble Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
             </button>
             <button class="game-tab-btn" onclick="switchGame('dunk')">
-                🏀 Cube Dunk <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span>
+                🏀 Cube Dunk <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
             </button>
             <button class="game-tab-btn" onclick="switchGame('dodge')">
-                ☄️ Meteor Dodge <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #eab308);">NEW!</span>
+                ☄️ Meteor Dodge <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
             </button>
             <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
                 🎬 Videos <span class="badge-best">7 EPS!</span>
@@ -4740,57 +4836,17 @@
                         <span>BEST: <span id="2048-best">0</span></span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-2048-pause" class="btn-switch-minus" onclick="togglePause2048()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick - Slide Cubes">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <div style="display: flex; width: 100%; justify-content: space-around;">
-                                        <span onclick="event.stopPropagation(); handle2048Move('LEFT')" title="Slide Left" style="font-size: 11px; color: #38bdf8; cursor: pointer; user-select: none;">◄</span>
-                                        <span onclick="event.stopPropagation(); handle2048Move('RIGHT')" title="Slide Right" style="font-size: 11px; color: #38bdf8; cursor: pointer; user-select: none;">►</span>
-                                    </div>
-                                    <span class="stick-label">SLIDE</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="handle2048Move('UP')" title="Slide Up (W / ⬆️)">▲</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" onclick="handle2048Move('LEFT')" title="Slide Left (A / ⬅️)">◄</button>
-                                <button class="dpad-btn-round" onclick="handle2048Move('RIGHT')" title="Slide Right (D / ➡️)">►</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="handle2048Move('DOWN')" title="Slide Down (S / ⬇️)">▼</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="start2048Game()" title="Square: New Game">
-                                🎲 RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • 2048</span>
+                                <span class="switch-bezel-label">ARCADE • 2048</span>
                                 <span id="2048-bezel-hud" class="bezel-score-hud">SCORE: 0 • BEST: 0</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-2048-start" type="button" class="switch-bezel-start-btn" onclick="start2048Game()" title="Start / Restart Game">
+                                <button id="btn-2048-pause" type="button" class="deck-pause-btn" onclick="togglePause2048()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-2048-start" type="button" class="switch-bezel-start-btn" onclick="start2048Game()" title="Start / Restart 2048">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -4812,58 +4868,9 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-2048-start" class="joycon-plus-btn" onclick="start2048Game()" title="[+] Plus: New 2048 Game">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" onclick="handle2048Move('UP')" title="X: Slide Up">
-                                    <span class="btn-letter">X</span>
-                                    <span class="btn-sub">UP</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" onclick="handle2048Move('LEFT')" title="Y: Slide Left">
-                                    <span class="btn-letter">Y</span>
-                                    <span class="btn-sub">LEFT</span>
-                                </button>
-                                <button class="abxy-btn btn-a" onclick="handle2048Move('RIGHT')" title="A: Slide Right">
-                                    <span class="btn-letter">A</span>
-                                    <span class="btn-sub">RIGHT</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" onclick="handle2048Move('DOWN')" title="B: Slide Down">
-                                    <span class="btn-letter">B</span>
-                                    <span class="btn-sub">DOWN</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="start2048Game()">
-                                    <span style="font-size: 13px; color: #ffd700;">🔄</span>
-                                    <span class="stick-label" style="color: #ffd700;">RETRY</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: 2048 Mode">
-                                🎲 2048
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • Thumbstick & D-Pad (▲ Up, ◄ Left, ► Right, ▼ Down) | <strong>Right Joy-Con</strong>: [+] New Game • ABXY (X Up, Y Left, A Right, B Down) • Keyboard: <strong>Arrow Keys</strong>, <strong>WASD</strong>, or <strong>Touch Swipe</strong>
+                    🖐️ <strong>Touch &amp; Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere on the board to slide and add matching cubes! | ⌨️ <strong>Keyboard</strong>: Arrow Keys or WASD
                 </div>
             </div>
 
@@ -4878,53 +4885,16 @@
                         <span>BEST: <span id="simon-best">0</span></span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-simon-pause" class="btn-switch-minus" onclick="togglePauseSimon()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <span style="font-size: 12px; color: #38bdf8;">🧩</span>
-                                    <span class="stick-label">CUBE</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" style="background: #ffffff; color: #000;" onclick="handleSimonInput(0)" title="White (U)">U</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" style="background: #f97316; color: #000;" onclick="handleSimonInput(5)" title="Orange (L)">L</button>
-                                <button class="dpad-btn-round" style="background: #ef4444; color: #fff;" onclick="handleSimonInput(4)" title="Red (R)">R</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" style="background: #FAED27; color: #000;" onclick="handleSimonInput(1)" title="Yellow (D)">D</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="startSimonGame()" title="Square: Restart Memory">
-                                🧩 RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • MEMORY</span>
+                                <span class="switch-bezel-label">ARCADE • MEMORY</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-simon-start" type="button" class="switch-bezel-start-btn" onclick="startSimonGame()" title="Start / Restart Game">
+                                <button id="btn-simon-pause" type="button" class="deck-pause-btn" onclick="togglePauseSimon()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-simon-start" type="button" class="switch-bezel-start-btn" onclick="startSimonGame()" title="Start / Restart Memory Game">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -4948,58 +4918,9 @@
                             <button class="simon-cube-btn" style="background: #f97316; color: #000;" onclick="handleSimonInput(5)" id="simon-btn-5">ORANGE<br>L</button>
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-simon-start" class="joycon-plus-btn" onclick="startSimonGame()" title="[+] Plus: Start Memory Game">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" style="background: #3b82f6;" onclick="handleSimonInput(3)" title="Blue (B)">
-                                    <span class="btn-letter">B</span>
-                                    <span class="btn-sub">BLUE</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" style="background: #22c55e;" onclick="handleSimonInput(2)" title="Green (F)">
-                                    <span class="btn-letter">F</span>
-                                    <span class="btn-sub">GRN</span>
-                                </button>
-                                <button class="abxy-btn btn-a" style="background: #ef4444;" onclick="handleSimonInput(4)" title="Red (R)">
-                                    <span class="btn-letter">R</span>
-                                    <span class="btn-sub">RED</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" style="background: #FAED27; color: #000;" onclick="handleSimonInput(1)" title="Yellow (D)">
-                                    <span class="btn-letter" style="color: #000;">D</span>
-                                    <span class="btn-sub" style="color: #000;">YEL</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="startSimonGame()">
-                                    <span style="font-size: 13px; color: #ffd700;">🔄</span>
-                                    <span class="stick-label" style="color: #ffd700;">RETRY</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Simon Memory">
-                                🧠 SIMON
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • D-Pad (U, L, R, D colors) | <strong>Right Joy-Con</strong>: [+] Start / Restart • ABXY (B Blue, F Green, R Red, D Yellow) • Keyboard: <strong>U, D, F, B, R, L</strong> or click colors!
+                    🖐️ <strong>Direct Tap Controls</strong>: Tap or click the cube colors in the exact pattern order! | ⌨️ <strong>Keyboard</strong>: U, D, F, B, R, L
                 </div>
             </div>
 
@@ -5016,53 +4937,16 @@
                         <span class="record-pill">🏆 BEST: <span id="reflex-best">0.00</span> TPS</span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-reflex-pause" class="btn-switch-minus" onclick="togglePauseReflex()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <span style="font-size: 12px; color: #ff007f;">🎯</span>
-                                    <span class="stick-label">AIM</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="simulateReflexKey('u')" title="Tap U">U</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" onclick="simulateReflexKey('l')" title="Tap L">L</button>
-                                <button class="dpad-btn-round" onclick="simulateReflexKey('r')" title="Tap R">R</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="simulateReflexKey('d')" title="Tap D">D</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="startReflexGame()" title="Square: Restart Reflex">
-                                🎯 RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • REFLEX</span>
+                                <span class="switch-bezel-label">ARCADE • REFLEX</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-reflex-start" type="button" class="switch-bezel-start-btn" onclick="startReflexGame()" title="Start / Restart Game">
+                                <button id="btn-reflex-pause" type="button" class="deck-pause-btn" onclick="togglePauseReflex()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-reflex-start" type="button" class="switch-bezel-start-btn" onclick="startReflexGame()" title="Start / Restart Reflex Test">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -5081,58 +4965,9 @@
                             <!-- 16 Cells generated dynamically -->
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-reflex-start" class="joycon-plus-btn" onclick="startReflexGame()" title="[+] Plus: Start Reflex Test">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" onclick="simulateReflexKey('f')" title="Tap F">
-                                    <span class="btn-letter">F</span>
-                                    <span class="btn-sub">TAP</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" onclick="simulateReflexKey('b')" title="Tap B">
-                                    <span class="btn-letter">B</span>
-                                    <span class="btn-sub">TAP</span>
-                                </button>
-                                <button class="abxy-btn btn-a" onclick="simulateReflexKey('m')" title="Tap M">
-                                    <span class="btn-letter">M</span>
-                                    <span class="btn-sub">TAP</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" onclick="simulateReflexKey('r')" title="Tap R">
-                                    <span class="btn-letter">R</span>
-                                    <span class="btn-sub">TAP</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="startReflexGame()">
-                                    <span style="font-size: 13px; color: #ffd700;">🔄</span>
-                                    <span class="stick-label" style="color: #ffd700;">RETRY</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Reflex Mode">
-                                ⚡ TPS
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • D-Pad (U, L, R, D) | <strong>Right Joy-Con</strong>: [+] Start / Restart • ABXY (F, B, M, R) • Keyboard: <strong>U, R, F, L, D, B, M</strong> or tap glowing targets!
+                    🖐️ <strong>Direct Tap Controls</strong>: Tap glowing magenta targets as fast as possible! | ⌨️ <strong>Keyboard</strong>: U, R, F, L, D, B, M
                 </div>
             </div>
 
@@ -5148,53 +4983,16 @@
                         <span>RECORD: <span id="blitz-best">0</span></span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-blitz-pause" class="btn-switch-minus" onclick="togglePauseBlitz()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <span style="font-size: 12px; color: #FAED27;">⚡</span>
-                                    <span class="stick-label">BLITZ</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="submitBlitzAnswer(0)" title="Choose Option A">A</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" onclick="submitBlitzAnswer(1)" title="Choose Option B">B</button>
-                                <button class="dpad-btn-round" onclick="submitBlitzAnswer(2)" title="Choose Option C">C</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="submitBlitzAnswer(3)" title="Choose Option D">D</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="startBlitzGame()" title="Square: Restart Blitz">
-                                ⚡ RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • BLITZ</span>
+                                <span class="switch-bezel-label">ARCADE • BLITZ</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-blitz-start" type="button" class="switch-bezel-start-btn" onclick="startBlitzGame()" title="Start / Restart Game">
+                                <button id="btn-blitz-pause" type="button" class="deck-pause-btn" onclick="togglePauseBlitz()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-blitz-start" type="button" class="switch-bezel-start-btn" onclick="startBlitzGame()" title="Start / Restart Notation Blitz">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -5222,58 +5020,9 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-blitz-start" class="joycon-plus-btn" onclick="startBlitzGame()" title="[+] Plus: Start Notation Blitz">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" onclick="submitBlitzAnswer(0)" title="X: Choose Option A">
-                                    <span class="btn-letter">A</span>
-                                    <span class="btn-sub">OPT</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" onclick="submitBlitzAnswer(1)" title="Y: Choose Option B">
-                                    <span class="btn-letter">B</span>
-                                    <span class="btn-sub">OPT</span>
-                                </button>
-                                <button class="abxy-btn btn-a" onclick="submitBlitzAnswer(2)" title="A: Choose Option C">
-                                    <span class="btn-letter">C</span>
-                                    <span class="btn-sub">OPT</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" onclick="submitBlitzAnswer(3)" title="B: Choose Option D">
-                                    <span class="btn-letter">D</span>
-                                    <span class="btn-sub">OPT</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="startBlitzGame()">
-                                    <span style="font-size: 13px; color: #ffd700;">🔄</span>
-                                    <span class="stick-label" style="color: #ffd700;">RETRY</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Blitz Mode">
-                                ⚡ BLITZ
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • D-Pad (A, B, C, D choices) | <strong>Right Joy-Con</strong>: [+] Start / Restart • ABXY (A, B, C, D choices) • Keyboard: <strong>1, 2, 3, 4</strong> or click cards!
+                    🖐️ <strong>Direct Tap Controls</strong>: Tap the matching move description before time runs out! | ⌨️ <strong>Keyboard</strong>: 1, 2, 3, 4
                 </div>
             </div>
 
@@ -5425,53 +5174,16 @@
                         <span class="record-pill">🏆 RECORD: <span id="whack-best">0</span></span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-whack-pause" class="btn-switch-minus" onclick="togglePauseWhack()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <span style="font-size: 12px; color: #ff007f;">🔨</span>
-                                    <span class="stick-label">WHACK</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="handleWhackClick(0)" title="Whack Hole 1">1</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" onclick="handleWhackClick(1)" title="Whack Hole 2">2</button>
-                                <button class="dpad-btn-round" onclick="handleWhackClick(2)" title="Whack Hole 3">3</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="handleWhackClick(3)" title="Whack Hole 4">4</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="startWhackGame()" title="Square: Restart Whack">
-                                🔨 RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • WHACK</span>
+                                <span class="switch-bezel-label">ARCADE • WHACK</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-whack-start" type="button" class="switch-bezel-start-btn" onclick="startWhackGame()" title="Start / Restart Game">
+                                <button id="btn-whack-pause" type="button" class="deck-pause-btn" onclick="togglePauseWhack()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-whack-start" type="button" class="switch-bezel-start-btn" onclick="startWhackGame()" title="Start / Restart Whack-A-Cubie">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -5525,58 +5237,9 @@
                             </div>
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-whack-start" class="joycon-plus-btn" onclick="startWhackGame()" title="[+] Plus: Start Whack-A-Cubie">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" onclick="handleWhackClick(4)" title="X: Whack Hole 5">
-                                    <span class="btn-letter">5</span>
-                                    <span class="btn-sub">HOLE</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" onclick="handleWhackClick(5)" title="Y: Whack Hole 6">
-                                    <span class="btn-letter">6</span>
-                                    <span class="btn-sub">HOLE</span>
-                                </button>
-                                <button class="abxy-btn btn-a" onclick="handleWhackClick(6)" title="A: Whack Hole 7">
-                                    <span class="btn-letter">7</span>
-                                    <span class="btn-sub">HOLE</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" onclick="handleWhackClick(7)" title="B: Whack Hole 8">
-                                    <span class="btn-letter">8</span>
-                                    <span class="btn-sub">HOLE</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick - Hole 9">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="handleWhackClick(8)">
-                                    <span style="font-size: 13px; color: #ffd700;">9</span>
-                                    <span class="stick-label" style="color: #ffd700;">HOLE</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Whack Mode">
-                                🔨 CUBIE
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • D-Pad (Holes 1, 2, 3, 4) | <strong>Right Joy-Con</strong>: [+] Start / Restart • ABXY (Holes 5, 6, 7, 8) • Right Stick (Hole 9) • Keyboard: <strong>1 to 9</strong> or click holes!
+                    🖐️ <strong>Direct Tap Controls</strong>: Tap popping Cubies as fast as you can — dodge Skull Bombs! | ⌨️ <strong>Keyboard</strong>: Keys 1 to 9
                 </div>
             </div>
 
@@ -5725,53 +5388,16 @@
                         <span class="record-pill">🏆 RECORD: <span id="pairs-best">--</span></span>
                     </div>
                 </div>
-                <div class="nintendo-switch-console console-medium">
-                    <!-- LEFT JOY-CON (NEON BLUE) -->
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left">
-                            <span>ZL</span><span>L</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-pairs-pause" class="btn-switch-minus" onclick="togglePausePairs()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-stick-assembly" title="Left Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap">
-                                    <span style="font-size: 12px; color: #10b981;">🃏</span>
-                                    <span class="stick-label">CARDS</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="startPairsGame()" title="New Game">▲</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button class="dpad-btn-round" onclick="startPairsGame()" title="New Game">◄</button>
-                                <button class="dpad-btn-round" onclick="startPairsGame()" title="New Game">►</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button class="dpad-btn-round" onclick="startPairsGame()" title="New Game">▼</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button class="switch-square-btn" onclick="startPairsGame()" title="Square: New Game">
-                                🃏 RESET
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- CENTER SCREEN UNIT -->
+                <div class="nintendo-switch-console no-switch-deck console-medium">
                     <div class="switch-screen-unit screen-padded">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • PAIRS</span>
+                                <span class="switch-bezel-label">ARCADE • PAIRS</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-pairs-start" type="button" class="switch-bezel-start-btn" onclick="startPairsGame()" title="Start / Restart Game">
+                                <button id="btn-pairs-pause" type="button" class="deck-pause-btn" onclick="togglePausePairs()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-pairs-start" type="button" class="switch-bezel-start-btn" onclick="startPairsGame()" title="Start / Restart Match Game">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -5790,58 +5416,9 @@
                             <!-- 16 cards generated dynamically -->
                         </div>
                     </div>
-
-                    <!-- RIGHT JOY-CON (NEON RED) -->
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right">
-                            <span>R</span><span>ZR</span>
-                        </div>
-                        <div class="joycon-top-row">
-                            <button id="btn-pairs-start" class="joycon-plus-btn" onclick="startPairsGame()" title="[+] Plus: New Match Game">
-                                <span class="plus-symbol">+</span> Play <span class="badge-best">best!</span>
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-x" onclick="startPairsGame()" title="X: Match Game">
-                                    <span class="btn-letter">X</span>
-                                    <span class="btn-sub">MATCH</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button class="abxy-btn btn-y" onclick="startPairsGame()" title="Y: Match Game">
-                                    <span class="btn-letter">Y</span>
-                                    <span class="btn-sub">MATCH</span>
-                                </button>
-                                <button class="abxy-btn btn-a" onclick="startPairsGame()" title="A: Match Game">
-                                    <span class="btn-letter">A</span>
-                                    <span class="btn-sub">MATCH</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button class="abxy-btn btn-b" onclick="startPairsGame()" title="B: Match Game">
-                                    <span class="btn-letter">B</span>
-                                    <span class="btn-sub">MATCH</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="switch-stick-assembly right-stick" title="Right Thumbstick">
-                            <div class="switch-stick-outer">
-                                <div class="switch-stick-cap" onclick="startPairsGame()">
-                                    <span style="font-size: 13px; color: #ffd700;">🔄</span>
-                                    <span class="stick-label" style="color: #ffd700;">RETRY</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Pairs Match">
-                                🎴 PAIRS
-                            </div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • Thumbstick & D-Pad | <strong>Right Joy-Con</strong>: [+] New Game • ABXY & Right Stick • Click or tap cards to flip and match!
+                    🖐️ <strong>Direct Tap Controls</strong>: Tap or click two cards to flip and match all 8 cubing pairs!
                 </div>
             </div>
 
@@ -5850,7 +5427,7 @@
             <!-- ============================================== -->
             <div id="panel-pong" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
-                    <h2 class="game-title-text">🏓 Cube Pong</h2>
+                    <h2 class="game-title-text">🏓 Cube Pong <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>YOU: <span id="pong-player-score">0</span></span>
                         <span>ROBO: <span id="pong-ai-score">0</span></span>
@@ -5936,7 +5513,7 @@
             <!-- ============================================== -->
             <div id="panel-catch" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
-                    <h2 class="game-title-text">🧺 Cube Catcher</h2>
+                    <h2 class="game-title-text">🧺 Cube Catcher <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="catch-score">0</span></span>
                         <span>COMBO: <span id="catch-combo">1x</span></span>
@@ -5945,34 +5522,18 @@
                     </div>
                 </div>
                 <div id="catch-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #fde047; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Slide your hand left &amp; right to catch falling Cubes (+10) &amp; Gold Cubes (+5 💰), grab 🧲 Magnets, dodge 💣 Bombs!
+                    🖐️ Slide your hand left &amp; right to catch falling Cubes (+10) &amp; Gold Cubes (+5 💰), grab 🧲 Magnets, dodge 💣 Bombs &amp; keep moving before the 5x5x5 Boss comes!
                 </div>
-                <div class="nintendo-switch-console console-wide">
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-catch-pause" type="button" class="btn-switch-minus" onclick="togglePauseCatch()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row dpad-mid-row">
-                                <button type="button" class="dpad-btn-round" onclick="nudgeCatchBasket(-55)" title="Move Left (A / ⬅️)">◄</button>
-                                <button type="button" class="dpad-btn-round" onclick="nudgeCatchBasket(55)" title="Move Right (D / ➡️)">►</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button type="button" class="switch-square-btn" onclick="startCatchGame()" title="Restart Cube Catcher">🧺 RESET</button>
-                        </div>
-                    </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • CATCHER</span>
+                                <span class="switch-bezel-label">ARCADE • CATCHER</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-catch-start" type="button" class="switch-bezel-start-btn" onclick="startCatchGame()" title="Start / Restart Cube Catcher">
+                                <button id="btn-catch-pause" type="button" class="deck-pause-btn" onclick="togglePauseCatch()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-catch-start" type="button" class="switch-bezel-start-btn" onclick="startCatchGame()" title="Start / Restart Cube Catcher">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -5986,30 +5547,9 @@
                         </div>
                         <canvas id="canvas-catch" class="arcade-canvas" width="640" height="400" title="Slide your hand left &amp; right to catch falling Rubik's Cubes!"></canvas>
                     </div>
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-catch-start" type="button" class="joycon-plus-btn" onclick="startCatchGame()" title="[+] Plus: Start Cube Catcher">
-                                <span class="plus-symbol">+</span> Play
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row abxy-mid-row">
-                                <button type="button" class="abxy-btn btn-y" onclick="nudgeCatchBasket(-55)" title="Move Left">
-                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
-                                </button>
-                                <button type="button" class="abxy-btn btn-a" onclick="nudgeCatchBasket(55)" title="Move Right">
-                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Cube Catcher">🧺 CATCH</div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Slide your finger or mouse smoothly left &amp; right on the screen! | 🎮 <strong>Switch / Keyboard</strong>: ◄/► Joy-Cons or <strong>A/D / ⬅️/➡️</strong> • 5 forgiving hearts!
+                    🖐️ <strong>Direct Hand Controls</strong>: Slide your finger or mouse smoothly left &amp; right! | ⌨️ <strong>Keyboard</strong>: A/D or ⬅️/➡️ • Don't stand still or the 👹 <strong>5x5x5 Boss</strong> will crush you!
                 </div>
             </div>
 
@@ -6027,40 +5567,18 @@
                     </div>
                 </div>
                 <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #4ade80; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, 🌊 Hover-Raft Rivers, &amp; 🚄 Express Trains! Grab ⚡ Spring Pads (+3 rows) &amp; 🛡️ Shields!
+                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, 🌊 Hover-Raft Rivers, &amp; 🚄 Express Trains! Keep moving or the 👹 5x5x5 Boss will get you!
                 </div>
-                <div class="nintendo-switch-console console-wide">
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-hopper-pause" type="button" class="btn-switch-minus" onclick="togglePauseHopper()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button type="button" class="dpad-btn-round" onclick="hopCubie(0, 1)" title="Hop Forward (W / ⬆️)">▲</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button type="button" class="dpad-btn-round" onclick="hopCubie(-1, 0)" title="Hop Left (A / ⬅️)">◄</button>
-                                <button type="button" class="dpad-btn-round" onclick="hopCubie(1, 0)" title="Hop Right (D / ➡️)">►</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button type="button" class="dpad-btn-round" onclick="hopCubie(0, -1)" title="Hop Back (S / ⬇️)">▼</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button type="button" class="switch-square-btn" onclick="startHopperGame()" title="Restart Cube Hopper">🐸 RESET</button>
-                        </div>
-                    </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • HOPPER</span>
+                                <span class="switch-bezel-label">ARCADE • HOPPER</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-hopper-start" type="button" class="switch-bezel-start-btn" onclick="startHopperGame()" title="Start / Restart Cube Hopper">
+                                <button id="btn-hopper-pause" type="button" class="deck-pause-btn" onclick="togglePauseHopper()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-hopper-start" type="button" class="switch-bezel-start-btn" onclick="startHopperGame()" title="Start / Restart Cube Hopper">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -6074,40 +5592,9 @@
                         </div>
                         <canvas id="canvas-hopper" class="arcade-canvas" width="640" height="420" title="Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop across the road!"></canvas>
                     </div>
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-hopper-start" type="button" class="joycon-plus-btn" onclick="startHopperGame()" title="[+] Plus: Start Cube Hopper">
-                                <span class="plus-symbol">+</span> Play
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-x" onclick="hopCubie(0, 1)" title="Hop Forward">
-                                    <span class="btn-letter">▲</span><span class="btn-sub">HOP</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button type="button" class="abxy-btn btn-y" onclick="hopCubie(-1, 0)" title="Hop Left">
-                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
-                                </button>
-                                <button type="button" class="abxy-btn btn-a" onclick="hopCubie(1, 0)" title="Hop Right">
-                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-b" onclick="hopCubie(0, -1)" title="Hop Back">
-                                    <span class="btn-letter">▼</span><span class="btn-sub">BACK</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Cube Hopper">🐸 HOP</div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🌊 Ride floating Hover-Rafts across rivers • 🚄 Watch flashing red train lights • ⚡ Spring Pads launch +3 rows • 🛡️ Shields save you • 3 Hearts!
+                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🌊 Ride Hover-Rafts • 🚄 Watch Train Lights • ⚡ Spring Pads (+3 rows) • 👹 Stay too long in one spot and the <strong>5x5x5 Boss</strong> crushes you!
                 </div>
             </div>
 
@@ -6116,7 +5603,7 @@
             <!-- ============================================== -->
             <div id="panel-bubble" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
-                    <h2 class="game-title-text">🫧 Cube Bubble Pop</h2>
+                    <h2 class="game-title-text">🫧 Cube Bubble Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="bubble-score">0</span></span>
                         <span>POPPED: <span id="bubble-popped">0</span></span>
@@ -6126,34 +5613,19 @@
                 <div id="bubble-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #38bdf8; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
                     🖐️ Aim with your finger/mouse &amp; release to launch Rubik's Bubbles! Bounce off walls, match 3+, &amp; drop big avalanches (+5 💰)!
                 </div>
-                <div class="nintendo-switch-console console-wide">
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-bubble-pause" type="button" class="btn-switch-minus" onclick="togglePauseBubble()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row dpad-mid-row">
-                                <button type="button" class="dpad-btn-round" onclick="nudgeBubbleAim(-0.14)" title="Aim Left (A / ⬅️)">◄</button>
-                                <button type="button" class="dpad-btn-round" onclick="nudgeBubbleAim(0.14)" title="Aim Right (D / ➡️)">►</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button type="button" class="switch-square-btn" onclick="startBubbleGame()" title="Restart Bubble Pop">🫧 RESET</button>
-                        </div>
-                    </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • BUBBLES</span>
+                                <span class="switch-bezel-label">ARCADE • BUBBLES</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-bubble-start" type="button" class="switch-bezel-start-btn" onclick="startBubbleGame()" title="Start / Restart Bubble Pop">
+                                <button id="btn-bubble-pause" type="button" class="deck-pause-btn" onclick="togglePauseBubble()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-bubble-start" type="button" class="switch-bezel-start-btn" onclick="startBubbleGame()" title="Start / Restart Bubble Pop">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
+                                <button type="button" class="deck-action-btn" onclick="swapBubbleColors()" title="Swap Next Bubble (S / ⬇️)">🔄 Swap</button>
                             </div>
                             <div class="switch-bezel-right">
                                 <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
@@ -6165,32 +5637,9 @@
                         </div>
                         <canvas id="canvas-bubble" class="arcade-canvas" width="640" height="440" title="Point or drag to aim the laser line, then release/tap to fire!"></canvas>
                     </div>
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-bubble-start" type="button" class="joycon-plus-btn" onclick="startBubbleGame()" title="[+] Plus: Start Bubble Pop">
-                                <span class="plus-symbol">+</span> Play
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-a" onclick="fireBubbleShot()" title="Fire Bubble (Space / ⬆️)">
-                                    <span class="btn-letter">🔥</span><span class="btn-sub">FIRE</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-y" onclick="swapBubbleColors()" title="Swap Next Bubble (S / ⬇️)">
-                                    <span class="btn-letter">🔄</span><span class="btn-sub">SWAP</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Cube Bubble Pop">🫧 POP</div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Drag to aim the glowing bounce laser &amp; release to fire! 🌟 Rainbow Bubbles pop ANY color! | 🎮 <strong>Switch / Keyboard</strong>: ◄/► Aim • Space/🔥 Fire • 🔄 Swap!
+                    🖐️ <strong>Hand Controls</strong>: Drag to aim the glowing bounce laser &amp; release to fire! Tap <strong>🔄 Swap</strong> to switch bubble color! 🌟 Rainbow Bubbles pop ANY color!
                 </div>
             </div>
 
@@ -6199,7 +5648,7 @@
             <!-- ============================================== -->
             <div id="panel-dunk" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
-                    <h2 class="game-title-text">🏀 Cube Dunk</h2>
+                    <h2 class="game-title-text">🏀 Cube Dunk <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="dunk-score">0</span></span>
                         <span>STREAK: <span id="dunk-streak">0</span>🔥</span>
@@ -6210,31 +5659,16 @@
                 <div id="dunk-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #fb923c; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
                     🖐️ Pull back anywhere with your hand to aim the glowing shot arc — let go to SWISH the Rubik's Basketball (+5 💰 Fire Swish)!
                 </div>
-                <div class="nintendo-switch-console console-wide">
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-dunk-pause" type="button" class="btn-switch-minus" onclick="togglePauseDunk()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button type="button" class="dpad-btn-round" onclick="quickDunkShot(1.0)" title="Quick Swish Shot (Space / ⬆️)">🏀</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button type="button" class="switch-square-btn" onclick="startDunkGame()" title="Restart Cube Dunk">🏀 RESET</button>
-                        </div>
-                    </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • DUNK</span>
+                                <span class="switch-bezel-label">ARCADE • DUNK</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-dunk-start" type="button" class="switch-bezel-start-btn" onclick="startDunkGame()" title="Start / Restart Cube Dunk">
+                                <button id="btn-dunk-pause" type="button" class="deck-pause-btn" onclick="togglePauseDunk()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-dunk-start" type="button" class="switch-bezel-start-btn" onclick="startDunkGame()" title="Start / Restart Cube Dunk">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -6248,24 +5682,6 @@
                         </div>
                         <canvas id="canvas-dunk" class="arcade-canvas" width="640" height="420" title="Pull back with your hand like a slingshot and release to dunk!"></canvas>
                     </div>
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-dunk-start" type="button" class="joycon-plus-btn" onclick="startDunkGame()" title="[+] Plus: Start Cube Dunk">
-                                <span class="plus-symbol">+</span> Play
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-a" onclick="quickDunkShot(1.0)" title="Shoot Ball (Space)">
-                                    <span class="btn-letter">🏀</span><span class="btn-sub">SHOOT</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Cube Dunk">🏀 DUNK</div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
                     🖐️ <strong>Slingshot Hand Controls</strong>: Touch, pull back to line up the glowing dotted arc, and release to SWISH! Clean swishes ignite 🔥 Fire Multiplier (+5 💰) &amp; hit floating ⭐ Star Rings (+10 💰)!
@@ -6277,7 +5693,7 @@
             <!-- ============================================== -->
             <div id="panel-dodge" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
-                    <h2 class="game-title-text">☄️ Meteor Dodge</h2>
+                    <h2 class="game-title-text">☄️ Meteor Dodge <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="dodge-score">0</span></span>
                         <span>WAVE: <span id="dodge-wave">1</span></span>
@@ -6286,40 +5702,18 @@
                     </div>
                 </div>
                 <div id="dodge-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #f472b6; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Put your finger/mouse anywhere — your Rocket Cubie glides smoothly to your hand! Grab 💥 EMP Bombs to blast all meteors into coins!
+                    🖐️ Glide your finger/mouse anywhere — grab 💥 EMP Bombs to blast all meteors into coins, and keep moving before the 👹 5x5x5 Boss comes!
                 </div>
-                <div class="nintendo-switch-console console-wide">
-                    <div class="joycon joycon-left">
-                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-dodge-pause" type="button" class="btn-switch-minus" onclick="togglePauseDodge()" title="[-] Minus: Pause / Resume">
-                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
-                            </button>
-                        </div>
-                        <div class="switch-dpad-cluster">
-                            <div class="dpad-row">
-                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(0, -45)" title="Up (W / ⬆️)">▲</button>
-                            </div>
-                            <div class="dpad-row dpad-mid-row">
-                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(-45, 0)" title="Left (A / ⬅️)">◄</button>
-                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(45, 0)" title="Right (D / ➡️)">►</button>
-                            </div>
-                            <div class="dpad-row">
-                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(0, 45)" title="Down (S / ⬇️)">▼</button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <button type="button" class="switch-square-btn" onclick="startDodgeGame()" title="Restart Meteor Dodge">☄️ RESET</button>
-                        </div>
-                    </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">SWITCH • METEOR</span>
+                                <span class="switch-bezel-label">ARCADE • METEOR</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-bezel-dodge-start" type="button" class="switch-bezel-start-btn" onclick="startDodgeGame()" title="Start / Restart Meteor Dodge">
+                                <button id="btn-dodge-pause" type="button" class="deck-pause-btn" onclick="togglePauseDodge()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-dodge-start" type="button" class="switch-bezel-start-btn" onclick="startDodgeGame()" title="Start / Restart Meteor Dodge">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -6333,40 +5727,9 @@
                         </div>
                         <canvas id="canvas-dodge" class="arcade-canvas" width="640" height="420" title="Glide your hand anywhere on the arena to fly your Rocket Cubie!"></canvas>
                     </div>
-                    <div class="joycon joycon-right">
-                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
-                        <div class="joycon-top-row">
-                            <button id="btn-dodge-start" type="button" class="joycon-plus-btn" onclick="startDodgeGame()" title="[+] Plus: Start Meteor Dodge">
-                                <span class="plus-symbol">+</span> Play
-                            </button>
-                        </div>
-                        <div class="switch-abxy-cluster">
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-x" onclick="nudgeDodgeShip(0, -45)" title="Up">
-                                    <span class="btn-letter">▲</span><span class="btn-sub">UP</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row abxy-mid-row">
-                                <button type="button" class="abxy-btn btn-y" onclick="nudgeDodgeShip(-45, 0)" title="Left">
-                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
-                                </button>
-                                <button type="button" class="abxy-btn btn-a" onclick="nudgeDodgeShip(45, 0)" title="Right">
-                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
-                                </button>
-                            </div>
-                            <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-b" onclick="nudgeDodgeShip(0, 45)" title="Down">
-                                    <span class="btn-letter">▼</span><span class="btn-sub">DOWN</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="joycon-bottom-controls">
-                            <div class="switch-home-btn" title="Home: Meteor Dodge">☄️ DODGE</div>
-                        </div>
-                    </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Direct Hand-Glide</strong>: Touch &amp; slide anywhere on the space arena to zip around meteors! Grab 💰 Gems (+3 💰), 🛡️ Shields, &amp; 💥 EMP Bombs (blasts all meteors into coins)!
+                    🖐️ <strong>Direct Hand-Glide</strong>: Touch &amp; slide anywhere on the space arena! Grab 💰 Gems (+3 💰), 🛡️ Shields, &amp; 💥 EMP Bombs! Don't stay in one spot or the 👹 <strong>5x5x5 Boss</strong> crushes you!
                 </div>
             </div>
 
@@ -9870,10 +9233,138 @@
         }, 100);
 
         // ==========================================
+        // 2.9 SHARED 5x5x5 BOSS ANTI-CAMPING RENDERER (ZERO-ALLOCATION, ZERO-LAG!)
+        // ==========================================
+        const BOSS_5X5_COLORS = [
+            '#ef4444', '#f97316', '#fde047', '#ffffff', '#ef4444',
+            '#3b82f6', '#ef4444', '#22c55e', '#f97316', '#3b82f6',
+            '#fde047', '#ffffff', '#a855f7', '#ffffff', '#fde047',
+            '#22c55e', '#3b82f6', '#ef4444', '#22c55e', '#f97316',
+            '#ef4444', '#fde047', '#3b82f6', '#f97316', '#ef4444'
+        ];
+
+        function drawFiveByFiveBoss(ctx, x, y, size, frame, slamProgress = 0) {
+            if (!ctx) return;
+            const half = size * 0.5;
+            const pulse = Math.sin(frame * 0.25) * 4;
+            ctx.save();
+
+            // Impact shockwave when slamming
+            if (slamProgress > 0.65) {
+                const shockR = half * (1.2 + (slamProgress - 0.65) * 3.8);
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.arc(x, y, shockR, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Crimson-purple menacing boss aura
+            ctx.fillStyle = 'rgba(153, 27, 27, 0.34)';
+            ctx.beginPath();
+            ctx.arc(x, y, half * 1.24 + pulse * 0.4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = (Math.floor(frame / 4) % 2 === 0) ? '#ef4444' : '#fde047';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+
+            // Obsidian 5x5x5 cube body
+            ctx.fillStyle = '#090b12';
+            ctx.fillRect(x - half, y - half, size, size);
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 3.5;
+            ctx.strokeRect(x - half, y - half, size, size);
+
+            // 5x5 Rubik's stickers (25 tiles!)
+            const pad = Math.max(4, size * 0.06);
+            const cell = (size - pad * 2) / 5;
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    ctx.fillStyle = BOSS_5X5_COLORS[r * 5 + c];
+                    ctx.fillRect(x - half + pad + c * cell + 1.2, y - half + pad + r * cell + 1.2, cell - 2.4, cell - 2.4);
+                }
+            }
+
+            // Angry glowing red eyes & furrowed eyebrows
+            const eyeY = y - size * 0.10;
+            const eyeOff = size * 0.20;
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(x - eyeOff - size * 0.11, eyeY - size * 0.09, size * 0.22, size * 0.18);
+            ctx.fillRect(x + eyeOff - size * 0.11, eyeY - size * 0.09, size * 0.22, size * 0.18);
+            ctx.fillStyle = '#ff1e42';
+            ctx.fillRect(x - eyeOff - size * 0.07, eyeY - size * 0.05, size * 0.14, size * 0.10);
+            ctx.fillRect(x + eyeOff - size * 0.07, eyeY - size * 0.05, size * 0.14, size * 0.10);
+            ctx.fillStyle = '#fef08a';
+            ctx.fillRect(x - eyeOff - size * 0.03, eyeY - size * 0.02, size * 0.06, size * 0.04);
+            ctx.fillRect(x + eyeOff - size * 0.03, eyeY - size * 0.02, size * 0.06, size * 0.04);
+
+            ctx.strokeStyle = '#020617';
+            ctx.lineWidth = Math.max(3, size * 0.055);
+            ctx.beginPath();
+            ctx.moveTo(x - eyeOff - size * 0.14, eyeY - size * 0.14);
+            ctx.lineTo(x - eyeOff + size * 0.10, eyeY - size * 0.05);
+            ctx.moveTo(x + eyeOff + size * 0.14, eyeY - size * 0.14);
+            ctx.lineTo(x + eyeOff - size * 0.10, eyeY - size * 0.05);
+            ctx.stroke();
+
+            // Menacing roaring boss mouth
+            ctx.fillStyle = '#020617';
+            ctx.fillRect(x - size * 0.24, y + size * 0.15, size * 0.48, size * 0.15);
+            ctx.fillStyle = '#ffffff';
+            for (let t = 0; t < 4; t++) {
+                ctx.fillRect(x - size * 0.20 + t * size * 0.11, y + size * 0.15, size * 0.06, size * 0.06);
+            }
+
+            // Floating 5x5x5 BOSS crown label
+            ctx.font = 'bold 14px "DynaPuff", cursive';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText('👹 5x5x5 BOSS', x, y - half - 10);
+            ctx.restore();
+        }
+
+        function drawFiveByFiveBossWarning(ctx, w, targetX, targetY, secLeft, frame, customMsg) {
+            if (!ctx) return;
+            const blink = Math.floor(frame / 5) % 2 === 0;
+            ctx.save();
+            // Red pulsing lock-on reticle on camping player
+            ctx.strokeStyle = blink ? '#ef4444' : '#fde047';
+            ctx.lineWidth = 3;
+            const r = 28 + Math.sin(frame * 0.3) * 5;
+            ctx.beginPath();
+            ctx.arc(targetX, targetY, r, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(targetX - r - 8, targetY); ctx.lineTo(targetX - r + 6, targetY);
+            ctx.moveTo(targetX + r - 6, targetY); ctx.lineTo(targetX + r + 8, targetY);
+            ctx.moveTo(targetX, targetY - r - 8); ctx.lineTo(targetX, targetY - r + 6);
+            ctx.moveTo(targetX, targetY + r - 6); ctx.lineTo(targetX, targetY + r + 8);
+            ctx.stroke();
+
+            // Top flashing danger banner
+            const bw = Math.min(w - 28, 520);
+            const bx = (w - bw) / 2;
+            ctx.fillStyle = blink ? 'rgba(185, 28, 28, 0.90)' : 'rgba(127, 29, 29, 0.85)';
+            ctx.fillRect(bx, 10, bw, 32);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(bx, 10, bw, 32);
+            ctx.font = 'bold 14px "DynaPuff", cursive';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fef08a';
+            ctx.fillText(customMsg || `⚠️ MOVE! 5x5x5 BOSS COMING IN ${Math.max(0.1, secLeft).toFixed(1)}s!`, w / 2, 26);
+            ctx.restore();
+        }
+
+        // ==========================================
         // 3. GAME 1: CUBE RUNNER 3D (3-LANE HIGHWAY DASH)
         // ==========================================
         const runnerCanvas = document.getElementById('canvas-runner');
         const rCtx = runnerCanvas ? runnerCanvas.getContext('2d', { alpha: false }) : null;
+        let runnerLaneCampSec = 0;
+        let runnerBossWarned = false;
+        let runnerBossAttack = null;
         const elRunnerScore = document.getElementById('runner-score');
         const elRunnerSpeed = document.getElementById('runner-speed');
         const elRunnerCoins = document.getElementById('runner-coins');
@@ -10090,6 +9581,9 @@
             runnerRobotWarningTimer = 0;
             runnerRobotWarningLane = -1;
             runnerCircleFx = null;
+            runnerLaneCampSec = 0;
+            runnerBossWarned = false;
+            runnerBossAttack = null;
             updateDashButtons();
 
             document.getElementById('runner-score').textContent = '0';
@@ -10160,12 +9654,16 @@
             const nextLane = Math.max(0, Math.min(2, runnerTargetLane + dir));
             if (nextLane !== runnerTargetLane) {
                 runnerTargetLane = nextLane;
+                runnerLaneCampSec = 0;
+                runnerBossWarned = false;
                 playSfx('jump');
             }
         }
 
         function runnerJumpAction() {
             if (!runnerActive || runnerPaused) return;
+            runnerLaneCampSec = 0;
+            runnerBossWarned = false;
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             if (!runnerIsJumping) {
                 // Allow instant slide-cancel into a jump (Tom Hero Run feel!)
@@ -10196,6 +9694,8 @@
 
         function runnerSlideAction() {
             if (!runnerActive || runnerPaused) return;
+            runnerLaneCampSec = 0;
+            runnerBossWarned = false;
             if (runnerIsJumping) {
                 // Mid-air Fast-Drop / Aerial Dive-Stomp (lands straight into a ground slide!)
                 runnerIsDiveStomping = true;
@@ -10396,6 +9896,29 @@
             if (runnerShootCooldown > 0) runnerShootCooldown = Math.max(0, runnerShootCooldown - stepFactor);
             if (runnerInvulnerable > 0) runnerInvulnerable = Math.max(0, runnerInvulnerable - stepFactor);
             if (runnerRobotWarningTimer > 0) runnerRobotWarningTimer = Math.max(0, runnerRobotWarningTimer - stepFactor);
+
+            // 5x5x5 Boss Anti-Camping Check (staying in the same lane without moving/jumping/sliding for 9.5s!)
+            if (runnerBossAttack) {
+                runnerBossAttack.prog += dtMs / 420;
+                if (runnerBossAttack.prog >= 1) {
+                    triggerScreenShake(14);
+                    playSfx('explosion');
+                    draw3DHighway();
+                    gameOverRunner('👹 CRUSHED BY THE 5x5x5 BOSS! Keep moving lanes!');
+                    return;
+                }
+            } else {
+                runnerLaneCampSec += dtMs / 1000;
+                if (runnerLaneCampSec >= 7.0 && !runnerBossWarned) {
+                    runnerBossWarned = true;
+                    playSfx('warning');
+                }
+                if (runnerLaneCampSec >= 9.5) {
+                    const pX = runnerCanvas.width / 2 + (runnerCurrentLaneX - 1) * (runnerCanvas.width * 0.24);
+                    runnerBossAttack = { x: pX, targetY: runnerCanvas.height * 0.78, prog: 0 };
+                    playSfx('turbo');
+                }
+            }
 
             // Throttled HUD DOM sync (updates at most ~8x/sec instead of 60-120x/sec -> eliminates DOM layout lag!)
             if (nowMs - runnerLastHudMs >= 115 || runnerFrame <= 2) {
@@ -12306,6 +11829,19 @@
                 rCtx.restore();
             }
 
+            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            if (runnerActive) {
+                const campTargetX = w / 2 + (runnerCurrentLaneX - 1) * (w * 0.24);
+                const campTargetY = h * 0.78;
+                if (runnerBossAttack) {
+                    const p = Math.min(1, runnerBossAttack.prog);
+                    const bossY = -90 + (campTargetY + 90) * (p * p);
+                    drawFiveByFiveBoss(rCtx, campTargetX, bossY, 118, runnerFrame, p);
+                } else if (runnerLaneCampSec >= 7.0) {
+                    drawFiveByFiveBossWarning(rCtx, w, campTargetX, campTargetY, 9.5 - runnerLaneCampSec, runnerFrame, `⚠️ MOVE LANES! 5x5x5 BOSS COMING IN ${Math.max(0.1, 9.5 - runnerLaneCampSec).toFixed(1)}s!`);
+                }
+            }
+
             rCtx.restore(); // Restore screen shake transform
         }
 
@@ -12534,11 +12070,13 @@
             let lastRunnerPtrUpAt = 0;
             let runnerStrokePts = [];
             let runnerCircleShotThisStroke = false;
+            let runnerCachedRect = null;
 
             const runnerReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
             const resetRunnerPointerState = () => {
                 runnerPtrId = null;
+                runnerCachedRect = null;
                 runnerGestureMoved = false;
                 runnerLastHorizDir = 0;
                 runnerVertLockDir = 0;
@@ -12551,7 +12089,7 @@
             document.addEventListener('visibilitychange', () => { if (document.hidden) resetRunnerPointerState(); });
 
             const toRunnerCanvasPt = (clientX, clientY) => {
-                const rect = runnerCanvas.getBoundingClientRect();
+                const rect = runnerCachedRect || runnerCanvas.getBoundingClientRect();
                 const scaleX = rect.width > 0 ? runnerCanvas.width / rect.width : 1;
                 const scaleY = rect.height > 0 ? runnerCanvas.height / rect.height : 1;
                 return {
@@ -12725,10 +12263,11 @@
             runnerGestureTarget.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
                 const now = performance.now();
-                // Recover cleanly if a previous pointer was stale/dropped by the OS so swiping NEVER gets stuck!
-                if (runnerPtrId !== null && (now - runnerLastMoveAt) < 420 && !e.isPrimary) return;
+                // Always take over cleanly on any primary pointerdown so rapid swipes NEVER lock out!
+                if (runnerPtrId !== null && !e.isPrimary && (now - runnerLastMoveAt) < 300) return;
 
                 runnerPtrId = e.pointerId;
+                runnerCachedRect = runnerCanvas.getBoundingClientRect();
                 runnerDownX = e.clientX;
                 runnerDownY = e.clientY;
                 runnerDownAt = now;
@@ -12772,13 +12311,13 @@
                     return;
                 }
 
-                // 2. Zero-Dead-Zone Instant Hand Swipe (works at EVERY angle — no 45-degree blind spot!)
+                // 2. Zero-Dead-Zone Instant Hand Swipe (12px snappy trigger, cached rect -> zero reflow!)
                 const dx = e.clientX - runnerAnchorX;
                 const dy = e.clientY - runnerAnchorY;
                 const dist = Math.hypot(dx, dy);
-                const rect = runnerCanvas.getBoundingClientRect();
-                const swipeThresh = 18; // Super responsive instant trigger!
-                const chainHorizThresh = Math.max(82, Math.min(168, (rect.width || 600) * 0.20));
+                const rect = runnerCachedRect || runnerCanvas.getBoundingClientRect();
+                const swipeThresh = 12;
+                const chainHorizThresh = Math.max(68, Math.min(150, (rect.width || 600) * 0.18));
 
                 if (dist >= swipeThresh) {
                     if (Math.abs(dx) >= Math.abs(dy)) {
@@ -12819,8 +12358,8 @@
                     }
                 }
 
-                // Recover fast swipes EVEN IF the browser fired pointercancel or a short 14px micro-flick!
-                if (!alreadyMoved && runnerActive && !runnerPaused && totalDist >= 14) {
+                // Recover fast swipes EVEN IF the browser fired pointercancel or a short 10px micro-flick!
+                if (!alreadyMoved && runnerActive && !runnerPaused && totalDist >= 10) {
                     executeDirectionalSwipe(totalDx, totalDy, e.clientX, e.clientY);
                     return;
                 }
@@ -12828,12 +12367,12 @@
                 if (cancelled) return;
 
                 // Allow swiping right on the idle screen (not Game Over) to launch immediately
-                if (!alreadyMoved && !runnerActive && !runnerSurviveBtnRect && totalDist >= 20) {
+                if (!alreadyMoved && !runnerActive && !runnerSurviveBtnRect && totalDist >= 16) {
                     startRunnerGame();
                     return;
                 }
 
-                if (!alreadyMoved && totalDist < 14) {
+                if (!alreadyMoved && totalDist < 10) {
                     handleRunnerTapPoint(e.clientX, e.clientY);
                 }
             };
@@ -12938,7 +12477,7 @@
         // 4. GAME 2: CUBE SNAKE
         // ==========================================
         const snakeCanvas = document.getElementById('canvas-snake');
-        const sCtx = snakeCanvas.getContext('2d');
+        const sCtx = snakeCanvas.getContext('2d', { alpha: false });
         const grid = 20;
         let snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
         let snakeDir = 'RIGHT';
@@ -12966,6 +12505,48 @@
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); setSnakeDir('LEFT'); }
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); setSnakeDir('RIGHT'); }
         });
+
+        // Direct Zero-Lag 4-Way Swipe Controls for Cube Snake (12px + chained + pointercancel recovery!)
+        if (snakeCanvas) {
+            let snPtrId = null, snX = 0, snY = 0, snMoved = false, snLastSwipeAt = 0;
+            window.addEventListener('blur', () => { snPtrId = null; snMoved = false; });
+            const fireSnakeSwipe = (dx, dy) => {
+                if (Math.abs(dx) >= Math.abs(dy)) setSnakeDir(dx > 0 ? 'RIGHT' : 'LEFT');
+                else setSnakeDir(dy > 0 ? 'DOWN' : 'UP');
+            };
+            snakeCanvas.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (!snakeActive) { startSnakeGame(); }
+                else if (snakePaused) { togglePauseSnake(); return; }
+                snPtrId = e.pointerId;
+                snX = e.clientX;
+                snY = e.clientY;
+                snMoved = false;
+                try { snakeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            snakeCanvas.addEventListener('pointermove', (e) => {
+                if (snPtrId === null || e.pointerId !== snPtrId || !snakeActive || snakePaused) return;
+                const dx = e.clientX - snX, dy = e.clientY - snY;
+                const now = performance.now();
+                if (Math.hypot(dx, dy) >= 12 && (!snMoved || now - snLastSwipeAt >= 95)) {
+                    snMoved = true;
+                    snLastSwipeAt = now;
+                    snX = e.clientX;
+                    snY = e.clientY;
+                    fireSnakeSwipe(dx, dy);
+                }
+            });
+            const endSnPtr = (e) => {
+                if (snPtrId === null || e.pointerId !== snPtrId) return;
+                const dx = e.clientX - snX, dy = e.clientY - snY;
+                const didMove = snMoved;
+                snPtrId = null;
+                snMoved = false;
+                if (!didMove && snakeActive && !snakePaused && Math.hypot(dx, dy) >= 10) fireSnakeSwipe(dx, dy);
+            };
+            snakeCanvas.addEventListener('pointerup', endSnPtr);
+            snakeCanvas.addEventListener('pointercancel', endSnPtr);
+        }
 
         function spawnFood() {
             const maxX = Math.floor(snakeCanvas.width / grid);
@@ -13075,7 +12656,8 @@
         }
 
         function drawSnake() {
-            sCtx.clearRect(0, 0, snakeCanvas.width, snakeCanvas.height);
+            sCtx.fillStyle = '#020617';
+            sCtx.fillRect(0, 0, snakeCanvas.width, snakeCanvas.height);
 
             // Draw Food (glowing cubie or golden apple!)
             if (snakeFood.isGolden) {
@@ -13139,7 +12721,7 @@
         // 5. GAME 3: CUBE BRICK BREAKER (BREAKOUT)
         // ==========================================
         const bCanvas = document.getElementById('canvas-breaker');
-        const bCtx = bCanvas.getContext('2d');
+        const bCtx = bCanvas.getContext('2d', { alpha: false });
         let breakerActive = false;
         let breakerPaused = false;
         let breakerScore = 0;
@@ -13181,7 +12763,8 @@
         function renderBreakerIdle() {
             if (!bCtx || !bCanvas) return;
             initBricks();
-            bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+            bCtx.fillStyle = '#020617';
+            bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
             for (let c = 0; c < brickCols; c++) {
                 for (let r = 0; r < brickRows; r++) {
                     const b = bricks[c][r];
@@ -13295,18 +12878,30 @@
             paddleX = Math.max(0, Math.min(bCanvas.width - paddleWidth, paddleX + delta));
         }
 
+        let breakerRectCache = null;
+        let breakerPtrId = null;
+        window.addEventListener('resize', () => { breakerRectCache = null; });
         const handleBreakerAim = (e) => {
             if (!breakerActive || breakerPaused) return;
-            const rect = bCanvas.getBoundingClientRect();
+            if (breakerPtrId !== null && e.pointerId !== breakerPtrId) return;
+            const rect = breakerRectCache || (breakerRectCache = bCanvas.getBoundingClientRect());
             const scaleX = bCanvas.width / Math.max(1, rect.width);
             const mouseX = (e.clientX - rect.left) * scaleX;
             paddleX = Math.max(0, Math.min(bCanvas.width - paddleWidth, mouseX - paddleWidth / 2));
         };
-        bCanvas.addEventListener('mousemove', handleBreakerAim);
-        bCanvas.addEventListener('pointermove', handleBreakerAim);
-        bCanvas.addEventListener('click', () => {
-            if (!breakerActive) startBreakerGame();
+        bCanvas.addEventListener('pointerenter', () => { breakerRectCache = bCanvas.getBoundingClientRect(); });
+        bCanvas.addEventListener('pointerdown', (e) => {
+            breakerRectCache = bCanvas.getBoundingClientRect();
+            if (!breakerActive) { startBreakerGame(); return; }
+            if (breakerPaused) { togglePauseBreaker(); return; }
+            breakerPtrId = e.pointerId;
+            try { bCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            handleBreakerAim(e);
         });
+        bCanvas.addEventListener('pointermove', handleBreakerAim);
+        const endBreakerPtr = (e) => { if (e.pointerId === breakerPtrId) breakerPtrId = null; };
+        bCanvas.addEventListener('pointerup', endBreakerPtr);
+        bCanvas.addEventListener('pointercancel', endBreakerPtr);
 
         window.addEventListener('keydown', (e) => {
             if (isTypingInForm(e)) return;
@@ -13317,7 +12912,8 @@
 
         function breakerLoop() {
             if (!breakerActive || breakerPaused) return;
-            bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+            bCtx.fillStyle = '#020617';
+            bCtx.fillRect(0, 0, bCanvas.width, bCanvas.height);
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
 
             // Draw Bricks
@@ -13475,7 +13071,7 @@
         // 6. GAME 4: SPACE SCRAMBLE DEFENDER
         // ==========================================
         const spCanvas = document.getElementById('canvas-space');
-        const spCtx = spCanvas.getContext('2d');
+        const spCtx = spCanvas.getContext('2d', { alpha: false });
         let spaceActive = false;
         let spacePaused = false;
         let spaceScore = 0;
@@ -13626,24 +13222,36 @@
             playSfx('laser');
         }
 
+        let spaceRectCache = null;
+        let spacePtrId = null;
+        window.addEventListener('resize', () => { spaceRectCache = null; });
         const handleSpaceAim = (e) => {
             if (!spaceActive || spacePaused) return;
-            const rect = spCanvas.getBoundingClientRect();
+            if (spacePtrId !== null && e.pointerId !== spacePtrId) return;
+            const rect = spaceRectCache || (spaceRectCache = spCanvas.getBoundingClientRect());
             const scaleX = spCanvas.width / Math.max(1, rect.width);
             const mouseX = (e.clientX - rect.left) * scaleX;
             playerShipX = Math.max(20, Math.min(spCanvas.width - 20, mouseX));
         };
-        spCanvas.addEventListener('mousemove', handleSpaceAim);
+        spCanvas.addEventListener('pointerenter', () => { spaceRectCache = spCanvas.getBoundingClientRect(); });
         spCanvas.addEventListener('pointermove', handleSpaceAim);
 
         spCanvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
+            spaceRectCache = spCanvas.getBoundingClientRect();
             if (!spaceActive) {
                 startSpaceGame();
                 return;
             }
+            if (spacePaused) { togglePauseSpace(); return; }
+            spacePtrId = e.pointerId;
+            try { spCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            handleSpaceAim(e);
             shootSpaceLaser();
         });
+        const endSpacePtr = (e) => { if (e.pointerId === spacePtrId) spacePtrId = null; };
+        spCanvas.addEventListener('pointerup', endSpacePtr);
+        spCanvas.addEventListener('pointercancel', endSpacePtr);
 
         window.addEventListener('keydown', (e) => {
             if (isTypingInForm(e)) return;
@@ -13656,7 +13264,8 @@
         function spaceLoop() {
             if (!spaceActive || spacePaused) return;
             spaceFrame++;
-            spCtx.clearRect(0, 0, spCanvas.width, spCanvas.height);
+            spCtx.fillStyle = '#020617';
+            spCtx.fillRect(0, 0, spCanvas.width, spCanvas.height);
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
 
             // Starfield
@@ -14128,6 +13737,7 @@
             let startX = 0;
             let startY = 0;
             let swipedThisGesture = false;
+            let lastSwipeAt = 0;
             let grabbedTileEl = null;
 
             const clearGrabVisuals = () => {
@@ -14157,6 +13767,7 @@
                 startX = e.clientX;
                 startY = e.clientY;
                 swipedThisGesture = false;
+                try { targetEl.setPointerCapture(e.pointerId); } catch (_) {}
 
                 const tileEl = e.target && e.target.closest ? e.target.closest('.tile-2048') : null;
                 if (tileEl && parseInt(tileEl.dataset.val || '0', 10) > 0) {
@@ -14166,25 +13777,19 @@
                 if (board2048) board2048.classList.add('swiping');
             });
 
-            document.addEventListener('pointermove', (e) => {
-                if (activePtrId === null || e.pointerId !== activePtrId || swipedThisGesture) return;
+            targetEl.addEventListener('pointermove', (e) => {
+                if (activePtrId === null || e.pointerId !== activePtrId) return;
                 const dx = e.clientX - startX;
                 const dy = e.clientY - startY;
                 const dist = Math.hypot(dx, dy);
+                const now = performance.now();
 
-                if (dist >= 10) {
-                    const dir = getDirection(dx, dy);
-                    show2048SwipeHint(dir, false);
-                    if (board2048) {
-                        const nx = Math.max(-14, Math.min(14, dx * 0.16));
-                        const ny = Math.max(-14, Math.min(14, dy * 0.16));
-                        board2048.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;
-                    }
-                }
-
-                // Trigger instant zero-lag swipe once hand slides >= 24px!
-                if (dist >= 24) {
+                // Instant zero-lag swipe at 12px + smooth chained swipes!
+                if (dist >= 12 && (!swipedThisGesture || now - lastSwipeAt >= 145)) {
                     swipedThisGesture = true;
+                    lastSwipeAt = now;
+                    startX = e.clientX;
+                    startY = e.clientY;
                     const dir = getDirection(dx, dy);
                     clearGrabVisuals();
                     show2048SwipeHint(dir, true);
@@ -14192,7 +13797,7 @@
                 }
             });
 
-            const finishGesture = (e, cancelled) => {
+            const finishGesture = (e) => {
                 if (activePtrId === null || e.pointerId !== activePtrId) return;
                 const dx = e.clientX - startX;
                 const dy = e.clientY - startY;
@@ -14202,7 +13807,7 @@
                 swipedThisGesture = false;
                 clearGrabVisuals();
 
-                if (!alreadyMoved && dist >= 14) {
+                if (!alreadyMoved && dist >= 10) {
                     const dir = getDirection(dx, dy);
                     show2048SwipeHint(dir, true);
                     handle2048Move(dir);
@@ -14211,8 +13816,8 @@
                 }
             };
 
-            document.addEventListener('pointerup', (e) => finishGesture(e, false));
-            document.addEventListener('pointercancel', (e) => finishGesture(e, true));
+            targetEl.addEventListener('pointerup', finishGesture);
+            targetEl.addEventListener('pointercancel', finishGesture);
             window.addEventListener('blur', () => { activePtrId = null; swipedThisGesture = false; clearGrabVisuals(); });
 
             // Prevent Safari / mobile browser rubber-band scrolling while swiping on 2048
@@ -14744,7 +14349,7 @@
         // 11. GAME 9: CUBE TOWER STACKER
         // ==========================================
         const stackerCanvas = document.getElementById('canvas-stacker');
-        const stCtx = stackerCanvas ? stackerCanvas.getContext('2d') : null;
+        const stCtx = stackerCanvas ? stackerCanvas.getContext('2d', { alpha: false }) : null;
         let stackerActive = false;
         let stackerPaused = false;
         let stackerFloor = 0; // 0 (bottom) to 9 (top)
@@ -15216,7 +14821,7 @@
         // 13. GAME 11: FLAPPY CUBIE (SKY SCRAMBLE — PRO FLOATY EDITION)
         // ==========================================
         const flappyCanvas = document.getElementById('canvas-flappy');
-        const fCtx = flappyCanvas ? flappyCanvas.getContext('2d') : null;
+        const fCtx = flappyCanvas ? flappyCanvas.getContext('2d', { alpha: false }) : null;
         let flappyActive = false;
         let flappyReady = false; // Hovering in place waiting for player's first tap!
         let flappyPaused = false;
@@ -16499,7 +16104,7 @@
         // 15.1 GAME 13: CUBE PONG (NEON SPEEDCUBE RALLY)
         // ==========================================
         const pongCanvas = document.getElementById('canvas-pong');
-        const pongCtx = pongCanvas ? pongCanvas.getContext('2d') : null;
+        const pongCtx = pongCanvas ? pongCanvas.getContext('2d', { alpha: false }) : null;
         let pongActive = false;
         let pongPaused = false;
         let pongAnimId = null;
@@ -16790,38 +16395,40 @@
         }
 
         if (pongCanvas) {
-            let pongPtrId = null;
+            let pongPtrId = null, pongRect = null;
+            window.addEventListener('blur', () => { pongPtrId = null; pongRect = null; });
             const movePongToClientY = (clientY) => {
-                const rect = pongCanvas.getBoundingClientRect();
+                const rect = pongRect || (pongRect = pongCanvas.getBoundingClientRect());
                 const py = ((clientY - rect.top) / (rect.height || 1)) * pongCanvas.height;
                 pongPlayerY = Math.max(8, Math.min(pongCanvas.height - PONG_PADDLE_H - 8, py - PONG_PADDLE_H / 2));
             };
             pongCanvas.addEventListener('pointerdown', (e) => {
+                pongRect = pongCanvas.getBoundingClientRect();
                 if (!pongActive) { startPongGame(); return; }
                 if (pongPaused) { togglePausePong(); return; }
                 pongPtrId = e.pointerId;
                 try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 movePongToClientY(e.clientY);
             });
-            document.addEventListener('pointermove', (e) => {
+            pongCanvas.addEventListener('pointermove', (e) => {
                 if (pongPtrId === null || e.pointerId !== pongPtrId || !pongActive || pongPaused) return;
                 movePongToClientY(e.clientY);
             });
-            const endPongPtr = (e) => { if (e.pointerId === pongPtrId) pongPtrId = null; };
-            document.addEventListener('pointerup', endPongPtr);
-            document.addEventListener('pointercancel', endPongPtr);
-            pongCanvas.addEventListener('touchmove', (e) => { if (pongActive && !pongPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            const endPongPtr = (e) => { if (e.pointerId === pongPtrId) { pongPtrId = null; pongRect = null; } };
+            pongCanvas.addEventListener('pointerup', endPongPtr);
+            pongCanvas.addEventListener('pointercancel', endPongPtr);
         }
 
         // ==========================================
         // 15.2 GAME 14: CUBE CATCHER (SKY-FALL BASKET)
         // ==========================================
         const catchCanvas = document.getElementById('canvas-catch');
-        const catchCtx = catchCanvas ? catchCanvas.getContext('2d') : null;
+        const catchCtx = catchCanvas ? catchCanvas.getContext('2d', { alpha: false }) : null;
         let catchActive = false;
         let catchPaused = false;
         let catchAnimId = null;
         let catchLastTime = 0;
+        let catchFrame = 0;
         let catchScore = 0;
         let catchCombo = 1;
         let catchLives = 5;
@@ -16832,6 +16439,10 @@
         let catchSpawnTimer = 0;
         let catchItems = [];
         let catchPopups = [];
+        let catchIdleAnchorX = 320;
+        let catchIdleSec = 0;
+        let catchBossWarned = false;
+        let catchBossAttack = null;
 
         if (document.getElementById('catch-best')) document.getElementById('catch-best').textContent = catchBest;
 
@@ -16947,6 +16558,15 @@
                 catchCtx.fillText(p.text, p.x, p.y);
             }
 
+            // 5x5x5 Boss Anti-Camping Warning & Swoop
+            if (catchBossAttack) {
+                const p = Math.min(1, catchBossAttack.prog);
+                const bossY = -80 + ((h - 42) + 80) * (p * p);
+                drawFiveByFiveBoss(catchCtx, catchBasketX, bossY, 108, catchFrame, p);
+            } else if (catchActive && catchIdleSec >= 4.5) {
+                drawFiveByFiveBossWarning(catchCtx, w, catchBasketX, h - 30, 7.0 - catchIdleSec, catchFrame);
+            }
+
             if (overlayTitle) {
                 catchCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 catchCtx.fillRect(w * 0.11, h * 0.28, w * 0.78, h * 0.42);
@@ -16973,19 +16593,24 @@
             if (catchAnimId) cancelAnimationFrame(catchAnimId);
             catchActive = true;
             catchPaused = false;
+            catchFrame = 0;
             catchScore = 0;
             catchCombo = 1;
             catchLives = 5;
             catchBasketX = 320;
+            catchIdleAnchorX = 320;
+            catchIdleSec = 0;
+            catchBossWarned = false;
+            catchBossAttack = null;
             catchMagnetTimer = 0;
             catchSpawnTimer = 25;
             catchItems = [];
             catchPopups = [];
             updateCatchHud();
             const pBtn = document.getElementById('btn-catch-pause');
-            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             const st = document.getElementById('catch-status');
-            if (st) st.textContent = '🧺 Catch falling Cubes & Gold Cubes (+5 💰) • Grab 🧲 Magnets • Dodge 💣 Bombs!';
+            if (st) st.textContent = '🧺 Catch falling Cubes & Gold Cubes (+5 💰) • Grab 🧲 Magnets • Keep moving before the 5x5x5 Boss comes!';
             catchLastTime = performance.now();
             playSfx('jump');
             catchLoop();
@@ -16997,11 +16622,11 @@
             const pBtn = document.getElementById('btn-catch-pause');
             if (catchPaused) {
                 if (catchAnimId) cancelAnimationFrame(catchAnimId);
-                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶️ Resume'; }
                 drawCatchScene('⏸️ CUBE CATCHER PAUSED', 'Tap screen or press P to resume!');
                 playSfx('pause');
             } else {
-                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 catchLastTime = performance.now();
                 playSfx('resume');
                 catchAnimId = requestAnimationFrame(catchLoop);
@@ -17011,9 +16636,38 @@
         function catchLoop() {
             if (!catchActive || catchPaused || !catchCtx) return;
             const now = performance.now();
-            const dt = Math.min(2.2, Math.max(0.5, (now - catchLastTime) / 16.67));
+            const dt = Math.min(2.2, Math.max(0.4, (now - catchLastTime) / 16.67));
             catchLastTime = now;
+            catchFrame++;
             const w = catchCanvas.width, h = catchCanvas.height;
+
+            // 5x5x5 Boss Anti-Camping Check (staying in same spot for 7s!)
+            if (Math.abs(catchBasketX - catchIdleAnchorX) >= 38) {
+                if (catchBossWarned) catchPopups.push({ x: catchBasketX, y: h - 70, text: '😅 DODGED 5x5x5 BOSS!', color: '#4ade80', life: 36 });
+                catchIdleAnchorX = catchBasketX;
+                catchIdleSec = 0;
+                catchBossWarned = false;
+            } else if (catchBossAttack) {
+                catchBossAttack.prog += dt / 26;
+                if (catchBossAttack.prog >= 1) {
+                    catchLives = 0;
+                    catchActive = false;
+                    playSfx('explosion');
+                    updateCatchHud();
+                    drawCatchScene('💀 CRUSHED BY 5x5x5 BOSS!', `Don't stay in the same spot! Score: ${catchScore} • Tap or START to play again!`);
+                    return;
+                }
+            } else {
+                catchIdleSec += dt / 60;
+                if (catchIdleSec >= 4.5 && !catchBossWarned) {
+                    catchBossWarned = true;
+                    playSfx('warning');
+                }
+                if (catchIdleSec >= 7.0) {
+                    catchBossAttack = { prog: 0 };
+                    playSfx('turbo');
+                }
+            }
 
             if (catchMagnetTimer > 0) catchMagnetTimer = Math.max(0, catchMagnetTimer - dt);
             catchSpawnTimer -= dt;
@@ -17118,27 +16772,28 @@
         }
 
         if (catchCanvas) {
-            let catchPtrId = null;
+            let catchPtrId = null, catchRect = null;
+            window.addEventListener('blur', () => { catchPtrId = null; catchRect = null; });
             const moveCatchToClientX = (clientX) => {
-                const rect = catchCanvas.getBoundingClientRect();
+                const rect = catchRect || (catchRect = catchCanvas.getBoundingClientRect());
                 const px = ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width;
                 catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(catchCanvas.width - CATCH_BASKET_W / 2 - 6, px));
             };
             catchCanvas.addEventListener('pointerdown', (e) => {
+                catchRect = catchCanvas.getBoundingClientRect();
                 if (!catchActive) { startCatchGame(); return; }
                 if (catchPaused) { togglePauseCatch(); return; }
                 catchPtrId = e.pointerId;
                 try { catchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 moveCatchToClientX(e.clientX);
             });
-            document.addEventListener('pointermove', (e) => {
+            catchCanvas.addEventListener('pointermove', (e) => {
                 if (catchPtrId === null || e.pointerId !== catchPtrId || !catchActive || catchPaused) return;
                 moveCatchToClientX(e.clientX);
             });
-            const endCatchPtr = (e) => { if (e.pointerId === catchPtrId) catchPtrId = null; };
-            document.addEventListener('pointerup', endCatchPtr);
-            document.addEventListener('pointercancel', endCatchPtr);
-            catchCanvas.addEventListener('touchmove', (e) => { if (catchActive && !catchPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            const endCatchPtr = (e) => { if (e.pointerId === catchPtrId) { catchPtrId = null; catchRect = null; } };
+            catchCanvas.addEventListener('pointerup', endCatchPtr);
+            catchCanvas.addEventListener('pointercancel', endCatchPtr);
         }
 
         // ==========================================
@@ -17165,32 +16820,46 @@
         let hopperLanes = new Map();
         let hopperPopups = [];
         let hopperSparks = [];
+        let hopperIdleSec = 0;
+        let hopperBossWarned = false;
+        let hopperBossAttack = null;
 
         if (document.getElementById('hopper-best')) document.getElementById('hopper-best').textContent = hopperBest;
 
         function ensureHopperLane(rowIdx) {
             if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
-            // Rich 4-biome layout: safe tech-grass, neon roads (cars/trucks/police), laser rivers (rideable rafts), & express train tracks!
+            // Rich 4-biome layout + Police Pursuit Roads (barely any cars = warning of ultra-fast lightning Police Car!)
             let kind = 'road';
             if (rowIdx <= 1 || rowIdx % 5 === 0) kind = 'safe';
             else if (rowIdx >= 11 && rowIdx % 11 === 0) kind = 'train';
             else if (rowIdx >= 6 && (rowIdx % 5 === 3 || (rowIdx >= 16 && rowIdx % 5 === 4))) kind = 'river';
 
+            const isPoliceLane = (kind === 'road' && rowIdx >= 4 && (rowIdx % 5 === 2 || rowIdx % 7 === 4));
+            const dir = (rowIdx % 2 === 0) ? 1 : -1;
+
             const lane = {
                 row: rowIdx,
                 kind,
                 safe: kind === 'safe',
+                policeLane: isPoliceLane,
                 cars: [],
                 logs: [],
                 trees: [],
                 coinCol: -1,
                 powerup: null, // { col, type: 'shield' | 'spring' }
                 speed: 0,
+                // Express Train state
                 trainTimer: 110 + Math.floor(Math.random() * 110),
                 trainWarn: 0,
                 trainX: -480,
-                trainDir: (rowIdx % 2 === 0) ? 1 : -1,
-                trainActive: false
+                trainDir: dir,
+                trainActive: false,
+                // Ultra-Fast Lightning Police Car state (only on barely-any-car Police Pursuit roads!)
+                policeTimer: isPoliceLane ? (85 + Math.floor(Math.random() * 85)) : 0,
+                policeWarn: 0,
+                policeX: dir > 0 ? -140 : 760,
+                policeDir: dir,
+                policeActive: false
             };
 
             if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.50 : 0.34)) {
@@ -17209,21 +16878,28 @@
                     if (pCol !== lane.coinCol) lane.powerup = { col: pCol, type: 'shield' };
                 }
             } else if (kind === 'road') {
-                const dir = (rowIdx % 2 === 0) ? 1 : -1;
-                const vRoll = Math.random();
-                const style = vRoll < 0.28 ? 'truck' : (vRoll < 0.46 ? 'police' : 'car');
-                const carW = style === 'truck' ? 92 : 62;
-                const baseSpd = style === 'police' ? 1.65 : (style === 'truck' ? 0.95 : 1.25);
-                const spd = Math.min(2.75, baseSpd + Math.floor(rowIdx / 12) * 0.16) * dir;
-                const carCount = 2;
-                const spacing = 340;
-                const offset = Math.random() * spacing;
                 const palette = ['#ff007f', '#38bdf8', '#f59e0b', '#a855f7', '#ef4444', '#22c55e'];
-                const color = style === 'police' ? '#1e3a8a' : palette[rowIdx % palette.length];
-                for (let c = 0; c < carCount; c++) {
-                    lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color, style });
+                if (isPoliceLane) {
+                    // Barely any cars (0 or 1 lone slow car) — that eerie empty road warns a lightning-fast Police Car is coming!
+                    const loneCar = (rowIdx % 2 === 1);
+                    if (loneCar) {
+                        lane.cars.push({ x: 180 + Math.random() * 240, w: 54, color: palette[rowIdx % palette.length], style: 'car' });
+                    }
+                    lane.speed = 0.72 * dir;
+                } else {
+                    const style = Math.random() < 0.32 ? 'truck' : 'car';
+                    const carW = style === 'truck' ? 92 : 62;
+                    const baseSpd = style === 'truck' ? 0.95 : 1.25;
+                    const spd = Math.min(2.65, baseSpd + Math.floor(rowIdx / 12) * 0.16) * dir;
+                    const carCount = 2;
+                    const spacing = 340;
+                    const offset = Math.random() * spacing;
+                    const color = palette[rowIdx % palette.length];
+                    for (let c = 0; c < carCount; c++) {
+                        lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color, style });
+                    }
+                    lane.speed = spd;
                 }
-                lane.speed = spd;
             } else if (kind === 'river') {
                 const dir = (rowIdx % 2 === 0) ? 1 : -1;
                 const spd = Math.min(1.85, 0.92 + Math.floor(rowIdx / 18) * 0.12) * dir;
@@ -17325,6 +17001,11 @@
             hopperPlayer.hopHeight = 16;
             hopperPlayer.dirX = dCol;
             hopperPlayer.dirY = dRow;
+            if (hopperBossWarned && !hopperBossAttack) {
+                hopperPopups.push({ x: hopperPlayer.x, y: 170, text: '😅 DODGED 5x5x5 BOSS!', color: '#4ade80', life: 38 });
+            }
+            hopperIdleSec = 0;
+            hopperBossWarned = false;
             playSfx('jump');
 
             const baseScreenY = hopperCanvas.height - 56;
@@ -17468,11 +17149,33 @@
                         }
                     }
                 } else {
-                    // Neon Highway Road
-                    hopperCtx.fillStyle = '#0f172a';
+                    // Neon Highway Road (Police Pursuit Roads have barely any cars -> warning of Lightning Police Interceptor!)
+                    hopperCtx.fillStyle = lane.policeLane ? '#0b132b' : '#0f172a';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                    hopperCtx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.28)' : 'rgba(253, 224, 71, 0.25)';
                     for (let dx = 12; dx < w; dx += 48) hopperCtx.fillRect(dx, sy - 1, 22, 2);
+
+                    // Police Pursuit Warning Flash (right before Lightning Interceptor blasts across the barely-any-car road!)
+                    if (lane.policeLane && (lane.policeWarn > 0 || lane.policeActive)) {
+                        const redFlash = Math.floor(hopperFrame / 3) % 2 === 0;
+                        hopperCtx.fillStyle = redFlash ? 'rgba(239, 68, 68, 0.22)' : 'rgba(56, 189, 248, 0.22)';
+                        hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                        // Flashing edge police beacons
+                        hopperCtx.fillStyle = redFlash ? '#ef4444' : '#38bdf8';
+                        hopperCtx.fillRect(4, sy - 14, 10, 14);
+                        hopperCtx.fillStyle = redFlash ? '#38bdf8' : '#ef4444';
+                        hopperCtx.fillRect(4, sy, 10, 14);
+                        hopperCtx.fillStyle = redFlash ? '#38bdf8' : '#ef4444';
+                        hopperCtx.fillRect(w - 14, sy - 14, 10, 14);
+                        hopperCtx.fillStyle = redFlash ? '#ef4444' : '#38bdf8';
+                        hopperCtx.fillRect(w - 14, sy, 10, 14);
+                        if (!lane.policeActive) {
+                            hopperCtx.font = 'bold 13px "DynaPuff", cursive';
+                            hopperCtx.textAlign = 'center';
+                            hopperCtx.fillStyle = redFlash ? '#fde047' : '#38bdf8';
+                            hopperCtx.fillText(lane.policeDir > 0 ? '🚨⚡ LIGHTNING POLICE >>> ⚡🚨' : '🚨⚡ <<< LIGHTNING POLICE ⚡🚨', w / 2, sy + 5);
+                        }
+                    }
                 }
 
                 // 2. Cute Glowing Cyber Trees on Safe Grass Edges
@@ -17553,14 +17256,48 @@
                     const headX = lane.speed > 0 ? (car.x + car.w - 5) : (car.x + 1);
                     hopperCtx.fillRect(headX, sy - 10, 4, 6);
                     hopperCtx.fillRect(headX, sy + 4, 4, 6);
-                    // Flashing police roof sirens!
-                    if (car.style === 'police') {
-                        const sirenRed = (Math.floor(hopperFrame / 6) % 2 === 0);
-                        hopperCtx.fillStyle = sirenRed ? '#ef4444' : '#38bdf8';
-                        hopperCtx.fillRect(car.x + car.w * 0.42, sy - 8, 8, 7);
-                        hopperCtx.fillStyle = sirenRed ? '#38bdf8' : '#ef4444';
-                        hopperCtx.fillRect(car.x + car.w * 0.42, sy + 1, 8, 7);
-                    }
+                }
+
+                // 6. ULTRA-FAST LIGHTNING-SPEED POLICE INTERCEPTOR (zero-allocation lightning trail + flashing sirens!)
+                if (lane.policeActive) {
+                    const pxCar = lane.policeX;
+                    const pw = 78;
+                    const dir = lane.policeDir;
+                    const trailStartX = dir > 0 ? pxCar : (pxCar + pw);
+                    // Speed-streak afterimages & jagged electric lightning bolt behind cruiser!
+                    hopperCtx.fillStyle = 'rgba(56, 189, 248, 0.24)';
+                    hopperCtx.fillRect(trailStartX - dir * 56, sy - 11, 56, 22);
+                    hopperCtx.fillStyle = 'rgba(253, 224, 71, 0.34)';
+                    hopperCtx.fillRect(trailStartX - dir * 28, sy - 8, 28, 16);
+                    hopperCtx.strokeStyle = '#fde047';
+                    hopperCtx.lineWidth = 2.5;
+                    hopperCtx.beginPath();
+                    hopperCtx.moveTo(trailStartX, sy);
+                    hopperCtx.lineTo(trailStartX - dir * 22, sy - 9);
+                    hopperCtx.lineTo(trailStartX - dir * 40, sy + 7);
+                    hopperCtx.lineTo(trailStartX - dir * 68, sy - 6);
+                    hopperCtx.lineTo(trailStartX - dir * 94, sy + 3);
+                    hopperCtx.stroke();
+
+                    // Sleek Navy & White Police Interceptor body
+                    hopperCtx.fillStyle = '#0f172a';
+                    hopperCtx.fillRect(pxCar, sy - 14, pw, 28);
+                    hopperCtx.fillStyle = '#f8fafc';
+                    hopperCtx.fillRect(pxCar + 20, sy - 12, pw - 40, 24);
+                    hopperCtx.strokeStyle = '#38bdf8';
+                    hopperCtx.lineWidth = 2.5;
+                    hopperCtx.strokeRect(pxCar, sy - 14, pw, 28);
+                    // Blazing flashing Red & Blue roof lightbar
+                    const sirenFlip = (Math.floor(hopperFrame / 2) % 2 === 0);
+                    hopperCtx.fillStyle = sirenFlip ? '#ef4444' : '#38bdf8';
+                    hopperCtx.fillRect(pxCar + pw * 0.43, sy - 10, 10, 9);
+                    hopperCtx.fillStyle = sirenFlip ? '#38bdf8' : '#ef4444';
+                    hopperCtx.fillRect(pxCar + pw * 0.43, sy + 1, 10, 9);
+                    // Bright LED headlights
+                    hopperCtx.fillStyle = '#ffffff';
+                    const pHeadX = dir > 0 ? (pxCar + pw - 5) : (pxCar + 1);
+                    hopperCtx.fillRect(pHeadX, sy - 10, 5, 6);
+                    hopperCtx.fillRect(pHeadX, sy + 4, 5, 6);
                 }
             }
 
@@ -17632,6 +17369,15 @@
                 hopperCtx.fillText(p.text, p.x, p.y);
             }
 
+            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            if (hopperBossAttack) {
+                const p = Math.min(1, hopperBossAttack.prog);
+                const bossY = -85 + (py + 85) * (p * p);
+                drawFiveByFiveBoss(hopperCtx, px, bossY, 110, hopperFrame, p);
+            } else if (hopperActive && hopperIdleSec >= 4.5) {
+                drawFiveByFiveBossWarning(hopperCtx, w, px, py, 7.0 - hopperIdleSec, hopperFrame);
+            }
+
             if (overlayTitle) {
                 hopperCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
                 hopperCtx.fillRect(w * 0.08, h * 0.26, w * 0.84, h * 0.44);
@@ -17653,12 +17399,15 @@
             hopperLanes.clear();
             hopperLives = 3;
             hopperShield = false;
+            hopperIdleSec = 0;
+            hopperBossWarned = false;
+            hopperBossAttack = null;
             hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
             hopperCamRow = 0;
             hopperSparks = [];
             for (let r = 0; r < 12; r++) ensureHopperLane(r);
             updateHopperHud();
-            drawHopperScene('🐸 SUPER CUBE HOPPER', '🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, Rivers & Trains!');
+            drawHopperScene('🐸 SUPER CUBE HOPPER', '🖐️ Swipe to hop! Empty roads = 🚨⚡ Lightning Police • Stay still = 👹 5x5x5 Boss!');
         }
 
         function startHopperGame() {
@@ -17672,6 +17421,9 @@
             hopperShield = false;
             hopperInvuln = 0;
             hopperFrame = 0;
+            hopperIdleSec = 0;
+            hopperBossWarned = false;
+            hopperBossAttack = null;
             hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
             hopperCamRow = 0;
             hopperLanes.clear();
@@ -17680,9 +17432,9 @@
             for (let r = 0; r < 14; r++) ensureHopperLane(r);
             updateHopperHud();
             const pBtn = document.getElementById('btn-hopper-pause');
-            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             const st = document.getElementById('hopper-status');
-            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop! 🌊 Ride Rafts • 🚄 Watch Train Lights • ⚡ Spring Pads +3 Rows!';
+            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ to hop! Empty roads = 🚨⚡ Lightning Police Car coming! Keep moving before the 👹 5x5x5 Boss!';
             hopperLastTime = performance.now();
             playSfx('jump');
             hopperLoop();
@@ -17694,11 +17446,11 @@
             const pBtn = document.getElementById('btn-hopper-pause');
             if (hopperPaused) {
                 if (hopperAnimId) cancelAnimationFrame(hopperAnimId);
-                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶️ Resume'; }
                 drawHopperScene('⏸️ CUBE HOPPER PAUSED', 'Tap screen or press P to continue!');
                 playSfx('pause');
             } else {
-                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 hopperLastTime = performance.now();
                 playSfx('resume');
                 hopperAnimId = requestAnimationFrame(hopperLoop);
@@ -17711,6 +17463,30 @@
             const dt = Math.min(2.2, Math.max(0.4, (now - hopperLastTime) / 16.67));
             hopperLastTime = now;
             hopperFrame++;
+
+            // 5x5x5 Boss Anti-Camping Check (staying in the same spot for 7.0s!)
+            if (hopperBossAttack) {
+                hopperBossAttack.prog += dt / 25;
+                if (hopperBossAttack.prog >= 1) {
+                    hopperLives = 0;
+                    hopperShield = false;
+                    hopperActive = false;
+                    playSfx('explosion');
+                    updateHopperHud();
+                    drawHopperScene('💀 CRUSHED BY 5x5x5 BOSS!', `Don't stay in the same spot! Row ${hopperScore} • Tap or START to hop again!`);
+                    return;
+                }
+            } else {
+                hopperIdleSec += dt / 60;
+                if (hopperIdleSec >= 4.5 && !hopperBossWarned) {
+                    hopperBossWarned = true;
+                    playSfx('warning');
+                }
+                if (hopperIdleSec >= 7.0) {
+                    hopperBossAttack = { prog: 0 };
+                    playSfx('turbo');
+                }
+            }
 
             if (hopperInvuln > 0) hopperInvuln = Math.max(0, hopperInvuln - dt);
             if (hopperPlayer.hopAnim > 0) hopperPlayer.hopAnim = Math.max(0, hopperPlayer.hopAnim - dt);
@@ -17734,6 +17510,37 @@
                             hopperPlayer.x + 10 > car.x + 5 && hopperPlayer.x - 10 < car.x + car.w - 5) {
                             hurtHopperPlayer('BUMPED BY A SPEEDCAR!');
                             if (!hopperActive) return;
+                        }
+                    }
+                    // Ultra-Fast Lightning Police Interceptor logic (barely-any-car roads!)
+                    if (lane.policeLane) {
+                        if (lane.policeActive) {
+                            const prevPX = lane.policeX;
+                            lane.policeX += lane.policeDir * 19.5 * dt; // ULTRA-FAST LIGHTNING SPEED!
+                            const segMinX = Math.min(prevPX, lane.policeX);
+                            const segMaxX = Math.max(prevPX + 78, lane.policeX + 78);
+                            if (r === hopperPlayer.row && hopperPlayer.hopAnim < 6 &&
+                                hopperPlayer.x + 10 > segMinX + 4 && hopperPlayer.x - 10 < segMaxX - 4) {
+                                hurtHopperPlayer('ZAPPED BY LIGHTNING POLICE CAR!');
+                                if (!hopperActive) return;
+                            }
+                            if ((lane.policeDir > 0 && lane.policeX > 760) || (lane.policeDir < 0 && lane.policeX < -180)) {
+                                lane.policeActive = false;
+                                lane.policeTimer = 115 + Math.floor(Math.random() * 95);
+                            }
+                        } else if (lane.policeWarn > 0) {
+                            lane.policeWarn -= dt;
+                            if (lane.policeWarn <= 0) {
+                                lane.policeActive = true;
+                                lane.policeX = lane.policeDir > 0 ? -110 : 690;
+                                if (Math.abs(r - hopperPlayer.row) <= 5) playSfx('turbo');
+                            }
+                        } else {
+                            lane.policeTimer -= dt;
+                            if (lane.policeTimer <= 0) {
+                                lane.policeWarn = 55;
+                                if (Math.abs(r - hopperPlayer.row) <= 5) playSfx('warning');
+                            }
                         }
                     }
                 } else if (lane.kind === 'river') {
@@ -17803,29 +17610,34 @@
         }
 
         if (hopperCanvas) {
-            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false, hopLastAt = 0;
+            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false, hopLastSwipeAt = 0;
             window.addEventListener('blur', () => { hopPtrId = null; hopSwiped = false; });
+            const triggerHopDir = (dx, dy) => {
+                if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
+                else hopCubie(0, dy < 0 ? 1 : -1);
+            };
             hopperCanvas.addEventListener('pointerdown', (e) => {
-                if (!hopperActive) { startHopperGame(); return; }
-                if (hopperPaused) { togglePauseHopper(); return; }
-                const now = performance.now();
-                if (hopPtrId !== null && (now - hopLastAt) < 420 && !e.isPrimary) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+                if (!hopperActive) { startHopperGame(); }
+                else if (hopperPaused) { togglePauseHopper(); return; }
                 hopPtrId = e.pointerId;
                 hopStartX = e.clientX;
                 hopStartY = e.clientY;
                 hopSwiped = false;
-                hopLastAt = now;
                 try { hopperCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
-            document.addEventListener('pointermove', (e) => {
-                if (hopPtrId === null || e.pointerId !== hopPtrId || hopSwiped || !hopperActive || hopperPaused) return;
-                hopLastAt = performance.now();
+            hopperCanvas.addEventListener('pointermove', (e) => {
+                if (hopPtrId === null || e.pointerId !== hopPtrId || !hopperActive || hopperPaused) return;
                 const dx = e.clientX - hopStartX;
                 const dy = e.clientY - hopStartY;
-                if (Math.hypot(dx, dy) >= 16) {
+                const now = performance.now();
+                // Instant 12px swipe trigger + smooth chained swipes so swiping NEVER gets stuck!
+                if (Math.hypot(dx, dy) >= 12 && (!hopSwiped || now - hopLastSwipeAt >= 135)) {
                     hopSwiped = true;
-                    if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
-                    else hopCubie(0, dy < 0 ? 1 : -1);
+                    hopLastSwipeAt = now;
+                    hopStartX = e.clientX;
+                    hopStartY = e.clientY;
+                    triggerHopDir(dx, dy);
                 }
             });
             const endHopPtr = (e, cancelled) => {
@@ -17836,16 +17648,14 @@
                 const moved = hopSwiped;
                 hopPtrId = null;
                 hopSwiped = false;
-                if (!moved && hopperActive && !hopperPaused && dist >= 14) {
-                    if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
-                    else hopCubie(0, dy < 0 ? 1 : -1);
+                if (!moved && hopperActive && !hopperPaused && dist >= 10) {
+                    triggerHopDir(dx, dy);
                 } else if (!cancelled && !moved && hopperActive && !hopperPaused) {
                     hopCubie(0, 1);
                 }
             };
-            document.addEventListener('pointerup', (e) => endHopPtr(e, false));
-            document.addEventListener('pointercancel', (e) => endHopPtr(e, true));
-            hopperCanvas.addEventListener('touchmove', (e) => { if (hopperActive && !hopperPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            hopperCanvas.addEventListener('pointerup', (e) => endHopPtr(e, false));
+            hopperCanvas.addEventListener('pointercancel', (e) => endHopPtr(e, true));
         }
 
         // ==========================================
@@ -18235,7 +18045,7 @@
             initBubbleGrid();
             updateBubbleHud();
             const pBtn = document.getElementById('btn-bubble-pause');
-            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             bubbleLastTime = performance.now();
             playSfx('jump');
             bubbleLoop();
@@ -18247,11 +18057,11 @@
             const pBtn = document.getElementById('btn-bubble-pause');
             if (bubblePaused) {
                 if (bubbleAnimId) cancelAnimationFrame(bubbleAnimId);
-                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶️ Resume'; }
                 drawBubbleScene('⏸️ BUBBLE POP PAUSED', 'Tap screen or press P to resume!');
                 playSfx('pause');
             } else {
-                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 bubbleLastTime = performance.now();
                 playSfx('resume');
                 bubbleAnimId = requestAnimationFrame(bubbleLoop);
@@ -18314,23 +18124,24 @@
         }
 
         if (bubbleCanvas) {
-            let bubPtrId = null;
-            window.addEventListener('blur', () => { bubPtrId = null; });
+            let bubPtrId = null, bubRect = null;
+            window.addEventListener('blur', () => { bubPtrId = null; bubRect = null; });
             const aimBubbleTo = (clientX, clientY) => {
-                const rect = bubbleCanvas.getBoundingClientRect();
+                const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect());
                 const bx = ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width;
                 const by = ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height;
                 const ang = Math.atan2(by - 396, bx - 320);
                 bubbleAimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, ang < 0 ? ang : (bx < 320 ? -Math.PI + 0.18 : -0.18)));
             };
             bubbleCanvas.addEventListener('pointerdown', (e) => {
+                bubRect = bubbleCanvas.getBoundingClientRect();
                 if (!bubbleActive) { startBubbleGame(); return; }
                 if (bubblePaused) { togglePauseBubble(); return; }
                 bubPtrId = e.pointerId;
                 try { bubbleCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 aimBubbleTo(e.clientX, e.clientY);
             });
-            document.addEventListener('pointermove', (e) => {
+            bubbleCanvas.addEventListener('pointermove', (e) => {
                 if (bubPtrId === null || e.pointerId !== bubPtrId || !bubbleActive || bubblePaused) return;
                 aimBubbleTo(e.clientX, e.clientY);
             });
@@ -18341,10 +18152,10 @@
                     aimBubbleTo(e.clientX, e.clientY);
                     fireBubbleShot();
                 }
+                bubRect = null;
             };
-            document.addEventListener('pointerup', (e) => releaseBub(e, false));
-            document.addEventListener('pointercancel', (e) => releaseBub(e, true));
-            bubbleCanvas.addEventListener('touchmove', (e) => { if (bubbleActive && !bubblePaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            bubbleCanvas.addEventListener('pointerup', (e) => releaseBub(e, false));
+            bubbleCanvas.addEventListener('pointercancel', (e) => releaseBub(e, true));
         }
 
         // ==========================================
@@ -18574,7 +18385,7 @@
             resetDunkBallAndHoop(false);
             updateDunkHud();
             const pBtn = document.getElementById('btn-dunk-pause');
-            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             dunkLastTime = performance.now();
             playSfx('jump');
             dunkLoop();
@@ -18586,11 +18397,11 @@
             const pBtn = document.getElementById('btn-dunk-pause');
             if (dunkPaused) {
                 if (dunkAnimId) cancelAnimationFrame(dunkAnimId);
-                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶️ Resume'; }
                 drawDunkScene('⏸️ CUBE DUNK PAUSED', 'Tap screen or press P to continue!');
                 playSfx('pause');
             } else {
-                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 dunkLastTime = performance.now();
                 playSfx('resume');
                 dunkAnimId = requestAnimationFrame(dunkLoop);
@@ -18717,15 +18528,17 @@
         }
 
         if (dunkCanvas) {
-            window.addEventListener('blur', () => { dunkDrag.active = false; dunkDrag.ptrId = null; });
+            let dunkRect = null;
+            window.addEventListener('blur', () => { dunkDrag.active = false; dunkDrag.ptrId = null; dunkRect = null; });
             const toDunkPt = (clientX, clientY) => {
-                const rect = dunkCanvas.getBoundingClientRect();
+                const rect = dunkRect || (dunkRect = dunkCanvas.getBoundingClientRect());
                 return {
                     x: ((clientX - rect.left) / (rect.width || 1)) * dunkCanvas.width,
                     y: ((clientY - rect.top) / (rect.height || 1)) * dunkCanvas.height
                 };
             };
             dunkCanvas.addEventListener('pointerdown', (e) => {
+                dunkRect = dunkCanvas.getBoundingClientRect();
                 if (!dunkActive) { startDunkGame(); return; }
                 if (dunkPaused) { togglePauseDunk(); return; }
                 if (dunkBall.flying) return;
@@ -18733,7 +18546,7 @@
                 dunkDrag = { active: true, ptrId: e.pointerId, startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
                 try { dunkCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
-            document.addEventListener('pointermove', (e) => {
+            dunkCanvas.addEventListener('pointermove', (e) => {
                 if (!dunkDrag.active || e.pointerId !== dunkDrag.ptrId) return;
                 const pt = toDunkPt(e.clientX, e.clientY);
                 dunkDrag.curX = pt.x;
@@ -18745,17 +18558,17 @@
                 const dy = dunkDrag.startY - dunkDrag.curY;
                 dunkDrag.active = false;
                 dunkDrag.ptrId = null;
-                if (!cancelled && dunkActive && !dunkPaused && !dunkBall.flying) {
-                    if (Math.hypot(dx, dy) >= 16) {
+                dunkRect = null;
+                if (dunkActive && !dunkPaused && !dunkBall.flying) {
+                    if (Math.hypot(dx, dy) >= 12) {
                         launchDunkVelocity(Math.max(-14, Math.min(18, dx * 0.145)), Math.max(-18, Math.min(6, dy * 0.145)));
-                    } else {
+                    } else if (!cancelled) {
                         quickDunkShot(1.0);
                     }
                 }
             };
-            document.addEventListener('pointerup', (e) => endDunkDrag(e, false));
-            document.addEventListener('pointercancel', (e) => endDunkDrag(e, true));
-            dunkCanvas.addEventListener('touchmove', (e) => { if (dunkActive && !dunkPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            dunkCanvas.addEventListener('pointerup', (e) => endDunkDrag(e, false));
+            dunkCanvas.addEventListener('pointercancel', (e) => endDunkDrag(e, true));
         }
 
         // ==========================================
@@ -18780,6 +18593,11 @@
         let dodgeSpawnTimer = 30;
         let dodgePickupTimer = 110;
         let dodgeFrame = 0;
+        let dodgeIdleAnchorX = 320;
+        let dodgeIdleAnchorY = 210;
+        let dodgeIdleSec = 0;
+        let dodgeBossWarned = false;
+        let dodgeBossAttack = null;
 
         if (document.getElementById('dodge-best')) document.getElementById('dodge-best').textContent = dodgeBest;
 
@@ -18931,6 +18749,15 @@
                 dodgeCtx.fillText(p.text, p.x, p.y);
             }
 
+            // 5x5x5 Boss Anti-Camping Warning & Giant Swoop Slam!
+            if (dodgeBossAttack) {
+                const p = Math.min(1, dodgeBossAttack.prog);
+                const bossY = -85 + (dodgePlayer.y + 85) * (p * p);
+                drawFiveByFiveBoss(dodgeCtx, dodgePlayer.x, bossY, 112, dodgeFrame, p);
+            } else if (dodgeActive && dodgeIdleSec >= 4.5) {
+                drawFiveByFiveBossWarning(dodgeCtx, w, dodgePlayer.x, dodgePlayer.y, 7.0 - dodgeIdleSec, dodgeFrame);
+            }
+
             if (overlayTitle) {
                 dodgeCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
                 dodgeCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
@@ -18975,9 +18802,14 @@
             dodgeSpawnTimer = 25;
             dodgePickupTimer = 95;
             dodgeFrame = 0;
+            dodgeIdleAnchorX = 320;
+            dodgeIdleAnchorY = 210;
+            dodgeIdleSec = 0;
+            dodgeBossWarned = false;
+            dodgeBossAttack = null;
             updateDodgeHud();
             const pBtn = document.getElementById('btn-dodge-pause');
-            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             dodgeLastTime = performance.now();
             playSfx('jump');
             dodgeLoop();
@@ -18989,11 +18821,11 @@
             const pBtn = document.getElementById('btn-dodge-pause');
             if (dodgePaused) {
                 if (dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
-                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶️ Resume'; }
                 drawDodgeScene('⏸️ METEOR DODGE PAUSED', 'Tap screen or press P to resume!');
                 playSfx('pause');
             } else {
-                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 dodgeLastTime = performance.now();
                 playSfx('resume');
                 dodgeAnimId = requestAnimationFrame(dodgeLoop);
@@ -19016,6 +18848,44 @@
             dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
             dodgePlayer.trail.push({ x: dodgePlayer.x, y: dodgePlayer.y });
             if (dodgePlayer.trail.length > 12) dodgePlayer.trail.shift();
+
+            // 5x5x5 Boss Anti-Camping Check (staying in the same spot for 7.0s!)
+            if (Math.hypot(dodgePlayer.x - dodgeIdleAnchorX, dodgePlayer.y - dodgeIdleAnchorY) >= 34) {
+                if (dodgeBossWarned && !dodgeBossAttack) {
+                    dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 20, text: '😅 DODGED 5x5x5 BOSS!', color: '#4ade80', life: 38 });
+                }
+                dodgeIdleAnchorX = dodgePlayer.x;
+                dodgeIdleAnchorY = dodgePlayer.y;
+                dodgeIdleSec = 0;
+                dodgeBossWarned = false;
+            } else if (dodgeBossAttack) {
+                dodgeBossAttack.prog += dt / 25;
+                if (dodgeBossAttack.prog >= 1) {
+                    dodgeLives = 0;
+                    dodgePlayer.shield = false;
+                    dodgeActive = false;
+                    playSfx('explosion');
+                    const fin = Math.floor(dodgeScore);
+                    if (fin > dodgeBest) {
+                        dodgeBest = fin;
+                        localStorage.setItem('cube_dodge_best', String(dodgeBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    updateDodgeHud();
+                    drawDodgeScene('💀 CRUSHED BY 5x5x5 BOSS!', `Keep gliding! Wave ${dodgeWave} • Score: ${fin} • Tap or START to fly again!`);
+                    return;
+                }
+            } else {
+                dodgeIdleSec += dt / 60;
+                if (dodgeIdleSec >= 4.5 && !dodgeBossWarned) {
+                    dodgeBossWarned = true;
+                    playSfx('warning');
+                }
+                if (dodgeIdleSec >= 7.0) {
+                    dodgeBossAttack = { prog: 0 };
+                    playSfx('turbo');
+                }
+            }
 
             // Spawn telegraphed meteors (capped at 10 for fair survival!)
             dodgeSpawnTimer -= dt;
@@ -19129,29 +18999,116 @@
         }
 
         if (dodgeCanvas) {
-            let dgPtrId = null;
-            window.addEventListener('blur', () => { dgPtrId = null; });
+            let dgPtrId = null, dgRect = null;
+            window.addEventListener('blur', () => { dgPtrId = null; dgRect = null; });
             const glideDodgeTo = (clientX, clientY) => {
-                const rect = dodgeCanvas.getBoundingClientRect();
+                const rect = dgRect || (dgRect = dodgeCanvas.getBoundingClientRect());
                 dodgePlayer.tx = Math.max(22, Math.min(618, ((clientX - rect.left) / (rect.width || 1)) * dodgeCanvas.width));
                 dodgePlayer.ty = Math.max(22, Math.min(398, ((clientY - rect.top) / (rect.height || 1)) * dodgeCanvas.height));
             };
             dodgeCanvas.addEventListener('pointerdown', (e) => {
+                dgRect = dodgeCanvas.getBoundingClientRect();
                 if (!dodgeActive) { startDodgeGame(); return; }
                 if (dodgePaused) { togglePauseDodge(); return; }
                 dgPtrId = e.pointerId;
                 try { dodgeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 glideDodgeTo(e.clientX, e.clientY);
             });
-            document.addEventListener('pointermove', (e) => {
+            dodgeCanvas.addEventListener('pointermove', (e) => {
                 if (dgPtrId === null || e.pointerId !== dgPtrId || !dodgeActive || dodgePaused) return;
                 glideDodgeTo(e.clientX, e.clientY);
             });
-            const endDg = (e) => { if (e.pointerId === dgPtrId) dgPtrId = null; };
-            document.addEventListener('pointerup', endDg);
-            document.addEventListener('pointercancel', endDg);
-            dodgeCanvas.addEventListener('touchmove', (e) => { if (dodgeActive && !dodgePaused && e.cancelable) e.preventDefault(); }, { passive: false });
+            const endDg = (e) => { if (e.pointerId === dgPtrId) { dgPtrId = null; dgRect = null; } };
+            dodgeCanvas.addEventListener('pointerup', endDg);
+            dodgeCanvas.addEventListener('pointercancel', endDg);
         }
+
+        // ==========================================
+        // 15.7 AUTO-EXPIRING 4-DAY "NEW" GAME BADGES (TEMPORAL + POLYFILL FALLBACK)
+        // ==========================================
+        async function ensureTemporalAvailable() {
+            if (typeof Temporal !== 'undefined') return true;
+            try {
+                const mod = await import('https://esm.sh/temporal-polyfill');
+                if (mod && mod.Temporal) {
+                    globalThis.Temporal = mod.Temporal;
+                    return true;
+                }
+            } catch (_) {}
+            return typeof Temporal !== 'undefined';
+        }
+
+        function refreshNewGameBadges(overrideNowZdt = null) {
+            const badges = document.querySelectorAll('.badge-new-auto[data-added-date]');
+            let visibleCount = 0;
+            let hiddenCount = 0;
+            badges.forEach((badge) => {
+                const dateStr = badge.getAttribute('data-added-date') || '2026-11-29';
+                const timeStr = badge.getAttribute('data-added-time') || '13:00:00';
+                const tz = badge.getAttribute('data-added-tz') || 'America/Edmonton';
+                const maxDays = parseInt(badge.getAttribute('data-new-days') || '4', 10);
+                let isExpired = false;
+                let tooltip = 'New game!';
+
+                if (typeof Temporal !== 'undefined') {
+                    try {
+                        const now = overrideNowZdt || Temporal.Now.zonedDateTimeISO(tz);
+                        const added = Temporal.PlainDate.from(dateStr).toPlainDateTime(timeStr).toZonedDateTime(tz);
+                        const expires = added.add({ days: maxDays });
+                        const remaining = now.until(expires, { largestUnit: 'day', smallestUnit: 'minute' });
+                        isExpired = remaining.sign <= 0;
+                        if (!isExpired && typeof remaining.toLocaleString === 'function') {
+                            tooltip = `New game! Badge disappears in ${remaining.toLocaleString(undefined, { style: 'short' })}`;
+                        }
+                    } catch (_) {
+                        isExpired = false;
+                    }
+                } else {
+                    // Offline-safe fallback if dynamic polyfill failed to load
+                    const addedMs = Date.parse(`${dateStr}T${timeStr}-07:00`);
+                    const nowMs = Date.now();
+                    if (!Number.isNaN(addedMs)) {
+                        isExpired = (nowMs - addedMs) >= maxDays * 86400000;
+                    }
+                }
+
+                badge.hidden = isExpired;
+                badge.title = isExpired ? '' : tooltip;
+                if (isExpired) hiddenCount++; else visibleCount++;
+            });
+            return { visibleCount, hiddenCount };
+        }
+        window.refreshNewGameBadges = refreshNewGameBadges;
+
+        (async () => {
+            await ensureTemporalAvailable();
+            refreshNewGameBadges();
+        })();
+        setInterval(() => { refreshNewGameBadges(); }, 15 * 60 * 1000);
+
+        // ==========================================
+        // 15.8 EFFICIENT BACKGROUND PROCESSING (PAUSE OFF-SCREEN GAME PANELS)
+        // ==========================================
+        (function initBackgroundGamePause() {
+            const supportsCV = 'contentVisibility' in document.documentElement.style;
+            if (supportsCV) {
+                document.addEventListener('contentvisibilityautostatechange', (event) => {
+                    if (event.target && event.target.classList && event.target.classList.contains('game-panel') && event.target.classList.contains('active') && event.skipped) {
+                        pauseAllActiveGames();
+                    }
+                }, { capture: true });
+            } else if (typeof IntersectionObserver !== 'undefined') {
+                const panels = document.querySelectorAll('.game-panel');
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting && entry.target.classList.contains('active')) {
+                            pauseAllActiveGames();
+                        }
+                    });
+                }, { rootMargin: '200px' });
+                panels.forEach((p) => obs.observe(p));
+            }
+        })();
 
         // Initialize First Game Renders & Hold Steering
         renderRunnerIdle();
@@ -19186,26 +19143,21 @@
             e.preventDefault();
         }, { passive: false });
 
-        // Prevent double-tap zoom on touchscreens and trackpads (never swallow canvas, Flappy, or 2048 swipes!)
+        // Prevent double-tap zoom on touchscreens and trackpads (never swallow canvas, boards, grids, or buttons!)
         let lastTouchEndTime = 0;
         document.addEventListener('touchend', (e) => {
             const target = e.target;
-            if (target && target.closest && target.closest('canvas, #panel-flappy, #panel-2048, input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
+            if (target && target.closest && target.closest('canvas, button, .switch-screen-unit, .board-2048-stage, .grid-2048, .simon-grid, .reflex-grid, .whack-grid, .pairs-grid, #panel-flappy, #panel-2048, input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
             const now = Date.now();
             if (now - lastTouchEndTime <= 300) {
-                e.preventDefault();
-                // Ensure button clicks still fire without zooming the viewport
-                if (target) {
-                    const btn = target.closest('button');
-                    if (btn) btn.click();
-                }
+                if (e.cancelable) e.preventDefault();
             }
             lastTouchEndTime = now;
         }, { passive: false });
 
         // Prevent Ctrl + wheel zoom & trackpad pinch gestures
         document.addEventListener('wheel', (e) => {
-            if (e.ctrlKey) e.preventDefault();
+            if (e.ctrlKey && e.cancelable) e.preventDefault();
         }, { passive: false });
 
         // Prevent iOS/WebKit gesture zoom
@@ -19224,7 +19176,7 @@
             if (!isSwitchPageFrozen) return;
             // Still allow scrolling inside the Upgrade Shop or Account modal if opened
             if (e.target && e.target.closest && e.target.closest('.upgrade-modal, .upgrade-modal-card, .account-modal')) return;
-            e.preventDefault();
+            if (e.cancelable) e.preventDefault();
         }
 
         function preventFrozenPageKeys(e) {
@@ -19245,6 +19197,8 @@
                 document.documentElement.classList.add('switch-page-frozen');
                 document.body.classList.add('switch-page-frozen');
                 document.body.style.top = `-${frozenSwitchScrollY}px`;
+                window.addEventListener('wheel', preventFrozenPageScroll, { passive: false });
+                window.addEventListener('touchmove', preventFrozenPageScroll, { passive: false });
                 if (btn) {
                     btn.classList.add('frozen');
                     btn.setAttribute('aria-pressed', 'true');
@@ -19253,9 +19207,11 @@
                 }
                 if (typeof playSfx === 'function') playSfx('slice');
                 if (typeof showToast === 'function') {
-                    showToast('Nintendo Switch page frozen in place!', '❄️');
+                    showToast('Arcade page frozen in place!', '❄️');
                 }
             } else {
+                window.removeEventListener('wheel', preventFrozenPageScroll, { passive: false });
+                window.removeEventListener('touchmove', preventFrozenPageScroll, { passive: false });
                 document.documentElement.classList.remove('switch-page-frozen');
                 document.body.classList.remove('switch-page-frozen');
                 document.body.style.top = '';
@@ -19263,7 +19219,7 @@
                 if (btn) {
                     btn.classList.remove('frozen');
                     btn.setAttribute('aria-pressed', 'false');
-                    btn.title = 'Freeze Nintendo Switch page so it cannot scroll or move while playing';
+                    btn.title = 'Freeze arcade page so it cannot scroll or move while playing';
                     btn.textContent = '❄️ Freeze Page';
                 }
                 if (typeof playSfx === 'function') playSfx('jump');
@@ -19273,8 +19229,6 @@
             }
         }
 
-        window.addEventListener('wheel', preventFrozenPageScroll, { passive: false });
-        window.addEventListener('touchmove', preventFrozenPageScroll, { passive: false });
         window.addEventListener('keydown', preventFrozenPageKeys);
     </script>
 

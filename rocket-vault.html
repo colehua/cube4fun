@@ -1688,12 +1688,15 @@
             updateNinjaHUD();
         }
 
+        let _arenaCachedRect = null;
+        window.addEventListener('resize', () => { _arenaCachedRect = null; });
+
         function getArenaCoords(clientX, clientY) {
             if (!arenaCanvas) return { sx: 0, sy: 0 };
-            const rect = arenaCanvas.getBoundingClientRect();
+            const rect = _arenaCachedRect || (_arenaCachedRect = arenaCanvas.getBoundingClientRect());
             return {
-                sx: (clientX - rect.left) * (arenaCanvas.width / rect.width),
-                sy: (clientY - rect.top) * (arenaCanvas.height / rect.height)
+                sx: (clientX - rect.left) * (arenaCanvas.width / (rect.width || 1)),
+                sy: (clientY - rect.top) * (arenaCanvas.height / (rect.height || 1))
             };
         }
 
@@ -1762,6 +1765,7 @@
 
         if (arenaCanvas) {
             arenaCanvas.addEventListener('pointerdown', (e) => {
+                _arenaCachedRect = arenaCanvas.getBoundingClientRect();
                 if (arenaCanvas.setPointerCapture) {
                     try { arenaCanvas.setPointerCapture(e.pointerId); } catch (err) {}
                 }
