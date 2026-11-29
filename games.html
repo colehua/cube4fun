@@ -1050,18 +1050,282 @@
         }
 
         .switch-screen-unit::before {
-            content: '';
-            position: absolute;
-            top: 5px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 8px;
-            height: 8px;
+            display: none;
+        }
+
+        /* NINTENDO SWITCH BUILT-IN TOP BEZEL BAR (COMPACT START + YOUTUBE-STYLE FULLSCREEN) */
+        .switch-bezel-bar {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 10px;
+            background: linear-gradient(180deg, #111827 0%, #090e1a 100%);
+            border-bottom: 1.5px solid rgba(56, 189, 248, 0.25);
+            box-sizing: border-box;
+            flex-shrink: 0;
+            z-index: 6;
+        }
+        .switch-screen-unit.screen-padded .switch-bezel-bar {
+            width: calc(100% + 24px);
+            margin: -12px -12px 8px -12px;
+        }
+        .switch-bezel-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+            flex: 1 1 0;
+        }
+        .switch-power-led {
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: #1e293b;
-            box-shadow: inset 0 0 2px rgba(0,0,0,0.8);
-            z-index: 3;
-            pointer-events: none;
+            background: #22c55e;
+            box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+            flex-shrink: 0;
+        }
+        .switch-bezel-label {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.68em;
+            font-weight: 800;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: #94a3b8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .switch-bezel-center {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .switch-bezel-right {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 6px;
+            flex: 1 1 0;
+        }
+        /* Compact Start button ON the Nintendo Switch (deliberately smaller than Joy-Con/action buttons) */
+        .switch-bezel-start-btn,
+        .switch-bezel-restart-btn {
+            position: relative;
+            border-radius: 999px;
+            padding: 3px 11px;
+            min-height: 25px;
+            font-size: 0.72em;
+            font-weight: 800;
+            font-family: 'DynaPuff', cursive;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: #ffffff;
+            line-height: 1.1;
+            transition: transform 0.12s ease, box-shadow 0.16s ease, filter 0.14s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .switch-bezel-start-btn {
+            background: linear-gradient(135deg, #10b981 0%, #0284c7 100%);
+            border: 1.5px solid #bae6fd;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.4);
+        }
+        .switch-bezel-restart-btn {
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            border: 1.5px solid #fef08a;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.35);
+        }
+        .switch-bezel-start-btn:hover,
+        .switch-bezel-restart-btn:hover {
+            transform: translateY(-1px) scale(1.03);
+            filter: brightness(1.08);
+        }
+        .switch-bezel-start-btn:active,
+        .switch-bezel-restart-btn:active {
+            transform: scale(0.94);
+        }
+        .switch-bezel-start-btn.dash-again-highlight,
+        .switch-bezel-restart-btn.dash-again-highlight {
+            background: linear-gradient(135deg, #00f0ff 0%, #ff007f 100%);
+            border-color: #ffffff;
+            box-shadow: 0 0 18px rgba(0, 240, 255, 0.85), 0 0 10px rgba(255, 0, 127, 0.7);
+            animation: dashBtnPulse 1.1s infinite alternate;
+        }
+        /* YouTube-Style Fullscreen / Big Screen Toggle Button ON the Nintendo Switch */
+        .switch-fullscreen-btn {
+            position: relative;
+            background: rgba(30, 41, 59, 0.92);
+            border: 1.5px solid #38bdf8;
+            color: #f8fafc;
+            border-radius: 8px;
+            padding: 3px 8px;
+            min-height: 25px;
+            min-width: 28px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72em;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            line-height: 1;
+            transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .switch-fullscreen-btn:hover {
+            background: #0284c7;
+            border-color: #fde047;
+            color: #ffffff;
+        }
+        .switch-fullscreen-btn:active {
+            transform: scale(0.93);
+        }
+        .switch-fullscreen-btn svg {
+            width: 15px;
+            height: 15px;
+            display: block;
+            flex-shrink: 0;
+        }
+        .switch-fullscreen-btn .fs-icon-shrink { display: none; }
+        .switch-fullscreen-btn.is-fullscreen {
+            background: #dc2626;
+            border-color: #fecaca;
+            color: #ffffff;
+        }
+        .switch-fullscreen-btn.is-fullscreen .fs-icon-expand { display: none; }
+        .switch-fullscreen-btn.is-fullscreen .fs-icon-shrink { display: block; }
+
+        /* Extend touch target invisibly on touch screens while keeping bezel buttons visually compact */
+        @media (pointer: coarse) {
+            .switch-bezel-start-btn::after,
+            .switch-bezel-restart-btn::after,
+            .switch-fullscreen-btn::after {
+                content: "";
+                position: absolute;
+                inset: -8px -4px;
+            }
+        }
+        @media (max-width: 640px) {
+            .switch-bezel-label { display: none; }
+            .switch-fullscreen-btn .fs-btn-text { display: none; }
+            .switch-bezel-start-btn,
+            .switch-bezel-restart-btn {
+                padding: 3px 9px;
+                font-size: 0.68em;
+            }
+        }
+
+        /* YOUTUBE-STYLE BIG SCREEN / FULLSCREEN MODE (HIDES ALL ANNOYING TOP BARS & CLUTTER!) */
+        body.switch-fullscreen-mode {
+            overflow: hidden !important;
+            background: #020617 !important;
+        }
+        body.switch-fullscreen-mode .arcade-nav,
+        body.switch-fullscreen-mode .arcade-header,
+        body.switch-fullscreen-mode .arcade-audio-strip,
+        body.switch-fullscreen-mode .game-tabs,
+        body.switch-fullscreen-mode .arcade-footer,
+        body.switch-fullscreen-mode #btn-freeze-switch-page {
+            display: none !important;
+        }
+        body.switch-fullscreen-mode .arcade-container {
+            max-width: 100vw !important;
+            width: 100vw !important;
+            height: 100dvh !important;
+            min-height: 100dvh !important;
+            padding: max(4px, env(safe-area-inset-top, 0px)) max(6px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px)) !important;
+            margin: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+        body.switch-fullscreen-mode main#main-content {
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.switch-fullscreen-mode .game-stage-card {
+            width: 100% !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.switch-fullscreen-mode .game-panel.active {
+            width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+        body.switch-fullscreen-mode .game-panel.active > .game-header-bar,
+        body.switch-fullscreen-mode .game-panel.active > #runner-status,
+        body.switch-fullscreen-mode .game-panel.active > .loadout-pill-strip,
+        body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.cinema-switch-wrap) {
+            display: none !important;
+        }
+        body.switch-fullscreen-mode .runner-arena {
+            width: 100% !important;
+            max-width: 100% !important;
+            height: 100% !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        body.switch-fullscreen-mode .nintendo-switch-console,
+        body.switch-fullscreen-mode .nintendo-switch-console.console-wide,
+        body.switch-fullscreen-mode .nintendo-switch-console.console-medium,
+        body.switch-fullscreen-mode .nintendo-switch-console.console-compact {
+            width: 100% !important;
+            max-width: min(1560px, 100%) !important;
+            height: 100% !important;
+            max-height: calc(100dvh - 10px) !important;
+            margin: 0 auto !important;
+        }
+        body.switch-fullscreen-mode .switch-screen-unit {
+            height: 100% !important;
+            justify-content: flex-start !important;
+        }
+        body.switch-fullscreen-mode .runner-canvas-container {
+            flex: 1 1 auto !important;
+            height: 100% !important;
+            min-height: 0 !important;
+        }
+        body.switch-fullscreen-mode canvas.runner-canvas-super,
+        body.switch-fullscreen-mode .switch-screen-unit canvas.arcade-canvas,
+        body.switch-fullscreen-mode .switch-screen-unit #canvas-flappy,
+        body.switch-fullscreen-mode .cinema-video-el {
+            max-height: calc(100dvh - 54px) !important;
+            width: auto !important;
+            max-width: 100% !important;
+            height: auto !important;
+            margin: auto !important;
+            object-fit: contain !important;
+        }
+        body.switch-fullscreen-mode .cinema-controls-bar,
+        body.switch-fullscreen-mode .cinema-script-details {
+            display: none !important;
         }
 
         .runner-canvas-container {
@@ -2412,6 +2676,9 @@
         .account-status-banner .acct-current-name {
             color: #4ade80;
             font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
         .account-form-box {
             background: rgba(15, 23, 42, 0.9);
@@ -2602,6 +2869,257 @@
             padding-top: 4px;
         }
 
+        /* PHOTO AVATAR & WEBSITE CAMERA STUDIO */
+        .acct-avatar-img {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #fde047;
+            vertical-align: middle;
+            flex-shrink: 0;
+            background: #0f172a;
+        }
+        .acct-avatar-img-card {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #38bdf8;
+            flex-shrink: 0;
+            background: #0f172a;
+        }
+        .btn-account-nav,
+        #btn-open-account-strip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .acct-current-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .avatar-photo-studio {
+            background: rgba(2, 6, 23, 0.72);
+            border: 1.5px solid #334155;
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .avatar-photo-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .avatar-photo-preview-circle {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            border: 2.5px solid #fde047;
+            background: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.9em;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 0 14px rgba(253, 224, 71, 0.35);
+        }
+        .avatar-photo-preview-circle img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .avatar-photo-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex: 1;
+        }
+        .avatar-photo-btn {
+            background: linear-gradient(135deg, #0369a1 0%, #4338ca 100%);
+            color: #ffffff;
+            border: 1.5px solid #7dd3fc;
+            border-radius: 10px;
+            padding: 7px 12px;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.82em;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: transform 0.12s ease, filter 0.14s ease;
+        }
+        .avatar-photo-btn.camera {
+            background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
+            border-color: #6ee7b7;
+        }
+        .avatar-photo-btn.subtle {
+            background: #1e293b;
+            border-color: #475569;
+            color: #cbd5e1;
+        }
+        .avatar-photo-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.1);
+        }
+        .camera-studio-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: #020617;
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+            padding: 12px;
+        }
+        .camera-studio-box.open {
+            display: flex;
+        }
+        .camera-viewfinder {
+            position: relative;
+            width: 210px;
+            height: 210px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #fde047;
+            background: #000000;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+        }
+        .camera-viewfinder video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .camera-viewfinder video.unmirrored {
+            transform: none;
+        }
+        .camera-controls-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* FUNNY VIDEO SWITCH CINEMA PANEL */
+        .cinema-switch-wrap {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+        .cinema-video-shell {
+            width: 100%;
+            background: #020617;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .cinema-video-el {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            display: block;
+            background: #020617;
+        }
+        .cinema-controls-bar {
+            width: 100%;
+            max-width: 960px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 16px;
+            padding: 10px 16px;
+        }
+        .cinema-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            text-align: left;
+        }
+        .cinema-meta-title {
+            font-family: 'DynaPuff', cursive;
+            font-size: 1.02em;
+            color: #fde047;
+        }
+        .cinema-meta-sub {
+            font-size: 0.84em;
+            color: #94a3b8;
+        }
+        .cinema-action-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cinema-btn {
+            background: linear-gradient(135deg, #0284c7 0%, #6366f1 100%);
+            color: #ffffff;
+            border: 2px solid #bae6fd;
+            border-radius: 999px;
+            padding: 7px 14px;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.86em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.13s ease, filter 0.14s ease;
+        }
+        .cinema-btn.laugh {
+            background: linear-gradient(135deg, #f59e0b 0%, #ef4444 100%);
+            border-color: #fde047;
+        }
+        .cinema-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+        .cinema-script-details {
+            width: 100%;
+            max-width: 960px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1.5px solid #334155;
+            border-radius: 14px;
+            padding: 10px 16px;
+            color: #cbd5e1;
+            font-size: 0.88em;
+            text-align: left;
+        }
+        .cinema-script-details summary {
+            font-family: 'DynaPuff', cursive;
+            color: #38bdf8;
+            cursor: pointer;
+            list-style-position: inside;
+        }
+        .cinema-script-details ul {
+            margin: 8px 0 2px;
+            padding-left: 20px;
+            line-height: 1.55;
+        }
+        .game-tab-btn.cinema-tab-btn {
+            border-color: #fde047;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(236, 72, 153, 0.25) 100%);
+            color: #fef08a;
+        }
+        .game-tab-btn.cinema-tab-btn.active {
+            background: linear-gradient(135deg, #f59e0b 0%, #ec4899 100%);
+            color: #ffffff;
+            border-color: #ffffff;
+        }
+
         /* FLOATING TOAST NOTIFICATION */
         .arcade-toast {
             position: fixed;
@@ -2790,12 +3308,15 @@
             <button id="btn-open-shop-strip" class="btn-sound-toggle" onclick="openUpgradeShop()" style="background: #854d0e; border-color: #ffd700; color: #fde047;" title="Open Upgrade Shop">
                 🛒 Armory Shop
             </button>
-            <button id="btn-open-account-strip" type="button" class="btn-sound-toggle" onclick="openAccountModal()" style="background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe;" title="Sign in or switch player account on this device">
+            <button id="btn-open-account-strip" type="button" class="btn-sound-toggle" onclick="openAccountModal()" style="background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe;" title="Sign in or switch player account across devices">
                 👤 Sign In / Switch
+            </button>
+            <button id="btn-open-cinema-strip" type="button" class="btn-sound-toggle" onclick="switchGame('cinema')" style="background: linear-gradient(135deg, #b45309 0%, #be185d 100%); border-color: #fde047; color: #ffffff;" title="Watch the Funny Speedcubing Cartoon Video!">
+                🎬 Funny Video
             </button>
         </div>
 
-        <!-- GAME SWITCHER TABS (12 GAMES) -->
+        <!-- GAME SWITCHER TABS (12 GAMES + FUNNY VIDEO CINEMA) -->
         <div class="game-tabs">
             <button class="game-tab-btn active" onclick="switchGame('runner')">
                 🎮 Cube Runner <span class="badge-best">best!</span>
@@ -2833,6 +3354,9 @@
             <button class="game-tab-btn" onclick="switchGame('pairs')">
                 🃏 Scramble Match
             </button>
+            <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
+                🎬 Funny Video <span class="badge-best">NEW!</span>
+            </button>
         </div>
 
         <!-- ARCADE STAGE -->
@@ -2857,17 +3381,9 @@
                 </div>
                 <div id="runner-loadout-pill" class="loadout-pill-strip" title="Active Upgrades & Skin Equipped (Press U or click Upgrades to customize)"></div>
 
-                <!-- NINTENDO SWITCH HANDHELD CONSOLE (START ON TOP + SIDE JOY-CON CONTROLS, 100% UNOBSTRUCTED SCREEN) -->
+                <!-- NINTENDO SWITCH HANDHELD CONSOLE (COMPACT START + FULLSCREEN ON SWITCH BEZEL) -->
                 <div class="runner-arena">
-                    <div class="switch-top-start-bar">
-                        <button id="btn-runner-start" type="button" class="switch-top-start-btn" onclick="startRunnerGame()" title="Start Cube Runner (Spacebar)">
-                            <span class="plus-symbol">▶</span> START
-                        </button>
-                        <button id="btn-runner-restart" type="button" class="switch-top-restart-btn" onclick="startRunnerGame()" title="Restart Cube Runner from super slow 0.25x">
-                            🔄 RESTART
-                        </button>
-                        <button id="btn-deck-start" type="button" style="display: none;" onclick="startRunnerGame()"></button>
-                    </div>
+                    <button id="btn-deck-start" type="button" style="display: none;" onclick="startRunnerGame()"></button>
                     <div class="nintendo-switch-console">
                         <!-- LEFT JOY-CON (NEON BLUE) -->
                         <div class="joycon joycon-left">
@@ -2895,6 +3411,27 @@
 
                         <!-- CENTER SWITCH SCREEN UNIT -->
                         <div class="switch-screen-unit">
+                            <div class="switch-bezel-bar">
+                                <div class="switch-bezel-left">
+                                    <span class="switch-power-led" aria-hidden="true"></span>
+                                    <span class="switch-bezel-label">SWITCH • RUNNER</span>
+                                </div>
+                                <div class="switch-bezel-center">
+                                    <button id="btn-runner-start" type="button" class="switch-bezel-start-btn" onclick="startRunnerGame()" title="Start Cube Runner (Spacebar)">
+                                        <span class="plus-symbol">▶</span> START
+                                    </button>
+                                    <button id="btn-runner-restart" type="button" class="switch-bezel-restart-btn" onclick="startRunnerGame()" title="Restart Cube Runner from super slow 0.25x">
+                                        🔄 RESTART
+                                    </button>
+                                </div>
+                                <div class="switch-bezel-right">
+                                    <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                        <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                        <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                        <span class="fs-btn-text">Big</span>
+                                    </button>
+                                </div>
+                            </div>
                             <div class="runner-canvas-container">
                                 <canvas id="canvas-runner" class="arcade-canvas runner-canvas-super" width="1200" height="675" style="cursor: pointer;" title="Cube Runner 3D Highway - Use Joy-Con side controls or keyboard!"></canvas>
                             </div>
@@ -2988,6 +3525,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • SNAKE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-snake-start" type="button" class="switch-bezel-start-btn" onclick="startSnakeGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <canvas id="canvas-snake" class="arcade-canvas" width="560" height="400" title="Rubik's Snake Highway"></canvas>
                     </div>
 
@@ -3097,6 +3652,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • BREAKER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-breaker-start" type="button" class="switch-bezel-start-btn" onclick="startBreakerGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <canvas id="canvas-breaker" class="arcade-canvas" width="640" height="420" title="Cube Brick Breaker Arena"></canvas>
                     </div>
 
@@ -3206,6 +3779,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • SPACE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-space-start" type="button" class="switch-bezel-start-btn" onclick="startSpaceGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <canvas id="canvas-space" class="arcade-canvas" width="640" height="440" title="Space Scramble Arena"></canvas>
                     </div>
 
@@ -3317,6 +3908,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • 2048</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-2048-start" type="button" class="switch-bezel-start-btn" onclick="start2048Game()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="2048-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #00f0ff; min-height: 26px; margin: 2px 0 6px 0; text-align: center;">
                             Merge matching cubes to reach the 1000x1000 God Cube!
                         </div>
@@ -3430,6 +4039,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • MEMORY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-simon-start" type="button" class="switch-bezel-start-btn" onclick="startSimonGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="simon-status" style="font-family: 'DynaPuff', cursive; font-size: 1.1em; color: #38bdf8; min-height: 28px; margin: 2px 0 6px 0; text-align: center;">
                             Press Start to memorize the pattern!
                         </div>
@@ -3550,6 +4177,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • REFLEX</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-reflex-start" type="button" class="switch-bezel-start-btn" onclick="startReflexGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="reflex-status" style="font-family: 'DynaPuff', cursive; font-size: 1.1em; color: #ff007f; min-height: 28px; margin: 2px 0 6px 0; text-align: center;">
                             Tap glowing magenta targets as fast as possible in 30 seconds!
                         </div>
@@ -3664,6 +4309,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • BLITZ</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-blitz-start" type="button" class="switch-bezel-start-btn" onclick="startBlitzGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div class="blitz-card" style="margin: 0; box-shadow: none; border: none; background: transparent;">
                             <div style="font-size: 0.9em; color: #94a3b8; text-transform: uppercase; letter-spacing: 1.5px;">
                                 Solve the Scramble Move:
@@ -3787,6 +4450,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • STACKER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-stacker-start" type="button" class="switch-bezel-start-btn" onclick="startStackerGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="stacker-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #00f0ff; min-height: 26px; margin: 2px 0 6px 0; text-align: center;">
                             Press SPACE or Joy-Con buttons to build the God Cube Tower!
                         </div>
@@ -3905,6 +4586,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • WHACK</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-whack-start" type="button" class="switch-bezel-start-btn" onclick="startWhackGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="whack-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #ff007f; min-height: 26px; margin: 2px 0 6px 0; text-align: center;">
                             Whack colored Cubies! Avoid Skull Bombs! Keys 1-9 or Tap!
                         </div>
@@ -4059,6 +4758,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • FLAPPY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-flappy-start" type="button" class="switch-bezel-start-btn" onclick="startFlappyGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <canvas id="canvas-flappy" class="arcade-canvas" width="640" height="420" title="Click or tap to flap wings!"></canvas>
                     </div>
 
@@ -4169,6 +4886,24 @@
 
                     <!-- CENTER SCREEN UNIT -->
                     <div class="switch-screen-unit screen-padded">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • PAIRS</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-pairs-start" type="button" class="switch-bezel-start-btn" onclick="startPairsGame()" title="Start / Restart Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
                         <div id="pairs-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #10b981; min-height: 26px; margin: 2px 0 6px 0; text-align: center;">
                             Find all 8 matching cubing pairs as fast as you can!
                         </div>
@@ -4228,6 +4963,116 @@
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
                     🎮 <strong>Nintendo Switch Side Controls</strong>: <strong>Left Joy-Con</strong>: [-] Pause • Thumbstick & D-Pad | <strong>Right Joy-Con</strong>: [+] New Game • ABXY & Right Stick • Click or tap cards to flip and match!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- FUNNY VIDEO SWITCH CINEMA: THE IMPOSSIBLE SCRAMBLE -->
+            <!-- ============================================== -->
+            <div id="panel-cinema" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px; padding: 8px 16px;">
+                    <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 Cube4Fun Cartoon: <span style="color: #fde047;">The Impossible Scramble</span></h2>
+                    <div class="game-score-display" style="gap: 10px;">
+                        <span class="record-pill" style="border-color: #fde047;">😂 LAUGHS: <span id="cinema-laugh-count">0</span></span>
+                        <span class="record-pill">⏱️ 0:40 HD</span>
+                    </div>
+                </div>
+
+                <div class="cinema-switch-wrap">
+                    <div class="nintendo-switch-console console-wide">
+                        <!-- LEFT JOY-CON (CINEMA CONTROLS) -->
+                        <div class="joycon joycon-left">
+                            <div class="joycon-shoulder joycon-shoulder-left">
+                                <span>ZL</span><span>L</span>
+                            </div>
+                            <div class="joycon-top-row">
+                                <button type="button" class="btn-switch-minus" onclick="toggleCinemaPlayPause()" title="Play or Pause Video">
+                                    ⏯️
+                                </button>
+                            </div>
+                            <button type="button" class="runner-joy-btn runner-left-btn" onclick="seekCinemaVideo(-5)" title="Rewind 5 seconds">
+                                <span class="btn-letter">⏪</span>
+                                <span class="btn-sub">-5s</span>
+                            </button>
+                            <button type="button" class="runner-joy-btn runner-slide-btn" onclick="replayCinemaVideo()" title="Replay from start">
+                                <span class="btn-letter">🔁</span>
+                                <span class="btn-sub">REPLAY</span>
+                            </button>
+                            <div class="joycon-bottom-controls" aria-hidden="true"></div>
+                        </div>
+
+                        <!-- CENTER SWITCH CINEMA SCREEN -->
+                        <div class="switch-screen-unit screen-flush">
+                            <div class="switch-bezel-bar">
+                                <div class="switch-bezel-left">
+                                    <span class="switch-power-led" aria-hidden="true"></span>
+                                    <span class="switch-bezel-label">SWITCH CINEMA • HD</span>
+                                </div>
+                                <div class="switch-bezel-center">
+                                    <button id="btn-cinema-play" type="button" class="switch-bezel-start-btn" onclick="toggleCinemaPlayPause()" title="Play / Pause Funny Video">
+                                        ▶ PLAY
+                                    </button>
+                                </div>
+                                <div class="switch-bezel-right">
+                                    <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                        <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                        <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                        <span class="fs-btn-text">Big</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="cinema-video-shell">
+                                <video id="cube-comedy-video" class="cinema-video-el" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg">
+                                    <source src="cube-comedy.mp4" type="video/mp4">
+                                    <track src="cube-comedy.vtt" kind="captions" srclang="en" label="English" default>
+                                    Your browser does not support HTML5 video playback.
+                                </video>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT JOY-CON (CINEMA REACTIONS) -->
+                        <div class="joycon joycon-right">
+                            <div class="joycon-shoulder joycon-shoulder-right">
+                                <span>R</span><span>ZR</span>
+                            </div>
+                            <div class="joycon-top-row">
+                                <button type="button" class="joycon-plus-btn" onclick="toggleCinemaMute()" id="btn-cinema-mute" title="Mute / Unmute Video">
+                                    🔊
+                                </button>
+                            </div>
+                            <button type="button" class="runner-joy-btn runner-shoot-btn" onclick="triggerCinemaLaugh()" title="Tap to Laugh!">
+                                <span class="btn-letter">😂</span>
+                                <span class="btn-sub">HAHA!</span>
+                            </button>
+                            <button type="button" class="runner-joy-btn runner-right-btn" onclick="seekCinemaVideo(5)" title="Forward 5 seconds">
+                                <span class="btn-letter">⏩</span>
+                                <span class="btn-sub">+5s</span>
+                            </button>
+                            <div class="joycon-bottom-controls" aria-hidden="true"></div>
+                        </div>
+                    </div>
+
+                    <div class="cinema-controls-bar">
+                        <div class="cinema-meta">
+                            <span class="cinema-meta-title">🎬 Episode 1: The Impossible Scramble</span>
+                            <span class="cinema-meta-sub">Cubie goes for a sub-5 World Record... until a winking twisted corner, a strict WCA Judge, and a massive POP ruin everything!</span>
+                        </div>
+                        <div class="cinema-action-group">
+                            <button type="button" class="cinema-btn" onclick="replayCinemaVideo()">🔁 Replay</button>
+                            <button type="button" class="cinema-btn laugh" onclick="triggerCinemaLaugh()">😂 Haha! (+Laugh)</button>
+                        </div>
+                    </div>
+
+                    <details class="cinema-script-details">
+                        <summary>📜 Story Scenes &amp; Captions</summary>
+                        <ul>
+                            <li><strong>0:00 — Act 1:</strong> Cubie brags: "Watch this. Sub-5 solve. Easy!"</li>
+                            <li><strong>0:06 — Turbo Mode:</strong> 999 TPS blitz hits <strong>3.42 seconds</strong>... until one cheeky winking corner ruins it!</li>
+                            <li><strong>0:15 — Forbidden Move:</strong> Devil Cube whispers "peel the sticker!" — WCA Judge rockets in yelling <strong>"+2?! NO — DNF!!"</strong></li>
+                            <li><strong>0:23 — The Great POP:</strong> One last R U R' U' causes a massive 22-piece cube explosion!</li>
+                            <li><strong>0:31 — 200 IQ Plot Twist:</strong> Cubie taps the tiny Nintendo Switch START button to summon a gleaming <strong>1×1 Rubik's Cube</strong> for a 0.01s World Record!</li>
+                        </ul>
+                    </details>
                 </div>
             </div>
 
@@ -4295,8 +5140,43 @@
             </div>
 
             <div class="account-status-banner">
-                <span>Currently Playing: <span id="account-current-label" class="acct-current-name">👤 Guest</span></span>
-                <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Sync Ready • 0 saved accounts</span>
+                <span class="acct-current-wrap">Currently Playing: <span id="account-current-label" class="acct-current-name">👤 Guest</span></span>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <button id="btn-change-active-photo" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePhotoStudio()" title="Pick a photo from your Photos or take a selfie for your account">📷 Change Photo</button>
+                    <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Sync Ready • 0 saved accounts</span>
+                </div>
+            </div>
+
+            <!-- HIDDEN FILE INPUTS (SHARED FOR PICK FROM PHOTOS & CAMERA FALLBACK) -->
+            <input id="account-photo-file-input" type="file" accept="image/*" hidden onchange="handleAvatarFilePicked(this)">
+            <input id="account-photo-capture-input" type="file" accept="image/*" capture="user" hidden onchange="handleAvatarFilePicked(this)">
+
+            <!-- LIVE WEBSITE CAMERA VIEWFINDER (SHARED FOR NEW & EXISTING ACCOUNTS) -->
+            <div id="account-camera-box" class="camera-studio-box" aria-live="polite">
+                <div class="account-form-label" style="font-size: 0.88em;">📸 Smile or hold up your cube!</div>
+                <div class="camera-viewfinder">
+                    <video id="account-camera-video" autoplay playsinline muted></video>
+                </div>
+                <div class="camera-controls-row">
+                    <button type="button" class="avatar-photo-btn camera" onclick="snapCameraPhoto()">📸 Snap Photo</button>
+                    <button type="button" class="avatar-photo-btn" onclick="flipCameraFacing()">🔄 Flip Camera</button>
+                    <button type="button" class="avatar-photo-btn subtle" onclick="stopCameraStream()">✖ Cancel</button>
+                </div>
+            </div>
+
+            <!-- INLINE CHANGE-PHOTO STUDIO FOR CURRENTLY SIGNED-IN ACCOUNT -->
+            <div id="account-edit-avatar-panel" class="avatar-photo-studio" style="display: none;">
+                <div class="account-form-label" style="font-size: 0.88em;">🖼️ Update Your Account Picture (syncs to cloud ☁️):</div>
+                <div class="avatar-photo-preview-row">
+                    <div id="account-edit-preview" class="avatar-photo-preview-circle">😎</div>
+                    <div class="avatar-photo-actions">
+                        <button type="button" class="avatar-photo-btn" onclick="openPhotoPicker('active')">🖼️ Pick from Photos</button>
+                        <button type="button" class="avatar-photo-btn camera" onclick="openCameraStudio('active')">📸 Take a Photo</button>
+                        <button id="btn-clear-active-photo" type="button" class="avatar-photo-btn subtle" onclick="clearAvatarPhoto('active')" style="display: none;">😊 Use Emoji</button>
+                    </div>
+                </div>
+                <div id="account-edit-emoji-picker" class="avatar-picker"></div>
+                <div id="account-edit-photo-msg" class="account-msg" role="status" aria-live="polite"></div>
             </div>
 
             <div class="shop-tabs">
@@ -4331,8 +5211,18 @@
                         <input id="account-create-input" name="arcade_create_username" type="text" class="account-input" maxlength="20" placeholder="Type a new player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
                     </div>
 
-                    <div class="account-form-label" style="font-size: 0.88em;">Pick your avatar:</div>
-                    <div id="account-avatar-picker" class="avatar-picker"></div>
+                    <div class="account-form-label" style="font-size: 0.88em;">Pick your avatar or add a photo:</div>
+                    <div class="avatar-photo-studio">
+                        <div class="avatar-photo-preview-row">
+                            <div id="account-create-preview" class="avatar-photo-preview-circle">😎</div>
+                            <div class="avatar-photo-actions">
+                                <button type="button" class="avatar-photo-btn" onclick="openPhotoPicker('create')">🖼️ Pick from Photos</button>
+                                <button type="button" class="avatar-photo-btn camera" onclick="openCameraStudio('create')">📸 Take a Photo</button>
+                                <button id="btn-clear-create-photo" type="button" class="avatar-photo-btn subtle" onclick="clearAvatarPhoto('create')" style="display: none;">✖ Remove Photo</button>
+                            </div>
+                        </div>
+                        <div id="account-avatar-picker" class="avatar-picker"></div>
+                    </div>
 
                     <label id="account-import-guest-row" class="account-checkbox-row">
                         <input id="account-import-guest" type="checkbox">
@@ -4340,7 +5230,7 @@
                     </label>
 
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <span style="font-size: 0.8em; color: #94a3b8;">☁️ Syncs your coins, upgrades, skins &amp; high scores across all your devices!</span>
+                        <span style="font-size: 0.8em; color: #94a3b8;">☁️ Syncs your photo, coins, upgrades, skins &amp; high scores across all your devices!</span>
                         <button id="account-create-submit" type="submit" class="account-submit-btn create">✨ Make Account</button>
                     </div>
                     <div id="account-create-msg" class="account-msg" role="status" aria-live="polite"></div>
@@ -4735,6 +5625,11 @@
                 }
             }
 
+            if (gameId !== 'cinema') {
+                const vid = document.getElementById('cube-comedy-video');
+                if (vid && !vid.paused) vid.pause();
+            }
+
             pauseAllActiveGames(gameId);
         }
 
@@ -5060,6 +5955,228 @@
             return false;
         }
 
+        let selectedCreateAvatarPhoto = '';
+        let currentPhotoTarget = 'create'; // 'create' | 'active'
+        let activeCameraStream = null;
+        let cameraFacingMode = 'user';
+
+        function buildAvatarMediaNode(acc, className) {
+            const photo = acc && acc.avatarPhoto && typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.sanitizeAvatarPhoto === 'function'
+                ? CubeAccounts.sanitizeAvatarPhoto(acc.avatarPhoto)
+                : (acc && acc.avatarPhoto ? acc.avatarPhoto : '');
+            if (photo) {
+                const img = document.createElement('img');
+                img.src = photo;
+                img.alt = '';
+                img.className = className || 'acct-avatar-img';
+                return img;
+            }
+            const sp = document.createElement('span');
+            sp.textContent = (acc && acc.avatar) ? acc.avatar : '👤';
+            return sp;
+        }
+
+        function setButtonWithAvatar(btn, acc, suffixText) {
+            if (!btn) return;
+            btn.replaceChildren();
+            btn.appendChild(buildAvatarMediaNode(acc, 'acct-avatar-img'));
+            const txt = document.createElement('span');
+            txt.textContent = suffixText;
+            btn.appendChild(txt);
+        }
+
+        function renderAvatarPreviews() {
+            const createPrev = document.getElementById('account-create-preview');
+            const clearCreateBtn = document.getElementById('btn-clear-create-photo');
+            if (createPrev) {
+                createPrev.replaceChildren();
+                if (selectedCreateAvatarPhoto) {
+                    const img = document.createElement('img');
+                    img.src = selectedCreateAvatarPhoto;
+                    img.alt = 'Selected account photo preview';
+                    createPrev.appendChild(img);
+                } else {
+                    createPrev.textContent = selectedAccountAvatar;
+                }
+            }
+            if (clearCreateBtn) clearCreateBtn.style.display = selectedCreateAvatarPhoto ? 'inline-flex' : 'none';
+
+            const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+            const editPrev = document.getElementById('account-edit-preview');
+            const clearActiveBtn = document.getElementById('btn-clear-active-photo');
+            if (editPrev && active) {
+                editPrev.replaceChildren();
+                if (active.avatarPhoto) {
+                    const img = document.createElement('img');
+                    img.src = active.avatarPhoto;
+                    img.alt = `${active.name}'s account photo`;
+                    editPrev.appendChild(img);
+                } else {
+                    editPrev.textContent = active.avatar || '😎';
+                }
+            }
+            if (clearActiveBtn) clearActiveBtn.style.display = (active && active.avatarPhoto) ? 'inline-flex' : 'none';
+
+            const editEmojiPicker = document.getElementById('account-edit-emoji-picker');
+            if (editEmojiPicker && typeof CubeAccounts !== 'undefined' && active) {
+                editEmojiPicker.replaceChildren();
+                CubeAccounts.AVATARS.forEach(emoji => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'avatar-choice-btn' + (!active.avatarPhoto && emoji === active.avatar ? ' selected' : '');
+                    btn.textContent = emoji;
+                    btn.setAttribute('aria-label', `Switch avatar to ${emoji}`);
+                    btn.addEventListener('click', async () => {
+                        if (typeof CubeAccounts.updateActiveAvatarAsync === 'function') {
+                            await CubeAccounts.updateActiveAvatarAsync(emoji, '');
+                        }
+                        renderAccountModal();
+                        showToast(`Avatar updated to ${emoji}!`, emoji);
+                    });
+                    editEmojiPicker.appendChild(btn);
+                });
+            }
+        }
+
+        function toggleActivePhotoStudio() {
+            const panel = document.getElementById('account-edit-avatar-panel');
+            if (!panel) return;
+            const open = panel.style.display !== 'flex';
+            panel.style.display = open ? 'flex' : 'none';
+            if (!open) stopCameraStream();
+            renderAvatarPreviews();
+        }
+
+        function openPhotoPicker(target) {
+            currentPhotoTarget = target || 'create';
+            stopCameraStream();
+            const fileInput = document.getElementById('account-photo-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+                fileInput.click();
+            }
+        }
+
+        async function applyProcessedAvatarPhoto(dataUrl) {
+            if (currentPhotoTarget === 'active') {
+                const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+                if (!active) return;
+                setAccountMsg('account-edit-photo-msg', '☁️ Saving your photo to cloud...', '');
+                const res = await CubeAccounts.updateActiveAvatarAsync(active.avatar, dataUrl);
+                if (res && res.ok) {
+                    renderAccountModal();
+                    setAccountMsg('account-edit-photo-msg', res.cloudSynced ? '✅ Photo saved & synced to cloud!' : '✅ Photo saved on this device!', 'success');
+                    playSfx('fanfare');
+                    showToast('Account photo updated!', '📸');
+                } else {
+                    setAccountMsg('account-edit-photo-msg', (res && res.error) || 'Could not save photo.', 'error');
+                }
+            } else {
+                selectedCreateAvatarPhoto = dataUrl;
+                renderAvatarPreviews();
+                setAccountMsg('account-create-msg', '✅ Photo ready! Click "✨ Make Account" to finish.', 'success');
+                playSfx('coin');
+            }
+        }
+
+        async function handleAvatarFilePicked(inputEl) {
+            if (!inputEl || !inputEl.files || !inputEl.files[0] || typeof CubeAccounts === 'undefined') return;
+            const file = inputEl.files[0];
+            const msgId = currentPhotoTarget === 'active' ? 'account-edit-photo-msg' : 'account-create-msg';
+            setAccountMsg(msgId, '⏳ Preparing your square avatar photo...', '');
+            const res = await CubeAccounts.processImageFileToAvatar(file, 128);
+            if (!res.ok) {
+                playSfx('bonk');
+                setAccountMsg(msgId, res.error, 'error');
+                return;
+            }
+            await applyProcessedAvatarPhoto(res.dataUrl);
+        }
+
+        async function clearAvatarPhoto(target) {
+            if (target === 'active') {
+                const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+                if (!active) return;
+                await CubeAccounts.updateActiveAvatarAsync(active.avatar || '😎', '');
+                renderAccountModal();
+                setAccountMsg('account-edit-photo-msg', 'Switched back to emoji avatar.', 'success');
+            } else {
+                selectedCreateAvatarPhoto = '';
+                renderAvatarPreviews();
+                setAccountMsg('account-create-msg', '', '');
+            }
+        }
+
+        function stopCameraStream() {
+            if (activeCameraStream) {
+                try {
+                    activeCameraStream.getTracks().forEach(t => t.stop());
+                } catch (e) {}
+                activeCameraStream = null;
+            }
+            const video = document.getElementById('account-camera-video');
+            if (video) video.srcObject = null;
+            const box = document.getElementById('account-camera-box');
+            if (box) box.classList.remove('open');
+        }
+
+        async function openCameraStudio(target) {
+            currentPhotoTarget = target || 'create';
+            stopCameraStream();
+            const msgId = currentPhotoTarget === 'active' ? 'account-edit-photo-msg' : 'account-create-msg';
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                const cap = document.getElementById('account-photo-capture-input');
+                if (cap) {
+                    cap.value = '';
+                    cap.click();
+                } else {
+                    setAccountMsg(msgId, 'Camera not supported in this browser. Use "Pick from Photos" instead!', 'error');
+                }
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: cameraFacingMode }, width: { ideal: 480 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                activeCameraStream = stream;
+                const video = document.getElementById('account-camera-video');
+                const box = document.getElementById('account-camera-box');
+                if (video) {
+                    video.srcObject = stream;
+                    video.classList.toggle('unmirrored', cameraFacingMode === 'environment');
+                    await video.play().catch(() => {});
+                }
+                if (box) box.classList.add('open');
+                setAccountMsg(msgId, '', '');
+            } catch (err) {
+                setAccountMsg(msgId, 'Could not open live camera — opening device camera/photo picker instead...', '');
+                const cap = document.getElementById('account-photo-capture-input');
+                if (cap) {
+                    cap.value = '';
+                    cap.click();
+                }
+            }
+        }
+
+        async function flipCameraFacing() {
+            cameraFacingMode = (cameraFacingMode === 'user') ? 'environment' : 'user';
+            await openCameraStudio(currentPhotoTarget);
+        }
+
+        async function snapCameraPhoto() {
+            const video = document.getElementById('account-camera-video');
+            if (!video || typeof CubeAccounts === 'undefined') return;
+            const res = CubeAccounts.captureVideoToAvatar(video, 128, cameraFacingMode !== 'environment');
+            if (!res.ok) {
+                const msgId = currentPhotoTarget === 'active' ? 'account-edit-photo-msg' : 'account-create-msg';
+                setAccountMsg(msgId, res.error, 'error');
+                return;
+            }
+            stopCameraStream();
+            await applyProcessedAvatarPhoto(res.dataUrl);
+        }
+
         function updateAccountHeaderUI() {
             const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
             const navBtn = document.getElementById('btn-open-account');
@@ -5067,16 +6184,19 @@
             const curLbl = document.getElementById('account-current-label');
             const signoutRow = document.getElementById('account-signout-row');
             const importRow = document.getElementById('account-import-guest-row');
+            const changePhotoBtn = document.getElementById('btn-change-active-photo');
+            const editPanel = document.getElementById('account-edit-avatar-panel');
 
             if (active) {
                 if (navBtn) {
-                    navBtn.textContent = `${active.avatar} ${active.name} • Switch`;
+                    setButtonWithAvatar(navBtn, active, `${active.name} • Switch`);
                     navBtn.classList.add('signed-in');
                 }
-                if (stripBtn) stripBtn.textContent = `${active.avatar} ${active.name}`;
-                if (curLbl) curLbl.textContent = `${active.avatar} ${active.name}`;
+                if (stripBtn) setButtonWithAvatar(stripBtn, active, active.name);
+                if (curLbl) setButtonWithAvatar(curLbl, active, active.name);
                 if (signoutRow) signoutRow.style.display = 'flex';
                 if (importRow) importRow.style.display = 'none';
+                if (changePhotoBtn) changePhotoBtn.style.display = 'inline-flex';
             } else {
                 if (navBtn) {
                     navBtn.textContent = '👤 Sign In';
@@ -5086,6 +6206,8 @@
                 if (curLbl) curLbl.textContent = '👤 Guest';
                 if (signoutRow) signoutRow.style.display = 'none';
                 if (importRow) importRow.style.display = 'flex';
+                if (changePhotoBtn) changePhotoBtn.style.display = 'none';
+                if (editPanel) editPanel.style.display = 'none';
             }
         }
 
@@ -5135,15 +6257,18 @@
             CubeAccounts.AVATARS.forEach(emoji => {
                 const btn = document.createElement('button');
                 btn.type = 'button';
-                btn.className = 'avatar-choice-btn' + (emoji === selectedAccountAvatar ? ' selected' : '');
+                btn.className = 'avatar-choice-btn' + (!selectedCreateAvatarPhoto && emoji === selectedAccountAvatar ? ' selected' : '');
                 btn.textContent = emoji;
                 btn.setAttribute('aria-label', `Select avatar ${emoji}`);
                 btn.addEventListener('click', () => {
                     selectedAccountAvatar = emoji;
+                    selectedCreateAvatarPhoto = '';
                     renderAccountAvatarPicker();
+                    renderAvatarPreviews();
                 });
                 picker.appendChild(btn);
             });
+            renderAvatarPreviews();
         }
 
         function renderAccountModal() {
@@ -5181,9 +6306,8 @@
                 const info = document.createElement('div');
                 info.className = 'account-card-info';
 
-                const av = document.createElement('span');
-                av.className = 'account-card-avatar';
-                av.textContent = acc.avatar;
+                const av = buildAvatarMediaNode(acc, 'acct-avatar-img-card');
+                if (av.tagName === 'SPAN') av.className = 'account-card-avatar';
 
                 const textWrap = document.createElement('div');
                 const nameEl = document.createElement('div');
@@ -5232,6 +6356,7 @@
 
         function switchAccountTab(tab) {
             activeAccountTab = tab;
+            stopCameraStream();
             ['signin', 'create'].forEach(t => {
                 const btn = document.getElementById(`account-tab-${t}`);
                 if (btn) btn.classList.toggle('active', t === tab);
@@ -5264,6 +6389,7 @@
         }
 
         function closeAccountModal() {
+            stopCameraStream();
             playSfx('resume');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.remove('open');
@@ -5414,7 +6540,10 @@
             setAccountMsg('account-create-msg', '☁️ Saving your new account to the cloud...', '');
 
             try {
-                const createOpts = { importGuest: !!(importChk && importChk.checked) };
+                const createOpts = {
+                    importGuest: !!(importChk && importChk.checked),
+                    avatarPhoto: selectedCreateAvatarPhoto
+                };
                 const res = (typeof CubeAccounts.createAccountAsync === 'function')
                     ? await CubeAccounts.createAccountAsync(typed, selectedAccountAvatar, createOpts)
                     : CubeAccounts.createAccount(typed, selectedAccountAvatar, createOpts);
@@ -5426,6 +6555,7 @@
                 }
                 if (input) input.value = '';
                 if (importChk) importChk.checked = false;
+                selectedCreateAvatarPhoto = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
                 if (typeof triggerConfetti === 'function') triggerConfetti(24);
@@ -5489,11 +6619,184 @@
 
         if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.onChange === 'function') {
             CubeAccounts.onChange((acc, reason) => {
-                if (reason === 'cloud-sync' || reason === 'storage-sync') {
+                if (reason === 'cloud-sync' || reason === 'storage-sync' || reason === 'avatar') {
                     refreshArcadeForActiveAccount({ stopLoops: false });
                 }
             });
         }
+
+        // ==========================================
+        // 2.7 YOUTUBE-STYLE FULLSCREEN TOGGLE FOR NINTENDO SWITCH
+        // ==========================================
+        function syncSwitchFullscreenButtons() {
+            const isFs = document.body.classList.contains('switch-fullscreen-mode');
+            document.querySelectorAll('.switch-fullscreen-btn').forEach(btn => {
+                btn.classList.toggle('is-fullscreen', isFs);
+                btn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
+                btn.setAttribute('aria-label', isFs ? 'Exit full screen' : 'Full screen');
+                btn.title = isFs ? 'Make Nintendo Switch smaller (Esc)' : 'Big Screen (hide top bar like YouTube)';
+                const txt = btn.querySelector('.fs-btn-text');
+                if (txt) txt.textContent = isFs ? 'Small' : 'Big';
+            });
+        }
+
+        async function enterSwitchFullscreen() {
+            document.body.classList.add('switch-fullscreen-mode');
+            syncSwitchFullscreenButtons();
+            const root = document.documentElement;
+            try {
+                if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+                    if (root.requestFullscreen) {
+                        await root.requestFullscreen();
+                    } else if (root.webkitRequestFullscreen) {
+                        root.webkitRequestFullscreen();
+                    }
+                }
+            } catch (e) {
+                // iOS Safari or blocked fullscreen still gets full-viewport CSS Big Screen cleanly
+            }
+            if (typeof playSfx === 'function') playSfx('jump');
+        }
+
+        async function exitSwitchFullscreen() {
+            document.body.classList.remove('switch-fullscreen-mode');
+            syncSwitchFullscreenButtons();
+            try {
+                if (document.fullscreenElement && document.exitFullscreen) {
+                    await document.exitFullscreen();
+                } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+                    document.webkitExitFullscreen();
+                }
+            } catch (e) {}
+            if (typeof playSfx === 'function') playSfx('pause');
+        }
+
+        function toggleSwitchFullscreen() {
+            if (document.body.classList.contains('switch-fullscreen-mode')) {
+                exitSwitchFullscreen();
+            } else {
+                enterSwitchFullscreen();
+            }
+        }
+
+        function handleNativeFullscreenChange() {
+            const nativeActive = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            if (!nativeActive && document.body.classList.contains('switch-fullscreen-mode')) {
+                document.body.classList.remove('switch-fullscreen-mode');
+                syncSwitchFullscreenButtons();
+            }
+        }
+        document.addEventListener('fullscreenchange', handleNativeFullscreenChange);
+        document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
+
+        // ==========================================
+        // 2.8 FUNNY VIDEO SWITCH CINEMA CONTROLS
+        // ==========================================
+        let cinemaLaughs = 0;
+        let cinemaRewardClaimed = false;
+
+        function getCinemaVideo() {
+            return document.getElementById('cube-comedy-video');
+        }
+
+        function syncCinemaPlayButton() {
+            const vid = getCinemaVideo();
+            const btn = document.getElementById('btn-cinema-play');
+            if (!vid || !btn) return;
+            btn.textContent = vid.paused ? '▶ PLAY' : '⏸ PAUSE';
+        }
+
+        function toggleCinemaPlayPause() {
+            const vid = getCinemaVideo();
+            if (!vid) return;
+            if (vid.paused) {
+                vid.play().catch(() => {});
+            } else {
+                vid.pause();
+            }
+            syncCinemaPlayButton();
+        }
+
+        function replayCinemaVideo() {
+            const vid = getCinemaVideo();
+            if (!vid) return;
+            vid.currentTime = 0;
+            vid.play().catch(() => {});
+            syncCinemaPlayButton();
+        }
+
+        function seekCinemaVideo(deltaSec) {
+            const vid = getCinemaVideo();
+            if (!vid) return;
+            const dur = Number.isFinite(vid.duration) ? vid.duration : 40;
+            vid.currentTime = Math.max(0, Math.min(dur, vid.currentTime + deltaSec));
+        }
+
+        function toggleCinemaMute() {
+            const vid = getCinemaVideo();
+            const btn = document.getElementById('btn-cinema-mute');
+            if (!vid) return;
+            vid.muted = !vid.muted;
+            if (btn) btn.textContent = vid.muted ? '🔇' : '🔊';
+        }
+
+        function triggerCinemaLaugh() {
+            cinemaLaughs++;
+            const lbl = document.getElementById('cinema-laugh-count');
+            if (lbl) lbl.textContent = cinemaLaughs;
+            if (typeof playSfx === 'function') playSfx('coin');
+            if (typeof triggerConfetti === 'function') triggerConfetti(14);
+            showToast(`😂 HAHA! (${cinemaLaughs} laughs!)`, '🎬');
+        }
+
+        (function initCinemaVideo() {
+            const vid = getCinemaVideo();
+            if (!vid) return;
+            vid.addEventListener('play', () => {
+                // Pause background arcade music so video sound is crystal clear
+                if (typeof window.GangnamMusic !== 'undefined' && typeof window.GangnamMusic.pause === 'function') {
+                    window.GangnamMusic.pause();
+                }
+                syncCinemaPlayButton();
+            });
+            vid.addEventListener('pause', syncCinemaPlayButton);
+            vid.addEventListener('ended', () => {
+                syncCinemaPlayButton();
+                if (!cinemaRewardClaimed) {
+                    cinemaRewardClaimed = true;
+                    if (typeof addArcadeCoins === 'function') addArcadeCoins(25, 'Watched The Impossible Scramble! 🎬 (+25 💰)');
+                    if (typeof triggerConfetti === 'function') triggerConfetti(28);
+                }
+            });
+
+            // Feature-detected IntersectionObserver fallback for browsers without native <video loading="lazy">
+            const supportsLazyMedia = Object.hasOwn(HTMLMediaElement.prototype, 'loading');
+            if (!supportsLazyMedia && 'IntersectionObserver' in window) {
+                const origPoster = vid.getAttribute('poster');
+                if (origPoster) {
+                    vid.dataset.poster = origPoster;
+                    vid.removeAttribute('poster');
+                }
+                vid.dataset.preload = vid.getAttribute('preload') || 'metadata';
+                vid.preload = 'none';
+                const obs = new IntersectionObserver((entries, observer) => {
+                    for (const entry of entries) {
+                        if (!entry.isIntersecting) continue;
+                        if (vid.dataset.poster) {
+                            vid.poster = vid.dataset.poster;
+                            delete vid.dataset.poster;
+                        }
+                        if (vid.dataset.preload) {
+                            vid.preload = vid.dataset.preload;
+                            delete vid.dataset.preload;
+                        }
+                        vid.load();
+                        observer.unobserve(vid);
+                    }
+                }, { rootMargin: '200px 0px' });
+                obs.observe(vid);
+            }
+        })();
 
         function renderUpgradeShop() {
             const u = getArcadeUpgrades();
@@ -11017,6 +12320,15 @@
 
             const activePanel = document.querySelector('.game-panel.active');
             if (!activePanel) return;
+
+            if (e.key === 'Escape' && document.body.classList.contains('switch-fullscreen-mode')) {
+                e.preventDefault();
+                exitSwitchFullscreen();
+                return;
+            }
+            if (activePanel.id === 'panel-cinema') {
+                return;
+            }
 
             // Open Upgrade Shop Shortcut ('U') unless actively typing notation inside unpaused Reflex
             if (e.key === 'u' || e.key === 'U') {

@@ -510,7 +510,62 @@
             border-color: #7dd3fc;
             color: #ffffff;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
         }
+        .vault-avatar-img {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid #fde047;
+            vertical-align: middle;
+            flex-shrink: 0;
+        }
+        .vault-avatar-img-card {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid #38bdf8;
+            flex-shrink: 0;
+        }
+        .vault-photo-preview {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 2px solid #fde047;
+            background: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        .vault-photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .vault-camera-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 10px;
+            background: #020617;
+            border: 2px solid #38bdf8;
+            border-radius: 14px;
+        }
+        .vault-camera-box.open { display: flex; }
+        .vault-camera-ring {
+            width: 190px;
+            height: 190px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid #fde047;
+            background: #000;
+        }
+        .vault-camera-ring video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+        .vault-camera-ring video.unmirrored { transform: none; }
         .vault-link.account-nav-btn.signed-in {
             background: linear-gradient(135deg, #059669 0%, #0284c7 100%);
             border-color: #6ee7b7;
@@ -802,9 +857,35 @@
                 <h2 id="vault-acct-heading">👤 Player Accounts</h2>
                 <button type="button" class="vault-modal-close" onclick="closeVaultAccountModal()" title="Close Accounts (Esc)">✖</button>
             </div>
-            <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-family:'DynaPuff',cursive; font-size:0.9rem;">
-                <span>Currently Playing: <strong id="vault-acct-current" style="color:#4ade80;">👤 Guest</strong></span>
-                <span id="vault-acct-count" style="color:#94a3b8;">☁️ Cloud Sync Ready • 0 saved accounts</span>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-family:'DynaPuff',cursive; font-size:0.9rem;">
+                <span style="display:inline-flex; align-items:center; gap:6px;">Currently Playing: <strong id="vault-acct-current" style="color:#4ade80; display:inline-flex; align-items:center; gap:5px;">👤 Guest</strong></span>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                    <button id="btn-vault-change-photo" type="button" class="cmd-chip" style="display:none;" onclick="toggleVaultPhotoStudio()">📷 Change Photo</button>
+                    <span id="vault-acct-count" style="color:#94a3b8;">☁️ Cloud Sync Ready • 0 saved accounts</span>
+                </div>
+            </div>
+            <input id="vault-photo-file-input" type="file" accept="image/*" hidden onchange="handleVaultPhotoPicked(this)">
+            <input id="vault-photo-capture-input" type="file" accept="image/*" capture="user" hidden onchange="handleVaultPhotoPicked(this)">
+            <div id="vault-camera-box" class="vault-camera-box" aria-live="polite">
+                <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#e0f2fe;">📸 Smile or hold up your cube!</div>
+                <div class="vault-camera-ring"><video id="vault-camera-video" autoplay playsinline muted></video></div>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
+                    <button type="button" class="vault-btn gold" onclick="snapVaultCamera()">📸 Snap Photo</button>
+                    <button type="button" class="cmd-chip" onclick="flipVaultCamera()">🔄 Flip</button>
+                    <button type="button" class="cmd-chip" onclick="stopVaultCamera()">✖ Cancel</button>
+                </div>
+            </div>
+            <div id="vault-edit-photo-panel" class="vault-acct-box" style="display:none; flex-direction:column; gap:8px;">
+                <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#e0f2fe;">🖼️ Change Account Photo (syncs to cloud ☁️):</div>
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <div id="vault-edit-preview" class="vault-photo-preview">😎</div>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="button" class="cmd-chip" onclick="openVaultPhotoPicker('active')">🖼️ Pick from Photos</button>
+                        <button type="button" class="cmd-chip" onclick="openVaultCamera('active')">📸 Take a Photo</button>
+                        <button id="btn-vault-clear-active-photo" type="button" class="cmd-chip" style="display:none;" onclick="clearVaultPhoto('active')">😊 Use Emoji</button>
+                    </div>
+                </div>
+                <div id="vault-edit-photo-msg" class="vault-acct-msg" role="status" aria-live="polite"></div>
             </div>
             <div class="vault-acct-tabs">
                 <button id="vault-tab-signin" type="button" class="vault-acct-tab active" onclick="switchVaultAccountTab('signin')">🔑 Sign In</button>
@@ -829,7 +910,15 @@
                 <form class="vault-acct-box" onsubmit="submitVaultCreate(event)">
                     <label for="vault-create-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Make a new cloud-synced account:</label>
                     <input id="vault-create-input" name="vault_create_username" type="text" class="vault-acct-input" maxlength="20" placeholder="Choose a player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
-                    <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#cbd5e1;">Pick your avatar:</div>
+                    <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#cbd5e1;">Pick your avatar or add a photo:</div>
+                    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                        <div id="vault-create-preview" class="vault-photo-preview">😎</div>
+                        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                            <button type="button" class="cmd-chip" onclick="openVaultPhotoPicker('create')">🖼️ Pick from Photos</button>
+                            <button type="button" class="cmd-chip" onclick="openVaultCamera('create')">📸 Take a Photo</button>
+                            <button id="btn-vault-clear-create-photo" type="button" class="cmd-chip" style="display:none;" onclick="clearVaultPhoto('create')">✖ Remove Photo</button>
+                        </div>
+                    </div>
                     <div id="vault-avatar-picker" class="vault-avatar-row"></div>
                     <label id="vault-import-guest-row" style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:#cbd5e1; cursor:pointer;">
                         <input id="vault-import-guest" type="checkbox">
@@ -1390,6 +1479,172 @@
         // 3.5 SHARED PLAYER ACCOUNT SIGN-IN / SWITCHER
         // ==========================================
         let vaultSelectedAvatar = (typeof CubeAccounts !== 'undefined' && CubeAccounts.AVATARS) ? CubeAccounts.AVATARS[0] : '😎';
+        let vaultCreatePhoto = '';
+        let vaultPhotoTarget = 'create';
+        let vaultCameraStream = null;
+        let vaultCameraFacing = 'user';
+
+        function makeVaultAvatarNode(acc, cls) {
+            const photo = acc && acc.avatarPhoto ? acc.avatarPhoto : '';
+            if (photo) {
+                const img = document.createElement('img');
+                img.src = photo;
+                img.alt = '';
+                img.className = cls || 'vault-avatar-img';
+                return img;
+            }
+            const sp = document.createElement('span');
+            sp.textContent = (acc && acc.avatar) ? acc.avatar : '👤';
+            return sp;
+        }
+
+        function setVaultAvatarLabel(el, acc, text) {
+            if (!el) return;
+            el.replaceChildren();
+            el.appendChild(makeVaultAvatarNode(acc, 'vault-avatar-img'));
+            const s = document.createElement('span');
+            s.textContent = text;
+            el.appendChild(s);
+        }
+
+        function renderVaultPhotoPreviews() {
+            const cp = document.getElementById('vault-create-preview');
+            const cbtn = document.getElementById('btn-vault-clear-create-photo');
+            if (cp) {
+                cp.replaceChildren();
+                if (vaultCreatePhoto) {
+                    const img = document.createElement('img');
+                    img.src = vaultCreatePhoto;
+                    img.alt = 'Account photo preview';
+                    cp.appendChild(img);
+                } else {
+                    cp.textContent = vaultSelectedAvatar;
+                }
+            }
+            if (cbtn) cbtn.style.display = vaultCreatePhoto ? 'inline-flex' : 'none';
+
+            const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+            const ep = document.getElementById('vault-edit-preview');
+            const ebtn = document.getElementById('btn-vault-clear-active-photo');
+            if (ep && active) {
+                ep.replaceChildren();
+                if (active.avatarPhoto) {
+                    const img = document.createElement('img');
+                    img.src = active.avatarPhoto;
+                    img.alt = `${active.name}'s photo`;
+                    ep.appendChild(img);
+                } else {
+                    ep.textContent = active.avatar || '😎';
+                }
+            }
+            if (ebtn) ebtn.style.display = (active && active.avatarPhoto) ? 'inline-flex' : 'none';
+        }
+
+        function toggleVaultPhotoStudio() {
+            const p = document.getElementById('vault-edit-photo-panel');
+            if (!p) return;
+            const open = p.style.display !== 'flex';
+            p.style.display = open ? 'flex' : 'none';
+            if (!open) stopVaultCamera();
+            renderVaultPhotoPreviews();
+        }
+
+        function openVaultPhotoPicker(target) {
+            vaultPhotoTarget = target || 'create';
+            stopVaultCamera();
+            const inp = document.getElementById('vault-photo-file-input');
+            if (inp) { inp.value = ''; inp.click(); }
+        }
+
+        async function applyVaultPhoto(dataUrl) {
+            if (vaultPhotoTarget === 'active') {
+                const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+                if (!active) return;
+                const res = await CubeAccounts.updateActiveAvatarAsync(active.avatar, dataUrl);
+                if (res && res.ok) {
+                    renderVaultAccountModal();
+                    setVaultAcctMsg('vault-edit-photo-msg', '✅ Photo updated & synced!', 'success');
+                    showVaultToast('📸 Account photo updated!');
+                }
+            } else {
+                vaultCreatePhoto = dataUrl;
+                renderVaultPhotoPreviews();
+                setVaultAcctMsg('vault-create-msg', '✅ Photo ready! Click "✨ Make Account".', 'success');
+            }
+        }
+
+        async function handleVaultPhotoPicked(inp) {
+            if (!inp || !inp.files || !inp.files[0] || typeof CubeAccounts === 'undefined') return;
+            const res = await CubeAccounts.processImageFileToAvatar(inp.files[0], 128);
+            const msgId = vaultPhotoTarget === 'active' ? 'vault-edit-photo-msg' : 'vault-create-msg';
+            if (!res.ok) { setVaultAcctMsg(msgId, res.error, 'error'); return; }
+            await applyVaultPhoto(res.dataUrl);
+        }
+
+        async function clearVaultPhoto(target) {
+            if (target === 'active') {
+                const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+                if (!active) return;
+                await CubeAccounts.updateActiveAvatarAsync(active.avatar || '😎', '');
+                renderVaultAccountModal();
+            } else {
+                vaultCreatePhoto = '';
+                renderVaultPhotoPreviews();
+            }
+        }
+
+        function stopVaultCamera() {
+            if (vaultCameraStream) {
+                try { vaultCameraStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                vaultCameraStream = null;
+            }
+            const v = document.getElementById('vault-camera-video');
+            if (v) v.srcObject = null;
+            const b = document.getElementById('vault-camera-box');
+            if (b) b.classList.remove('open');
+        }
+
+        async function openVaultCamera(target) {
+            vaultPhotoTarget = target || 'create';
+            stopVaultCamera();
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                const cap = document.getElementById('vault-photo-capture-input');
+                if (cap) { cap.value = ''; cap.click(); }
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: vaultCameraFacing }, width: { ideal: 480 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                vaultCameraStream = stream;
+                const v = document.getElementById('vault-camera-video');
+                const b = document.getElementById('vault-camera-box');
+                if (v) {
+                    v.srcObject = stream;
+                    v.classList.toggle('unmirrored', vaultCameraFacing === 'environment');
+                    await v.play().catch(() => {});
+                }
+                if (b) b.classList.add('open');
+            } catch (err) {
+                const cap = document.getElementById('vault-photo-capture-input');
+                if (cap) { cap.value = ''; cap.click(); }
+            }
+        }
+
+        async function flipVaultCamera() {
+            vaultCameraFacing = (vaultCameraFacing === 'user') ? 'environment' : 'user';
+            await openVaultCamera(vaultPhotoTarget);
+        }
+
+        async function snapVaultCamera() {
+            const v = document.getElementById('vault-camera-video');
+            if (!v || typeof CubeAccounts === 'undefined') return;
+            const res = CubeAccounts.captureVideoToAvatar(v, 128, vaultCameraFacing !== 'environment');
+            if (!res.ok) return;
+            stopVaultCamera();
+            await applyVaultPhoto(res.dataUrl);
+        }
 
         function updateVaultAccountUI() {
             const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
@@ -1397,16 +1652,21 @@
             const curEl = document.getElementById('vault-acct-current');
             const signoutRow = document.getElementById('vault-signout-row');
             const importRow = document.getElementById('vault-import-guest-row');
+            const changeBtn = document.getElementById('btn-vault-change-photo');
+            const editPanel = document.getElementById('vault-edit-photo-panel');
             if (active) {
-                if (navBtn) { navBtn.textContent = `${active.avatar} ${active.name} • Switch`; navBtn.classList.add('signed-in'); }
-                if (curEl) curEl.textContent = `${active.avatar} ${active.name}`;
+                if (navBtn) { setVaultAvatarLabel(navBtn, active, `${active.name} • Switch`); navBtn.classList.add('signed-in'); }
+                if (curEl) setVaultAvatarLabel(curEl, active, active.name);
                 if (signoutRow) signoutRow.style.display = 'flex';
                 if (importRow) importRow.style.display = 'none';
+                if (changeBtn) changeBtn.style.display = 'inline-flex';
             } else {
                 if (navBtn) { navBtn.textContent = '👤 Sign In'; navBtn.classList.remove('signed-in'); }
                 if (curEl) curEl.textContent = '👤 Guest';
                 if (signoutRow) signoutRow.style.display = 'none';
                 if (importRow) importRow.style.display = 'flex';
+                if (changeBtn) changeBtn.style.display = 'none';
+                if (editPanel) editPanel.style.display = 'none';
             }
         }
 
@@ -1491,9 +1751,8 @@
                 card.className = 'vault-acct-card' + (acc.isActive ? ' active' : '');
                 const left = document.createElement('div');
                 left.style.cssText = 'display:flex; align-items:center; gap:9px;';
-                const av = document.createElement('span');
-                av.style.fontSize = '1.45rem';
-                av.textContent = acc.avatar;
+                const av = makeVaultAvatarNode(acc, 'vault-avatar-img-card');
+                if (av.tagName === 'SPAN') av.style.fontSize = '1.45rem';
                 const meta = document.createElement('div');
                 const nm = document.createElement('div');
                 nm.style.cssText = "font-family:'DynaPuff',cursive; font-size:0.95rem;";
@@ -1528,6 +1787,7 @@
         }
 
         function switchVaultAccountTab(tab) {
+            stopVaultCamera();
             ['signin', 'create'].forEach(t => {
                 const btn = document.getElementById(`vault-tab-${t}`);
                 if (btn) btn.classList.toggle('active', t === tab);
@@ -1537,6 +1797,7 @@
             setVaultAcctMsg('vault-signin-msg', '', '');
             setVaultAcctMsg('vault-create-msg', '', '');
             renderVaultAccountModal();
+            renderVaultPhotoPreviews();
             const inp = document.getElementById(tab === 'signin' ? 'vault-signin-input' : 'vault-create-input');
             if (inp && typeof inp.focus === 'function') inp.focus();
         }
@@ -1556,6 +1817,7 @@
         }
 
         function closeVaultAccountModal() {
+            stopVaultCamera();
             const modal = document.getElementById('vault-account-modal');
             if (modal) modal.classList.remove('open');
         }
@@ -1644,7 +1906,7 @@
             }
             setVaultAcctMsg('vault-create-msg', '☁️ Saving your new account to the cloud...', '');
             try {
-                const createOpts = { importGuest: !!(chk && chk.checked) };
+                const createOpts = { importGuest: !!(chk && chk.checked), avatarPhoto: vaultCreatePhoto };
                 const res = (typeof CubeAccounts.createAccountAsync === 'function')
                     ? await CubeAccounts.createAccountAsync(typed, vaultSelectedAvatar, createOpts)
                     : CubeAccounts.createAccount(typed, vaultSelectedAvatar, createOpts);
@@ -1656,6 +1918,7 @@
                 }
                 if (inp) inp.value = '';
                 if (chk) chk.checked = false;
+                vaultCreatePhoto = '';
                 refreshVaultForActiveAccount();
                 playSpaceTone(520, 1040, 0.24, 'sine', 0.18);
                 const cloudNote = res.cloudSynced ? ' ☁️ Synced to cloud!' : '';
@@ -1703,7 +1966,7 @@
 
         if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.onChange === 'function') {
             CubeAccounts.onChange((acc, reason) => {
-                if (reason === 'cloud-sync' || reason === 'storage-sync') {
+                if (reason === 'cloud-sync' || reason === 'storage-sync' || reason === 'avatar') {
                     refreshVaultForActiveAccount({ stopLoops: false });
                 }
             });

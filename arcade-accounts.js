@@ -242,14 +242,101 @@
         return undefined;
     }
 
+    const MAX_AVATAR_PHOTO_CHARS = 90000;
+
+    function sanitizeAvatarPhoto(raw) {
+        if (typeof raw !== 'string') return '';
+        const trimmed = raw.trim();
+        if (!trimmed || trimmed.length > MAX_AVATAR_PHOTO_CHARS) return '';
+        if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return '';
+        return trimmed;
+    }
+
+    function cropDrawToAvatarDataUrl(source, srcW, srcH, size, mirror) {
+        const targetSize = size || 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return { ok: false, error: 'Canvas is not available on this browser.' };
+        const side = Math.min(srcW, srcH);
+        const sx = Math.max(0, Math.floor((srcW - side) / 2));
+        const sy = Math.max(0, Math.floor((srcH - side) / 2));
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, 0, targetSize, targetSize);
+        if (mirror) {
+            ctx.save();
+            ctx.translate(targetSize, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(source, sx, sy, side, side, 0, 0, targetSize, targetSize);
+            ctx.restore();
+        } else {
+            ctx.drawImage(source, sx, sy, side, side, 0, 0, targetSize, targetSize);
+        }
+        let dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        if (dataUrl.length > 48000) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.68);
+        }
+        const safe = sanitizeAvatarPhoto(dataUrl);
+        if (!safe) return { ok: false, error: 'Photo could not be processed. Try another image.' };
+        return { ok: true, dataUrl: safe };
+    }
+
+    async function processImageFileToAvatar(file, size) {
+        if (!file) return { ok: false, error: 'No photo selected.' };
+        if (file.type && !file.type.startsWith('image/')) {
+            return { ok: false, error: 'Please pick an image file (JPG, PNG, HEIC, or WebP).' };
+        }
+        try {
+            if (typeof createImageBitmap === 'function') {
+                const bmp = await createImageBitmap(file);
+                try {
+                    return cropDrawToAvatarDataUrl(bmp, bmp.width, bmp.height, size || 128, false);
+                } finally {
+                    if (typeof bmp.close === 'function') bmp.close();
+                }
+            }
+        } catch (e) {
+            // Fall through to FileReader + HTMLImageElement fallback
+        }
+        return new Promise(function (resolve) {
+            const reader = new FileReader();
+            reader.onerror = function () {
+                resolve({ ok: false, error: 'Could not read that photo. Please try again.' });
+            };
+            reader.onload = function () {
+                const img = new Image();
+                img.onerror = function () {
+                    resolve({ ok: false, error: 'That image format could not be loaded.' });
+                };
+                img.onload = function () {
+                    resolve(cropDrawToAvatarDataUrl(img, img.naturalWidth || img.width, img.naturalHeight || img.height, size || 128, false));
+                };
+                img.src = String(reader.result || '');
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function captureVideoToAvatar(videoEl, size, mirror) {
+        if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+            return { ok: false, error: 'Camera is still warming up — wait a moment and tap Snap again!' };
+        }
+        return cropDrawToAvatarDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight, size || 128, mirror !== false);
+    }
+
     function serializeAccountToFirestore(account) {
         const createdAt = Math.floor(Number(account.createdAt) || Date.now());
         const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || Date.now());
+        const photo = sanitizeAvatarPhoto(account.avatarPhoto);
         return {
             fields: {
                 id: { stringValue: String(account.id || '') },
                 name: { stringValue: String(account.name || '') },
                 avatar: { stringValue: String(account.avatar || AVATARS[0]) },
+                avatarPhoto: { stringValue: photo },
                 createdAt: { integerValue: String(createdAt) },
                 lastPlayedAt: { integerValue: String(lastPlayedAt) },
                 dataJson: { stringValue: JSON.stringify(normalizeProfileData(account.data)) }
@@ -265,6 +352,7 @@
         if (!id || !name) return null;
         const rawAvatar = (f.avatar && f.avatar.stringValue) ? String(f.avatar.stringValue) : AVATARS[0];
         const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : AVATARS[0];
+        const avatarPhoto = (f.avatarPhoto && f.avatarPhoto.stringValue) ? sanitizeAvatarPhoto(f.avatarPhoto.stringValue) : '';
         const createdAt = Number((f.createdAt && (f.createdAt.integerValue || f.createdAt.doubleValue)) || Date.now()) || Date.now();
         const lastPlayedAt = Number((f.lastPlayedAt && (f.lastPlayedAt.integerValue || f.lastPlayedAt.doubleValue)) || createdAt) || createdAt;
         let parsedData = null;
@@ -277,6 +365,7 @@
             id: id,
             name: name,
             avatar: avatar,
+            avatarPhoto: avatarPhoto,
             createdAt: createdAt,
             lastPlayedAt: lastPlayedAt,
             data: normalizeProfileData(parsedData),
@@ -482,6 +571,7 @@
         saveActiveProgress({ immediate: true });
 
         const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
+        const chosenPhoto = sanitizeAvatarPhoto(opts.avatarPhoto);
         const initialData = (wasGuest && opts.importGuest)
             ? snapshotCurrentStorage()
             : createFreshProfileData();
@@ -491,6 +581,7 @@
             id: key,
             name: cleanName,
             avatar: chosenAvatar,
+            avatarPhoto: chosenPhoto,
             createdAt: now,
             lastPlayedAt: now,
             data: initialData,
@@ -656,7 +747,11 @@
             const picked = pickPreferredAccount(localAcc, cloudAcc);
             chosen = picked.account;
             source = picked.winner === 'cloud' ? 'cloud' : 'merged';
-            needsCloudUpload = picked.winner === 'local' && !snapshotsEqual(localAcc.data, cloudAcc.data);
+            needsCloudUpload = picked.winner === 'local' && (
+                !snapshotsEqual(localAcc.data, cloudAcc.data) ||
+                sanitizeAvatarPhoto(localAcc.avatarPhoto) !== sanitizeAvatarPhoto(cloudAcc.avatarPhoto) ||
+                localAcc.avatar !== cloudAcc.avatar
+            );
         } else if (cloudAcc) {
             chosen = cloudAcc;
             source = 'cloud';
@@ -674,6 +769,7 @@
         const freshMap = readAccountsMap();
         freshMap[key] = Object.assign({}, chosen, {
             id: key,
+            avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
             data: normalizeProfileData(chosen.data),
             cloudSynced: chosen.cloudSynced || !!cloudAcc
         });
@@ -786,12 +882,15 @@
             }
 
             const picked = pickPreferredAccount(refreshedLocal, cloudRes.account);
+            const localPhoto = sanitizeAvatarPhoto(refreshedLocal.avatarPhoto);
+            const cloudPhoto = sanitizeAvatarPhoto(cloudRes.account.avatarPhoto);
             if (picked.winner === 'cloud') {
                 const changed = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
                     refreshedLocal.avatar !== cloudRes.account.avatar ||
+                    localPhoto !== cloudPhoto ||
                     refreshedLocal.name !== cloudRes.account.name;
                 const nextMap = readAccountsMap();
-                nextMap[key] = Object.assign({}, cloudRes.account, { id: key, cloudSynced: true });
+                nextMap[key] = Object.assign({}, cloudRes.account, { id: key, avatarPhoto: cloudPhoto, cloudSynced: true });
                 writeAccountsMap(nextMap);
                 if (key === getActiveAccountKey() && changed) {
                     applySnapshotToStorage(nextMap[key].data);
@@ -801,6 +900,7 @@
             } else {
                 const differs = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
                     refreshedLocal.avatar !== cloudRes.account.avatar ||
+                    localPhoto !== cloudPhoto ||
                     refreshedLocal.name !== cloudRes.account.name;
                 if (differs || !refreshedLocal.cloudSynced) {
                     const up = await pushCloudAccount(refreshedLocal);
@@ -832,6 +932,38 @@
         };
     }
 
+    function updateActiveAvatar(avatarEmoji, avatarPhoto) {
+        const key = getActiveAccountKey();
+        if (!key) {
+            return { ok: false, error: 'Sign in to an account first to save your avatar!' };
+        }
+        saveActiveProgress();
+        const map = readAccountsMap();
+        const acc = map[key];
+        if (!acc) return { ok: false, error: 'Active account not found.' };
+        if (avatarEmoji && AVATARS.includes(avatarEmoji)) {
+            acc.avatar = avatarEmoji;
+        }
+        if (avatarPhoto !== undefined) {
+            acc.avatarPhoto = avatarPhoto ? sanitizeAvatarPhoto(avatarPhoto) : '';
+        }
+        acc.lastPlayedAt = Date.now();
+        map[key] = acc;
+        writeAccountsMap(map);
+        notifyChange(acc, 'avatar');
+        pushCloudAccount(acc);
+        return { ok: true, account: acc };
+    }
+
+    async function updateActiveAvatarAsync(avatarEmoji, avatarPhoto) {
+        const res = updateActiveAvatar(avatarEmoji, avatarPhoto);
+        if (!res.ok) return res;
+        const pushRes = await pushCloudAccount(res.account);
+        res.cloudSynced = !!pushRes.ok;
+        if (pushRes.ok) res.account.cloudSynced = true;
+        return res;
+    }
+
     function listAccounts() {
         const activeKey = getActiveAccountKey();
         const liveSnap = snapshotCurrentStorage();
@@ -843,6 +975,7 @@
                 id: acc.id || k,
                 name: acc.name || k,
                 avatar: acc.avatar || '😎',
+                avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
                 isActive: k === activeKey,
                 cloudSynced: !!acc.cloudSynced,
                 lastPlayedAt: acc.lastPlayedAt || acc.createdAt || 0,
@@ -915,6 +1048,11 @@
         signInByNameAsync: signInByNameAsync,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,
+        updateActiveAvatar: updateActiveAvatar,
+        updateActiveAvatarAsync: updateActiveAvatarAsync,
+        processImageFileToAvatar: processImageFileToAvatar,
+        captureVideoToAvatar: captureVideoToAvatar,
+        sanitizeAvatarPhoto: sanitizeAvatarPhoto,
         listAccounts: listAccounts,
         syncAllWithCloud: syncAllWithCloud,
         syncActiveNow: syncActiveNow,
