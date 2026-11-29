@@ -99,212 +99,367 @@
             content: "";
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.28) 50%);
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
             background-size: 100% 4px;
             z-index: 9999;
             pointer-events: none;
-            opacity: 0.35;
+            opacity: 0.12;
         }
 
         .arcade-container {
-            max-width: 98vw;
+            max-width: 1240px;
             width: 100%;
             margin: 0 auto;
-            padding: 8px 6px 40px 6px;
+            padding: 8px 10px 32px 10px;
             position: relative;
             z-index: 2;
             box-sizing: border-box;
         }
 
-        /* ARCADE TOP NAVIGATION */
+        /* ARCADE TOP NAVIGATION (CLEAN SINGLE-ROW BAR) */
         .arcade-nav {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: 12px;
-            padding: 14px 22px;
-            background: rgba(15, 23, 42, 0.92);
-            border: 2px solid var(--neon-cyan);
-            border-radius: 20px;
-            box-shadow: 0 0 25px rgba(0, 240, 255, 0.25), inset 0 0 15px rgba(0, 240, 255, 0.1);
-            margin-bottom: 24px;
+            gap: 8px;
+            padding: 8px 14px;
+            background: rgba(15, 23, 42, 0.94);
+            border: 1.5px solid rgba(0, 240, 255, 0.45);
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+            margin-bottom: 10px;
         }
 
         .arcade-badge {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            background: rgba(255, 0, 127, 0.18);
-            color: var(--neon-pink);
-            border: 1.5px solid var(--neon-pink);
-            padding: 6px 16px;
-            border-radius: 20px;
+            gap: 6px;
+            background: rgba(56, 189, 248, 0.14);
+            color: #e0f2fe;
+            border: 1px solid rgba(56, 189, 248, 0.45);
+            padding: 5px 12px;
+            border-radius: 999px;
             font-family: 'DynaPuff', cursive;
-            font-size: 0.9em;
+            font-size: 0.86em;
             font-weight: 800;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            box-shadow: 0 0 14px rgba(255, 0, 127, 0.4);
-            animation: pulse-pink 1.8s infinite alternate;
-        }
-
-        @keyframes pulse-pink {
-            0% { box-shadow: 0 0 10px rgba(255, 0, 127, 0.3); }
-            100% { box-shadow: 0 0 22px rgba(255, 0, 127, 0.7); }
+            letter-spacing: 0.4px;
         }
 
         .nav-actions {
             display: flex;
             align-items: center;
-            gap: 10px;
+            gap: 7px;
             flex-wrap: wrap;
         }
 
         .btn-arcade-nav {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 8px 16px;
-            border-radius: 14px;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 11px;
             font-family: 'Outfit', sans-serif;
             font-weight: 800;
-            font-size: 0.92em;
+            font-size: 0.86em;
             text-decoration: none;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
             border: 1.5px solid transparent;
         }
 
         .btn-return-site {
-            background: rgba(56, 189, 248, 0.15);
-            color: #38bdf8;
-            border-color: #38bdf8;
+            background: rgba(56, 189, 248, 0.12);
+            color: #7dd3fc;
+            border-color: rgba(56, 189, 248, 0.45);
         }
         .btn-return-site:hover {
             background: #38bdf8;
             color: #030712;
-            box-shadow: 0 0 16px rgba(56, 189, 248, 0.5);
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
 
         .btn-secret-home {
-            background: rgba(176, 38, 255, 0.15);
-            color: var(--neon-purple);
-            border-color: var(--neon-purple);
+            background: rgba(176, 38, 255, 0.12);
+            color: #d8b4fe;
+            border-color: rgba(176, 38, 255, 0.45);
         }
         .btn-secret-home:hover {
             background: var(--neon-purple);
             color: #ffffff;
-            box-shadow: 0 0 16px rgba(176, 38, 255, 0.5);
-            transform: translateY(-2px);
+            transform: translateY(-1px);
         }
 
-        /* HEADER HERO */
-        .arcade-header {
-            text-align: center;
-            margin-bottom: 24px;
-            padding: 10px 0;
-        }
-
-        .arcade-title {
-            font-family: 'DynaPuff', cursive;
-            font-size: clamp(2rem, 4.5vw, 3.2rem);
-            font-weight: 800;
-            margin: 0 0 8px 0;
-            background: linear-gradient(135deg, #00f0ff 0%, #ff007f 50%, #FAED27 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 20px rgba(0, 240, 255, 0.4));
-            letter-spacing: 1px;
-        }
-
-        .arcade-subtitle {
-            font-size: 1.1em;
-            color: #94a3b8;
-            margin: 0;
-            font-weight: 600;
-        }
-
-        /* CONTROLS STRIP (MUSIC & AUDIO FX) */
+        /* SLIM AUDIO & THEME BAR (ZERO DUPLICATES) */
         .arcade-audio-strip {
             display: flex;
-            justify-content: center;
+            justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: 8px;
             flex-wrap: wrap;
-            margin-bottom: 24px;
-            background: rgba(15, 23, 42, 0.7);
-            padding: 10px 18px;
-            border-radius: 16px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 10px;
+            background: rgba(15, 23, 42, 0.72);
+            padding: 6px 12px;
+            border-radius: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .arcade-audio-group {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            flex-wrap: wrap;
         }
 
         .btn-sound-toggle {
             background: #1e293b;
             color: #e2e8f0;
-            border: 1.5px solid #475569;
-            padding: 8px 16px;
-            border-radius: 12px;
+            border: 1px solid #334155;
+            padding: 5px 11px;
+            border-radius: 10px;
+            font-size: 0.84em;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: border-color 0.18s ease, color 0.18s ease;
         }
         .btn-sound-toggle:hover {
-            border-color: #00f0ff;
-            color: #00f0ff;
+            border-color: #38bdf8;
+            color: #7dd3fc;
         }
 
-        /* GAME SELECTOR TABS */
-        .game-tabs {
+        /* MODERN SINGLE-ROW SCROLLABLE GAME TABS (with scroll-driven edge fades + non-color underline) */
+        @property --fade-start {
+            syntax: "<length>";
+            inherits: false;
+            initial-value: 0px;
+        }
+        @property --fade-end {
+            syntax: "<length>";
+            inherits: false;
+            initial-value: 0px;
+        }
+
+        .game-tabs-shell {
             display: flex;
-            justify-content: center;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-            margin-bottom: 28px;
+            gap: 6px;
+            margin-bottom: 12px;
+            padding: 4px 6px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            border-radius: 14px;
+        }
+
+        .game-tabs-scroll-btn {
+            flex: 0 0 auto;
+            width: 30px;
+            height: 34px;
+            border-radius: 9px;
+            border: 1px solid rgba(148, 163, 184, 0.28);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            font-size: 1.1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .game-tabs-scroll-btn:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(56, 189, 248, 0.18);
+            color: #ffffff;
+        }
+
+        .game-tabs-all-btn {
+            flex: 0 0 auto;
+            height: 34px;
+            padding: 0 11px;
+            border-radius: 9px;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            background: rgba(14, 165, 233, 0.16);
+            color: #e0f2fe;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.82em;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .game-tabs-all-btn:hover {
+            background: rgba(56, 189, 248, 0.3);
+            color: #ffffff;
+        }
+
+        .game-tabs {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-wrap: nowrap;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            scroll-snap-type: inline proximity;
+            scroll-padding-inline: 2.25rem;
+            padding: 2px 4px;
+            --fade-size: 2.25rem;
+            --fade-dir: right;
+            --fade-start-pos: 0;
+            --fade-end-pos: 100%;
+            mask:
+                linear-gradient(black, black) no-clip subtract,
+                linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+                linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+            animation: reveal-fade-start linear both, hide-fade-end linear both;
+            animation-timeline: scroll(self inline);
+            animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+            transition: --fade-start 0.2s, --fade-end 0.2s;
+        }
+        .game-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        .game-tabs.more-start {
+            --fade-start: var(--fade-size);
+        }
+        .game-tabs.more-end {
+            --fade-end: var(--fade-size);
+        }
+        @keyframes reveal-fade-start {
+            to { --fade-start: var(--fade-size); }
+        }
+        @keyframes hide-fade-end {
+            from { --fade-end: var(--fade-size); }
         }
 
         .game-tab-btn {
-            background: rgba(15, 23, 42, 0.85);
+            flex: none;
+            scroll-snap-align: start;
+            position: relative;
+            background: transparent;
             color: #cbd5e1;
-            border: 2px solid rgba(255, 255, 255, 0.15);
-            padding: 11px 20px;
-            border-radius: 14px;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            padding: 7px 13px;
+            border-radius: 10px;
             font-family: 'DynaPuff', cursive;
-            font-size: 1.02em;
+            font-size: 0.9em;
             font-weight: 700;
             cursor: pointer;
-            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 5px;
+            white-space: nowrap;
         }
 
         .game-tab-btn:hover {
-            border-color: var(--neon-cyan);
+            border-color: rgba(0, 240, 255, 0.55);
+            background: rgba(30, 41, 59, 0.9);
             color: #ffffff;
-            transform: translateY(-2px);
-            box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
         }
 
+        .game-tab-btn[aria-selected="true"],
         .game-tab-btn.active {
-            background: linear-gradient(135deg, rgba(0, 240, 255, 0.2) 0%, rgba(255, 0, 127, 0.2) 100%);
+            background: rgba(0, 240, 255, 0.14);
             border-color: var(--neon-cyan);
             color: #ffffff;
-            box-shadow: 0 0 20px rgba(0, 240, 255, 0.4), inset 0 0 10px rgba(0, 240, 255, 0.2);
-            transform: scale(1.04);
+        }
+        .game-tab-btn[aria-selected="true"]::after,
+        .game-tab-btn.active::after {
+            content: "";
+            position: absolute;
+            inset: auto 10px 0 10px;
+            border-block-end: 3px solid var(--neon-cyan);
+            border-radius: 3px;
+        }
+
+        /* ORGANIZED ALL-GAMES PICKER DIALOG */
+        .games-picker-dialog {
+            width: min(760px, 94vw);
+            max-height: 84dvh;
+            padding: 0;
+            border: 2px solid rgba(56, 189, 248, 0.7);
+            border-radius: 20px;
+            background: #0f172a;
+            color: #f8fafc;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+            overflow: auto;
+        }
+        .games-picker-dialog::backdrop {
+            background: rgba(2, 6, 23, 0.78);
+            backdrop-filter: blur(4px);
+        }
+        .games-picker-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 18px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            position: sticky;
+            top: 0;
+            background: #0f172a;
+            z-index: 2;
+        }
+        .games-picker-head h2 {
+            margin: 0;
+            font-family: 'DynaPuff', cursive;
+            font-size: 1.2rem;
+            color: #38bdf8;
+        }
+        .games-picker-body {
+            padding: 14px 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .games-picker-cat-title {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            margin: 0 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+        .games-picker-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+            gap: 8px;
+        }
+        .games-picker-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 9px 11px;
+            border-radius: 11px;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            background: rgba(30, 41, 59, 0.85);
+            color: #f1f5f9;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            text-align: left;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+        .games-picker-item:hover {
+            border-color: var(--neon-cyan);
+            background: rgba(56, 189, 248, 0.2);
+            color: #ffffff;
         }
 
         /* GAME STAGE CONTAINER */
         .game-stage-card {
             background: var(--card-bg);
-            border: 2px solid rgba(0, 240, 255, 0.45);
-            border-radius: 20px;
-            padding: 10px 8px;
-            box-shadow: 0 0 45px rgba(0, 240, 255, 0.18), inset 0 0 25px rgba(0, 0, 0, 0.7);
+            border: 1.5px solid rgba(0, 240, 255, 0.35);
+            border-radius: 18px;
+            padding: 10px 10px 14px 10px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
             position: relative;
-            min-height: 580px;
+            min-height: 520px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -317,9 +472,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding-bottom: 8px;
-            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 6px;
+            margin-bottom: 6px;
         }
 
         .game-header-bar.header-stacked {
@@ -327,7 +482,7 @@
             align-items: center;
             justify-content: center;
             text-align: center;
-            gap: 12px;
+            gap: 6px;
         }
 
         .game-title-text {
@@ -377,39 +532,25 @@
             font-weight: 700;
         }
 
-        /* "best!" VIBRANT ANIMATED BADGE */
+        /* CLEAN NON-PULSING BADGE */
         .badge-best {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+            background: linear-gradient(135deg, #d97706 0%, #dc2626 100%);
             color: #ffffff;
-            font-size: 0.72em;
+            font-size: 0.68em;
             font-weight: 900;
             font-family: 'DynaPuff', cursive;
-            letter-spacing: 0.6px;
-            padding: 2px 8px;
+            letter-spacing: 0.5px;
+            padding: 2px 7px;
             border-radius: 999px;
-            border: 1.5px solid #ffd700;
-            box-shadow: 0 0 12px rgba(245, 158, 11, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(253, 224, 71, 0.8);
             vertical-align: middle;
-            margin-left: 6px;
-            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
-            animation: badgePulse 1.8s ease-in-out infinite;
+            margin-left: 4px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
             line-height: 1.2;
             user-select: none;
-        }
-
-        @keyframes badgePulse {
-            0%, 100% {
-                transform: scale(1);
-                filter: brightness(1);
-            }
-            50% {
-                transform: scale(1.08);
-                filter: brightness(1.28);
-                box-shadow: 0 0 18px rgba(245, 158, 11, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7);
-            }
         }
 
         @media (max-width: 768px) {
@@ -1331,6 +1472,7 @@
         body.switch-fullscreen-mode .arcade-nav,
         body.switch-fullscreen-mode .arcade-header,
         body.switch-fullscreen-mode .arcade-audio-strip,
+        body.switch-fullscreen-mode .game-tabs-shell,
         body.switch-fullscreen-mode .game-tabs,
         body.switch-fullscreen-mode .arcade-footer,
         body.switch-fullscreen-mode #btn-freeze-switch-page {
@@ -4450,16 +4592,16 @@
     <a href="#main-content" class="skip-link">Skip to main content</a>
     <div class="arcade-container">
 
-        <!-- TOP BAR -->
+        <!-- TOP BAR (CLEAN SINGLE-ROW HEADER) -->
         <nav class="arcade-nav" aria-label="Arcade navigation">
-            <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
-                <div class="arcade-badge">
-                    🚀 SECRET GAME MODE ACTIVATED • AGENT COLE'S CUBE ARCADE 🕹️
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <h1 class="arcade-badge" style="margin: 0; font-size: 0.92em;">
+                    🕹️ Cube Arcade
+                </h1>
+                <div class="arcade-badge" style="background: rgba(245, 158, 11, 0.16); color: #fde047; border-color: rgba(253, 224, 71, 0.55);" title="Your Universal Arcade Coin Bank">
+                    💰 <span id="global-coin-count">0</span>
                 </div>
-                <div class="arcade-badge" style="background: rgba(245, 158, 11, 0.2); color: #fde047; border-color: #ffd700; box-shadow: 0 0 15px rgba(245, 158, 11, 0.4); animation: none;" title="Your Universal Arcade Coin Bank">
-                    💰 <span id="global-coin-count">0</span> COINS
-                </div>
-                <div style="display: inline-flex; align-items: center; gap: 6px; background: rgba(30, 41, 59, 0.9); border: 1.5px solid #38bdf8; padding: 4px 14px; border-radius: 999px; font-size: 0.88em; color: #f8fafc; font-family: 'DynaPuff', cursive;" title="Play games & collect coins to level up your rank!">
+                <div class="arcade-badge" style="background: rgba(30, 41, 59, 0.85); color: #f8fafc; border-color: rgba(148, 163, 184, 0.35);" title="Play games &amp; collect coins to level up your rank!">
                     ⭐ <span id="player-rank-display">Rank 1: Cubie Novice</span> • <span id="player-xp-display" style="color: #38bdf8;">0 XP</span>
                 </div>
             </div>
@@ -4467,113 +4609,155 @@
                 <button id="btn-open-account" type="button" class="btn-arcade-nav btn-account-nav" onclick="openAccountModal()" title="Sign in, make a new account, or switch players on this device">
                     👤 Sign In
                 </button>
-                <button id="btn-open-shop" class="btn-arcade-nav" onclick="openUpgradeShop()" style="background: linear-gradient(135deg, #d97706 0%, #dc2626 100%); color: #ffffff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75); border: 2px solid #ffd700; box-shadow: 0 0 18px rgba(245, 158, 11, 0.6); font-family: 'DynaPuff', cursive; cursor: pointer;" title="Open Upgrade Shop: Upgrade powers, get cube skins, and customize your Nintendo Switch!">
-                    🛒 UPGRADES & SKINS ⚡
+                <button id="btn-open-shop" type="button" class="btn-arcade-nav" onclick="openUpgradeShop()" style="background: linear-gradient(135deg, #d97706 0%, #dc2626 100%); color: #ffffff; border: 1.5px solid #ffd700; font-family: 'DynaPuff', cursive;" title="Open Upgrade Shop (U)">
+                    🛒 Shop
                 </button>
                 <a href="index.html" class="btn-arcade-nav btn-return-site">
-                    🚪 Return to Main Website
+                    🚪 Home
                 </a>
                 <a href="secret.html" class="btn-arcade-nav btn-secret-home">
-                    🕶️ Secret Underground Home
+                    🕶️ Secret HQ
                 </a>
             </div>
         </nav>
 
         <main id="main-content">
-        <!-- HERO TITLE -->
-        <header class="arcade-header">
-            <h1 class="arcade-title">🎮 Secret Game Mode 🚀</h1>
-            <p class="arcade-subtitle">You found the secret rocket portal! 18 retro speedcubing games loaded and ready to play!</p>
-            <div class="pause-key-hint">
-                💡 Tip: Press <span class="key-badge">P</span> or <span class="key-badge">Esc</span> to Pause • Press <span class="key-badge">U</span> to open the Upgrade Shop!
-            </div>
-        </header>
-
-        <!-- AUDIO & MUSIC CONTROL STRIP -->
+        <!-- SLIM AUDIO & THEME BAR (ZERO DUPLICATE BUTTONS) -->
         <div class="arcade-audio-strip">
-            <button id="btn-cool-music" class="btn-action btn-cool-music" style="background: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%); color: #ffffff; font-weight: 800; padding: 8px 18px; border-radius: 12px; cursor: pointer; border: none;" title="Play Cool Lo-Fi Music">
-                😎 Cool Music 🎵
-            </button>
-            <button id="btn-intense-music" class="btn-action btn-intense-music" style="background: linear-gradient(135deg, #ff0844 0%, #ffb199 100%); color: #ffffff; font-weight: 800; padding: 8px 18px; border-radius: 12px; cursor: pointer; border: none;" title="Play Gangnam Style EDM">
-                🔥 Intense Music 🎵
-            </button>
-            <button id="btn-toggle-sfx" class="btn-sound-toggle" onclick="toggleArcadeSfx()">
-                🔊 Sound FX: ON
-            </button>
-            <button id="btn-switch-theme" class="btn-sound-toggle" onclick="cycleSwitchTheme()" title="Switch Joy-Con Console Theme">
-                🎨 Switch Skin: <span id="current-theme-label" style="color: #00f0ff; font-weight: 800;">Classic Neon</span>
-            </button>
-            <button id="btn-open-shop-strip" class="btn-sound-toggle" onclick="openUpgradeShop()" style="background: #854d0e; border-color: #ffd700; color: #fde047;" title="Open Upgrade Shop">
-                🛒 Armory Shop
-            </button>
-            <button id="btn-open-account-strip" type="button" class="btn-sound-toggle" onclick="openAccountModal()" style="background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe;" title="Sign in or switch player account across devices">
-                👤 Sign In / Switch
-            </button>
-            <button id="btn-open-cinema-strip" type="button" class="btn-sound-toggle" onclick="switchGame('cinema')" style="background: linear-gradient(135deg, #b45309 0%, #be185d 100%); border-color: #fde047; color: #ffffff;" title="Watch 7 Voiced Speedcubing Cartoon Videos!">
-                🎬 Videos (7)
-            </button>
+            <div class="arcade-audio-group">
+                <button id="btn-cool-music" type="button" class="btn-sound-toggle btn-cool-music" style="background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%); border-color: rgba(56, 189, 248, 0.6); color: #ffffff;" title="Play Cool Lo-Fi Music">
+                    😎 Lo-Fi
+                </button>
+                <button id="btn-intense-music" type="button" class="btn-sound-toggle btn-intense-music" style="background: linear-gradient(135deg, #be123c 0%, #ea580c 100%); border-color: rgba(251, 113, 133, 0.6); color: #ffffff;" title="Play Gangnam Style EDM">
+                    🔥 EDM
+                </button>
+                <button id="btn-toggle-sfx" type="button" class="btn-sound-toggle" onclick="toggleArcadeSfx()">
+                    🔊 SFX: ON
+                </button>
+                <button id="btn-switch-theme" type="button" class="btn-sound-toggle" onclick="cycleSwitchTheme()" title="Switch Joy-Con Console Theme">
+                    🎨 Theme: <span id="current-theme-label" style="color: #38bdf8; font-weight: 800;">Classic Neon</span>
+                </button>
+            </div>
+            <div style="font-size: 0.78em; color: #94a3b8; font-weight: 700;">
+                <span class="key-badge">P</span> Pause • <span class="key-badge">U</span> Shop
+            </div>
         </div>
 
-        <!-- GAME SWITCHER TABS (18 GAMES + VIDEO THEATER) -->
-        <div class="game-tabs">
-            <button class="game-tab-btn active" onclick="switchGame('runner')">
-                🎮 Cube Runner <span class="badge-best">best!</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('snake')">
-                🐍 Cube Snake
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('breaker')">
-                🧱 Brick Breaker
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('space')">
-                🚀 Space Scramble
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('2048')">
-                🎲 2048 Cubes
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('simon')">
-                🧩 Color Memory
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('reflex')">
-                🎯 TPS Target Reflex
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('blitz')">
-                ⚡ Notation Blitz
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('stacker')">
-                🏗️ Tower Stacker
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('whack')">
-                🔨 Whack-A-Cubie
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('flappy')">
-                🪂 Flappy Cubie
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('pairs')">
-                🃏 Scramble Match
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('pong')">
-                🏓 Cube Pong <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('catch')">
-                🧺 Cube Catcher <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('hopper')">
-                🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">SUPER!</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('bubble')">
-                🫧 Bubble Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('dunk')">
-                🏀 Cube Dunk <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
-            </button>
-            <button class="game-tab-btn" onclick="switchGame('dodge')">
-                ☄️ Meteor Dodge <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
-            </button>
-            <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
-                🎬 Videos <span class="badge-best">7 EPS!</span>
-            </button>
+        <!-- SINGLE-ROW SCROLLABLE GAME SWITCHER TABS + ALL-GAMES PICKER -->
+        <div class="game-tabs-shell">
+            <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(-260)" aria-label="Scroll games left" title="Scroll games left">‹</button>
+            <div id="arcade-game-tabs" class="game-tabs" role="tablist" aria-label="Cube Arcade Games">
+                <button type="button" role="tab" aria-selected="true" class="game-tab-btn active" onclick="switchGame('runner')">
+                    🎮 Cube Runner <span class="badge-best">best!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('hopper')">
+                    🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">SUPER!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bubble')">
+                    🫧 Bubble Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('dunk')">
+                    🏀 Cube Dunk <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('dodge')">
+                    ☄️ Meteor Dodge <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pong')">
+                    🏓 Cube Pong <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('catch')">
+                    🧺 Cube Catcher <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('snake')">
+                    🐍 Cube Snake
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('breaker')">
+                    🧱 Brick Breaker
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('space')">
+                    🚀 Space Scramble
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('flappy')">
+                    🪂 Flappy Cubie
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('2048')">
+                    🎲 2048 Cubes
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('stacker')">
+                    🏗️ Tower Stacker
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('whack')">
+                    🔨 Whack-A-Cubie
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('simon')">
+                    🧩 Color Memory
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pairs')">
+                    🃏 Scramble Match
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('reflex')">
+                    🎯 TPS Reflex
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('blitz')">
+                    ⚡ Notation Blitz
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
+                    🎬 Videos <span class="badge-best">7</span>
+                </button>
+            </div>
+            <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 18 games by category">☰ All (18)</button>
         </div>
+
+        <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
+            <div class="games-picker-head">
+                <h2 id="games-picker-title">🎮 All 18 Games &amp; Videos</h2>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
+                </form>
+            </div>
+            <div class="games-picker-body">
+                <div>
+                    <h3 class="games-picker-cat-title">🏃 Action &amp; Reflex</h3>
+                    <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('runner')"><span>🎮 Cube Runner</span><span class="badge-best">best!</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('hopper')"><span>🐸 Cube Hopper</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('dodge')"><span>☄️ Meteor Dodge</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('flappy')"><span>🪂 Flappy Cubie</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('catch')"><span>🧺 Cube Catcher</span></button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="games-picker-cat-title">🎯 Arcade Classics</h3>
+                    <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('bubble')"><span>🫧 Bubble Pop</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('dunk')"><span>🏀 Cube Dunk</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pong')"><span>🏓 Cube Pong</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('snake')"><span>🐍 Cube Snake</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('breaker')"><span>🧱 Brick Breaker</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('space')"><span>🚀 Space Scramble</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('stacker')"><span>🏗️ Tower Stacker</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('whack')"><span>🔨 Whack-A-Cubie</span></button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="games-picker-cat-title">🧠 Brain &amp; Speedcubing</h3>
+                    <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('2048')"><span>🎲 2048 Cubes</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('simon')"><span>🧩 Color Memory</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pairs')"><span>🃏 Scramble Match</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('reflex')"><span>🎯 TPS Reflex</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('blitz')"><span>⚡ Notation Blitz</span></button>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="games-picker-cat-title">🎬 CubeTube Theater</h3>
+                    <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('cinema')"><span>🎬 Videos (7 Eps)</span></button>
+                    </div>
+                </div>
+            </div>
+        </dialog>
 
         <!-- ARCADE STAGE -->
         <div class="game-stage-card">
@@ -5811,8 +5995,8 @@
                         <span class="record-pill">🏆 BEST: <span id="hopper-best">0</span></span>
                     </div>
                 </div>
-                <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #4ade80; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Crossy Road Rubik's Cubes! Watch 🚦 Red Train Lights, empty 🚨⚡ Police Roads, &amp; NEVER stay in one spot for 7s!
+                <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🐸 Swipe or tap to hop 1 tile • 5 ❤️ Hearts • Watch 🚦 Red Lights!
                 </div>
                 <div class="hopper-direct-stage">
                     <div class="hopper-direct-toolbar">
@@ -5846,8 +6030,8 @@
                     </p>
                     <div id="hopper-skins-grid" class="hopper-skins-grid"></div>
                 </dialog>
-                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🚦 Red train track lights = Train coming • 🚨⚡ Empty roads = Lightning Police • 🎨 Unlock 4×4×4, 5×5×5 &amp; 6×6×6 skins • 👹 Stand still for 7s = Huge <strong>5x5x5 Monster</strong> (NO ESCAPE)!
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> or tap to hop 1 tile • 🚦 Red lights = Train • 🎨 Unlock 4×4–6×6 skins • 👹 Don't stay still for 7s!
                 </div>
             </div>
 
@@ -6743,12 +6927,89 @@
             if (excludeId !== 'dodge' && typeof dodgeActive !== 'undefined' && dodgeActive && !dodgePaused) togglePauseDodge();
         }
 
+        function scrollGameTabs(deltaX) {
+            const scroller = document.getElementById('arcade-game-tabs');
+            if (!scroller) return;
+            scroller.scrollBy({ left: deltaX, behavior: 'smooth' });
+        }
+
+        function openGamesPickerDialog() {
+            const dlg = document.getElementById('games-picker-dialog');
+            if (!dlg) return;
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+        }
+
+        function pickGameFromDialog(gameId) {
+            const dlg = document.getElementById('games-picker-dialog');
+            if (dlg && dlg.open && typeof dlg.close === 'function') dlg.close();
+            switchGame(gameId);
+        }
+
+        (function initGameTabsEnhancements() {
+            const tablist = document.getElementById('arcade-game-tabs');
+            if (tablist) {
+                const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+                tablist.addEventListener('keydown', (e) => {
+                    const idx = tabs.indexOf(document.activeElement);
+                    if (idx < 0) return;
+                    let nextIdx = -1;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+                    else if (e.key === 'Home') nextIdx = 0;
+                    else if (e.key === 'End') nextIdx = tabs.length - 1;
+                    if (nextIdx >= 0) {
+                        e.preventDefault();
+                        tabs[nextIdx].focus();
+                    }
+                });
+                // IntersectionObserver edge-fade fallback when scroll-driven animations are unsupported
+                if (typeof CSS === 'undefined' || !CSS.supports('animation-timeline', 'scroll()')) {
+                    if (typeof IntersectionObserver === 'function' && tabs.length > 1) {
+                        const first = tabs[0];
+                        const last = tabs[tabs.length - 1];
+                        const io = new IntersectionObserver((entries) => {
+                            for (const { target, intersectionRatio } of entries) {
+                                tablist.classList.toggle(target === first ? 'more-start' : 'more-end', intersectionRatio < 1);
+                            }
+                        }, { root: tablist, threshold: 1, rootMargin: '1px' });
+                        io.observe(first);
+                        io.observe(last);
+                    }
+                }
+            }
+            const dlg = document.getElementById('games-picker-dialog');
+            if (dlg && !('closedBy' in HTMLDialogElement.prototype)) {
+                const outside = (e) => {
+                    const r = dlg.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let pressedOutside = false;
+                dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+                dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+            }
+        })();
+
         function switchGame(gameId) {
-            document.querySelectorAll('.game-tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.game-tab-btn').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-selected', 'false');
+            });
             document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
 
             const targetBtn = Array.from(document.querySelectorAll('.game-tab-btn')).find(b => b.getAttribute('onclick').includes(`'${gameId}'`));
-            if (targetBtn) targetBtn.classList.add('active');
+            if (targetBtn) {
+                targetBtn.classList.add('active');
+                targetBtn.setAttribute('aria-selected', 'true');
+                try {
+                    targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest', container: 'nearest' });
+                } catch (_) {
+                    try { targetBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (__) {}
+                }
+            }
 
             const targetPanel = document.getElementById('panel-' + gameId);
             if (targetPanel) {
@@ -16313,13 +16574,14 @@
             if (activePanel.id === 'panel-hopper') {
                 if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') {
                     e.preventDefault();
+                    if (e.repeat) return;
                     if (!hopperActive) startHopperGame();
                     else hopCubie(0, 1);
                     return;
                 }
-                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); hopCubie(0, -1); return; }
-                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); hopCubie(-1, 0); return; }
-                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); hopCubie(1, 0); return; }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); if (!e.repeat) hopCubie(0, -1); return; }
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); if (!e.repeat) hopCubie(-1, 0); return; }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); if (!e.repeat) hopCubie(1, 0); return; }
             }
             if (activePanel.id === 'panel-bubble') {
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); nudgeBubbleAim(-0.10); return; }
@@ -17082,6 +17344,8 @@
         let hopperIdleSec = 0;
         let hopperBossWarned = false;
         let hopperBossAttack = null;
+        let hopperLastHopAt = 0;
+        const HOPPER_HOP_COOLDOWN_MS = 190;
 
         // Unlockable Compact Higher-Order Rubik's Cube Skins (NOT too big — crisp 3x3, 4x4, 5x5, 6x6!)
         const HOPPER_SKINS = [
@@ -17231,13 +17495,13 @@
 
         function ensureHopperLane(rowIdx) {
             if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
-            // Easy & Fair Crossy Road Rubik's Cube World: Frequent Safe Grass, Calm Wide-Gap Roads, Super-Rare Lightning Police Roads, Wide Hover-Log Rivers, & Train Tracks (with lights on EVERY row!)
+            // Clean & Easy Crossy Road Rubik's Cube World: Safe Grass every 5 rows, Calm Roads, Super-Rare Train Tracks (1 every 30 rows!), Rare Police Roads, & Wide Hover-Log Rivers
             let kind = 'road';
             if (rowIdx <= 2 || rowIdx % 5 === 0) kind = 'safe';
-            else if (rowIdx >= 7 && (rowIdx % 11 === 7 || rowIdx % 22 === 8)) kind = 'train';
+            else if (rowIdx >= 13 && (rowIdx % 30 === 13)) kind = 'train';
             else if (rowIdx >= 11 && (rowIdx % 10 === 1 || (rowIdx >= 22 && rowIdx % 10 === 2))) kind = 'river';
 
-            // Super-rare Police Pursuit roads: 1 every 25 rows (14, 39, 64, 89...) — never collides with safe or river!
+            // Super-rare Police Pursuit roads: 1 every 25 rows (14, 39, 64, 89...) — never collides with safe, train, or river!
             const isPoliceLane = (kind === 'road' && rowIdx >= 14 && (rowIdx % 25 === 14));
             const dir = (rowIdx % 2 === 0) ? 1 : -1;
 
@@ -17249,12 +17513,11 @@
                 cars: [],
                 logs: [],
                 trees: [],
-                flowers: [],
                 coinCol: -1,
                 powerup: null, // { col, type: 'shield' | 'spring' | 'heart' }
                 speed: 0,
                 // Express Train state (permanent crossing light posts on EVERY train track row!)
-                trainTimer: 150 + Math.floor(Math.random() * 140),
+                trainTimer: 165 + Math.floor(Math.random() * 140),
                 trainWarn: 0,
                 trainX: dir > 0 ? -360 : 700,
                 trainDir: dir,
@@ -17267,34 +17530,23 @@
                 policeActive: false
             };
 
-            if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.55 : 0.38)) {
+            if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.50 : 0.34)) {
                 lane.coinCol = Math.floor(Math.random() * HOP_COLS);
-            }
-            if (kind === 'safe') {
-                // Cheerful tiny Crossy-Road wildflowers on grass
-                const flowerColors = ['#fde047', '#f472b6', '#ffffff', '#38bdf8'];
-                for (let f = 0; f < 3; f++) {
-                    lane.flowers.push({
-                        x: 24 + Math.random() * 592,
-                        dy: -10 + Math.random() * 20,
-                        color: flowerColors[(rowIdx + f) % flowerColors.length]
-                    });
-                }
             }
             if (kind === 'safe' && rowIdx > 2) {
                 // Chunky Crossy-Road Rubik's voxel trees on outer edges only (middle cols 2..6 ALWAYS wide open!)
-                if (Math.random() < 0.62) lane.trees.push(0);
-                if (Math.random() < 0.62) lane.trees.push(HOP_COLS - 1);
-                if (Math.random() < 0.25 && lane.coinCol !== 1) lane.trees.push(1);
-                if (Math.random() < 0.25 && lane.coinCol !== HOP_COLS - 2) lane.trees.push(HOP_COLS - 2);
+                if (Math.random() < 0.60) lane.trees.push(0);
+                if (Math.random() < 0.60) lane.trees.push(HOP_COLS - 1);
+                if (Math.random() < 0.22 && lane.coinCol !== 1) lane.trees.push(1);
+                if (Math.random() < 0.22 && lane.coinCol !== HOP_COLS - 2) lane.trees.push(HOP_COLS - 2);
                 const roll = Math.random();
                 const pCol = 2 + Math.floor(Math.random() * 5);
                 if (pCol !== lane.coinCol) {
-                    if (roll < 0.34) {
+                    if (roll < 0.16) {
                         lane.powerup = { col: pCol, type: 'spring' };
-                    } else if (roll < 0.70) {
+                    } else if (roll < 0.56) {
                         lane.powerup = { col: pCol, type: 'shield' };
-                    } else if (roll < 0.88) {
+                    } else if (roll < 0.78) {
                         lane.powerup = { col: pCol, type: 'heart' };
                     }
                 }
@@ -17426,6 +17678,8 @@
         function hopCubie(dCol, dRow) {
             // Once the 5x5x5 Monster comes at 7s, there is ZERO ESCAPE!
             if (!hopperActive || hopperPaused || hopperBossAttack) return;
+            const nowMs = performance.now();
+            if (nowMs - hopperLastHopAt < HOPPER_HOP_COOLDOWN_MS) return;
             const curCol = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
             const nextCol = Math.max(0, Math.min(HOP_COLS - 1, curCol + dCol));
             const minRow = Math.max(0, Math.floor(hopperCamRow) - 1);
@@ -17438,11 +17692,12 @@
                 return;
             }
 
+            hopperLastHopAt = nowMs;
             hopperPlayer.col = nextCol;
             hopperPlayer.row = nextRow;
             hopperPlayer.x = (nextCol + 0.5) * HOP_COL_W;
-            hopperPlayer.hopAnim = 10;
-            hopperPlayer.hopHeight = 16;
+            hopperPlayer.hopAnim = 14;
+            hopperPlayer.hopHeight = 12;
             hopperPlayer.dirX = dCol;
             hopperPlayer.dirY = dRow;
             if (hopperBossWarned && !hopperBossAttack) {
@@ -17454,16 +17709,16 @@
 
             const baseScreenY = hopperCanvas.height - 56;
             const sy = baseScreenY - (nextRow - hopperCamRow) * HOP_ROW_H;
-            spawnHopperSparks(hopperPlayer.x, sy, '#4ade80', 6);
+            spawnHopperSparks(hopperPlayer.x, sy, '#4ade80', 5);
 
-            // Check Spring Pad (+3 rows safe boing!), Shield pickup, or Extra Heart pickup!
+            // Check Spring Pad (controlled +2 rows boing!), Shield pickup, or Extra Heart pickup!
             if (destLane.powerup && destLane.powerup.col === nextCol) {
                 const pType = destLane.powerup.type;
                 destLane.powerup = null;
                 if (pType === 'spring') {
-                    // Launch +3 rows forward to a guaranteed dry, clear, tree-free landing!
-                    let jumpTarget = nextRow + 3;
-                    for (let tries = 0; tries < 6; tries++) {
+                    // Controlled +2 rows boost to a guaranteed dry, clear, tree-free landing!
+                    let jumpTarget = nextRow + 2;
+                    for (let tries = 0; tries < 4; tries++) {
                         const cand = ensureHopperLane(jumpTarget);
                         const danger = (cand.kind === 'river') ||
                             (cand.kind === 'train' && (cand.trainActive || cand.trainWarn > 0)) ||
@@ -17477,10 +17732,10 @@
                     hopperPlayer.col = safeCol;
                     hopperPlayer.x = (safeCol + 0.5) * HOP_COL_W;
                     hopperPlayer.hopAnim = 16;
-                    hopperPlayer.hopHeight = 36;
+                    hopperPlayer.hopHeight = 24;
                     hopperInvuln = Math.max(hopperInvuln, 65);
-                    hopperPopups.push({ x: hopperPlayer.x, y: 180, text: `⚡ SUPER SPRING +${jumpTarget - nextRow} ROWS!`, color: '#fde047', life: 54 });
-                    spawnHopperSparks(hopperPlayer.x, sy, '#fde047', 14);
+                    hopperPopups.push({ x: hopperPlayer.x, y: 180, text: `⚡ SPRING +${jumpTarget - nextRow} ROWS!`, color: '#fde047', life: 48 });
+                    spawnHopperSparks(hopperPlayer.x, sy, '#fde047', 12);
                     playSfx('turbo');
                 } else if (pType === 'shield') {
                     hopperShield = true;
@@ -17551,23 +17806,15 @@
                 const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
                 if (sy < -HOP_ROW_H || sy > h + HOP_ROW_H) continue;
 
-                // 1. Crossy-Road 3D Voxel Biome Lane Background
+                // 1. Clean Crossy-Road 3D Voxel Biome Lane Background
                 if (lane.kind === 'safe') {
                     hopperCtx.fillStyle = (r % 2 === 0) ? '#15803d' : '#16a34a';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
                     // 3D voxel grass top highlight & darker bottom bevel lip
-                    hopperCtx.fillStyle = 'rgba(187, 247, 208, 0.22)';
+                    hopperCtx.fillStyle = 'rgba(187, 247, 208, 0.18)';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, 4);
                     hopperCtx.fillStyle = '#064e3b';
                     hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 4, w, 4);
-                    // Cheerful Crossy-Road wildflowers on safe grass
-                    if (lane.flowers && lane.flowers.length > 0) {
-                        for (let fi = 0; fi < lane.flowers.length; fi++) {
-                            const fl = lane.flowers[fi];
-                            hopperCtx.fillStyle = fl.color;
-                            hopperCtx.fillRect(fl.x - 2, sy + fl.dy - 2, 4, 4);
-                        }
-                    }
                 } else if (lane.kind === 'river') {
                     hopperCtx.fillStyle = '#0284c7';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
@@ -17686,15 +17933,8 @@
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
                     hopperCtx.fillStyle = '#0f172a';
                     hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 3, w, 3);
-                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.30)' : 'rgba(253, 224, 71, 0.28)';
+                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.30)' : 'rgba(253, 224, 71, 0.24)';
                     for (let dx = 12; dx < w; dx += 48) hopperCtx.fillRect(dx, sy - 1, 22, 2);
-                    // Subtle traffic-direction chevron hints on road edges so players instantly read car direction!
-                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.42)' : 'rgba(253, 224, 71, 0.30)';
-                    hopperCtx.font = 'bold 12px sans-serif';
-                    hopperCtx.textAlign = 'center';
-                    const arrowGlyph = lane.speed >= 0 ? '▸' : '◂';
-                    hopperCtx.fillText(arrowGlyph, 14, sy + 4);
-                    hopperCtx.fillText(arrowGlyph, w - 14, sy + 4);
 
                     // Police Pursuit Warning Flash (right before Lightning Interceptor blasts across the barely-any-car road!)
                     if (lane.policeLane && (lane.policeWarn > 0 || lane.policeActive)) {
@@ -17881,8 +18121,8 @@
 
             // Draw Smooth Squash-and-Stretch Cubie Hero with Cute Directional Eyes!
             const px = hopperPlayer.visualX;
-            const hopProg = hopperPlayer.hopAnim > 0 ? (hopperPlayer.hopAnim / 10) : 0;
-            const hopLift = hopProg > 0 ? Math.sin(Math.min(1, hopProg) * Math.PI) * (hopperPlayer.hopHeight || 16) : 0;
+            const hopProg = hopperPlayer.hopAnim > 0 ? (hopperPlayer.hopAnim / 14) : 0;
+            const hopLift = hopProg > 0 ? Math.sin(Math.min(1, hopProg) * Math.PI) * (hopperPlayer.hopHeight || 12) : 0;
             const py = baseScreenY - (hopperPlayer.visualRow - hopperCamRow) * HOP_ROW_H;
             const blinkDim = hopperInvuln > 0 && (Math.floor(hopperFrame / 4) % 2 === 0);
 
@@ -18012,7 +18252,8 @@
             hopperIdleSec = 0;
             hopperBossWarned = false;
             hopperBossAttack = null;
-            hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
+            hopperLastHopAt = 0;
+            hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 12, dirX: 0, dirY: 1 };
             hopperCamRow = 0;
             hopperLanes.clear();
             hopperPopups = [];
@@ -18022,7 +18263,7 @@
             const pBtn = document.getElementById('btn-hopper-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             const st = document.getElementById('hopper-status');
-            if (st) st.textContent = '🐸 Easy Crossy Cube World! 5 ❤️ Hearts • Grab 🛡️ Shields, ⚡ Springs & ❤️ Hearts • Watch 🚦 Red Lights & keep moving!';
+            if (st) st.textContent = '🐸 Swipe or tap to hop 1 tile • 5 ❤️ Hearts • Watch 🚦 Red Lights!';
             hopperLastTime = performance.now();
             playSfx('jump');
             hopperLoop();
@@ -18078,10 +18319,10 @@
 
             if (hopperInvuln > 0) hopperInvuln = Math.max(0, hopperInvuln - dt);
             if (hopperPlayer.hopAnim > 0) hopperPlayer.hopAnim = Math.max(0, hopperPlayer.hopAnim - dt);
-            hopperPlayer.visualX += (hopperPlayer.x - hopperPlayer.visualX) * Math.min(1, 0.36 * dt);
-            hopperPlayer.visualRow += (hopperPlayer.row - hopperPlayer.visualRow) * Math.min(1, 0.36 * dt);
+            hopperPlayer.visualX += (hopperPlayer.x - hopperPlayer.visualX) * Math.min(1, 0.22 * dt);
+            hopperPlayer.visualRow += (hopperPlayer.row - hopperPlayer.visualRow) * Math.min(1, 0.22 * dt);
             const targetCam = Math.max(0, hopperPlayer.row - 2);
-            hopperCamRow += (targetCam - hopperCamRow) * 0.16 * dt;
+            hopperCamRow += (targetCam - hopperCamRow) * 0.14 * dt;
 
             const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
             const endRow = Math.floor(hopperCamRow) + 12;
@@ -18204,7 +18445,7 @@
         }
 
         if (hopperCanvas) {
-            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false, hopLastSwipeAt = 0;
+            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false;
             window.addEventListener('blur', () => { hopPtrId = null; hopSwiped = false; });
             const triggerHopDir = (dx, dy) => {
                 if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
@@ -18212,8 +18453,8 @@
             };
             hopperCanvas.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
-                if (!hopperActive) { startHopperGame(); }
-                else if (hopperPaused) { togglePauseHopper(); return; }
+                if (!hopperActive) { startHopperGame(); return; }
+                if (hopperPaused) { togglePauseHopper(); return; }
                 hopPtrId = e.pointerId;
                 hopStartX = e.clientX;
                 hopStartY = e.clientY;
@@ -18221,16 +18462,12 @@
                 try { hopperCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
             hopperCanvas.addEventListener('pointermove', (e) => {
-                if (hopPtrId === null || e.pointerId !== hopPtrId || !hopperActive || hopperPaused) return;
+                if (hopPtrId === null || e.pointerId !== hopPtrId || !hopperActive || hopperPaused || hopSwiped) return;
                 const dx = e.clientX - hopStartX;
                 const dy = e.clientY - hopStartY;
-                const now = performance.now();
-                // Instant 12px swipe trigger + snappy 100ms chained swipes so swiping NEVER gets stuck!
-                if (Math.hypot(dx, dy) >= 12 && (!hopSwiped || now - hopLastSwipeAt >= 100)) {
+                // Strict 1-swipe = 1-tile hop (22px deliberate swipe; waits for lift before hopping again so you NEVER overshoot 2-3 rows!)
+                if (Math.hypot(dx, dy) >= 22) {
                     hopSwiped = true;
-                    hopLastSwipeAt = now;
-                    hopStartX = e.clientX;
-                    hopStartY = e.clientY;
                     triggerHopDir(dx, dy);
                 }
             });
@@ -18242,7 +18479,7 @@
                 const moved = hopSwiped;
                 hopPtrId = null;
                 hopSwiped = false;
-                if (!moved && hopperActive && !hopperPaused && dist >= 10) {
+                if (!moved && hopperActive && !hopperPaused && dist >= 16) {
                     triggerHopDir(dx, dy);
                 } else if (!cancelled && !moved && hopperActive && !hopperPaused) {
                     hopCubie(0, 1);
