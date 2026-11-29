@@ -1,41 +1,40 @@
 # Summary
 - What changed:
-  - **Cube Runner 3D (`games.html`):**
-    - Changed Dash reload from 40s to **1 minute (`RUNNER_DASH_COOLDOWN_MS = 60000`)** across the timer, Joy-Con button countdown (`⏳ 60s`), tooltips, Upgrade Shop descriptions, and controls legend.
-    - Made Cube Runner **way slower** (`RUNNER_START_SPEED = 0.15`, max speed `0.95x`, slower road step `9.5 * stepFactor`, slower enemy bullets) and normalized road movement, jumps, slides, lasers, bullets, and lane glide by `stepFactor` so 60Hz, 120Hz, and 144Hz devices all run at the exact same calm speed.
-    - Made jumps **go further** (`runnerJumpVy = 15.8`, double jump `15.0`, gravity `0.58`, raising peak height to ~231px and extending hang-time ~50%).
-    - Added a **Shooting Robot incoming warning** (`playSfx('warning')` two-tone siren, pulsing red-gold top warning banner naming the exact lane, pulsing crimson danger lane beam on the highway, and pre-fire charge halo around the robot).
-    - Added **Draw-a-Circle (`⭕`) to Shoot** (`detectRunnerCircle` recognizes clockwise and counter-clockwise circles live and on release, restores any accidental initial lane twitch, draws a glowing golden Magic Circle Ring `runnerCircleFx`, and fires `runnerShootAction(true)`).
-    - Fixed dropped swipes by binding gestures to `.runner-canvas-container`, removing the 45° diagonal dead zone, lowering swipe threshold to `18px` (`14px` micro-flick), recovering swipes on `pointercancel`, and auto-recovering stale/unreleased pointers plus resetting on `blur`/`visibilitychange`.
-    - Fixed a pre-existing canvas clearing bug in `draw3DHighway()` (full `#020617` fill each frame so idle box edges never linger beside the road) and added a glowing active-lane floor strip.
-  - **Sitewide polish (`games.html` + `rocket-vault.html`):** Updated meta/comments to 15 games, upgraded 2048 Cubes and Cube Hopper swipe reliability (`16px`/`24px` thresholds, `pointercancel` recovery, `blur` reset), and added an icy near-freeze pulse (`.freeze-near`) + `blur` release safety to Cube Ninja (`rocket-vault.html`).
-- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html` `612` CSS braces, `rocket-vault.html` `124` CSS braces, all 21 media assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` console errors/warnings): `0.15` start speed, `0.95` cap, `60000ms` (`⏳ 60s`) Dash cooldown, `231px` jump peak, 45° diagonal swipe, `pointercancel` recovery, stale-pointer recovery, `15px` micro-flick, clockwise & counter-clockwise circle-to-shoot keeping lane intact, clean `#020617` side pixels, and visually inspected screenshot of Shooting Robot Warning Banner + Crimson Lane Beam + Magic Circle Ring. Checked live BC rankings across 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
+  - **100%-Dodgeable Shooting Bot (`games.html`):**
+    - Guaranteed BOTH other lanes stay completely empty whenever a Shooting Bot (`gun_monster`) spawns (no simultaneous 2nd-lane obstacle).
+    - Capped each Shooting Bot to **1 slow telegraphed shot** (`shotsFired < 1`, long 55-frame flashing lock-on ring before firing, bullet travel `(4.6 + effectiveSpeed * 3.2) * stepFactor`).
+    - Lowered Shooting Bot HP to `50` (2 blaster shots), immediately vaporized its bullets whenever it is destroyed or jump-stomped, narrowed bullet hitbox (`laneDiff < 0.32`, `z: 52..114`), allowed jumping OR sliding to dodge bullets, and made Jump-Stomp forgiving (`runnerIsJumping || runnerJumpY >= 4`).
+  - **Zero-Lag Cube Runner Engine & Upgraded Cyber Visuals (`games.html` + `rocket-vault.html`):**
+    - Cached `getArcadeUpgrades()` in memory (`_arcadeUpgradesCache`, invalidated on save/account-switch/storage) to eliminate 180–600/sec synchronous `localStorage` + `JSON.parse` calls inside `requestAnimationFrame`.
+    - Pre-rendered the entire sky, 95-star field, sliced synthwave sun, and **new layered neon pink/cyan cyber-mountain silhouettes** once onto offscreen `runnerSkyCache` (`1 drawImage` call per frame), pre-cached `runnerRoadGradCache`, added lightweight scrolling cyber-grid depth bars along the 3D highway, removed per-coin gradient allocations, switched `#canvas-runner` and `#space-bg-canvas` to opaque `{ alpha: false }` contexts, added `contain: layout style paint` on `.runner-canvas-container` and `.arena-canvas-wrap`, throttled HUD DOM writes to ~8×/sec via cached refs, replaced `.toSorted`/`.filter`/`.find`/`.forEach` with zero-allocation in-place loops, and capped active explosions at 6.
+- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html` `612` CSS braces, `rocket-vault.html` `124` CSS braces, all 21 media assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` console errors/warnings): benchmarked 100 heavy Cube Runner frames at **`0.46ms` avg draw time**, confirmed cached upgrades reference (`===`), opaque `alpha: false` context, `runnerSkyCache` & `contain: content`, verified all 5 Shooting Bot dodgeability paths (single telegraphed shot cap, lane-switch safe, slide dodge, jump dodge, Jump-Stomp crush +50 coins clearing bullets, and 2-shot kill clearing bullets), and visually inspected the upgraded cyber-mountain + cyber-grid highway screenshot. Checked live BC rankings across 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
 - What to review: `cube4fun/games.html` and `cube4fun/rocket-vault.html`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Cube Runner 3D (`games.html`): set Dash reload to 1 min (`60000ms`), make Cube Runner way slower (`0.15x` start, `0.95x` cap, 60Hz/120Hz `stepFactor`-normalized physics), extend jump distance further (`runnerJumpVy = 15.8`, gravity `0.58`), add a pulsing Shooting Robot incoming warning banner + danger lane beam + siren SFX, add Draw-a-Circle (`⭕`) to Shoot with neon magic ring, and fix dropped swipes (zero diagonal dead zone, `18px` threshold, container-wide capture, stale-pointer & `pointercancel` recovery).
-2. Upgrade everything across `games.html` (active lane neon floor glow, full-canvas clear fix, snappy stale-pointer-safe swipes on 2048/Hopper, updated 15-game metadata & 1-min Dash copy) and `rocket-vault.html` (Cube Ninja icy ready pulse & `blur` safety).
-3. Verify static checks + comprehensive live Chrome DevTools MCP tests (`0` console errors), commit, and push to `origin/main`.
+1. Make the Shooting Bot (`gun_monster`) in Cube Runner 3D (`games.html`) 100% fair and effortlessly dodgeable: clear both adjacent escape lanes on spawn, cap at 1 clearly telegraphed shot (55-frame lock-on flash + slower bullet), lower HP to 50 (2 shots), vaporize bot bullets on bot kill, tighten bullet hitbox (`0.32`), and make Jump-Stomp forgiving (`runnerIsJumping || runnerJumpY >= 4`).
+2. Eliminate Cube Runner lag (`games.html`) and upgrade visuals across `games.html` and `rocket-vault.html`: cache `getArcadeUpgrades()` in RAM (zero per-frame `localStorage`/`JSON.parse`), opaque `{ alpha: false }` canvas + `contain: layout style paint`, pre-rendered offscreen synthwave mountain/starfield/sun sky cache (`runnerSkyCache`) + pre-cached road gradient, zero per-coin gradient allocations, cached/throttled HUD DOM writes, zero-allocation in-place sort & loops, and opaque starfield/containment in `rocket-vault.html`.
+3. Verify static checks + live Chrome DevTools MCP tests (benchmark Cube Runner frame render time, test Shooting Bot dodgeability via lane switch, jump, slide, jump-stomp, and circle-shoot, `0` console errors), commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
 - [x] Pre-sync (`git pull origin main`) & verify live Cole Hua BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
-- [x] Apply Cube Runner upgrades (1 min dash, way slower + dt-normalized, longer jump, Shooting Robot warning, draw circle to shoot, rock-solid swipe fix, canvas-clear fix) in `games.html`
-- [x] Upgrade gesture reliability & visual polish across 2048, Hopper (`games.html`) and Cube Ninja (`rocket-vault.html`)
-- [x] Run static verification & live Chrome DevTools MCP tests (verify 60s dash, slower speed, further jump, Shooting Robot warning, circle-to-shoot, diagonal/fast/cancelled/stale swipes, `0` console errors)
+- [x] Consult `modern-web-guidance` (`performance`) and profile Cube Runner hot paths
+- [x] Apply Cube Runner lag fixes (cached upgrades, offscreen synthwave mountain sky cache, opaque canvas, CSS containment, throttled HUD DOM writes, zero-alloc loops) and 100%-dodgeable Shooting Bot in `games.html`
+- [x] Apply canvas containment & opaque background optimization in `rocket-vault.html`
+- [x] Verify static checks + live Chrome DevTools MCP benchmarks (`0.46ms`/frame) & Shooting Bot dodge tests (`0` console errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Kept center-tap shoot, Joy-Con `🔥 SHOOT`, and `Space`/`F` active alongside the new Draw-a-Circle (`⭕`) to Shoot gesture.
-- Normalized Cube Runner physics with `stepFactor` (`dtMs / 16.67`) so 120Hz/144Hz touchscreens never run faster or shorten jump distance compared to 60Hz screens.
+- Preserved all existing Cube Runner gameplay mechanics while capping Shooting Bot to 1 telegraphed bolt and keeping both adjacent lanes open so dodging is always possible by lane-switch, jump, slide, Jump-Stomp, or 2-shot blast.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; made Cube Runner Shooting Bot 100% dodgeable (both escape lanes clear, max 1 slow telegraphed shot with 55-frame lock-on ring, 50 HP / 2 shots, bullets vaporized on bot death, tight 0.32 hitbox, Jump/Slide/Stomp/Lane dodge) and eliminated Cube Runner lag (`0.46ms` avg frame in Chrome) with cached `getArcadeUpgrades()`, offscreen neon cyber-mountain sky cache, scrolling cyber-grid highway, opaque `{ alpha: false }` canvas, `contain: layout style paint`, throttled HUD DOM writes, and zero-allocation loops (`games.html`, `rocket-vault.html`); verified live (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; upgraded Cube Runner 3D (`games.html`) with 1-min Dash reload (`60000ms`), way slower `stepFactor`-normalized speed (`0.15x`–`0.95x`), longer floatier jumps (`runnerJumpVy = 15.8`, gravity `0.58`), Shooting Robot incoming warning banner/danger lane/siren, Draw-a-Circle (`⭕`) to Shoot with neon magic ring, zero-dead-zone reliable swipes with stale/`pointercancel` recovery, and full-canvas clear fix, plus upgraded swipe safety & icy near-freeze glow across 2048, Hopper, and Cube Ninja (`rocket-vault.html`); verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; made Cube Runner 3D & Cube Ninja easier and 100% possible (capped speed, forgiving hitboxes, zero impossible traps), upgraded Cube Ninja (`rocket-vault.html`) with >4 dropped fruits = Game Over, +200 💰 almost-not-moving Hyper-Cube jackpot, and YouTube-style Big Screen toggle, and added 3 new hand-controlled Switch games (Cube Pong, Cube Catcher, Cube Hopper -> 15 games in `games.html`, cloud-synced in `arcade-accounts.js`), verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added direct hand/touch/mouse swipe, continuous lane drag, and center-tap shoot controls (plus neon swipe trail, directional badge with reduced-motion guard, and updated hints) to Cube Runner 3D in `games.html`, verified static + 14 live Chrome pointer-gesture tests + Big Screen mode (`0` errors), and pushed to `origin/main`.

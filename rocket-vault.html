@@ -297,6 +297,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            contain: layout style paint;
         }
 
         #cosmic-arena-canvas {
@@ -1264,7 +1265,7 @@
         // 2. BACKGROUND STARFIELD WARP CANVAS
         // ==========================================
         const bgCanvas = document.getElementById('space-bg-canvas');
-        const bgCtx = bgCanvas ? bgCanvas.getContext('2d') : null;
+        const bgCtx = bgCanvas ? bgCanvas.getContext('2d', { alpha: false }) : null;
         let warpDrive = false;
         let partyMode = false;
         let moonGravity = false;

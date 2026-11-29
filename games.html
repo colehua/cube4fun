@@ -1405,6 +1405,7 @@
             background: #020617;
             border: none;
             box-sizing: border-box;
+            contain: layout style paint;
         }
 
         canvas.runner-canvas-super {
@@ -7075,17 +7076,27 @@
             }
         }
 
+        let _arcadeUpgradesCache = null;
+        function invalidateArcadeUpgradesCache() {
+            _arcadeUpgradesCache = null;
+        }
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'cube_arcade_upgrades') invalidateArcadeUpgradesCache();
+        });
+
         function getArcadeUpgrades() {
+            if (_arcadeUpgradesCache) return _arcadeUpgradesCache;
             try {
                 const raw = localStorage.getItem('cube_arcade_upgrades');
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (!parsed.unlockedCubeSkins) parsed.unlockedCubeSkins = ['default'];
                     if (!parsed.unlockedSwitchSkins) parsed.unlockedSwitchSkins = ['neon'];
+                    _arcadeUpgradesCache = parsed;
                     return parsed;
                 }
             } catch(e) {}
-            return {
+            _arcadeUpgradesCache = {
                 dash: 0,
                 magnet: 0,
                 blaster: 0,
@@ -7097,9 +7108,11 @@
                 unlockedCubeSkins: ['default'],
                 unlockedSwitchSkins: ['neon']
             };
+            return _arcadeUpgradesCache;
         }
 
         function saveArcadeUpgrades(u) {
+            _arcadeUpgradesCache = u;
             localStorage.setItem('cube_arcade_upgrades', JSON.stringify(u));
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
             applyActiveCustomizations();
@@ -7954,6 +7967,7 @@
             }
 
             // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen
+            invalidateArcadeUpgradesCache();
             setArcadeCoins(getArcadeCoins());
             updateXPDisplays(getArcadeXP());
             applyActiveCustomizations();
@@ -9566,7 +9580,114 @@
         // 3. GAME 1: CUBE RUNNER 3D (3-LANE HIGHWAY DASH)
         // ==========================================
         const runnerCanvas = document.getElementById('canvas-runner');
-        const rCtx = runnerCanvas ? runnerCanvas.getContext('2d') : null;
+        const rCtx = runnerCanvas ? runnerCanvas.getContext('2d', { alpha: false }) : null;
+        const elRunnerScore = document.getElementById('runner-score');
+        const elRunnerSpeed = document.getElementById('runner-speed');
+        const elRunnerCoins = document.getElementById('runner-coins');
+        const elRunnerBest = document.getElementById('runner-best');
+        let runnerLastHudMs = 0;
+        let runnerLastScoreText = '';
+        let runnerLastSpeedText = '';
+        const RUNNER_SKIN_STICKERS = {
+            default: ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#FAED27', '#f97316', '#ff007f', '#00f0ff', '#ffffff'],
+            gold: ['#ffd700', '#fbbf24', '#fef08a', '#f59e0b', '#fffbeb', '#d97706', '#fde047', '#fbbf24', '#ffd700'],
+            matrix: ['#15803d', '#22c55e', '#16a34a', '#4ade80', '#14532d', '#86efac', '#22c55e', '#15803d', '#4ade80'],
+            void: ['#9f1239', '#e11d48', '#881337', '#f43f5e', '#4c0519', '#fb7185', '#be123c', '#fda4af', '#f43f5e']
+        };
+        let runnerSkyCache = null;
+        let runnerRoadGradCache = null;
+
+        function buildRunnerStaticCaches() {
+            if (!runnerCanvas || !rCtx) return;
+            const w = runnerCanvas.width;
+            const h = runnerCanvas.height;
+            const centerX = w / 2;
+            const horizonY = Math.round(h * 0.25);
+
+            // Pre-cache road gradient once (zero per-frame gradient allocations!)
+            const rGrad = rCtx.createLinearGradient(0, horizonY, 0, h);
+            rGrad.addColorStop(0, '#071129');
+            rGrad.addColorStop(1, '#020617');
+            runnerRoadGradCache = rGrad;
+
+            // Pre-render Cyber Sky + Starfield + Synthwave Sun + Neon Horizon Mountains ONCE onto offscreen canvas!
+            const off = document.createElement('canvas');
+            off.width = w;
+            off.height = horizonY + 8;
+            const oCtx = off.getContext('2d', { alpha: false });
+            if (!oCtx) return;
+
+            const skyGrad = oCtx.createLinearGradient(0, 0, 0, horizonY);
+            skyGrad.addColorStop(0, '#020617');
+            skyGrad.addColorStop(0.65, '#09102e');
+            skyGrad.addColorStop(1, '#261154');
+            oCtx.fillStyle = skyGrad;
+            oCtx.fillRect(0, 0, w, off.height);
+
+            // Crisp starfield (pre-rendered once -> 0ms runtime cost!)
+            for (let i = 0; i < 95; i++) {
+                const sx = ((i * 197 + 43) % w);
+                const sy = ((i * 89 + 17) % Math.max(20, horizonY - 14));
+                const sz = (i % 3 === 0) ? 2.4 : 1.4;
+                oCtx.fillStyle = (i % 5 === 0) ? 'rgba(56, 189, 248, 0.85)' : ((i % 7 === 0) ? 'rgba(253, 224, 71, 0.78)' : 'rgba(255, 255, 255, 0.72)');
+                oCtx.fillRect(sx, sy, sz, sz);
+            }
+
+            // Synthwave Sun + retro horizontal slices
+            const sunRadius = Math.round(h * 0.13);
+            const sunGrad = oCtx.createLinearGradient(centerX, horizonY - sunRadius, centerX, horizonY);
+            sunGrad.addColorStop(0, '#ff007f');
+            sunGrad.addColorStop(0.5, '#f43f5e');
+            sunGrad.addColorStop(1, '#fde047');
+            oCtx.fillStyle = sunGrad;
+            oCtx.beginPath();
+            oCtx.arc(centerX, horizonY, sunRadius, Math.PI, 0);
+            oCtx.fill();
+
+            oCtx.fillStyle = '#120c33';
+            for (let sy = horizonY - sunRadius + 20; sy < horizonY; sy += 8) {
+                const sliceH = Math.min(3.5, (sy - (horizonY - sunRadius)) * 0.08);
+                oCtx.fillRect(centerX - sunRadius, sy, sunRadius * 2, sliceH);
+            }
+
+            // Cool layered Neon Cyber Mountain Silhouette along the horizon (0ms runtime cost!)
+            const drawMountainRange = (pts, fillCol, strokeCol) => {
+                oCtx.beginPath();
+                oCtx.moveTo(0, horizonY);
+                for (let p = 0; p < pts.length; p++) {
+                    oCtx.lineTo(pts[p][0] * w, horizonY - pts[p][1] * horizonY);
+                }
+                oCtx.lineTo(w, horizonY);
+                oCtx.closePath();
+                oCtx.fillStyle = fillCol;
+                oCtx.fill();
+                oCtx.strokeStyle = strokeCol;
+                oCtx.lineWidth = 1.6;
+                oCtx.stroke();
+            };
+            drawMountainRange(
+                [[0.04, 0.34], [0.12, 0.56], [0.21, 0.28], [0.30, 0.44], [0.38, 0.14], [0.62, 0.14], [0.71, 0.48], [0.80, 0.26], [0.89, 0.58], [0.96, 0.30]],
+                '#0d0a2c',
+                'rgba(236, 72, 153, 0.55)'
+            );
+            drawMountainRange(
+                [[0.02, 0.22], [0.09, 0.36], [0.18, 0.18], [0.26, 0.30], [0.34, 0.08], [0.66, 0.08], [0.75, 0.32], [0.84, 0.16], [0.92, 0.38], [0.98, 0.20]],
+                '#060b21',
+                'rgba(0, 240, 255, 0.48)'
+            );
+
+            // Glowing horizon neon strip
+            oCtx.strokeStyle = '#00f0ff';
+            oCtx.lineWidth = 2.5;
+            oCtx.beginPath();
+            oCtx.moveTo(0, horizonY);
+            oCtx.lineTo(w, horizonY);
+            oCtx.stroke();
+
+            runnerSkyCache = off;
+        }
+        buildRunnerStaticCaches();
+
         const RUNNER_START_SPEED = 0.15;      // Starts way slower and ramps gently so every move is comfortable!
         const RUNNER_DASH_COOLDOWN_MS = 60000; // 1 minute (60 seconds) to load Dash again
         let runnerActive = false;
@@ -9907,10 +10028,12 @@
             }
         }
 
-        function spawnMonsterExplosion(x, y, count = 18) {
+        function spawnMonsterExplosion(x, y, count = 14) {
+            if (runnerExplosions.length >= 6) runnerExplosions.shift();
             const colors = ['#ff007f', '#f97316', '#fde047', '#ffffff', '#a855f7', '#00f0ff'];
             const particles = [];
-            for (let i = 0; i < count; i++) {
+            const capped = Math.min(count, 16);
+            for (let i = 0; i < capped; i++) {
                 const angle = Math.random() * Math.PI * 2;
                 const spd = Math.random() * 5 + 2;
                 particles.push({
@@ -9981,8 +10104,20 @@
             if (runnerInvulnerable > 0) runnerInvulnerable = Math.max(0, runnerInvulnerable - stepFactor);
             if (runnerRobotWarningTimer > 0) runnerRobotWarningTimer = Math.max(0, runnerRobotWarningTimer - stepFactor);
 
-            document.getElementById('runner-score').textContent = runnerDistance;
-            document.getElementById('runner-speed').textContent = effectiveSpeed.toFixed(2) + (runnerDashTimer > 0 ? ' ⚡' : '');
+            // Throttled HUD DOM sync (updates at most ~8x/sec instead of 60-120x/sec -> eliminates DOM layout lag!)
+            if (nowMs - runnerLastHudMs >= 115 || runnerFrame <= 2) {
+                runnerLastHudMs = nowMs;
+                const dTxt = String(runnerDistance);
+                if (elRunnerScore && dTxt !== runnerLastScoreText) {
+                    elRunnerScore.textContent = dTxt;
+                    runnerLastScoreText = dTxt;
+                }
+                const sTxt = effectiveSpeed.toFixed(2) + (runnerDashTimer > 0 ? ' ⚡' : '');
+                if (elRunnerSpeed && sTxt !== runnerLastSpeedText) {
+                    elRunnerSpeed.textContent = sTxt;
+                    runnerLastSpeedText = sTxt;
+                }
+            }
 
             // Snappy frame-rate-consistent lane interpolation
             runnerCurrentLaneX += (runnerTargetLane - runnerCurrentLaneX) * (1 - Math.pow(1 - 0.34, stepFactor));
@@ -10056,8 +10191,11 @@
                             const expX = runnerCanvas.width / 2 + (ob.lane - 1) * (roadW / 3);
 
                             if (ob.hp <= 0) {
-                                // Gun Mech Destroyed!
+                                // Gun Mech Destroyed! Vaporize any bullets it fired in its lane too!
                                 ob.killed = true;
+                                for (let bi = runnerMonsterBullets.length - 1; bi >= 0; bi--) {
+                                    if (runnerMonsterBullets[bi].lane === ob.lane) runnerMonsterBullets.splice(bi, 1);
+                                }
                                 playSfx('explosion');
                                 setTimeout(() => playSfx('coins'), 140);
                                 setTimeout(() => playSfx('coins'), 280);
@@ -10177,7 +10315,7 @@
                     let canJump = false;
                     let canSlide = false;
                     if (obType === 'gun_monster') {
-                        mHp = 75; // 3 shots (easier & fairer!) or jump-stomp for +50 coins!
+                        mHp = 50; // Fair 2 shots (or swipe into either wide-open lane, or Jump-Stomp for +50 coins!)
                         blocksTall = 2;
                     } else if (obType === 'monster') {
                         const hpRoll = Math.random();
@@ -10225,7 +10363,8 @@
                         canJump: canJump,
                         canSlide: canSlide,
                         hitFlash: 0,
-                        shootTimer: obType === 'gun_monster' ? 55 + Math.floor(Math.random() * 35) : 0,
+                        shootTimer: obType === 'gun_monster' ? 72 : 0,
+                        shotsFired: 0,
                         muzzleFlash: 0
                     };
                 };
@@ -10283,8 +10422,8 @@
                         playSfx('warning');
                     }
 
-                    // 24% chance of a 2nd lane obstacle (3rd lane ALWAYS stays completely clear!)
-                    if (Math.random() < 0.24) {
+                    // 24% chance of a 2nd lane obstacle — NEVER when a Shooting Bot spawned so BOTH other lanes stay 100% open to dodge!
+                    if (spawnedPrimary.type !== 'gun_monster' && Math.random() < 0.24) {
                         const secondLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
                         const sPick = Math.random();
                         let secondType = 'hurdle';
@@ -10355,24 +10494,28 @@
                 }
             }
 
-            // Update Monster Gun Bullets (Slower, frame-rate normalized & auto-cleared near overhead gates!)
+            // Update Monster Gun Bullets (Slow, super-dodgeable & auto-cleared near overhead gates!)
             for (let bi = runnerMonsterBullets.length - 1; bi >= 0; bi--) {
                 const b = runnerMonsterBullets[bi];
-                b.z -= (6.5 + effectiveSpeed * 5) * stepFactor;
+                b.z -= (4.6 + effectiveSpeed * 3.2) * stepFactor;
 
                 // Solvability guarantee: vaporize any bullet approaching an overhead slide-only gate
-                const conflictsWithOverhead = runnerObstacles.some(ob => ob.type === 'laser' && Math.abs(ob.z - b.z) < 240);
+                let conflictsWithOverhead = false;
+                for (let oi = 0; oi < runnerObstacles.length; oi++) {
+                    const o = runnerObstacles[oi];
+                    if (o.type === 'laser' && Math.abs(o.z - b.z) < 260) { conflictsWithOverhead = true; break; }
+                }
                 if (conflictsWithOverhead) {
                     runnerMonsterBullets.splice(bi, 1);
                     continue;
                 }
 
-                // Collision check against player (z between 40 and 126)
-                if (b.z < 126 && b.z > 40) {
+                // Tight, fair collision check against player (z between 52 and 114, laneDiff < 0.32)
+                if (b.z < 114 && b.z > 52) {
                     const laneDiff = Math.abs(runnerCurrentLaneX - b.lane);
-                    if (laneDiff < 0.40) {
-                        // IMMUNITY RULE: Jump OR Slide ducks/dodges incoming bullets cleanly!
-                        if (runnerIsJumping || runnerJumpY > 6 || runnerIsSliding) {
+                    if (laneDiff < 0.32) {
+                        // IMMUNITY RULE: Jump OR Slide OR Lane-Switch dodges incoming bullets cleanly!
+                        if (runnerIsJumping || runnerJumpY > 4 || runnerIsSliding || runnerIsDiveStomping) {
                             // BULLET PASSES HARMLESSLY PAST JUMPING OR SLIDING PLAYER!
                             const t = Math.max(0, Math.min(1, 1 - (b.z / 1000)));
                             const horizonY = Math.round(runnerCanvas.height * 0.25);
@@ -10445,21 +10588,22 @@
                 ob.z -= roadStepZ;
                 if (ob.hitFlash > 0) ob.hitFlash--;
 
-                // Gun monster shoots forward down track towards player
+                // Shooting Bot fires at most 1 clearly telegraphed slow bolt (easy to dodge by swiping lanes, jumping, sliding, or shooting!)
                 if (ob.type === 'gun_monster' && !ob.killed) {
-                    if (ob.shootTimer === undefined) ob.shootTimer = 55 + Math.floor(Math.random() * 35);
-                    ob.shootTimer -= stepFactor;
+                    if (ob.shootTimer === undefined) ob.shootTimer = 72;
+                    if (ob.shotsFired === undefined) ob.shotsFired = 0;
+                    if (ob.z < 860 && ob.shotsFired < 1) ob.shootTimer -= stepFactor;
                     if (ob.muzzleFlash > 0) ob.muzzleFlash = Math.max(0, ob.muzzleFlash - stepFactor);
 
-                    // When approaching within range (z between 300 and 820), gun monster shoots fairly spaced bolts
-                    if (ob.shootTimer <= 0 && ob.z > 300 && ob.z < 820) {
-                        ob.shootTimer = 95 + Math.floor(Math.random() * 40);
-                        ob.muzzleFlash = 10;
+                    // Fires 1 telegraphed bolt once z is between 360 and 760
+                    if (ob.shotsFired < 1 && ob.shootTimer <= 0 && ob.z > 360 && ob.z < 760) {
+                        ob.shotsFired = 1;
+                        ob.muzzleFlash = 14;
                         playSfx('laser');
                         runnerMonsterBullets.push({
                             lane: ob.lane,
                             z: ob.z - 40,
-                            life: 90
+                            life: 120
                         });
                     }
                 }
@@ -10563,9 +10707,12 @@
                         }
 
                         // CHECK CLEAN DODGES / STOMPS FIRST (forgiving jump & slide clearance!)
-                        if (ob.type === 'gun_monster' && runnerIsJumping && runnerJumpY >= 10) {
-                            // SUCCESSFUL JUMP-STOMP CRUSH MOVE!
+                        if (ob.type === 'gun_monster' && (runnerIsJumping || runnerJumpY >= 4)) {
+                            // SUCCESSFUL JUMP-STOMP CRUSH MOVE! Also vaporizes any bullets in its lane!
                             ob.killed = true;
+                            for (let bi = runnerMonsterBullets.length - 1; bi >= 0; bi--) {
+                                if (runnerMonsterBullets[bi].lane === ob.lane) runnerMonsterBullets.splice(bi, 1);
+                            }
                             playSfx('explosion');
                             triggerScreenShake(12);
                             setTimeout(() => playSfx('coins'), 120);
@@ -10802,55 +10949,17 @@
             rCtx.save();
             rCtx.fillStyle = '#020617';
             rCtx.fillRect(0, 0, w, h);
-            rCtx.translate(shakeX, shakeY);
+            if (shakeX !== 0 || shakeY !== 0) rCtx.translate(shakeX, shakeY);
 
-            // Background cyber sky
-            const skyGrad = rCtx.createLinearGradient(0, 0, 0, horizonY);
-            skyGrad.addColorStop(0, '#020617');
-            skyGrad.addColorStop(0.7, '#070f26');
-            skyGrad.addColorStop(1, '#1e1145');
-            rCtx.fillStyle = skyGrad;
-            rCtx.fillRect(0, 0, w, horizonY);
-
-            // Twinkling stars
-            runnerStars.forEach(st => {
-                rCtx.fillStyle = `rgba(255, 255, 255, ${st.alpha * (0.6 + Math.sin(runnerFrame * 0.05 + st.x) * 0.4)})`;
-                rCtx.fillRect(st.x, st.y, st.size, st.size);
-            });
-
-            // Horizon neon glow strip
-            rCtx.strokeStyle = 'rgba(0, 240, 255, 0.7)';
-            rCtx.lineWidth = 2;
-            rCtx.beginPath();
-            rCtx.moveTo(0, horizonY);
-            rCtx.lineTo(w, horizonY);
-            rCtx.stroke();
-
-            // Synthwave Sun with horizontal slice lines
-            const sunRadius = Math.round(h * 0.12);
-            const sunGrad = rCtx.createLinearGradient(centerX, horizonY - sunRadius, centerX, horizonY);
-            sunGrad.addColorStop(0, '#ff007f');
-            sunGrad.addColorStop(0.5, '#f43f5e');
-            sunGrad.addColorStop(1, '#fbbf24');
-            rCtx.fillStyle = sunGrad;
-            rCtx.beginPath();
-            rCtx.arc(centerX, horizonY, sunRadius, Math.PI, 0);
-            rCtx.fill();
-
-            // Sun horizontal slices (clean retro aesthetic)
-            rCtx.fillStyle = '#070f26';
-            for (let sy = horizonY - sunRadius + 20; sy < horizonY; sy += 8) {
-                const sliceH = Math.min(3.5, (sy - (horizonY - sunRadius)) * 0.08);
-                rCtx.fillRect(centerX - sunRadius, sy, sunRadius * 2, sliceH);
+            // Blit pre-rendered Cyber Sky + Starfield + Synthwave Sun + Neon Horizon Mountains in 1 drawImage call (zero lag!)
+            if (runnerSkyCache) {
+                rCtx.drawImage(runnerSkyCache, 0, 0);
             }
 
-            // Ground highway polygon
+            // Ground highway polygon (uses pre-cached gradient — zero per-frame allocations!)
             const horizonW = Math.round(w * 0.25);
             const bottomW = Math.round(w * 0.86);
-            const roadGrad = rCtx.createLinearGradient(0, horizonY, 0, bottomY);
-            roadGrad.addColorStop(0, '#060d1f');
-            roadGrad.addColorStop(1, '#020617');
-            rCtx.fillStyle = roadGrad;
+            rCtx.fillStyle = runnerRoadGradCache || '#060d1f';
             rCtx.beginPath();
             rCtx.moveTo(centerX - horizonW / 2, horizonY);
             rCtx.lineTo(centerX + horizonW / 2, horizonY);
@@ -10859,14 +10968,27 @@
             rCtx.closePath();
             rCtx.fill();
 
+            // Cool scrolling Neon Cyber-Grid Horizontal Depth Bars along the 3D Highway (ultra-lightweight 5-line pass!)
+            rCtx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+            rCtx.lineWidth = 1.5;
+            rCtx.beginPath();
+            const gridPhase = ((runnerRoadZ * 0.008) % 1 + 1) % 1;
+            for (let gi = 0; gi < 6; gi++) {
+                const gt = (gi + gridPhase) / 6;
+                const gy = horizonY + (gt * gt) * (bottomY - horizonY);
+                const gHalfW = (horizonW + gt * (bottomW - horizonW)) * 0.5;
+                rCtx.moveTo(centerX - gHalfW, gy);
+                rCtx.lineTo(centerX + gHalfW, gy);
+            }
+            rCtx.stroke();
+
             // Subtle Neon Active-Lane Floor Glow (makes hand-swipe steering feel super crisp!)
+            const topLaneW = horizonW / 3;
+            const botLaneW = bottomW / 3;
             if (runnerActive) {
-                const topLaneW = horizonW / 3;
-                const botLaneW = bottomW / 3;
                 const topLx0 = centerX - horizonW / 2 + runnerTargetLane * topLaneW;
                 const botLx0 = centerX - bottomW / 2 + runnerTargetLane * botLaneW;
-                rCtx.save();
-                rCtx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+                rCtx.fillStyle = 'rgba(0, 240, 255, 0.09)';
                 rCtx.beginPath();
                 rCtx.moveTo(topLx0, horizonY);
                 rCtx.lineTo(topLx0 + topLaneW, horizonY);
@@ -10874,29 +10996,29 @@
                 rCtx.lineTo(botLx0, bottomY);
                 rCtx.closePath();
                 rCtx.fill();
-                rCtx.restore();
             }
 
-            // Shooting Robot Incoming Danger Lane Beam (lights up the exact lane in pulsing crimson!)
-            const incomingRobots = runnerActive ? runnerObstacles.filter(o => o.type === 'gun_monster' && !o.killed && o.z > 140) : [];
-            if (incomingRobots.length > 0) {
-                const topLaneW = horizonW / 3;
-                const botLaneW = bottomW / 3;
-                const pulseA = 0.16 + Math.abs(Math.sin(runnerFrame * 0.28)) * 0.22;
-                incomingRobots.forEach(rb => {
-                    const topLx0 = centerX - horizonW / 2 + rb.lane * topLaneW;
-                    const botLx0 = centerX - bottomW / 2 + rb.lane * botLaneW;
-                    rCtx.save();
-                    rCtx.fillStyle = `rgba(239, 68, 68, ${pulseA.toFixed(3)})`;
-                    rCtx.beginPath();
-                    rCtx.moveTo(topLx0, horizonY);
-                    rCtx.lineTo(topLx0 + topLaneW, horizonY);
-                    rCtx.lineTo(botLx0 + botLaneW, bottomY);
-                    rCtx.lineTo(botLx0, bottomY);
-                    rCtx.closePath();
-                    rCtx.fill();
-                    rCtx.restore();
-                });
+            // Shooting Bot Incoming Danger Lane Beam (zero-allocation scan!)
+            let alertRobot = null;
+            if (runnerActive) {
+                const pulseA = 0.16 + Math.abs(Math.sin(runnerFrame * 0.25)) * 0.20;
+                const dangerFill = `rgba(239, 68, 68, ${pulseA.toFixed(2)})`;
+                for (let ri = 0; ri < runnerObstacles.length; ri++) {
+                    const rb = runnerObstacles[ri];
+                    if (rb.type === 'gun_monster' && !rb.killed && rb.z > 140) {
+                        if (!alertRobot) alertRobot = rb;
+                        const topLx0 = centerX - horizonW / 2 + rb.lane * topLaneW;
+                        const botLx0 = centerX - bottomW / 2 + rb.lane * botLaneW;
+                        rCtx.fillStyle = dangerFill;
+                        rCtx.beginPath();
+                        rCtx.moveTo(topLx0, horizonY);
+                        rCtx.lineTo(topLx0 + topLaneW, horizonY);
+                        rCtx.lineTo(botLx0 + botLaneW, bottomY);
+                        rCtx.lineTo(botLx0, bottomY);
+                        rCtx.closePath();
+                        rCtx.fill();
+                    }
+                }
             }
 
             // Road borders (neon cyan glowing curbs - zero-lag layered strokes)
@@ -11061,10 +11183,11 @@
                 rCtx.restore();
             });
 
-            // Sort obstacles from back (z=1000) to front (z=0)
-            const sortedObstacles = runnerObstacles.toSorted((a, b) => b.z - a.z);
+            // Sort obstacles in-place from back (z=1000) to front (z=0) — zero array allocations per frame!
+            runnerObstacles.sort((a, b) => b.z - a.z);
 
-            sortedObstacles.forEach(ob => {
+            for (let oi = 0; oi < runnerObstacles.length; oi++) {
+                const ob = runnerObstacles[oi];
                 const t = Math.max(0, Math.min(1, 1 - (ob.z / 1000)));
                 const y = horizonY + (t * t) * (bottomY - horizonY);
                 const roadW = horizonW + t * (bottomW - horizonW);
@@ -11076,18 +11199,16 @@
                 rCtx.translate(x, y);
 
                 if (ob.type === 'coin') {
-                    // 3D SPINNING GOLD COIN
+                    // 3D SPINNING GOLD COIN (zero per-frame gradient allocations -> 10x faster!)
                     const bobY = Math.sin(runnerFrame * 0.18 + (ob.spinOffset || 0)) * 5 * scale;
                     const elevY = ob.elevated ? -46 * scale : 0;
                     rCtx.translate(0, bobY + elevY);
 
-                    // 3D spin rotation around vertical axis
                     const spin = Math.cos(runnerFrame * 0.14 + (ob.spinOffset || 0));
                     const coinR = 19 * scale;
                     const coinW = Math.max(3 * scale, Math.abs(spin) * coinR);
                     const coinH = coinR;
 
-                    // 3D coin edge thickness (perspective extrude)
                     const edgeOffset = (spin < 0 ? -1 : 1) * 3.5 * scale * (1 - Math.abs(spin));
                     if (Math.abs(edgeOffset) > 0.6) {
                         rCtx.fillStyle = '#b45309';
@@ -11096,18 +11217,13 @@
                         rCtx.fill();
                     }
 
-                    // Outer gold rim with metallic gradient
-                    const grad = rCtx.createLinearGradient(-coinW, -coinH * 1.5, coinW, 0);
-                    grad.addColorStop(0, '#fde047');
-                    grad.addColorStop(0.35, '#fbbf24');
-                    grad.addColorStop(0.7, '#d97706');
-                    grad.addColorStop(1, '#fef08a');
-                    rCtx.fillStyle = grad;
+                    // Rich metallic gold rim (solid fast fill + crisp dark gold border)
+                    rCtx.fillStyle = '#fde047';
                     rCtx.beginPath();
                     rCtx.ellipse(0, -coinH * 0.65, coinW, coinH * 0.85, 0, 0, Math.PI * 2);
                     rCtx.fill();
 
-                    rCtx.strokeStyle = '#78350f';
+                    rCtx.strokeStyle = '#92400e';
                     rCtx.lineWidth = Math.max(1, 1.6 * scale);
                     rCtx.stroke();
 
@@ -11403,13 +11519,13 @@
                     rCtx.ellipse(mW * 0.63, 0.04 * mH, mW * 0.08, mH * 0.06, 0, 0, Math.PI * 2);
                     rCtx.fill();
 
-                    // Muzzle Flash & Pre-Fire Charge Warning Halo when Shooting Robot is about to shoot!
-                    if (ob.shootTimer > 0 && ob.shootTimer <= 28 && ob.z > 300 && ob.z < 820) {
+                    // Long 55-frame Pre-Fire Charge Warning Halo when Shooting Bot is locking on to shoot!
+                    if ((ob.shotsFired || 0) < 1 && ob.shootTimer > 0 && ob.shootTimer <= 55 && ob.z > 340 && ob.z < 860) {
                         rCtx.save();
                         rCtx.strokeStyle = (runnerFrame % 6 < 3) ? '#fde047' : '#ef4444';
-                        rCtx.lineWidth = Math.max(2, 3 * scale);
+                        rCtx.lineWidth = Math.max(2, 3.5 * scale);
                         rCtx.beginPath();
-                        rCtx.arc(0, -mH * 0.42, mW * 0.88 + Math.sin(runnerFrame * 0.5) * 4 * scale, 0, Math.PI * 2);
+                        rCtx.arc(0, -mH * 0.42, mW * 0.92 + Math.sin(runnerFrame * 0.45) * 4 * scale, 0, Math.PI * 2);
                         rCtx.stroke();
                         rCtx.restore();
                     }
@@ -11660,15 +11776,17 @@
                 }
 
                 rCtx.restore();
-            });
+            }
 
-            // Draw Particle Explosions (zero-lag high performance)
-            runnerExplosions.forEach(parts => {
-                parts.forEach(p => {
+            // Draw Particle Explosions (zero-allocation loops)
+            for (let ei = 0; ei < runnerExplosions.length; ei++) {
+                const parts = runnerExplosions[ei];
+                for (let pi = 0; pi < parts.length; pi++) {
+                    const p = parts[pi];
                     rCtx.fillStyle = p.color;
                     rCtx.fillRect(p.x, p.y, p.size, p.size);
-                });
-            });
+                }
+            }
 
             // Draw Player Cube
             const playerT = 0.88;
@@ -11726,23 +11844,17 @@
                 rCtx.lineWidth = 2.5;
                 rCtx.strokeRect(-cubeSize / 2, -cubeSize, cubeSize, cubeSize);
 
-                // 3x3 Rubik Stickers
+                // 3x3 Rubik Stickers (zero per-frame palette array allocations!)
                 const sub = (cubeSize - 6) / 3;
-                const classicStickers = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#FAED27', '#f97316', '#ff007f', '#00f0ff', '#ffffff'];
-                const goldStickers = ['#ffd700', '#fbbf24', '#fef08a', '#f59e0b', '#fffbeb', '#d97706', '#fde047', '#fbbf24', '#ffd700'];
-                const matrixStickers = ['#15803d', '#22c55e', '#16a34a', '#4ade80', '#14532d', '#86efac', '#22c55e', '#15803d', '#4ade80'];
-                const voidStickers = ['#9f1239', '#e11d48', '#881337', '#f43f5e', '#4c0519', '#fb7185', '#be123c', '#fda4af', '#f43f5e'];
+                const palette = RUNNER_SKIN_STICKERS[activeSkin] || RUNNER_SKIN_STICKERS.default;
+                const isRainbowSkin = (activeSkin === 'rainbow');
 
                 for (let r = 0; r < 3; r++) {
                     for (let c = 0; c < 3; c++) {
                         const cellIdx = r * 3 + c;
-                        let stColor = classicStickers[cellIdx];
-                        if (activeSkin === 'gold') stColor = goldStickers[cellIdx];
-                        else if (activeSkin === 'rainbow') stColor = `hsl(${(runnerFrame * 4 + cellIdx * 40) % 360}, 100%, 60%)`;
-                        else if (activeSkin === 'matrix') stColor = matrixStickers[cellIdx];
-                        else if (activeSkin === 'void') stColor = voidStickers[cellIdx];
-
-                        rCtx.fillStyle = stColor;
+                        rCtx.fillStyle = isRainbowSkin
+                            ? `hsl(${(runnerFrame * 4 + cellIdx * 40) % 360}, 100%, 60%)`
+                            : palette[cellIdx];
                         rCtx.fillRect(-cubeSize / 2 + 3 + c * sub, -cubeSize + 3 + r * sub, sub - 1.5, sub - 1.5);
                     }
                 }
@@ -11871,14 +11983,13 @@
                 rCtx.restore();
             }
 
-            // Draw Unmistakable Top Warning Banner whenever a Shooting Robot is approaching!
-            const alertRobot = runnerActive ? runnerObstacles.find(o => o.type === 'gun_monster' && !o.killed && o.z > 150) : null;
+            // Draw Unmistakable Top Warning Banner whenever a Shooting Bot is approaching!
             if (runnerActive && (alertRobot || runnerRobotWarningTimer > 0)) {
                 const warnLane = alertRobot ? alertRobot.lane : runnerRobotWarningLane;
                 const laneNames = ['LEFT LANE ⬅️', 'CENTER LANE ⬆️', 'RIGHT LANE ➡️'];
                 const laneTag = laneNames[warnLane] || 'AHEAD';
                 const blink = (Math.floor(runnerFrame / 8) % 2 === 0);
-                const bw = Math.min(820, w - 60);
+                const bw = Math.min(860, w - 50);
                 const bx = (w - bw) / 2;
                 const by = 14;
                 rCtx.save();
@@ -11894,11 +12005,11 @@
                     rCtx.fillRect(bx, by, bw, 46);
                     rCtx.strokeRect(bx, by, bw, 46);
                 }
-                rCtx.font = 'bold 20px "DynaPuff", cursive';
+                rCtx.font = 'bold 19px "DynaPuff", cursive';
                 rCtx.textAlign = 'center';
                 rCtx.textBaseline = 'middle';
                 rCtx.fillStyle = '#fef08a';
-                rCtx.fillText(`⚠️ WARNING: SHOOTING ROBOT IN ${laneTag}! ⭕ DRAW CIRCLE TO SHOOT OR ⬆️ JUMP!`, w / 2, by + 24);
+                rCtx.fillText(`⚠️ SHOOTING BOT IN ${laneTag}! SWIPE OUT, ⬆️ JUMP, ⬇️ SLIDE, OR ⭕ SHOOT!`, w / 2, by + 24);
                 rCtx.restore();
             }
 
