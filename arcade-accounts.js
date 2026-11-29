@@ -4,6 +4,10 @@
     const ACCOUNTS_STORE_KEY = 'cube_arcade_accounts_v1';
     const ACTIVE_ACCOUNT_KEY = 'cube_arcade_active_account_v1';
     const GUEST_BACKUP_KEY = 'cube_arcade_guest_backup_v1';
+    const DEFAULT_FIREBASE_PROJECT_ID = 'cube4fun-eefe2';
+    const CLOUD_COLLECTION = 'arcade_accounts';
+    const CLOUD_TIMEOUT_MS = 6500;
+    const CLOUD_DEBOUNCE_MS = 1400;
 
     const AVATARS = ['😎', '🦊', '🚀', '👑', '🤖', '🐉', '🦄', '⚡'];
 
@@ -45,10 +49,52 @@
 
     const PROFILE_KEYS = Object.keys(PROFILE_DEFAULTS);
     const changeListeners = [];
+    const memoryStorage = Object.create(null);
+    const pendingPushTimers = Object.create(null);
+
+    let cloudState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline'
+    let lastCloudSyncAt = 0;
+
+    // ----------------------------------------------------------
+    // Safe Storage Helpers (with in-memory fallback if storage is blocked)
+    // ----------------------------------------------------------
+    function safeGet(key) {
+        try {
+            const val = localStorage.getItem(key);
+            if (val !== null) {
+                memoryStorage[key] = val;
+                return val;
+            }
+            return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        } catch (e) {
+            return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+    }
+
+    function safeSet(key, val) {
+        const str = String(val);
+        memoryStorage[key] = str;
+        try {
+            localStorage.setItem(key, str);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function safeRemove(key) {
+        delete memoryStorage[key];
+        try {
+            localStorage.removeItem(key);
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
 
     function readAccountsMap() {
         try {
-            const raw = localStorage.getItem(ACCOUNTS_STORE_KEY);
+            const raw = safeGet(ACCOUNTS_STORE_KEY);
             if (raw) {
                 const parsed = JSON.parse(raw);
                 if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -61,7 +107,7 @@
 
     function writeAccountsMap(map) {
         try {
-            localStorage.setItem(ACCOUNTS_STORE_KEY, JSON.stringify(map));
+            safeSet(ACCOUNTS_STORE_KEY, JSON.stringify(map));
         } catch (e) {}
     }
 
@@ -82,35 +128,64 @@
         return copy;
     }
 
+    function normalizeProfileData(src) {
+        const clean = {};
+        const obj = (src && typeof src === 'object') ? src : {};
+        for (let i = 0; i < PROFILE_KEYS.length; i++) {
+            const k = PROFILE_KEYS[i];
+            const val = Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : PROFILE_DEFAULTS[k];
+            clean[k] = (val === null || val === undefined) ? null : String(val);
+        }
+        return clean;
+    }
+
     function snapshotCurrentStorage() {
         const snap = {};
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
-            const val = localStorage.getItem(k);
+            const val = safeGet(k);
             snap[k] = val !== null ? val : PROFILE_DEFAULTS[k];
         }
         return snap;
     }
 
-    function applySnapshotToStorage(data) {
-        const src = data || {};
+    function snapshotsEqual(a, b) {
+        const left = a || {};
+        const right = b || {};
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
-            const val = Object.prototype.hasOwnProperty.call(src, k) ? src[k] : PROFILE_DEFAULTS[k];
+            const lv = Object.prototype.hasOwnProperty.call(left, k) ? left[k] : PROFILE_DEFAULTS[k];
+            const rv = Object.prototype.hasOwnProperty.call(right, k) ? right[k] : PROFILE_DEFAULTS[k];
+            const ln = (lv === null || lv === undefined) ? null : String(lv);
+            const rn = (rv === null || rv === undefined) ? null : String(rv);
+            if (ln !== rn) return false;
+        }
+        return true;
+    }
+
+    function hasNonDefaultProgress(data) {
+        return !snapshotsEqual(data || {}, PROFILE_DEFAULTS);
+    }
+
+    function applySnapshotToStorage(data) {
+        const src = normalizeProfileData(data);
+        for (let i = 0; i < PROFILE_KEYS.length; i++) {
+            const k = PROFILE_KEYS[i];
+            const val = src[k];
             if (val === null || val === undefined) {
-                localStorage.removeItem(k);
+                safeRemove(k);
             } else {
-                localStorage.setItem(k, String(val));
+                safeSet(k, String(val));
             }
         }
     }
 
     function getActiveAccountKey() {
-        const key = localStorage.getItem(ACTIVE_ACCOUNT_KEY) || '';
+        const key = safeGet(ACTIVE_ACCOUNT_KEY) || '';
         if (!key) return '';
         const map = readAccountsMap();
         if (!map[key]) {
-            localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+            safeRemove(ACTIVE_ACCOUNT_KEY);
             return '';
         }
         return key;
@@ -123,21 +198,250 @@
         return map[key] || null;
     }
 
-    function saveActiveProgress() {
+    // ----------------------------------------------------------
+    // Firebase Firestore REST Cloud Sync (Cross-Device Accounts)
+    // ----------------------------------------------------------
+    function getFirebaseProjectId() {
+        try {
+            if (global.CUBE_FIREBASE_CONFIG && global.CUBE_FIREBASE_CONFIG.projectId) {
+                return String(global.CUBE_FIREBASE_CONFIG.projectId);
+            }
+        } catch (e) {}
+        return DEFAULT_FIREBASE_PROJECT_ID;
+    }
+
+    function isCloudSupported() {
+        return typeof fetch === 'function' && !!getFirebaseProjectId();
+    }
+
+    function toCloudDocId(key) {
+        const k = String(key || '').toLowerCase();
+        if (/^[a-z0-9][a-z0-9_-]{0,40}$/.test(k)) {
+            return 'acct_s_' + k;
+        }
+        let hex = '';
+        for (let i = 0; i < k.length; i++) {
+            hex += k.charCodeAt(i).toString(16).padStart(4, '0');
+        }
+        return 'acct_h_' + hex;
+    }
+
+    function getCloudDocUrl(key) {
+        const projectId = getFirebaseProjectId();
+        return 'https://firestore.googleapis.com/v1/projects/' +
+            encodeURIComponent(projectId) +
+            '/databases/(default)/documents/' +
+            CLOUD_COLLECTION + '/' +
+            encodeURIComponent(toCloudDocId(key));
+    }
+
+    function buildTimeoutSignal(ms) {
+        if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+            return AbortSignal.timeout(ms);
+        }
+        return undefined;
+    }
+
+    function serializeAccountToFirestore(account) {
+        const createdAt = Math.floor(Number(account.createdAt) || Date.now());
+        const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || Date.now());
+        return {
+            fields: {
+                id: { stringValue: String(account.id || '') },
+                name: { stringValue: String(account.name || '') },
+                avatar: { stringValue: String(account.avatar || AVATARS[0]) },
+                createdAt: { integerValue: String(createdAt) },
+                lastPlayedAt: { integerValue: String(lastPlayedAt) },
+                dataJson: { stringValue: JSON.stringify(normalizeProfileData(account.data)) }
+            }
+        };
+    }
+
+    function parseAccountFromFirestore(doc, fallbackKey) {
+        if (!doc || !doc.fields) return null;
+        const f = doc.fields;
+        const id = (f.id && f.id.stringValue) ? String(f.id.stringValue).toLowerCase() : String(fallbackKey || '').toLowerCase();
+        const name = (f.name && f.name.stringValue) ? normalizeDisplayName(f.name.stringValue) : id;
+        if (!id || !name) return null;
+        const rawAvatar = (f.avatar && f.avatar.stringValue) ? String(f.avatar.stringValue) : AVATARS[0];
+        const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : AVATARS[0];
+        const createdAt = Number((f.createdAt && (f.createdAt.integerValue || f.createdAt.doubleValue)) || Date.now()) || Date.now();
+        const lastPlayedAt = Number((f.lastPlayedAt && (f.lastPlayedAt.integerValue || f.lastPlayedAt.doubleValue)) || createdAt) || createdAt;
+        let parsedData = null;
+        if (f.dataJson && f.dataJson.stringValue) {
+            try {
+                parsedData = JSON.parse(f.dataJson.stringValue);
+            } catch (e) {}
+        }
+        return {
+            id: id,
+            name: name,
+            avatar: avatar,
+            createdAt: createdAt,
+            lastPlayedAt: lastPlayedAt,
+            data: normalizeProfileData(parsedData),
+            cloudSynced: true
+        };
+    }
+
+    async function fetchCloudAccount(key) {
+        if (!isCloudSupported()) {
+            return { ok: false, offline: true, found: false, account: null };
+        }
+        try {
+            const reqInit = { method: 'GET', cache: 'no-store' };
+            const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+            if (sig) reqInit.signal = sig;
+            const res = await fetch(getCloudDocUrl(key), reqInit);
+            if (res.status === 404) {
+                cloudState = 'synced';
+                lastCloudSyncAt = Date.now();
+                return { ok: true, found: false, account: null };
+            }
+            if (!res.ok) {
+                cloudState = 'offline';
+                return { ok: false, offline: true, found: false, account: null, status: res.status };
+            }
+            const doc = await res.json();
+            const acc = parseAccountFromFirestore(doc, key);
+            cloudState = 'synced';
+            lastCloudSyncAt = Date.now();
+            return { ok: true, found: !!acc, account: acc };
+        } catch (err) {
+            const timedOut = !!(err && (err.name === 'TimeoutError' || err.name === 'AbortError'));
+            cloudState = 'offline';
+            return { ok: false, offline: true, timedOut: timedOut, found: false, account: null };
+        }
+    }
+
+    async function pushCloudAccount(account, options) {
+        const opts = options || {};
+        if (!isCloudSupported() || !account || !account.id) {
+            return { ok: false, offline: true };
+        }
+        try {
+            const reqInit = {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(serializeAccountToFirestore(account))
+            };
+            if (opts.keepalive) {
+                reqInit.keepalive = true;
+            } else {
+                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                if (sig) reqInit.signal = sig;
+            }
+            const res = await fetch(getCloudDocUrl(account.id), reqInit);
+            if (!res.ok) {
+                cloudState = 'offline';
+                return { ok: false, offline: true, status: res.status };
+            }
+            cloudState = 'synced';
+            lastCloudSyncAt = Date.now();
+            // Mark local cache as cloudSynced
+            const map = readAccountsMap();
+            if (map[account.id]) {
+                map[account.id].cloudSynced = true;
+                writeAccountsMap(map);
+            }
+            return { ok: true };
+        } catch (err) {
+            cloudState = 'offline';
+            return { ok: false, offline: true };
+        }
+    }
+
+    function scheduleCloudPush(key, delayMs) {
+        if (!key || !isCloudSupported()) return;
+        if (pendingPushTimers[key]) {
+            clearTimeout(pendingPushTimers[key]);
+        }
+        const wait = typeof delayMs === 'number' ? delayMs : CLOUD_DEBOUNCE_MS;
+        pendingPushTimers[key] = setTimeout(function () {
+            delete pendingPushTimers[key];
+            const map = readAccountsMap();
+            if (map[key]) {
+                pushCloudAccount(map[key]);
+            }
+        }, wait);
+    }
+
+    function flushPendingPush(key, keepalive) {
+        if (!key) return;
+        if (pendingPushTimers[key]) {
+            clearTimeout(pendingPushTimers[key]);
+            delete pendingPushTimers[key];
+        }
+        const map = readAccountsMap();
+        if (map[key]) {
+            pushCloudAccount(map[key], { keepalive: !!keepalive });
+        }
+    }
+
+    function pickPreferredAccount(localAcc, cloudAcc) {
+        if (!localAcc) return { winner: 'cloud', account: cloudAcc };
+        if (!cloudAcc) return { winner: 'local', account: localAcc };
+
+        const localHasProgress = hasNonDefaultProgress(localAcc.data);
+        const cloudHasProgress = hasNonDefaultProgress(cloudAcc.data);
+
+        // Guard against a fresh/untouched profile overwriting real earned progress
+        if (localHasProgress && !cloudHasProgress) {
+            return { winner: 'local', account: localAcc };
+        }
+        if (cloudHasProgress && !localHasProgress) {
+            return { winner: 'cloud', account: cloudAcc };
+        }
+
+        const localTs = Number(localAcc.lastPlayedAt) || 0;
+        const cloudTs = Number(cloudAcc.lastPlayedAt) || 0;
+        if (cloudTs > localTs) {
+            return { winner: 'cloud', account: cloudAcc };
+        }
+        if (localTs > cloudTs) {
+            return { winner: 'local', account: localAcc };
+        }
+
+        // Exact tie: prefer higher XP or coins
+        const localXP = parseInt((localAcc.data && localAcc.data.cube_arcade_xp) || '0', 10) || 0;
+        const cloudXP = parseInt((cloudAcc.data && cloudAcc.data.cube_arcade_xp) || '0', 10) || 0;
+        if (cloudXP > localXP) return { winner: 'cloud', account: cloudAcc };
+        if (localXP > cloudXP) return { winner: 'local', account: localAcc };
+        return { winner: 'cloud', account: cloudAcc };
+    }
+
+    // ----------------------------------------------------------
+    // Core Local + Cloud Progress Management
+    // ----------------------------------------------------------
+    function saveActiveProgress(options) {
+        const opts = options || {};
         const snap = snapshotCurrentStorage();
         const activeKey = getActiveAccountKey();
         if (activeKey) {
             const map = readAccountsMap();
             if (map[activeKey]) {
-                map[activeKey].data = snap;
-                map[activeKey].lastPlayedAt = Date.now();
-                writeAccountsMap(map);
-                return;
+                const changed = !snapshotsEqual(map[activeKey].data || {}, snap);
+                if (changed || opts.forceTouch) {
+                    map[activeKey].data = snap;
+                    map[activeKey].lastPlayedAt = Date.now();
+                    writeAccountsMap(map);
+                    if (opts.keepalive) {
+                        flushPendingPush(activeKey, true);
+                    } else if (opts.immediate) {
+                        flushPendingPush(activeKey, false);
+                    } else {
+                        scheduleCloudPush(activeKey);
+                    }
+                } else if (opts.keepalive && (pendingPushTimers[activeKey] || !map[activeKey].cloudSynced)) {
+                    flushPendingPush(activeKey, true);
+                }
+                return changed;
             }
         }
         try {
-            localStorage.setItem(GUEST_BACKUP_KEY, JSON.stringify(snap));
+            safeSet(GUEST_BACKUP_KEY, JSON.stringify(snap));
         } catch (e) {}
+        return false;
     }
 
     function notifyChange(account, reason) {
@@ -167,13 +471,15 @@
             return {
                 ok: false,
                 duplicate: true,
-                error: `Account "${map[key].name}" already exists! Use Sign In to play on it.`
+                existingName: map[key].name,
+                error: 'Account "' + map[key].name + '" already exists! Use Sign In to play on it.'
             };
         }
 
-        const wasGuest = !getActiveAccountKey();
+        const outgoingKey = getActiveAccountKey();
+        const wasGuest = !outgoingKey;
         // Always persist outgoing player's latest progress first!
-        saveActiveProgress();
+        saveActiveProgress({ immediate: true });
 
         const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
         const initialData = (wasGuest && opts.importGuest)
@@ -187,7 +493,8 @@
             avatar: chosenAvatar,
             createdAt: now,
             lastPlayedAt: now,
-            data: initialData
+            data: initialData,
+            cloudSynced: false
         };
 
         // Re-read map after saveActiveProgress in case outgoing account updated it
@@ -195,11 +502,66 @@
         updatedMap[key] = account;
         writeAccountsMap(updatedMap);
 
-        localStorage.setItem(ACTIVE_ACCOUNT_KEY, key);
+        safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(initialData);
         notifyChange(account, 'create');
 
+        if (!opts.skipCloudPush) {
+            pushCloudAccount(account);
+        }
+
         return { ok: true, account: account };
+    }
+
+    async function createAccountAsync(rawName, avatar, options) {
+        const opts = options || {};
+        const cleanName = normalizeDisplayName(rawName);
+        if (!cleanName) {
+            return { ok: false, error: 'Please type a name for your new account!' };
+        }
+        if (cleanName.length > 20) {
+            return { ok: false, error: 'Account name must be 20 characters or fewer.' };
+        }
+        const key = cleanName.toLowerCase();
+        if (key === 'guest') {
+            return { ok: false, error: '"Guest" is reserved. Pick your own player name!' };
+        }
+
+        const localMap = readAccountsMap();
+        if (localMap[key]) {
+            return {
+                ok: false,
+                duplicate: true,
+                existingName: localMap[key].name,
+                error: 'Account "' + localMap[key].name + '" already exists! Click "Sign In" to play on it.'
+            };
+        }
+
+        // Check cloud first so we never overwrite an existing player's cloud progress
+        cloudState = 'syncing';
+        const cloudCheck = await fetchCloudAccount(key);
+        if (cloudCheck.ok && cloudCheck.found && cloudCheck.account) {
+            const updatedMap = readAccountsMap();
+            updatedMap[key] = cloudCheck.account;
+            writeAccountsMap(updatedMap);
+            return {
+                ok: false,
+                duplicate: true,
+                cloudExists: true,
+                existingName: cloudCheck.account.name,
+                error: 'Account "' + cloudCheck.account.name + '" already exists in the cloud! Click "Sign In" to load your saved progress.'
+            };
+        }
+
+        const created = createAccount(cleanName, avatar, Object.assign({}, opts, { skipCloudPush: true }));
+        if (!created.ok) return created;
+
+        const pushRes = await pushCloudAccount(created.account);
+        created.cloudSynced = !!pushRes.ok;
+        if (pushRes.ok) {
+            created.account.cloudSynced = true;
+        }
+        return created;
     }
 
     function signInByName(rawName) {
@@ -218,29 +580,122 @@
                 ok: false,
                 notFound: true,
                 typedName: cleanName,
-                error: `No account named "${cleanName}" found on this device. Click "Make Account" to create it!`
+                error: 'No account named "' + cleanName + '" found yet. Click "Make Account" to create it!'
             };
         }
 
         const currentKey = getActiveAccountKey();
         if (currentKey === key) {
-            saveActiveProgress();
+            saveActiveProgress({ immediate: true });
             return { ok: true, account: map[key], alreadyActive: true };
         }
 
         // Persist outgoing player's latest progress before switching!
-        saveActiveProgress();
+        saveActiveProgress({ immediate: true });
 
         const freshMap = readAccountsMap();
         const target = freshMap[key];
-        target.lastPlayedAt = Date.now();
         writeAccountsMap(freshMap);
 
-        localStorage.setItem(ACTIVE_ACCOUNT_KEY, key);
+        safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(target.data);
         notifyChange(target, 'signin');
 
         return { ok: true, account: target };
+    }
+
+    async function signInByNameAsync(rawName) {
+        const cleanName = normalizeDisplayName(rawName);
+        if (!cleanName) {
+            return { ok: false, error: 'Please type your account name to sign in!' };
+        }
+        const key = cleanName.toLowerCase();
+        if (key === 'guest') {
+            const guestRes = signOutToGuest();
+            guestRes.source = 'guest';
+            return guestRes;
+        }
+
+        // Flush outgoing player's latest progress before checking/switching
+        const currentKey = getActiveAccountKey();
+        if (currentKey) {
+            saveActiveProgress({ immediate: true });
+        }
+
+        const mapBefore = readAccountsMap();
+        const localAcc = mapBefore[key] || null;
+
+        cloudState = 'syncing';
+        const cloudRes = await fetchCloudAccount(key);
+        const cloudAcc = (cloudRes.ok && cloudRes.found) ? cloudRes.account : null;
+
+        // Neither local nor cloud has this account
+        if (!localAcc && !cloudAcc) {
+            if (!cloudRes.ok) {
+                return {
+                    ok: false,
+                    notFound: true,
+                    offline: true,
+                    typedName: cleanName,
+                    error: 'Could not reach cloud accounts right now, and "' + cleanName + '" is not saved on this device yet.'
+                };
+            }
+            return {
+                ok: false,
+                notFound: true,
+                typedName: cleanName,
+                error: 'No account named "' + cleanName + '" found in the cloud or on this device. Click "Make Account" to create it (or open Game Mode once on the old device to sync it)!'
+            };
+        }
+
+        let chosen = null;
+        let source = 'local';
+        let needsCloudUpload = false;
+
+        if (localAcc && cloudAcc) {
+            const picked = pickPreferredAccount(localAcc, cloudAcc);
+            chosen = picked.account;
+            source = picked.winner === 'cloud' ? 'cloud' : 'merged';
+            needsCloudUpload = picked.winner === 'local' && !snapshotsEqual(localAcc.data, cloudAcc.data);
+        } else if (cloudAcc) {
+            chosen = cloudAcc;
+            source = 'cloud';
+        } else {
+            chosen = localAcc;
+            source = cloudRes.ok ? 'local-uploaded' : 'local';
+            needsCloudUpload = !!cloudRes.ok;
+        }
+
+        // Persist outgoing guest backup if switching from guest
+        if (!currentKey) {
+            saveActiveProgress();
+        }
+
+        const freshMap = readAccountsMap();
+        freshMap[key] = Object.assign({}, chosen, {
+            id: key,
+            data: normalizeProfileData(chosen.data),
+            cloudSynced: chosen.cloudSynced || !!cloudAcc
+        });
+        writeAccountsMap(freshMap);
+
+        const alreadyActive = (currentKey === key);
+        safeSet(ACTIVE_ACCOUNT_KEY, key);
+        applySnapshotToStorage(freshMap[key].data);
+
+        if (needsCloudUpload) {
+            pushCloudAccount(freshMap[key]);
+        }
+
+        notifyChange(freshMap[key], alreadyActive ? 'cloud-sync' : 'signin');
+
+        return {
+            ok: true,
+            account: freshMap[key],
+            source: source,
+            alreadyActive: alreadyActive,
+            offline: !cloudRes.ok
+        };
     }
 
     function signOutToGuest() {
@@ -249,12 +704,12 @@
             return { ok: true, account: null, alreadyActive: true };
         }
 
-        saveActiveProgress();
-        localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+        saveActiveProgress({ immediate: true });
+        safeRemove(ACTIVE_ACCOUNT_KEY);
 
         let guestData = null;
         try {
-            const raw = localStorage.getItem(GUEST_BACKUP_KEY);
+            const raw = safeGet(GUEST_BACKUP_KEY);
             if (raw) guestData = JSON.parse(raw);
         } catch (e) {}
 
@@ -271,14 +726,19 @@
 
         const removedName = map[key].name;
         const wasActive = getActiveAccountKey() === key;
-        delete map[key];
-        writeAccountsMap(map);
+        if (wasActive) {
+            // Push latest progress to cloud backup before removing from this device
+            saveActiveProgress({ immediate: true });
+        }
+        const freshMap = readAccountsMap();
+        delete freshMap[key];
+        writeAccountsMap(freshMap);
 
         if (wasActive) {
-            localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
+            safeRemove(ACTIVE_ACCOUNT_KEY);
             let guestData = null;
             try {
-                const raw = localStorage.getItem(GUEST_BACKUP_KEY);
+                const raw = safeGet(GUEST_BACKUP_KEY);
                 if (raw) guestData = JSON.parse(raw);
             } catch (e) {}
             applySnapshotToStorage(guestData || createFreshProfileData());
@@ -287,31 +747,117 @@
         return { ok: true, removedName: removedName, wasActive: wasActive };
     }
 
+    async function syncAllWithCloud() {
+        if (!isCloudSupported()) return { ok: false, offline: true };
+        const map = readAccountsMap();
+        const keys = Object.keys(map);
+        if (keys.length === 0) {
+            cloudState = 'synced';
+            return { ok: true, syncedCount: 0 };
+        }
+
+        cloudState = 'syncing';
+        const activeKey = getActiveAccountKey();
+        let activeUpdatedFromCloud = false;
+        let syncedCount = 0;
+
+        for (let i = 0; i < keys.length; i++) {
+            const key = keys[i];
+            const currentMap = readAccountsMap();
+            const localAcc = currentMap[key];
+            if (!localAcc) continue;
+
+            // If this is the active account, compare against live storage first (without bumping timestamp unless changed)
+            if (key === activeKey) {
+                saveActiveProgress();
+            }
+            const refreshedLocal = readAccountsMap()[key];
+            if (!refreshedLocal) continue;
+
+            const cloudRes = await fetchCloudAccount(key);
+            if (!cloudRes.ok) {
+                continue;
+            }
+            if (!cloudRes.found || !cloudRes.account) {
+                // Local-only legacy account -> upload automatically to cloud!
+                const up = await pushCloudAccount(refreshedLocal);
+                if (up.ok) syncedCount++;
+                continue;
+            }
+
+            const picked = pickPreferredAccount(refreshedLocal, cloudRes.account);
+            if (picked.winner === 'cloud') {
+                const changed = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
+                    refreshedLocal.avatar !== cloudRes.account.avatar ||
+                    refreshedLocal.name !== cloudRes.account.name;
+                const nextMap = readAccountsMap();
+                nextMap[key] = Object.assign({}, cloudRes.account, { id: key, cloudSynced: true });
+                writeAccountsMap(nextMap);
+                if (key === getActiveAccountKey() && changed) {
+                    applySnapshotToStorage(nextMap[key].data);
+                    activeUpdatedFromCloud = true;
+                }
+                syncedCount++;
+            } else {
+                const differs = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
+                    refreshedLocal.avatar !== cloudRes.account.avatar ||
+                    refreshedLocal.name !== cloudRes.account.name;
+                if (differs || !refreshedLocal.cloudSynced) {
+                    const up = await pushCloudAccount(refreshedLocal);
+                    if (up.ok) syncedCount++;
+                } else {
+                    syncedCount++;
+                }
+            }
+        }
+
+        if (activeUpdatedFromCloud) {
+            notifyChange(getActiveAccount(), 'cloud-sync');
+        }
+        return { ok: cloudState === 'synced', syncedCount: syncedCount, activeUpdated: activeUpdatedFromCloud };
+    }
+
+    async function syncActiveNow() {
+        const activeKey = getActiveAccountKey();
+        if (!activeKey) return syncAllWithCloud();
+        saveActiveProgress();
+        return syncAllWithCloud();
+    }
+
+    function getCloudStatus() {
+        return {
+            enabled: isCloudSupported(),
+            state: cloudState,
+            lastSyncedAt: lastCloudSyncAt
+        };
+    }
+
     function listAccounts() {
         const activeKey = getActiveAccountKey();
         const liveSnap = snapshotCurrentStorage();
         const map = readAccountsMap();
-        return Object.keys(map)
-            .map(function (k) {
-                const acc = map[k];
-                const d = (k === activeKey) ? liveSnap : (acc.data || {});
-                return {
-                    id: acc.id || k,
-                    name: acc.name || k,
-                    avatar: acc.avatar || '😎',
-                    isActive: k === activeKey,
-                    lastPlayedAt: acc.lastPlayedAt || acc.createdAt || 0,
-                    coins: parseInt(d.cube_arcade_coins || '100', 10) || 0,
-                    xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
-                    runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
-                    vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
-                };
-            })
-            .sort(function (a, b) {
-                if (a.isActive && !b.isActive) return -1;
-                if (!a.isActive && b.isActive) return 1;
-                return b.lastPlayedAt - a.lastPlayedAt;
-            });
+        const items = Object.keys(map).map(function (k) {
+            const acc = map[k];
+            const d = (k === activeKey) ? liveSnap : (acc.data || {});
+            return {
+                id: acc.id || k,
+                name: acc.name || k,
+                avatar: acc.avatar || '😎',
+                isActive: k === activeKey,
+                cloudSynced: !!acc.cloudSynced,
+                lastPlayedAt: acc.lastPlayedAt || acc.createdAt || 0,
+                coins: parseInt(d.cube_arcade_coins || '100', 10) || 0,
+                xp: parseInt(d.cube_arcade_xp || '0', 10) || 0,
+                runnerBest: parseInt(d.cube_runner_best || '0', 10) || 0,
+                vaultBest: parseInt(d.cube_rocket_vault_best || '0', 10) || 0
+            };
+        });
+        const compare = function (a, b) {
+            if (a.isActive && !b.isActive) return -1;
+            if (!a.isActive && b.isActive) return 1;
+            return b.lastPlayedAt - a.lastPlayedAt;
+        };
+        return typeof items.toSorted === 'function' ? items.toSorted(compare) : items.sort(compare);
     }
 
     function onChange(cb) {
@@ -320,16 +866,40 @@
         }
     }
 
-    // Sync active account snapshot automatically on page load & tab switches/exits
+    // Save current snapshot cleanly on load (only updates timestamp if data actually changed!)
     saveActiveProgress();
+
+    // Flush active progress to local + cloud reliably on tab exit / hide
     if (typeof window !== 'undefined' && window.addEventListener) {
-        window.addEventListener('pagehide', saveActiveProgress);
-        window.addEventListener('beforeunload', saveActiveProgress);
+        window.addEventListener('pagehide', function () {
+            saveActiveProgress({ keepalive: true });
+        });
+        window.addEventListener('beforeunload', function () {
+            saveActiveProgress({ keepalive: true });
+        });
+        window.addEventListener('storage', function (e) {
+            if (!e || !e.key) return;
+            if (e.key === ACCOUNTS_STORE_KEY || e.key === ACTIVE_ACCOUNT_KEY || PROFILE_KEYS.includes(e.key)) {
+                notifyChange(getActiveAccount(), 'storage-sync');
+            }
+        });
     }
     if (typeof document !== 'undefined' && document.addEventListener) {
         document.addEventListener('visibilitychange', function () {
-            if (document.hidden) saveActiveProgress();
+            if (document.hidden) {
+                saveActiveProgress({ keepalive: true });
+            } else {
+                // When returning to tab, refresh from cloud in case user played on another device
+                syncAllWithCloud();
+            }
         });
+    }
+
+    // Kick off non-blocking background cloud sync shortly after page loads
+    if (typeof setTimeout === 'function' && isCloudSupported()) {
+        setTimeout(function () {
+            syncAllWithCloud();
+        }, 350);
     }
 
     global.CubeAccounts = {
@@ -340,10 +910,15 @@
         getActiveAccountKey: getActiveAccountKey,
         saveActiveProgress: saveActiveProgress,
         createAccount: createAccount,
+        createAccountAsync: createAccountAsync,
         signInByName: signInByName,
+        signInByNameAsync: signInByNameAsync,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,
         listAccounts: listAccounts,
+        syncAllWithCloud: syncAllWithCloud,
+        syncActiveNow: syncActiveNow,
+        getCloudStatus: getCloudStatus,
         onChange: onChange
     };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -1,38 +1,40 @@
 # Summary
 - What changed:
-  - Built a local multi-account Sign In & Account Switcher system in new shared module `arcade-accounts.js` (`window.CubeAccounts`), wired into both `games.html` (Nintendo Switch Cube Arcade) and `rocket-vault.html` (Secret Rocket Vault / Cube Ninja):
-    - **Make Account (`✨ Make Account` tab):** Type a new player name (up to 20 chars), pick an avatar (`😎`, `🦊`, `🚀`, `👑`, `🤖`, `🐉`, `🦄`, `⚡`), optionally carry over existing Guest progress when creating from Guest, and start with separate coins, XP, upgrades, cube skins, Nintendo Switch themes, all 12 Arcade high scores, and Secret Rocket Vault progress/bounties.
-    - **Sign In (`🔑 Sign In` tab):** Type any existing account name (case-insensitive) into the Sign In input box (`#account-signin-input` / `#vault-signin-input`) to switch players immediately on the same device, or tap a saved account card in the Saved Accounts list; includes one-click "Make `<name>`" shortcut if a typed account does not exist yet, plus `🚪 Sign Out (Play as Guest)` and delete account controls.
-    - **Safe Live Switching & Persistence:** Automatically snapshots all 19 per-player `localStorage` keys before switching and on coin/XP/upgrade/bounty updates and page exit (`pagehide`, `beforeunload`, `visibilitychange`), live-refreshes all 12 game high-score displays + shop/skins/themes without reloading, and guards all 5 game `keydown` listeners (`isTypingInForm`) so typing names never triggers game shortcuts.
-- How verified: Verified `node --check arcade-accounts.js`, CSS brace balance, JS `new Function`, and Python `html.parser` on `games.html` and `rocket-vault.html`. Executed end-to-end cross-page Node VM tests simulating Guest import -> creating `Cole` (`🦊`) -> purchasing upgrades & Switch theme -> creating fresh `Alex` (`🚀`) -> duplicate rejection -> unknown-name error -> case-insensitive typed sign-in (`"COLE"`) -> cross-page `rocket-vault.html` bounty isolation -> sign out to Guest -> delete account -> keyboard input guards. Checked live Speedcubing Canada BC rankings API across all 18 events (`0` errors): no changes (`bc-rankings.html` untouched).
-- What to review: `arcade-accounts.js` (`CubeAccounts`), `games.html` (`#btn-open-account`, `#account-modal`, `openAccountModal`, `submitAccountSignIn`, `submitAccountCreate`, `refreshArcadeForActiveAccount`, `isTypingInForm`), and `rocket-vault.html` (`#btn-vault-account`, `#vault-account-modal`, `openVaultAccountModal`, `submitVaultSignIn`, `submitVaultCreate`).
+  - Fixed Game Mode Sign In across devices and browsers by adding Firebase Firestore cloud sync (`arcade_accounts` collection on `cube4fun-eefe2`) to `arcade-accounts.js` (`window.CubeAccounts`), wired into `games.html` and `rocket-vault.html` alongside `db-config.js`:
+    - **Cloud + Local Sign In (`signInByNameAsync`) & Make Account (`createAccountAsync`):** Typing an account name (such as `"cole"`, case-insensitive) checks both local `localStorage` and Firebase Firestore, loads cloud progress on any new device/browser, prevents overwriting an existing cloud account when creating a duplicate (offering a one-click `🔑 Sign In` button), and automatically uploads any pre-existing local-only accounts to Firebase Firestore on page load (`syncAllWithCloud`).
+    - **Timestamp-Safe Sync & High-Score Persistence:** Stopped bumping `lastPlayedAt` on page load when nothing changed so stale devices cannot overwrite newer cloud progress; added `keepalive: true` cloud flushes on `pagehide`/`beforeunload`/`visibilitychange`, cross-tab `storage` sync, safe `localStorage` try/catch with in-memory fallback, and `CubeAccounts.saveActiveProgress()` calls on all 14 high-score saves in `games.html`.
+    - **Safari / iPad / Touch Input Fixes:** Added `input, textarea, select { user-select: text; -webkit-user-select: text; }` in `games.html` and `rocket-vault.html` (fixing WebKit blocking text input under `* { -webkit-user-select: none; }`), disabled mobile autocorrect (`autocorrect="off" autocapitalize="none" spellcheck="false" autocomplete="username"`), excluded `#account-modal`/`#upgrade-shop-modal` from `dblclick` and `touchend` `preventDefault()` handlers in `games.html`, and fixed `showArcadeToast` -> `showToast` on Freeze Page.
+- How verified: Verified `node --check arcade-accounts.js`, inline `<script>` `new Function`, and CSS brace balance on `games.html` and `rocket-vault.html`. Verified live in Chrome DevTools MCP across 4 isolated browser contexts (`device-a`, `device-b`, `device-c`, `device-d`): creating an account on Device A synced to Firestore (`cloudSynced: true`), signing into it case-insensitively on an empty Device B (`games.html`) and empty Device C (`rocket-vault.html`) loaded all coins/XP/runner best, duplicate cloud creation showed the one-click Sign In shortcut, and an old pre-cloud local account on Device D auto-migrated to Firestore and loaded on Device C (`777` coins). Cleaned up temporary Firestore test documents (`GET arcade_accounts` returned `200 {}`). Checked live Speedcubing Canada BC rankings API across all 18 events (`0` errors): no changes (`bc-rankings.html` untouched).
+- What to review: `arcade-accounts.js`, `games.html` (CSS input override, `#account-modal`, `submitAccountSignIn`, `submitAccountCreate`, high-score `saveActiveProgress` hooks, `dblclick`/`touchend` modal guards), and `rocket-vault.html`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add a Sign In Account system so multiple players can switch profiles on the same device with isolated coins, XP, upgrades, skins, themes, and high scores.
-2. Provide both a Make Account flow and a typed Sign In input box (plus saved account quick-switcher) across `games.html` and `rocket-vault.html`.
-3. Verify cross-page switching, progress isolation, keyboard guards, syntax, and BC rankings; update `PROGRESS.md`; commit and push to `origin/main`.
+1. Diagnose and fix why creating an account called `"cole"` in Game Mode could fail on Sign In (cross-device local-only storage, WebKit `user-select: none` on inputs, touch/autocorrect interference, and unsafe `localStorage` writes).
+2. Add automatic Firebase Firestore cloud sync and legacy local-account migration across `games.html` and `rocket-vault.html`.
+3. Verify end-to-end across isolated browser contexts, verify BC rankings, update `PROGRESS.md`, commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
-- [x] Pre-sync (`git pull origin main`), check live BC rankings API, and audit all 19 player `localStorage` keys across `games.html` and `rocket-vault.html`
-- [x] Create shared multi-account storage engine `arcade-accounts.js` with Guest backup, profile snapshots, case-insensitive Sign In, Make Account, Sign Out, and Delete
-- [x] Add Sign In / Make Account modal, header/strip account buttons, live 12-game refresh, and `keydown` form guards to `games.html`
-- [x] Add matching Sign In / Make Account modal and live sync hooks to `rocket-vault.html`
-- [x] Verify end-to-end cross-page multi-account switching, isolation, syntax, and HTML parsing
+- [x] Pre-sync (`git pull origin main`), read `PROGRESS.md`, check live Cole Hua BC rankings across all 18 events (`0` errors, no changes; `bc-rankings.html` untouched)
+- [x] Audit `arcade-accounts.js`, `games.html`, `rocket-vault.html`, and live Firebase Firestore (`cube4fun-eefe2`) permissions
+- [x] Upgrade `arcade-accounts.js` with Firebase Firestore REST cloud sync, safe `localStorage` fallback, timestamp-safe merge, legacy auto-upload, and cross-tab `storage` sync
+- [x] Upgrade `games.html` and `rocket-vault.html` with `db-config.js`, WebKit `user-select: text` input fix, `autocorrect="off"`, touch/dblclick modal guards, async cloud Sign In / Make Account UI, and 14 high-score save hooks
+- [x] Verify syntax, CSS balance, and live cross-device E2E sign-in + legacy migration in Chrome DevTools MCP, then clean up temporary Firestore test docs
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Kept Sign In frictionless with typed account names (case-insensitive, no password required) for quick same-device switching between family/friends.
-- Preserved any pre-existing Guest progress safely via `cube_arcade_guest_backup_v1` and offered an optional checkbox when creating an account from Guest so nobody loses existing coins or high scores.
+- Used Firebase Firestore REST API (`https://firestore.googleapis.com/v1/projects/cube4fun-eefe2/databases/(default)/documents/arcade_accounts/...`) directly from `arcade-accounts.js` using `db-config.js` so Game Mode stays fast (0 KB extra SDK) and supports `keepalive: true` saves on tab close.
+- Kept "Remove from this device" (`🗑️`) local-only so removing a profile from a shared device never deletes the player's cloud backup.
+- Did not pre-create a fake `"cole"` document in Firestore so Cole's real existing local `"cole"` profile auto-uploads without conflict the next time he opens Game Mode on the original device.
 
 Blockers (what I need to do): None.
 Found, not done:
-- Unrelated to this task: 14 sub-pages have leftover `<text y='.9em' font-size='90'>...</text></svg>">` markup trailing `<link rel="manifest" href="manifest.webmanifest">` from commit `4c1a4c0`. Left untouched to keep this change minimal and focused.
+- Unrelated to this task: 14 sub-pages have leftover `<text y='.9em' font-size='90'>...</text></svg>">` markup trailing `<link rel="manifest" href="manifest.webmanifest">` from commit `4c1a4c0`. Left untouched to keep this diff focused.
 
 Log (newest first, one line each):
+- 2026-11-28: BC rankings checked: no changes; fixed Game Mode Sign In by adding Firebase Firestore cloud sync (`arcade-accounts.js`) with legacy local-account auto-upload, fixing WebKit `-webkit-user-select: none` on inputs, disabling mobile autocorrect, guarding touch/dblclick inside modals, and syncing high scores across `games.html` and `rocket-vault.html`, verified cross-device and pushed to `origin/main`.
 - 2026-11-27: BC rankings checked: no changes; added multi-player Sign In & Make Account system (`arcade-accounts.js`) with typed account Sign In, avatar picker, saved-account switcher, and full 19-key progress isolation across `games.html` and `rocket-vault.html`, verified and pushed to `origin/main`.
 - 2026-11-27: BC rankings checked: no changes; raised all paid Power-Up Upgrades, Cube Skins, and Nintendo Switch Theme prices by ~3x in `games.html`, verified and pushed to `origin/main`.
 - 2026-11-27: BC rankings checked: no changes; added Cube Ninja Pause/Resume button (`#btn-pause-rush`) with frozen overlay/anti-cheat guard and made popping cubes slower (`LAUNCH_GRAVITY = 0.095`, `vy = -7.0..-8.8`) and fewer (`1–2`/wave, `125–174` frame interval, cap `4`) in `rocket-vault.html`, verified and pushed to `origin/main`.

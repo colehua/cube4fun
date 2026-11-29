@@ -20,6 +20,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="gangnam-music.js"></script>
+    <script src="db-config.js"></script>
     <script src="arcade-accounts.js"></script>
     <style>
         :root {
@@ -39,6 +40,16 @@
             -moz-user-select: none;
             -ms-user-select: none;
             -webkit-touch-callout: none;
+        }
+
+        input,
+        textarea,
+        select {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            -webkit-touch-callout: default;
         }
 
         html, body {
@@ -4285,7 +4296,7 @@
 
             <div class="account-status-banner">
                 <span>Currently Playing: <span id="account-current-label" class="acct-current-name">👤 Guest</span></span>
-                <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">0 saved accounts on this device</span>
+                <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Sync Ready • 0 saved accounts</span>
             </div>
 
             <div class="shop-tabs">
@@ -4296,10 +4307,10 @@
             <!-- TAB 1: SIGN IN BY TYPING ACCOUNT NAME + SAVED ACCOUNTS LIST -->
             <div id="account-panel-signin" style="display: flex; flex-direction: column; gap: 12px;">
                 <form id="account-signin-form" class="account-form-box" onsubmit="submitAccountSignIn(event)">
-                    <label for="account-signin-input" class="account-form-label">Type your account name to sign in:</label>
+                    <label for="account-signin-input" class="account-form-label">Type your account name to sign in (works on any device ☁️):</label>
                     <div class="account-input-row">
-                        <input id="account-signin-input" type="text" class="account-input" maxlength="20" placeholder="Type your account name (e.g. Cole)..." autocomplete="off">
-                        <button type="submit" class="account-submit-btn">🔑 Sign In</button>
+                        <input id="account-signin-input" name="arcade_signin_username" type="text" class="account-input" maxlength="20" placeholder="Type your account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required>
+                        <button id="account-signin-submit" type="submit" class="account-submit-btn">🔑 Sign In</button>
                     </div>
                     <div id="account-signin-msg" class="account-msg" role="status" aria-live="polite"></div>
                 </form>
@@ -4315,9 +4326,9 @@
             <!-- TAB 2: MAKE A NEW ACCOUNT -->
             <div id="account-panel-create" style="display: none; flex-direction: column; gap: 12px;">
                 <form id="account-create-form" class="account-form-box" onsubmit="submitAccountCreate(event)">
-                    <label for="account-create-input" class="account-form-label">Make a new account on this device:</label>
+                    <label for="account-create-input" class="account-form-label">Make a new cloud-synced account:</label>
                     <div class="account-input-row">
-                        <input id="account-create-input" type="text" class="account-input" maxlength="20" placeholder="Type a new player name..." autocomplete="off">
+                        <input id="account-create-input" name="arcade_create_username" type="text" class="account-input" maxlength="20" placeholder="Type a new player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
                     </div>
 
                     <div class="account-form-label" style="font-size: 0.88em;">Pick your avatar:</div>
@@ -4329,8 +4340,8 @@
                     </label>
 
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <span style="font-size: 0.8em; color: #94a3b8;">Each account saves its own coins, upgrades, skins &amp; high scores!</span>
-                        <button type="submit" class="account-submit-btn create">✨ Make Account</button>
+                        <span style="font-size: 0.8em; color: #94a3b8;">☁️ Syncs your coins, upgrades, skins &amp; high scores across all your devices!</span>
+                        <button id="account-create-submit" type="submit" class="account-submit-btn create">✨ Make Account</button>
                     </div>
                     <div id="account-create-msg" class="account-msg" role="status" aria-live="polite"></div>
                 </form>
@@ -5078,7 +5089,7 @@
             }
         }
 
-        function setAccountMsg(elId, text, type, quickCreateName) {
+        function setAccountMsg(elId, text, type, quickAction) {
             const el = document.getElementById(elId);
             if (!el) return;
             el.className = 'account-msg' + (type ? ' ' + type : '');
@@ -5087,19 +5098,32 @@
             const span = document.createElement('span');
             span.textContent = text;
             el.appendChild(span);
-            if (quickCreateName) {
+            if (quickAction && typeof quickAction === 'string') {
+                quickAction = { mode: 'create', name: quickAction };
+            }
+            if (quickAction && quickAction.name) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'account-mini-btn';
-                btn.textContent = `✨ Make "${quickCreateName}"`;
-                btn.addEventListener('click', () => {
-                    switchAccountTab('create');
-                    const createInput = document.getElementById('account-create-input');
-                    if (createInput) {
-                        createInput.value = quickCreateName;
-                        createInput.focus();
-                    }
-                });
+                if (quickAction.mode === 'signin') {
+                    btn.textContent = `🔑 Sign In as "${quickAction.name}"`;
+                    btn.addEventListener('click', () => {
+                        switchAccountTab('signin');
+                        const signInput = document.getElementById('account-signin-input');
+                        if (signInput) signInput.value = quickAction.name;
+                        submitAccountSignIn(null);
+                    });
+                } else {
+                    btn.textContent = `✨ Make "${quickAction.name}"`;
+                    btn.addEventListener('click', () => {
+                        switchAccountTab('create');
+                        const createInput = document.getElementById('account-create-input');
+                        if (createInput) {
+                            createInput.value = quickAction.name;
+                            createInput.focus();
+                        }
+                    });
+                }
                 el.appendChild(btn);
             }
         }
@@ -5130,17 +5154,22 @@
             if (!listEl || typeof CubeAccounts === 'undefined') return;
 
             const accounts = CubeAccounts.listAccounts();
+            const cloud = typeof CubeAccounts.getCloudStatus === 'function' ? CubeAccounts.getCloudStatus() : { enabled: false, state: 'idle' };
             if (countEl) {
-                countEl.textContent = accounts.length === 1
-                    ? '1 saved account on this device'
-                    : `${accounts.length} saved accounts on this device`;
+                const cloudLabel = !cloud.enabled
+                    ? 'Local device'
+                    : (cloud.state === 'offline' ? '⚠️ Offline (local saved)' : (cloud.state === 'syncing' ? '☁️ Syncing...' : '☁️ Cloud Sync On'));
+                const countLabel = accounts.length === 1
+                    ? '1 saved account'
+                    : `${accounts.length} saved accounts`;
+                countEl.textContent = `${cloudLabel} • ${countLabel}`;
             }
 
             listEl.replaceChildren();
             if (accounts.length === 0) {
                 const empty = document.createElement('div');
                 empty.style.cssText = 'padding: 14px; text-align: center; color: #94a3b8; font-size: 0.9em; background: rgba(15,23,42,0.7); border: 1.5px dashed #334155; border-radius: 12px;';
-                empty.textContent = 'No accounts yet! Click "✨ Make Account" above to create your first player account.';
+                empty.textContent = 'No accounts cached on this device yet! Type your existing cloud account name above to sign in, or click "✨ Make Account" to create a new one.';
                 listEl.appendChild(empty);
                 return;
             }
@@ -5159,7 +5188,7 @@
                 const textWrap = document.createElement('div');
                 const nameEl = document.createElement('div');
                 nameEl.className = 'account-card-name';
-                nameEl.textContent = acc.name;
+                nameEl.textContent = acc.cloudSynced ? `${acc.name} ☁️` : acc.name;
                 const metaEl = document.createElement('div');
                 metaEl.className = 'account-card-meta';
                 metaEl.textContent = `💰 ${acc.coins} Coins • ⭐ ${acc.xp} XP • 🏆 Runner ${acc.runnerBest}m`;
@@ -5189,7 +5218,8 @@
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
                 delBtn.className = 'account-mini-btn danger';
-                delBtn.title = `Delete account ${acc.name}`;
+                delBtn.title = `Remove ${acc.name} from this device`;
+                delBtn.setAttribute('aria-label', `Remove ${acc.name} from this device`);
                 delBtn.textContent = '🗑️';
                 delBtn.addEventListener('click', () => deleteSavedAccount(acc.name));
                 actions.appendChild(delBtn);
@@ -5218,13 +5248,19 @@
         function openAccountModal(defaultTab) {
             getAudioContext();
             if (typeof pauseAllActiveGames === 'function') pauseAllActiveGames(null);
-            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress({ immediate: true });
             playSfx('pause');
             const shopModal = document.getElementById('upgrade-shop-modal');
             if (shopModal) shopModal.classList.remove('open');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.add('open');
             switchAccountTab(defaultTab || 'signin');
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
+                CubeAccounts.syncActiveNow().then(() => {
+                    const m = document.getElementById('account-modal');
+                    if (m && m.classList.contains('open')) renderAccountModal();
+                }).catch(() => {});
+            }
         }
 
         function closeAccountModal() {
@@ -5233,13 +5269,18 @@
             if (modal) modal.classList.remove('open');
         }
 
-        function refreshArcadeForActiveAccount() {
-            // Stop active loops cleanly so outgoing player runs cannot carry into the new player's profile
-            if (typeof runnerActive !== 'undefined') { runnerActive = false; runnerPaused = false; }
-            if (typeof snakeActive !== 'undefined') { snakeActive = false; snakePaused = false; }
-            if (typeof breakerActive !== 'undefined') { breakerActive = false; breakerPaused = false; }
-            if (typeof spaceActive !== 'undefined') { spaceActive = false; spacePaused = false; }
-            if (typeof flappyActive !== 'undefined') { flappyActive = false; flappyPaused = false; }
+        function refreshArcadeForActiveAccount(options) {
+            const opts = options || {};
+            const shouldStopLoops = opts.stopLoops !== false;
+
+            if (shouldStopLoops) {
+                // Stop active loops cleanly so outgoing player runs cannot carry into the new player's profile
+                if (typeof runnerActive !== 'undefined') { runnerActive = false; runnerPaused = false; }
+                if (typeof snakeActive !== 'undefined') { snakeActive = false; snakePaused = false; }
+                if (typeof breakerActive !== 'undefined') { breakerActive = false; breakerPaused = false; }
+                if (typeof spaceActive !== 'undefined') { spaceActive = false; spacePaused = false; }
+                if (typeof flappyActive !== 'undefined') { flappyActive = false; flappyPaused = false; }
+            }
 
             // Reload every game's best score variable and HUD display from the newly active account
             if (typeof runnerBest !== 'undefined') {
@@ -5296,64 +5337,131 @@
             updateXPDisplays(getArcadeXP());
             applyActiveCustomizations();
             renderUpgradeShop();
-            if (typeof renderRunnerIdle === 'function') renderRunnerIdle();
+            if (shouldStopLoops && typeof renderRunnerIdle === 'function') renderRunnerIdle();
             updateAccountHeaderUI();
             renderAccountModal();
         }
 
-        function submitAccountSignIn(e) {
+        let accountAuthBusy = false;
+
+        async function submitAccountSignIn(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (typeof CubeAccounts === 'undefined') return;
+            if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
             const input = document.getElementById('account-signin-input');
+            const submitBtn = document.getElementById('account-signin-submit');
             const typed = input ? input.value : '';
-            const res = CubeAccounts.signInByName(typed);
-            if (!res.ok) {
+            if (!String(typed || '').trim()) {
                 playSfx('bonk');
-                setAccountMsg('account-signin-msg', res.error, 'error', res.notFound ? res.typedName : '');
+                setAccountMsg('account-signin-msg', 'Please type your account name to sign in!', 'error');
+                if (input) input.focus();
                 return;
             }
-            if (input) input.value = '';
-            refreshArcadeForActiveAccount();
-            playSfx('fanfare');
-            const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
-            showToast(`Signed in as ${label}!`, res.account ? res.account.avatar : '👤');
-            closeAccountModal();
+
+            accountAuthBusy = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+                submitBtn.textContent = '⏳ Signing In...';
+            }
+            setAccountMsg('account-signin-msg', '☁️ Checking cloud & device accounts...', '');
+
+            try {
+                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                    ? await CubeAccounts.signInByNameAsync(typed)
+                    : CubeAccounts.signInByName(typed);
+                if (!res.ok) {
+                    playSfx('bonk');
+                    setAccountMsg('account-signin-msg', res.error, 'error', res.notFound ? { mode: 'create', name: res.typedName } : null);
+                    return;
+                }
+                if (input) input.value = '';
+                refreshArcadeForActiveAccount();
+                playSfx('fanfare');
+                const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
+                const suffix = res.source === 'cloud' ? ' (☁️ Cloud synced!)' : (res.source === 'local-uploaded' ? ' (☁️ Backed up to cloud!)' : '');
+                showToast(`Signed in as ${label}${suffix}`, res.account ? res.account.avatar : '👤');
+                closeAccountModal();
+            } finally {
+                accountAuthBusy = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-busy');
+                    submitBtn.textContent = '🔑 Sign In';
+                }
+            }
         }
 
-        function submitAccountCreate(e) {
+        async function submitAccountCreate(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (typeof CubeAccounts === 'undefined') return;
+            if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
             const input = document.getElementById('account-create-input');
+            const submitBtn = document.getElementById('account-create-submit');
             const importChk = document.getElementById('account-import-guest');
             const typed = input ? input.value : '';
-            const res = CubeAccounts.createAccount(typed, selectedAccountAvatar, {
-                importGuest: !!(importChk && importChk.checked)
-            });
-            if (!res.ok) {
+            if (!String(typed || '').trim()) {
                 playSfx('bonk');
-                setAccountMsg('account-create-msg', res.error, 'error');
+                setAccountMsg('account-create-msg', 'Please type a name for your new account!', 'error');
+                if (input) input.focus();
                 return;
             }
-            if (input) input.value = '';
-            if (importChk) importChk.checked = false;
-            refreshArcadeForActiveAccount();
-            playSfx('fanfare');
-            if (typeof triggerConfetti === 'function') triggerConfetti(24);
-            showToast(`Account created! Signed in as ${res.account.avatar} ${res.account.name}!`, '✨');
-            closeAccountModal();
+
+            accountAuthBusy = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+                submitBtn.textContent = '⏳ Creating...';
+            }
+            setAccountMsg('account-create-msg', '☁️ Saving your new account to the cloud...', '');
+
+            try {
+                const createOpts = { importGuest: !!(importChk && importChk.checked) };
+                const res = (typeof CubeAccounts.createAccountAsync === 'function')
+                    ? await CubeAccounts.createAccountAsync(typed, selectedAccountAvatar, createOpts)
+                    : CubeAccounts.createAccount(typed, selectedAccountAvatar, createOpts);
+                if (!res.ok) {
+                    playSfx('bonk');
+                    const action = (res.duplicate && res.existingName) ? { mode: 'signin', name: res.existingName } : null;
+                    setAccountMsg('account-create-msg', res.error, 'error', action);
+                    return;
+                }
+                if (input) input.value = '';
+                if (importChk) importChk.checked = false;
+                refreshArcadeForActiveAccount();
+                playSfx('fanfare');
+                if (typeof triggerConfetti === 'function') triggerConfetti(24);
+                const cloudNote = res.cloudSynced ? ' ☁️ Synced to cloud!' : ' (Saved on this device)';
+                showToast(`Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`, '✨');
+                closeAccountModal();
+            } finally {
+                accountAuthBusy = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-busy');
+                    submitBtn.textContent = '✨ Make Account';
+                }
+            }
         }
 
-        function signInSavedAccount(name) {
-            if (typeof CubeAccounts === 'undefined') return;
-            const res = CubeAccounts.signInByName(name);
-            if (!res.ok) {
-                setAccountMsg('account-signin-msg', res.error, 'error');
-                return;
+        async function signInSavedAccount(name) {
+            if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
+            accountAuthBusy = true;
+            setAccountMsg('account-signin-msg', `☁️ Syncing "${name}"...`, '');
+            try {
+                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                    ? await CubeAccounts.signInByNameAsync(name)
+                    : CubeAccounts.signInByName(name);
+                if (!res.ok) {
+                    setAccountMsg('account-signin-msg', res.error, 'error');
+                    return;
+                }
+                refreshArcadeForActiveAccount();
+                playSfx('fanfare');
+                const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';
+                showToast(`Switched to ${res.account.avatar} ${res.account.name}${suffix}!`, res.account.avatar);
+                closeAccountModal();
+            } finally {
+                accountAuthBusy = false;
             }
-            refreshArcadeForActiveAccount();
-            playSfx('fanfare');
-            showToast(`Switched to ${res.account.avatar} ${res.account.name}!`, res.account.avatar);
-            closeAccountModal();
         }
 
         function signOutAccount() {
@@ -5368,15 +5476,23 @@
         function deleteSavedAccount(name) {
             if (typeof CubeAccounts === 'undefined') return;
             const confirmed = (typeof confirm === 'function')
-                ? confirm(`Delete account "${name}" and its saved coins/scores on this device?`)
+                ? confirm(`Remove "${name}" from this device? (Your cloud backup stays safe so you can sign in again anytime!)`)
                 : true;
             if (!confirmed) return;
             const res = CubeAccounts.deleteAccount(name);
             if (res.ok) {
                 if (res.wasActive) refreshArcadeForActiveAccount();
                 else renderAccountModal();
-                showToast(`Removed account "${res.removedName}".`, '🗑️');
+                showToast(`Removed "${res.removedName}" from this device.`, '🗑️');
             }
+        }
+
+        if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.onChange === 'function') {
+            CubeAccounts.onChange((acc, reason) => {
+                if (reason === 'cloud-sync' || reason === 'storage-sync') {
+                    refreshArcadeForActiveAccount({ stopLoops: false });
+                }
+            });
         }
 
         function renderUpgradeShop() {
@@ -7786,6 +7902,7 @@
             if (runnerDistance > runnerBest) {
                 runnerBest = runnerDistance;
                 localStorage.setItem('cube_runner_best', runnerBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 document.getElementById('runner-best').textContent = runnerBest;
                 if (typeof triggerConfetti === 'function') triggerConfetti(28);
             }
@@ -8171,6 +8288,7 @@
                 if (len > snakeBest) {
                     snakeBest = len;
                     localStorage.setItem('cube_snake_best', snakeBest);
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                     document.getElementById('snake-best').textContent = snakeBest;
                 }
             } else {
@@ -8457,6 +8575,7 @@
                             if (breakerScore > breakerBest) {
                                 breakerBest = breakerScore;
                                 localStorage.setItem('cube_breaker_best', breakerBest);
+                                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                                 document.getElementById('breaker-best').textContent = breakerBest;
                             }
                             playSfx('brick');
@@ -8833,6 +8952,7 @@
                         if (spaceScore > spaceBest) {
                             spaceBest = spaceScore;
                             localStorage.setItem('cube_space_best', spaceBest);
+                            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                             document.getElementById('space-best').textContent = spaceBest;
                         }
                         rogueCubies.splice(i, 1);
@@ -9100,6 +9220,7 @@
                 if (score2048 > best2048) {
                     best2048 = score2048;
                     localStorage.setItem('cube_2048_best', best2048);
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                     document.getElementById('2048-best').textContent = best2048;
                 }
                 spawn2048Tile();
@@ -9177,6 +9298,7 @@
             if (round > simonBest) {
                 simonBest = round;
                 localStorage.setItem('cube_simon_best', simonBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 document.getElementById('simon-best').textContent = simonBest;
             }
 
@@ -9433,6 +9555,7 @@
             if (finalTps > reflexBest) {
                 reflexBest = finalTps;
                 localStorage.setItem('cube_reflex_best', reflexBest.toFixed(2));
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 const bestEl = document.getElementById('reflex-best');
                 if (bestEl) bestEl.textContent = reflexBest.toFixed(2);
                 isNewBest = true;
@@ -9601,6 +9724,7 @@
                 if (blitzScore > blitzBest) {
                     blitzBest = blitzScore;
                     localStorage.setItem('cube_blitz_best', blitzBest);
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                     document.getElementById('blitz-best').textContent = blitzBest;
                 }
                 setTimeout(nextBlitzQuestion, 200);
@@ -9779,6 +9903,7 @@
                     if (10 > stackerBest) {
                         stackerBest = 10;
                         localStorage.setItem('cube_stacker_best', '10');
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                         document.getElementById('stacker-best').textContent = '10';
                     }
                     drawStacker();
@@ -9789,6 +9914,7 @@
                 if (stackerFloor > stackerBest) {
                     stackerBest = stackerFloor;
                     localStorage.setItem('cube_stacker_best', stackerBest);
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                     document.getElementById('stacker-best').textContent = stackerBest;
                 }
 
@@ -10068,6 +10194,7 @@
             if (whackScore > whackBest) {
                 whackBest = whackScore;
                 localStorage.setItem('cube_whack_best', whackBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 document.getElementById('whack-best').textContent = whackBest;
             }
 
@@ -10274,6 +10401,7 @@
                     if (flappyScore > flappyBest) {
                         flappyBest = flappyScore;
                         localStorage.setItem('cube_flappy_best', flappyBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                         document.getElementById('flappy-best').textContent = flappyBest;
                     }
                 }
@@ -10461,6 +10589,7 @@
             if (flappyScore > flappyBest) {
                 flappyBest = flappyScore;
                 localStorage.setItem('cube_flappy_best', flappyBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 document.getElementById('flappy-best').textContent = flappyBest;
                 if (typeof triggerConfetti === 'function') triggerConfetti(28);
             }
@@ -10828,6 +10957,7 @@
             if (pairsBest === '--' || pairsMoves < parseInt(pairsBest.split('(')[1])) {
                 pairsBest = recordStr;
                 localStorage.setItem('cube_pairs_best', pairsBest);
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 document.getElementById('pairs-best').textContent = pairsBest;
             }
         }
@@ -11010,10 +11140,12 @@
         // ==========================================
         // Stops elements from turning bigger when double-clicking or double-tapping
         window.addEventListener('dblclick', (e) => {
+            if (e.target && e.target.closest && e.target.closest('input, textarea, select, #account-modal, #upgrade-shop-modal')) return;
             e.preventDefault();
         }, { passive: false });
 
         document.addEventListener('dblclick', (e) => {
+            if (e.target && e.target.closest && e.target.closest('input, textarea, select, #account-modal, #upgrade-shop-modal')) return;
             e.preventDefault();
         }, { passive: false });
 
@@ -11021,7 +11153,7 @@
         let lastTouchEndTime = 0;
         document.addEventListener('touchend', (e) => {
             const target = e.target;
-            if (target && target.closest && target.closest('input, textarea, select, label')) return;
+            if (target && target.closest && target.closest('input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
             const now = Date.now();
             if (now - lastTouchEndTime <= 300) {
                 e.preventDefault();
@@ -11083,8 +11215,8 @@
                     btn.textContent = '❄️ Frozen (Unfreeze)';
                 }
                 if (typeof playSfx === 'function') playSfx('slice');
-                if (typeof showArcadeToast === 'function') {
-                    showArcadeToast('❄️ Nintendo Switch page frozen in place!');
+                if (typeof showToast === 'function') {
+                    showToast('Nintendo Switch page frozen in place!', '❄️');
                 }
             } else {
                 document.documentElement.classList.remove('switch-page-frozen');
@@ -11098,8 +11230,8 @@
                     btn.textContent = '❄️ Freeze Page';
                 }
                 if (typeof playSfx === 'function') playSfx('jump');
-                if (typeof showArcadeToast === 'function') {
-                    showArcadeToast('🔓 Page unfrozen! Scrolling unlocked.');
+                if (typeof showToast === 'function') {
+                    showToast('Page unfrozen! Scrolling unlocked.', '🔓');
                 }
             }
         }

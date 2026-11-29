@@ -11,6 +11,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <script src="db-config.js"></script>
     <script src="arcade-accounts.js"></script>
     <style>
         :root {
@@ -27,6 +28,16 @@
 
         * {
             box-sizing: border-box;
+        }
+
+        input,
+        textarea,
+        select {
+            user-select: text;
+            -webkit-user-select: text;
+            -moz-user-select: text;
+            -ms-user-select: text;
+            -webkit-touch-callout: default;
         }
 
         html, body {
@@ -793,7 +804,7 @@
             </div>
             <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; font-family:'DynaPuff',cursive; font-size:0.9rem;">
                 <span>Currently Playing: <strong id="vault-acct-current" style="color:#4ade80;">👤 Guest</strong></span>
-                <span id="vault-acct-count" style="color:#94a3b8;">0 saved accounts</span>
+                <span id="vault-acct-count" style="color:#94a3b8;">☁️ Cloud Sync Ready • 0 saved accounts</span>
             </div>
             <div class="vault-acct-tabs">
                 <button id="vault-tab-signin" type="button" class="vault-acct-tab active" onclick="switchVaultAccountTab('signin')">🔑 Sign In</button>
@@ -801,10 +812,10 @@
             </div>
             <div id="vault-panel-signin" style="display:flex; flex-direction:column; gap:10px;">
                 <form class="vault-acct-box" onsubmit="submitVaultSignIn(event)">
-                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Type your account name to sign in:</label>
+                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Type your account name to sign in (works on any device ☁️):</label>
                     <div class="vault-acct-row">
-                        <input id="vault-signin-input" type="text" class="vault-acct-input" maxlength="20" placeholder="Type your account name..." autocomplete="off">
-                        <button type="submit" class="vault-btn">🔑 Sign In</button>
+                        <input id="vault-signin-input" name="vault_signin_username" type="text" class="vault-acct-input" maxlength="20" placeholder="Type your account name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required>
+                        <button id="vault-signin-submit" type="submit" class="vault-btn">🔑 Sign In</button>
                     </div>
                     <div id="vault-signin-msg" class="vault-acct-msg" role="status" aria-live="polite"></div>
                 </form>
@@ -816,8 +827,8 @@
             </div>
             <div id="vault-panel-create" style="display:none; flex-direction:column; gap:10px;">
                 <form class="vault-acct-box" onsubmit="submitVaultCreate(event)">
-                    <label for="vault-create-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Make a new account:</label>
-                    <input id="vault-create-input" type="text" class="vault-acct-input" maxlength="20" placeholder="Choose a player name..." autocomplete="off">
+                    <label for="vault-create-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Make a new cloud-synced account:</label>
+                    <input id="vault-create-input" name="vault_create_username" type="text" class="vault-acct-input" maxlength="20" placeholder="Choose a player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
                     <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#cbd5e1;">Pick your avatar:</div>
                     <div id="vault-avatar-picker" class="vault-avatar-row"></div>
                     <label id="vault-import-guest-row" style="display:flex; align-items:center; gap:8px; font-size:0.86rem; color:#cbd5e1; cursor:pointer;">
@@ -825,7 +836,7 @@
                         <span>Keep my current Guest coins &amp; scores on this account</span>
                     </label>
                     <div style="display:flex; justify-content:flex-end;">
-                        <button type="submit" class="vault-btn gold">✨ Make Account</button>
+                        <button id="vault-create-submit" type="submit" class="vault-btn gold">✨ Make Account</button>
                     </div>
                     <div id="vault-create-msg" class="vault-acct-msg" role="status" aria-live="polite"></div>
                 </form>
@@ -1399,7 +1410,7 @@
             }
         }
 
-        function setVaultAcctMsg(elId, text, type, quickCreateName) {
+        function setVaultAcctMsg(elId, text, type, quickAction) {
             const el = document.getElementById(elId);
             if (!el) return;
             el.className = 'vault-acct-msg' + (type ? ' ' + type : '');
@@ -1408,16 +1419,29 @@
             const span = document.createElement('span');
             span.textContent = text;
             el.appendChild(span);
-            if (quickCreateName) {
+            if (quickAction && typeof quickAction === 'string') {
+                quickAction = { mode: 'create', name: quickAction };
+            }
+            if (quickAction && quickAction.name) {
                 const btn = document.createElement('button');
                 btn.type = 'button';
                 btn.className = 'cmd-chip';
-                btn.textContent = `✨ Make "${quickCreateName}"`;
-                btn.addEventListener('click', () => {
-                    switchVaultAccountTab('create');
-                    const inp = document.getElementById('vault-create-input');
-                    if (inp) { inp.value = quickCreateName; inp.focus(); }
-                });
+                if (quickAction.mode === 'signin') {
+                    btn.textContent = `🔑 Sign In as "${quickAction.name}"`;
+                    btn.addEventListener('click', () => {
+                        switchVaultAccountTab('signin');
+                        const inp = document.getElementById('vault-signin-input');
+                        if (inp) inp.value = quickAction.name;
+                        submitVaultSignIn(null);
+                    });
+                } else {
+                    btn.textContent = `✨ Make "${quickAction.name}"`;
+                    btn.addEventListener('click', () => {
+                        switchVaultAccountTab('create');
+                        const inp = document.getElementById('vault-create-input');
+                        if (inp) { inp.value = quickAction.name; inp.focus(); }
+                    });
+                }
                 el.appendChild(btn);
             }
         }
@@ -1431,6 +1455,7 @@
                 btn.type = 'button';
                 btn.className = 'vault-avatar-btn' + (emoji === vaultSelectedAvatar ? ' selected' : '');
                 btn.textContent = emoji;
+                btn.setAttribute('aria-label', `Select avatar ${emoji}`);
                 btn.addEventListener('click', () => {
                     vaultSelectedAvatar = emoji;
                     renderVaultAvatarPicker();
@@ -1446,12 +1471,18 @@
             const countEl = document.getElementById('vault-acct-count');
             if (!listEl || typeof CubeAccounts === 'undefined') return;
             const accounts = CubeAccounts.listAccounts();
-            if (countEl) countEl.textContent = `${accounts.length} saved account${accounts.length === 1 ? '' : 's'}`;
+            const cloud = typeof CubeAccounts.getCloudStatus === 'function' ? CubeAccounts.getCloudStatus() : { enabled: false, state: 'idle' };
+            if (countEl) {
+                const cloudLabel = !cloud.enabled
+                    ? 'Local device'
+                    : (cloud.state === 'offline' ? '⚠️ Offline' : (cloud.state === 'syncing' ? '☁️ Syncing...' : '☁️ Cloud Sync On'));
+                countEl.textContent = `${cloudLabel} • ${accounts.length} saved account${accounts.length === 1 ? '' : 's'}`;
+            }
             listEl.replaceChildren();
             if (accounts.length === 0) {
                 const empty = document.createElement('div');
                 empty.style.cssText = 'padding:12px; text-align:center; color:#94a3b8; font-size:0.86rem; border:1.5px dashed #334155; border-radius:10px;';
-                empty.textContent = 'No accounts yet! Click "✨ Make Account" above to create one.';
+                empty.textContent = 'No accounts cached on this device yet! Type your cloud account name above to sign in, or click "✨ Make Account".';
                 listEl.appendChild(empty);
                 return;
             }
@@ -1466,7 +1497,7 @@
                 const meta = document.createElement('div');
                 const nm = document.createElement('div');
                 nm.style.cssText = "font-family:'DynaPuff',cursive; font-size:0.95rem;";
-                nm.textContent = acc.name;
+                nm.textContent = acc.cloudSynced ? `${acc.name} ☁️` : acc.name;
                 const sub = document.createElement('div');
                 sub.style.cssText = 'font-size:0.78rem; color:#94a3b8;';
                 sub.textContent = `💰 ${acc.coins} Coins • ⚔️ Cube Ninja ${acc.vaultBest}`;
@@ -1512,10 +1543,16 @@
 
         function openVaultAccountModal(defaultTab) {
             if (ninjaActive && !ninjaPaused) togglePauseCubeNinja();
-            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress({ immediate: true });
             const modal = document.getElementById('vault-account-modal');
             if (modal) modal.classList.add('open');
             switchVaultAccountTab(defaultTab || 'signin');
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
+                CubeAccounts.syncActiveNow().then(() => {
+                    const m = document.getElementById('vault-account-modal');
+                    if (m && m.classList.contains('open')) renderVaultAccountModal();
+                }).catch(() => {});
+            }
         }
 
         function closeVaultAccountModal() {
@@ -1523,66 +1560,137 @@
             if (modal) modal.classList.remove('open');
         }
 
-        function refreshVaultForActiveAccount() {
-            ninjaActive = false;
-            ninjaPaused = false;
-            launchedItems = [];
-            slicedHalves = [];
-            bladePoints = [];
-            syncPauseButtonUI();
+        function refreshVaultForActiveAccount(options) {
+            const opts = options || {};
+            if (opts.stopLoops !== false) {
+                ninjaActive = false;
+                ninjaPaused = false;
+                launchedItems = [];
+                slicedHalves = [];
+                bladePoints = [];
+                syncPauseButtonUI();
+            }
             updateNinjaHUD();
             syncWalletUI();
             updateVaultAccountUI();
             renderVaultAccountModal();
         }
 
-        function submitVaultSignIn(e) {
+        let vaultAuthBusy = false;
+
+        async function submitVaultSignIn(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (typeof CubeAccounts === 'undefined') return;
+            if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
             const inp = document.getElementById('vault-signin-input');
-            const res = CubeAccounts.signInByName(inp ? inp.value : '');
-            if (!res.ok) {
+            const submitBtn = document.getElementById('vault-signin-submit');
+            const typed = inp ? inp.value : '';
+            if (!String(typed || '').trim()) {
                 playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
-                setVaultAcctMsg('vault-signin-msg', res.error, 'error', res.notFound ? res.typedName : '');
+                setVaultAcctMsg('vault-signin-msg', 'Please type your account name to sign in!', 'error');
+                if (inp) inp.focus();
                 return;
             }
-            if (inp) inp.value = '';
-            refreshVaultForActiveAccount();
-            playSpaceTone(440, 880, 0.2, 'sine', 0.16);
-            const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
-            showVaultToast(`Signed in as ${label}!`);
-            closeVaultAccountModal();
+            vaultAuthBusy = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+                submitBtn.textContent = '⏳ Signing In...';
+            }
+            setVaultAcctMsg('vault-signin-msg', '☁️ Checking cloud & device accounts...', '');
+            try {
+                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                    ? await CubeAccounts.signInByNameAsync(typed)
+                    : CubeAccounts.signInByName(typed);
+                if (!res.ok) {
+                    playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
+                    setVaultAcctMsg('vault-signin-msg', res.error, 'error', res.notFound ? { mode: 'create', name: res.typedName } : null);
+                    return;
+                }
+                if (inp) inp.value = '';
+                refreshVaultForActiveAccount();
+                playSpaceTone(440, 880, 0.2, 'sine', 0.16);
+                const label = res.account ? `${res.account.avatar} ${res.account.name}` : '👤 Guest';
+                const suffix = res.source === 'cloud' ? ' (☁️ Cloud synced!)' : (res.source === 'local-uploaded' ? ' (☁️ Backed up to cloud!)' : '');
+                showVaultToast(`Signed in as ${label}${suffix}`);
+                closeVaultAccountModal();
+            } finally {
+                vaultAuthBusy = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-busy');
+                    submitBtn.textContent = '🔑 Sign In';
+                }
+            }
         }
 
-        function submitVaultCreate(e) {
+        async function submitVaultCreate(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (typeof CubeAccounts === 'undefined') return;
+            if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
             const inp = document.getElementById('vault-create-input');
+            const submitBtn = document.getElementById('vault-create-submit');
             const chk = document.getElementById('vault-import-guest');
-            const res = CubeAccounts.createAccount(inp ? inp.value : '', vaultSelectedAvatar, {
-                importGuest: !!(chk && chk.checked)
-            });
-            if (!res.ok) {
+            const typed = inp ? inp.value : '';
+            if (!String(typed || '').trim()) {
                 playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
-                setVaultAcctMsg('vault-create-msg', res.error, 'error');
+                setVaultAcctMsg('vault-create-msg', 'Please type a name for your new account!', 'error');
+                if (inp) inp.focus();
                 return;
             }
-            if (inp) inp.value = '';
-            if (chk) chk.checked = false;
-            refreshVaultForActiveAccount();
-            playSpaceTone(520, 1040, 0.24, 'sine', 0.18);
-            showVaultToast(`✨ Account created! Signed in as ${res.account.avatar} ${res.account.name}!`);
-            closeVaultAccountModal();
+            vaultAuthBusy = true;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+                submitBtn.textContent = '⏳ Creating...';
+            }
+            setVaultAcctMsg('vault-create-msg', '☁️ Saving your new account to the cloud...', '');
+            try {
+                const createOpts = { importGuest: !!(chk && chk.checked) };
+                const res = (typeof CubeAccounts.createAccountAsync === 'function')
+                    ? await CubeAccounts.createAccountAsync(typed, vaultSelectedAvatar, createOpts)
+                    : CubeAccounts.createAccount(typed, vaultSelectedAvatar, createOpts);
+                if (!res.ok) {
+                    playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
+                    const action = (res.duplicate && res.existingName) ? { mode: 'signin', name: res.existingName } : null;
+                    setVaultAcctMsg('vault-create-msg', res.error, 'error', action);
+                    return;
+                }
+                if (inp) inp.value = '';
+                if (chk) chk.checked = false;
+                refreshVaultForActiveAccount();
+                playSpaceTone(520, 1040, 0.24, 'sine', 0.18);
+                const cloudNote = res.cloudSynced ? ' ☁️ Synced to cloud!' : '';
+                showVaultToast(`✨ Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`);
+                closeVaultAccountModal();
+            } finally {
+                vaultAuthBusy = false;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-busy');
+                    submitBtn.textContent = '✨ Make Account';
+                }
+            }
         }
 
-        function signInVaultSavedAccount(name) {
-            if (typeof CubeAccounts === 'undefined') return;
-            const res = CubeAccounts.signInByName(name);
-            if (!res.ok) return;
-            refreshVaultForActiveAccount();
-            playSpaceTone(440, 880, 0.2, 'sine', 0.16);
-            showVaultToast(`Switched to ${res.account.avatar} ${res.account.name}!`);
-            closeVaultAccountModal();
+        async function signInVaultSavedAccount(name) {
+            if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
+            vaultAuthBusy = true;
+            setVaultAcctMsg('vault-signin-msg', `☁️ Syncing "${name}"...`, '');
+            try {
+                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                    ? await CubeAccounts.signInByNameAsync(name)
+                    : CubeAccounts.signInByName(name);
+                if (!res.ok) {
+                    setVaultAcctMsg('vault-signin-msg', res.error, 'error');
+                    return;
+                }
+                refreshVaultForActiveAccount();
+                playSpaceTone(440, 880, 0.2, 'sine', 0.16);
+                const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';
+                showVaultToast(`Switched to ${res.account.avatar} ${res.account.name}${suffix}!`);
+                closeVaultAccountModal();
+            } finally {
+                vaultAuthBusy = false;
+            }
         }
 
         function signOutVaultAccount() {
@@ -1591,6 +1699,14 @@
             refreshVaultForActiveAccount();
             showVaultToast('Signed out — now playing as Guest!');
             closeVaultAccountModal();
+        }
+
+        if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.onChange === 'function') {
+            CubeAccounts.onChange((acc, reason) => {
+                if (reason === 'cloud-sync' || reason === 'storage-sync') {
+                    refreshVaultForActiveAccount({ stopLoops: false });
+                }
+            });
         }
 
         // Spawn idle demo Hyper-Cube before game starts so arena looks alive immediately
