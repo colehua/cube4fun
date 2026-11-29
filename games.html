@@ -5864,7 +5864,7 @@
                     </div>
                 </div>
                 <div id="bubble-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #38bdf8; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Aim with your finger/mouse &amp; release to launch Rubik's Bubbles! Bounce off walls, match 3+, &amp; drop big avalanches (+5 💰)!
+                    🖐️ Aim &amp; release to launch Rubik's Bubbles! Don't like your ball? Tap <strong>🔄 Switch</strong> anytime!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -5878,7 +5878,7 @@
                                 <button id="btn-bubble-start" type="button" class="switch-bezel-start-btn" onclick="startBubbleGame()" title="Start / Restart Bubble Pop">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
-                                <button type="button" class="deck-action-btn" onclick="swapBubbleColors()" title="Swap Next Bubble (S / ⬇️)">🔄 Swap</button>
+                                <button id="btn-bubble-switch" type="button" class="deck-action-btn" onclick="swapBubbleColors()" title="Switch the ball you shoot (S / C / ⬇️ / Right-Click)">🔄 Switch <span id="bubble-switch-dot" aria-hidden="true" style="display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid #ffffff;vertical-align:middle;margin-left:3px;background:#3b82f6;"></span></button>
                             </div>
                             <div class="switch-bezel-right">
                                 <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
@@ -5888,11 +5888,11 @@
                                 </button>
                             </div>
                         </div>
-                        <canvas id="canvas-bubble" class="arcade-canvas" width="640" height="440" title="Point or drag to aim the laser line, then release/tap to fire!"></canvas>
+                        <canvas id="canvas-bubble" class="arcade-canvas" width="640" height="440" title="Point or drag to aim the laser line, then release/tap to fire! Tap 🔄 SWITCH to change your ball!"></canvas>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Drag to aim the glowing bounce laser &amp; release to fire! Tap <strong>🔄 Swap</strong> to switch bubble color! 🌟 Rainbow Bubbles pop ANY color!
+                    🖐️ <strong>Hand Controls</strong>: Drag to aim the glowing bounce laser &amp; release to fire! Tap <strong>🔄 Switch</strong> (on the bar or right next to the cannon) if you don't like your ball! 🌟 Rainbow Bubbles pop ANY color!
                 </div>
             </div>
 
@@ -16324,7 +16324,7 @@
             if (activePanel.id === 'panel-bubble') {
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); nudgeBubbleAim(-0.10); return; }
                 if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); nudgeBubbleAim(0.10); return; }
-                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); swapBubbleColors(); return; }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S' || e.key === 'c' || e.key === 'C') { e.preventDefault(); swapBubbleColors(); return; }
                 if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
                     e.preventDefault();
                     if (!bubbleActive) startBubbleGame();
@@ -18278,6 +18278,9 @@
         let bubbleFalling = [];
         let bubblePopups = [];
         let bubbleFrame = 0;
+        let bubbleSwitchCountThisShot = 0;
+        let bubbleSwitchPulse = 0;
+        const BUB_SWITCH_BTN = { x: 374, y: 384, w: 112, h: 38 };
 
         if (document.getElementById('bubble-best')) document.getElementById('bubble-best').textContent = bubbleBest;
 
@@ -18286,18 +18289,40 @@
             return { x: 46 + c * (BUB_R * 2) + offset, y: 28 + r * BUB_ROW_H };
         }
 
-        function pickBubbleColor() {
-            if (Math.random() < 0.14) return 5; // Wild Rainbow Bubble!
-            return Math.floor(Math.random() * BUB_COLORS.length);
+        function getBoardBubbleColors() {
+            const present = new Set();
+            for (let r = 0; r < bubbleGrid.length; r++) {
+                const row = bubbleGrid[r];
+                if (!row) continue;
+                for (let c = 0; c < row.length; c++) {
+                    if (row[c] >= 0 && row[c] < BUB_COLORS.length) present.add(row[c]);
+                }
+            }
+            if (present.size === 0) return [0, 1, 2, 3, 4];
+            return Array.from(present).sort((a, b) => a - b);
+        }
+
+        function pickBubbleColor(avoidColor = -1) {
+            if (avoidColor !== 5 && Math.random() < 0.14) return 5; // Wild Rainbow Bubble!
+            const pool = getBoardBubbleColors();
+            const filtered = pool.length > 1 ? pool.filter(c => c !== avoidColor) : pool;
+            const src = filtered.length > 0 ? filtered : pool;
+            return src[Math.floor(Math.random() * src.length)];
         }
 
         function updateBubbleHud() {
             const s = document.getElementById('bubble-score');
             const p = document.getElementById('bubble-popped');
             const b = document.getElementById('bubble-best');
+            const dot = document.getElementById('bubble-switch-dot');
             if (s) s.textContent = bubbleScore;
             if (p) p.textContent = bubblePopped;
             if (b) b.textContent = bubbleBest;
+            if (dot) {
+                dot.style.background = (bubbleNextColor === 5)
+                    ? 'conic-gradient(#ef4444, #fde047, #22c55e, #3b82f6, #ec4899, #ef4444)'
+                    : (BUB_COLORS[bubbleNextColor] || '#38bdf8');
+            }
         }
 
         function nudgeBubbleAim(dAng) {
@@ -18306,11 +18331,40 @@
         }
 
         function swapBubbleColors() {
-            if (!bubbleActive || bubblePaused) return;
-            const tmp = bubbleCurColor;
-            bubbleCurColor = bubbleNextColor;
-            bubbleNextColor = tmp;
+            if (bubblePaused) return;
+            if (bubbleSwitchCountThisShot === 0 && bubbleNextColor !== bubbleCurColor) {
+                // First click swaps directly into the visible NEXT ball
+                const tmp = bubbleCurColor;
+                bubbleCurColor = bubbleNextColor;
+                bubbleNextColor = tmp;
+            } else {
+                // Repeated clicks (or if NEXT matched current) cycle cleanly through every distinct color on the board so you NEVER get stuck with a ball you dislike!
+                const boardColors = getBoardBubbleColors();
+                const cycleList = boardColors.slice();
+                if ((bubbleCurColor === 5 || bubbleNextColor === 5) && !cycleList.includes(5)) {
+                    cycleList.push(5);
+                }
+                if (cycleList.length > 1) {
+                    const idx = cycleList.indexOf(bubbleCurColor);
+                    const nextIdx = (idx >= 0) ? (idx + 1) % cycleList.length : 0;
+                    const chosen = cycleList[nextIdx];
+                    if (bubbleCurColor === 5 && bubbleNextColor !== 5) {
+                        // Preserve Wild Rainbow safely in the NEXT slot when cycling away from it
+                        bubbleNextColor = 5;
+                    }
+                    bubbleCurColor = chosen;
+                    if (bubbleNextColor === bubbleCurColor) {
+                        bubbleNextColor = cycleList[(nextIdx + 1) % cycleList.length];
+                    }
+                }
+            }
+            bubbleSwitchCountThisShot++;
+            bubbleSwitchPulse = 14;
+            updateBubbleHud();
             playSfx('slice');
+            if (!bubbleActive) {
+                drawBubbleScene('🫧 CUBE BUBBLE POP', '🖐️ Drag to aim & release to POP 3+ bubbles! Tap 🔄 Switch anytime!');
+            }
         }
 
         function fireBubbleShot() {
@@ -18324,7 +18378,9 @@
                 color: bubbleCurColor
             };
             bubbleCurColor = bubbleNextColor;
-            bubbleNextColor = pickBubbleColor();
+            bubbleNextColor = pickBubbleColor(bubbleCurColor);
+            bubbleSwitchCountThisShot = 0;
+            updateBubbleHud();
             playSfx('laser');
         }
 
@@ -18566,20 +18622,53 @@
                 drawMiniBubble(bubbleCtx, fb.x, fb.y, fb.color, BUB_R * 0.78);
             }
 
-            // Shooter cannon base + Current & Next bubbles
+            // Shooter cannon base + Current & Next bubbles + Clickable In-Canvas 🔄 SWITCH Button!
             bubbleCtx.fillStyle = '#1e293b';
-            bubbleCtx.strokeStyle = '#38bdf8';
-            bubbleCtx.lineWidth = 3;
+            bubbleCtx.strokeStyle = bubbleSwitchPulse > 0 ? '#fde047' : '#38bdf8';
+            bubbleCtx.lineWidth = bubbleSwitchPulse > 0 ? 4 : 3;
             bubbleCtx.beginPath();
             bubbleCtx.arc(320, 412, 34, Math.PI, 0);
             bubbleCtx.fill();
             bubbleCtx.stroke();
+            if (bubbleSwitchPulse > 0) {
+                bubbleCtx.strokeStyle = `rgba(253, 224, 71, ${Math.min(1, bubbleSwitchPulse / 14)})`;
+                bubbleCtx.lineWidth = 3;
+                bubbleCtx.beginPath();
+                bubbleCtx.arc(320, 396, 22 + (14 - bubbleSwitchPulse) * 1.4, 0, Math.PI * 2);
+                bubbleCtx.stroke();
+            }
             drawMiniBubble(bubbleCtx, 320, 396, bubbleCurColor, 18);
+
+            // Clickable NEXT bubble preview on left of cannon
             bubbleCtx.font = 'bold 12px "DynaPuff", cursive';
             bubbleCtx.textAlign = 'center';
             bubbleCtx.fillStyle = '#94a3b8';
             bubbleCtx.fillText('NEXT', 250, 386);
             drawMiniBubble(bubbleCtx, 250, 408, bubbleNextColor, 13);
+
+            // Clickable In-Canvas "🔄 SWITCH" pill button on right of cannon
+            {
+                const sb = BUB_SWITCH_BTN;
+                const r = 12;
+                bubbleCtx.save();
+                bubbleCtx.fillStyle = bubbleSwitchPulse > 0 ? '#0369a1' : '#1e293b';
+                bubbleCtx.strokeStyle = bubbleSwitchPulse > 0 ? '#fde047' : '#38bdf8';
+                bubbleCtx.lineWidth = 2.5;
+                bubbleCtx.beginPath();
+                if (typeof bubbleCtx.roundRect === 'function') {
+                    bubbleCtx.roundRect(sb.x, sb.y, sb.w, sb.h, r);
+                } else {
+                    bubbleCtx.rect(sb.x, sb.y, sb.w, sb.h);
+                }
+                bubbleCtx.fill();
+                bubbleCtx.stroke();
+                bubbleCtx.font = 'bold 14px "DynaPuff", cursive';
+                bubbleCtx.fillStyle = '#ffffff';
+                bubbleCtx.textAlign = 'center';
+                bubbleCtx.textBaseline = 'middle';
+                bubbleCtx.fillText('🔄 SWITCH', sb.x + sb.w / 2, sb.y + sb.h / 2 + 1);
+                bubbleCtx.restore();
+            }
 
             // Popups
             for (let i = 0; i < bubblePopups.length; i++) {
@@ -18616,10 +18705,15 @@
 
         function renderBubbleIdle() {
             initBubbleGrid();
+            bubbleCurColor = pickBubbleColor(-1);
+            bubbleNextColor = pickBubbleColor(bubbleCurColor);
+            bubbleSwitchCountThisShot = 0;
+            bubbleSwitchPulse = 0;
             bubbleShot = null;
             bubbleFalling = [];
             bubblePopups = [];
-            drawBubbleScene('🫧 CUBE BUBBLE POP', '🖐️ Drag to aim the wall-bounce laser & release to POP 3+ bubbles!');
+            updateBubbleHud();
+            drawBubbleScene('🫧 CUBE BUBBLE POP', '🖐️ Drag to aim & release to POP 3+! Tap 🔄 SWITCH to change your ball!');
         }
 
         function startBubbleGame() {
@@ -18630,13 +18724,15 @@
             bubbleScore = 0;
             bubblePopped = 0;
             bubbleAimAngle = -Math.PI / 2;
+            initBubbleGrid();
             bubbleCurColor = Math.floor(Math.random() * BUB_COLORS.length);
-            bubbleNextColor = pickBubbleColor();
+            bubbleNextColor = pickBubbleColor(bubbleCurColor);
+            bubbleSwitchCountThisShot = 0;
+            bubbleSwitchPulse = 0;
             bubbleShot = null;
             bubbleShotsUntilDrop = 6;
             bubbleFalling = [];
             bubblePopups = [];
-            initBubbleGrid();
             updateBubbleHud();
             const pBtn = document.getElementById('btn-bubble-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -18668,6 +18764,7 @@
             const dt = Math.min(2.2, Math.max(0.4, (now - bubbleLastTime) / 16.67));
             bubbleLastTime = now;
             bubbleFrame++;
+            if (bubbleSwitchPulse > 0) bubbleSwitchPulse = Math.max(0, bubbleSwitchPulse - dt);
 
             if (bubbleShot) {
                 const subSteps = 2;
@@ -18727,10 +18824,32 @@
                 const ang = Math.atan2(by - 396, bx - 320);
                 bubbleAimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, ang < 0 ? ang : (bx < 320 ? -Math.PI + 0.18 : -0.18)));
             };
+            const isBubbleSwitchHit = (clientX, clientY) => {
+                const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect());
+                const bx = ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width;
+                const by = ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height;
+                const sb = BUB_SWITCH_BTN;
+                const hitSwitchPill = (bx >= sb.x - 6 && bx <= sb.x + sb.w + 6 && by >= sb.y - 6 && by <= sb.y + sb.h + 6);
+                const hitNextBall = (Math.hypot(bx - 250, by - 404) <= 32);
+                return hitSwitchPill || hitNextBall;
+            };
+            bubbleCanvas.addEventListener('contextmenu', (e) => {
+                if (bubbleActive && !bubblePaused) {
+                    e.preventDefault();
+                    swapBubbleColors();
+                }
+            });
             bubbleCanvas.addEventListener('pointerdown', (e) => {
+                if (e.pointerType === 'mouse' && e.button === 2) return;
                 bubRect = bubbleCanvas.getBoundingClientRect();
                 if (!bubbleActive) { startBubbleGame(); return; }
                 if (bubblePaused) { togglePauseBubble(); return; }
+                // Tapping the in-canvas 🔄 SWITCH button or NEXT ball switches cleanly without firing a shot!
+                if (isBubbleSwitchHit(e.clientX, e.clientY)) {
+                    swapBubbleColors();
+                    bubRect = null;
+                    return;
+                }
                 bubPtrId = e.pointerId;
                 try { bubbleCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 aimBubbleTo(e.clientX, e.clientY);
