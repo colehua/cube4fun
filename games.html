@@ -1347,6 +1347,54 @@
         body.switch-fullscreen-mode .cinema-script-details {
             display: none !important;
         }
+        /* 2048 CUBES BIG SCREEN FULLSCALE */
+        .bezel-score-hud {
+            display: none;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: #fde047;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            border-radius: 999px;
+            padding: 2px 10px;
+            white-space: nowrap;
+        }
+        body.switch-fullscreen-mode .bezel-score-hud {
+            display: inline-flex;
+            align-items: center;
+        }
+        body.switch-fullscreen-mode #panel-2048 .switch-screen-unit {
+            padding: 0 0 8px 0 !important;
+            overflow: hidden !important;
+        }
+        body.switch-fullscreen-mode #panel-2048 .switch-bezel-bar {
+            width: 100% !important;
+            margin: 0 0 4px 0 !important;
+        }
+        body.switch-fullscreen-mode #panel-2048 #2048-status {
+            font-size: clamp(0.88rem, 1.3vw, 1.18rem) !important;
+            margin: 4px 8px 2px 8px !important;
+            min-height: 22px !important;
+        }
+        body.switch-fullscreen-mode #panel-2048 .board-2048-stage {
+            flex: 1 1 auto !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            padding: 4px 10px 8px !important;
+        }
+        body.switch-fullscreen-mode #panel-2048 .grid-2048 {
+            width: min(calc(100dvh - 102px), calc(100dvw - 260px), 800px) !important;
+            max-width: calc(100% - 8px) !important;
+            max-height: calc(100dvh - 102px) !important;
+            margin: auto !important;
+        }
+        @media (max-width: 768px) {
+            body.switch-fullscreen-mode #panel-2048 .grid-2048 {
+                width: min(calc(100dvw - 22px), calc(100dvh - 196px), 640px) !important;
+                max-height: calc(100dvh - 196px) !important;
+            }
+        }
 
         .runner-canvas-container {
             position: relative;
@@ -1663,50 +1711,159 @@
             50% { box-shadow: 0 0 25px rgba(255, 0, 127, 0.75); transform: scale(1.03); }
         }
 
-        /* 2048 CUBING GRID */
-        .grid-2048 {
-            display: grid;
-            grid-template-columns: repeat(4, 98px);
-            grid-template-rows: repeat(4, 98px);
-            gap: 12px;
-            background: #020617;
-            padding: 16px;
-            border-radius: 20px;
-            border: 2px solid #334155;
-            margin: 14px 0;
-            box-shadow: 0 0 25px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.6);
+        /* 2048 CUBING GRID (FLUID CONTAINER SCALING + HAND SWIPE) */
+        .board-2048-stage {
+            position: relative;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            box-sizing: border-box;
         }
-        @media (max-width: 480px) {
-            .grid-2048 {
-                grid-template-columns: repeat(4, 70px);
-                grid-template-rows: repeat(4, 70px);
-                gap: 8px;
-                padding: 10px;
-            }
+        .grid-2048 {
+            container-type: inline-size;
+            container-name: board-2048;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            grid-template-rows: repeat(4, minmax(0, 1fr));
+            width: min(100%, 440px);
+            aspect-ratio: 1 / 1;
+            gap: clamp(7px, 2.7%, 16px);
+            background: #020617;
+            padding: clamp(10px, 3.4%, 20px);
+            border-radius: clamp(14px, 4.2%, 26px);
+            border: 2px solid #334155;
+            margin: 10px auto;
+            box-sizing: border-box;
+            box-shadow: 0 0 25px rgba(0,0,0,0.8), inset 0 0 15px rgba(0,0,0,0.6);
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            cursor: grab;
+            position: relative;
+            transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.15s ease;
+        }
+        .grid-2048.swiping {
+            cursor: grabbing;
+            border-color: #38bdf8;
+            box-shadow: 0 0 32px rgba(56, 189, 248, 0.35), inset 0 0 16px rgba(0,0,0,0.65);
+            transition: border-color 0.1s ease, box-shadow 0.1s ease;
+        }
+        .grid-2048.paused-board {
+            opacity: 0.42;
+            cursor: default;
+        }
+        .swipe-hint-pill-2048 {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.92);
+            background: rgba(2, 6, 23, 0.9);
+            border: 2px solid #38bdf8;
+            color: #fde047;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.9rem;
+            font-weight: 800;
+            padding: 4px 14px;
+            border-radius: 999px;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            z-index: 6;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+        }
+        .swipe-hint-pill-2048.show {
+            opacity: 1;
+            transform: translateX(-50%) scale(1);
         }
 
         .tile-2048 {
-            border-radius: 14px;
+            position: relative;
+            border-radius: clamp(8px, 2.8cqi, 20px);
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             font-family: 'DynaPuff', cursive;
             font-weight: 800;
-            transition: all 0.12s ease;
+            transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
             box-shadow: 0 4px 10px rgba(0,0,0,0.4);
             border: 2px solid transparent;
             text-align: center;
-            padding: 4px;
+            padding: 4%;
+            box-sizing: border-box;
+            min-width: 0;
+            min-height: 0;
+            overflow: visible;
+        }
+        .tile-2048.tile-2048-grabbed {
+            transform: scale(1.06);
+            border-color: #38bdf8 !important;
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.78);
+            z-index: 3;
+        }
+        .tile-2048.tile-2048-new {
+            animation: tile2048Spawn 0.2s cubic-bezier(0.22, 1.35, 0.36, 1);
+        }
+        .tile-2048.tile-2048-merged {
+            animation: tile2048Merge 0.28s cubic-bezier(0.22, 1.4, 0.36, 1);
+            border-color: rgba(253, 224, 71, 0.9) !important;
+            z-index: 2;
+        }
+        .tile-2048-add-pop {
+            position: absolute;
+            top: -10%;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'DynaPuff', cursive;
+            font-size: clamp(0.75rem, 4.2cqi, 1.7rem);
+            font-weight: 900;
+            color: #fde047;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            pointer-events: none;
+            white-space: nowrap;
+            animation: tile2048AddPop 0.55s ease-out forwards;
+            z-index: 5;
+        }
+        @keyframes tile2048Spawn {
+            0% { transform: scale(0.35); opacity: 0.4; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes tile2048Merge {
+            0% { transform: scale(0.92); box-shadow: 0 0 0 rgba(253, 224, 71, 0); }
+            45% { transform: scale(1.14); box-shadow: 0 0 26px rgba(253, 224, 71, 0.85); }
+            100% { transform: scale(1); box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+        }
+        @keyframes tile2048AddPop {
+            0% { opacity: 1; transform: translate(-50%, 6px) scale(0.85); }
+            35% { opacity: 1; transform: translate(-50%, -10px) scale(1.12); }
+            100% { opacity: 0; transform: translate(-50%, -26px) scale(0.95); }
         }
         .tile-val {
-            font-size: 1.35em;
+            font-size: clamp(1.15rem, 3.6vw, 2.75rem);
             line-height: 1;
         }
         .tile-sub {
-            font-size: 0.65em;
-            opacity: 0.9;
-            margin-top: 2px;
+            font-size: clamp(0.68rem, 1.8vw, 1.45rem);
+            opacity: 0.92;
+            margin-top: 3%;
+            line-height: 1.05;
+        }
+        @supports (font-size: 1cqi) {
+            .tile-val {
+                font-size: clamp(1.25rem, 8.2cqi, 3.1rem);
+            }
+            .tile-val.val-long {
+                font-size: clamp(1.0rem, 6.2cqi, 2.45rem);
+            }
+            .tile-sub {
+                font-size: clamp(0.68rem, 3.8cqi, 1.65rem);
+            }
         }
 
         /* SIMON GRID */
@@ -4150,6 +4307,7 @@
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
                                 <span class="switch-bezel-label">SWITCH • 2048</span>
+                                <span id="2048-bezel-hud" class="bezel-score-hud">SCORE: 0 • BEST: 0</span>
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-bezel-2048-start" type="button" class="switch-bezel-start-btn" onclick="start2048Game()" title="Start / Restart Game">
@@ -4164,11 +4322,14 @@
                                 </button>
                             </div>
                         </div>
-                        <div id="2048-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #00f0ff; min-height: 26px; margin: 2px 0 6px 0; text-align: center;">
-                            Merge matching cubes to reach the 1000x1000 God Cube!
+                        <div id="2048-status" style="font-family: 'DynaPuff', cursive; font-size: 1.05em; color: #00f0ff; min-height: 26px; margin: 2px 0 4px 0; text-align: center;">
+                            👆 Swipe with your hand to slide &amp; add matching cubes!
                         </div>
-                        <div class="grid-2048" id="grid-2048-box">
-                            <!-- 16 Tiles generated dynamically -->
+                        <div class="board-2048-stage" id="stage-2048">
+                            <div id="swipe-indicator-2048" class="swipe-hint-pill-2048" aria-hidden="true"></div>
+                            <div class="grid-2048" id="grid-2048-box" role="grid" aria-label="2048 Cubes board — swipe with your hand or use arrow keys to slide and add matching cubes">
+                                <!-- 16 Tiles generated dynamically -->
+                            </div>
                         </div>
                     </div>
 
@@ -6715,7 +6876,8 @@
             }
             if (typeof best2048 !== 'undefined') {
                 best2048 = parseInt(localStorage.getItem('cube_2048_best') || '0', 10);
-                const el = document.getElementById('2048-best'); if (el) el.textContent = best2048;
+                if (typeof sync2048Hud === 'function') sync2048Hud();
+                else { const el = document.getElementById('2048-best'); if (el) el.textContent = best2048; }
             }
             if (typeof simonBest !== 'undefined') {
                 simonBest = parseInt(localStorage.getItem('cube_simon_best') || '0', 10);
@@ -10930,6 +11092,7 @@
         // 7. GAME 5: 2048: CUBING EDITION
         // ==========================================
         const board2048 = document.getElementById('grid-2048-box');
+        const stage2048 = document.getElementById('stage-2048');
         let grid2048 = [
             [0, 0, 0, 0],
             [0, 0, 0, 0],
@@ -10938,9 +11101,12 @@
         ];
         let score2048 = 0;
         let best2048 = parseInt(localStorage.getItem('cube_2048_best') || '0', 10);
-        document.getElementById('2048-best').textContent = best2048;
         let game2048Active = false;
         let game2048Paused = false;
+        let won2048ThisRun = false;
+        let lastSpawned2048 = null;
+        let lastMerged2048 = new Set();
+        let swipeHintTimer2048 = null;
 
         const cubeLabels2048 = {
             2: { name: '2x2', color: '#1e293b', text: '#ffffff' },
@@ -10953,8 +11119,48 @@
             256: { name: 'Mega', color: '#be185d', text: '#ffffff' },
             512: { name: 'Skewb', color: '#047857', text: '#ffffff' },
             1024: { name: '100³', color: '#0e7490', text: '#ffffff' },
-            2048: { name: '1000³', color: '#f59e0b', text: '#000000' }
+            2048: { name: '1000³', color: '#f59e0b', text: '#000000' },
+            4096: { name: '∞³', color: '#ec4899', text: '#ffffff' },
+            8192: { name: 'GALAXY', color: '#8b5cf6', text: '#ffffff' }
         };
+
+        function sync2048Hud() {
+            const scEl = document.getElementById('2048-score');
+            const bEl = document.getElementById('2048-best');
+            const bezelEl = document.getElementById('2048-bezel-hud');
+            if (scEl) scEl.textContent = score2048;
+            if (bEl) bEl.textContent = best2048;
+            if (bezelEl) bezelEl.textContent = `SCORE: ${score2048} • BEST: ${best2048}`;
+        }
+        sync2048Hud();
+
+        function show2048SwipeHint(dir, autoHide) {
+            const pill = document.getElementById('swipe-indicator-2048');
+            if (!pill) return;
+            const map = { UP: '⬆️ UP', DOWN: '⬇️ DOWN', LEFT: '⬅️ LEFT', RIGHT: '➡️ RIGHT' };
+            if (!dir || !map[dir]) {
+                pill.classList.remove('show');
+                return;
+            }
+            pill.textContent = map[dir];
+            pill.classList.add('show');
+            if (swipeHintTimer2048) clearTimeout(swipeHintTimer2048);
+            if (autoHide) {
+                swipeHintTimer2048 = setTimeout(() => pill.classList.remove('show'), 360);
+            }
+        }
+
+        function has2048MovesLeft() {
+            for (let r = 0; r < 4; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const v = grid2048[r][c];
+                    if (v === 0) return true;
+                    if (c < 3 && grid2048[r][c + 1] === v) return true;
+                    if (r < 3 && grid2048[r + 1][c] === v) return true;
+                }
+            }
+            return false;
+        }
 
         function start2048Game() {
             getAudioContext();
@@ -10967,8 +11173,16 @@
             score2048 = 0;
             game2048Active = true;
             game2048Paused = false;
-            document.getElementById('2048-score').textContent = '0';
-            document.getElementById('2048-status').textContent = 'Merge matching cubes to reach the 1000x1000 God Cube!';
+            won2048ThisRun = false;
+            lastSpawned2048 = null;
+            lastMerged2048 = new Set();
+            sync2048Hud();
+            const statusEl = document.getElementById('2048-status');
+            if (statusEl) statusEl.textContent = '👆 Swipe with your hand to slide & add matching cubes!';
+            if (board2048) {
+                board2048.classList.remove('paused-board', 'swiping');
+                board2048.style.transform = '';
+            }
             const pauseBtn = document.getElementById('btn-2048-pause');
             if (pauseBtn) {
                 pauseBtn.classList.remove('paused');
@@ -10984,20 +11198,21 @@
             game2048Paused = !game2048Paused;
             const btn = document.getElementById('btn-2048-pause');
             const statusEl = document.getElementById('2048-status');
+            if (board2048) board2048.classList.toggle('paused-board', game2048Paused);
             if (game2048Paused) {
                 playSfx('pause');
                 if (btn) {
                     btn.classList.add('paused');
                     btn.innerHTML = '▶️ Resume';
                 }
-                statusEl.innerHTML = '⏸️ <strong>2048 CUBES PAUSED</strong> (Click Resume or press P)';
+                if (statusEl) statusEl.innerHTML = '⏸️ <strong>2048 CUBES PAUSED</strong> (Click Resume or press P)';
             } else {
                 playSfx('resume');
                 if (btn) {
                     btn.classList.remove('paused');
                     btn.innerHTML = '⏸️ Pause';
                 }
-                statusEl.textContent = 'Merge matching cubes to reach the 1000x1000 God Cube!';
+                if (statusEl) statusEl.textContent = '👆 Swipe with your hand to slide & add matching cubes!';
             }
         }
 
@@ -11005,27 +11220,54 @@
             const emptyCells = [];
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
-                    if (grid2048[r][c] === 0) emptyCells.push({r, c});
+                    if (grid2048[r][c] === 0) emptyCells.push({ r, c });
                 }
             }
             if (emptyCells.length > 0) {
                 const choice = emptyCells[Math.floor(Math.random() * emptyCells.length)];
                 grid2048[choice.r][choice.c] = Math.random() < 0.85 ? 2 : 4;
+                lastSpawned2048 = `${choice.r},${choice.c}`;
+                return choice;
             }
+            lastSpawned2048 = null;
+            return null;
         }
 
         function render2048Board() {
+            if (!board2048) return;
             board2048.replaceChildren();
             for (let r = 0; r < 4; r++) {
                 for (let c = 0; c < 4; c++) {
                     const val = grid2048[r][c];
+                    const key = `${r},${c}`;
                     const tile = document.createElement('div');
                     tile.className = 'tile-2048';
+                    tile.setAttribute('role', 'gridcell');
+                    tile.dataset.r = String(r);
+                    tile.dataset.c = String(c);
+                    tile.dataset.val = String(val);
+
                     if (val > 0) {
-                        const meta = cubeLabels2048[val] || { name: val, color: '#f59e0b', text: '#000' };
+                        const meta = cubeLabels2048[val] || { name: `${val}`, color: '#f59e0b', text: '#000000' };
                         tile.style.background = meta.color;
                         tile.style.color = meta.text;
-                        tile.innerHTML = `<span class="tile-val">${val}</span><span class="tile-sub">${meta.name}</span>`;
+                        if (lastMerged2048.has(key)) {
+                            tile.classList.add('tile-2048-merged');
+                            const pop = document.createElement('span');
+                            pop.className = 'tile-2048-add-pop';
+                            pop.textContent = `+${val}`;
+                            tile.appendChild(pop);
+                        } else if (lastSpawned2048 === key) {
+                            tile.classList.add('tile-2048-new');
+                        }
+                        const valSpan = document.createElement('span');
+                        valSpan.className = 'tile-val' + (val >= 1024 ? ' val-long' : '');
+                        valSpan.textContent = String(val);
+                        const subSpan = document.createElement('span');
+                        subSpan.className = 'tile-sub';
+                        subSpan.textContent = String(meta.name);
+                        tile.appendChild(valSpan);
+                        tile.appendChild(subSpan);
                     } else {
                         tile.style.background = '#0f172a';
                         tile.style.border = '1px solid #1e293b';
@@ -11036,47 +11278,67 @@
         }
 
         function handle2048Move(dir) {
-            if (!game2048Active || game2048Paused) return;
+            if (!game2048Active || game2048Paused) return false;
             let moved = false;
+            let biggestMerge = 0;
+            let totalAddedThisMove = 0;
+            const mergedCoords = new Set();
 
             const slide = (row) => {
-                let arr = row.filter(val => val);
-                for (let i = 0; i < arr.length - 1; i++) {
-                    if (arr[i] === arr[i + 1]) {
-                        arr[i] *= 2;
-                        score2048 += arr[i];
-                        arr[i + 1] = 0;
+                const nonZero = row.filter(val => val > 0);
+                const result = [];
+                const mergedIdx = [];
+                let i = 0;
+                while (i < nonZero.length) {
+                    if (i + 1 < nonZero.length && nonZero[i] === nonZero[i + 1]) {
+                        const combined = nonZero[i] * 2;
+                        mergedIdx.push(result.length);
+                        result.push(combined);
+                        score2048 += combined;
+                        totalAddedThisMove += combined;
+                        if (combined > biggestMerge) biggestMerge = combined;
                         playSfx('merge');
-                        if (arr[i] >= 64) {
-                            addArcadeCoins(Math.max(1, Math.round(arr[i] / 32)), `${arr[i]} Cube!`);
+                        if (combined >= 64) {
+                            addArcadeCoins(Math.max(1, Math.round(combined / 32)), `${combined} Cube!`);
                         }
-                        if (arr[i] === 2048) {
+                        if (combined === 2048 && !won2048ThisRun) {
+                            won2048ThisRun = true;
                             addArcadeCoins(200, '2048 God Cube!');
-                            document.getElementById('2048-status').innerHTML = '🏆 YOU WON! 1000x1000 GOD CUBE MERGED! ✨';
+                            if (typeof triggerConfetti === 'function') triggerConfetti(32);
                         }
+                        i += 2;
+                    } else {
+                        result.push(nonZero[i]);
+                        i += 1;
                     }
                 }
-                arr = arr.filter(val => val);
-                while (arr.length < 4) arr.push(0);
-                return arr;
+                while (result.length < 4) result.push(0);
+                return { arr: result, mergedIdx };
             };
 
             for (let i = 0; i < 4; i++) {
-                let row = [];
                 if (dir === 'LEFT' || dir === 'RIGHT') {
-                    row = [...grid2048[i]];
+                    const row = [...grid2048[i]];
                     if (dir === 'RIGHT') row.reverse();
-                    const newRow = slide(row);
+                    const { arr: newRow, mergedIdx } = slide(row);
                     if (dir === 'RIGHT') newRow.reverse();
+                    mergedIdx.forEach(idx => {
+                        const col = (dir === 'RIGHT') ? (3 - idx) : idx;
+                        mergedCoords.add(`${i},${col}`);
+                    });
                     for (let j = 0; j < 4; j++) {
                         if (grid2048[i][j] !== newRow[j]) moved = true;
                         grid2048[i][j] = newRow[j];
                     }
                 } else {
-                    for (let j = 0; j < 4; j++) row.push(grid2048[j][i]);
-                    if (dir === 'DOWN') row.reverse();
-                    const newCol = slide(row);
+                    const col = [grid2048[0][i], grid2048[1][i], grid2048[2][i], grid2048[3][i]];
+                    if (dir === 'DOWN') col.reverse();
+                    const { arr: newCol, mergedIdx } = slide(col);
                     if (dir === 'DOWN') newCol.reverse();
+                    mergedIdx.forEach(idx => {
+                        const rowIdx = (dir === 'DOWN') ? (3 - idx) : idx;
+                        mergedCoords.add(`${rowIdx},${i}`);
+                    });
                     for (let j = 0; j < 4; j++) {
                         if (grid2048[j][i] !== newCol[j]) moved = true;
                         grid2048[j][i] = newCol[j];
@@ -11085,17 +11347,133 @@
             }
 
             if (moved) {
-                document.getElementById('2048-score').textContent = score2048;
+                lastMerged2048 = mergedCoords;
                 if (score2048 > best2048) {
                     best2048 = score2048;
                     localStorage.setItem('cube_2048_best', best2048);
                     if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
-                    document.getElementById('2048-best').textContent = best2048;
                 }
+                sync2048Hud();
                 spawn2048Tile();
                 render2048Board();
+
+                const statusEl = document.getElementById('2048-status');
+                if (!has2048MovesLeft()) {
+                    game2048Active = false;
+                    playSfx('gameover');
+                    if (statusEl) statusEl.innerHTML = `💥 <strong>NO MOVES LEFT!</strong> Score: ${score2048} — Tap <strong>▶ START</strong> to play again!`;
+                } else if (statusEl) {
+                    if (biggestMerge === 2048) {
+                        statusEl.innerHTML = '🏆 <strong>YOU WON! 1000x1000 GOD CUBE MERGED!</strong> Keep swiping for 4096! ✨';
+                    } else if (biggestMerge > 0) {
+                        const half = biggestMerge / 2;
+                        statusEl.textContent = `✨ Added ${half} + ${half} = ${biggestMerge}! (+${totalAddedThisMove} pts)`;
+                    }
+                }
             }
+            return moved;
         }
+
+        // Direct Hand / Finger Swipe & Mouse Drag-to-Add Controls for 2048 Cubes!
+        (function init2048SwipeControls() {
+            const targetEl = stage2048 || board2048;
+            if (!targetEl) return;
+
+            let activePtrId = null;
+            let startX = 0;
+            let startY = 0;
+            let swipedThisGesture = false;
+            let grabbedTileEl = null;
+
+            const clearGrabVisuals = () => {
+                if (grabbedTileEl) {
+                    grabbedTileEl.classList.remove('tile-2048-grabbed');
+                    grabbedTileEl = null;
+                }
+                if (board2048) {
+                    board2048.classList.remove('swiping');
+                    board2048.style.transform = '';
+                }
+            };
+
+            const getDirection = (dx, dy) => {
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    return dx > 0 ? 'RIGHT' : 'LEFT';
+                }
+                return dy > 0 ? 'DOWN' : 'UP';
+            };
+
+            targetEl.addEventListener('pointerdown', (e) => {
+                if (!game2048Active || game2048Paused) return;
+                if (e.target && e.target.closest && e.target.closest('button, input, select, textarea, a')) return;
+                if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+                activePtrId = e.pointerId;
+                startX = e.clientX;
+                startY = e.clientY;
+                swipedThisGesture = false;
+
+                const tileEl = e.target && e.target.closest ? e.target.closest('.tile-2048') : null;
+                if (tileEl && parseInt(tileEl.dataset.val || '0', 10) > 0) {
+                    grabbedTileEl = tileEl;
+                    grabbedTileEl.classList.add('tile-2048-grabbed');
+                }
+                if (board2048) board2048.classList.add('swiping');
+            });
+
+            document.addEventListener('pointermove', (e) => {
+                if (activePtrId === null || e.pointerId !== activePtrId || swipedThisGesture) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist >= 10) {
+                    const dir = getDirection(dx, dy);
+                    show2048SwipeHint(dir, false);
+                    if (board2048) {
+                        const nx = Math.max(-14, Math.min(14, dx * 0.16));
+                        const ny = Math.max(-14, Math.min(14, dy * 0.16));
+                        board2048.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0)`;
+                    }
+                }
+
+                // Trigger instant zero-lag swipe once hand slides >= 36px!
+                if (dist >= 36) {
+                    swipedThisGesture = true;
+                    const dir = getDirection(dx, dy);
+                    clearGrabVisuals();
+                    show2048SwipeHint(dir, true);
+                    handle2048Move(dir);
+                }
+            });
+
+            const finishGesture = (e, cancelled) => {
+                if (activePtrId === null || e.pointerId !== activePtrId) return;
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                const dist = Math.hypot(dx, dy);
+                const alreadyMoved = swipedThisGesture;
+                activePtrId = null;
+                swipedThisGesture = false;
+                clearGrabVisuals();
+
+                if (!cancelled && !alreadyMoved && dist >= 20) {
+                    const dir = getDirection(dx, dy);
+                    show2048SwipeHint(dir, true);
+                    handle2048Move(dir);
+                } else if (!alreadyMoved) {
+                    show2048SwipeHint(null, false);
+                }
+            };
+
+            document.addEventListener('pointerup', (e) => finishGesture(e, false));
+            document.addEventListener('pointercancel', (e) => finishGesture(e, true));
+
+            // Prevent Safari / mobile browser rubber-band scrolling while swiping on 2048
+            targetEl.addEventListener('touchmove', (e) => {
+                if (game2048Active && !game2048Paused) e.preventDefault();
+            }, { passive: false });
+        })();
 
         window.addEventListener('keydown', (e) => {
             if (isTypingInForm(e)) return;
@@ -13343,11 +13721,11 @@
             e.preventDefault();
         }, { passive: false });
 
-        // Prevent double-tap zoom on touchscreens and trackpads (never swallow canvas or Flappy rapid taps!)
+        // Prevent double-tap zoom on touchscreens and trackpads (never swallow canvas, Flappy, or 2048 swipes!)
         let lastTouchEndTime = 0;
         document.addEventListener('touchend', (e) => {
             const target = e.target;
-            if (target && target.closest && target.closest('canvas, #panel-flappy, input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
+            if (target && target.closest && target.closest('canvas, #panel-flappy, #panel-2048, input, textarea, select, label, #account-modal, #upgrade-shop-modal')) return;
             const now = Date.now();
             if (now - lastTouchEndTime <= 300) {
                 e.preventDefault();
