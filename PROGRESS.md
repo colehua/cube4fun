@@ -1,36 +1,44 @@
 # Summary
 - What changed:
-  - Added direct hand, touch, and mouse swipe controls to Cube Runner 3D (`#canvas-runner`) in `games.html`.
-  - Swipe left or right to change lanes, drag across the canvas to glide through all 3 lanes, swipe up to jump (and Rocket Double Jump), swipe down to slide (or mid-air Fast-Drop Slide), and tap the center to shoot lasers.
-  - Kept left-edge and right-edge quick taps, tap/swipe to start on idle, tap to resume when paused, the Game Over 100-coin Survive button hit-test, Nintendo Switch Joy-Con buttons, and keyboard shortcuts working.
-  - Added a neon swipe trail and directional action badge on `#canvas-runner` (skipped when `prefers-reduced-motion: reduce` is active), `grab`/`grabbing` mouse cursors, non-passive `touchmove` scroll prevention, and updated on-screen control hints.
-- How verified: Passed `verify_static_all.mjs` (`games.html` inline JS valid, 612 CSS braces balanced, all 21 media assets present, 0 broken manifest tags). Verified 14 live pointer-gesture cases plus Big Screen fullscreen and reduced-motion toggling in Chrome DevTools MCP (`0` console errors/warnings) and visually inspected the idle canvas screenshot. Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors, `0` diffs; `bc-rankings.html` untouched).
-- What to review: `cube4fun/games.html` (Cube Runner hand-swipe controller, visual trail/badge, and hints).
+  - **Cube Runner 3D (`games.html`) — Easier & 100% possible:** Added a gentle capped speed ramp (`max 1.65x`), wider wave gaps, snappier lane glide, floatier jump/slide arcs, narrower obstacle crash hitboxes (`0.42` vs `0.70` generous coin pickup), Gun Monster HP `75` with slower fire/bullet speed, and a solvability guard that blocks back-to-back full-width waves and clears/avoids any bullet + overhead slide-gate conflicts.
+  - **Cube Ninja (`rocket-vault.html`) — Easier, >4 dropped fruits = die, +200 💰 ultra-slow bonus & Big Screen:**
+    - Made Cube Ninja easier & always sliceable (`HYPER_MAX_SPEED = 15.5`, gentler slowdown curve `0.82^slices`, `>= 145px` bomb-to-cube separation, generous cube slice radius, tighter bomb hitbox).
+    - Added `MAX_ALLOWED_DROPS = 4`: letting 1–4 unsliced fruits/cubes hit the ground stays alive (`DROPPED: 0/4` HUD + bottom pips), and the 5th drop (`>4`) triggers Game Over; bombs falling off the bottom stay safe.
+    - Added the **+200 💰 Almost-Not-Moving Jackpot**: slowing the Hyper-Cube to `<= 0.55` speed (`<= 3%`, `HYPER_MIN_SPEED = 0.12`) triggers an instant `+200 💰` coin reward (synced via `CubeAccounts`), `+500` score, icy diamond halo, and jackpot banner (once per Hyper-Cube round).
+    - Added a YouTube-style **Big Screen (`Big` / `Small`)** toggle button (`#btn-ninja-fullscreen`) that hides `.vault-nav` and `.vault-hero` and scales `#cosmic-arena-canvas` cleanly at its exact `980/440` aspect ratio with safe-area padding and `Esc` exit.
+  - **3 Brand-New Switch Games (`games.html` + `arcade-accounts.js`):** Added **🏓 Cube Pong**, **🧺 Cube Catcher**, and **🐸 Cube Hopper** (15 total arcade games) with Nintendo Switch shells, Big Screen toggle, direct hand/touch/mouse controls, Joy-Cons, keyboard shortcuts, Pause, coin rewards, and cross-device cloud best-score sync (`cube_pong_best`, `cube_catch_best`, `cube_hopper_best`).
+- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html`, `rocket-vault.html` syntax & CSS braces OK, 21 media assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` console errors/warnings on both pages): Cube Ninja Big Screen hide/aspect-ratio (`930×418`, exact `2.227`), 19-slice ultra-slow `+200 💰` jackpot with no double-award, safe bomb fall, 4 drops alive -> 5th drop (`>4`) Game Over, Cube Runner `1.65x` cap & bullet+gate conflict clearing, and live hand pointer controls for Cube Pong, Cube Catcher (`+5 💰` gold catch), and Cube Hopper. Checked live BC rankings across 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: `cube4fun/rocket-vault.html`, `cube4fun/games.html`, and `cube4fun/arcade-accounts.js`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add smooth direct hand/touch/mouse swipe, continuous lane drag, and tap controls to Cube Runner 3D (`#canvas-runner`) in `cube4fun/games.html` without breaking Joy-Con buttons, keyboard shortcuts, or the Game Over Survive button.
-2. Verify static syntax/CSS checks, live Chrome DevTools MCP pointer-gesture tests (`0` console errors), visual layout, and live BC rankings check (`0` changes).
-3. Update `cube4fun/PROGRESS.md`, commit, and push to `origin/main`.
+1. Make Cube Runner 3D (`games.html`) and Cube Ninja (`rocket-vault.html`) easier and 100% provably possible (capped gentle speed ramp, forgiving hitboxes, zero impossible bullet+gate or bomb+cube overlaps).
+2. Upgrade Cube Ninja (`rocket-vault.html`): die if >4 unsliced fruits/cubes fall to the ground (5th drop = Game Over), add +200 💰 jackpot when Hyper-Cube is slowed until almost not moving (`<= 0.55` speed), and add YouTube-style Big Screen (`Big`/`Small`) toggle hiding top bars.
+3. Add 3 brand-new hand/touch-friendly Nintendo Switch games to `games.html` (🏓 Cube Pong, 🧺 Cube Catcher, 🐸 Cube Hopper — 15 total arcade games) and sync their best scores in `arcade-accounts.js`.
+4. Verify static checks, live Chrome DevTools MCP tests across both `rocket-vault.html` and `games.html` (`0` console errors), commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
 - [x] Pre-sync (`git pull origin main`) & verify live Cole Hua BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
-- [x] Consult `modern-web-guidance` (`natural-interactions`) and inspect existing Cube Runner canvas listeners and CSS
-- [x] Implement unified Pointer Events hand swipe/drag/tap controller, non-passive `touchmove` guard, neon swipe trail & directional badge (with reduced-motion check), and updated Cube Runner hints in `cube4fun/games.html`
-- [x] Pass `verify_static_all.mjs` and verify all 14 live hand-gesture tests + Big Screen mode + visual screenshot in Chrome DevTools MCP (`0` console errors/warnings)
-- [x] Close QA browser tab, stop local HTTP server, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Consult `modern-web-guidance` (`form-factor-adaptation`) and inspect `rocket-vault.html`, `games.html`, and `arcade-accounts.js`
+- [x] Add `cube_pong_best`, `cube_catch_best`, `cube_hopper_best` to `arcade-accounts.js`
+- [x] Upgrade Cube Ninja in `rocket-vault.html` (easier & possible, >4 dropped fruits = die, almost-not-moving Hyper-Cube = +200 💰, YouTube-style Big Screen toggle)
+- [x] Make Cube Runner easier & 100% possible and add 3 new Nintendo Switch games (Cube Pong, Cube Catcher, Cube Hopper) in `games.html`
+- [x] Run static verification & live Chrome DevTools MCP tests on `rocket-vault.html` and `games.html` (`0` console errors)
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Used standard cross-browser Pointer Events, `touch-action: none`, and a non-passive `touchmove` guard so hand swipes work on phones, tablets, touch laptops, and desktop mice without scrolling the page.
-- Mapped center canvas tap to Shoot Laser while preserving left/right edge quick-tap steering and all Joy-Con/keyboard controls.
+- Applied "make the game easier and make sure its possible" to both Cube Runner 3D (`games.html`) and Cube Ninja (`rocket-vault.html`).
+- Implemented "if more than 4 fruits fall in the ground then you die" strictly as `> 4` (4 drops stay alive; 5th dropped unsliced fruit/cube ends the run; bombs falling stay safe).
+- Awarded `+200 💰` once per Hyper-Cube round when slowed to `<= 0.55` speed (`<= 3%`, almost not moving) and synced coins via `CubeAccounts`.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; made Cube Runner 3D & Cube Ninja easier and 100% possible (capped speed, forgiving hitboxes, zero impossible traps), upgraded Cube Ninja (`rocket-vault.html`) with >4 dropped fruits = Game Over, +200 💰 almost-not-moving Hyper-Cube jackpot, and YouTube-style Big Screen toggle, and added 3 new hand-controlled Switch games (Cube Pong, Cube Catcher, Cube Hopper -> 15 games in `games.html`, cloud-synced in `arcade-accounts.js`), verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added direct hand/touch/mouse swipe, continuous lane drag, and center-tap shoot controls (plus neon swipe trail, directional badge with reduced-motion guard, and updated hints) to Cube Runner 3D in `games.html`, verified static + 14 live Chrome pointer-gesture tests + Big Screen mode (`0` errors), and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; upgraded ALL 7 CubeTube episodes (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`, `cube-ep5-school.mp4`, `cube-ep6-talent.mp4`, `cube-ep7-haunted.mp4`, `.vtt`) to local Kokoro-82M v1.0 pure human voice acting (13 characters, zero pitch distortion, preserved natural human breaths & natural contractions), bumped `games.html` to `?v=human7` + exact runtimes, verified by direct audio listening + live Chrome playback across all 7 episodes (`0` errors), and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added salted SHA-256 passwords, legacy password upgrade & retry-hardened cross-device Firestore account search (`arcade-accounts.js`, `games.html`, `rocket-vault.html`), added 3 new hilarious voiced episodes (Ep 5 Substitute Teacher 5x5, Ep 6 Cube's Got Talent, Ep 7 Haunted Cube Mansion), renamed "Funny Videos" to "Videos", removed duplicate top-right video fullscreen button, and added cross-device Firestore 👍 Likes, ❤️ Hearts (starting at 0) & expandable better-than-YouTube 💬 Comments drawer; verified multi-device in Chrome and pushed to `origin/main`.

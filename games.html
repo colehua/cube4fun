@@ -4141,7 +4141,7 @@
         <!-- HERO TITLE -->
         <header class="arcade-header">
             <h1 class="arcade-title">🎮 Secret Game Mode 🚀</h1>
-            <p class="arcade-subtitle">You found the secret rocket portal! 12 retro speedcubing games loaded and ready to play!</p>
+            <p class="arcade-subtitle">You found the secret rocket portal! 15 retro speedcubing games loaded and ready to play!</p>
             <div class="pause-key-hint">
                 💡 Tip: Press <span class="key-badge">P</span> or <span class="key-badge">Esc</span> to Pause • Press <span class="key-badge">U</span> to open the Upgrade Shop!
             </div>
@@ -4209,6 +4209,15 @@
             </button>
             <button class="game-tab-btn" onclick="switchGame('pairs')">
                 🃏 Scramble Match
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('pong')">
+                🏓 Cube Pong <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #0ea5e9);">NEW!</span>
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('catch')">
+                🧺 Cube Catcher <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">NEW!</span>
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('hopper')">
+                🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #ec4899);">NEW!</span>
             </button>
             <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
                 🎬 Videos <span class="badge-best">7 EPS!</span>
@@ -5827,6 +5836,271 @@
             </div>
 
             <!-- ============================================== -->
+            <!-- GAME 13: CUBE PONG (NEON SPEEDCUBE RALLY) -->
+            <!-- ============================================== -->
+            <div id="panel-pong" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">🏓 Cube Pong</h2>
+                    <div class="game-score-display">
+                        <span>YOU: <span id="pong-player-score">0</span></span>
+                        <span>ROBO: <span id="pong-ai-score">0</span></span>
+                        <span>RALLY: <span id="pong-rally">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="pong-best">0</span></span>
+                    </div>
+                </div>
+                <div id="pong-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #38bdf8; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Drag your hand up/down on the screen (or use Joy-Cons / W &amp; S) — first to 7 goals wins +30 💰!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-pong-pause" type="button" class="btn-switch-minus" onclick="togglePausePong()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgePongPaddle(-48)" title="Paddle Up (W / ⬆️)">▲</button>
+                            </div>
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgePongPaddle(48)" title="Paddle Down (S / ⬇️)">▼</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startPongGame()" title="Restart Cube Pong">🏓 RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • PONG</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-pong-start" type="button" class="switch-bezel-start-btn" onclick="startPongGame()" title="Start / Restart Cube Pong">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-pong" class="arcade-canvas" width="640" height="400" title="Drag your hand up/down on the screen to control your paddle!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-pong-start" type="button" class="joycon-plus-btn" onclick="startPongGame()" title="[+] Plus: Start Cube Pong">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-x" onclick="nudgePongPaddle(-48)" title="Paddle Up">
+                                    <span class="btn-letter">▲</span><span class="btn-sub">UP</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-b" onclick="nudgePongPaddle(48)" title="Paddle Down">
+                                    <span class="btn-letter">▼</span><span class="btn-sub">DOWN</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Cube Pong">🏓 PONG</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Hand Controls</strong>: Touch &amp; slide your finger/mouse up and down right on the Pong court! | 🎮 <strong>Switch / Keyboard</strong>: ▲/▼ Joy-Con buttons or <strong>W/S / ⬆️/⬇️</strong> • Score goals (+3 💰 each) &amp; beat Robo-Cuber to 7 (+30 💰)!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 14: CUBE CATCHER (SKY-FALL BASKET) -->
+            <!-- ============================================== -->
+            <div id="panel-catch" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">🧺 Cube Catcher</h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="catch-score">0</span></span>
+                        <span>COMBO: <span id="catch-combo">1x</span></span>
+                        <span>LIVES: <span id="catch-lives">❤️❤️❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="catch-best">0</span></span>
+                    </div>
+                </div>
+                <div id="catch-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #fde047; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Slide your hand left &amp; right to catch falling Cubes (+10) &amp; Gold Cubes (+5 💰), grab 🧲 Magnets, dodge 💣 Bombs!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-catch-pause" type="button" class="btn-switch-minus" onclick="togglePauseCatch()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row dpad-mid-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgeCatchBasket(-55)" title="Move Left (A / ⬅️)">◄</button>
+                                <button type="button" class="dpad-btn-round" onclick="nudgeCatchBasket(55)" title="Move Right (D / ➡️)">►</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startCatchGame()" title="Restart Cube Catcher">🧺 RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • CATCHER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-catch-start" type="button" class="switch-bezel-start-btn" onclick="startCatchGame()" title="Start / Restart Cube Catcher">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-catch" class="arcade-canvas" width="640" height="400" title="Slide your hand left &amp; right to catch falling Rubik's Cubes!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-catch-start" type="button" class="joycon-plus-btn" onclick="startCatchGame()" title="[+] Plus: Start Cube Catcher">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row abxy-mid-row">
+                                <button type="button" class="abxy-btn btn-y" onclick="nudgeCatchBasket(-55)" title="Move Left">
+                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
+                                </button>
+                                <button type="button" class="abxy-btn btn-a" onclick="nudgeCatchBasket(55)" title="Move Right">
+                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Cube Catcher">🧺 CATCH</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Hand Controls</strong>: Slide your finger or mouse smoothly left &amp; right on the screen! | 🎮 <strong>Switch / Keyboard</strong>: ◄/► Joy-Cons or <strong>A/D / ⬅️/➡️</strong> • 5 forgiving hearts!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 15: CUBE HOPPER (CROSSY CUBE HIGHWAY) -->
+            <!-- ============================================== -->
+            <div id="panel-hopper" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">🐸 Cube Hopper</h2>
+                    <div class="game-score-display">
+                        <span>ROWS: <span id="hopper-score">0</span></span>
+                        <span>COINS: <span id="hopper-coins">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="hopper-best">0</span></span>
+                    </div>
+                </div>
+                <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #4ade80; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ with your hand (or tap to hop forward) across neon speedcube traffic! Every lane has wide safe gaps!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-hopper-pause" type="button" class="btn-switch-minus" onclick="togglePauseHopper()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="hopCubie(0, 1)" title="Hop Forward (W / ⬆️)">▲</button>
+                            </div>
+                            <div class="dpad-row dpad-mid-row">
+                                <button type="button" class="dpad-btn-round" onclick="hopCubie(-1, 0)" title="Hop Left (A / ⬅️)">◄</button>
+                                <button type="button" class="dpad-btn-round" onclick="hopCubie(1, 0)" title="Hop Right (D / ➡️)">►</button>
+                            </div>
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="hopCubie(0, -1)" title="Hop Back (S / ⬇️)">▼</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startHopperGame()" title="Restart Cube Hopper">🐸 RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • HOPPER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-hopper-start" type="button" class="switch-bezel-start-btn" onclick="startHopperGame()" title="Start / Restart Cube Hopper">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-hopper" class="arcade-canvas" width="640" height="420" title="Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop across the road!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-hopper-start" type="button" class="joycon-plus-btn" onclick="startHopperGame()" title="[+] Plus: Start Cube Hopper">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-x" onclick="hopCubie(0, 1)" title="Hop Forward">
+                                    <span class="btn-letter">▲</span><span class="btn-sub">HOP</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row abxy-mid-row">
+                                <button type="button" class="abxy-btn btn-y" onclick="hopCubie(-1, 0)" title="Hop Left">
+                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
+                                </button>
+                                <button type="button" class="abxy-btn btn-a" onclick="hopCubie(1, 0)" title="Hop Right">
+                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-b" onclick="hopCubie(0, -1)" title="Hop Back">
+                                    <span class="btn-letter">▼</span><span class="btn-sub">BACK</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Cube Hopper">🐸 HOP</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🎮 <strong>Switch / Keyboard</strong>: Joy-Con D-Pad / ABXY or <strong>WASD / Arrows</strong> • +2 💰 coins &amp; +10 💰 every 10 rows!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
             <!-- CUBETUBE CARTOON THEATER: 7 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
             <!-- ============================================== -->
             <div id="panel-cinema" class="game-panel">
@@ -6560,6 +6834,9 @@
             if (excludeId !== 'whack' && typeof whackActive !== 'undefined' && whackActive && !whackPaused) togglePauseWhack();
             if (excludeId !== 'flappy' && typeof flappyActive !== 'undefined' && flappyActive && !flappyPaused) togglePauseFlappy();
             if (excludeId !== 'pairs' && typeof pairsActive !== 'undefined' && pairsActive && !pairsPaused) togglePausePairs();
+            if (excludeId !== 'pong' && typeof pongActive !== 'undefined' && pongActive && !pongPaused) togglePausePong();
+            if (excludeId !== 'catch' && typeof catchActive !== 'undefined' && catchActive && !catchPaused) togglePauseCatch();
+            if (excludeId !== 'hopper' && typeof hopperActive !== 'undefined' && hopperActive && !hopperPaused) togglePauseHopper();
         }
 
         function switchGame(gameId) {
@@ -6580,6 +6857,12 @@
                     renderSpaceIdle();
                 } else if (gameId === 'flappy' && typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') {
                     renderFlappyIdle();
+                } else if (gameId === 'pong' && typeof pongActive !== 'undefined' && !pongActive && typeof renderPongIdle === 'function') {
+                    renderPongIdle();
+                } else if (gameId === 'catch' && typeof catchActive !== 'undefined' && !catchActive && typeof renderCatchIdle === 'function') {
+                    renderCatchIdle();
+                } else if (gameId === 'hopper' && typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') {
+                    renderHopperIdle();
                 }
             }
 
@@ -7587,6 +7870,9 @@
                 if (typeof breakerActive !== 'undefined') { breakerActive = false; breakerPaused = false; }
                 if (typeof spaceActive !== 'undefined') { spaceActive = false; spacePaused = false; }
                 if (typeof flappyActive !== 'undefined') { flappyActive = false; flappyPaused = false; }
+                if (typeof pongActive !== 'undefined') { pongActive = false; pongPaused = false; }
+                if (typeof catchActive !== 'undefined') { catchActive = false; catchPaused = false; }
+                if (typeof hopperActive !== 'undefined') { hopperActive = false; hopperPaused = false; }
             }
 
             // Reload every game's best score variable and HUD display from the newly active account
@@ -7638,6 +7924,18 @@
             if (typeof pairsBest !== 'undefined') {
                 pairsBest = localStorage.getItem('cube_pairs_best') || '--';
                 const el = document.getElementById('pairs-best'); if (el) el.textContent = pairsBest;
+            }
+            if (typeof pongBest !== 'undefined') {
+                pongBest = parseInt(localStorage.getItem('cube_pong_best') || '0', 10);
+                const el = document.getElementById('pong-best'); if (el) el.textContent = pongBest;
+            }
+            if (typeof catchBest !== 'undefined') {
+                catchBest = parseInt(localStorage.getItem('cube_catch_best') || '0', 10);
+                const el = document.getElementById('catch-best'); if (el) el.textContent = catchBest;
+            }
+            if (typeof hopperBest !== 'undefined') {
+                hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
+                const el = document.getElementById('hopper-best'); if (el) el.textContent = hopperBest;
             }
 
             // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen
@@ -9294,6 +9592,7 @@
         let screenShake = 0;
         let runnerSwipeTrail = [];
         let runnerSwipeFlash = null;
+        let runnerLastWasFullWave = false;
 
         function triggerScreenShake(amount = 8) {
             screenShake = Math.max(screenShake, amount);
@@ -9355,6 +9654,7 @@
             runnerIsDiveStomping = false;
             runnerDashTimer = 0;
             runnerDashCooldownMs = 0;
+            runnerLastWasFullWave = false;
             updateDashButtons();
 
             document.getElementById('runner-score').textContent = '0';
@@ -9439,12 +9739,12 @@
                 runnerIsJumping = true;
                 runnerHasDoubleJumped = false;
                 runnerIsDiveStomping = false;
-                runnerJumpVy = 13.5;
+                runnerJumpVy = 14.2;
                 playSfx('jump');
             } else if (runnerIsJumping && upg.doubleJump > 0 && !runnerHasDoubleJumped && runnerJumpY > 8) {
                 // Rocket Double Jump in mid-air!
                 runnerHasDoubleJumped = true;
-                runnerJumpVy = 13.0;
+                runnerJumpVy = 13.6;
                 runnerIsDiveStomping = false;
                 playSfx('turbo');
                 triggerScreenShake(4);
@@ -9475,11 +9775,11 @@
                 });
             } else if (!runnerIsSliding) {
                 runnerIsSliding = true;
-                runnerSlideTimer = 34;
+                runnerSlideTimer = 42;
                 playSfx('slice');
-            } else if (runnerSlideTimer < 20) {
+            } else if (runnerSlideTimer < 24) {
                 // Smoothly extend slide when tapped again before finishing
-                runnerSlideTimer = 28;
+                runnerSlideTimer = 34;
             }
         }
 
@@ -9648,10 +9948,9 @@
             const currentBoost = runnerDashTimer > 0 ? 3.2 : 0;
             const effectiveSpeed = runnerSpeed + currentBoost;
 
-            // Distance & Progressive Speed Ramp:
-            // Starts super slow (0.25x), then accelerates faster and faster as you keep playing!
-            // Resets back to super slow (0.25x) whenever you die and restart.
-            runnerSpeed += (0.00055 + runnerSpeed * 0.00038) * dtFactor;
+            // Distance & Fair Progressive Speed Ramp:
+            // Starts super slow (0.25x), ramps gently, and caps at 1.65x so every pattern stays 100% possible!
+            runnerSpeed = Math.min(1.65, runnerSpeed + (0.00026 + runnerSpeed * 0.00014) * dtFactor);
             runnerDistance += Math.max(1, Math.floor(effectiveSpeed * 2.2));
             const roadStepZ = effectiveSpeed * 14;
             runnerRoadZ += roadStepZ;
@@ -9663,13 +9962,13 @@
             document.getElementById('runner-score').textContent = runnerDistance;
             document.getElementById('runner-speed').textContent = effectiveSpeed.toFixed(2) + (runnerDashTimer > 0 ? ' ⚡' : '');
 
-            // Interpolate lane position
-            runnerCurrentLaneX += (runnerTargetLane - runnerCurrentLaneX) * 0.22;
+            // Snappy responsive lane interpolation
+            runnerCurrentLaneX += (runnerTargetLane - runnerCurrentLaneX) * 0.32;
 
-            // Jump physics
+            // Floatier, forgiving jump physics
             if (runnerIsJumping) {
                 runnerJumpY += runnerJumpVy;
-                runnerJumpVy -= (runnerIsDiveStomping ? 1.45 : 0.85);
+                runnerJumpVy -= (runnerIsDiveStomping ? 1.45 : 0.78);
                 if (runnerJumpY <= 0) {
                     const landedFromFastDrop = runnerIsDiveStomping;
                     runnerJumpY = 0;
@@ -9679,7 +9978,7 @@
                     if (landedFromFastDrop) {
                         // Fast-drop seamlessly transitions into a ground slide under overhead obstacles!
                         runnerIsSliding = true;
-                        runnerSlideTimer = 34;
+                        runnerSlideTimer = 42;
                     }
                 }
             }
@@ -9845,8 +10144,8 @@
                 }
             }
 
-            // Spawn obstacles and monsters using smooth road-distance pacing (works cleanly from 0.25x super slow up to 5x+ turbo speed!)
-            const spawnGapZ = Math.min(820, 620 + runnerSpeed * 45);
+            // Spawn obstacles and monsters with generous spacing & 100% provable solvability!
+            const spawnGapZ = Math.min(920, 740 + runnerSpeed * 85);
             if (runnerSpawnDist >= spawnGapZ) {
                 runnerSpawnDist = 0;
                 const buildObstacle = (laneIdx, obType, forcedBlocks) => {
@@ -9855,15 +10154,15 @@
                     let canJump = false;
                     let canSlide = false;
                     if (obType === 'gun_monster') {
-                        mHp = 100;
+                        mHp = 75; // 3 shots (easier & fairer!) or jump-stomp for +50 coins!
                         blocksTall = 2;
                     } else if (obType === 'monster') {
                         const hpRoll = Math.random();
-                        if (hpRoll < 0.35) {
+                        if (hpRoll < 0.45) {
                             mHp = 25; // 1-block imp (1 shot or jump over)
                             blocksTall = 1;
                             canJump = true;
-                        } else if (hpRoll < 0.70) {
+                        } else if (hpRoll < 0.82) {
                             mHp = 50; // 2-block fiend (2 shots)
                             blocksTall = 2;
                         } else {
@@ -9886,8 +10185,8 @@
                         canJump = true;
                         canSlide = true;
                     } else if (obType === 'barrier') {
-                        // 45% 1-block solid cube (bottom blocked -> jump over!), 55% tall 3-block solid wall (too high & bottom blocked -> switch lane!)
-                        blocksTall = forcedBlocks || (Math.random() < 0.45 ? 1 : 3);
+                        // 65% jumpable 1-block solid cube, 35% tall 3-block solid wall (always at least 1 open lane!)
+                        blocksTall = forcedBlocks || (Math.random() < 0.65 ? 1 : 3);
                         canJump = blocksTall === 1;
                         canSlide = false;
                     }
@@ -9903,24 +10202,28 @@
                         canJump: canJump,
                         canSlide: canSlide,
                         hitFlash: 0,
-                        shootTimer: obType === 'gun_monster' ? 35 + Math.floor(Math.random() * 25) : 0,
+                        shootTimer: obType === 'gun_monster' ? 55 + Math.floor(Math.random() * 35) : 0,
                         muzzleFlash: 0
                     };
                 };
 
+                // Provable solvability guard: never pair a 3-lane slide-only gate with active gun bullets/mechs,
+                // and never spawn two 3-lane full-width waves back-to-back!
+                const hasActiveGunThreat = runnerMonsterBullets.length > 0 ||
+                    runnerObstacles.some(o => o.type === 'gun_monster' && !o.killed && o.z > 140);
                 const waveRoll = Math.random();
-                if (waveRoll < 0.22) {
-                    // TOM HERO RUN 3-LANE ACTION WAVE (every lane is passable via Jump or Slide — never 3 unpassable walls!)
+                if (!runnerLastWasFullWave && waveRoll < 0.18) {
+                    runnerLastWasFullWave = true;
                     const patternRoll = Math.random();
-                    if (patternRoll < 0.34) {
-                        // Full-width low blocked roadblocks -> MUST JUMP OVER!
+                    if (patternRoll < 0.36) {
+                        // Full-width low blocked roadblocks -> Jump over (safe with bullets too!)
                         for (let l = 0; l < 3; l++) runnerObstacles.push(buildObstacle(l, 'hurdle', 1));
-                    } else if (patternRoll < 0.68) {
-                        // Full-width tall overhead highway barriers -> TOO HIGH TO JUMP, MUST SLIDE UNDER!
+                    } else if (patternRoll < 0.68 && !hasActiveGunThreat) {
+                        // Full-width tall overhead barriers -> Slide under (only spawned when no gun threat active!)
                         for (let l = 0; l < 3; l++) runnerObstacles.push(buildObstacle(l, 'laser', 3));
                     } else {
-                        // Mixed 3-lane combo: 1 Jump-only, 1 Slide-only, 1 Jump-or-Slide (shuffled across lanes)
-                        const pool = ['hurdle', 'laser', 'both_bar'];
+                        // Friendly 3-lane combo: every lane has an easy Jump/Slide escape (never conflicts with bullets)
+                        const pool = hasActiveGunThreat ? ['hurdle', 'both_bar', 'both_bar'] : ['hurdle', 'laser', 'both_bar'];
                         for (let k = pool.length - 1; k > 0; k--) {
                             const j = Math.floor(Math.random() * (k + 1));
                             [pool[k], pool[j]] = [pool[j], pool[k]];
@@ -9928,18 +10231,19 @@
                         for (let l = 0; l < 3; l++) runnerObstacles.push(buildObstacle(l, pool[l]));
                     }
                 } else {
+                    runnerLastWasFullWave = false;
                     const lane = Math.floor(Math.random() * 3);
                     const rand = Math.random();
                     let type = 'hurdle';
 
-                    // Balanced spawn table: monsters + all 4 Tom Hero Run obstacle types
-                    if (rand < 0.15) {
+                    // Easier balanced spawn table (at least 1 completely open lane is ALWAYS guaranteed!)
+                    if (rand < 0.11 && !hasActiveGunThreat) {
                         type = 'gun_monster';
-                    } else if (rand < 0.30) {
+                    } else if (rand < 0.25) {
                         type = 'monster';
-                    } else if (rand < 0.52) {
+                    } else if (rand < 0.49) {
                         type = 'hurdle';
-                    } else if (rand < 0.74) {
+                    } else if (rand < 0.70) {
                         type = 'laser';
                     } else if (rand < 0.87) {
                         type = 'both_bar';
@@ -9949,20 +10253,17 @@
 
                     runnerObstacles.push(buildObstacle(lane, type));
 
-                    // 32% chance of a 2nd lane obstacle (3rd lane stays open so tall walls are always dodgeable!)
-                    if (Math.random() < 0.32) {
+                    // 24% chance of a 2nd lane obstacle (3rd lane ALWAYS stays completely clear!)
+                    if (Math.random() < 0.24) {
                         const secondLane = (lane + 1 + Math.floor(Math.random() * 2)) % 3;
                         const sPick = Math.random();
                         let secondType = 'hurdle';
-                        if (sPick < 0.22) secondType = 'hurdle';
-                        else if (sPick < 0.44) secondType = 'laser';
-                        else if (sPick < 0.62) secondType = 'both_bar';
-                        else if (sPick < 0.78) secondType = 'barrier';
-                        else if (sPick < 0.90) secondType = 'monster';
-                        else secondType = 'gun_monster';
-                        const secondOb = buildObstacle(secondLane, secondType);
-                        if (secondOb.type === 'gun_monster') secondOb.shootTimer = 45 + Math.floor(Math.random() * 25);
-                        runnerObstacles.push(secondOb);
+                        if (sPick < 0.26) secondType = 'hurdle';
+                        else if (sPick < 0.48) secondType = 'laser';
+                        else if (sPick < 0.70) secondType = 'both_bar';
+                        else if (sPick < 0.86) secondType = 'barrier';
+                        else secondType = 'monster';
+                        runnerObstacles.push(buildObstacle(secondLane, secondType));
                     }
                 }
             }
@@ -10024,18 +10325,25 @@
                 }
             }
 
-            // Update Monster Gun Bullets (Shooting forward down the highway)
+            // Update Monster Gun Bullets (Fair, slower travel & auto-cleared near overhead gates so traps never happen!)
             for (let bi = runnerMonsterBullets.length - 1; bi >= 0; bi--) {
                 const b = runnerMonsterBullets[bi];
-                b.z -= (18 + effectiveSpeed * 12);
+                b.z -= (11 + effectiveSpeed * 7);
 
-                // Collision check against player (z between 20 and 140)
-                if (b.z < 140 && b.z > 20) {
+                // Solvability guarantee: vaporize any bullet approaching an overhead slide-only gate
+                const conflictsWithOverhead = runnerObstacles.some(ob => ob.type === 'laser' && Math.abs(ob.z - b.z) < 240);
+                if (conflictsWithOverhead) {
+                    runnerMonsterBullets.splice(bi, 1);
+                    continue;
+                }
+
+                // Collision check against player (z between 40 and 126)
+                if (b.z < 126 && b.z > 40) {
                     const laneDiff = Math.abs(runnerCurrentLaneX - b.lane);
-                    if (laneDiff < 0.52) {
-                        // IMMUNITY RULE: "and the bullets can not shoot you anymore if you are jumping in the air"
-                        if (runnerIsJumping || runnerJumpY > 15) {
-                            // BULLET PASSES HARMLESSLY UNDER JUMPING PLAYER!
+                    if (laneDiff < 0.40) {
+                        // IMMUNITY RULE: Jump OR Slide ducks/dodges incoming bullets cleanly!
+                        if (runnerIsJumping || runnerJumpY > 6 || runnerIsSliding) {
+                            // BULLET PASSES HARMLESSLY PAST JUMPING OR SLIDING PLAYER!
                             const t = Math.max(0, Math.min(1, 1 - (b.z / 1000)));
                             const horizonY = Math.round(runnerCanvas.height * 0.25);
                             const by = horizonY + (t * t) * (runnerCanvas.height - horizonY);
@@ -10045,7 +10353,7 @@
                             const bx = runnerCanvas.width / 2 + (b.lane - 1) * (roadW / 3);
 
                             runnerFloatingTexts.push({
-                                text: '💨 AIR DODGE!',
+                                text: runnerIsSliding ? '💨 SLIDE DODGE!' : '💨 AIR DODGE!',
                                 x: bx,
                                 y: by - runnerJumpY - 24,
                                 color: '#38bdf8',
@@ -10113,9 +10421,9 @@
                     ob.shootTimer--;
                     if (ob.muzzleFlash > 0) ob.muzzleFlash--;
 
-                    // When approaching within range (z between 220 and 850), gun monster shoots 1m forwards
-                    if (ob.shootTimer <= 0 && ob.z > 220 && ob.z < 850) {
-                        ob.shootTimer = 55 + Math.floor(Math.random() * 30);
+                    // When approaching within range (z between 300 and 820), gun monster shoots fairly spaced bolts
+                    if (ob.shootTimer <= 0 && ob.z > 300 && ob.z < 820) {
+                        ob.shootTimer = 85 + Math.floor(Math.random() * 40);
                         ob.muzzleFlash = 10;
                         playSfx('laser');
                         runnerMonsterBullets.push({
@@ -10126,12 +10434,12 @@
                     }
                 }
 
-                // Swept collision check (prevents tunneling even at 5x+ speeds while staying accurate around player z=120)
+                // Swept collision check: generous coin pickups, fair forgiving hazard hitboxes!
                 const isCollectible = (ob.type === 'coin' || ob.type === 'coin_bag');
-                const inHitWindow = isCollectible ? (ob.z < 145 && prevZ > 20) : (ob.z < 138 && prevZ > 70);
+                const inHitWindow = isCollectible ? (ob.z < 150 && prevZ > 20) : (ob.z < 126 && prevZ > 82);
                 if (inHitWindow && !ob.cleared) {
                     const laneDiff = Math.abs(runnerCurrentLaneX - ob.lane);
-                    const touchTolerance = (runnerDashTimer > 0) ? 0.85 : 0.62;
+                    const touchTolerance = isCollectible ? 0.70 : ((runnerDashTimer > 0) ? 0.85 : 0.42);
                     if (laneDiff < touchTolerance) {
                         const getObScreenPos = () => {
                             const t = Math.max(0, Math.min(1, 1 - (ob.z / 1000)));
@@ -10224,8 +10532,8 @@
                             continue;
                         }
 
-                        // CHECK CLEAN DODGES / STOMPS FIRST (so shields & Auto-Survive NEVER trigger on clean jumps or slides!)
-                        if (ob.type === 'gun_monster' && runnerIsJumping && runnerJumpY >= 18) {
+                        // CHECK CLEAN DODGES / STOMPS FIRST (forgiving jump & slide clearance!)
+                        if (ob.type === 'gun_monster' && runnerIsJumping && runnerJumpY >= 10) {
                             // SUCCESSFUL JUMP-STOMP CRUSH MOVE!
                             ob.killed = true;
                             playSfx('explosion');
@@ -10259,7 +10567,7 @@
 
                             runnerObstacles.splice(i, 1);
                             continue;
-                        } else if (ob.type === 'monster' && ob.maxHp === 25 && runnerIsJumping && runnerJumpY >= 20 && !runnerIsDiveStomping) {
+                        } else if (ob.type === 'monster' && ob.maxHp === 25 && runnerIsJumping && runnerJumpY >= 6 && !runnerIsDiveStomping) {
                             // Cleared 1-block normal imp by jumping cleanly OVER it!
                             ob.cleared = true;
                             runnerDistance += 10;
@@ -10272,7 +10580,7 @@
                                 life: 40
                             });
                             continue;
-                        } else if (ob.type === 'hurdle' && runnerIsJumping && runnerJumpY >= 14) {
+                        } else if (ob.type === 'hurdle' && (runnerIsJumping || runnerJumpY >= 6)) {
                             // Low solid roadblock (bottom blocked) -> cleared by jumping OVER!
                             ob.cleared = true;
                             runnerDistance += 10;
@@ -10285,7 +10593,7 @@
                                 life: 36
                             });
                             continue;
-                        } else if (ob.type === 'laser' && runnerIsSliding && !runnerIsJumping) {
+                        } else if (ob.type === 'laser' && (runnerIsSliding || runnerIsDiveStomping)) {
                             // Tall overhead gate (too high to jump) -> cleared by sliding UNDER!
                             ob.cleared = true;
                             runnerDistance += 10;
@@ -10298,12 +10606,12 @@
                                 life: 36
                             });
                             continue;
-                        } else if (ob.type === 'both_bar' && ((runnerIsJumping && runnerJumpY >= 14) || runnerIsSliding)) {
+                        } else if (ob.type === 'both_bar' && (runnerIsJumping || runnerJumpY >= 6 || runnerIsSliding || runnerIsDiveStomping)) {
                             // Split hurdle bar -> cleared by EITHER jumping over OR sliding under!
                             ob.cleared = true;
                             runnerDistance += 10;
                             const { expX, expY } = getObScreenPos();
-                            const jumpedIt = runnerIsJumping && runnerJumpY >= 14;
+                            const jumpedIt = runnerIsJumping && !runnerIsDiveStomping;
                             runnerFloatingTexts.push({
                                 text: jumpedIt ? '💨 JUMPED OVER!' : '💨 SLID UNDER!',
                                 x: expX,
@@ -10312,7 +10620,7 @@
                                 life: 36
                             });
                             continue;
-                        } else if (ob.type === 'barrier' && ob.blocksTall === 1 && runnerIsJumping && runnerJumpY >= 14) {
+                        } else if (ob.type === 'barrier' && ob.blocksTall === 1 && (runnerIsJumping || runnerJumpY >= 6)) {
                             // 1-block solid Rubik cube (bottom blocked) -> cleared by jumping OVER!
                             ob.cleared = true;
                             runnerDistance += 10;
@@ -15366,6 +15674,9 @@
                 else if (activePanel.id === 'panel-whack') togglePauseWhack();
                 else if (activePanel.id === 'panel-flappy') togglePauseFlappy();
                 else if (activePanel.id === 'panel-pairs') togglePausePairs();
+                else if (activePanel.id === 'panel-pong') togglePausePong();
+                else if (activePanel.id === 'panel-catch') togglePauseCatch();
+                else if (activePanel.id === 'panel-hopper') togglePauseHopper();
                 return;
             }
 
@@ -15438,6 +15749,29 @@
                 }
             }
 
+            // Pong, Catcher, and Hopper Keyboard Controls
+            if (activePanel.id === 'panel-pong') {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); nudgePongPaddle(-38); return; }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); nudgePongPaddle(38); return; }
+                if (e.code === 'Space' && !pongActive) { e.preventDefault(); startPongGame(); return; }
+            }
+            if (activePanel.id === 'panel-catch') {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); nudgeCatchBasket(-44); return; }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); nudgeCatchBasket(44); return; }
+                if (e.code === 'Space' && !catchActive) { e.preventDefault(); startCatchGame(); return; }
+            }
+            if (activePanel.id === 'panel-hopper') {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.code === 'Space') {
+                    e.preventDefault();
+                    if (!hopperActive) startHopperGame();
+                    else hopCubie(0, 1);
+                    return;
+                }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); hopCubie(0, -1); return; }
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); hopCubie(-1, 0); return; }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); hopCubie(1, 0); return; }
+            }
+
             // Number Keys 1-9 for Whack-A-Cubie
             if (['1','2','3','4','5','6','7','8','9'].includes(e.key)) {
                 if (activePanel.id === 'panel-whack') {
@@ -15446,6 +15780,966 @@
                 }
             }
         });
+
+        // ==========================================
+        // 15.1 GAME 13: CUBE PONG (NEON SPEEDCUBE RALLY)
+        // ==========================================
+        const pongCanvas = document.getElementById('canvas-pong');
+        const pongCtx = pongCanvas ? pongCanvas.getContext('2d') : null;
+        let pongActive = false;
+        let pongPaused = false;
+        let pongAnimId = null;
+        let pongLastTime = 0;
+        let pongPlayerScore = 0;
+        let pongAiScore = 0;
+        let pongRally = 0;
+        let pongBest = parseInt(localStorage.getItem('cube_pong_best') || '0', 10);
+        let pongPlayerY = 152;
+        let pongAiY = 152;
+        const PONG_PADDLE_H = 96;
+        const PONG_PADDLE_W = 16;
+        let pongBall = { x: 320, y: 200, vx: 4.5, vy: 2.2, r: 12, trail: [] };
+        let pongPopups = [];
+
+        if (document.getElementById('pong-best')) document.getElementById('pong-best').textContent = pongBest;
+
+        function resetPongBall(towardPlayer) {
+            const spd = 4.6;
+            const angle = (Math.random() - 0.5) * 0.7;
+            pongBall = {
+                x: 320,
+                y: 200,
+                vx: (towardPlayer ? -1 : 1) * Math.cos(angle) * spd,
+                vy: Math.sin(angle) * spd,
+                r: 12,
+                trail: []
+            };
+            pongRally = 0;
+            const rEl = document.getElementById('pong-rally');
+            if (rEl) rEl.textContent = '0';
+        }
+
+        function nudgePongPaddle(dy) {
+            if (!pongActive || pongPaused) return;
+            pongPlayerY = Math.max(8, Math.min(400 - PONG_PADDLE_H - 8, pongPlayerY + dy));
+        }
+
+        function updatePongHud() {
+            const pEl = document.getElementById('pong-player-score');
+            const aEl = document.getElementById('pong-ai-score');
+            const rEl = document.getElementById('pong-rally');
+            const bEl = document.getElementById('pong-best');
+            if (pEl) pEl.textContent = pongPlayerScore;
+            if (aEl) aEl.textContent = pongAiScore;
+            if (rEl) rEl.textContent = pongRally;
+            if (bEl) bEl.textContent = pongBest;
+        }
+
+        function drawPongScene(overlayTitle, overlaySub) {
+            if (!pongCtx || !pongCanvas) return;
+            const w = pongCanvas.width, h = pongCanvas.height;
+            pongCtx.fillStyle = '#040b1d';
+            pongCtx.fillRect(0, 0, w, h);
+
+            // Center dashed net
+            pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            pongCtx.lineWidth = 3;
+            pongCtx.setLineDash([12, 12]);
+            pongCtx.beginPath();
+            pongCtx.moveTo(w / 2, 10);
+            pongCtx.lineTo(w / 2, h - 10);
+            pongCtx.stroke();
+            pongCtx.setLineDash([]);
+
+            // Center ring
+            pongCtx.beginPath();
+            pongCtx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
+            pongCtx.stroke();
+
+            // Player Rubik Paddle (Left - Cyan/Gold)
+            pongCtx.fillStyle = '#00f0ff';
+            pongCtx.fillRect(24, pongPlayerY, PONG_PADDLE_W, PONG_PADDLE_H);
+            const pCols = ['#ef4444', '#fde047', '#22c55e', '#3b82f6'];
+            for (let k = 0; k < 4; k++) {
+                pongCtx.fillStyle = pCols[k];
+                pongCtx.fillRect(27, pongPlayerY + 6 + k * 22, PONG_PADDLE_W - 6, 17);
+            }
+
+            // Robo-Cuber Paddle (Right - Neon Pink)
+            pongCtx.fillStyle = '#ff007f';
+            pongCtx.fillRect(w - 24 - PONG_PADDLE_W, pongAiY, PONG_PADDLE_W, PONG_PADDLE_H);
+            pongCtx.fillStyle = '#fda4af';
+            pongCtx.fillRect(w - 21 - PONG_PADDLE_W, pongAiY + 8, PONG_PADDLE_W - 6, PONG_PADDLE_H - 16);
+
+            // Ball trail
+            for (let i = 0; i < pongBall.trail.length; i++) {
+                const tp = pongBall.trail[i];
+                const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
+                pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+                pongCtx.beginPath();
+                pongCtx.arc(tp.x, tp.y, pongBall.r * 0.72, 0, Math.PI * 2);
+                pongCtx.fill();
+            }
+
+            // Mini Rubik's Cube Ball
+            pongCtx.save();
+            pongCtx.translate(pongBall.x, pongBall.y);
+            pongCtx.fillStyle = '#fde047';
+            pongCtx.strokeStyle = '#ffffff';
+            pongCtx.lineWidth = 2;
+            pongCtx.fillRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+            pongCtx.strokeRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+            pongCtx.fillStyle = '#00f0ff';
+            pongCtx.fillRect(-pongBall.r + 3, -pongBall.r + 3, pongBall.r - 4, pongBall.r - 4);
+            pongCtx.fillStyle = '#ef4444';
+            pongCtx.fillRect(1, 1, pongBall.r - 4, pongBall.r - 4);
+            pongCtx.restore();
+
+            // Big scoreboard watermarks
+            pongCtx.font = 'bold 42px "DynaPuff", cursive';
+            pongCtx.textAlign = 'center';
+            pongCtx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+            pongCtx.fillText(String(pongPlayerScore), w * 0.25, 62);
+            pongCtx.fillStyle = 'rgba(255, 0, 127, 0.25)';
+            pongCtx.fillText(String(pongAiScore), w * 0.75, 62);
+
+            // Floating popups
+            for (let i = pongPopups.length - 1; i >= 0; i--) {
+                const p = pongPopups[i];
+                pongCtx.font = 'bold 20px "DynaPuff", cursive';
+                pongCtx.fillStyle = p.color;
+                pongCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                pongCtx.fillStyle = 'rgba(2, 6, 23, 0.76)';
+                pongCtx.fillRect(w * 0.12, h * 0.30, w * 0.76, h * 0.38);
+                pongCtx.strokeStyle = '#00f0ff';
+                pongCtx.lineWidth = 2.5;
+                pongCtx.strokeRect(w * 0.12, h * 0.30, w * 0.76, h * 0.38);
+                pongCtx.font = 'bold 28px "DynaPuff", cursive';
+                pongCtx.fillStyle = '#fde047';
+                pongCtx.fillText(overlayTitle, w / 2, h * 0.46);
+                pongCtx.font = 'bold 16px "Outfit", sans-serif';
+                pongCtx.fillStyle = '#e0f2fe';
+                pongCtx.fillText(overlaySub || 'Tap screen or press START to play!', w / 2, h * 0.58);
+            }
+        }
+
+        function renderPongIdle() {
+            pongPlayerY = 152;
+            pongAiY = 152;
+            pongBall = { x: 320, y: 200, vx: 0, vy: 0, r: 12, trail: [] };
+            drawPongScene('🏓 CUBE PONG ARENA', '🖐️ Slide your hand up & down • First to 7 wins +30 💰!');
+        }
+
+        function startPongGame() {
+            getAudioContext();
+            if (pongAnimId) cancelAnimationFrame(pongAnimId);
+            pongActive = true;
+            pongPaused = false;
+            pongPlayerScore = 0;
+            pongAiScore = 0;
+            pongPlayerY = 152;
+            pongAiY = 152;
+            pongPopups = [];
+            resetPongBall(false);
+            updatePongHud();
+            const pBtn = document.getElementById('btn-pong-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            const st = document.getElementById('pong-status');
+            if (st) st.textContent = '🏓 Match live! Slide your hand up/down to smash the Cube Ball past Robo-Cuber!';
+            pongLastTime = performance.now();
+            playSfx('jump');
+            pongLoop();
+        }
+
+        function togglePausePong() {
+            if (!pongActive) return;
+            pongPaused = !pongPaused;
+            const pBtn = document.getElementById('btn-pong-pause');
+            if (pongPaused) {
+                if (pongAnimId) cancelAnimationFrame(pongAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawPongScene('⏸️ CUBE PONG PAUSED', 'Tap screen or press P to continue!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                pongLastTime = performance.now();
+                playSfx('resume');
+                pongAnimId = requestAnimationFrame(pongLoop);
+            }
+        }
+
+        function pongLoop() {
+            if (!pongActive || pongPaused || !pongCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.5, (now - pongLastTime) / 16.67));
+            pongLastTime = now;
+
+            const w = pongCanvas.width, h = pongCanvas.height;
+            pongBall.trail.push({ x: pongBall.x, y: pongBall.y });
+            if (pongBall.trail.length > 10) pongBall.trail.shift();
+
+            pongBall.x += pongBall.vx * dt;
+            pongBall.y += pongBall.vy * dt;
+
+            if (pongBall.y - pongBall.r < 6) {
+                pongBall.y = 6 + pongBall.r;
+                pongBall.vy = Math.abs(pongBall.vy);
+                playSfx('jump');
+            } else if (pongBall.y + pongBall.r > h - 6) {
+                pongBall.y = h - 6 - pongBall.r;
+                pongBall.vy = -Math.abs(pongBall.vy);
+                playSfx('jump');
+            }
+
+            // Fair, beatable Robo-Cuber AI
+            const aiTarget = pongBall.vx > 0 ? (pongBall.y - PONG_PADDLE_H / 2) : (h / 2 - PONG_PADDLE_H / 2);
+            const aiMaxMove = 3.55 * dt;
+            const aiDiff = aiTarget - pongAiY;
+            pongAiY += Math.max(-aiMaxMove, Math.min(aiMaxMove, aiDiff * 0.14));
+            pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+
+            // Player paddle hit (generous vertical padding)
+            if (pongBall.vx < 0 && pongBall.x - pongBall.r <= 24 + PONG_PADDLE_W && pongBall.x + pongBall.r >= 20 &&
+                pongBall.y >= pongPlayerY - 10 && pongBall.y <= pongPlayerY + PONG_PADDLE_H + 10) {
+                const rel = Math.max(-1, Math.min(1, ((pongBall.y - (pongPlayerY + PONG_PADDLE_H / 2)) / (PONG_PADDLE_H / 2))));
+                const nextSpd = Math.min(9.2, Math.hypot(pongBall.vx, pongBall.vy) + 0.35);
+                const bounceAng = rel * 0.78;
+                pongBall.vx = Math.cos(bounceAng) * nextSpd;
+                pongBall.vy = Math.sin(bounceAng) * nextSpd;
+                pongBall.x = 24 + PONG_PADDLE_W + pongBall.r + 1;
+                pongRally++;
+                if (pongRally > pongBest) {
+                    pongBest = pongRally;
+                    localStorage.setItem('cube_pong_best', String(pongBest));
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                }
+                updatePongHud();
+                playSfx('slice');
+            }
+
+            // AI paddle hit
+            const aiX = w - 24 - PONG_PADDLE_W;
+            if (pongBall.vx > 0 && pongBall.x + pongBall.r >= aiX && pongBall.x - pongBall.r <= aiX + PONG_PADDLE_W + 4 &&
+                pongBall.y >= pongAiY - 6 && pongBall.y <= pongAiY + PONG_PADDLE_H + 6) {
+                const rel = Math.max(-1, Math.min(1, ((pongBall.y - (pongAiY + PONG_PADDLE_H / 2)) / (PONG_PADDLE_H / 2))));
+                const nextSpd = Math.min(8.8, Math.hypot(pongBall.vx, pongBall.vy) + 0.25);
+                const bounceAng = rel * 0.72;
+                pongBall.vx = -Math.cos(bounceAng) * nextSpd;
+                pongBall.vy = Math.sin(bounceAng) * nextSpd;
+                pongBall.x = aiX - pongBall.r - 1;
+                playSfx('jump');
+            }
+
+            // Goals
+            if (pongBall.x > w + 14) {
+                pongPlayerScore++;
+                addArcadeCoins(3, 'Pong Goal!');
+                pongPopups.push({ x: w / 2, y: 120, text: '⚡ GOAL! +3 💰', color: '#4ade80', life: 44 });
+                playSfx('coins');
+                updatePongHud();
+                if (pongPlayerScore >= 7) {
+                    pongActive = false;
+                    addArcadeCoins(30, 'Cube Pong Champion!');
+                    if (typeof triggerConfetti === 'function') triggerConfetti(28);
+                    const st = document.getElementById('pong-status');
+                    if (st) st.textContent = `🏆 YOU BEAT ROBO-CUBER ${pongPlayerScore}-${pongAiScore}! +30 💰 CHAMPION BONUS!`;
+                    drawPongScene('🏆 YOU WIN! +30 💰', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START to play again!`);
+                    return;
+                }
+                resetPongBall(false);
+            } else if (pongBall.x < -14) {
+                pongAiScore++;
+                pongPopups.push({ x: w / 2, y: 120, text: '🤖 ROBO SCORES!', color: '#fb7185', life: 40 });
+                playSfx('bonk');
+                updatePongHud();
+                if (pongAiScore >= 7) {
+                    pongActive = false;
+                    const st = document.getElementById('pong-status');
+                    if (st) st.textContent = `🤖 Robo-Cuber won ${pongAiScore}-${pongPlayerScore}! Tap screen or START for a rematch!`;
+                    drawPongScene('🤖 ROBO-CUBER WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START for rematch!`);
+                    return;
+                }
+                resetPongBall(true);
+            }
+
+            for (let i = pongPopups.length - 1; i >= 0; i--) {
+                pongPopups[i].y -= 0.9 * dt;
+                pongPopups[i].life--;
+                if (pongPopups[i].life <= 0) pongPopups.splice(i, 1);
+            }
+
+            drawPongScene(null, null);
+            pongAnimId = requestAnimationFrame(pongLoop);
+        }
+
+        if (pongCanvas) {
+            let pongPtrId = null;
+            const movePongToClientY = (clientY) => {
+                const rect = pongCanvas.getBoundingClientRect();
+                const py = ((clientY - rect.top) / (rect.height || 1)) * pongCanvas.height;
+                pongPlayerY = Math.max(8, Math.min(pongCanvas.height - PONG_PADDLE_H - 8, py - PONG_PADDLE_H / 2));
+            };
+            pongCanvas.addEventListener('pointerdown', (e) => {
+                if (!pongActive) { startPongGame(); return; }
+                if (pongPaused) { togglePausePong(); return; }
+                pongPtrId = e.pointerId;
+                try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                movePongToClientY(e.clientY);
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (pongPtrId === null || e.pointerId !== pongPtrId || !pongActive || pongPaused) return;
+                movePongToClientY(e.clientY);
+            });
+            const endPongPtr = (e) => { if (e.pointerId === pongPtrId) pongPtrId = null; };
+            document.addEventListener('pointerup', endPongPtr);
+            document.addEventListener('pointercancel', endPongPtr);
+            pongCanvas.addEventListener('touchmove', (e) => { if (pongActive && !pongPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
+
+        // ==========================================
+        // 15.2 GAME 14: CUBE CATCHER (SKY-FALL BASKET)
+        // ==========================================
+        const catchCanvas = document.getElementById('canvas-catch');
+        const catchCtx = catchCanvas ? catchCanvas.getContext('2d') : null;
+        let catchActive = false;
+        let catchPaused = false;
+        let catchAnimId = null;
+        let catchLastTime = 0;
+        let catchScore = 0;
+        let catchCombo = 1;
+        let catchLives = 5;
+        let catchBest = parseInt(localStorage.getItem('cube_catch_best') || '0', 10);
+        let catchBasketX = 320;
+        const CATCH_BASKET_W = 108;
+        let catchMagnetTimer = 0;
+        let catchSpawnTimer = 0;
+        let catchItems = [];
+        let catchPopups = [];
+
+        if (document.getElementById('catch-best')) document.getElementById('catch-best').textContent = catchBest;
+
+        function nudgeCatchBasket(dx) {
+            if (!catchActive || catchPaused) return;
+            catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(640 - CATCH_BASKET_W / 2 - 6, catchBasketX + dx));
+        }
+
+        function updateCatchHud() {
+            const s = document.getElementById('catch-score');
+            const c = document.getElementById('catch-combo');
+            const l = document.getElementById('catch-lives');
+            const b = document.getElementById('catch-best');
+            if (s) s.textContent = catchScore;
+            if (c) c.textContent = `${catchCombo}x`;
+            if (l) l.textContent = catchLives > 0 ? '❤️'.repeat(catchLives) : '💀';
+            if (b) b.textContent = catchBest;
+        }
+
+        function drawCatchScene(overlayTitle, overlaySub) {
+            if (!catchCtx || !catchCanvas) return;
+            const w = catchCanvas.width, h = catchCanvas.height;
+            const bg = catchCtx.createLinearGradient(0, 0, 0, h);
+            bg.addColorStop(0, '#071330');
+            bg.addColorStop(1, '#111827');
+            catchCtx.fillStyle = bg;
+            catchCtx.fillRect(0, 0, w, h);
+
+            // Magnet aura when active
+            if (catchMagnetTimer > 0) {
+                catchCtx.save();
+                catchCtx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+                catchCtx.lineWidth = 3;
+                catchCtx.setLineDash([8, 6]);
+                catchCtx.beginPath();
+                catchCtx.arc(catchBasketX, h - 38, 120, Math.PI, 0);
+                catchCtx.stroke();
+                catchCtx.restore();
+            }
+
+            // Falling items
+            for (let i = 0; i < catchItems.length; i++) {
+                const it = catchItems[i];
+                catchCtx.save();
+                catchCtx.translate(it.x, it.y);
+                catchCtx.rotate(it.rot);
+                if (it.kind === 'bomb') {
+                    catchCtx.fillStyle = '#450a0a';
+                    catchCtx.strokeStyle = '#ef4444';
+                    catchCtx.lineWidth = 3;
+                    catchCtx.beginPath();
+                    catchCtx.arc(0, 0, it.r, 0, Math.PI * 2);
+                    catchCtx.fill();
+                    catchCtx.stroke();
+                    catchCtx.font = 'bold 20px sans-serif';
+                    catchCtx.textAlign = 'center';
+                    catchCtx.textBaseline = 'middle';
+                    catchCtx.fillText('💣', 0, 1);
+                } else if (it.kind === 'magnet') {
+                    catchCtx.fillStyle = '#0284c7';
+                    catchCtx.strokeStyle = '#7dd3fc';
+                    catchCtx.lineWidth = 3;
+                    catchCtx.beginPath();
+                    catchCtx.arc(0, 0, it.r, 0, Math.PI * 2);
+                    catchCtx.fill();
+                    catchCtx.stroke();
+                    catchCtx.font = 'bold 20px sans-serif';
+                    catchCtx.textAlign = 'center';
+                    catchCtx.textBaseline = 'middle';
+                    catchCtx.fillText('🧲', 0, 1);
+                } else {
+                    const sz = it.r * 1.75;
+                    catchCtx.fillStyle = '#0f172a';
+                    catchCtx.fillRect(-sz / 2, -sz / 2, sz, sz);
+                    catchCtx.strokeStyle = it.kind === 'gold' ? '#fde047' : '#ffffff';
+                    catchCtx.lineWidth = it.kind === 'gold' ? 3 : 2;
+                    catchCtx.strokeRect(-sz / 2, -sz / 2, sz, sz);
+                    const cell = (sz - 6) / 3;
+                    catchCtx.fillStyle = it.kind === 'gold' ? '#fbbf24' : it.color;
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            catchCtx.fillRect(-sz / 2 + 3 + c * cell + 1, -sz / 2 + 3 + r * cell + 1, cell - 2, cell - 2);
+                        }
+                    }
+                }
+                catchCtx.restore();
+            }
+
+            // Turbo Cube Basket
+            const bx = catchBasketX - CATCH_BASKET_W / 2;
+            const by = h - 42;
+            const bGrad = catchCtx.createLinearGradient(bx, by, bx + CATCH_BASKET_W, by + 26);
+            bGrad.addColorStop(0, catchMagnetTimer > 0 ? '#38bdf8' : '#00f0ff');
+            bGrad.addColorStop(1, catchMagnetTimer > 0 ? '#a855f7' : '#3b82f6');
+            catchCtx.fillStyle = bGrad;
+            catchCtx.strokeStyle = '#fde047';
+            catchCtx.lineWidth = 3;
+            catchCtx.beginPath();
+            catchCtx.moveTo(bx, by);
+            catchCtx.lineTo(bx + CATCH_BASKET_W, by);
+            catchCtx.lineTo(bx + CATCH_BASKET_W - 12, by + 26);
+            catchCtx.lineTo(bx + 12, by + 26);
+            catchCtx.closePath();
+            catchCtx.fill();
+            catchCtx.stroke();
+
+            // Popups
+            catchCtx.textAlign = 'center';
+            for (let i = 0; i < catchPopups.length; i++) {
+                const p = catchPopups[i];
+                catchCtx.font = 'bold 18px "DynaPuff", cursive';
+                catchCtx.fillStyle = p.color;
+                catchCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                catchCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+                catchCtx.fillRect(w * 0.11, h * 0.28, w * 0.78, h * 0.42);
+                catchCtx.strokeStyle = '#fde047';
+                catchCtx.lineWidth = 2.5;
+                catchCtx.strokeRect(w * 0.11, h * 0.28, w * 0.78, h * 0.42);
+                catchCtx.font = 'bold 28px "DynaPuff", cursive';
+                catchCtx.fillStyle = '#fde047';
+                catchCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                catchCtx.font = 'bold 15px "Outfit", sans-serif';
+                catchCtx.fillStyle = '#e0f2fe';
+                catchCtx.fillText(overlaySub || 'Slide your hand left & right to catch cubes!', w / 2, h * 0.56);
+            }
+        }
+
+        function renderCatchIdle() {
+            catchBasketX = 320;
+            catchItems = [];
+            drawCatchScene('🧺 CUBE CATCHER', '🖐️ Slide your hand left & right • Gold Cubes = +5 💰 • Dodge 💣!');
+        }
+
+        function startCatchGame() {
+            getAudioContext();
+            if (catchAnimId) cancelAnimationFrame(catchAnimId);
+            catchActive = true;
+            catchPaused = false;
+            catchScore = 0;
+            catchCombo = 1;
+            catchLives = 5;
+            catchBasketX = 320;
+            catchMagnetTimer = 0;
+            catchSpawnTimer = 25;
+            catchItems = [];
+            catchPopups = [];
+            updateCatchHud();
+            const pBtn = document.getElementById('btn-catch-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            const st = document.getElementById('catch-status');
+            if (st) st.textContent = '🧺 Catch falling Cubes & Gold Cubes (+5 💰) • Grab 🧲 Magnets • Dodge 💣 Bombs!';
+            catchLastTime = performance.now();
+            playSfx('jump');
+            catchLoop();
+        }
+
+        function togglePauseCatch() {
+            if (!catchActive) return;
+            catchPaused = !catchPaused;
+            const pBtn = document.getElementById('btn-catch-pause');
+            if (catchPaused) {
+                if (catchAnimId) cancelAnimationFrame(catchAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawCatchScene('⏸️ CUBE CATCHER PAUSED', 'Tap screen or press P to resume!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                catchLastTime = performance.now();
+                playSfx('resume');
+                catchAnimId = requestAnimationFrame(catchLoop);
+            }
+        }
+
+        function catchLoop() {
+            if (!catchActive || catchPaused || !catchCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.5, (now - catchLastTime) / 16.67));
+            catchLastTime = now;
+            const w = catchCanvas.width, h = catchCanvas.height;
+
+            if (catchMagnetTimer > 0) catchMagnetTimer = Math.max(0, catchMagnetTimer - dt);
+            catchSpawnTimer -= dt;
+            if (catchSpawnTimer <= 0) {
+                const pace = Math.max(28, 52 - Math.floor(catchScore / 180));
+                catchSpawnTimer = pace + Math.random() * 14;
+                const roll = Math.random();
+                const kind = roll < 0.14 ? 'bomb' : (roll < 0.22 ? 'magnet' : (roll < 0.42 ? 'gold' : 'cube'));
+                const colors = ['#ef4444', '#3b82f6', '#22c55e', '#f97316', '#ec4899', '#38bdf8'];
+                const fallSpd = Math.min(4.6, 2.2 + catchScore / 650) + Math.random() * 0.9;
+                catchItems.push({
+                    x: 40 + Math.random() * (w - 80),
+                    y: -26,
+                    vy: fallSpd,
+                    r: kind === 'bomb' ? 19 : 21,
+                    rot: Math.random() * Math.PI,
+                    vRot: (Math.random() - 0.5) * 0.06,
+                    kind,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+
+            const catchY = h - 42;
+            for (let i = catchItems.length - 1; i >= 0; i--) {
+                const it = catchItems[i];
+                it.y += it.vy * dt;
+                it.rot += it.vRot * dt;
+                if (catchMagnetTimer > 0 && it.kind !== 'bomb' && it.y > 60) {
+                    it.x += (catchBasketX - it.x) * 0.09 * dt;
+                }
+
+                // Basket catch check
+                if (it.y + it.r >= catchY && it.y - it.r <= catchY + 26 && Math.abs(it.x - catchBasketX) <= CATCH_BASKET_W / 2 + it.r * 0.5) {
+                    catchItems.splice(i, 1);
+                    if (it.kind === 'bomb') {
+                        catchLives--;
+                        catchCombo = 1;
+                        catchPopups.push({ x: it.x, y: catchY - 12, text: '💣 BOOM! -1 ❤️', color: '#f87171', life: 44 });
+                        playSfx('crash');
+                    } else if (it.kind === 'magnet') {
+                        catchMagnetTimer = 300;
+                        catchScore += 20;
+                        catchPopups.push({ x: it.x, y: catchY - 12, text: '🧲 MAGNET ACTIVE!', color: '#7dd3fc', life: 52 });
+                        playSfx('turbo');
+                    } else if (it.kind === 'gold') {
+                        catchScore += 30 * catchCombo;
+                        catchCombo = Math.min(5, catchCombo + 1);
+                        addArcadeCoins(5, 'Golden Cube Caught!');
+                        catchPopups.push({ x: it.x, y: catchY - 12, text: `+${30 * catchCombo} ⭐ +5 💰!`, color: '#fde047', life: 48 });
+                        playSfx('coins');
+                    } else {
+                        const pts = 10 * catchCombo;
+                        catchScore += pts;
+                        catchCombo = Math.min(5, catchCombo + 1);
+                        catchPopups.push({ x: it.x, y: catchY - 12, text: `+${pts} 🧊`, color: '#4ade80', life: 36 });
+                        playSfx('jump');
+                    }
+                    if (catchScore > catchBest) {
+                        catchBest = catchScore;
+                        localStorage.setItem('cube_catch_best', String(catchBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    updateCatchHud();
+                    if (catchLives <= 0) {
+                        catchActive = false;
+                        const bonus = Math.floor(catchScore / 50);
+                        if (bonus > 0) addArcadeCoins(bonus, 'Cube Catcher Finish');
+                        drawCatchScene('🧺 CATCH RUN COMPLETE!', `Score: ${catchScore} • +${bonus} 💰 earned! Tap or START to play again!`);
+                        return;
+                    }
+                    continue;
+                }
+
+                // Missed item fell off bottom
+                if (it.y > h + 30) {
+                    catchItems.splice(i, 1);
+                    if (it.kind === 'cube' || it.kind === 'gold') {
+                        catchLives--;
+                        catchCombo = 1;
+                        catchPopups.push({ x: Math.max(80, Math.min(w - 80, it.x)), y: h - 22, text: '❌ MISSED! -1 ❤️', color: '#fb7185', life: 40 });
+                        playSfx('bonk');
+                        updateCatchHud();
+                        if (catchLives <= 0) {
+                            catchActive = false;
+                            const bonus = Math.floor(catchScore / 50);
+                            if (bonus > 0) addArcadeCoins(bonus, 'Cube Catcher Finish');
+                            drawCatchScene('🧺 CATCH RUN COMPLETE!', `Score: ${catchScore} • +${bonus} 💰 earned! Tap or START to play again!`);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            for (let i = catchPopups.length - 1; i >= 0; i--) {
+                catchPopups[i].y -= 1.0 * dt;
+                catchPopups[i].life--;
+                if (catchPopups[i].life <= 0) catchPopups.splice(i, 1);
+            }
+
+            drawCatchScene(null, null);
+            catchAnimId = requestAnimationFrame(catchLoop);
+        }
+
+        if (catchCanvas) {
+            let catchPtrId = null;
+            const moveCatchToClientX = (clientX) => {
+                const rect = catchCanvas.getBoundingClientRect();
+                const px = ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width;
+                catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(catchCanvas.width - CATCH_BASKET_W / 2 - 6, px));
+            };
+            catchCanvas.addEventListener('pointerdown', (e) => {
+                if (!catchActive) { startCatchGame(); return; }
+                if (catchPaused) { togglePauseCatch(); return; }
+                catchPtrId = e.pointerId;
+                try { catchCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                moveCatchToClientX(e.clientX);
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (catchPtrId === null || e.pointerId !== catchPtrId || !catchActive || catchPaused) return;
+                moveCatchToClientX(e.clientX);
+            });
+            const endCatchPtr = (e) => { if (e.pointerId === catchPtrId) catchPtrId = null; };
+            document.addEventListener('pointerup', endCatchPtr);
+            document.addEventListener('pointercancel', endCatchPtr);
+            catchCanvas.addEventListener('touchmove', (e) => { if (catchActive && !catchPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
+
+        // ==========================================
+        // 15.3 GAME 15: CUBE HOPPER (CROSSY CUBE HIGHWAY)
+        // ==========================================
+        const hopperCanvas = document.getElementById('canvas-hopper');
+        const hopperCtx = hopperCanvas ? hopperCanvas.getContext('2d') : null;
+        let hopperActive = false;
+        let hopperPaused = false;
+        let hopperAnimId = null;
+        let hopperLastTime = 0;
+        let hopperScore = 0;
+        let hopperRunCoins = 0;
+        let hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
+        const HOP_COLS = 9;
+        const HOP_ROW_H = 44;
+        const HOP_COL_W = 640 / HOP_COLS;
+        let hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+        let hopperCamRow = 0;
+        let hopperLanes = new Map();
+        let hopperPopups = [];
+
+        if (document.getElementById('hopper-best')) document.getElementById('hopper-best').textContent = hopperBest;
+
+        function ensureHopperLane(rowIdx) {
+            if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
+            // Rows 0, 1, and every 4th row are guaranteed safe tech-grass rest strips!
+            const isSafe = rowIdx <= 1 || (rowIdx % 4 === 0);
+            const lane = { row: rowIdx, safe: isSafe, cars: [], coinCol: -1 };
+            if (rowIdx > 0 && Math.random() < (isSafe ? 0.45 : 0.30)) {
+                lane.coinCol = Math.floor(Math.random() * HOP_COLS);
+            }
+            if (!isSafe) {
+                const dir = (rowIdx % 2 === 0) ? 1 : -1;
+                const spd = Math.min(2.8, 1.15 + Math.floor(rowIdx / 8) * 0.22) * dir;
+                const carW = 62;
+                // Only 2 well-spaced cars per 640px lane -> >= 240px guaranteed wide safe gap!
+                const carCount = 2;
+                const spacing = 640 / carCount;
+                const offset = Math.random() * spacing;
+                const palette = ['#ff007f', '#38bdf8', '#f59e0b', '#a855f7', '#ef4444'];
+                const color = palette[rowIdx % palette.length];
+                for (let c = 0; c < carCount; c++) {
+                    lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color });
+                }
+                lane.speed = spd;
+            }
+            hopperLanes.set(rowIdx, lane);
+            return lane;
+        }
+
+        function updateHopperHud() {
+            const s = document.getElementById('hopper-score');
+            const c = document.getElementById('hopper-coins');
+            const b = document.getElementById('hopper-best');
+            if (s) s.textContent = hopperScore;
+            if (c) c.textContent = hopperRunCoins;
+            if (b) b.textContent = hopperBest;
+        }
+
+        function hopCubie(dCol, dRow) {
+            if (!hopperActive || hopperPaused) return;
+            const nextCol = Math.max(0, Math.min(HOP_COLS - 1, hopperPlayer.col + dCol));
+            const minRow = Math.max(0, Math.floor(hopperCamRow) - 1);
+            const nextRow = Math.max(minRow, hopperPlayer.row + dRow);
+            if (nextCol === hopperPlayer.col && nextRow === hopperPlayer.row) return;
+            hopperPlayer.col = nextCol;
+            hopperPlayer.row = nextRow;
+            hopperPlayer.hopAnim = 8;
+            playSfx('jump');
+
+            if (nextRow > hopperScore) {
+                hopperScore = nextRow;
+                if (hopperScore > 0 && hopperScore % 10 === 0) {
+                    hopperRunCoins += 10;
+                    addArcadeCoins(10, `Hopper ${hopperScore} Rows!`);
+                    hopperPopups.push({ x: 320, y: 120, text: `🐸 ${hopperScore} ROWS! +10 💰!`, color: '#fde047', life: 55 });
+                    playSfx('coins');
+                }
+                if (hopperScore > hopperBest) {
+                    hopperBest = hopperScore;
+                    localStorage.setItem('cube_hopper_best', String(hopperBest));
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                }
+            }
+
+            const lane = ensureHopperLane(nextRow);
+            if (lane.coinCol === nextCol) {
+                lane.coinCol = -1;
+                hopperRunCoins += 2;
+                addArcadeCoins(2, 'Hopper Coin!');
+                hopperPopups.push({ x: (nextCol + 0.5) * HOP_COL_W, y: 220, text: '+2 💰', color: '#fde047', life: 36 });
+                playSfx('coins');
+            }
+            updateHopperHud();
+        }
+
+        function drawHopperScene(overlayTitle, overlaySub) {
+            if (!hopperCtx || !hopperCanvas) return;
+            const w = hopperCanvas.width, h = hopperCanvas.height;
+            hopperCtx.fillStyle = '#020617';
+            hopperCtx.fillRect(0, 0, w, h);
+
+            const baseScreenY = h - 54;
+            const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
+            const endRow = Math.floor(hopperCamRow) + 11;
+
+            for (let r = startRow; r <= endRow; r++) {
+                const lane = ensureHopperLane(r);
+                const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
+                if (sy < -HOP_ROW_H || sy > h + HOP_ROW_H) continue;
+
+                // Lane surface
+                hopperCtx.fillStyle = lane.safe ? '#064e3b' : '#0f172a';
+                hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                hopperCtx.strokeStyle = lane.safe ? 'rgba(74, 222, 128, 0.3)' : 'rgba(56, 189, 248, 0.16)';
+                hopperCtx.lineWidth = 1;
+                hopperCtx.strokeRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+
+                // Coin on lane
+                if (lane.coinCol >= 0) {
+                    const cx = (lane.coinCol + 0.5) * HOP_COL_W;
+                    hopperCtx.fillStyle = '#fde047';
+                    hopperCtx.strokeStyle = '#f59e0b';
+                    hopperCtx.lineWidth = 2.5;
+                    hopperCtx.beginPath();
+                    hopperCtx.arc(cx, sy, 11, 0, Math.PI * 2);
+                    hopperCtx.fill();
+                    hopperCtx.stroke();
+                }
+
+                // Neon Speedcube Cars
+                for (let ci = 0; ci < lane.cars.length; ci++) {
+                    const car = lane.cars[ci];
+                    hopperCtx.fillStyle = car.color;
+                    hopperCtx.fillRect(car.x, sy - 14, car.w, 28);
+                    hopperCtx.strokeStyle = '#ffffff';
+                    hopperCtx.lineWidth = 2;
+                    hopperCtx.strokeRect(car.x, sy - 14, car.w, 28);
+                    // Headlights
+                    hopperCtx.fillStyle = '#fde047';
+                    const headX = lane.speed > 0 ? (car.x + car.w - 6) : (car.x + 2);
+                    hopperCtx.fillRect(headX, sy - 10, 4, 6);
+                    hopperCtx.fillRect(headX, sy + 4, 4, 6);
+                }
+            }
+
+            // Draw Cubie Hero
+            const px = (hopperPlayer.col + 0.5) * HOP_COL_W;
+            const hopLift = hopperPlayer.hopAnim > 0 ? Math.sin((hopperPlayer.hopAnim / 8) * Math.PI) * 10 : 0;
+            const py = baseScreenY - (hopperPlayer.row - hopperCamRow) * HOP_ROW_H - hopLift;
+            const sz = 30;
+            hopperCtx.fillStyle = '#0f172a';
+            hopperCtx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+            hopperCtx.strokeStyle = '#4ade80';
+            hopperCtx.lineWidth = 3;
+            hopperCtx.strokeRect(px - sz / 2, py - sz / 2, sz, sz);
+            const sub = (sz - 6) / 3;
+            const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#fde047', '#22c55e'];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 3; c++) {
+                    hopperCtx.fillStyle = cols[r * 3 + c];
+                    hopperCtx.fillRect(px - sz / 2 + 3 + c * sub + 1, py - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                }
+            }
+
+            // Popups
+            hopperCtx.textAlign = 'center';
+            for (let i = 0; i < hopperPopups.length; i++) {
+                const p = hopperPopups[i];
+                hopperCtx.font = 'bold 18px "DynaPuff", cursive';
+                hopperCtx.fillStyle = p.color;
+                hopperCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                hopperCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+                hopperCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.42);
+                hopperCtx.strokeStyle = '#4ade80';
+                hopperCtx.lineWidth = 2.5;
+                hopperCtx.strokeRect(w * 0.10, h * 0.28, w * 0.80, h * 0.42);
+                hopperCtx.font = 'bold 28px "DynaPuff", cursive';
+                hopperCtx.fillStyle = '#fde047';
+                hopperCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                hopperCtx.font = 'bold 15px "Outfit", sans-serif';
+                hopperCtx.fillStyle = '#e0f2fe';
+                hopperCtx.fillText(overlaySub || 'Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop!', w / 2, h * 0.56);
+            }
+        }
+
+        function renderHopperIdle() {
+            hopperLanes.clear();
+            hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+            hopperCamRow = 0;
+            for (let r = 0; r < 12; r++) ensureHopperLane(r);
+            drawHopperScene('🐸 CUBE HOPPER', '🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across safe neon traffic!');
+        }
+
+        function startHopperGame() {
+            getAudioContext();
+            if (hopperAnimId) cancelAnimationFrame(hopperAnimId);
+            hopperActive = true;
+            hopperPaused = false;
+            hopperScore = 0;
+            hopperRunCoins = 0;
+            hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+            hopperCamRow = 0;
+            hopperLanes.clear();
+            hopperPopups = [];
+            for (let r = 0; r < 14; r++) ensureHopperLane(r);
+            updateHopperHud();
+            const pBtn = document.getElementById('btn-hopper-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            const st = document.getElementById('hopper-status');
+            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ (or tap to hop forward) — collect 💰 coins and dodge neon speedcube cars!';
+            hopperLastTime = performance.now();
+            playSfx('jump');
+            hopperLoop();
+        }
+
+        function togglePauseHopper() {
+            if (!hopperActive) return;
+            hopperPaused = !hopperPaused;
+            const pBtn = document.getElementById('btn-hopper-pause');
+            if (hopperPaused) {
+                if (hopperAnimId) cancelAnimationFrame(hopperAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawHopperScene('⏸️ CUBE HOPPER PAUSED', 'Tap screen or press P to continue!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                hopperLastTime = performance.now();
+                playSfx('resume');
+                hopperAnimId = requestAnimationFrame(hopperLoop);
+            }
+        }
+
+        function hopperLoop() {
+            if (!hopperActive || hopperPaused || !hopperCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.5, (now - hopperLastTime) / 16.67));
+            hopperLastTime = now;
+
+            if (hopperPlayer.hopAnim > 0) hopperPlayer.hopAnim = Math.max(0, hopperPlayer.hopAnim - dt);
+            const targetCam = Math.max(0, hopperPlayer.row - 2);
+            hopperCamRow += (targetCam - hopperCamRow) * 0.16 * dt;
+
+            const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
+            const endRow = Math.floor(hopperCamRow) + 12;
+            const px = (hopperPlayer.col + 0.5) * HOP_COL_W;
+
+            for (let r = startRow; r <= endRow; r++) {
+                const lane = ensureHopperLane(r);
+                if (!lane.safe) {
+                    for (let ci = 0; ci < lane.cars.length; ci++) {
+                        const car = lane.cars[ci];
+                        car.x += lane.speed * dt;
+                        if (lane.speed > 0 && car.x > 680) car.x = -car.w - 30;
+                        if (lane.speed < 0 && car.x + car.w < -40) car.x = 670;
+
+                        // Fair forgiving hitbox on player's current row
+                        if (r === hopperPlayer.row && px + 10 > car.x + 5 && px - 10 < car.x + car.w - 5) {
+                            hopperActive = false;
+                            playSfx('crash');
+                            drawHopperScene('💥 BUMPED BY A SPEEDCAR!', `Reached Row ${hopperScore} (${hopperRunCoins} 💰 earned) • Tap or START to hop again!`);
+                            return;
+                        }
+                    }
+                }
+            }
+
+            for (let i = hopperPopups.length - 1; i >= 0; i--) {
+                hopperPopups[i].y -= 1.0 * dt;
+                hopperPopups[i].life--;
+                if (hopperPopups[i].life <= 0) hopperPopups.splice(i, 1);
+            }
+
+            drawHopperScene(null, null);
+            hopperAnimId = requestAnimationFrame(hopperLoop);
+        }
+
+        if (hopperCanvas) {
+            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false;
+            hopperCanvas.addEventListener('pointerdown', (e) => {
+                if (!hopperActive) { startHopperGame(); return; }
+                if (hopperPaused) { togglePauseHopper(); return; }
+                hopPtrId = e.pointerId;
+                hopStartX = e.clientX;
+                hopStartY = e.clientY;
+                hopSwiped = false;
+                try { hopperCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (hopPtrId === null || e.pointerId !== hopPtrId || hopSwiped || !hopperActive || hopperPaused) return;
+                const dx = e.clientX - hopStartX;
+                const dy = e.clientY - hopStartY;
+                if (Math.hypot(dx, dy) >= 24) {
+                    hopSwiped = true;
+                    if (Math.abs(dx) > Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
+                    else hopCubie(0, dy < 0 ? 1 : -1);
+                }
+            });
+            const endHopPtr = (e, cancelled) => {
+                if (hopPtrId === null || e.pointerId !== hopPtrId) return;
+                const moved = hopSwiped;
+                hopPtrId = null;
+                hopSwiped = false;
+                if (!cancelled && !moved && hopperActive && !hopperPaused) {
+                    hopCubie(0, 1); // Quick tap hops forward!
+                }
+            };
+            document.addEventListener('pointerup', (e) => endHopPtr(e, false));
+            document.addEventListener('pointercancel', (e) => endHopPtr(e, true));
+            hopperCanvas.addEventListener('touchmove', (e) => { if (hopperActive && !hopperPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
 
         // Initialize First Game Renders & Hold Steering
         renderRunnerIdle();
@@ -15457,6 +16751,9 @@
         drawStacker();
         startPairsGame();
         renderFlappyIdle();
+        renderPongIdle();
+        renderCatchIdle();
+        renderHopperIdle();
         initHoldSteering();
         updateAccountHeaderUI();
 
