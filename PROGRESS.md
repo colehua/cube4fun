@@ -1,31 +1,36 @@
 # Summary
 - What changed:
-  - Removed all advance hints/spoilers about the `+200` coins almost-not-moving Hyper-Cube bonus from Cube Ninja (`rocket-vault.html`): removed the mention from `.ninja-desc-text`, removed `.hyper-meter-freeze-zone` and the meter tooltip, simplified the catchable status text to `🟢 SLOWED! PRESS IT NOW!`, simplified the start toast, removed the spoiler line from the idle canvas overlay, and kept `.freeze-near` off until triggered.
-  - Kept the hidden `+200` coins secret reward (`triggerHyperUltraSlowJackpot()`) fully working when a player discovers it by slowing the Hyper-Cube to `<= 0.55` speed.
-- How verified: Passed `verify_static_all.mjs` (`rocket-vault.html` JS syntax & 123 CSS braces OK, 21 assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` console errors/warnings): confirmed `#cube-ninja-card`, meter track, start toast, and catchable status tag contain zero spoilers (`200` / `almost` / freeze-zone absent) while slowing to `<= 0.55` still awards `+200` coins. Checked live BC rankings across 18 events (`0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: `cube4fun/rocket-vault.html`.
+  - Overhauled **🐸 Cube Hopper** (`cube4fun/games.html`) into a 4-biome Crossy-Road arcade game: safe tech-grass lanes with glowing edge cyber trees, neon roads with sports cars / long cyber trucks / flashing police cruisers, glowing laser rivers with wide rideable hover-rafts, and express train tracks with 70-frame flashing red/yellow crossing warnings. Added ⚡ Spring Jump Pads (`+3` rows to guaranteed dry landing), 🛡️ Energy Shields (blocks vehicle hits and snaps Cubie onto the nearest raft on a river splash), 3 hearts (`#hopper-lives`), smooth hop interpolation with directional eyes and sparks, and opaque `{ alpha: false }` rendering.
+  - Added 3 new hand-controlled Nintendo Switch games to `cube4fun/games.html` (18 arcade games + Videos = 19 tabs total) with Joy-Con, keyboard, Big Screen, Pause, and coin rewards: **🫧 Cube Bubble Pop** (`#panel-bubble`: wall-bounce laser aim, match-3 & avalanche drops `+5` coins, Wild Rainbow bubbles, color swap), **🏀 Cube Dunk** (`#panel-dunk`: slingshot pullback band & dotted gravity arc, swish fire streaks `+5` coins, moving hoops at streak `>= 3`, floating ⭐ Star Rings `+10` coins), and **☄️ Meteor Dodge** (`#panel-dodge`: direct finger-glide rocket arena, spawn warning rings, 💥 EMP Shockwave Bombs `+10` coins, Shields, 💰 Gems `+3` coins).
+  - Added `cube_bubble_best`, `cube_dunk_best`, and `cube_dodge_best` to `PROFILE_DEFAULTS` in `cube4fun/arcade-accounts.js` for cross-device cloud sync.
+- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js` syntax OK, `games.html` inline script & 612 CSS braces OK, 21 media assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` console errors/warnings): confirmed 19 tabs, all 4 Cube Hopper biomes, swipe hopping, Spring Pad `+3` dry jump, Shield vehicle block & river raft rescue, raft drift riding, 3-heart Game Over, Bubble Pop swap/aim/match-3 avalanche/wild rainbow/odd-row drop, Cube Dunk slingshot/swish/Star Ring/moving hoop, Meteor Dodge finger-glide/EMP blast/Shield/Coin Gem, and visual screenshot inspection of all 4 games. Checked live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: `cube4fun/games.html`, `cube4fun/arcade-accounts.js`, `cube4fun/PROGRESS.md`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Remove all advance hints/spoilers mentioning the `+200` coins almost-not-moving bonus in Cube Ninja (`rocket-vault.html`) while keeping the secret `+200` coin reward active when triggered.
-2. Verify static checks + live Chrome DevTools MCP check (`0` console errors), commit, and push to `origin/main`.
+1. Overhaul **🐸 Cube Hopper** (`games.html`) into a rich Crossy-Road experience: 4 lane biomes (safe tech-grass with decorations, neon roads with sports cars / trucks / flashing police cruisers, glowing laser rivers with rideable hover-rafts, and express train tracks with 70-frame flashing railroad warning signals), ⚡ Spring Jump Pads (+3 rows!), 🛡️ Energy Shields, 3 forgiving hearts, smooth squash-and-stretch hop interpolation + particle bursts + directional Cubie eyes, and opaque `{ alpha: false }` rendering.
+2. Add 3 brand-new super-fun hand/touch-controlled Nintendo Switch games to `games.html` (18 total arcade games) and sync their best scores in `arcade-accounts.js`: **🫧 Cube Bubble Pop**, **🏀 Cube Dunk**, and **☄️ Meteor Dodge**.
+3. Verify static checks + live Chrome DevTools MCP tests across upgraded Cube Hopper and all 3 new games (`0` console errors), commit, and push to `origin/main`.
 
-Next step: Ready for future prompts.
+Next step: Complete.
 
 Tasks:
-- [x] Pre-sync (`git pull origin main`) & verify live Cole Hua BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
-- [x] Remove all pre-trigger `+200` slow-bonus hints from Cube Ninja HTML, CSS, status bar, start toast, and idle canvas overlay in `rocket-vault.html`
-- [x] Verify static checks + live Chrome DevTools MCP check (zero spoilers visible; secret `+200` bonus still fires when discovered; `0` errors)
+- [x] Pre-sync (`git pull origin main`) & check live Cole Hua BC rankings (`bc-rankings.html` untouched)
+- [x] Add `cube_bubble_best`, `cube_dunk_best`, `cube_dodge_best` to `arcade-accounts.js`
+- [x] Overhaul Cube Hopper (4 biomes, rideable river rafts, warning trains, spring pads, shields, 3 hearts, smooth hop animation) in `games.html`
+- [x] Add 3 new Nintendo Switch games (Cube Bubble Pop, Cube Dunk, Meteor Dodge -> 18 games total) in `games.html`
+- [x] Run static verification & live Chrome DevTools MCP interactive + screenshot tests (`0` console errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Kept the `+200` coins reward working as a hidden secret surprise when a player slows the Hyper-Cube until it is almost not moving, while removing all text/visual hints that give it away beforehand.
+- Named Game 18 "Meteor Dodge" to match its space-arena meteor-dodging and EMP shockwave theme.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; overhauled Cube Hopper into a 4-biome Crossy-Road game (roads, laser rivers with rideable rafts, warning trains, spring pads, shields, 3 hearts, smooth hop animations) and added 3 new hand-controlled Switch games (Cube Bubble Pop, Cube Dunk, Meteor Dodge -> 18 games total) in `games.html` with cloud-synced best scores in `arcade-accounts.js`; verified static + live interactive & visual QA in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; hid all advance hints/spoilers for the `+200` coins almost-not-moving Hyper-Cube bonus in Cube Ninja (`rocket-vault.html`) while keeping the secret reward active when discovered, verified live in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; made Cube Runner Shooting Bot 100% dodgeable (both escape lanes clear, max 1 slow telegraphed shot with 55-frame lock-on ring, 50 HP / 2 shots, bullets vaporized on bot death, tight 0.32 hitbox, Jump/Slide/Stomp/Lane dodge) and eliminated Cube Runner lag (`0.46ms` avg frame in Chrome) with cached `getArcadeUpgrades()`, offscreen neon cyber-mountain sky cache, scrolling cyber-grid highway, opaque `{ alpha: false }` canvas, `contain: layout style paint`, throttled HUD DOM writes, and zero-allocation loops (`games.html`, `rocket-vault.html`); verified live (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; upgraded Cube Runner 3D (`games.html`) with 1-min Dash reload (`60000ms`), way slower `stepFactor`-normalized speed (`0.15x`–`0.95x`), longer floatier jumps (`runnerJumpVy = 15.8`, gravity `0.58`), Shooting Robot incoming warning banner/danger lane/siren, Draw-a-Circle (`⭕`) to Shoot with neon magic ring, zero-dead-zone reliable swipes with stale/`pointercancel` recovery, and full-canvas clear fix, plus upgraded swipe safety & icy near-freeze glow across 2048, Hopper, and Cube Ninja (`rocket-vault.html`); verified live in Chrome (`0` errors) and pushed to `origin/main`.

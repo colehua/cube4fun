@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 15 retro Rubik's Cube mini-games on a Nintendo Switch handheld console layout, earn coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 18 retro Rubik's Cube mini-games on a Nintendo Switch handheld console layout, earn coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
@@ -4142,7 +4142,7 @@
         <!-- HERO TITLE -->
         <header class="arcade-header">
             <h1 class="arcade-title">🎮 Secret Game Mode 🚀</h1>
-            <p class="arcade-subtitle">You found the secret rocket portal! 15 retro speedcubing games loaded and ready to play!</p>
+            <p class="arcade-subtitle">You found the secret rocket portal! 18 retro speedcubing games loaded and ready to play!</p>
             <div class="pause-key-hint">
                 💡 Tip: Press <span class="key-badge">P</span> or <span class="key-badge">Esc</span> to Pause • Press <span class="key-badge">U</span> to open the Upgrade Shop!
             </div>
@@ -4173,7 +4173,7 @@
             </button>
         </div>
 
-        <!-- GAME SWITCHER TABS (15 GAMES + VIDEO THEATER) -->
+        <!-- GAME SWITCHER TABS (18 GAMES + VIDEO THEATER) -->
         <div class="game-tabs">
             <button class="game-tab-btn active" onclick="switchGame('runner')">
                 🎮 Cube Runner <span class="badge-best">best!</span>
@@ -4212,13 +4212,22 @@
                 🃏 Scramble Match
             </button>
             <button class="game-tab-btn" onclick="switchGame('pong')">
-                🏓 Cube Pong <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #0ea5e9);">NEW!</span>
+                🏓 Cube Pong
             </button>
             <button class="game-tab-btn" onclick="switchGame('catch')">
-                🧺 Cube Catcher <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">NEW!</span>
+                🧺 Cube Catcher
             </button>
             <button class="game-tab-btn" onclick="switchGame('hopper')">
-                🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #ec4899);">NEW!</span>
+                🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #06b6d4);">SUPER!</span>
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('bubble')">
+                🫧 Bubble Pop <span class="badge-best" style="background: linear-gradient(135deg, #0ea5e9, #a855f7);">NEW!</span>
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('dunk')">
+                🏀 Cube Dunk <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span>
+            </button>
+            <button class="game-tab-btn" onclick="switchGame('dodge')">
+                ☄️ Meteor Dodge <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #eab308);">NEW!</span>
             </button>
             <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
                 🎬 Videos <span class="badge-best">7 EPS!</span>
@@ -6005,7 +6014,7 @@
             </div>
 
             <!-- ============================================== -->
-            <!-- GAME 15: CUBE HOPPER (CROSSY CUBE HIGHWAY) -->
+            <!-- GAME 15: CUBE HOPPER (SUPER CROSSY CUBE WORLD) -->
             <!-- ============================================== -->
             <div id="panel-hopper" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
@@ -6013,11 +6022,12 @@
                     <div class="game-score-display">
                         <span>ROWS: <span id="hopper-score">0</span></span>
                         <span>COINS: <span id="hopper-coins">0</span></span>
+                        <span>LIVES: <span id="hopper-lives">❤️❤️❤️</span></span>
                         <span class="record-pill">🏆 BEST: <span id="hopper-best">0</span></span>
                     </div>
                 </div>
                 <div id="hopper-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #4ade80; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ with your hand (or tap to hop forward) across neon speedcube traffic! Every lane has wide safe gaps!
+                    🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, 🌊 Hover-Raft Rivers, &amp; 🚄 Express Trains! Grab ⚡ Spring Pads (+3 rows) &amp; 🛡️ Shields!
                 </div>
                 <div class="nintendo-switch-console console-wide">
                     <div class="joycon joycon-left">
@@ -6097,7 +6107,266 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🎮 <strong>Switch / Keyboard</strong>: Joy-Con D-Pad / ABXY or <strong>WASD / Arrows</strong> • +2 💰 coins &amp; +10 💰 every 10 rows!
+                    🖐️ <strong>Hand Controls</strong>: Swipe <strong>⬆️ ⬇️ ⬅️ ➡️</strong> anywhere (or tap to hop forward!) | 🌊 Ride floating Hover-Rafts across rivers • 🚄 Watch flashing red train lights • ⚡ Spring Pads launch +3 rows • 🛡️ Shields save you • 3 Hearts!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 16: CUBE BUBBLE POP (NEON MATCH-3 SHOOTER) -->
+            <!-- ============================================== -->
+            <div id="panel-bubble" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">🫧 Cube Bubble Pop</h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="bubble-score">0</span></span>
+                        <span>POPPED: <span id="bubble-popped">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="bubble-best">0</span></span>
+                    </div>
+                </div>
+                <div id="bubble-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #38bdf8; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Aim with your finger/mouse &amp; release to launch Rubik's Bubbles! Bounce off walls, match 3+, &amp; drop big avalanches (+5 💰)!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-bubble-pause" type="button" class="btn-switch-minus" onclick="togglePauseBubble()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row dpad-mid-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgeBubbleAim(-0.14)" title="Aim Left (A / ⬅️)">◄</button>
+                                <button type="button" class="dpad-btn-round" onclick="nudgeBubbleAim(0.14)" title="Aim Right (D / ➡️)">►</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startBubbleGame()" title="Restart Bubble Pop">🫧 RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • BUBBLES</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-bubble-start" type="button" class="switch-bezel-start-btn" onclick="startBubbleGame()" title="Start / Restart Bubble Pop">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-bubble" class="arcade-canvas" width="640" height="440" title="Point or drag to aim the laser line, then release/tap to fire!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-bubble-start" type="button" class="joycon-plus-btn" onclick="startBubbleGame()" title="[+] Plus: Start Bubble Pop">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-a" onclick="fireBubbleShot()" title="Fire Bubble (Space / ⬆️)">
+                                    <span class="btn-letter">🔥</span><span class="btn-sub">FIRE</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-y" onclick="swapBubbleColors()" title="Swap Next Bubble (S / ⬇️)">
+                                    <span class="btn-letter">🔄</span><span class="btn-sub">SWAP</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Cube Bubble Pop">🫧 POP</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Hand Controls</strong>: Drag to aim the glowing bounce laser &amp; release to fire! 🌟 Rainbow Bubbles pop ANY color! | 🎮 <strong>Switch / Keyboard</strong>: ◄/► Aim • Space/🔥 Fire • 🔄 Swap!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 17: CUBE DUNK (SLINGSHOT SWISH BASKETBALL) -->
+            <!-- ============================================== -->
+            <div id="panel-dunk" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">🏀 Cube Dunk</h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="dunk-score">0</span></span>
+                        <span>STREAK: <span id="dunk-streak">0</span>🔥</span>
+                        <span>BALLS: <span id="dunk-lives">🏀🏀🏀🏀🏀</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="dunk-best">0</span></span>
+                    </div>
+                </div>
+                <div id="dunk-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #fb923c; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Pull back anywhere with your hand to aim the glowing shot arc — let go to SWISH the Rubik's Basketball (+5 💰 Fire Swish)!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-dunk-pause" type="button" class="btn-switch-minus" onclick="togglePauseDunk()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="quickDunkShot(1.0)" title="Quick Swish Shot (Space / ⬆️)">🏀</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startDunkGame()" title="Restart Cube Dunk">🏀 RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • DUNK</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-dunk-start" type="button" class="switch-bezel-start-btn" onclick="startDunkGame()" title="Start / Restart Cube Dunk">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-dunk" class="arcade-canvas" width="640" height="420" title="Pull back with your hand like a slingshot and release to dunk!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-dunk-start" type="button" class="joycon-plus-btn" onclick="startDunkGame()" title="[+] Plus: Start Cube Dunk">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-a" onclick="quickDunkShot(1.0)" title="Shoot Ball (Space)">
+                                    <span class="btn-letter">🏀</span><span class="btn-sub">SHOOT</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Cube Dunk">🏀 DUNK</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Slingshot Hand Controls</strong>: Touch, pull back to line up the glowing dotted arc, and release to SWISH! Clean swishes ignite 🔥 Fire Multiplier (+5 💰) &amp; hit floating ⭐ Star Rings (+10 💰)!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 18: METEOR DODGE (FINGER-GLIDE SURVIVAL ARENA) -->
+            <!-- ============================================== -->
+            <div id="panel-dodge" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 8px;">
+                    <h2 class="game-title-text">☄️ Meteor Dodge</h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="dodge-score">0</span></span>
+                        <span>WAVE: <span id="dodge-wave">1</span></span>
+                        <span>LIVES: <span id="dodge-lives">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="dodge-best">0</span></span>
+                    </div>
+                </div>
+                <div id="dodge-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #f472b6; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
+                    🖐️ Put your finger/mouse anywhere — your Rocket Cubie glides smoothly to your hand! Grab 💥 EMP Bombs to blast all meteors into coins!
+                </div>
+                <div class="nintendo-switch-console console-wide">
+                    <div class="joycon joycon-left">
+                        <div class="joycon-shoulder joycon-shoulder-left"><span>ZL</span><span>L</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-dodge-pause" type="button" class="btn-switch-minus" onclick="togglePauseDodge()" title="[-] Minus: Pause / Resume">
+                                <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
+                            </button>
+                        </div>
+                        <div class="switch-dpad-cluster">
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(0, -45)" title="Up (W / ⬆️)">▲</button>
+                            </div>
+                            <div class="dpad-row dpad-mid-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(-45, 0)" title="Left (A / ⬅️)">◄</button>
+                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(45, 0)" title="Right (D / ➡️)">►</button>
+                            </div>
+                            <div class="dpad-row">
+                                <button type="button" class="dpad-btn-round" onclick="nudgeDodgeShip(0, 45)" title="Down (S / ⬇️)">▼</button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <button type="button" class="switch-square-btn" onclick="startDodgeGame()" title="Restart Meteor Dodge">☄️ RESET</button>
+                        </div>
+                    </div>
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SWITCH • METEOR</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bezel-dodge-start" type="button" class="switch-bezel-start-btn" onclick="startDodgeGame()" title="Start / Restart Meteor Dodge">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-dodge" class="arcade-canvas" width="640" height="420" title="Glide your hand anywhere on the arena to fly your Rocket Cubie!"></canvas>
+                    </div>
+                    <div class="joycon joycon-right">
+                        <div class="joycon-shoulder joycon-shoulder-right"><span>R</span><span>ZR</span></div>
+                        <div class="joycon-top-row">
+                            <button id="btn-dodge-start" type="button" class="joycon-plus-btn" onclick="startDodgeGame()" title="[+] Plus: Start Meteor Dodge">
+                                <span class="plus-symbol">+</span> Play
+                            </button>
+                        </div>
+                        <div class="switch-abxy-cluster">
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-x" onclick="nudgeDodgeShip(0, -45)" title="Up">
+                                    <span class="btn-letter">▲</span><span class="btn-sub">UP</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row abxy-mid-row">
+                                <button type="button" class="abxy-btn btn-y" onclick="nudgeDodgeShip(-45, 0)" title="Left">
+                                    <span class="btn-letter">◄</span><span class="btn-sub">LEFT</span>
+                                </button>
+                                <button type="button" class="abxy-btn btn-a" onclick="nudgeDodgeShip(45, 0)" title="Right">
+                                    <span class="btn-letter">►</span><span class="btn-sub">RIGHT</span>
+                                </button>
+                            </div>
+                            <div class="abxy-row">
+                                <button type="button" class="abxy-btn btn-b" onclick="nudgeDodgeShip(0, 45)" title="Down">
+                                    <span class="btn-letter">▼</span><span class="btn-sub">DOWN</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="joycon-bottom-controls">
+                            <div class="switch-home-btn" title="Home: Meteor Dodge">☄️ DODGE</div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
+                    🖐️ <strong>Direct Hand-Glide</strong>: Touch &amp; slide anywhere on the space arena to zip around meteors! Grab 💰 Gems (+3 💰), 🛡️ Shields, &amp; 💥 EMP Bombs (blasts all meteors into coins)!
                 </div>
             </div>
 
@@ -6834,7 +7103,7 @@
         }
 
         // ==========================================
-        // 2. TAB SWITCHING (ALL 15 GAMES)
+        // 2. TAB SWITCHING (ALL 18 GAMES)
         // ==========================================
         // Pause all active unpaused games (except optional excludeId)
         function pauseAllActiveGames(excludeId = null) {
@@ -6853,6 +7122,9 @@
             if (excludeId !== 'pong' && typeof pongActive !== 'undefined' && pongActive && !pongPaused) togglePausePong();
             if (excludeId !== 'catch' && typeof catchActive !== 'undefined' && catchActive && !catchPaused) togglePauseCatch();
             if (excludeId !== 'hopper' && typeof hopperActive !== 'undefined' && hopperActive && !hopperPaused) togglePauseHopper();
+            if (excludeId !== 'bubble' && typeof bubbleActive !== 'undefined' && bubbleActive && !bubblePaused) togglePauseBubble();
+            if (excludeId !== 'dunk' && typeof dunkActive !== 'undefined' && dunkActive && !dunkPaused) togglePauseDunk();
+            if (excludeId !== 'dodge' && typeof dodgeActive !== 'undefined' && dodgeActive && !dodgePaused) togglePauseDodge();
         }
 
         function switchGame(gameId) {
@@ -6879,6 +7151,12 @@
                     renderCatchIdle();
                 } else if (gameId === 'hopper' && typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') {
                     renderHopperIdle();
+                } else if (gameId === 'bubble' && typeof bubbleActive !== 'undefined' && !bubbleActive && typeof renderBubbleIdle === 'function') {
+                    renderBubbleIdle();
+                } else if (gameId === 'dunk' && typeof dunkActive !== 'undefined' && !dunkActive && typeof renderDunkIdle === 'function') {
+                    renderDunkIdle();
+                } else if (gameId === 'dodge' && typeof dodgeActive !== 'undefined' && !dodgeActive && typeof renderDodgeIdle === 'function') {
+                    renderDodgeIdle();
                 }
             }
 
@@ -7901,6 +8179,9 @@
                 if (typeof pongActive !== 'undefined') { pongActive = false; pongPaused = false; }
                 if (typeof catchActive !== 'undefined') { catchActive = false; catchPaused = false; }
                 if (typeof hopperActive !== 'undefined') { hopperActive = false; hopperPaused = false; }
+                if (typeof bubbleActive !== 'undefined') { bubbleActive = false; bubblePaused = false; }
+                if (typeof dunkActive !== 'undefined') { dunkActive = false; dunkPaused = false; }
+                if (typeof dodgeActive !== 'undefined') { dodgeActive = false; dodgePaused = false; }
             }
 
             // Reload every game's best score variable and HUD display from the newly active account
@@ -7964,6 +8245,18 @@
             if (typeof hopperBest !== 'undefined') {
                 hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
                 const el = document.getElementById('hopper-best'); if (el) el.textContent = hopperBest;
+            }
+            if (typeof bubbleBest !== 'undefined') {
+                bubbleBest = parseInt(localStorage.getItem('cube_bubble_best') || '0', 10);
+                const el = document.getElementById('bubble-best'); if (el) el.textContent = bubbleBest;
+            }
+            if (typeof dunkBest !== 'undefined') {
+                dunkBest = parseInt(localStorage.getItem('cube_dunk_best') || '0', 10);
+                const el = document.getElementById('dunk-best'); if (el) el.textContent = dunkBest;
+            }
+            if (typeof dodgeBest !== 'undefined') {
+                dodgeBest = parseInt(localStorage.getItem('cube_dodge_best') || '0', 10);
+                const el = document.getElementById('dodge-best'); if (el) el.textContent = dodgeBest;
             }
 
             // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen
@@ -16069,6 +16362,9 @@
                 else if (activePanel.id === 'panel-pong') togglePausePong();
                 else if (activePanel.id === 'panel-catch') togglePauseCatch();
                 else if (activePanel.id === 'panel-hopper') togglePauseHopper();
+                else if (activePanel.id === 'panel-bubble') togglePauseBubble();
+                else if (activePanel.id === 'panel-dunk') togglePauseDunk();
+                else if (activePanel.id === 'panel-dodge') togglePauseDodge();
                 return;
             }
 
@@ -16162,6 +16458,32 @@
                 if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); hopCubie(0, -1); return; }
                 if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); hopCubie(-1, 0); return; }
                 if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); hopCubie(1, 0); return; }
+            }
+            if (activePanel.id === 'panel-bubble') {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); nudgeBubbleAim(-0.10); return; }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); nudgeBubbleAim(0.10); return; }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); swapBubbleColors(); return; }
+                if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    e.preventDefault();
+                    if (!bubbleActive) startBubbleGame();
+                    else fireBubbleShot();
+                    return;
+                }
+            }
+            if (activePanel.id === 'panel-dunk') {
+                if (e.code === 'Space' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                    e.preventDefault();
+                    if (!dunkActive) startDunkGame();
+                    else quickDunkShot(1.0);
+                    return;
+                }
+            }
+            if (activePanel.id === 'panel-dodge') {
+                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); nudgeDodgeShip(0, -40); return; }
+                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); nudgeDodgeShip(0, 40); return; }
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); nudgeDodgeShip(-40, 0); return; }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); nudgeDodgeShip(40, 0); return; }
+                if (e.code === 'Space' && !dodgeActive) { e.preventDefault(); startDodgeGame(); return; }
             }
 
             // Number Keys 1-9 for Whack-A-Cubie
@@ -16820,80 +17142,226 @@
         }
 
         // ==========================================
-        // 15.3 GAME 15: CUBE HOPPER (CROSSY CUBE HIGHWAY)
+        // 15.3 GAME 15: CUBE HOPPER (SUPER CROSSY CUBE WORLD)
         // ==========================================
         const hopperCanvas = document.getElementById('canvas-hopper');
-        const hopperCtx = hopperCanvas ? hopperCanvas.getContext('2d') : null;
+        const hopperCtx = hopperCanvas ? hopperCanvas.getContext('2d', { alpha: false }) : null;
         let hopperActive = false;
         let hopperPaused = false;
         let hopperAnimId = null;
         let hopperLastTime = 0;
         let hopperScore = 0;
         let hopperRunCoins = 0;
+        let hopperLives = 3;
+        let hopperShield = false;
+        let hopperInvuln = 0;
         let hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
         const HOP_COLS = 9;
         const HOP_ROW_H = 44;
         const HOP_COL_W = 640 / HOP_COLS;
-        let hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+        let hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
         let hopperCamRow = 0;
+        let hopperFrame = 0;
         let hopperLanes = new Map();
         let hopperPopups = [];
+        let hopperSparks = [];
 
         if (document.getElementById('hopper-best')) document.getElementById('hopper-best').textContent = hopperBest;
 
         function ensureHopperLane(rowIdx) {
             if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
-            // Rows 0, 1, and every 4th row are guaranteed safe tech-grass rest strips!
-            const isSafe = rowIdx <= 1 || (rowIdx % 4 === 0);
-            const lane = { row: rowIdx, safe: isSafe, cars: [], coinCol: -1 };
-            if (rowIdx > 0 && Math.random() < (isSafe ? 0.45 : 0.30)) {
+            // Rich 4-biome layout: safe tech-grass, neon roads (cars/trucks/police), laser rivers (rideable rafts), & express train tracks!
+            let kind = 'road';
+            if (rowIdx <= 1 || rowIdx % 5 === 0) kind = 'safe';
+            else if (rowIdx >= 11 && rowIdx % 11 === 0) kind = 'train';
+            else if (rowIdx >= 6 && (rowIdx % 5 === 3 || (rowIdx >= 16 && rowIdx % 5 === 4))) kind = 'river';
+
+            const lane = {
+                row: rowIdx,
+                kind,
+                safe: kind === 'safe',
+                cars: [],
+                logs: [],
+                trees: [],
+                coinCol: -1,
+                powerup: null, // { col, type: 'shield' | 'spring' }
+                speed: 0,
+                trainTimer: 110 + Math.floor(Math.random() * 110),
+                trainWarn: 0,
+                trainX: -480,
+                trainDir: (rowIdx % 2 === 0) ? 1 : -1,
+                trainActive: false
+            };
+
+            if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.50 : 0.34)) {
                 lane.coinCol = Math.floor(Math.random() * HOP_COLS);
             }
-            if (!isSafe) {
+            if (kind === 'safe' && rowIdx > 2) {
+                // Cute glowing cyber trees on edges (never blocking middle cols 2..6 so path is always 100% open!)
+                if (Math.random() < 0.65) lane.trees.push(0);
+                if (Math.random() < 0.65) lane.trees.push(HOP_COLS - 1);
+                const roll = Math.random();
+                if (roll < 0.36) {
+                    const pCol = 2 + Math.floor(Math.random() * 5);
+                    if (pCol !== lane.coinCol) lane.powerup = { col: pCol, type: 'spring' };
+                } else if (roll < 0.56) {
+                    const pCol = 2 + Math.floor(Math.random() * 5);
+                    if (pCol !== lane.coinCol) lane.powerup = { col: pCol, type: 'shield' };
+                }
+            } else if (kind === 'road') {
                 const dir = (rowIdx % 2 === 0) ? 1 : -1;
-                const spd = Math.min(2.8, 1.15 + Math.floor(rowIdx / 8) * 0.22) * dir;
-                const carW = 62;
-                // Only 2 well-spaced cars per 640px lane -> >= 240px guaranteed wide safe gap!
+                const vRoll = Math.random();
+                const style = vRoll < 0.28 ? 'truck' : (vRoll < 0.46 ? 'police' : 'car');
+                const carW = style === 'truck' ? 92 : 62;
+                const baseSpd = style === 'police' ? 1.65 : (style === 'truck' ? 0.95 : 1.25);
+                const spd = Math.min(2.75, baseSpd + Math.floor(rowIdx / 12) * 0.16) * dir;
                 const carCount = 2;
-                const spacing = 640 / carCount;
+                const spacing = 340;
                 const offset = Math.random() * spacing;
-                const palette = ['#ff007f', '#38bdf8', '#f59e0b', '#a855f7', '#ef4444'];
-                const color = palette[rowIdx % palette.length];
+                const palette = ['#ff007f', '#38bdf8', '#f59e0b', '#a855f7', '#ef4444', '#22c55e'];
+                const color = style === 'police' ? '#1e3a8a' : palette[rowIdx % palette.length];
                 for (let c = 0; c < carCount; c++) {
-                    lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color });
+                    lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color, style });
                 }
                 lane.speed = spd;
+            } else if (kind === 'river') {
+                const dir = (rowIdx % 2 === 0) ? 1 : -1;
+                const spd = Math.min(1.85, 0.92 + Math.floor(rowIdx / 18) * 0.12) * dir;
+                const logW = 138; // Super generous wide glowing hover-rafts!
+                const logCount = 3;
+                const spacing = 245;
+                const offset = Math.random() * spacing;
+                for (let l = 0; l < logCount; l++) {
+                    lane.logs.push({ x: (offset + l * spacing) % 735 - 60, w: logW });
+                }
+                lane.speed = spd;
+                lane.coinCol = -1; // Keep coins off water
             }
             hopperLanes.set(rowIdx, lane);
             return lane;
         }
 
+        function spawnHopperSparks(x, y, color, count = 8) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const spd = 1.2 + Math.random() * 2.8;
+                hopperSparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color, life: 16 });
+            }
+            if (hopperSparks.length > 48) hopperSparks.splice(0, hopperSparks.length - 48);
+        }
+
         function updateHopperHud() {
             const s = document.getElementById('hopper-score');
             const c = document.getElementById('hopper-coins');
+            const l = document.getElementById('hopper-lives');
             const b = document.getElementById('hopper-best');
             if (s) s.textContent = hopperScore;
             if (c) c.textContent = hopperRunCoins;
+            if (l) l.textContent = (hopperShield ? '🛡️ ' : '') + (hopperLives > 0 ? '❤️'.repeat(hopperLives) : '💀');
             if (b) b.textContent = hopperBest;
+        }
+
+        function hurtHopperPlayer(reason) {
+            if (hopperInvuln > 0) return;
+            if (hopperShield) {
+                hopperShield = false;
+                hopperInvuln = 65;
+                const curLane = ensureHopperLane(hopperPlayer.row);
+                if (curLane && curLane.kind === 'river' && curLane.logs.length > 0) {
+                    let bestLog = curLane.logs[0];
+                    let bestDist = Infinity;
+                    for (let li = 0; li < curLane.logs.length; li++) {
+                        const mid = curLane.logs[li].x + curLane.logs[li].w * 0.5;
+                        const d = Math.abs(mid - hopperPlayer.x);
+                        if (d < bestDist) { bestDist = d; bestLog = curLane.logs[li]; }
+                    }
+                    hopperPlayer.x = Math.max(24, Math.min(616, bestLog.x + bestLog.w * 0.5));
+                    hopperPlayer.visualX = hopperPlayer.x;
+                    hopperPlayer.col = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
+                }
+                hopperPopups.push({ x: hopperPlayer.x, y: 200, text: '🛡️ SHIELD SAVED YOU!', color: '#38bdf8', life: 48 });
+                playSfx('turbo');
+                updateHopperHud();
+                return;
+            }
+            hopperLives--;
+            playSfx('crash');
+            updateHopperHud();
+            if (hopperLives <= 0) {
+                hopperActive = false;
+                drawHopperScene(`💥 ${reason}`, `Reached Row ${hopperScore} (${hopperRunCoins} 💰 earned) • Tap or START to hop again!`);
+                return;
+            }
+            // Safely pop player back to nearest safe row below & grant brief invulnerability!
+            let safeRow = Math.max(0, hopperPlayer.row - 1);
+            while (safeRow > 0 && ensureHopperLane(safeRow).kind === 'river') safeRow--;
+            hopperPlayer.row = safeRow;
+            hopperPlayer.visualRow = safeRow;
+            hopperPlayer.col = Math.max(1, Math.min(HOP_COLS - 2, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
+            hopperPlayer.x = (hopperPlayer.col + 0.5) * HOP_COL_W;
+            hopperPlayer.visualX = hopperPlayer.x;
+            hopperInvuln = 75;
+            hopperPopups.push({ x: hopperPlayer.x, y: 210, text: `💔 ${reason} (-1 ❤️)`, color: '#fb7185', life: 52 });
         }
 
         function hopCubie(dCol, dRow) {
             if (!hopperActive || hopperPaused) return;
-            const nextCol = Math.max(0, Math.min(HOP_COLS - 1, hopperPlayer.col + dCol));
+            const curCol = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
+            const nextCol = Math.max(0, Math.min(HOP_COLS - 1, curCol + dCol));
             const minRow = Math.max(0, Math.floor(hopperCamRow) - 1);
             const nextRow = Math.max(minRow, hopperPlayer.row + dRow);
-            if (nextCol === hopperPlayer.col && nextRow === hopperPlayer.row) return;
+            if (nextCol === curCol && nextRow === hopperPlayer.row) return;
+
+            const destLane = ensureHopperLane(nextRow);
+            if (destLane.trees && destLane.trees.includes(nextCol)) {
+                playSfx('bonk');
+                return;
+            }
+
             hopperPlayer.col = nextCol;
             hopperPlayer.row = nextRow;
-            hopperPlayer.hopAnim = 8;
+            hopperPlayer.x = (nextCol + 0.5) * HOP_COL_W;
+            hopperPlayer.hopAnim = 10;
+            hopperPlayer.hopHeight = 16;
+            hopperPlayer.dirX = dCol;
+            hopperPlayer.dirY = dRow;
             playSfx('jump');
 
-            if (nextRow > hopperScore) {
-                hopperScore = nextRow;
-                if (hopperScore > 0 && hopperScore % 10 === 0) {
+            const baseScreenY = hopperCanvas.height - 56;
+            const sy = baseScreenY - (nextRow - hopperCamRow) * HOP_ROW_H;
+            spawnHopperSparks(hopperPlayer.x, sy, '#4ade80', 6);
+
+            // Check Spring Pad (+3 rows super boing!) or Shield pickup!
+            if (destLane.powerup && destLane.powerup.col === nextCol) {
+                const pType = destLane.powerup.type;
+                destLane.powerup = null;
+                if (pType === 'spring') {
+                    // Launch +3 rows forward to a guaranteed dry landing!
+                    let jumpTarget = nextRow + 3;
+                    while (ensureHopperLane(jumpTarget).kind === 'river') jumpTarget++;
+                    hopperPlayer.row = jumpTarget;
+                    hopperPlayer.hopAnim = 16;
+                    hopperPlayer.hopHeight = 36;
+                    hopperInvuln = Math.max(hopperInvuln, 35);
+                    hopperPopups.push({ x: hopperPlayer.x, y: 180, text: '⚡ SUPER SPRING +3 ROWS!', color: '#fde047', life: 52 });
+                    spawnHopperSparks(hopperPlayer.x, sy, '#fde047', 14);
+                    playSfx('turbo');
+                } else if (pType === 'shield') {
+                    hopperShield = true;
+                    hopperPopups.push({ x: hopperPlayer.x, y: 185, text: '🛡️ ENERGY SHIELD ON!', color: '#38bdf8', life: 48 });
+                    spawnHopperSparks(hopperPlayer.x, sy, '#38bdf8', 12);
+                    playSfx('upgrade');
+                }
+            }
+
+            const finalRow = hopperPlayer.row;
+            if (finalRow > hopperScore) {
+                const prevTens = Math.floor(hopperScore / 10);
+                hopperScore = finalRow;
+                if (Math.floor(hopperScore / 10) > prevTens) {
                     hopperRunCoins += 10;
                     addArcadeCoins(10, `Hopper ${hopperScore} Rows!`);
-                    hopperPopups.push({ x: 320, y: 120, text: `🐸 ${hopperScore} ROWS! +10 💰!`, color: '#fde047', life: 55 });
+                    hopperPopups.push({ x: 320, y: 110, text: `🐸 ${Math.floor(hopperScore / 10) * 10} ROWS! +10 💰!`, color: '#fde047', life: 56 });
                     playSfx('coins');
                 }
                 if (hopperScore > hopperBest) {
@@ -16903,12 +17371,13 @@
                 }
             }
 
-            const lane = ensureHopperLane(nextRow);
-            if (lane.coinCol === nextCol) {
-                lane.coinCol = -1;
+            const finalLane = ensureHopperLane(finalRow);
+            if (finalLane.coinCol === nextCol) {
+                finalLane.coinCol = -1;
                 hopperRunCoins += 2;
                 addArcadeCoins(2, 'Hopper Coin!');
-                hopperPopups.push({ x: (nextCol + 0.5) * HOP_COL_W, y: 220, text: '+2 💰', color: '#fde047', life: 36 });
+                hopperPopups.push({ x: hopperPlayer.x, y: 200, text: '+2 💰', color: '#fde047', life: 36 });
+                spawnHopperSparks(hopperPlayer.x, sy, '#fde047', 10);
                 playSfx('coins');
             }
             updateHopperHud();
@@ -16920,7 +17389,7 @@
             hopperCtx.fillStyle = '#020617';
             hopperCtx.fillRect(0, 0, w, h);
 
-            const baseScreenY = h - 54;
+            const baseScreenY = h - 56;
             const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
             const endRow = Math.floor(hopperCamRow) + 11;
 
@@ -16929,26 +17398,145 @@
                 const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
                 if (sy < -HOP_ROW_H || sy > h + HOP_ROW_H) continue;
 
-                // Lane surface
-                hopperCtx.fillStyle = lane.safe ? '#064e3b' : '#0f172a';
-                hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
-                hopperCtx.strokeStyle = lane.safe ? 'rgba(74, 222, 128, 0.3)' : 'rgba(56, 189, 248, 0.16)';
-                hopperCtx.lineWidth = 1;
-                hopperCtx.strokeRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                // 1. Biome lane background
+                if (lane.kind === 'safe') {
+                    hopperCtx.fillStyle = (r % 2 === 0) ? '#065f46' : '#047857';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                    hopperCtx.fillStyle = 'rgba(110, 231, 183, 0.14)';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, 4);
+                } else if (lane.kind === 'river') {
+                    hopperCtx.fillStyle = '#0c4a6e';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                    // Animated water ripples
+                    hopperCtx.fillStyle = 'rgba(56, 189, 248, 0.25)';
+                    const waveShift = (hopperFrame * (lane.speed > 0 ? 0.8 : -0.8)) % 90;
+                    for (let wx = -90; wx < w + 90; wx += 90) {
+                        hopperCtx.fillRect(wx + waveShift, sy - 6, 36, 3);
+                        hopperCtx.fillRect(wx + waveShift + 40, sy + 7, 28, 3);
+                    }
+                    // Wide glowing Hover-Rafts / Drift Logs
+                    for (let li = 0; li < lane.logs.length; li++) {
+                        const lg = lane.logs[li];
+                        hopperCtx.fillStyle = '#b45309';
+                        hopperCtx.fillRect(lg.x, sy - 15, lg.w, 30);
+                        hopperCtx.fillStyle = '#f59e0b';
+                        hopperCtx.fillRect(lg.x + 4, sy - 11, lg.w - 8, 22);
+                        hopperCtx.strokeStyle = '#fef08a';
+                        hopperCtx.lineWidth = 2;
+                        hopperCtx.strokeRect(lg.x, sy - 15, lg.w, 30);
+                        // Neon hover thrusters on raft ends
+                        hopperCtx.fillStyle = '#38bdf8';
+                        hopperCtx.fillRect(lg.x + 2, sy - 4, 5, 8);
+                        hopperCtx.fillRect(lg.x + lg.w - 7, sy - 4, 5, 8);
+                    }
+                } else if (lane.kind === 'train') {
+                    hopperCtx.fillStyle = '#1e1b4b';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                    // Metallic rails & wooden ties
+                    hopperCtx.fillStyle = '#475569';
+                    for (let tx = 8; tx < w; tx += 24) hopperCtx.fillRect(tx, sy - 16, 7, 32);
+                    hopperCtx.fillStyle = '#cbd5e1';
+                    hopperCtx.fillRect(0, sy - 12, w, 3);
+                    hopperCtx.fillRect(0, sy + 9, w, 3);
+                    // Flashing Railroad Crossing Warning Lights when train is approaching!
+                    if (lane.trainWarn > 0 || lane.trainActive) {
+                        const blink = Math.floor(hopperFrame / 5) % 2 === 0;
+                        hopperCtx.fillStyle = blink ? 'rgba(239, 68, 68, 0.32)' : 'rgba(253, 224, 71, 0.18)';
+                        hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                        hopperCtx.fillStyle = blink ? '#ef4444' : '#fde047';
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(24, sy, 9, 0, Math.PI * 2);
+                        hopperCtx.arc(w - 24, sy, 9, 0, Math.PI * 2);
+                        hopperCtx.fill();
+                        if (!lane.trainActive) {
+                            hopperCtx.font = 'bold 14px "DynaPuff", cursive';
+                            hopperCtx.textAlign = 'center';
+                            hopperCtx.fillStyle = '#fef08a';
+                            hopperCtx.fillText('⚠️ EXPRESS TRAIN COMING! ⚠️', w / 2, sy + 5);
+                        }
+                    }
+                    // Glowing Bullet Train
+                    if (lane.trainActive) {
+                        hopperCtx.fillStyle = '#e11d48';
+                        hopperCtx.fillRect(lane.trainX, sy - 16, 360, 32);
+                        hopperCtx.strokeStyle = '#fde047';
+                        hopperCtx.lineWidth = 2.5;
+                        hopperCtx.strokeRect(lane.trainX, sy - 16, 360, 32);
+                        hopperCtx.fillStyle = '#38bdf8';
+                        for (let win = 20; win < 330; win += 36) {
+                            hopperCtx.fillRect(lane.trainX + win, sy - 9, 22, 18);
+                        }
+                    }
+                } else {
+                    // Neon Highway Road
+                    hopperCtx.fillStyle = '#0f172a';
+                    hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
+                    hopperCtx.fillStyle = 'rgba(253, 224, 71, 0.25)';
+                    for (let dx = 12; dx < w; dx += 48) hopperCtx.fillRect(dx, sy - 1, 22, 2);
+                }
 
-                // Coin on lane
+                // 2. Cute Glowing Cyber Trees on Safe Grass Edges
+                if (lane.trees && lane.trees.length > 0) {
+                    for (let ti = 0; ti < lane.trees.length; ti++) {
+                        const tx = (lane.trees[ti] + 0.5) * HOP_COL_W;
+                        hopperCtx.fillStyle = '#78350f';
+                        hopperCtx.fillRect(tx - 5, sy + 2, 10, 14);
+                        hopperCtx.fillStyle = '#22c55e';
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(tx, sy - 5, 14, 0, Math.PI * 2);
+                        hopperCtx.fill();
+                        hopperCtx.strokeStyle = '#86efac';
+                        hopperCtx.lineWidth = 2;
+                        hopperCtx.stroke();
+                    }
+                }
+
+                // 3. Power-ups (Spring Pad & Shield)
+                if (lane.powerup) {
+                    const ux = (lane.powerup.col + 0.5) * HOP_COL_W;
+                    const pulse = Math.sin(hopperFrame * 0.16) * 2.5;
+                    if (lane.powerup.type === 'spring') {
+                        hopperCtx.fillStyle = '#f59e0b';
+                        hopperCtx.strokeStyle = '#fef08a';
+                        hopperCtx.lineWidth = 2.5;
+                        hopperCtx.fillRect(ux - 16, sy - 12, 32, 24);
+                        hopperCtx.strokeRect(ux - 16, sy - 12, 32, 24);
+                        hopperCtx.fillStyle = '#ffffff';
+                        hopperCtx.font = 'bold 16px sans-serif';
+                        hopperCtx.textAlign = 'center';
+                        hopperCtx.textBaseline = 'middle';
+                        hopperCtx.fillText('⚡', ux, sy + 1);
+                    } else {
+                        hopperCtx.fillStyle = 'rgba(56, 189, 248, 0.28)';
+                        hopperCtx.strokeStyle = '#38bdf8';
+                        hopperCtx.lineWidth = 2.5;
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(ux, sy, 14 + pulse * 0.5, 0, Math.PI * 2);
+                        hopperCtx.fill();
+                        hopperCtx.stroke();
+                        hopperCtx.fillStyle = '#ffffff';
+                        hopperCtx.font = 'bold 16px sans-serif';
+                        hopperCtx.textAlign = 'center';
+                        hopperCtx.textBaseline = 'middle';
+                        hopperCtx.fillText('🛡️', ux, sy + 1);
+                    }
+                    hopperCtx.textBaseline = 'alphabetic';
+                }
+
+                // 4. Spinning Golden Coin
                 if (lane.coinCol >= 0) {
                     const cx = (lane.coinCol + 0.5) * HOP_COL_W;
+                    const cw = Math.max(4, Math.abs(Math.cos(hopperFrame * 0.12 + r)) * 11);
                     hopperCtx.fillStyle = '#fde047';
-                    hopperCtx.strokeStyle = '#f59e0b';
-                    hopperCtx.lineWidth = 2.5;
+                    hopperCtx.strokeStyle = '#d97706';
+                    hopperCtx.lineWidth = 2;
                     hopperCtx.beginPath();
-                    hopperCtx.arc(cx, sy, 11, 0, Math.PI * 2);
+                    hopperCtx.ellipse(cx, sy, cw, 11, 0, 0, Math.PI * 2);
                     hopperCtx.fill();
                     hopperCtx.stroke();
                 }
 
-                // Neon Speedcube Cars
+                // 5. Distinct Neon Vehicles (Sports Cars, Long Cyber Trucks, Flashing Police Cruisers!)
                 for (let ci = 0; ci < lane.cars.length; ci++) {
                     const car = lane.cars[ci];
                     hopperCtx.fillStyle = car.color;
@@ -16956,63 +17544,121 @@
                     hopperCtx.strokeStyle = '#ffffff';
                     hopperCtx.lineWidth = 2;
                     hopperCtx.strokeRect(car.x, sy - 14, car.w, 28);
+                    // Cab windshield
+                    hopperCtx.fillStyle = '#0f172a';
+                    const cabX = lane.speed > 0 ? (car.x + car.w - 22) : (car.x + 8);
+                    hopperCtx.fillRect(cabX, sy - 10, 14, 20);
                     // Headlights
                     hopperCtx.fillStyle = '#fde047';
-                    const headX = lane.speed > 0 ? (car.x + car.w - 6) : (car.x + 2);
+                    const headX = lane.speed > 0 ? (car.x + car.w - 5) : (car.x + 1);
                     hopperCtx.fillRect(headX, sy - 10, 4, 6);
                     hopperCtx.fillRect(headX, sy + 4, 4, 6);
+                    // Flashing police roof sirens!
+                    if (car.style === 'police') {
+                        const sirenRed = (Math.floor(hopperFrame / 6) % 2 === 0);
+                        hopperCtx.fillStyle = sirenRed ? '#ef4444' : '#38bdf8';
+                        hopperCtx.fillRect(car.x + car.w * 0.42, sy - 8, 8, 7);
+                        hopperCtx.fillStyle = sirenRed ? '#38bdf8' : '#ef4444';
+                        hopperCtx.fillRect(car.x + car.w * 0.42, sy + 1, 8, 7);
+                    }
                 }
             }
 
-            // Draw Cubie Hero
-            const px = (hopperPlayer.col + 0.5) * HOP_COL_W;
-            const hopLift = hopperPlayer.hopAnim > 0 ? Math.sin((hopperPlayer.hopAnim / 8) * Math.PI) * 10 : 0;
-            const py = baseScreenY - (hopperPlayer.row - hopperCamRow) * HOP_ROW_H - hopLift;
-            const sz = 30;
-            hopperCtx.fillStyle = '#0f172a';
-            hopperCtx.fillRect(px - sz / 2, py - sz / 2, sz, sz);
-            hopperCtx.strokeStyle = '#4ade80';
-            hopperCtx.lineWidth = 3;
-            hopperCtx.strokeRect(px - sz / 2, py - sz / 2, sz, sz);
-            const sub = (sz - 6) / 3;
-            const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#fde047', '#22c55e'];
-            for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 3; c++) {
-                    hopperCtx.fillStyle = cols[r * 3 + c];
-                    hopperCtx.fillRect(px - sz / 2 + 3 + c * sub + 1, py - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+            // Spark particles
+            for (let si = 0; si < hopperSparks.length; si++) {
+                const sp = hopperSparks[si];
+                hopperCtx.fillStyle = sp.color;
+                hopperCtx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+            }
+
+            // Draw Smooth Squash-and-Stretch Cubie Hero with Cute Directional Eyes!
+            const px = hopperPlayer.visualX;
+            const hopProg = hopperPlayer.hopAnim > 0 ? (hopperPlayer.hopAnim / 10) : 0;
+            const hopLift = hopProg > 0 ? Math.sin(Math.min(1, hopProg) * Math.PI) * (hopperPlayer.hopHeight || 16) : 0;
+            const py = baseScreenY - (hopperPlayer.visualRow - hopperCamRow) * HOP_ROW_H;
+            const blinkDim = hopperInvuln > 0 && (Math.floor(hopperFrame / 4) % 2 === 0);
+
+            // Ground shadow
+            hopperCtx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            const shScale = Math.max(0.55, 1 - hopLift / 55);
+            hopperCtx.beginPath();
+            hopperCtx.ellipse(px, py + 12, 16 * shScale, 6 * shScale, 0, 0, Math.PI * 2);
+            hopperCtx.fill();
+
+            hopperCtx.save();
+            if (blinkDim) hopperCtx.globalAlpha = 0.48;
+            {
+                const sz = 30;
+                const drawY = py - hopLift;
+                hopperCtx.fillStyle = '#0f172a';
+                hopperCtx.fillRect(px - sz / 2, drawY - sz / 2, sz, sz);
+                hopperCtx.strokeStyle = hopperShield ? '#38bdf8' : '#4ade80';
+                hopperCtx.lineWidth = hopperShield ? 3.5 : 2.5;
+                hopperCtx.strokeRect(px - sz / 2, drawY - sz / 2, sz, sz);
+                const sub = (sz - 6) / 3;
+                const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#fde047', '#22c55e'];
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        hopperCtx.fillStyle = cols[r * 3 + c];
+                        hopperCtx.fillRect(px - sz / 2 + 3 + c * sub + 1, drawY - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                    }
+                }
+                // Cute glowing eyes looking in hop direction
+                const ex = hopperPlayer.dirX * 3;
+                const ey = -hopperPlayer.dirY * 3;
+                hopperCtx.fillStyle = '#020617';
+                hopperCtx.fillRect(px - 6 + ex, drawY - 4 + ey, 4, 5);
+                hopperCtx.fillRect(px + 2 + ex, drawY - 4 + ey, 4, 5);
+                hopperCtx.fillStyle = '#ffffff';
+                hopperCtx.fillRect(px - 5 + ex, drawY - 3 + ey, 2, 2);
+                hopperCtx.fillRect(px + 3 + ex, drawY - 3 + ey, 2, 2);
+
+                if (hopperShield) {
+                    hopperCtx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
+                    hopperCtx.lineWidth = 2.5;
+                    hopperCtx.beginPath();
+                    hopperCtx.arc(px, drawY, 22 + Math.sin(hopperFrame * 0.2) * 2, 0, Math.PI * 2);
+                    hopperCtx.stroke();
                 }
             }
+            hopperCtx.restore();
 
             // Popups
             hopperCtx.textAlign = 'center';
             for (let i = 0; i < hopperPopups.length; i++) {
                 const p = hopperPopups[i];
-                hopperCtx.font = 'bold 18px "DynaPuff", cursive';
+                hopperCtx.font = 'bold 17px "DynaPuff", cursive';
                 hopperCtx.fillStyle = p.color;
                 hopperCtx.fillText(p.text, p.x, p.y);
             }
 
             if (overlayTitle) {
-                hopperCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-                hopperCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.42);
+                hopperCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
+                hopperCtx.fillRect(w * 0.08, h * 0.26, w * 0.84, h * 0.44);
                 hopperCtx.strokeStyle = '#4ade80';
                 hopperCtx.lineWidth = 2.5;
-                hopperCtx.strokeRect(w * 0.10, h * 0.28, w * 0.80, h * 0.42);
+                hopperCtx.strokeRect(w * 0.08, h * 0.26, w * 0.84, h * 0.44);
                 hopperCtx.font = 'bold 28px "DynaPuff", cursive';
                 hopperCtx.fillStyle = '#fde047';
-                hopperCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                hopperCtx.fillText(overlayTitle, w / 2, h * 0.42);
                 hopperCtx.font = 'bold 15px "Outfit", sans-serif';
                 hopperCtx.fillStyle = '#e0f2fe';
-                hopperCtx.fillText(overlaySub || 'Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop!', w / 2, h * 0.56);
+                hopperCtx.fillText(overlaySub || 'Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop!', w / 2, h * 0.54);
+                hopperCtx.fillStyle = '#4ade80';
+                hopperCtx.fillText('🌊 Ride Hover-Rafts • 🚄 Dodge Express Trains • ⚡ Hit Spring Pads!', w / 2, h * 0.63);
             }
         }
 
         function renderHopperIdle() {
             hopperLanes.clear();
-            hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+            hopperLives = 3;
+            hopperShield = false;
+            hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
             hopperCamRow = 0;
+            hopperSparks = [];
             for (let r = 0; r < 12; r++) ensureHopperLane(r);
-            drawHopperScene('🐸 CUBE HOPPER', '🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across safe neon traffic!');
+            updateHopperHud();
+            drawHopperScene('🐸 SUPER CUBE HOPPER', '🖐️ Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop across Roads, Rivers & Trains!');
         }
 
         function startHopperGame() {
@@ -17022,16 +17668,21 @@
             hopperPaused = false;
             hopperScore = 0;
             hopperRunCoins = 0;
-            hopperPlayer = { col: 4, row: 0, hopAnim: 0 };
+            hopperLives = 3;
+            hopperShield = false;
+            hopperInvuln = 0;
+            hopperFrame = 0;
+            hopperPlayer = { x: 4.5 * HOP_COL_W, col: 4, row: 0, visualX: 4.5 * HOP_COL_W, visualRow: 0, hopAnim: 0, hopHeight: 14, dirX: 0, dirY: 1 };
             hopperCamRow = 0;
             hopperLanes.clear();
             hopperPopups = [];
+            hopperSparks = [];
             for (let r = 0; r < 14; r++) ensureHopperLane(r);
             updateHopperHud();
             const pBtn = document.getElementById('btn-hopper-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
             const st = document.getElementById('hopper-status');
-            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ (or tap to hop forward) — collect 💰 coins and dodge neon speedcube cars!';
+            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap to hop! 🌊 Ride Rafts • 🚄 Watch Train Lights • ⚡ Spring Pads +3 Rows!';
             hopperLastTime = performance.now();
             playSfx('jump');
             hopperLoop();
@@ -17057,40 +17708,93 @@
         function hopperLoop() {
             if (!hopperActive || hopperPaused || !hopperCtx) return;
             const now = performance.now();
-            const dt = Math.min(2.2, Math.max(0.5, (now - hopperLastTime) / 16.67));
+            const dt = Math.min(2.2, Math.max(0.4, (now - hopperLastTime) / 16.67));
             hopperLastTime = now;
+            hopperFrame++;
 
+            if (hopperInvuln > 0) hopperInvuln = Math.max(0, hopperInvuln - dt);
             if (hopperPlayer.hopAnim > 0) hopperPlayer.hopAnim = Math.max(0, hopperPlayer.hopAnim - dt);
+            hopperPlayer.visualX += (hopperPlayer.x - hopperPlayer.visualX) * Math.min(1, 0.36 * dt);
+            hopperPlayer.visualRow += (hopperPlayer.row - hopperPlayer.visualRow) * Math.min(1, 0.36 * dt);
             const targetCam = Math.max(0, hopperPlayer.row - 2);
             hopperCamRow += (targetCam - hopperCamRow) * 0.16 * dt;
 
             const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
             const endRow = Math.floor(hopperCamRow) + 12;
-            const px = (hopperPlayer.col + 0.5) * HOP_COL_W;
 
             for (let r = startRow; r <= endRow; r++) {
                 const lane = ensureHopperLane(r);
-                if (!lane.safe) {
+                if (lane.kind === 'road') {
                     for (let ci = 0; ci < lane.cars.length; ci++) {
                         const car = lane.cars[ci];
                         car.x += lane.speed * dt;
                         if (lane.speed > 0 && car.x > 680) car.x = -car.w - 30;
                         if (lane.speed < 0 && car.x + car.w < -40) car.x = 670;
-
-                        // Fair forgiving hitbox on player's current row
-                        if (r === hopperPlayer.row && px + 10 > car.x + 5 && px - 10 < car.x + car.w - 5) {
-                            hopperActive = false;
-                            playSfx('crash');
-                            drawHopperScene('💥 BUMPED BY A SPEEDCAR!', `Reached Row ${hopperScore} (${hopperRunCoins} 💰 earned) • Tap or START to hop again!`);
-                            return;
+                        if (r === hopperPlayer.row && hopperPlayer.hopAnim < 6 &&
+                            hopperPlayer.x + 10 > car.x + 5 && hopperPlayer.x - 10 < car.x + car.w - 5) {
+                            hurtHopperPlayer('BUMPED BY A SPEEDCAR!');
+                            if (!hopperActive) return;
+                        }
+                    }
+                } else if (lane.kind === 'river') {
+                    let onLog = false;
+                    for (let li = 0; li < lane.logs.length; li++) {
+                        const lg = lane.logs[li];
+                        lg.x += lane.speed * dt;
+                        if (lane.speed > 0 && lg.x > 690) lg.x = -lg.w - 30;
+                        if (lane.speed < 0 && lg.x + lg.w < -50) lg.x = 680;
+                        if (r === hopperPlayer.row && hopperPlayer.x >= lg.x - 10 && hopperPlayer.x <= lg.x + lg.w + 10) {
+                            onLog = true;
+                        }
+                    }
+                    if (r === hopperPlayer.row && hopperPlayer.hopAnim <= 1) {
+                        if (onLog) {
+                            hopperPlayer.x = Math.max(20, Math.min(620, hopperPlayer.x + lane.speed * dt));
+                            hopperPlayer.visualX = hopperPlayer.x;
+                            hopperPlayer.col = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
+                        } else {
+                            hurtHopperPlayer('SPLASHED IN LASER RIVER!');
+                            if (!hopperActive) return;
+                        }
+                    }
+                } else if (lane.kind === 'train') {
+                    if (lane.trainActive) {
+                        lane.trainX += lane.trainDir * 13.5 * dt;
+                        if (r === hopperPlayer.row && hopperPlayer.x + 10 > lane.trainX && hopperPlayer.x - 10 < lane.trainX + 360) {
+                            hurtHopperPlayer('CLIPPED BY EXPRESS TRAIN!');
+                            if (!hopperActive) return;
+                        }
+                        if ((lane.trainDir > 0 && lane.trainX > 720) || (lane.trainDir < 0 && lane.trainX < -440)) {
+                            lane.trainActive = false;
+                            lane.trainTimer = 170 + Math.floor(Math.random() * 120);
+                        }
+                    } else if (lane.trainWarn > 0) {
+                        lane.trainWarn -= dt;
+                        if (lane.trainWarn <= 0) {
+                            lane.trainActive = true;
+                            lane.trainX = lane.trainDir > 0 ? -380 : 680;
+                            playSfx('turbo');
+                        }
+                    } else {
+                        lane.trainTimer -= dt;
+                        if (lane.trainTimer <= 0) {
+                            lane.trainWarn = 70; // Generous 1.15s flashing red/yellow crossing warning!
+                            if (Math.abs(r - hopperPlayer.row) <= 5) playSfx('warning');
                         }
                     }
                 }
             }
 
+            for (let i = hopperSparks.length - 1; i >= 0; i--) {
+                const sp = hopperSparks[i];
+                sp.x += sp.vx * dt;
+                sp.y += sp.vy * dt;
+                sp.life -= dt;
+                if (sp.life <= 0) hopperSparks.splice(i, 1);
+            }
             for (let i = hopperPopups.length - 1; i >= 0; i--) {
                 hopperPopups[i].y -= 1.0 * dt;
-                hopperPopups[i].life--;
+                hopperPopups[i].life -= dt;
                 if (hopperPopups[i].life <= 0) hopperPopups.splice(i, 1);
             }
 
@@ -17136,12 +17840,1317 @@
                     if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
                     else hopCubie(0, dy < 0 ? 1 : -1);
                 } else if (!cancelled && !moved && hopperActive && !hopperPaused) {
-                    hopCubie(0, 1); // Quick tap hops forward!
+                    hopCubie(0, 1);
                 }
             };
             document.addEventListener('pointerup', (e) => endHopPtr(e, false));
             document.addEventListener('pointercancel', (e) => endHopPtr(e, true));
             hopperCanvas.addEventListener('touchmove', (e) => { if (hopperActive && !hopperPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
+
+        // ==========================================
+        // 15.4 GAME 16: CUBE BUBBLE POP (NEON MATCH-3 SHOOTER)
+        // ==========================================
+        const bubbleCanvas = document.getElementById('canvas-bubble');
+        const bubbleCtx = bubbleCanvas ? bubbleCanvas.getContext('2d', { alpha: false }) : null;
+        const BUB_R = 19;
+        const BUB_COLS = 15;
+        const BUB_ROWS = 11;
+        const BUB_ROW_H = Math.round(BUB_R * 1.72);
+        const BUB_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#fde047', '#ec4899'];
+        let bubbleActive = false;
+        let bubblePaused = false;
+        let bubbleAnimId = null;
+        let bubbleLastTime = 0;
+        let bubbleScore = 0;
+        let bubblePopped = 0;
+        let bubbleBest = parseInt(localStorage.getItem('cube_bubble_best') || '0', 10);
+        let bubbleGrid = [];
+        let bubbleAimAngle = -Math.PI / 2;
+        let bubbleCurColor = 0; // 0..4 or 5 = Wild Rainbow!
+        let bubbleNextColor = 1;
+        let bubbleShot = null;
+        let bubbleShotsUntilDrop = 6;
+        let bubbleFalling = [];
+        let bubblePopups = [];
+        let bubbleFrame = 0;
+
+        if (document.getElementById('bubble-best')) document.getElementById('bubble-best').textContent = bubbleBest;
+
+        function bubbleCellPos(r, c) {
+            const offset = (r % 2 === 1) ? BUB_R : 0;
+            return { x: 46 + c * (BUB_R * 2) + offset, y: 28 + r * BUB_ROW_H };
+        }
+
+        function pickBubbleColor() {
+            if (Math.random() < 0.14) return 5; // Wild Rainbow Bubble!
+            return Math.floor(Math.random() * BUB_COLORS.length);
+        }
+
+        function updateBubbleHud() {
+            const s = document.getElementById('bubble-score');
+            const p = document.getElementById('bubble-popped');
+            const b = document.getElementById('bubble-best');
+            if (s) s.textContent = bubbleScore;
+            if (p) p.textContent = bubblePopped;
+            if (b) b.textContent = bubbleBest;
+        }
+
+        function nudgeBubbleAim(dAng) {
+            if (!bubbleActive || bubblePaused) return;
+            bubbleAimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, bubbleAimAngle + dAng));
+        }
+
+        function swapBubbleColors() {
+            if (!bubbleActive || bubblePaused) return;
+            const tmp = bubbleCurColor;
+            bubbleCurColor = bubbleNextColor;
+            bubbleNextColor = tmp;
+            playSfx('slice');
+        }
+
+        function fireBubbleShot() {
+            if (!bubbleActive || bubblePaused || bubbleShot) return;
+            const spd = 11.5;
+            bubbleShot = {
+                x: 320,
+                y: 396,
+                vx: Math.cos(bubbleAimAngle) * spd,
+                vy: Math.sin(bubbleAimAngle) * spd,
+                color: bubbleCurColor
+            };
+            bubbleCurColor = bubbleNextColor;
+            bubbleNextColor = pickBubbleColor();
+            playSfx('laser');
+        }
+
+        function getBubbleNeighbors(r, c) {
+            const odd = (r % 2 === 1);
+            const dirs = odd
+                ? [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]]
+                : [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]];
+            const out = [];
+            for (let i = 0; i < dirs.length; i++) {
+                const nr = r + dirs[i][0], nc = c + dirs[i][1];
+                const maxC = (nr % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                if (nr >= 0 && nr < BUB_ROWS && nc >= 0 && nc < maxC) out.push([nr, nc]);
+            }
+            return out;
+        }
+
+        function settleBubbleShot(shot) {
+            let bestR = 0, bestC = 0, bestD = Infinity;
+            for (let r = 0; r < BUB_ROWS; r++) {
+                const maxC = (r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                for (let c = 0; c < maxC; c++) {
+                    if (bubbleGrid[r][c] >= 0) continue;
+                    const p = bubbleCellPos(r, c);
+                    const d = Math.hypot(shot.x - p.x, shot.y - p.y);
+                    if (d < bestD) { bestD = d; bestR = r; bestC = c; }
+                }
+            }
+            bubbleGrid[bestR][bestC] = shot.color;
+            const targetColor = shot.color;
+
+            // Flood-fill match (Wild Rainbow color=5 matches ANY adjacent color cluster!)
+            const toPop = [];
+            const visited = new Set();
+            const q = [[bestR, bestC]];
+            visited.add(`${bestR},${bestC}`);
+            let matchColors = new Set();
+            if (targetColor === 5) {
+                const nbrs = getBubbleNeighbors(bestR, bestC);
+                for (let i = 0; i < nbrs.length; i++) {
+                    const colVal = bubbleGrid[nbrs[i][0]][nbrs[i][1]];
+                    if (colVal >= 0 && colVal < 5) matchColors.add(colVal);
+                }
+            } else {
+                matchColors.add(targetColor);
+            }
+
+            while (q.length > 0) {
+                const [cr, cc] = q.shift();
+                toPop.push([cr, cc]);
+                const nbrs = getBubbleNeighbors(cr, cc);
+                for (let i = 0; i < nbrs.length; i++) {
+                    const [nr, nc] = nbrs[i];
+                    const key = `${nr},${nc}`;
+                    if (visited.has(key)) continue;
+                    const v = bubbleGrid[nr][nc];
+                    if (v >= 0 && (v === 5 || matchColors.has(v))) {
+                        visited.add(key);
+                        q.push([nr, nc]);
+                    }
+                }
+            }
+
+            let poppedNow = 0;
+            if (toPop.length >= 3 || (targetColor === 5 && toPop.length >= 2)) {
+                for (let i = 0; i < toPop.length; i++) {
+                    const [pr, pc] = toPop[i];
+                    const p = bubbleCellPos(pr, pc);
+                    bubbleFalling.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 4, vy: -2 - Math.random() * 2, color: bubbleGrid[pr][pc], life: 28 });
+                    bubbleGrid[pr][pc] = -1;
+                    poppedNow++;
+                }
+
+                // Drop disconnected floating clusters (AVALANCHE BONUS!)
+                const anchored = new Set();
+                const aq = [];
+                for (let c = 0; c < BUB_COLS; c++) {
+                    if (bubbleGrid[0][c] >= 0) { anchored.add(`0,${c}`); aq.push([0, c]); }
+                }
+                while (aq.length > 0) {
+                    const [ar, ac] = aq.shift();
+                    const nbrs = getBubbleNeighbors(ar, ac);
+                    for (let i = 0; i < nbrs.length; i++) {
+                        const [nr, nc] = nbrs[i];
+                        const key = `${nr},${nc}`;
+                        if (!anchored.has(key) && bubbleGrid[nr][nc] >= 0) {
+                            anchored.add(key);
+                            aq.push([nr, nc]);
+                        }
+                    }
+                }
+                let dropped = 0;
+                for (let r = 0; r < BUB_ROWS; r++) {
+                    for (let c = 0; c < BUB_COLS; c++) {
+                        if (bubbleGrid[r][c] >= 0 && !anchored.has(`${r},${c}`)) {
+                            const p = bubbleCellPos(r, c);
+                            bubbleFalling.push({ x: p.x, y: p.y, vx: (Math.random() - 0.5) * 2.5, vy: 1.5, color: bubbleGrid[r][c], life: 36 });
+                            bubbleGrid[r][c] = -1;
+                            dropped++;
+                        }
+                    }
+                }
+
+                const total = poppedNow + dropped;
+                bubblePopped += total;
+                const pts = poppedNow * 15 + dropped * 30;
+                bubbleScore += pts;
+                const pPos = bubbleCellPos(bestR, bestC);
+                if (dropped >= 3) {
+                    addArcadeCoins(5, 'Bubble Avalanche!');
+                    bubblePopups.push({ x: pPos.x, y: pPos.y, text: `🌊 AVALANCHE! +${pts} & +5 💰!`, color: '#fde047', life: 52 });
+                    playSfx('coins');
+                } else {
+                    if (total >= 4) addArcadeCoins(2, 'Bubble Combo!');
+                    bubblePopups.push({ x: pPos.x, y: pPos.y, text: `🫧 POP x${total}! +${pts}`, color: '#4ade80', life: 38 });
+                    playSfx('score');
+                }
+            } else {
+                playSfx('jump');
+                bubbleShotsUntilDrop--;
+                if (bubbleShotsUntilDrop <= 0) {
+                    bubbleShotsUntilDrop = 6;
+                    // Push a fresh top row gently down (keep odd-row trailing slot empty)
+                    for (let r = BUB_ROWS - 1; r >= 1; r--) {
+                        bubbleGrid[r] = bubbleGrid[r - 1].slice();
+                        if (r % 2 === 1) bubbleGrid[r][BUB_COLS - 1] = -1;
+                    }
+                    bubbleGrid[0] = Array.from({ length: BUB_COLS }, () => Math.floor(Math.random() * BUB_COLORS.length));
+                }
+            }
+
+            // Refill board if player cleared everything!
+            let remaining = 0;
+            for (let r = 0; r < BUB_ROWS; r++) for (let c = 0; c < BUB_COLS; c++) if (bubbleGrid[r][c] >= 0) remaining++;
+            if (remaining === 0) {
+                bubbleScore += 300;
+                addArcadeCoins(20, 'Bubble Board Cleared!');
+                bubblePopups.push({ x: 320, y: 180, text: '🏆 BOARD CLEARED! +20 💰!', color: '#fde047', life: 64 });
+                for (let r = 0; r < 4; r++) {
+                    const maxC = (r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                    for (let c = 0; c < maxC; c++) bubbleGrid[r][c] = Math.floor(Math.random() * BUB_COLORS.length);
+                }
+            }
+
+            if (bubbleScore > bubbleBest) {
+                bubbleBest = bubbleScore;
+                localStorage.setItem('cube_bubble_best', String(bubbleBest));
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            }
+            updateBubbleHud();
+
+            // Check danger line (bottom row occupied)
+            for (let c = 0; c < BUB_COLS; c++) {
+                if (bubbleGrid[BUB_ROWS - 1][c] >= 0) {
+                    bubbleActive = false;
+                    playSfx('crash');
+                    drawBubbleScene('🫧 BUBBLES OVERFLOWED!', `Score: ${bubbleScore} (${bubblePopped} popped) • Tap or START to play again!`);
+                    return;
+                }
+            }
+        }
+
+        function drawMiniBubble(ctx, x, y, colorIdx, r = BUB_R - 1) {
+            const fill = (colorIdx === 5) ? `hsl(${(bubbleFrame * 6) % 360}, 95%, 60%)` : (BUB_COLORS[colorIdx] || '#38bdf8');
+            ctx.fillStyle = fill;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = (colorIdx === 5) ? '#ffffff' : 'rgba(255,255,255,0.65)';
+            ctx.lineWidth = (colorIdx === 5) ? 3 : 2;
+            ctx.stroke();
+            // Cute mini 2x2 cube sticker shine inside bubble
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillRect(x - 6, y - 6, 5, 5);
+            ctx.fillRect(x + 1, y - 6, 5, 5);
+            if (colorIdx === 5) {
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('★', x, y + 1);
+                ctx.textBaseline = 'alphabetic';
+            }
+        }
+
+        function drawBubbleScene(overlayTitle, overlaySub) {
+            if (!bubbleCtx || !bubbleCanvas) return;
+            const w = bubbleCanvas.width, h = bubbleCanvas.height;
+            bubbleCtx.fillStyle = '#040b1d';
+            bubbleCtx.fillRect(0, 0, w, h);
+
+            // Danger line
+            const dangerY = 28 + (BUB_ROWS - 1) * BUB_ROW_H - 6;
+            bubbleCtx.strokeStyle = 'rgba(244, 63, 94, 0.45)';
+            bubbleCtx.lineWidth = 2;
+            bubbleCtx.setLineDash([8, 8]);
+            bubbleCtx.beginPath();
+            bubbleCtx.moveTo(22, dangerY);
+            bubbleCtx.lineTo(w - 22, dangerY);
+            bubbleCtx.stroke();
+            bubbleCtx.setLineDash([]);
+
+            // Wall-bouncing dotted laser aim preview!
+            if (bubbleActive && !bubblePaused && !bubbleShot) {
+                let ax = 320, ay = 396;
+                let avx = Math.cos(bubbleAimAngle) * 14;
+                let avy = Math.sin(bubbleAimAngle) * 14;
+                bubbleCtx.fillStyle = 'rgba(56, 189, 248, 0.72)';
+                for (let step = 0; step < 28; step++) {
+                    ax += avx;
+                    ay += avy;
+                    if (ax < 24) { ax = 24 + (24 - ax); avx = -avx; }
+                    if (ax > w - 24) { ax = (w - 24) - (ax - (w - 24)); avx = -avx; }
+                    if (ay < 24) break;
+                    bubbleCtx.beginPath();
+                    bubbleCtx.arc(ax, ay, 3.2, 0, Math.PI * 2);
+                    bubbleCtx.fill();
+                }
+            }
+
+            // Grid bubbles
+            for (let r = 0; r < BUB_ROWS; r++) {
+                const maxC = (r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                for (let c = 0; c < maxC; c++) {
+                    const col = bubbleGrid[r][c];
+                    if (col >= 0) {
+                        const p = bubbleCellPos(r, c);
+                        drawMiniBubble(bubbleCtx, p.x, p.y, col);
+                    }
+                }
+            }
+
+            // Active flying shot
+            if (bubbleShot) drawMiniBubble(bubbleCtx, bubbleShot.x, bubbleShot.y, bubbleShot.color);
+
+            // Falling popped bubbles
+            for (let i = 0; i < bubbleFalling.length; i++) {
+                const fb = bubbleFalling[i];
+                drawMiniBubble(bubbleCtx, fb.x, fb.y, fb.color, BUB_R * 0.78);
+            }
+
+            // Shooter cannon base + Current & Next bubbles
+            bubbleCtx.fillStyle = '#1e293b';
+            bubbleCtx.strokeStyle = '#38bdf8';
+            bubbleCtx.lineWidth = 3;
+            bubbleCtx.beginPath();
+            bubbleCtx.arc(320, 412, 34, Math.PI, 0);
+            bubbleCtx.fill();
+            bubbleCtx.stroke();
+            drawMiniBubble(bubbleCtx, 320, 396, bubbleCurColor, 18);
+            bubbleCtx.font = 'bold 12px "DynaPuff", cursive';
+            bubbleCtx.textAlign = 'center';
+            bubbleCtx.fillStyle = '#94a3b8';
+            bubbleCtx.fillText('NEXT', 250, 386);
+            drawMiniBubble(bubbleCtx, 250, 408, bubbleNextColor, 13);
+
+            // Popups
+            for (let i = 0; i < bubblePopups.length; i++) {
+                const p = bubblePopups[i];
+                bubbleCtx.font = 'bold 18px "DynaPuff", cursive';
+                bubbleCtx.fillStyle = p.color;
+                bubbleCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                bubbleCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
+                bubbleCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                bubbleCtx.strokeStyle = '#38bdf8';
+                bubbleCtx.lineWidth = 2.5;
+                bubbleCtx.strokeRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                bubbleCtx.font = 'bold 28px "DynaPuff", cursive';
+                bubbleCtx.fillStyle = '#fde047';
+                bubbleCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                bubbleCtx.font = 'bold 15px "Outfit", sans-serif';
+                bubbleCtx.fillStyle = '#e0f2fe';
+                bubbleCtx.fillText(overlaySub || 'Aim & release to pop 3+ matching Rubik\'s Bubbles!', w / 2, h * 0.56);
+            }
+        }
+
+        function initBubbleGrid() {
+            bubbleGrid = Array.from({ length: BUB_ROWS }, () => Array(BUB_COLS).fill(-1));
+            for (let r = 0; r < 5; r++) {
+                const maxC = (r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                for (let c = 0; c < maxC; c++) {
+                    bubbleGrid[r][c] = Math.floor(Math.random() * BUB_COLORS.length);
+                }
+            }
+        }
+
+        function renderBubbleIdle() {
+            initBubbleGrid();
+            bubbleShot = null;
+            bubbleFalling = [];
+            bubblePopups = [];
+            drawBubbleScene('🫧 CUBE BUBBLE POP', '🖐️ Drag to aim the wall-bounce laser & release to POP 3+ bubbles!');
+        }
+
+        function startBubbleGame() {
+            getAudioContext();
+            if (bubbleAnimId) cancelAnimationFrame(bubbleAnimId);
+            bubbleActive = true;
+            bubblePaused = false;
+            bubbleScore = 0;
+            bubblePopped = 0;
+            bubbleAimAngle = -Math.PI / 2;
+            bubbleCurColor = Math.floor(Math.random() * BUB_COLORS.length);
+            bubbleNextColor = pickBubbleColor();
+            bubbleShot = null;
+            bubbleShotsUntilDrop = 6;
+            bubbleFalling = [];
+            bubblePopups = [];
+            initBubbleGrid();
+            updateBubbleHud();
+            const pBtn = document.getElementById('btn-bubble-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            bubbleLastTime = performance.now();
+            playSfx('jump');
+            bubbleLoop();
+        }
+
+        function togglePauseBubble() {
+            if (!bubbleActive) return;
+            bubblePaused = !bubblePaused;
+            const pBtn = document.getElementById('btn-bubble-pause');
+            if (bubblePaused) {
+                if (bubbleAnimId) cancelAnimationFrame(bubbleAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawBubbleScene('⏸️ BUBBLE POP PAUSED', 'Tap screen or press P to resume!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                bubbleLastTime = performance.now();
+                playSfx('resume');
+                bubbleAnimId = requestAnimationFrame(bubbleLoop);
+            }
+        }
+
+        function bubbleLoop() {
+            if (!bubbleActive || bubblePaused || !bubbleCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.4, (now - bubbleLastTime) / 16.67));
+            bubbleLastTime = now;
+            bubbleFrame++;
+
+            if (bubbleShot) {
+                const subSteps = 2;
+                for (let s = 0; s < subSteps && bubbleShot; s++) {
+                    bubbleShot.x += (bubbleShot.vx * dt) / subSteps;
+                    bubbleShot.y += (bubbleShot.vy * dt) / subSteps;
+                    if (bubbleShot.x < 24) { bubbleShot.x = 24; bubbleShot.vx = Math.abs(bubbleShot.vx); playSfx('jump'); }
+                    if (bubbleShot.x > 616) { bubbleShot.x = 616; bubbleShot.vx = -Math.abs(bubbleShot.vx); playSfx('jump'); }
+
+                    let hit = bubbleShot.y <= 28;
+                    if (!hit) {
+                        for (let r = 0; r < BUB_ROWS && !hit; r++) {
+                            const maxC = (r % 2 === 1) ? BUB_COLS - 1 : BUB_COLS;
+                            for (let c = 0; c < maxC; c++) {
+                                if (bubbleGrid[r][c] < 0) continue;
+                                const p = bubbleCellPos(r, c);
+                                if (Math.hypot(bubbleShot.x - p.x, bubbleShot.y - p.y) <= BUB_R * 1.88) {
+                                    hit = true;
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                    if (hit) {
+                        const settled = bubbleShot;
+                        bubbleShot = null;
+                        settleBubbleShot(settled);
+                    }
+                }
+            }
+
+            for (let i = bubbleFalling.length - 1; i >= 0; i--) {
+                const fb = bubbleFalling[i];
+                fb.x += fb.vx * dt;
+                fb.y += fb.vy * dt;
+                fb.vy += 0.35 * dt;
+                fb.life -= dt;
+                if (fb.life <= 0) bubbleFalling.splice(i, 1);
+            }
+            for (let i = bubblePopups.length - 1; i >= 0; i--) {
+                bubblePopups[i].y -= 0.9 * dt;
+                bubblePopups[i].life -= dt;
+                if (bubblePopups[i].life <= 0) bubblePopups.splice(i, 1);
+            }
+
+            drawBubbleScene(null, null);
+            bubbleAnimId = requestAnimationFrame(bubbleLoop);
+        }
+
+        if (bubbleCanvas) {
+            let bubPtrId = null;
+            window.addEventListener('blur', () => { bubPtrId = null; });
+            const aimBubbleTo = (clientX, clientY) => {
+                const rect = bubbleCanvas.getBoundingClientRect();
+                const bx = ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width;
+                const by = ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height;
+                const ang = Math.atan2(by - 396, bx - 320);
+                bubbleAimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, ang < 0 ? ang : (bx < 320 ? -Math.PI + 0.18 : -0.18)));
+            };
+            bubbleCanvas.addEventListener('pointerdown', (e) => {
+                if (!bubbleActive) { startBubbleGame(); return; }
+                if (bubblePaused) { togglePauseBubble(); return; }
+                bubPtrId = e.pointerId;
+                try { bubbleCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                aimBubbleTo(e.clientX, e.clientY);
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (bubPtrId === null || e.pointerId !== bubPtrId || !bubbleActive || bubblePaused) return;
+                aimBubbleTo(e.clientX, e.clientY);
+            });
+            const releaseBub = (e, cancelled) => {
+                if (bubPtrId === null || e.pointerId !== bubPtrId) return;
+                bubPtrId = null;
+                if (!cancelled && bubbleActive && !bubblePaused) {
+                    aimBubbleTo(e.clientX, e.clientY);
+                    fireBubbleShot();
+                }
+            };
+            document.addEventListener('pointerup', (e) => releaseBub(e, false));
+            document.addEventListener('pointercancel', (e) => releaseBub(e, true));
+            bubbleCanvas.addEventListener('touchmove', (e) => { if (bubbleActive && !bubblePaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
+
+        // ==========================================
+        // 15.5 GAME 17: CUBE DUNK (SLINGSHOT SWISH BASKETBALL)
+        // ==========================================
+        const dunkCanvas = document.getElementById('canvas-dunk');
+        const dunkCtx = dunkCanvas ? dunkCanvas.getContext('2d', { alpha: false }) : null;
+        let dunkActive = false;
+        let dunkPaused = false;
+        let dunkAnimId = null;
+        let dunkLastTime = 0;
+        let dunkScore = 0;
+        let dunkStreak = 0;
+        let dunkLives = 5;
+        let dunkBest = parseInt(localStorage.getItem('cube_dunk_best') || '0', 10);
+        let dunkBall = { x: 135, y: 320, vx: 0, vy: 0, r: 19, rot: 0, flying: false, scored: false, hitRim: false, trail: [] };
+        let dunkHoop = { x: 485, y: 175, baseY: 175, rimR: 38, netSway: 0, moveDir: 1 };
+        let dunkStar = null; // Bonus floating star ring (+10 coins!)
+        let dunkDrag = { active: false, ptrId: null, startX: 0, startY: 0, curX: 0, curY: 0 };
+        let dunkPopups = [];
+        let dunkFrame = 0;
+
+        if (document.getElementById('dunk-best')) document.getElementById('dunk-best').textContent = dunkBest;
+
+        function resetDunkBallAndHoop(madeShot) {
+            dunkBall = { x: 120 + Math.random() * 55, y: 295 + Math.random() * 45, vx: 0, vy: 0, r: 19, rot: 0, flying: false, scored: false, hitRim: false, trail: [] };
+            if (madeShot) {
+                dunkHoop.x = 430 + Math.random() * 115;
+                dunkHoop.baseY = 130 + Math.random() * 95;
+                dunkHoop.y = dunkHoop.baseY;
+                dunkStar = (Math.random() < 0.45) ? { x: (dunkBall.x + dunkHoop.x) * 0.5, y: Math.min(dunkBall.y, dunkHoop.y) - 65, r: 16, hit: false } : null;
+            }
+        }
+
+        function updateDunkHud() {
+            const s = document.getElementById('dunk-score');
+            const st = document.getElementById('dunk-streak');
+            const l = document.getElementById('dunk-lives');
+            const b = document.getElementById('dunk-best');
+            if (s) s.textContent = dunkScore;
+            if (st) st.textContent = dunkStreak;
+            if (l) l.textContent = dunkLives > 0 ? '🏀'.repeat(Math.min(7, dunkLives)) : '💀';
+            if (b) b.textContent = dunkBest;
+        }
+
+        function launchDunkVelocity(vx, vy) {
+            if (!dunkActive || dunkPaused || dunkBall.flying) return;
+            dunkBall.vx = vx;
+            dunkBall.vy = vy;
+            dunkBall.flying = true;
+            dunkBall.scored = false;
+            dunkBall.hitRim = false;
+            dunkBall.trail = [];
+            playSfx('jump');
+        }
+
+        function quickDunkShot(powerScale = 1.0) {
+            if (!dunkActive || dunkPaused || dunkBall.flying) return;
+            // Computes a smart playable lob toward the hoop for Joy-Con / Spacebar players!
+            const dx = dunkHoop.x - dunkBall.x;
+            const dy = (dunkHoop.y - 20) - dunkBall.y;
+            const t = 44;
+            const g = 0.34;
+            const jitter = (Math.random() - 0.5) * 0.9;
+            launchDunkVelocity((dx / t) * powerScale + jitter, (dy - 0.5 * g * t * t) / t);
+        }
+
+        function drawDunkScene(overlayTitle, overlaySub) {
+            if (!dunkCtx || !dunkCanvas) return;
+            const w = dunkCanvas.width, h = dunkCanvas.height;
+            dunkCtx.fillStyle = '#070f26';
+            dunkCtx.fillRect(0, 0, w, h);
+
+            // Neon court floor
+            dunkCtx.fillStyle = '#1e1b4b';
+            dunkCtx.fillRect(0, h - 44, w, 44);
+            dunkCtx.strokeStyle = '#fb923c';
+            dunkCtx.lineWidth = 3;
+            dunkCtx.beginPath();
+            dunkCtx.moveTo(0, h - 44);
+            dunkCtx.lineTo(w, h - 44);
+            dunkCtx.stroke();
+
+            // Bonus floating Star Ring (+10 coins!)
+            if (dunkStar && !dunkStar.hit) {
+                const sy = dunkStar.y + Math.sin(dunkFrame * 0.1) * 6;
+                dunkCtx.strokeStyle = '#fde047';
+                dunkCtx.lineWidth = 3;
+                dunkCtx.beginPath();
+                dunkCtx.arc(dunkStar.x, sy, dunkStar.r, 0, Math.PI * 2);
+                dunkCtx.stroke();
+                dunkCtx.fillStyle = '#ffffff';
+                dunkCtx.font = 'bold 16px sans-serif';
+                dunkCtx.textAlign = 'center';
+                dunkCtx.textBaseline = 'middle';
+                dunkCtx.fillText('⭐', dunkStar.x, sy + 1);
+                dunkCtx.textBaseline = 'alphabetic';
+            }
+
+            // Backboard + Hoop + Animated Swishing Net
+            const hx = dunkHoop.x, hy = dunkHoop.y, rr = dunkHoop.rimR;
+            dunkCtx.fillStyle = '#e2e8f0';
+            dunkCtx.strokeStyle = '#38bdf8';
+            dunkCtx.lineWidth = 3;
+            dunkCtx.fillRect(hx + rr, hy - 54, 12, 74);
+            dunkCtx.strokeRect(hx + rr, hy - 54, 12, 74);
+
+            // Swishing neon net mesh
+            const sway = Math.sin(dunkFrame * 0.35) * dunkHoop.netSway;
+            dunkCtx.strokeStyle = 'rgba(255, 255, 255, 0.78)';
+            dunkCtx.lineWidth = 2;
+            for (let n = -3; n <= 3; n++) {
+                dunkCtx.beginPath();
+                dunkCtx.moveTo(hx + n * (rr / 3.2), hy);
+                dunkCtx.lineTo(hx + n * (rr / 4.8) + sway, hy + 42);
+                dunkCtx.stroke();
+            }
+            // Rim bar
+            dunkCtx.strokeStyle = dunkStreak >= 3 ? '#fde047' : '#f97316';
+            dunkCtx.lineWidth = 6;
+            dunkCtx.beginPath();
+            dunkCtx.moveTo(hx - rr, hy);
+            dunkCtx.lineTo(hx + rr, hy);
+            dunkCtx.stroke();
+
+            // Slingshot Pull-Back Trajectory Preview & Neon Band!
+            if (dunkDrag.active && !dunkBall.flying) {
+                const vx = Math.max(-14, Math.min(18, (dunkDrag.startX - dunkDrag.curX) * 0.145));
+                const vy = Math.max(-18, Math.min(6, (dunkDrag.startY - dunkDrag.curY) * 0.145));
+                const pullX = dunkBall.x - Math.max(-95, Math.min(95, dunkDrag.startX - dunkDrag.curX));
+                const pullY = dunkBall.y - Math.max(-95, Math.min(95, dunkDrag.startY - dunkDrag.curY));
+                dunkCtx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+                dunkCtx.lineWidth = 3;
+                dunkCtx.beginPath();
+                dunkCtx.moveTo(dunkBall.x, dunkBall.y);
+                dunkCtx.lineTo(pullX, pullY);
+                dunkCtx.stroke();
+                dunkCtx.fillStyle = '#38bdf8';
+                for (let step = 2; step <= 26; step += 2) {
+                    const px = dunkBall.x + vx * step;
+                    const py = dunkBall.y + vy * step + 0.5 * 0.34 * step * step;
+                    if (py > h - 44) break;
+                    dunkCtx.globalAlpha = Math.max(0.15, 1 - step / 28);
+                    dunkCtx.beginPath();
+                    dunkCtx.arc(px, py, 4, 0, Math.PI * 2);
+                    dunkCtx.fill();
+                }
+                dunkCtx.globalAlpha = 1;
+            }
+
+            // Ball fire / neon trail
+            for (let i = 0; i < dunkBall.trail.length; i++) {
+                const tp = dunkBall.trail[i];
+                const alpha = ((i + 1) / dunkBall.trail.length) * 0.55;
+                dunkCtx.fillStyle = dunkStreak >= 2 ? `rgba(251, 146, 60, ${alpha.toFixed(2)})` : `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+                dunkCtx.beginPath();
+                dunkCtx.arc(tp.x, tp.y, dunkBall.r * 0.72, 0, Math.PI * 2);
+                dunkCtx.fill();
+            }
+
+            // Bouncy Rubik's Basketball
+            dunkCtx.save();
+            dunkCtx.translate(dunkBall.x, dunkBall.y);
+            dunkCtx.rotate(dunkBall.rot);
+            dunkCtx.fillStyle = dunkStreak >= 2 ? '#f97316' : '#fb923c';
+            dunkCtx.beginPath();
+            dunkCtx.arc(0, 0, dunkBall.r, 0, Math.PI * 2);
+            dunkCtx.fill();
+            dunkCtx.strokeStyle = dunkStreak >= 2 ? '#fde047' : '#ffffff';
+            dunkCtx.lineWidth = 2.5;
+            dunkCtx.stroke();
+            // Rubik's cube grid stripes on basketball
+            dunkCtx.strokeStyle = '#0f172a';
+            dunkCtx.lineWidth = 2;
+            dunkCtx.beginPath();
+            dunkCtx.moveTo(-dunkBall.r + 3, 0); dunkCtx.lineTo(dunkBall.r - 3, 0);
+            dunkCtx.moveTo(0, -dunkBall.r + 3); dunkCtx.lineTo(0, dunkBall.r - 3);
+            dunkCtx.stroke();
+            dunkCtx.restore();
+
+            // Popups
+            dunkCtx.textAlign = 'center';
+            for (let i = 0; i < dunkPopups.length; i++) {
+                const p = dunkPopups[i];
+                dunkCtx.font = 'bold 20px "DynaPuff", cursive';
+                dunkCtx.fillStyle = p.color;
+                dunkCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                dunkCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
+                dunkCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                dunkCtx.strokeStyle = '#fb923c';
+                dunkCtx.lineWidth = 2.5;
+                dunkCtx.strokeRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                dunkCtx.font = 'bold 28px "DynaPuff", cursive';
+                dunkCtx.fillStyle = '#fde047';
+                dunkCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                dunkCtx.font = 'bold 15px "Outfit", sans-serif';
+                dunkCtx.fillStyle = '#e0f2fe';
+                dunkCtx.fillText(overlaySub || 'Pull back like a slingshot & release to SWISH!', w / 2, h * 0.56);
+            }
+        }
+
+        function renderDunkIdle() {
+            dunkLives = 5;
+            dunkStreak = 0;
+            dunkDrag.active = false;
+            dunkHoop = { x: 485, y: 175, baseY: 175, rimR: 38, netSway: 0, moveDir: 1 };
+            dunkBall = { x: 135, y: 320, vx: 0, vy: 0, r: 19, rot: 0, flying: false, scored: false, hitRim: false, trail: [] };
+            dunkStar = null;
+            updateDunkHud();
+            drawDunkScene('🏀 CUBE DUNK', '🖐️ Pull back & release to SWISH the hoop! Fire streaks = +5 💰!');
+        }
+
+        function startDunkGame() {
+            getAudioContext();
+            if (dunkAnimId) cancelAnimationFrame(dunkAnimId);
+            dunkActive = true;
+            dunkPaused = false;
+            dunkScore = 0;
+            dunkStreak = 0;
+            dunkLives = 5;
+            dunkPopups = [];
+            dunkDrag.active = false;
+            dunkHoop = { x: 485, y: 175, baseY: 175, rimR: 38, netSway: 0, moveDir: 1 };
+            resetDunkBallAndHoop(false);
+            updateDunkHud();
+            const pBtn = document.getElementById('btn-dunk-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            dunkLastTime = performance.now();
+            playSfx('jump');
+            dunkLoop();
+        }
+
+        function togglePauseDunk() {
+            if (!dunkActive) return;
+            dunkPaused = !dunkPaused;
+            const pBtn = document.getElementById('btn-dunk-pause');
+            if (dunkPaused) {
+                if (dunkAnimId) cancelAnimationFrame(dunkAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawDunkScene('⏸️ CUBE DUNK PAUSED', 'Tap screen or press P to continue!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                dunkLastTime = performance.now();
+                playSfx('resume');
+                dunkAnimId = requestAnimationFrame(dunkLoop);
+            }
+        }
+
+        function dunkLoop() {
+            if (!dunkActive || dunkPaused || !dunkCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.4, (now - dunkLastTime) / 16.67));
+            dunkLastTime = now;
+            dunkFrame++;
+
+            if (dunkHoop.netSway > 0) dunkHoop.netSway = Math.max(0, dunkHoop.netSway - 0.35 * dt);
+            // Gentle moving hoop at streaks >= 3 for extra excitement!
+            if (dunkStreak >= 3) {
+                dunkHoop.y = dunkHoop.baseY + Math.sin(dunkFrame * 0.045) * 32;
+            }
+
+            if (dunkBall.flying) {
+                const prevY = dunkBall.y;
+                dunkBall.trail.push({ x: dunkBall.x, y: dunkBall.y });
+                if (dunkBall.trail.length > 12) dunkBall.trail.shift();
+                dunkBall.vy += 0.34 * dt;
+                dunkBall.x += dunkBall.vx * dt;
+                dunkBall.y += dunkBall.vy * dt;
+                dunkBall.rot += dunkBall.vx * 0.04 * dt;
+
+                // Bonus Star Ring hit (+10 coins!)
+                if (dunkStar && !dunkStar.hit) {
+                    const sy = dunkStar.y + Math.sin(dunkFrame * 0.1) * 6;
+                    if (Math.hypot(dunkBall.x - dunkStar.x, dunkBall.y - sy) <= dunkBall.r + dunkStar.r) {
+                        dunkStar.hit = true;
+                        dunkScore += 50;
+                        addArcadeCoins(10, 'Star Ring Bonus!');
+                        dunkPopups.push({ x: dunkStar.x, y: sy - 10, text: '⭐ STAR RING! +10 💰!', color: '#fde047', life: 52 });
+                        playSfx('coins');
+                    }
+                }
+
+                // Backboard bounce
+                const bbX = dunkHoop.x + dunkHoop.rimR;
+                if (dunkBall.x + dunkBall.r > bbX && dunkBall.x - dunkBall.r < bbX + 14 &&
+                    dunkBall.y > dunkHoop.y - 58 && dunkBall.y < dunkHoop.y + 22 && dunkBall.vx > 0) {
+                    dunkBall.x = bbX - dunkBall.r;
+                    dunkBall.vx = -dunkBall.vx * 0.65;
+                    playSfx('jump');
+                }
+                // Left/Right rim post bounce
+                const rims = [dunkHoop.x - dunkHoop.rimR, dunkHoop.x + dunkHoop.rimR];
+                for (let ri = 0; ri < 2; ri++) {
+                    const dx = dunkBall.x - rims[ri], dy = dunkBall.y - dunkHoop.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist < dunkBall.r + 5 && dist > 0.01) {
+                        dunkBall.hitRim = true;
+                        const nx = dx / dist, ny = dy / dist;
+                        dunkBall.x = rims[ri] + nx * (dunkBall.r + 6);
+                        dunkBall.y = dunkHoop.y + ny * (dunkBall.r + 6);
+                        const dot = dunkBall.vx * nx + dunkBall.vy * ny;
+                        dunkBall.vx = (dunkBall.vx - 2 * dot * nx) * 0.72;
+                        dunkBall.vy = (dunkBall.vy - 2 * dot * ny) * 0.72;
+                        playSfx('bonk');
+                    }
+                }
+
+                // Swish / Basket Score check (ball passes downward through hoop plane!)
+                if (!dunkBall.scored && dunkBall.vy > 0 && prevY <= dunkHoop.y + 6 && dunkBall.y >= dunkHoop.y &&
+                    Math.abs(dunkBall.x - dunkHoop.x) <= dunkHoop.rimR - 4) {
+                    dunkBall.scored = true;
+                    dunkHoop.netSway = 14;
+                    dunkStreak++;
+                    const isSwish = !dunkBall.hitRim;
+                    const pts = (isSwish ? 30 : 20) * Math.min(5, dunkStreak);
+                    dunkScore += pts;
+                    const coinGain = isSwish ? 5 : 2;
+                    addArcadeCoins(coinGain, isSwish ? 'Swish Dunk!' : 'Basket!');
+                    if (dunkStreak % 5 === 0) {
+                        dunkLives = Math.min(7, dunkLives + 1);
+                        dunkPopups.push({ x: dunkHoop.x, y: dunkHoop.y - 54, text: '🔥 5x STREAK! +1 🏀!', color: '#4ade80', life: 56 });
+                    }
+                    dunkPopups.push({
+                        x: dunkHoop.x,
+                        y: dunkHoop.y - 24,
+                        text: isSwish ? `🔥 SWISH x${dunkStreak}! +${pts} (+${coinGain} 💰)` : `🏀 BUCKET! +${pts} (+${coinGain} 💰)`,
+                        color: isSwish ? '#fde047' : '#4ade80',
+                        life: 52
+                    });
+                    playSfx(isSwish ? 'coins' : 'score');
+                    if (dunkScore > dunkBest) {
+                        dunkBest = dunkScore;
+                        localStorage.setItem('cube_dunk_best', String(dunkBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    updateDunkHud();
+                }
+
+                // End of flight check
+                if (dunkBall.y > 410 || dunkBall.x > 690 || dunkBall.x < -50) {
+                    const made = dunkBall.scored;
+                    if (!made) {
+                        dunkLives--;
+                        dunkStreak = 0;
+                        dunkPopups.push({ x: 320, y: 180, text: '💨 AIRBALL! -1 🏀', color: '#fb7185', life: 42 });
+                        playSfx('bonk');
+                        updateDunkHud();
+                        if (dunkLives <= 0) {
+                            dunkActive = false;
+                            drawDunkScene('🏀 DUNK SESSION OVER!', `Final Score: ${dunkScore} • Tap or START to shoot again!`);
+                            return;
+                        }
+                    }
+                    resetDunkBallAndHoop(made);
+                }
+            }
+
+            for (let i = dunkPopups.length - 1; i >= 0; i--) {
+                dunkPopups[i].y -= 0.9 * dt;
+                dunkPopups[i].life -= dt;
+                if (dunkPopups[i].life <= 0) dunkPopups.splice(i, 1);
+            }
+
+            drawDunkScene(null, null);
+            dunkAnimId = requestAnimationFrame(dunkLoop);
+        }
+
+        if (dunkCanvas) {
+            window.addEventListener('blur', () => { dunkDrag.active = false; dunkDrag.ptrId = null; });
+            const toDunkPt = (clientX, clientY) => {
+                const rect = dunkCanvas.getBoundingClientRect();
+                return {
+                    x: ((clientX - rect.left) / (rect.width || 1)) * dunkCanvas.width,
+                    y: ((clientY - rect.top) / (rect.height || 1)) * dunkCanvas.height
+                };
+            };
+            dunkCanvas.addEventListener('pointerdown', (e) => {
+                if (!dunkActive) { startDunkGame(); return; }
+                if (dunkPaused) { togglePauseDunk(); return; }
+                if (dunkBall.flying) return;
+                const pt = toDunkPt(e.clientX, e.clientY);
+                dunkDrag = { active: true, ptrId: e.pointerId, startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y };
+                try { dunkCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (!dunkDrag.active || e.pointerId !== dunkDrag.ptrId) return;
+                const pt = toDunkPt(e.clientX, e.clientY);
+                dunkDrag.curX = pt.x;
+                dunkDrag.curY = pt.y;
+            });
+            const endDunkDrag = (e, cancelled) => {
+                if (!dunkDrag.active || e.pointerId !== dunkDrag.ptrId) return;
+                const dx = dunkDrag.startX - dunkDrag.curX;
+                const dy = dunkDrag.startY - dunkDrag.curY;
+                dunkDrag.active = false;
+                dunkDrag.ptrId = null;
+                if (!cancelled && dunkActive && !dunkPaused && !dunkBall.flying) {
+                    if (Math.hypot(dx, dy) >= 16) {
+                        launchDunkVelocity(Math.max(-14, Math.min(18, dx * 0.145)), Math.max(-18, Math.min(6, dy * 0.145)));
+                    } else {
+                        quickDunkShot(1.0);
+                    }
+                }
+            };
+            document.addEventListener('pointerup', (e) => endDunkDrag(e, false));
+            document.addEventListener('pointercancel', (e) => endDunkDrag(e, true));
+            dunkCanvas.addEventListener('touchmove', (e) => { if (dunkActive && !dunkPaused && e.cancelable) e.preventDefault(); }, { passive: false });
+        }
+
+        // ==========================================
+        // 15.6 GAME 18: METEOR DODGE (FINGER-GLIDE SURVIVAL ARENA)
+        // ==========================================
+        const dodgeCanvas = document.getElementById('canvas-dodge');
+        const dodgeCtx = dodgeCanvas ? dodgeCanvas.getContext('2d', { alpha: false }) : null;
+        let dodgeActive = false;
+        let dodgePaused = false;
+        let dodgeAnimId = null;
+        let dodgeLastTime = 0;
+        let dodgeScore = 0;
+        let dodgeWave = 1;
+        let dodgeLives = 3;
+        let dodgeBest = parseInt(localStorage.getItem('cube_dodge_best') || '0', 10);
+        let dodgePlayer = { x: 320, y: 210, tx: 320, ty: 210, r: 16, shield: false, invuln: 0, trail: [] };
+        let dodgeMeteors = [];
+        let dodgeWarnings = [];
+        let dodgePickups = [];
+        let dodgeEmpRing = null;
+        let dodgePopups = [];
+        let dodgeSpawnTimer = 30;
+        let dodgePickupTimer = 110;
+        let dodgeFrame = 0;
+
+        if (document.getElementById('dodge-best')) document.getElementById('dodge-best').textContent = dodgeBest;
+
+        function nudgeDodgeShip(dx, dy) {
+            if (!dodgeActive || dodgePaused) return;
+            dodgePlayer.tx = Math.max(22, Math.min(618, dodgePlayer.tx + dx));
+            dodgePlayer.ty = Math.max(22, Math.min(398, dodgePlayer.ty + dy));
+        }
+
+        function updateDodgeHud() {
+            const s = document.getElementById('dodge-score');
+            const wv = document.getElementById('dodge-wave');
+            const l = document.getElementById('dodge-lives');
+            const b = document.getElementById('dodge-best');
+            if (s) s.textContent = Math.floor(dodgeScore);
+            if (wv) wv.textContent = dodgeWave;
+            if (l) l.textContent = (dodgePlayer.shield ? '🛡️ ' : '') + (dodgeLives > 0 ? '❤️'.repeat(dodgeLives) : '💀');
+            if (b) b.textContent = dodgeBest;
+        }
+
+        function queueDodgeMeteor() {
+            const edge = Math.floor(Math.random() * 4);
+            let x = 320, y = 20;
+            if (edge === 0) { x = 30 + Math.random() * 580; y = 20; }
+            else if (edge === 1) { x = 30 + Math.random() * 580; y = 400; }
+            else if (edge === 2) { x = 20; y = 30 + Math.random() * 360; }
+            else { x = 620; y = 30 + Math.random() * 360; }
+            const ang = Math.atan2(dodgePlayer.y - y, dodgePlayer.x - x) + (Math.random() - 0.5) * 0.65;
+            const spd = Math.min(4.2, 1.85 + dodgeWave * 0.24) + Math.random() * 0.7;
+            dodgeWarnings.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 14 + Math.random() * 8, timer: 42 });
+        }
+
+        function drawDodgeScene(overlayTitle, overlaySub) {
+            if (!dodgeCtx || !dodgeCanvas) return;
+            const w = dodgeCanvas.width, h = dodgeCanvas.height;
+            dodgeCtx.fillStyle = '#03081a';
+            dodgeCtx.fillRect(0, 0, w, h);
+
+            // Subtle cyber radar grid
+            dodgeCtx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            dodgeCtx.lineWidth = 1;
+            for (let gx = 40; gx < w; gx += 40) { dodgeCtx.beginPath(); dodgeCtx.moveTo(gx, 0); dodgeCtx.lineTo(gx, h); dodgeCtx.stroke(); }
+            for (let gy = 40; gy < h; gy += 40) { dodgeCtx.beginPath(); dodgeCtx.moveTo(0, gy); dodgeCtx.lineTo(w, gy); dodgeCtx.stroke(); }
+
+            // EMP shockwave blast ring
+            if (dodgeEmpRing) {
+                dodgeCtx.strokeStyle = `rgba(253, 224, 71, ${(dodgeEmpRing.life / 24).toFixed(2)})`;
+                dodgeCtx.lineWidth = 6;
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(dodgeEmpRing.x, dodgeEmpRing.y, dodgeEmpRing.r, 0, Math.PI * 2);
+                dodgeCtx.stroke();
+            }
+
+            // Spawn warning rings (fair telegraph!)
+            for (let i = 0; i < dodgeWarnings.length; i++) {
+                const wn = dodgeWarnings[i];
+                const pulse = Math.floor(dodgeFrame / 4) % 2 === 0;
+                dodgeCtx.strokeStyle = pulse ? '#ef4444' : '#fde047';
+                dodgeCtx.lineWidth = 2.5;
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(wn.x, wn.y, wn.r + 5, 0, Math.PI * 2);
+                dodgeCtx.stroke();
+                dodgeCtx.font = 'bold 14px "DynaPuff", cursive';
+                dodgeCtx.textAlign = 'center';
+                dodgeCtx.fillStyle = '#fde047';
+                dodgeCtx.fillText('!', wn.x, wn.y + 5);
+            }
+
+            // Pickups (EMP Bomb, Coin Gem, Shield)
+            for (let i = 0; i < dodgePickups.length; i++) {
+                const pk = dodgePickups[i];
+                const bob = Math.sin(dodgeFrame * 0.16 + i) * 3;
+                dodgeCtx.fillStyle = pk.kind === 'emp' ? 'rgba(249, 115, 22, 0.25)' : (pk.kind === 'shield' ? 'rgba(56, 189, 248, 0.25)' : 'rgba(253, 224, 71, 0.25)');
+                dodgeCtx.strokeStyle = pk.kind === 'emp' ? '#fb923c' : (pk.kind === 'shield' ? '#38bdf8' : '#fde047');
+                dodgeCtx.lineWidth = 2.5;
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(pk.x, pk.y + bob, 16, 0, Math.PI * 2);
+                dodgeCtx.fill();
+                dodgeCtx.stroke();
+                dodgeCtx.fillStyle = '#ffffff';
+                dodgeCtx.font = 'bold 16px sans-serif';
+                dodgeCtx.textAlign = 'center';
+                dodgeCtx.textBaseline = 'middle';
+                dodgeCtx.fillText(pk.kind === 'emp' ? '💥' : (pk.kind === 'shield' ? '🛡️' : '💰'), pk.x, pk.y + bob + 1);
+                dodgeCtx.textBaseline = 'alphabetic';
+            }
+
+            // Bouncing Neon Meteors
+            for (let i = 0; i < dodgeMeteors.length; i++) {
+                const m = dodgeMeteors[i];
+                dodgeCtx.fillStyle = '#4c0519';
+                dodgeCtx.strokeStyle = '#ff007f';
+                dodgeCtx.lineWidth = 3;
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+                dodgeCtx.fill();
+                dodgeCtx.stroke();
+                dodgeCtx.fillStyle = '#fb923c';
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(m.x, m.y, m.r * 0.45, 0, Math.PI * 2);
+                dodgeCtx.fill();
+            }
+
+            // Rainbow thruster trail
+            for (let i = 0; i < dodgePlayer.trail.length; i++) {
+                const tp = dodgePlayer.trail[i];
+                const ratio = (i + 1) / dodgePlayer.trail.length;
+                dodgeCtx.fillStyle = `hsla(${(dodgeFrame * 5 + i * 24) % 360}, 95%, 62%, ${(ratio * 0.55).toFixed(2)})`;
+                dodgeCtx.beginPath();
+                dodgeCtx.arc(tp.x, tp.y, dodgePlayer.r * ratio * 0.78, 0, Math.PI * 2);
+                dodgeCtx.fill();
+            }
+
+            // Rocket Cubie Ship
+            const blinkDim = dodgePlayer.invuln > 0 && Math.floor(dodgeFrame / 4) % 2 === 0;
+            dodgeCtx.save();
+            if (blinkDim) dodgeCtx.globalAlpha = 0.50;
+            {
+                const sz = 28;
+                dodgeCtx.fillStyle = '#0f172a';
+                dodgeCtx.fillRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
+                dodgeCtx.strokeStyle = dodgePlayer.shield ? '#38bdf8' : '#00f0ff';
+                dodgeCtx.lineWidth = 3;
+                dodgeCtx.strokeRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
+                const sub = (sz - 6) / 3;
+                const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#ff007f', '#22c55e'];
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        dodgeCtx.fillStyle = cols[r * 3 + c];
+                        dodgeCtx.fillRect(dodgePlayer.x - sz / 2 + 3 + c * sub + 1, dodgePlayer.y - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                    }
+                }
+                if (dodgePlayer.shield) {
+                    dodgeCtx.strokeStyle = '#38bdf8';
+                    dodgeCtx.lineWidth = 2.5;
+                    dodgeCtx.beginPath();
+                    dodgeCtx.arc(dodgePlayer.x, dodgePlayer.y, 24, 0, Math.PI * 2);
+                    dodgeCtx.stroke();
+                }
+            }
+            dodgeCtx.restore();
+
+            // Popups
+            dodgeCtx.textAlign = 'center';
+            for (let i = 0; i < dodgePopups.length; i++) {
+                const p = dodgePopups[i];
+                dodgeCtx.font = 'bold 18px "DynaPuff", cursive';
+                dodgeCtx.fillStyle = p.color;
+                dodgeCtx.fillText(p.text, p.x, p.y);
+            }
+
+            if (overlayTitle) {
+                dodgeCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
+                dodgeCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                dodgeCtx.strokeStyle = '#f472b6';
+                dodgeCtx.lineWidth = 2.5;
+                dodgeCtx.strokeRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
+                dodgeCtx.font = 'bold 28px "DynaPuff", cursive';
+                dodgeCtx.fillStyle = '#fde047';
+                dodgeCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                dodgeCtx.font = 'bold 15px "Outfit", sans-serif';
+                dodgeCtx.fillStyle = '#e0f2fe';
+                dodgeCtx.fillText(overlaySub || 'Glide your finger/mouse anywhere — grab 💥 EMP Bombs & 💰 Gems!', w / 2, h * 0.56);
+            }
+        }
+
+        function renderDodgeIdle() {
+            dodgeLives = 3;
+            dodgeWave = 1;
+            dodgePlayer = { x: 320, y: 210, tx: 320, ty: 210, r: 16, shield: false, invuln: 0, trail: [] };
+            dodgeMeteors = [];
+            dodgeWarnings = [];
+            dodgePickups = [];
+            dodgeEmpRing = null;
+            updateDodgeHud();
+            drawDodgeScene('☄️ METEOR DODGE', '🖐️ Slide your hand anywhere to glide • 💥 EMP Bombs clear meteors for +10 💰!');
+        }
+
+        function startDodgeGame() {
+            getAudioContext();
+            if (dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
+            dodgeActive = true;
+            dodgePaused = false;
+            dodgeScore = 0;
+            dodgeWave = 1;
+            dodgeLives = 3;
+            dodgePlayer = { x: 320, y: 210, tx: 320, ty: 210, r: 16, shield: false, invuln: 30, trail: [] };
+            dodgeMeteors = [];
+            dodgeWarnings = [];
+            dodgePickups = [{ x: 460, y: 210, kind: 'coin' }];
+            dodgeEmpRing = null;
+            dodgePopups = [];
+            dodgeSpawnTimer = 25;
+            dodgePickupTimer = 95;
+            dodgeFrame = 0;
+            updateDodgeHud();
+            const pBtn = document.getElementById('btn-dodge-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+            dodgeLastTime = performance.now();
+            playSfx('jump');
+            dodgeLoop();
+        }
+
+        function togglePauseDodge() {
+            if (!dodgeActive) return;
+            dodgePaused = !dodgePaused;
+            const pBtn = document.getElementById('btn-dodge-pause');
+            if (dodgePaused) {
+                if (dodgeAnimId) cancelAnimationFrame(dodgeAnimId);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ▶️'; }
+                drawDodgeScene('⏸️ METEOR DODGE PAUSED', 'Tap screen or press P to resume!');
+                playSfx('pause');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
+                dodgeLastTime = performance.now();
+                playSfx('resume');
+                dodgeAnimId = requestAnimationFrame(dodgeLoop);
+            }
+        }
+
+        function dodgeLoop() {
+            if (!dodgeActive || dodgePaused || !dodgeCtx) return;
+            const now = performance.now();
+            const dt = Math.min(2.2, Math.max(0.4, (now - dodgeLastTime) / 16.67));
+            dodgeLastTime = now;
+            dodgeFrame++;
+
+            dodgeScore += 0.35 * dt;
+            dodgeWave = 1 + Math.floor(dodgeScore / 120);
+            if (dodgePlayer.invuln > 0) dodgePlayer.invuln = Math.max(0, dodgePlayer.invuln - dt);
+
+            // Smooth buttery glide toward hand target
+            dodgePlayer.x += (dodgePlayer.tx - dodgePlayer.x) * Math.min(1, 0.24 * dt);
+            dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
+            dodgePlayer.trail.push({ x: dodgePlayer.x, y: dodgePlayer.y });
+            if (dodgePlayer.trail.length > 12) dodgePlayer.trail.shift();
+
+            // Spawn telegraphed meteors (capped at 10 for fair survival!)
+            dodgeSpawnTimer -= dt;
+            if (dodgeSpawnTimer <= 0 && dodgeMeteors.length + dodgeWarnings.length < Math.min(10, 4 + dodgeWave)) {
+                queueDodgeMeteor();
+                dodgeSpawnTimer = Math.max(38, 82 - dodgeWave * 5);
+            }
+            for (let i = dodgeWarnings.length - 1; i >= 0; i--) {
+                dodgeWarnings[i].timer -= dt;
+                if (dodgeWarnings[i].timer <= 0) {
+                    const wn = dodgeWarnings.splice(i, 1)[0];
+                    dodgeMeteors.push({ x: wn.x, y: wn.y, vx: wn.vx, vy: wn.vy, r: wn.r, bounces: 0 });
+                }
+            }
+
+            // Spawn pickups (Coins, Shields, EMP Shockwave Bombs!)
+            dodgePickupTimer -= dt;
+            if (dodgePickupTimer <= 0 && dodgePickups.length < 3) {
+                dodgePickupTimer = 110 + Math.random() * 50;
+                const r = Math.random();
+                const kind = r < 0.28 ? 'emp' : (r < 0.50 ? 'shield' : 'coin');
+                dodgePickups.push({ x: 60 + Math.random() * 520, y: 60 + Math.random() * 300, kind });
+            }
+
+            // Collect pickups
+            for (let i = dodgePickups.length - 1; i >= 0; i--) {
+                const pk = dodgePickups[i];
+                if (Math.hypot(dodgePlayer.x - pk.x, dodgePlayer.y - pk.y) <= dodgePlayer.r + 18) {
+                    dodgePickups.splice(i, 1);
+                    if (pk.kind === 'emp') {
+                        const blasted = dodgeMeteors.length;
+                        dodgeMeteors = [];
+                        dodgeEmpRing = { x: dodgePlayer.x, y: dodgePlayer.y, r: 24, life: 24 };
+                        const bonusPts = 60 + blasted * 25;
+                        dodgeScore += bonusPts;
+                        addArcadeCoins(10, 'EMP Meteor Blast!');
+                        dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 16, text: `💥 EMP BLAST (${blasted})! +10 💰!`, color: '#fde047', life: 56 });
+                        playSfx('explosion');
+                    } else if (pk.kind === 'shield') {
+                        dodgePlayer.shield = true;
+                        dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 16, text: '🛡️ SHIELD UP!', color: '#38bdf8', life: 45 });
+                        playSfx('upgrade');
+                    } else {
+                        dodgeScore += 30;
+                        addArcadeCoins(3, 'Meteor Gem!');
+                        dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 16, text: '+3 💰 GEM!', color: '#fde047', life: 38 });
+                        playSfx('coins');
+                    }
+                    updateDodgeHud();
+                }
+            }
+
+            if (dodgeEmpRing) {
+                dodgeEmpRing.r += 16 * dt;
+                dodgeEmpRing.life -= dt;
+                if (dodgeEmpRing.life <= 0) dodgeEmpRing = null;
+            }
+
+            // Move & collide meteors
+            for (let i = dodgeMeteors.length - 1; i >= 0; i--) {
+                const m = dodgeMeteors[i];
+                m.x += m.vx * dt;
+                m.y += m.vy * dt;
+                if (m.x < m.r || m.x > 640 - m.r) { m.vx = -m.vx; m.x = Math.max(m.r, Math.min(640 - m.r, m.x)); m.bounces++; }
+                if (m.y < m.r || m.y > 420 - m.r) { m.vy = -m.vy; m.y = Math.max(m.r, Math.min(420 - m.r, m.y)); m.bounces++; }
+                if (m.bounces >= 4) { dodgeMeteors.splice(i, 1); continue; }
+
+                if (dodgePlayer.invuln <= 0 && Math.hypot(dodgePlayer.x - m.x, dodgePlayer.y - m.y) < dodgePlayer.r + m.r - 4) {
+                    dodgeMeteors.splice(i, 1);
+                    if (dodgePlayer.shield) {
+                        dodgePlayer.shield = false;
+                        dodgePlayer.invuln = 55;
+                        dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 16, text: '🛡️ SHIELD BLOCKED!', color: '#38bdf8', life: 45 });
+                        playSfx('turbo');
+                    } else {
+                        dodgeLives--;
+                        dodgePlayer.invuln = 65;
+                        dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 16, text: '☄️ HIT! -1 ❤️', color: '#fb7185', life: 44 });
+                        playSfx('crash');
+                    }
+                    updateDodgeHud();
+                    if (dodgeLives <= 0) {
+                        dodgeActive = false;
+                        const fin = Math.floor(dodgeScore);
+                        if (fin > dodgeBest) {
+                            dodgeBest = fin;
+                            localStorage.setItem('cube_dodge_best', String(dodgeBest));
+                            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                        }
+                        updateDodgeHud();
+                        drawDodgeScene('☄️ METEOR STORM OVER!', `Survived Wave ${dodgeWave} • Score: ${fin} • Tap or START to fly again!`);
+                        return;
+                    }
+                }
+            }
+
+            if (Math.floor(dodgeScore) > dodgeBest) {
+                dodgeBest = Math.floor(dodgeScore);
+                localStorage.setItem('cube_dodge_best', String(dodgeBest));
+            }
+            if (dodgeFrame % 8 === 0) updateDodgeHud();
+
+            for (let i = dodgePopups.length - 1; i >= 0; i--) {
+                dodgePopups[i].y -= 0.9 * dt;
+                dodgePopups[i].life -= dt;
+                if (dodgePopups[i].life <= 0) dodgePopups.splice(i, 1);
+            }
+
+            drawDodgeScene(null, null);
+            dodgeAnimId = requestAnimationFrame(dodgeLoop);
+        }
+
+        if (dodgeCanvas) {
+            let dgPtrId = null;
+            window.addEventListener('blur', () => { dgPtrId = null; });
+            const glideDodgeTo = (clientX, clientY) => {
+                const rect = dodgeCanvas.getBoundingClientRect();
+                dodgePlayer.tx = Math.max(22, Math.min(618, ((clientX - rect.left) / (rect.width || 1)) * dodgeCanvas.width));
+                dodgePlayer.ty = Math.max(22, Math.min(398, ((clientY - rect.top) / (rect.height || 1)) * dodgeCanvas.height));
+            };
+            dodgeCanvas.addEventListener('pointerdown', (e) => {
+                if (!dodgeActive) { startDodgeGame(); return; }
+                if (dodgePaused) { togglePauseDodge(); return; }
+                dgPtrId = e.pointerId;
+                try { dodgeCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                glideDodgeTo(e.clientX, e.clientY);
+            });
+            document.addEventListener('pointermove', (e) => {
+                if (dgPtrId === null || e.pointerId !== dgPtrId || !dodgeActive || dodgePaused) return;
+                glideDodgeTo(e.clientX, e.clientY);
+            });
+            const endDg = (e) => { if (e.pointerId === dgPtrId) dgPtrId = null; };
+            document.addEventListener('pointerup', endDg);
+            document.addEventListener('pointercancel', endDg);
+            dodgeCanvas.addEventListener('touchmove', (e) => { if (dodgeActive && !dodgePaused && e.cancelable) e.preventDefault(); }, { passive: false });
         }
 
         // Initialize First Game Renders & Hold Steering
@@ -17157,6 +19166,9 @@
         renderPongIdle();
         renderCatchIdle();
         renderHopperIdle();
+        renderBubbleIdle();
+        renderDunkIdle();
+        renderDodgeIdle();
         initHoldSteering();
         updateAccountHeaderUI();
 
