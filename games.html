@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 12 retro Rubik's Cube mini-games on a Nintendo Switch handheld console layout, earn coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 15 retro Rubik's Cube mini-games on a Nintendo Switch handheld console layout, earn coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
@@ -4172,7 +4172,7 @@
             </button>
         </div>
 
-        <!-- GAME SWITCHER TABS (12 GAMES + FUNNY VIDEO CINEMA) -->
+        <!-- GAME SWITCHER TABS (15 GAMES + VIDEO THEATER) -->
         <div class="game-tabs">
             <button class="game-tab-btn active" onclick="switchGame('runner')">
                 🎮 Cube Runner <span class="badge-best">best!</span>
@@ -4236,13 +4236,13 @@
                     <div class="game-score-display" style="gap: 10px;">
                         <span>DISTANCE: <span id="runner-score">0</span>m</span>
                         <span class="record-pill" style="border-color: #fbbf24; background: linear-gradient(135deg, rgba(251, 191, 36, 0.22) 0%, rgba(245, 158, 11, 0.22) 100%);">💰 COINS: <span id="runner-coins">0</span></span>
-                        <span>SPEED: <span id="runner-speed">0.25</span>x</span>
+                        <span>SPEED: <span id="runner-speed">0.15</span>x</span>
                         <span class="record-pill">🏆 BEST: <span id="runner-best">0</span>m</span>
                     </div>
                 </div>
 
                 <div id="runner-status" style="font-family: 'DynaPuff', cursive; font-size: 0.88em; color: #00f0ff; min-height: 18px; margin: 2px 0 4px 0; text-align: center;">
-                    🖐️ Swipe with your hand (⬅️ ➡️ lanes • ⬆️ jump • ⬇️ slide • Tap center to 🔥 shoot) or use Switch Joy-Cons! 🦘 Jump low barriers • ⬇️ Slide overhead gates • 🔫 Stomp gun mechs (+50 💰)!
+                    🖐️ Swipe with your hand (⬅️ ➡️ lanes • ⬆️ far jump • ⬇️ slide • ⭕ draw a circle to 🔥 shoot!) or use Switch Joy-Cons! ⚠️ Watch for Shooting Robot warnings!
                 </div>
                 <div id="runner-loadout-pill" class="loadout-pill-strip" title="Active Upgrades & Skin Equipped (Press U or click Upgrades to customize)"></div>
 
@@ -4260,7 +4260,7 @@
                                     <span style="font-weight: 900; font-size: 13px; line-height: 1;">−</span> ⏸️
                                 </button>
                             </div>
-                            <button id="btn-side-dash" type="button" class="switch-square-btn btn-side-dash btn-action-dash" onclick="runnerDashAction()" title="Sudden Speed Dash! [Shift / E] (40s reload)">
+                            <button id="btn-side-dash" type="button" class="switch-square-btn btn-side-dash btn-action-dash" onclick="runnerDashAction()" title="Sudden Speed Dash! [Shift / E] (1 min reload)">
                                 ⚡ DASH
                             </button>
                             <button id="btn-runner-left" type="button" class="runner-joy-btn runner-left-btn" onclick="moveRunnerLane(-1)" title="Steer LEFT (A / ⬅️)">
@@ -4285,7 +4285,7 @@
                                     <button id="btn-runner-start" type="button" class="switch-bezel-start-btn" onclick="startRunnerGame()" title="Start Cube Runner (Spacebar)">
                                         <span class="plus-symbol">▶</span> START
                                     </button>
-                                    <button id="btn-runner-restart" type="button" class="switch-bezel-restart-btn" onclick="startRunnerGame()" title="Restart Cube Runner from super slow 0.25x">
+                                    <button id="btn-runner-restart" type="button" class="switch-bezel-restart-btn" onclick="startRunnerGame()" title="Restart Cube Runner from super slow 0.15x">
                                         🔄 RESTART
                                     </button>
                                 </div>
@@ -4298,7 +4298,7 @@
                                 </div>
                             </div>
                             <div class="runner-canvas-container">
-                                <canvas id="canvas-runner" class="arcade-canvas runner-canvas-super" width="1200" height="675" title="Cube Runner 3D Highway - Swipe with your hand (Left/Right/Up/Down), tap center to shoot, or use Joy-Cons / keyboard!"></canvas>
+                                <canvas id="canvas-runner" class="arcade-canvas runner-canvas-super" width="1200" height="675" title="Cube Runner 3D Highway - Swipe Left/Right/Up/Down, draw a circle (⭕) to shoot, or use Joy-Cons / keyboard!"></canvas>
                             </div>
                         </div>
 
@@ -4335,7 +4335,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 8px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 950px; line-height: 1.5;">
-                    🖐️ <strong>Hand / Touch Controls</strong>: Swipe <strong>⬅️/➡️</strong> (or drag across lanes) to steer • Swipe <strong>⬆️</strong> to Jump / Double-Jump • Swipe <strong>⬇️</strong> to Slide / Fast-Drop • Tap center to <strong>🔥 Shoot</strong> | 🎮 <strong>Switch Joy-Cons</strong>: Top ▶ START • Blue [-] Pause, ⚡ Dash, ◄ LEFT, ▼ SLIDE • Red 🔥 SHOOT, ► RIGHT, ▲ JUMP, 🛡️ Survive (100 💰) | <strong>Keyboard</strong>: WASD / Arrows + Space / Shift.
+                    🖐️ <strong>Hand / Touch Controls</strong>: Swipe <strong>⬅️/➡️</strong> to steer • Swipe <strong>⬆️</strong> to Jump Far / Double-Jump • Swipe <strong>⬇️</strong> to Slide / Fast-Drop • Draw a <strong>⭕ Circle</strong> (or tap center) to <strong>🔥 Shoot</strong> | 🎮 <strong>Switch Joy-Cons</strong>: Top ▶ START • Blue [-] Pause, ⚡ Dash (1 min reload), ◄ LEFT, ▼ SLIDE • Red 🔥 SHOOT, ► RIGHT, ▲ JUMP, 🛡️ Survive (100 💰) | <strong>Keyboard</strong>: WASD / Arrows + Space / Shift.
                 </div>
             </div>
 
@@ -6567,6 +6567,21 @@
                     gain.connect(ctx.destination);
                     osc.start(now);
                     osc.stop(now + 0.26);
+                } else if (type === 'warning') {
+                    // Two-tone sci-fi alert siren when Shooting Robot approaches!
+                    [0, 0.16].forEach((off) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(920, now + off);
+                        osc.frequency.exponentialRampToValueAtTime(540, now + off + 0.12);
+                        gain.gain.setValueAtTime(0.18, now + off);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + off + 0.13);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + off);
+                        osc.stop(now + off + 0.14);
+                    });
                 } else if (type === 'laser') {
                     const osc = ctx.createOscillator();
                     const gain = ctx.createGain();
@@ -6818,7 +6833,7 @@
         }
 
         // ==========================================
-        // 2. TAB SWITCHING (ALL 12 GAMES)
+        // 2. TAB SWITCHING (ALL 15 GAMES)
         // ==========================================
         // Pause all active unpaused games (except optional excludeId)
         function pauseAllActiveGames(excludeId = null) {
@@ -6885,7 +6900,7 @@
                 icon: '⚡',
                 max: 5,
                 prices: [150, 350, 750, 1500, 3000],
-                desc: level => level === 0 ? '+30% Dash duration & boost (40s reload)' : (level === 5 ? 'MAX LEVEL: Super warp hyper speed! (40s reload)' : `Lv ${level+1}: +${30 + level*15}% Dash duration & boost (40s reload)`)
+                desc: level => level === 0 ? '+30% Dash duration & boost (1 min reload)' : (level === 5 ? 'MAX LEVEL: Super warp hyper speed! (1 min reload)' : `Lv ${level+1}: +${30 + level*15}% Dash duration & boost (1 min reload)`)
             },
             magnet: {
                 name: 'Super Coin Magnet',
@@ -9552,8 +9567,8 @@
         // ==========================================
         const runnerCanvas = document.getElementById('canvas-runner');
         const rCtx = runnerCanvas ? runnerCanvas.getContext('2d') : null;
-        const RUNNER_START_SPEED = 0.25;      // Starts super slow, then accelerates faster & faster
-        const RUNNER_DASH_COOLDOWN_MS = 40000; // 40 seconds to load Dash again
+        const RUNNER_START_SPEED = 0.15;      // Starts way slower and ramps gently so every move is comfortable!
+        const RUNNER_DASH_COOLDOWN_MS = 60000; // 1 minute (60 seconds) to load Dash again
         let runnerActive = false;
         let runnerPaused = false;
         let runnerDistance = 0;
@@ -9593,6 +9608,9 @@
         let runnerSwipeTrail = [];
         let runnerSwipeFlash = null;
         let runnerLastWasFullWave = false;
+        let runnerRobotWarningTimer = 0;
+        let runnerRobotWarningLane = -1;
+        let runnerCircleFx = null;
 
         function triggerScreenShake(amount = 8) {
             screenShake = Math.max(screenShake, amount);
@@ -9655,6 +9673,9 @@
             runnerDashTimer = 0;
             runnerDashCooldownMs = 0;
             runnerLastWasFullWave = false;
+            runnerRobotWarningTimer = 0;
+            runnerRobotWarningLane = -1;
+            runnerCircleFx = null;
             updateDashButtons();
 
             document.getElementById('runner-score').textContent = '0';
@@ -9739,12 +9760,12 @@
                 runnerIsJumping = true;
                 runnerHasDoubleJumped = false;
                 runnerIsDiveStomping = false;
-                runnerJumpVy = 14.2;
+                runnerJumpVy = 15.8; // Longer, floatier jump arc so you jump further!
                 playSfx('jump');
             } else if (runnerIsJumping && upg.doubleJump > 0 && !runnerHasDoubleJumped && runnerJumpY > 8) {
                 // Rocket Double Jump in mid-air!
                 runnerHasDoubleJumped = true;
-                runnerJumpVy = 13.6;
+                runnerJumpVy = 15.0;
                 runnerIsDiveStomping = false;
                 playSfx('turbo');
                 triggerScreenShake(4);
@@ -9783,12 +9804,12 @@
             }
         }
 
-        function runnerShootAction() {
+        function runnerShootAction(forceBypassCooldown = false) {
             if (!runnerActive || runnerPaused) return;
-            if (runnerShootCooldown > 0) return;
+            if (!forceBypassCooldown && runnerShootCooldown > 0) return;
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             const blasterLvl = upg.blaster || 0;
-            runnerShootCooldown = [14, 8, 7, 6, 5, 4][blasterLvl] || 4;
+            runnerShootCooldown = [12, 8, 7, 6, 5, 4][blasterLvl] || 4;
             playSfx('laser');
 
             const damage = blasterLvl >= 5 ? 100 : (blasterLvl >= 3 ? 50 : 25);
@@ -9839,7 +9860,7 @@
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             const dashLvl = upg.dash || 0;
 
-            // Activate Sudden Speed Dash! Needs 40 seconds to reload before next use.
+            // Activate Sudden Speed Dash! Needs 1 minute (60 seconds) to reload before next use.
             runnerDashTimer = 95 + dashLvl * 28;
             runnerDashCooldownMs = RUNNER_DASH_COOLDOWN_MS;
             runnerInvulnerable = Math.max(runnerInvulnerable, runnerDashTimer + 15);
@@ -9874,13 +9895,13 @@
                     const pct = Math.max(0, Math.min(100, Math.round(((RUNNER_DASH_COOLDOWN_MS - runnerDashCooldownMs) / RUNNER_DASH_COOLDOWN_MS) * 100)));
                     sideBtn.style.background = `linear-gradient(90deg, rgba(56, 189, 248, 0.45) ${pct}%, #1e293b ${pct}%)`;
                     sideBtn.setAttribute('aria-disabled', 'true');
-                    sideBtn.title = `Dash loading: ${sec}s remaining (40s reload)`;
+                    sideBtn.title = `Dash loading: ${sec}s remaining (1 min reload)`;
                     sideBtn.innerHTML = `⏳ ${sec}s`;
                 } else {
                     sideBtn.classList.remove('dashing', 'cooling-down');
                     sideBtn.style.background = '';
                     sideBtn.removeAttribute('aria-disabled');
-                    sideBtn.title = 'Square Capture Button: ⚡ Sudden Speed Dash! [Shift / E] (40s reload)';
+                    sideBtn.title = 'Square Capture Button: ⚡ Sudden Speed Dash! [Shift / E] (1 min reload)';
                     sideBtn.innerHTML = '⚡ DASH';
                 }
             }
@@ -9932,10 +9953,11 @@
             const dtMs = runnerLastFrameTime > 0 ? Math.min(100, Math.max(0, nowMs - runnerLastFrameTime)) : 16.67;
             runnerLastFrameTime = nowMs;
             const dtFactor = dtMs / 16.67;
+            const stepFactor = Math.min(2.2, Math.max(0.25, dtFactor));
 
-            // Sudden Speed Dash active timer & exact 40-second real-time reload
+            // Sudden Speed Dash active timer & exact 1-minute (60-second) real-time reload
             if (runnerDashTimer > 0) {
-                runnerDashTimer--;
+                runnerDashTimer = Math.max(0, runnerDashTimer - stepFactor);
                 if (runnerDashTimer === 0) updateDashButtons();
             } else if (runnerDashCooldownMs > 0) {
                 const prevSec = Math.ceil(runnerDashCooldownMs / 1000);
@@ -9945,30 +9967,30 @@
                 }
             }
 
-            const currentBoost = runnerDashTimer > 0 ? 3.2 : 0;
+            const currentBoost = runnerDashTimer > 0 ? 2.4 : 0;
             const effectiveSpeed = runnerSpeed + currentBoost;
 
-            // Distance & Fair Progressive Speed Ramp:
-            // Starts super slow (0.25x), ramps gently, and caps at 1.65x so every pattern stays 100% possible!
-            runnerSpeed = Math.min(1.65, runnerSpeed + (0.00026 + runnerSpeed * 0.00014) * dtFactor);
-            runnerDistance += Math.max(1, Math.floor(effectiveSpeed * 2.2));
-            const roadStepZ = effectiveSpeed * 14;
+            // WAY SLOWER, 60Hz/120Hz frame-rate normalized speed ramp (0.15x start -> gentle 0.95x cap!)
+            runnerSpeed = Math.min(0.95, runnerSpeed + (0.00008 + runnerSpeed * 0.00005) * stepFactor);
+            runnerDistance += Math.max(1, Math.floor(effectiveSpeed * 2.2 * stepFactor));
+            const roadStepZ = effectiveSpeed * 9.5 * stepFactor;
             runnerRoadZ += roadStepZ;
             runnerSpawnDist += roadStepZ;
             runnerCoinDist += roadStepZ;
-            if (runnerShootCooldown > 0) runnerShootCooldown--;
-            if (runnerInvulnerable > 0) runnerInvulnerable--;
+            if (runnerShootCooldown > 0) runnerShootCooldown = Math.max(0, runnerShootCooldown - stepFactor);
+            if (runnerInvulnerable > 0) runnerInvulnerable = Math.max(0, runnerInvulnerable - stepFactor);
+            if (runnerRobotWarningTimer > 0) runnerRobotWarningTimer = Math.max(0, runnerRobotWarningTimer - stepFactor);
 
             document.getElementById('runner-score').textContent = runnerDistance;
             document.getElementById('runner-speed').textContent = effectiveSpeed.toFixed(2) + (runnerDashTimer > 0 ? ' ⚡' : '');
 
-            // Snappy responsive lane interpolation
-            runnerCurrentLaneX += (runnerTargetLane - runnerCurrentLaneX) * 0.32;
+            // Snappy frame-rate-consistent lane interpolation
+            runnerCurrentLaneX += (runnerTargetLane - runnerCurrentLaneX) * (1 - Math.pow(1 - 0.34, stepFactor));
 
-            // Floatier, forgiving jump physics
+            // Further, floatier, frame-rate-consistent jump physics!
             if (runnerIsJumping) {
-                runnerJumpY += runnerJumpVy;
-                runnerJumpVy -= (runnerIsDiveStomping ? 1.45 : 0.78);
+                runnerJumpY += runnerJumpVy * stepFactor;
+                runnerJumpVy -= (runnerIsDiveStomping ? 1.45 : 0.58) * stepFactor;
                 if (runnerJumpY <= 0) {
                     const landedFromFastDrop = runnerIsDiveStomping;
                     runnerJumpY = 0;
@@ -9978,23 +10000,24 @@
                     if (landedFromFastDrop) {
                         // Fast-drop seamlessly transitions into a ground slide under overhead obstacles!
                         runnerIsSliding = true;
-                        runnerSlideTimer = 42;
+                        runnerSlideTimer = 44;
                     }
                 }
             }
 
             // Slide timer
             if (runnerIsSliding) {
-                runnerSlideTimer--;
+                runnerSlideTimer -= stepFactor;
                 if (runnerSlideTimer <= 0) {
                     runnerIsSliding = false;
+                    runnerSlideTimer = 0;
                 }
             }
 
             // Update Laser Projectiles
             for (let li = runnerLasers.length - 1; li >= 0; li--) {
                 const laser = runnerLasers[li];
-                laser.z += 28 * Math.max(0.85, runnerSpeed);
+                laser.z += 28 * Math.max(0.85, runnerSpeed) * stepFactor;
                 const dmg = laser.damage || 25;
                 if (!laser.hitList) laser.hitList = [];
 
@@ -10251,7 +10274,14 @@
                         type = 'barrier';
                     }
 
-                    runnerObstacles.push(buildObstacle(lane, type));
+                    const spawnedPrimary = buildObstacle(lane, type);
+                    runnerObstacles.push(spawnedPrimary);
+                    if (spawnedPrimary.type === 'gun_monster') {
+                        // Trigger unmistakable incoming Shooting Robot Warning banner + siren!
+                        runnerRobotWarningTimer = 160;
+                        runnerRobotWarningLane = lane;
+                        playSfx('warning');
+                    }
 
                     // 24% chance of a 2nd lane obstacle (3rd lane ALWAYS stays completely clear!)
                     if (Math.random() < 0.24) {
@@ -10325,10 +10355,10 @@
                 }
             }
 
-            // Update Monster Gun Bullets (Fair, slower travel & auto-cleared near overhead gates so traps never happen!)
+            // Update Monster Gun Bullets (Slower, frame-rate normalized & auto-cleared near overhead gates!)
             for (let bi = runnerMonsterBullets.length - 1; bi >= 0; bi--) {
                 const b = runnerMonsterBullets[bi];
-                b.z -= (11 + effectiveSpeed * 7);
+                b.z -= (6.5 + effectiveSpeed * 5) * stepFactor;
 
                 // Solvability guarantee: vaporize any bullet approaching an overhead slide-only gate
                 const conflictsWithOverhead = runnerObstacles.some(ob => ob.type === 'laser' && Math.abs(ob.z - b.z) < 240);
@@ -10412,18 +10442,18 @@
             for (let i = runnerObstacles.length - 1; i >= 0; i--) {
                 const ob = runnerObstacles[i];
                 const prevZ = ob.z;
-                ob.z -= effectiveSpeed * 14;
+                ob.z -= roadStepZ;
                 if (ob.hitFlash > 0) ob.hitFlash--;
 
                 // Gun monster shoots forward down track towards player
                 if (ob.type === 'gun_monster' && !ob.killed) {
-                    if (ob.shootTimer === undefined) ob.shootTimer = 35 + Math.floor(Math.random() * 20);
-                    ob.shootTimer--;
-                    if (ob.muzzleFlash > 0) ob.muzzleFlash--;
+                    if (ob.shootTimer === undefined) ob.shootTimer = 55 + Math.floor(Math.random() * 35);
+                    ob.shootTimer -= stepFactor;
+                    if (ob.muzzleFlash > 0) ob.muzzleFlash = Math.max(0, ob.muzzleFlash - stepFactor);
 
                     // When approaching within range (z between 300 and 820), gun monster shoots fairly spaced bolts
                     if (ob.shootTimer <= 0 && ob.z > 300 && ob.z < 820) {
-                        ob.shootTimer = 85 + Math.floor(Math.random() * 40);
+                        ob.shootTimer = 95 + Math.floor(Math.random() * 40);
                         ob.muzzleFlash = 10;
                         playSfx('laser');
                         runnerMonsterBullets.push({
@@ -10734,14 +10764,18 @@
                 if (ft.life <= 0) runnerFloatingTexts.splice(fi, 1);
             }
 
-            // Decay neon hand-swipe trail & directional badge
+            // Decay neon hand-swipe trail, directional badge & circle-shot magic ring
             for (let ti = runnerSwipeTrail.length - 1; ti >= 0; ti--) {
-                runnerSwipeTrail[ti].life--;
+                runnerSwipeTrail[ti].life -= stepFactor;
                 if (runnerSwipeTrail[ti].life <= 0) runnerSwipeTrail.splice(ti, 1);
             }
             if (runnerSwipeFlash) {
-                runnerSwipeFlash.life--;
+                runnerSwipeFlash.life -= stepFactor;
                 if (runnerSwipeFlash.life <= 0) runnerSwipeFlash = null;
+            }
+            if (runnerCircleFx) {
+                runnerCircleFx.life -= stepFactor;
+                if (runnerCircleFx.life <= 0) runnerCircleFx = null;
             }
 
             // Draw everything
@@ -10766,6 +10800,8 @@
                 if (screenShake < 0.3) screenShake = 0;
             }
             rCtx.save();
+            rCtx.fillStyle = '#020617';
+            rCtx.fillRect(0, 0, w, h);
             rCtx.translate(shakeX, shakeY);
 
             // Background cyber sky
@@ -10822,6 +10858,46 @@
             rCtx.lineTo(centerX - bottomW / 2, bottomY);
             rCtx.closePath();
             rCtx.fill();
+
+            // Subtle Neon Active-Lane Floor Glow (makes hand-swipe steering feel super crisp!)
+            if (runnerActive) {
+                const topLaneW = horizonW / 3;
+                const botLaneW = bottomW / 3;
+                const topLx0 = centerX - horizonW / 2 + runnerTargetLane * topLaneW;
+                const botLx0 = centerX - bottomW / 2 + runnerTargetLane * botLaneW;
+                rCtx.save();
+                rCtx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+                rCtx.beginPath();
+                rCtx.moveTo(topLx0, horizonY);
+                rCtx.lineTo(topLx0 + topLaneW, horizonY);
+                rCtx.lineTo(botLx0 + botLaneW, bottomY);
+                rCtx.lineTo(botLx0, bottomY);
+                rCtx.closePath();
+                rCtx.fill();
+                rCtx.restore();
+            }
+
+            // Shooting Robot Incoming Danger Lane Beam (lights up the exact lane in pulsing crimson!)
+            const incomingRobots = runnerActive ? runnerObstacles.filter(o => o.type === 'gun_monster' && !o.killed && o.z > 140) : [];
+            if (incomingRobots.length > 0) {
+                const topLaneW = horizonW / 3;
+                const botLaneW = bottomW / 3;
+                const pulseA = 0.16 + Math.abs(Math.sin(runnerFrame * 0.28)) * 0.22;
+                incomingRobots.forEach(rb => {
+                    const topLx0 = centerX - horizonW / 2 + rb.lane * topLaneW;
+                    const botLx0 = centerX - bottomW / 2 + rb.lane * botLaneW;
+                    rCtx.save();
+                    rCtx.fillStyle = `rgba(239, 68, 68, ${pulseA.toFixed(3)})`;
+                    rCtx.beginPath();
+                    rCtx.moveTo(topLx0, horizonY);
+                    rCtx.lineTo(topLx0 + topLaneW, horizonY);
+                    rCtx.lineTo(botLx0 + botLaneW, bottomY);
+                    rCtx.lineTo(botLx0, bottomY);
+                    rCtx.closePath();
+                    rCtx.fill();
+                    rCtx.restore();
+                });
+            }
 
             // Road borders (neon cyan glowing curbs - zero-lag layered strokes)
             rCtx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
@@ -11327,7 +11403,16 @@
                     rCtx.ellipse(mW * 0.63, 0.04 * mH, mW * 0.08, mH * 0.06, 0, 0, Math.PI * 2);
                     rCtx.fill();
 
-                    // Muzzle Flash Effect when shooting!
+                    // Muzzle Flash & Pre-Fire Charge Warning Halo when Shooting Robot is about to shoot!
+                    if (ob.shootTimer > 0 && ob.shootTimer <= 28 && ob.z > 300 && ob.z < 820) {
+                        rCtx.save();
+                        rCtx.strokeStyle = (runnerFrame % 6 < 3) ? '#fde047' : '#ef4444';
+                        rCtx.lineWidth = Math.max(2, 3 * scale);
+                        rCtx.beginPath();
+                        rCtx.arc(0, -mH * 0.42, mW * 0.88 + Math.sin(runnerFrame * 0.5) * 4 * scale, 0, Math.PI * 2);
+                        rCtx.stroke();
+                        rCtx.restore();
+                    }
                     if (ob.muzzleFlash > 0) {
                         rCtx.fillStyle = '#fde047';
                         // Left flash
@@ -11752,6 +11837,25 @@
                 rCtx.restore();
             }
 
+            // Draw Glowing Neon Magic Circle Ring when player draws a circle to shoot!
+            if (runnerCircleFx && runnerCircleFx.life > 0) {
+                rCtx.save();
+                const ratio = Math.max(0, Math.min(1, runnerCircleFx.life / 24));
+                const expandR = runnerCircleFx.r + (1 - ratio) * 28;
+                rCtx.globalAlpha = ratio;
+                rCtx.strokeStyle = '#fde047';
+                rCtx.lineWidth = 7 * ratio + 2;
+                rCtx.beginPath();
+                rCtx.arc(runnerCircleFx.cx, runnerCircleFx.cy, expandR, 0, Math.PI * 2);
+                rCtx.stroke();
+                rCtx.strokeStyle = '#fb923c';
+                rCtx.lineWidth = 3;
+                rCtx.beginPath();
+                rCtx.arc(runnerCircleFx.cx, runnerCircleFx.cy, expandR * 0.72, 0, Math.PI * 2);
+                rCtx.stroke();
+                rCtx.restore();
+            }
+
             // Draw Subtle Hand-Gesture Action Badge
             if (runnerSwipeFlash && runnerSwipeFlash.life > 0) {
                 rCtx.save();
@@ -11767,6 +11871,37 @@
                 rCtx.restore();
             }
 
+            // Draw Unmistakable Top Warning Banner whenever a Shooting Robot is approaching!
+            const alertRobot = runnerActive ? runnerObstacles.find(o => o.type === 'gun_monster' && !o.killed && o.z > 150) : null;
+            if (runnerActive && (alertRobot || runnerRobotWarningTimer > 0)) {
+                const warnLane = alertRobot ? alertRobot.lane : runnerRobotWarningLane;
+                const laneNames = ['LEFT LANE ⬅️', 'CENTER LANE ⬆️', 'RIGHT LANE ➡️'];
+                const laneTag = laneNames[warnLane] || 'AHEAD';
+                const blink = (Math.floor(runnerFrame / 8) % 2 === 0);
+                const bw = Math.min(820, w - 60);
+                const bx = (w - bw) / 2;
+                const by = 14;
+                rCtx.save();
+                rCtx.fillStyle = blink ? 'rgba(185, 28, 28, 0.90)' : 'rgba(127, 29, 29, 0.84)';
+                rCtx.strokeStyle = blink ? '#fde047' : '#fb7185';
+                rCtx.lineWidth = 3.5;
+                if (rCtx.roundRect) {
+                    rCtx.beginPath();
+                    rCtx.roundRect(bx, by, bw, 46, 14);
+                    rCtx.fill();
+                    rCtx.stroke();
+                } else {
+                    rCtx.fillRect(bx, by, bw, 46);
+                    rCtx.strokeRect(bx, by, bw, 46);
+                }
+                rCtx.font = 'bold 20px "DynaPuff", cursive';
+                rCtx.textAlign = 'center';
+                rCtx.textBaseline = 'middle';
+                rCtx.fillStyle = '#fef08a';
+                rCtx.fillText(`⚠️ WARNING: SHOOTING ROBOT IN ${laneTag}! ⭕ DRAW CIRCLE TO SHOOT OR ⬆️ JUMP!`, w / 2, by + 24);
+                rCtx.restore();
+            }
+
             rCtx.restore(); // Restore screen shake transform
         }
 
@@ -11779,6 +11914,8 @@
             const prevTexts = runnerFloatingTexts;
             const prevTrail = runnerSwipeTrail;
             const prevFlash = runnerSwipeFlash;
+            const prevCircle = runnerCircleFx;
+            const prevWarn = runnerRobotWarningTimer;
             runnerObstacles = [
                 { lane: 0, type: 'coin', z: 540, spinOffset: 0 },
                 { lane: 2, type: 'coin', z: 540, spinOffset: 1 },
@@ -11790,6 +11927,8 @@
             runnerFloatingTexts = [];
             runnerSwipeTrail = [];
             runnerSwipeFlash = null;
+            runnerCircleFx = null;
+            runnerRobotWarningTimer = 0;
             draw3DHighway();
             runnerObstacles = prevObs;
             runnerLasers = prevLasers;
@@ -11798,15 +11937,17 @@
             runnerFloatingTexts = prevTexts;
             runnerSwipeTrail = prevTrail;
             runnerSwipeFlash = prevFlash;
+            runnerCircleFx = prevCircle;
+            runnerRobotWarningTimer = prevWarn;
 
             const w = runnerCanvas.width;
             const h = runnerCanvas.height;
             rCtx.save();
             rCtx.fillStyle = 'rgba(2, 6, 23, 0.62)';
-            rCtx.fillRect(w * 0.11, h * 0.31, w * 0.78, h * 0.31);
+            rCtx.fillRect(w * 0.10, h * 0.31, w * 0.80, h * 0.31);
             rCtx.strokeStyle = '#00f0ff';
             rCtx.lineWidth = 3;
-            rCtx.strokeRect(w * 0.11, h * 0.31, w * 0.78, h * 0.31);
+            rCtx.strokeRect(w * 0.10, h * 0.31, w * 0.80, h * 0.31);
 
             rCtx.font = 'bold 34px "DynaPuff", cursive';
             rCtx.fillStyle = '#fde047';
@@ -11819,7 +11960,7 @@
 
             rCtx.font = 'bold 17px "Outfit", sans-serif';
             rCtx.fillStyle = '#e2e8f0';
-            rCtx.fillText('🖐️ SWIPE ⬅️ ➡️ LANES  •  ⬆️ JUMP  •  ⬇️ SLIDE  •  TAP CENTER 🔥 SHOOT', w / 2, h * 0.565);
+            rCtx.fillText('🖐️ SWIPE ⬅️ ➡️ LANES  •  ⬆️ JUMP FAR  •  ⬇️ SLIDE  •  ⭕ DRAW CIRCLE TO 🔥 SHOOT!', w / 2, h * 0.565);
             rCtx.restore();
         }
 
@@ -11828,6 +11969,8 @@
             runnerPaused = false;
             runnerSwipeTrail = [];
             runnerSwipeFlash = null;
+            runnerCircleFx = null;
+            runnerRobotWarningTimer = 0;
             playSfx('crash');
             const currentCoins = getArcadeCoins();
             runnerCoins = currentCoins;
@@ -11968,20 +12111,40 @@
         }
 
         // ==========================================
-        // DIRECT HAND / TOUCH / MOUSE SWIPE & TAP CONTROLS FOR CUBE RUNNER 3D
+        // DIRECT HAND / TOUCH / MOUSE SWIPE, DRAW-CIRCLE-TO-SHOOT (⭕) & TAP CONTROLS FOR CUBE RUNNER 3D
         // ==========================================
         if (runnerCanvas) {
+            const runnerGestureTarget = runnerCanvas.closest('.runner-canvas-container') || runnerCanvas;
             let runnerPtrId = null;
             let runnerDownX = 0;
             let runnerDownY = 0;
+            let runnerDownAt = 0;
+            let runnerLastMoveAt = 0;
             let runnerAnchorX = 0;
             let runnerAnchorY = 0;
             let runnerGestureMoved = false;
+            let runnerGestureStartLane = 1;
+            let runnerGestureLaneShiftedAt = 0;
             let runnerLastHorizDir = 0;
             let runnerVertLockDir = 0;
             let lastRunnerPtrUpAt = 0;
+            let runnerStrokePts = [];
+            let runnerCircleShotThisStroke = false;
 
             const runnerReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+            const resetRunnerPointerState = () => {
+                runnerPtrId = null;
+                runnerGestureMoved = false;
+                runnerLastHorizDir = 0;
+                runnerVertLockDir = 0;
+                runnerStrokePts = [];
+                runnerCircleShotThisStroke = false;
+                runnerCanvas.classList.remove('runner-dragging');
+            };
+
+            window.addEventListener('blur', resetRunnerPointerState);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) resetRunnerPointerState(); });
 
             const toRunnerCanvasPt = (clientX, clientY) => {
                 const rect = runnerCanvas.getBoundingClientRect();
@@ -11998,8 +12161,8 @@
             const pushRunnerTrail = (clientX, clientY) => {
                 if (runnerReducedMotion()) return;
                 const pt = toRunnerCanvasPt(clientX, clientY);
-                runnerSwipeTrail.push({ x: pt.x, y: pt.y, life: 14 });
-                if (runnerSwipeTrail.length > 14) runnerSwipeTrail.shift();
+                runnerSwipeTrail.push({ x: pt.x, y: pt.y, life: 16 });
+                if (runnerSwipeTrail.length > 26) runnerSwipeTrail.shift();
             };
 
             const flashRunnerGesture = (label, color, clientX, clientY) => {
@@ -12008,10 +12171,120 @@
                 runnerSwipeFlash = {
                     label,
                     color,
-                    x: Math.max(130, Math.min(runnerCanvas.width - 130, pt.x)),
+                    x: Math.max(150, Math.min(runnerCanvas.width - 150, pt.x)),
                     y: Math.max(120, Math.min(runnerCanvas.height - 90, pt.y - 24)),
-                    life: 18
+                    life: 20
                 };
+            };
+
+            // Forgiving Circle Recognizer (works clockwise OR counter-clockwise, fast OR slow, neat OR kid-drawn!)
+            const detectRunnerCircle = (pts) => {
+                if (pts.length < 7) return null;
+                let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+                let pathLen = 0;
+                for (let i = 0; i < pts.length; i++) {
+                    const p = pts[i];
+                    if (p.x < minX) minX = p.x;
+                    if (p.x > maxX) maxX = p.x;
+                    if (p.y < minY) minY = p.y;
+                    if (p.y > maxY) maxY = p.y;
+                    if (i > 0) pathLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+                }
+                const boxW = maxX - minX;
+                const boxH = maxY - minY;
+                if (boxW < 26 || boxH < 26 || pathLen < 85) return null;
+                const aspect = Math.max(boxW, boxH) / Math.min(boxW, boxH);
+                if (aspect > 3.2) return null;
+
+                // Measure cumulative winding angle around bounding-box center AND segment turn angle
+                const cx = (minX + maxX) / 2;
+                const cy = (minY + maxY) / 2;
+                let winding = 0;
+                let prevAng = Math.atan2(pts[0].y - cy, pts[0].x - cx);
+                for (let i = 1; i < pts.length; i++) {
+                    const ang = Math.atan2(pts[i].y - cy, pts[i].x - cx);
+                    let diff = ang - prevAng;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+                    winding += diff;
+                    prevAng = ang;
+                }
+
+                let segTurn = 0;
+                let prevSegAng = null;
+                let lastFiltered = pts[0];
+                for (let i = 1; i < pts.length; i++) {
+                    const sx = pts[i].x - lastFiltered.x;
+                    const sy = pts[i].y - lastFiltered.y;
+                    if (Math.hypot(sx, sy) < 6) continue;
+                    const sAng = Math.atan2(sy, sx);
+                    if (prevSegAng !== null) {
+                        let d = sAng - prevSegAng;
+                        while (d > Math.PI) d -= Math.PI * 2;
+                        while (d < -Math.PI) d += Math.PI * 2;
+                        segTurn += d;
+                    }
+                    prevSegAng = sAng;
+                    lastFiltered = pts[i];
+                }
+
+                if (Math.abs(winding) >= 3.6 || Math.abs(segTurn) >= 3.5) {
+                    return { cx, cy, r: Math.max(24, (boxW + boxH) * 0.25) };
+                }
+                return null;
+            };
+
+            const triggerRunnerCircleShoot = (circle, clientX, clientY) => {
+                // If drawing the start of the circle briefly twitched our lane within 400ms, snap cleanly back to our original lane!
+                if (runnerGestureLaneShiftedAt > 0 && (performance.now() - runnerGestureLaneShiftedAt) < 420) {
+                    runnerTargetLane = runnerGestureStartLane;
+                    runnerGestureLaneShiftedAt = 0;
+                }
+                runnerShootAction(true);
+                const pt = toRunnerCanvasPt(circle.cx, circle.cy);
+                const rect = pt.rect;
+                const scaleX = rect.width > 0 ? runnerCanvas.width / rect.width : 1;
+                if (!runnerReducedMotion()) {
+                    runnerCircleFx = {
+                        cx: Math.max(60, Math.min(runnerCanvas.width - 60, pt.x)),
+                        cy: Math.max(60, Math.min(runnerCanvas.height - 60, pt.y)),
+                        r: Math.max(36, Math.min(130, circle.r * scaleX)),
+                        life: 24
+                    };
+                }
+                flashRunnerGesture('⭕ CIRCLE SHOT! 🔥', '#fde047', clientX, clientY);
+                runnerCircleShotThisStroke = true;
+                runnerGestureMoved = true;
+                // Keep only latest point so player can keep drawing circles to rapid-fire!
+                runnerStrokePts = [{ x: clientX, y: clientY }];
+                runnerAnchorX = clientX;
+                runnerAnchorY = clientY;
+                runnerLastHorizDir = 0;
+                runnerVertLockDir = 0;
+            };
+
+            const executeDirectionalSwipe = (dx, dy, clientX, clientY) => {
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    const dir = dx > 0 ? 1 : -1;
+                    if (!runnerGestureMoved) runnerGestureLaneShiftedAt = performance.now();
+                    moveRunnerLane(dir);
+                    flashRunnerGesture(dir < 0 ? '⬅️ LEFT' : '➡️ RIGHT', '#00f0ff', clientX, clientY);
+                    runnerLastHorizDir = dir;
+                    runnerVertLockDir = 0;
+                } else if (dy < 0) {
+                    runnerJumpAction();
+                    flashRunnerGesture('⬆️ JUMP FAR!', '#fde047', clientX, clientY);
+                    runnerVertLockDir = -1;
+                    runnerLastHorizDir = 0;
+                } else {
+                    runnerSlideAction();
+                    flashRunnerGesture('⬇️ SLIDE!', '#ff007f', clientX, clientY);
+                    runnerVertLockDir = 1;
+                    runnerLastHorizDir = 0;
+                }
+                runnerAnchorX = clientX;
+                runnerAnchorY = clientY;
+                runnerGestureMoved = true;
             };
 
             const handleRunnerTapPoint = (clientX, clientY) => {
@@ -12041,22 +12314,32 @@
             };
 
             // Prevent double-click / double-tap from zooming the page
-            runnerCanvas.addEventListener('dblclick', (e) => {
+            runnerGestureTarget.addEventListener('dblclick', (e) => {
                 e.preventDefault();
             });
 
-            runnerCanvas.addEventListener('pointerdown', (e) => {
+            runnerGestureTarget.addEventListener('pointerdown', (e) => {
                 if (e.pointerType === 'mouse' && e.button !== 0) return;
-                if (runnerPtrId !== null) return;
+                const now = performance.now();
+                // Recover cleanly if a previous pointer was stale/dropped by the OS so swiping NEVER gets stuck!
+                if (runnerPtrId !== null && (now - runnerLastMoveAt) < 420 && !e.isPrimary) return;
+
                 runnerPtrId = e.pointerId;
                 runnerDownX = e.clientX;
                 runnerDownY = e.clientY;
+                runnerDownAt = now;
+                runnerLastMoveAt = now;
                 runnerAnchorX = e.clientX;
                 runnerAnchorY = e.clientY;
                 runnerGestureMoved = false;
+                runnerGestureStartLane = runnerTargetLane;
+                runnerGestureLaneShiftedAt = 0;
                 runnerLastHorizDir = 0;
                 runnerVertLockDir = 0;
-                try { runnerCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                runnerCircleShotThisStroke = false;
+                runnerStrokePts = [{ x: e.clientX, y: e.clientY }];
+
+                try { runnerGestureTarget.setPointerCapture(e.pointerId); } catch (_) {}
                 if (runnerActive && !runnerPaused) {
                     runnerCanvas.classList.add('runner-dragging');
                     runnerSwipeTrail = [];
@@ -12066,46 +12349,45 @@
 
             document.addEventListener('pointermove', (e) => {
                 if (runnerPtrId === null || e.pointerId !== runnerPtrId) return;
+                runnerLastMoveAt = performance.now();
                 if (!runnerActive || runnerPaused) return;
 
                 pushRunnerTrail(e.clientX, e.clientY);
 
+                // Record filtered points for Circle-to-Shoot detection
+                const lastPt = runnerStrokePts[runnerStrokePts.length - 1];
+                if (!lastPt || Math.hypot(e.clientX - lastPt.x, e.clientY - lastPt.y) >= 4) {
+                    runnerStrokePts.push({ x: e.clientX, y: e.clientY });
+                    if (runnerStrokePts.length > 80) runnerStrokePts.shift();
+                }
+
+                // 1. Check Draw-a-Circle (⭕) to Shoot!
+                const circleHit = detectRunnerCircle(runnerStrokePts);
+                if (circleHit) {
+                    triggerRunnerCircleShoot(circleHit, e.clientX, e.clientY);
+                    return;
+                }
+
+                // 2. Zero-Dead-Zone Instant Hand Swipe (works at EVERY angle — no 45-degree blind spot!)
                 const dx = e.clientX - runnerAnchorX;
                 const dy = e.clientY - runnerAnchorY;
-                const absDx = Math.abs(dx);
-                const absDy = Math.abs(dy);
+                const dist = Math.hypot(dx, dy);
                 const rect = runnerCanvas.getBoundingClientRect();
-                const swipeThresh = 24;
-                // Continuous hand glide across lanes requires ~1 lane width in same direction so quick flicks never overshoot
-                const chainHorizThresh = Math.max(88, Math.min(180, (rect.width || 600) * 0.21));
+                const swipeThresh = 18; // Super responsive instant trigger!
+                const chainHorizThresh = Math.max(82, Math.min(168, (rect.width || 600) * 0.20));
 
-                if (absDx >= absDy * 1.1) {
-                    const horizDir = dx > 0 ? 1 : -1;
-                    const reqDist = (runnerLastHorizDir === horizDir) ? chainHorizThresh : swipeThresh;
-                    if (absDx >= reqDist) {
-                        moveRunnerLane(horizDir);
-                        flashRunnerGesture(horizDir < 0 ? '⬅️ LEFT' : '➡️ RIGHT', '#00f0ff', e.clientX, e.clientY);
-                        runnerAnchorX = e.clientX;
-                        runnerAnchorY = e.clientY;
-                        runnerLastHorizDir = horizDir;
-                        runnerVertLockDir = 0;
-                        runnerGestureMoved = true;
-                    }
-                } else if (absDy >= absDx * 1.1) {
-                    const vertDir = dy > 0 ? 1 : -1;
-                    if (absDy >= swipeThresh && runnerVertLockDir !== vertDir) {
-                        if (vertDir < 0) {
-                            runnerJumpAction();
-                            flashRunnerGesture('⬆️ JUMP!', '#fde047', e.clientX, e.clientY);
-                        } else {
-                            runnerSlideAction();
-                            flashRunnerGesture('⬇️ SLIDE!', '#ff007f', e.clientX, e.clientY);
+                if (dist >= swipeThresh) {
+                    if (Math.abs(dx) >= Math.abs(dy)) {
+                        const horizDir = dx > 0 ? 1 : -1;
+                        const reqDist = (runnerLastHorizDir === horizDir) ? chainHorizThresh : swipeThresh;
+                        if (Math.abs(dx) >= reqDist) {
+                            executeDirectionalSwipe(dx, dy, e.clientX, e.clientY);
                         }
-                        runnerAnchorX = e.clientX;
-                        runnerAnchorY = e.clientY;
-                        runnerVertLockDir = vertDir;
-                        runnerLastHorizDir = 0;
-                        runnerGestureMoved = true;
+                    } else {
+                        const vertDir = dy > 0 ? 1 : -1;
+                        if (Math.abs(dy) >= swipeThresh && runnerVertLockDir !== vertDir) {
+                            executeDirectionalSwipe(dx, dy, e.clientX, e.clientY);
+                        }
                     }
                 }
             });
@@ -12116,40 +12398,38 @@
                 const totalDy = e.clientY - runnerDownY;
                 const totalDist = Math.hypot(totalDx, totalDy);
                 const alreadyMoved = runnerGestureMoved;
+                const alreadyCircleShot = runnerCircleShotThisStroke;
+                const finalPts = runnerStrokePts.slice();
+                finalPts.push({ x: e.clientX, y: e.clientY });
 
-                try { runnerCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
-                runnerPtrId = null;
-                runnerGestureMoved = false;
-                runnerLastHorizDir = 0;
-                runnerVertLockDir = 0;
-                runnerCanvas.classList.remove('runner-dragging');
+                try { runnerGestureTarget.releasePointerCapture(e.pointerId); } catch (_) {}
+                resetRunnerPointerState();
                 lastRunnerPtrUpAt = performance.now();
 
-                if (cancelled) return;
-
-                // Catch quick micro-flicks (18-23px) on release so fast hand swipes never drop
-                if (!alreadyMoved && runnerActive && !runnerPaused && totalDist >= 18) {
-                    if (Math.abs(totalDx) >= Math.abs(totalDy)) {
-                        const dir = totalDx > 0 ? 1 : -1;
-                        moveRunnerLane(dir);
-                        flashRunnerGesture(dir < 0 ? '⬅️ LEFT' : '➡️ RIGHT', '#00f0ff', e.clientX, e.clientY);
-                    } else if (totalDy < 0) {
-                        runnerJumpAction();
-                        flashRunnerGesture('⬆️ JUMP!', '#fde047', e.clientX, e.clientY);
-                    } else {
-                        runnerSlideAction();
-                        flashRunnerGesture('⬇️ SLIDE!', '#ff007f', e.clientX, e.clientY);
+                // Check circle completion on finger lift too (only if not already triggered during move)!
+                if (runnerActive && !runnerPaused && !alreadyCircleShot) {
+                    const circleHit = detectRunnerCircle(finalPts);
+                    if (circleHit) {
+                        triggerRunnerCircleShoot(circleHit, e.clientX, e.clientY);
+                        return;
                     }
+                }
+
+                // Recover fast swipes EVEN IF the browser fired pointercancel or a short 14px micro-flick!
+                if (!alreadyMoved && runnerActive && !runnerPaused && totalDist >= 14) {
+                    executeDirectionalSwipe(totalDx, totalDy, e.clientX, e.clientY);
                     return;
                 }
 
+                if (cancelled) return;
+
                 // Allow swiping right on the idle screen (not Game Over) to launch immediately
-                if (!alreadyMoved && !runnerActive && !runnerSurviveBtnRect && totalDist >= 24) {
+                if (!alreadyMoved && !runnerActive && !runnerSurviveBtnRect && totalDist >= 20) {
                     startRunnerGame();
                     return;
                 }
 
-                if (!alreadyMoved && totalDist < 18) {
+                if (!alreadyMoved && totalDist < 14) {
                     handleRunnerTapPoint(e.clientX, e.clientY);
                 }
             };
@@ -12157,8 +12437,8 @@
             document.addEventListener('pointerup', (e) => finishRunnerPointer(e, false));
             document.addEventListener('pointercancel', (e) => finishRunnerPointer(e, true));
 
-            // Block iOS Safari / mobile rubber-band scrolling while swiping on Cube Runner
-            runnerCanvas.addEventListener('touchmove', (e) => {
+            // Block iOS Safari / mobile rubber-band scrolling while swiping or drawing circles on Cube Runner
+            runnerGestureTarget.addEventListener('touchmove', (e) => {
                 if (runnerActive && !runnerPaused && e.cancelable) e.preventDefault();
             }, { passive: false });
 
@@ -13498,8 +13778,8 @@
                     }
                 }
 
-                // Trigger instant zero-lag swipe once hand slides >= 36px!
-                if (dist >= 36) {
+                // Trigger instant zero-lag swipe once hand slides >= 24px!
+                if (dist >= 24) {
                     swipedThisGesture = true;
                     const dir = getDirection(dx, dy);
                     clearGrabVisuals();
@@ -13518,7 +13798,7 @@
                 swipedThisGesture = false;
                 clearGrabVisuals();
 
-                if (!cancelled && !alreadyMoved && dist >= 20) {
+                if (!alreadyMoved && dist >= 14) {
                     const dir = getDirection(dx, dy);
                     show2048SwipeHint(dir, true);
                     handle2048Move(dir);
@@ -13529,6 +13809,7 @@
 
             document.addEventListener('pointerup', (e) => finishGesture(e, false));
             document.addEventListener('pointercancel', (e) => finishGesture(e, true));
+            window.addEventListener('blur', () => { activePtrId = null; swipedThisGesture = false; clearGrabVisuals(); });
 
             // Prevent Safari / mobile browser rubber-band scrolling while swiping on 2048
             targetEl.addEventListener('touchmove', (e) => {
@@ -16707,32 +16988,43 @@
         }
 
         if (hopperCanvas) {
-            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false;
+            let hopPtrId = null, hopStartX = 0, hopStartY = 0, hopSwiped = false, hopLastAt = 0;
+            window.addEventListener('blur', () => { hopPtrId = null; hopSwiped = false; });
             hopperCanvas.addEventListener('pointerdown', (e) => {
                 if (!hopperActive) { startHopperGame(); return; }
                 if (hopperPaused) { togglePauseHopper(); return; }
+                const now = performance.now();
+                if (hopPtrId !== null && (now - hopLastAt) < 420 && !e.isPrimary) return;
                 hopPtrId = e.pointerId;
                 hopStartX = e.clientX;
                 hopStartY = e.clientY;
                 hopSwiped = false;
+                hopLastAt = now;
                 try { hopperCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             });
             document.addEventListener('pointermove', (e) => {
                 if (hopPtrId === null || e.pointerId !== hopPtrId || hopSwiped || !hopperActive || hopperPaused) return;
+                hopLastAt = performance.now();
                 const dx = e.clientX - hopStartX;
                 const dy = e.clientY - hopStartY;
-                if (Math.hypot(dx, dy) >= 24) {
+                if (Math.hypot(dx, dy) >= 16) {
                     hopSwiped = true;
-                    if (Math.abs(dx) > Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
+                    if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
                     else hopCubie(0, dy < 0 ? 1 : -1);
                 }
             });
             const endHopPtr = (e, cancelled) => {
                 if (hopPtrId === null || e.pointerId !== hopPtrId) return;
+                const dx = e.clientX - hopStartX;
+                const dy = e.clientY - hopStartY;
+                const dist = Math.hypot(dx, dy);
                 const moved = hopSwiped;
                 hopPtrId = null;
                 hopSwiped = false;
-                if (!cancelled && !moved && hopperActive && !hopperPaused) {
+                if (!moved && hopperActive && !hopperPaused && dist >= 14) {
+                    if (Math.abs(dx) >= Math.abs(dy)) hopCubie(dx > 0 ? 1 : -1, 0);
+                    else hopCubie(0, dy < 0 ? 1 : -1);
+                } else if (!cancelled && !moved && hopperActive && !hopperPaused) {
                     hopCubie(0, 1); // Quick tap hops forward!
                 }
             };

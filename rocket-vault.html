@@ -435,6 +435,10 @@
             font-family: 'DynaPuff', cursive;
             font-size: 0.88rem;
         }
+        .hyper-meter-wrap.freeze-near {
+            border-color: #7dd3fc;
+            box-shadow: 0 0 18px rgba(125, 211, 252, 0.45);
+        }
         .hyper-meter-track {
             position: relative;
             flex: 1;
@@ -1393,6 +1397,8 @@
             const pct = Math.max(1, Math.min(100, Math.round((curSpd / baseMax) * 100)));
             if (pctEl) pctEl.textContent = `${pct}%`;
             if (fillEl) fillEl.style.width = `${pct}%`;
+            const wrapEl = document.querySelector('.hyper-meter-wrap');
+            if (wrapEl) wrapEl.classList.toggle('freeze-near', pct <= 12 || curSpd <= HYPER_FREEZE_SPEED);
             if (tagEl) {
                 if (curSpd <= HYPER_FREEZE_SPEED) {
                     tagEl.textContent = '🧊 ALMOST STILL! +200 💰 WON! PRESS IT!';
@@ -1777,6 +1783,7 @@
             });
             arenaCanvas.addEventListener('pointerup', handleArenaRelease);
             arenaCanvas.addEventListener('pointercancel', handleArenaRelease);
+            window.addEventListener('blur', handleArenaRelease);
             arenaCanvas.addEventListener('touchmove', (e) => {
                 if (ninjaActive && !ninjaPaused && e.cancelable) e.preventDefault();
             }, { passive: false });
