@@ -21,7 +21,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="gangnam-music.js"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js"></script>
+    <script src="arcade-accounts.js?v=pass2"></script>
     <style>
         :root {
             --neon-cyan: #00f0ff;
@@ -3344,6 +3344,426 @@
             transform: translateY(-2px);
             filter: brightness(1.08);
         }
+
+        /* CUBETUBE CROSS-DEVICE LIKES, HEARTS & BETTER-THAN-YOUTUBE COMMENTS */
+        .cubetube-social-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px 14px;
+            background: linear-gradient(180deg, #0f172a 0%, #090f20 100%);
+            border-top: 1px solid rgba(56, 189, 248, 0.22);
+        }
+        .cubetube-react-group {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .cubetube-react-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 7px 14px;
+            min-height: 38px;
+            border-radius: 999px;
+            border: 2px solid #334155;
+            background: rgba(30, 41, 59, 0.92);
+            color: #e2e8f0;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.86em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+        }
+        .cubetube-react-btn:hover {
+            transform: translateY(-2px);
+            border-color: #7dd3fc;
+        }
+        .cubetube-react-btn .react-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            padding: 1px 7px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.88);
+            color: #f8fafc;
+            font-size: 0.92em;
+            font-variant-numeric: tabular-nums;
+        }
+        .cubetube-react-btn.like-btn.active {
+            background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+        }
+        .cubetube-react-btn.heart-btn.active {
+            background: linear-gradient(135deg, #e11d48 0%, #ec4899 100%);
+            border-color: #fda4af;
+            color: #ffffff;
+            box-shadow: 0 0 18px rgba(244, 63, 94, 0.5);
+        }
+        .cubetube-react-btn.comment-toggle-btn[aria-expanded="true"] {
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            border-color: #c4b5fd;
+            color: #ffffff;
+            box-shadow: 0 0 16px rgba(139, 92, 246, 0.45);
+        }
+        @keyframes reactPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.22); }
+            100% { transform: scale(1); }
+        }
+        .cubetube-react-btn.pop {
+            animation: reactPop 0.28s ease;
+        }
+        .cubetube-cloud-pill {
+            font-size: 0.78em;
+            color: #7dd3fc;
+            font-weight: 700;
+            opacity: 0.9;
+        }
+        .cubetube-comments-drawer {
+            background: linear-gradient(180deg, rgba(11, 18, 36, 0.98) 0%, rgba(15, 23, 42, 0.96) 100%);
+            border: 2px solid rgba(139, 92, 246, 0.45);
+            border-radius: 18px;
+            padding: 16px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            box-shadow: 0 16px 38px rgba(2, 6, 23, 0.7), 0 0 24px rgba(139, 92, 246, 0.14);
+        }
+        .cubetube-comments-drawer[hidden] {
+            display: none !important;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .cubetube-comments-drawer:not([hidden]) {
+                animation: commentsSlideIn 0.22s ease;
+            }
+            @keyframes commentsSlideIn {
+                from { opacity: 0; transform: translateY(-6px); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+        }
+        .ct-comments-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+            padding-bottom: 10px;
+        }
+        .ct-comments-title {
+            font-family: 'DynaPuff', cursive;
+            font-size: 1.05em;
+            color: #fde047;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ct-comments-tools {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ct-chip-btn {
+            background: rgba(30, 41, 59, 0.95);
+            color: #cbd5e1;
+            border: 1.5px solid #334155;
+            border-radius: 999px;
+            padding: 4px 11px;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.78em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.14s ease;
+        }
+        .ct-chip-btn:hover, .ct-chip-btn.active {
+            background: rgba(56, 189, 248, 0.2);
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .ct-quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ct-quick-chip {
+            background: rgba(139, 92, 246, 0.16);
+            color: #e9d5ff;
+            border: 1px solid rgba(192, 132, 252, 0.45);
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 0.8em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.14s ease;
+        }
+        .ct-quick-chip:hover {
+            transform: translateY(-1px);
+            background: rgba(139, 92, 246, 0.34);
+            color: #ffffff;
+        }
+        .ct-composer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            background: rgba(2, 6, 23, 0.55);
+            border: 1.5px solid rgba(56, 189, 248, 0.3);
+            border-radius: 14px;
+            padding: 12px;
+        }
+        .ct-composer-top {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .ct-guest-name-input {
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            border: 1.5px solid #334155;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.88em;
+            font-weight: 700;
+            width: 175px;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .ct-comment-textarea {
+            width: 100%;
+            box-sizing: border-box;
+            min-height: 58px;
+            max-height: 140px;
+            resize: vertical;
+            background: rgba(15, 23, 42, 0.95);
+            color: #f8fafc;
+            border: 1.5px solid #334155;
+            border-radius: 12px;
+            padding: 9px 12px;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.94em;
+            line-height: 1.4;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+        .ct-comment-textarea:focus, .ct-guest-name-input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+        .ct-composer-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .ct-comment-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 430px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .ct-comment-item {
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(51, 65, 85, 0.85);
+            border-radius: 14px;
+            padding: 11px 13px;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .ct-comment-item.creator-comment {
+            border-color: rgba(250, 204, 21, 0.6);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(56, 38, 12, 0.45) 100%);
+        }
+        .ct-comment-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.15em;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .ct-comment-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .ct-comment-body {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .ct-comment-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.84em;
+        }
+        .ct-comment-author {
+            font-family: 'DynaPuff', cursive;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .ct-creator-badge {
+            background: linear-gradient(135deg, #f59e0b 0%, #eab308 100%);
+            color: #0f172a;
+            border-radius: 999px;
+            padding: 1px 8px;
+            font-size: 0.78em;
+            font-weight: 900;
+        }
+        .ct-comment-time {
+            color: #94a3b8;
+            font-size: 0.85em;
+        }
+        .ct-comment-text {
+            color: #e2e8f0;
+            font-size: 0.94em;
+            line-height: 1.45;
+            word-break: break-word;
+            white-space: pre-wrap;
+        }
+        .ct-ts-link {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.2);
+            color: #7dd3fc;
+            border: 1px solid rgba(56, 189, 248, 0.5);
+            border-radius: 6px;
+            padding: 0 6px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.9em;
+            cursor: pointer;
+            margin: 0 2px;
+        }
+        .ct-ts-link:hover {
+            background: #38bdf8;
+            color: #020617;
+        }
+        .ct-comment-footer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 2px;
+        }
+        .ct-replies-list {
+            margin-top: 8px;
+            padding-left: 12px;
+            border-left: 2px solid rgba(56, 189, 248, 0.35);
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .ct-reply-box {
+            margin-top: 6px;
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+        .ct-reply-input {
+            flex: 1;
+            min-width: 150px;
+            background: rgba(2, 6, 23, 0.85);
+            color: #f8fafc;
+            border: 1.5px solid #475569;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-size: 0.86em;
+            -webkit-user-select: text;
+            user-select: text;
+        }
+
+        /* PASSWORD INPUT + SHOW/HIDE EYE + LEGACY SETUP BOX */
+        .pw-input-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 170px;
+            display: flex;
+            align-items: center;
+        }
+        .pw-input-wrap .account-input {
+            width: 100%;
+            padding-right: 44px;
+        }
+        .pw-toggle-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(30, 41, 59, 0.92);
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            width: 32px;
+            height: 30px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.92em;
+            padding: 0;
+        }
+        .pw-toggle-btn:hover {
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+        .account-legacy-box {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(15, 23, 42, 0.96) 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .account-legacy-box.open {
+            display: flex;
+        }
+        .acct-lock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 0.72em;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-weight: 800;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+        .acct-lock-pill.locked {
+            background: rgba(34, 197, 94, 0.16);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.45);
+        }
+        .acct-lock-pill.legacy {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fde68a;
+            border: 1px solid rgba(245, 158, 11, 0.5);
+        }
         .cubetube-info-card {
             background: rgba(15, 23, 42, 0.92);
             border: 1.5px solid rgba(56, 189, 248, 0.35);
@@ -3743,8 +4163,8 @@
             <button id="btn-open-account-strip" type="button" class="btn-sound-toggle" onclick="openAccountModal()" style="background: #0c4a6e; border-color: #38bdf8; color: #e0f2fe;" title="Sign in or switch player account across devices">
                 👤 Sign In / Switch
             </button>
-            <button id="btn-open-cinema-strip" type="button" class="btn-sound-toggle" onclick="switchGame('cinema')" style="background: linear-gradient(135deg, #b45309 0%, #be185d 100%); border-color: #fde047; color: #ffffff;" title="Watch 4 Voiced Speedcubing Cartoon Videos!">
-                🎬 Funny Videos (4)
+            <button id="btn-open-cinema-strip" type="button" class="btn-sound-toggle" onclick="switchGame('cinema')" style="background: linear-gradient(135deg, #b45309 0%, #be185d 100%); border-color: #fde047; color: #ffffff;" title="Watch 7 Voiced Speedcubing Cartoon Videos!">
+                🎬 Videos (7)
             </button>
         </div>
 
@@ -3787,7 +4207,7 @@
                 🃏 Scramble Match
             </button>
             <button class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
-                🎬 Funny Videos <span class="badge-best">4 EPS!</span>
+                🎬 Videos <span class="badge-best">7 EPS!</span>
             </button>
         </div>
 
@@ -5403,20 +5823,19 @@
             </div>
 
             <!-- ============================================== -->
-            <!-- CUBETUBE CARTOON THEATER: 4 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
+            <!-- CUBETUBE CARTOON THEATER: 7 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
             <!-- ============================================== -->
             <div id="panel-cinema" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px; padding: 10px 18px;">
-                    <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 CubeTube Theater: <span id="cinema-header-title" style="color: #fde047;">The Impossible Scramble</span></h2>
+                    <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 Videos: <span id="cinema-header-title" style="color: #fde047;">The Impossible Scramble</span></h2>
                     <div class="game-score-display" style="gap: 10px;">
-                        <span class="record-pill" style="border-color: #fde047;">😂 LAUGHS: <span id="cinema-laugh-count">0</span></span>
                         <span class="record-pill" id="cinema-duration-pill">⏱️ 0:40 HD</span>
-                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 4 VOICED EPS</span>
+                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 7 VOICED EPS</span>
                     </div>
                 </div>
 
                 <div class="cubetube-theater-wrap">
-                    <!-- WIDESCREEN DEDICATED VIDEO THEATER (NO NINTENDO SWITCH BEZEL) -->
+                    <!-- WIDESCREEN DEDICATED VIDEO THEATER (SINGLE NATIVE FULLSCREEN BUTTON AT BOTTOM-RIGHT) -->
                     <div class="cubetube-stage">
                         <div class="cubetube-topbar">
                             <div class="cubetube-brand">
@@ -5424,19 +5843,14 @@
                                 <span>CUBETUBE THEATER • TALKING CARTOONS + SFX</span>
                             </div>
                             <div class="cubetube-topbar-right">
-                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 4</span>
-                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen (hide top bar like YouTube)">
-                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
-                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
-                                    <span class="fs-btn-text">Big</span>
-                                </button>
+                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 7</span>
                             </div>
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=feel5" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=feel5">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=feel5" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=feel5" kind="captions" srclang="en" label="English" default>
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=mega6" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=mega6">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=mega6" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=mega6" kind="captions" srclang="en" label="English" default>
                                 Your browser does not support HTML5 video playback.
                             </video>
                             <div id="cinema-play-overlay" class="cinema-play-overlay" onclick="toggleCinemaPlayPause()">
@@ -5444,6 +5858,28 @@
                                     ▶ 🎙️ Play with Talking Voices &amp; SFX
                                 </button>
                             </div>
+                        </div>
+
+                        <!-- CROSS-DEVICE LIKE (0+), HEART (0+) & COMPACT COMMENTS BUTTON -->
+                        <div class="cubetube-social-bar" aria-label="Video reactions and comments">
+                            <div class="cubetube-react-group">
+                                <button id="btn-cinema-like" type="button" class="cubetube-react-btn like-btn" onclick="toggleCinemaReaction('likes')" aria-pressed="false" title="Like this video (synced across all devices!)">
+                                    <span>👍</span>
+                                    <span>Like</span>
+                                    <span id="cinema-like-count" class="react-count">0</span>
+                                </button>
+                                <button id="btn-cinema-heart" type="button" class="cubetube-react-btn heart-btn" onclick="toggleCinemaReaction('hearts')" aria-pressed="false" title="Heart this video (synced across all devices!)">
+                                    <span>❤️</span>
+                                    <span>Heart</span>
+                                    <span id="cinema-heart-count" class="react-count">0</span>
+                                </button>
+                                <button id="btn-cinema-comments-toggle" type="button" class="cubetube-react-btn comment-toggle-btn" onclick="toggleCinemaCommentsDrawer()" aria-expanded="false" aria-controls="cubetube-comments-drawer" title="Open Comments">
+                                    <span>💬</span>
+                                    <span>Comments</span>
+                                    <span id="cinema-comment-count" class="react-count">0</span>
+                                </button>
+                            </div>
+                            <span id="cubetube-social-status" class="cubetube-cloud-pill">☁️ Synced across all devices</span>
                         </div>
 
                         <div class="cubetube-quickbar">
@@ -5455,11 +5891,51 @@
                                 <button type="button" class="cinema-btn subtle" onclick="replayCinemaVideo()" title="Replay from start">🔁 Replay</button>
                             </div>
                             <div class="cubetube-quick-group">
-                                <button type="button" class="cinema-btn laugh" onclick="triggerCinemaLaugh()">😂 Haha!</button>
                                 <button type="button" class="cinema-btn" onclick="nextCinemaEpisode()" title="Switch to Next Episode">⏭️ Next Episode</button>
                             </div>
                         </div>
                     </div>
+
+                    <!-- EXPANDABLE BETTER-THAN-YOUTUBE COMMENTS DRAWER (STARTS CLOSED/SMALL!) -->
+                    <section id="cubetube-comments-drawer" class="cubetube-comments-drawer" hidden="until-found" aria-label="Video Comments">
+                        <div class="ct-comments-header">
+                            <h3 class="ct-comments-title">
+                                <span>💬 Comments</span>
+                                <span id="ct-comments-header-count" class="react-count" style="background: rgba(139,92,246,0.28); padding: 2px 9px; border-radius: 999px; font-size: 0.82em;">0</span>
+                            </h3>
+                            <div class="ct-comments-tools">
+                                <button id="btn-ct-sort-top" type="button" class="ct-chip-btn active" onclick="setCinemaCommentSort('top')">🔥 Top</button>
+                                <button id="btn-ct-sort-new" type="button" class="ct-chip-btn" onclick="setCinemaCommentSort('newest')">🕒 Newest</button>
+                                <button id="btn-ct-refresh" type="button" class="ct-chip-btn" onclick="loadCinemaComments(currentCinemaEpId, true)">🔄 Refresh</button>
+                                <button type="button" class="ct-chip-btn" onclick="toggleCinemaCommentsDrawer(false)" title="Close Comments">✖ Hide</button>
+                            </div>
+                        </div>
+
+                        <div class="ct-quick-chips" aria-label="Quick reaction stickers">
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('😂 So funny! ')">😂 So funny!</button>
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('🔥 Sub-5 Legend! ')">🔥 Sub-5 Legend!</button>
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('🤯 Plot twist! ')">🤯 Plot twist!</button>
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('👑 10/10! ')">👑 10/10!</button>
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('💀 Best part! ')">💀 Best part!</button>
+                            <button type="button" class="ct-quick-chip" onclick="appendCinemaQuickChip('⚡ Make more videos! ')">⚡ Make more!</button>
+                        </div>
+
+                        <form id="ct-comment-form" class="ct-composer" onsubmit="submitCinemaComment(event)">
+                            <div class="ct-composer-top">
+                                <span id="ct-composer-avatar" class="ct-comment-avatar" aria-hidden="true">👤</span>
+                                <span id="ct-composer-signed-label" style="font-family: 'DynaPuff', cursive; font-size: 0.88em; color: #7dd3fc; display: none;"></span>
+                                <input id="ct-guest-name" type="text" class="ct-guest-name-input" maxlength="20" placeholder="Your name (or Sign In)..." autocomplete="nickname" autocorrect="off" spellcheck="false">
+                                <button type="button" class="ct-chip-btn" onclick="stampCinemaCommentTime()" title="Insert current video time as a clickable jump link">⏱️ Stamp <span id="ct-stamp-preview">0:00</span></button>
+                            </div>
+                            <textarea id="ct-comment-input" class="ct-comment-textarea" maxlength="300" placeholder="Write a comment... Tip: tap ⏱️ Stamp or type 0:15 to make a clickable video jump link!" required></textarea>
+                            <div class="ct-composer-actions">
+                                <span id="ct-comment-status" style="font-size: 0.82em; color: #94a3b8;" role="status" aria-live="polite">☁️ Comments appear on every device!</span>
+                                <button id="ct-comment-submit" type="submit" class="cinema-btn primary" style="min-height: 36px; padding: 6px 16px;">🚀 Post Comment</button>
+                            </div>
+                        </form>
+
+                        <div id="ct-comment-list" class="ct-comment-list"></div>
+                    </section>
 
                     <!-- CURRENT EPISODE DETAILS & VOICE CAST -->
                     <div class="cubetube-info-card">
@@ -5471,10 +5947,10 @@
                         <div class="cubetube-cast-row" id="cubetube-cast-list" aria-label="Voice Cast"></div>
                     </div>
 
-                    <!-- 4-EPISODE PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
+                    <!-- 7-EPISODE PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
                         <h3 class="cubetube-playlist-heading">
-                            <span>📺 Choose an Episode (4 Different Voiced Cartoons!)</span>
+                            <span>📺 Choose a Video (7 Different Voiced Cartoons!)</span>
                             <span style="font-size: 0.78em; color: #fde047;">Finish each episode for +25 💰!</span>
                         </h3>
                         <div id="cubetube-playlist-grid" class="cubetube-playlist-grid"></div>
@@ -5559,10 +6035,33 @@
             <div class="account-status-banner">
                 <span class="acct-current-wrap">Currently Playing: <span id="account-current-label" class="acct-current-name">👤 Guest</span></span>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <button id="btn-change-active-photo" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePhotoStudio()" title="Pick a photo from your Photos or take a selfie for your account">📷 Change Photo</button>
-                    <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Sync Ready • 0 saved accounts</span>
+                    <button id="btn-change-active-photo" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePhotoStudio()" title="Pick a photo from your Photos or take a selfie for your account">📷 Photo</button>
+                    <button id="btn-change-active-password" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePasswordStudio()" title="Set or change your account password">🔒 Password</button>
+                    <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Database Ready • 0 accounts</span>
                 </div>
             </div>
+
+            <!-- INLINE SET / CHANGE PASSWORD PANEL FOR ACTIVE ACCOUNT -->
+            <form id="account-edit-password-panel" class="avatar-photo-studio" style="display: none;" onsubmit="submitActivePasswordUpdate(event)">
+                <div id="account-edit-pw-heading" class="account-form-label" style="font-size: 0.88em;">🔒 Set or Change Your Account Password (syncs to cloud database ☁️):</div>
+                <div id="account-edit-pw-current-row" class="account-input-row">
+                    <div class="pw-input-wrap">
+                        <input id="account-edit-pw-current" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Current password..." autocomplete="current-password" enterkeyhint="next">
+                        <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-edit-pw-current', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                    </div>
+                </div>
+                <div class="account-input-row">
+                    <div class="pw-input-wrap">
+                        <input id="account-edit-pw-new" name="new_password" type="password" class="account-input" minlength="4" maxlength="64" placeholder="New password (4+ characters)..." autocomplete="new-password" enterkeyhint="next" required>
+                        <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-edit-pw-new', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                    </div>
+                </div>
+                <div class="account-input-row">
+                    <input id="account-edit-pw-hint" name="password_hint" type="text" class="account-input" maxlength="40" placeholder="Optional password hint (e.g. my fav cube)..." autocomplete="off" enterkeyhint="done">
+                    <button id="account-edit-pw-submit" type="submit" class="account-submit-btn create">💾 Save Password</button>
+                </div>
+                <div id="account-edit-pw-msg" class="account-msg" role="status" aria-live="polite"></div>
+            </form>
 
             <!-- HIDDEN FILE INPUTS (SHARED FOR PICK FROM PHOTOS & CAMERA FALLBACK) -->
             <input id="account-photo-file-input" type="file" accept="image/*" hidden onchange="handleAvatarFilePicked(this)">
@@ -5601,20 +6100,45 @@
                 <button id="account-tab-create" type="button" class="shop-tab-btn" onclick="switchAccountTab('create')">✨ Make Account</button>
             </div>
 
-            <!-- TAB 1: LIVE CLOUD SEARCH & SIGN IN ACROSS ALL DEVICES -->
+            <!-- TAB 1: LIVE CLOUD DATABASE SEARCH & PASSWORD SIGN IN ACROSS ALL DEVICES -->
             <div id="account-panel-signin" style="display: flex; flex-direction: column; gap: 12px;">
                 <form id="account-signin-form" class="account-form-box" onsubmit="submitAccountSignIn(event)">
-                    <label for="account-signin-input" class="account-form-label">🔍 Search or type any account name (finds accounts from ALL devices ☁️):</label>
+                    <label for="account-signin-input" class="account-form-label">🔍 Search your account across EVERY device (Cloud Database ☁️):</label>
                     <div class="account-input-row">
-                        <input id="account-signin-input" name="arcade_signin_username" type="search" class="account-input" maxlength="20" placeholder="Search accounts from any device (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" oninput="handleAccountSearchInput(this.value)" required>
+                        <input id="account-signin-input" name="username" type="search" class="account-input" maxlength="20" placeholder="Search or type account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleAccountSearchInput(this.value)" required>
+                    </div>
+                    <label for="account-signin-password" class="account-form-label" style="font-size: 0.86em;">🔒 Account Password:</label>
+                    <div class="account-input-row">
+                        <div class="pw-input-wrap">
+                            <input id="account-signin-password" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Enter your password..." autocomplete="current-password" enterkeyhint="go">
+                            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-signin-password', this)" aria-label="Show password" aria-pressed="false" title="Show or hide password">👁️</button>
+                        </div>
                         <button id="account-signin-submit" type="submit" class="account-submit-btn">🔑 Sign In</button>
                     </div>
+                    <div id="account-signin-hint" style="font-size: 0.8em; color: #fde68a; display: none;"></div>
                     <div id="account-signin-msg" class="account-msg" role="status" aria-live="polite"></div>
                 </form>
 
+                <!-- SEAMLESS ONE-TIME PASSWORD SETUP FOR LEGACY ACCOUNTS MADE BEFORE PASSWORDS -->
+                <form id="account-legacy-pw-box" class="account-legacy-box" onsubmit="submitLegacyPasswordSetup(event)">
+                    <div id="account-legacy-pw-title" class="account-form-label" style="color: #fde68a; font-size: 0.9em;">🔒 Protect your existing account with a password!</div>
+                    <div style="font-size: 0.82em; color: #cbd5e1;">All your coins, skins, photo &amp; high scores stay 100% safe!</div>
+                    <div class="account-input-row">
+                        <div class="pw-input-wrap">
+                            <input id="account-legacy-pw-input" name="new_password" type="password" class="account-input" minlength="4" maxlength="64" placeholder="Create a password (4+ characters)..." autocomplete="new-password" enterkeyhint="next" required>
+                            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-legacy-pw-input', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                        </div>
+                    </div>
+                    <div class="account-input-row">
+                        <input id="account-legacy-pw-hint" name="password_hint" type="text" class="account-input" maxlength="40" placeholder="Optional hint (e.g. favorite cube)..." autocomplete="off" enterkeyhint="done">
+                        <button id="account-legacy-pw-submit" type="submit" class="account-submit-btn create">🔒 Save &amp; Sign In</button>
+                        <button type="button" class="account-mini-btn" onclick="cancelLegacyPasswordSetup()">Cancel</button>
+                    </div>
+                </form>
+
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
-                    <div id="account-list-heading-text" class="account-list-heading" style="margin: 0;">☁️ All Cloud &amp; Device Accounts (tap to sign in):</div>
-                    <button id="btn-refresh-cloud-accounts" type="button" class="account-mini-btn" onclick="refreshCloudAccountSearch(true)" title="Search latest cloud accounts across all devices">🔄 Refresh Cloud</button>
+                    <div id="account-list-heading-text" class="account-list-heading" style="margin: 0;">☁️ Cloud Database Accounts (tap to fill name &amp; unlock):</div>
+                    <button id="btn-refresh-cloud-accounts" type="button" class="account-mini-btn" onclick="refreshCloudAccountSearch(true)" title="Search latest cloud database accounts across all devices">🔄 Refresh Cloud</button>
                 </div>
                 <div id="account-saved-list" class="account-list"></div>
 
@@ -5623,12 +6147,22 @@
                 </div>
             </div>
 
-            <!-- TAB 2: MAKE A NEW ACCOUNT -->
+            <!-- TAB 2: MAKE A NEW ACCOUNT WITH PASSWORD -->
             <div id="account-panel-create" style="display: none; flex-direction: column; gap: 12px;">
                 <form id="account-create-form" class="account-form-box" onsubmit="submitAccountCreate(event)">
-                    <label for="account-create-input" class="account-form-label">Make a new cloud-synced account:</label>
+                    <label for="account-create-input" class="account-form-label">Make a new password-protected cloud account:</label>
                     <div class="account-input-row">
-                        <input id="account-create-input" name="arcade_create_username" type="text" class="account-input" maxlength="20" placeholder="Type a new player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
+                        <input id="account-create-input" name="username" type="text" class="account-input" maxlength="20" placeholder="Choose a player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+                    </div>
+                    <label for="account-create-password" class="account-form-label" style="font-size: 0.86em;">🔒 Create a Password (4+ characters):</label>
+                    <div class="account-input-row">
+                        <div class="pw-input-wrap">
+                            <input id="account-create-password" name="new_password" type="password" class="account-input" minlength="4" maxlength="64" placeholder="Create a secret password..." autocomplete="new-password" enterkeyhint="next" required>
+                            <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-create-password', this)" aria-label="Show password" aria-pressed="false" title="Show or hide password">👁️</button>
+                        </div>
+                    </div>
+                    <div class="account-input-row">
+                        <input id="account-create-hint" name="password_hint" type="text" class="account-input" maxlength="40" placeholder="Optional password hint (in case you forget!)..." autocomplete="off" enterkeyhint="done">
                     </div>
 
                     <div class="account-form-label" style="font-size: 0.88em;">Pick your avatar or add a photo:</div>
@@ -5650,7 +6184,7 @@
                     </label>
 
                     <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <span style="font-size: 0.8em; color: #94a3b8;">☁️ Syncs your photo, coins, upgrades, skins &amp; high scores across all your devices!</span>
+                        <span style="font-size: 0.8em; color: #94a3b8;">☁️ Saved in the cloud database — search &amp; unlock with your password on ANY device!</span>
                         <button id="account-create-submit" type="submit" class="account-submit-btn create">✨ Make Account</button>
                     </div>
                     <div id="account-create-msg" class="account-msg" role="status" aria-live="polite"></div>
@@ -6599,6 +7133,141 @@
             await applyProcessedAvatarPhoto(res.dataUrl);
         }
 
+        function togglePasswordVisibility(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.textContent = show ? '🙈' : '👁️';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            }
+        }
+
+        let pendingLegacyAccountName = '';
+
+        function openLegacyPasswordSetup(accountName) {
+            pendingLegacyAccountName = String(accountName || '').trim();
+            const box = document.getElementById('account-legacy-pw-box');
+            const title = document.getElementById('account-legacy-pw-title');
+            const inp = document.getElementById('account-legacy-pw-input');
+            const hint = document.getElementById('account-legacy-pw-hint');
+            if (title) title.textContent = `🔒 Protect "${pendingLegacyAccountName}" with a password!`;
+            if (inp) inp.value = '';
+            if (hint) hint.value = '';
+            if (box) box.classList.add('open');
+            if (inp && typeof inp.focus === 'function') inp.focus();
+        }
+
+        function cancelLegacyPasswordSetup() {
+            pendingLegacyAccountName = '';
+            const box = document.getElementById('account-legacy-pw-box');
+            const inp = document.getElementById('account-legacy-pw-input');
+            if (box) box.classList.remove('open');
+            if (inp) inp.value = '';
+        }
+
+        async function submitLegacyPasswordSetup(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (typeof CubeAccounts === 'undefined' || accountAuthBusy || !pendingLegacyAccountName) return;
+            const pwInp = document.getElementById('account-legacy-pw-input');
+            const hintInp = document.getElementById('account-legacy-pw-hint');
+            const btn = document.getElementById('account-legacy-pw-submit');
+            const newPw = pwInp ? pwInp.value : '';
+            const newHint = hintInp ? hintInp.value : '';
+
+            accountAuthBusy = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+            setAccountMsg('account-signin-msg', `🔒 Protecting "${pendingLegacyAccountName}" in the cloud database...`, '');
+            try {
+                const res = await CubeAccounts.signInByNameAsync(pendingLegacyAccountName, '', {
+                    setNewPassword: newPw,
+                    passwordHint: newHint
+                });
+                if (!res.ok) {
+                    playSfx('bonk');
+                    setAccountMsg('account-signin-msg', res.error, 'error');
+                    if (pwInp) pwInp.focus();
+                    return;
+                }
+                cancelLegacyPasswordSetup();
+                const nameInp = document.getElementById('account-signin-input');
+                const passInp = document.getElementById('account-signin-password');
+                if (nameInp) nameInp.value = '';
+                if (passInp) passInp.value = '';
+                accountSearchQuery = '';
+                refreshArcadeForActiveAccount();
+                playSfx('fanfare');
+                if (typeof triggerConfetti === 'function') triggerConfetti(20);
+                showToast(`🔒 Password saved & signed in as ${res.account.avatar} ${res.account.name}!`, '🔒');
+                closeAccountModal();
+            } finally {
+                accountAuthBusy = false;
+                if (btn) { btn.disabled = false; btn.textContent = '🔒 Save & Sign In'; }
+            }
+        }
+
+        function toggleActivePasswordStudio() {
+            const panel = document.getElementById('account-edit-password-panel');
+            const photoPanel = document.getElementById('account-edit-avatar-panel');
+            if (!panel) return;
+            const opening = panel.style.display === 'none' || !panel.style.display;
+            if (photoPanel) photoPanel.style.display = 'none';
+            panel.style.display = opening ? 'flex' : 'none';
+            if (opening && typeof CubeAccounts !== 'undefined') {
+                const active = CubeAccounts.getActiveAccount();
+                const hasPw = !!(active && CubeAccounts.accountHasPassword && CubeAccounts.accountHasPassword(active));
+                const curRow = document.getElementById('account-edit-pw-current-row');
+                const curInp = document.getElementById('account-edit-pw-current');
+                const newInp = document.getElementById('account-edit-pw-new');
+                const hintInp = document.getElementById('account-edit-pw-hint');
+                const heading = document.getElementById('account-edit-pw-heading');
+                if (curRow) curRow.style.display = hasPw ? 'flex' : 'none';
+                if (curInp) { curInp.value = ''; curInp.required = hasPw; }
+                if (newInp) newInp.value = '';
+                if (hintInp) hintInp.value = (active && active.passwordHint) ? active.passwordHint : '';
+                if (heading) heading.textContent = hasPw
+                    ? `🔒 Change Password for "${active.name}" (syncs to cloud ☁️):`
+                    : `🔒 Set a Password for "${active.name}" (syncs to cloud ☁️):`;
+                setAccountMsg('account-edit-pw-msg', '', '');
+                const target = hasPw ? curInp : newInp;
+                if (target) target.focus();
+            }
+        }
+
+        async function submitActivePasswordUpdate(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.updateActivePasswordAsync !== 'function' || accountAuthBusy) return;
+            const curInp = document.getElementById('account-edit-pw-current');
+            const newInp = document.getElementById('account-edit-pw-new');
+            const hintInp = document.getElementById('account-edit-pw-hint');
+            const btn = document.getElementById('account-edit-pw-submit');
+            accountAuthBusy = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+            setAccountMsg('account-edit-pw-msg', '☁️ Saving password to cloud database...', '');
+            try {
+                const res = await CubeAccounts.updateActivePasswordAsync(
+                    curInp ? curInp.value : '',
+                    newInp ? newInp.value : '',
+                    hintInp ? hintInp.value : ''
+                );
+                if (!res.ok) {
+                    playSfx('bonk');
+                    setAccountMsg('account-edit-pw-msg', res.error, 'error');
+                    return;
+                }
+                if (curInp) curInp.value = '';
+                if (newInp) newInp.value = '';
+                playSfx('fanfare');
+                setAccountMsg('account-edit-pw-msg', res.cloudSynced ? '✅ Password updated & synced across all devices!' : '✅ Password updated on this device!', 'ok');
+                renderAccountModal();
+            } finally {
+                accountAuthBusy = false;
+                if (btn) { btn.disabled = false; btn.textContent = '💾 Save Password'; }
+            }
+        }
+
         function updateAccountHeaderUI() {
             const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
             const navBtn = document.getElementById('btn-open-account');
@@ -6607,7 +7276,9 @@
             const signoutRow = document.getElementById('account-signout-row');
             const importRow = document.getElementById('account-import-guest-row');
             const changePhotoBtn = document.getElementById('btn-change-active-photo');
+            const changePwBtn = document.getElementById('btn-change-active-password');
             const editPanel = document.getElementById('account-edit-avatar-panel');
+            const editPwPanel = document.getElementById('account-edit-password-panel');
 
             if (active) {
                 if (navBtn) {
@@ -6619,6 +7290,11 @@
                 if (signoutRow) signoutRow.style.display = 'flex';
                 if (importRow) importRow.style.display = 'none';
                 if (changePhotoBtn) changePhotoBtn.style.display = 'inline-flex';
+                if (changePwBtn) {
+                    const hasPw = !!(CubeAccounts.accountHasPassword && CubeAccounts.accountHasPassword(active));
+                    changePwBtn.style.display = 'inline-flex';
+                    changePwBtn.textContent = hasPw ? '🔒 Password' : '🔓 Set Password';
+                }
             } else {
                 if (navBtn) {
                     navBtn.textContent = '👤 Sign In';
@@ -6629,8 +7305,11 @@
                 if (signoutRow) signoutRow.style.display = 'none';
                 if (importRow) importRow.style.display = 'flex';
                 if (changePhotoBtn) changePhotoBtn.style.display = 'none';
+                if (changePwBtn) changePwBtn.style.display = 'none';
                 if (editPanel) editPanel.style.display = 'none';
+                if (editPwPanel) editPwPanel.style.display = 'none';
             }
+            if (typeof syncCinemaComposerIdentity === 'function') syncCinemaComposerIdentity();
         }
 
         function setAccountMsg(elId, text, type, quickAction) {
@@ -6653,9 +7332,7 @@
                     btn.textContent = `🔑 Sign In as "${quickAction.name}"`;
                     btn.addEventListener('click', () => {
                         switchAccountTab('signin');
-                        const signInput = document.getElementById('account-signin-input');
-                        if (signInput) signInput.value = quickAction.name;
-                        submitAccountSignIn(null);
+                        selectAccountForSignIn(quickAction.name);
                     });
                 } else {
                     btn.textContent = `✨ Make "${quickAction.name}"`;
@@ -6801,8 +7478,12 @@
                 const textWrap = document.createElement('div');
                 const nameEl = document.createElement('div');
                 nameEl.className = 'account-card-name';
-                const cloudBadgeText = acc.isCloud ? (acc.isLocal ? ' ☁️' : ' ☁️ Cloud') : '';
-                nameEl.textContent = `${acc.name}${cloudBadgeText}`;
+                const cloudBadgeText = acc.isCloud ? ' ☁️' : '';
+                nameEl.appendChild(document.createTextNode(`${acc.name}${cloudBadgeText}`));
+                const lockPill = document.createElement('span');
+                lockPill.className = 'acct-lock-pill ' + (acc.hasPassword ? 'locked' : 'legacy');
+                lockPill.textContent = acc.hasPassword ? '🔒 Protected' : '🔓 Set Password';
+                nameEl.appendChild(lockPill);
                 const metaEl = document.createElement('div');
                 metaEl.className = 'account-card-meta';
                 metaEl.textContent = `💰 ${acc.coins} Coins • ⭐ ${acc.xp} XP • 🏆 Runner ${acc.runnerBest}m`;
@@ -6824,8 +7505,8 @@
                     const switchBtn = document.createElement('button');
                     switchBtn.type = 'button';
                     switchBtn.className = 'account-mini-btn';
-                    switchBtn.textContent = '🔑 Sign In';
-                    switchBtn.addEventListener('click', () => signInSavedAccount(acc.name));
+                    switchBtn.textContent = acc.hasPassword ? '🔑 Unlock' : '🔒 Set Password';
+                    switchBtn.addEventListener('click', () => selectAccountForSignIn(acc.name, acc));
                     actions.appendChild(switchBtn);
                 }
 
@@ -6849,6 +7530,7 @@
         function switchAccountTab(tab) {
             activeAccountTab = tab;
             stopCameraStream();
+            cancelLegacyPasswordSetup();
             ['signin', 'create'].forEach(t => {
                 const btn = document.getElementById(`account-tab-${t}`);
                 if (btn) btn.classList.toggle('active', t === tab);
@@ -6857,6 +7539,8 @@
             });
             setAccountMsg('account-signin-msg', '', '');
             setAccountMsg('account-create-msg', '', '');
+            const hintEl = document.getElementById('account-signin-hint');
+            if (hintEl) hintEl.style.display = 'none';
             renderAccountModal();
             const focusTarget = document.getElementById(tab === 'signin' ? 'account-signin-input' : 'account-create-input');
             if (focusTarget && typeof focusTarget.focus === 'function') focusTarget.focus();
@@ -6964,12 +7648,44 @@
 
         let accountAuthBusy = false;
 
+        function selectAccountForSignIn(name, accPreview) {
+            const signInput = document.getElementById('account-signin-input');
+            const pwInput = document.getElementById('account-signin-password');
+            const hintEl = document.getElementById('account-signin-hint');
+            if (signInput) signInput.value = name;
+            accountSearchQuery = String(name || '').trim();
+            const preview = accPreview || (typeof CubeAccounts !== 'undefined' && CubeAccounts.getAccountPreviewByName ? CubeAccounts.getAccountPreviewByName(name) : null);
+            if (preview && !preview.hasPassword) {
+                if (hintEl) hintEl.style.display = 'none';
+                setAccountMsg('account-signin-msg', `"${preview.name}" was made before passwords — create a password below to protect it and sign in!`, '');
+                openLegacyPasswordSetup(preview.name);
+                return;
+            }
+            cancelLegacyPasswordSetup();
+            if (hintEl) {
+                if (preview && preview.passwordHint) {
+                    hintEl.textContent = `💡 Hint for ${preview.name}: ${preview.passwordHint}`;
+                    hintEl.style.display = 'block';
+                } else {
+                    hintEl.style.display = 'none';
+                }
+            }
+            setAccountMsg('account-signin-msg', `🔒 Enter the password for "${name}" and click Sign In!`, '');
+            if (pwInput) {
+                pwInput.value = '';
+                pwInput.focus();
+            }
+        }
+
         async function submitAccountSignIn(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
             const input = document.getElementById('account-signin-input');
+            const pwInput = document.getElementById('account-signin-password');
+            const hintEl = document.getElementById('account-signin-hint');
             const submitBtn = document.getElementById('account-signin-submit');
             const typed = input ? input.value : '';
+            const typedPw = pwInput ? pwInput.value : '';
             if (!String(typed || '').trim()) {
                 playSfx('bonk');
                 setAccountMsg('account-signin-msg', 'Please type your account name to sign in!', 'error');
@@ -6981,20 +7697,38 @@
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.setAttribute('aria-busy', 'true');
-                submitBtn.textContent = '⏳ Signing In...';
+                submitBtn.textContent = '⏳ Checking...';
             }
-            setAccountMsg('account-signin-msg', '☁️ Checking cloud & device accounts...', '');
+            setAccountMsg('account-signin-msg', '☁️ Checking cloud database & password...', '');
 
             try {
                 const res = (typeof CubeAccounts.signInByNameAsync === 'function')
-                    ? await CubeAccounts.signInByNameAsync(typed)
-                    : CubeAccounts.signInByName(typed);
+                    ? await CubeAccounts.signInByNameAsync(typed, typedPw)
+                    : CubeAccounts.signInByName(typed, typedPw);
                 if (!res.ok) {
                     playSfx('bonk');
+                    if (res.needsPasswordSetup) {
+                        setAccountMsg('account-signin-msg', res.error, '');
+                        openLegacyPasswordSetup(res.accountName || typed);
+                        return;
+                    }
+                    cancelLegacyPasswordSetup();
+                    if (hintEl) {
+                        if (res.passwordHint) {
+                            hintEl.textContent = `💡 Password Hint: ${res.passwordHint}`;
+                            hintEl.style.display = 'block';
+                        } else {
+                            hintEl.style.display = 'none';
+                        }
+                    }
                     setAccountMsg('account-signin-msg', res.error, 'error', res.notFound ? { mode: 'create', name: res.typedName } : null);
+                    if ((res.needsPassword || res.wrongPassword) && pwInput) pwInput.focus();
                     return;
                 }
+                cancelLegacyPasswordSetup();
+                if (hintEl) hintEl.style.display = 'none';
                 if (input) input.value = '';
+                if (pwInput) pwInput.value = '';
                 accountSearchQuery = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
@@ -7016,13 +7750,23 @@
             if (e && e.preventDefault) e.preventDefault();
             if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
             const input = document.getElementById('account-create-input');
+            const pwInput = document.getElementById('account-create-password');
+            const hintInput = document.getElementById('account-create-hint');
             const submitBtn = document.getElementById('account-create-submit');
             const importChk = document.getElementById('account-import-guest');
             const typed = input ? input.value : '';
+            const typedPw = pwInput ? pwInput.value : '';
+            const typedHint = hintInput ? hintInput.value : '';
             if (!String(typed || '').trim()) {
                 playSfx('bonk');
                 setAccountMsg('account-create-msg', 'Please type a name for your new account!', 'error');
                 if (input) input.focus();
+                return;
+            }
+            if (!typedPw || typedPw.length < 4) {
+                playSfx('bonk');
+                setAccountMsg('account-create-msg', 'Please create a password with at least 4 characters!', 'error');
+                if (pwInput) pwInput.focus();
                 return;
             }
 
@@ -7032,10 +7776,12 @@
                 submitBtn.setAttribute('aria-busy', 'true');
                 submitBtn.textContent = '⏳ Creating...';
             }
-            setAccountMsg('account-create-msg', '☁️ Saving your new account to the cloud...', '');
+            setAccountMsg('account-create-msg', '☁️ Saving your password-protected account to the cloud database...', '');
 
             try {
                 const createOpts = {
+                    password: typedPw,
+                    passwordHint: typedHint,
                     importGuest: !!(importChk && importChk.checked),
                     avatarPhoto: selectedCreateAvatarPhoto
                 };
@@ -7049,13 +7795,15 @@
                     return;
                 }
                 if (input) input.value = '';
+                if (pwInput) pwInput.value = '';
+                if (hintInput) hintInput.value = '';
                 if (importChk) importChk.checked = false;
                 selectedCreateAvatarPhoto = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
                 if (typeof triggerConfetti === 'function') triggerConfetti(24);
-                const cloudNote = res.cloudSynced ? ' ☁️ Synced to cloud!' : ' (Saved on this device)';
-                showToast(`Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`, '✨');
+                const cloudNote = res.cloudSynced ? ' ☁️ Saved to cloud database!' : ' (Saved on this device)';
+                showToast(`🔒 Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`, '✨');
                 closeAccountModal();
             } finally {
                 accountAuthBusy = false;
@@ -7068,28 +7816,7 @@
         }
 
         async function signInSavedAccount(name) {
-            if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
-            accountAuthBusy = true;
-            setAccountMsg('account-signin-msg', `☁️ Syncing "${name}"...`, '');
-            try {
-                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
-                    ? await CubeAccounts.signInByNameAsync(name)
-                    : CubeAccounts.signInByName(name);
-                if (!res.ok) {
-                    setAccountMsg('account-signin-msg', res.error, 'error');
-                    return;
-                }
-                const inp = document.getElementById('account-signin-input');
-                if (inp) inp.value = '';
-                accountSearchQuery = '';
-                refreshArcadeForActiveAccount();
-                playSfx('fanfare');
-                const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';
-                showToast(`Switched to ${res.account.avatar} ${res.account.name}${suffix}!`, res.account.avatar);
-                closeAccountModal();
-            } finally {
-                accountAuthBusy = false;
-            }
+            selectAccountForSignIn(name);
         }
 
         function signOutAccount() {
@@ -7188,9 +7915,9 @@
         document.addEventListener('webkitfullscreenchange', handleNativeFullscreenChange);
 
         // ==========================================
-        // 2.8 CUBETUBE CARTOON THEATER (4 VOICED EPISODES)
+        // 2.8 CUBETUBE CARTOON THEATER (7 VOICED EPISODES + CROSS-DEVICE LIKES, HEARTS & COMMENTS)
         // ==========================================
-        const CUBETUBE_CACHE_V = 'feel5';
+        const CUBETUBE_CACHE_V = 'mega6';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -7270,6 +7997,66 @@
                     'Act 3: Surfer Skewb calls a quick barrel roll to dodge lasers across the starfield!',
                     'Act 4: Cubie tosses a silver Mirror Cube and snaps the lights OFF — pitch-black chaos!',
                     'Act 5: Emperor Parity waves a white flag while the crew warps home for Space Tacos!'
+                ]
+            },
+            {
+                id: 'ep5',
+                num: 5,
+                title: 'Substitute Teacher 5×5',
+                genre: '🏫 School Comedy',
+                duration: '1:10',
+                src: `cube-ep5-school.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep5-school-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep5-school.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Grumpy Professor 5×5 tries to teach Cube Academy — until a math quiz, a paper airplane BONK & the recess bell wreck class!',
+                fullDesc: 'Professor 5×5 substitutes at Cube Academy, where hyper 2×2 Mini-Cubie answers every math question with "R U R\' U\'!", Cubie\'s paper airplane loops straight into his glasses, and an accidental sneeze sets off the recess bell forever!',
+                cast: ['🧑‍🏫 5x5 Prof. Grump', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🔺 Pyraminx Ninja'],
+                scenes: [
+                    'Act 1: Professor 5×5 takes attendance and Mini-2×2 launches off his desk yelling "READY FOR RECESS!!"',
+                    'Act 2: Pop Quiz: "What is 5 × 5?" — Mini-2×2 proudly shouts "R U R\' U\'!"',
+                    'Act 3: Cubie throws a secret algorithm paper airplane that BONKS straight off Teacher\'s glasses!',
+                    'Act 4: Professor 5×5 locks up, sneezes, and slams the red Recess Bell — RING RING RING!',
+                    'Act 5: Professor writes "RECESS FOREVER" on the chalkboard and walks out for a giant coffee!'
+                ]
+            },
+            {
+                id: 'ep6',
+                num: 6,
+                title: 'Cube\'s Got Talent!',
+                genre: '🎤 Talent Show Comedy',
+                duration: '1:02',
+                src: `cube-ep6-talent.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep6-talent-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep6-talent.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Surfer Skewb drops juggling cubes, Chef Megaminx sings glass-shattering opera, Devil Cube fails magic & Baby 1×1 sneezes on the Golden Buzzer!',
+                fullDesc: 'It\'s showtime on Cube\'s Got Talent! Surfer Skewb bonks the judge desk, Chef Megaminx vibrates Cubie\'s stickers with opera, Devil Cube hides a trophy obviously behind his back, and deadpan Baby 1×1 Judge accidentally sneezes straight onto the GOLDEN BUZZER!',
+                cast: ['🏆 Baby 1x1 Judge', '🏄 Surfer Skewb', '👨‍🍳 Chef Megaminx', '😈 Devil Cube', '🟦 3x3 Cubie'],
+                scenes: [
+                    'Act 1: Surfer Skewb juggles three tiny 1×1 cubes straight onto Head Judge Baby 1×1\'s desk — BONK!',
+                    'Act 2: Chef Megaminx belts out opera so loud Cubie\'s stickers nearly shake off!',
+                    'Act 3: Devil Cube\'s "disappearing trophy" sticks blatantly out behind his back!',
+                    'Act 4: Cubie slips on a stray 1×1 cube and accidentally solves his cube mid-cartwheel!',
+                    'Act 5: Baby 1×1 sneezes "AH-CHOO!" straight onto the GOLDEN BUZZER — confetti explosion!'
+                ]
+            },
+            {
+                id: 'ep7',
+                num: 7,
+                title: 'The Haunted Cube Mansion',
+                genre: '👻 Spooky Comedy',
+                duration: '1:07',
+                src: `cube-ep7-haunted.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep7-haunted-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep7-haunted.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Cubie, Clock-Bot & Mini-2×2 meet the clumsiest bedsheet ghost in history — who keeps tripping and hides a hilarious secret!',
+                fullDesc: 'At midnight in the Haunted Cube Mansion, a "terrifying" bedsheet ghost trips on his sheet and walks straight into a wall — until Mini-2×2 yells "YOINK!" and discovers it\'s Emperor Parity embarrassed because he forgot the yellow cross algorithm!',
+                cast: ['🟦 3x3 Cubie', '⏰ Clock-Bot', '⚡ 2x2 Mini-Cubie', '👻 Emperor Parity (4x4)'],
+                scenes: [
+                    'Act 1: Thunder cracks as shaking Clock-Bot, Cubie, and snack-hunting Mini-2×2 enter the mansion!',
+                    'Act 2: A spooky bedsheet ghost tries to roar — and immediately face-plants over his own sheet!',
+                    'Act 3: His cut-out eye holes slide sideways and he walks straight into a wall — BONK!',
+                    'Act 4: Mini-2×2 yanks off the sheet — it\'s Emperor Parity embarrassed over a scrambled 3×3!',
+                    'Act 5: Cubie teaches him F R U R\' U\' F\' and the haunted mansion turns into a neon disco party!'
                 ]
             }
         ];
@@ -7497,6 +8284,652 @@
             });
         }
 
+        // ==========================================
+        // 2.9 CROSS-DEVICE FIRESTORE LIKES, HEARTS & BETTER-THAN-YOUTUBE COMMENTS
+        // ==========================================
+        const CT_DEVICE_ID_KEY = 'cubetube_device_actor_v1';
+        const CT_REACTIONS_LOCAL_KEY = 'cubetube_my_reactions_v1';
+        const CT_COMMENT_LIKES_LOCAL_KEY = 'cubetube_my_comment_likes_v1';
+        const cinemaStatsByEp = Object.create(null);    // { epId: { likes: 0, hearts: 0 } }
+        const cinemaCommentsByEp = Object.create(null); // { epId: [ ...commentObj ] }
+        let cinemaCommentSort = 'top';
+        let cinemaCommentsOpen = false;
+        let cinemaReactionBusy = false;
+        let cinemaCommentBusy = false;
+
+        function getCubeTubeProjectId() {
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.getFirebaseProjectId === 'function') {
+                return CubeAccounts.getFirebaseProjectId();
+            }
+            return 'cube4fun-eefe2';
+        }
+
+        function getCubeTubeActorKey() {
+            const active = (typeof CubeAccounts !== 'undefined' && CubeAccounts.getActiveAccount) ? CubeAccounts.getActiveAccount() : null;
+            if (active && active.id) return 'acct:' + active.id;
+            let devId = '';
+            try { devId = localStorage.getItem(CT_DEVICE_ID_KEY) || ''; } catch (e) {}
+            if (!devId) {
+                devId = 'dev_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+                try { localStorage.setItem(CT_DEVICE_ID_KEY, devId); } catch (e) {}
+            }
+            return 'guest:' + devId;
+        }
+
+        function readLocalJsonMap(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (raw) {
+                    const obj = JSON.parse(raw);
+                    if (obj && typeof obj === 'object') return obj;
+                }
+            } catch (e) {}
+            return {};
+        }
+
+        function writeLocalJsonMap(key, obj) {
+            try { localStorage.setItem(key, JSON.stringify(obj)); } catch (e) {}
+        }
+
+        function hasActorReacted(epId, field) {
+            const m = readLocalJsonMap(CT_REACTIONS_LOCAL_KEY);
+            return !!m[`${getCubeTubeActorKey()}|${epId}|${field}`];
+        }
+
+        function setActorReacted(epId, field, val) {
+            const m = readLocalJsonMap(CT_REACTIONS_LOCAL_KEY);
+            const k = `${getCubeTubeActorKey()}|${epId}|${field}`;
+            if (val) m[k] = true;
+            else delete m[k];
+            writeLocalJsonMap(CT_REACTIONS_LOCAL_KEY, m);
+        }
+
+        function renderCinemaSocialBar() {
+            const epId = currentCinemaEpId;
+            const st = cinemaStatsByEp[epId] || { likes: 0, hearts: 0 };
+            const likesCount = Math.max(0, Number(st.likes) || 0);
+            const heartsCount = Math.max(0, Number(st.hearts) || 0);
+            const commentList = cinemaCommentsByEp[epId] || [];
+
+            const likeBtn = document.getElementById('btn-cinema-like');
+            const likeCountEl = document.getElementById('cinema-like-count');
+            const heartBtn = document.getElementById('btn-cinema-heart');
+            const heartCountEl = document.getElementById('cinema-heart-count');
+            const commentCountEl = document.getElementById('cinema-comment-count');
+            const hdrCommentCount = document.getElementById('ct-comments-header-count');
+
+            const liked = hasActorReacted(epId, 'likes');
+            const hearted = hasActorReacted(epId, 'hearts');
+            if (likeBtn) {
+                likeBtn.classList.toggle('active', liked);
+                likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+            }
+            if (likeCountEl) likeCountEl.textContent = String(likesCount);
+            if (heartBtn) {
+                heartBtn.classList.toggle('active', hearted);
+                heartBtn.setAttribute('aria-pressed', hearted ? 'true' : 'false');
+            }
+            if (heartCountEl) heartCountEl.textContent = String(heartsCount);
+            if (commentCountEl) commentCountEl.textContent = String(commentList.length);
+            if (hdrCommentCount) hdrCommentCount.textContent = String(commentList.length);
+        }
+
+        async function loadCinemaReactions(epId) {
+            const targetEp = epId || currentCinemaEpId;
+            if (!cinemaStatsByEp[targetEp]) cinemaStatsByEp[targetEp] = { likes: 0, hearts: 0 };
+            const proj = getCubeTubeProjectId();
+            const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/cubetube_videos?pageSize=50`;
+            const statusEl = document.getElementById('cubetube-social-status');
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const docs = Array.isArray(data.documents) ? data.documents : [];
+                    const seen = Object.create(null);
+                    docs.forEach(doc => {
+                        if (!doc || !doc.name) return;
+                        const docEp = doc.name.split('/').pop();
+                        const f = doc.fields || {};
+                        const likes = Math.max(0, parseInt((f.likes && (f.likes.integerValue || f.likes.doubleValue)) || '0', 10) || 0);
+                        const hearts = Math.max(0, parseInt((f.hearts && (f.hearts.integerValue || f.hearts.doubleValue)) || '0', 10) || 0);
+                        cinemaStatsByEp[docEp] = { likes, hearts };
+                        seen[docEp] = true;
+                    });
+                    CUBETUBE_EPISODES.forEach(ep => {
+                        if (!seen[ep.id]) cinemaStatsByEp[ep.id] = { likes: 0, hearts: 0 };
+                    });
+                }
+                if (statusEl) statusEl.textContent = '☁️ Live across all devices';
+            } catch (e) {
+                if (statusEl) statusEl.textContent = '⚠️ Offline (local view)';
+            }
+            if (targetEp === currentCinemaEpId) renderCinemaSocialBar();
+        }
+
+        async function toggleCinemaReaction(field) {
+            if (cinemaReactionBusy) return;
+            const epId = currentCinemaEpId;
+            if (!cinemaStatsByEp[epId]) cinemaStatsByEp[epId] = { likes: 0, hearts: 0 };
+            const wasActive = hasActorReacted(epId, field);
+            const delta = wasActive ? -1 : 1;
+
+            // Optimistic UI update + playful pop!
+            cinemaReactionBusy = true;
+            setActorReacted(epId, field, !wasActive);
+            cinemaStatsByEp[epId][field] = Math.max(0, (Number(cinemaStatsByEp[epId][field]) || 0) + delta);
+            renderCinemaSocialBar();
+
+            const btnId = field === 'likes' ? 'btn-cinema-like' : 'btn-cinema-heart';
+            const btn = document.getElementById(btnId);
+            if (btn) {
+                btn.classList.remove('pop');
+                void btn.offsetWidth;
+                btn.classList.add('pop');
+            }
+            if (!wasActive) {
+                if (typeof playSfx === 'function') playSfx(field === 'hearts' ? 'fanfare' : 'coin');
+                if (field === 'hearts' && typeof triggerConfetti === 'function') triggerConfetti(14);
+            } else {
+                if (typeof playSfx === 'function') playSfx('pause');
+            }
+
+            // Atomic Firestore server-side increment so Device A + Device B always add up (0 -> 1 -> 2...)!
+            const proj = getCubeTubeProjectId();
+            const docName = `projects/${proj}/databases/(default)/documents/cubetube_videos/${epId}`;
+            const commitUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents:commit`;
+            try {
+                const res = await fetch(commitUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        writes: [{
+                            transform: {
+                                document: docName,
+                                fieldTransforms: [{
+                                    fieldPath: field,
+                                    increment: { integerValue: String(delta) }
+                                }]
+                            }
+                        }]
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const tr = data && data.writeResults && data.writeResults[0] && data.writeResults[0].transformResults && data.writeResults[0].transformResults[0];
+                    if (tr && (tr.integerValue !== undefined || tr.doubleValue !== undefined)) {
+                        const serverVal = Math.max(0, parseInt(tr.integerValue ?? tr.doubleValue, 10) || 0);
+                        cinemaStatsByEp[epId][field] = serverVal;
+                        renderCinemaSocialBar();
+                    }
+                    const statusEl = document.getElementById('cubetube-social-status');
+                    if (statusEl) statusEl.textContent = '☁️ Live across all devices';
+                }
+            } catch (e) {} finally {
+                cinemaReactionBusy = false;
+            }
+        }
+
+        function formatRelativeTime(ts) {
+            const diffSec = Math.max(0, Math.floor((Date.now() - (Number(ts) || Date.now())) / 1000));
+            if (diffSec < 15) return 'Just now';
+            if (diffSec < 60) return `${diffSec}s ago`;
+            const m = Math.floor(diffSec / 60);
+            if (m < 60) return `${m}m ago`;
+            const h = Math.floor(m / 60);
+            if (h < 24) return `${h}h ago`;
+            const d = Math.floor(h / 24);
+            return `${d}d ago`;
+        }
+
+        function syncCinemaComposerIdentity() {
+            const active = (typeof CubeAccounts !== 'undefined' && CubeAccounts.getActiveAccount) ? CubeAccounts.getActiveAccount() : null;
+            const avWrap = document.getElementById('ct-composer-avatar');
+            const signedLbl = document.getElementById('ct-composer-signed-label');
+            const guestInp = document.getElementById('ct-guest-name');
+            if (avWrap) {
+                avWrap.replaceChildren();
+                if (active && active.avatarPhoto) {
+                    const img = document.createElement('img');
+                    img.src = active.avatarPhoto;
+                    img.alt = active.name;
+                    avWrap.appendChild(img);
+                } else {
+                    avWrap.textContent = (active && active.avatar) ? active.avatar : '👤';
+                }
+            }
+            if (signedLbl && guestInp) {
+                if (active) {
+                    signedLbl.textContent = `${active.name}${active.id === 'cole' ? ' 👑' : ''}`;
+                    signedLbl.style.display = 'inline';
+                    guestInp.style.display = 'none';
+                } else {
+                    signedLbl.style.display = 'none';
+                    guestInp.style.display = 'inline-block';
+                }
+            }
+            renderCinemaSocialBar();
+        }
+
+        function updateCinemaStampPreview() {
+            const vid = getCinemaVideo();
+            const el = document.getElementById('ct-stamp-preview');
+            if (!el) return;
+            const cur = (vid && Number.isFinite(vid.currentTime)) ? Math.floor(vid.currentTime) : 0;
+            const m = Math.floor(cur / 60);
+            const s = cur % 60;
+            el.textContent = `${m}:${String(s).padStart(2, '0')}`;
+        }
+
+        function toggleCinemaCommentsDrawer(forceOpen) {
+            const drawer = document.getElementById('cubetube-comments-drawer');
+            const btn = document.getElementById('btn-cinema-comments-toggle');
+            if (!drawer || !btn) return;
+            const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : !cinemaCommentsOpen;
+            cinemaCommentsOpen = nextOpen;
+            if (nextOpen) {
+                drawer.removeAttribute('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                syncCinemaComposerIdentity();
+                updateCinemaStampPreview();
+                loadCinemaComments(currentCinemaEpId, true);
+            } else {
+                drawer.setAttribute('hidden', 'until-found');
+                btn.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function setCinemaCommentSort(mode) {
+            cinemaCommentSort = mode === 'newest' ? 'newest' : 'top';
+            const topBtn = document.getElementById('btn-ct-sort-top');
+            const newBtn = document.getElementById('btn-ct-sort-new');
+            if (topBtn) topBtn.classList.toggle('active', cinemaCommentSort === 'top');
+            if (newBtn) newBtn.classList.toggle('active', cinemaCommentSort === 'newest');
+            renderCinemaCommentsList();
+        }
+
+        function appendCinemaQuickChip(snippet) {
+            const ta = document.getElementById('ct-comment-input');
+            if (!ta) return;
+            const cur = ta.value || '';
+            const sep = (cur && !cur.endsWith(' ')) ? ' ' : '';
+            ta.value = (cur + sep + snippet).slice(0, 300);
+            ta.focus();
+        }
+
+        function stampCinemaCommentTime() {
+            updateCinemaStampPreview();
+            const el = document.getElementById('ct-stamp-preview');
+            const tag = el ? el.textContent : '0:00';
+            appendCinemaQuickChip(tag + ' ');
+        }
+
+        function jumpCinemaToTimestamp(sec) {
+            const vid = getCinemaVideo();
+            if (!vid) return;
+            if (!cinemaHydrated) ensureCinemaReady();
+            const dur = Number.isFinite(vid.duration) ? vid.duration : 120;
+            vid.currentTime = Math.max(0, Math.min(dur, sec));
+            vid.defaultMuted = false;
+            vid.muted = false;
+            vid.volume = 1.0;
+            vid.play().catch(() => {});
+            vid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function appendFormattedCommentText(parentEl, rawText) {
+            const str = String(rawText || '');
+            const regex = /\b(\d{1,2}):([0-5]\d)\b/g;
+            let lastIdx = 0;
+            let match;
+            while ((match = regex.exec(str)) !== null) {
+                if (match.index > lastIdx) {
+                    parentEl.appendChild(document.createTextNode(str.slice(lastIdx, match.index)));
+                }
+                const mins = parseInt(match[1], 10) || 0;
+                const secs = parseInt(match[2], 10) || 0;
+                const totalSec = mins * 60 + secs;
+                const tsBtn = document.createElement('button');
+                tsBtn.type = 'button';
+                tsBtn.className = 'ct-ts-link';
+                tsBtn.textContent = `⏱️ ${match[0]}`;
+                tsBtn.title = `Jump video to ${match[0]}`;
+                tsBtn.addEventListener('click', () => jumpCinemaToTimestamp(totalSec));
+                parentEl.appendChild(tsBtn);
+                lastIdx = regex.lastIndex;
+            }
+            if (lastIdx < str.length) {
+                parentEl.appendChild(document.createTextNode(str.slice(lastIdx)));
+            }
+        }
+
+        function parseFirestoreCommentDoc(doc) {
+            if (!doc || !doc.fields || !doc.name) return null;
+            const f = doc.fields;
+            const docId = doc.name.split('/').pop();
+            const epId = (f.epId && f.epId.stringValue) ? f.epId.stringValue : '';
+            const text = (f.text && f.text.stringValue) ? f.text.stringValue : '';
+            if (!epId || !text) return null;
+            return {
+                docId,
+                epId,
+                parentId: (f.parentId && f.parentId.stringValue) ? f.parentId.stringValue : '',
+                authorName: (f.authorName && f.authorName.stringValue) ? f.authorName.stringValue : 'Cube Fan',
+                authorId: (f.authorId && f.authorId.stringValue) ? f.authorId.stringValue : '',
+                avatar: (f.avatar && f.avatar.stringValue) ? f.avatar.stringValue : '😎',
+                avatarPhoto: (f.avatarPhoto && f.avatarPhoto.stringValue && typeof CubeAccounts !== 'undefined' && CubeAccounts.sanitizeAvatarPhoto)
+                    ? CubeAccounts.sanitizeAvatarPhoto(f.avatarPhoto.stringValue) : '',
+                text,
+                likes: Math.max(0, parseInt((f.likes && (f.likes.integerValue || f.likes.doubleValue)) || '0', 10) || 0),
+                createdAt: Number((f.createdAt && (f.createdAt.integerValue || f.createdAt.doubleValue)) || Date.now()) || Date.now()
+            };
+        }
+
+        async function loadCinemaComments(epId, showSpinner) {
+            const targetEp = epId || currentCinemaEpId;
+            const refreshBtn = document.getElementById('btn-ct-refresh');
+            if (showSpinner && refreshBtn) {
+                refreshBtn.disabled = true;
+                refreshBtn.textContent = '⏳ Loading...';
+            }
+            const proj = getCubeTubeProjectId();
+            const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/cubetube_comments?pageSize=200`;
+            try {
+                const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    const docs = Array.isArray(data.documents) ? data.documents : [];
+                    const grouped = Object.create(null);
+                    CUBETUBE_EPISODES.forEach(ep => { grouped[ep.id] = []; });
+                    docs.forEach(d => {
+                        const parsed = parseFirestoreCommentDoc(d);
+                        if (parsed) {
+                            if (!grouped[parsed.epId]) grouped[parsed.epId] = [];
+                            grouped[parsed.epId].push(parsed);
+                        }
+                    });
+                    Object.keys(grouped).forEach(k => { cinemaCommentsByEp[k] = grouped[k]; });
+                }
+            } catch (e) {} finally {
+                if (refreshBtn) {
+                    refreshBtn.disabled = false;
+                    refreshBtn.textContent = '🔄 Refresh';
+                }
+                if (targetEp === currentCinemaEpId) {
+                    renderCinemaSocialBar();
+                    renderCinemaCommentsList();
+                }
+            }
+        }
+
+        async function toggleCinemaCommentLike(comment) {
+            if (!comment || !comment.docId) return;
+            const m = readLocalJsonMap(CT_COMMENT_LIKES_LOCAL_KEY);
+            const k = `${getCubeTubeActorKey()}|${comment.docId}`;
+            const wasLiked = !!m[k];
+            const delta = wasLiked ? -1 : 1;
+            if (wasLiked) delete m[k];
+            else m[k] = true;
+            writeLocalJsonMap(CT_COMMENT_LIKES_LOCAL_KEY, m);
+            comment.likes = Math.max(0, (comment.likes || 0) + delta);
+            renderCinemaCommentsList();
+            if (!wasLiked && typeof playSfx === 'function') playSfx('coin');
+
+            const proj = getCubeTubeProjectId();
+            const docName = `projects/${proj}/databases/(default)/documents/cubetube_comments/${comment.docId}`;
+            const commitUrl = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents:commit`;
+            try {
+                const res = await fetch(commitUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        writes: [{
+                            transform: {
+                                document: docName,
+                                fieldTransforms: [{
+                                    fieldPath: 'likes',
+                                    increment: { integerValue: String(delta) }
+                                }]
+                            }
+                        }]
+                    })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    const tr = data && data.writeResults && data.writeResults[0] && data.writeResults[0].transformResults && data.writeResults[0].transformResults[0];
+                    if (tr && (tr.integerValue !== undefined || tr.doubleValue !== undefined)) {
+                        comment.likes = Math.max(0, parseInt(tr.integerValue ?? tr.doubleValue, 10) || 0);
+                        renderCinemaCommentsList();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function postCommentToFirestore(epId, text, parentId) {
+            const active = (typeof CubeAccounts !== 'undefined' && CubeAccounts.getActiveAccount) ? CubeAccounts.getActiveAccount() : null;
+            const guestInp = document.getElementById('ct-guest-name');
+            const authorName = active ? active.name : (String((guestInp && guestInp.value) || '').trim().slice(0, 20) || 'Cube Fan');
+            const authorId = active ? active.id : '';
+            const avatar = (active && active.avatar) ? active.avatar : '😎';
+            const avatarPhoto = (active && active.avatarPhoto) ? active.avatarPhoto : '';
+            const now = Date.now();
+            const docId = `c_${epId}_${now}_${Math.random().toString(36).slice(2, 7)}`;
+            const proj = getCubeTubeProjectId();
+            const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/cubetube_comments/${encodeURIComponent(docId)}`;
+
+            const res = await fetch(url, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fields: {
+                        epId: { stringValue: epId },
+                        parentId: { stringValue: String(parentId || '') },
+                        authorName: { stringValue: authorName },
+                        authorId: { stringValue: authorId },
+                        avatar: { stringValue: avatar },
+                        avatarPhoto: { stringValue: avatarPhoto },
+                        text: { stringValue: text },
+                        likes: { integerValue: '0' },
+                        createdAt: { integerValue: String(now) }
+                    }
+                })
+            });
+            if (!res.ok) throw new Error('Cloud comment save failed');
+            return {
+                docId, epId, parentId: String(parentId || ''), authorName, authorId, avatar, avatarPhoto, text, likes: 0, createdAt: now
+            };
+        }
+
+        async function submitCinemaComment(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (cinemaCommentBusy) return;
+            const ta = document.getElementById('ct-comment-input');
+            const statusEl = document.getElementById('ct-comment-status');
+            const btn = document.getElementById('ct-comment-submit');
+            const cleanText = String((ta && ta.value) || '').trim().slice(0, 300);
+            if (!cleanText) return;
+
+            cinemaCommentBusy = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Posting...'; }
+            if (statusEl) statusEl.textContent = '☁️ Posting comment to all devices...';
+            try {
+                const created = await postCommentToFirestore(currentCinemaEpId, cleanText, '');
+                if (!cinemaCommentsByEp[currentCinemaEpId]) cinemaCommentsByEp[currentCinemaEpId] = [];
+                cinemaCommentsByEp[currentCinemaEpId].unshift(created);
+                if (ta) ta.value = '';
+                renderCinemaSocialBar();
+                renderCinemaCommentsList();
+                if (typeof playSfx === 'function') playSfx('fanfare');
+                if (statusEl) statusEl.textContent = '✅ Comment posted live across all devices!';
+            } catch (err) {
+                if (typeof playSfx === 'function') playSfx('bonk');
+                if (statusEl) statusEl.textContent = '⚠️ Could not post comment right now. Check connection and retry!';
+            } finally {
+                cinemaCommentBusy = false;
+                if (btn) { btn.disabled = false; btn.textContent = '🚀 Post Comment'; }
+            }
+        }
+
+        function buildCommentRowNode(comment, replies) {
+            const isCreator = comment.authorId === 'cole' || comment.authorName.toLowerCase() === 'cole';
+            const item = document.createElement('div');
+            item.className = 'ct-comment-item' + (isCreator ? ' creator-comment' : '');
+
+            const av = document.createElement('span');
+            av.className = 'ct-comment-avatar';
+            if (comment.avatarPhoto) {
+                const img = document.createElement('img');
+                img.src = comment.avatarPhoto;
+                img.alt = comment.authorName;
+                av.appendChild(img);
+            } else {
+                av.textContent = comment.avatar || '😎';
+            }
+
+            const body = document.createElement('div');
+            body.className = 'ct-comment-body';
+
+            const meta = document.createElement('div');
+            meta.className = 'ct-comment-meta';
+            const authorEl = document.createElement('span');
+            authorEl.className = 'ct-comment-author';
+            authorEl.textContent = comment.authorName;
+            meta.appendChild(authorEl);
+            if (isCreator) {
+                const badge = document.createElement('span');
+                badge.className = 'ct-creator-badge';
+                badge.textContent = '👑 Creator';
+                meta.appendChild(badge);
+            }
+            const timeEl = document.createElement('span');
+            timeEl.className = 'ct-comment-time';
+            timeEl.textContent = formatRelativeTime(comment.createdAt);
+            meta.appendChild(timeEl);
+            body.appendChild(meta);
+
+            const txtEl = document.createElement('div');
+            txtEl.className = 'ct-comment-text';
+            appendFormattedCommentText(txtEl, comment.text);
+            body.appendChild(txtEl);
+
+            const footer = document.createElement('div');
+            footer.className = 'ct-comment-footer';
+            const likedMap = readLocalJsonMap(CT_COMMENT_LIKES_LOCAL_KEY);
+            const isLiked = !!likedMap[`${getCubeTubeActorKey()}|${comment.docId}`];
+            const likeBtn = document.createElement('button');
+            likeBtn.type = 'button';
+            likeBtn.className = 'ct-chip-btn' + (isLiked ? ' active' : '');
+            likeBtn.textContent = `👍 ${comment.likes || 0}`;
+            likeBtn.addEventListener('click', () => toggleCinemaCommentLike(comment));
+            footer.appendChild(likeBtn);
+
+            if (!comment.parentId) {
+                const replyBtn = document.createElement('button');
+                replyBtn.type = 'button';
+                replyBtn.className = 'ct-chip-btn';
+                replyBtn.textContent = '↩️ Reply';
+                replyBtn.addEventListener('click', () => {
+                    let existing = body.querySelector('.ct-reply-box');
+                    if (existing) { existing.remove(); return; }
+                    const form = document.createElement('form');
+                    form.className = 'ct-reply-box';
+                    const inp = document.createElement('input');
+                    inp.type = 'text';
+                    inp.className = 'ct-reply-input';
+                    inp.maxLength = 220;
+                    inp.placeholder = `Reply to ${comment.authorName}...`;
+                    inp.required = true;
+                    const sendBtn = document.createElement('button');
+                    sendBtn.type = 'submit';
+                    sendBtn.className = 'ct-chip-btn active';
+                    sendBtn.textContent = 'Send';
+                    form.appendChild(inp);
+                    form.appendChild(sendBtn);
+                    form.addEventListener('submit', async (ev) => {
+                        ev.preventDefault();
+                        const replyTxt = String(inp.value || '').trim().slice(0, 220);
+                        if (!replyTxt) return;
+                        sendBtn.disabled = true;
+                        sendBtn.textContent = '⏳';
+                        try {
+                            const created = await postCommentToFirestore(currentCinemaEpId, replyTxt, comment.docId);
+                            if (!cinemaCommentsByEp[currentCinemaEpId]) cinemaCommentsByEp[currentCinemaEpId] = [];
+                            cinemaCommentsByEp[currentCinemaEpId].push(created);
+                            renderCinemaSocialBar();
+                            renderCinemaCommentsList();
+                            if (typeof playSfx === 'function') playSfx('coin');
+                        } catch (err) {
+                            sendBtn.disabled = false;
+                            sendBtn.textContent = 'Retry';
+                        }
+                    });
+                    body.appendChild(form);
+                    inp.focus();
+                });
+                footer.appendChild(replyBtn);
+            }
+            body.appendChild(footer);
+
+            if (Array.isArray(replies) && replies.length > 0) {
+                const repWrap = document.createElement('div');
+                repWrap.className = 'ct-replies-list';
+                replies.sort((a, b) => a.createdAt - b.createdAt).forEach(r => {
+                    repWrap.appendChild(buildCommentRowNode(r, []));
+                });
+                body.appendChild(repWrap);
+            }
+
+            item.appendChild(av);
+            item.appendChild(body);
+            return item;
+        }
+
+        function renderCinemaCommentsList() {
+            const listEl = document.getElementById('ct-comment-list');
+            if (!listEl) return;
+            listEl.replaceChildren();
+            const all = cinemaCommentsByEp[currentCinemaEpId] || [];
+            const topLevel = all.filter(c => !c.parentId);
+            const repliesByParent = Object.create(null);
+            all.filter(c => c.parentId).forEach(r => {
+                if (!repliesByParent[r.parentId]) repliesByParent[r.parentId] = [];
+                repliesByParent[r.parentId].push(r);
+            });
+
+            if (topLevel.length === 0) {
+                const empty = document.createElement('div');
+                empty.style.cssText = 'padding: 16px; text-align: center; color: #94a3b8; font-size: 0.9em; border: 1.5px dashed #334155; border-radius: 12px;';
+                empty.textContent = 'No comments on this episode yet — tap a quick sticker or write the first comment! 🚀';
+                listEl.appendChild(empty);
+                return;
+            }
+
+            const sorted = topLevel.slice().sort((a, b) => {
+                if (cinemaCommentSort === 'top') {
+                    if ((b.likes || 0) !== (a.likes || 0)) return (b.likes || 0) - (a.likes || 0);
+                }
+                return b.createdAt - a.createdAt;
+            });
+
+            sorted.forEach(c => {
+                listEl.appendChild(buildCommentRowNode(c, repliesByParent[c.docId] || []));
+            });
+        }
+
+        function loadCinemaSocialForEpisode(epId) {
+            renderCinemaSocialBar();
+            loadCinemaReactions(epId);
+            loadCinemaComments(epId, false);
+        }
+
+        const ctDrawerEl = document.getElementById('cubetube-comments-drawer');
+        if (ctDrawerEl) {
+            ctDrawerEl.addEventListener('beforematch', () => {
+                cinemaCommentsOpen = true;
+                const btn = document.getElementById('btn-cinema-comments-toggle');
+                if (btn) btn.setAttribute('aria-expanded', 'true');
+            });
+        }
+
         function selectCinemaEpisode(epId, autoPlay) {
             const ep = CUBETUBE_EPISODES.find(item => item.id === epId) || CUBETUBE_EPISODES[0];
             currentCinemaEpId = ep.id;
@@ -7542,6 +8975,7 @@
             renderCinemaPlaylist();
             syncCinemaPlayButton();
             syncCinemaMuteButton();
+            loadCinemaSocialForEpisode(ep.id);
         }
 
         function nextCinemaEpisode() {
@@ -7555,8 +8989,18 @@
             const vid = getCinemaVideo();
             renderCinemaMetadata(getCurrentCinemaEpisode());
             renderCinemaPlaylist();
+            syncCinemaComposerIdentity();
+            loadCinemaSocialForEpisode(currentCinemaEpId);
+            setInterval(() => {
+                const panel = document.getElementById('panel-cinema');
+                if (panel && panel.classList.contains('active') && !document.hidden) {
+                    loadCinemaReactions(currentCinemaEpId);
+                    if (cinemaCommentsOpen) loadCinemaComments(currentCinemaEpId, false);
+                }
+            }, 10000);
             if (!vid) return;
 
+            vid.addEventListener('timeupdate', updateCinemaStampPreview);
             vid.addEventListener('play', () => {
                 if (typeof window.GangnamMusic !== 'undefined' && typeof window.GangnamMusic.pause === 'function') {
                     window.GangnamMusic.pause();

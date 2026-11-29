@@ -6,8 +6,11 @@
     const GUEST_BACKUP_KEY = 'cube_arcade_guest_backup_v1';
     const DEFAULT_FIREBASE_PROJECT_ID = 'cube4fun-eefe2';
     const CLOUD_COLLECTION = 'arcade_accounts';
-    const CLOUD_TIMEOUT_MS = 6500;
+    const CLOUD_TIMEOUT_MS = 9000;
     const CLOUD_DEBOUNCE_MS = 1400;
+    const MIN_PASSWORD_LEN = 4;
+    const MAX_PASSWORD_LEN = 64;
+    const HASH_ROUNDS = 256;
 
     const AVATARS = ['😎', '🦊', '🚀', '👑', '🤖', '🐉', '🦄', '⚡'];
 
@@ -56,7 +59,137 @@
     let lastCloudSyncAt = 0;
     let cloudDirectoryCache = [];
     let cloudDirectoryFetchedAt = 0;
-    const CLOUD_DIRECTORY_TTL_MS = 15000;
+    const CLOUD_DIRECTORY_TTL_MS = 10000;
+
+    // ----------------------------------------------------------
+    // Deterministic FIPS 180-4 SHA-256 Password Hashing (HTTPS, HTTP & file://)
+    // ----------------------------------------------------------
+    const SHA256_K = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    ];
+
+    function utf8Bytes(str) {
+        if (typeof TextEncoder !== 'undefined') {
+            return Array.from(new TextEncoder().encode(String(str)));
+        }
+        const s = unescape(encodeURIComponent(String(str)));
+        const out = [];
+        for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i));
+        return out;
+    }
+
+    function sha256Hex(message) {
+        const bytes = utf8Bytes(message);
+        const bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) bytes.push(0);
+        const hi = Math.floor(bitLen / 0x100000000);
+        const lo = bitLen >>> 0;
+        bytes.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+        bytes.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+
+        let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+        let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+        const w = new Array(64);
+
+        for (let off = 0; off < bytes.length; off += 64) {
+            for (let i = 0; i < 16; i++) {
+                const j = off + i * 4;
+                w[i] = ((bytes[j] << 24) | (bytes[j + 1] << 16) | (bytes[j + 2] << 8) | bytes[j + 3]) >>> 0;
+            }
+            for (let i = 16; i < 64; i++) {
+                const w15 = w[i - 15], w2 = w[i - 2];
+                const s0 = ((w15 >>> 7) | (w15 << 25)) ^ ((w15 >>> 18) | (w15 << 14)) ^ (w15 >>> 3);
+                const s1 = ((w2 >>> 17) | (w2 << 15)) ^ ((w2 >>> 19) | (w2 << 13)) ^ (w2 >>> 10);
+                w[i] = (w[i - 16] + s0 + w[i - 7] + s1) >>> 0;
+            }
+            let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+            for (let i = 0; i < 64; i++) {
+                const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+                const ch = (e & f) ^ ((~e) & g);
+                const t1 = (h + S1 + ch + SHA256_K[i] + w[i]) >>> 0;
+                const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+                const maj = (a & b) ^ (a & c) ^ (b & c);
+                const t2 = (S0 + maj) >>> 0;
+                h = g; g = f; f = e; e = (d + t1) >>> 0;
+                d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+            }
+            h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+            h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+        }
+        return [h0, h1, h2, h3, h4, h5, h6, h7].map(function (v) {
+            return v.toString(16).padStart(8, '0');
+        }).join('');
+    }
+
+    function generatePasswordSalt() {
+        try {
+            if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+                const buf = new Uint8Array(12);
+                crypto.getRandomValues(buf);
+                let hex = '';
+                for (let i = 0; i < buf.length; i++) hex += buf[i].toString(16).padStart(2, '0');
+                return hex;
+            }
+        } catch (e) {}
+        return sha256Hex(String(Date.now()) + ':' + String(Math.random()) + ':' + String(Math.random())).slice(0, 24);
+    }
+
+    function hashPassword(password, salt) {
+        const cleanPass = String(password || '');
+        const cleanSalt = String(salt || '');
+        let digest = sha256Hex('cube4fun_pw_v2|' + cleanSalt + '|' + cleanPass);
+        for (let i = 0; i < HASH_ROUNDS; i++) {
+            digest = sha256Hex(digest + '|' + cleanSalt + '|' + i);
+        }
+        return digest;
+    }
+
+    function constantTimeEqual(a, b) {
+        const sa = String(a || '');
+        const sb = String(b || '');
+        if (!sa || sa.length !== sb.length) return false;
+        let diff = 0;
+        for (let i = 0; i < sa.length; i++) {
+            diff |= (sa.charCodeAt(i) ^ sb.charCodeAt(i));
+        }
+        return diff === 0;
+    }
+
+    function validateNewPassword(rawPassword) {
+        const pw = String(rawPassword || '');
+        if (!pw || !pw.trim()) {
+            return { ok: false, error: 'Please create a password for your account!' };
+        }
+        if (pw.length < MIN_PASSWORD_LEN) {
+            return { ok: false, error: 'Password must be at least ' + MIN_PASSWORD_LEN + ' characters long.' };
+        }
+        if (pw.length > MAX_PASSWORD_LEN) {
+            return { ok: false, error: 'Password must be ' + MAX_PASSWORD_LEN + ' characters or fewer.' };
+        }
+        return { ok: true, password: pw };
+    }
+
+    function sanitizePasswordHint(rawHint) {
+        return String(rawHint || '').trim().replace(/\s+/g, ' ').slice(0, 40);
+    }
+
+    function accountHasPassword(acc) {
+        return !!(acc && acc.passwordHash && acc.passwordSalt);
+    }
+
+    function verifyAccountPassword(acc, rawPassword) {
+        if (!accountHasPassword(acc)) return true;
+        const candidate = hashPassword(String(rawPassword || ''), acc.passwordSalt);
+        return constantTimeEqual(candidate, acc.passwordHash);
+    }
 
     // ----------------------------------------------------------
     // Safe Storage Helpers (with in-memory fallback if storage is blocked)
@@ -202,7 +335,7 @@
     }
 
     // ----------------------------------------------------------
-    // Firebase Firestore REST Cloud Sync (Cross-Device Accounts)
+    // Firebase Firestore REST Cloud Sync (Cross-Device Database)
     // ----------------------------------------------------------
     function getFirebaseProjectId() {
         try {
@@ -243,6 +376,27 @@
             return AbortSignal.timeout(ms);
         }
         return undefined;
+    }
+
+    async function fetchWithRetry(url, makeInit, retries) {
+        const maxAttempts = (retries || 1) + 1;
+        let lastErr = null;
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+            try {
+                const res = await fetch(url, makeInit());
+                if (res.status >= 500 && attempt < maxAttempts - 1) {
+                    await new Promise(function (r) { setTimeout(r, 450 * (attempt + 1)); });
+                    continue;
+                }
+                return res;
+            } catch (err) {
+                lastErr = err;
+                if (attempt < maxAttempts - 1) {
+                    await new Promise(function (r) { setTimeout(r, 450 * (attempt + 1)); });
+                }
+            }
+        }
+        throw lastErr || new Error('Network error');
     }
 
     const MAX_AVATAR_PHOTO_CHARS = 90000;
@@ -301,9 +455,7 @@
                     if (typeof bmp.close === 'function') bmp.close();
                 }
             }
-        } catch (e) {
-            // Fall through to FileReader + HTMLImageElement fallback
-        }
+        } catch (e) {}
         return new Promise(function (resolve) {
             const reader = new FileReader();
             reader.onerror = function () {
@@ -333,13 +485,23 @@
     function serializeAccountToFirestore(account) {
         const createdAt = Math.floor(Number(account.createdAt) || Date.now());
         const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || Date.now());
+        const passwordUpdatedAt = Math.floor(Number(account.passwordUpdatedAt) || 0);
         const photo = sanitizeAvatarPhoto(account.avatarPhoto);
+        const pwHash = String(account.passwordHash || '');
+        const pwSalt = String(account.passwordSalt || '');
+        const pwHint = sanitizePasswordHint(account.passwordHint);
+        const hasPw = !!(pwHash && pwSalt);
         return {
             fields: {
                 id: { stringValue: String(account.id || '') },
                 name: { stringValue: String(account.name || '') },
                 avatar: { stringValue: String(account.avatar || AVATARS[0]) },
                 avatarPhoto: { stringValue: photo },
+                passwordHash: { stringValue: pwHash },
+                passwordSalt: { stringValue: pwSalt },
+                passwordHint: { stringValue: pwHint },
+                hasPassword: { booleanValue: hasPw },
+                passwordUpdatedAt: { integerValue: String(passwordUpdatedAt) },
                 createdAt: { integerValue: String(createdAt) },
                 lastPlayedAt: { integerValue: String(lastPlayedAt) },
                 dataJson: { stringValue: JSON.stringify(normalizeProfileData(account.data)) }
@@ -356,6 +518,11 @@
         const rawAvatar = (f.avatar && f.avatar.stringValue) ? String(f.avatar.stringValue) : AVATARS[0];
         const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : AVATARS[0];
         const avatarPhoto = (f.avatarPhoto && f.avatarPhoto.stringValue) ? sanitizeAvatarPhoto(f.avatarPhoto.stringValue) : '';
+        const passwordHash = (f.passwordHash && f.passwordHash.stringValue) ? String(f.passwordHash.stringValue) : '';
+        const passwordSalt = (f.passwordSalt && f.passwordSalt.stringValue) ? String(f.passwordSalt.stringValue) : '';
+        const passwordHint = (f.passwordHint && f.passwordHint.stringValue) ? sanitizePasswordHint(f.passwordHint.stringValue) : '';
+        const hasPassword = !!(passwordHash && passwordSalt);
+        const passwordUpdatedAt = Number((f.passwordUpdatedAt && (f.passwordUpdatedAt.integerValue || f.passwordUpdatedAt.doubleValue)) || 0) || 0;
         const createdAt = Number((f.createdAt && (f.createdAt.integerValue || f.createdAt.doubleValue)) || Date.now()) || Date.now();
         const lastPlayedAt = Number((f.lastPlayedAt && (f.lastPlayedAt.integerValue || f.lastPlayedAt.doubleValue)) || createdAt) || createdAt;
         let parsedData = null;
@@ -369,6 +536,11 @@
             name: name,
             avatar: avatar,
             avatarPhoto: avatarPhoto,
+            passwordHash: passwordHash,
+            passwordSalt: passwordSalt,
+            passwordHint: passwordHint,
+            hasPassword: hasPassword,
+            passwordUpdatedAt: passwordUpdatedAt,
             createdAt: createdAt,
             lastPlayedAt: lastPlayedAt,
             data: normalizeProfileData(parsedData),
@@ -376,15 +548,47 @@
         };
     }
 
+    function mergeCredentials(winnerAcc, otherAcc) {
+        if (!winnerAcc) return otherAcc;
+        if (!otherAcc) return winnerAcc;
+        const wHas = accountHasPassword(winnerAcc);
+        const oHas = accountHasPassword(otherAcc);
+        if (!wHas && oHas) {
+            return Object.assign({}, winnerAcc, {
+                passwordHash: otherAcc.passwordHash,
+                passwordSalt: otherAcc.passwordSalt,
+                passwordHint: otherAcc.passwordHint || '',
+                hasPassword: true,
+                passwordUpdatedAt: Number(otherAcc.passwordUpdatedAt) || Date.now()
+            });
+        }
+        if (wHas && oHas) {
+            const wTs = Number(winnerAcc.passwordUpdatedAt) || 0;
+            const oTs = Number(otherAcc.passwordUpdatedAt) || 0;
+            if (oTs > wTs) {
+                return Object.assign({}, winnerAcc, {
+                    passwordHash: otherAcc.passwordHash,
+                    passwordSalt: otherAcc.passwordSalt,
+                    passwordHint: otherAcc.passwordHint || '',
+                    hasPassword: true,
+                    passwordUpdatedAt: oTs
+                });
+            }
+        }
+        return winnerAcc;
+    }
+
     async function fetchCloudAccount(key) {
         if (!isCloudSupported()) {
             return { ok: false, offline: true, found: false, account: null };
         }
         try {
-            const reqInit = { method: 'GET', cache: 'no-store' };
-            const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
-            if (sig) reqInit.signal = sig;
-            const res = await fetch(getCloudDocUrl(key), reqInit);
+            const res = await fetchWithRetry(getCloudDocUrl(key), function () {
+                const reqInit = { method: 'GET', cache: 'no-store' };
+                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                if (sig) reqInit.signal = sig;
+                return reqInit;
+            }, 1);
             if (res.status === 404) {
                 cloudState = 'synced';
                 lastCloudSyncAt = Date.now();
@@ -412,25 +616,30 @@
             return { ok: false, offline: true };
         }
         try {
-            const reqInit = {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(serializeAccountToFirestore(account))
+            const serialized = JSON.stringify(serializeAccountToFirestore(account));
+            const makeInit = function () {
+                const reqInit = {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: serialized
+                };
+                if (opts.keepalive) {
+                    reqInit.keepalive = true;
+                } else {
+                    const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                    if (sig) reqInit.signal = sig;
+                }
+                return reqInit;
             };
-            if (opts.keepalive) {
-                reqInit.keepalive = true;
-            } else {
-                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
-                if (sig) reqInit.signal = sig;
-            }
-            const res = await fetch(getCloudDocUrl(account.id), reqInit);
+            const res = opts.keepalive
+                ? await fetch(getCloudDocUrl(account.id), makeInit())
+                : await fetchWithRetry(getCloudDocUrl(account.id), makeInit, 1);
             if (!res.ok) {
                 cloudState = 'offline';
                 return { ok: false, offline: true, status: res.status };
             }
             cloudState = 'synced';
             lastCloudSyncAt = Date.now();
-            // Mark local cache as cloudSynced & keep cloud directory cache fresh
             const map = readAccountsMap();
             if (map[account.id]) {
                 map[account.id].cloudSynced = true;
@@ -484,29 +693,27 @@
         const localHasProgress = hasNonDefaultProgress(localAcc.data);
         const cloudHasProgress = hasNonDefaultProgress(cloudAcc.data);
 
-        // Guard against a fresh/untouched profile overwriting real earned progress
         if (localHasProgress && !cloudHasProgress) {
-            return { winner: 'local', account: localAcc };
+            return { winner: 'local', account: mergeCredentials(localAcc, cloudAcc) };
         }
         if (cloudHasProgress && !localHasProgress) {
-            return { winner: 'cloud', account: cloudAcc };
+            return { winner: 'cloud', account: mergeCredentials(cloudAcc, localAcc) };
         }
 
         const localTs = Number(localAcc.lastPlayedAt) || 0;
         const cloudTs = Number(cloudAcc.lastPlayedAt) || 0;
         if (cloudTs > localTs) {
-            return { winner: 'cloud', account: cloudAcc };
+            return { winner: 'cloud', account: mergeCredentials(cloudAcc, localAcc) };
         }
         if (localTs > cloudTs) {
-            return { winner: 'local', account: localAcc };
+            return { winner: 'local', account: mergeCredentials(localAcc, cloudAcc) };
         }
 
-        // Exact tie: prefer higher XP or coins
         const localXP = parseInt((localAcc.data && localAcc.data.cube_arcade_xp) || '0', 10) || 0;
         const cloudXP = parseInt((cloudAcc.data && cloudAcc.data.cube_arcade_xp) || '0', 10) || 0;
-        if (cloudXP > localXP) return { winner: 'cloud', account: cloudAcc };
-        if (localXP > cloudXP) return { winner: 'local', account: localAcc };
-        return { winner: 'cloud', account: cloudAcc };
+        if (cloudXP > localXP) return { winner: 'cloud', account: mergeCredentials(cloudAcc, localAcc) };
+        if (localXP > cloudXP) return { winner: 'local', account: mergeCredentials(localAcc, cloudAcc) };
+        return { winner: 'cloud', account: mergeCredentials(cloudAcc, localAcc) };
     }
 
     // ----------------------------------------------------------
@@ -565,6 +772,11 @@
             return { ok: false, error: '"Guest" is reserved. Pick your own player name!' };
         }
 
+        const pwCheck = validateNewPassword(opts.password);
+        if (!pwCheck.ok) {
+            return pwCheck;
+        }
+
         const map = readAccountsMap();
         if (map[key]) {
             return {
@@ -577,7 +789,6 @@
 
         const outgoingKey = getActiveAccountKey();
         const wasGuest = !outgoingKey;
-        // Always persist outgoing player's latest progress first!
         saveActiveProgress({ immediate: true });
 
         const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
@@ -587,18 +798,26 @@
             : createFreshProfileData();
 
         const now = Date.now();
+        const salt = generatePasswordSalt();
+        const pwHash = hashPassword(pwCheck.password, salt);
+        const pwHint = sanitizePasswordHint(opts.passwordHint);
+
         const account = {
             id: key,
             name: cleanName,
             avatar: chosenAvatar,
             avatarPhoto: chosenPhoto,
+            passwordSalt: salt,
+            passwordHash: pwHash,
+            passwordHint: pwHint,
+            hasPassword: true,
+            passwordUpdatedAt: now,
             createdAt: now,
             lastPlayedAt: now,
             data: initialData,
             cloudSynced: false
         };
 
-        // Re-read map after saveActiveProgress in case outgoing account updated it
         const updatedMap = readAccountsMap();
         updatedMap[key] = account;
         writeAccountsMap(updatedMap);
@@ -628,6 +847,11 @@
             return { ok: false, error: '"Guest" is reserved. Pick your own player name!' };
         }
 
+        const pwCheck = validateNewPassword(opts.password);
+        if (!pwCheck.ok) {
+            return pwCheck;
+        }
+
         const localMap = readAccountsMap();
         if (localMap[key]) {
             return {
@@ -638,7 +862,7 @@
             };
         }
 
-        // Check cloud first so we never overwrite an existing player's cloud progress
+        // Check cloud database first so we never overwrite an existing player's account
         cloudState = 'syncing';
         const cloudCheck = await fetchCloudAccount(key);
         if (cloudCheck.ok && cloudCheck.found && cloudCheck.account) {
@@ -650,7 +874,7 @@
                 duplicate: true,
                 cloudExists: true,
                 existingName: cloudCheck.account.name,
-                error: 'Account "' + cloudCheck.account.name + '" already exists in the cloud! Click "Sign In" to load your saved progress.'
+                error: 'Account "' + cloudCheck.account.name + '" already exists in the cloud database! Click "Sign In" to unlock it.'
             };
         }
 
@@ -661,11 +885,14 @@
         created.cloudSynced = !!pushRes.ok;
         if (pushRes.ok) {
             created.account.cloudSynced = true;
+            // Bust directory TTL so any immediate search reflects the brand-new account
+            cloudDirectoryFetchedAt = Date.now();
         }
         return created;
     }
 
-    function signInByName(rawName) {
+    function signInByName(rawName, rawPassword, options) {
+        const opts = options || {};
         const cleanName = normalizeDisplayName(rawName);
         if (!cleanName) {
             return { ok: false, error: 'Please type your account name to sign in!' };
@@ -676,7 +903,8 @@
         }
 
         const map = readAccountsMap();
-        if (!map[key]) {
+        const target = map[key];
+        if (!target) {
             return {
                 ok: false,
                 notFound: true,
@@ -686,16 +914,54 @@
         }
 
         const currentKey = getActiveAccountKey();
-        if (currentKey === key) {
+        if (currentKey === key && !opts.forceVerify) {
             saveActiveProgress({ immediate: true });
-            return { ok: true, account: map[key], alreadyActive: true };
+            return { ok: true, account: target, alreadyActive: true };
         }
 
-        // Persist outgoing player's latest progress before switching!
+        if (accountHasPassword(target)) {
+            if (!String(rawPassword || '')) {
+                return {
+                    ok: false,
+                    needsPassword: true,
+                    accountName: target.name,
+                    passwordHint: target.passwordHint || '',
+                    error: 'Enter the password for "' + target.name + '" to sign in!'
+                };
+            }
+            if (!verifyAccountPassword(target, rawPassword)) {
+                return {
+                    ok: false,
+                    wrongPassword: true,
+                    accountName: target.name,
+                    passwordHint: target.passwordHint || '',
+                    error: 'Wrong password for "' + target.name + '"! Try again.'
+                };
+            }
+        } else if (opts.setNewPassword) {
+            const pwCheck = validateNewPassword(opts.setNewPassword);
+            if (!pwCheck.ok) return pwCheck;
+            const salt = generatePasswordSalt();
+            target.passwordSalt = salt;
+            target.passwordHash = hashPassword(pwCheck.password, salt);
+            target.passwordHint = sanitizePasswordHint(opts.passwordHint);
+            target.hasPassword = true;
+            target.passwordUpdatedAt = Date.now();
+        } else {
+            return {
+                ok: false,
+                needsPasswordSetup: true,
+                accountName: target.name,
+                avatar: target.avatar || AVATARS[0],
+                avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
+                error: '"' + target.name + '" was created before passwords! Set a password now to protect your account and sign in.'
+            };
+        }
+
         saveActiveProgress({ immediate: true });
 
         const freshMap = readAccountsMap();
-        const target = freshMap[key];
+        freshMap[key] = target;
         writeAccountsMap(freshMap);
 
         safeSet(ACTIVE_ACCOUNT_KEY, key);
@@ -705,7 +971,8 @@
         return { ok: true, account: target };
     }
 
-    async function signInByNameAsync(rawName) {
+    async function signInByNameAsync(rawName, rawPassword, options) {
+        const opts = options || {};
         const cleanName = normalizeDisplayName(rawName);
         if (!cleanName) {
             return { ok: false, error: 'Please type your account name to sign in!' };
@@ -717,7 +984,6 @@
             return guestRes;
         }
 
-        // Flush outgoing player's latest progress before checking/switching
         const currentKey = getActiveAccountKey();
         if (currentKey) {
             saveActiveProgress({ immediate: true });
@@ -730,7 +996,6 @@
         const cloudRes = await fetchCloudAccount(key);
         const cloudAcc = (cloudRes.ok && cloudRes.found) ? cloudRes.account : null;
 
-        // Neither local nor cloud has this account
         if (!localAcc && !cloudAcc) {
             if (!cloudRes.ok) {
                 return {
@@ -738,14 +1003,14 @@
                     notFound: true,
                     offline: true,
                     typedName: cleanName,
-                    error: 'Could not reach cloud accounts right now, and "' + cleanName + '" is not saved on this device yet.'
+                    error: 'Could not reach the cloud database right now, and "' + cleanName + '" is not saved on this device yet.'
                 };
             }
             return {
                 ok: false,
                 notFound: true,
                 typedName: cleanName,
-                error: 'No account named "' + cleanName + '" found in the cloud or on this device. Click "Make Account" to create it (or open Game Mode once on the old device to sync it)!'
+                error: 'No account named "' + cleanName + '" found in the cloud database or on this device. Click "Make Account" to create it!'
             };
         }
 
@@ -760,7 +1025,8 @@
             needsCloudUpload = picked.winner === 'local' && (
                 !snapshotsEqual(localAcc.data, cloudAcc.data) ||
                 sanitizeAvatarPhoto(localAcc.avatarPhoto) !== sanitizeAvatarPhoto(cloudAcc.avatarPhoto) ||
-                localAcc.avatar !== cloudAcc.avatar
+                localAcc.avatar !== cloudAcc.avatar ||
+                accountHasPassword(chosen) !== accountHasPassword(cloudAcc)
             );
         } else if (cloudAcc) {
             chosen = cloudAcc;
@@ -771,7 +1037,56 @@
             needsCloudUpload = !!cloudRes.ok;
         }
 
-        // Persist outgoing guest backup if switching from guest
+        // Verify password against authoritative merged account (cloud credentials always win if present)
+        const alreadyActive = (currentKey === key);
+        let passwordJustSet = false;
+        if (!alreadyActive || opts.forceVerify) {
+            if (accountHasPassword(chosen)) {
+                if (!String(rawPassword || '')) {
+                    return {
+                        ok: false,
+                        needsPassword: true,
+                        accountName: chosen.name,
+                        avatar: chosen.avatar || AVATARS[0],
+                        avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
+                        passwordHint: chosen.passwordHint || '',
+                        error: 'Enter the password for "' + chosen.name + '" to sign in!'
+                    };
+                }
+                if (!verifyAccountPassword(chosen, rawPassword)) {
+                    return {
+                        ok: false,
+                        wrongPassword: true,
+                        accountName: chosen.name,
+                        passwordHint: chosen.passwordHint || '',
+                        error: 'Wrong password for "' + chosen.name + '"! Please try again.'
+                    };
+                }
+            } else if (opts.setNewPassword) {
+                const pwCheck = validateNewPassword(opts.setNewPassword);
+                if (!pwCheck.ok) return pwCheck;
+                const salt = generatePasswordSalt();
+                chosen = Object.assign({}, chosen, {
+                    passwordSalt: salt,
+                    passwordHash: hashPassword(pwCheck.password, salt),
+                    passwordHint: sanitizePasswordHint(opts.passwordHint),
+                    hasPassword: true,
+                    passwordUpdatedAt: Date.now()
+                });
+                needsCloudUpload = true;
+                passwordJustSet = true;
+            } else {
+                return {
+                    ok: false,
+                    needsPasswordSetup: true,
+                    accountName: chosen.name,
+                    avatar: chosen.avatar || AVATARS[0],
+                    avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
+                    error: '"' + chosen.name + '" does not have a password yet! Set a password below to protect your account and sign in.'
+                };
+            }
+        }
+
         if (!currentKey) {
             saveActiveProgress();
         }
@@ -780,17 +1095,18 @@
         freshMap[key] = Object.assign({}, chosen, {
             id: key,
             avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
+            hasPassword: accountHasPassword(chosen),
             data: normalizeProfileData(chosen.data),
             cloudSynced: chosen.cloudSynced || !!cloudAcc
         });
         writeAccountsMap(freshMap);
 
-        const alreadyActive = (currentKey === key);
         safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(freshMap[key].data);
 
         if (needsCloudUpload) {
-            pushCloudAccount(freshMap[key]);
+            const up = await pushCloudAccount(freshMap[key]);
+            if (up.ok) freshMap[key].cloudSynced = true;
         }
 
         notifyChange(freshMap[key], alreadyActive ? 'cloud-sync' : 'signin');
@@ -800,7 +1116,60 @@
             account: freshMap[key],
             source: source,
             alreadyActive: alreadyActive,
+            passwordJustSet: passwordJustSet,
             offline: !cloudRes.ok
+        };
+    }
+
+    async function updateActivePasswordAsync(currentPassword, newPassword, newHint) {
+        const key = getActiveAccountKey();
+        if (!key) {
+            return { ok: false, error: 'Sign in to an account first to set or change your password!' };
+        }
+        saveActiveProgress();
+        const map = readAccountsMap();
+        const localAcc = map[key];
+        if (!localAcc) return { ok: false, error: 'Active account not found.' };
+
+        // Check cloud first so we verify against latest password if updated on another device
+        const cloudRes = await fetchCloudAccount(key);
+        const authoritative = (cloudRes.ok && cloudRes.found && cloudRes.account)
+            ? mergeCredentials(localAcc, cloudRes.account)
+            : localAcc;
+
+        if (accountHasPassword(authoritative)) {
+            if (!String(currentPassword || '')) {
+                return { ok: false, error: 'Enter your current password first.' };
+            }
+            if (!verifyAccountPassword(authoritative, currentPassword)) {
+                return { ok: false, error: 'Current password is wrong! Try again.' };
+            }
+        }
+
+        const pwCheck = validateNewPassword(newPassword);
+        if (!pwCheck.ok) return pwCheck;
+
+        const now = Date.now();
+        const salt = generatePasswordSalt();
+        const updated = Object.assign({}, authoritative, {
+            passwordSalt: salt,
+            passwordHash: hashPassword(pwCheck.password, salt),
+            passwordHint: sanitizePasswordHint(newHint),
+            hasPassword: true,
+            passwordUpdatedAt: now,
+            lastPlayedAt: now
+        });
+
+        const freshMap = readAccountsMap();
+        freshMap[key] = updated;
+        writeAccountsMap(freshMap);
+
+        const pushRes = await pushCloudAccount(updated);
+        notifyChange(updated, 'password');
+        return {
+            ok: true,
+            account: updated,
+            cloudSynced: !!pushRes.ok
         };
     }
 
@@ -833,7 +1202,6 @@
         const removedName = map[key].name;
         const wasActive = getActiveAccountKey() === key;
         if (wasActive) {
-            // Push latest progress to cloud backup before removing from this device
             saveActiveProgress({ immediate: true });
         }
         const freshMap = readAccountsMap();
@@ -873,7 +1241,6 @@
             const localAcc = currentMap[key];
             if (!localAcc) continue;
 
-            // If this is the active account, compare against live storage first (without bumping timestamp unless changed)
             if (key === activeKey) {
                 saveActiveProgress();
             }
@@ -885,7 +1252,6 @@
                 continue;
             }
             if (!cloudRes.found || !cloudRes.account) {
-                // Local-only legacy account -> upload automatically to cloud!
                 const up = await pushCloudAccount(refreshedLocal);
                 if (up.ok) syncedCount++;
                 continue;
@@ -895,12 +1261,14 @@
             const localPhoto = sanitizeAvatarPhoto(refreshedLocal.avatarPhoto);
             const cloudPhoto = sanitizeAvatarPhoto(cloudRes.account.avatarPhoto);
             if (picked.winner === 'cloud') {
-                const changed = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
-                    refreshedLocal.avatar !== cloudRes.account.avatar ||
+                const mergedAcc = picked.account;
+                const changed = !snapshotsEqual(refreshedLocal.data, mergedAcc.data) ||
+                    refreshedLocal.avatar !== mergedAcc.avatar ||
                     localPhoto !== cloudPhoto ||
-                    refreshedLocal.name !== cloudRes.account.name;
+                    refreshedLocal.name !== mergedAcc.name ||
+                    accountHasPassword(refreshedLocal) !== accountHasPassword(mergedAcc);
                 const nextMap = readAccountsMap();
-                nextMap[key] = Object.assign({}, cloudRes.account, { id: key, avatarPhoto: cloudPhoto, cloudSynced: true });
+                nextMap[key] = Object.assign({}, mergedAcc, { id: key, avatarPhoto: cloudPhoto, cloudSynced: true });
                 writeAccountsMap(nextMap);
                 if (key === getActiveAccountKey() && changed) {
                     applySnapshotToStorage(nextMap[key].data);
@@ -908,12 +1276,17 @@
                 }
                 syncedCount++;
             } else {
-                const differs = !snapshotsEqual(refreshedLocal.data, cloudRes.account.data) ||
-                    refreshedLocal.avatar !== cloudRes.account.avatar ||
+                const mergedAcc = picked.account;
+                const differs = !snapshotsEqual(mergedAcc.data, cloudRes.account.data) ||
+                    mergedAcc.avatar !== cloudRes.account.avatar ||
                     localPhoto !== cloudPhoto ||
-                    refreshedLocal.name !== cloudRes.account.name;
+                    mergedAcc.name !== cloudRes.account.name ||
+                    mergedAcc.passwordHash !== cloudRes.account.passwordHash;
+                const nextMap = readAccountsMap();
+                nextMap[key] = mergedAcc;
+                writeAccountsMap(nextMap);
                 if (differs || !refreshedLocal.cloudSynced) {
-                    const up = await pushCloudAccount(refreshedLocal);
+                    const up = await pushCloudAccount(mergedAcc);
                     if (up.ok) syncedCount++;
                 } else {
                     syncedCount++;
@@ -979,7 +1352,7 @@
         let url = 'https://firestore.googleapis.com/v1/projects/' +
             encodeURIComponent(projectId) +
             '/databases/(default)/documents/' +
-            CLOUD_COLLECTION + '?pageSize=100';
+            CLOUD_COLLECTION + '?pageSize=300';
         if (pageToken) {
             url += '&pageToken=' + encodeURIComponent(pageToken);
         }
@@ -993,6 +1366,8 @@
             name: acc.name || acc.id,
             avatar: acc.avatar || '😎',
             avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
+            hasPassword: accountHasPassword(acc),
+            passwordHint: sanitizePasswordHint(acc.passwordHint),
             isActive: !!isActive,
             isLocal: !!isLocal,
             isCloud: !!acc.cloudSynced,
@@ -1017,11 +1392,13 @@
         try {
             const collected = [];
             let pageToken = '';
-            for (let page = 0; page < 3; page++) {
-                const reqInit = { method: 'GET', cache: 'no-store' };
-                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
-                if (sig) reqInit.signal = sig;
-                const res = await fetch(getCloudCollectionUrl(pageToken), reqInit);
+            for (let page = 0; page < 10; page++) {
+                const res = await fetchWithRetry(getCloudCollectionUrl(pageToken), function () {
+                    const reqInit = { method: 'GET', cache: 'no-store' };
+                    const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                    if (sig) reqInit.signal = sig;
+                    return reqInit;
+                }, 1);
                 if (!res.ok) {
                     cloudState = 'offline';
                     return { ok: false, offline: true, accounts: cloudDirectoryCache.slice(), status: res.status };
@@ -1056,7 +1433,6 @@
         const localMap = readAccountsMap();
         const byId = Object.create(null);
 
-        // 1. Add all local accounts first
         const localKeys = Object.keys(localMap);
         for (let i = 0; i < localKeys.length; i++) {
             const k = localKeys[i];
@@ -1070,7 +1446,6 @@
             );
         }
 
-        // 2. Merge cloud accounts (deduplicate by id, keeping freshest stats & photo)
         const list = Array.isArray(cloudAccounts) ? cloudAccounts : cloudDirectoryCache;
         for (let i = 0; i < list.length; i++) {
             const c = list[i];
@@ -1085,14 +1460,20 @@
             } else if (k === activeKey) {
                 existing.isCloud = true;
                 existing.cloudSynced = true;
+                existing.hasPassword = existing.hasPassword || cSum.hasPassword;
+                if (!existing.passwordHint && cSum.passwordHint) existing.passwordHint = cSum.passwordHint;
                 if (!existing.avatarPhoto && cSum.avatarPhoto) existing.avatarPhoto = cSum.avatarPhoto;
             } else if (cSum.lastPlayedAt >= existing.lastPlayedAt) {
                 cSum.isLocal = true;
+                cSum.hasPassword = cSum.hasPassword || existing.hasPassword;
+                if (!cSum.passwordHint && existing.passwordHint) cSum.passwordHint = existing.passwordHint;
                 if (!cSum.avatarPhoto && existing.avatarPhoto) cSum.avatarPhoto = existing.avatarPhoto;
                 byId[k] = cSum;
             } else {
                 existing.isCloud = true;
                 existing.cloudSynced = true;
+                existing.hasPassword = existing.hasPassword || cSum.hasPassword;
+                if (!existing.passwordHint && cSum.passwordHint) existing.passwordHint = cSum.passwordHint;
             }
         }
 
@@ -1131,7 +1512,6 @@
         const dirRes = await listCloudAccounts({ force: !!opts.force });
         let cloudList = dirRes.accounts || [];
 
-        // If user typed a specific name not in the cached list yet, check direct doc lookup too
         if (q && q !== 'guest' && !cloudList.some(function (a) { return a.id === q; })) {
             const direct = await fetchCloudAccount(q);
             if (direct.ok && direct.found && direct.account) {
@@ -1152,6 +1532,13 @@
         };
     }
 
+    function getAccountPreviewByName(rawName) {
+        const key = toAccountKey(rawName);
+        if (!key) return null;
+        const list = mergeAndFilterAccounts(key, cloudDirectoryCache);
+        return list.find(function (a) { return a.id === key; }) || null;
+    }
+
     function getCachedCloudDirectory() {
         return cloudDirectoryCache.slice();
     }
@@ -1166,10 +1553,8 @@
         }
     }
 
-    // Save current snapshot cleanly on load (only updates timestamp if data actually changed!)
     saveActiveProgress();
 
-    // Flush active progress to local + cloud reliably on tab exit / hide
     if (typeof window !== 'undefined' && window.addEventListener) {
         window.addEventListener('pagehide', function () {
             saveActiveProgress({ keepalive: true });
@@ -1189,13 +1574,11 @@
             if (document.hidden) {
                 saveActiveProgress({ keepalive: true });
             } else {
-                // When returning to tab, refresh from cloud in case user played on another device
                 syncAllWithCloud();
             }
         });
     }
 
-    // Kick off non-blocking background cloud sync shortly after page loads
     if (typeof setTimeout === 'function' && isCloudSupported()) {
         setTimeout(function () {
             syncAllWithCloud();
@@ -1204,15 +1587,19 @@
 
     global.CubeAccounts = {
         AVATARS: AVATARS,
+        MIN_PASSWORD_LEN: MIN_PASSWORD_LEN,
         PROFILE_KEYS: PROFILE_KEYS,
         PROFILE_DEFAULTS: PROFILE_DEFAULTS,
+        getFirebaseProjectId: getFirebaseProjectId,
         getActiveAccount: getActiveAccount,
         getActiveAccountKey: getActiveAccountKey,
+        accountHasPassword: accountHasPassword,
         saveActiveProgress: saveActiveProgress,
         createAccount: createAccount,
         createAccountAsync: createAccountAsync,
         signInByName: signInByName,
         signInByNameAsync: signInByNameAsync,
+        updateActivePasswordAsync: updateActivePasswordAsync,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,
         updateActiveAvatar: updateActiveAvatar,
@@ -1224,10 +1611,12 @@
         listCloudAccounts: listCloudAccounts,
         searchAccountsAsync: searchAccountsAsync,
         mergeAndFilterAccounts: mergeAndFilterAccounts,
+        getAccountPreviewByName: getAccountPreviewByName,
         getCachedCloudDirectory: getCachedCloudDirectory,
         syncAllWithCloud: syncAllWithCloud,
         syncActiveNow: syncActiveNow,
         getCloudStatus: getCloudStatus,
+        sha256Hex: sha256Hex,
         onChange: onChange
     };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js"></script>
+    <script src="arcade-accounts.js?v=pass2"></script>
     <style>
         :root {
             --bg-deep: #020617;
@@ -654,7 +654,48 @@
             padding: 14px;
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 8px;
+        }
+        .vault-pw-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 170px;
+            display: flex;
+            align-items: center;
+        }
+        .vault-pw-wrap .vault-acct-input {
+            width: 100%;
+            padding-right: 42px;
+        }
+        .vault-pw-eye {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(30, 41, 59, 0.92);
+            color: #cbd5e1;
+            border: 1px solid #475569;
+            border-radius: 8px;
+            width: 30px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.88em;
+            padding: 0;
+        }
+        .vault-legacy-box {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.16) 0%, rgba(15, 23, 42, 0.96) 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 14px;
+            padding: 12px 14px;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .vault-legacy-box.open {
+            display: flex;
         }
         .vault-acct-row {
             display: flex;
@@ -893,15 +934,37 @@
             </div>
             <div id="vault-panel-signin" style="display:flex; flex-direction:column; gap:10px;">
                 <form class="vault-acct-box" onsubmit="submitVaultSignIn(event)">
-                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">🔍 Search or type any account name (finds accounts from ALL devices ☁️):</label>
+                    <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">🔍 Search your account across EVERY device (Cloud Database ☁️):</label>
                     <div class="vault-acct-row">
-                        <input id="vault-signin-input" name="vault_signin_username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search accounts from any device (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" oninput="handleVaultSearchInput(this.value)" required>
+                        <input id="vault-signin-input" name="username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search or type account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleVaultSearchInput(this.value)" required>
+                    </div>
+                    <label for="vault-signin-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Account Password:</label>
+                    <div class="vault-acct-row">
+                        <div class="vault-pw-wrap">
+                            <input id="vault-signin-password" name="current_password" type="password" class="vault-acct-input" maxlength="64" placeholder="Enter your password..." autocomplete="current-password" enterkeyhint="go">
+                            <button type="button" class="vault-pw-eye" onclick="toggleVaultPwVis('vault-signin-password', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                        </div>
                         <button id="vault-signin-submit" type="submit" class="vault-btn">🔑 Sign In</button>
                     </div>
+                    <div id="vault-signin-hint" style="font-size:0.8rem; color:#fde68a; display:none;"></div>
                     <div id="vault-signin-msg" class="vault-acct-msg" role="status" aria-live="polite"></div>
                 </form>
+                <form id="vault-legacy-pw-box" class="vault-legacy-box" onsubmit="submitVaultLegacyPw(event)">
+                    <div id="vault-legacy-pw-title" style="font-family:'DynaPuff',cursive; font-size:0.88rem; color:#fde68a;">🔒 Protect your existing account with a password!</div>
+                    <div class="vault-acct-row">
+                        <div class="vault-pw-wrap">
+                            <input id="vault-legacy-pw-input" name="new_password" type="password" class="vault-acct-input" minlength="4" maxlength="64" placeholder="Create password (4+ chars)..." autocomplete="new-password" enterkeyhint="next" required>
+                            <button type="button" class="vault-pw-eye" onclick="toggleVaultPwVis('vault-legacy-pw-input', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                        </div>
+                    </div>
+                    <div class="vault-acct-row">
+                        <input id="vault-legacy-pw-hint" name="password_hint" type="text" class="vault-acct-input" maxlength="40" placeholder="Optional hint..." autocomplete="off" enterkeyhint="done">
+                        <button id="vault-legacy-pw-submit" type="submit" class="vault-btn gold">🔒 Save &amp; Sign In</button>
+                        <button type="button" class="cmd-chip" onclick="cancelVaultLegacyPw()">Cancel</button>
+                    </div>
+                </form>
                 <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
-                    <div id="vault-list-heading" style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#94a3b8;">☁️ All Cloud &amp; Device Accounts:</div>
+                    <div id="vault-list-heading" style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#94a3b8;">☁️ Cloud Database Accounts:</div>
                     <button id="btn-vault-refresh-cloud" type="button" class="cmd-chip" onclick="refreshVaultCloudSearch(true)">🔄 Refresh Cloud</button>
                 </div>
                 <div id="vault-acct-list" class="vault-acct-list"></div>
@@ -911,8 +974,14 @@
             </div>
             <div id="vault-panel-create" style="display:none; flex-direction:column; gap:10px;">
                 <form class="vault-acct-box" onsubmit="submitVaultCreate(event)">
-                    <label for="vault-create-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Make a new cloud-synced account:</label>
-                    <input id="vault-create-input" name="vault_create_username" type="text" class="vault-acct-input" maxlength="20" placeholder="Choose a player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" required>
+                    <label for="vault-create-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">Make a new password-protected cloud account:</label>
+                    <input id="vault-create-input" name="username" type="text" class="vault-acct-input" maxlength="20" placeholder="Choose a player name..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" required>
+                    <label for="vault-create-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Create a Password (4+ characters):</label>
+                    <div class="vault-pw-wrap">
+                        <input id="vault-create-password" name="new_password" type="password" class="vault-acct-input" minlength="4" maxlength="64" placeholder="Create a secret password..." autocomplete="new-password" enterkeyhint="next" required>
+                        <button type="button" class="vault-pw-eye" onclick="toggleVaultPwVis('vault-create-password', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                    </div>
+                    <input id="vault-create-hint" name="password_hint" type="text" class="vault-acct-input" maxlength="40" placeholder="Optional password hint..." autocomplete="off" enterkeyhint="done">
                     <div style="font-family:'DynaPuff',cursive; font-size:0.86rem; color:#cbd5e1;">Pick your avatar or add a photo:</div>
                     <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
                         <div id="vault-create-preview" class="vault-photo-preview">😎</div>
@@ -1817,7 +1886,7 @@
                 const meta = document.createElement('div');
                 const nm = document.createElement('div');
                 nm.style.cssText = "font-family:'DynaPuff',cursive; font-size:0.95rem;";
-                nm.textContent = acc.isCloud ? (acc.isLocal ? `${acc.name} ☁️` : `${acc.name} ☁️ Cloud`) : acc.name;
+                nm.textContent = (acc.isCloud ? `${acc.name} ☁️` : acc.name) + (acc.hasPassword ? ' 🔒' : ' 🔓');
                 const sub = document.createElement('div');
                 sub.style.cssText = 'font-size:0.78rem; color:#94a3b8;';
                 sub.textContent = `💰 ${acc.coins} Coins • ⚔️ Cube Ninja ${acc.vaultBest}`;
@@ -1837,8 +1906,8 @@
                     const sw = document.createElement('button');
                     sw.type = 'button';
                     sw.className = 'cmd-chip';
-                    sw.textContent = '🔑 Sign In';
-                    sw.addEventListener('click', () => signInVaultSavedAccount(acc.name));
+                    sw.textContent = acc.hasPassword ? '🔑 Unlock' : '🔒 Set Password';
+                    sw.addEventListener('click', () => selectVaultAccountForSignIn(acc.name, acc));
                     right.appendChild(sw);
                 }
                 card.appendChild(left);
@@ -1901,13 +1970,105 @@
         }
 
         let vaultAuthBusy = false;
+        let vaultPendingLegacyName = '';
+
+        function toggleVaultPwVis(inputId, btn) {
+            const inp = document.getElementById(inputId);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            if (btn) {
+                btn.textContent = show ? '🙈' : '👁️';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+            }
+        }
+
+        function openVaultLegacyPw(name) {
+            vaultPendingLegacyName = String(name || '').trim();
+            const box = document.getElementById('vault-legacy-pw-box');
+            const ttl = document.getElementById('vault-legacy-pw-title');
+            const inp = document.getElementById('vault-legacy-pw-input');
+            const hnt = document.getElementById('vault-legacy-pw-hint');
+            if (ttl) ttl.textContent = `🔒 Protect "${vaultPendingLegacyName}" with a password!`;
+            if (inp) inp.value = '';
+            if (hnt) hnt.value = '';
+            if (box) box.classList.add('open');
+            if (inp) inp.focus();
+        }
+
+        function cancelVaultLegacyPw() {
+            vaultPendingLegacyName = '';
+            const box = document.getElementById('vault-legacy-pw-box');
+            if (box) box.classList.remove('open');
+        }
+
+        async function submitVaultLegacyPw(e) {
+            if (e && e.preventDefault) e.preventDefault();
+            if (typeof CubeAccounts === 'undefined' || vaultAuthBusy || !vaultPendingLegacyName) return;
+            const pwInp = document.getElementById('vault-legacy-pw-input');
+            const hntInp = document.getElementById('vault-legacy-pw-hint');
+            const btn = document.getElementById('vault-legacy-pw-submit');
+            vaultAuthBusy = true;
+            if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
+            try {
+                const res = await CubeAccounts.signInByNameAsync(vaultPendingLegacyName, '', {
+                    setNewPassword: pwInp ? pwInp.value : '',
+                    passwordHint: hntInp ? hntInp.value : ''
+                });
+                if (!res.ok) {
+                    setVaultAcctMsg('vault-signin-msg', res.error, 'error');
+                    return;
+                }
+                cancelVaultLegacyPw();
+                const nameInp = document.getElementById('vault-signin-input');
+                const passInp = document.getElementById('vault-signin-password');
+                if (nameInp) nameInp.value = '';
+                if (passInp) passInp.value = '';
+                vaultSearchQuery = '';
+                refreshVaultForActiveAccount();
+                showVaultToast(`🔒 Password saved & signed in as ${res.account.avatar} ${res.account.name}!`);
+                closeVaultAccountModal();
+            } finally {
+                vaultAuthBusy = false;
+                if (btn) { btn.disabled = false; btn.textContent = '🔒 Save & Sign In'; }
+            }
+        }
+
+        function selectVaultAccountForSignIn(name, accPreview) {
+            const inp = document.getElementById('vault-signin-input');
+            const pw = document.getElementById('vault-signin-password');
+            const hnt = document.getElementById('vault-signin-hint');
+            if (inp) inp.value = name;
+            vaultSearchQuery = String(name || '').trim();
+            const preview = accPreview || (typeof CubeAccounts !== 'undefined' && CubeAccounts.getAccountPreviewByName ? CubeAccounts.getAccountPreviewByName(name) : null);
+            if (preview && !preview.hasPassword) {
+                if (hnt) hnt.style.display = 'none';
+                setVaultAcctMsg('vault-signin-msg', `"${preview.name}" needs a password first — set one below!`, '');
+                openVaultLegacyPw(preview.name);
+                return;
+            }
+            cancelVaultLegacyPw();
+            if (hnt) {
+                if (preview && preview.passwordHint) {
+                    hnt.textContent = `💡 Hint for ${preview.name}: ${preview.passwordHint}`;
+                    hnt.style.display = 'block';
+                } else {
+                    hnt.style.display = 'none';
+                }
+            }
+            setVaultAcctMsg('vault-signin-msg', `🔒 Enter the password for "${name}" and click Sign In!`, '');
+            if (pw) { pw.value = ''; pw.focus(); }
+        }
 
         async function submitVaultSignIn(e) {
             if (e && e.preventDefault) e.preventDefault();
             if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
             const inp = document.getElementById('vault-signin-input');
+            const pwInp = document.getElementById('vault-signin-password');
+            const hntEl = document.getElementById('vault-signin-hint');
             const submitBtn = document.getElementById('vault-signin-submit');
             const typed = inp ? inp.value : '';
+            const typedPw = pwInp ? pwInp.value : '';
             if (!String(typed || '').trim()) {
                 playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
                 setVaultAcctMsg('vault-signin-msg', 'Please type your account name to sign in!', 'error');
@@ -1918,19 +2079,33 @@
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.setAttribute('aria-busy', 'true');
-                submitBtn.textContent = '⏳ Signing In...';
+                submitBtn.textContent = '⏳ Checking...';
             }
-            setVaultAcctMsg('vault-signin-msg', '☁️ Checking cloud & device accounts...', '');
+            setVaultAcctMsg('vault-signin-msg', '☁️ Checking cloud database & password...', '');
             try {
                 const res = (typeof CubeAccounts.signInByNameAsync === 'function')
-                    ? await CubeAccounts.signInByNameAsync(typed)
-                    : CubeAccounts.signInByName(typed);
+                    ? await CubeAccounts.signInByNameAsync(typed, typedPw)
+                    : CubeAccounts.signInByName(typed, typedPw);
                 if (!res.ok) {
                     playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
+                    if (res.needsPasswordSetup) {
+                        setVaultAcctMsg('vault-signin-msg', res.error, '');
+                        openVaultLegacyPw(res.accountName || typed);
+                        return;
+                    }
+                    cancelVaultLegacyPw();
+                    if (hntEl) {
+                        if (res.passwordHint) { hntEl.textContent = `💡 Hint: ${res.passwordHint}`; hntEl.style.display = 'block'; }
+                        else { hntEl.style.display = 'none'; }
+                    }
                     setVaultAcctMsg('vault-signin-msg', res.error, 'error', res.notFound ? { mode: 'create', name: res.typedName } : null);
+                    if ((res.needsPassword || res.wrongPassword) && pwInp) pwInp.focus();
                     return;
                 }
+                cancelVaultLegacyPw();
+                if (hntEl) hntEl.style.display = 'none';
                 if (inp) inp.value = '';
+                if (pwInp) pwInp.value = '';
                 vaultSearchQuery = '';
                 refreshVaultForActiveAccount();
                 playSpaceTone(440, 880, 0.2, 'sine', 0.16);
@@ -1952,13 +2127,23 @@
             if (e && e.preventDefault) e.preventDefault();
             if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
             const inp = document.getElementById('vault-create-input');
+            const pwInp = document.getElementById('vault-create-password');
+            const hintInp = document.getElementById('vault-create-hint');
             const submitBtn = document.getElementById('vault-create-submit');
             const chk = document.getElementById('vault-import-guest');
             const typed = inp ? inp.value : '';
+            const typedPw = pwInp ? pwInp.value : '';
+            const typedHint = hintInp ? hintInp.value : '';
             if (!String(typed || '').trim()) {
                 playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
                 setVaultAcctMsg('vault-create-msg', 'Please type a name for your new account!', 'error');
                 if (inp) inp.focus();
+                return;
+            }
+            if (!typedPw || typedPw.length < 4) {
+                playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
+                setVaultAcctMsg('vault-create-msg', 'Please create a password with at least 4 characters!', 'error');
+                if (pwInp) pwInp.focus();
                 return;
             }
             vaultAuthBusy = true;
@@ -1967,9 +2152,14 @@
                 submitBtn.setAttribute('aria-busy', 'true');
                 submitBtn.textContent = '⏳ Creating...';
             }
-            setVaultAcctMsg('vault-create-msg', '☁️ Saving your new account to the cloud...', '');
+            setVaultAcctMsg('vault-create-msg', '☁️ Saving your password-protected account to the cloud...', '');
             try {
-                const createOpts = { importGuest: !!(chk && chk.checked), avatarPhoto: vaultCreatePhoto };
+                const createOpts = {
+                    password: typedPw,
+                    passwordHint: typedHint,
+                    importGuest: !!(chk && chk.checked),
+                    avatarPhoto: vaultCreatePhoto
+                };
                 const res = (typeof CubeAccounts.createAccountAsync === 'function')
                     ? await CubeAccounts.createAccountAsync(typed, vaultSelectedAvatar, createOpts)
                     : CubeAccounts.createAccount(typed, vaultSelectedAvatar, createOpts);
@@ -1980,12 +2170,14 @@
                     return;
                 }
                 if (inp) inp.value = '';
+                if (pwInp) pwInp.value = '';
+                if (hintInp) hintInp.value = '';
                 if (chk) chk.checked = false;
                 vaultCreatePhoto = '';
                 refreshVaultForActiveAccount();
                 playSpaceTone(520, 1040, 0.24, 'sine', 0.18);
-                const cloudNote = res.cloudSynced ? ' ☁️ Synced to cloud!' : '';
-                showVaultToast(`✨ Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`);
+                const cloudNote = res.cloudSynced ? ' ☁️ Saved to cloud database!' : '';
+                showVaultToast(`🔒 Account created! Signed in as ${res.account.avatar} ${res.account.name}!${cloudNote}`);
                 closeVaultAccountModal();
             } finally {
                 vaultAuthBusy = false;
@@ -1998,28 +2190,7 @@
         }
 
         async function signInVaultSavedAccount(name) {
-            if (typeof CubeAccounts === 'undefined' || vaultAuthBusy) return;
-            vaultAuthBusy = true;
-            setVaultAcctMsg('vault-signin-msg', `☁️ Syncing "${name}"...`, '');
-            try {
-                const res = (typeof CubeAccounts.signInByNameAsync === 'function')
-                    ? await CubeAccounts.signInByNameAsync(name)
-                    : CubeAccounts.signInByName(name);
-                if (!res.ok) {
-                    setVaultAcctMsg('vault-signin-msg', res.error, 'error');
-                    return;
-                }
-                const inp = document.getElementById('vault-signin-input');
-                if (inp) inp.value = '';
-                vaultSearchQuery = '';
-                refreshVaultForActiveAccount();
-                playSpaceTone(440, 880, 0.2, 'sine', 0.16);
-                const suffix = res.source === 'cloud' ? ' (☁️ Cloud updated!)' : '';
-                showVaultToast(`Switched to ${res.account.avatar} ${res.account.name}${suffix}!`);
-                closeVaultAccountModal();
-            } finally {
-                vaultAuthBusy = false;
-            }
+            selectVaultAccountForSignIn(name);
         }
 
         function signOutVaultAccount() {
