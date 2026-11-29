@@ -5807,7 +5807,7 @@
                     <div class="game-score-display">
                         <span>ROWS: <span id="hopper-score">0</span></span>
                         <span>COINS: <span id="hopper-coins">0</span></span>
-                        <span>LIVES: <span id="hopper-lives">❤️❤️❤️</span></span>
+                        <span>LIVES: <span id="hopper-lives">❤️❤️❤️❤️❤️</span></span>
                         <span class="record-pill">🏆 BEST: <span id="hopper-best">0</span></span>
                     </div>
                 </div>
@@ -6088,7 +6088,7 @@
                             <div class="ct-composer-top">
                                 <span id="ct-composer-avatar" class="ct-comment-avatar" aria-hidden="true">👤</span>
                                 <span id="ct-composer-signed-label" style="font-family: 'DynaPuff', cursive; font-size: 0.88em; color: #7dd3fc; display: none;"></span>
-                                <input id="ct-guest-name" type="text" class="ct-guest-name-input" maxlength="20" placeholder="Your name (or Sign In)..." autocomplete="nickname" autocorrect="off" spellcheck="false">
+                                <input id="ct-guest-name" type="text" class="ct-guest-name-input" maxlength="20" placeholder="Your name (or Sign In)..." autocomplete="off" autocorrect="off" spellcheck="false">
                                 <button type="button" class="ct-chip-btn" onclick="stampCinemaCommentTime()" title="Insert current video time as a clickable jump link">⏱️ Stamp <span id="ct-stamp-preview">0:00</span></button>
                             </div>
                             <textarea id="ct-comment-input" class="ct-comment-textarea" maxlength="300" placeholder="Write a comment... Tip: tap ⏱️ Stamp or type 0:15 to make a clickable video jump link!" required></textarea>
@@ -17065,7 +17065,8 @@
         let hopperLastTime = 0;
         let hopperScore = 0;
         let hopperRunCoins = 0;
-        let hopperLives = 3;
+        const HOPPER_MAX_LIVES = 5;
+        let hopperLives = HOPPER_MAX_LIVES;
         let hopperShield = false;
         let hopperInvuln = 0;
         let hopperBest = parseInt(localStorage.getItem('cube_hopper_best') || '0', 10);
@@ -17230,14 +17231,14 @@
 
         function ensureHopperLane(rowIdx) {
             if (hopperLanes.has(rowIdx)) return hopperLanes.get(rowIdx);
-            // Crossy Road Rubik's Cube World: Safe Voxel Grass, Busy Roads, Barely-Any-Car Lightning Police Roads, Rivers, & Train Tracks (with lights on EVERY row!)
+            // Easy & Fair Crossy Road Rubik's Cube World: Frequent Safe Grass, Calm Wide-Gap Roads, Super-Rare Lightning Police Roads, Wide Hover-Log Rivers, & Train Tracks (with lights on EVERY row!)
             let kind = 'road';
-            if (rowIdx <= 1 || rowIdx % 8 === 0 || rowIdx === 5) kind = 'safe';
-            else if (rowIdx >= 6 && (rowIdx % 9 === 6 || rowIdx % 18 === 7)) kind = 'train';
-            else if (rowIdx >= 9 && (rowIdx % 8 === 3 || (rowIdx >= 17 && rowIdx % 8 === 4))) kind = 'river';
+            if (rowIdx <= 2 || rowIdx % 5 === 0) kind = 'safe';
+            else if (rowIdx >= 7 && (rowIdx % 11 === 7 || rowIdx % 22 === 8)) kind = 'train';
+            else if (rowIdx >= 11 && (rowIdx % 10 === 1 || (rowIdx >= 22 && rowIdx % 10 === 2))) kind = 'river';
 
-            // Super-rare Police Pursuit roads: 1 every 24 rows (14, 38, 62, 86...) — never collides with safe/train/river!
-            const isPoliceLane = (kind === 'road' && rowIdx >= 12 && (rowIdx % 24 === 14));
+            // Super-rare Police Pursuit roads: 1 every 25 rows (14, 39, 64, 89...) — never collides with safe or river!
+            const isPoliceLane = (kind === 'road' && rowIdx >= 14 && (rowIdx % 25 === 14));
             const dir = (rowIdx % 2 === 0) ? 1 : -1;
 
             const lane = {
@@ -17248,67 +17249,81 @@
                 cars: [],
                 logs: [],
                 trees: [],
+                flowers: [],
                 coinCol: -1,
-                powerup: null, // { col, type: 'shield' | 'spring' }
+                powerup: null, // { col, type: 'shield' | 'spring' | 'heart' }
                 speed: 0,
                 // Express Train state (permanent crossing light posts on EVERY train track row!)
-                trainTimer: 95 + Math.floor(Math.random() * 110),
+                trainTimer: 150 + Math.floor(Math.random() * 140),
                 trainWarn: 0,
-                trainX: dir > 0 ? -420 : 720,
+                trainX: dir > 0 ? -360 : 700,
                 trainDir: dir,
                 trainActive: false,
                 // Ultra-Fast Lightning Police Car state (super-rare barely-any-car Police Pursuit roads!)
-                policeTimer: isPoliceLane ? (210 + Math.floor(Math.random() * 160)) : 0,
+                policeTimer: isPoliceLane ? (240 + Math.floor(Math.random() * 160)) : 0,
                 policeWarn: 0,
                 policeX: dir > 0 ? -140 : 760,
                 policeDir: dir,
                 policeActive: false
             };
 
-            if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.50 : 0.34)) {
+            if (rowIdx > 0 && Math.random() < (kind === 'safe' ? 0.55 : 0.38)) {
                 lane.coinCol = Math.floor(Math.random() * HOP_COLS);
             }
+            if (kind === 'safe') {
+                // Cheerful tiny Crossy-Road wildflowers on grass
+                const flowerColors = ['#fde047', '#f472b6', '#ffffff', '#38bdf8'];
+                for (let f = 0; f < 3; f++) {
+                    lane.flowers.push({
+                        x: 24 + Math.random() * 592,
+                        dy: -10 + Math.random() * 20,
+                        color: flowerColors[(rowIdx + f) % flowerColors.length]
+                    });
+                }
+            }
             if (kind === 'safe' && rowIdx > 2) {
-                // Chunky Crossy-Road Rubik's voxel trees on outer edges & occasional side rock (middle cols 2..6 always wide open!)
-                if (Math.random() < 0.72) lane.trees.push(0);
-                if (Math.random() < 0.72) lane.trees.push(HOP_COLS - 1);
-                if (Math.random() < 0.38 && lane.coinCol !== 1) lane.trees.push(1);
-                if (Math.random() < 0.38 && lane.coinCol !== HOP_COLS - 2) lane.trees.push(HOP_COLS - 2);
+                // Chunky Crossy-Road Rubik's voxel trees on outer edges only (middle cols 2..6 ALWAYS wide open!)
+                if (Math.random() < 0.62) lane.trees.push(0);
+                if (Math.random() < 0.62) lane.trees.push(HOP_COLS - 1);
+                if (Math.random() < 0.25 && lane.coinCol !== 1) lane.trees.push(1);
+                if (Math.random() < 0.25 && lane.coinCol !== HOP_COLS - 2) lane.trees.push(HOP_COLS - 2);
                 const roll = Math.random();
-                if (roll < 0.36) {
-                    const pCol = 2 + Math.floor(Math.random() * 5);
-                    if (pCol !== lane.coinCol) lane.powerup = { col: pCol, type: 'spring' };
-                } else if (roll < 0.56) {
-                    const pCol = 2 + Math.floor(Math.random() * 5);
-                    if (pCol !== lane.coinCol) lane.powerup = { col: pCol, type: 'shield' };
+                const pCol = 2 + Math.floor(Math.random() * 5);
+                if (pCol !== lane.coinCol) {
+                    if (roll < 0.34) {
+                        lane.powerup = { col: pCol, type: 'spring' };
+                    } else if (roll < 0.70) {
+                        lane.powerup = { col: pCol, type: 'shield' };
+                    } else if (roll < 0.88) {
+                        lane.powerup = { col: pCol, type: 'heart' };
+                    }
                 }
             } else if (kind === 'road') {
                 const palette = ['#ff007f', '#38bdf8', '#f59e0b', '#a855f7', '#ef4444', '#22c55e'];
                 if (isPoliceLane) {
                     // Barely any cars (0 or 1 lone slow car) — that eerie empty road warns a lightning-fast Police Car is coming!
-                    const loneCar = (Math.floor(rowIdx / 24) % 2 === 0);
+                    const loneCar = (Math.floor(rowIdx / 25) % 2 === 0);
                     if (loneCar) {
-                        lane.cars.push({ x: 180 + Math.random() * 240, w: 56, color: palette[rowIdx % palette.length], style: 'car' });
+                        lane.cars.push({ x: 180 + Math.random() * 240, w: 54, color: palette[rowIdx % palette.length], style: 'car' });
                     }
-                    lane.speed = 0.72 * dir;
+                    lane.speed = 0.56 * dir;
                 } else {
-                    const style = Math.random() < 0.34 ? 'truck' : 'car';
-                    const carW = style === 'truck' ? 94 : 64;
-                    const baseSpd = style === 'truck' ? 0.95 : 1.25;
-                    const spd = Math.min(2.65, baseSpd + Math.floor(rowIdx / 12) * 0.16) * dir;
+                    const style = Math.random() < 0.28 ? 'truck' : 'car';
+                    const carW = style === 'truck' ? 84 : 56;
+                    const baseSpd = style === 'truck' ? 0.62 : 0.78;
+                    const spd = Math.min(1.65, baseSpd + Math.floor(rowIdx / 18) * 0.10) * dir;
                     const carCount = 2;
-                    const spacing = 340;
+                    const spacing = 370;
                     const offset = Math.random() * spacing;
                     const color = palette[rowIdx % palette.length];
                     for (let c = 0; c < carCount; c++) {
-                        lane.cars.push({ x: (offset + c * spacing) % 720 - 40, w: carW, color, style });
+                        lane.cars.push({ x: (offset + c * spacing) % 740 - 40, w: carW, color, style });
                     }
                     lane.speed = spd;
                 }
             } else if (kind === 'river') {
-                const dir = (rowIdx % 2 === 0) ? 1 : -1;
-                const spd = Math.min(1.85, 0.92 + Math.floor(rowIdx / 18) * 0.12) * dir;
-                const logW = 138; // Super generous wide glowing hover-rafts!
+                const spd = Math.min(1.15, 0.58 + Math.floor(rowIdx / 24) * 0.08) * dir;
+                const logW = 166; // HUGE wide glowing hover-rafts (~78% water coverage!)
                 const logCount = 3;
                 const spacing = 245;
                 const offset = Math.random() * spacing;
@@ -17320,6 +17335,17 @@
             }
             hopperLanes.set(rowIdx, lane);
             return lane;
+        }
+
+        function findOpenHopperCol(lane, preferredCol) {
+            const trees = (lane && lane.trees) ? lane.trees : [];
+            const clamped = Math.max(1, Math.min(HOP_COLS - 2, preferredCol));
+            if (!trees.includes(clamped)) return clamped;
+            for (let dist = 1; dist < HOP_COLS; dist++) {
+                if (clamped + dist < HOP_COLS && !trees.includes(clamped + dist)) return clamped + dist;
+                if (clamped - dist >= 0 && !trees.includes(clamped - dist)) return clamped - dist;
+            }
+            return 4;
         }
 
         function spawnHopperSparks(x, y, color, count = 8) {
@@ -17346,7 +17372,7 @@
             if (hopperInvuln > 0) return;
             if (hopperShield) {
                 hopperShield = false;
-                hopperInvuln = 65;
+                hopperInvuln = 95;
                 const curLane = ensureHopperLane(hopperPlayer.row);
                 if (curLane && curLane.kind === 'river' && curLane.logs.length > 0) {
                     let bestLog = curLane.logs[0];
@@ -17360,7 +17386,7 @@
                     hopperPlayer.visualX = hopperPlayer.x;
                     hopperPlayer.col = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
                 }
-                hopperPopups.push({ x: hopperPlayer.x, y: 200, text: '🛡️ SHIELD SAVED YOU!', color: '#38bdf8', life: 48 });
+                hopperPopups.push({ x: hopperPlayer.x, y: 200, text: '🛡️ SHIELD SAVED YOU!', color: '#38bdf8', life: 52 });
                 playSfx('turbo');
                 updateHopperHud();
                 return;
@@ -17373,16 +17399,28 @@
                 drawHopperScene(`💥 ${reason}`, `Reached Row ${hopperScore} (${hopperRunCoins} 💰 earned) • Tap or START to hop again!`);
                 return;
             }
-            // Safely pop player back to nearest safe row below & grant brief invulnerability!
+            // Pop player cleanly back to the nearest guaranteed SAFE grass row (tree-free column!) with generous invulnerability!
             let safeRow = Math.max(0, hopperPlayer.row - 1);
-            while (safeRow > 0 && ensureHopperLane(safeRow).kind === 'river') safeRow--;
+            let foundGrass = -1;
+            for (let r = safeRow; r >= Math.max(0, hopperPlayer.row - 5); r--) {
+                if (ensureHopperLane(r).kind === 'safe') { foundGrass = r; break; }
+            }
+            if (foundGrass >= 0) {
+                safeRow = foundGrass;
+            } else {
+                while (safeRow > 0 && (ensureHopperLane(safeRow).kind === 'river' || ensureHopperLane(safeRow).kind === 'train')) safeRow--;
+            }
+            const safeLane = ensureHopperLane(safeRow);
+            const openCol = findOpenHopperCol(safeLane, Math.round(hopperPlayer.x / HOP_COL_W - 0.5));
             hopperPlayer.row = safeRow;
             hopperPlayer.visualRow = safeRow;
-            hopperPlayer.col = Math.max(1, Math.min(HOP_COLS - 2, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
-            hopperPlayer.x = (hopperPlayer.col + 0.5) * HOP_COL_W;
+            hopperPlayer.col = openCol;
+            hopperPlayer.x = (openCol + 0.5) * HOP_COL_W;
             hopperPlayer.visualX = hopperPlayer.x;
-            hopperInvuln = 75;
-            hopperPopups.push({ x: hopperPlayer.x, y: 210, text: `💔 ${reason} (-1 ❤️)`, color: '#fb7185', life: 52 });
+            hopperInvuln = 115;
+            hopperIdleSec = 0;
+            hopperBossWarned = false;
+            hopperPopups.push({ x: hopperPlayer.x, y: 210, text: `💔 ${reason} (-1 ❤️)`, color: '#fb7185', life: 54 });
         }
 
         function hopCubie(dCol, dRow) {
@@ -17418,19 +17456,30 @@
             const sy = baseScreenY - (nextRow - hopperCamRow) * HOP_ROW_H;
             spawnHopperSparks(hopperPlayer.x, sy, '#4ade80', 6);
 
-            // Check Spring Pad (+3 rows super boing!) or Shield pickup!
+            // Check Spring Pad (+3 rows safe boing!), Shield pickup, or Extra Heart pickup!
             if (destLane.powerup && destLane.powerup.col === nextCol) {
                 const pType = destLane.powerup.type;
                 destLane.powerup = null;
                 if (pType === 'spring') {
-                    // Launch +3 rows forward to a guaranteed dry landing!
+                    // Launch +3 rows forward to a guaranteed dry, clear, tree-free landing!
                     let jumpTarget = nextRow + 3;
-                    while (ensureHopperLane(jumpTarget).kind === 'river') jumpTarget++;
+                    for (let tries = 0; tries < 6; tries++) {
+                        const cand = ensureHopperLane(jumpTarget);
+                        const danger = (cand.kind === 'river') ||
+                            (cand.kind === 'train' && (cand.trainActive || cand.trainWarn > 0)) ||
+                            (cand.policeLane && (cand.policeActive || cand.policeWarn > 0));
+                        if (!danger) break;
+                        jumpTarget++;
+                    }
+                    const landLane = ensureHopperLane(jumpTarget);
+                    const safeCol = findOpenHopperCol(landLane, nextCol);
                     hopperPlayer.row = jumpTarget;
+                    hopperPlayer.col = safeCol;
+                    hopperPlayer.x = (safeCol + 0.5) * HOP_COL_W;
                     hopperPlayer.hopAnim = 16;
                     hopperPlayer.hopHeight = 36;
-                    hopperInvuln = Math.max(hopperInvuln, 35);
-                    hopperPopups.push({ x: hopperPlayer.x, y: 180, text: '⚡ SUPER SPRING +3 ROWS!', color: '#fde047', life: 52 });
+                    hopperInvuln = Math.max(hopperInvuln, 65);
+                    hopperPopups.push({ x: hopperPlayer.x, y: 180, text: `⚡ SUPER SPRING +${jumpTarget - nextRow} ROWS!`, color: '#fde047', life: 54 });
                     spawnHopperSparks(hopperPlayer.x, sy, '#fde047', 14);
                     playSfx('turbo');
                 } else if (pType === 'shield') {
@@ -17438,17 +17487,34 @@
                     hopperPopups.push({ x: hopperPlayer.x, y: 185, text: '🛡️ ENERGY SHIELD ON!', color: '#38bdf8', life: 48 });
                     spawnHopperSparks(hopperPlayer.x, sy, '#38bdf8', 12);
                     playSfx('upgrade');
+                } else if (pType === 'heart') {
+                    if (hopperLives < HOPPER_MAX_LIVES) {
+                        hopperLives++;
+                        hopperPopups.push({ x: hopperPlayer.x, y: 185, text: '❤️ +1 EXTRA HEART!', color: '#fb7185', life: 50 });
+                    } else {
+                        hopperRunCoins += 5;
+                        addArcadeCoins(5, 'Full Hearts Bonus!');
+                        hopperPopups.push({ x: hopperPlayer.x, y: 185, text: '❤️ FULL HEARTS! +5 💰!', color: '#fde047', life: 50 });
+                    }
+                    spawnHopperSparks(hopperPlayer.x, sy, '#fb7185', 12);
+                    playSfx('upgrade');
                 }
             }
 
             const finalRow = hopperPlayer.row;
             if (finalRow > hopperScore) {
+                const prevFives = Math.floor(hopperScore / 5);
                 const prevTens = Math.floor(hopperScore / 10);
                 hopperScore = finalRow;
                 if (Math.floor(hopperScore / 10) > prevTens) {
                     hopperRunCoins += 10;
                     addArcadeCoins(10, `Hopper ${hopperScore} Rows!`);
                     hopperPopups.push({ x: 320, y: 110, text: `🐸 ${Math.floor(hopperScore / 10) * 10} ROWS! +10 💰!`, color: '#fde047', life: 56 });
+                    playSfx('coins');
+                } else if (Math.floor(hopperScore / 5) > prevFives) {
+                    hopperRunCoins += 5;
+                    addArcadeCoins(5, `Hopper ${hopperScore} Rows!`);
+                    hopperPopups.push({ x: 320, y: 120, text: `🌟 ${Math.floor(hopperScore / 5) * 5} ROWS! +5 💰!`, color: '#4ade80', life: 46 });
                     playSfx('coins');
                 }
                 if (hopperScore > hopperBest) {
@@ -17459,7 +17525,7 @@
             }
 
             const finalLane = ensureHopperLane(finalRow);
-            if (finalLane.coinCol === nextCol) {
+            if (finalLane.coinCol === hopperPlayer.col) {
                 finalLane.coinCol = -1;
                 hopperRunCoins += 2;
                 addArcadeCoins(2, 'Hopper Coin!');
@@ -17490,10 +17556,18 @@
                     hopperCtx.fillStyle = (r % 2 === 0) ? '#15803d' : '#16a34a';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
                     // 3D voxel grass top highlight & darker bottom bevel lip
-                    hopperCtx.fillStyle = 'rgba(187, 247, 208, 0.20)';
+                    hopperCtx.fillStyle = 'rgba(187, 247, 208, 0.22)';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, 4);
                     hopperCtx.fillStyle = '#064e3b';
                     hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 4, w, 4);
+                    // Cheerful Crossy-Road wildflowers on safe grass
+                    if (lane.flowers && lane.flowers.length > 0) {
+                        for (let fi = 0; fi < lane.flowers.length; fi++) {
+                            const fl = lane.flowers[fi];
+                            hopperCtx.fillStyle = fl.color;
+                            hopperCtx.fillRect(fl.x - 2, sy + fl.dy - 2, 4, 4);
+                        }
+                    }
                 } else if (lane.kind === 'river') {
                     hopperCtx.fillStyle = '#0284c7';
                     hopperCtx.fillRect(0, sy - HOP_ROW_H / 2, w, HOP_ROW_H);
@@ -17591,14 +17665,14 @@
                     // 3D Rubik's Express Bullet Train
                     if (lane.trainActive) {
                         hopperCtx.fillStyle = '#881337'; // 3D front bevel
-                        hopperCtx.fillRect(lane.trainX, sy - 12, 360, 30);
+                        hopperCtx.fillRect(lane.trainX, sy - 12, 310, 30);
                         hopperCtx.fillStyle = '#e11d48';
-                        hopperCtx.fillRect(lane.trainX, sy - 17, 360, 27);
+                        hopperCtx.fillRect(lane.trainX, sy - 17, 310, 27);
                         hopperCtx.strokeStyle = '#fde047';
                         hopperCtx.lineWidth = 2.5;
-                        hopperCtx.strokeRect(lane.trainX, sy - 17, 360, 27);
+                        hopperCtx.strokeRect(lane.trainX, sy - 17, 310, 27);
                         // Colorful Rubik's sticker stripe cars along the train
-                        for (let win = 16; win < 336; win += 36) {
+                        for (let win = 16; win < 292; win += 36) {
                             hopperCtx.fillStyle = HOPPER_RUBIK_PALETTE[(win / 36) % HOPPER_RUBIK_PALETTE.length];
                             hopperCtx.fillRect(lane.trainX + win, sy - 11, 22, 15);
                             hopperCtx.strokeStyle = '#020617';
@@ -17614,6 +17688,13 @@
                     hopperCtx.fillRect(0, sy + HOP_ROW_H / 2 - 3, w, 3);
                     hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.30)' : 'rgba(253, 224, 71, 0.28)';
                     for (let dx = 12; dx < w; dx += 48) hopperCtx.fillRect(dx, sy - 1, 22, 2);
+                    // Subtle traffic-direction chevron hints on road edges so players instantly read car direction!
+                    hopperCtx.fillStyle = lane.policeLane ? 'rgba(56, 189, 248, 0.42)' : 'rgba(253, 224, 71, 0.30)';
+                    hopperCtx.font = 'bold 12px sans-serif';
+                    hopperCtx.textAlign = 'center';
+                    const arrowGlyph = lane.speed >= 0 ? '▸' : '◂';
+                    hopperCtx.fillText(arrowGlyph, 14, sy + 4);
+                    hopperCtx.fillText(arrowGlyph, w - 14, sy + 4);
 
                     // Police Pursuit Warning Flash (right before Lightning Interceptor blasts across the barely-any-car road!)
                     if (lane.policeLane && (lane.policeWarn > 0 || lane.policeActive)) {
@@ -17657,7 +17738,7 @@
                     }
                 }
 
-                // 3. Power-ups (Spring Pad & Shield)
+                // 3. Power-ups (Spring Pad, Shield, & Extra Heart!)
                 if (lane.powerup) {
                     const ux = (lane.powerup.col + 0.5) * HOP_COL_W;
                     const pulse = Math.sin(hopperFrame * 0.16) * 2.5;
@@ -17672,6 +17753,19 @@
                         hopperCtx.textAlign = 'center';
                         hopperCtx.textBaseline = 'middle';
                         hopperCtx.fillText('⚡', ux, sy + 1);
+                    } else if (lane.powerup.type === 'heart') {
+                        hopperCtx.fillStyle = 'rgba(251, 113, 133, 0.30)';
+                        hopperCtx.strokeStyle = '#fb7185';
+                        hopperCtx.lineWidth = 2.5;
+                        hopperCtx.beginPath();
+                        hopperCtx.arc(ux, sy, 14 + pulse * 0.5, 0, Math.PI * 2);
+                        hopperCtx.fill();
+                        hopperCtx.stroke();
+                        hopperCtx.fillStyle = '#ffffff';
+                        hopperCtx.font = 'bold 16px sans-serif';
+                        hopperCtx.textAlign = 'center';
+                        hopperCtx.textBaseline = 'middle';
+                        hopperCtx.fillText('❤️', ux, sy + 1);
                     } else {
                         hopperCtx.fillStyle = 'rgba(56, 189, 248, 0.28)';
                         hopperCtx.strokeStyle = '#38bdf8';
@@ -17850,11 +17944,15 @@
             }
             hopperCtx.restore();
 
-            // Popups
+            // Crisp Dark-Outlined Popups (100% readable against bright grass, water & neon!)
             hopperCtx.textAlign = 'center';
+            hopperCtx.lineJoin = 'round';
             for (let i = 0; i < hopperPopups.length; i++) {
                 const p = hopperPopups[i];
                 hopperCtx.font = 'bold 17px "DynaPuff", cursive';
+                hopperCtx.strokeStyle = '#020617';
+                hopperCtx.lineWidth = 4;
+                hopperCtx.strokeText(p.text, p.x, p.y);
                 hopperCtx.fillStyle = p.color;
                 hopperCtx.fillText(p.text, p.x, p.y);
             }
@@ -17887,7 +17985,7 @@
 
         function renderHopperIdle() {
             hopperLanes.clear();
-            hopperLives = 3;
+            hopperLives = HOPPER_MAX_LIVES;
             hopperShield = false;
             hopperIdleSec = 0;
             hopperBossWarned = false;
@@ -17897,7 +17995,7 @@
             hopperSparks = [];
             for (let r = 0; r < 12; r++) ensureHopperLane(r);
             updateHopperHud();
-            drawHopperScene('🐸 SUPER CUBE HOPPER', '🖐️ Swipe to hop! Empty roads = 🚨⚡ Lightning Police • Stay still = 👹 5x5x5 Boss!');
+            drawHopperScene('🐸 SUPER CUBE HOPPER', '🖐️ Swipe or tap to hop! 5 ❤️ Hearts • Collect 🛡️ Shields & ❤️ Hearts • Watch 🚦 Red Lights!');
         }
 
         function startHopperGame() {
@@ -17907,7 +18005,7 @@
             hopperPaused = false;
             hopperScore = 0;
             hopperRunCoins = 0;
-            hopperLives = 3;
+            hopperLives = HOPPER_MAX_LIVES;
             hopperShield = false;
             hopperInvuln = 0;
             hopperFrame = 0;
@@ -17924,7 +18022,7 @@
             const pBtn = document.getElementById('btn-hopper-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             const st = document.getElementById('hopper-status');
-            if (st) st.textContent = '🐸 Swipe ⬆️ ⬇️ ⬅️ ➡️ to hop! Empty roads = 🚨⚡ Lightning Police Car coming! Keep moving before the 👹 5x5x5 Boss!';
+            if (st) st.textContent = '🐸 Easy Crossy Cube World! 5 ❤️ Hearts • Grab 🛡️ Shields, ⚡ Springs & ❤️ Hearts • Watch 🚦 Red Lights & keep moving!';
             hopperLastTime = performance.now();
             playSfx('jump');
             hopperLoop();
@@ -17994,29 +18092,30 @@
                     for (let ci = 0; ci < lane.cars.length; ci++) {
                         const car = lane.cars[ci];
                         car.x += lane.speed * dt;
-                        if (lane.speed > 0 && car.x > 680) car.x = -car.w - 30;
-                        if (lane.speed < 0 && car.x + car.w < -40) car.x = 670;
-                        if (r === hopperPlayer.row && hopperPlayer.hopAnim < 6 &&
-                            hopperPlayer.x + 10 > car.x + 5 && hopperPlayer.x - 10 < car.x + car.w - 5) {
+                        if (lane.speed > 0 && car.x > 690) car.x = -car.w - 30;
+                        if (lane.speed < 0 && car.x + car.w < -40) car.x = 680;
+                        // Generous forgiving hitbox + mid-hop clearance grace
+                        if (r === hopperPlayer.row && hopperPlayer.hopAnim < 5 &&
+                            hopperPlayer.x + 7 > car.x + 8 && hopperPlayer.x - 7 < car.x + car.w - 8) {
                             hurtHopperPlayer('BUMPED BY A SPEEDCAR!');
                             if (!hopperActive) return;
                         }
                     }
-                    // Ultra-Fast Lightning Police Interceptor logic (barely-any-car roads!)
+                    // Ultra-Fast Lightning Police Interceptor logic (super-rare barely-any-car roads!)
                     if (lane.policeLane) {
                         if (lane.policeActive) {
                             const prevPX = lane.policeX;
                             lane.policeX += lane.policeDir * 19.5 * dt; // ULTRA-FAST LIGHTNING SPEED!
                             const segMinX = Math.min(prevPX, lane.policeX);
                             const segMaxX = Math.max(prevPX + 78, lane.policeX + 78);
-                            if (r === hopperPlayer.row && hopperPlayer.hopAnim < 6 &&
-                                hopperPlayer.x + 10 > segMinX + 4 && hopperPlayer.x - 10 < segMaxX - 4) {
+                            if (r === hopperPlayer.row && hopperPlayer.hopAnim < 5 &&
+                                hopperPlayer.x + 7 > segMinX + 6 && hopperPlayer.x - 7 < segMaxX - 6) {
                                 hurtHopperPlayer('ZAPPED BY LIGHTNING POLICE CAR!');
                                 if (!hopperActive) return;
                             }
                             if ((lane.policeDir > 0 && lane.policeX > 760) || (lane.policeDir < 0 && lane.policeX < -180)) {
                                 lane.policeActive = false;
-                                lane.policeTimer = 260 + Math.floor(Math.random() * 180);
+                                lane.policeTimer = 300 + Math.floor(Math.random() * 180);
                             }
                         } else if (lane.policeWarn > 0) {
                             lane.policeWarn -= dt;
@@ -18028,24 +18127,28 @@
                         } else {
                             lane.policeTimer -= dt;
                             if (lane.policeTimer <= 0) {
-                                lane.policeWarn = 55;
+                                lane.policeWarn = 78; // Generous 1.3s flashing police warning!
                                 if (Math.abs(r - hopperPlayer.row) <= 5) playSfx('warning');
                             }
                         }
                     }
                 } else if (lane.kind === 'river') {
-                    let onLog = false;
+                    let caughtLog = null;
                     for (let li = 0; li < lane.logs.length; li++) {
                         const lg = lane.logs[li];
                         lg.x += lane.speed * dt;
                         if (lane.speed > 0 && lg.x > 690) lg.x = -lg.w - 30;
                         if (lane.speed < 0 && lg.x + lg.w < -50) lg.x = 680;
-                        if (r === hopperPlayer.row && hopperPlayer.x >= lg.x - 10 && hopperPlayer.x <= lg.x + lg.w + 10) {
-                            onLog = true;
+                        // Ultra-forgiving 22px edge-catch magnet on huge hover-rafts!
+                        if (r === hopperPlayer.row && hopperPlayer.x >= lg.x - 22 && hopperPlayer.x <= lg.x + lg.w + 22) {
+                            caughtLog = lg;
                         }
                     }
                     if (r === hopperPlayer.row && hopperPlayer.hopAnim <= 1) {
-                        if (onLog) {
+                        if (caughtLog) {
+                            // Gently pull onto log surface if caught on outer 22px grace rim
+                            if (hopperPlayer.x < caughtLog.x + 12) hopperPlayer.x = caughtLog.x + 12;
+                            else if (hopperPlayer.x > caughtLog.x + caughtLog.w - 12) hopperPlayer.x = caughtLog.x + caughtLog.w - 12;
                             hopperPlayer.x = Math.max(20, Math.min(620, hopperPlayer.x + lane.speed * dt));
                             hopperPlayer.visualX = hopperPlayer.x;
                             hopperPlayer.col = Math.max(0, Math.min(HOP_COLS - 1, Math.round(hopperPlayer.x / HOP_COL_W - 0.5)));
@@ -18056,26 +18159,27 @@
                     }
                 } else if (lane.kind === 'train') {
                     if (lane.trainActive) {
-                        lane.trainX += lane.trainDir * 13.5 * dt;
-                        if (r === hopperPlayer.row && hopperPlayer.x + 10 > lane.trainX && hopperPlayer.x - 10 < lane.trainX + 360) {
+                        lane.trainX += lane.trainDir * 10.5 * dt;
+                        if (r === hopperPlayer.row && hopperPlayer.hopAnim < 5 &&
+                            hopperPlayer.x + 7 > lane.trainX + 6 && hopperPlayer.x - 7 < lane.trainX + 304) {
                             hurtHopperPlayer('CLIPPED BY EXPRESS TRAIN!');
                             if (!hopperActive) return;
                         }
-                        if ((lane.trainDir > 0 && lane.trainX > 720) || (lane.trainDir < 0 && lane.trainX < -440)) {
+                        if ((lane.trainDir > 0 && lane.trainX > 700) || (lane.trainDir < 0 && lane.trainX < -390)) {
                             lane.trainActive = false;
-                            lane.trainTimer = 170 + Math.floor(Math.random() * 120);
+                            lane.trainTimer = 240 + Math.floor(Math.random() * 160);
                         }
                     } else if (lane.trainWarn > 0) {
                         lane.trainWarn -= dt;
                         if (lane.trainWarn <= 0) {
                             lane.trainActive = true;
-                            lane.trainX = lane.trainDir > 0 ? -380 : 680;
+                            lane.trainX = lane.trainDir > 0 ? -340 : 680;
                             playSfx('turbo');
                         }
                     } else {
                         lane.trainTimer -= dt;
                         if (lane.trainTimer <= 0) {
-                            lane.trainWarn = 70; // Generous 1.15s flashing red/yellow crossing warning!
+                            lane.trainWarn = 105; // Generous 1.75s bright flashing RED crossing light warning!
                             if (Math.abs(r - hopperPlayer.row) <= 5) playSfx('warning');
                         }
                     }
@@ -18121,8 +18225,8 @@
                 const dx = e.clientX - hopStartX;
                 const dy = e.clientY - hopStartY;
                 const now = performance.now();
-                // Instant 12px swipe trigger + smooth chained swipes so swiping NEVER gets stuck!
-                if (Math.hypot(dx, dy) >= 12 && (!hopSwiped || now - hopLastSwipeAt >= 135)) {
+                // Instant 12px swipe trigger + snappy 100ms chained swipes so swiping NEVER gets stuck!
+                if (Math.hypot(dx, dy) >= 12 && (!hopSwiped || now - hopLastSwipeAt >= 100)) {
                     hopSwiped = true;
                     hopLastSwipeAt = now;
                     hopStartX = e.clientX;
