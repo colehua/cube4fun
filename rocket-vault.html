@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=pass2"></script>
+    <script src="arcade-accounts.js?v=presence3"></script>
     <style>
         :root {
             --bg-deep: #020617;
@@ -2209,6 +2209,9 @@
             stopVaultCamera();
             const modal = document.getElementById('vault-account-modal');
             if (modal) modal.classList.remove('open');
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.refreshSessionConflictUI === 'function') {
+                CubeAccounts.refreshSessionConflictUI();
+            }
         }
 
         function refreshVaultForActiveAccount(options) {

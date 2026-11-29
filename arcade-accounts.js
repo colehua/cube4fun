@@ -60,14 +60,71 @@
 
     const PROFILE_KEYS = Object.keys(PROFILE_DEFAULTS);
     const changeListeners = [];
+    const sessionConflictListeners = [];
     const memoryStorage = Object.create(null);
     const pendingPushTimers = Object.create(null);
+
+    const TAB_SESSION_KEY = 'cube_arcade_tab_session_id_v1';
+    const LOCAL_PRESENCE_KEY = 'cube_arcade_local_presence_v1';
+    const PRESENCE_CHANNEL_NAME = 'cube4fun_arcade_presence_v1';
+    const SESSION_TTL_MS = 90000;
+    const HEARTBEAT_INTERVAL_MS = 10000;
+    const MAX_TRACKED_SESSIONS = 8;
 
     let cloudState = 'idle'; // 'idle' | 'syncing' | 'synced' | 'offline'
     let lastCloudSyncAt = 0;
     let cloudDirectoryCache = [];
     let cloudDirectoryFetchedAt = 0;
     const CLOUD_DIRECTORY_TTL_MS = 10000;
+
+    function createTabSessionId() {
+        try {
+            if (typeof sessionStorage !== 'undefined') {
+                const existing = sessionStorage.getItem(TAB_SESSION_KEY);
+                if (existing && /^s_[a-z0-9_]{6,48}$/i.test(existing)) {
+                    return existing;
+                }
+            }
+        } catch (e) {}
+        let rand = '';
+        try {
+            if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+                const buf = new Uint8Array(8);
+                crypto.getRandomValues(buf);
+                for (let i = 0; i < buf.length; i++) rand += buf[i].toString(16).padStart(2, '0');
+            }
+        } catch (e) {}
+        if (!rand) {
+            rand = Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+        }
+        const id = 's_' + Date.now().toString(36) + '_' + rand.slice(0, 12);
+        try {
+            if (typeof sessionStorage !== 'undefined') {
+                sessionStorage.setItem(TAB_SESSION_KEY, id);
+            }
+        } catch (e) {}
+        return id;
+    }
+
+    const SESSION_ID = createTabSessionId();
+    const knownRemoteSessionsByKey = Object.create(null);
+    const broadcastPeersByKey = Object.create(null);
+    let sessionConflictState = {
+        active: false,
+        accountId: '',
+        accountName: '',
+        otherCount: 0,
+        message: '',
+        detectedAt: 0
+    };
+    let userDismissedForAccount = '';
+    let lastAnnouncedSignature = '';
+    let priorFocusBeforeBanner = null;
+    let presenceHeartbeatTimer = null;
+    let presenceInFlight = null;
+    let lastFocusPresenceCheckAt = 0;
+    let presenceChannel = null;
+    let modalObserverAttached = false;
 
     // ----------------------------------------------------------
     // Deterministic FIPS 180-4 SHA-256 Password Hashing (HTTPS, HTTP & file://)
@@ -490,15 +547,82 @@
         return cropDrawToAvatarDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight, size || 128, mirror !== false);
     }
 
-    function serializeAccountToFirestore(account) {
-        const createdAt = Math.floor(Number(account.createdAt) || Date.now());
-        const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || Date.now());
+    function parseActiveSessions(raw, nowMs) {
+        const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+        let arr = [];
+        if (typeof raw === 'string' && raw.trim()) {
+            try {
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed)) arr = parsed;
+            } catch (e) {}
+        } else if (Array.isArray(raw)) {
+            arr = raw;
+        }
+        const byId = Object.create(null);
+        for (let i = 0; i < arr.length; i++) {
+            const item = arr[i];
+            if (!item || typeof item !== 'object') continue;
+            const sid = typeof item.id === 'string' ? item.id.trim() : '';
+            const seenAt = Number(item.seenAt);
+            if (!sid || sid.length > 64 || !Number.isFinite(seenAt)) continue;
+            if ((now - seenAt) >= SESSION_TTL_MS) continue;
+            if ((seenAt - now) > 300000) continue;
+            if (!byId[sid] || seenAt > byId[sid]) {
+                byId[sid] = Math.floor(seenAt);
+            }
+        }
+        return Object.keys(byId).map(function (sid) {
+            return { id: sid, seenAt: byId[sid] };
+        }).sort(function (a, b) {
+            return b.seenAt - a.seenAt;
+        }).slice(0, MAX_TRACKED_SESSIONS);
+    }
+
+    function mergeActiveSessions(baseList, extraList, myId, mode, nowMs) {
+        const now = Number.isFinite(nowMs) ? nowMs : Date.now();
+        const combined = parseActiveSessions((baseList || []).concat(extraList || []), now);
+        const byId = Object.create(null);
+        for (let i = 0; i < combined.length; i++) {
+            byId[combined[i].id] = combined[i].seenAt;
+        }
+        if (myId) {
+            if (mode === 'leave') {
+                delete byId[myId];
+            } else if (mode === 'heartbeat') {
+                byId[myId] = Math.floor(now);
+            }
+        }
+        return Object.keys(byId).map(function (sid) {
+            return { id: sid, seenAt: byId[sid] };
+        }).sort(function (a, b) {
+            return b.seenAt - a.seenAt;
+        }).slice(0, MAX_TRACKED_SESSIONS);
+    }
+
+    function serializeAccountToFirestore(account, options) {
+        const opts = options || {};
+        const now = Date.now();
+        const createdAt = Math.floor(Number(account.createdAt) || now);
+        const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || now);
         const passwordUpdatedAt = Math.floor(Number(account.passwordUpdatedAt) || 0);
         const photo = sanitizeAvatarPhoto(account.avatarPhoto);
         const pwHash = String(account.passwordHash || '');
         const pwSalt = String(account.passwordSalt || '');
         const pwHint = sanitizePasswordHint(account.passwordHint);
         const hasPw = !!(pwHash && pwSalt);
+        const key = String(account.id || '').toLowerCase();
+        const isCurrentActive = key && key === getActiveAccountKey();
+        const mode = opts.excludeSelfSession ? 'leave' : (isCurrentActive ? 'heartbeat' : 'preserve');
+        const mergedSessions = mergeActiveSessions(
+            knownRemoteSessionsByKey[key] || [],
+            account.activeSessions || [],
+            SESSION_ID,
+            mode,
+            now
+        );
+        if (key) {
+            knownRemoteSessionsByKey[key] = mergedSessions;
+        }
         return {
             fields: {
                 id: { stringValue: String(account.id || '') },
@@ -512,7 +636,8 @@
                 passwordUpdatedAt: { integerValue: String(passwordUpdatedAt) },
                 createdAt: { integerValue: String(createdAt) },
                 lastPlayedAt: { integerValue: String(lastPlayedAt) },
-                dataJson: { stringValue: JSON.stringify(normalizeProfileData(account.data)) }
+                dataJson: { stringValue: JSON.stringify(normalizeProfileData(account.data)) },
+                activeSessionsJson: { stringValue: JSON.stringify(mergedSessions) }
             }
         };
     }
@@ -539,6 +664,11 @@
                 parsedData = JSON.parse(f.dataJson.stringValue);
             } catch (e) {}
         }
+        const activeSessions = parseActiveSessions(
+            (f.activeSessionsJson && f.activeSessionsJson.stringValue) ? f.activeSessionsJson.stringValue : [],
+            Date.now()
+        );
+        knownRemoteSessionsByKey[id] = activeSessions;
         return {
             id: id,
             name: name,
@@ -552,6 +682,7 @@
             createdAt: createdAt,
             lastPlayedAt: lastPlayedAt,
             data: normalizeProfileData(parsedData),
+            activeSessions: activeSessions,
             cloudSynced: true
         };
     }
@@ -624,7 +755,7 @@
             return { ok: false, offline: true };
         }
         try {
-            const serialized = JSON.stringify(serializeAccountToFirestore(account));
+            const serialized = JSON.stringify(serializeAccountToFirestore(account, opts));
             const makeInit = function () {
                 const reqInit = {
                     method: 'PATCH',
@@ -667,6 +798,42 @@
         }
     }
 
+    async function patchCloudSessions(key, sessions, options) {
+        const opts = options || {};
+        const normKey = String(key || '').toLowerCase();
+        if (!normKey || !isCloudSupported()) {
+            return { ok: false, offline: true };
+        }
+        const pruned = parseActiveSessions(sessions || [], Date.now());
+        knownRemoteSessionsByKey[normKey] = pruned;
+        const url = getCloudDocUrl(normKey) + '?updateMask.fieldPaths=activeSessionsJson';
+        const body = JSON.stringify({
+            fields: {
+                activeSessionsJson: { stringValue: JSON.stringify(pruned) }
+            }
+        });
+        try {
+            const reqInit = {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: body
+            };
+            if (opts.keepalive) {
+                reqInit.keepalive = true;
+            } else {
+                const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                if (sig) reqInit.signal = sig;
+            }
+            const res = await fetch(url, reqInit);
+            if (!res.ok) {
+                return { ok: false, status: res.status };
+            }
+            return { ok: true, sessions: pruned };
+        } catch (err) {
+            return { ok: false, offline: true };
+        }
+    }
+
     function scheduleCloudPush(key, delayMs) {
         if (!key || !isCloudSupported()) return;
         if (pendingPushTimers[key]) {
@@ -682,7 +849,7 @@
         }, wait);
     }
 
-    function flushPendingPush(key, keepalive) {
+    function flushPendingPush(key, keepalive, extraOpts) {
         if (!key) return;
         if (pendingPushTimers[key]) {
             clearTimeout(pendingPushTimers[key]);
@@ -690,7 +857,606 @@
         }
         const map = readAccountsMap();
         if (map[key]) {
-            pushCloudAccount(map[key], { keepalive: !!keepalive });
+            pushCloudAccount(map[key], Object.assign({ keepalive: !!keepalive }, extraOpts || {}));
+        }
+    }
+
+    // ----------------------------------------------------------
+    // Concurrent Same-Account Detection (Cross-Device + Multi-Tab)
+    // ----------------------------------------------------------
+    function readLocalPresenceMap() {
+        const now = Date.now();
+        let raw = null;
+        try {
+            const txt = safeGet(LOCAL_PRESENCE_KEY);
+            if (txt) raw = JSON.parse(txt);
+        } catch (e) {}
+        const clean = Object.create(null);
+        if (raw && typeof raw === 'object') {
+            const keys = Object.keys(raw);
+            for (let i = 0; i < keys.length; i++) {
+                const k = String(keys[i] || '').toLowerCase();
+                if (!k) continue;
+                const pruned = parseActiveSessions(raw[keys[i]], now);
+                if (pruned.length > 0) clean[k] = pruned;
+            }
+        }
+        return clean;
+    }
+
+    function writeLocalPresenceMap(map) {
+        try {
+            safeSet(LOCAL_PRESENCE_KEY, JSON.stringify(map || {}));
+        } catch (e) {}
+    }
+
+    function touchLocalPresence(accountKey) {
+        const key = String(accountKey || '').toLowerCase();
+        if (!key) return;
+        const now = Date.now();
+        const map = readLocalPresenceMap();
+        // Remove our session from any other account key first
+        const keys = Object.keys(map);
+        for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            if (k !== key) {
+                const next = mergeActiveSessions(map[k], [], SESSION_ID, 'leave', now);
+                if (next.length > 0) map[k] = next;
+                else delete map[k];
+            }
+        }
+        map[key] = mergeActiveSessions(map[key] || [], [], SESSION_ID, 'heartbeat', now);
+        writeLocalPresenceMap(map);
+    }
+
+    function removeLocalPresence(accountKey) {
+        const key = String(accountKey || '').toLowerCase();
+        const now = Date.now();
+        const map = readLocalPresenceMap();
+        if (key) {
+            if (map[key]) {
+                const next = mergeActiveSessions(map[key], [], SESSION_ID, 'leave', now);
+                if (next.length > 0) map[key] = next;
+                else delete map[key];
+            }
+            if (broadcastPeersByKey[key]) {
+                delete broadcastPeersByKey[key][SESSION_ID];
+            }
+        } else {
+            const keys = Object.keys(map);
+            for (let i = 0; i < keys.length; i++) {
+                const k = keys[i];
+                const next = mergeActiveSessions(map[k], [], SESSION_ID, 'leave', now);
+                if (next.length > 0) map[k] = next;
+                else delete map[k];
+            }
+        }
+        writeLocalPresenceMap(map);
+    }
+
+    function getOtherLocalSessionIds(accountKey) {
+        const key = String(accountKey || '').toLowerCase();
+        if (!key) return [];
+        const now = Date.now();
+        const ids = Object.create(null);
+        const map = readLocalPresenceMap();
+        const localList = map[key] || [];
+        for (let i = 0; i < localList.length; i++) {
+            if (localList[i].id && localList[i].id !== SESSION_ID) {
+                ids[localList[i].id] = true;
+            }
+        }
+        const peers = broadcastPeersByKey[key];
+        if (peers) {
+            const pIds = Object.keys(peers);
+            for (let i = 0; i < pIds.length; i++) {
+                const pid = pIds[i];
+                if (pid === SESSION_ID) continue;
+                if ((now - peers[pid]) < SESSION_TTL_MS) {
+                    ids[pid] = true;
+                } else {
+                    delete peers[pid];
+                }
+            }
+        }
+        return Object.keys(ids);
+    }
+
+    function postPresenceMessage(type, accountKey) {
+        if (!presenceChannel || !accountKey) return;
+        try {
+            presenceChannel.postMessage({
+                type: type,
+                accountId: String(accountKey).toLowerCase(),
+                sessionId: SESSION_ID,
+                ts: Date.now()
+            });
+        } catch (e) {}
+    }
+
+    function recomputeConflictFromKnownSources(accountKey, accountName, extraCloudSessions) {
+        const key = String(accountKey || '').toLowerCase();
+        if (!key) {
+            setSessionConflictState('', '', 0);
+            return getSessionConflict();
+        }
+        const now = Date.now();
+        const otherSet = Object.create(null);
+        const localOthers = getOtherLocalSessionIds(key);
+        for (let i = 0; i < localOthers.length; i++) {
+            otherSet[localOthers[i]] = true;
+        }
+        const cloudSessions = parseActiveSessions(
+            extraCloudSessions !== undefined ? extraCloudSessions : (knownRemoteSessionsByKey[key] || []),
+            now
+        );
+        for (let i = 0; i < cloudSessions.length; i++) {
+            if (cloudSessions[i].id && cloudSessions[i].id !== SESSION_ID) {
+                otherSet[cloudSessions[i].id] = true;
+            }
+        }
+        const otherCount = Object.keys(otherSet).length;
+        setSessionConflictState(key, accountName || key, otherCount);
+        return getSessionConflict();
+    }
+
+    function getSessionConflict() {
+        return {
+            active: !!sessionConflictState.active,
+            accountId: sessionConflictState.accountId,
+            accountName: sessionConflictState.accountName,
+            otherCount: sessionConflictState.otherCount,
+            message: sessionConflictState.message,
+            detectedAt: sessionConflictState.detectedAt
+        };
+    }
+
+    function notifySessionConflictListeners() {
+        const snap = getSessionConflict();
+        for (let i = 0; i < sessionConflictListeners.length; i++) {
+            try {
+                sessionConflictListeners[i](snap);
+            } catch (e) {}
+        }
+    }
+
+    function setSessionConflictState(accountId, accountName, otherCount) {
+        const normId = String(accountId || '').toLowerCase();
+        const cleanName = String(accountName || normId || '');
+        const count = Math.max(0, Number(otherCount) || 0);
+        const active = !!(normId && count > 0);
+        const message = active
+            ? 'Somebody else is using the same account ("' + cleanName + '")!'
+            : '';
+
+        const prevActive = sessionConflictState.active;
+        const prevAccount = sessionConflictState.accountId;
+        const prevCount = sessionConflictState.otherCount;
+
+        if (!active || (prevAccount && prevAccount !== normId)) {
+            userDismissedForAccount = '';
+            lastAnnouncedSignature = '';
+        }
+
+        sessionConflictState = {
+            active: active,
+            accountId: active ? normId : '',
+            accountName: active ? cleanName : '',
+            otherCount: active ? count : 0,
+            message: message,
+            detectedAt: active ? (prevActive && prevAccount === normId ? sessionConflictState.detectedAt : Date.now()) : 0
+        };
+
+        renderSessionConflictUI();
+
+        if (prevActive !== sessionConflictState.active ||
+            prevAccount !== sessionConflictState.accountId ||
+            prevCount !== sessionConflictState.otherCount) {
+            notifySessionConflictListeners();
+        }
+    }
+
+    function supportsNativePopover() {
+        try {
+            return typeof HTMLElement !== 'undefined' && Object.hasOwn(HTMLElement.prototype, 'popover');
+        } catch (e) {
+            return false;
+        }
+    }
+
+    function isBlockingModalOpen() {
+        if (typeof document === 'undefined') return false;
+        return !!document.querySelector('dialog[open], #account-modal.open, #vault-account-modal.open, #upgrade-shop-modal.open');
+    }
+
+    function ensureSessionConflictStyles() {
+        if (typeof document === 'undefined' || !document.head) return;
+        if (document.getElementById('arcade-session-conflict-styles')) return;
+        const style = document.createElement('style');
+        style.id = 'arcade-session-conflict-styles';
+        style.textContent = [
+            '.arcade-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0;}',
+            '.arcade-conflict-banner{position:fixed;inset:14px 12px auto 12px;margin:0 auto;width:min(560px,calc(100vw - 24px));max-width:calc(100vw - 24px);box-sizing:border-box;padding:13px 16px;border-radius:16px;border:2px solid #f59e0b;background:linear-gradient(135deg,#450a0a 0%,#78350f 100%);color:#ffffff;box-shadow:0 16px 40px rgba(0,0,0,0.72),0 0 24px rgba(245,158,11,0.52);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;z-index:99999;opacity:0;transform:translateY(-10px);transition:opacity 0.22s ease,transform 0.22s ease,display 0.22s ease,overlay 0.22s ease;transition-behavior:allow-discrete;}',
+            '.arcade-conflict-banner:is(:popover-open,.is-open){display:flex;align-items:flex-start;justify-content:space-between;gap:12px;opacity:1;transform:translateY(0);}',
+            '@starting-style{.arcade-conflict-banner:is(:popover-open,.is-open){opacity:0;transform:translateY(-10px);}}',
+            '@supports not selector(:popover-open){.arcade-conflict-banner:not(.is-open){display:none;}}',
+            '.arcade-conflict-body{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;}',
+            '.arcade-conflict-title{font-weight:900;font-size:1rem;color:#fef3c7;margin:0 0 3px 0;letter-spacing:0.2px;}',
+            '.arcade-conflict-detail{font-size:0.88rem;color:#ffffff;margin:0;opacity:0.95;}',
+            '.arcade-conflict-close{flex:0 0 auto;min-width:36px;min-height:36px;border-radius:10px;border:1.5px solid rgba(254,243,199,0.55);background:rgba(15,23,42,0.5);color:#ffffff;font-weight:900;font-size:1rem;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:4px 8px;}',
+            '.arcade-conflict-close:hover,.arcade-conflict-close:focus-visible{background:rgba(245,158,11,0.32);outline:2px solid #fde047;outline-offset:2px;}',
+            '.arcade-conflict-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1.5px solid #f59e0b;background:linear-gradient(135deg,#7f1d1d 0%,#b45309 100%);color:#ffffff;font-family:inherit;font-size:0.82rem;font-weight:800;cursor:pointer;box-shadow:0 0 12px rgba(245,158,11,0.45);max-width:100%;}',
+            '.arcade-conflict-pill[hidden]{display:none !important;}',
+            '.arcade-conflict-pill:hover,.arcade-conflict-pill:focus-visible{filter:brightness(1.12);outline:2px solid #fde047;outline-offset:2px;}',
+            '.arcade-conflict-pill-floating{position:fixed;right:14px;bottom:14px;z-index:99990;}',
+            '.arcade-modal-conflict-inline{margin:4px 0 8px 0;padding:10px 12px;border-radius:12px;border:1.5px solid #f59e0b;background:linear-gradient(135deg,rgba(127,29,29,0.92),rgba(146,64,14,0.92));color:#fef3c7;font-size:0.88rem;font-weight:700;line-height:1.35;}',
+            '.arcade-modal-conflict-inline[hidden]{display:none !important;}',
+            '@media (max-width:420px){.arcade-conflict-banner{padding:11px 12px;}.arcade-conflict-title{font-size:0.94rem;}.arcade-conflict-detail{font-size:0.82rem;}}',
+            '@media (prefers-reduced-motion:reduce){.arcade-conflict-banner{transition:none;transform:none;}}'
+        ].join('\n');
+        document.head.appendChild(style);
+    }
+
+    function ensureSessionConflictDOM() {
+        if (typeof document === 'undefined' || !document.body) return null;
+        ensureSessionConflictStyles();
+
+        let region = document.getElementById('arcade-notifications-region');
+        if (!region) {
+            region = document.createElement('div');
+            region.id = 'arcade-notifications-region';
+            region.setAttribute('role', 'region');
+            region.setAttribute('aria-label', 'Notifications');
+
+            const srHeading = document.createElement('p');
+            srHeading.className = 'arcade-sr-only';
+            srHeading.textContent = 'Screen reader announcements';
+
+            const srLive = document.createElement('div');
+            srLive.id = 'arcade-sr-announcer';
+            srLive.className = 'arcade-sr-only';
+            srLive.setAttribute('aria-live', 'assertive');
+
+            const banner = document.createElement('div');
+            banner.id = 'arcade-session-conflict-banner';
+            banner.className = 'arcade-conflict-banner';
+            banner.setAttribute('role', 'alert');
+            const hasPopover = supportsNativePopover();
+            if (hasPopover) {
+                banner.setAttribute('popover', 'manual');
+            }
+
+            const bodyWrap = document.createElement('div');
+            bodyWrap.className = 'arcade-conflict-body';
+
+            const titleEl = document.createElement('div');
+            titleEl.id = 'arcade-conflict-title';
+            titleEl.className = 'arcade-conflict-title';
+            titleEl.textContent = '⚠️ Somebody else is using the same account!';
+
+            const detailEl = document.createElement('p');
+            detailEl.id = 'arcade-conflict-detail';
+            detailEl.className = 'arcade-conflict-detail';
+
+            bodyWrap.appendChild(titleEl);
+            bodyWrap.appendChild(detailEl);
+
+            const closeBtn = document.createElement('button');
+            closeBtn.id = 'arcade-conflict-close-btn';
+            closeBtn.type = 'button';
+            closeBtn.className = 'arcade-conflict-close';
+            closeBtn.setAttribute('aria-label', 'Close warning');
+            closeBtn.title = 'Close warning';
+            closeBtn.textContent = '✕';
+            if (hasPopover) {
+                closeBtn.setAttribute('popovertarget', 'arcade-session-conflict-banner');
+                closeBtn.setAttribute('popovertargetaction', 'hide');
+            }
+
+            const handleDismiss = function (fromUser) {
+                if (fromUser && sessionConflictState.accountId) {
+                    userDismissedForAccount = sessionConflictState.accountId;
+                }
+                const wasFocusInside = banner.contains(document.activeElement);
+                banner.classList.remove('is-open');
+                if (hasPopover) {
+                    try {
+                        if (banner.matches(':popover-open')) banner.hidePopover();
+                    } catch (e) {}
+                }
+                if (wasFocusInside && priorFocusBeforeBanner && typeof priorFocusBeforeBanner.focus === 'function' && document.contains(priorFocusBeforeBanner)) {
+                    try { priorFocusBeforeBanner.focus(); } catch (e) {}
+                }
+            };
+
+            closeBtn.addEventListener('click', function () {
+                handleDismiss(true);
+            });
+            if (hasPopover) {
+                banner.addEventListener('toggle', function (ev) {
+                    if (ev && ev.newState === 'closed') {
+                        banner.classList.remove('is-open');
+                    }
+                });
+            }
+
+            banner.appendChild(bodyWrap);
+            banner.appendChild(closeBtn);
+
+            region.appendChild(srHeading);
+            region.appendChild(srLive);
+            region.appendChild(banner);
+            document.body.appendChild(region);
+        }
+
+        // Secondary persistent indicator (so status stays visible even if user closes the top-layer banner)
+        let pill = document.getElementById('arcade-session-conflict-pill');
+        if (!pill) {
+            pill = document.createElement('button');
+            pill.id = 'arcade-session-conflict-pill';
+            pill.type = 'button';
+            pill.className = 'arcade-conflict-pill';
+            pill.hidden = true;
+            pill.title = 'Somebody else is using this account — click for details';
+            pill.textContent = '⚠️ Account in use elsewhere';
+            pill.addEventListener('click', function () {
+                userDismissedForAccount = '';
+                renderSessionConflictUI();
+            });
+            const anchorBtn = document.getElementById('btn-open-account') || document.getElementById('btn-vault-account');
+            if (anchorBtn && anchorBtn.parentNode) {
+                anchorBtn.parentNode.insertBefore(pill, anchorBtn.nextSibling);
+            } else {
+                pill.classList.add('arcade-conflict-pill-floating');
+                document.body.appendChild(pill);
+            }
+        }
+
+        // Inline modal alert (surfaces inside open account modal without popping a toast behind a modal)
+        const modalCard = document.querySelector('#account-modal .account-modal, #vault-account-modal .vault-account-modal');
+        if (modalCard && !document.getElementById('arcade-modal-conflict-inline')) {
+            const inlineEl = document.createElement('div');
+            inlineEl.id = 'arcade-modal-conflict-inline';
+            inlineEl.className = 'arcade-modal-conflict-inline';
+            inlineEl.setAttribute('role', 'alert');
+            inlineEl.hidden = true;
+            const header = modalCard.firstElementChild;
+            if (header && header.nextSibling) {
+                modalCard.insertBefore(inlineEl, header.nextSibling);
+            } else {
+                modalCard.appendChild(inlineEl);
+            }
+        }
+
+        if (!modalObserverAttached && typeof MutationObserver === 'function') {
+            modalObserverAttached = true;
+            const obs = new MutationObserver(function () {
+                if (sessionConflictState.active && !isBlockingModalOpen()) {
+                    renderSessionConflictUI();
+                }
+            });
+            ['account-modal', 'vault-account-modal', 'upgrade-shop-modal'].forEach(function (mid) {
+                const mEl = document.getElementById(mid);
+                if (mEl) obs.observe(mEl, { attributes: true, attributeFilter: ['class', 'open'] });
+            });
+            document.addEventListener('close', function () {
+                if (sessionConflictState.active && !isBlockingModalOpen()) {
+                    renderSessionConflictUI();
+                }
+            }, true);
+        }
+
+        return {
+            region: region,
+            banner: document.getElementById('arcade-session-conflict-banner'),
+            titleEl: document.getElementById('arcade-conflict-title'),
+            detailEl: document.getElementById('arcade-conflict-detail'),
+            srLive: document.getElementById('arcade-sr-announcer'),
+            pill: document.getElementById('arcade-session-conflict-pill'),
+            inlineEl: document.getElementById('arcade-modal-conflict-inline')
+        };
+    }
+
+    function announceConflictMessage(text) {
+        if (!text || typeof document === 'undefined') return;
+        try {
+            if (typeof document.ariaNotify === 'function') {
+                document.ariaNotify(text, { priority: 'high' });
+                return;
+            }
+        } catch (e) {}
+        const srLive = document.getElementById('arcade-sr-announcer');
+        if (srLive) {
+            srLive.textContent = '';
+            setTimeout(function () {
+                if (srLive) srLive.textContent = text;
+            }, 30);
+        }
+    }
+
+    function renderSessionConflictUI() {
+        if (typeof document === 'undefined' || !document.body) return;
+        const ui = ensureSessionConflictDOM();
+        if (!ui || !ui.banner) return;
+
+        const hasPopover = supportsNativePopover();
+        const active = !!sessionConflictState.active;
+        const accName = sessionConflictState.accountName || sessionConflictState.accountId;
+        const detailText = active
+            ? 'Another device or tab is signed into "' + accName + '" right now. Playing at the same time may overwrite your coins or scores.'
+            : '';
+        const visibleText = active
+            ? 'Somebody else is using the same account! ' + detailText
+            : '';
+
+        if (ui.detailEl) ui.detailEl.textContent = detailText;
+        if (ui.pill) {
+            ui.pill.hidden = !active;
+            if (active) {
+                ui.pill.textContent = '⚠️ Somebody else is using "' + accName + '"';
+            }
+        }
+        if (ui.inlineEl) {
+            ui.inlineEl.hidden = !active;
+            if (active) {
+                ui.inlineEl.textContent = '⚠️ Somebody else is using the same account ("' + accName + '") right now!';
+            }
+        }
+
+        const shouldShowBanner = active &&
+            userDismissedForAccount !== sessionConflictState.accountId &&
+            !isBlockingModalOpen();
+
+        if (shouldShowBanner) {
+            const alreadyOpen = hasPopover
+                ? (function () { try { return ui.banner.matches(':popover-open'); } catch (e) { return ui.banner.classList.contains('is-open'); } })()
+                : ui.banner.classList.contains('is-open');
+            if (!alreadyOpen) {
+                priorFocusBeforeBanner = document.activeElement;
+                ui.banner.classList.add('is-open');
+                if (hasPopover) {
+                    try { ui.banner.showPopover(); } catch (e) {}
+                }
+            }
+            const sig = sessionConflictState.accountId + '|' + sessionConflictState.otherCount;
+            if (sig !== lastAnnouncedSignature) {
+                lastAnnouncedSignature = sig;
+                announceConflictMessage(visibleText);
+            }
+        } else {
+            ui.banner.classList.remove('is-open');
+            if (hasPopover) {
+                try {
+                    if (ui.banner.matches(':popover-open')) ui.banner.hidePopover();
+                } catch (e) {}
+            }
+        }
+    }
+
+    function leaveAccountSession(accountKey, options) {
+        const opts = options || {};
+        const key = String(accountKey || '').toLowerCase();
+        if (!key) return;
+        const now = Date.now();
+        removeLocalPresence(key);
+        postPresenceMessage('leave', key);
+        const remaining = mergeActiveSessions(knownRemoteSessionsByKey[key] || [], [], SESSION_ID, 'leave', now);
+        knownRemoteSessionsByKey[key] = remaining;
+        if (!opts.skipCloudPatch && isCloudSupported()) {
+            patchCloudSessions(key, remaining, { keepalive: !!opts.keepalive });
+        }
+        if (sessionConflictState.accountId === key) {
+            setSessionConflictState('', '', 0);
+        }
+    }
+
+    async function checkSessionPresenceNow(options) {
+        const opts = options || {};
+        const activeKey = getActiveAccountKey();
+        if (!activeKey) {
+            setSessionConflictState('', '', 0);
+            return getSessionConflict();
+        }
+        const activeAcc = getActiveAccount();
+        const activeName = activeAcc ? activeAcc.name : activeKey;
+
+        touchLocalPresence(activeKey);
+        postPresenceMessage('hello', activeKey);
+
+        if (opts.localOnly || !isCloudSupported()) {
+            return recomputeConflictFromKnownSources(activeKey, activeName);
+        }
+
+        if (presenceInFlight) {
+            return presenceInFlight;
+        }
+
+        presenceInFlight = (async function () {
+            try {
+                const cloudRes = await fetchCloudAccount(activeKey);
+                if (getActiveAccountKey() !== activeKey) {
+                    return getSessionConflict();
+                }
+                const now = Date.now();
+                if (cloudRes.ok && cloudRes.found && cloudRes.account) {
+                    const cloudSessions = parseActiveSessions(cloudRes.account.activeSessions || [], now);
+                    const conflict = recomputeConflictFromKnownSources(activeKey, activeName, cloudSessions);
+                    const merged = mergeActiveSessions(cloudSessions, [], SESSION_ID, 'heartbeat', now);
+                    await patchCloudSessions(activeKey, merged);
+                    return conflict;
+                }
+                return recomputeConflictFromKnownSources(activeKey, activeName);
+            } finally {
+                presenceInFlight = null;
+            }
+        })();
+
+        return presenceInFlight;
+    }
+
+    function stopPresenceHeartbeat() {
+        if (presenceHeartbeatTimer) {
+            clearInterval(presenceHeartbeatTimer);
+            presenceHeartbeatTimer = null;
+        }
+    }
+
+    function startPresenceHeartbeat() {
+        if (presenceHeartbeatTimer || typeof setInterval !== 'function') return;
+        presenceHeartbeatTimer = setInterval(function () {
+            if (typeof document !== 'undefined' && document.hidden) return;
+            const key = getActiveAccountKey();
+            if (!key) {
+                stopPresenceHeartbeat();
+                setSessionConflictState('', '', 0);
+                return;
+            }
+            checkSessionPresenceNow();
+        }, HEARTBEAT_INTERVAL_MS);
+    }
+
+    function initPresenceChannel() {
+        if (presenceChannel || typeof BroadcastChannel !== 'function') return;
+        try {
+            presenceChannel = new BroadcastChannel(PRESENCE_CHANNEL_NAME);
+            presenceChannel.onmessage = function (ev) {
+                const msg = ev && ev.data;
+                if (!msg || !msg.accountId || !msg.sessionId || msg.sessionId === SESSION_ID) return;
+                const key = String(msg.accountId).toLowerCase();
+                const sid = String(msg.sessionId);
+                const now = Date.now();
+                if (!broadcastPeersByKey[key]) broadcastPeersByKey[key] = Object.create(null);
+
+                const activeKey = getActiveAccountKey();
+                const activeAcc = getActiveAccount();
+
+                if (msg.type === 'hello' || msg.type === 'pong') {
+                    broadcastPeersByKey[key][sid] = now;
+                    if (activeKey === key) {
+                        if (msg.type === 'hello') {
+                            postPresenceMessage('pong', activeKey);
+                        }
+                        recomputeConflictFromKnownSources(activeKey, activeAcc ? activeAcc.name : activeKey);
+                    }
+                } else if (msg.type === 'leave') {
+                    delete broadcastPeersByKey[key][sid];
+                    // Also remove that departing peer from cached remote sessions so clearing is instant
+                    if (knownRemoteSessionsByKey[key]) {
+                        knownRemoteSessionsByKey[key] = knownRemoteSessionsByKey[key].filter(function (s) {
+                            return s && s.id !== sid;
+                        });
+                    }
+                    if (activeKey === key) {
+                        recomputeConflictFromKnownSources(activeKey, activeAcc ? activeAcc.name : activeKey);
+                    }
+                }
+            };
+        } catch (e) {}
+    }
+
+    function onSessionConflict(cb) {
+        if (typeof cb === 'function') {
+            sessionConflictListeners.push(cb);
         }
     }
 
@@ -735,19 +1501,20 @@
             const map = readAccountsMap();
             if (map[activeKey]) {
                 const changed = !snapshotsEqual(map[activeKey].data || {}, snap);
+                const pushExtra = opts.excludeSelfSession ? { excludeSelfSession: true } : null;
                 if (changed || opts.forceTouch) {
                     map[activeKey].data = snap;
                     map[activeKey].lastPlayedAt = Date.now();
                     writeAccountsMap(map);
                     if (opts.keepalive) {
-                        flushPendingPush(activeKey, true);
+                        flushPendingPush(activeKey, true, pushExtra);
                     } else if (opts.immediate) {
-                        flushPendingPush(activeKey, false);
+                        flushPendingPush(activeKey, false, pushExtra);
                     } else {
                         scheduleCloudPush(activeKey);
                     }
                 } else if (opts.keepalive && (pendingPushTimers[activeKey] || !map[activeKey].cloudSynced)) {
-                    flushPendingPush(activeKey, true);
+                    flushPendingPush(activeKey, true, pushExtra);
                 }
                 return changed;
             }
@@ -797,7 +1564,12 @@
 
         const outgoingKey = getActiveAccountKey();
         const wasGuest = !outgoingKey;
-        saveActiveProgress({ immediate: true });
+        if (outgoingKey) {
+            saveActiveProgress({ immediate: true, excludeSelfSession: true });
+            leaveAccountSession(outgoingKey);
+        } else {
+            saveActiveProgress({ immediate: true });
+        }
 
         const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
         const chosenPhoto = sanitizeAvatarPhoto(opts.avatarPhoto);
@@ -832,6 +1604,10 @@
 
         safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(initialData);
+        touchLocalPresence(key);
+        postPresenceMessage('hello', key);
+        setSessionConflictState('', '', 0);
+        startPresenceHeartbeat();
         notifyChange(account, 'create');
 
         if (!opts.skipCloudPush) {
@@ -966,7 +1742,12 @@
             };
         }
 
-        saveActiveProgress({ immediate: true });
+        if (currentKey && currentKey !== key) {
+            saveActiveProgress({ immediate: true, excludeSelfSession: true });
+            leaveAccountSession(currentKey);
+        } else {
+            saveActiveProgress({ immediate: true });
+        }
 
         const freshMap = readAccountsMap();
         freshMap[key] = target;
@@ -974,9 +1755,19 @@
 
         safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(target.data);
+        touchLocalPresence(key);
+        postPresenceMessage('hello', key);
+        recomputeConflictFromKnownSources(key, target.name);
+        startPresenceHeartbeat();
         notifyChange(target, 'signin');
 
-        return { ok: true, account: target };
+        return {
+            ok: true,
+            account: target,
+            sessionConflict: sessionConflictState.active,
+            otherSessionCount: sessionConflictState.otherCount,
+            sessionConflictMessage: sessionConflictState.message
+        };
     }
 
     async function signInByNameAsync(rawName, rawPassword, options) {
@@ -1097,6 +1888,9 @@
 
         if (!currentKey) {
             saveActiveProgress();
+        } else if (currentKey !== key) {
+            saveActiveProgress({ immediate: true, excludeSelfSession: true });
+            leaveAccountSession(currentKey);
         }
 
         const freshMap = readAccountsMap();
@@ -1112,11 +1906,21 @@
         safeSet(ACTIVE_ACCOUNT_KEY, key);
         applySnapshotToStorage(freshMap[key].data);
 
+        const nowMs = Date.now();
+        const cloudSessions = cloudAcc ? parseActiveSessions(cloudAcc.activeSessions || [], nowMs) : [];
+        touchLocalPresence(key);
+        postPresenceMessage('hello', key);
+
         if (needsCloudUpload) {
             const up = await pushCloudAccount(freshMap[key]);
             if (up.ok) freshMap[key].cloudSynced = true;
+        } else if (cloudRes.ok && cloudAcc) {
+            const mergedSessions = mergeActiveSessions(cloudSessions, [], SESSION_ID, 'heartbeat', nowMs);
+            await patchCloudSessions(key, mergedSessions);
         }
 
+        const conflict = recomputeConflictFromKnownSources(key, freshMap[key].name, cloudSessions);
+        startPresenceHeartbeat();
         notifyChange(freshMap[key], alreadyActive ? 'cloud-sync' : 'signin');
 
         return {
@@ -1125,7 +1929,10 @@
             source: source,
             alreadyActive: alreadyActive,
             passwordJustSet: passwordJustSet,
-            offline: !cloudRes.ok
+            offline: !cloudRes.ok,
+            sessionConflict: conflict.active,
+            otherSessionCount: conflict.otherCount,
+            sessionConflictMessage: conflict.message
         };
     }
 
@@ -1184,10 +1991,14 @@
     function signOutToGuest() {
         const currentKey = getActiveAccountKey();
         if (!currentKey) {
+            stopPresenceHeartbeat();
+            setSessionConflictState('', '', 0);
             return { ok: true, account: null, alreadyActive: true };
         }
 
-        saveActiveProgress({ immediate: true });
+        const changed = saveActiveProgress({ immediate: true, excludeSelfSession: true });
+        leaveAccountSession(currentKey, { skipCloudPatch: changed });
+        stopPresenceHeartbeat();
         safeRemove(ACTIVE_ACCOUNT_KEY);
 
         let guestData = null;
@@ -1197,6 +2008,7 @@
         } catch (e) {}
 
         applySnapshotToStorage(guestData || createFreshProfileData());
+        setSessionConflictState('', '', 0);
         notifyChange(null, 'signout');
         return { ok: true, account: null };
     }
@@ -1210,7 +2022,9 @@
         const removedName = map[key].name;
         const wasActive = getActiveAccountKey() === key;
         if (wasActive) {
-            saveActiveProgress({ immediate: true });
+            const changed = saveActiveProgress({ immediate: true, excludeSelfSession: true });
+            leaveAccountSession(key, { skipCloudPatch: changed });
+            stopPresenceHeartbeat();
         }
         const freshMap = readAccountsMap();
         delete freshMap[key];
@@ -1224,6 +2038,7 @@
                 if (raw) guestData = JSON.parse(raw);
             } catch (e) {}
             applySnapshotToStorage(guestData || createFreshProfileData());
+            setSessionConflictState('', '', 0);
             notifyChange(null, 'delete');
         }
         return { ok: true, removedName: removedName, wasActive: wasActive };
@@ -1304,6 +2119,14 @@
 
         if (activeUpdatedFromCloud) {
             notifyChange(getActiveAccount(), 'cloud-sync');
+        }
+        const postActiveKey = getActiveAccountKey();
+        if (postActiveKey) {
+            startPresenceHeartbeat();
+            await checkSessionPresenceNow();
+        } else {
+            stopPresenceHeartbeat();
+            setSessionConflictState('', '', 0);
         }
         return { ok: cloudState === 'synced', syncedCount: syncedCount, activeUpdated: activeUpdatedFromCloud };
     }
@@ -1562,18 +2385,47 @@
     }
 
     saveActiveProgress();
+    initPresenceChannel();
+
+    let lastDepartureAt = 0;
+    function handlePageDeparture() {
+        const now = Date.now();
+        if ((now - lastDepartureAt) < 1200) return;
+        lastDepartureAt = now;
+        const activeKey = getActiveAccountKey();
+        const changed = saveActiveProgress({ keepalive: true, excludeSelfSession: true });
+        if (activeKey) {
+            leaveAccountSession(activeKey, { keepalive: true, skipCloudPatch: changed });
+        }
+    }
 
     if (typeof window !== 'undefined' && window.addEventListener) {
-        window.addEventListener('pagehide', function () {
-            saveActiveProgress({ keepalive: true });
-        });
-        window.addEventListener('beforeunload', function () {
-            saveActiveProgress({ keepalive: true });
+        window.addEventListener('pagehide', handlePageDeparture);
+        window.addEventListener('beforeunload', handlePageDeparture);
+        window.addEventListener('focus', function () {
+            const now = Date.now();
+            if (getActiveAccountKey() && (now - lastFocusPresenceCheckAt) > 3000) {
+                lastFocusPresenceCheckAt = now;
+                checkSessionPresenceNow();
+            }
         });
         window.addEventListener('storage', function (e) {
             if (!e || !e.key) return;
+            if (e.key === LOCAL_PRESENCE_KEY) {
+                if (getActiveAccountKey()) {
+                    checkSessionPresenceNow({ localOnly: true });
+                }
+                return;
+            }
             if (e.key === ACCOUNTS_STORE_KEY || e.key === ACTIVE_ACCOUNT_KEY || PROFILE_KEYS.includes(e.key)) {
                 notifyChange(getActiveAccount(), 'storage-sync');
+                if (getActiveAccountKey()) {
+                    startPresenceHeartbeat();
+                    checkSessionPresenceNow({ localOnly: true });
+                } else {
+                    stopPresenceHeartbeat();
+                    setSessionConflictState('', '', 0);
+                }
             }
         });
     }
@@ -1585,6 +2437,23 @@
                 syncAllWithCloud();
             }
         });
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                renderSessionConflictUI();
+                if (getActiveAccountKey()) {
+                    touchLocalPresence(getActiveAccountKey());
+                    postPresenceMessage('hello', getActiveAccountKey());
+                    startPresenceHeartbeat();
+                }
+            });
+        } else {
+            renderSessionConflictUI();
+            if (getActiveAccountKey()) {
+                touchLocalPresence(getActiveAccountKey());
+                postPresenceMessage('hello', getActiveAccountKey());
+                startPresenceHeartbeat();
+            }
+        }
     }
 
     if (typeof setTimeout === 'function' && isCloudSupported()) {
@@ -1599,6 +2468,11 @@
         PROFILE_KEYS: PROFILE_KEYS,
         PROFILE_DEFAULTS: PROFILE_DEFAULTS,
         getFirebaseProjectId: getFirebaseProjectId,
+        getSessionId: function () { return SESSION_ID; },
+        getSessionConflict: getSessionConflict,
+        checkSessionPresenceNow: checkSessionPresenceNow,
+        refreshSessionConflictUI: renderSessionConflictUI,
+        onSessionConflict: onSessionConflict,
         getActiveAccount: getActiveAccount,
         getActiveAccountKey: getActiveAccountKey,
         accountHasPassword: accountHasPassword,
