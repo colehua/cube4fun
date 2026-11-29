@@ -3253,6 +3253,43 @@
             justify-content: center;
             position: relative;
         }
+        .cinema-play-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at center, rgba(2, 6, 23, 0.25) 0%, rgba(2, 6, 23, 0.55) 100%);
+            z-index: 4;
+            cursor: pointer;
+            transition: opacity 0.18s ease;
+        }
+        .cinema-play-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        .cinema-play-overlay-btn {
+            background: linear-gradient(135deg, #16a34a 0%, #0284c7 100%);
+            color: #ffffff;
+            border: 3px solid #fde047;
+            border-radius: 999px;
+            padding: 14px 26px;
+            font-family: 'DynaPuff', cursive;
+            font-size: clamp(0.95rem, 0.85rem + 0.7vw, 1.28rem);
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7), 0 0 26px rgba(253, 224, 71, 0.45);
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .cinema-play-overlay-btn:hover {
+            transform: scale(1.05);
+            filter: brightness(1.08);
+        }
+        .cinema-btn.muted-alert {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            border-color: #fecaca;
+            color: #ffffff;
+        }
         .cinema-video-el {
             width: 100%;
             max-width: 100%;
@@ -5397,11 +5434,16 @@
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt" kind="captions" srclang="en" label="English" default>
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=talk4" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=talk4">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=talk4" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=talk4" kind="captions" srclang="en" label="English" default>
                                 Your browser does not support HTML5 video playback.
                             </video>
+                            <div id="cinema-play-overlay" class="cinema-play-overlay" onclick="toggleCinemaPlayPause()">
+                                <button type="button" class="cinema-play-overlay-btn" onclick="event.stopPropagation(); toggleCinemaPlayPause()">
+                                    ▶ 🎙️ Play with Talking Voices &amp; SFX
+                                </button>
+                            </div>
                         </div>
 
                         <div class="cubetube-quickbar">
@@ -6006,6 +6048,8 @@
             if (gameId !== 'cinema') {
                 const vid = document.getElementById('cube-comedy-video');
                 if (vid && !vid.paused) vid.pause();
+            } else if (typeof ensureCinemaReady === 'function') {
+                ensureCinemaReady();
             }
 
             pauseAllActiveGames(gameId);
@@ -7146,6 +7190,7 @@
         // ==========================================
         // 2.8 CUBETUBE CARTOON THEATER (4 VOICED EPISODES)
         // ==========================================
+        const CUBETUBE_CACHE_V = 'talk4';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -7153,11 +7198,11 @@
                 title: 'The Impossible Scramble',
                 genre: '🏆 Classic Comedy',
                 duration: '0:40',
-                src: 'cube-comedy.mp4',
-                poster: 'cube-comedy-poster.jpg',
-                vtt: 'cube-comedy.vtt',
-                shortDesc: 'Original classic — now fully voiced! Cubie hits 3.42s until a winking corner, Devil Cube & WCA Judge ruin everything.',
-                fullDesc: 'Cubie goes for a sub-5 World Record... until a winking twisted corner, a sneaky Devil Cube, a strict WCA Judge, and a massive 22-piece POP ruin everything — now upgraded with distinct talking character voices and cartoon SFX!',
+                src: `cube-comedy.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-comedy-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-comedy.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Original classic — now with talking mouths, expressive voices & SFX! Cubie hits 3.42s until a winking corner, Devil Cube & WCA Judge ruin everything.',
+                fullDesc: 'Cubie goes for a sub-5 World Record... until a winking twisted corner, a sneaky Devil Cube, a strict WCA Judge, and a massive 22-piece POP ruin everything — now upgraded with distinct talking character voices, animated talking mouths, and cartoon SFX!',
                 cast: ['🟦 3x3 Cubie', '😈 Devil Cube', '⚖️ WCA Judge', '🎙️ Announcer'],
                 scenes: [
                     '0:00 — Act 1: Cubie brags "Watch this, sub-five solve, easy!"',
@@ -7173,9 +7218,9 @@
                 title: 'The Great Lube Heist',
                 genre: '🕵️ Action Heist',
                 duration: '1:40',
-                src: 'cube-ep2-heist.mp4',
-                poster: 'cube-ep2-heist-poster.jpg',
-                vtt: 'cube-ep2-heist.vtt',
+                src: `cube-ep2-heist.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep2-heist-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep2-heist.vtt?v=${CUBETUBE_CACHE_V}`,
                 shortDesc: 'Hyper 2×2 Mini-Cubie & Pyraminx Ninja sneak into the midnight Neon Cube Shop — guarded by giant 7×7 Mega-Boss!',
                 fullDesc: 'Tiny hyperactive 2×2 Mini-Cubie teams up with smooth British spy Pyraminx Ninja and 3×3 Cubie to borrow the legendary Turbo Hyper-Lube 9000 from the towering deep-voiced 7×7 Mega-Boss security guard!',
                 cast: ['⚡ 2x2 Mini-Cubie', '🔺 Pyraminx Ninja', '🛡️ 7x7 Mega-Boss', '🟦 3x3 Cubie'],
@@ -7193,9 +7238,9 @@
                 title: 'MasterCube Kitchen: How NOT to Lube a Cube',
                 genre: '👨‍🍳 Cooking Chaos',
                 duration: '1:23',
-                src: 'cube-ep3-kitchen.mp4',
-                poster: 'cube-ep3-kitchen-poster.jpg',
-                vtt: 'cube-ep3-kitchen.vtt',
+                src: `cube-ep3-kitchen.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep3-kitchen-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep3-kitchen.vtt?v=${CUBETUBE_CACHE_V}`,
                 shortDesc: 'Chef Megaminx hosts a live TV lube show — until Cubie adds peanut butter, volcano hot sauce, and rocket soda!',
                 fullDesc: 'Dramatic French Chef Megaminx tries to teach silky speedcube tuning live on TV, while goofy Cubie adds chunky peanut butter, volcano hot sauce, and fizzy rocket soda as Professor Timer panics and tiny Baby 1×1 delivers the deadpan final score!',
                 cast: ['👨‍🍳 Chef Megaminx', '🟦 3x3 Cubie', '⏱️ Prof. Timer', '🏆 Baby 1x1 Judge'],
@@ -7213,9 +7258,9 @@
                 title: 'Cubie in Space: Planet Unsolvable',
                 genre: '🚀 Sci-Fi Adventure',
                 duration: '1:30',
-                src: 'cube-ep4-space.mp4',
-                poster: 'cube-ep4-space-poster.jpg',
-                vtt: 'cube-ep4-space.vtt',
+                src: `cube-ep4-space.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep4-space-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep4-space.vtt?v=${CUBETUBE_CACHE_V}`,
                 shortDesc: 'Captain Cubie, Surfer Skewb & Clock-Bot battle booming alien 4×4 villain Emperor Parity in deep space!',
                 fullDesc: 'Aboard Starship USS Sub-Ten, Captain Cubie, chill Aussie Surfer Skewb, and nervous beeping Clock-Bot face booming 4×4 alien supervillain Emperor Parity — until Cubie unleashes the ultimate secret weapon: a Mirror Cube with the lights turned OFF!',
                 cast: ['🚀 Captain Cubie', '🏄 Surfer Skewb', '⏰ Clock-Bot', '👑 Emperor Parity (4x4)'],
@@ -7231,6 +7276,7 @@
 
         let cinemaLaughs = 0;
         let currentCinemaEpId = 'ep1';
+        let cinemaHydrated = false;
         const cinemaRewardsClaimed = new Set();
 
         function getCinemaVideo() {
@@ -7251,23 +7297,59 @@
         function syncCinemaPlayButton() {
             const vid = getCinemaVideo();
             const btn = document.getElementById('btn-cinema-play');
-            if (!vid || !btn) return;
-            btn.textContent = vid.paused ? '▶ Play' : '⏸ Pause';
+            const overlay = document.getElementById('cinema-play-overlay');
+            if (!vid) return;
+            if (btn) btn.textContent = vid.paused ? '▶ Play' : '⏸ Pause';
+            if (overlay) overlay.classList.toggle('hidden', !vid.paused);
         }
 
         function syncCinemaMuteButton() {
             const vid = getCinemaVideo();
             const btn = document.getElementById('btn-cinema-mute');
             if (!vid || !btn) return;
-            btn.textContent = vid.muted ? '🔇 Muted' : '🔊 Sound ON';
+            const isMuted = vid.muted || vid.volume === 0;
+            btn.classList.toggle('muted-alert', isMuted);
+            btn.textContent = isMuted ? '🔇 TAP TO UNMUTE!' : '🔊 Voices ON (100%)';
+        }
+
+        function ensureCinemaReady() {
+            const vid = getCinemaVideo();
+            if (!vid || cinemaHydrated) return;
+            cinemaHydrated = true;
+            const ep = getCurrentCinemaEpisode();
+            if (vid.dataset.poster) {
+                vid.poster = vid.dataset.poster;
+                delete vid.dataset.poster;
+            }
+            if (vid.dataset.preload) {
+                vid.preload = vid.dataset.preload;
+                delete vid.dataset.preload;
+            } else {
+                vid.preload = 'metadata';
+            }
+            if (!vid.getAttribute('src') || !vid.getAttribute('src').includes(CUBETUBE_CACHE_V)) {
+                vid.src = ep.src;
+                const srcEl = document.getElementById('cube-comedy-source');
+                if (srcEl) srcEl.src = ep.src;
+            }
+            vid.defaultMuted = false;
+            vid.muted = false;
+            vid.volume = 1.0;
+            vid.load();
+            syncCinemaMuteButton();
         }
 
         function toggleCinemaPlayPause() {
             const vid = getCinemaVideo();
             if (!vid) return;
+            if (!cinemaHydrated) ensureCinemaReady();
             if (vid.paused) {
+                if (typeof window.GangnamMusic !== 'undefined' && typeof window.GangnamMusic.pause === 'function') {
+                    window.GangnamMusic.pause();
+                }
+                vid.defaultMuted = false;
                 vid.muted = false;
-                if (vid.volume < 0.2) vid.volume = 1.0;
+                vid.volume = 1.0;
                 vid.play().catch(() => {});
             } else {
                 vid.pause();
@@ -7279,7 +7361,10 @@
         function replayCinemaVideo() {
             const vid = getCinemaVideo();
             if (!vid) return;
+            if (!cinemaHydrated) ensureCinemaReady();
+            vid.defaultMuted = false;
             vid.muted = false;
+            vid.volume = 1.0;
             vid.currentTime = 0;
             vid.play().catch(() => {});
             syncCinemaPlayButton();
@@ -7296,7 +7381,12 @@
         function toggleCinemaMute() {
             const vid = getCinemaVideo();
             if (!vid) return;
-            vid.muted = !vid.muted;
+            if (vid.muted || vid.volume === 0) {
+                vid.muted = false;
+                vid.volume = 1.0;
+            } else {
+                vid.muted = true;
+            }
             syncCinemaMuteButton();
         }
 
@@ -7410,6 +7500,7 @@
         function selectCinemaEpisode(epId, autoPlay) {
             const ep = CUBETUBE_EPISODES.find(item => item.id === epId) || CUBETUBE_EPISODES[0];
             currentCinemaEpId = ep.id;
+            cinemaHydrated = true;
             const vid = getCinemaVideo();
             if (vid) {
                 // Pause arcade BGM so episode voices & SFX are crystal clear
@@ -7422,12 +7513,10 @@
                 vid.poster = ep.poster;
                 vid.preload = 'metadata';
 
+                // Set both direct vid.src AND <source> so iOS Safari/Chrome always fetch the fresh voiced MP4
+                vid.src = ep.src;
                 const srcEl = document.getElementById('cube-comedy-source');
-                if (srcEl) {
-                    srcEl.src = ep.src;
-                } else {
-                    vid.src = ep.src;
-                }
+                if (srcEl) srcEl.src = ep.src;
 
                 // Replace <track> node cleanly so captions reload reliably for the new episode
                 const oldTrack = document.getElementById('cube-comedy-track');
@@ -7441,6 +7530,7 @@
                 newTrack.default = true;
                 vid.appendChild(newTrack);
 
+                vid.defaultMuted = false;
                 vid.muted = false;
                 vid.volume = 1.0;
                 vid.load();
@@ -7510,15 +7600,11 @@
                 const obs = new IntersectionObserver((entries, observer) => {
                     for (const entry of entries) {
                         if (!entry.isIntersecting) continue;
-                        if (vid.dataset.poster) {
-                            vid.poster = vid.dataset.poster;
-                            delete vid.dataset.poster;
+                        if (cinemaHydrated || !vid.paused) {
+                            observer.unobserve(vid);
+                            continue;
                         }
-                        if (vid.dataset.preload) {
-                            vid.preload = vid.dataset.preload;
-                            delete vid.dataset.preload;
-                        }
-                        vid.load();
+                        ensureCinemaReady();
                         observer.unobserve(vid);
                     }
                 }, { rootMargin: '200px 0px' });

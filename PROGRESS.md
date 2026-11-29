@@ -1,35 +1,38 @@
 # Summary
 - What changed:
-  - **2048 Cubes Big Screen Full-Scale Board (`games.html`):** Replaced hardcoded `98px`/`70px` 2048 tiles with a fluid square `1:1` CSS Grid (`container-type: inline-size; grid-template-columns: repeat(4, minmax(0, 1fr))`) and `cqi` container-scaled typography. In **Big Screen** (`body.switch-fullscreen-mode`), `#grid-2048-box` expands cleanly up to `800×800px` (`min(calc(100dvh - 102px), calc(100dvw - 260px), 800px)` desktop / `min(calc(100dvw - 22px), calc(100dvh - 196px), 640px)` mobile) and reveals a live `#2048-bezel-hud` (`SCORE: X • BEST: Y`) right on the Switch bezel.
-  - **Direct Hand Swipe & Drag-to-Add Controls (`games.html`):** Built a unified pointer + touch swipe controller (`init2048SwipeControls`) on `#stage-2048` with `touch-action: none`, `-webkit-user-select: none`, passive-false `touchmove` scroll lock, and `#panel-2048` excluded from the global 300ms `touchend` suppressor. Grabbing and swiping any cube tile with your hand/finger (or mouse drag) highlights the grabbed tile, nudges the board with a directional arrow pill (`⬆️`/`⬇️`/`⬅️`/`➡️`), and triggers instant slide-and-add merging (`>= 36px` mid-drag or `>= 20px` flick on release).
-  - **Correct 2048 Gameplay Polish (`games.html`):** Added golden merge-pop animations + floating `+val` badges (`.tile-2048-add-pop`), spawn pop-in animations, live equation status (`✨ Added 32 + 32 = 64!`), proper Game Over detection (`has2048MovesLeft()`), one-time-per-run `2048` win reward guard (`won2048ThisRun`), and `4096`/`8192` endless labels.
-- How verified: Passed `verify_static_all.mjs` (inline scripts OK, 545 CSS braces balanced, all 12 video assets intact). Verified live in Chrome DevTools MCP (`#panel-2048`): clicking **Big** expanded `#grid-2048-box` from `440×440` (`32.5px` font) to `535×535` (`40.3px` font, filling `616px` of a `637px` tall viewport with bezel at `y=8px` and `#2048-bezel-hud` visible); tested real touch and mouse `pointerdown` -> `pointermove` -> `pointerup` swipes across all 4 directions (`RIGHT` merged `[2,2,4,0] -> [0,0,4,4]` `+4`, second `RIGHT` merged `4+4=8`, `DOWN` merged `4+4=8`, short `26px` flick `UP` and `LEFT` worked cleanly); verified `has2048MovesLeft()` returned `false` on a full unmergeable grid and `true` with one adjacent pair; visually inspected 2 live Big Screen screenshots (`0` console errors). Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors): no changes (`bc-rankings.html` untouched).
-- What to review: `games.html` and `PROGRESS.md`.
+  - **Root Causes Fixed for Non-Talking Video Playback (`cube-comedy.mp4`, `games.html`):**
+    1. **Stale browser/CDN cache on `cube-comedy.mp4`:** GitHub Pages serves `Cache-Control: max-age=600` and browsers aggressively cache HTTP byte-range media for identical URLs, causing browsers that previously watched silent Episode 1 to keep playing the cached non-talking file. Added `?v=talk4` cache-busting query strings to ALL 4 episode `.mp4`, poster `.jpg`, and caption `.vtt` URLs AND set direct `vid.src = ep.src` alongside `<source>` so Safari/iOS/Chrome always fetch the fresh voiced file.
+    2. **Animated Talking Mouths Added to Episode 1 (`cube-comedy.mp4`):** Re-rendered Episode 1 keeping 100% of its original scenes, studio, jokes, and Switch 1×1 finale while adding real audio-driven lip-sync talking mouths on Cubie, Devil Cube, and WCA Judge synced to every spoken syllable.
+    3. **Unmuted Gesture Play Overlay & Safari Lazy-Load Guard (`games.html`):** Added a crisp center `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) that hides on play and explicitly sets `vid.defaultMuted = false; vid.muted = false; vid.volume = 1.0;` inside the user click gesture; added `ensureCinemaReady()` on `switchGame('cinema')` so the `IntersectionObserver` fallback never interrupts active playback; upgraded `#btn-cinema-mute` to display `🔊 Voices ON (100%)` / red `🔇 TAP TO UNMUTE!`.
+- How verified: Extracted and directly auditioned real audio streams from ALL 4 final `.mp4` files (`cube-comedy.mp4`, `cube-ep2-heist.mp4`, `cube-ep3-kitchen.mp4`, `cube-ep4-space.mp4`) — confirmed all 13 expressive character voices and SFX are present and loud. Visually inspected 3 newly rendered Episode 1 lip-sync frames (`Cubie`, `Devil Cube`, `WCA Judge` mouths open on speech) and 1 live Chrome screenshot of `#cinema-play-overlay`. Verified live in Chrome DevTools MCP across ALL 4 episodes: `src` contains `?v=talk4`, `paused: false`, `muted: false`, `volume: 1`, `currentTime > 0.68s`, `webkitAudioDecodedByteCount` `19,734–25,204` bytes decoded within 850ms, and `0` console errors. Passed `verify_static_all.mjs` (550 CSS braces balanced, all 12 media assets OK). Checked live Speedcubing Canada BC rankings across all 18 events (`0` errors): no changes (`bc-rankings.html` untouched).
+- What to review: `cube-comedy.mp4`, `games.html`, and `PROGRESS.md`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make the 2048 Cubes board and tile numbers grow big cleanly when Big Screen mode is active.
-2. Add smooth direct hand/finger swipe and drag-to-add controls across touchscreens and mouse.
-3. Fix missing Game Over detection, add merge/spawn visual feedback, and verify all 2048 rules are accurate.
-4. Verify live in Chrome, verify BC rankings (`0` changes), update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Diagnose why cubes appeared not to talk in the user's browser (cached old silent `cube-comedy.mp4`, static Episode 1 mouths, and Safari `<source>`/`IntersectionObserver` reload edge case).
+2. Add real audio-driven lip-sync talking mouths to Episode 1 while keeping its original look & story intact.
+3. Cache-bust all 4 episode URLs (`?v=talk4`), assign `vid.src` directly, guard `IntersectionObserver` hydration, and add an explicit unmuted center Play overlay.
+4. Audition final `.mp4` audio, verify live Chrome audio decoding across all 4 episodes, verify BC rankings (`0` changes), update `PROGRESS.md`, commit, and push to `origin/main`.
 
 Next step: Ready for future prompts.
 
 Tasks:
 - [x] Pre-sync (`git pull origin main`) and check live Cole Hua BC rankings across all 18 events (`0` errors, no changes; `bc-rankings.html` untouched)
-- [x] Upgrade `.grid-2048` to fluid `1:1` container-scaled layout (`cqi` units) that expands full-size in Big Screen mode with live bezel Score/Best HUD in `games.html`
-- [x] Implement direct hand/finger swipe & drag-to-add controls (`init2048SwipeControls`), touch scroll lock, `#panel-2048` `touchend` exclusion, merge pop badges, and `has2048MovesLeft()` Game Over detection in `games.html`
-- [x] Verify static checks, live Chrome Big Screen scaling, all 4 swipe directions, merge math, Game Over check, and screenshots (`0` console errors)
+- [x] Audit final `.mp4` audio streams across all 4 episodes + GitHub Pages cache headers (`max-age=600` stale cache root cause confirmed)
+- [x] Re-render Episode 1 (`cube-comedy.mp4`) with real audio-driven lip-sync talking mouths on Cubie, Devil Cube, and WCA Judge
+- [x] Add `?v=talk4` cache-busting, direct `vid.src` switching, `ensureCinemaReady()` hydration guard, and `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) in `games.html`
+- [x] Verify static checks, Episode 1 lip-sync frames, and live Chrome audio decoding (`webkitAudioDecodedByteCount > 19KB` across all 4 episodes, `0` console errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Triggered swipe moves at `>= 36px` mid-gesture (or `>= 20px` quick flick on release) once per gesture so hand swipes feel immediate without double-firing on a single swipe.
+- Used `?v=talk4` cache-busting query strings on all 4 episode media URLs so existing browsers bypass GitHub Pages' 10-minute `Cache-Control: max-age=600` and Safari/Chrome range caches immediately on reload.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-28: BC rankings checked: no changes; fixed video talking reliability by adding `?v=talk4` cache-busting & direct `vid.src` loading to bypass stale cached silent `cube-comedy.mp4`, adding animated lip-sync talking mouths to Episode 1 (`cube-comedy.mp4`), adding `#cinema-play-overlay` (`▶ 🎙️ Play with Talking Voices & SFX`) and Safari `ensureCinemaReady()` guard in `games.html`; verified live Chrome audio decoding across all 4 episodes and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; upgraded 2048 Cubes in `games.html` with fluid `cqi` Big Screen full-scale board (`#2048-bezel-hud`), direct hand/finger swipe & drag-to-add controls, merge `+val` pop animations, and `has2048MovesLeft()` Game Over detection; verified live in Chrome and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; upgraded Episode 1 (`cube-comedy.mp4`) with 4 distinct neural character voices & SFX (keeping video visuals identical), added 3 brand-new longer HD voiced cartoon episodes (`cube-ep2-heist.mp4` 1:40, `cube-ep3-kitchen.mp4` 1:23, `cube-ep4-space.mp4` 1:30) with 13 distinct character voices, lip sync & SFX, and replaced the Switch video wrapper in `games.html` with a dedicated widescreen CubeTube Theater & 2×2 playlist; verified live and pushed to `origin/main`.
 - 2026-11-28: BC rankings checked: no changes; added cross-device cloud account search (`arcade-accounts.js`, `games.html`, `rocket-vault.html`) and overhauled Flappy Cubie with hover-start, fixed `pointerdown` touch controls, 60Hz `deltaTime` floaty terminal-velocity physics, and upgraded synthwave visuals + bonus coins (`games.html`); verified live in Chrome and pushed to `origin/main`.
