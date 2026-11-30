@@ -4951,6 +4951,10 @@
             border-color: #38bdf8;
             background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
         }
+        .pvz-tool-btn.mode-infinite {
+            border-color: #c084fc;
+            background: linear-gradient(180deg, #9333ea 0%, #6b21a8 100%);
+        }
 
         /* ==========================================
            GAME 27: CUBE PIZZA RUSH TOPPING BAR
@@ -6805,14 +6809,14 @@
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">🌻 Plants vs. Cubes <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
-                        <span>WAVE: <span id="pvz-wave">1</span></span>
+                        <span><span id="pvz-mode-label">LEVEL</span>: <span id="pvz-wave">1</span></span>
                         <span>ZOMBIES: <span id="pvz-zombies">0</span></span>
                         <span>💰 COINS: <span id="pvz-coins">0</span></span>
-                        <span class="record-pill">🏆 BEST: Wave <span id="pvz-best">0</span></span>
+                        <span class="record-pill">🏆 LEVEL <span id="pvz-level-best">1</span> • ♾️ WAVE <span id="pvz-best">0</span></span>
                     </div>
                 </div>
                 <div id="pvz-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #86efac; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🌻 Collect falling ☀️ Suns, pick a Seed Packet, and tap the 5×9 lawn to stop the Zombie Cubes!
+                    🌻 Beat Levels that get harder and harder, or try ♾️ Infinite Mode! Watch out for 🦍 Gigantaurs!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -6840,7 +6844,7 @@
                         <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" aria-label="Plant seed packets and tools">
                             <div class="pvz-sun-bank" title="Available Sun">
                                 <span style="font-size: 1.05em;">☀️ SUN</span>
-                                <span id="pvz-sun" class="pvz-sun-num">225</span>
+                                <span id="pvz-sun" class="pvz-sun-num">150</span>
                             </div>
                             <button type="button" class="pvz-seed-card" data-pvz-plant="sunflower" onclick="selectPvzPlant('sunflower')" title="Sunflower (50 Sun) — Makes +25 Sun!">
                                 <span class="pvz-seed-ico">🌻</span>
@@ -6866,7 +6870,7 @@
                                 <span class="pvz-seed-cost">175</span>
                                 <span class="pvz-seed-cd" id="pvz-cd-snowpea"></span>
                             </button>
-                            <button type="button" class="pvz-seed-card" data-pvz-plant="cherry" onclick="selectPvzPlant('cherry')" title="Cherry Bomb (150 Sun) — 3×3 KABOOM blast!">
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="cherry" onclick="selectPvzPlant('cherry')" title="Cherry Bomb (150 Sun) — 3×3 KABOOM blast! A Gigantaur needs 2!">
                                 <span class="pvz-seed-ico">🍒</span>
                                 <span class="pvz-seed-name">Cherry</span>
                                 <span class="pvz-seed-cost">150</span>
@@ -6880,13 +6884,14 @@
                             </button>
                             <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant">🪓 Shovel</button>
                             <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 1×</button>
+                            <button id="btn-pvz-mode" type="button" class="pvz-tool-btn" onclick="togglePvzMode()" title="Switch between Levels and Infinite Mode">🗺️ Levels</button>
                         </div>
 
                         <canvas id="canvas-pvz" class="arcade-canvas" width="900" height="520" title="Tap suns to collect +25 Sun! Pick a plant above and tap any green lawn tile!"></canvas>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 820px; line-height: 1.45;">
-                    ☀️ Tap or swipe over glowing Suns (+25) • 🌻 Plant Sunflowers first • 🥜 Wall-Nuts block Coneheads &amp; Bucketheads • 🍒 Cherry Bomb wipes 3×3 clusters • 🚜 5 Red Lawnmowers guard your house!
+                    ☀️ Tap or swipe over glowing Suns (+25) • 🗺️ Levels get harder as you go • ♾️ Infinite never ends • 🦍 Gigantaurs need 2 🍒 Cherry Bombs and throw 1 Imp • 🚜 5 Lawnmowers guard your house!
                 </div>
             </div>
 
@@ -22700,12 +22705,25 @@
         };
 
         const PVZ_ZOMBIES = {
-            basic:    { hp: 80,  speed: 13,   dmg: 12, reward: 2, label: 'Zombie Cube' },
-            cone:     { hp: 170, speed: 12.5, dmg: 12, reward: 3, label: 'Conehead Cube' },
-            bucket:   { hp: 290, speed: 12,   dmg: 14, reward: 5, label: 'Buckethead Cube' },
-            flag:     { hp: 105, speed: 15,   dmg: 12, reward: 4, label: 'Flag Zombie' },
-            sprinter: { hp: 120, speed: 21,   dmg: 12, reward: 4, label: 'Vault Zombie' }
+            basic:    { hp: 80,   speed: 13.5, dmg: 12, reward: 2,  label: 'Zombie Cube' },
+            cone:     { hp: 170,  speed: 13,   dmg: 12, reward: 3,  label: 'Conehead Cube' },
+            bucket:   { hp: 290,  speed: 12.5, dmg: 14, reward: 5,  label: 'Buckethead Cube' },
+            flag:     { hp: 105,  speed: 15,   dmg: 12, reward: 4,  label: 'Flag Zombie' },
+            sprinter: { hp: 120,  speed: 21,   dmg: 12, reward: 4,  label: 'Vault Zombie' },
+            // Gigantaur: huge buff zombie. Each Cherry Bomb removes exactly half its max HP,
+            // so it always takes 2 explosive plants to kill (peas still chip away at it).
+            garg:     { hp: 1500, speed: 8.5,  dmg: 0,  reward: 15, label: 'Gigantaur' },
+            // Imp: tiny fast zombie. Each Gigantaur throws only ONE imp.
+            imp:      { hp: 70,   speed: 24,   dmg: 11, reward: 2,  label: 'Imp Cube' }
         };
+        const PVZ_HP_SCALE_CAP = 2.8;     // Keeps every normal zombie at <= 900 HP so 1 Cherry Bomb still kills it
+        const PVZ_CHERRY_DMG = 900;
+        const PVZ_GARG_SMASH_TIME = 1.1;  // Seconds a Gigantaur winds up before it smashes a plant
+        const PVZ_START_SUN = 150;
+        const PVZ_SKY_SUN_EVERY = 7.0;    // Fewer sky suns (was 4.8s)
+        const PVZ_SUNFLOWER_EVERY = 7.5;  // Slower Sunflowers (was 6.2s)
+        const PVZ_SUN_LIFE = 11.0;        // Suns vanish sooner (was 15s)
+        const PVZ_WAVE_CLEAR_SUN = 50;    // Smaller between-wave bonus (was +75)
 
         let pvzActive = false;
         let pvzPaused = false;
@@ -22713,9 +22731,14 @@
         let pvzLastTs = 0;
         let pvzClock = 0;
         let pvzFastMode = false;
-        let pvzSun = 225;
+        let pvzSun = PVZ_START_SUN;
         let pvzWave = 1;
-        let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
+        let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10); // Best Infinite wave
+        let pvzMode = localStorage.getItem('cube_pvz_mode') === 'infinite' ? 'infinite' : 'levels';
+        let pvzLevelUnlocked = Math.max(1, parseInt(localStorage.getItem('cube_pvz_level') || '1', 10) || 1);
+        let pvzLevel = pvzLevelUnlocked;
+        let pvzLevelWaves = 1;
+        let pvzLevelComplete = false;
         let pvzDefeated = 0;
         let pvzSelectedPlant = 'peashooter';
         let pvzShovelMode = false;
@@ -22741,6 +22764,30 @@
         {
             const bEl = document.getElementById('pvz-best');
             if (bEl) bEl.textContent = String(pvzBest);
+            const lbEl = document.getElementById('pvz-level-best');
+            if (lbEl) lbEl.textContent = String(pvzLevelUnlocked);
+        }
+
+        // Difficulty number used for all scaling.
+        // Levels: each new level is slightly harder (+0.6), each extra wave inside a level adds +0.4.
+        // Infinite: every wave adds +0.75 forever.
+        function pvzDifficulty() {
+            if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.75;
+            return 1 + (pvzLevel - 1) * 0.6 + (pvzWave - 1) * 0.4;
+        }
+
+        function pvzWavesForLevel(level) {
+            return Math.min(3, 1 + Math.floor((level - 1) / 4)); // Levels 1-4: 1 wave, 5-8: 2 waves, 9+: 3 waves
+        }
+
+        function pvzGargCountForWave() {
+            if (pvzMode === 'infinite') {
+                if (pvzWave < 5) return 0;
+                return Math.min(3, 1 + Math.floor((pvzWave - 5) / 6));
+            }
+            // Levels: Gigantaurs only in the final wave of a level, from Level 5 on
+            if (pvzWave !== pvzLevelWaves || pvzLevel < 5) return 0;
+            return pvzLevel >= 9 ? 2 : 1;
         }
 
         function pvzResetCooldowns() {

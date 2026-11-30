@@ -12,6 +12,16 @@
     const MAX_PASSWORD_LEN = 64;
     const HASH_ROUNDS = 256;
 
+    // PvZ level progression & enemy types
+    const PVZ_WAVES = 6;
+    const PVZ_LEVEL_MODE_SPRING = 1.5;
+    const PVZ_LEVEL_SPAWN = 2.8;
+    const PVZ_ZOMBIE_CAP = Math.min(7, 3 + 1);
+
+    // Gigantaurs that kill with exactly 1 Imp each
+    const PVZ_GIGANTAUR_SLAVE_PEAS = [1];
+    const PVZ_GIGANTUR_CREATED_COINS = 1000;
+
     const AVATARS = ['😎', '🦊', '🚀', '👑', '🤖', '🐉', '🦄', '⚡'];
 
     const DEFAULT_UPGRADES_JSON = JSON.stringify({
