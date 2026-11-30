@@ -160,7 +160,7 @@
         { icon: '🔤', title: 'Notation Guide', desc: 'Learn R, U, F, L, D, B, wide moves & slice notation', href: 'notation.html', keys: 'notation moves letters prime' },
         { icon: '📰', title: 'Cubing News & Updates', desc: 'Latest speedcubing updates & cube price tracker', href: 'news.html', keys: 'news updates cube prices' },
         { icon: '✍️', title: "Cole's Blog", desc: 'Stories, competition recaps & cubing thoughts', href: 'blog.html', keys: 'blog posts articles cole' },
-        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '12 mini-games, coin economy & upgrade shop', href: 'games.html', keys: 'games arcade switch runner flappy 2048 shop' }
+        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '28 games, 10 voiced videos, unified coin bank & upgrade shop', href: 'games.html', keys: 'games arcade switch runner flappy 2048 pvz crush jump golf fish pizza archery videos shop' }
     ];
 
     function buildQuickJumpDialog() {

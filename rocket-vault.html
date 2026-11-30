@@ -1340,8 +1340,8 @@
         const CUBE_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#f8fafc'];
         const HYPER_MAX_SPEED = 15.5;
         const HYPER_MIN_SPEED = 0.12;
-        const HYPER_ONE_PERCENT_REWARD = 500;  // Reach 1% speed -> instant +500 coins jackpot!
-        const HYPER_ZERO_EXTRA_SLICES = 20;    // Slice 20 more cubes after 1% -> exact 0% speed!
+        const HYPER_ONE_PERCENT_REWARD = 600;  // Reach 1% speed -> instant +600 coins jackpot!
+        const HYPER_ZERO_EXTRA_SLICES = 10;    // Slice 10 more cubes after 1% -> exact 0% speed!
         const HYPER_ZERO_PERCENT_REWARD = 1000; // Reach 0% speed -> instant +1000 MORE coins added to account!
         const LAUNCH_GRAVITY = 0.082;
         const MAX_LAUNCHED_ITEMS = 4;
@@ -1369,7 +1369,7 @@
         let popups = [];
 
         // The Hyper-Cube: NEVER falls down, bounces off all 4 walls,
-        // slows down with every cube you slice until you can press it OR slow it until almost not moving (+200 coins)!
+        // slows down with every cube you slice: 1% (+600 coins) -> slice 10 more -> 0% (+1000 more coins)!
         let hyperCube = null;
 
         function computeHyperBaseMax(roundNum) {
@@ -1440,7 +1440,7 @@
                 color: '#7dd3fc',
                 life: 105
             });
-            showVaultToast(`🧊 1% HYPER-CUBE JACKPOT! +${HYPER_ONE_PERCENT_REWARD} 💰 COINS! Slice 20 more for 0%!`);
+            showVaultToast(`🧊 1% HYPER-CUBE JACKPOT! +${HYPER_ONE_PERCENT_REWARD} 💰 COINS! Slice ${HYPER_ZERO_EXTRA_SLICES} more for 0%!`);
             appendTerminalLine(`> 1% HYPER-CUBE BONUS: Hyper-Cube reached 1% (${ninjaSlicesForHyper} slices) -> +${HYPER_ONE_PERCENT_REWARD} 💰 synced!`);
             updateNinjaHUD();
         }
@@ -1469,7 +1469,7 @@
                 life: 130
             });
             showVaultToast(`💎 0% HYPER-CUBE FROZEN SOLID! +${HYPER_ZERO_PERCENT_REWARD} 💰 COINS ADDED TO YOUR ACCOUNT!`);
-            appendTerminalLine(`> 0% ABSOLUTE ZERO JACKPOT: +20 slices after 1% -> +${HYPER_ZERO_PERCENT_REWARD} 💰 synced to account!`);
+            appendTerminalLine(`> 0% ABSOLUTE ZERO JACKPOT: +${HYPER_ZERO_EXTRA_SLICES} slices after 1% -> +${HYPER_ZERO_PERCENT_REWARD} 💰 synced to account!`);
             updateNinjaHUD();
         }
 
@@ -1501,7 +1501,7 @@
                     }
                 }
             } else {
-                // After reaching 1%, slice 20 more cubes to hit exact 0% (+1000 coins!)
+                // After reaching 1%, slice 10 more cubes to hit exact 0% (+1000 coins!)
                 const extra = Math.max(0, ninjaSlicesForHyper - hyperCube.onePercentReachedAtSlice);
                 if (extra >= HYPER_ZERO_EXTRA_SLICES) {
                     hyperCube.vx = 0;
@@ -1510,7 +1510,7 @@
                         triggerHyperZeroPercentJackpot();
                     }
                 } else {
-                    // Gently crawl slower from 0.20 down to 0.03 while counting down 20 -> 1 slices to 0%!
+                    // Gently crawl slower from 0.20 down to 0.03 while counting down 10 -> 1 slices to 0%!
                     const fracLeft = 1 - (extra / HYPER_ZERO_EXTRA_SLICES);
                     const crawlSpd = 0.03 + 0.17 * fracLeft;
                     hyperCube.vx = hyperCube.dirX * crawlSpd;
@@ -1891,6 +1891,7 @@
 
         let _arenaCachedRect = null;
         window.addEventListener('resize', () => { _arenaCachedRect = null; });
+        window.addEventListener('scroll', () => { _arenaCachedRect = null; }, { passive: true });
 
         function getArenaCoords(clientX, clientY) {
             if (!arenaCanvas) return { sx: 0, sy: 0 };
