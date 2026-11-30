@@ -1,44 +1,34 @@
 # Summary
 - What changed:
-  - **Turned Cube4Fun into an offline-ready iPhone Home Screen App (iOS Standalone PWA)** ([manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js), [offline.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/offline.html), [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), [theme.css](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.css), [index.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/index.html), plus iOS `<head>` app tags across 19 site HTML pages):
-    - Generated opaque RGB PNG icons (`apple-touch-icon.png` 180×180, `apple-touch-icon-167.png`, `apple-touch-icon-152.png`, `icon-maskable-192.png`, `icon-maskable-512.png`) and updated `manifest.webmanifest` (`display: standalone`, Light Mode splash `#f8fafc`, separate `any` and `maskable` icons, 4 app shortcuts).
-    - Added Service Worker `sw.js` (`cube4fun-app-v1`) with Network-First caching for HTML/JS/CSS, safe bypass for `.mp4` Range streams and cross-origin APIs, and `offline.html` fallback; registered in `theme.js`, `games.html`, and `rocket-vault.html`.
-    - Added iPhone Standalone App Mode (`c4f-standalone-app` class, notch/Home Indicator `env(safe-area-inset-*)` padding, `scroll-padding-bottom`, dynamic `theme-color` sync, and a frosted-glass 5-tab bottom app bar with `73×54 px` touch targets that hides during Big Screen gameplay).
-    - Added `"📱 iPhone App"` button and native `<dialog id="iphone-install-dialog">` 3-step Safari install guide on `index.html` (both install buttons auto-hide once opened from the Home Screen).
-- How verified:
-  - Passed static checks (`sw.js`, `theme.js`, `arcade-accounts.js`, `manifest.webmanifest` with 6 icons, `theme.css` `234` braces, inline scripts on `index.html`, `offline.html`, `games.html`, `rocket-vault.html`, and `20/20` HTML pages verified for iOS tags).
-  - Verified live in Chrome DevTools MCP (`0` errors, `0` warnings, `0` issues) emulating an iPhone (`390×844`, iPhone Safari UA): `sw.js` activated with cache `cube4fun-app-v1`, `manifest.webmanifest` `200`, `apple-touch-icon.png` `180×180`, no horizontal overflow, install dialog verified & screenshotted; with `navigator.standalone = true`, `#c4f-ios-tabbar` rendered all 5 tabs at `73×54 px` with `aria-current="page"` on Home and install buttons hidden (screenshot inspected).
-  - Checked live BC rankings (`check_bc_rankings.mjs`: `0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: Full offline change review page at `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-11-29_2025_iphone_app_pwa.html`.
-- Blockers: None (note: separate Apple App Store publishing requires macOS + Xcode + an Apple Developer account; iPhone Home Screen App installation works immediately from Safari).
+  - **Made Plants vs. Cubes much easier with far fewer zombies** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Cut Wave 1 from `15` zombies down to `7` (`4` Basic + `1` Flag + `1` Basic + `1` Conehead), with gentler per-wave scaling (`regularCount = min(12, 3 + wave)`, `hugeCount = min(6, 1 + wave)`), delayed harder zombie introductions (Coneheads Wave 2+, Vault Sprinters Wave 3+, Bucketheads Wave 4+), and a live on-screen cap (`min(7, 3 + wave)`) so the lawn never floods.
+    - Added a `7.5s` setup head-start on Wave 1 (`5.0s` on later waves) and spaced spawns to `7.0s` regular / `2.8s` Huge Wave (up from `3.95s` / `1.27s`).
+    - Slowed and softened zombies (`Basic 80 HP / speed 13`, `Cone 170 HP`, `Bucket 290 HP`, `Flag 105 HP`, `Sprinter 120 HP`, `dmg 12`, gentler `+8%` HP/wave scaling) and synced hat-break visuals to `80 HP`.
+    - Boosted player economy and plants: `225` starting Sun + `2` welcome sky suns, faster sky suns (`every 4.8s`, `15s` linger), faster Sunflowers (`every 6.2s`, first sun at `2.5s`), shorter seed cooldowns (`3.0s–11.0s`), tougher plants (`Wall-Nut 560 HP`), stronger faster peas (`24`/`26` dmg every `1.12s`), and `+75` Sun between waves.
+- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html` `733` CSS braces, `rocket-vault.html` `124` CSS braces, `30` video assets, `0` broken manifests). Verified live in Chrome DevTools MCP (`0` errors, `0` warnings, `0` issues): ran a full simulated Wave 1 playtest (`startSun: 225`, `wave1Total: 7`, `headStartSec: 7.5`, `peakZombies: 3`, `wave1Cleared: true`, `mowersIntact: 5/5`, `coinsEarned: 42`). Checked live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [PROGRESS.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/PROGRESS.md).
+- Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Turn Cube4Fun into a full-featured iPhone Home Screen App (iOS Standalone PWA) pushed to `origin/main`:
-   - Generate crisp opaque PNG Apple Touch Icons (`apple-touch-icon.png` 180×180, `167×167`, `152×152`) and safe-zone maskable icons (`icon-maskable-192.png`, `icon-maskable-512.png`).
-   - Upgrade `manifest.webmanifest` (Light Mode splash `#f8fafc`, `standalone` display, separate `any`/`maskable` icons, stable `id`).
-   - Add offline Service Worker (`sw.js`) + friendly `offline.html` fallback (Network-First for HTML/JS/CSS, safe bypass for `.mp4` Range requests & Firebase/WCA APIs) and register `sw.js` across the app.
-   - Add complete iOS `<head>` app tags (`viewport-fit=cover`, `apple-mobile-web-app-capable`, `apple-mobile-web-app-status-bar-style`, `apple-mobile-web-app-title`, `theme-color`, `apple-touch-icon` links) to all site HTML pages (leaving `bc-rankings.html` completely untouched).
-   - Add native-feeling iPhone Standalone App Mode in `theme.js` & `theme.css` (frosted-glass 5-tab bottom bar in standalone mode with `44px` touch targets, `env(safe-area-inset-*)` notch/Home Indicator padding, and `scroll-padding-bottom`), plus a maintained `"📱 Get iPhone App"` native `<dialog id="iphone-install-dialog">` onboarding guide in `index.html`.
-2. Verify icons visually, pass static checks, verify live in Chrome DevTools MCP (emulating iPhone viewport `390×844` + Service Worker registration + manifest + standalone bottom tab bar + iPhone install dialog, `0` console errors/warnings/issues), build offline HTML review page, update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Rebalance Plants vs. Cubes (`#panel-pvz` in `cube4fun/games.html`) so there are far fewer zombies, calmer spawn pacing, an active on-screen zombie cap, softer/slower zombies, and a more generous Sun economy and stronger plants.
+2. Verify via `verify_static_all.mjs` and a full live Chrome DevTools MCP Wave 1 playtest (`0` errors/warnings/issues), update `PROGRESS.md`, commit, and push to `origin/main`.
 
 Next step: None (all tasks complete and pushed to `origin/main`).
 
 Tasks:
-- [x] Sync repo, check live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched), consult `modern-web-guidance` (`install-web-app`, `form-factor-adaptation`)
-- [x] Generate opaque iOS Apple Touch Icons & safe-zone maskable PNGs and inspect visually
-- [x] Upgrade `manifest.webmanifest` and create offline Service Worker (`sw.js`) + `offline.html`
-- [x] Add iPhone app `<head>` meta/icon tags to site HTML pages (keeping `bc-rankings.html` untouched)
-- [x] Add iPhone Standalone App Mode (bottom tab bar, safe-area insets, SW registration, dynamic `theme-color`) in `theme.js`/`theme.css`/`games.html`/`rocket-vault.html` and `"📱 Get iPhone App"` dialog in `index.html`
-- [x] Verify static checks + live Chrome DevTools MCP iPhone QA (`390×844`, SW registered, standalone tab bar, install dialog, `0` errors), build offline HTML review page, commit, and push to `origin/main`
+- [x] Sync repo and check live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
+- [x] Reduce zombie counts, widen spawn intervals, add active on-screen zombie cap, slow/soften zombies, and boost Sun & plant power in `games.html`
+- [x] Verify static checks + live Chrome DevTools MCP full Wave 1 playtest (`peakZombies: 3`, `5/5` lawnmowers intact, `0` errors), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Built a full iOS Home Screen Standalone PWA installable right from iPhone Safari (free, instant, full-screen, offline-ready), since compiling and signing a native App Store `.ipa` requires macOS, Xcode, and an Apple Developer account ($99/year).
+- Pushed the verified change to `origin/main` to match the standing project workflow across all previous game-balance requests.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; made Plants vs. Cubes (`games.html`) much easier with far fewer zombies (Wave 1 `15 -> 7` zombies, `7.5s` setup head-start, `7.0s`/`2.8s` spawn spacing, `min(7, 3 + wave)` on-screen zombie cap, slower/softer zombies, `225` starting Sun + `2` welcome suns, faster Sunflowers & cooldowns, stronger `24–26` dmg peas); verified via live Chrome Wave 1 simulation (`peakZombies: 3`, `5/5` lawnmowers intact, `0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; turned Cube4Fun into an offline-ready iPhone Home Screen App (opaque 180/167/152px Apple Touch Icons & maskable PNGs, upgraded `manifest.webmanifest`, `sw.js` offline Service Worker + `offline.html`, iOS app `<head>` tags across 19 HTML pages with `bc-rankings.html` untouched, native frosted-glass 5-tab iPhone bottom bar & safe-area insets in `theme.js`/`theme.css`, and 3-step `📱 iPhone App` install dialog in `index.html`); verified live in Chrome iPhone `390×844` & standalone mode (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added Hyper-Cube `0%` phase in Cube Ninja (`rocket-vault.html`: slice `20` more cubes after `1%` -> exact `0%` frozen solid + `+1000 💰` more coins added to account), upgraded Cube Ninja Big Screen to expand `#cosmic-arena-canvas` edge-to-edge across `100dvw × 100dvh` (`2.08×` arena area in Chrome QA, dynamic launch height & clean restore), and added `--fs-ar` ratios for PvZ/new games in `games.html`; verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; defaulted website to Light Mode on first open (`theme.js`, `theme.css`), added Game #22 Plants vs. Cubes (authentic 5×9 PvZ lawn, 6 plants, 5 lawnmowers, 5 zombie cube types, Huge Waves), unified all-games coin wallet + clickable breakdown dialog + cross-tab sync + Hopper skin spend fix (`games.html`, `rocket-vault.html`, `arcade-accounts.js`), upgraded CubeTube with Reaction Cannon/Hype Meter/Speed Remix/10 Episode Trivia Quizzes, and set Hyper-Cube 1% speed reward to `+500 💰` coins (`rocket-vault.html`); verified live in Chrome (`0` errors) and pushed to `origin/main`.

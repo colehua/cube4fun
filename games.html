@@ -6739,7 +6739,7 @@
                         <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" aria-label="Plant seed packets and tools">
                             <div class="pvz-sun-bank" title="Available Sun">
                                 <span style="font-size: 1.05em;">☀️ SUN</span>
-                                <span id="pvz-sun" class="pvz-sun-num">150</span>
+                                <span id="pvz-sun" class="pvz-sun-num">225</span>
                             </div>
                             <button type="button" class="pvz-seed-card" data-pvz-plant="sunflower" onclick="selectPvzPlant('sunflower')" title="Sunflower (50 Sun) — Makes +25 Sun!">
                                 <span class="pvz-seed-ico">🌻</span>
@@ -22256,20 +22256,20 @@
         const PVZ_CELL_H = 88;
 
         const PVZ_PLANTS = {
-            sunflower:  { id: 'sunflower',  name: 'Sunflower',   cost: 50,  cd: 5.0,  hp: 95,  icon: '🌻' },
-            peashooter: { id: 'peashooter', name: 'Peashooter',  cost: 100, cd: 4.5,  hp: 105, icon: '🟢' },
-            wallnut:    { id: 'wallnut',    name: 'Wall-Nut',    cost: 50,  cd: 10.0, hp: 440, icon: '🥜' },
-            snowpea:    { id: 'snowpea',    name: 'Snow Pea',    cost: 175, cd: 5.5,  hp: 105, icon: '❄️' },
-            cherry:     { id: 'cherry',     name: 'Cherry Bomb', cost: 150, cd: 16.0, hp: 999, icon: '🍒' },
-            repeater:   { id: 'repeater',   name: 'Repeater',    cost: 200, cd: 6.5,  hp: 105, icon: '🔫' }
+            sunflower:  { id: 'sunflower',  name: 'Sunflower',   cost: 50,  cd: 3.2,  hp: 120, icon: '🌻' },
+            peashooter: { id: 'peashooter', name: 'Peashooter',  cost: 100, cd: 3.0,  hp: 130, icon: '🟢' },
+            wallnut:    { id: 'wallnut',    name: 'Wall-Nut',    cost: 50,  cd: 6.5,  hp: 560, icon: '🥜' },
+            snowpea:    { id: 'snowpea',    name: 'Snow Pea',    cost: 175, cd: 4.0,  hp: 130, icon: '❄️' },
+            cherry:     { id: 'cherry',     name: 'Cherry Bomb', cost: 150, cd: 11.0, hp: 999, icon: '🍒' },
+            repeater:   { id: 'repeater',   name: 'Repeater',    cost: 200, cd: 4.5,  hp: 130, icon: '🔫' }
         };
 
         const PVZ_ZOMBIES = {
-            basic:    { hp: 100, speed: 20, dmg: 18, reward: 2, label: 'Zombie Cube' },
-            cone:     { hp: 230, speed: 19, dmg: 18, reward: 3, label: 'Conehead Cube' },
-            bucket:   { hp: 420, speed: 18, dmg: 20, reward: 5, label: 'Buckethead Cube' },
-            flag:     { hp: 140, speed: 24, dmg: 18, reward: 4, label: 'Flag Zombie' },
-            sprinter: { hp: 165, speed: 32, dmg: 18, reward: 4, label: 'Vault Zombie' }
+            basic:    { hp: 80,  speed: 13,   dmg: 12, reward: 2, label: 'Zombie Cube' },
+            cone:     { hp: 170, speed: 12.5, dmg: 12, reward: 3, label: 'Conehead Cube' },
+            bucket:   { hp: 290, speed: 12,   dmg: 14, reward: 5, label: 'Buckethead Cube' },
+            flag:     { hp: 105, speed: 15,   dmg: 12, reward: 4, label: 'Flag Zombie' },
+            sprinter: { hp: 120, speed: 21,   dmg: 12, reward: 4, label: 'Vault Zombie' }
         };
 
         let pvzActive = false;
@@ -22278,7 +22278,7 @@
         let pvzLastTs = 0;
         let pvzClock = 0;
         let pvzFastMode = false;
-        let pvzSun = 150;
+        let pvzSun = 225;
         let pvzWave = 1;
         let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
         let pvzDefeated = 0;
@@ -22370,38 +22370,39 @@
 
         function buildPvzWaveQueue(waveNum) {
             const q = [];
-            const regularCount = 6 + waveNum * 3;
+            const regularCount = Math.min(12, 3 + waveNum); // Calm, manageable waves (Wave 1: 4 regular + 3 finale = 7 total)
             for (let i = 0; i < regularCount; i++) {
                 const r = Math.random();
                 let kind = 'basic';
-                if (waveNum >= 3 && r < 0.16) kind = 'bucket';
-                else if (waveNum >= 2 && r < 0.30) kind = 'sprinter';
-                else if (r < 0.45 + waveNum * 0.05) kind = 'cone';
+                if (waveNum >= 4 && r < 0.14) kind = 'bucket';
+                else if (waveNum >= 3 && r < 0.26) kind = 'sprinter';
+                else if (waveNum >= 2 && r < 0.25 + waveNum * 0.04) kind = 'cone';
                 q.push({ kind, huge: false });
             }
-            // Classic PvZ HUGE WAVE finale!
+            // Classic PvZ HUGE WAVE finale (much calmer & fairer!)
             q.push({ kind: 'flag', huge: true, announce: true });
-            const hugeCount = 3 + waveNum * 2;
+            const hugeCount = Math.min(6, 1 + waveNum);
             for (let i = 0; i < hugeCount; i++) {
                 const r = Math.random();
                 let kind = 'basic';
-                if (waveNum >= 2 && r < 0.25) kind = 'bucket';
-                else if (r < 0.55) kind = 'cone';
-                else if (waveNum >= 2 && r < 0.72) kind = 'sprinter';
+                if (waveNum >= 4 && r < 0.18) kind = 'bucket';
+                else if (waveNum >= 3 && r < 0.32) kind = 'sprinter';
+                else if ((waveNum === 1 && i === hugeCount - 1) || (waveNum >= 2 && r < 0.38)) kind = 'cone';
                 q.push({ kind, huge: true });
             }
             pvzWaveQueue = q;
             pvzWaveTotal = q.length;
             pvzWaveSpawned = 0;
-            pvzSpawnTimer = waveNum === 1 ? 3.2 : 2.2;
+            // Generous head-start to plant Sunflowers & Peashooters before the first zombie arrives!
+            pvzSpawnTimer = waveNum === 1 ? 7.5 : 5.0;
         }
 
         function spawnPvzSun(x, y, targetY, fromSky) {
             pvzSuns.push({
                 x, y, targetY,
                 vx: fromSky ? (Math.random() - 0.5) * 14 : (Math.random() - 0.5) * 44,
-                vy: fromSky ? 44 : -95,
-                life: 11.0,
+                vy: fromSky ? 40 : -95,
+                life: 15.0,
                 collecting: false,
                 fromSky
             });
@@ -22422,7 +22423,7 @@
         function spawnPvzZombie(kind, rowOverride = null) {
             const cfg = PVZ_ZOMBIES[kind] || PVZ_ZOMBIES.basic;
             const row = rowOverride !== null ? rowOverride : Math.floor(Math.random() * PVZ_ROWS);
-            const hpScale = 1 + (pvzWave - 1) * 0.14;
+            const hpScale = 1 + (pvzWave - 1) * 0.08;
             const maxHp = Math.round(cfg.hp * hpScale);
             pvzZombies.push({
                 kind,
@@ -22431,7 +22432,7 @@
                 y: PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H * 0.56,
                 hp: maxHp,
                 maxHp,
-                speed: cfg.speed + Math.min(8, (pvzWave - 1) * 1.1),
+                speed: cfg.speed + Math.min(4, (pvzWave - 1) * 0.5),
                 dmg: cfg.dmg,
                 reward: cfg.reward,
                 chillTimer: 0,
@@ -22450,7 +22451,7 @@
             pvzActive = true;
             pvzPaused = false;
             pvzClock = 0;
-            pvzSun = 150;
+            pvzSun = 225;
             pvzWave = 1;
             pvzDefeated = 0;
             pvzShovelMode = false;
@@ -22463,13 +22464,14 @@
             pvzPopups = [];
             pvzMowers = Array.from({ length: PVZ_ROWS }, (_, r) => ({ row: r, x: 58, state: 'ready' }));
             pvzResetCooldowns();
-            pvzSkySunTimer = 3.5;
+            pvzSkySunTimer = 3.0;
             pvzBannerText = '🌻 WAVE 1 — PLANT YOUR DEFENSE!';
             pvzBannerTimer = 2.6;
             pvzNextWaveDelay = 0;
             buildPvzWaveQueue(1);
-            // Drop one welcome sun right away so kids immediately see how to collect!
-            spawnPvzSun(PVZ_LAWN_X + 260, 20, PVZ_LAWN_Y + 135, true);
+            // Drop two welcome suns right away so you can build a strong defense early!
+            spawnPvzSun(PVZ_LAWN_X + 220, 20, PVZ_LAWN_Y + 135, true);
+            spawnPvzSun(PVZ_LAWN_X + 440, 10, PVZ_LAWN_Y + 240, true);
             const st = document.getElementById('pvz-status');
             if (st) st.textContent = '☀️ Tap falling Suns (+25)! Plant 🌻 Sunflowers & 🟢 Peashooters to stop the Zombie Cubes!';
             const pBtn = document.getElementById('btn-pvz-pause');
@@ -22560,7 +22562,7 @@
                 row, col,
                 hp: cfg.hp,
                 maxHp: cfg.hp,
-                timer: cfg.id === 'sunflower' ? 3.5 : (cfg.id === 'cherry' ? 0.62 : 0.45),
+                timer: cfg.id === 'sunflower' ? 2.5 : (cfg.id === 'cherry' ? 0.62 : 0.35),
                 recoil: 0,
                 secondShotTimer: 0,
                 bobPhase: Math.random() * Math.PI * 2
@@ -22654,16 +22656,17 @@
                 }
             }
 
-            // 2. Falling Sky Suns
+            // 2. Falling Sky Suns (generous sunny drops!)
             pvzSkySunTimer -= step;
             if (pvzSkySunTimer <= 0) {
-                pvzSkySunTimer = 6.2;
+                pvzSkySunTimer = 4.8;
                 const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 90);
                 const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
                 spawnPvzSun(sx, 14, ty, true);
             }
 
-            // 3. Wave Spawner
+            // 3. Wave Spawner (calm pacing + cap on simultaneous zombies so lawn never floods!)
+            const pvzMaxOnScreen = Math.min(7, 3 + pvzWave);
             if (pvzNextWaveDelay > 0) {
                 pvzNextWaveDelay -= step;
                 if (pvzNextWaveDelay <= 0) {
@@ -22675,18 +22678,18 @@
                 }
             } else if (pvzWaveQueue.length > 0) {
                 pvzSpawnTimer -= step;
-                if (pvzSpawnTimer <= 0) {
+                if (pvzSpawnTimer <= 0 && pvzZombies.length < pvzMaxOnScreen) {
                     const next = pvzWaveQueue.shift();
                     pvzWaveSpawned++;
                     if (next.announce) {
                         pvzBannerText = '🚩 A HUGE WAVE OF ZOMBIES IS APPROACHING!';
-                        pvzBannerTimer = 3.2;
+                        pvzBannerTimer = 3.0;
                         playSfx('bonk');
                     }
                     spawnPvzZombie(next.kind);
                     pvzSpawnTimer = next.huge
-                        ? Math.max(0.65, 1.35 - pvzWave * 0.08)
-                        : Math.max(1.5, 4.3 - pvzWave * 0.35);
+                        ? Math.max(1.6, 2.8 - pvzWave * 0.14)
+                        : Math.max(3.8, 7.0 - pvzWave * 0.35);
                 }
             } else if (pvzZombies.length === 0) {
                 // Wave Cleared!!
@@ -22695,11 +22698,11 @@
                     localStorage.setItem('cube_pvz_best', String(pvzBest));
                     if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
                 }
-                pvzSun += 50;
+                pvzSun += 75;
                 const waveCoins = addArcadeCoins(25, `PvZ Wave ${pvzWave} Cleared! 🌻`, { source: 'pvz' });
-                pvzBannerText = `🏆 WAVE ${pvzWave} CLEARED! +50 ☀️ & +${waveCoins} 💰!`;
+                pvzBannerText = `🏆 WAVE ${pvzWave} CLEARED! +75 ☀️ & +${waveCoins} 💰!`;
                 pvzBannerTimer = 3.0;
-                pvzNextWaveDelay = 3.4;
+                pvzNextWaveDelay = 4.5;
                 playSfx('fanfare');
                 if (typeof triggerConfetti === 'function') triggerConfetti(20);
                 hudDirty = true;
@@ -22719,7 +22722,7 @@
                     if (p.type === 'sunflower') {
                         p.timer -= step;
                         if (p.timer <= 0) {
-                            p.timer = 8.4;
+                            p.timer = 6.2;
                             spawnPvzSun(px + (Math.random() - 0.5) * 16, py - 10, py + 18, false);
                             p.recoil = 1;
                         }
@@ -22732,7 +22735,7 @@
                         if (p.secondShotTimer > 0) {
                             p.secondShotTimer -= step;
                             if (p.secondShotTimer <= 0 && rowHasZombieAhead(px - 10)) {
-                                pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 370, dmg: 20, ice: false });
+                                pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 400, dmg: 24, ice: false });
                                 p.recoil = 1;
                                 playSfx('score');
                             }
@@ -22740,10 +22743,10 @@
                         p.timer -= step;
                         if (p.timer <= 0 && rowHasZombieAhead(px - 10)) {
                             const isIce = p.type === 'snowpea';
-                            pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 370, dmg: isIce ? 22 : 20, ice: isIce });
+                            pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 400, dmg: isIce ? 26 : 24, ice: isIce });
                             p.recoil = 1;
-                            p.timer = p.type === 'repeater' ? 1.42 : 1.32;
-                            if (p.type === 'repeater') p.secondShotTimer = 0.19;
+                            p.timer = p.type === 'repeater' ? 1.18 : 1.12;
+                            if (p.type === 'repeater') p.secondShotTimer = 0.17;
                             playSfx('score');
                         }
                     }
@@ -22767,7 +22770,7 @@
                         z.hitFlash = 0.14;
                         if (pea.ice) z.chillTimer = 4.5;
                         // Armor pop visual when cone/bucket breaks
-                        if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket') && prevHp > 100 && z.hp <= 100) {
+                        if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket') && prevHp > 80 && z.hp <= 80) {
                             z.armorLost = true;
                             spawnPvzBurst(z.x, z.y - 26, z.kind === 'cone' ? '#f97316' : '#cbd5e1', 12, 160);
                         }
@@ -23082,14 +23085,14 @@
                 ctx.fillStyle = '#2563eb';
                 ctx.fillRect(-15, -13, 30, 5);
             }
-            // Conehead armor (visible while hp > 100)
-            if (z.kind === 'cone' && z.hp > 100) {
+            // Conehead armor (visible while hp > 80)
+            if (z.kind === 'cone' && z.hp > 80) {
                 ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.moveTo(-16, -14); ctx.lineTo(0, -38); ctx.lineTo(16, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#ffffff'; ctx.fillRect(-7, -24, 14, 4);
             }
-            // Buckethead armor (visible while hp > 100)
-            if (z.kind === 'bucket' && z.hp > 100) {
+            // Buckethead armor (visible while hp > 80)
+            if (z.kind === 'bucket' && z.hp > 80) {
                 ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.roundRect(-16, -34, 32, 22, 4); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-11, -30, 6, 14);
