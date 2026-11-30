@@ -9,7 +9,10 @@
     'use strict';
 
     const STORAGE_KEY = 'cube_theme';
-    const mediaQuery = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+    const initialColorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    const isDarkOnlyPage = Boolean(
+        initialColorSchemeMeta && initialColorSchemeMeta.content.trim().toLowerCase() === 'dark'
+    );
     let sharedAudioCtx = null;
 
     function readStoredTheme() {
@@ -21,16 +24,12 @@
         }
     }
 
-    function getSystemScheme() {
-        return (mediaQuery && mediaQuery.matches) ? 'dark' : 'light';
-    }
-
     function ensureColorSchemeMeta() {
         let meta = document.querySelector('meta[name="color-scheme"]');
         if (!meta && document.head) {
             meta = document.createElement('meta');
             meta.name = 'color-scheme';
-            meta.content = 'light dark';
+            meta.content = isDarkOnlyPage ? 'dark' : 'light';
             document.head.appendChild(meta);
         }
         return meta;
@@ -42,11 +41,17 @@
     }
 
     function applyTheme(storedOverride) {
+        if (isDarkOnlyPage) {
+            const meta = ensureColorSchemeMeta();
+            if (meta) meta.content = 'dark';
+            return true;
+        }
+        // First open defaults to Light Mode unless the user explicitly chose Dark Mode
+        const effectiveDark = storedOverride === 'dark';
         const meta = ensureColorSchemeMeta();
         if (meta) {
-            meta.content = storedOverride || 'light dark';
+            meta.content = effectiveDark ? 'dark' : 'light';
         }
-        const effectiveDark = storedOverride ? (storedOverride === 'dark') : (getSystemScheme() === 'dark');
         document.documentElement.classList.toggle('dark-mode', effectiveDark);
         if (document.body) {
             document.body.classList.toggle('dark-mode', effectiveDark);
@@ -91,55 +96,26 @@
         });
     }
 
-    // 3. Two-state toggle: revert to system default when target matches OS preference
+    // 3. Explicit Light / Dark toggle (first open is always Light Mode; user choice persists)
     window.toggleTheme = function() {
+        if (isDarkOnlyPage) return;
         const target = isDarkMode() ? 'light' : 'dark';
-        const systemScheme = getSystemScheme();
-        let nextOverride = null;
+        try { localStorage.setItem(STORAGE_KEY, target); } catch (e) {}
 
-        if (target === systemScheme) {
-            try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-            nextOverride = null;
-        } else {
-            try { localStorage.setItem(STORAGE_KEY, target); } catch (e) {}
-            nextOverride = target;
-        }
-
-        const effectiveDark = applyTheme(nextOverride);
+        const effectiveDark = applyTheme(target);
         updateThemeButtons();
 
         try {
             window.dispatchEvent(new CustomEvent('themechange', {
                 detail: {
                     theme: effectiveDark ? 'dark' : 'light',
-                    mode: nextOverride || 'system'
+                    mode: target
                 }
             }));
         } catch (e) {}
     };
 
-    // 4. Follow OS color-scheme changes ONLY when no explicit override is stored
-    if (mediaQuery) {
-        const handleSystemChange = function() {
-            const stored = readStoredTheme();
-            if (stored === null) {
-                const effectiveDark = applyTheme(null);
-                updateThemeButtons();
-                try {
-                    window.dispatchEvent(new CustomEvent('themechange', {
-                        detail: { theme: effectiveDark ? 'dark' : 'light', mode: 'system' }
-                    }));
-                } catch (e) {}
-            }
-        };
-        if (typeof mediaQuery.addEventListener === 'function') {
-            mediaQuery.addEventListener('change', handleSystemChange);
-        } else if (typeof mediaQuery.addListener === 'function') {
-            mediaQuery.addListener(handleSystemChange);
-        }
-    }
-
-    // 5. Cross-tab synchronization via storage event
+    // 4. Cross-tab synchronization via storage event
     window.addEventListener('storage', function(e) {
         if (e.key === STORAGE_KEY || e.key === null) {
             const stored = readStoredTheme();
@@ -147,7 +123,7 @@
             updateThemeButtons();
             try {
                 window.dispatchEvent(new CustomEvent('themechange', {
-                    detail: { theme: effectiveDark ? 'dark' : 'light', mode: stored || 'system' }
+                    detail: { theme: effectiveDark ? 'dark' : 'light', mode: stored || 'light' }
                 }));
             } catch (err) {}
         }

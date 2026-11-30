@@ -4585,6 +4585,348 @@
             transform: translateY(-3px) scale(1.25) rotate(-10deg);
             filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.8));
         }
+
+        /* ==========================================
+           ALL-GAMES COIN VAULT BUTTON & BREAKDOWN DIALOG
+           ========================================== */
+        .coin-vault-btn {
+            cursor: pointer;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.22));
+            color: #fde047;
+            border: 1.5px solid rgba(253, 224, 71, 0.65);
+            font-family: inherit;
+            font-size: inherit;
+            transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+        }
+        .coin-vault-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(217, 119, 6, 0.32));
+        }
+        .coin-vault-sub {
+            font-size: 0.72em;
+            color: #fef08a;
+            background: rgba(15, 23, 42, 0.55);
+            border-radius: 999px;
+            padding: 1px 6px;
+            margin-left: 2px;
+        }
+        .coin-wallet-summary {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(234, 88, 12, 0.16));
+            border: 1.5px solid rgba(251, 191, 36, 0.55);
+            margin-bottom: 12px;
+        }
+        .coin-ledger-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 8px;
+        }
+        .coin-ledger-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 11px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            font-size: 0.88em;
+        }
+        .coin-ledger-row.has-coins {
+            border-color: rgba(250, 204, 21, 0.48);
+            background: rgba(30, 41, 59, 0.88);
+        }
+        .coin-ledger-val {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.74em;
+            color: #fde047;
+            white-space: nowrap;
+        }
+
+        /* ==========================================
+           CUBETUBE INTERACTIVE FUN THEATER (REACTION CANNON, SPEED REMIX, TRIVIA)
+           ========================================== */
+        .cinema-fx-overlay {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 6;
+        }
+        .cinema-float-emoji {
+            position: absolute;
+            bottom: 8%;
+            font-size: clamp(1.5rem, 3.6vw, 2.5rem);
+            filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
+            animation: cinemaFloatUp 1.55s cubic-bezier(0.18, 0.85, 0.35, 1) forwards;
+            will-change: transform, opacity;
+        }
+        @keyframes cinemaFloatUp {
+            0% { transform: translateY(0) scale(0.55) rotate(-10deg); opacity: 0; }
+            18% { opacity: 1; transform: translateY(-40px) scale(1.18) rotate(8deg); }
+            100% { transform: translateY(-280px) scale(0.95) rotate(-14deg); opacity: 0; }
+        }
+        .cubetube-fun-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            background: linear-gradient(90deg, rgba(88, 28, 135, 0.34), rgba(14, 116, 144, 0.3));
+            border-top: 1px solid rgba(56, 189, 248, 0.25);
+            border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+        }
+        .ct-fx-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .ct-fx-btn {
+            border: 1.5px solid rgba(253, 224, 71, 0.5);
+            background: rgba(15, 23, 42, 0.82);
+            color: #f8fafc;
+            border-radius: 999px;
+            padding: 5px 11px;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.82em;
+            cursor: pointer;
+            transition: transform 0.1s ease, background 0.12s ease, border-color 0.12s ease;
+        }
+        .ct-fx-btn:hover {
+            transform: translateY(-1px) scale(1.04);
+            background: rgba(30, 41, 59, 0.96);
+            border-color: #fde047;
+        }
+        .ct-fx-btn:active {
+            transform: scale(0.95);
+        }
+        .ct-hype-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.8em;
+            font-weight: 800;
+            color: #fde047;
+        }
+        .ct-hype-track {
+            width: 96px;
+            height: 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(253, 224, 71, 0.45);
+            overflow: hidden;
+        }
+        .ct-hype-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #38bdf8, #f472b6, #fde047);
+            transition: width 0.18s ease;
+        }
+        .ct-speed-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(15, 23, 42, 0.72);
+            padding: 3px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.3);
+        }
+        .ct-speed-btn {
+            border: 0;
+            background: transparent;
+            color: #cbd5e1;
+            border-radius: 999px;
+            padding: 4px 8px;
+            font-size: 0.78em;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .ct-speed-btn.active {
+            background: linear-gradient(135deg, #0284c7, #7c3aed);
+            color: #ffffff;
+        }
+        .cubetube-quiz-card {
+            margin-top: 12px;
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(49, 46, 129, 0.6));
+            border: 1.5px solid rgba(250, 204, 21, 0.42);
+        }
+        .ct-quiz-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        .ct-quiz-question {
+            font-family: 'DynaPuff', cursive;
+            font-size: 1.02em;
+            color: #f8fafc;
+            margin: 0 0 10px 0;
+        }
+        .ct-quiz-opts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 8px;
+        }
+        .ct-quiz-opt {
+            text-align: left;
+            padding: 9px 12px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.8);
+            color: #f1f5f9;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            font-size: 0.9em;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+        }
+        .ct-quiz-opt:hover:not(:disabled) {
+            transform: translateY(-1px);
+            border-color: #38bdf8;
+            background: rgba(30, 58, 138, 0.55);
+        }
+        .ct-quiz-opt.is-correct {
+            border-color: #22c55e;
+            background: rgba(21, 128, 61, 0.45);
+            color: #bbf7d0;
+        }
+        .ct-quiz-opt.is-wrong {
+            border-color: #ef4444;
+            background: rgba(185, 28, 28, 0.38);
+            color: #fecaca;
+        }
+        .ct-quiz-feedback {
+            margin-top: 8px;
+            font-size: 0.88em;
+            font-weight: 700;
+            min-height: 18px;
+            color: #fde047;
+        }
+
+        /* ==========================================
+           GAME 22: PLANTS VS. CUBES (AUTHENTIC PVZ SEED BANK)
+           ========================================== */
+        .pvz-seed-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 7px 10px;
+            background: linear-gradient(180deg, #6b3e1f 0%, #4b2a14 100%);
+            border-bottom: 3px solid #2f1809;
+            box-shadow: inset 0 2px 0 rgba(255, 226, 173, 0.25);
+        }
+        .pvz-sun-bank {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 72px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+            border: 2.5px solid #78350f;
+            color: #451a03;
+            font-weight: 900;
+            line-height: 1.1;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.55);
+        }
+        .pvz-sun-bank .pvz-sun-num {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.78em;
+            margin-top: 2px;
+        }
+        .pvz-seed-card {
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 74px;
+            padding: 5px 7px 4px;
+            border-radius: 9px;
+            border: 2.5px solid #a16207;
+            background: linear-gradient(180deg, #fef9c3 0%, #dcfce7 100%);
+            color: #14532d;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+        .pvz-seed-card:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(250, 204, 21, 0.45);
+        }
+        .pvz-seed-card.selected {
+            border-color: #fde047;
+            box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.7), 0 0 16px rgba(34, 197, 94, 0.75);
+            transform: translateY(-2px) scale(1.04);
+        }
+        .pvz-seed-card.unaffordable {
+            filter: grayscale(0.65) brightness(0.75);
+        }
+        .pvz-seed-ico {
+            font-size: 1.25em;
+            line-height: 1.05;
+        }
+        .pvz-seed-name {
+            font-size: 0.67em;
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+        }
+        .pvz-seed-cost {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.6em;
+            color: #92400e;
+            margin-top: 1px;
+        }
+        .pvz-seed-cd {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 0%;
+            background: rgba(15, 23, 42, 0.68);
+            pointer-events: none;
+            transition: height 0.08s linear;
+        }
+        .pvz-tool-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 2px solid #cbd5e1;
+            background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+            color: #ffffff;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.8em;
+            cursor: pointer;
+        }
+        .pvz-tool-btn.active {
+            border-color: #fde047;
+            background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+            box-shadow: 0 0 12px rgba(248, 113, 113, 0.7);
+        }
+        .pvz-tool-btn.fast-on {
+            border-color: #38bdf8;
+            background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
+        }
     </style>
 </head>
 <body>
@@ -4598,9 +4940,9 @@
                 <h1 class="arcade-badge" style="margin: 0; font-size: 0.92em;">
                     🕹️ Cube Arcade
                 </h1>
-                <div class="arcade-badge" style="background: rgba(245, 158, 11, 0.16); color: #fde047; border-color: rgba(253, 224, 71, 0.55);" title="Your Universal Arcade Coin Bank">
-                    💰 <span id="global-coin-count">0</span>
-                </div>
+                <button id="btn-coin-vault" type="button" class="arcade-badge coin-vault-btn" onclick="openCoinWalletDialog()" title="Your All-Games Coin Bank — click to see coins earned from every game!">
+                    💰 <span id="global-coin-count">0</span> <span class="coin-vault-sub">All Games</span>
+                </button>
                 <div class="arcade-badge" style="background: rgba(30, 41, 59, 0.85); color: #f8fafc; border-color: rgba(148, 163, 184, 0.35);" title="Play games &amp; collect coins to level up your rank!">
                     ⭐ <span id="player-rank-display">Rank 1: Cubie Novice</span> • <span id="player-xp-display" style="color: #38bdf8;">0 XP</span>
                 </div>
@@ -4652,6 +4994,9 @@
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('hopper')">
                     🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">SUPER!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pvz')">
+                    🌻 Plants vs. Cubes <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('balloon')">
                     🎈 Balloon Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -4715,20 +5060,21 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 21 games by category">☰ All (21)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 22 games by category">☰ All (22)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head">
-                <h2 id="games-picker-title">🎮 All 21 Games &amp; 10 Videos</h2>
+                <h2 id="games-picker-title">🎮 All 22 Games &amp; 10 Videos</h2>
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
             </div>
             <div class="games-picker-body">
                 <div>
-                    <h3 class="games-picker-cat-title">🏃 Action &amp; Reflex</h3>
+                    <h3 class="games-picker-cat-title">🏃 Action &amp; Strategy</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pvz')"><span>🌻 Plants vs. Cubes</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('runner')"><span>🎮 Cube Runner</span><span class="badge-best">best!</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('hopper')"><span>🐸 Cube Hopper</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('racer')"><span>🏎️ Drift Racer</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
@@ -4768,6 +5114,26 @@
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('cinema')"><span>🎬 Videos (10 Eps)</span></button>
                     </div>
                 </div>
+            </div>
+        </dialog>
+
+        <dialog id="coin-wallet-dialog" class="games-picker-dialog coin-wallet-dialog" closedby="any" aria-labelledby="coin-wallet-title">
+            <div class="games-picker-head">
+                <h2 id="coin-wallet-title">💰 All-Games Coin Bank</h2>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close coin bank">✕ Close</button>
+                </form>
+            </div>
+            <div class="games-picker-body">
+                <div class="coin-wallet-summary">
+                    <div>
+                        <div style="font-size: 0.8em; color: #fde68a; font-weight: 800; text-transform: uppercase;">Combined Coins Across Every Game</div>
+                        <div style="font-family: 'Press Start 2P', monospace; font-size: 1.35em; color: #fde047; margin-top: 4px;">💰 <span id="wallet-dialog-total">0</span> COINS</div>
+                    </div>
+                    <button type="button" class="cinema-btn primary" onclick="document.getElementById('coin-wallet-dialog').close(); openUpgradeShop();">🛒 Spend in Shop</button>
+                </div>
+                <p style="margin: 0 0 10px; font-size: 0.86em; color: #cbd5e1;">Every coin you earn in any Game Mode mini-game, CubeTube Video, or Secret Vault Cube Ninja goes straight into this one shared Coin Bank!</p>
+                <div id="coin-ledger-grid" class="coin-ledger-grid"></div>
             </div>
         </dialog>
 
@@ -6320,6 +6686,98 @@
             </div>
 
             <!-- ============================================== -->
+            <!-- GAME 22: PLANTS VS. CUBES (PLANTS VS. ZOMBIES EDITION!) -->
+            <!-- ============================================== -->
+            <div id="panel-pvz" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🌻 Plants vs. Cubes <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>WAVE: <span id="pvz-wave">1</span></span>
+                        <span>ZOMBIES: <span id="pvz-zombies">0</span></span>
+                        <span>💰 COINS: <span id="pvz-coins">0</span></span>
+                        <span class="record-pill">🏆 BEST: Wave <span id="pvz-best">0</span></span>
+                    </div>
+                </div>
+                <div id="pvz-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #86efac; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🌻 Collect falling ☀️ Suns, pick a Seed Packet, and tap the 5×9 lawn to stop the Zombie Cubes!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">LAWN DEFENSE • PLANTS VS. CUBES</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-pvz-pause" type="button" class="deck-pause-btn" onclick="togglePausePvz()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-pvz-start" type="button" class="switch-bezel-start-btn" onclick="startPvzGame()" title="Start / Restart Plants vs. Cubes">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- AUTHENTIC PVZ SEED BANK TRAY -->
+                        <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" aria-label="Plant seed packets and tools">
+                            <div class="pvz-sun-bank" title="Available Sun">
+                                <span style="font-size: 1.05em;">☀️ SUN</span>
+                                <span id="pvz-sun" class="pvz-sun-num">150</span>
+                            </div>
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="sunflower" onclick="selectPvzPlant('sunflower')" title="Sunflower (50 Sun) — Makes +25 Sun!">
+                                <span class="pvz-seed-ico">🌻</span>
+                                <span class="pvz-seed-name">Sunflower</span>
+                                <span class="pvz-seed-cost">50</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-sunflower"></span>
+                            </button>
+                            <button type="button" class="pvz-seed-card selected" data-pvz-plant="peashooter" onclick="selectPvzPlant('peashooter')" title="Peashooter (100 Sun) — Shoots green peas!">
+                                <span class="pvz-seed-ico">🟢</span>
+                                <span class="pvz-seed-name">Peashooter</span>
+                                <span class="pvz-seed-cost">100</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-peashooter"></span>
+                            </button>
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="wallnut" onclick="selectPvzPlant('wallnut')" title="Wall-Nut (50 Sun) — Blocks Zombie Cubes!">
+                                <span class="pvz-seed-ico">🥜</span>
+                                <span class="pvz-seed-name">Wall-Nut</span>
+                                <span class="pvz-seed-cost">50</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-wallnut"></span>
+                            </button>
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="snowpea" onclick="selectPvzPlant('snowpea')" title="Snow Pea (175 Sun) — Freezes & slows zombies!">
+                                <span class="pvz-seed-ico">❄️</span>
+                                <span class="pvz-seed-name">Snow Pea</span>
+                                <span class="pvz-seed-cost">175</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-snowpea"></span>
+                            </button>
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="cherry" onclick="selectPvzPlant('cherry')" title="Cherry Bomb (150 Sun) — 3×3 KABOOM blast!">
+                                <span class="pvz-seed-ico">🍒</span>
+                                <span class="pvz-seed-name">Cherry</span>
+                                <span class="pvz-seed-cost">150</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-cherry"></span>
+                            </button>
+                            <button type="button" class="pvz-seed-card" data-pvz-plant="repeater" onclick="selectPvzPlant('repeater')" title="Repeater (200 Sun) — Double pea blaster!">
+                                <span class="pvz-seed-ico">🔫</span>
+                                <span class="pvz-seed-name">Repeater</span>
+                                <span class="pvz-seed-cost">200</span>
+                                <span class="pvz-seed-cd" id="pvz-cd-repeater"></span>
+                            </button>
+                            <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant">🪓 Shovel</button>
+                            <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 1×</button>
+                        </div>
+
+                        <canvas id="canvas-pvz" class="arcade-canvas" width="900" height="520" title="Tap suns to collect +25 Sun! Pick a plant above and tap any green lawn tile!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 820px; line-height: 1.45;">
+                    ☀️ Tap or swipe over glowing Suns (+25) • 🌻 Plant Sunflowers first • 🥜 Wall-Nuts block Coneheads &amp; Bucketheads • 🍒 Cherry Bomb wipes 3×3 clusters • 🚜 5 Red Lawnmowers guard your house!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
             <!-- CUBETUBE CARTOON THEATER: 10 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
             <!-- ============================================== -->
             <div id="panel-cinema" class="game-panel">
@@ -6328,6 +6786,7 @@
                     <div class="game-score-display" style="gap: 10px;">
                         <span class="record-pill" id="cinema-duration-pill">⏱️ 0:40 HD</span>
                         <span class="record-pill" style="border-color: #38bdf8;">🎙️ 10 VOICED EPS</span>
+                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/10</span>
                     </div>
                 </div>
 
@@ -6337,7 +6796,7 @@
                         <div class="cubetube-topbar">
                             <div class="cubetube-brand">
                                 <span class="cubetube-live-dot" aria-hidden="true"></span>
-                                <span>CUBETUBE THEATER • TALKING CARTOONS + SFX</span>
+                                <span>CUBETUBE PARTY THEATER • TALKING CARTOONS + SFX</span>
                             </div>
                             <div class="cubetube-topbar-right">
                                 <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 10</span>
@@ -6350,10 +6809,27 @@
                                 <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys10" kind="captions" srclang="en" label="English">
                                 Your browser does not support HTML5 video playback.
                             </video>
+                            <div id="cinema-fx-overlay" class="cinema-fx-overlay" aria-hidden="true"></div>
                             <div id="cinema-play-overlay" class="cinema-play-overlay" onclick="toggleCinemaPlayPause()">
                                 <button type="button" class="cinema-play-overlay-btn" onclick="event.stopPropagation(); toggleCinemaPlayPause()">
                                     ▶ 🎙️ Play with Talking Voices &amp; SFX
                                 </button>
+                            </div>
+                        </div>
+
+                        <!-- INTERACTIVE CARTOON REACTION CANNON + HYPE METER -->
+                        <div class="cubetube-fun-bar" aria-label="Cartoon sound effects and emoji cannon">
+                            <div class="ct-fx-group">
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('haha')" title="Laugh track + emoji burst!">😂 HAHA!</button>
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('pop')" title="Cube POP explosion!">💥 POP!</button>
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('slip')" title="Cartoon banana slip!">🍌 SLIP!</button>
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('horn')" title="Party airhorn!">🎺 HORN!</button>
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('party')" title="Confetti dance party!">🎉 PARTY!</button>
+                                <button type="button" class="ct-fx-btn" onclick="launchCinemaFx('whoa')" title="Plot twist gasp!">😱 WHOA!</button>
+                            </div>
+                            <div class="ct-hype-wrap" title="React while watching! Fill Hype to 100% for +10 💰 Party Coins!">
+                                <span>🔥 Hype: <span id="cinema-hype-pct">0%</span></span>
+                                <div class="ct-hype-track"><div id="cinema-hype-fill" class="ct-hype-fill"></div></div>
                             </div>
                         </div>
 
@@ -6388,6 +6864,13 @@
                                 <button type="button" class="cinema-btn subtle" onclick="replayCinemaVideo()" title="Replay from start">🔁 Replay</button>
                             </div>
                             <div class="cubetube-quick-group">
+                                <div class="ct-speed-group" role="group" aria-label="Funny playback speed remix">
+                                    <button type="button" class="ct-speed-btn" data-rate="0.75" onclick="setCinemaSpeed(0.75)" title="Slow-Mo Comedy">🐢 0.75×</button>
+                                    <button type="button" class="ct-speed-btn active" data-rate="1" onclick="setCinemaSpeed(1)" title="Normal Speed">1×</button>
+                                    <button type="button" class="ct-speed-btn" data-rate="1.5" onclick="setCinemaSpeed(1.5)" title="Chipmunk Speed!">⚡ 1.5×</button>
+                                    <button type="button" class="ct-speed-btn" data-rate="2" onclick="setCinemaSpeed(2)" title="Turbo Chaos Speed!">🚀 2×</button>
+                                </div>
+                                <button type="button" class="cinema-btn subtle" onclick="randomCinemaEpisode()" title="Pick a random funny episode">🎲 Random</button>
                                 <button id="btn-cinema-autonext" type="button" class="cinema-btn subtle" onclick="toggleCinemaAutoNext()" title="Automatically play the next connected episode when this one finishes">⏭️ Auto-Next: ON</button>
                                 <button type="button" class="cinema-btn" onclick="nextCinemaEpisode()" title="Switch to Next Episode">⏭️ Next Episode</button>
                             </div>
@@ -6444,6 +6927,17 @@
                         <p class="cinema-meta-sub" id="cinema-meta-sub">Cubie goes for a sub-5 World Record... until a winking twisted corner, a sneaky Devil Cube, a strict WCA Judge, and a massive POP ruin everything — now with warm expressive character voices, talking mouths, and cartoon SFX!</p>
                         <div class="cubetube-cast-row" id="cubetube-cast-list" aria-label="Voice Cast"></div>
                     </div>
+
+                    <!-- INTERACTIVE EPISODE TRIVIA CHALLENGE (+25 COINS PER EPISODE!) -->
+                    <section class="cubetube-quiz-card" aria-label="Episode Funny Trivia Challenge">
+                        <div class="ct-quiz-head">
+                            <strong style="color: #fde047; font-family: 'DynaPuff', cursive;">🧠 Episode Trivia Challenge</strong>
+                            <span id="ct-quiz-reward-pill" class="record-pill" style="border-color: #fde047; font-size: 0.75em;">+25 💰 REWARD</span>
+                        </div>
+                        <p id="ct-quiz-question" class="ct-quiz-question">Loading funny question...</p>
+                        <div id="ct-quiz-opts" class="ct-quiz-opts"></div>
+                        <div id="ct-quiz-feedback" class="ct-quiz-feedback" aria-live="polite"></div>
+                    </section>
 
                     <!-- 10-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
@@ -7078,6 +7572,7 @@
             if (excludeId !== 'balloon' && typeof balloonActive !== 'undefined' && balloonActive && !balloonPaused) togglePauseBalloon();
             if (excludeId !== 'tetris' && typeof tetrisActive !== 'undefined' && tetrisActive && !tetrisPaused) togglePauseTetris();
             if (excludeId !== 'racer' && typeof racerActive !== 'undefined' && racerActive && !racerPaused) togglePauseRacer();
+            if (excludeId !== 'pvz' && typeof pvzActive !== 'undefined' && pvzActive && !pvzPaused) togglePausePvz();
         }
 
         function scrollGameTabs(deltaX) {
@@ -7134,19 +7629,24 @@
                     }
                 }
             }
-            const dlg = document.getElementById('games-picker-dialog');
-            if (dlg && !('closedBy' in HTMLDialogElement.prototype)) {
-                const outside = (e) => {
-                    const r = dlg.getBoundingClientRect();
-                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
-                };
-                let pressedOutside = false;
-                dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
-                dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+            for (const dlgId of ['games-picker-dialog', 'coin-wallet-dialog']) {
+                const dlg = document.getElementById(dlgId);
+                if (dlg && !('closedBy' in HTMLDialogElement.prototype)) {
+                    const outside = (e) => {
+                        const r = dlg.getBoundingClientRect();
+                        return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                    };
+                    let pressedOutside = false;
+                    dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e); });
+                    dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e)) dlg.close(); });
+                }
             }
         })();
 
+        let currentActiveGameId = 'runner';
+
         function switchGame(gameId) {
+            currentActiveGameId = gameId || 'runner';
             document.querySelectorAll('.game-tab-btn').forEach(b => {
                 b.classList.remove('active');
                 b.setAttribute('aria-selected', 'false');
@@ -7193,6 +7693,8 @@
                     renderTetrisIdle();
                 } else if (gameId === 'racer' && typeof racerActive !== 'undefined' && !racerActive && typeof renderRacerIdle === 'function') {
                     renderRacerIdle();
+                } else if (gameId === 'pvz' && typeof pvzActive !== 'undefined' && !pvzActive && typeof renderPvzIdle === 'function') {
+                    renderPvzIdle();
                 }
             }
 
@@ -7277,6 +7779,52 @@
             gold: { name: 'Solid Gold Switch', price: 1800, icon: '👑✨', desc: 'Pure 24K Shimmering Gold Joy-Cons' }
         };
 
+        const COIN_LEDGER_GAMES = [
+            { id: 'pvz', label: '🌻 Plants vs. Cubes' },
+            { id: 'runner', label: '🎮 Cube Runner 3D' },
+            { id: 'hopper', label: '🐸 Cube Hopper' },
+            { id: 'balloon', label: '🎈 Balloon Pop' },
+            { id: 'tetris', label: '🧱 Cubetris' },
+            { id: 'racer', label: '🏎️ Drift Racer' },
+            { id: 'bubble', label: '🫧 Bubble Pop' },
+            { id: 'dunk', label: '🏀 Cube Dunk' },
+            { id: 'dodge', label: '☄️ Meteor Dodge' },
+            { id: 'pong', label: '🏓 Cube Pong' },
+            { id: 'catch', label: '🧺 Cube Catcher' },
+            { id: 'snake', label: '🐍 Cube Snake' },
+            { id: 'breaker', label: '🧱 Brick Breaker' },
+            { id: 'space', label: '🚀 Space Scramble' },
+            { id: 'flappy', label: '🪂 Flappy Cubie' },
+            { id: '2048', label: '🎲 2048 Cubes' },
+            { id: 'stacker', label: '🏗️ Tower Stacker' },
+            { id: 'whack', label: '🔨 Whack-A-Cubie' },
+            { id: 'simon', label: '🧩 Color Memory' },
+            { id: 'pairs', label: '🃏 Scramble Match' },
+            { id: 'reflex', label: '🎯 TPS Reflex' },
+            { id: 'blitz', label: '⚡ Notation Blitz' },
+            { id: 'cinema', label: '🎬 CubeTube Videos' },
+            { id: 'ninja', label: '⚔️ Cube Ninja (Secret Vault)' }
+        ];
+
+        function getArcadeCoinLedger() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem('cube_arcade_coin_ledger') || '{}');
+                return (parsed && typeof parsed === 'object') ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function recordArcadeCoinLedger(sourceId, earned) {
+            if (!earned || earned <= 0) return;
+            const key = String(sourceId || currentActiveGameId || 'runner');
+            const ledger = getArcadeCoinLedger();
+            ledger[key] = (parseInt(ledger[key] || '0', 10) || 0) + earned;
+            try {
+                localStorage.setItem('cube_arcade_coin_ledger', JSON.stringify(ledger));
+            } catch (_) {}
+        }
+
         function getArcadeCoins() {
             const raw = localStorage.getItem('cube_arcade_coins');
             if (raw === null) return 100;
@@ -7293,15 +7841,72 @@
             if (s) s.textContent = coins;
             const r = document.getElementById('runner-coins');
             if (r) r.textContent = coins;
+            const h = document.getElementById('hopper-coins');
+            if (h) h.textContent = coins;
+            const pv = document.getElementById('pvz-coins');
+            if (pv) pv.textContent = coins;
+            const w = document.getElementById('wallet-dialog-total');
+            if (w) w.textContent = coins;
             if (typeof runnerCoins !== 'undefined') runnerCoins = coins;
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
         }
 
+        function renderCoinWalletDialog() {
+            const totalEl = document.getElementById('wallet-dialog-total');
+            if (totalEl) totalEl.textContent = String(getArcadeCoins());
+            const grid = document.getElementById('coin-ledger-grid');
+            if (!grid) return;
+            const ledger = getArcadeCoinLedger();
+            const frag = document.createDocumentFragment();
+            const sorted = [...COIN_LEDGER_GAMES].sort((a, b) => (parseInt(ledger[b.id] || '0', 10) || 0) - (parseInt(ledger[a.id] || '0', 10) || 0));
+            for (const g of sorted) {
+                const amt = parseInt(ledger[g.id] || '0', 10) || 0;
+                const row = document.createElement('div');
+                row.className = 'coin-ledger-row' + (amt > 0 ? ' has-coins' : '');
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = g.label;
+                const valSpan = document.createElement('span');
+                valSpan.className = 'coin-ledger-val';
+                valSpan.textContent = `+${amt} 💰`;
+                row.append(nameSpan, valSpan);
+                frag.appendChild(row);
+            }
+            grid.replaceChildren(frag);
+        }
+
+        function openCoinWalletDialog() {
+            renderCoinWalletDialog();
+            const dlg = document.getElementById('coin-wallet-dialog');
+            if (!dlg) return;
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === 'cube_arcade_coins' || e.key === 'cube_arcade_coin_ledger') {
+                const coins = getArcadeCoins();
+                const g = document.getElementById('global-coin-count'); if (g) g.textContent = coins;
+                const s = document.getElementById('shop-coin-balance'); if (s) s.textContent = coins;
+                const r = document.getElementById('runner-coins'); if (r) r.textContent = coins;
+                const h = document.getElementById('hopper-coins'); if (h) h.textContent = coins;
+                const pv = document.getElementById('pvz-coins'); if (pv) pv.textContent = coins;
+                if (typeof runnerCoins !== 'undefined') runnerCoins = coins;
+                const dlg = document.getElementById('coin-wallet-dialog');
+                if (dlg && dlg.open) renderCoinWalletDialog();
+            }
+        });
+
         let lastCoinChimeAt = 0;
         function addArcadeCoins(amount, label = '', opts = {}) {
+            if (!Number.isFinite(amount) || amount <= 0) return 0;
             const upg = getArcadeUpgrades();
             const mult = 1 + (upg.multiplier || 0);
             const earned = Math.max(1, Math.round(amount * mult));
+            const sourceId = opts.source || currentActiveGameId || 'runner';
+            recordArcadeCoinLedger(sourceId, earned);
             setArcadeCoins(getArcadeCoins() + earned);
             addArcadeXP(earned);
             const now = performance.now();
@@ -8313,6 +8918,11 @@
                 racerBest = parseInt(localStorage.getItem('cube_racer_best') || '0', 10);
                 const el = document.getElementById('racer-best'); if (el) el.textContent = racerBest;
             }
+            if (typeof pvzBest !== 'undefined') {
+                pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
+                const el = document.getElementById('pvz-best'); if (el) el.textContent = pvzBest;
+            }
+            if (typeof loadCinemaFunProgress === 'function') loadCinemaFunProgress();
 
             // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen
             invalidateArcadeUpgradesCache();
@@ -9716,10 +10326,275 @@
                 }
             }
             renderCinemaMetadata(ep);
+            renderCinemaQuiz(ep.id);
             renderCinemaPlaylist();
             syncCinemaPlayButton();
             syncCinemaMuteButton();
             loadCinemaSocialForEpisode(ep.id);
+            const vRate = document.querySelector('.ct-speed-btn.active');
+            if (vid && vRate) {
+                const rVal = parseFloat(vRate.dataset.rate || '1');
+                if (Number.isFinite(rVal)) vid.playbackRate = rVal;
+            }
+        }
+
+        // ==========================================
+        // CUBETUBE FUN THEATER: REACTION CANNON, SPEED REMIX, WATCHED TRACKER & TRIVIA QUIZ
+        // ==========================================
+        const CUBETUBE_TRIVIA = {
+            ep1: {
+                q: 'How did Cubie magically score a 10/10 World Record after his 3×3 exploded?',
+                opts: ['He solved a giant 7×7 blindfolded', 'He pulled out a tiny 1×1 Rubik\'s Cube!', 'He peeled off all 54 stickers'],
+                ans: 1,
+                winMsg: '😂 Correct! The legendary 0.01s 1×1 World Record!'
+            },
+            ep2: {
+                q: 'What triggered the red laser security alarm during the Neon Cube Shop heist?',
+                opts: ['Cubie sneezed straight into the laser beams!', 'Mini-2×2 dropped a pizza', 'Pyraminx turned on disco lights'],
+                ans: 0,
+                winMsg: '🤧 Correct! One giant sneeze woke up 7×7 Mega-Boss!'
+            },
+            ep3: {
+                q: 'Which crazy ingredient did Cubie dump onto the speedcube in MasterCube Kitchen?',
+                opts: ['Maple syrup & broccoli', 'Extra Chunky Peanut Butter, hot sauce & soda!', 'Whipped cream & sprinkles'],
+                ans: 1,
+                winMsg: '🥜 Correct! And the cube rocketed straight through the ceiling!'
+            },
+            ep4: {
+                q: 'What secret weapon defeated Emperor Parity aboard Starship USS Sub-Ten?',
+                opts: ['A silver Mirror Cube with the lights turned OFF!', 'A giant laser banana', 'A 100×100 speedcube'],
+                ans: 0,
+                winMsg: '🚀 Correct! Emperor Parity immediately waved a white flag!'
+            },
+            ep5: {
+                q: 'When Professor 5×5 asked "What is 5 × 5?", what did Mini-2×2 shout?',
+                opts: ['Twenty-five!', 'R U R\' U\'!!', 'Recess time!'],
+                ans: 1,
+                winMsg: '🏫 Correct! Every math answer is R U R\' U\' for Mini-2×2!'
+            },
+            ep6: {
+                q: 'How did Baby 1×1 Judge accidentally hit the Golden Buzzer on Cube\'s Got Talent?',
+                opts: ['He jumped on it like a trampoline', 'He sneezed "AH-CHOO!" right onto it!', 'Chef Megaminx threw a tomato at it'],
+                ans: 1,
+                winMsg: '🎤 Correct! The funniest sneeze Golden Buzzer ever!'
+            },
+            ep7: {
+                q: 'Who was really hiding underneath the clumsy Haunted Mansion bedsheet ghost?',
+                opts: ['7×7 Mega-Boss', 'Emperor Parity who forgot the yellow cross!', 'Devil Cube looking for snacks'],
+                ans: 1,
+                winMsg: '👻 Correct! Then Cubie taught him F R U R\' U\' F\' and threw a disco!'
+            },
+            ep8: {
+                q: 'What went hilariously wrong with Devil Cube\'s three turbo leaf blowers in the Grand Prix?',
+                opts: ['He strapped them on BACKWARDS!', 'They blew out bubbles instead of air', 'He forgot to plug them in'],
+                ans: 0,
+                winMsg: '🏎️ Correct! Full speed BACKWARDS straight into the tire stack!'
+            },
+            ep9: {
+                q: 'What did Dr. 5×5\'s X-Ray scanner discover hiding inside Pyraminx Ninja\'s core?',
+                opts: ['Three missing springs', 'A bouncing pink Gummy Bear!', 'A tiny 1×1 cube'],
+                ans: 1,
+                winMsg: '🏥 Correct! Pyraminx\'s emergency ninja snack!'
+            },
+            ep10: {
+                q: 'At 3:00 AM during the Sleepover, who got caught speedsolving inside the pillow fort?',
+                opts: ['Clock-Bot', 'Babysitter 7×7 Mega-Boss!', 'WCA Judge'],
+                ans: 1,
+                winMsg: '🌙 Correct! "3 AM is technically BEFORE ten!!"'
+            }
+        };
+
+        let cinemaQuizClaimed = new Set();
+        let cinemaWatchedSet = new Set();
+        let cinemaHype = 0;
+
+        function loadCinemaFunProgress() {
+            try {
+                const qArr = JSON.parse(localStorage.getItem('cube_cinema_quiz_claimed') || '[]');
+                cinemaQuizClaimed = new Set(Array.isArray(qArr) ? qArr : []);
+            } catch (_) { cinemaQuizClaimed = new Set(); }
+            try {
+                const wArr = JSON.parse(localStorage.getItem('cube_cinema_watched') || '[]');
+                cinemaWatchedSet = new Set(Array.isArray(wArr) ? wArr : []);
+                for (const id of cinemaWatchedSet) cinemaRewardsClaimed.add(id);
+            } catch (_) { cinemaWatchedSet = new Set(); }
+            updateCinemaWatchedPill();
+            renderCinemaQuiz(currentCinemaEpId);
+        }
+
+        function saveCinemaFunProgress() {
+            try {
+                localStorage.setItem('cube_cinema_quiz_claimed', JSON.stringify(Array.from(cinemaQuizClaimed)));
+                localStorage.setItem('cube_cinema_watched', JSON.stringify(Array.from(cinemaWatchedSet)));
+            } catch (_) {}
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+        }
+
+        function updateCinemaWatchedPill() {
+            const pill = document.getElementById('cinema-watched-pill');
+            if (pill) pill.textContent = `🏆 WATCHED ${cinemaWatchedSet.size}/${CUBETUBE_EPISODES.length}`;
+        }
+
+        function renderCinemaQuiz(epId) {
+            const data = CUBETUBE_TRIVIA[epId] || CUBETUBE_TRIVIA.ep1;
+            const qEl = document.getElementById('ct-quiz-question');
+            const optsEl = document.getElementById('ct-quiz-opts');
+            const fbEl = document.getElementById('ct-quiz-feedback');
+            const pillEl = document.getElementById('ct-quiz-reward-pill');
+            if (!qEl || !optsEl) return;
+            const solved = cinemaQuizClaimed.has(epId);
+            qEl.textContent = data.q;
+            if (pillEl) {
+                pillEl.textContent = solved ? '✅ SOLVED (+25 💰 CLAIMED)' : '+25 💰 REWARD';
+                pillEl.style.borderColor = solved ? '#22c55e' : '#fde047';
+            }
+            if (fbEl) fbEl.textContent = solved ? data.winMsg : '';
+            const frag = document.createDocumentFragment();
+            data.opts.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'ct-quiz-opt' + (solved && idx === data.ans ? ' is-correct' : '');
+                btn.textContent = `${['A', 'B', 'C'][idx]}. ${optText}`;
+                btn.disabled = solved;
+                btn.addEventListener('click', () => answerCinemaQuiz(epId, idx, btn));
+                frag.appendChild(btn);
+            });
+            optsEl.replaceChildren(frag);
+        }
+
+        function answerCinemaQuiz(epId, idx, btnEl) {
+            const data = CUBETUBE_TRIVIA[epId];
+            if (!data || cinemaQuizClaimed.has(epId)) return;
+            const fbEl = document.getElementById('ct-quiz-feedback');
+            if (idx === data.ans) {
+                cinemaQuizClaimed.add(epId);
+                saveCinemaFunProgress();
+                if (typeof addArcadeCoins === 'function') addArcadeCoins(25, `Ep Trivia Winner! 🧠`, { source: 'cinema' });
+                if (typeof playSfx === 'function') playSfx('fanfare');
+                if (typeof triggerConfetti === 'function') triggerConfetti(24);
+                launchCinemaFx('party', true);
+                renderCinemaQuiz(epId);
+            } else {
+                if (btnEl) {
+                    btnEl.classList.add('is-wrong');
+                    btnEl.disabled = true;
+                }
+                if (typeof playSfx === 'function') playSfx('bonk');
+                if (fbEl) fbEl.textContent = '😅 Close! Watch closely and try another answer!';
+            }
+        }
+
+        function playCinemaCartoonFx(kind) {
+            try {
+                if (typeof arcadeSfxEnabled !== 'undefined' && !arcadeSfxEnabled) return;
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (!Ctx) return;
+                if (!window._ctFxCtx) window._ctFxCtx = new Ctx();
+                const ctx = window._ctFxCtx;
+                if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+                const now = ctx.currentTime;
+                const playOsc = (type, f1, f2, start, dur, vol = 0.14) => {
+                    const o = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    o.type = type;
+                    o.frequency.setValueAtTime(f1, now + start);
+                    o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + start + dur);
+                    g.gain.setValueAtTime(vol, now + start);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+                    o.connect(g); g.connect(ctx.destination);
+                    o.start(now + start); o.stop(now + start + dur + 0.02);
+                };
+                if (kind === 'haha') {
+                    playOsc('triangle', 520, 740, 0, 0.08, 0.14);
+                    playOsc('triangle', 580, 820, 0.09, 0.08, 0.14);
+                    playOsc('triangle', 660, 960, 0.18, 0.11, 0.15);
+                } else if (kind === 'pop') {
+                    playOsc('sawtooth', 260, 55, 0, 0.18, 0.2);
+                    playOsc('sine', 900, 180, 0.02, 0.12, 0.16);
+                } else if (kind === 'slip') {
+                    playOsc('sine', 340, 1380, 0, 0.24, 0.16);
+                    playOsc('sine', 1380, 240, 0.24, 0.22, 0.14);
+                } else if (kind === 'horn') {
+                    playOsc('sawtooth', 440, 444, 0, 0.12, 0.14);
+                    playOsc('sawtooth', 440, 444, 0.14, 0.12, 0.14);
+                    playOsc('sawtooth', 554, 558, 0.28, 0.28, 0.16);
+                } else if (kind === 'party') {
+                    playOsc('triangle', 523, 523, 0, 0.09, 0.14);
+                    playOsc('triangle', 659, 659, 0.09, 0.09, 0.14);
+                    playOsc('triangle', 784, 784, 0.18, 0.09, 0.14);
+                    playOsc('triangle', 1046, 1046, 0.27, 0.22, 0.16);
+                } else {
+                    playOsc('sine', 240, 620, 0, 0.14, 0.15);
+                    playOsc('sine', 620, 420, 0.14, 0.16, 0.14);
+                }
+            } catch (_) {}
+        }
+
+        const CINEMA_FX_EMOJIS = {
+            haha: ['😂', '🤣', '😆', '💀'],
+            pop: ['💥', '🟥', '🟦', '🟨', '🟩'],
+            slip: ['🍌', '💨', '🌀', '🤪'],
+            horn: ['🎺', '⭐', '🔥', '👑'],
+            party: ['🎉', '🎊', '🪩', '✨', '🥳'],
+            whoa: ['😱', '🤯', '⚡', '👀']
+        };
+
+        function launchCinemaFx(kind, silentHype = false) {
+            const overlay = document.getElementById('cinema-fx-overlay');
+            const pool = CINEMA_FX_EMOJIS[kind] || CINEMA_FX_EMOJIS.haha;
+            if (overlay) {
+                const count = kind === 'party' ? 8 : 5;
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('span');
+                    el.className = 'cinema-float-emoji';
+                    el.textContent = pool[i % pool.length];
+                    el.style.left = `${12 + Math.random() * 76}%`;
+                    el.style.animationDelay = `${(i * 0.06).toFixed(2)}s`;
+                    overlay.appendChild(el);
+                    setTimeout(() => el.remove(), 1750);
+                }
+            }
+            if (!silentHype) {
+                playCinemaCartoonFx(kind);
+                cinemaHype = Math.min(100, cinemaHype + 20);
+                const pctEl = document.getElementById('cinema-hype-pct');
+                const fillEl = document.getElementById('cinema-hype-fill');
+                if (pctEl) pctEl.textContent = `${cinemaHype}%`;
+                if (fillEl) fillEl.style.width = `${cinemaHype}%`;
+                if (cinemaHype >= 100) {
+                    cinemaHype = 0;
+                    if (pctEl) pctEl.textContent = '0%';
+                    if (fillEl) fillEl.style.width = '0%';
+                    if (typeof addArcadeCoins === 'function') addArcadeCoins(10, 'CubeTube Party Hype! 🎉', { source: 'cinema' });
+                    if (typeof triggerConfetti === 'function') triggerConfetti(26);
+                    showToast('🎉 100% THEATER HYPE PARTY! +10 💰 COINS!', '🪩');
+                }
+            }
+        }
+
+        function setCinemaSpeed(rate) {
+            const vid = getCinemaVideo();
+            const safeRate = Math.max(0.5, Math.min(2, Number(rate) || 1));
+            if (vid) vid.playbackRate = safeRate;
+            document.querySelectorAll('.ct-speed-btn').forEach(btn => {
+                btn.classList.toggle('active', parseFloat(btn.dataset.rate) === safeRate);
+            });
+            const labels = {
+                0.75: '🐢 0.75× Dramatic Slow-Mo Comedy!',
+                1: '▶️ 1× Normal Speed',
+                1.5: '⚡ 1.5× Funny Chipmunk Speed!',
+                2: '🚀 2× Turbo Chaos Speed!'
+            };
+            showToast(labels[safeRate] || `Speed ${safeRate}×`, '🎬');
+        }
+
+        function randomCinemaEpisode() {
+            cancelCinemaAutoNext();
+            const others = CUBETUBE_EPISODES.filter(ep => ep.id !== currentCinemaEpId);
+            const pick = others[Math.floor(Math.random() * others.length)] || CUBETUBE_EPISODES[0];
+            selectCinemaEpisode(pick.id, true);
+            launchCinemaFx('party', true);
+            showToast(`🎲 Surprise Episode: Ep ${pick.num} — ${pick.title}!`, '🎲');
         }
 
         let cinemaAutoNext = true;
@@ -9751,6 +10626,7 @@
         (function initCinemaVideo() {
             const vid = getCinemaVideo();
             renderCinemaMetadata(getCurrentCinemaEpisode());
+            loadCinemaFunProgress();
             renderCinemaPlaylist();
             syncCinemaComposerIdentity();
             loadCinemaSocialForEpisode(currentCinemaEpId);
@@ -9788,7 +10664,10 @@
                 const ep = getCurrentCinemaEpisode();
                 if (!cinemaRewardsClaimed.has(ep.id)) {
                     cinemaRewardsClaimed.add(ep.id);
-                    if (typeof addArcadeCoins === 'function') addArcadeCoins(25, `Watched Ep ${ep.num}: ${ep.title}! 🎬 (+25 💰)`);
+                    cinemaWatchedSet.add(ep.id);
+                    saveCinemaFunProgress();
+                    updateCinemaWatchedPill();
+                    if (typeof addArcadeCoins === 'function') addArcadeCoins(25, `Watched Ep ${ep.num}: ${ep.title}! 🎬 (+25 💰)`, { source: 'cinema' });
                     if (typeof triggerConfetti === 'function') triggerConfetti(28);
                     renderCinemaPlaylist();
                 }
@@ -17739,7 +18618,7 @@
                     if (typeof showToast === 'function') showToast(`Need ${sk.cost - coins} more 💰 coins to unlock ${sk.name}!`, '🔒');
                     return;
                 }
-                addArcadeCoins(-sk.cost, `Unlocked ${sk.name}!`);
+                spendArcadeCoins(sk.cost);
                 hopperUnlockedSkins.add(sk.id);
                 playSfx('upgrade');
                 if (typeof showToast === 'function') showToast(`Unlocked & equipped ${sk.name}!`, '🎉');
@@ -17908,7 +18787,7 @@
             const l = document.getElementById('hopper-lives');
             const b = document.getElementById('hopper-best');
             if (s) s.textContent = hopperScore;
-            if (c) c.textContent = hopperRunCoins;
+            if (c) c.textContent = typeof getArcadeCoins === 'function' ? getArcadeCoins() : hopperRunCoins;
             if (l) l.textContent = (hopperShield ? '🛡️ ' : '') + (hopperLives > 0 ? '❤️'.repeat(hopperLives) : '💀');
             if (b) b.textContent = hopperBest;
         }
@@ -20355,6 +21234,10 @@
                                 addArcadeCoins(5, 'Balloon 10x Combo!');
                                 balloonPopups.push({ x: it.x, y: it.y, text: `🔥 ${balloonCombo}x COMBO! +5 💰!`, color: '#fde047', life: 46 });
                                 playSfx('coins');
+                            } else if (balloonCombo > 0 && balloonCombo % 5 === 0) {
+                                addArcadeCoins(1, 'Balloon Streak!', { silentSfx: true });
+                                balloonPopups.push({ x: it.x, y: it.y, text: `+${10 + bonus} (+1 💰)`, color: '#fde047', life: 32 });
+                                playSfx('score');
                             } else {
                                 balloonPopups.push({ x: it.x, y: it.y, text: `+${10 + bonus}`, color: '#4ade80', life: 28 });
                                 playSfx('score');
@@ -21347,8 +22230,1107 @@
         renderDunkIdle();
         renderDodgeIdle();
         renderBalloonIdle();
+        // ==========================================
+        // GAME 22: PLANTS VS. CUBES (AUTHENTIC PLANTS VS. ZOMBIES ENGINE!)
+        // ==========================================
+        const pvzCanvas = document.getElementById('canvas-pvz');
+        const pvzCtx = pvzCanvas ? pvzCanvas.getContext('2d') : null;
+
+        const PVZ_ROWS = 5;
+        const PVZ_COLS = 9;
+        const PVZ_LAWN_X = 112;
+        const PVZ_LAWN_Y = 38;
+        const PVZ_CELL_W = 84;
+        const PVZ_CELL_H = 88;
+
+        const PVZ_PLANTS = {
+            sunflower:  { id: 'sunflower',  name: 'Sunflower',   cost: 50,  cd: 5.0,  hp: 95,  icon: '🌻' },
+            peashooter: { id: 'peashooter', name: 'Peashooter',  cost: 100, cd: 4.5,  hp: 105, icon: '🟢' },
+            wallnut:    { id: 'wallnut',    name: 'Wall-Nut',    cost: 50,  cd: 10.0, hp: 440, icon: '🥜' },
+            snowpea:    { id: 'snowpea',    name: 'Snow Pea',    cost: 175, cd: 5.5,  hp: 105, icon: '❄️' },
+            cherry:     { id: 'cherry',     name: 'Cherry Bomb', cost: 150, cd: 16.0, hp: 999, icon: '🍒' },
+            repeater:   { id: 'repeater',   name: 'Repeater',    cost: 200, cd: 6.5,  hp: 105, icon: '🔫' }
+        };
+
+        const PVZ_ZOMBIES = {
+            basic:    { hp: 100, speed: 20, dmg: 18, reward: 2, label: 'Zombie Cube' },
+            cone:     { hp: 230, speed: 19, dmg: 18, reward: 3, label: 'Conehead Cube' },
+            bucket:   { hp: 420, speed: 18, dmg: 20, reward: 5, label: 'Buckethead Cube' },
+            flag:     { hp: 140, speed: 24, dmg: 18, reward: 4, label: 'Flag Zombie' },
+            sprinter: { hp: 165, speed: 32, dmg: 18, reward: 4, label: 'Vault Zombie' }
+        };
+
+        let pvzActive = false;
+        let pvzPaused = false;
+        let pvzRaf = null;
+        let pvzLastTs = 0;
+        let pvzClock = 0;
+        let pvzFastMode = false;
+        let pvzSun = 150;
+        let pvzWave = 1;
+        let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
+        let pvzDefeated = 0;
+        let pvzSelectedPlant = 'peashooter';
+        let pvzShovelMode = false;
+        let pvzHoverCell = null;
+        let pvzGrid = [];
+        let pvzZombies = [];
+        let pvzPeas = [];
+        let pvzSuns = [];
+        let pvzMowers = [];
+        let pvzParticles = [];
+        let pvzPopups = [];
+        let pvzCooldowns = {};
+        let pvzSkySunTimer = 4.0;
+        let pvzWaveQueue = [];
+        let pvzWaveTotal = 10;
+        let pvzWaveSpawned = 0;
+        let pvzSpawnTimer = 2.0;
+        let pvzBannerText = '';
+        let pvzBannerTimer = 0;
+        let pvzShakeTimer = 0;
+        let pvzNextWaveDelay = 0;
+
+        {
+            const bEl = document.getElementById('pvz-best');
+            if (bEl) bEl.textContent = String(pvzBest);
+        }
+
+        function pvzResetCooldowns() {
+            pvzCooldowns = { sunflower: 0, peashooter: 0, wallnut: 0, snowpea: 0, cherry: 0, repeater: 0 };
+        }
+
+        function updatePvzHud() {
+            const sunEl = document.getElementById('pvz-sun');
+            const waveEl = document.getElementById('pvz-wave');
+            const zEl = document.getElementById('pvz-zombies');
+            const cEl = document.getElementById('pvz-coins');
+            const bEl = document.getElementById('pvz-best');
+            if (sunEl) sunEl.textContent = String(pvzSun);
+            if (waveEl) waveEl.textContent = String(pvzWave);
+            if (zEl) zEl.textContent = String(pvzDefeated);
+            if (cEl) cEl.textContent = String(getArcadeCoins());
+            if (bEl) bEl.textContent = String(pvzBest);
+
+            document.querySelectorAll('.pvz-seed-card').forEach(btn => {
+                const pid = btn.dataset.pvzPlant;
+                const cfg = PVZ_PLANTS[pid];
+                if (!cfg) return;
+                const rem = pvzCooldowns[pid] || 0;
+                const cdPct = cfg.cd > 0 ? Math.max(0, Math.min(100, (rem / cfg.cd) * 100)) : 0;
+                const cdBar = document.getElementById('pvz-cd-' + pid);
+                if (cdBar) cdBar.style.height = `${cdPct.toFixed(0)}%`;
+                btn.classList.toggle('selected', !pvzShovelMode && pvzSelectedPlant === pid);
+                btn.classList.toggle('unaffordable', pvzSun < cfg.cost || rem > 0.05);
+            });
+            const shBtn = document.getElementById('btn-pvz-shovel');
+            if (shBtn) {
+                shBtn.classList.toggle('active', pvzShovelMode);
+                shBtn.setAttribute('aria-pressed', pvzShovelMode ? 'true' : 'false');
+            }
+            const fBtn = document.getElementById('btn-pvz-fast');
+            if (fBtn) {
+                fBtn.classList.toggle('fast-on', pvzFastMode);
+                fBtn.setAttribute('aria-pressed', pvzFastMode ? 'true' : 'false');
+                fBtn.textContent = pvzFastMode ? '⚡ 2×' : '⚡ 1×';
+            }
+        }
+
+        function selectPvzPlant(plantId) {
+            if (!PVZ_PLANTS[plantId]) return;
+            pvzShovelMode = false;
+            pvzSelectedPlant = plantId;
+            playSfx('score');
+            updatePvzHud();
+        }
+
+        function togglePvzShovel() {
+            pvzShovelMode = !pvzShovelMode;
+            playSfx('jump');
+            updatePvzHud();
+        }
+
+        function togglePvzFast() {
+            pvzFastMode = !pvzFastMode;
+            playSfx('score');
+            updatePvzHud();
+        }
+
+        function buildPvzWaveQueue(waveNum) {
+            const q = [];
+            const regularCount = 6 + waveNum * 3;
+            for (let i = 0; i < regularCount; i++) {
+                const r = Math.random();
+                let kind = 'basic';
+                if (waveNum >= 3 && r < 0.16) kind = 'bucket';
+                else if (waveNum >= 2 && r < 0.30) kind = 'sprinter';
+                else if (r < 0.45 + waveNum * 0.05) kind = 'cone';
+                q.push({ kind, huge: false });
+            }
+            // Classic PvZ HUGE WAVE finale!
+            q.push({ kind: 'flag', huge: true, announce: true });
+            const hugeCount = 3 + waveNum * 2;
+            for (let i = 0; i < hugeCount; i++) {
+                const r = Math.random();
+                let kind = 'basic';
+                if (waveNum >= 2 && r < 0.25) kind = 'bucket';
+                else if (r < 0.55) kind = 'cone';
+                else if (waveNum >= 2 && r < 0.72) kind = 'sprinter';
+                q.push({ kind, huge: true });
+            }
+            pvzWaveQueue = q;
+            pvzWaveTotal = q.length;
+            pvzWaveSpawned = 0;
+            pvzSpawnTimer = waveNum === 1 ? 3.2 : 2.2;
+        }
+
+        function spawnPvzSun(x, y, targetY, fromSky) {
+            pvzSuns.push({
+                x, y, targetY,
+                vx: fromSky ? (Math.random() - 0.5) * 14 : (Math.random() - 0.5) * 44,
+                vy: fromSky ? 44 : -95,
+                life: 11.0,
+                collecting: false,
+                fromSky
+            });
+        }
+
+        function spawnPvzBurst(x, y, color, count = 12, speed = 130) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = (0.35 + Math.random() * 0.75) * speed;
+                pvzParticles.push({
+                    x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 28,
+                    size: 3 + Math.random() * 5, color, life: 0.45 + Math.random() * 0.35
+                });
+            }
+            if (pvzParticles.length > 90) pvzParticles.splice(0, pvzParticles.length - 90);
+        }
+
+        function spawnPvzZombie(kind, rowOverride = null) {
+            const cfg = PVZ_ZOMBIES[kind] || PVZ_ZOMBIES.basic;
+            const row = rowOverride !== null ? rowOverride : Math.floor(Math.random() * PVZ_ROWS);
+            const hpScale = 1 + (pvzWave - 1) * 0.14;
+            const maxHp = Math.round(cfg.hp * hpScale);
+            pvzZombies.push({
+                kind,
+                row,
+                x: 892 + Math.random() * 18,
+                y: PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H * 0.56,
+                hp: maxHp,
+                maxHp,
+                speed: cfg.speed + Math.min(8, (pvzWave - 1) * 1.1),
+                dmg: cfg.dmg,
+                reward: cfg.reward,
+                chillTimer: 0,
+                hitFlash: 0,
+                chompTick: 0,
+                hasVaulted: kind !== 'sprinter',
+                vaultAnim: 0,
+                armorLost: false,
+                stepPhase: Math.random() * Math.PI * 2
+            });
+        }
+
+        function startPvzGame() {
+            if (pvzRaf) cancelAnimationFrame(pvzRaf);
+            pauseAllActiveGames('pvz');
+            pvzActive = true;
+            pvzPaused = false;
+            pvzClock = 0;
+            pvzSun = 150;
+            pvzWave = 1;
+            pvzDefeated = 0;
+            pvzShovelMode = false;
+            pvzSelectedPlant = 'sunflower';
+            pvzGrid = Array.from({ length: PVZ_ROWS }, () => Array(PVZ_COLS).fill(null));
+            pvzZombies = [];
+            pvzPeas = [];
+            pvzSuns = [];
+            pvzParticles = [];
+            pvzPopups = [];
+            pvzMowers = Array.from({ length: PVZ_ROWS }, (_, r) => ({ row: r, x: 58, state: 'ready' }));
+            pvzResetCooldowns();
+            pvzSkySunTimer = 3.5;
+            pvzBannerText = '🌻 WAVE 1 — PLANT YOUR DEFENSE!';
+            pvzBannerTimer = 2.6;
+            pvzNextWaveDelay = 0;
+            buildPvzWaveQueue(1);
+            // Drop one welcome sun right away so kids immediately see how to collect!
+            spawnPvzSun(PVZ_LAWN_X + 260, 20, PVZ_LAWN_Y + 135, true);
+            const st = document.getElementById('pvz-status');
+            if (st) st.textContent = '☀️ Tap falling Suns (+25)! Plant 🌻 Sunflowers & 🟢 Peashooters to stop the Zombie Cubes!';
+            const pBtn = document.getElementById('btn-pvz-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            updatePvzHud();
+            playSfx('fanfare');
+            pvzLastTs = performance.now();
+            pvzRaf = requestAnimationFrame(pvzLoop);
+        }
+
+        function togglePausePvz() {
+            if (!pvzActive) return;
+            pvzPaused = !pvzPaused;
+            const pBtn = document.getElementById('btn-pvz-pause');
+            if (pBtn) pBtn.textContent = pvzPaused ? '▶ Resume' : '⏸️ Pause';
+            if (pvzPaused) {
+                drawPvzScene('⏸️ PAUSED', 'Click Resume or press P to keep defending your lawn!');
+            } else {
+                pvzLastTs = performance.now();
+                pvzRaf = requestAnimationFrame(pvzLoop);
+            }
+        }
+
+        function collectPvzSunAt(px, py) {
+            let collectedAny = false;
+            for (const s of pvzSuns) {
+                if (s.collecting) continue;
+                const d = Math.hypot(px - s.x, py - s.y);
+                if (d <= 48) {
+                    s.collecting = true;
+                    pvzSun += 25;
+                    collectedAny = true;
+                    pvzPopups.push({ x: s.x, y: s.y - 12, text: '+25 ☀️', color: '#fde047', life: 0.9 });
+                    spawnPvzBurst(s.x, s.y, '#fde047', 10, 95);
+                    playSfx('coin');
+                }
+            }
+            if (collectedAny) updatePvzHud();
+            return collectedAny;
+        }
+
+        function handlePvzLawnClick(px, py) {
+            if (!pvzActive) {
+                startPvzGame();
+                return;
+            }
+            if (pvzPaused) return;
+            // 1. Always prioritize collecting Suns!
+            if (collectPvzSunAt(px, py)) return;
+
+            // 2. Check lawn cell
+            const col = Math.floor((px - PVZ_LAWN_X) / PVZ_CELL_W);
+            const row = Math.floor((py - PVZ_LAWN_Y) / PVZ_CELL_H);
+            if (row < 0 || row >= PVZ_ROWS || col < 0 || col >= PVZ_COLS) return;
+
+            const existing = pvzGrid[row][col];
+            if (pvzShovelMode) {
+                if (existing) {
+                    pvzGrid[row][col] = null;
+                    pvzShovelMode = false;
+                    spawnPvzBurst(PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W / 2, PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H / 2, '#a16207', 12, 110);
+                    playSfx('jump');
+                    updatePvzHud();
+                }
+                return;
+            }
+
+            if (existing) {
+                playSfx('bonk');
+                return;
+            }
+            const cfg = PVZ_PLANTS[pvzSelectedPlant];
+            if (!cfg) return;
+            if ((pvzCooldowns[cfg.id] || 0) > 0.05) {
+                pvzPopups.push({ x: px, y: py - 10, text: '⏳ Recharging!', color: '#f8fafc', life: 0.7 });
+                playSfx('bonk');
+                return;
+            }
+            if (pvzSun < cfg.cost) {
+                pvzPopups.push({ x: px, y: py - 10, text: `Need ${cfg.cost} ☀️`, color: '#fde047', life: 0.8 });
+                playSfx('bonk');
+                return;
+            }
+            pvzSun -= cfg.cost;
+            pvzCooldowns[cfg.id] = cfg.cd;
+            pvzGrid[row][col] = {
+                type: cfg.id,
+                row, col,
+                hp: cfg.hp,
+                maxHp: cfg.hp,
+                timer: cfg.id === 'sunflower' ? 3.5 : (cfg.id === 'cherry' ? 0.62 : 0.45),
+                recoil: 0,
+                secondShotTimer: 0,
+                bobPhase: Math.random() * Math.PI * 2
+            };
+            const cx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W / 2;
+            const cy = PVZ_LAWN_Y + row * PVZ_CELL_H + PVZ_CELL_H / 2;
+            spawnPvzBurst(cx, cy + 12, '#4ade80', 10, 85);
+            playSfx('score');
+            updatePvzHud();
+        }
+
+        if (pvzCanvas) {
+            const getPvzCoords = (e) => {
+                const rect = pvzCanvas.getBoundingClientRect();
+                return {
+                    x: (e.clientX - rect.left) * (pvzCanvas.width / rect.width),
+                    y: (e.clientY - rect.top) * (pvzCanvas.height / rect.height)
+                };
+            };
+            pvzCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                const pt = getPvzCoords(e);
+                handlePvzLawnClick(pt.x, pt.y);
+            });
+            pvzCanvas.addEventListener('pointermove', (e) => {
+                const pt = getPvzCoords(e);
+                const col = Math.floor((pt.x - PVZ_LAWN_X) / PVZ_CELL_W);
+                const row = Math.floor((pt.y - PVZ_LAWN_Y) / PVZ_CELL_H);
+                pvzHoverCell = (row >= 0 && row < PVZ_ROWS && col >= 0 && col < PVZ_COLS) ? { row, col } : null;
+                // Sweep finger/mouse while holding down to effortlessly grab falling suns!
+                if (pvzActive && !pvzPaused && e.buttons > 0) {
+                    collectPvzSunAt(pt.x, pt.y);
+                }
+            });
+            pvzCanvas.addEventListener('pointerleave', () => { pvzHoverCell = null; });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const panel = document.getElementById('panel-pvz');
+            if (!panel || !panel.classList.contains('active')) return;
+            if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+            const keys = ['sunflower', 'peashooter', 'wallnut', 'snowpea', 'cherry', 'repeater'];
+            const idx = parseInt(e.key, 10) - 1;
+            if (idx >= 0 && idx < keys.length) {
+                selectPvzPlant(keys[idx]);
+            } else if (e.key === 's' || e.key === 'S') {
+                togglePvzShovel();
+            } else if (e.key === 'p' || e.key === 'P') {
+                togglePausePvz();
+            }
+        });
+
+        function triggerPvzCherryBomb(plant) {
+            const cx = PVZ_LAWN_X + plant.col * PVZ_CELL_W + PVZ_CELL_W / 2;
+            const cy = PVZ_LAWN_Y + plant.row * PVZ_CELL_H + PVZ_CELL_H / 2;
+            pvzGrid[plant.row][plant.col] = null;
+            pvzShakeTimer = 0.42;
+            spawnPvzBurst(cx, cy, '#ef4444', 32, 240);
+            spawnPvzBurst(cx, cy, '#fde047', 24, 210);
+            pvzPopups.push({ x: cx, y: cy - 20, text: '💥 KABOOM!!', color: '#fde047', life: 1.1 });
+            playSfx('explosion');
+            for (const z of pvzZombies) {
+                const zCol = (z.x - PVZ_LAWN_X) / PVZ_CELL_W;
+                if (Math.abs(z.row - plant.row) <= 1 && Math.abs(zCol - (plant.col + 0.5)) <= 1.65) {
+                    z.hp -= 900;
+                    z.hitFlash = 0.25;
+                }
+            }
+        }
+
+        function killPvzZombie(z) {
+            pvzDefeated++;
+            spawnPvzBurst(z.x, z.y, '#22c55e', 14, 145);
+            spawnPvzBurst(z.x, z.y - 12, '#fde047', 8, 120);
+            const gain = addArcadeCoins(z.reward, z.kind === 'bucket' ? 'Buckethead Defeated!' : 'Zombie Cube Zapped!', { source: 'pvz', silentToast: true });
+            pvzPopups.push({ x: z.x, y: z.y - 26, text: `+${gain} 💰`, color: '#fde047', life: 0.95 });
+        }
+
+        function updatePvz(dt) {
+            const step = dt * (pvzFastMode ? 2.0 : 1.0);
+            pvzClock += step;
+            if (pvzBannerTimer > 0) pvzBannerTimer = Math.max(0, pvzBannerTimer - dt);
+            if (pvzShakeTimer > 0) pvzShakeTimer = Math.max(0, pvzShakeTimer - dt);
+
+            // 1. Seed cooldowns
+            let hudDirty = false;
+            for (const k of Object.keys(pvzCooldowns)) {
+                if (pvzCooldowns[k] > 0) {
+                    pvzCooldowns[k] = Math.max(0, pvzCooldowns[k] - step);
+                    hudDirty = true;
+                }
+            }
+
+            // 2. Falling Sky Suns
+            pvzSkySunTimer -= step;
+            if (pvzSkySunTimer <= 0) {
+                pvzSkySunTimer = 6.2;
+                const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 90);
+                const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
+                spawnPvzSun(sx, 14, ty, true);
+            }
+
+            // 3. Wave Spawner
+            if (pvzNextWaveDelay > 0) {
+                pvzNextWaveDelay -= step;
+                if (pvzNextWaveDelay <= 0) {
+                    pvzWave++;
+                    buildPvzWaveQueue(pvzWave);
+                    pvzBannerText = `🌻 WAVE ${pvzWave} STARTING!`;
+                    pvzBannerTimer = 2.4;
+                    hudDirty = true;
+                }
+            } else if (pvzWaveQueue.length > 0) {
+                pvzSpawnTimer -= step;
+                if (pvzSpawnTimer <= 0) {
+                    const next = pvzWaveQueue.shift();
+                    pvzWaveSpawned++;
+                    if (next.announce) {
+                        pvzBannerText = '🚩 A HUGE WAVE OF ZOMBIES IS APPROACHING!';
+                        pvzBannerTimer = 3.2;
+                        playSfx('bonk');
+                    }
+                    spawnPvzZombie(next.kind);
+                    pvzSpawnTimer = next.huge
+                        ? Math.max(0.65, 1.35 - pvzWave * 0.08)
+                        : Math.max(1.5, 4.3 - pvzWave * 0.35);
+                }
+            } else if (pvzZombies.length === 0) {
+                // Wave Cleared!!
+                if (pvzWave > pvzBest) {
+                    pvzBest = pvzWave;
+                    localStorage.setItem('cube_pvz_best', String(pvzBest));
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                }
+                pvzSun += 50;
+                const waveCoins = addArcadeCoins(25, `PvZ Wave ${pvzWave} Cleared! 🌻`, { source: 'pvz' });
+                pvzBannerText = `🏆 WAVE ${pvzWave} CLEARED! +50 ☀️ & +${waveCoins} 💰!`;
+                pvzBannerTimer = 3.0;
+                pvzNextWaveDelay = 3.4;
+                playSfx('fanfare');
+                if (typeof triggerConfetti === 'function') triggerConfetti(20);
+                hudDirty = true;
+            }
+
+            // 4. Update Plants
+            for (let r = 0; r < PVZ_ROWS; r++) {
+                const rowHasZombieAhead = (minX) => pvzZombies.some(z => z.row === r && z.hp > 0 && z.x >= minX && z.x <= 890);
+                for (let c = 0; c < PVZ_COLS; c++) {
+                    const p = pvzGrid[r][c];
+                    if (!p) continue;
+                    p.bobPhase += step * 4.2;
+                    if (p.recoil > 0) p.recoil = Math.max(0, p.recoil - step * 6);
+                    const px = PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.52;
+                    const py = PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.48;
+
+                    if (p.type === 'sunflower') {
+                        p.timer -= step;
+                        if (p.timer <= 0) {
+                            p.timer = 8.4;
+                            spawnPvzSun(px + (Math.random() - 0.5) * 16, py - 10, py + 18, false);
+                            p.recoil = 1;
+                        }
+                    } else if (p.type === 'cherry') {
+                        p.timer -= step;
+                        if (p.timer <= 0) {
+                            triggerPvzCherryBomb(p);
+                        }
+                    } else if (p.type === 'peashooter' || p.type === 'snowpea' || p.type === 'repeater') {
+                        if (p.secondShotTimer > 0) {
+                            p.secondShotTimer -= step;
+                            if (p.secondShotTimer <= 0 && rowHasZombieAhead(px - 10)) {
+                                pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 370, dmg: 20, ice: false });
+                                p.recoil = 1;
+                                playSfx('score');
+                            }
+                        }
+                        p.timer -= step;
+                        if (p.timer <= 0 && rowHasZombieAhead(px - 10)) {
+                            const isIce = p.type === 'snowpea';
+                            pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 370, dmg: isIce ? 22 : 20, ice: isIce });
+                            p.recoil = 1;
+                            p.timer = p.type === 'repeater' ? 1.42 : 1.32;
+                            if (p.type === 'repeater') p.secondShotTimer = 0.19;
+                            playSfx('score');
+                        }
+                    }
+                }
+            }
+
+            // 5. Update Peas
+            for (let i = pvzPeas.length - 1; i >= 0; i--) {
+                const pea = pvzPeas[i];
+                pea.x += pea.vx * step;
+                if (pea.x > 915) {
+                    pvzPeas.splice(i, 1);
+                    continue;
+                }
+                let hit = false;
+                for (const z of pvzZombies) {
+                    if (z.hp <= 0 || z.row !== pea.row) continue;
+                    if (Math.abs(pea.x - z.x) < 26) {
+                        const prevHp = z.hp;
+                        z.hp -= pea.dmg;
+                        z.hitFlash = 0.14;
+                        if (pea.ice) z.chillTimer = 4.5;
+                        // Armor pop visual when cone/bucket breaks
+                        if (!z.armorLost && (z.kind === 'cone' || z.kind === 'bucket') && prevHp > 100 && z.hp <= 100) {
+                            z.armorLost = true;
+                            spawnPvzBurst(z.x, z.y - 26, z.kind === 'cone' ? '#f97316' : '#cbd5e1', 12, 160);
+                        }
+                        spawnPvzBurst(pea.x, pea.y, pea.ice ? '#7dd3fc' : '#4ade80', 6, 90);
+                        hit = true;
+                        break;
+                    }
+                }
+                if (hit) pvzPeas.splice(i, 1);
+            }
+
+            // 6. Update Lawnmowers
+            for (const m of pvzMowers) {
+                if (m.state !== 'running') continue;
+                m.x += 460 * step;
+                for (const z of pvzZombies) {
+                    if (z.hp > 0 && z.row === m.row && Math.abs(z.x - m.x) < 36) {
+                        z.hp = 0;
+                    }
+                }
+                if (m.x > 940) m.state = 'gone';
+            }
+
+            // 7. Update Zombies
+            for (let i = pvzZombies.length - 1; i >= 0; i--) {
+                const z = pvzZombies[i];
+                if (z.hp <= 0) {
+                    killPvzZombie(z);
+                    pvzZombies.splice(i, 1);
+                    hudDirty = true;
+                    continue;
+                }
+                if (z.hitFlash > 0) z.hitFlash = Math.max(0, z.hitFlash - step);
+                if (z.chillTimer > 0) z.chillTimer = Math.max(0, z.chillTimer - step);
+                const chillMult = z.chillTimer > 0 ? 0.48 : 1.0;
+
+                if (z.vaultAnim > 0) {
+                    z.vaultAnim = Math.max(0, z.vaultAnim - step * 2.2);
+                    z.x -= 165 * step;
+                    continue;
+                }
+
+                // Check plant blocking this zombie in its row
+                const col = Math.floor((z.x - 16 - PVZ_LAWN_X) / PVZ_CELL_W);
+                let blockingPlant = null;
+                if (col >= 0 && col < PVZ_COLS) {
+                    const cand = pvzGrid[z.row][col];
+                    if (cand && cand.type !== 'cherry') {
+                        const plantCx = PVZ_LAWN_X + col * PVZ_CELL_W + PVZ_CELL_W * 0.5;
+                        if (z.x - plantCx < 32 && z.x - plantCx > -18) {
+                            blockingPlant = cand;
+                        }
+                    }
+                }
+
+                if (blockingPlant) {
+                    if (!z.hasVaulted) {
+                        z.hasVaulted = true;
+                        z.vaultAnim = 1.0;
+                        z.speed = 21;
+                        pvzPopups.push({ x: z.x, y: z.y - 34, text: '🦘 VAULT!', color: '#38bdf8', life: 0.7 });
+                        playSfx('jump');
+                    } else {
+                        z.chompTick += step * chillMult;
+                        blockingPlant.hp -= z.dmg * step * chillMult;
+                        if (blockingPlant.hp <= 0) {
+                            pvzGrid[blockingPlant.row][blockingPlant.col] = null;
+                            spawnPvzBurst(PVZ_LAWN_X + blockingPlant.col * PVZ_CELL_W + 42, z.y, '#ef4444', 10, 95);
+                            playSfx('bonk');
+                        }
+                    }
+                } else {
+                    z.x -= z.speed * chillMult * step;
+                    z.stepPhase += step * 5.2 * chillMult;
+                }
+
+                // Check House / Lawnmower Line!
+                if (z.x <= 94) {
+                    const mower = pvzMowers[z.row];
+                    if (mower && mower.state === 'ready') {
+                        mower.state = 'running';
+                        pvzBannerText = '🚜 LAWNMOWER SAVE!!';
+                        pvzBannerTimer = 1.8;
+                        playSfx('explosion');
+                        z.hp = 0;
+                        killPvzZombie(z);
+                        pvzZombies.splice(i, 1);
+                        hudDirty = true;
+                    } else if (!mower || mower.state === 'gone') {
+                        // GAME OVER!
+                        pvzActive = false;
+                        if (pvzWave > pvzBest) {
+                            pvzBest = pvzWave;
+                            localStorage.setItem('cube_pvz_best', String(pvzBest));
+                            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                        }
+                        playSfx('gameover');
+                        updatePvzHud();
+                        const st = document.getElementById('pvz-status');
+                        if (st) st.textContent = `🧠 THE ZOMBIES ATE YOUR CUBES on Wave ${pvzWave}! Defeated ${pvzDefeated} Zombie Cubes!`;
+                        drawPvzScene('🧠 THE ZOMBIES ATE YOUR CUBES!!', `Reached Wave ${pvzWave} • Zapped ${pvzDefeated} Zombies • Click START to defend again!`);
+                        return;
+                    }
+                }
+            }
+
+            // 8. Update Suns
+            for (let i = pvzSuns.length - 1; i >= 0; i--) {
+                const s = pvzSuns[i];
+                if (s.collecting) {
+                    s.x += (44 - s.x) * Math.min(1, step * 10);
+                    s.y += (8 - s.y) * Math.min(1, step * 10);
+                    if (Math.hypot(s.x - 44, s.y - 8) < 18) {
+                        pvzSuns.splice(i, 1);
+                    }
+                    continue;
+                }
+                s.life -= step;
+                if (s.life <= 0) {
+                    pvzSuns.splice(i, 1);
+                    continue;
+                }
+                if (s.fromSky) {
+                    if (s.y < s.targetY) {
+                        s.y += s.vy * step;
+                        s.x += Math.sin(pvzClock * 2 + i) * 8 * step;
+                    }
+                } else if (s.y < s.targetY || s.vy < 0) {
+                    s.vy += 260 * step;
+                    s.x += s.vx * step;
+                    s.y = Math.min(s.targetY, s.y + s.vy * step);
+                }
+            }
+
+            // 9. Update Particles & Popups
+            for (let i = pvzParticles.length - 1; i >= 0; i--) {
+                const pt = pvzParticles[i];
+                pt.life -= step;
+                pt.x += pt.vx * step;
+                pt.y += pt.vy * step;
+                pt.vy += 280 * step;
+                if (pt.life <= 0) pvzParticles.splice(i, 1);
+            }
+            for (let i = pvzPopups.length - 1; i >= 0; i--) {
+                const pp = pvzPopups[i];
+                pp.life -= dt;
+                pp.y -= 34 * dt;
+                if (pp.life <= 0) pvzPopups.splice(i, 1);
+            }
+
+            if (hudDirty) updatePvzHud();
+        }
+
+        function drawPvzPlantSprite(ctx, type, cx, cy, plant) {
+            const bob = plant ? Math.sin(plant.bobPhase) * 2.5 : 0;
+            const rec = plant ? plant.recoil * 6 : 0;
+            ctx.save();
+            ctx.translate(cx - rec * 0.4, cy + bob);
+
+            // Soft grass shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.22)';
+            ctx.beginPath();
+            ctx.ellipse(0, 26, 22, 8, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (type === 'sunflower') {
+                // Stem & leaves
+                ctx.strokeStyle = '#15803d'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(0, 4); ctx.stroke();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.ellipse(-12, 16, 10, 5, -0.4, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(12, 16, 10, 5, 0.4, 0, Math.PI * 2); ctx.fill();
+                // Golden petals
+                ctx.fillStyle = '#facc15';
+                for (let k = 0; k < 12; k++) {
+                    const a = (k / 12) * Math.PI * 2 + (plant ? plant.bobPhase * 0.08 : 0);
+                    ctx.beginPath();
+                    ctx.ellipse(Math.cos(a) * 19, -8 + Math.sin(a) * 19, 8, 5, a, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Happy face
+                ctx.fillStyle = '#78350f';
+                ctx.beginPath(); ctx.arc(0, -8, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a';
+                ctx.beginPath(); ctx.arc(-5, -11, 2.5, 0, Math.PI * 2); ctx.arc(5, -11, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.arc(0, -7, 6, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+            } else if (type === 'peashooter' || type === 'snowpea' || type === 'repeater') {
+                const bodyCol = type === 'snowpea' ? '#38bdf8' : (type === 'repeater' ? '#16a34a' : '#22c55e');
+                const snoutCol = type === 'snowpea' ? '#bae6fd' : '#15803d';
+                ctx.strokeStyle = '#15803d'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(-4, 22); ctx.lineTo(-4, 2); ctx.stroke();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.ellipse(-14, 18, 11, 5, -0.3, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(8, 18, 11, 5, 0.3, 0, Math.PI * 2); ctx.fill();
+                // Head
+                ctx.fillStyle = bodyCol;
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(-2, -10, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                // Snout cannon
+                ctx.fillStyle = bodyCol;
+                ctx.beginPath(); ctx.roundRect(8, -19, 17 + rec * 0.4, 16, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = snoutCol;
+                ctx.beginPath(); ctx.ellipse(24 + rec * 0.4, -11, 4, 7, 0, 0, Math.PI * 2); ctx.fill();
+                // Snow crown or Repeater angry brows
+                if (type === 'snowpea') {
+                    ctx.fillStyle = '#e0f2fe';
+                    ctx.beginPath(); ctx.moveTo(-18, -18); ctx.lineTo(-26, -24); ctx.lineTo(-14, -25); ctx.closePath(); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(-14, -24); ctx.lineTo(-20, -32); ctx.lineTo(-8, -26); ctx.closePath(); ctx.fill();
+                } else if (type === 'repeater') {
+                    ctx.strokeStyle = '#052e16'; ctx.lineWidth = 3.2;
+                    ctx.beginPath(); ctx.moveTo(-10, -21); ctx.lineTo(6, -16); ctx.stroke();
+                }
+                // Eye
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(2, -14, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(3.5, -14, 2.5, 0, Math.PI * 2); ctx.fill();
+            } else if (type === 'wallnut') {
+                const hpFrac = plant ? plant.hp / plant.maxHp : 1;
+                ctx.fillStyle = '#b45309';
+                ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(0, -2, 22, 26, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#d97706';
+                ctx.beginPath(); ctx.ellipse(-5, -6, 13, 17, 0, 0, Math.PI * 2); ctx.fill();
+                // Eyes
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(-7, -9, 5, 0, Math.PI * 2); ctx.arc(7, -9, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-6, -9, 2.5, 0, Math.PI * 2); ctx.arc(8, -9, 2.5, 0, Math.PI * 2); ctx.fill();
+                // Cracks when damaged!
+                if (hpFrac < 0.66) {
+                    ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(-14, -18); ctx.lineTo(-4, -10); ctx.lineTo(-10, -2); ctx.stroke();
+                }
+                if (hpFrac < 0.34) {
+                    ctx.beginPath(); ctx.moveTo(14, -16); ctx.lineTo(6, -4); ctx.lineTo(13, 8); ctx.stroke();
+                }
+            } else if (type === 'cherry') {
+                const pulse = plant ? 1 + (0.62 - plant.timer) * 0.6 : 1;
+                ctx.scale(pulse, pulse);
+                ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(0, -28, 12, 2); ctx.stroke();
+                for (const [ox, oy] of [[-13, 5], [13, 7]]) {
+                    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(ox, oy, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.beginPath(); ctx.arc(ox - 4, oy - 2, 2.3, 0, Math.PI * 2); ctx.arc(ox + 4, oy - 2, 2.3, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            ctx.restore();
+        }
+
+        function drawPvzZombieSprite(ctx, z) {
+            const lift = z.vaultAnim > 0 ? Math.sin(z.vaultAnim * Math.PI) * 52 : 0;
+            const wobble = Math.sin(z.stepPhase) * 3.5;
+            ctx.save();
+            ctx.translate(z.x, z.y - lift);
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0,0,0,0.24)';
+            ctx.beginPath();
+            ctx.ellipse(0, 26 + lift * 0.35, 20, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Zombie Coat Body
+            ctx.fillStyle = z.chillTimer > 0 ? '#38bdf8' : '#475569';
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-13, -4, 26, 26, 6); ctx.fill(); ctx.stroke();
+            // Red tie
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath(); ctx.moveTo(-2, -2); ctx.lineTo(4, -2); ctx.lineTo(1, 14); ctx.closePath(); ctx.fill();
+
+            // Outstretched zombie arms
+            ctx.strokeStyle = z.chillTimer > 0 ? '#7dd3fc' : '#65a30d';
+            ctx.lineWidth = 5; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(-10, 4); ctx.lineTo(-27, 2 + Math.sin(z.stepPhase * 1.6) * 4); ctx.stroke();
+
+            // Flag for Flag Zombie
+            if (z.kind === 'flag') {
+                ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(-24, 4); ctx.lineTo(-24, -44); ctx.stroke();
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath(); ctx.moveTo(-24, -44); ctx.lineTo(4, -36); ctx.lineTo(-24, -26); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.fillRect(-19, -39, 8, 8);
+            }
+
+            // Scrambled Zombie Rubik's Cube Head!
+            ctx.save();
+            ctx.translate(0, -18 + wobble * 0.35);
+            ctx.rotate(wobble * 0.025);
+            const sz = 30;
+            ctx.fillStyle = z.hitFlash > 0 ? '#ffffff' : (z.chillTimer > 0 ? '#7dd3fc' : '#84cc16');
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-sz / 2, -sz / 2, sz, sz, 5); ctx.fill(); ctx.stroke();
+            // Mini cube stickers on zombie head
+            const zStickers = z.chillTimer > 0
+                ? ['#38bdf8', '#bae6fd', '#0284c7', '#e0f2fe']
+                : ['#84cc16', '#facc15', '#4d7c0f', '#fb923c'];
+            for (let gr = 0; gr < 2; gr++) {
+                for (let gc = 0; gc < 2; gc++) {
+                    ctx.fillStyle = z.hitFlash > 0 ? '#ffffff' : zStickers[(gr * 2 + gc) % 4];
+                    ctx.fillRect(-11 + gc * 12, -11 + gr * 12, 10, 10);
+                }
+            }
+            // Goofy zombie eyes
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(-6, -3, 4.5, 0, Math.PI * 2); ctx.arc(5, -3, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(-7, -3, 2, 0, Math.PI * 2); ctx.arc(4, -3, 2.2, 0, Math.PI * 2); ctx.fill();
+            // Sprinter headband
+            if (z.kind === 'sprinter') {
+                ctx.fillStyle = '#2563eb';
+                ctx.fillRect(-15, -13, 30, 5);
+            }
+            // Conehead armor (visible while hp > 100)
+            if (z.kind === 'cone' && z.hp > 100) {
+                ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(-16, -14); ctx.lineTo(0, -38); ctx.lineTo(16, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(-7, -24, 14, 4);
+            }
+            // Buckethead armor (visible while hp > 100)
+            if (z.kind === 'bucket' && z.hp > 100) {
+                ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(-16, -34, 32, 22, 4); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-11, -30, 6, 14);
+            }
+            ctx.restore();
+
+            // Mini HP bar when damaged
+            if (z.hp < z.maxHp) {
+                const frac = Math.max(0, z.hp / z.maxHp);
+                ctx.fillStyle = 'rgba(15,23,42,0.75)';
+                ctx.fillRect(-18, -56, 36, 5);
+                ctx.fillStyle = frac > 0.45 ? '#22c55e' : '#ef4444';
+                ctx.fillRect(-17, -55, 34 * frac, 3);
+            }
+            ctx.restore();
+        }
+
+        function drawPvzScene(overlayTitle = '', overlaySub = '') {
+            if (!pvzCtx || !pvzCanvas) return;
+            const ctx = pvzCtx;
+            const W = pvzCanvas.width;
+            const H = pvzCanvas.height;
+
+            ctx.save();
+            if (pvzShakeTimer > 0) {
+                ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+            }
+
+            // 1. Bright Sunlit Backyard Sky & Curb Strip
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(0, 0, W, PVZ_LAWN_Y);
+            // Wooden garden fence top
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(0, 14, W, 24);
+            ctx.fillStyle = '#b45309';
+            for (let fx = 6; fx < W; fx += 28) {
+                ctx.fillRect(fx, 10, 20, 28);
+            }
+
+            // 2. Left House Porch / Concrete Driveway Strip
+            ctx.fillStyle = '#cbd5e1';
+            ctx.fillRect(0, PVZ_LAWN_Y, PVZ_LAWN_X, PVZ_ROWS * PVZ_CELL_H);
+            ctx.fillStyle = '#78350f';
+            ctx.fillRect(0, PVZ_LAWN_Y, 26, PVZ_ROWS * PVZ_CELL_H);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+            for (let r = 0; r <= PVZ_ROWS; r++) {
+                ctx.beginPath();
+                ctx.moveTo(26, PVZ_LAWN_Y + r * PVZ_CELL_H);
+                ctx.lineTo(PVZ_LAWN_X, PVZ_LAWN_Y + r * PVZ_CELL_H);
+                ctx.stroke();
+            }
+
+            // Right zombie arrival curb
+            ctx.fillStyle = '#64748b';
+            ctx.fillRect(PVZ_LAWN_X + PVZ_COLS * PVZ_CELL_W, PVZ_LAWN_Y, W - (PVZ_LAWN_X + PVZ_COLS * PVZ_CELL_W), PVZ_ROWS * PVZ_CELL_H);
+
+            // 3. Authentic PvZ 5×9 Checkered Sunlit Grass Lawn
+            for (let r = 0; r < PVZ_ROWS; r++) {
+                for (let c = 0; c < PVZ_COLS; c++) {
+                    const gx = PVZ_LAWN_X + c * PVZ_CELL_W;
+                    const gy = PVZ_LAWN_Y + r * PVZ_CELL_H;
+                    ctx.fillStyle = ((r + c) % 2 === 0) ? '#4ade80' : '#22c55e';
+                    ctx.fillRect(gx, gy, PVZ_CELL_W, PVZ_CELL_H);
+                }
+            }
+
+            // Hover tile preview
+            if (pvzActive && !pvzPaused && pvzHoverCell) {
+                const { row, col } = pvzHoverCell;
+                const gx = PVZ_LAWN_X + col * PVZ_CELL_W;
+                const gy = PVZ_LAWN_Y + row * PVZ_CELL_H;
+                ctx.fillStyle = pvzShovelMode ? 'rgba(239, 68, 68, 0.35)' : 'rgba(254, 240, 138, 0.32)';
+                ctx.fillRect(gx, gy, PVZ_CELL_W, PVZ_CELL_H);
+                ctx.strokeStyle = pvzShovelMode ? '#ef4444' : '#fde047';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(gx + 2, gy + 2, PVZ_CELL_W - 4, PVZ_CELL_H - 4);
+                if (!pvzShovelMode && !pvzGrid[row][col]) {
+                    ctx.save();
+                    ctx.globalAlpha = 0.55;
+                    drawPvzPlantSprite(ctx, pvzSelectedPlant, gx + PVZ_CELL_W / 2, gy + PVZ_CELL_H * 0.54, null);
+                    ctx.restore();
+                }
+            }
+
+            // 4. Red Lawnmowers
+            for (const m of pvzMowers) {
+                if (m.state === 'gone') continue;
+                const my = PVZ_LAWN_Y + m.row * PVZ_CELL_H + PVZ_CELL_H * 0.58;
+                ctx.save();
+                ctx.translate(m.x, my);
+                // Handle
+                ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-26, -24); ctx.stroke();
+                // Red body
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#450a0a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(-18, -12, 36, 20, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#f8fafc'; ctx.fillRect(-4, -18, 12, 8);
+                // Wheels
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-11, 10, 7, 0, Math.PI * 2); ctx.arc(11, 10, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // 5. Draw Plants & Zombies Row by Row (proper depth order!)
+            for (let r = 0; r < PVZ_ROWS; r++) {
+                for (let c = 0; c < PVZ_COLS; c++) {
+                    const p = pvzGrid[r] ? pvzGrid[r][c] : null;
+                    if (!p) continue;
+                    const cx = PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.5;
+                    const cy = PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.54;
+                    drawPvzPlantSprite(ctx, p.type, cx, cy, p);
+                }
+                for (const z of pvzZombies) {
+                    if (z.row === r) drawPvzZombieSprite(ctx, z);
+                }
+            }
+
+            // 6. Peas
+            for (const pea of pvzPeas) {
+                ctx.save();
+                ctx.fillStyle = pea.ice ? '#7dd3fc' : '#86efac';
+                ctx.strokeStyle = pea.ice ? '#0284c7' : '#15803d';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(pea.x, pea.y, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(pea.x - 3, pea.y - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // 7. Glowing Golden Suns
+            for (const s of pvzSuns) {
+                const pulse = 1 + Math.sin(pvzClock * 7 + s.x) * 0.08;
+                ctx.save();
+                ctx.translate(s.x, s.y);
+                ctx.scale(pulse, pulse);
+                ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
+                ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#facc15';
+                for (let k = 0; k < 10; k++) {
+                    const a = (k / 10) * Math.PI * 2 + pvzClock * 1.2;
+                    ctx.beginPath();
+                    ctx.ellipse(Math.cos(a) * 18, Math.sin(a) * 18, 7, 4, a, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            // 8. Particles & Floating Popups
+            for (const pt of pvzParticles) {
+                ctx.fillStyle = pt.color;
+                ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+            }
+            ctx.font = '900 17px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            for (const pp of pvzPopups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color;
+                ctx.fillText(pp.text, pp.x, pp.y);
+            }
+
+            // 9. Bottom Authentic PvZ Wave Progress Bar
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, PVZ_LAWN_Y + PVZ_ROWS * PVZ_CELL_H, W, H - (PVZ_LAWN_Y + PVZ_ROWS * PVZ_CELL_H));
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '800 14px Outfit, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText(`🌻 WAVE ${pvzWave}  •  ZOMBIES ZAPPED: ${pvzDefeated}`, 18, H - 15);
+
+            const barW = 240, barH = 16, barX = W - barW - 22, barY = H - 28;
+            const prog = pvzWaveTotal > 0 ? Math.min(1, pvzWaveSpawned / pvzWaveTotal) : 0;
+            ctx.fillStyle = '#0f172a';
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.roundRect(barX + 2, barY + 2, Math.max(6, (barW - 4) * prog), barH - 4, 6); ctx.fill();
+            // Red Flag at Huge Wave mark!
+            ctx.font = '15px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🚩', barX + barW - 14, barY + 13);
+
+            // 10. Dramatic PvZ Huge Wave / Status Banner
+            if (pvzBannerTimer > 0 && pvzBannerText) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                ctx.strokeStyle = pvzBannerText.includes('HUGE WAVE') ? '#ef4444' : '#fde047';
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.roundRect(W / 2 - 295, 195, 590, 62, 16); ctx.fill(); ctx.stroke();
+                ctx.font = '900 22px DynaPuff, Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = pvzBannerText.includes('HUGE WAVE') ? '#f87171' : '#fde047';
+                ctx.fillText(pvzBannerText, W / 2, 234);
+                ctx.restore();
+            }
+
+            // 11. Idle / Pause / Game Over Overlay
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#fde047';
+                ctx.font = '900 34px DynaPuff, Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 6;
+                ctx.strokeText(overlayTitle, W / 2, H / 2 - 18);
+                ctx.fillText(overlayTitle, W / 2, H / 2 - 18);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = '700 18px Outfit, sans-serif';
+                ctx.fillText(overlaySub, W / 2, H / 2 + 24);
+            }
+
+            ctx.restore();
+        }
+
+        function pvzLoop(ts) {
+            if (!pvzActive || pvzPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - pvzLastTs) / 1000));
+            pvzLastTs = ts;
+            updatePvz(dt);
+            if (!pvzActive) return;
+            drawPvzScene();
+            pvzRaf = requestAnimationFrame(pvzLoop);
+        }
+
+        function renderPvzIdle() {
+            pvzGrid = Array.from({ length: PVZ_ROWS }, () => Array(PVZ_COLS).fill(null));
+            pvzGrid[1][0] = { type: 'sunflower', row: 1, col: 0, hp: 95, maxHp: 95, bobPhase: 0.4, recoil: 0 };
+            pvzGrid[2][0] = { type: 'sunflower', row: 2, col: 0, hp: 95, maxHp: 95, bobPhase: 1.5, recoil: 0 };
+            pvzGrid[1][2] = { type: 'peashooter', row: 1, col: 2, hp: 105, maxHp: 105, bobPhase: 0.8, recoil: 0 };
+            pvzGrid[2][2] = { type: 'snowpea', row: 2, col: 2, hp: 105, maxHp: 105, bobPhase: 2.1, recoil: 0 };
+            pvzGrid[3][2] = { type: 'repeater', row: 3, col: 2, hp: 105, maxHp: 105, bobPhase: 1.1, recoil: 0 };
+            pvzGrid[1][4] = { type: 'wallnut', row: 1, col: 4, hp: 440, maxHp: 440, bobPhase: 0.3, recoil: 0 };
+            pvzGrid[2][4] = { type: 'wallnut', row: 2, col: 4, hp: 440, maxHp: 440, bobPhase: 1.9, recoil: 0 };
+            pvzMowers = Array.from({ length: PVZ_ROWS }, (_, r) => ({ row: r, x: 58, state: 'ready' }));
+            pvzZombies = [
+                { kind: 'basic', row: 1, x: 670, y: PVZ_LAWN_Y + 1 * PVZ_CELL_H + 50, hp: 100, maxHp: 100, chillTimer: 0, hitFlash: 0, vaultAnim: 0, stepPhase: 0.5 },
+                { kind: 'cone', row: 2, x: 745, y: PVZ_LAWN_Y + 2 * PVZ_CELL_H + 50, hp: 230, maxHp: 230, chillTimer: 0, hitFlash: 0, vaultAnim: 0, stepPhase: 1.8 },
+                { kind: 'bucket', row: 3, x: 810, y: PVZ_LAWN_Y + 3 * PVZ_CELL_H + 50, hp: 420, maxHp: 420, chillTimer: 0, hitFlash: 0, vaultAnim: 0, stepPhase: 2.7 }
+            ];
+            pvzPeas = [{ row: 1, x: 460, y: PVZ_LAWN_Y + 1 * PVZ_CELL_H + 40, ice: false }, { row: 2, x: 510, y: PVZ_LAWN_Y + 2 * PVZ_CELL_H + 40, ice: true }];
+            pvzSuns = [{ x: 255, y: 165, collecting: false }];
+            pvzParticles = [];
+            pvzPopups = [];
+            pvzResetCooldowns();
+            updatePvzHud();
+            drawPvzScene('🌻 PLANTS VS. CUBES 🧟', 'Tap the Lawn or Press START to Plant Your Defense!');
+        }
+
         renderTetrisIdle();
         renderRacerIdle();
+        renderPvzIdle();
         initHoldSteering();
         updateAccountHeaderUI();
 

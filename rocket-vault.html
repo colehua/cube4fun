@@ -1147,6 +1147,7 @@
         // 1. SHARED SWITCH ARCADE WALLET SYNC
         // ==========================================
         const COINS_KEY = 'cube_arcade_coins';
+        const COIN_LEDGER_KEY = 'cube_arcade_coin_ledger';
         const VAULT_BEST_KEY = 'cube_rocket_vault_best';
         const FINDER_KEY = 'cube_vault_finder_claimed';
         const DAILY_KEY = 'cube_vault_daily_date';
@@ -1154,17 +1155,37 @@
 
         function getCoins() {
             const raw = localStorage.getItem(COINS_KEY);
-            const n = parseInt(raw || '0', 10);
-            return Number.isFinite(n) && n >= 0 ? n : 0;
+            if (raw === null) return 100;
+            const n = parseInt(raw, 10);
+            return Number.isFinite(n) && n >= 0 ? n : 100;
         }
 
-        function addCoins(amount) {
-            const next = getCoins() + Math.max(0, Math.floor(amount));
+        function recordVaultCoinLedger(earned, sourceKey = 'ninja') {
+            if (!earned || earned <= 0) return;
+            try {
+                const parsed = JSON.parse(localStorage.getItem(COIN_LEDGER_KEY) || '{}');
+                const ledger = (parsed && typeof parsed === 'object') ? parsed : {};
+                ledger[sourceKey] = (parseInt(ledger[sourceKey] || '0', 10) || 0) + earned;
+                localStorage.setItem(COIN_LEDGER_KEY, JSON.stringify(ledger));
+            } catch (_) {}
+        }
+
+        function addCoins(amount, opts = {}) {
+            const gain = Math.max(0, Math.floor(amount));
+            if (gain <= 0) return getCoins();
+            const next = getCoins() + gain;
             localStorage.setItem(COINS_KEY, String(next));
+            recordVaultCoinLedger(gain, opts.source || 'ninja');
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
             syncWalletUI();
             return next;
         }
+
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === COINS_KEY || e.key === VAULT_BEST_KEY || e.key === 'cube_runner_best') {
+                syncWalletUI();
+            }
+        });
 
         function getTodayKey() {
             const d = new Date();
@@ -1281,7 +1302,7 @@
         const CUBE_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#f8fafc'];
         const HYPER_MAX_SPEED = 15.5;
         const HYPER_MIN_SPEED = 0.12;
-        const HYPER_FREEZE_SPEED = 0.55; // Almost not moving (~3% speed) -> instant +200 coins jackpot!
+        const HYPER_ONE_PERCENT_REWARD = 500; // When Hyper-Cube speed reaches 1% -> instant +500 coins jackpot!
         const LAUNCH_GRAVITY = 0.082;
         const MAX_LAUNCHED_ITEMS = 4;
         const MAX_ALLOWED_DROPS = 4; // More than 4 fruits falling on the ground (5th drop) -> Game Over!
@@ -1340,37 +1361,44 @@
             updateHyperSpeedUI();
         }
 
+        function computeHyperSpeedPct(curSpd, baseMax) {
+            if (!baseMax || baseMax <= 0) return 100;
+            return Math.max(1, Math.min(100, Math.round((curSpd / baseMax) * 100)));
+        }
+
         function triggerHyperUltraSlowJackpot() {
             if (!hyperCube || hyperCube.freezeRewardClaimed) return;
             hyperCube.freezeRewardClaimed = true;
             ninjaScore += 500;
-            addCoins(200);
+            addCoins(HYPER_ONE_PERCENT_REWARD, { source: 'ninja' });
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
             playSpaceTone(523, 1046, 0.18, 'sine', 0.2);
             setTimeout(() => playSpaceTone(659, 1318, 0.2, 'triangle', 0.2), 110);
             setTimeout(() => playSpaceTone(784, 1568, 0.32, 'sine', 0.22), 220);
-            spawnArenaBurst(hyperCube.x, hyperCube.y, 44, '#7dd3fc');
-            spawnArenaBurst(hyperCube.x, hyperCube.y, 40, '#fde047');
-            spawnArenaBurst(hyperCube.x, hyperCube.y, 26, '#ffffff');
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 48, '#7dd3fc');
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 44, '#fde047');
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 28, '#ffffff');
             popups.push({
                 x: Math.max(220, Math.min((arenaCanvas ? arenaCanvas.width : 980) - 220, hyperCube.x)),
                 y: Math.max(54, hyperCube.y - 24),
-                text: '🧊 ALMOST NOT MOVING! +200 💰 JACKPOT!',
+                text: `🧊 1% HYPER-CUBE! +${HYPER_ONE_PERCENT_REWARD} 💰 JACKPOT!`,
                 color: '#7dd3fc',
-                life: 95
+                life: 105
             });
-            showVaultToast('🧊 ULTRA-SLOW JACKPOT! Hyper-Cube almost stopped — +200 💰 COINS!');
-            appendTerminalLine(`> ULTRA-SLOW BONUS: Hyper-Cube slowed to near-stop (${ninjaSlicesForHyper} slices) -> +200 💰 synced!`);
+            showVaultToast(`🧊 1% HYPER-CUBE JACKPOT! +${HYPER_ONE_PERCENT_REWARD} 💰 COINS ADDED!`);
+            appendTerminalLine(`> 1% HYPER-CUBE BONUS: Hyper-Cube reached 1% (${ninjaSlicesForHyper} slices) -> +${HYPER_ONE_PERCENT_REWARD} 💰 synced!`);
             updateNinjaHUD();
         }
 
         function applyHyperCubeSlowdown() {
             if (!hyperCube) return;
+            const baseMax = computeHyperBaseMax(hyperCube.round);
             const targetSpd = computeHyperTargetSpeed(ninjaSlicesForHyper, hyperCube.round);
             const curSpd = Math.hypot(hyperCube.vx, hyperCube.vy) || 1;
             hyperCube.vx = (hyperCube.vx / curSpd) * targetSpd;
             hyperCube.vy = (hyperCube.vy / curSpd) * targetSpd;
-            if (ninjaActive && !hyperCube.freezeRewardClaimed && targetSpd <= HYPER_FREEZE_SPEED) {
+            const pct = computeHyperSpeedPct(targetSpd, baseMax);
+            if (ninjaActive && !hyperCube.freezeRewardClaimed && pct <= 1) {
                 triggerHyperUltraSlowJackpot();
             }
             updateHyperSpeedUI();
@@ -1383,14 +1411,14 @@
             if (!hyperCube) return;
             const baseMax = computeHyperBaseMax(hyperCube.round);
             const curSpd = Math.hypot(hyperCube.vx, hyperCube.vy);
-            const pct = Math.max(1, Math.min(100, Math.round((curSpd / baseMax) * 100)));
+            const pct = computeHyperSpeedPct(curSpd, baseMax);
             if (pctEl) pctEl.textContent = `${pct}%`;
             if (fillEl) fillEl.style.width = `${pct}%`;
             const wrapEl = document.querySelector('.hyper-meter-wrap');
-            if (wrapEl) wrapEl.classList.toggle('freeze-near', curSpd <= HYPER_FREEZE_SPEED);
+            if (wrapEl) wrapEl.classList.toggle('freeze-near', pct <= 1);
             if (tagEl) {
-                if (curSpd <= HYPER_FREEZE_SPEED) {
-                    tagEl.textContent = '🧊 SECRET BONUS! +200 💰! PRESS IT!';
+                if (pct <= 1) {
+                    tagEl.textContent = `🧊 1% REACHED! +${HYPER_ONE_PERCENT_REWARD} 💰! PRESS IT!`;
                     tagEl.style.color = '#7dd3fc';
                 } else if (pct <= 25) {
                     tagEl.textContent = '🟢 SLOWED! PRESS IT NOW!';
@@ -2657,7 +2685,7 @@
 
                     const baseMax = computeHyperBaseMax(hyperCube.round);
                     const spdRatio = Math.max(0, Math.min(1, curSpd / baseMax));
-                    const isAlmostStopped = curSpd <= HYPER_FREEZE_SPEED;
+                    const isAlmostStopped = computeHyperSpeedPct(curSpd, baseMax) <= 1;
                     const isCatchable = spdRatio <= 0.25;
 
                     // Neon speed afterimage trail

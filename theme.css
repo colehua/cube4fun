@@ -14,12 +14,19 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
         --c4f-accent: var(--c4f-accent-dark);
         --c4f-scrollbar-track: #0b0f19;
         --c4f-scrollbar-thumb: #64748b;
         --c4f-focus-ring: #38bdf8;
     }
+}
+
+:root.dark-mode {
+    --c4f-accent: var(--c4f-accent-dark);
+    --c4f-scrollbar-track: #0b0f19;
+    --c4f-scrollbar-thumb: #64748b;
+    --c4f-focus-ring: #38bdf8;
 }
 
 @supports (color: light-dark(white, black)) {

@@ -30,8 +30,11 @@
     // Every per-player progress key shared across Switch Arcade (games.html) & Secret Rocket Vault (rocket-vault.html)
     const PROFILE_DEFAULTS = {
         cube_arcade_coins: '100',
+        cube_arcade_coin_ledger: '{}',
         cube_arcade_xp: '0',
         cube_arcade_upgrades: DEFAULT_UPGRADES_JSON,
+        cube_cinema_quiz_claimed: '[]',
+        cube_cinema_watched: '[]',
         cube_runner_best: '0',
         cube_snake_best: '3',
         cube_breaker_best: '0',
@@ -55,6 +58,7 @@
         cube_balloon_best: '0',
         cube_tetris_best: '0',
         cube_racer_best: '0',
+        cube_pvz_best: '0',
         cube_rocket_vault_best: '0',
         cube_vault_finder_claimed: null,
         cube_vault_daily_date: null,
