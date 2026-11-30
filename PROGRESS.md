@@ -1,42 +1,47 @@
 # Summary
 - What changed:
-  - **Fixed Cube Hopper jumping too fast and too far** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Enforced **strict 1-swipe = 1-tile hop** (`pointermove` requires a `22px` swipe and stops firing until finger lift, eliminating accidental 2–3 row overshoots during one swipe; tapping the title screen starts cleanly on row `0` without jumping early).
-    - Added a `190ms` hop pace guard (`HOPPER_HOP_COOLDOWN_MS`) inside `hopCubie()` and blocked keyboard `e.repeat` rapid-fire bursts so each press moves cleanly 1 tile at a calm pace.
-    - Smoothed and slowed the hop animation (`hopAnim = 14`, gentle `12px` lift, calm `0.22 * dt` visual lerp) and tamed Spring Pads to a rarer (`16%`) controlled `+2` rows boost.
-  - **Reduced train tracks in Cube Hopper** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Changed train tracks from `rowIdx >= 7 && (rowIdx % 11 === 7 || rowIdx % 22 === 8)` (`10` tracks in rows `0..75`) to `rowIdx >= 13 && (rowIdx % 30 === 13)` (**only `3`** single train tracks in rows `0..75`: rows `13, 43, 73`), keeping permanent Railroad Crossing Lights on every train track row.
-  - **Decluttered the Games page & Cube Hopper** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Streamlined the top nav into one compact row, removed the oversized redundant hero header, and removed all `3` duplicate buttons from the slim audio bar.
-    - Converted the 5-row wrapped wall of 19 bouncing game tabs into a clean **single-row horizontally scrollable `role="tablist"`** (`#arcade-game-tabs`) following `modern-web-guidance` (`tabs`): registered `@property --fade-start`/`--fade-end` scroll-driven edge fades (with `IntersectionObserver` fallback), `scroll-snap-type: inline proximity`, non-color `3px` `border-block-end` active underline (`aria-selected="true"`), `‹`/`›` scroll buttons, and a categorized **`☰ All (18)`** native `<dialog id="games-picker-dialog" closedby="any">`.
-    - Removed chaotic pulsing badge animations, softened CRT scanlines (`opacity: 0.12`), and cleaned up Cube Hopper grass/road clutter and status text. The game stage now starts at `y = 187px` right above the fold.
-- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js` syntax OK, `games.html` inline script & 683 CSS braces OK, `rocket-vault.html` script & 123 CSS braces OK, 21 assets OK, 0 broken manifest tags). Verified live in Chrome DevTools MCP (`0` errors, `0` warnings, `0` DevTools issues): confirmed `stageTop: 187`, single-row tablist across all `19` tabs, `0` duplicate strip buttons, `<dialog id="games-picker-dialog">` opens and picks Cube Hopper cleanly, Cube Hopper rows `0..75` have only `3` train tracks (`[13, 43, 73]`) and `3` rare police roads (`[14, 39, 64]`), a `120px` 5-step swipe moves exactly `1` row, `5` rapid/repeat `ArrowUp` events move exactly `1` row, Spring Pad boosts `+2` rows, and visually inspected both the top of `games.html` and Cube Hopper screenshots. Checked live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: `cube4fun/games.html`, `cube4fun/PROGRESS.md`.
+  - **Added 3 new hand-controlled games (18 to 21 games total)** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js)):
+    - **🎈 Cube Balloon Pop** (`#panel-balloon`, `cube_balloon_best`), **🧱 Cubetris** (`#panel-tetris`, `cube_tetris_best`), and **🏎️ Cube Drift Racer** (`#panel-racer`, `cube_racer_best`).
+    - All 3 games include white 4-day auto-expiring `"NEW"` badges, Big Screen scaling, touch/swipe/keyboard controls, cloud-synced best scores, and entries in the single-row scrollable tab bar and `☰ All (21)` dialog.
+  - **Added 3 connected funny episodes (Episodes 8, 9, and 10) and Auto-Next playback** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Built **Ep 8** (`cube-ep8-race.mp4`, `1:02`), **Ep 9** (`cube-ep9-doctor.mp4`, `1:19`), and **Ep 10** (`cube-ep10-sleepover.mp4`, `1:02`) plus posters and `.vtt` captions as a continuous 3-part comedy arc (`Grand Prix crash -> Sticker Hospital -> Midnight Sleepover` with the Golden Steering Wheel carried over).
+    - Added `toggleCinemaAutoNext()` (`⏭️ Auto-Next: ON`) so finished episodes chain automatically after 2.2 seconds, and fixed `selectCinemaEpisode()` to disable active `vid.textTracks` before switching so old captions never linger over the next poster.
+  - **Upgraded all 10 episodes to mostly-boy human voices** (`cube-comedy.mp4`, `cube-ep2-heist.mp4` through `cube-ep10-sleepover.mp4`, and `.vtt` files):
+    - Switched Kokoro-82M v1.0 voices to 12 male voices and 1 female voice (`Clock-Bot`, 92% boys), re-encoded Episodes 1 through 7 (including Episode 1 lip-sync), and bumped `CUBETUBE_CACHE_V` to `'boys10'`.
+- How verified:
+  - Passed `verify_static_all.mjs` (syntax OK on `arcade-accounts.js`, `games.html`, `rocket-vault.html`; CSS braces OK; all 30 video, poster, and `.vtt` assets OK; 0 broken manifest tags).
+  - Audited boy-voiced audio excerpts (`audit_boys_ep1.wav`, `audit_boys_ep8.wav`, `audit_boys_ep9.wav`, `audit_boys_ep10.wav`) directly and inspected Ep 8–10 posters (caught and fixed Ep 9 banner overflow before final render).
+  - Verified live in Chrome DevTools MCP (`0` errors, `0` warnings, `0` issues): tested gameplay, scoring, and Big Screen scaling in all 3 new games (`22` tabs, white `rgb(255, 255, 255)` NEW badges), verified `1280×720` `loadedmetadata` on all 10 MP4s, live decode on Ep 8 (`readyState: 4`), `ep8 -> ep9 -> ep10` chaining, `showingTracks: 0` on episode switch, and visually inspected screenshots.
+  - Checked live BC rankings (`check_bc_rankings.mjs`: `0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: Full offline change review page at `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-11-29_1833_games_and_videos.html`.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Fix Cube Hopper jumping too fast and too far (`cube4fun/games.html`): enforce strict 1-swipe = 1-tile hop (no chained multi-hop misfires during one swipe), block rapid-fire `e.repeat` keyboard bursts with a calm `190ms` hop pace guard, smooth & slow the hop animation (`hopAnim = 14`, `0.22 * dt` lerp, `12px` gentle lift), and tame Spring Pads (`16%` spawn, controlled `+2` rows instead of blasting across the screen).
-2. Make train tracks much rarer in Cube Hopper (`rowIdx >= 13 && rowIdx % 30 === 13` -> rows `13, 43, 73, 103...`, 3 tracks in rows `0..75` vs 10 before) while keeping permanent Railroad Crossing Lights on every train track row.
-3. Declutter the entire Games page (`cube4fun/games.html`) so it looks super clean, tidy, and modern instead of messy: remove duplicate buttons from the audio strip, streamline the top header into one crisp bar, turn the 19-button game wall into a clean single-row scrollable tab bar + categorized `☰ All (18)` picker following `modern-web-guidance` (`tabs`), stop chaotic badge pulsing, and calm visual clutter inside the game panels and Cube Hopper grass.
-4. Verify statically (`verify_static_all.mjs`) and live in Chrome DevTools MCP (strict 1-swipe = 1-hop, keyboard repeat pace, rare train tracks, clean above-the-fold layout screenshots, category picker dialog, `0` errors/warnings/issues), commit, and push to `origin/main`.
+1. Switch `cubetube_studio.py` Kokoro-82M v1.0 voice cast to mostly boy voices (12 male voices + 1 female voice `Clock-Bot`), and re-encode all 10 CubeTube videos so every episode uses the mostly-boy cast.
+2. Build 3 connected funny episodes (`cube-ep8-race.mp4` -> `cube-ep9-doctor.mp4` -> `cube-ep10-sleepover.mp4`, plus posters & `.vtt` captions) and add automatic episode chaining (`Auto-Next: ON`) in `games.html`.
+3. Add 3 new hand-controlled games (`Cube Balloon Pop`, `Cubetris`, `Cube Drift Racer` -> `21` games total) in `cube4fun/games.html` with cloud-synced best scores in `cube4fun/arcade-accounts.js`, white 4-day `"NEW"` badges, Big Screen scaling, and `☰ All (21)` picker support.
+4. Verify with audio listening, poster inspection, `verify_static_all.mjs`, and live Chrome DevTools MCP (`0` errors/warnings/issues), commit, and push to `origin/main`.
 
-Next step: Complete.
+Next step: None (all tasks complete and pushed to `origin/main`).
 
 Tasks:
-- [x] Pre-sync (`git pull origin main`), check live Cole Hua BC rankings (`bc-rankings.html` untouched), diagnose Cube Hopper hop speed/distance, train tracks, and Games page clutter
-- [x] Read `modern-web-guidance` `tabs` guide
-- [x] Fix Cube Hopper hop speed/distance (strict 1-swipe = 1-hop, 190ms pace guard, smooth calm hop arc, gentle +2 Spring Pads) & reduce train tracks to 1 every 30 rows (`13, 43, 73...`)
-- [x] Declutter `games.html` header, audio strip (zero duplicate buttons), single-row scrollable game tab bar + categorized `☰ All (18)` dialog, calm badges, and tidy game stage spacing
-- [x] Verify statically and live in Chrome DevTools MCP (`0` errors/warnings/issues, before/after layout check, screenshots)
-- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Pre-sync (`git pull origin main`), check live Cole Hua BC rankings (`bc-rankings.html` untouched), audit Kokoro-82M male voices
+- [x] Update `cubetube_studio.py` cast to mostly boys (12 boys, 1 girl) & connect Ep 8 -> Ep 9 -> Ep 10 storylines directly
+- [x] Synthesize Kokoro-82M voices & render Episodes 8, 9, 10 + re-render Episodes 1–7 (including Ep 1 lip-sync) with the mostly-boy cast
+- [x] Audit boy-voiced audio excerpts directly & inspect Ep 8–10 posters (fixed Ep 9 clinic banner text overflow)
+- [x] Add 3 new games (Cube Balloon Pop, Cubetris, Cube Drift Racer -> 21 games) + wire all 10 connected episodes, Auto-Next chaining, and stale caption fix in `games.html` & `arcade-accounts.js`
+- [x] Verify static checks & live Chrome DevTools MCP tests for all 3 new games + all 10 videos (`0` errors/warnings/issues), build offline HTML review page, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Keep ALL 18 games, Videos, Upgrade Shop, Account Sign-In, Music/SFX, Switch Skin switcher, and every Cube Hopper feature (permanent Railroad Crossing Lights on every train track row, rare Lightning Police Cars, 4x4/5x5/6x6 skins, 5 hearts + heart pickups, 7.0s zero-escape 5x5x5 Monster) 100% accessible while removing visual clutter and duplicate buttons.
+- Assigned 12 distinct Kokoro-82M male human voices (`am_puck`, `bm_daniel`, `am_echo`, `am_fenrir`, `am_onyx`, `bm_george`, `pm_santa`, `am_eric`, `am_adam`, `am_liam`, `bm_fable`, `am_santa`) and kept `af_jessica` for Clock-Bot so the cast is 92% boy voices ("mostly boys").
+- Connected Ep 8 -> Ep 9 -> Ep 10 into one continuous 3-part comedy arc (plus references to Ep 6/Ep 7) and enabled automatic "Next Episode" countdown transition when an episode ends so all episodes play right into each other.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; added 3 new hand-controlled games (Cube Balloon Pop, Cubetris, Cube Drift Racer -> 21 games total in `games.html` + cloud best scores in `arcade-accounts.js`), built 3 connected funny episodes (Ep 8 Grand Prix -> Ep 9 Sticker Hospital -> Ep 10 Midnight Sleepover) with `Auto-Next: ON` chaining and stale-caption switch fix, upgraded all 10 CubeTube videos (Ep 1–10) to mostly-boy Kokoro-82M human voices (12 boys, 1 girl), verified by audio audit + `verify_static_all.mjs` + live Chrome DevTools MCP (`0` errors), and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; fixed Cube Hopper jumping too fast/far (strict 1-swipe = 1-tile hop, `190ms` hop pace guard & `e.repeat` block, calm hop animation, controlled `+2` Spring Pads), reduced train tracks to 1 every 30 rows (`[13, 43, 73]` in rows `0..75` with permanent red crossing lights), and decluttered `games.html` (1-row header, zero duplicate audio-strip buttons, single-row scrollable `role="tablist"` with scroll-driven fades + categorized `☰ All (18)` `<dialog>`, calm non-pulsing badges, stage at `y=187px`); verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added prominent `"🔄 Switch"` toolbar button (with live next-ball color dot) and clickable in-canvas `"🔄 SWITCH"` pill + clickable `NEXT` ball to Cube Bubble Pop (`games.html`), with smart board-color cycling on repeated clicks and zero accidental shots, verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; made Cube Hopper (`games.html`) much easier and polished (`5 ❤️` hearts + ❤️ Heart pickups, safe grass every 5 rows with wildflowers, ~30% slower wide-gap traffic with direction arrows & forgiving hitboxes, huge `166px` slower hover-rafts with `22px` magnet edge-catch, longer 1.75s red train crossing warnings, guaranteed safe tree-free respawns & spring landings, outlined popups, `100ms` snappy swipes, `0.763ms/frame`), fixed `#ct-guest-name` `autocomplete="off"` for `0` DevTools issues, verified live in Chrome (`0` errors) and pushed to `origin/main`.
