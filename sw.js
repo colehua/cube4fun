@@ -1,0 +1,134 @@
+// =========================================================================
+// 🧊 LEARN CUBE 4 FUN — iOS & PWA OFFLINE SERVICE WORKER
+// Network-First for HTML/JS/CSS (always fresh when online, works offline),
+// Stale-While-Revalidate for icons/static UI, and safe bypass for .mp4
+// Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
+// =========================================================================
+
+const CACHE_NAME = 'cube4fun-app-v1';
+
+const APP_SHELL_URLS = [
+    './',
+    './index.html',
+    './games.html',
+    './timer.html',
+    './practice-speed.html',
+    './play.html',
+    './cube-solving-machine.html',
+    './tutorial-3x3.html',
+    './tutorial-2x2.html',
+    './algorithms.html',
+    './trainer.html',
+    './challenges.html',
+    './guide.html',
+    './notation.html',
+    './news.html',
+    './blog.html',
+    './rocket-vault.html',
+    './secret.html',
+    './offline.html',
+    './theme.css',
+    './theme.js',
+    './arcade-accounts.js',
+    './gangnam-music.js',
+    './cube-solver-engine.js',
+    './db-config.js',
+    './manifest.webmanifest',
+    './icon.svg',
+    './icon-192.png',
+    './icon-512.png',
+    './apple-touch-icon.png'
+];
+
+self.addEventListener('install', (event) => {
+    event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => {
+            // Best-effort per-asset precache so one slow file never aborts install
+            return Promise.allSettled(
+                APP_SHELL_URLS.map((url) =>
+                    cache.add(new Request(url, { cache: 'reload' })).catch(() => {})
+                )
+            );
+        }).then(() => self.skipWaiting())
+    );
+});
+
+self.addEventListener('activate', (event) => {
+    event.waitUntil(
+        caches.keys().then((keys) =>
+            Promise.all(
+                keys
+                    .filter((key) => key.startsWith('cube4fun-app-') && key !== CACHE_NAME)
+                    .map((key) => caches.delete(key))
+            )
+        ).then(() => self.clients.claim())
+    );
+});
+
+self.addEventListener('fetch', (event) => {
+    const req = event.request;
+    if (!req || req.method !== 'GET') return;
+
+    // Never intercept media Range requests (iOS Safari MP4 playback relies on HTTP 206 Range!)
+    if (req.headers && req.headers.has('range')) return;
+
+    let url;
+    try {
+        url = new URL(req.url);
+    } catch (_) {
+        return;
+    }
+
+    // Only handle same-origin app assets; let Firebase, WCA API, YouTube, Fonts go straight to network
+    if (url.origin !== self.location.origin) return;
+
+    const path = url.pathname.toLowerCase();
+    // Skip large videos and PowerPoint files so iPhone storage stays light and streaming stays fast
+    if (path.endsWith('.mp4') || path.endsWith('.pptx') || path.endsWith('.webm')) return;
+
+    const isNavigation = req.mode === 'navigate' || path.endsWith('.html') || path.endsWith('/');
+    const isCodeAsset = path.endsWith('.js') || path.endsWith('.css') || path.endsWith('.webmanifest') || path.endsWith('.json') || path.endsWith('.vtt');
+
+    if (isNavigation || isCodeAsset) {
+        // Network-First: fresh updates immediately when online, seamless cached app when offline
+        event.respondWith(
+            fetch(req)
+                .then((res) => {
+                    if (res && res.ok && res.type === 'basic') {
+                        const copy = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                    }
+                    return res;
+                })
+                .catch(async () => {
+                    const cached = await caches.match(req, { ignoreSearch: true });
+                    if (cached) return cached;
+                    if (isNavigation) {
+                        const offlineFallback = await caches.match('./offline.html');
+                        if (offlineFallback) return offlineFallback;
+                    }
+                    return new Response('Offline — reconnect to load this resource.', {
+                        status: 503,
+                        headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+                    });
+                })
+        );
+        return;
+    }
+
+    // Stale-While-Revalidate for icons and small static images
+    event.respondWith(
+        caches.match(req, { ignoreSearch: true }).then((cached) => {
+            const netFetch = fetch(req)
+                .then((res) => {
+                    if (res && res.ok && res.type === 'basic') {
+                        const copy = res.clone();
+                        caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+                    }
+                    return res;
+                })
+                .catch(() => cached);
+            return cached || netFetch;
+        })
+    );
+});

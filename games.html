@@ -15,6 +15,14 @@
     <title>🚀 Secret Game Mode • Agent Cole's Cube Arcade 🕹️</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Cube4Fun">
+    <meta name="theme-color" content="#030712">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
     <link rel="stylesheet" href="theme.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23439,6 +23447,21 @@
         }
 
         window.addEventListener('keydown', preventFrozenPageKeys);
+
+        // Register Offline App Service Worker & iPhone Standalone Safe-Area Detection
+        (function initArcadeIPhoneApp() {
+            document.documentElement.classList.add('c4f-dark-page');
+            const isStandalone = window.navigator.standalone === true ||
+                (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+            if (isStandalone) {
+                document.documentElement.classList.add('c4f-standalone-app');
+            }
+            try {
+                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+                }
+            } catch (_) {}
+        })();
     </script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->

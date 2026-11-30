@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="light dark">
     <meta name="description" content="Learn how to solve a Rubik's Cube with Cole Hua. Access step-by-step speedcubing tutorials, view Cole Hua's WCA Profile, subscribe to his YouTube, and join our weekly classes at Wesbrook Community Centre.">
     <meta name="keywords" content="Cole Hua, Cole Hua WCA, Cole WCA, Cole Hua WorldCubeAssociation, Cole Hua WCA Profile, Cole Hua Cubing China, Cole Hua cubing.com, Learn Cube 4 Fun, Rubik's Cube tutorial, speedcubing, Wesbrook Community Centre">
@@ -16,6 +16,14 @@
     <title>Learn Cube 4 Fun - Cole Hua WCA Profile & Tutorials</title>
     <link rel="icon" href="icon.svg" type="image/svg+xml">
     <link rel="manifest" href="manifest.webmanifest">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cube4Fun">
+    <meta name="theme-color" content="#0066ff">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600&family=Outfit:wght@500;700;800&family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
@@ -678,6 +686,9 @@
         <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 12px; position: relative; z-index: 10; flex-wrap: wrap;">
             <button id="install-app-btn" type="button" class="install-app-btn" hidden aria-label="Install Cube4Fun App">
                 <span aria-hidden="true">📲</span> Install App
+            </button>
+            <button id="iphone-app-btn" type="button" class="iphone-app-btn" onclick="openIPhoneInstallDialog()" aria-label="Get Cube4Fun as an iPhone App" title="Install Learn Cube 4 Fun on your iPhone Home Screen">
+                <span aria-hidden="true">📱</span> iPhone App
             </button>
             <span id="install-app-status" class="visually-hidden" role="status" aria-live="polite"></span>
             <!-- Dark Mode Toggle Button -->
@@ -4245,6 +4256,15 @@
         function initAppInstall() {
             const installButton = document.getElementById('install-app-btn');
             const installStatus = document.getElementById('install-app-status');
+            const iphoneBtn = document.getElementById('iphone-app-btn');
+            const isStandalone = typeof window.isCubeStandaloneApp === 'function'
+                ? window.isCubeStandaloneApp()
+                : (window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches));
+            if (isStandalone) {
+                if (installButton) installButton.hidden = true;
+                if (iphoneBtn) iphoneBtn.hidden = true;
+                return;
+            }
             if (!installButton || !installStatus) return;
 
             const supportsWebInstall = typeof Navigator !== 'undefined' && typeof Navigator.prototype.install === 'function';
@@ -4290,9 +4310,57 @@
             });
         }
 
+        function openIPhoneInstallDialog() {
+            const dlg = document.getElementById('iphone-install-dialog');
+            if (!dlg) return;
+            const noticeEl = document.getElementById('ios-install-notice');
+            const ua = navigator.userAgent || '';
+            const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            const isIOSSafari = isIOS && /Safari/i.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo/i.test(ua);
+            const isStandalone = typeof window.isCubeStandaloneApp === 'function' && window.isCubeStandaloneApp();
+
+            if (noticeEl) {
+                if (isStandalone) {
+                    noticeEl.textContent = '✅ You are already running the installed Cube4Fun iPhone App!';
+                } else if (isIOS && !isIOSSafari) {
+                    noticeEl.textContent = '⚠️ You are not in Safari right now. Tap "Copy App Link" below, open Safari on your iPhone, paste the link, and follow the 3 steps!';
+                } else if (isIOSSafari) {
+                    noticeEl.textContent = '🎉 You are in iPhone Safari! Follow these 3 quick taps to put Cube4Fun on your Home Screen:';
+                } else {
+                    noticeEl.textContent = '📱 On your iPhone, open this website in Safari and follow these 3 quick steps to install Cube4Fun as a full-screen offline app:';
+                }
+            }
+
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+        }
+
+        function copyIPhoneAppLink() {
+            const btn = document.getElementById('btn-copy-ios-link');
+            const url = 'https://colehua.github.io/cube4fun/';
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    if (btn) { btn.textContent = '✅ Link Copied!'; setTimeout(() => { btn.textContent = '📋 Copy App Link'; }, 2200); }
+                }).catch(() => {});
+            }
+        }
+
         window.addEventListener('DOMContentLoaded', () => {
             initLanguage();
             initAppInstall();
+            const iosDlg = document.getElementById('iphone-install-dialog');
+            if (iosDlg && !('closedBy' in HTMLDialogElement.prototype)) {
+                const isOutside = (e) => {
+                    const r = iosDlg.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let downOut = false;
+                iosDlg.addEventListener('pointerdown', (e) => { downOut = isOutside(e); });
+                iosDlg.addEventListener('pointerup', (e) => { if (downOut && isOutside(e)) iosDlg.close(); });
+            }
         });
     </script>
 
@@ -4429,5 +4497,44 @@
             }
         });
     </script>
+
+    <!-- iPhone App Install Onboarding Dialog -->
+    <dialog id="iphone-install-dialog" class="c4f-ios-dialog" closedby="any" aria-labelledby="ios-install-title">
+        <div class="c4f-ios-dlg-head">
+            <div class="c4f-ios-app-badge">
+                <img src="apple-touch-icon.png" alt="Cube4Fun iPhone App Icon" width="60" height="60">
+                <div>
+                    <h2 id="ios-install-title" style="margin: 0; font-size: 1.2rem;">Cube4Fun iPhone App</h2>
+                    <div style="font-size: 0.84rem; opacity: 0.8;">Full-Screen • Offline Ready • Free</div>
+                </div>
+            </div>
+            <form method="dialog" style="margin: 0;">
+                <button type="submit" value="close" class="c4f-ios-dlg-close" aria-label="Close iPhone App instructions" autofocus>✕</button>
+            </form>
+        </div>
+        <div id="ios-install-notice" class="c4f-ios-notice" role="status">
+            📱 On your iPhone, open this website in Safari and follow these 3 quick steps to install Cube4Fun on your Home Screen:
+        </div>
+        <ol class="c4f-ios-steps">
+            <li>
+                <span class="c4f-ios-step-num" aria-hidden="true">1</span>
+                <span>Open <strong>colehua.github.io/cube4fun</strong> in <strong>Safari</strong> and tap the <strong>Share</strong> button (<strong aria-label="Share icon">⬆️</strong> square with an up arrow) at the bottom of the screen.</span>
+            </li>
+            <li>
+                <span class="c4f-ios-step-num" aria-hidden="true">2</span>
+                <span>Scroll down the Share sheet and tap <strong>➕ Add to Home Screen</strong>.</span>
+            </li>
+            <li>
+                <span class="c4f-ios-step-num" aria-hidden="true">3</span>
+                <span>Tap <strong>Add</strong> in the top-right corner. <strong>Cube4Fun</strong> appears on your iPhone Home Screen with its Rubik's Cube app icon and launches full-screen with an iPhone bottom tab bar!</span>
+            </li>
+        </ol>
+        <div class="c4f-ios-dlg-actions">
+            <button id="btn-copy-ios-link" type="button" class="c4f-ios-action-btn" onclick="copyIPhoneAppLink()">📋 Copy App Link</button>
+            <form method="dialog" style="margin: 0;">
+                <button type="submit" value="close" class="c4f-ios-action-btn primary">Done</button>
+            </form>
+        </div>
+    </dialog>
 </body>
 </html>

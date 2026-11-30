@@ -40,10 +40,23 @@
                (document.body && document.body.classList.contains('dark-mode'));
     }
 
+    function syncThemeColorMeta(effectiveDark) {
+        if (!document.head) return;
+        let tc = document.querySelector('meta[name="theme-color"]');
+        if (!tc) {
+            tc = document.createElement('meta');
+            tc.name = 'theme-color';
+            document.head.appendChild(tc);
+        }
+        tc.content = isDarkOnlyPage ? '#030712' : (effectiveDark ? '#0b0f19' : '#0066ff');
+    }
+
     function applyTheme(storedOverride) {
         if (isDarkOnlyPage) {
             const meta = ensureColorSchemeMeta();
             if (meta) meta.content = 'dark';
+            document.documentElement.classList.add('c4f-dark-page');
+            syncThemeColorMeta(true);
             return true;
         }
         // First open defaults to Light Mode unless the user explicitly chose Dark Mode
@@ -56,6 +69,7 @@
         if (document.body) {
             document.body.classList.toggle('dark-mode', effectiveDark);
         }
+        syncThemeColorMeta(effectiveDark);
         return effectiveDark;
     }
 
@@ -471,9 +485,78 @@
         } catch (err) {}
     }
 
+    // 8.5 iPhone Standalone App Mode, Offline Service Worker & Native Bottom Tab Bar
+    window.isCubeStandaloneApp = function() {
+        try {
+            return window.navigator.standalone === true ||
+                   (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        } catch (e) {
+            return false;
+        }
+    };
+
+    function ensureAppleTouchIcon() {
+        if (!document.head || document.querySelector('link[rel="apple-touch-icon"]')) return;
+        const link = document.createElement('link');
+        link.rel = 'apple-touch-icon';
+        link.sizes = '180x180';
+        link.href = 'apple-touch-icon.png';
+        document.head.appendChild(link);
+    }
+
+    function registerCubeAppServiceWorker() {
+        try {
+            if (!('serviceWorker' in navigator)) return;
+            const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            if (!okProto) return;
+            navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        } catch (e) {}
+    }
+
+    function mountStandaloneTabBar() {
+        if (!window.isCubeStandaloneApp()) return;
+        document.documentElement.classList.add('c4f-standalone-app');
+        if (!document.body || document.getElementById('c4f-ios-tabbar')) return;
+
+        const currentFile = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
+        const tabs = [
+            { icon: '🏠', label: 'Home',   href: 'index.html', match: ['index.html', ''] },
+            { icon: '⏱️', label: 'Timer',  href: 'timer.html', match: ['timer.html', 'practice-speed.html'] },
+            { icon: '🧊', label: 'Learn',  href: 'tutorial-3x3.html', match: ['tutorial-3x3.html', 'tutorial-2x2.html', 'algorithms.html', 'guide.html', 'notation.html', 'trainer.html'] },
+            { icon: '🤖', label: 'Solver', href: 'cube-solving-machine.html', match: ['cube-solving-machine.html', 'play.html'] },
+            { icon: '🎮', label: 'Games',  href: 'games.html', match: ['games.html', 'rocket-vault.html'] }
+        ];
+
+        const nav = document.createElement('nav');
+        nav.id = 'c4f-ios-tabbar';
+        nav.className = 'c4f-ios-tabbar';
+        nav.setAttribute('aria-label', 'Cube4Fun App Navigation');
+
+        tabs.forEach((t) => {
+            const a = document.createElement('a');
+            a.href = t.href;
+            a.className = 'c4f-ios-tab';
+            if (t.match.includes(currentFile)) {
+                a.setAttribute('aria-current', 'page');
+            }
+            const ico = document.createElement('span');
+            ico.className = 'c4f-ios-tab-ico';
+            ico.setAttribute('aria-hidden', 'true');
+            ico.textContent = t.icon;
+            const lbl = document.createElement('span');
+            lbl.textContent = t.label;
+            a.append(ico, lbl);
+            nav.appendChild(a);
+        });
+        document.body.appendChild(nav);
+    }
+
     // 9. Initialize UI on DOM ready
     function initThemeUI() {
         applyTheme(readStoredTheme());
+        ensureAppleTouchIcon();
+        registerCubeAppServiceWorker();
+        mountStandaloneTabBar();
 
         let existingBtn = document.querySelector('#theme-toggle, .theme-toggle-btn');
         if (!existingBtn) {

@@ -1643,3 +1643,275 @@ body.dark-mode .c4f-qn-hint {
         transform: none !important;
     }
 }
+
+/* ==========================================================================
+   IPHONE STANDALONE APP MODE (SAFE-AREA INSETS + NATIVE BOTTOM TAB BAR)
+   ========================================================================== */
+html.c4f-standalone-app {
+    overscroll-behavior-y: contain;
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+html.c4f-standalone-app body {
+    -webkit-tap-highlight-color: transparent;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+.c4f-ios-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9400;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    padding: 6px max(8px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
+    background: rgba(255, 255, 255, 0.9);
+    border-top: 1px solid rgba(15, 23, 42, 0.14);
+    backdrop-filter: blur(18px) saturate(180%);
+    -webkit-backdrop-filter: blur(18px) saturate(180%);
+    box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.08);
+}
+
+html.dark-mode .c4f-ios-tabbar,
+html.c4f-dark-page .c4f-ios-tabbar {
+    background: rgba(11, 17, 32, 0.9);
+    border-top-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.45);
+}
+
+.c4f-ios-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-block-size: 46px;
+    min-inline-size: 44px;
+    padding: 4px 2px;
+    border-radius: 12px;
+    text-decoration: none !important;
+    color: #475569;
+    font-family: -apple-system, BlinkMacSystemFont, "Outfit", sans-serif;
+    font-size: 0.7rem;
+    font-weight: 700;
+    line-height: 1.1;
+    touch-action: manipulation;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+html.dark-mode .c4f-ios-tab,
+html.c4f-dark-page .c4f-ios-tab {
+    color: #94a3b8;
+}
+
+.c4f-ios-tab-ico {
+    font-size: 1.25rem;
+    line-height: 1;
+}
+
+.c4f-ios-tab[aria-current="page"] {
+    color: #0052cc;
+    background: rgba(0, 102, 255, 0.12);
+}
+
+html.dark-mode .c4f-ios-tab[aria-current="page"],
+html.c4f-dark-page .c4f-ios-tab[aria-current="page"] {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.18);
+}
+
+body.switch-fullscreen-mode .c4f-ios-tabbar,
+body.ninja-fullscreen-mode .c4f-ios-tabbar {
+    display: none !important;
+}
+
+/* ==========================================================================
+   GET IPHONE APP BUTTON & NATIVE INSTALL GUIDE DIALOG
+   ========================================================================== */
+.iphone-app-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 3px solid #1e272e;
+    background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
+    color: #ffffff;
+    font-family: 'DynaPuff', 'Outfit', sans-serif;
+    font-size: 0.94em;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1e272e;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.iphone-app-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 0 #1e272e;
+}
+
+html.dark-mode .iphone-app-btn {
+    border-color: #38bdf8;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.55);
+}
+
+.c4f-ios-dialog {
+    width: min(92vw, 460px);
+    max-height: 88dvh;
+    overflow: auto;
+    border: 3px solid #1e272e;
+    border-radius: 24px;
+    padding: 20px;
+    background: #ffffff;
+    color: #0f172a;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.45);
+}
+
+html.dark-mode .c4f-ios-dialog {
+    background: #0f172a;
+    color: #f1f5f9;
+    border-color: #38bdf8;
+}
+
+.c4f-ios-dialog::backdrop {
+    background: rgba(2, 6, 23, 0.65);
+    backdrop-filter: blur(5px);
+}
+
+.c4f-ios-dlg-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.c4f-ios-app-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.c4f-ios-app-badge img {
+    width: 60px;
+    height: 60px;
+    border-radius: 14px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+    flex-shrink: 0;
+}
+
+.c4f-ios-dlg-close {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+html.dark-mode .c4f-ios-dlg-close {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #475569;
+}
+
+.c4f-ios-notice {
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #eff6ff;
+    border: 1.5px solid #93c5fd;
+    color: #1e3a8a;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 12px;
+}
+
+html.dark-mode .c4f-ios-notice {
+    background: rgba(30, 58, 138, 0.35);
+    border-color: #38bdf8;
+    color: #bae6fd;
+}
+
+.c4f-ios-steps {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.c4f-ios-steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    font-size: 0.94rem;
+    line-height: 1.4;
+}
+
+html.dark-mode .c4f-ios-steps li {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+.c4f-ios-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    background: #0066ff;
+    color: #ffffff;
+    font-weight: 800;
+    flex-shrink: 0;
+}
+
+.c4f-ios-dlg-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+.c4f-ios-action-btn {
+    min-block-size: 44px;
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 2px solid #0f172a;
+    background: #f1f5f9;
+    color: #0f172a;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.92rem;
+}
+
+.c4f-ios-action-btn.primary {
+    background: #0066ff;
+    color: #ffffff;
+}
+
+html.dark-mode .c4f-ios-action-btn {
+    background: #1e293b;
+    color: #f8fafc;
+    border-color: #38bdf8;
+}
+
+html.dark-mode .c4f-ios-action-btn.primary {
+    background: #0284c7;
+    color: #ffffff;
+}
