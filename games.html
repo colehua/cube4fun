@@ -746,6 +746,12 @@
         .nintendo-switch-console.no-switch-deck.console-wide {
             max-width: min(860px, 96vw);
         }
+        body:not(.switch-fullscreen-mode) #panel-crush .nintendo-switch-console.no-switch-deck {
+            max-width: min(560px, 96vw);
+        }
+        body:not(.switch-fullscreen-mode) #panel-jump .nintendo-switch-console.no-switch-deck {
+            max-width: min(490px, 96vw);
+        }
         .nintendo-switch-console.no-switch-deck .switch-screen-unit {
             border-radius: 22px;
             border: 2.5px solid rgba(56, 189, 248, 0.42);
@@ -1613,6 +1619,12 @@
         #canvas-bubble { --fs-ar: calc(640 / 440); }
         #canvas-tetris { --fs-ar: calc(640 / 460); }
         #canvas-pvz { --fs-ar: calc(900 / 520); }
+        #canvas-crush { --fs-ar: calc(520 / 520); }
+        #canvas-jump { --fs-ar: calc(480 / 560); }
+        #canvas-golf,
+        #canvas-archery { --fs-ar: calc(720 / 440); }
+        #canvas-fish { --fs-ar: calc(700 / 460); }
+        #canvas-pizza { --fs-ar: calc(720 / 380); }
         #canvas-stacker { --fs-ar: calc(380 / 460); }
         #canvas-pong,
         #canvas-catch { --fs-ar: calc(640 / 400); }
@@ -4939,6 +4951,71 @@
             border-color: #38bdf8;
             background: linear-gradient(180deg, #0284c7 0%, #1d4ed8 100%);
         }
+
+        /* ==========================================
+           GAME 27: CUBE PIZZA RUSH TOPPING BAR
+           ========================================== */
+        .pizza-tray-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background: linear-gradient(180deg, #7c2d12 0%, #431407 100%);
+            border-top: 3px solid #290c04;
+        }
+        .pizza-top-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 44px;
+            padding: 6px 11px;
+            border-radius: 12px;
+            border: 2px solid #fdba74;
+            background: linear-gradient(180deg, #fff7ed 0%, #fed7aa 100%);
+            color: #431407;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.84em;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, box-shadow 0.12s ease;
+        }
+        .pizza-top-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(251, 146, 60, 0.45);
+        }
+        .pizza-top-btn.added {
+            border-color: #22c55e;
+            background: linear-gradient(180deg, #dcfce7 0%, #86efac 100%);
+            color: #14532d;
+            box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.55);
+        }
+        .pizza-serve-btn {
+            min-height: 44px;
+            padding: 6px 16px;
+            border-radius: 12px;
+            border: 2px solid #fde047;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: #ffffff;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.92em;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 3px 12px rgba(34, 197, 94, 0.45);
+        }
+        .pizza-trash-btn {
+            min-height: 44px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 2px solid #fca5a5;
+            background: linear-gradient(135deg, #b91c1c 0%, #7f1d1d 100%);
+            color: #ffffff;
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.84em;
+            font-weight: 800;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -5010,6 +5087,24 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pvz')">
                     🌻 Plants vs. Cubes <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('crush')">
+                    🍬 Cube Crush <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('jump')">
+                    🦘 Cube Jump <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('golf')">
+                    ⛳ Cube Golf <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('fish')">
+                    🎣 Cube Fishing <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pizza')">
+                    🍕 Pizza Rush <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('archery')">
+                    🏹 Cube Archery <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('balloon')">
                     🎈 Balloon Pop <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
@@ -5072,12 +5167,12 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 22 games by category">☰ All (22)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 28 games by category">☰ All (28)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head">
-                <h2 id="games-picker-title">🎮 All 22 Games &amp; 10 Videos</h2>
+                <h2 id="games-picker-title">🎮 All 28 Games &amp; 10 Videos</h2>
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -5087,6 +5182,8 @@
                     <h3 class="games-picker-cat-title">🏃 Action &amp; Strategy</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pvz')"><span>🌻 Plants vs. Cubes</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('jump')"><span>🦘 Cube Jump</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pizza')"><span>🍕 Pizza Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('runner')"><span>🎮 Cube Runner</span><span class="badge-best">best!</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('hopper')"><span>🐸 Cube Hopper</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('racer')"><span>🏎️ Drift Racer</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
@@ -5097,8 +5194,11 @@
                     </div>
                 </div>
                 <div>
-                    <h3 class="games-picker-cat-title">🎯 Arcade Classics</h3>
+                    <h3 class="games-picker-cat-title">🎯 Sports, Aim &amp; Arcade</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('golf')"><span>⛳ Cube Golf</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('fish')"><span>🎣 Cube Fishing</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('archery')"><span>🏹 Cube Archery</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('tetris')"><span>🧱 Cubetris</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('bubble')"><span>🫧 Bubble Pop</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('dunk')"><span>🏀 Cube Dunk</span></button>
@@ -5111,8 +5211,9 @@
                     </div>
                 </div>
                 <div>
-                    <h3 class="games-picker-cat-title">🧠 Brain &amp; Speedcubing</h3>
+                    <h3 class="games-picker-cat-title">🧠 Puzzles &amp; Speedcubing</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('crush')"><span>🍬 Cube Crush</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('2048')"><span>🎲 2048 Cubes</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('simon')"><span>🧩 Color Memory</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pairs')"><span>🃏 Scramble Match</span></button>
@@ -6790,6 +6891,285 @@
             </div>
 
             <!-- ============================================== -->
+            <!-- GAME 23: CUBE CRUSH (MATCH-3 GEM SWAPPER!) -->
+            <!-- ============================================== -->
+            <div id="panel-crush" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🍬 Cube Crush <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="crush-score">0</span></span>
+                        <span>MOVES: <span id="crush-moves">25</span></span>
+                        <span>CHAIN: <span id="crush-chain">1×</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="crush-best">0</span></span>
+                    </div>
+                </div>
+                <div id="crush-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f472b6; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🍬 Swipe any cube onto its neighbor to match 3+! Match 4 = ⚡ Row Blast • Match 5 = 🌈 Rainbow Cube!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">PUZZLE • CUBE CRUSH</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-crush-pause" type="button" class="deck-pause-btn" onclick="togglePauseCrush()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-crush-start" type="button" class="switch-bezel-start-btn" onclick="startCrushGame()" title="Start / Restart Cube Crush">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-crush" class="arcade-canvas" width="520" height="520" title="Swipe or tap two neighbor cubes to swap and match 3+!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Swipe a cube left/right/up/down (or tap two neighbors) • ⚡ 4-Match blasts a whole row • 🌈 5-Match clears a whole color!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 24: CUBE JUMP (DOODLE JUMP SKY CLIMBER!) -->
+            <!-- ============================================== -->
+            <div id="panel-jump" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🦘 Cube Jump <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>HEIGHT: <span id="jump-score">0</span> m</span>
+                        <span>BOOST: <span id="jump-boost">READY</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="jump-best">0</span> m</span>
+                    </div>
+                </div>
+                <div id="jump-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🦘 Slide left &amp; right to bounce up the sky! Hit Springs &amp; 🚀 Jetpacks, squish Gremlins &amp; grab 💰 Coins!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SKY CLIMBER • CUBE JUMP</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-jump-pause" type="button" class="deck-pause-btn" onclick="togglePauseJump()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-jump-start" type="button" class="switch-bezel-start-btn" onclick="startJumpGame()" title="Start / Restart Cube Jump">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-jump" class="arcade-canvas" width="480" height="560" title="Slide left and right (or use Arrow/A-D keys) to bounce higher!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag anywhere left/right (or ⬅️/➡️ / A/D) • Screen wraps left↔right! • 🟩 Solid • 🟦 Moving • 🟫 Crumbles • 🚀 Jetpack!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 25: CUBE GOLF (SLINGSHOT MINI-GOLF COURSE!) -->
+            <!-- ============================================== -->
+            <div id="panel-golf" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⛳ Cube Golf <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>HOLE: <span id="golf-hole">1</span>/9</span>
+                        <span>STROKES: <span id="golf-strokes">0</span> (Par <span id="golf-par">2</span>)</span>
+                        <span>SCORE: <span id="golf-score">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="golf-best">0</span></span>
+                    </div>
+                </div>
+                <div id="golf-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⛳ Pull back anywhere on the green to aim, then release to putt into the flag hole!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">MINI-GOLF • 9-HOLE COURSE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-golf-pause" type="button" class="deck-pause-btn" onclick="togglePauseGolf()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-golf-start" type="button" class="switch-bezel-start-btn" onclick="startGolfGame()" title="Start / Restart Cube Golf">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-golf" class="arcade-canvas" width="720" height="440" title="Pull back and release to putt your Rubik's Cube into the hole!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag back to aim &amp; release to putt • Bounce off wooden walls • Grab ⭐ Star Coins • Watch out for 🏖️ Sand &amp; 🌊 Water!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 26: CUBE FISHING (DEEP-SEA CLAW CATCHER!) -->
+            <!-- ============================================== -->
+            <div id="panel-fish" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🎣 Cube Fishing <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="fish-score">0</span></span>
+                        <span>TIME: <span id="fish-time">60</span>s</span>
+                        <span>CATCHES: <span id="fish-count">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="fish-best">0</span></span>
+                    </div>
+                </div>
+                <div id="fish-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎣 Tap anywhere (or Space) to cast your swinging hook! Reel in 🐠 Fish, 🐙 Octo-Cubes &amp; 💎 Treasure Chests!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">DEEP SEA • CUBE FISHING</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-fish-pause" type="button" class="deck-pause-btn" onclick="togglePauseFish()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-fish-start" type="button" class="switch-bezel-start-btn" onclick="startFishGame()" title="Start / Restart Cube Fishing">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-fish" class="arcade-canvas" width="700" height="460" title="Tap anywhere or press Space to drop your swinging fishing hook!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    👆 Tap anywhere or press Space/Down to drop the hook • 💎 Treasure (+8 💰) • ⏱️ Gold Clocks (+8s!) • Avoid 🪨 Rocks &amp; 🐡 Puffer Bombs!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 27: CUBE PIZZA RUSH (DINER ORDER CHEF!) -->
+            <!-- ============================================== -->
+            <div id="panel-pizza" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🍕 Cube Pizza Rush <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SERVED: <span id="pizza-score">0</span></span>
+                        <span>STREAK: <span id="pizza-streak">0</span>🔥</span>
+                        <span>LIVES: <span id="pizza-lives">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="pizza-best">0</span></span>
+                    </div>
+                </div>
+                <div id="pizza-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fb923c; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🍕 Tap toppings to match the Cube Customer's exact Pizza Order, then hit 🔔 SERVE!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">CHEF DINER • PIZZA RUSH</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-pizza-pause" type="button" class="deck-pause-btn" onclick="togglePausePizza()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-pizza-start" type="button" class="switch-bezel-start-btn" onclick="startPizzaGame()" title="Start / Restart Pizza Rush">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-pizza" class="arcade-canvas" width="720" height="380" title="Cube Pizza Rush kitchen counter"></canvas>
+                        <div class="pizza-tray-bar" role="toolbar" aria-label="Pizza toppings and serve controls">
+                            <button type="button" class="pizza-top-btn" data-top="sauce" onclick="togglePizzaTopping('sauce')">🍅 Sauce</button>
+                            <button type="button" class="pizza-top-btn" data-top="cheese" onclick="togglePizzaTopping('cheese')">🧀 Cheese</button>
+                            <button type="button" class="pizza-top-btn" data-top="pepperoni" onclick="togglePizzaTopping('pepperoni')">🍕 Pepperoni</button>
+                            <button type="button" class="pizza-top-btn" data-top="mushroom" onclick="togglePizzaTopping('mushroom')">🍄 Mushroom</button>
+                            <button type="button" class="pizza-top-btn" data-top="pineapple" onclick="togglePizzaTopping('pineapple')">🍍 Pineapple</button>
+                            <button type="button" class="pizza-top-btn" data-top="pepper" onclick="togglePizzaTopping('pepper')">🫑 Peppers</button>
+                            <button type="button" class="pizza-trash-btn" onclick="clearPizzaBuild()">🗑️ Clear</button>
+                            <button type="button" class="pizza-serve-btn" onclick="servePizzaOrder()">🔔 SERVE!</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🍕 Tap ingredients (or keys 1–6) to build the exact pizza order, then press 🔔 SERVE! (or Enter) before the customer's patience runs out!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 28: CUBE ARCHERY (BULLSEYE BOW SHOOTER!) -->
+            <!-- ============================================== -->
+            <div id="panel-archery" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🏹 Cube Archery <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="archery-score">0</span></span>
+                        <span>ARROWS: <span id="archery-arrows">12</span>🏹</span>
+                        <span>WIND: <span id="archery-wind">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="archery-best">0</span></span>
+                    </div>
+                </div>
+                <div id="archery-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏹 Pull back to aim your bow, watch the 💨 Wind, and release to nail Bullseyes &amp; 🍎 Golden Apples!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">RANGE • CUBE ARCHERY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-archery-pause" type="button" class="deck-pause-btn" onclick="togglePauseArchery()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-archery-start" type="button" class="switch-bezel-start-btn" onclick="startArcheryGame()" title="Start / Restart Cube Archery">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-archery" class="arcade-canvas" width="720" height="440" title="Pull back to draw your bow and release to shoot!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag back to draw &amp; aim, release to loose an arrow • 🎯 Bullseye = +50 pts, +4 💰 &amp; +1 Bonus Arrow! • 🍎 Golden Apple = +100 pts &amp; +6 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
             <!-- CUBETUBE CARTOON THEATER: 10 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
             <!-- ============================================== -->
             <div id="panel-cinema" class="game-panel">
@@ -7585,6 +7965,12 @@
             if (excludeId !== 'tetris' && typeof tetrisActive !== 'undefined' && tetrisActive && !tetrisPaused) togglePauseTetris();
             if (excludeId !== 'racer' && typeof racerActive !== 'undefined' && racerActive && !racerPaused) togglePauseRacer();
             if (excludeId !== 'pvz' && typeof pvzActive !== 'undefined' && pvzActive && !pvzPaused) togglePausePvz();
+            if (excludeId !== 'crush' && typeof crushActive !== 'undefined' && crushActive && !crushPaused) togglePauseCrush();
+            if (excludeId !== 'jump' && typeof jumpActive !== 'undefined' && jumpActive && !jumpPaused) togglePauseJump();
+            if (excludeId !== 'golf' && typeof golfActive !== 'undefined' && golfActive && !golfPaused) togglePauseGolf();
+            if (excludeId !== 'fish' && typeof fishActive !== 'undefined' && fishActive && !fishPaused) togglePauseFish();
+            if (excludeId !== 'pizza' && typeof pizzaActive !== 'undefined' && pizzaActive && !pizzaPaused) togglePausePizza();
+            if (excludeId !== 'archery' && typeof archeryActive !== 'undefined' && archeryActive && !archeryPaused) togglePauseArchery();
         }
 
         function scrollGameTabs(deltaX) {
@@ -7707,6 +8093,18 @@
                     renderRacerIdle();
                 } else if (gameId === 'pvz' && typeof pvzActive !== 'undefined' && !pvzActive && typeof renderPvzIdle === 'function') {
                     renderPvzIdle();
+                } else if (gameId === 'crush' && typeof crushActive !== 'undefined' && !crushActive && typeof renderCrushIdle === 'function') {
+                    renderCrushIdle();
+                } else if (gameId === 'jump' && typeof jumpActive !== 'undefined' && !jumpActive && typeof renderJumpIdle === 'function') {
+                    renderJumpIdle();
+                } else if (gameId === 'golf' && typeof golfActive !== 'undefined' && !golfActive && typeof renderGolfIdle === 'function') {
+                    renderGolfIdle();
+                } else if (gameId === 'fish' && typeof fishActive !== 'undefined' && !fishActive && typeof renderFishIdle === 'function') {
+                    renderFishIdle();
+                } else if (gameId === 'pizza' && typeof pizzaActive !== 'undefined' && !pizzaActive && typeof renderPizzaIdle === 'function') {
+                    renderPizzaIdle();
+                } else if (gameId === 'archery' && typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') {
+                    renderArcheryIdle();
                 }
             }
 
@@ -7793,6 +8191,12 @@
 
         const COIN_LEDGER_GAMES = [
             { id: 'pvz', label: '🌻 Plants vs. Cubes' },
+            { id: 'crush', label: '🍬 Cube Crush' },
+            { id: 'jump', label: '🦘 Cube Jump' },
+            { id: 'golf', label: '⛳ Cube Golf' },
+            { id: 'fish', label: '🎣 Cube Fishing' },
+            { id: 'pizza', label: '🍕 Cube Pizza Rush' },
+            { id: 'archery', label: '🏹 Cube Archery' },
             { id: 'runner', label: '🎮 Cube Runner 3D' },
             { id: 'hopper', label: '🐸 Cube Hopper' },
             { id: 'balloon', label: '🎈 Balloon Pop' },
@@ -8933,6 +9337,30 @@
             if (typeof pvzBest !== 'undefined') {
                 pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
                 const el = document.getElementById('pvz-best'); if (el) el.textContent = pvzBest;
+            }
+            if (typeof crushBest !== 'undefined') {
+                crushBest = parseInt(localStorage.getItem('cube_crush_best') || '0', 10);
+                const el = document.getElementById('crush-best'); if (el) el.textContent = crushBest;
+            }
+            if (typeof jumpBest !== 'undefined') {
+                jumpBest = parseInt(localStorage.getItem('cube_jump_best') || '0', 10);
+                const el = document.getElementById('jump-best'); if (el) el.textContent = jumpBest;
+            }
+            if (typeof golfBest !== 'undefined') {
+                golfBest = parseInt(localStorage.getItem('cube_golf_best') || '0', 10);
+                const el = document.getElementById('golf-best'); if (el) el.textContent = golfBest;
+            }
+            if (typeof fishBest !== 'undefined') {
+                fishBest = parseInt(localStorage.getItem('cube_fish_best') || '0', 10);
+                const el = document.getElementById('fish-best'); if (el) el.textContent = fishBest;
+            }
+            if (typeof pizzaBest !== 'undefined') {
+                pizzaBest = parseInt(localStorage.getItem('cube_pizza_best') || '0', 10);
+                const el = document.getElementById('pizza-best'); if (el) el.textContent = pizzaBest;
+            }
+            if (typeof archeryBest !== 'undefined') {
+                archeryBest = parseInt(localStorage.getItem('cube_archery_best') || '0', 10);
+                const el = document.getElementById('archery-best'); if (el) el.textContent = archeryBest;
             }
             if (typeof loadCinemaFunProgress === 'function') loadCinemaFunProgress();
 
@@ -17654,6 +18082,13 @@
                 else if (activePanel.id === 'panel-balloon') togglePauseBalloon();
                 else if (activePanel.id === 'panel-tetris') togglePauseTetris();
                 else if (activePanel.id === 'panel-racer') togglePauseRacer();
+                else if (activePanel.id === 'panel-pvz') togglePausePvz();
+                else if (activePanel.id === 'panel-crush') togglePauseCrush();
+                else if (activePanel.id === 'panel-jump') togglePauseJump();
+                else if (activePanel.id === 'panel-golf') togglePauseGolf();
+                else if (activePanel.id === 'panel-fish') togglePauseFish();
+                else if (activePanel.id === 'panel-pizza') togglePausePizza();
+                else if (activePanel.id === 'panel-archery') togglePauseArchery();
                 return;
             }
 
@@ -23343,9 +23778,2635 @@
             drawPvzScene('🌻 PLANTS VS. CUBES 🧟', 'Tap the Lawn or Press START to Plant Your Defense!');
         }
 
+        // ==========================================
+        // GAME 23: CUBE CRUSH (MATCH-3 CANDY CRUSH PUZZLE!)
+        // ==========================================
+        const crushCanvas = document.getElementById('canvas-crush');
+        const crushCtx = crushCanvas ? crushCanvas.getContext('2d') : null;
+        const CRUSH_N = 8;
+        const CRUSH_PAD = 20;
+        const CRUSH_CELL = 60;
+        const CRUSH_COLORS = [
+            { fill: '#ef4444', hi: '#fca5a5', sym: '🟥' },
+            { fill: '#3b82f6', hi: '#93c5fd', sym: '🟦' },
+            { fill: '#22c55e', hi: '#86efac', sym: '🟩' },
+            { fill: '#facc15', hi: '#fef08a', sym: '🟨' },
+            { fill: '#f97316', hi: '#fdba74', sym: '🟧' },
+            { fill: '#a855f7', hi: '#d8b4fe', sym: '🟪' }
+        ];
+
+        let crushActive = false, crushPaused = false, crushRaf = null;
+        let crushBoard = [], crushScore = 0, crushMoves = 25, crushChain = 1;
+        let crushBest = parseInt(localStorage.getItem('cube_crush_best') || '0', 10);
+        let crushSel = null, crushDragStart = null, crushLocked = false;
+        let crushParticles = [], crushPopups = [], crushFlash = [];
+
+        { const b = document.getElementById('crush-best'); if (b) b.textContent = String(crushBest); }
+
+        function updateCrushHud() {
+            const s = document.getElementById('crush-score'); if (s) s.textContent = String(crushScore);
+            const m = document.getElementById('crush-moves'); if (m) m.textContent = String(crushMoves);
+            const c = document.getElementById('crush-chain'); if (c) c.textContent = `${crushChain}×`;
+            const b = document.getElementById('crush-best'); if (b) b.textContent = String(crushBest);
+        }
+
+        function makeCrushTile(colorIdx, special = null, yOff = 0) {
+            return { c: colorIdx, sp: special, yOff };
+        }
+
+        function crushHasMatchAt(b, r, c) {
+            const col = b[r][c].c;
+            if (c >= 2 && b[r][c - 1].c === col && b[r][c - 2].c === col) return true;
+            if (r >= 2 && b[r - 1][c].c === col && b[r - 2][c].c === col) return true;
+            return false;
+        }
+
+        function initCrushBoard() {
+            crushBoard = Array.from({ length: CRUSH_N }, () => Array(CRUSH_N).fill(null));
+            for (let r = 0; r < CRUSH_N; r++) {
+                for (let c = 0; c < CRUSH_N; c++) {
+                    let tries = 0;
+                    do {
+                        crushBoard[r][c] = makeCrushTile(Math.floor(Math.random() * CRUSH_COLORS.length), null, -20 * (CRUSH_N - r));
+                        tries++;
+                    } while (tries < 20 && crushHasMatchAt(crushBoard, r, c));
+                }
+            }
+        }
+
+        function findCrushMatches() {
+            const runs = [];
+            for (let r = 0; r < CRUSH_N; r++) {
+                let c = 0;
+                while (c < CRUSH_N) {
+                    const col = crushBoard[r][c]?.c;
+                    if (col === undefined || col < 0) { c++; continue; }
+                    let end = c + 1;
+                    while (end < CRUSH_N && crushBoard[r][end]?.c === col) end++;
+                    if (end - c >= 3) {
+                        const cells = [];
+                        for (let k = c; k < end; k++) cells.push({ r, c: k });
+                        runs.push({ cells, len: end - c, dir: 'h' });
+                    }
+                    c = end;
+                }
+            }
+            for (let c = 0; c < CRUSH_N; c++) {
+                let r = 0;
+                while (r < CRUSH_N) {
+                    const col = crushBoard[r][c]?.c;
+                    if (col === undefined || col < 0) { r++; continue; }
+                    let end = r + 1;
+                    while (end < CRUSH_N && crushBoard[end][c]?.c === col) end++;
+                    if (end - r >= 3) {
+                        const cells = [];
+                        for (let k = r; k < end; k++) cells.push({ r: k, c });
+                        runs.push({ cells, len: end - r, dir: 'v' });
+                    }
+                    r = end;
+                }
+            }
+            return runs;
+        }
+
+        function spawnCrushBurst(r, c, color) {
+            const cx = CRUSH_PAD + c * CRUSH_CELL + CRUSH_CELL / 2;
+            const cy = CRUSH_PAD + r * CRUSH_CELL + CRUSH_CELL / 2;
+            for (let i = 0; i < 8; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 1.8 + Math.random() * 3.8;
+                crushParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, color, life: 22 });
+            }
+            if (crushParticles.length > 100) crushParticles.splice(0, crushParticles.length - 100);
+        }
+
+        function resolveCrushCascades(chainLevel = 1) {
+            const runs = findCrushMatches();
+            if (runs.length === 0) {
+                crushLocked = false;
+                crushChain = 1;
+                updateCrushHud();
+                if (crushMoves <= 0 && crushActive) {
+                    crushActive = false;
+                    if (crushScore > crushBest) {
+                        crushBest = crushScore;
+                        localStorage.setItem('cube_crush_best', String(crushBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    playSfx('fanfare');
+                    updateCrushHud();
+                    drawCrushScene('🍬 SWEET FINISH!', `Score: ${crushScore} • Tap or START to crush again!`);
+                }
+                return;
+            }
+            crushLocked = true;
+            crushChain = chainLevel;
+            const toClear = new Set();
+            const spawnSpecials = [];
+
+            for (const run of runs) {
+                if (run.len >= 5) {
+                    const mid = run.cells[Math.floor(run.cells.length / 2)];
+                    spawnSpecials.push({ r: mid.r, c: mid.c, sp: 'rainbow', col: -1 });
+                } else if (run.len === 4) {
+                    const mid = run.cells[1];
+                    spawnSpecials.push({ r: mid.r, c: mid.c, sp: 'stripe', col: crushBoard[mid.r][mid.c].c });
+                }
+                for (const cell of run.cells) {
+                    toClear.add(`${cell.r},${cell.c}`);
+                    const tile = crushBoard[cell.r][cell.c];
+                    if (tile && tile.sp === 'stripe') {
+                        for (let k = 0; k < CRUSH_N; k++) toClear.add(`${cell.r},${k}`);
+                    }
+                }
+            }
+
+            let clearedCount = 0;
+            for (const key of toClear) {
+                const [rr, cc] = key.split(',').map(Number);
+                const t = crushBoard[rr][cc];
+                if (t) {
+                    clearedCount++;
+                    const colHex = t.c >= 0 ? CRUSH_COLORS[t.c].fill : '#fde047';
+                    spawnCrushBurst(rr, cc, colHex);
+                    crushBoard[rr][cc] = null;
+                }
+            }
+            for (const sp of spawnSpecials) {
+                crushBoard[sp.r][sp.c] = makeCrushTile(sp.col, sp.sp, 0);
+            }
+
+            const pts = clearedCount * 20 * chainLevel;
+            crushScore += pts;
+            if (crushScore > crushBest) {
+                crushBest = crushScore;
+                localStorage.setItem('cube_crush_best', String(crushBest));
+                if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            }
+            const coinGain = chainLevel >= 2 ? chainLevel * 2 : (clearedCount >= 4 ? 3 : 1);
+            addArcadeCoins(coinGain, chainLevel >= 2 ? `Cube Crush ${chainLevel}× Chain!` : 'Cube Crush Match!', { source: 'crush', silentToast: chainLevel < 2 });
+            if (chainLevel >= 3) {
+                crushMoves += 1;
+                crushPopups.push({ x: 260, y: 220, text: `🔥 ${chainLevel}× CHAIN! +1 MOVE!`, color: '#fde047', life: 45 });
+            } else {
+                crushPopups.push({ x: 260, y: 250, text: `+${pts} (+${coinGain} 💰)`, color: '#4ade80', life: 32 });
+            }
+            playSfx(chainLevel >= 2 ? 'coins' : 'score');
+
+            // Gravity drop & refill
+            for (let c = 0; c < CRUSH_N; c++) {
+                let writeR = CRUSH_N - 1;
+                for (let r = CRUSH_N - 1; r >= 0; r--) {
+                    if (crushBoard[r][c] !== null) {
+                        const dist = writeR - r;
+                        crushBoard[writeR][c] = crushBoard[r][c];
+                        if (dist > 0) {
+                            crushBoard[writeR][c].yOff = -dist * CRUSH_CELL;
+                            crushBoard[r][c] = null;
+                        }
+                        writeR--;
+                    }
+                }
+                for (let r = writeR; r >= 0; r--) {
+                    crushBoard[r][c] = makeCrushTile(Math.floor(Math.random() * CRUSH_COLORS.length), null, -(writeR - r + 2) * CRUSH_CELL);
+                }
+            }
+            updateCrushHud();
+            setTimeout(() => { if (crushActive && !crushPaused) resolveCrushCascades(chainLevel + 1); }, 230);
+        }
+
+        function tryCrushSwap(r1, c1, r2, c2) {
+            if (!crushActive || crushPaused || crushLocked) return;
+            if (r2 < 0 || r2 >= CRUSH_N || c2 < 0 || c2 >= CRUSH_N) return;
+            if (Math.abs(r1 - r2) + Math.abs(c1 - c2) !== 1) return;
+            const a = crushBoard[r1][c1], b = crushBoard[r2][c2];
+            if (!a || !b) return;
+            crushSel = null;
+
+            // Rainbow Hyper-Cube clears ALL tiles of the swapped color!
+            if (a.sp === 'rainbow' || b.sp === 'rainbow') {
+                const targetColor = a.sp === 'rainbow' ? b.c : a.c;
+                crushMoves--;
+                crushLocked = true;
+                let count = 0;
+                for (let r = 0; r < CRUSH_N; r++) {
+                    for (let c = 0; c < CRUSH_N; c++) {
+                        if (crushBoard[r][c] && (crushBoard[r][c].c === targetColor || crushBoard[r][c].sp === 'rainbow')) {
+                            spawnCrushBurst(r, c, '#fde047');
+                            crushBoard[r][c] = null;
+                            count++;
+                        }
+                    }
+                }
+                crushScore += count * 35;
+                addArcadeCoins(6, '🌈 Rainbow Cube Blast!', { source: 'crush' });
+                crushPopups.push({ x: 260, y: 240, text: `🌈 HYPER BLAST +${count * 35}!`, color: '#fde047', life: 45 });
+                playSfx('fanfare');
+                for (let c = 0; c < CRUSH_N; c++) {
+                    let writeR = CRUSH_N - 1;
+                    for (let r = CRUSH_N - 1; r >= 0; r--) {
+                        if (crushBoard[r][c]) { crushBoard[writeR][c] = crushBoard[r][c]; if (writeR !== r) crushBoard[r][c] = null; writeR--; }
+                    }
+                    for (let r = writeR; r >= 0; r--) crushBoard[r][c] = makeCrushTile(Math.floor(Math.random() * CRUSH_COLORS.length), null, -120);
+                }
+                updateCrushHud();
+                setTimeout(() => { if (crushActive && !crushPaused) resolveCrushCascades(2); }, 240);
+                return;
+            }
+
+            crushBoard[r1][c1] = b;
+            crushBoard[r2][c2] = a;
+            if (findCrushMatches().length > 0) {
+                crushMoves--;
+                updateCrushHud();
+                resolveCrushCascades(1);
+            } else {
+                crushBoard[r1][c1] = a;
+                crushBoard[r2][c2] = b;
+                playSfx('bonk');
+                crushPopups.push({ x: CRUSH_PAD + c2 * CRUSH_CELL + 30, y: CRUSH_PAD + r2 * CRUSH_CELL + 30, text: 'No Match!', color: '#f87171', life: 22 });
+            }
+        }
+
+        function startCrushGame() {
+            if (crushRaf) cancelAnimationFrame(crushRaf);
+            pauseAllActiveGames('crush');
+            crushActive = true;
+            crushPaused = false;
+            crushScore = 0;
+            crushMoves = 25;
+            crushChain = 1;
+            crushSel = null;
+            crushLocked = false;
+            crushParticles = [];
+            crushPopups = [];
+            initCrushBoard();
+            updateCrushHud();
+            const pBtn = document.getElementById('btn-crush-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            playSfx('fanfare');
+            crushRaf = requestAnimationFrame(crushLoop);
+        }
+
+        function togglePauseCrush() {
+            if (!crushActive) return;
+            crushPaused = !crushPaused;
+            const pBtn = document.getElementById('btn-crush-pause');
+            if (pBtn) pBtn.textContent = crushPaused ? '▶ Resume' : '⏸️ Pause';
+            if (crushPaused) drawCrushScene('⏸️ PAUSED', 'Click Resume to keep matching!');
+            else crushRaf = requestAnimationFrame(crushLoop);
+        }
+
+        function drawCrushScene(overlayTitle = '', overlaySub = '') {
+            if (!crushCtx || !crushCanvas) return;
+            const ctx = crushCtx;
+            const W = crushCanvas.width, H = crushCanvas.height;
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, H);
+
+            // Board backdrop
+            ctx.fillStyle = '#1e293b';
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(CRUSH_PAD - 8, CRUSH_PAD - 8, CRUSH_N * CRUSH_CELL + 16, CRUSH_N * CRUSH_CELL + 16, 16); ctx.fill(); ctx.stroke();
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(CRUSH_PAD - 5, CRUSH_PAD - 5, CRUSH_N * CRUSH_CELL + 10, CRUSH_N * CRUSH_CELL + 10, 13);
+            ctx.clip();
+            for (let r = 0; r < CRUSH_N; r++) {
+                for (let c = 0; c < CRUSH_N; c++) {
+                    const x = CRUSH_PAD + c * CRUSH_CELL;
+                    const y = CRUSH_PAD + r * CRUSH_CELL;
+                    ctx.fillStyle = (r + c) % 2 === 0 ? 'rgba(15, 23, 42, 0.72)' : 'rgba(30, 41, 59, 0.55)';
+                    ctx.fillRect(x, y, CRUSH_CELL, CRUSH_CELL);
+                    const t = crushBoard[r] ? crushBoard[r][c] : null;
+                    if (!t) continue;
+                    if (t.yOff < 0) t.yOff = Math.min(0, t.yOff + 14);
+                    const tx = x + 6, ty = y + 6 + t.yOff, sz = CRUSH_CELL - 12;
+                    if (t.sp === 'rainbow') {
+                        const grad = ctx.createLinearGradient(tx, ty, tx + sz, ty + sz);
+                        grad.addColorStop(0, '#ef4444'); grad.addColorStop(0.33, '#facc15'); grad.addColorStop(0.66, '#22c55e'); grad.addColorStop(1, '#38bdf8');
+                        ctx.fillStyle = grad;
+                    } else {
+                        ctx.fillStyle = CRUSH_COLORS[t.c]?.fill || '#38bdf8';
+                    }
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.roundRect(tx, ty, sz, sz, 11); ctx.fill(); ctx.stroke();
+                    // Glossy cube tile shine
+                    ctx.fillStyle = t.sp === 'rainbow' ? 'rgba(255,255,255,0.4)' : (CRUSH_COLORS[t.c]?.hi || '#fff');
+                    ctx.beginPath(); ctx.roundRect(tx + 7, ty + 5, sz - 14, 9, 4); ctx.fill();
+                    if (t.sp === 'stripe') {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('⚡', tx + sz / 2, ty + sz / 2 + 7);
+                    } else if (t.sp === 'rainbow') {
+                        ctx.fillStyle = '#ffffff';
+                        ctx.font = 'bold 20px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('🌈', tx + sz / 2, ty + sz / 2 + 7);
+                    }
+                    if (crushSel && crushSel.r === r && crushSel.c === c) {
+                        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.roundRect(tx - 2, ty - 2, sz + 4, sz + 4, 12); ctx.stroke();
+                    }
+                }
+            }
+            ctx.restore();
+            for (let i = crushParticles.length - 1; i >= 0; i--) {
+                const pt = crushParticles[i];
+                pt.x += pt.vx; pt.y += pt.vy; pt.life--;
+                ctx.fillStyle = pt.color; ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6);
+                if (pt.life <= 0) crushParticles.splice(i, 1);
+            }
+            ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (let i = crushPopups.length - 1; i >= 0; i--) {
+                const pp = crushPopups[i];
+                pp.y -= 1.2; pp.life--;
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+                if (pp.life <= 0) crushPopups.splice(i, 1);
+            }
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#f472b6'; ctx.font = '900 32px DynaPuff, Outfit, sans-serif';
+                ctx.fillText(overlayTitle, W / 2, H / 2 - 14);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '700 16px Outfit, sans-serif';
+                ctx.fillText(overlaySub, W / 2, H / 2 + 22);
+            }
+        }
+
+        function crushLoop() {
+            if (!crushActive || crushPaused) return;
+            drawCrushScene();
+            crushRaf = requestAnimationFrame(crushLoop);
+        }
+
+        function renderCrushIdle() {
+            initCrushBoard();
+            for (let r = 0; r < CRUSH_N; r++) for (let c = 0; c < CRUSH_N; c++) crushBoard[r][c].yOff = 0;
+            updateCrushHud();
+            drawCrushScene('🍬 CUBE CRUSH 🍬', 'Tap or Press START to Swap & Match 3+!');
+        }
+
+        if (crushCanvas) {
+            const cellAt = (e) => {
+                const rect = crushCanvas.getBoundingClientRect();
+                const x = (e.clientX - rect.left) * (crushCanvas.width / rect.width);
+                const y = (e.clientY - rect.top) * (crushCanvas.height / rect.height);
+                return { r: Math.floor((y - CRUSH_PAD) / CRUSH_CELL), c: Math.floor((x - CRUSH_PAD) / CRUSH_CELL), x, y };
+            };
+            crushCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (!crushActive) { startCrushGame(); return; }
+                if (crushPaused || crushLocked) return;
+                const pt = cellAt(e);
+                if (pt.r < 0 || pt.r >= CRUSH_N || pt.c < 0 || pt.c >= CRUSH_N) return;
+                crushDragStart = pt;
+                if (crushSel && Math.abs(crushSel.r - pt.r) + Math.abs(crushSel.c - pt.c) === 1) {
+                    tryCrushSwap(crushSel.r, crushSel.c, pt.r, pt.c);
+                    crushDragStart = null;
+                } else {
+                    crushSel = { r: pt.r, c: pt.c };
+                }
+            });
+            crushCanvas.addEventListener('pointermove', (e) => {
+                if (!crushDragStart || !crushActive || crushPaused || crushLocked) return;
+                const pt = cellAt(e);
+                const dx = pt.x - crushDragStart.x, dy = pt.y - crushDragStart.y;
+                if (Math.hypot(dx, dy) >= 22) {
+                    const dr = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+                    const dc = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+                    const s = crushDragStart;
+                    crushDragStart = null;
+                    tryCrushSwap(s.r, s.c, s.r + dr, s.c + dc);
+                }
+            });
+            crushCanvas.addEventListener('pointerup', () => { crushDragStart = null; });
+        }
+
+        // ==========================================
+        // GAME 24: CUBE JUMP (DOODLE JUMP SKY CLIMBER!)
+        // ==========================================
+        const jumpCanvas = document.getElementById('canvas-jump');
+        const jumpCtx = jumpCanvas ? jumpCanvas.getContext('2d') : null;
+
+        let jumpActive = false, jumpPaused = false, jumpRaf = null, jumpLastTs = 0;
+        let jumpScore = 0, jumpBest = parseInt(localStorage.getItem('cube_jump_best') || '0', 10);
+        let jumpPlayer = { x: 240, y: 460, vx: 0, vy: -11, jet: 0 };
+        let jumpPlatforms = [], jumpCoins = [], jumpEnemies = [], jumpPopups = [];
+        let jumpCamY = 0, jumpTargetX = null, jumpKeys = { left: false, right: false };
+
+        { const b = document.getElementById('jump-best'); if (b) b.textContent = String(jumpBest); }
+
+        function updateJumpHud() {
+            const s = document.getElementById('jump-score'); if (s) s.textContent = String(jumpScore);
+            const bo = document.getElementById('jump-boost'); if (bo) bo.textContent = jumpPlayer.jet > 0 ? '🚀 JETPACK!' : 'READY';
+            const b = document.getElementById('jump-best'); if (b) b.textContent = String(jumpBest);
+        }
+
+        function spawnJumpPlatform(y, forceSolid = false) {
+            const w = 82;
+            const x = 16 + Math.random() * (480 - w - 32);
+            const r = Math.random();
+            let kind = 'solid';
+            if (!forceSolid) {
+                if (r < 0.22) kind = 'moving';
+                else if (r < 0.34) kind = 'fragile';
+            }
+            const hasSpring = !forceSolid && kind !== 'fragile' && Math.random() < 0.16;
+            const hasJet = !forceSolid && !hasSpring && kind === 'solid' && Math.random() < 0.055;
+            jumpPlatforms.push({ x, y, w, h: 14, kind, vx: kind === 'moving' ? (Math.random() < 0.5 ? 1.8 : -1.8) : 0, broken: false, spring: hasSpring, jet: hasJet });
+            if (!forceSolid && Math.random() < 0.32) {
+                jumpCoins.push({ x: x + w / 2, y: y - 26, got: false });
+            }
+            if (!forceSolid && y < -450 && Math.random() < 0.09) {
+                jumpEnemies.push({ x: x + w / 2, y: y - 24, vx: 1.4, alive: true });
+            }
+        }
+
+        function startJumpGame() {
+            if (jumpRaf) cancelAnimationFrame(jumpRaf);
+            pauseAllActiveGames('jump');
+            jumpActive = true;
+            jumpPaused = false;
+            jumpScore = 0;
+            jumpCamY = 0;
+            jumpTargetX = null;
+            jumpPlayer = { x: 240, y: 470, vx: 0, vy: -12.5, jet: 0 };
+            jumpPlatforms = [{ x: 185, y: 515, w: 110, h: 14, kind: 'solid', vx: 0, broken: false, spring: false, jet: false }];
+            jumpCoins = [];
+            jumpEnemies = [];
+            jumpPopups = [];
+            for (let y = 455; y >= -900; y -= 62) spawnJumpPlatform(y, y > 260);
+            updateJumpHud();
+            const pBtn = document.getElementById('btn-jump-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            playSfx('fanfare');
+            jumpLastTs = performance.now();
+            jumpRaf = requestAnimationFrame(jumpLoop);
+        }
+
+        function togglePauseJump() {
+            if (!jumpActive) return;
+            jumpPaused = !jumpPaused;
+            const pBtn = document.getElementById('btn-jump-pause');
+            if (pBtn) pBtn.textContent = jumpPaused ? '▶ Resume' : '⏸️ Pause';
+            if (jumpPaused) drawJumpScene('⏸️ PAUSED', 'Click Resume to keep jumping!');
+            else { jumpLastTs = performance.now(); jumpRaf = requestAnimationFrame(jumpLoop); }
+        }
+
+        function updateJump(dt) {
+            const step = dt * 60;
+            if (jumpKeys.left) jumpPlayer.vx = -6.2;
+            else if (jumpKeys.right) jumpPlayer.vx = 6.2;
+            else if (jumpTargetX !== null) {
+                const dx = jumpTargetX - jumpPlayer.x;
+                jumpPlayer.vx = Math.max(-8.5, Math.min(8.5, dx * 0.22));
+            } else {
+                jumpPlayer.vx *= 0.86;
+            }
+            jumpPlayer.x += jumpPlayer.vx * step;
+            // Classic Doodle Jump horizontal wrap-around!
+            if (jumpPlayer.x < -16) jumpPlayer.x = 496;
+            if (jumpPlayer.x > 496) jumpPlayer.x = -16;
+
+            if (jumpPlayer.jet > 0) {
+                jumpPlayer.jet = Math.max(0, jumpPlayer.jet - dt);
+                jumpPlayer.vy = -17.5;
+            } else {
+                jumpPlayer.vy += 0.42 * step;
+            }
+            const prevY = jumpPlayer.y;
+            jumpPlayer.y += jumpPlayer.vy * step;
+
+            // Update platforms & check landings while falling
+            for (const pl of jumpPlatforms) {
+                if (pl.kind === 'moving') {
+                    pl.x += pl.vx * step;
+                    if (pl.x < 10 || pl.x + pl.w > 470) pl.vx *= -1;
+                }
+                if (!pl.broken && jumpPlayer.vy > 0 && prevY + 18 <= pl.y + 8 && jumpPlayer.y + 18 >= pl.y && jumpPlayer.x + 16 >= pl.x && jumpPlayer.x - 16 <= pl.x + pl.w) {
+                    if (pl.jet) {
+                        pl.jet = false;
+                        jumpPlayer.jet = 2.0;
+                        jumpPopups.push({ x: jumpPlayer.x, y: jumpPlayer.y - 20, text: '🚀 JETPACK!!', color: '#fde047', life: 40 });
+                        playSfx('fanfare');
+                    } else if (pl.spring) {
+                        jumpPlayer.vy = -19.5;
+                        jumpPopups.push({ x: jumpPlayer.x, y: jumpPlayer.y - 16, text: '🌀 BOING!!', color: '#38bdf8', life: 32 });
+                        playSfx('upgrade');
+                    } else {
+                        jumpPlayer.vy = -12.6;
+                        if (pl.kind === 'fragile') pl.broken = true;
+                        playSfx('jump');
+                    }
+                }
+            }
+
+            // Collect coins
+            for (const cn of jumpCoins) {
+                if (!cn.got && Math.hypot(jumpPlayer.x - cn.x, jumpPlayer.y - cn.y) < 28) {
+                    cn.got = true;
+                    const g = addArcadeCoins(2, 'Sky Coin!', { source: 'jump', silentToast: true });
+                    jumpPopups.push({ x: cn.x, y: cn.y - 10, text: `+${g} 💰`, color: '#fde047', life: 28 });
+                }
+            }
+
+            // Enemies (squish from above or bounce safely while jetpacking!)
+            for (const en of jumpEnemies) {
+                if (!en.alive) continue;
+                en.x += en.vx * step;
+                if (en.x < 30 || en.x > 450) en.vx *= -1;
+                if (Math.hypot(jumpPlayer.x - en.x, jumpPlayer.y - en.y) < 30) {
+                    if (jumpPlayer.vy > 0 || jumpPlayer.jet > 0) {
+                        en.alive = false;
+                        if (jumpPlayer.jet <= 0) jumpPlayer.vy = -14.2;
+                        const g = addArcadeCoins(4, 'Gremlin Squished!', { source: 'jump', silentToast: true });
+                        jumpPopups.push({ x: en.x, y: en.y - 16, text: `💥 +${g} 💰!`, color: '#4ade80', life: 36 });
+                        playSfx('coins');
+                    } else {
+                        jumpPlayer.vy = 6;
+                        playSfx('bonk');
+                    }
+                }
+            }
+
+            // Scroll camera upward
+            if (jumpPlayer.y - jumpCamY < 220) {
+                jumpCamY = jumpPlayer.y - 220;
+                const hScore = Math.max(jumpScore, Math.floor(-jumpCamY / 8));
+                if (hScore > jumpScore) {
+                    jumpScore = hScore;
+                    if (jumpScore > jumpBest) {
+                        jumpBest = jumpScore;
+                        localStorage.setItem('cube_jump_best', String(jumpBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    updateJumpHud();
+                }
+            }
+
+            // Spawn higher platforms & prune old ones
+            let minPlY = jumpPlatforms.reduce((acc, p) => Math.min(acc, p.y), 500);
+            while (minPlY > jumpCamY - 300) {
+                minPlY -= 58 + Math.random() * 14;
+                spawnJumpPlatform(minPlY, false);
+            }
+            jumpPlatforms = jumpPlatforms.filter(p => p.y < jumpCamY + 620);
+            jumpCoins = jumpCoins.filter(c => !c.got && c.y < jumpCamY + 620);
+            jumpEnemies = jumpEnemies.filter(e => e.alive && e.y < jumpCamY + 620);
+
+            // Fell below screen -> Game Over
+            if (jumpPlayer.y - jumpCamY > 590) {
+                jumpActive = false;
+                const bonus = Math.floor(jumpScore / 40);
+                if (bonus > 0) addArcadeCoins(bonus, 'Cube Jump Climb!', { source: 'jump' });
+                playSfx('gameover');
+                updateJumpHud();
+                drawJumpScene('🦘 SKY CLIMB OVER!', `Climbed ${jumpScore} m • Tap or START to jump again!`);
+            }
+        }
+
+        function drawJumpScene(overlayTitle = '', overlaySub = '') {
+            if (!jumpCtx || !jumpCanvas) return;
+            const ctx = jumpCtx;
+            const W = jumpCanvas.width, H = jumpCanvas.height;
+            const grad = ctx.createLinearGradient(0, 0, 0, H);
+            grad.addColorStop(0, '#0284c7'); grad.addColorStop(0.55, '#38bdf8'); grad.addColorStop(1, '#e0f2fe');
+            ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+
+            // Soft clouds
+            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            for (let i = 0; i < 6; i++) {
+                const cy = ((i * 125 - jumpCamY * 0.25) % (H + 80) + (H + 80)) % (H + 80) - 40;
+                const cx = (i * 97 + 40) % W;
+                ctx.beginPath(); ctx.ellipse(cx, cy, 42, 16, 0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Platforms
+            for (const pl of jumpPlatforms) {
+                if (pl.broken) continue;
+                const sy = pl.y - jumpCamY;
+                if (sy < -30 || sy > H + 30) continue;
+                ctx.fillStyle = pl.kind === 'moving' ? '#2563eb' : (pl.kind === 'fragile' ? '#b45309' : '#16a34a');
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(pl.x, sy, pl.w, pl.h, 7); ctx.fill(); ctx.stroke();
+                if (pl.spring) {
+                    ctx.fillStyle = '#fde047'; ctx.fillRect(pl.x + pl.w / 2 - 10, sy - 9, 20, 9);
+                    ctx.strokeRect(pl.x + pl.w / 2 - 10, sy - 9, 20, 9);
+                }
+                if (pl.jet) {
+                    ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🚀', pl.x + pl.w / 2, sy - 5);
+                }
+            }
+
+            // Coins
+            for (const cn of jumpCoins) {
+                if (cn.got) continue;
+                const sy = cn.y - jumpCamY;
+                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(cn.x, sy, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('$', cn.x, sy + 4);
+            }
+
+            // Enemies
+            for (const en of jumpEnemies) {
+                if (!en.alive) continue;
+                const sy = en.y - jumpCamY;
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(en.x - 16, sy - 16, 32, 32, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.fillRect(en.x - 10, sy - 6, 7, 7); ctx.fillRect(en.x + 3, sy - 6, 7, 7);
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(en.x - 8, sy - 4, 3, 3); ctx.fillRect(en.x + 5, sy - 4, 3, 3);
+            }
+
+            // Cubie Player
+            const py = jumpPlayer.y - jumpCamY;
+            if (jumpPlayer.jet > 0) {
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.moveTo(jumpPlayer.x - 10, py + 18); ctx.lineTo(jumpPlayer.x, py + 44 + Math.random() * 12); ctx.lineTo(jumpPlayer.x + 10, py + 18); ctx.closePath(); ctx.fill();
+            }
+            ctx.save();
+            ctx.translate(jumpPlayer.x, py);
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-18, -18, 36, 36, 7); ctx.fill(); ctx.stroke();
+            const cols = ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
+            for (let i = 0; i < 4; i++) {
+                ctx.fillStyle = cols[i];
+                ctx.fillRect(-13 + (i % 2) * 14, -13 + Math.floor(i / 2) * 14, 12, 12);
+            }
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-6, -4, 4, 0, Math.PI * 2); ctx.arc(6, -4, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-5, -4, 2, 0, Math.PI * 2); ctx.arc(7, -4, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // Popups
+            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (let i = jumpPopups.length - 1; i >= 0; i--) {
+                const pp = jumpPopups[i];
+                pp.y -= 1.2; pp.life--;
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                ctx.strokeText(pp.text, pp.x, pp.y - jumpCamY);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y - jumpCamY);
+                if (pp.life <= 0) jumpPopups.splice(i, 1);
+            }
+
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.68)'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#fde047'; ctx.font = '900 30px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(overlayTitle, W / 2, H / 2 - 14);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '700 16px Outfit, sans-serif';
+                ctx.fillText(overlaySub, W / 2, H / 2 + 22);
+            }
+        }
+
+        function jumpLoop(ts) {
+            if (!jumpActive || jumpPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - jumpLastTs) / 1000));
+            jumpLastTs = ts;
+            updateJump(dt);
+            if (!jumpActive) return;
+            drawJumpScene();
+            jumpRaf = requestAnimationFrame(jumpLoop);
+        }
+
+        function renderJumpIdle() {
+            jumpCamY = 0;
+            jumpPlayer = { x: 240, y: 400, vx: 0, vy: 0, jet: 0 };
+            jumpPlatforms = [
+                { x: 185, y: 470, w: 110, h: 14, kind: 'solid', broken: false, spring: true, jet: false },
+                { x: 90, y: 360, w: 90, h: 14, kind: 'moving', broken: false, spring: false, jet: false },
+                { x: 290, y: 260, w: 90, h: 14, kind: 'solid', broken: false, spring: false, jet: true },
+                { x: 150, y: 150, w: 90, h: 14, kind: 'solid', broken: false, spring: false, jet: false }
+            ];
+            jumpCoins = [{ x: 135, y: 330, got: false }, { x: 195, y: 120, got: false }];
+            jumpEnemies = [];
+            jumpPopups = [];
+            updateJumpHud();
+            drawJumpScene('🦘 CUBE JUMP ☁️', 'Slide Left/Right or Press START to Climb the Sky!');
+        }
+
+        if (jumpCanvas) {
+            const setJumpPtr = (e) => {
+                const rect = jumpCanvas.getBoundingClientRect();
+                jumpTargetX = (e.clientX - rect.left) * (jumpCanvas.width / rect.width);
+            };
+            jumpCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (!jumpActive) { startJumpGame(); return; }
+                setJumpPtr(e);
+            });
+            jumpCanvas.addEventListener('pointermove', (e) => {
+                if (!jumpActive || jumpPaused) return;
+                if (e.buttons > 0 || e.pointerType === 'touch') setJumpPtr(e);
+            });
+            jumpCanvas.addEventListener('pointerup', () => { jumpTargetX = null; });
+        }
+        window.addEventListener('keydown', (e) => {
+            const p = document.getElementById('panel-jump');
+            if (!p || !p.classList.contains('active')) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') jumpKeys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') jumpKeys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') jumpKeys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') jumpKeys.right = false;
+        });
+
+        // ==========================================
+        // GAME 25: CUBE GOLF (9-HOLE SLINGSHOT MINI-GOLF!)
+        // ==========================================
+        const golfCanvas = document.getElementById('canvas-golf');
+        const golfCtx = golfCanvas ? golfCanvas.getContext('2d') : null;
+
+        const GOLF_HOLES = [
+            { par: 2, tee: { x: 110, y: 220 }, cup: { x: 610, y: 220 }, walls: [], sand: [], water: [], movers: [], stars: [{ x: 360, y: 220 }] },
+            { par: 2, tee: { x: 110, y: 340 }, cup: { x: 600, y: 110 }, walls: [{ x: 320, y: 150, w: 28, h: 255 }], sand: [], water: [], movers: [], stars: [{ x: 220, y: 120 }, { x: 480, y: 220 }] },
+            { par: 3, tee: { x: 100, y: 220 }, cup: { x: 620, y: 220 }, walls: [], sand: [{ x: 280, y: 165, w: 150, h: 110 }], water: [], movers: [{ x: 460, y: 100, w: 24, h: 100, vy: 2.2, minY: 44, maxY: 300 }], stars: [{ x: 355, y: 95 }] },
+            { par: 3, tee: { x: 110, y: 110 }, cup: { x: 610, y: 330 }, walls: [{ x: 240, y: 35, w: 26, h: 240 }, { x: 455, y: 165, w: 26, h: 240 }], sand: [], water: [], movers: [], stars: [{ x: 360, y: 220 }] },
+            { par: 3, tee: { x: 100, y: 220 }, cup: { x: 625, y: 220 }, walls: [], sand: [], water: [{ x: 260, y: 150, w: 200, h: 140 }], movers: [], stars: [{ x: 360, y: 85 }, { x: 360, y: 355 }] },
+            { par: 3, tee: { x: 105, y: 340 }, cup: { x: 615, y: 340 }, walls: [{ x: 348, y: 145, w: 26, h: 260 }], sand: [{ x: 200, y: 70, w: 320, h: 60 }], water: [], movers: [], stars: [{ x: 360, y: 95 }] },
+            { par: 3, tee: { x: 105, y: 220 }, cup: { x: 620, y: 220 }, walls: [{ x: 240, y: 120, w: 22, h: 200 }], sand: [], water: [], movers: [{ x: 430, y: 90, w: 24, h: 95, vy: 2.8, minY: 44, maxY: 305 }], stars: [{ x: 340, y: 100 }, { x: 520, y: 330 }] },
+            { par: 4, tee: { x: 95, y: 95 }, cup: { x: 625, y: 95 }, walls: [{ x: 220, y: 35, w: 26, h: 260 }, { x: 470, y: 35, w: 26, h: 260 }], sand: [], water: [{ x: 270, y: 130, w: 175, h: 130 }], movers: [], stars: [{ x: 360, y: 345 }] },
+            { par: 4, tee: { x: 95, y: 345 }, cup: { x: 625, y: 95 }, walls: [{ x: 240, y: 170, w: 24, h: 235 }, { x: 460, y: 35, w: 24, h: 235 }], sand: [{ x: 300, y: 185, w: 120, h: 75 }], water: [], movers: [{ x: 350, y: 70, w: 24, h: 80, vy: 2.6, minY: 44, maxY: 315 }], stars: [{ x: 165, y: 110 }, { x: 550, y: 335 }] }
+        ];
+
+        let golfActive = false, golfPaused = false, golfRaf = null;
+        let golfHoleIdx = 0, golfStrokes = 0, golfScore = 0;
+        let golfBest = parseInt(localStorage.getItem('cube_golf_best') || '0', 10);
+        let golfBall = { x: 110, y: 220, vx: 0, vy: 0, lastSafeX: 110, lastSafeY: 220 };
+        let golfMovers = [], golfStars = [], golfPopups = [], golfDrag = null, golfNextTimer = 0;
+
+        { const b = document.getElementById('golf-best'); if (b) b.textContent = String(golfBest); }
+
+        function updateGolfHud() {
+            const hole = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
+            const hEl = document.getElementById('golf-hole'); if (hEl) hEl.textContent = String((golfHoleIdx % GOLF_HOLES.length) + 1);
+            const sEl = document.getElementById('golf-strokes'); if (sEl) sEl.textContent = String(golfStrokes);
+            const pEl = document.getElementById('golf-par'); if (pEl) pEl.textContent = String(hole.par);
+            const scEl = document.getElementById('golf-score'); if (scEl) scEl.textContent = String(golfScore);
+            const bEl = document.getElementById('golf-best'); if (bEl) bEl.textContent = String(golfBest);
+        }
+
+        function loadGolfHole(idx) {
+            golfHoleIdx = idx;
+            const h = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
+            golfStrokes = 0;
+            golfBall = { x: h.tee.x, y: h.tee.y, vx: 0, vy: 0, lastSafeX: h.tee.x, lastSafeY: h.tee.y };
+            golfMovers = h.movers.map(m => ({ ...m }));
+            golfStars = h.stars.map(s => ({ ...s, got: false }));
+            golfDrag = null;
+            golfNextTimer = 0;
+            updateGolfHud();
+        }
+
+        function startGolfGame() {
+            if (golfRaf) cancelAnimationFrame(golfRaf);
+            pauseAllActiveGames('golf');
+            golfActive = true;
+            golfPaused = false;
+            golfScore = 0;
+            golfPopups = [];
+            loadGolfHole(0);
+            const pBtn = document.getElementById('btn-golf-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            playSfx('fanfare');
+            golfRaf = requestAnimationFrame(golfLoop);
+        }
+
+        function togglePauseGolf() {
+            if (!golfActive) return;
+            golfPaused = !golfPaused;
+            const pBtn = document.getElementById('btn-golf-pause');
+            if (pBtn) pBtn.textContent = golfPaused ? '▶ Resume' : '⏸️ Pause';
+            if (golfPaused) drawGolfScene('⏸️ PAUSED', 'Click Resume to keep putting!');
+            else golfRaf = requestAnimationFrame(golfLoop);
+        }
+
+        function golfBounceRect(b, rect, r) {
+            const cx = Math.max(rect.x, Math.min(b.x, rect.x + rect.w));
+            const cy = Math.max(rect.y, Math.min(b.y, rect.y + rect.h));
+            const dx = b.x - cx, dy = b.y - cy;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < r * r) {
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    b.vx = -b.vx * 0.85;
+                    b.x = dx >= 0 ? rect.x + rect.w + r : rect.x - r;
+                } else {
+                    b.vy = -b.vy * 0.85;
+                    b.y = dy >= 0 ? rect.y + rect.h + r : rect.y - r;
+                }
+                playSfx('jump');
+            }
+        }
+
+        function updateGolf() {
+            const h = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
+            for (const m of golfMovers) {
+                m.y += m.vy;
+                if (m.y < m.minY || m.y > m.maxY) m.vy *= -1;
+            }
+            if (golfNextTimer > 0) {
+                golfNextTimer--;
+                if (golfNextTimer <= 0) loadGolfHole(golfHoleIdx + 1);
+                return;
+            }
+
+            const b = golfBall;
+            const r = 12;
+            const subSteps = 3;
+            for (let s = 0; s < subSteps; s++) {
+                b.x += b.vx / subSteps;
+                b.y += b.vy / subSteps;
+                // Outer course bounds (35..685, 35..405)
+                if (b.x < 35 + r) { b.x = 35 + r; b.vx = Math.abs(b.vx) * 0.85; playSfx('jump'); }
+                if (b.x > 685 - r) { b.x = 685 - r; b.vx = -Math.abs(b.vx) * 0.85; playSfx('jump'); }
+                if (b.y < 35 + r) { b.y = 35 + r; b.vy = Math.abs(b.vy) * 0.85; playSfx('jump'); }
+                if (b.y > 405 - r) { b.y = 405 - r; b.vy = -Math.abs(b.vy) * 0.85; playSfx('jump'); }
+                for (const w of h.walls) golfBounceRect(b, w, r);
+                for (const m of golfMovers) golfBounceRect(b, m, r);
+            }
+
+            // Sand friction
+            let fric = 0.982;
+            for (const sd of h.sand) {
+                if (b.x > sd.x && b.x < sd.x + sd.w && b.y > sd.y && b.y < sd.y + sd.h) fric = 0.92;
+            }
+            b.vx *= fric;
+            b.vy *= fric;
+            if (Math.hypot(b.vx, b.vy) < 0.12) { b.vx = 0; b.vy = 0; }
+
+            // Water hazard splash!
+            for (const wt of h.water) {
+                if (b.x > wt.x && b.x < wt.x + wt.w && b.y > wt.y && b.y < wt.y + wt.h) {
+                    b.x = b.lastSafeX; b.y = b.lastSafeY; b.vx = 0; b.vy = 0;
+                    golfPopups.push({ x: wt.x + wt.w / 2, y: wt.y + wt.h / 2, text: '💦 SPLASH! Reset!', color: '#38bdf8', life: 36 });
+                    playSfx('bonk');
+                }
+            }
+
+            // Star coins
+            for (const st of golfStars) {
+                if (!st.got && Math.hypot(b.x - st.x, b.y - st.y) < 22) {
+                    st.got = true;
+                    golfScore += 30;
+                    const g = addArcadeCoins(3, 'Golf Star Coin!', { source: 'golf', silentToast: true });
+                    golfPopups.push({ x: st.x, y: st.y - 12, text: `⭐ +30 & +${g} 💰!`, color: '#fde047', life: 34 });
+                    playSfx('coins');
+                    updateGolfHud();
+                }
+            }
+
+            // Cup check!
+            const distCup = Math.hypot(b.x - h.cup.x, b.y - h.cup.y);
+            if (distCup < 19 && Math.hypot(b.vx, b.vy) < 7.5) {
+                b.x = h.cup.x; b.y = h.cup.y; b.vx = 0; b.vy = 0;
+                const isHio = golfStrokes === 1;
+                const label = isHio ? '🏆 HOLE-IN-ONE!!' : (golfStrokes < h.par ? '🦅 BIRDIE!!' : (golfStrokes === h.par ? '⛳ PAR!' : '✅ SUNK!'));
+                const pts = isHio ? 200 : (golfStrokes < h.par ? 140 : (golfStrokes === h.par ? 100 : 60));
+                const coins = isHio ? 15 : (golfStrokes < h.par ? 10 : (golfStrokes === h.par ? 6 : 3));
+                golfScore += pts;
+                if (golfScore > golfBest) {
+                    golfBest = golfScore;
+                    localStorage.setItem('cube_golf_best', String(golfBest));
+                    if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                }
+                addArcadeCoins(coins, label, { source: 'golf' });
+                golfPopups.push({ x: h.cup.x, y: h.cup.y - 24, text: `${label} +${pts}`, color: '#fde047', life: 55 });
+                playSfx('fanfare');
+                if (isHio && typeof triggerConfetti === 'function') triggerConfetti(22);
+                updateGolfHud();
+                golfNextTimer = 55;
+            }
+        }
+
+        function drawGolfScene(overlayTitle = '', overlaySub = '') {
+            if (!golfCtx || !golfCanvas) return;
+            const ctx = golfCtx;
+            const W = golfCanvas.width, H = golfCanvas.height;
+            const hole = GOLF_HOLES[golfHoleIdx % GOLF_HOLES.length];
+
+            // Outer wooden frame
+            ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, W, H);
+            // Striped lush green fairway
+            for (let x = 35; x < 685; x += 40) {
+                ctx.fillStyle = ((x / 40) % 2 === 0) ? '#22c55e' : '#16a34a';
+                ctx.fillRect(x, 35, Math.min(40, 685 - x), 370);
+            }
+            ctx.strokeStyle = '#451a03'; ctx.lineWidth = 6; ctx.strokeRect(35, 35, 650, 370);
+
+            // Sand & Water
+            for (const sd of hole.sand) {
+                ctx.fillStyle = '#fde68a'; ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(sd.x, sd.y, sd.w, sd.h, 16); ctx.fill(); ctx.stroke();
+            }
+            for (const wt of hole.water) {
+                ctx.fillStyle = '#0284c7'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(wt.x, wt.y, wt.w, wt.h, 16); ctx.fill(); ctx.stroke();
+            }
+            // Walls & Moving Bumpers
+            for (const w of hole.walls) {
+                ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(w.x, w.y, w.w, w.h, 6); ctx.fill(); ctx.stroke();
+            }
+            for (const m of golfMovers) {
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(m.x, m.y, m.w, m.h, 8); ctx.fill(); ctx.stroke();
+            }
+            // Stars
+            ctx.font = '22px sans-serif'; ctx.textAlign = 'center';
+            for (const st of golfStars) {
+                if (!st.got) ctx.fillText('⭐', st.x, st.y + 8);
+            }
+
+            // Cup & Flag
+            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(hole.cup.x, hole.cup.y, 17, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(hole.cup.x, hole.cup.y); ctx.lineTo(hole.cup.x, hole.cup.y - 46); ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.moveTo(hole.cup.x, hole.cup.y - 46); ctx.lineTo(hole.cup.x + 28, hole.cup.y - 36); ctx.lineTo(hole.cup.x, hole.cup.y - 26); ctx.closePath(); ctx.fill();
+
+            // Slingshot aim preview
+            if (golfDrag && golfBall.vx === 0 && golfBall.vy === 0) {
+                const dx = golfDrag.sx - golfDrag.cx, dy = golfDrag.sy - golfDrag.cy;
+                const dist = Math.min(130, Math.hypot(dx, dy));
+                const ang = Math.atan2(dy, dx);
+                ctx.save();
+                ctx.setLineDash([7, 7]);
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(golfBall.x, golfBall.y);
+                ctx.lineTo(golfBall.x + Math.cos(ang) * dist * 1.4, golfBall.y + Math.sin(ang) * dist * 1.4);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            // Rubik's Cube Golf Ball
+            ctx.save();
+            ctx.translate(golfBall.x, golfBall.y);
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#3b82f6'; ctx.fillRect(-5, -5, 5, 5);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(1, -5, 5, 5);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(-5, 1, 5, 5);
+            ctx.fillStyle = '#facc15'; ctx.fillRect(1, 1, 5, 5);
+            ctx.restore();
+
+            ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (let i = golfPopups.length - 1; i >= 0; i--) {
+                const pp = golfPopups[i];
+                pp.y -= 0.9; pp.life--;
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+                if (pp.life <= 0) golfPopups.splice(i, 1);
+            }
+
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#4ade80'; ctx.font = '900 32px DynaPuff, Outfit, sans-serif';
+                ctx.fillText(overlayTitle, W / 2, H / 2 - 14);
+                ctx.fillStyle = '#f8fafc'; ctx.font = '700 16px Outfit, sans-serif';
+                ctx.fillText(overlaySub, W / 2, H / 2 + 22);
+            }
+        }
+
+        function golfLoop() {
+            if (!golfActive || golfPaused) return;
+            updateGolf();
+            drawGolfScene();
+            golfRaf = requestAnimationFrame(golfLoop);
+        }
+
+        function renderGolfIdle() {
+            loadGolfHole(0);
+            drawGolfScene('⛳ CUBE MINI-GOLF ⛳', 'Drag Back to Aim & Release to Putt Across 9 Holes!');
+        }
+
+        if (golfCanvas) {
+            const gPt = (e) => {
+                const rect = golfCanvas.getBoundingClientRect();
+                return { x: (e.clientX - rect.left) * (golfCanvas.width / rect.width), y: (e.clientY - rect.top) * (golfCanvas.height / rect.height) };
+            };
+            golfCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (!golfActive) { startGolfGame(); return; }
+                if (golfPaused || golfNextTimer > 0 || Math.hypot(golfBall.vx, golfBall.vy) > 0.2) return;
+                const pt = gPt(e);
+                golfDrag = { sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y };
+            });
+            golfCanvas.addEventListener('pointermove', (e) => {
+                if (!golfDrag) return;
+                const pt = gPt(e);
+                golfDrag.cx = pt.x; golfDrag.cy = pt.y;
+            });
+            const releaseGolfPutt = () => {
+                if (!golfDrag) return;
+                const dx = golfDrag.sx - golfDrag.cx, dy = golfDrag.sy - golfDrag.cy;
+                const dist = Math.min(130, Math.hypot(dx, dy));
+                golfDrag = null;
+                if (dist >= 10) {
+                    const ang = Math.atan2(dy, dx);
+                    const pwr = dist * 0.115;
+                    golfBall.lastSafeX = golfBall.x;
+                    golfBall.lastSafeY = golfBall.y;
+                    golfBall.vx = Math.cos(ang) * pwr;
+                    golfBall.vy = Math.sin(ang) * pwr;
+                    golfStrokes++;
+                    updateGolfHud();
+                    playSfx('score');
+                }
+            };
+            golfCanvas.addEventListener('pointerup', releaseGolfPutt);
+            golfCanvas.addEventListener('pointercancel', () => { golfDrag = null; });
+        }
+
+        // ==========================================
+        // GAME 26: CUBE FISHING (DEEP-SEA SWINGING HOOK CATCHER!)
+        // ==========================================
+        const fishCanvas = document.getElementById('canvas-fish');
+        const fishCtx = fishCanvas ? fishCanvas.getContext('2d') : null;
+
+        let fishActive = false, fishPaused = false, fishRaf = null;
+        let fishScore = 0, fishCount = 0, fishTime = 60, fishLastTs = 0;
+        let fishBest = parseInt(localStorage.getItem('cube_fish_best') || '0', 10);
+        let fishHook = { angle: 0, angDir: 1, len: 44, state: 'swing', caught: null, x: 350, y: 118 };
+        let fishItems = [], fishPopups = [], fishBubbles = [], fishParticles = [];
+        let fishWaveTick = 0;
+
+        const FISH_BOAT = { x: 350, y: 74 };
+
+        { const b = document.getElementById('fish-best'); if (b) b.textContent = String(fishBest); }
+
+        function updateFishHud() {
+            const scEl = document.getElementById('fish-score'); if (scEl) scEl.textContent = String(fishScore);
+            const tEl = document.getElementById('fish-time'); if (tEl) tEl.textContent = String(Math.max(0, Math.ceil(fishTime)));
+            const cEl = document.getElementById('fish-count'); if (cEl) cEl.textContent = String(fishCount);
+            const bEl = document.getElementById('fish-best'); if (bEl) bEl.textContent = String(fishBest);
+        }
+
+        function setFishStatus(msg) {
+            const el = document.getElementById('fish-status');
+            if (el) el.textContent = msg;
+        }
+
+        function spawnFishItem(kind, forceX) {
+            const w = fishCanvas ? fishCanvas.width : 700;
+            const palette = ['#f97316', '#38bdf8', '#22c55e', '#facc15', '#ec4899', '#a855f7'];
+            const dir = Math.random() < 0.5 ? 1 : -1;
+            const x = typeof forceX === 'number' ? forceX : (70 + Math.random() * (w - 140));
+            if (kind === 'chest') {
+                return { kind: 'chest', x, y: 382 + Math.random() * 44, vx: 0, r: 25, pts: 150, coins: 8, weight: 1.8, color: '#eab308', phase: Math.random() * 6.28 };
+            }
+            if (kind === 'rock') {
+                return { kind: 'rock', x, y: 365 + Math.random() * 58, vx: 0, r: 24, pts: 10, coins: 0, weight: 2.45, color: '#64748b', phase: Math.random() * 6.28 };
+            }
+            if (kind === 'clock') {
+                return { kind: 'clock', x, y: 185 + Math.random() * 145, vx: dir * (0.75 + Math.random() * 0.6), r: 19, pts: 40, coins: 3, timeBonus: 8, weight: 1.0, color: '#38bdf8', phase: Math.random() * 6.28 };
+            }
+            if (kind === 'puffer') {
+                return { kind: 'puffer', x, y: 175 + Math.random() * 165, vx: dir * (1.1 + Math.random() * 0.8), r: 20, pts: 0, coins: 0, weight: 1.0, color: '#c084fc', phase: Math.random() * 6.28 };
+            }
+            if (kind === 'octo') {
+                return { kind: 'octo', x, y: 245 + Math.random() * 125, vx: dir * (1.25 + Math.random() * 0.9), r: 23, pts: 80, coins: 5, weight: 1.25, color: '#f43f5e', phase: Math.random() * 6.28 };
+            }
+            return {
+                kind: 'tropical',
+                x,
+                y: 150 + Math.random() * 195,
+                vx: dir * (1.35 + Math.random() * 1.1),
+                r: 20,
+                pts: 30,
+                coins: 2,
+                weight: 0.95,
+                color: palette[Math.floor(Math.random() * palette.length)],
+                phase: Math.random() * 6.28
+            };
+        }
+
+        function seedFishOcean() {
+            fishItems = [];
+            for (let i = 0; i < 6; i++) fishItems.push(spawnFishItem('tropical'));
+            for (let i = 0; i < 3; i++) fishItems.push(spawnFishItem('octo'));
+            for (let i = 0; i < 2; i++) fishItems.push(spawnFishItem('chest', 140 + i * 410 + (Math.random() * 50 - 25)));
+            fishItems.push(spawnFishItem('clock'));
+            for (let i = 0; i < 2; i++) fishItems.push(spawnFishItem('rock', 250 + i * 200 + (Math.random() * 40 - 20)));
+            for (let i = 0; i < 2; i++) fishItems.push(spawnFishItem('puffer'));
+            fishBubbles = Array.from({ length: 18 }, () => ({
+                x: Math.random() * 700,
+                y: 120 + Math.random() * 330,
+                r: 2 + Math.random() * 4,
+                vy: 0.35 + Math.random() * 0.55
+            }));
+        }
+
+        function resetFishHook() {
+            fishHook = { angle: 0, angDir: 1, len: 44, state: 'swing', caught: null, x: FISH_BOAT.x, y: FISH_BOAT.y + 44 };
+        }
+
+        function startFishGame() {
+            if (fishRaf) cancelAnimationFrame(fishRaf);
+            pauseAllActiveGames('fish');
+            fishActive = true;
+            fishPaused = false;
+            fishScore = 0;
+            fishCount = 0;
+            fishTime = 60;
+            fishPopups = [];
+            fishParticles = [];
+            resetFishHook();
+            seedFishOcean();
+            updateFishHud();
+            setFishStatus('🎣 Tap anywhere (or Space) to drop your hook! Catch 🐠 Fish, 🐙 Octo-Cubes & 💎 Treasure!');
+            const pBtn = document.getElementById('btn-fish-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            fishLastTs = performance.now();
+            playSfx('fanfare');
+            fishRaf = requestAnimationFrame(fishLoop);
+        }
+
+        function togglePauseFish() {
+            if (!fishActive) return;
+            fishPaused = !fishPaused;
+            const pBtn = document.getElementById('btn-fish-pause');
+            if (pBtn) pBtn.textContent = fishPaused ? '▶ Resume' : '⏸️ Pause';
+            if (fishPaused) {
+                drawFishScene('⏸️ PAUSED', 'Click Resume to keep fishing!');
+            } else {
+                fishLastTs = performance.now();
+                fishRaf = requestAnimationFrame(fishLoop);
+            }
+        }
+
+        function castFishHook() {
+            if (!fishActive) { startFishGame(); return; }
+            if (fishPaused || fishHook.state !== 'swing') return;
+            fishHook.state = 'drop';
+            fishHook.caught = null;
+            playSfx('score');
+        }
+
+        function spawnFishBurst(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 1.6 + Math.random() * 3.8;
+                fishParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 3.5, color, life: 28 + Math.random() * 14 });
+            }
+        }
+
+        function endFishGame() {
+            fishActive = false;
+            fishPaused = false;
+            if (fishRaf) cancelAnimationFrame(fishRaf);
+            if (fishScore > fishBest) {
+                fishBest = fishScore;
+                localStorage.setItem('cube_fish_best', String(fishBest));
+                if (typeof CubeAccounts !== 'undefined' && CubeAccounts.saveActiveProgress) CubeAccounts.saveActiveProgress();
+            }
+            updateFishHud();
+            setFishStatus(`🏆 Time's up! Score ${fishScore} with ${fishCount} catches! Press ▶ START to cast again!`);
+            playSfx('fanfare');
+            drawFishScene('🏆 FISHING TRIP DONE!', `Score: ${fishScore} • Catches: ${fishCount} • Tap to Fish Again!`);
+        }
+
+        function updateFish(dt) {
+            const step = dt * 60;
+            fishWaveTick += dt * 2.4;
+            fishTime -= dt;
+            if (fishTime <= 0) {
+                fishTime = 0;
+                endFishGame();
+                return;
+            }
+
+            const w = fishCanvas.width, h = fishCanvas.height;
+
+            for (const b of fishBubbles) {
+                b.y -= b.vy * step;
+                b.x += Math.sin(fishWaveTick + b.y * 0.04) * 0.25 * step;
+                if (b.y < 104) { b.y = h - 14; b.x = 20 + Math.random() * (w - 40); }
+            }
+
+            for (const it of fishItems) {
+                it.phase += dt * 4.5;
+                if (it.vx !== 0) {
+                    it.x += it.vx * step;
+                    if (it.x < 34) { it.x = 34; it.vx = Math.abs(it.vx); }
+                    else if (it.x > w - 34) { it.x = w - 34; it.vx = -Math.abs(it.vx); }
+                }
+            }
+
+            const anchorX = FISH_BOAT.x;
+            const anchorY = FISH_BOAT.y + 4;
+
+            if (fishHook.state === 'swing') {
+                fishHook.angle += fishHook.angDir * 0.023 * step;
+                if (fishHook.angle > 1.24) { fishHook.angle = 1.24; fishHook.angDir = -1; }
+                else if (fishHook.angle < -1.24) { fishHook.angle = -1.24; fishHook.angDir = 1; }
+                fishHook.len = 44;
+            } else if (fishHook.state === 'drop') {
+                fishHook.len += 9.4 * step;
+                fishHook.x = anchorX + Math.sin(fishHook.angle) * fishHook.len;
+                fishHook.y = anchorY + Math.cos(fishHook.angle) * fishHook.len;
+
+                for (let i = fishItems.length - 1; i >= 0; i--) {
+                    const it = fishItems[i];
+                    if (Math.hypot(fishHook.x - it.x, fishHook.y - it.y) <= it.r + 12) {
+                        if (it.kind === 'puffer') {
+                            fishItems.splice(i, 1);
+                            fishTime = Math.max(0.5, fishTime - 5);
+                            fishPopups.push({ x: it.x, y: it.y, text: '💥 PUFFER! -5s', color: '#f43f5e', life: 48 });
+                            spawnFishBurst(it.x, it.y, '#c084fc', 16);
+                            setFishStatus('🐡 Ouch! Puffer Bomb popped for -5s! Aim for 🐠 Fish & 💎 Treasure!');
+                            playSfx('hit');
+                            fishHook.state = 'reel';
+                            fishHook.caught = null;
+                            fishItems.push(spawnFishItem('puffer'));
+                        } else {
+                            fishHook.caught = fishItems.splice(i, 1)[0];
+                            fishHook.state = 'reel';
+                            playSfx('score');
+                        }
+                        break;
+                    }
+                }
+
+                if (fishHook.state === 'drop' && (fishHook.x < 16 || fishHook.x > w - 16 || fishHook.y > h - 14)) {
+                    fishHook.state = 'reel';
+                }
+            } else if (fishHook.state === 'reel') {
+                const reelSpeed = fishHook.caught ? (7.6 / fishHook.caught.weight) : 12.2;
+                fishHook.len -= reelSpeed * step;
+                if (fishHook.len <= 44) {
+                    fishHook.len = 44;
+                    if (fishHook.caught) {
+                        const got = fishHook.caught;
+                        fishHook.caught = null;
+                        fishScore += got.pts;
+                        fishCount++;
+                        if (got.coins > 0) addArcadeCoins(got.coins, got.kind === 'chest' ? '💎 Sunken Treasure!' : (got.kind === 'octo' ? '🐙 Octo-Cube Catch!' : '🎣 Cube Fishing Catch!'), { source: 'fish', silentToast: got.kind === 'tropical' });
+                        if (got.timeBonus) {
+                            fishTime += got.timeBonus;
+                            fishPopups.push({ x: anchorX, y: 112, text: `⏱️ +${got.timeBonus}s & +${got.coins} 💰`, color: '#38bdf8', life: 54 });
+                            setFishStatus(`⏱️ Gold Clock reeled in! +${got.timeBonus}s & +${got.coins} 💰!`);
+                        } else if (got.kind === 'chest') {
+                            fishPopups.push({ x: anchorX, y: 112, text: `💎 +${got.pts} & +${got.coins} 💰!`, color: '#fde047', life: 56 });
+                            setFishStatus(`💎 SUNKEN TREASURE! +${got.pts} pts & +${got.coins} 💰!`);
+                            playSfx('fanfare');
+                        } else if (got.kind === 'octo') {
+                            fishPopups.push({ x: anchorX, y: 112, text: `🐙 +${got.pts} & +${got.coins} 💰`, color: '#f472b6', life: 50 });
+                            setFishStatus(`🐙 Rainbow Octo-Cube caught! +${got.pts} pts & +${got.coins} 💰!`);
+                            playSfx('score');
+                        } else if (got.kind === 'rock') {
+                            fishPopups.push({ x: anchorX, y: 112, text: '🪨 Heavy Rock +10', color: '#cbd5e1', life: 42 });
+                            setFishStatus('🪨 Whew, heavy Anchor Rock! Dodge rocks for faster catches!');
+                        } else {
+                            fishPopups.push({ x: anchorX, y: 112, text: `🐠 +${got.pts} (+${got.coins} 💰)`, color: '#4ade80', life: 46 });
+                            setFishStatus(`🐠 Nice Cube Fish! +${got.pts} pts & +${got.coins} 💰!`);
+                            playSfx('score');
+                        }
+                        spawnFishBurst(anchorX, 114, got.color, 12);
+                        if (fishScore > fishBest) {
+                            fishBest = fishScore;
+                            localStorage.setItem('cube_fish_best', String(fishBest));
+                            if (typeof CubeAccounts !== 'undefined' && CubeAccounts.saveActiveProgress) CubeAccounts.saveActiveProgress();
+                        }
+                        // Respawn fresh ocean life so the sea always stays rich!
+                        fishItems.push(spawnFishItem(got.kind));
+                    }
+                    fishHook.state = 'swing';
+                }
+            }
+
+            fishHook.x = anchorX + Math.sin(fishHook.angle) * fishHook.len;
+            fishHook.y = anchorY + Math.cos(fishHook.angle) * fishHook.len;
+            if (fishHook.caught) {
+                fishHook.caught.x = fishHook.x;
+                fishHook.caught.y = fishHook.y + 10;
+            }
+
+            for (let i = fishPopups.length - 1; i >= 0; i--) {
+                fishPopups[i].y -= 0.9 * step;
+                fishPopups[i].life -= step;
+                if (fishPopups[i].life <= 0) fishPopups.splice(i, 1);
+            }
+            for (let i = fishParticles.length - 1; i >= 0; i--) {
+                const p = fishParticles[i];
+                p.x += p.vx * step;
+                p.y += p.vy * step;
+                p.life -= step;
+                if (p.life <= 0) fishParticles.splice(i, 1);
+            }
+
+            updateFishHud();
+        }
+
+        function drawFishEntity(ctx, it) {
+            ctx.save();
+            ctx.translate(it.x, it.y);
+            const bob = it.vx !== 0 ? Math.sin(it.phase) * 2.5 : 0;
+            ctx.translate(0, bob);
+
+            if (it.kind === 'tropical') {
+                const facing = it.vx >= 0 ? 1 : -1;
+                ctx.scale(facing, 1);
+                // Wagging tail
+                ctx.fillStyle = '#fde047';
+                ctx.beginPath();
+                ctx.moveTo(-14, 0);
+                ctx.lineTo(-27, -11 + Math.sin(it.phase * 2) * 3);
+                ctx.lineTo(-27, 11 + Math.sin(it.phase * 2) * 3);
+                ctx.closePath();
+                ctx.fill();
+                // Cube fish body
+                ctx.fillStyle = it.color;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-16, -13, 32, 26, 7);
+                ctx.fill();
+                ctx.stroke();
+                // Rubik stripe
+                ctx.fillStyle = 'rgba(255,255,255,0.35)';
+                ctx.fillRect(-3, -12, 6, 24);
+                // Eye
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(8, -4, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(9.5, -4, 2.2, 0, Math.PI * 2); ctx.fill();
+            } else if (it.kind === 'octo') {
+                // Wavy tentacles
+                ctx.strokeStyle = '#fb7185';
+                ctx.lineWidth = 4;
+                ctx.lineCap = 'round';
+                for (let t = -2; t <= 2; t++) {
+                    ctx.beginPath();
+                    ctx.moveTo(t * 7, 10);
+                    ctx.quadraticCurveTo(t * 9 + Math.sin(it.phase + t) * 5, 19, t * 8, 25);
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#f43f5e';
+                ctx.strokeStyle = '#fff1f2';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(-18, -16, 36, 30, 10);
+                ctx.fill();
+                ctx.stroke();
+                // Rainbow forehead cubes
+                ['#facc15', '#38bdf8', '#4ade80'].forEach((c, idx) => {
+                    ctx.fillStyle = c;
+                    ctx.fillRect(-12 + idx * 9, -12, 6, 6);
+                });
+                // Cute eyes
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(-6, 1, 4.2, 0, Math.PI * 2); ctx.arc(6, 1, 4.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-5, 1, 2, 0, Math.PI * 2); ctx.arc(7, 1, 2, 0, Math.PI * 2); ctx.fill();
+            } else if (it.kind === 'chest') {
+                ctx.fillStyle = '#92400e';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(-24, -17, 48, 34, 6);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(-24, -4, 48, 5);
+                ctx.fillRect(-6, -8, 12, 14);
+                ctx.fillStyle = '#38bdf8';
+                ctx.beginPath(); ctx.arc(0, -1, 3.2, 0, Math.PI * 2); ctx.fill();
+                ctx.font = 'bold 12px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fef08a';
+                ctx.fillText('💎 +8💰', 0, -22);
+            } else if (it.kind === 'clock') {
+                ctx.fillStyle = '#fef08a';
+                ctx.strokeStyle = '#38bdf8';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.arc(0, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -10); ctx.moveTo(0, 0); ctx.lineTo(8, 3); ctx.stroke();
+                ctx.font = 'bold 11px Nunito, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#e0f2fe';
+                ctx.fillText('+8s', 0, -22);
+            } else if (it.kind === 'rock') {
+                ctx.fillStyle = '#475569';
+                ctx.strokeStyle = '#94a3b8';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.moveTo(-22, 10); ctx.lineTo(-16, -15); ctx.lineTo(6, -19); ctx.lineTo(23, -6); ctx.lineTo(19, 15); ctx.lineTo(-12, 17);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillRect(-8, -5, 4, 4); ctx.fillRect(4, -5, 4, 4);
+                ctx.fillRect(-6, 4, 12, 3);
+            } else if (it.kind === 'puffer') {
+                ctx.fillStyle = '#9333ea';
+                for (let s = 0; s < 10; s++) {
+                    const a = (s / 10) * Math.PI * 2 + it.phase * 0.2;
+                    ctx.beginPath();
+                    ctx.moveTo(Math.cos(a) * 15, Math.sin(a) * 15);
+                    ctx.lineTo(Math.cos(a) * 24, Math.sin(a) * 24);
+                    ctx.strokeStyle = '#fde047';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+                }
+                ctx.fillStyle = '#a855f7';
+                ctx.strokeStyle = '#fef08a';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(-5, -3, 3.8, 0, Math.PI * 2); ctx.arc(5, -3, 3.8, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.arc(-5, -3, 1.9, 0, Math.PI * 2); ctx.arc(5, -3, 1.9, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.restore();
+        }
+
+        function drawFishScene(overlayTitle, overlaySub) {
+            if (!fishCtx) return;
+            const ctx = fishCtx;
+            const w = fishCanvas.width, h = fishCanvas.height;
+
+            // Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, 96);
+            sky.addColorStop(0, '#38bdf8');
+            sky.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, 96);
+
+            // Sun
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(620, 36, 22, 0, Math.PI * 2); ctx.fill();
+
+            // Deep Ocean Gradient
+            const sea = ctx.createLinearGradient(0, 92, 0, h);
+            sea.addColorStop(0, '#0284c7');
+            sea.addColorStop(0.55, '#0369a1');
+            sea.addColorStop(1, '#082f49');
+            ctx.fillStyle = sea;
+            ctx.fillRect(0, 92, w, h - 92);
+
+            // Sandy seafloor + seaweed
+            ctx.fillStyle = '#ca8a04';
+            ctx.fillRect(0, h - 26, w, 26);
+            ctx.fillStyle = '#eab308';
+            for (let sx = 0; sx < w; sx += 44) {
+                ctx.beginPath(); ctx.arc(sx + 22, h - 24, 24, Math.PI, 0); ctx.fill();
+            }
+
+            // Bubbles
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.45)';
+            ctx.lineWidth = 1.5;
+            for (const b of fishBubbles) {
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.stroke();
+            }
+
+            // Ocean waves
+            ctx.fillStyle = 'rgba(186, 230, 253, 0.32)';
+            for (let wx = 0; wx < w + 40; wx += 48) {
+                const wy = 92 + Math.sin(fishWaveTick + wx * 0.04) * 3;
+                ctx.beginPath(); ctx.arc(wx, wy, 14, Math.PI, 0); ctx.fill();
+            }
+
+            // Boat + Cubie Fisherman
+            const boatBob = Math.sin(fishWaveTick * 1.4) * 2.5;
+            ctx.save();
+            ctx.translate(FISH_BOAT.x, FISH_BOAT.y + boatBob);
+            // Boat hull
+            ctx.fillStyle = '#dc2626';
+            ctx.strokeStyle = '#fef2f2';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(-48, -4); ctx.lineTo(48, -4); ctx.lineTo(34, 18); ctx.lineTo(-34, 18);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            // Cubie Captain
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(-13, -30, 26, 26, 5); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(-7, -22, 4, 4); ctx.fillRect(3, -22, 4, 4);
+            // Captain hat
+            ctx.fillStyle = '#1d4ed8';
+            ctx.fillRect(-15, -36, 30, 7);
+            ctx.fillRect(-9, -43, 18, 8);
+            ctx.restore();
+
+            // Fishing line & Claw Hook
+            const anchorX = FISH_BOAT.x;
+            const anchorY = FISH_BOAT.y + 4 + boatBob;
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(anchorX, anchorY);
+            ctx.lineTo(fishHook.x, fishHook.y);
+            ctx.stroke();
+
+            // Subtle aim dotted preview while swinging
+            if (fishHook.state === 'swing') {
+                ctx.strokeStyle = 'rgba(253, 224, 71, 0.35)';
+                ctx.setLineDash([5, 7]);
+                ctx.beginPath();
+                ctx.moveTo(fishHook.x, fishHook.y);
+                ctx.lineTo(anchorX + Math.sin(fishHook.angle) * 240, anchorY + Math.cos(fishHook.angle) * 240);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Claw prongs
+            ctx.save();
+            ctx.translate(fishHook.x, fishHook.y);
+            ctx.rotate(-fishHook.angle);
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(0, 4, 9, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+
+            // Swimming & Sunken Ocean Items
+            for (const it of fishItems) drawFishEntity(ctx, it);
+            if (fishHook.caught) drawFishEntity(ctx, fishHook.caught);
+
+            // Particles & Popups
+            for (const p of fishParticles) {
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.font = 'bold 16px DynaPuff, sans-serif';
+            ctx.textAlign = 'center';
+            for (const pop of fishPopups) {
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 4;
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 34px DynaPuff, sans-serif';
+                ctx.fillText(overlayTitle, w / 2, h / 2 - 14);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 17px Nunito, sans-serif';
+                ctx.fillText(overlaySub || '', w / 2, h / 2 + 24);
+            }
+        }
+
+        function fishLoop(now) {
+            if (!fishActive || fishPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - fishLastTs) / 1000));
+            fishLastTs = now;
+            updateFish(dt);
+            if (fishActive && !fishPaused) {
+                drawFishScene();
+                fishRaf = requestAnimationFrame(fishLoop);
+            }
+        }
+
+        function renderFishIdle() {
+            resetFishHook();
+            if (!fishItems.length) seedFishOcean();
+            drawFishScene('🎣 CUBE FISHING 🎣', 'Tap Anywhere or Press Space to Cast Your Swinging Hook!');
+        }
+
+        if (fishCanvas) {
+            fishCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                castFishHook();
+            });
+        }
+        window.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+            const p = document.getElementById('panel-fish');
+            if (!p || !p.classList.contains('active')) return;
+            if (e.code === 'Space' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                castFishHook();
+            }
+        });
+
+        // ==========================================
+        // GAME 27: CUBE PIZZA RUSH (DINER ORDER CHEF!)
+        // ==========================================
+        const pizzaCanvas = document.getElementById('canvas-pizza');
+        const pizzaCtx = pizzaCanvas ? pizzaCanvas.getContext('2d') : null;
+
+        const PIZZA_TOPPING_META = {
+            sauce:     { label: 'Sauce',     emoji: '🍅', color: '#dc2626' },
+            cheese:    { label: 'Cheese',    emoji: '🧀', color: '#facc15' },
+            pepperoni: { label: 'Pepperoni', emoji: '🍕', color: '#b91c1c' },
+            mushroom:  { label: 'Mushroom',  emoji: '🍄', color: '#e2e8f0' },
+            pineapple: { label: 'Pineapple', emoji: '🍍', color: '#fde047' },
+            pepper:    { label: 'Peppers',   emoji: '🫑', color: '#22c55e' }
+        };
+        const PIZZA_TOPPING_KEYS = ['sauce', 'cheese', 'pepperoni', 'mushroom', 'pineapple', 'pepper'];
+        const PIZZA_CUSTOMERS = [
+            { name: '3×3 Cubie',      body: '#ef4444', accent: '#facc15', hat: '#38bdf8' },
+            { name: '2×2 Mini-Cubie', body: '#3b82f6', accent: '#4ade80', hat: '#f97316' },
+            { name: '7×7 Mega-Boss',  body: '#a855f7', accent: '#f472b6', hat: '#fde047' },
+            { name: 'Pyraminx Ninja', body: '#22c55e', accent: '#facc15', hat: '#ef4444' },
+            { name: 'Surfer Skewb',   body: '#f97316', accent: '#38bdf8', hat: '#facc15' }
+        ];
+
+        let pizzaActive = false, pizzaPaused = false, pizzaRaf = null, pizzaLastTs = 0;
+        let pizzaScore = 0, pizzaStreak = 0, pizzaLives = 3;
+        let pizzaBest = parseInt(localStorage.getItem('cube_pizza_best') || '0', 10);
+        let pizzaBuild = new Set();
+        let pizzaOrder = null; // { customer, toppings: [], patience, maxPatience, mood }
+        let pizzaPopups = [], pizzaConfetti = [];
+
+        { const b = document.getElementById('pizza-best'); if (b) b.textContent = String(pizzaBest); }
+
+        function updatePizzaHud() {
+            const scEl = document.getElementById('pizza-score'); if (scEl) scEl.textContent = String(pizzaScore);
+            const stEl = document.getElementById('pizza-streak'); if (stEl) stEl.textContent = String(pizzaStreak);
+            const lEl = document.getElementById('pizza-lives'); if (lEl) lEl.textContent = '❤️'.repeat(Math.max(0, pizzaLives)) || '💔';
+            const bEl = document.getElementById('pizza-best'); if (bEl) bEl.textContent = String(pizzaBest);
+        }
+
+        function setPizzaStatus(msg) {
+            const el = document.getElementById('pizza-status');
+            if (el) el.textContent = msg;
+        }
+
+        function syncPizzaTrayButtons() {
+            document.querySelectorAll('#panel-pizza .pizza-top-btn').forEach(btn => {
+                const t = btn.getAttribute('data-top');
+                btn.classList.toggle('added', pizzaBuild.has(t));
+            });
+        }
+
+        function spawnPizzaOrder() {
+            const cust = PIZZA_CUSTOMERS[Math.floor(Math.random() * PIZZA_CUSTOMERS.length)];
+            const extrasPool = ['pepperoni', 'mushroom', 'pineapple', 'pepper'].sort(() => Math.random() - 0.5);
+            const want = new Set();
+            // Always start with tasty base toppings so orders feel like real pizzas!
+            want.add('sauce');
+            if (Math.random() < 0.85) want.add('cheese');
+            const extraCount = pizzaScore < 2 ? 1 : (pizzaScore < 5 ? 2 : (Math.random() < 0.45 ? 3 : 2));
+            for (let i = 0; i < extraCount; i++) want.add(extrasPool[i]);
+            const orderedToppings = PIZZA_TOPPING_KEYS.filter(k => want.has(k));
+            const maxPatience = Math.max(11, 19 - Math.min(7, pizzaScore * 0.5));
+            pizzaOrder = {
+                customer: cust,
+                toppings: orderedToppings,
+                patience: maxPatience,
+                maxPatience,
+                mood: 'waiting'
+            };
+        }
+
+        function startPizzaGame() {
+            if (pizzaRaf) cancelAnimationFrame(pizzaRaf);
+            pauseAllActiveGames('pizza');
+            pizzaActive = true;
+            pizzaPaused = false;
+            pizzaScore = 0;
+            pizzaStreak = 0;
+            pizzaLives = 3;
+            pizzaBuild.clear();
+            pizzaPopups = [];
+            pizzaConfetti = [];
+            syncPizzaTrayButtons();
+            spawnPizzaOrder();
+            updatePizzaHud();
+            setPizzaStatus(`🍕 ${pizzaOrder.customer.name} walked in! Tap the exact toppings and press 🔔 SERVE!`);
+            const pBtn = document.getElementById('btn-pizza-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            pizzaLastTs = performance.now();
+            playSfx('fanfare');
+            pizzaRaf = requestAnimationFrame(pizzaLoop);
+        }
+
+        function togglePausePizza() {
+            if (!pizzaActive) return;
+            pizzaPaused = !pizzaPaused;
+            const pBtn = document.getElementById('btn-pizza-pause');
+            if (pBtn) pBtn.textContent = pizzaPaused ? '▶ Resume' : '⏸️ Pause';
+            if (pizzaPaused) {
+                drawPizzaScene('⏸️ KITCHEN PAUSED', 'Click Resume to keep baking!');
+            } else {
+                pizzaLastTs = performance.now();
+                pizzaRaf = requestAnimationFrame(pizzaLoop);
+            }
+        }
+
+        function togglePizzaTopping(top) {
+            if (!PIZZA_TOPPING_META[top]) return;
+            if (!pizzaActive) startPizzaGame();
+            if (pizzaPaused) return;
+            if (pizzaBuild.has(top)) pizzaBuild.delete(top);
+            else pizzaBuild.add(top);
+            syncPizzaTrayButtons();
+            playSfx('score');
+            for (let i = 0; i < 6; i++) {
+                const a = Math.random() * Math.PI * 2;
+                pizzaConfetti.push({
+                    x: 530 + (Math.random() - 0.5) * 90,
+                    y: 205 + (Math.random() - 0.5) * 90,
+                    vx: Math.cos(a) * 1.8,
+                    vy: Math.sin(a) * 1.8 - 1.2,
+                    color: PIZZA_TOPPING_META[top].color,
+                    r: 4,
+                    life: 22
+                });
+            }
+            drawPizzaScene();
+        }
+
+        function clearPizzaBuild() {
+            if (!pizzaActive || pizzaPaused) return;
+            pizzaBuild.clear();
+            syncPizzaTrayButtons();
+            setPizzaStatus('🗑️ Cleared the pizza dough! Pick fresh toppings!');
+            drawPizzaScene();
+        }
+
+        function endPizzaGame() {
+            pizzaActive = false;
+            pizzaPaused = false;
+            if (pizzaRaf) cancelAnimationFrame(pizzaRaf);
+            if (pizzaScore > pizzaBest) {
+                pizzaBest = pizzaScore;
+                localStorage.setItem('cube_pizza_best', String(pizzaBest));
+                if (typeof CubeAccounts !== 'undefined' && CubeAccounts.saveActiveProgress) CubeAccounts.saveActiveProgress();
+            }
+            updatePizzaHud();
+            setPizzaStatus(`🍕 Shift Over! You served ${pizzaScore} happy Cube Customers! Press ▶ START to cook again!`);
+            playSfx('hit');
+            drawPizzaScene('🍕 DINER SHIFT OVER!', `Served: ${pizzaScore} Pizzas • Tap START to Cook Again!`);
+        }
+
+        function servePizzaOrder() {
+            if (!pizzaActive) { startPizzaGame(); return; }
+            if (pizzaPaused || !pizzaOrder) return;
+            const want = pizzaOrder.toppings;
+            const exactMatch = want.length === pizzaBuild.size && want.every(t => pizzaBuild.has(t));
+
+            if (exactMatch) {
+                pizzaScore++;
+                pizzaStreak++;
+                const coinAward = Math.min(8, 4 + Math.floor(pizzaStreak / 2));
+                addArcadeCoins(coinAward, `🍕 Pizza Served (${pizzaStreak}🔥)!`, { source: 'pizza' });
+                pizzaPopups.push({ x: 530, y: 120, text: `🍕 BELLISSIMO! +${coinAward} 💰`, color: '#4ade80', life: 54 });
+                for (let i = 0; i < 18; i++) {
+                    const a = Math.random() * Math.PI * 2;
+                    const sp = 2 + Math.random() * 4;
+                    pizzaConfetti.push({
+                        x: 530, y: 190,
+                        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1.5,
+                        color: ['#facc15', '#4ade80', '#38bdf8', '#fb7185'][i % 4],
+                        r: 4.5, life: 36
+                    });
+                }
+                if (pizzaScore > pizzaBest) {
+                    pizzaBest = pizzaScore;
+                    localStorage.setItem('cube_pizza_best', String(pizzaBest));
+                    if (typeof CubeAccounts !== 'undefined' && CubeAccounts.saveActiveProgress) CubeAccounts.saveActiveProgress();
+                }
+                playSfx(pizzaStreak % 3 === 0 ? 'fanfare' : 'score');
+                pizzaBuild.clear();
+                syncPizzaTrayButtons();
+                const prevName = pizzaOrder.customer.name;
+                spawnPizzaOrder();
+                updatePizzaHud();
+                setPizzaStatus(`🔥 ${prevName} loved it! (+${coinAward} 💰, Streak ${pizzaStreak}!) Next up: ${pizzaOrder.customer.name}!`);
+            } else {
+                pizzaLives--;
+                pizzaStreak = 0;
+                playSfx('hit');
+                const missing = want.filter(t => !pizzaBuild.has(t)).map(t => PIZZA_TOPPING_META[t].emoji).join(' ');
+                const extra = [...pizzaBuild].filter(t => !want.includes(t)).map(t => PIZZA_TOPPING_META[t].emoji).join(' ');
+                pizzaPopups.push({ x: 530, y: 130, text: '❌ WRONG TOPPINGS! -1 ❤️', color: '#f87171', life: 52 });
+                pizzaBuild.clear();
+                syncPizzaTrayButtons();
+                updatePizzaHud();
+                if (pizzaLives <= 0) {
+                    endPizzaGame();
+                    return;
+                }
+                pizzaOrder.patience = Math.min(pizzaOrder.maxPatience, pizzaOrder.patience + 4);
+                const hint = (missing ? `Needed ${missing}` : '') + (missing && extra ? ' • ' : '') + (extra ? `Didn't want ${extra}` : '');
+                setPizzaStatus(`😅 Oops! ${hint || 'Check the order bubble!'} Try again!`);
+            }
+            drawPizzaScene();
+        }
+
+        function updatePizza(dt) {
+            const step = dt * 60;
+            if (pizzaOrder) {
+                pizzaOrder.patience -= dt;
+                if (pizzaOrder.patience <= 0) {
+                    pizzaLives--;
+                    pizzaStreak = 0;
+                    playSfx('hit');
+                    pizzaPopups.push({ x: 180, y: 150, text: '⏰ CUSTOMER LEFT! -1 ❤️', color: '#f87171', life: 54 });
+                    pizzaBuild.clear();
+                    syncPizzaTrayButtons();
+                    updatePizzaHud();
+                    if (pizzaLives <= 0) {
+                        endPizzaGame();
+                        return;
+                    }
+                    spawnPizzaOrder();
+                    setPizzaStatus(`⏰ Too slow! ${pizzaOrder.customer.name} stepped up next — hurry!`);
+                }
+            }
+            for (let i = pizzaPopups.length - 1; i >= 0; i--) {
+                pizzaPopups[i].y -= 0.85 * step;
+                pizzaPopups[i].life -= step;
+                if (pizzaPopups[i].life <= 0) pizzaPopups.splice(i, 1);
+            }
+            for (let i = pizzaConfetti.length - 1; i >= 0; i--) {
+                const c = pizzaConfetti[i];
+                c.x += c.vx * step;
+                c.y += c.vy * step;
+                c.vy += 0.1 * step;
+                c.life -= step;
+                if (c.life <= 0) pizzaConfetti.splice(i, 1);
+            }
+        }
+
+        function drawPizzaScene(overlayTitle, overlaySub) {
+            if (!pizzaCtx) return;
+            const ctx = pizzaCtx;
+            const w = pizzaCanvas.width, h = pizzaCanvas.height;
+
+            // Warm Diner Wall
+            const wall = ctx.createLinearGradient(0, 0, 0, h);
+            wall.addColorStop(0, '#431407');
+            wall.addColorStop(0.65, '#7c2d12');
+            wall.addColorStop(1, '#292524');
+            ctx.fillStyle = wall;
+            ctx.fillRect(0, 0, w, h);
+
+            // Red & White Pizzeria Awning Stripes across top
+            for (let ax = 0; ax < w; ax += 40) {
+                ctx.fillStyle = (ax / 40) % 2 === 0 ? '#dc2626' : '#fef2f2';
+                ctx.fillRect(ax, 0, 40, 26);
+                ctx.beginPath(); ctx.arc(ax + 20, 26, 20, 0, Math.PI); ctx.fill();
+            }
+
+            // Wooden Kitchen Counter
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(0, 260, w, 120);
+            ctx.fillStyle = '#b45309';
+            ctx.fillRect(0, 256, w, 12);
+
+            // Left Area: Cube Customer + Order Speech Bubble
+            if (pizzaOrder) {
+                const cust = pizzaOrder.customer;
+                const ratio = Math.max(0, Math.min(1, pizzaOrder.patience / pizzaOrder.maxPatience));
+                const bounce = Math.sin(performance.now() * 0.006) * 3;
+
+                // Customer Cube Character
+                ctx.save();
+                ctx.translate(108, 198 + bounce);
+                ctx.fillStyle = cust.body;
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(-42, -44, 84, 84, 14); ctx.fill(); ctx.stroke();
+                // Cube grid lines
+                ctx.strokeStyle = 'rgba(15,23,42,0.35)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(-14, -44); ctx.lineTo(-14, 40);
+                ctx.moveTo(14, -44); ctx.lineTo(14, 40);
+                ctx.moveTo(-42, -16); ctx.lineTo(42, -16);
+                ctx.moveTo(-42, 12); ctx.lineTo(42, 12);
+                ctx.stroke();
+                // Cute Chef/Customer Cap
+                ctx.fillStyle = cust.hat;
+                ctx.beginPath(); ctx.roundRect(-34, -56, 68, 16, 8); ctx.fill();
+                // Eyes
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(-16, -8, 9, 0, Math.PI * 2); ctx.arc(16, -8, 9, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(-14, -8, 4.5, 0, Math.PI * 2); ctx.arc(18, -8, 4.5, 0, Math.PI * 2); ctx.fill();
+                // Mouth changes with patience!
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                if (ratio > 0.35) ctx.arc(0, 12, 12, 0.1 * Math.PI, 0.9 * Math.PI);
+                else ctx.arc(0, 24, 11, 1.15 * Math.PI, 1.85 * Math.PI);
+                ctx.stroke();
+                ctx.restore();
+
+                // Customer Nameplate
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.8)';
+                ctx.beginPath(); ctx.roundRect(36, 268, 144, 28, 10); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 14px DynaPuff, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(cust.name, 108, 287);
+
+                // Patience Meter Bar
+                ctx.fillStyle = '#1e293b';
+                ctx.beginPath(); ctx.roundRect(36, 306, 264, 18, 9); ctx.fill();
+                ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#facc15' : '#ef4444');
+                ctx.beginPath(); ctx.roundRect(38, 308, Math.max(8, 260 * ratio), 14, 7); ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 11px Nunito, sans-serif';
+                ctx.fillText(`PATIENCE: ${Math.ceil(pizzaOrder.patience)}s`, 168, 319);
+
+                // Speech Bubble with Exact Requested Toppings
+                ctx.fillStyle = '#fffbeb';
+                ctx.strokeStyle = '#f59e0b';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(168, 56, 178, 192, 16); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = '#9a3412';
+                ctx.font = 'bold 14px DynaPuff, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('ORDER TICKET:', 182, 79);
+
+                pizzaOrder.toppings.forEach((tKey, idx) => {
+                    const meta = PIZZA_TOPPING_META[tKey];
+                    const hasIt = pizzaBuild.has(tKey);
+                    const ry = 92 + idx * 29;
+                    ctx.fillStyle = hasIt ? '#dcfce7' : '#fef3c7';
+                    ctx.strokeStyle = hasIt ? '#22c55e' : '#fcd34d';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath(); ctx.roundRect(180, ry, 152, 24, 8); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#1e293b';
+                    ctx.font = 'bold 13px Nunito, sans-serif';
+                    ctx.fillText(`${meta.emoji} ${meta.label}`, 190, ry + 16);
+                    if (hasIt) {
+                        ctx.fillStyle = '#16a34a';
+                        ctx.fillText('✓', 314, ry + 16);
+                    }
+                });
+            }
+
+            // Right Area: Wooden Pizza Peel + Live Layered Pizza
+            const cx = 530, cy = 205, r = 112;
+            // Peel handle
+            ctx.fillStyle = '#d97706';
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(cx - 22, cy + 90, 44, 80, 12); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, r + 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+            // Golden Crust
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#b45309';
+            ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fde68a';
+            ctx.beginPath(); ctx.arc(cx, cy, r - 14, 0, Math.PI * 2); ctx.fill();
+
+            // Layer 1: Tomato Sauce
+            if (pizzaBuild.has('sauce')) {
+                ctx.fillStyle = '#dc2626';
+                ctx.beginPath(); ctx.arc(cx, cy, r - 17, 0, Math.PI * 2); ctx.fill();
+            }
+            // Layer 2: Melted Cheese
+            if (pizzaBuild.has('cheese')) {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.arc(cx, cy, r - 22, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                for (let b = 0; b < 7; b++) {
+                    const a = b * 0.9;
+                    ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 44, cy + Math.sin(a) * 44, 14, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            // Layer 3: Pepperoni
+            if (pizzaBuild.has('pepperoni')) {
+                const coords = [[0,0], [-48,-24], [48,-24], [-44,32], [44,32], [0,-56], [0,56], [-62,4], [62,4]];
+                for (const [ox, oy] of coords) {
+                    ctx.fillStyle = '#b91c1c';
+                    ctx.strokeStyle = '#7f1d1d';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = 'rgba(254,202,202,0.45)';
+                    ctx.beginPath(); ctx.arc(cx + ox - 4, cy + oy - 4, 3, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+            // Layer 4: Mushrooms
+            if (pizzaBuild.has('mushroom')) {
+                const coords = [[-26,-44], [28,-42], [-56,-6], [56,-4], [-26,46], [28,44], [0,-18]];
+                for (const [ox, oy] of coords) {
+                    ctx.fillStyle = '#f1f5f9';
+                    ctx.strokeStyle = '#94a3b8';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 11, Math.PI, 0); ctx.fill(); ctx.stroke();
+                    ctx.fillRect(cx + ox - 4, cy + oy, 8, 9);
+                }
+            }
+            // Layer 5: Pineapple
+            if (pizzaBuild.has('pineapple')) {
+                const coords = [[-36,-22], [36,-22], [-18,22], [22,20], [0,-64], [-48,20], [48,20]];
+                for (const [ox, oy] of coords) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.strokeStyle = '#ca8a04';
+                    ctx.lineWidth = 1.8;
+                    ctx.beginPath();
+                    ctx.moveTo(cx + ox, cy + oy - 10);
+                    ctx.lineTo(cx + ox + 11, cy + oy + 8);
+                    ctx.lineTo(cx + ox - 11, cy + oy + 8);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.stroke();
+                }
+            }
+            // Layer 6: Green Peppers
+            if (pizzaBuild.has('pepper')) {
+                const coords = [[-16,-52], [38,-44], [-58,18], [52,16], [-22,58], [26,56], [16,-6]];
+                ctx.strokeStyle = '#16a34a';
+                ctx.lineWidth = 4.5;
+                for (const [ox, oy] of coords) {
+                    ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 10, 0, Math.PI * 1.45); ctx.stroke();
+                }
+            }
+
+            // Label above pizza
+            ctx.fillStyle = '#fef3c7';
+            ctx.font = 'bold 14px DynaPuff, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(pizzaBuild.size ? `YOUR PIZZA (${pizzaBuild.size} toppings)` : 'TAP TOPPINGS BELOW!', cx, 74);
+
+            // Confetti & Popups
+            for (const c of pizzaConfetti) {
+                ctx.fillStyle = c.color;
+                ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.font = 'bold 17px DynaPuff, sans-serif';
+            ctx.textAlign = 'center';
+            for (const pop of pizzaPopups) {
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 4;
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 34px DynaPuff, sans-serif';
+                ctx.fillText(overlayTitle, w / 2, h / 2 - 14);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 17px Nunito, sans-serif';
+                ctx.fillText(overlaySub || '', w / 2, h / 2 + 24);
+            }
+        }
+
+        function pizzaLoop(now) {
+            if (!pizzaActive || pizzaPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - pizzaLastTs) / 1000));
+            pizzaLastTs = now;
+            updatePizza(dt);
+            if (pizzaActive && !pizzaPaused) {
+                drawPizzaScene();
+                pizzaRaf = requestAnimationFrame(pizzaLoop);
+            }
+        }
+
+        function renderPizzaIdle() {
+            if (!pizzaOrder) spawnPizzaOrder();
+            drawPizzaScene('🍕 CUBE PIZZA RUSH 🍕', 'Match the Order Ticket Toppings & Hit 🔔 SERVE!');
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable)) return;
+            const p = document.getElementById('panel-pizza');
+            if (!p || !p.classList.contains('active')) return;
+            if (e.key >= '1' && e.key <= '6') {
+                e.preventDefault();
+                togglePizzaTopping(PIZZA_TOPPING_KEYS[parseInt(e.key, 10) - 1]);
+            } else if (e.key === 'Enter' || e.code === 'Space') {
+                e.preventDefault();
+                servePizzaOrder();
+            } else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === 'c' || e.key === 'C') {
+                e.preventDefault();
+                clearPizzaBuild();
+            }
+        });
+
+        // ==========================================
+        // GAME 28: CUBE ARCHERY (BULLSEYE BOW SHOOTER!)
+        // ==========================================
+        const archeryCanvas = document.getElementById('canvas-archery');
+        const archeryCtx = archeryCanvas ? archeryCanvas.getContext('2d') : null;
+
+        const ARCHERY_BOW = { x: 112, y: 274 };
+
+        let archeryActive = false, archeryPaused = false, archeryRaf = null, archeryLastTs = 0;
+        let archeryScore = 0, archeryArrows = 12, archeryWind = 0;
+        let archeryBest = parseInt(localStorage.getItem('cube_archery_best') || '0', 10);
+        let archeryTarget = { x: 585, y: 235, vy: 1.15, minY: 122, maxY: 345, r: 54, hasApple: true };
+        let archeryArrow = null; // active flying arrow
+        let archeryStuckArrows = []; // { dx, dy, angle } pinned on target
+        let archeryDrag = null; // { sx, sy, cx, cy }
+        let archeryPopups = [], archeryParticles = [], archeryLeaves = [];
+
+        { const b = document.getElementById('archery-best'); if (b) b.textContent = String(archeryBest); }
+
+        function formatArcheryWind(w) {
+            if (Math.abs(w) < 0.25) return '🍃 Calm';
+            return (w > 0 ? '➡️ +' : '⬅️ ') + w.toFixed(1);
+        }
+
+        function updateArcheryHud() {
+            const scEl = document.getElementById('archery-score'); if (scEl) scEl.textContent = String(archeryScore);
+            const aEl = document.getElementById('archery-arrows'); if (aEl) aEl.textContent = String(archeryArrows);
+            const wEl = document.getElementById('archery-wind'); if (wEl) wEl.textContent = formatArcheryWind(archeryWind);
+            const bEl = document.getElementById('archery-best'); if (bEl) bEl.textContent = String(archeryBest);
+        }
+
+        function setArcheryStatus(msg) {
+            const el = document.getElementById('archery-status');
+            if (el) el.textContent = msg;
+        }
+
+        function rollArcheryWind(isFirstShot) {
+            if (isFirstShot) {
+                archeryWind = 0;
+            } else {
+                archeryWind = Math.round(((Math.random() * 5.2) - 2.6) * 2) / 2;
+            }
+            updateArcheryHud();
+        }
+
+        function startArcheryGame() {
+            if (archeryRaf) cancelAnimationFrame(archeryRaf);
+            pauseAllActiveGames('archery');
+            archeryActive = true;
+            archeryPaused = false;
+            archeryScore = 0;
+            archeryArrows = 12;
+            archeryArrow = null;
+            archeryDrag = null;
+            archeryStuckArrows = [];
+            archeryPopups = [];
+            archeryParticles = [];
+            archeryTarget = { x: 585, y: 235, vy: 1.05, minY: 124, maxY: 344, r: 54, hasApple: true };
+            archeryLeaves = Array.from({ length: 12 }, () => ({
+                x: Math.random() * 720,
+                y: 40 + Math.random() * 280,
+                size: 4 + Math.random() * 4,
+                phase: Math.random() * 6.28
+            }));
+            rollArcheryWind(true);
+            updateArcheryHud();
+            setArcheryStatus('🏹 Drag back to pull your bow and release! Hit 🎯 Bullseye (+1 arrow) or 🍎 Golden Apple (+6 💰)!');
+            const pBtn = document.getElementById('btn-archery-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            archeryLastTs = performance.now();
+            playSfx('fanfare');
+            archeryRaf = requestAnimationFrame(archeryLoop);
+        }
+
+        function togglePauseArchery() {
+            if (!archeryActive) return;
+            archeryPaused = !archeryPaused;
+            const pBtn = document.getElementById('btn-archery-pause');
+            if (pBtn) pBtn.textContent = archeryPaused ? '▶ Resume' : '⏸️ Pause';
+            if (archeryPaused) {
+                drawArcheryScene('⏸️ RANGE PAUSED', 'Click Resume to keep shooting!');
+            } else {
+                archeryLastTs = performance.now();
+                archeryRaf = requestAnimationFrame(archeryLoop);
+            }
+        }
+
+        function spawnArcheryBurst(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 1.8 + Math.random() * 4.2;
+                archeryParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 3 + Math.random() * 3, color, life: 26 + Math.random() * 14 });
+            }
+        }
+
+        function fireArcheryArrow(vx, vy) {
+            if (!archeryActive || archeryPaused || archeryArrow || archeryArrows <= 0) return;
+            archeryArrows--;
+            archeryArrow = {
+                x: ARCHERY_BOW.x + 14,
+                y: ARCHERY_BOW.y,
+                px: ARCHERY_BOW.x + 14,
+                py: ARCHERY_BOW.y,
+                vx,
+                vy
+            };
+            updateArcheryHud();
+            playSfx('score');
+        }
+
+        function finishArcheryShot(hitTarget) {
+            archeryArrow = null;
+            if (hitTarget) {
+                const speedBoost = Math.min(2.6, 1.05 + archeryScore / 220);
+                archeryTarget.vy = (archeryTarget.vy >= 0 ? 1 : -1) * speedBoost;
+                if (archeryScore >= 60) {
+                    archeryTarget.x = 515 + Math.floor(Math.random() * 120);
+                }
+                if (!archeryTarget.hasApple && Math.random() < 0.55) {
+                    archeryTarget.hasApple = true;
+                }
+                if (archeryStuckArrows.length > 5) archeryStuckArrows.shift();
+            }
+            if (archeryScore > archeryBest) {
+                archeryBest = archeryScore;
+                localStorage.setItem('cube_archery_best', String(archeryBest));
+                if (typeof CubeAccounts !== 'undefined' && CubeAccounts.saveActiveProgress) CubeAccounts.saveActiveProgress();
+            }
+            if (archeryArrows <= 0) {
+                archeryActive = false;
+                archeryPaused = false;
+                if (archeryRaf) cancelAnimationFrame(archeryRaf);
+                updateArcheryHud();
+                setArcheryStatus(`🏆 Quiver Empty! Final Archery Score: ${archeryScore}! Press ▶ START for a new round!`);
+                playSfx('fanfare');
+                drawArcheryScene('🏆 ARCHERY ROUND COMPLETE!', `Final Score: ${archeryScore} • Tap START to Shoot Again!`);
+                return;
+            }
+            rollArcheryWind(false);
+        }
+
+        function updateArchery(dt) {
+            const step = dt * 60;
+            const w = archeryCanvas.width, h = archeryCanvas.height;
+
+            // Move target vertically
+            archeryTarget.y += archeryTarget.vy * step;
+            if (archeryTarget.y < archeryTarget.minY) { archeryTarget.y = archeryTarget.minY; archeryTarget.vy = Math.abs(archeryTarget.vy); }
+            else if (archeryTarget.y > archeryTarget.maxY) { archeryTarget.y = archeryTarget.maxY; archeryTarget.vy = -Math.abs(archeryTarget.vy); }
+
+            // Drift wind leaves
+            for (const lf of archeryLeaves) {
+                lf.phase += dt * 3;
+                lf.x += (archeryWind * 1.4 + 0.3) * step;
+                lf.y += Math.sin(lf.phase) * 0.35 * step;
+                if (lf.x > w + 12) lf.x = -12;
+                if (lf.x < -12) lf.x = w + 12;
+            }
+
+            // Update flying arrow with gravity + wind
+            if (archeryArrow) {
+                const ar = archeryArrow;
+                ar.px = ar.x;
+                ar.py = ar.y;
+                ar.vx += archeryWind * 0.018 * step;
+                ar.vy += 0.24 * step;
+                ar.x += ar.vx * step;
+                ar.y += ar.vy * step;
+
+                const appleX = archeryTarget.x;
+                const appleY = archeryTarget.y - archeryTarget.r - 15;
+
+                // 1) Golden Apple hit check (interpolated along segment)
+                if (archeryTarget.hasApple) {
+                    for (let s = 0; s <= 4; s++) {
+                        const t = s / 4;
+                        const sx = ar.px + (ar.x - ar.px) * t;
+                        const sy = ar.py + (ar.y - ar.py) * t;
+                        if (Math.hypot(sx - appleX, sy - appleY) <= 22) {
+                            archeryTarget.hasApple = false;
+                            archeryScore += 100;
+                            addArcadeCoins(6, '🍎 Golden Apple Shot!', { source: 'archery' });
+                            archeryPopups.push({ x: appleX, y: appleY - 12, text: '🍎 GOLDEN APPLE! +100 & +6 💰', color: '#fde047', life: 60 });
+                            spawnArcheryBurst(appleX, appleY, '#facc15', 18);
+                            setArcheryStatus('🍎 LEGENDARY APPLE SHOT! +100 pts & +6 💰!');
+                            playSfx('fanfare');
+                            finishArcheryShot(true);
+                            return;
+                        }
+                    }
+                }
+
+                // 2) Bullseye Target plane crossing check
+                const planeX = archeryTarget.x - 6;
+                if (ar.px <= planeX + 10 && ar.x >= planeX - 6) {
+                    const frac = Math.abs(ar.x - ar.px) > 0.001 ? Math.max(0, Math.min(1, (planeX - ar.px) / (ar.x - ar.px))) : 1;
+                    const hitY = ar.py + (ar.y - ar.py) * frac;
+                    const dy = Math.abs(hitY - archeryTarget.y);
+                    if (dy <= archeryTarget.r + 6) {
+                        const ang = Math.atan2(ar.vy, ar.vx);
+                        archeryStuckArrows.push({ dx: -6, dy: hitY - archeryTarget.y, angle: ang });
+                        if (dy <= 14) {
+                            archeryScore += 50;
+                            archeryArrows += 1;
+                            addArcadeCoins(4, '🎯 Archery Bullseye!', { source: 'archery' });
+                            archeryPopups.push({ x: archeryTarget.x, y: hitY - 16, text: '🎯 BULLSEYE! +50 (+1🏹 +4💰)', color: '#fde047', life: 60 });
+                            spawnArcheryBurst(planeX, hitY, '#fde047', 16);
+                            setArcheryStatus('🎯 BULLSEYE! +50 pts, +4 💰 & +1 Bonus Arrow!');
+                            playSfx('fanfare');
+                        } else if (dy <= 30) {
+                            archeryScore += 25;
+                            addArcadeCoins(2, '🔥 Great Arrow Shot!', { source: 'archery', silentToast: true });
+                            archeryPopups.push({ x: archeryTarget.x, y: hitY - 14, text: '🔥 GREAT! +25 (+2💰)', color: '#4ade80', life: 50 });
+                            spawnArcheryBurst(planeX, hitY, '#ef4444', 10);
+                            setArcheryStatus('🔥 Great inner ring hit! +25 pts & +2 💰!');
+                            playSfx('score');
+                        } else {
+                            archeryScore += 10;
+                            addArcadeCoins(1, '✅ Archery Hit!', { source: 'archery', silentToast: true });
+                            archeryPopups.push({ x: archeryTarget.x, y: hitY - 14, text: '✅ HIT! +10 (+1💰)', color: '#38bdf8', life: 46 });
+                            spawnArcheryBurst(planeX, hitY, '#38bdf8', 8);
+                            setArcheryStatus('✅ Nice target hit! +10 pts & +1 💰!');
+                            playSfx('score');
+                        }
+                        finishArcheryShot(true);
+                        return;
+                    }
+                }
+
+                // 3) Miss off-screen or into meadow grass
+                if (ar.y > h - 34 || ar.x > w + 24 || ar.x < -30) {
+                    archeryPopups.push({ x: Math.min(w - 90, Math.max(90, ar.x)), y: Math.min(h - 50, Math.max(60, ar.y)), text: '💨 Missed!', color: '#f87171', life: 40 });
+                    setArcheryStatus('💨 Missed! Watch the 💨 Wind indicator and adjust your aim!');
+                    playSfx('hit');
+                    finishArcheryShot(false);
+                    return;
+                }
+            }
+
+            for (let i = archeryPopups.length - 1; i >= 0; i--) {
+                archeryPopups[i].y -= 0.85 * step;
+                archeryPopups[i].life -= step;
+                if (archeryPopups[i].life <= 0) archeryPopups.splice(i, 1);
+            }
+            for (let i = archeryParticles.length - 1; i >= 0; i--) {
+                const p = archeryParticles[i];
+                p.x += p.vx * step;
+                p.y += p.vy * step;
+                p.vy += 0.08 * step;
+                p.life -= step;
+                if (p.life <= 0) archeryParticles.splice(i, 1);
+            }
+        }
+
+        function drawArcheryScene(overlayTitle, overlaySub) {
+            if (!archeryCtx) return;
+            const ctx = archeryCtx;
+            const w = archeryCanvas.width, h = archeryCanvas.height;
+
+            // Meadow Sky
+            const sky = ctx.createLinearGradient(0, 0, 0, h - 50);
+            sky.addColorStop(0, '#0ea5e9');
+            sky.addColorStop(0.65, '#7dd3fc');
+            sky.addColorStop(1, '#dcfce7');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, w, h);
+
+            // Distant Rolling Hills
+            ctx.fillStyle = '#4ade80';
+            ctx.beginPath(); ctx.arc(180, h - 10, 190, Math.PI, 0); ctx.arc(540, h - 20, 230, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = '#16a34a';
+            ctx.fillRect(0, h - 42, w, 42);
+
+            // Live Wind Banner Badge inside canvas
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.7)';
+            ctx.beginPath(); ctx.roundRect(w / 2 - 86, 14, 172, 30, 15); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.font = 'bold 14px DynaPuff, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`💨 WIND: ${formatArcheryWind(archeryWind)}`, w / 2, 34);
+
+            // Floating Wind Leaves
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+            for (const lf of archeryLeaves) {
+                ctx.beginPath(); ctx.ellipse(lf.x, lf.y, lf.size, lf.size * 0.45, 0.4, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Target Stand + 3D Side-View Bullseye Rings
+            const tx = archeryTarget.x, ty = archeryTarget.y, tr = archeryTarget.r;
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 7;
+            ctx.beginPath();
+            ctx.moveTo(tx + 8, ty); ctx.lineTo(tx + 28, h - 40);
+            ctx.moveTo(tx + 8, ty); ctx.lineTo(tx - 14, h - 40);
+            ctx.stroke();
+
+            // Target Board (thick straw disc with colored bullseye stripes facing the archer)
+            ctx.fillStyle = '#d97706';
+            ctx.beginPath(); ctx.ellipse(tx + 5, ty, 14, tr, 0, 0, Math.PI * 2); ctx.fill();
+            const rings = [
+                { r: tr, color: '#f8fafc' },
+                { r: tr * 0.78, color: '#0ea5e9' },
+                { r: tr * 0.56, color: '#ef4444' },
+                { r: tr * 0.28, color: '#facc15' }
+            ];
+            for (const rg of rings) {
+                ctx.fillStyle = rg.color;
+                ctx.beginPath(); ctx.ellipse(tx - 4, ty, 11 * (rg.r / tr) + 2, rg.r, 0, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Golden Apple perched on top!
+            if (archeryTarget.hasApple) {
+                const ax = tx, ay = ty - tr - 15;
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#ca8a04';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(ax, ay, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.ellipse(ax + 5, ay - 14, 6, 3, -0.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef9c3';
+                ctx.beginPath(); ctx.arc(ax - 4, ay - 4, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Arrows stuck in target
+            for (const sa of archeryStuckArrows) {
+                ctx.save();
+                ctx.translate(tx + sa.dx, ty + sa.dy);
+                ctx.rotate(sa.angle);
+                ctx.strokeStyle = '#fde68a';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(2, 0); ctx.stroke();
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath(); ctx.moveTo(-30, 0); ctx.lineTo(-37, -5); ctx.lineTo(-27, 0); ctx.lineTo(-37, 5); ctx.closePath(); ctx.fill();
+                ctx.restore();
+            }
+
+            // Archer Cubie + Wooden Recurve Bow on left
+            const bx = ARCHERY_BOW.x, by = ARCHERY_BOW.y;
+            let aimAngle = -0.25, pullDist = 0;
+            if (archeryDrag) {
+                const dx = archeryDrag.sx - archeryDrag.cx;
+                const dy = archeryDrag.sy - archeryDrag.cy;
+                pullDist = Math.min(130, Math.hypot(dx, dy));
+                if (pullDist > 5) aimAngle = Math.atan2(dy, dx);
+            }
+
+            // Archer Cubie character
+            ctx.fillStyle = '#3b82f6';
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(bx - 52, by - 22, 34, 34, 7); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.moveTo(bx - 54, by - 20); ctx.lineTo(bx - 16, by - 20); ctx.lineTo(bx - 36, by - 36); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fff';
+            ctx.beginPath(); ctx.arc(bx - 28, by - 8, 4.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(bx - 26.5, by - 8, 2.2, 0, Math.PI * 2); ctx.fill();
+            // Wooden Platform
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(bx - 64, by + 12, 74, h - 42 - (by + 12));
+
+            // Bow & String
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate(aimAngle);
+            const drawPx = Math.min(34, pullDist * 0.28);
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(0, 0, 36, -Math.PI * 0.42, Math.PI * 0.42);
+            ctx.stroke();
+            // Bowstring
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(Math.cos(-Math.PI * 0.42) * 36, Math.sin(-Math.PI * 0.42) * 36);
+            ctx.lineTo(-drawPx, 0);
+            ctx.lineTo(Math.cos(Math.PI * 0.42) * 36, Math.sin(Math.PI * 0.42) * 36);
+            ctx.stroke();
+            // Nocked Arrow while aiming
+            if (!archeryArrow && archeryArrows > 0) {
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(-drawPx, 0); ctx.lineTo(42 - drawPx * 0.35, 0); ctx.stroke();
+                ctx.fillStyle = '#94a3b8';
+                ctx.beginPath(); ctx.moveTo(48 - drawPx * 0.35, 0); ctx.lineTo(39 - drawPx * 0.35, -5); ctx.lineTo(39 - drawPx * 0.35, 5); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(-drawPx - 2, -4, 8, 8);
+            }
+            ctx.restore();
+
+            // Dotted aim preview while dragging
+            if (archeryDrag && pullDist >= 12) {
+                const pwr = pullDist * 0.148;
+                let px = bx + 14, py = by;
+                let pvx = Math.cos(aimAngle) * pwr, pvy = Math.sin(aimAngle) * pwr;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+                for (let i = 1; i <= 14; i++) {
+                    pvx += archeryWind * 0.018;
+                    pvy += 0.24;
+                    px += pvx;
+                    py += pvy;
+                    if (i % 2 === 0) {
+                        ctx.beginPath(); ctx.arc(px, py, 3.8 - i * 0.15, 0, Math.PI * 2); ctx.fill();
+                    }
+                }
+            }
+
+            // Flying Arrow
+            if (archeryArrow) {
+                const ar = archeryArrow;
+                const ang = Math.atan2(ar.vy, ar.vx);
+                ctx.save();
+                ctx.translate(ar.x, ar.y);
+                ctx.rotate(ang);
+                ctx.strokeStyle = '#fef3c7';
+                ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(8, 0); ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(5, -5); ctx.lineTo(5, 5); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#ef4444';
+                ctx.beginPath(); ctx.moveTo(-32, 0); ctx.lineTo(-39, -5); ctx.lineTo(-28, 0); ctx.lineTo(-39, 5); ctx.closePath(); ctx.fill();
+                ctx.restore();
+            }
+
+            // Particles & Popups
+            for (const p of archeryParticles) {
+                ctx.fillStyle = p.color;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+            }
+            ctx.font = 'bold 17px DynaPuff, sans-serif';
+            ctx.textAlign = 'center';
+            for (const pop of archeryPopups) {
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 4;
+                ctx.strokeText(pop.text, pop.x, pop.y);
+                ctx.fillStyle = pop.color;
+                ctx.fillText(pop.text, pop.x, pop.y);
+            }
+
+            if (overlayTitle) {
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(0, 0, w, h);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fde047';
+                ctx.font = 'bold 34px DynaPuff, sans-serif';
+                ctx.fillText(overlayTitle, w / 2, h / 2 - 14);
+                ctx.fillStyle = '#f8fafc';
+                ctx.font = 'bold 17px Nunito, sans-serif';
+                ctx.fillText(overlaySub || '', w / 2, h / 2 + 24);
+            }
+        }
+
+        function archeryLoop(now) {
+            if (!archeryActive || archeryPaused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (now - archeryLastTs) / 1000));
+            archeryLastTs = now;
+            updateArchery(dt);
+            if (archeryActive && !archeryPaused) {
+                drawArcheryScene();
+                archeryRaf = requestAnimationFrame(archeryLoop);
+            }
+        }
+
+        function renderArcheryIdle() {
+            drawArcheryScene('🏹 CUBE ARCHERY 🏹', 'Drag Back to Draw Your Bow & Release to Nail Bullseyes!');
+        }
+
+        if (archeryCanvas) {
+            const aPt = (e) => {
+                const rect = archeryCanvas.getBoundingClientRect();
+                return { x: (e.clientX - rect.left) * (archeryCanvas.width / rect.width), y: (e.clientY - rect.top) * (archeryCanvas.height / rect.height) };
+            };
+            archeryCanvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                if (!archeryActive) { startArcheryGame(); return; }
+                if (archeryPaused || archeryArrow || archeryArrows <= 0) return;
+                const pt = aPt(e);
+                archeryDrag = { sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y };
+            });
+            archeryCanvas.addEventListener('pointermove', (e) => {
+                if (!archeryDrag) return;
+                const pt = aPt(e);
+                archeryDrag.cx = pt.x;
+                archeryDrag.cy = pt.y;
+            });
+            const releaseArcheryBow = () => {
+                if (!archeryDrag) return;
+                const dx = archeryDrag.sx - archeryDrag.cx;
+                const dy = archeryDrag.sy - archeryDrag.cy;
+                const dist = Math.min(130, Math.hypot(dx, dy));
+                archeryDrag = null;
+                if (dist >= 12) {
+                    const ang = Math.atan2(dy, dx);
+                    const pwr = dist * 0.148;
+                    fireArcheryArrow(Math.cos(ang) * pwr, Math.sin(ang) * pwr);
+                }
+            };
+            archeryCanvas.addEventListener('pointerup', releaseArcheryBow);
+            archeryCanvas.addEventListener('pointercancel', () => { archeryDrag = null; });
+        }
+
         renderTetrisIdle();
         renderRacerIdle();
         renderPvzIdle();
+        renderCrushIdle();
+        renderJumpIdle();
+        renderGolfIdle();
+        renderFishIdle();
+        renderPizzaIdle();
+        renderArcheryIdle();
         initHoldSteering();
         updateAccountHeaderUI();
 

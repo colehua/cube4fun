@@ -1,33 +1,48 @@
 # Summary
 - What changed:
-  - **Made Plants vs. Cubes much easier with far fewer zombies** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Cut Wave 1 from `15` zombies down to `7` (`4` Basic + `1` Flag + `1` Basic + `1` Conehead), with gentler per-wave scaling (`regularCount = min(12, 3 + wave)`, `hugeCount = min(6, 1 + wave)`), delayed harder zombie introductions (Coneheads Wave 2+, Vault Sprinters Wave 3+, Bucketheads Wave 4+), and a live on-screen cap (`min(7, 3 + wave)`) so the lawn never floods.
-    - Added a `7.5s` setup head-start on Wave 1 (`5.0s` on later waves) and spaced spawns to `7.0s` regular / `2.8s` Huge Wave (up from `3.95s` / `1.27s`).
-    - Slowed and softened zombies (`Basic 80 HP / speed 13`, `Cone 170 HP`, `Bucket 290 HP`, `Flag 105 HP`, `Sprinter 120 HP`, `dmg 12`, gentler `+8%` HP/wave scaling) and synced hat-break visuals to `80 HP`.
-    - Boosted player economy and plants: `225` starting Sun + `2` welcome sky suns, faster sky suns (`every 4.8s`, `15s` linger), faster Sunflowers (`every 6.2s`, first sun at `2.5s`), shorter seed cooldowns (`3.0s–11.0s`), tougher plants (`Wall-Nut 560 HP`), stronger faster peas (`24`/`26` dmg every `1.12s`), and `+75` Sun between waves.
-- How verified: Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html` `733` CSS braces, `rocket-vault.html` `124` CSS braces, `30` video assets, `0` broken manifests). Verified live in Chrome DevTools MCP (`0` errors, `0` warnings, `0` issues): ran a full simulated Wave 1 playtest (`startSun: 225`, `wave1Total: 7`, `headStartSec: 7.5`, `peakZombies: 3`, `wave1Cleared: true`, `mowersIntact: 5/5`, `coinsEarned: 42`). Checked live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [PROGRESS.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/PROGRESS.md).
+  - **Added 6 distinct new games to Game Mode (`22 -> 28 games total`)** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js)):
+    1. **🍬 Cube Crush** (`#panel-crush`, `cube_crush_best`): 8×8 Match-3 cube swapper with `4`-match Striped Row Blast (`⚡`), `5`-match Rainbow Hyper-Cube (`🌈`), cascades, and clipped drop-in animations.
+    2. **🦘 Cube Jump** (`#panel-jump`, `cube_jump_best`): Endless sky climber with left↔right wrap-around, Solid/Moving/Fragile platforms, Springs, Jetpacks (`🚀`), Sky Coins, and squishable Gremlins.
+    3. **⛳ Cube Golf** (`#panel-golf`, `cube_golf_best`): 9-hole slingshot mini-golf with wall bounces, moving bumpers, sand traps, water hazards, Star Coins, and Hole-in-One/Birdie/Par rewards.
+    4. **🎣 Cube Fishing** (`#panel-fish`, `cube_fish_best`): 60-second deep-sea swinging hook catcher with Tropical Cube Fish, Rainbow Octo-Cubes, Sunken Treasure Chests (`+8 💰`), Gold Time Clocks (`+8s`), heavy Anchor Rocks, and Puffer Bombs (`-5s`).
+    5. **🍕 Cube Pizza Rush** (`#panel-pizza`, `cube_pizza_best`): Diner order chef with 5 Cube Customers, live patience meters, layered canvas pizza builder, 6 topping buttons + keys `1`–`6`, `Clear`, and `🔔 SERVE!` (`Enter`).
+    6. **🏹 Cube Archery** (`#panel-archery`, `cube_archery_best`): Slingshot bow target range with gravity arc, live wind physics + drifting leaves, moving bullseye (`+50 pts`, `+4 💰`, `+1` bonus arrow), and perched Golden Apples (`+100 pts`, `+6 💰`).
+  - Wired all 6 games into `#arcade-game-tabs` (with white 4-day `"NEW"` badges), `☰ All (28)` picker dialog, `COIN_LEDGER_GAMES` Unified Coin Wallet, `pauseAllActiveGames`, `P`/`Escape` pause shortcuts, Big Screen `--fs-ar` ratios, and cloud-synced best scores in `arcade-accounts.js`.
+- How verified:
+  - Passed `verify_static_all.mjs` (`arcade-accounts.js`, `games.html` inline script + `746` CSS braces, `rocket-vault.html`, `30` video assets, `0` broken manifests).
+  - Verified all 6 new games live in isolated Chrome DevTools MCP (`0` errors, `0` warnings, `0` DevTools issues): `29` tabs (`28` games + Videos), `☰ All (28)` picker, white `"NEW"` badges, playable scoring & coins across all 6 games (`crush: 120/+3💰`, `jump: 23/+2💰`, `golf: 230/+18💰 Hole 1->2`, `fish: 150/+8💰`, `pizza: 1 served/+4💰`, `archery: 50 Bullseye +1 arrow & 150 Apple/+10💰`), unified `#global-coin-count: 45 === ledgerTotal: 45`, `0` bad coin toasts, and direct visual screenshot inspection of all 6 new games.
+  - Checked live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [PROGRESS.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Rebalance Plants vs. Cubes (`#panel-pvz` in `cube4fun/games.html`) so there are far fewer zombies, calmer spawn pacing, an active on-screen zombie cap, softer/slower zombies, and a more generous Sun economy and stronger plants.
-2. Verify via `verify_static_all.mjs` and a full live Chrome DevTools MCP Wave 1 playtest (`0` errors/warnings/issues), update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Add 6 brand-new, completely different, super-fun hand-controlled games to `cube4fun/games.html` (`22 -> 28 games total`) with cloud-synced best scores in `cube4fun/arcade-accounts.js`, white 4-day `"NEW"` badges, Big Screen `--fs-ar` scaling, Unified All-Games Coin Bank integration (`COIN_LEDGER_GAMES`), and inclusion in `#arcade-game-tabs` and `☰ All (28)` picker dialog:
+   - **🍬 Cube Crush** (`#panel-crush`, `cube_crush_best`) — Match-3 gem swapper with Striped Blast & Rainbow Hyper-Cube combos
+   - **🦘 Cube Jump** (`#panel-jump`, `cube_jump_best`) — Doodle Jump endless sky climber with Springs, Jetpacks & Moving Platforms
+   - **⛳ Cube Golf** (`#panel-golf`, `cube_golf_best`) — 9-hole physics slingshot mini-golf with bumpers, sand, water & stars
+   - **🎣 Cube Fishing** (`#panel-fish`, `cube_fish_best`) — Deep-sea swinging hook catcher with fish, octo-cubes & treasure chests
+   - **🍕 Cube Pizza Rush** (`#panel-pizza`, `cube_pizza_best`) — Fast-paced Cube Diner order builder with live canvas pizza assembly
+   - **🏹 Cube Archery** (`#panel-archery`, `cube_archery_best`) — Bow-and-arrow precision target shooter with gravity arc, wind & golden apples
+2. Verify all 6 new games via `verify_static_all.mjs` and live Chrome DevTools MCP gameplay, coin sync, Big Screen scaling, and visual screenshot inspection (`0` errors/warnings/issues), update `PROGRESS.md`, commit, and push to `origin/main`.
 
-Next step: None (all tasks complete and pushed to `origin/main`).
+Next step: None — complete and pushed to `origin/main`.
 
 Tasks:
-- [x] Sync repo and check live BC rankings (`0` errors, `0` changes; `bc-rankings.html` untouched)
-- [x] Reduce zombie counts, widen spawn intervals, add active on-screen zombie cap, slow/soften zombies, and boost Sun & plant power in `games.html`
-- [x] Verify static checks + live Chrome DevTools MCP full Wave 1 playtest (`peakZombies: 3`, `5/5` lawnmowers intact, `0` errors), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Sync repo and check live BC rankings (`bc-rankings.html` untouched)
+- [x] Add `cube_crush_best`, `cube_jump_best`, `cube_golf_best`, `cube_fish_best`, `cube_pizza_best`, `cube_archery_best` to `arcade-accounts.js`
+- [x] Add tabs, `All (28)` picker entries, Big Screen `--fs-ar` ratios, Coin Ledger entries, and HTML panels for all 6 new games in `games.html`
+- [x] Implement all 6 zero-lag game engines (`Cube Crush`, `Cube Jump`, `Cube Golf`, `Cube Fishing`, `Cube Pizza Rush`, `Cube Archery`) + pause/switch/refresh wiring in `games.html`
+- [x] Verify static checks + live Chrome DevTools MCP gameplay tests & screenshots across all 6 new games (`0` errors/warnings/issues), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Pushed the verified change to `origin/main` to match the standing project workflow across all previous game-balance requests.
+- Kept `bc-rankings.html` untouched because live BC rankings returned `0` changes.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-11-29: BC rankings checked: no changes; added 6 distinct new hand-controlled games to Game Mode (`22 -> 28 games`: Cube Crush Match-3, Cube Jump sky climber, Cube Golf 9-hole mini-golf, Cube Fishing deep-sea hook catcher, Cube Pizza Rush diner order chef, Cube Archery bow target range) in `games.html` with cloud-synced best scores in `arcade-accounts.js`, white 4-day `NEW` badges, `☰ All (28)` picker, Unified Coin Bank ledger, Big Screen `--fs-ar` scaling, compact deck widths for Crush/Jump, and `P`/`Escape` pause hooks; verified by `verify_static_all.mjs` + live Chrome gameplay/coin/screenshot QA across all 6 games (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; made Plants vs. Cubes (`games.html`) much easier with far fewer zombies (Wave 1 `15 -> 7` zombies, `7.5s` setup head-start, `7.0s`/`2.8s` spawn spacing, `min(7, 3 + wave)` on-screen zombie cap, slower/softer zombies, `225` starting Sun + `2` welcome suns, faster Sunflowers & cooldowns, stronger `24–26` dmg peas); verified via live Chrome Wave 1 simulation (`peakZombies: 3`, `5/5` lawnmowers intact, `0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; turned Cube4Fun into an offline-ready iPhone Home Screen App (opaque 180/167/152px Apple Touch Icons & maskable PNGs, upgraded `manifest.webmanifest`, `sw.js` offline Service Worker + `offline.html`, iOS app `<head>` tags across 19 HTML pages with `bc-rankings.html` untouched, native frosted-glass 5-tab iPhone bottom bar & safe-area insets in `theme.js`/`theme.css`, and 3-step `📱 iPhone App` install dialog in `index.html`); verified live in Chrome iPhone `390×844` & standalone mode (`0` errors) and pushed to `origin/main`.
 - 2026-11-29: BC rankings checked: no changes; added Hyper-Cube `0%` phase in Cube Ninja (`rocket-vault.html`: slice `20` more cubes after `1%` -> exact `0%` frozen solid + `+1000 💰` more coins added to account), upgraded Cube Ninja Big Screen to expand `#cosmic-arena-canvas` edge-to-edge across `100dvw × 100dvh` (`2.08×` arena area in Chrome QA, dynamic launch height & clean restore), and added `--fs-ar` ratios for PvZ/new games in `games.html`; verified live in Chrome (`0` errors) and pushed to `origin/main`.
