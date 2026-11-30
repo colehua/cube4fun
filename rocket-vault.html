@@ -356,72 +356,101 @@
             color: #ffffff;
         }
 
-        /* YOUTUBE-STYLE BIG SCREEN MODE FOR CUBE NINJA */
+        /* YOUTUBE-STYLE FULL-SCREEN BIG MODE FOR CUBE NINJA */
         body.ninja-fullscreen-mode {
             overflow: hidden !important;
+            background: #020617 !important;
         }
         body.ninja-fullscreen-mode .vault-nav,
         body.ninja-fullscreen-mode .vault-hero,
+        body.ninja-fullscreen-mode .vault-footer,
         body.ninja-fullscreen-mode .vault-card:not(#cube-ninja-card) {
             display: none !important;
         }
         body.ninja-fullscreen-mode .vault-shell {
             max-width: 100% !important;
+            width: 100dvw !important;
+            height: 100dvh !important;
             padding: 0 !important;
             margin: 0 !important;
         }
         body.ninja-fullscreen-mode .vault-grid {
             display: block !important;
+            width: 100% !important;
+            height: 100% !important;
             margin: 0 !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card {
             position: fixed !important;
             inset: 0 !important;
-            z-index: 9000 !important;
+            z-index: 9500 !important;
             width: 100dvw !important;
             height: 100dvh !important;
+            max-width: 100dvw !important;
+            max-height: 100dvh !important;
             border-radius: 0 !important;
             border: none !important;
-            padding: max(8px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)) !important;
-            gap: 8px !important;
-            background: rgba(2, 6, 23, 0.98) !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) !important;
+            gap: 6px !important;
+            background: #020617 !important;
             display: flex !important;
             flex-direction: column !important;
+            box-sizing: border-box !important;
         }
-        body.ninja-fullscreen-mode #cube-ninja-card .ninja-desc-text {
+        body.ninja-fullscreen-mode #cube-ninja-card .ninja-desc-text,
+        body.ninja-fullscreen-mode #cube-ninja-card .arena-hud h2,
+        body.ninja-fullscreen-mode #btn-warp-toggle,
+        body.ninja-fullscreen-mode #btn-confetti-vault {
             display: none !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card .arena-hud {
+            justify-content: center !important;
             gap: 6px !important;
-        }
-        body.ninja-fullscreen-mode #cube-ninja-card .arena-hud h2 {
-            font-size: 1.05rem !important;
+            flex-shrink: 0 !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card .arena-stats {
-            font-size: 0.85rem !important;
+            font-size: 0.84rem !important;
             gap: 6px !important;
+            justify-content: center !important;
+            align-items: center !important;
+        }
+        body.ninja-fullscreen-mode #cube-ninja-card .hyper-meter-wrap {
+            padding: 5px 10px !important;
+            font-size: 0.82rem !important;
+            flex-shrink: 0 !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card .arena-canvas-wrap {
             flex: 1 1 auto !important;
             min-height: 0 !important;
             width: 100% !important;
-            border-radius: 14px !important;
+            height: 100% !important;
+            border-radius: 12px !important;
+            contain: none !important;
         }
         body.ninja-fullscreen-mode #cosmic-arena-canvas {
-            width: min(100%, calc((100dvh - 140px) * 2.22727)) !important;
-            height: auto !important;
+            width: 100% !important;
+            height: 100% !important;
             max-width: 100% !important;
             max-height: 100% !important;
-            aspect-ratio: 980 / 440 !important;
-            margin: auto !important;
+            aspect-ratio: auto !important;
+            margin: 0 !important;
+            display: block !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card .btn-row {
             justify-content: center !important;
             gap: 8px !important;
+            flex-shrink: 0 !important;
         }
         body.ninja-fullscreen-mode #cube-ninja-card .vault-btn {
-            padding: 7px 13px !important;
-            font-size: 0.88rem !important;
+            padding: 6px 12px !important;
+            font-size: 0.84rem !important;
+        }
+
+        .hyper-meter-wrap.zero-frozen {
+            border-color: #fde047;
+            box-shadow: 0 0 24px rgba(250, 204, 21, 0.55), 0 0 18px rgba(125, 211, 252, 0.55);
         }
 
         .hyper-meter-wrap {
@@ -1302,7 +1331,9 @@
         const CUBE_COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#f8fafc'];
         const HYPER_MAX_SPEED = 15.5;
         const HYPER_MIN_SPEED = 0.12;
-        const HYPER_ONE_PERCENT_REWARD = 500; // When Hyper-Cube speed reaches 1% -> instant +500 coins jackpot!
+        const HYPER_ONE_PERCENT_REWARD = 500;  // Reach 1% speed -> instant +500 coins jackpot!
+        const HYPER_ZERO_EXTRA_SLICES = 20;    // Slice 20 more cubes after 1% -> exact 0% speed!
+        const HYPER_ZERO_PERCENT_REWARD = 1000; // Reach 0% speed -> instant +1000 MORE coins added to account!
         const LAUNCH_GRAVITY = 0.082;
         const MAX_LAUNCHED_ITEMS = 4;
         const MAX_ALLOWED_DROPS = 4; // More than 4 fruits falling on the ground (5th drop) -> Game Over!
@@ -1347,23 +1378,38 @@
             const h = arenaCanvas ? arenaCanvas.height : 440;
             const spd = computeHyperTargetSpeed(0, roundNum);
             const angle = (Math.PI / 6) + Math.random() * (Math.PI / 3) + (Math.random() < 0.5 ? 0 : Math.PI);
+            const dirX = Math.cos(angle);
+            const dirY = Math.sin(angle);
             hyperCube = {
                 x: w * 0.5,
                 y: h * 0.36,
-                vx: Math.cos(angle) * spd,
-                vy: Math.sin(angle) * spd,
+                vx: dirX * spd,
+                vy: dirY * spd,
+                dirX,
+                dirY,
                 r: 28,
                 rot: 0,
                 round: roundNum,
+                onePercentReachedAtSlice: null,
                 freezeRewardClaimed: false,
+                zeroRewardClaimed: false,
                 trail: []
             };
             updateHyperSpeedUI();
         }
 
         function computeHyperSpeedPct(curSpd, baseMax) {
+            if (hyperCube && hyperCube.zeroRewardClaimed) return 0;
+            if (hyperCube && hyperCube.onePercentReachedAtSlice !== null) return 1;
             if (!baseMax || baseMax <= 0) return 100;
             return Math.max(1, Math.min(100, Math.round((curSpd / baseMax) * 100)));
+        }
+
+        function getHyperSlicesToZeroRemaining() {
+            if (!hyperCube || hyperCube.onePercentReachedAtSlice === null) return HYPER_ZERO_EXTRA_SLICES;
+            if (hyperCube.zeroRewardClaimed) return 0;
+            const extra = Math.max(0, ninjaSlicesForHyper - hyperCube.onePercentReachedAtSlice);
+            return Math.max(0, HYPER_ZERO_EXTRA_SLICES - extra);
         }
 
         function triggerHyperUltraSlowJackpot() {
@@ -1385,21 +1431,82 @@
                 color: '#7dd3fc',
                 life: 105
             });
-            showVaultToast(`🧊 1% HYPER-CUBE JACKPOT! +${HYPER_ONE_PERCENT_REWARD} 💰 COINS ADDED!`);
+            showVaultToast(`🧊 1% HYPER-CUBE JACKPOT! +${HYPER_ONE_PERCENT_REWARD} 💰 COINS! Slice 20 more for 0%!`);
             appendTerminalLine(`> 1% HYPER-CUBE BONUS: Hyper-Cube reached 1% (${ninjaSlicesForHyper} slices) -> +${HYPER_ONE_PERCENT_REWARD} 💰 synced!`);
+            updateNinjaHUD();
+        }
+
+        function triggerHyperZeroPercentJackpot() {
+            if (!hyperCube || hyperCube.zeroRewardClaimed) return;
+            hyperCube.zeroRewardClaimed = true;
+            hyperCube.vx = 0;
+            hyperCube.vy = 0;
+            ninjaScore += 1500;
+            addCoins(HYPER_ZERO_PERCENT_REWARD, { source: 'ninja' });
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            playSpaceTone(523, 1046, 0.16, 'sine', 0.22);
+            setTimeout(() => playSpaceTone(659, 1318, 0.16, 'triangle', 0.22), 95);
+            setTimeout(() => playSpaceTone(784, 1568, 0.18, 'sine', 0.24), 190);
+            setTimeout(() => playSpaceTone(1046, 2093, 0.26, 'triangle', 0.24), 290);
+            setTimeout(() => playSpaceTone(1318, 2637, 0.36, 'sine', 0.24), 410);
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 60, '#fde047');
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 50, '#7dd3fc');
+            spawnArenaBurst(hyperCube.x, hyperCube.y, 34, '#ffffff');
+            popups.push({
+                x: Math.max(240, Math.min((arenaCanvas ? arenaCanvas.width : 980) - 240, hyperCube.x)),
+                y: Math.max(58, hyperCube.y - 30),
+                text: `💎 0% ABSOLUTE ZERO!! +${HYPER_ZERO_PERCENT_REWARD} 💰 JACKPOT!!`,
+                color: '#fde047',
+                life: 130
+            });
+            showVaultToast(`💎 0% HYPER-CUBE FROZEN SOLID! +${HYPER_ZERO_PERCENT_REWARD} 💰 COINS ADDED TO YOUR ACCOUNT!`);
+            appendTerminalLine(`> 0% ABSOLUTE ZERO JACKPOT: +20 slices after 1% -> +${HYPER_ZERO_PERCENT_REWARD} 💰 synced to account!`);
             updateNinjaHUD();
         }
 
         function applyHyperCubeSlowdown() {
             if (!hyperCube) return;
             const baseMax = computeHyperBaseMax(hyperCube.round);
-            const targetSpd = computeHyperTargetSpeed(ninjaSlicesForHyper, hyperCube.round);
-            const curSpd = Math.hypot(hyperCube.vx, hyperCube.vy) || 1;
-            hyperCube.vx = (hyperCube.vx / curSpd) * targetSpd;
-            hyperCube.vy = (hyperCube.vy / curSpd) * targetSpd;
-            const pct = computeHyperSpeedPct(targetSpd, baseMax);
-            if (ninjaActive && !hyperCube.freezeRewardClaimed && pct <= 1) {
-                triggerHyperUltraSlowJackpot();
+            const curSpd = Math.hypot(hyperCube.vx, hyperCube.vy);
+            if (curSpd > 0.0001) {
+                hyperCube.dirX = hyperCube.vx / curSpd;
+                hyperCube.dirY = hyperCube.vy / curSpd;
+            }
+
+            if (hyperCube.zeroRewardClaimed) {
+                hyperCube.vx = 0;
+                hyperCube.vy = 0;
+                updateHyperSpeedUI();
+                return;
+            }
+
+            if (hyperCube.onePercentReachedAtSlice === null) {
+                const targetSpd = computeHyperTargetSpeed(ninjaSlicesForHyper, hyperCube.round);
+                hyperCube.vx = hyperCube.dirX * targetSpd;
+                hyperCube.vy = hyperCube.dirY * targetSpd;
+                const rawPct = Math.round((targetSpd / baseMax) * 100);
+                if (rawPct <= 1) {
+                    hyperCube.onePercentReachedAtSlice = ninjaSlicesForHyper;
+                    if (ninjaActive && !hyperCube.freezeRewardClaimed) {
+                        triggerHyperUltraSlowJackpot();
+                    }
+                }
+            } else {
+                // After reaching 1%, slice 20 more cubes to hit exact 0% (+1000 coins!)
+                const extra = Math.max(0, ninjaSlicesForHyper - hyperCube.onePercentReachedAtSlice);
+                if (extra >= HYPER_ZERO_EXTRA_SLICES) {
+                    hyperCube.vx = 0;
+                    hyperCube.vy = 0;
+                    if (ninjaActive && !hyperCube.zeroRewardClaimed) {
+                        triggerHyperZeroPercentJackpot();
+                    }
+                } else {
+                    // Gently crawl slower from 0.20 down to 0.03 while counting down 20 -> 1 slices to 0%!
+                    const fracLeft = 1 - (extra / HYPER_ZERO_EXTRA_SLICES);
+                    const crawlSpd = 0.03 + 0.17 * fracLeft;
+                    hyperCube.vx = hyperCube.dirX * crawlSpd;
+                    hyperCube.vy = hyperCube.dirY * crawlSpd;
+                }
             }
             updateHyperSpeedUI();
         }
@@ -1415,10 +1522,17 @@
             if (pctEl) pctEl.textContent = `${pct}%`;
             if (fillEl) fillEl.style.width = `${pct}%`;
             const wrapEl = document.querySelector('.hyper-meter-wrap');
-            if (wrapEl) wrapEl.classList.toggle('freeze-near', pct <= 1);
+            if (wrapEl) {
+                wrapEl.classList.toggle('freeze-near', pct === 1);
+                wrapEl.classList.toggle('zero-frozen', pct === 0);
+            }
             if (tagEl) {
-                if (pct <= 1) {
-                    tagEl.textContent = `🧊 1% REACHED! +${HYPER_ONE_PERCENT_REWARD} 💰! PRESS IT!`;
+                if (pct === 0) {
+                    tagEl.textContent = `💎 0% FROZEN SOLID! +${HYPER_ZERO_PERCENT_REWARD} 💰 ADDED! PRESS IT!`;
+                    tagEl.style.color = '#fde047';
+                } else if (pct <= 1) {
+                    const left = getHyperSlicesToZeroRemaining();
+                    tagEl.textContent = `🧊 1% (+${HYPER_ONE_PERCENT_REWARD} 💰!) • Slice ${left} more for 0%!`;
                     tagEl.style.color = '#7dd3fc';
                 } else if (pct <= 25) {
                     tagEl.textContent = '🟢 SLOWED! PRESS IT NOW!';
@@ -1467,10 +1581,11 @@
                     x = 130 + Math.random() * Math.max(80, w - 260);
                 }
                 waveXs.push(x);
-                // Gentle floaty arc toward center so cubes hang longer and are easy to slice
+                // Gentle floaty arc toward center scaled cleanly to arena height (normal OR full-screen Big!)
                 const centerBias = (w * 0.5 - x) * (0.0024 + Math.random() * 0.0026);
                 const vx = centerBias + (Math.random() - 0.5) * 1.05;
-                const vy = -(6.8 + Math.random() * 1.4);
+                const peakRise = h * (0.72 + Math.random() * 0.16);
+                const vy = -Math.sqrt(2 * LAUNCH_GRAVITY * peakRise);
                 launchedItems.push({
                     x: x,
                     y: h + 30 + i * 20,
@@ -1486,13 +1601,49 @@
             }
         }
 
+        function resizeNinjaArenaCanvas() {
+            if (!arenaCanvas) return;
+            const prevW = arenaCanvas.width || 980;
+            const prevH = arenaCanvas.height || 440;
+            const isFs = document.body.classList.contains('ninja-fullscreen-mode');
+            let targetW = 980;
+            let targetH = 440;
+            if (isFs) {
+                const wrap = arenaCanvas.parentElement;
+                const rect = wrap ? wrap.getBoundingClientRect() : null;
+                if (rect && rect.width > 120 && rect.height > 120) {
+                    targetW = Math.max(980, Math.round(rect.width));
+                    targetH = Math.max(440, Math.round(rect.height));
+                } else {
+                    targetW = Math.max(980, Math.round(window.innerWidth - 20));
+                    targetH = Math.max(440, Math.round(window.innerHeight - 130));
+                }
+            }
+            if (targetW !== prevW || targetH !== prevH) {
+                const sx = targetW / prevW;
+                const sy = targetH / prevH;
+                arenaCanvas.width = targetW;
+                arenaCanvas.height = targetH;
+                if (hyperCube) {
+                    hyperCube.x = Math.max(hyperCube.r, Math.min(targetW - hyperCube.r, hyperCube.x * sx));
+                    hyperCube.y = Math.max(hyperCube.r, Math.min(targetH - hyperCube.r, hyperCube.y * sy));
+                    hyperCube.trail = [];
+                }
+                for (const item of launchedItems) {
+                    item.x = Math.max(item.r, Math.min(targetW - item.r, item.x * sx));
+                    item.y = Math.min(targetH + 30, item.y * sy);
+                }
+            }
+            if (typeof _arenaCachedRect !== 'undefined') _arenaCachedRect = null;
+        }
+
         function syncNinjaFullscreenBtn() {
             const isFs = document.body.classList.contains('ninja-fullscreen-mode');
             const btn = document.getElementById('btn-ninja-fullscreen');
             if (!btn) return;
             btn.setAttribute('aria-pressed', isFs ? 'true' : 'false');
             btn.setAttribute('aria-label', isFs ? 'Exit full screen' : 'Full screen');
-            btn.title = isFs ? 'Exit Big Screen (Esc)' : 'Big Screen (hide top bar like YouTube)';
+            btn.title = isFs ? 'Exit Big Screen (Esc)' : 'Big Screen — fill the whole screen like the other games!';
             const lbl = btn.querySelector('.fs-btn-text');
             if (lbl) lbl.textContent = isFs ? 'Small' : 'Big';
         }
@@ -1500,6 +1651,7 @@
         async function enterNinjaFullscreen() {
             document.body.classList.add('ninja-fullscreen-mode');
             syncNinjaFullscreenBtn();
+            requestAnimationFrame(() => resizeNinjaArenaCanvas());
             const root = document.documentElement;
             try {
                 if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -1509,16 +1661,19 @@
             } catch (e) {
                 // Full-viewport CSS Big Screen still fills the screen cleanly
             }
+            setTimeout(resizeNinjaArenaCanvas, 80);
             playSpaceTone(420, 740, 0.14, 'sine', 0.12);
         }
 
         async function exitNinjaFullscreen() {
             document.body.classList.remove('ninja-fullscreen-mode');
             syncNinjaFullscreenBtn();
+            requestAnimationFrame(() => resizeNinjaArenaCanvas());
             try {
                 if (document.fullscreenElement && document.exitFullscreen) await document.exitFullscreen();
                 else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
             } catch (e) {}
+            setTimeout(resizeNinjaArenaCanvas, 80);
             playSpaceTone(520, 320, 0.14, 'sine', 0.12);
         }
 
@@ -1536,9 +1691,17 @@
                 document.body.classList.remove('ninja-fullscreen-mode');
                 syncNinjaFullscreenBtn();
             }
+            requestAnimationFrame(() => resizeNinjaArenaCanvas());
         }
         document.addEventListener('fullscreenchange', handleNinjaNativeFsChange);
         document.addEventListener('webkitfullscreenchange', handleNinjaNativeFsChange);
+        window.addEventListener('resize', () => {
+            if (document.body.classList.contains('ninja-fullscreen-mode')) {
+                resizeNinjaArenaCanvas();
+            } else if (typeof _arenaCachedRect !== 'undefined') {
+                _arenaCachedRect = null;
+            }
+        });
 
         function syncPauseButtonUI() {
             const btn = document.getElementById('btn-pause-rush');
@@ -1651,7 +1814,8 @@
                 // Sliced a bomb! Explodes, loses a life, and gently speeds Hyper-Cube up
                 ninjaLives = Math.max(0, ninjaLives - 1);
                 ninjaBombFlash = 18;
-                ninjaSlicesForHyper = Math.max(0, ninjaSlicesForHyper - 2);
+                const minFloor = (hyperCube && hyperCube.onePercentReachedAtSlice !== null) ? hyperCube.onePercentReachedAtSlice : 0;
+                ninjaSlicesForHyper = Math.max(minFloor, ninjaSlicesForHyper - 2);
                 applyHyperCubeSlowdown();
                 playSpaceTone(170, 55, 0.28, 'sawtooth', 0.22);
                 spawnArenaBurst(item.x, item.y, 30, '#ef4444');
@@ -2685,49 +2849,66 @@
 
                     const baseMax = computeHyperBaseMax(hyperCube.round);
                     const spdRatio = Math.max(0, Math.min(1, curSpd / baseMax));
-                    const isAlmostStopped = computeHyperSpeedPct(curSpd, baseMax) <= 1;
+                    const dispPct = computeHyperSpeedPct(curSpd, baseMax);
+                    const isZeroFrozen = dispPct === 0;
+                    const isAlmostStopped = dispPct <= 1;
                     const isCatchable = spdRatio <= 0.25;
 
                     // Neon speed afterimage trail
                     for (let ti = 0; ti < hyperCube.trail.length; ti++) {
                         const tp = hyperCube.trail[ti];
                         const alpha = ((ti + 1) / hyperCube.trail.length) * (0.12 + spdRatio * 0.35);
-                        aCtx.fillStyle = isAlmostStopped
-                            ? `rgba(125, 211, 252, ${alpha})`
-                            : (isCatchable ? `rgba(74, 222, 128, ${alpha})` : `rgba(0, 240, 255, ${alpha})`);
+                        aCtx.fillStyle = isZeroFrozen
+                            ? `rgba(253, 224, 71, ${alpha})`
+                            : (isAlmostStopped
+                                ? `rgba(125, 211, 252, ${alpha})`
+                                : (isCatchable ? `rgba(74, 222, 128, ${alpha})` : `rgba(0, 240, 255, ${alpha})`));
                         aCtx.beginPath();
                         aCtx.arc(tp.x, tp.y, hyperCube.r * 0.65, 0, Math.PI * 2);
                         aCtx.fill();
                     }
 
-                    // Glowing aura ring around Hyper-Cube (icy crystalline halo when almost stopped!)
+                    // Glowing aura ring around Hyper-Cube (diamond-gold frost halo at 0%, icy halo at 1%!)
                     aCtx.save();
                     aCtx.translate(hyperCube.x, hyperCube.y);
-                    aCtx.strokeStyle = isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : (spdRatio <= 0.55 ? '#fde047' : '#ff007f'));
-                    aCtx.lineWidth = isAlmostStopped ? 5 : (isCatchable ? 4 : 3);
+                    aCtx.strokeStyle = isZeroFrozen ? '#fde047' : (isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : (spdRatio <= 0.55 ? '#fde047' : '#ff007f')));
+                    aCtx.lineWidth = isZeroFrozen ? 6 : (isAlmostStopped ? 5 : (isCatchable ? 4 : 3));
                     aCtx.beginPath();
                     aCtx.arc(0, 0, hyperCube.r + 7 + (isPaused ? 0 : Math.sin(rushFrame * 0.22) * 3), 0, Math.PI * 2);
                     aCtx.stroke();
-                    if (isAlmostStopped) {
+                    if (isZeroFrozen) {
+                        aCtx.strokeStyle = '#7dd3fc';
+                        aCtx.lineWidth = 3;
+                        aCtx.beginPath();
+                        aCtx.arc(0, 0, hyperCube.r + 15 + (isPaused ? 0 : Math.cos(rushFrame * 0.16) * 2.5), 0, Math.PI * 2);
+                        aCtx.stroke();
+                        aCtx.fillStyle = 'rgba(253, 224, 71, 0.22)';
+                        aCtx.fill();
+                    } else if (isAlmostStopped) {
                         aCtx.fillStyle = 'rgba(125, 211, 252, 0.2)';
                         aCtx.fill();
                     }
 
                     aCtx.rotate(hyperCube.rot);
-                    const hyperFill = isAlmostStopped
-                        ? '#7dd3fc'
-                        : (isCatchable ? '#4ade80' : `hsl(${(rushFrame * 8) % 360}, 100%, 60%)`);
+                    const hyperFill = isZeroFrozen
+                        ? '#fde047'
+                        : (isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : `hsl(${(rushFrame * 8) % 360}, 100%, 60%)`));
                     drawMiniRubikCube(aCtx, hyperCube.r * 1.75, hyperFill, '#ffffff');
                     aCtx.restore();
 
                     // Floating tag above Hyper-Cube
                     aCtx.font = 'bold 12px "DynaPuff", cursive';
                     aCtx.textAlign = 'center';
-                    aCtx.fillStyle = isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : '#fde047');
+                    aCtx.fillStyle = isZeroFrozen ? '#fde047' : (isAlmostStopped ? '#7dd3fc' : (isCatchable ? '#4ade80' : '#fde047'));
+                    const leftToZero = getHyperSlicesToZeroRemaining();
                     aCtx.fillText(
-                        isAlmostStopped ? '🧊 ALMOST STILL! (+200 💰) PRESS!' : (isCatchable ? '👆 PRESS ME!' : '⚡ HYPER-CUBE'),
+                        isZeroFrozen
+                            ? `💎 0% FROZEN! (+${HYPER_ZERO_PERCENT_REWARD} 💰) PRESS!`
+                            : (isAlmostStopped
+                                ? `🧊 1% (+${HYPER_ONE_PERCENT_REWARD} 💰!) • ${leftToZero} MORE -> 0%!`
+                                : (isCatchable ? '👆 PRESS ME!' : '⚡ HYPER-CUBE')),
                         hyperCube.x,
-                        Math.max(20, hyperCube.y - hyperCube.r - 12)
+                        Math.max(22, hyperCube.y - hyperCube.r - (isZeroFrozen ? 22 : 14))
                     );
                 }
 
