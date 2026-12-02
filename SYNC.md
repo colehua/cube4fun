@@ -15,7 +15,8 @@ This document defines how to work on **Cube4Fun** across different environments 
 
 ## 2. Zero-Friction Prompting (Default)
 
-`CLAUDE.md`, `AGENT.md`, and `GEMINI.md` are stored directly in the repository root. Any AI assistant reads these files automatically upon startup.
+`CLAUDE.md`, `AGENTS.md`, `AGENT.md`, and `GEMINI.md` are stored directly in the repository root. Any AI assistant (Google Cloud Console Gemini, Antigravity, Claude Code, or local OpenCode) reads these files automatically upon startup and shares `PROGRESS.md` via `origin/main`.
+On Windows PC, local OpenCode models also load global environment and small-step rules from `C:\Users\S\.config\opencode\AGENTS.md`.
 
 You only need to state what you want done:
 
