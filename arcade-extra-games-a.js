@@ -2616,44 +2616,44 @@
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), wave = 1, gold = 140, lives = 15;
         let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0, tdClock = 0;
-        let selectedType = 0;
+        let selectedType = 0, shovelMode = false;
         let placed = [], creeps = [], shots = [], arcs = [], popups = [], bursts = [];
         let toSpawn = 0, totalWaveSpawns = 0, spawnCd = 0, waveDelay = 2.0;
 
         function getWaveHpMult(w) {
-            return Math.pow(1.22, Math.max(0, w - 1));
+            return Math.pow(1.28, Math.max(0, w - 1));
         }
 
-        function getBossSpec(w, forceVanguard = false) {
-            const mult = Math.pow(1.18, Math.max(0, w - 2));
-            const spdBonus = Math.min(26, Math.max(0, w - 2) * 1.8);
-            if (!forceVanguard && w % 5 === 0) {
+        function getBossSpec(w, forceKind = '') {
+            const mult = Math.pow(1.25, Math.max(0, w - 2));
+            const spdBonus = Math.min(34, Math.max(0, w - 2) * 2.2);
+            if (!forceKind && w % 5 === 0) {
                 return {
                     tier: 3, name: '👑 OMEGA 9×9 TITAN', size: 54,
-                    hp: Math.round((1150 + w * 260) * mult), spd: 26 + spdBonus * 0.75, baseDmg: 8,
-                    reward: 250 + w * 12, scorePts: 800 + w * 40, coins: 25,
-                    slowResist: 0.65, regenPct: w >= 10 ? 0.015 : 0,
+                    hp: Math.round((1150 + w * 280) * mult), spd: 27 + spdBonus * 0.8, baseDmg: 8 + Math.floor(w / 10),
+                    reward: 260 + w * 16, scorePts: 800 + w * 50, coins: 25,
+                    slowResist: 0.65, regenPct: w >= 10 ? 0.02 : 0,
                     summonThresholds: [0.66, 0.33], summonCount: 3 + (w >= 10 ? 1 : 0),
                     aura: 'rgba(250, 204, 21, 0.34)', border: '#fde047',
                     stickers: ['#facc15', '#ef4444', '#f97316', '#fef08a']
                 };
             }
-            if (!forceVanguard && (w % 3 === 0 || (w >= 7 && w % 2 === 1))) {
+            if (forceKind === 'overlord' || (!forceKind && (w % 3 === 0 || (w >= 7 && w % 2 === 1)))) {
                 return {
                     tier: 2, name: '⚡ CYBER 7×7 OVERLORD', size: 48,
-                    hp: Math.round((620 + w * 185) * mult), spd: 31 + spdBonus * 0.85, baseDmg: 6,
-                    reward: 150 + w * 10, scorePts: 450 + w * 25, coins: 15,
-                    slowResist: 0.50, regenPct: w >= 9 ? 0.01 : 0,
+                    hp: Math.round((620 + w * 195) * mult), spd: 32 + spdBonus * 0.9, baseDmg: 6 + Math.floor(w / 10),
+                    reward: 155 + w * 12, scorePts: 450 + w * 30, coins: 15,
+                    slowResist: 0.50, regenPct: w >= 9 ? 0.015 : 0,
                     summonThresholds: [0.50], summonCount: 2 + (w >= 9 ? 1 : 0),
                     aura: 'rgba(168, 85, 247, 0.32)', border: '#c084fc',
                     stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
                 };
             }
-            if (forceVanguard || w >= 7 || (w >= 2 && w % 2 === 0)) {
+            if (forceKind === 'vanguard' || w >= 7 || (w >= 2 && w % 2 === 0)) {
                 return {
-                    tier: 1, name: forceVanguard ? '👹 VANGUARD 5×5 BOSS' : '👹 IRON 5×5 BOSS', size: 42,
-                    hp: Math.round((340 + w * 125) * mult), spd: 36 + spdBonus, baseDmg: 4,
-                    reward: 90 + w * 8, scorePts: 250 + w * 20, coins: 10,
+                    tier: 1, name: forceKind === 'vanguard' ? '👹 VANGUARD 5×5 BOSS' : '👹 IRON 5×5 BOSS', size: 42,
+                    hp: Math.round((340 + w * 135) * mult), spd: 37 + spdBonus, baseDmg: 4 + Math.floor(w / 10),
+                    reward: 95 + w * 10, scorePts: 250 + w * 24, coins: 10,
                     slowResist: 0.25, regenPct: 0,
                     summonThresholds: [], summonCount: 0,
                     aura: 'rgba(239, 68, 68, 0.30)', border: '#f87171',
@@ -2661,6 +2661,21 @@
                 };
             }
             return null;
+        }
+
+        function syncShovelBtn() {
+            const btn = document.getElementById('btn-td-shovel');
+            if (!btn) return;
+            btn.setAttribute('aria-pressed', shovelMode ? 'true' : 'false');
+            btn.textContent = shovelMode ? '🪓 Shovel ON' : '🪓 Shovel';
+            btn.style.borderColor = shovelMode ? '#ef4444' : '';
+            btn.style.background = shovelMode ? 'rgba(220, 38, 38, 0.85)' : '';
+        }
+
+        function toggleTdShovel(forceVal = null) {
+            shovelMode = forceVal !== null ? Boolean(forceVal) : !shovelMode;
+            syncShovelBtn();
+            if (active && !paused) safeSfx('slice');
         }
 
         function getUpgradeCost(lv) {
@@ -2692,13 +2707,16 @@
         }
 
         function queueWave(w) {
-            totalWaveSpawns = Math.min(72, 6 + w * 3 + Math.floor(w * w * 0.25));
+            totalWaveSpawns = Math.min(82, 6 + w * 3 + Math.floor(w * w * 0.35));
             toSpawn = totalWaveSpawns;
-            spawnCd = 0.45;
-            if (w === 3) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 3: 🛡️ ARMORED BRUTES UNLOCKED!', color: '#60a5fa', life: 74 });
-            else if (w === 6) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 6: ⚡ HYPER RUSHERS UNLOCKED!', color: '#f472b6', life: 74 });
-            else if (w === 8) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 8: 🔥 REGEN MAGMA CUBES!', color: '#fb923c', life: 74 });
-            else if (w === 10) popups.push({ x: W / 2, y: 145, text: '💀 WAVE 10+: DOUBLE-BOSS NIGHTMARE!', color: '#ef4444', life: 80 });
+            spawnCd = 0.42;
+            const multTxt = getWaveHpMult(w).toFixed(1);
+            if (w === 3) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 3 (x${multTxt}): 🛡️ ARMORED BRUTES!`, color: '#60a5fa', life: 74 });
+            else if (w === 6) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 6 (x${multTxt}): ⚡ HYPER RUSHERS!`, color: '#f472b6', life: 74 });
+            else if (w === 8) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 8 (x${multTxt}): 🔥 REGEN MAGMA CUBES!`, color: '#fb923c', life: 74 });
+            else if (w === 10) popups.push({ x: W / 2, y: 145, text: `💀 WAVE 10 (x${multTxt}): DOUBLE-BOSS NIGHTMARE!`, color: '#ef4444', life: 80 });
+            else if (w >= 12) popups.push({ x: W / 2, y: 145, text: `💀 WAVE ${w} (x${multTxt}): TRIPLE-BOSS APOCALYPSE!`, color: '#ef4444', life: 80 });
+            else if (w >= 2) popups.push({ x: W / 2, y: 145, text: `🔥 WAVE ${w} — HARDER! (DIFFICULTY x${multTxt})`, color: '#fde047', life: 64 });
         }
 
         function startTdGame() {
@@ -2706,7 +2724,8 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('td');
             active = true; paused = false;
-            score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0;
+            score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0; shovelMode = false;
+            syncShovelBtn();
             goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0; tdClock = 0;
             placed = []; creeps = []; shots = []; arcs = []; popups = []; bursts = [];
             waveDelay = 0;
@@ -2744,9 +2763,13 @@
                 spawnCd -= dt;
                 if (spawnCd <= 0) {
                     toSpawn--;
-                    spawnCd = Math.max(0.18, 0.90 - wave * 0.055);
-                    const isMidVanguard = wave >= 10 && toSpawn === Math.floor(totalWaveSpawns / 2);
-                    const bossSpec = (toSpawn === 0) ? getBossSpec(wave, false) : (isMidVanguard ? getBossSpec(wave, true) : null);
+                    spawnCd = Math.max(0.14, 0.88 - wave * 0.06);
+                    const isTripleFirst = wave >= 12 && toSpawn === Math.floor((totalWaveSpawns * 2) / 3);
+                    const isTripleMid = wave >= 12 && toSpawn === Math.floor(totalWaveSpawns / 3);
+                    const isDoubleMid = wave >= 10 && wave < 12 && toSpawn === Math.floor(totalWaveSpawns / 2);
+                    const bossSpec = (toSpawn === 0) ? getBossSpec(wave, '')
+                        : (isTripleMid ? getBossSpec(wave, 'overlord')
+                        : ((isTripleFirst || isDoubleMid) ? getBossSpec(wave, 'vanguard') : null));
                     if (bossSpec) {
                         creeps.push({
                             x: PATH[0].x, y: PATH[0].y, wp: 1,
@@ -2772,7 +2795,7 @@
                         popups.push({ x: W / 2, y: 120, text: `⚠️ ${bossSpec.name} INCOMING!`, color: bossSpec.border, life: 72 });
                     } else {
                         const hpMult = getWaveHpMult(wave);
-                        const baseSpd = 64 + Math.min(68, (wave - 1) * 3.8);
+                        const baseSpd = 64 + Math.min(82, (wave - 1) * 4.5);
                         const isRegen = wave >= 8 && toSpawn % 6 === 1;
                         const isHyper = !isRegen && wave >= 6 && toSpawn % 5 === 2;
                         const isArmored = !isRegen && !isHyper && wave >= 3 && toSpawn % 4 === 1;
@@ -3009,22 +3032,38 @@
                     const cfg = TOWERS[tw.typeIdx];
                     const nextCost = getUpgradeCost(tw.lv);
                     const canUp = gold >= nextCost;
-                    if (tw.lv >= 4) {
+                    const refundVal = Math.round((tw.invested || cfg.cost) * 0.70);
+                    if (shovelMode) {
+                        ctx.save();
+                        ctx.setLineDash([5, 4]);
+                        ctx.strokeStyle = '#ef4444';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(tw.x, tw.y, 26, 0, Math.PI * 2); ctx.stroke();
+                        ctx.restore();
+                    } else if (tw.lv >= 4) {
                         ctx.save();
                         ctx.fillStyle = tw.lv >= 10 ? 'rgba(0, 240, 255, 0.24)' : (tw.lv >= 6 ? 'rgba(251, 146, 60, 0.22)' : 'rgba(250, 204, 21, 0.18)');
                         ctx.beginPath(); ctx.arc(tw.x, tw.y, 26 + Math.min(5, tw.lv * 0.4), 0, Math.PI * 2); ctx.fill();
                         ctx.restore();
                     }
-                    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : cfg.col); ctx.lineWidth = tw.lv >= 4 ? 3.5 : 3;
+                    ctx.fillStyle = shovelMode ? '#450a0a' : '#1e293b';
+                    ctx.strokeStyle = shovelMode ? '#ef4444' : (tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : cfg.col));
+                    ctx.lineWidth = tw.lv >= 4 || shovelMode ? 3.5 : 3;
                     ctx.beginPath(); ctx.arc(tw.x, tw.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(cfg.icon, tw.x, tw.y + 7);
                     ctx.fillStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : '#fde047');
                     ctx.font = '900 10px Outfit, sans-serif';
                     ctx.fillText(`Lv${tw.lv}`, tw.x, tw.y - 24);
-                    ctx.fillStyle = canUp ? '#4ade80' : '#64748b';
-                    ctx.font = '800 9px Outfit, sans-serif';
-                    ctx.fillText(`⬆$${nextCost}`, tw.x, tw.y + 31);
+                    if (shovelMode) {
+                        ctx.fillStyle = '#fca5a5';
+                        ctx.font = '900 9px Outfit, sans-serif';
+                        ctx.fillText(`🪓+$${refundVal}`, tw.x, tw.y + 31);
+                    } else {
+                        ctx.fillStyle = canUp ? '#4ade80' : '#64748b';
+                        ctx.font = '800 9px Outfit, sans-serif';
+                        ctx.fillText(`⬆$${nextCost}`, tw.x, tw.y + 31);
+                    }
                 }
             }
 
@@ -3164,6 +3203,22 @@
                     ctx.fillStyle = activeBoss.bossTier >= 3 ? '#facc15' : (activeBoss.bossTier === 2 ? '#a855f7' : '#ef4444');
                     ctx.beginPath(); ctx.roundRect(bx + 12, by + 24, Math.max(0, (bw - 24) * pct), 11, 6); ctx.fill();
                     ctx.restore();
+                } else if (shovelMode) {
+                    // Clear Shovel Mode banner when active!
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+                    ctx.strokeStyle = '#ef4444';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(178, 12, 348, 38, 12);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '900 12px DynaPuff, Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('🪓 SHOVEL ON — Tap a Tower to dig up (+70% cash)!', 352, 31);
+                    ctx.restore();
                 }
 
                 // Top-Right Corner Compact Wave & Base Hearts Pill (with escalating danger badge!)
@@ -3184,23 +3239,31 @@
                 ctx.restore();
             }
 
-            // Bottom Tower Shop Bar (y = 412..456)
+            // Bottom Tower Shop Bar + Shovel Button (y = 412..460)
             ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
             ctx.fillRect(0, 412, W, 48);
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(0, 412); ctx.lineTo(W, 412); ctx.stroke();
             for (let i = 0; i < TOWERS.length; i++) {
                 const t = TOWERS[i];
-                const bx = 18 + i * 172;
-                const sel = selectedType === i;
+                const bx = 12 + i * 144;
+                const sel = !shovelMode && selectedType === i;
                 ctx.fillStyle = sel ? 'rgba(56, 189, 248, 0.28)' : 'rgba(30, 41, 59, 0.9)';
                 ctx.strokeStyle = sel ? '#fde047' : (gold >= t.cost ? t.col : '#475569');
                 ctx.lineWidth = sel ? 3 : 1.5;
-                ctx.beginPath(); ctx.roundRect(bx, 418, 160, 36, 10); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(bx, 418, 136, 36, 10); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = gold >= t.cost ? '#ffffff' : '#64748b';
-                ctx.font = '800 13px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`${t.icon} ${t.name} $${t.cost}`, bx + 80, 441);
+                ctx.font = '800 12px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${t.icon} ${t.name} $${t.cost}`, bx + 68, 441);
             }
+            // 5th Slot: 🪓 Shovel Button (dig up a tower to swap it for a better one!)
+            ctx.fillStyle = shovelMode ? 'rgba(220, 38, 38, 0.85)' : 'rgba(51, 65, 85, 0.92)';
+            ctx.strokeStyle = shovelMode ? '#fde047' : '#ef4444';
+            ctx.lineWidth = shovelMode ? 3 : 2;
+            ctx.beginPath(); ctx.roundRect(588, 418, 120, 36, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 12px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(shovelMode ? '🪓 SHOVEL ON' : '🪓 Shovel', 648, 441);
 
             ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
@@ -3222,10 +3285,14 @@
         }
 
         function renderIdle() {
-            placed = [{ padIdx: 1, x: PADS[1].x, y: PADS[1].y, typeIdx: 0, lv: 1, cd: 0 }, { padIdx: 5, x: PADS[5].x, y: PADS[5].y, typeIdx: 3, lv: 1, cd: 0 }];
-            creeps = []; shots = []; arcs = [];
+            placed = [
+                { padIdx: 1, x: PADS[1].x, y: PADS[1].y, typeIdx: 0, lv: 1, cd: 0, invested: TOWERS[0].cost },
+                { padIdx: 5, x: PADS[5].x, y: PADS[5].y, typeIdx: 3, lv: 1, cd: 0, invested: TOWERS[3].cost }
+            ];
+            creeps = []; shots = []; arcs = []; shovelMode = false;
+            syncShovelBtn();
             updateHud();
-            draw('🏰 CUBE TOWER DEFENSE!', 'Pick a Tower below & tap + Pads to build or tap a Tower to UPGRADE!', '#fde047');
+            draw('🏰 CUBE TOWER DEFENSE!', 'Build & upgrade infinitely • Use 🪓 Shovel to swap towers for stronger ones!', '#fde047');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -3234,9 +3301,15 @@
             if (paused) { togglePauseTd(); return; }
             const pt = getCanvasPoint(canvas, e);
             if (pt.y >= 412) {
-                const idx = Math.floor((pt.x - 18) / 172);
+                if (pt.x >= 584) {
+                    toggleTdShovel();
+                    return;
+                }
+                const idx = Math.floor((pt.x - 12) / 144);
                 if (idx >= 0 && idx < TOWERS.length) {
                     selectedType = idx;
+                    shovelMode = false;
+                    syncShovelBtn();
                     safeSfx('score');
                 }
                 return;
@@ -3244,12 +3317,33 @@
             for (let i = 0; i < PADS.length; i++) {
                 const pad = PADS[i];
                 if (Math.hypot(pt.x - pad.x, pt.y - pad.y) <= 26) {
-                    const existing = placed.find(t => t.padIdx === i);
+                    const existingIdx = placed.findIndex(t => t.padIdx === i);
+                    const existing = existingIdx >= 0 ? placed[existingIdx] : null;
+                    if (shovelMode) {
+                        if (existing) {
+                            const cfg = TOWERS[existing.typeIdx];
+                            const refund = Math.round((existing.invested || cfg.cost) * 0.70);
+                            placed.splice(existingIdx, 1);
+                            changeGold(refund);
+                            shovelMode = false;
+                            syncShovelBtn();
+                            safeSfx('slice');
+                            safeSfx('coin');
+                            spawnTdBurst(pad.x, pad.y, '#ef4444', 14);
+                            popups.push({ x: pad.x, y: pad.y - 20, text: `🪓 SHOVELED! +$${refund}`, color: '#fde047', life: 48 });
+                            updateHud();
+                        } else {
+                            shovelMode = false;
+                            syncShovelBtn();
+                            safeSfx('bonk');
+                        }
+                        return;
+                    }
                     if (!existing) {
                         const cfg = TOWERS[selectedType];
                         if (gold >= cfg.cost) {
                             changeGold(-cfg.cost);
-                            placed.push({ padIdx: i, x: pad.x, y: pad.y, typeIdx: selectedType, lv: 1, cd: 0 });
+                            placed.push({ padIdx: i, x: pad.x, y: pad.y, typeIdx: selectedType, lv: 1, cd: 0, invested: cfg.cost });
                             safeSfx('upgrade');
                             popups.push({ x: pad.x, y: pad.y - 20, text: `${cfg.icon} BUILT!`, color: cfg.col, life: 36 });
                             updateHud();
@@ -3262,6 +3356,7 @@
                         if (gold >= upCost) {
                             changeGold(-upCost);
                             existing.lv++;
+                            existing.invested = (existing.invested || TOWERS[existing.typeIdx].cost) + upCost;
                             safeSfx('levelup');
                             spawnTdBurst(pad.x, pad.y, existing.lv >= 10 ? '#00f0ff' : '#fde047', 10);
                             popups.push({ x: pad.x, y: pad.y - 20, text: `⬆️ LV ${existing.lv}!`, color: existing.lv >= 10 ? '#00f0ff' : '#fde047', life: 42 });
@@ -3275,9 +3370,17 @@
                 }
             }
         });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('td') || isTypingTarget(e)) return;
+            if ((e.key === 's' || e.key === 'S') && active && !paused) {
+                e.preventDefault();
+                toggleTdShovel();
+            }
+        });
 
         global.startTdGame = startTdGame;
         global.togglePauseTd = togglePauseTd;
+        global.toggleTdShovel = toggleTdShovel;
         registerGame('td', {
             start: startTdGame,
             togglePause: togglePauseTd,
