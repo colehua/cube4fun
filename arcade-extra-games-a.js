@@ -2651,6 +2651,10 @@
             return null;
         }
 
+        function getUpgradeCost(lv) {
+            return Math.max(50, Math.round((55 * Math.pow(1.32, Math.max(0, lv - 1))) / 5) * 5);
+        }
+
         function spawnTdBurst(x, y, col, n = 16) {
             for (let i = 0; i < n; i++) {
                 const a = Math.random() * Math.PI * 2;
@@ -2825,13 +2829,13 @@
                 }
             }
 
-            // Towers fire
+            // Towers fire (INFINITE upgrade scaling!)
             for (const tw of placed) {
                 tw.cd -= dt;
                 if (tw.cd > 0) continue;
                 const cfg = TOWERS[tw.typeIdx];
-                const rng = cfg.range + (tw.lv - 1) * 18;
-                const dmg = Math.round(cfg.dmg * (1 + (tw.lv - 1) * 0.55));
+                const rng = Math.min(340, cfg.range + (tw.lv - 1) * 14);
+                const dmg = Math.round(cfg.dmg * (1 + (tw.lv - 1) * 0.60));
                 let target = null, bestProg = -1;
                 for (const c of creeps) {
                     if (Math.hypot(c.x - tw.x, c.y - tw.y) <= rng && c.wp > bestProg) {
@@ -2839,13 +2843,14 @@
                     }
                 }
                 if (!target) continue;
-                tw.cd = Math.max(0.18, cfg.rate * Math.pow(0.88, tw.lv - 1));
+                tw.cd = Math.max(0.08, cfg.rate * Math.pow(0.90, tw.lv - 1));
                 if (cfg.chain) {
-                    // Instant chain lightning!
+                    // Instant chain lightning (gains extra chain targets every 2 levels!)
+                    const maxChain = cfg.chain + Math.floor((tw.lv - 1) / 2);
                     let hits = [target];
                     for (const c of creeps) {
-                        if (hits.length >= cfg.chain) break;
-                        if (c !== target && Math.hypot(c.x - target.x, c.y - target.y) < 110) hits.push(c);
+                        if (hits.length >= maxChain) break;
+                        if (c !== target && Math.hypot(c.x - target.x, c.y - target.y) < 125) hits.push(c);
                     }
                     let px = tw.x, py = tw.y;
                     for (const h of hits) {
@@ -2855,7 +2860,9 @@
                     }
                     safeSfx('laser');
                 } else {
-                    shots.push({ x: tw.x, y: tw.y, target, dmg, cfg, col: cfg.col });
+                    const splashR = cfg.splash ? Math.min(130, cfg.splash + (tw.lv - 1) * 6) : 0;
+                    const slowDur = cfg.slow ? Math.min(4.0, cfg.slow + (tw.lv - 1) * 0.25) : 0;
+                    shots.push({ x: tw.x, y: tw.y, target, dmg, splash: splashR, slow: slowDur, col: cfg.col });
                     safeSfx('score');
                 }
             }
@@ -2867,14 +2874,14 @@
                 const dx = s.target.x - s.x, dy = s.target.y - s.y;
                 const d = Math.hypot(dx, dy);
                 if (d < 14) {
-                    if (s.cfg.splash) {
+                    if (s.splash) {
                         for (const c of creeps) {
-                            if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.cfg.splash) c.hp -= s.dmg;
+                            if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) c.hp -= s.dmg;
                         }
                         safeSfx('explosion');
                     } else {
                         s.target.hp -= s.dmg;
-                        if (s.cfg.slow) s.target.slowT = s.cfg.slow;
+                        if (s.slow) s.target.slowT = Math.max(s.target.slowT, s.slow);
                     }
                     shots.splice(i, 1);
                 } else {
@@ -2948,12 +2955,24 @@
                     ctx.fillText('+', pad.x, pad.y + 6);
                 } else {
                     const cfg = TOWERS[tw.typeIdx];
-                    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = cfg.col; ctx.lineWidth = 3;
+                    const nextCost = getUpgradeCost(tw.lv);
+                    const canUp = gold >= nextCost;
+                    if (tw.lv >= 4) {
+                        ctx.save();
+                        ctx.fillStyle = tw.lv >= 10 ? 'rgba(0, 240, 255, 0.24)' : (tw.lv >= 6 ? 'rgba(251, 146, 60, 0.22)' : 'rgba(250, 204, 21, 0.18)');
+                        ctx.beginPath(); ctx.arc(tw.x, tw.y, 26 + Math.min(5, tw.lv * 0.4), 0, Math.PI * 2); ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : cfg.col); ctx.lineWidth = tw.lv >= 4 ? 3.5 : 3;
                     ctx.beginPath(); ctx.arc(tw.x, tw.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     ctx.font = '20px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(cfg.icon, tw.x, tw.y + 7);
-                    ctx.fillStyle = '#fde047'; ctx.font = '900 10px Outfit, sans-serif';
-                    ctx.fillText(`Lv${tw.lv}`, tw.x, tw.y - 23);
+                    ctx.fillStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : '#fde047');
+                    ctx.font = '900 10px Outfit, sans-serif';
+                    ctx.fillText(`Lv${tw.lv}`, tw.x, tw.y - 24);
+                    ctx.fillStyle = canUp ? '#4ade80' : '#64748b';
+                    ctx.font = '800 9px Outfit, sans-serif';
+                    ctx.fillText(`⬆$${nextCost}`, tw.x, tw.y + 31);
                 }
             }
 
@@ -3185,17 +3204,18 @@
                             safeSfx('bonk');
                             popups.push({ x: pad.x, y: pad.y - 20, text: `Need $${cfg.cost}!`, color: '#f87171', life: 32 });
                         }
-                    } else if (existing.lv < 3) {
-                        const upCost = 60 * existing.lv;
+                    } else {
+                        const upCost = getUpgradeCost(existing.lv);
                         if (gold >= upCost) {
                             changeGold(-upCost);
                             existing.lv++;
                             safeSfx('levelup');
-                            popups.push({ x: pad.x, y: pad.y - 20, text: `⬆️ LV ${existing.lv}!`, color: '#fde047', life: 40 });
+                            spawnTdBurst(pad.x, pad.y, existing.lv >= 10 ? '#00f0ff' : '#fde047', 10);
+                            popups.push({ x: pad.x, y: pad.y - 20, text: `⬆️ LV ${existing.lv}!`, color: existing.lv >= 10 ? '#00f0ff' : '#fde047', life: 42 });
                             updateHud();
                         } else {
                             safeSfx('bonk');
-                            popups.push({ x: pad.x, y: pad.y - 20, text: `Upgrade $${upCost}`, color: '#f87171', life: 32 });
+                            popups.push({ x: pad.x, y: pad.y - 20, text: `Need $${upCost}`, color: '#f87171', life: 32 });
                         }
                     }
                     return;
