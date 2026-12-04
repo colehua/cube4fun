@@ -1,35 +1,33 @@
 # Summary
 - What changed:
-  - **Added Minecraft/Roblox-style Virtual Drag Joystick to Stay in the Circle** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)): Replaced tap-to-follow steering with a translucent bottom-left Virtual Thumbstick (`JOY_HOME: 86, H-80`, 4-way directional arrows, draggable glowing thumb knob, dynamic floating anchor when touched in open space, automatic pointer capture, keyboard deflection animation, and full multi-touch support so players can drag the joystick while tapping `🦘 JUMP` simultaneously).
-  - **Made Stay in the Circle slightly easier** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Slightly eased tuning without losing excitement — out-of-circle grace timer `1.5s -> 1.95s` (recovery `1.8 -> 2.1`), starting radius `168 -> 178`, shrink floor `66 -> 78`, gentler move lerp `0.022 -> 0.018`, slightly calmer Sweeper spin (`1.55 -> 1.30`) & Meteor/Laser/Sweeper knockbacks (`10.5/9.5 -> 8.2/7.6`), longer Teleport (`3.4s -> 4.0s`) & Meteor/Laser warnings (`1.05s/0.95s -> 1.25s/1.15s`), slightly floatier jump (`vz 9.4 -> 10.0`), and slightly snappier player speed (`5.1 -> 5.4`).
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=2` and `sw.js` `CACHE_NAME` to `cube4fun-app-v5`.
+  - **Added corner Money Tracker widget to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Added a glowing top-left `MONEY` (`$140`) coin badge directly on the TD canvas (always visible even in Big Screen mode) with live pop animation and floating `+$` / `-$` change deltas via `changeGold()`, plus a compact top-right `🌊 W1 • ❤️ 15` Wave & Base Hearts pill.
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=3` and `sw.js` `CACHE_NAME` to `cube4fun-app-v6`.
 - How verified:
-  - Ran `node --check` on `arcade-extra-games-a.js`, `arcade-extra-games-b.js`, and `sw.js`.
-  - Ran live headless Canvas2D runtime tests verifying all 7 Pack-A games start/pause/resume/stop with `0` errors, the visible `"DRAG TO MOVE"` Virtual Joystick renders and steers cleanly in 360°, multi-touch joystick drag (`pointerId 1`) + simultaneous `JUMP` (`pointerId 2`) works, and dragging out of the circle triggers `"YOU LEFT THE CIRCLE!"` after the `1.95s` grace timer.
+  - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
+  - Ran live Canvas2D simulation of Cube Tower Defense (`0` failures): confirmed top-left `MONEY` `$140` renders on start, buying a `$50` Blaster tower updates it live to `$90` with `-$50` delta, defeating creeps updates it live (`$146`), and top-right `W1 • 15` renders cleanly.
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
 - What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add a Minecraft/Roblox-style draggable Virtual Joystick to Stay in the Circle with multi-touch JUMP support.
-2. Make Stay in the Circle easier by only a bit, verify end-to-end, and push cleanly to `origin/main`.
+1. Add an always-visible corner Money tracker on the Cube Tower Defense canvas, verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Add Minecraft/Roblox-style Virtual Drag Joystick with multi-touch JUMP support to Stay in the Circle
-- [x] Gently ease Stay in the Circle difficulty (grace timer, circle size, hazard warnings & knockback)
-- [x] Bump cache versions (`?v=2`, `sw.js` `cube4fun-app-v5`), verify via live simulation (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Add glowing top-left `MONEY` corner tracker (with live `+$`/`-$` deltas) and top-right Wave/Hearts pill to Cube Tower Defense
+- [x] Bump cache versions (`?v=3`, `sw.js` `cube4fun-app-v6`), verify live (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Anchored the Virtual Joystick in the bottom-left corner when idle so it is always visible, and allowed dynamic anchoring wherever the player drags outside the bottom-right `JUMP` button (matching Minecraft Bedrock / Roblox mobile thumbsticks).
+- Placed the Money tracker in the open top-left corner (`y = 10..52`) above the `y = 90` TD road so it never overlaps the path, creeps, or build pads.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-03: BC rankings checked: no changes; added glowing top-left `MONEY` corner widget (with pulse & `+$`/`-$` delta) and top-right Wave/Lives pill to Cube Tower Defense in `arcade-extra-games-a.js`, bumped `games.html` (`?v=3`) and `sw.js` (`cube4fun-app-v6`), verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added Minecraft/Roblox-style Virtual Drag Joystick (multi-touch with `JUMP`, dynamic thumb anchor, 4-way arrows) and slightly eased Stay in the Circle tuning (`1.95s` grace, `r=178`, gentler Sweeper/Meteor/Wind/Laser/Teleport) in `arcade-extra-games-a.js` & `games.html`, bumped `sw.js` to `cube4fun-app-v5`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; restricted 5x5x5 anti-camping monster strictly to Cube Hopper (removed from Runner/Catcher/Dodge), upgraded Cube Jump with auto-enabled Doodle Jump phone tilt (`deviceorientation` + `devicemotion` + iOS auto-permission) and >3x fewer monsters (avg 2.7/10k px), built authentic Roblox Stay in the Circle + 12 more complete games (`28 -> 41` total in `arcade-extra-games-a.js`, `arcade-extra-games-b.js`, `games.html`), synced all 13 best keys in `arcade-accounts.js`, bumped `sw.js` to `cube4fun-app-v4`, updated `manifest.webmanifest`/`theme.js`, verified via full static + live runtime simulation (`0` failures), and pushed to `origin/main`.
 - 2026-12-02: BC rankings checked: no changes; created & verified `C:\Users\S\.config\opencode\AGENTS.md` (Windows PowerShell 5.1, nested `.git` discovery, small-local-model rules), restored `arcade-accounts.js` from local-model truncation (`70 -> 2,517` lines + `cube_pvz_level` sync), finished Plants vs. Cubes (tighter Sun, Levels + Infinite toggle, 5 unlockable plants, Baseball/Riot/All-Star/Wizard/Imp zombies, super-rare 2-explosive 1-Imp Gigantaurs), upgraded Cube Jump (phone tilt steering, tap-to-shoot, monster-touch death), added `AGENTS.md`, bumped `sw.js` to `cube4fun-app-v3`, verified via `verify_static_all.mjs`, `deep_audit_all.mjs`, and live Chrome DevTools MCP (`0` errors), and pushed to `origin/main`.

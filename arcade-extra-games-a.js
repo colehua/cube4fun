@@ -2615,9 +2615,17 @@
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), wave = 1, gold = 140, lives = 15;
+        let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0;
         let selectedType = 0;
         let placed = [], creeps = [], shots = [], arcs = [], popups = [];
         let toSpawn = 0, spawnCd = 0, waveDelay = 2.0;
+
+        function changeGold(delta) {
+            gold = Math.max(0, gold + delta);
+            lastGoldDelta = delta;
+            goldDeltaTimer = 0.95;
+            goldPulse = 1.0;
+        }
 
         function updateHud() {
             setElText('td-score', score);
@@ -2638,6 +2646,7 @@
             pauseOthers('td');
             active = true; paused = false;
             score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0;
+            goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0;
             placed = []; creeps = []; shots = []; arcs = []; popups = [];
             waveDelay = 0;
             queueWave(1);
@@ -2667,6 +2676,8 @@
         }
 
         function update(dt) {
+            if (goldPulse > 0) goldPulse = Math.max(0, goldPulse - dt * 4.5);
+            if (goldDeltaTimer > 0) goldDeltaTimer = Math.max(0, goldDeltaTimer - dt);
             if (toSpawn > 0) {
                 spawnCd -= dt;
                 if (spawnCd <= 0) {
@@ -2688,7 +2699,7 @@
                 if (waveDelay >= 1.8) {
                     waveDelay = 0;
                     score += wave * 40;
-                    gold += 35 + wave * 5;
+                    changeGold(35 + wave * 5);
                     const g = safeCoins(4, `TD Wave ${wave} Clear!`, 'td', true);
                     popups.push({ x: W / 2, y: 170, text: `🏆 WAVE ${wave} CLEAR! +${g || 4}💰`, color: '#4ade80', life: 54 });
                     safeSfx('fanfare');
@@ -2791,7 +2802,7 @@
             for (let i = creeps.length - 1; i >= 0; i--) {
                 if (creeps[i].hp <= 0) {
                     const c = creeps[i];
-                    gold += c.reward;
+                    changeGold(c.reward);
                     score += c.isBoss ? 120 : 15;
                     popups.push({ x: c.x, y: c.y - 12, text: `+$${c.reward}`, color: '#fde047', life: 28 });
                     creeps.splice(i, 1);
@@ -2867,6 +2878,70 @@
                 ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo((a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14, (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14); ctx.lineTo(a.x2, a.y2); ctx.stroke();
             }
 
+            // Top-Left Corner Money / Cash Tracker Widget (always visible, even in Big Screen!)
+            {
+                const sc = 1 + goldPulse * 0.08;
+                ctx.save();
+                ctx.translate(88, 31);
+                ctx.scale(sc, sc);
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+                ctx.strokeStyle = goldPulse > 0.1 ? '#fef08a' : '#facc15';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(-76, -21, 152, 42, 12);
+                ctx.fill();
+                ctx.stroke();
+                // Golden coin emblem
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#92400e';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(-52, 0, 12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#fef9c3';
+                ctx.font = '900 13px Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('$', -52, 1);
+                // Label & Live Dollar Amount
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#fde68a';
+                ctx.font = '800 9px Outfit, sans-serif';
+                ctx.fillText('MONEY', -33, -9);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 18px DynaPuff, Outfit, sans-serif';
+                ctx.fillText(`$${gold}`, -33, 8);
+                ctx.restore();
+
+                // Live +/- delta tag right beside the Money tracker
+                if (goldDeltaTimer > 0 && lastGoldDelta !== 0) {
+                    ctx.save();
+                    ctx.globalAlpha = Math.min(1, goldDeltaTimer * 1.4);
+                    ctx.font = '900 14px DynaPuff, Outfit, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = lastGoldDelta > 0 ? '#4ade80' : '#fb7185';
+                    ctx.fillText(lastGoldDelta > 0 ? `+$${lastGoldDelta}` : `-$${Math.abs(lastGoldDelta)}`, 172, 36);
+                    ctx.restore();
+                }
+
+                // Top-Right Corner Compact Wave & Base Hearts Pill
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(W - 182, 12, 170, 38, 12);
+                ctx.fill();
+                ctx.stroke();
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '900 14px DynaPuff, Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(`🌊 W${wave}   •   ❤️ ${lives}`, W - 97, 31);
+                ctx.restore();
+            }
+
             // Bottom Tower Shop Bar (y = 412..456)
             ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
             ctx.fillRect(0, 412, W, 48);
@@ -2931,7 +3006,7 @@
                     if (!existing) {
                         const cfg = TOWERS[selectedType];
                         if (gold >= cfg.cost) {
-                            gold -= cfg.cost;
+                            changeGold(-cfg.cost);
                             placed.push({ padIdx: i, x: pad.x, y: pad.y, typeIdx: selectedType, lv: 1, cd: 0 });
                             safeSfx('upgrade');
                             popups.push({ x: pad.x, y: pad.y - 20, text: `${cfg.icon} BUILT!`, color: cfg.col, life: 36 });
@@ -2943,7 +3018,7 @@
                     } else if (existing.lv < 3) {
                         const upCost = 60 * existing.lv;
                         if (gold >= upCost) {
-                            gold -= upCost;
+                            changeGold(-upCost);
                             existing.lv++;
                             safeSfx('levelup');
                             popups.push({ x: pad.x, y: pad.y - 20, text: `⬆️ LV ${existing.lv}!`, color: '#fde047', life: 40 });
