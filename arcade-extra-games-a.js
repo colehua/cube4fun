@@ -234,11 +234,13 @@
             ['#60a5fa', '#818cf8', '#c084fc', '#60a5fa']
         ];
         const JUMP_BTN = { x: W - 70, y: H - 56, r: 42 };
+        const JOY_HOME = { x: 86, y: H - 80, baseR: 54, knobR: 23, maxDist: 44 };
+        const OUT_LIMIT_SEC = 1.95;
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), round = 1, clock = 0;
         let player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0 };
-        let circle = { x: W / 2, y: H / 2, r: 168, tx: W / 2, ty: H / 2, tr: 168 };
+        let circle = { x: W / 2, y: H / 2, r: 178, tx: W / 2, ty: H / 2, tr: 178 };
         let nextCircle = null; // for TELEPORT event
         let rivals = [];
         let meteors = [];
@@ -249,9 +251,37 @@
         let killFeed = [];
         let eventState = { type: 'CALM', label: '⭕ STAY INSIDE THE GREEN CIRCLE!', timer: 3.5, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
         let eventsDone = 0;
-        let ptrTarget = null;
+        let joy = { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0 };
         let keys = { up: false, down: false, left: false, right: false };
         let lastWarnBeep = 0;
+
+        function resetJoystick() {
+            joy.ptrId = null;
+            joy.baseX = JOY_HOME.x;
+            joy.baseY = JOY_HOME.y;
+            joy.knobX = JOY_HOME.x;
+            joy.knobY = JOY_HOME.y;
+            joy.dx = 0;
+            joy.dy = 0;
+        }
+
+        function updateJoystickFromPoint(pt) {
+            const rx = pt.x - joy.baseX;
+            const ry = pt.y - joy.baseY;
+            const dist = Math.hypot(rx, ry);
+            const clamped = Math.min(JOY_HOME.maxDist, dist);
+            const ang = Math.atan2(ry, rx);
+            joy.knobX = joy.baseX + Math.cos(ang) * clamped;
+            joy.knobY = joy.baseY + Math.sin(ang) * clamped;
+            if (dist < 4) {
+                joy.dx = 0;
+                joy.dy = 0;
+            } else {
+                const mag = Math.min(1, dist / JOY_HOME.maxDist);
+                joy.dx = Math.cos(ang) * mag;
+                joy.dy = Math.sin(ang) * mag;
+            }
+        }
 
         // Cached studded Roblox baseplate canvas for 0-lag 60fps rendering!
         let baseplateCache = null;
@@ -337,7 +367,7 @@
 
         function doJump() {
             if (!active || paused || player.z > 2) return;
-            player.vz = 9.4;
+            player.vz = 10.0;
             safeSfx('jump');
             spawnBurst(player.x, player.y + 10, '#38bdf8', 7);
         }
@@ -350,46 +380,46 @@
             meteors = [];
             lasers = [];
             nextCircle = null;
-            const speedBoost = Math.min(1.55, 1 + (round - 1) * 0.12 + eventsDone * 0.025);
+            const speedBoost = Math.min(1.40, 1 + (round - 1) * 0.10 + eventsDone * 0.02);
 
             if (next === 'MOVE') {
-                const pad = Math.max(95, circle.r + 18);
+                const pad = Math.max(100, circle.r + 16);
                 circle.tx = pad + Math.random() * Math.max(40, W - pad * 2);
                 circle.ty = pad + Math.random() * Math.max(40, H - pad * 2);
-                circle.tr = Math.max(105, 152 - round * 6);
+                circle.tr = Math.max(114, 160 - round * 5);
                 eventState = { type: 'MOVE', label: '🏃 MOVING CIRCLE! Follow the glowing ring!', timer: 7.5, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             } else if (next === 'SHRINK') {
-                circle.tr = Math.max(66, 98 - round * 5);
+                circle.tr = Math.max(78, 108 - round * 4);
                 eventState = { type: 'SHRINK', label: '📏 SHRINKING CIRCLE! Squeeze to the middle!', timer: 7.2, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             } else if (next === 'SWEEPER') {
-                circle.tr = Math.max(120, Math.min(165, circle.r + 15));
-                eventState = { type: 'SWEEPER', label: '🔄 SWEEPER BEAM! Press JUMP (Space/Button) over the red bar!', timer: 8.0, sweepAngle: 0, sweepSpeed: 1.55 * speedBoost, windX: 0, windY: 0, spawnCd: 0 };
+                circle.tr = Math.max(128, Math.min(172, circle.r + 15));
+                eventState = { type: 'SWEEPER', label: '🔄 SWEEPER BEAM! Press JUMP (Space/Button) over the red bar!', timer: 7.8, sweepAngle: 0, sweepSpeed: 1.30 * speedBoost, windX: 0, windY: 0, spawnCd: 0 };
             } else if (next === 'METEOR') {
-                circle.tr = Math.max(125, Math.min(165, circle.r + 10));
-                eventState = { type: 'METEOR', label: '☄️ METEOR SHOWER! Dodge the red danger rings!', timer: 7.8, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0.45 };
+                circle.tr = Math.max(132, Math.min(172, circle.r + 12));
+                eventState = { type: 'METEOR', label: '☄️ METEOR SHOWER! Dodge the red danger rings!', timer: 7.6, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0.55 };
             } else if (next === 'WIND') {
                 const a = Math.random() * Math.PI * 2;
-                const force = 2.45 * speedBoost;
-                circle.tr = Math.max(120, Math.min(162, circle.r + 8));
-                eventState = { type: 'WIND', label: '🌪️ WIND GUST! Run against the wind!', timer: 7.0, sweepAngle: 0, windX: Math.cos(a) * force, windY: Math.sin(a) * force, spawnCd: 0 };
+                const force = 2.05 * speedBoost;
+                circle.tr = Math.max(128, Math.min(170, circle.r + 10));
+                eventState = { type: 'WIND', label: '🌪️ WIND GUST! Run against the wind!', timer: 6.8, sweepAngle: 0, windX: Math.cos(a) * force, windY: Math.sin(a) * force, spawnCd: 0 };
             } else if (next === 'ICE') {
-                circle.tr = Math.max(116, Math.min(160, circle.r + 6));
-                eventState = { type: 'ICE', label: '🧊 SLIPPERY ICE FLOOR! Watch your traction!', timer: 7.4, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
+                circle.tr = Math.max(124, Math.min(168, circle.r + 8));
+                eventState = { type: 'ICE', label: '🧊 SLIPPERY ICE FLOOR! Watch your traction!', timer: 7.2, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             } else if (next === 'TELEPORT') {
-                const nr = Math.max(115, 148 - round * 5);
+                const nr = Math.max(122, 156 - round * 4);
                 let nx = nr + 30 + Math.random() * (W - (nr + 30) * 2);
                 let ny = nr + 30 + Math.random() * (H - (nr + 30) * 2);
-                if (Math.hypot(nx - circle.x, ny - circle.y) < 160) {
+                if (Math.hypot(nx - circle.x, ny - circle.y) < 150) {
                     nx = circle.x < W / 2 ? W - nr - 42 : nr + 42;
                     ny = circle.y < H / 2 ? H - nr - 42 : nr + 42;
                 }
-                nextCircle = { x: nx, y: ny, r: nr, countdown: 3.4 };
-                eventState = { type: 'TELEPORT', label: '📍 CIRCLE TELEPORT! Sprint to the YELLOW circle!', timer: 6.2, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
+                nextCircle = { x: nx, y: ny, r: nr, countdown: 4.0 };
+                eventState = { type: 'TELEPORT', label: '📍 CIRCLE TELEPORT! Sprint to the YELLOW circle!', timer: 6.6, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             } else if (next === 'LASERS') {
-                circle.tr = Math.max(122, Math.min(165, circle.r + 12));
-                eventState = { type: 'LASERS', label: '⚡ LASER SLICES! Dodge the glowing pink beams!', timer: 7.6, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0.6 };
+                circle.tr = Math.max(130, Math.min(172, circle.r + 12));
+                eventState = { type: 'LASERS', label: '⚡ LASER SLICES! Dodge the glowing pink beams!', timer: 7.4, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0.72 };
             } else {
-                circle.tr = Math.max(132, Math.min(172, circle.r + 18));
+                circle.tr = Math.max(140, Math.min(180, circle.r + 18));
                 eventState = { type: 'COINS', label: '💰 COIN RAIN! Grab golden coins inside the circle!', timer: 6.5, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0.25 };
             }
             safeSfx('warning');
@@ -407,13 +437,13 @@
             round = 1;
             clock = 0;
             eventsDone = 0;
-            circle = { x: W / 2, y: H / 2, r: 168, tx: W / 2, ty: H / 2, tr: 168 };
+            circle = { x: W / 2, y: H / 2, r: 178, tx: W / 2, ty: H / 2, tr: 178 };
             nextCircle = null;
             player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0 };
             meteors = []; lasers = []; coins = []; particles = []; popups = []; killFeed = [];
-            ptrTarget = null;
+            resetJoystick();
             spawnRivals();
-            eventState = { type: 'CALM', label: '⭕ STAY IN THE CIRCLE! Outlast 11 Roblox Cubies!', timer: 3.0, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
+            eventState = { type: 'CALM', label: '⭕ STAY IN THE CIRCLE! Outlast 11 Roblox Cubies!', timer: 3.3, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             addFeed('🎮 12 Cubies entered the Roblox Circle!', '#38bdf8');
             const st = document.getElementById('circle-status');
             if (st) st.textContent = eventState.label;
@@ -431,6 +461,7 @@
             const pBtn = document.getElementById('btn-circle-pause');
             if (paused) {
                 if (raf) cancelAnimationFrame(raf);
+                resetJoystick();
                 if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
                 safeSfx('pause');
                 draw('⏸️ PAUSED', 'Press P or Resume to stay in the circle!');
@@ -444,6 +475,7 @@
 
         function finishCircle(reason) {
             active = false;
+            resetJoystick();
             if (raf) cancelAnimationFrame(raf);
             const finalScore = Math.floor(score);
             best = saveBestScore(BEST_KEY, finalScore, 'circle-best');
@@ -470,10 +502,10 @@
             }
 
             // Smooth circle movement & sizing
-            const moveLerp = eventState.type === 'MOVE' ? 0.022 * step : 0.04 * step;
+            const moveLerp = eventState.type === 'MOVE' ? 0.018 * step : 0.036 * step;
             circle.x += (circle.tx - circle.x) * Math.min(1, moveLerp);
             circle.y += (circle.ty - circle.y) * Math.min(1, moveLerp);
-            circle.r += (circle.tr - circle.r) * Math.min(1, 0.03 * step);
+            circle.r += (circle.tr - circle.r) * Math.min(1, 0.028 * step);
 
             // Teleport countdown
             if (eventState.type === 'TELEPORT' && nextCircle) {
@@ -490,17 +522,17 @@
 
             // Sweeper spin
             if (eventState.type === 'SWEEPER') {
-                eventState.sweepAngle += (eventState.sweepSpeed || 1.6) * dt;
+                eventState.sweepAngle += (eventState.sweepSpeed || 1.35) * dt;
             }
 
             // Spawn Meteors
             if (eventState.type === 'METEOR') {
                 eventState.spawnCd -= dt;
-                if (eventState.spawnCd <= 0 && meteors.length < 7) {
-                    eventState.spawnCd = Math.max(0.42, 0.78 - round * 0.05);
+                if (eventState.spawnCd <= 0 && meteors.length < 5) {
+                    eventState.spawnCd = Math.max(0.52, 0.90 - round * 0.04);
                     const a = Math.random() * Math.PI * 2;
                     const d = Math.random() * Math.max(20, circle.r - 22);
-                    meteors.push({ x: circle.x + Math.cos(a) * d, y: circle.y + Math.sin(a) * d, t: 1.05, r: 28, boom: 0 });
+                    meteors.push({ x: circle.x + Math.cos(a) * d, y: circle.y + Math.sin(a) * d, t: 1.25, maxT: 1.25, r: 27, boom: 0 });
                 }
             }
             for (let i = meteors.length - 1; i >= 0; i--) {
@@ -517,10 +549,10 @@
                     spawnBurst(m.x, m.y, '#f97316', 14);
                     // Knockback player & rivals
                     const pd = Math.hypot(player.x - m.x, player.y - m.y);
-                    if (pd < m.r + 22 && player.z < 18) {
+                    if (pd < m.r + 20 && player.z < 18) {
                         const ka = Math.atan2(player.y - m.y, player.x - m.x);
-                        player.vx += Math.cos(ka) * 10.5;
-                        player.vy += Math.sin(ka) * 10.5;
+                        player.vx += Math.cos(ka) * 8.2;
+                        player.vy += Math.sin(ka) * 8.2;
                         safeSfx('bonk');
                         popups.push({ x: player.x, y: player.y - 24, text: '💥 BOOM!', color: '#fb923c', life: 32 });
                     }
@@ -539,11 +571,11 @@
             // Spawn Lasers
             if (eventState.type === 'LASERS') {
                 eventState.spawnCd -= dt;
-                if (eventState.spawnCd <= 0 && lasers.length < 4) {
-                    eventState.spawnCd = 1.25;
+                if (eventState.spawnCd <= 0 && lasers.length < 3) {
+                    eventState.spawnCd = 1.45;
                     const a = Math.random() * Math.PI;
                     const off = (Math.random() - 0.5) * circle.r * 1.1;
-                    lasers.push({ cx: circle.x + Math.cos(a + Math.PI / 2) * off, cy: circle.y + Math.sin(a + Math.PI / 2) * off, angle: a, warn: 0.95, fire: 0.45 });
+                    lasers.push({ cx: circle.x + Math.cos(a + Math.PI / 2) * off, cy: circle.y + Math.sin(a + Math.PI / 2) * off, angle: a, warn: 1.15, fire: 0.42 });
                 }
             }
             for (let i = lasers.length - 1; i >= 0; i--) {
@@ -556,11 +588,11 @@
                     // Check distance to laser line
                     const nx = -Math.sin(ls.angle), ny = Math.cos(ls.angle);
                     const pDist = (player.x - ls.cx) * nx + (player.y - ls.cy) * ny;
-                    if (Math.abs(pDist) < 16 && player.z < 14 && player.hitCd <= 0) {
+                    if (Math.abs(pDist) < 15 && player.z < 14 && player.hitCd <= 0) {
                         const s = pDist >= 0 ? 1 : -1;
-                        player.vx += nx * s * 9.5;
-                        player.vy += ny * s * 9.5;
-                        player.hitCd = 0.35;
+                        player.vx += nx * s * 7.6;
+                        player.vy += ny * s * 7.6;
+                        player.hitCd = 0.4;
                         safeSfx('bonk');
                     }
                     for (const rv of rivals) {
@@ -598,35 +630,30 @@
                 if (coins[i].life <= 0) coins.splice(i, 1);
             }
 
-            // Player movement (Keyboard > Pointer follow)
+            // Player movement (Keyboard > Minecraft/Roblox Drag Joystick)
             if (player.hitCd > 0) player.hitCd = Math.max(0, player.hitCd - dt);
             const isIce = eventState.type === 'ICE';
-            const accel = isIce ? 0.36 : 1.15;
-            const maxSpd = 5.1;
+            const accel = isIce ? 0.42 : 1.22;
+            const maxSpd = 5.4;
             let ix = 0, iy = 0;
             if (keys.left) ix -= 1;
             if (keys.right) ix += 1;
             if (keys.up) iy -= 1;
             if (keys.down) iy += 1;
-            if (ix === 0 && iy === 0 && ptrTarget) {
-                const dx = ptrTarget.x - player.x;
-                const dy = ptrTarget.y - player.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 8) {
-                    ix = dx / dist;
-                    iy = dy / dist;
-                }
-            } else if (ix !== 0 || iy !== 0) {
+            if (ix !== 0 || iy !== 0) {
                 const mag = Math.hypot(ix, iy);
                 ix /= mag; iy /= mag;
+            } else if (joy.ptrId !== null) {
+                ix = joy.dx;
+                iy = joy.dy;
             }
             player.vx += ix * accel * step;
             player.vy += iy * accel * step;
             if (eventState.type === 'WIND') {
-                player.vx += eventState.windX * 0.22 * step;
-                player.vy += eventState.windY * 0.22 * step;
+                player.vx += eventState.windX * 0.20 * step;
+                player.vy += eventState.windY * 0.20 * step;
             }
-            const damp = isIce ? Math.pow(0.965, step) : Math.pow(0.78, step);
+            const damp = isIce ? Math.pow(0.955, step) : Math.pow(0.78, step);
             player.vx *= damp;
             player.vy *= damp;
             const curSpd = Math.hypot(player.vx, player.vy);
@@ -640,7 +667,7 @@
             // Player jump arc
             if (player.z > 0 || player.vz !== 0) {
                 player.z += player.vz * step;
-                player.vz -= 0.56 * step;
+                player.vz -= 0.54 * step;
                 if (player.z <= 0) { player.z = 0; player.vz = 0; }
             }
 
@@ -652,13 +679,13 @@
                     const proj = rx * bx + ry * by;
                     if (Math.abs(proj) > circle.r + 16) return;
                     const perp = Math.abs(-rx * by + ry * bx);
-                    if (perp < 16 && ent.z < 16) {
+                    if (perp < 15 && ent.z < 16) {
                         const outA = Math.atan2(ry, rx);
-                        const push = isPlayer ? 10.5 : 13.5;
-                        ent.vx += Math.cos(outA) * push + (-by) * 3.5;
-                        ent.vy += Math.sin(outA) * push + bx * 3.5;
+                        const push = isPlayer ? 8.2 : 13.5;
+                        ent.vx += Math.cos(outA) * push + (-by) * (isPlayer ? 2.6 : 3.5);
+                        ent.vy += Math.sin(outA) * push + bx * (isPlayer ? 2.6 : 3.5);
                         if (isPlayer && ent.hitCd <= 0) {
-                            ent.hitCd = 0.35;
+                            ent.hitCd = 0.4;
                             safeSfx('bonk');
                             popups.push({ x: ent.x, y: ent.y - 24, text: '💥 BONK! JUMP!', color: '#f87171', life: 34 });
                         }
@@ -737,18 +764,18 @@
 
             // Check if Player is inside or outside the Safe Circle!
             const pDist = Math.hypot(player.x - circle.x, player.y - circle.y);
-            if (pDist > circle.r - 6) {
+            if (pDist > circle.r - 4) {
                 player.outSec += dt;
                 if (clock - lastWarnBeep > 0.35) {
                     lastWarnBeep = clock;
                     safeSfx('warning');
                 }
-                if (player.outSec >= 1.5) {
+                if (player.outSec >= OUT_LIMIT_SEC) {
                     finishCircle('Stayed outside the Safe Circle too long!');
                     return;
                 }
             } else {
-                player.outSec = Math.max(0, player.outSec - dt * 1.8);
+                player.outSec = Math.max(0, player.outSec - dt * 2.1);
             }
 
             // Update particles, popups, killFeed
@@ -848,7 +875,7 @@
                     ctx.fillStyle = 'rgba(249, 115, 22, 0.65)';
                     ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 1.25, 0, Math.PI * 2); ctx.fill();
                 } else {
-                    const prog = 1 - Math.max(0, m.t / 1.05);
+                    const prog = 1 - Math.max(0, m.t / (m.maxT || 1.25));
                     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
                     ctx.fillStyle = `rgba(239, 68, 68, ${0.15 + prog * 0.35})`;
                     ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -957,7 +984,7 @@
 
             // Out-of-Circle Urgent Warning Bar!
             if (playerOut && active) {
-                const left = Math.max(0, 1.5 - player.outSec);
+                const left = Math.max(0, OUT_LIMIT_SEC - player.outSec);
                 ctx.save();
                 ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
                 ctx.lineWidth = 14;
@@ -966,6 +993,74 @@
                 ctx.beginPath(); ctx.roundRect(W / 2 - 165, H - 54, 330, 36, 12); ctx.fill();
                 ctx.fillStyle = '#ffffff'; ctx.font = '900 16px DynaPuff, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(`⚠️ GET BACK IN THE CIRCLE! ${left.toFixed(1)}s`, W / 2, H - 30);
+                ctx.restore();
+            }
+
+            // Minecraft / Roblox-Style Drag Virtual Joystick (bottom-left, floats cleanly if dragged elsewhere!)
+            {
+                const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+                const ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+                const usingKeys = (kx !== 0 || ky !== 0);
+                const bx = usingKeys ? JOY_HOME.x : joy.baseX;
+                const by = usingKeys ? JOY_HOME.y : joy.baseY;
+                let nx = joy.knobX, ny = joy.knobY;
+                if (usingKeys) {
+                    const km = Math.hypot(kx, ky) || 1;
+                    nx = bx + (kx / km) * JOY_HOME.maxDist * 0.85;
+                    ny = by + (ky / km) * JOY_HOME.maxDist * 0.85;
+                }
+                const activeJoy = joy.ptrId !== null || usingKeys;
+                ctx.save();
+                // Outer translucent joystick base ring
+                ctx.fillStyle = activeJoy ? 'rgba(15, 23, 42, 0.68)' : 'rgba(15, 23, 42, 0.52)';
+                ctx.strokeStyle = activeJoy ? 'rgba(56, 189, 248, 0.92)' : 'rgba(226, 232, 240, 0.55)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(bx, by, JOY_HOME.baseR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Subtle Minecraft-style 4-way directional arrows inside the joystick pad
+                const dxDir = (nx - bx) / JOY_HOME.maxDist;
+                const dyDir = (ny - by) / JOY_HOME.maxDist;
+                const drawArrow = (ax, ay, rot, lit) => {
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(rot);
+                    ctx.fillStyle = lit ? '#38bdf8' : 'rgba(226, 232, 240, 0.42)';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -6);
+                    ctx.lineTo(5.5, 4);
+                    ctx.lineTo(-5.5, 4);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                };
+                drawArrow(bx, by - 36, 0, dyDir < -0.3);
+                drawArrow(bx, by + 36, Math.PI, dyDir > 0.3);
+                drawArrow(bx - 36, by, -Math.PI / 2, dxDir < -0.3);
+                drawArrow(bx + 36, by, Math.PI / 2, dxDir > 0.3);
+
+                // Draggable glowing thumb knob
+                ctx.fillStyle = activeJoy ? 'rgba(56, 189, 248, 0.92)' : 'rgba(241, 245, 249, 0.82)';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(nx, ny, JOY_HOME.knobR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.strokeStyle = activeJoy ? 'rgba(15, 23, 42, 0.35)' : 'rgba(15, 23, 42, 0.25)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(nx, ny, JOY_HOME.knobR * 0.52, 0, Math.PI * 2);
+                ctx.stroke();
+
+                if (!activeJoy) {
+                    ctx.fillStyle = 'rgba(226, 232, 240, 0.85)';
+                    ctx.font = '800 10px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('DRAG TO MOVE', bx, by + JOY_HOME.baseR + 13);
+                }
                 ctx.restore();
             }
 
@@ -993,13 +1088,14 @@
         }
 
         function renderIdle() {
-            circle = { x: W / 2, y: H / 2, r: 162, tx: W / 2, ty: H / 2, tr: 162 };
+            circle = { x: W / 2, y: H / 2, r: 178, tx: W / 2, ty: H / 2, tr: 178 };
             player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0 };
             nextCircle = null; meteors = []; lasers = []; coins = []; killFeed = [];
+            resetJoystick();
             spawnRivals();
             eventState = { type: 'CALM', label: '⭕ ROBLOX STAY IN THE CIRCLE!', timer: 9.9, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
             updateHud();
-            draw('⭕ STAY IN THE CIRCLE!', 'Slide finger / WASD to stay inside • Jump over sweepers & beat 11 rivals!', '#4ade80');
+            draw('⭕ STAY IN THE CIRCLE!', 'Drag the bottom-left Joystick (or WASD) to move • Tap JUMP over sweepers!', '#4ade80');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -1007,24 +1103,38 @@
             if (!active) { startCircleGame(); return; }
             if (paused) { togglePauseCircle(); return; }
             const pt = getCanvasPoint(canvas, e);
-            if (Math.hypot(pt.x - JUMP_BTN.x, pt.y - JUMP_BTN.y) <= JUMP_BTN.r + 10) {
+            if (Math.hypot(pt.x - JUMP_BTN.x, pt.y - JUMP_BTN.y) <= JUMP_BTN.r + 12) {
                 doJump();
                 return;
             }
-            ptrTarget = pt;
+            if (joy.ptrId === null) {
+                joy.ptrId = e.pointerId;
+                try { if (typeof canvas.setPointerCapture === 'function') canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                // If pressing near the bottom-left joystick pad, keep it anchored there; otherwise spawn dynamic thumbstick at thumb!
+                if (Math.hypot(pt.x - JOY_HOME.x, pt.y - JOY_HOME.y) <= JOY_HOME.baseR + 30) {
+                    joy.baseX = JOY_HOME.x;
+                    joy.baseY = JOY_HOME.y;
+                } else {
+                    joy.baseX = Math.max(JOY_HOME.baseR + 8, Math.min(W - 140, pt.x));
+                    joy.baseY = Math.max(72, Math.min(H - JOY_HOME.baseR - 8, pt.y));
+                }
+                updateJoystickFromPoint(pt);
+            }
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            if (e.buttons > 0 || e.pointerType === 'touch') {
-                const pt = getCanvasPoint(canvas, e);
-                if (Math.hypot(pt.x - JUMP_BTN.x, pt.y - JUMP_BTN.y) > JUMP_BTN.r + 6) {
-                    ptrTarget = pt;
-                }
+            if (joy.ptrId !== null && e.pointerId === joy.ptrId) {
+                updateJoystickFromPoint(getCanvasPoint(canvas, e));
             }
         });
-        const clearPtr = () => { ptrTarget = null; };
-        canvas.addEventListener('pointerup', clearPtr);
-        canvas.addEventListener('pointercancel', clearPtr);
+        const releaseJoy = (e) => {
+            if (joy.ptrId !== null && (!e || e.pointerId === joy.ptrId)) {
+                resetJoystick();
+            }
+        };
+        canvas.addEventListener('pointerup', releaseJoy);
+        canvas.addEventListener('pointercancel', releaseJoy);
+        window.addEventListener('blur', resetJoystick);
 
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('circle') || isTypingTarget(e)) return;
@@ -1050,7 +1160,7 @@
         registerGame('circle', {
             start: startCircleGame,
             togglePause: togglePauseCircle,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            stop() { active = false; paused = false; resetJoystick(); if (raf) cancelAnimationFrame(raf); },
             isActive: () => active,
             isPaused: () => paused,
             renderIdle,
