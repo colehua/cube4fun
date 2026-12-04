@@ -1,33 +1,36 @@
 # Summary
 - What changed:
-  - **Enabled Infinite Tower Upgrade Levels in Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)): Removed the `Lv3` upgrade cap so all 4 attacking towers (`🔫 Blaster`, `❄️ Frost`, `💣 Cannon`, `⚡ Tesla`) can upgrade infinitely as long as you have enough money (`getUpgradeCost(lv)` rounded smoothly by `1.32×` per level).
-  - **Infinite Power Scaling & Visuals** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Every upgrade boosts damage (`+60%` base dmg/lv infinitely), speeds up fire rate (down to `0.08s`), expands range (up to `340px`), adds extra Tesla chain targets every 2 levels, widens Cannon splash (`+6px/lv`), extends Frost chill (`+0.25s/lv`), renders glowing high-level power halos (`Lv4+` gold, `Lv6+` fiery orange, `Lv10+` neon cyan), and shows a live `⬆$cost` tag under every placed tower (green when affordable).
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Updated TD hint text, bumped extra game scripts to `?v=5`, and bumped `sw.js` `CACHE_NAME` to `cube4fun-app-v8`.
+  - **Made Cube Tower Defense ramp harder and harder every wave** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)):
+    - Added compounding enemy HP (`1.22^(wave-1)`), faster creep march speeds (`+3.8 px/s/wave`), larger swarms (`6 + 3w + 0.25w²` up to `72`), and tighter spawn bursts (`0.90s -> 0.18s`).
+    - Added 3 new tougher enemy archetypes unlocking as waves progress: **🛡️ Armored Brutes** (`Wave 3+`, `2.6× HP`, `2 ❤️` dmg), **⚡ Hyper Rushers** (`Wave 6+`, `1.48×` speed, `25%` slow resist), and **🔥 Regen Magma Cubes** (`Wave 8+`, `2.1× HP`, regenerates `4% HP/s`).
+    - Scaled Big Bosses exponentially (`1.18^(wave-2)` HP + speed bonus + late-wave regen), made **every wave Wave 7+ a Boss wave**, unlocked **💀 Double-Boss Waves at Wave 10+** (mid-wave Vanguard Boss + final Mega/Titan Boss), and added escalating wave danger icons (`⚡` / `🔥` / `💀`) in the top-right pill plus wave unlock alerts.
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=6` and `sw.js` `CACHE_NAME` to `cube4fun-app-v9`.
 - How verified:
   - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
-  - Simulated live Canvas2D gameplay (`0` failures): confirmed a tower upgraded seamlessly past the old `Lv3` cap up to `Lv7+`, rendered live `⬆$...` cost tags, and cleanly displayed `Need $...` when short on money.
+  - Ran multi-wave live Canvas2D simulations (`0` failures): confirmed un-upgraded starter towers get breached on Wave 4 (`Lives: 0`), while actively upgrading towers reaches Wave 10+ witnessing Wave 3 Armored Brutes, Wave 6 Hyper Rushers, Wave 8 Regen Magma Cubes, Wave 10+ Double-Boss Nightmare (Vanguard + Mega/Titan Boss), and Boss HP escalating steeply (`590 -> 7,279`).
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
 - What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make Cube Tower Defense attacker tower upgrades infinite (limited only by player money) with smooth scaling and cost display, verify live, and push cleanly to `origin/main`.
+1. Make Cube Tower Defense get progressively harder every wave with compounding HP/speed/swarms, tougher late-wave enemy types, and Double-Boss waves, verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Remove Lv3 cap in Cube Tower Defense and add infinite upgrade cost, stat scaling, glowing high-level halos, and live `⬆$cost` tags
-- [x] Bump cache versions (`?v=5`, `sw.js` `cube4fun-app-v8`), verify live past Lv7 (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Add compounding HP/speed/swarm scaling, Wave 3 Armored Brutes, Wave 6 Hyper Rushers, Wave 8 Regen Magma Cubes, Wave 7+ every-wave bosses, and Wave 10+ Double-Boss waves to Cube Tower Defense
+- [x] Bump cache versions (`?v=6`, `sw.js` `cube4fun-app-v9`), verify live across Waves 1–10+ (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Scaled upgrade costs by `round((55 * 1.32^(lv - 1)) / 5) * 5` so upgrading stays exciting and balanced into high waves while never capping tower levels.
+- Kept Wave 1 welcoming while compounding HP (`1.22×/wave` creeps, `1.18×/wave` bosses) and unlocking elite enemies/Double Bosses so infinite tower upgrades stay essential in deep waves.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-03: BC rankings checked: no changes; upgraded Cube Tower Defense with compounding wave difficulty (`1.22×` creep HP, `1.18×` boss HP, faster bursts, Wave 3 Armored Brutes, Wave 6 Hyper Rushers, Wave 8 Regen Magma Cubes, Wave 7+ every-wave bosses, Wave 10+ Double-Boss waves, top-right danger badge) in `arcade-extra-games-a.js`, bumped `games.html` (`?v=6`) and `sw.js` (`cube4fun-app-v9`), verified live across Waves 1–10+ (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; unlocked infinite attacker tower levels in Cube Tower Defense (`getUpgradeCost(lv)`, infinite damage/chain/splash/slow scaling, high-level halos, live `⬆$cost` tags) in `arcade-extra-games-a.js` & `games.html`, bumped `sw.js` to `cube4fun-app-v8`, verified live past `Lv7` (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added 3 escalating Big Boss tiers (`👹 IRON 5×5 BOSS`, `⚡ CYBER 7×7 OVERLORD`, `👑 OMEGA 9×9 TITAN`) with pulsing auras, horns, Frost resistance, minion summons, explosion bursts, coin jackpots, and a top-center Boss HP bar to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v7`, verified live across Waves 1–6 (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added glowing top-left `MONEY` corner widget (with pulse & `+$`/`-$` delta) and top-right Wave/Lives pill to Cube Tower Defense in `arcade-extra-games-a.js`, bumped `games.html` (`?v=3`) and `sw.js` (`cube4fun-app-v6`), verified live (`0` failures), and pushed to `origin/main`.

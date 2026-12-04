@@ -2618,32 +2618,44 @@
         let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0, tdClock = 0;
         let selectedType = 0;
         let placed = [], creeps = [], shots = [], arcs = [], popups = [], bursts = [];
-        let toSpawn = 0, spawnCd = 0, waveDelay = 2.0;
+        let toSpawn = 0, totalWaveSpawns = 0, spawnCd = 0, waveDelay = 2.0;
 
-        function getBossSpec(w) {
-            if (w % 5 === 0) {
+        function getWaveHpMult(w) {
+            return Math.pow(1.22, Math.max(0, w - 1));
+        }
+
+        function getBossSpec(w, forceVanguard = false) {
+            const mult = Math.pow(1.18, Math.max(0, w - 2));
+            const spdBonus = Math.min(26, Math.max(0, w - 2) * 1.8);
+            if (!forceVanguard && w % 5 === 0) {
                 return {
                     tier: 3, name: '👑 OMEGA 9×9 TITAN', size: 54,
-                    hp: 1150 + w * 260, spd: 26, baseDmg: 8, reward: 250, scorePts: 800, coins: 25,
-                    slowResist: 0.65, summonThresholds: [0.66, 0.33], summonCount: 3,
+                    hp: Math.round((1150 + w * 260) * mult), spd: 26 + spdBonus * 0.75, baseDmg: 8,
+                    reward: 250 + w * 12, scorePts: 800 + w * 40, coins: 25,
+                    slowResist: 0.65, regenPct: w >= 10 ? 0.015 : 0,
+                    summonThresholds: [0.66, 0.33], summonCount: 3 + (w >= 10 ? 1 : 0),
                     aura: 'rgba(250, 204, 21, 0.34)', border: '#fde047',
                     stickers: ['#facc15', '#ef4444', '#f97316', '#fef08a']
                 };
             }
-            if (w % 3 === 0) {
+            if (!forceVanguard && (w % 3 === 0 || (w >= 7 && w % 2 === 1))) {
                 return {
                     tier: 2, name: '⚡ CYBER 7×7 OVERLORD', size: 48,
-                    hp: 620 + w * 185, spd: 31, baseDmg: 6, reward: 150, scorePts: 450, coins: 15,
-                    slowResist: 0.50, summonThresholds: [0.50], summonCount: 2,
+                    hp: Math.round((620 + w * 185) * mult), spd: 31 + spdBonus * 0.85, baseDmg: 6,
+                    reward: 150 + w * 10, scorePts: 450 + w * 25, coins: 15,
+                    slowResist: 0.50, regenPct: w >= 9 ? 0.01 : 0,
+                    summonThresholds: [0.50], summonCount: 2 + (w >= 9 ? 1 : 0),
                     aura: 'rgba(168, 85, 247, 0.32)', border: '#c084fc',
                     stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
                 };
             }
-            if (w >= 2 && w % 2 === 0) {
+            if (forceVanguard || w >= 7 || (w >= 2 && w % 2 === 0)) {
                 return {
-                    tier: 1, name: '👹 IRON 5×5 BOSS', size: 42,
-                    hp: 340 + w * 125, spd: 36, baseDmg: 4, reward: 90, scorePts: 250, coins: 10,
-                    slowResist: 0.25, summonThresholds: [], summonCount: 0,
+                    tier: 1, name: forceVanguard ? '👹 VANGUARD 5×5 BOSS' : '👹 IRON 5×5 BOSS', size: 42,
+                    hp: Math.round((340 + w * 125) * mult), spd: 36 + spdBonus, baseDmg: 4,
+                    reward: 90 + w * 8, scorePts: 250 + w * 20, coins: 10,
+                    slowResist: 0.25, regenPct: 0,
+                    summonThresholds: [], summonCount: 0,
                     aura: 'rgba(239, 68, 68, 0.30)', border: '#f87171',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
@@ -2680,8 +2692,13 @@
         }
 
         function queueWave(w) {
-            toSpawn = 6 + w * 3;
-            spawnCd = 0.5;
+            totalWaveSpawns = Math.min(72, 6 + w * 3 + Math.floor(w * w * 0.25));
+            toSpawn = totalWaveSpawns;
+            spawnCd = 0.45;
+            if (w === 3) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 3: 🛡️ ARMORED BRUTES UNLOCKED!', color: '#60a5fa', life: 74 });
+            else if (w === 6) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 6: ⚡ HYPER RUSHERS UNLOCKED!', color: '#f472b6', life: 74 });
+            else if (w === 8) popups.push({ x: W / 2, y: 145, text: '⚠️ WAVE 8: 🔥 REGEN MAGMA CUBES!', color: '#fb923c', life: 74 });
+            else if (w === 10) popups.push({ x: W / 2, y: 145, text: '💀 WAVE 10+: DOUBLE-BOSS NIGHTMARE!', color: '#ef4444', life: 80 });
         }
 
         function startTdGame() {
@@ -2727,8 +2744,9 @@
                 spawnCd -= dt;
                 if (spawnCd <= 0) {
                     toSpawn--;
-                    spawnCd = Math.max(0.35, 0.92 - wave * 0.04);
-                    const bossSpec = (toSpawn === 0) ? getBossSpec(wave) : null;
+                    spawnCd = Math.max(0.18, 0.90 - wave * 0.055);
+                    const isMidVanguard = wave >= 10 && toSpawn === Math.floor(totalWaveSpawns / 2);
+                    const bossSpec = (toSpawn === 0) ? getBossSpec(wave, false) : (isMidVanguard ? getBossSpec(wave, true) : null);
                     if (bossSpec) {
                         creeps.push({
                             x: PATH[0].x, y: PATH[0].y, wp: 1,
@@ -2743,6 +2761,7 @@
                             scorePts: bossSpec.scorePts,
                             coins: bossSpec.coins,
                             slowResist: bossSpec.slowResist,
+                            regenPct: bossSpec.regenPct || 0,
                             aura: bossSpec.aura,
                             border: bossSpec.border,
                             stickers: bossSpec.stickers,
@@ -2752,15 +2771,45 @@
                         safeSfx('warning');
                         popups.push({ x: W / 2, y: 120, text: `⚠️ ${bossSpec.name} INCOMING!`, color: bossSpec.border, life: 72 });
                     } else {
-                        const isFast = wave >= 2 && toSpawn % 4 === 0;
-                        const hp = isFast ? (22 + wave * 9) : (38 + wave * 16);
+                        const hpMult = getWaveHpMult(wave);
+                        const baseSpd = 64 + Math.min(68, (wave - 1) * 3.8);
+                        const isRegen = wave >= 8 && toSpawn % 6 === 1;
+                        const isHyper = !isRegen && wave >= 6 && toSpawn % 5 === 2;
+                        const isArmored = !isRegen && !isHyper && wave >= 3 && toSpawn % 4 === 1;
+                        const isFast = !isRegen && !isHyper && !isArmored && wave >= 2 && toSpawn % 4 === 0;
+
+                        let hp = Math.round((44 + wave * 10) * hpMult);
+                        let spd = baseSpd;
+                        let size = 24, baseDmg = 1, reward = 14 + Math.min(20, wave), slowResist = 0, regenPct = 0, stickers = null, border = '#0f172a';
+                        if (isRegen) {
+                            hp = Math.round(hp * 2.1);
+                            spd = baseSpd * 0.96;
+                            size = 27; baseDmg = 2; reward += 12; regenPct = 0.04;
+                            stickers = ['#fb923c', '#ef4444', '#facc15', '#dc2626'];
+                            border = '#fb923c';
+                        } else if (isHyper) {
+                            hp = Math.round(hp * 0.78);
+                            spd = Math.min(185, baseSpd * 1.48);
+                            size = 20; baseDmg = 1; reward += 8; slowResist = 0.25;
+                            stickers = ['#f472b6', '#ec4899', '#fde047', '#f472b6'];
+                            border = '#f472b6';
+                        } else if (isArmored) {
+                            hp = Math.round(hp * 2.6);
+                            spd = baseSpd * 0.76;
+                            size = 28; baseDmg = 2; reward += 10; slowResist = 0.2;
+                            stickers = ['#3b82f6', '#1d4ed8', '#94a3b8', '#60a5fa'];
+                            border = '#93c5fd';
+                        } else if (isFast) {
+                            hp = Math.round(hp * 0.62);
+                            spd = Math.min(165, baseSpd * 1.32);
+                            size = 20;
+                        }
                         creeps.push({
                             x: PATH[0].x, y: PATH[0].y, wp: 1,
-                            hp, maxHp: hp,
-                            spd: isFast ? 96 : 64 + Math.min(28, wave * 2),
-                            slowT: 0, isBoss: false, isFast,
-                            size: isFast ? 20 : 24, baseDmg: 1,
-                            reward: 14, scorePts: 15, coins: 0, slowResist: 0
+                            hp, maxHp: hp, spd, slowT: 0,
+                            isBoss: false, isFast, isArmored, isHyper, isRegen,
+                            size, baseDmg, reward, scorePts: 15 + wave * 2,
+                            coins: 0, slowResist, regenPct, stickers, border
                         });
                     }
                 }
@@ -2768,9 +2817,9 @@
                 waveDelay += dt;
                 if (waveDelay >= 1.8) {
                     waveDelay = 0;
-                    score += wave * 40;
-                    changeGold(35 + wave * 5);
-                    const g = safeCoins(4, `TD Wave ${wave} Clear!`, 'td', true);
+                    score += wave * 45;
+                    changeGold(35 + wave * 8);
+                    const g = safeCoins(4 + Math.floor(wave / 3), `TD Wave ${wave} Clear!`, 'td', true);
                     popups.push({ x: W / 2, y: 170, text: `🏆 WAVE ${wave} CLEAR! +${g || 4}💰`, color: '#4ade80', life: 54 });
                     safeSfx('fanfare');
                     wave++;
@@ -2778,21 +2827,24 @@
                 }
             }
 
-            // Move creeps & check Big Boss minion summons!
+            // Move creeps, regenerate Magma/High-Boss HP, & check Big Boss minion summons!
             for (let i = creeps.length - 1; i >= 0; i--) {
                 const c = creeps[i];
                 if (c.slowT > 0) c.slowT = Math.max(0, c.slowT - dt);
+                if (c.regenPct > 0 && c.hp > 0 && c.hp < c.maxHp) {
+                    c.hp = Math.min(c.maxHp, c.hp + c.maxHp * c.regenPct * dt);
+                }
                 if (c.isBoss && c.summonThresholds && c.summonThresholds.length > 0 && c.hp > 0) {
                     const ratio = c.hp / c.maxHp;
                     if (ratio <= c.summonThresholds[0]) {
                         c.summonThresholds.shift();
-                        const minHp = 24 + wave * 8;
+                        const minHp = Math.round((28 + wave * 8) * getWaveHpMult(wave) * 0.6);
                         for (let m = 0; m < c.summonCount; m++) {
                             creeps.push({
                                 x: c.x + (Math.random() - 0.5) * 18, y: c.y + (Math.random() - 0.5) * 18, wp: c.wp,
-                                hp: minHp, maxHp: minHp, spd: 94, slowT: 0,
+                                hp: minHp, maxHp: minHp, spd: 94 + Math.min(45, wave * 3), slowT: 0,
                                 isBoss: false, isFast: true, size: 18, baseDmg: 1,
-                                reward: 10, scorePts: 12, coins: 0, slowResist: 0
+                                reward: 12, scorePts: 14, coins: 0, slowResist: 0, regenPct: 0
                             });
                         }
                         safeSfx('warning');
@@ -3006,7 +3058,7 @@
                     ctx.restore();
                 }
                 drawMiniCubie(ctx, c.x, c.y, sz, {
-                    stroke: c.isBoss ? (c.border || '#fde047') : '#0f172a',
+                    stroke: c.border || (c.isBoss ? '#fde047' : '#0f172a'),
                     stickers: c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9']
                         : (c.stickers || (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15']))
                 });
@@ -3114,20 +3166,21 @@
                     ctx.restore();
                 }
 
-                // Top-Right Corner Compact Wave & Base Hearts Pill
+                // Top-Right Corner Compact Wave & Base Hearts Pill (with escalating danger badge!)
+                const heat = wave >= 10 ? ' 💀' : (wave >= 6 ? ' 🔥' : (wave >= 3 ? ' ⚡' : ''));
                 ctx.save();
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+                ctx.strokeStyle = wave >= 10 ? '#ef4444' : (wave >= 6 ? '#f97316' : 'rgba(56, 189, 248, 0.65)');
                 ctx.lineWidth = 2;
                 ctx.beginPath();
-                ctx.roundRect(W - 182, 12, 170, 38, 12);
+                ctx.roundRect(W - 186, 12, 174, 38, 12);
                 ctx.fill();
                 ctx.stroke();
                 ctx.fillStyle = '#e2e8f0';
-                ctx.font = '900 14px DynaPuff, Outfit, sans-serif';
+                ctx.font = '900 13px DynaPuff, Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillText(`🌊 W${wave}   •   ❤️ ${lives}`, W - 97, 31);
+                ctx.fillText(`🌊 W${wave}${heat} • ❤️ ${lives}`, W - 99, 31);
                 ctx.restore();
             }
 
