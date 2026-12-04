@@ -2632,30 +2632,31 @@
         }
 
         function getBossSpec(w, forceKind = '') {
-            // Bosses grow relentlessly stronger every wave in HP, armor, speed, regen, slow-resist & summons!
-            const mult = Math.pow(1.36, Math.max(0, w - 2)) * (1 + Math.max(0, w - 2) * 0.12);
-            const spdBonus = Math.min(62, Math.max(0, w - 2) * 3.4);
+            // MASSIVELY stronger escalating bosses: huge HP, heavy armor, fast regen, Frost resist, EMP Stun & Enrage!
+            const mult = Math.pow(1.48, Math.max(0, w - 2)) * (1 + Math.max(0, w - 2) * 0.22);
+            const spdBonus = Math.min(76, Math.max(0, w - 2) * 4.2);
             const mkNum = Math.max(1, Math.floor((w + 1) / 2));
             const mkTag = `MK ${toRomanRank(mkNum)}`;
             if (!forceKind && w % 5 === 0) {
                 const superRank = Math.max(1, Math.floor(w / 5));
-                const superMult = Math.pow(1.42, Math.max(0, w - 5)) * (1 + (superRank - 1) * 0.40);
+                const superMult = Math.pow(1.55, Math.max(0, w - 5)) * (1 + (superRank - 1) * 0.75);
                 return {
                     tier: 4, isSuper5x5x5: true, bossRank: superRank,
                     name: `👹 SUPER 5×5×5 MK ${toRomanRank(superRank)}`,
-                    size: Math.min(72, 62 + (superRank - 1) * 3),
-                    hp: Math.round((3200 + w * 760) * superMult),
-                    spd: 26 + spdBonus * 0.78,
-                    baseDmg: 10 + (superRank - 1) * 3,
-                    reward: 420 + w * 45, scorePts: 1600 + w * 140, coins: 40 + (superRank - 1) * 10,
-                    armorPct: Math.min(0.58, 0.15 + (superRank - 1) * 0.08),
-                    slowResist: Math.min(0.90, 0.75 + (superRank - 1) * 0.05),
-                    regenPct: Math.min(0.06, 0.022 + (superRank - 1) * 0.006),
-                    enragePct: Math.min(0.42, 0.30 + (superRank - 1) * 0.03),
-                    enrageBoost: Math.min(1.65, 1.38 + (superRank - 1) * 0.06),
-                    summonThresholds: superRank >= 2 ? [0.80, 0.60, 0.40, 0.20] : [0.75, 0.50, 0.25],
-                    summonCount: Math.min(8, 4 + (superRank - 1)),
-                    aura: 'rgba(220, 38, 38, 0.44)', border: '#ef4444',
+                    size: Math.min(76, 64 + (superRank - 1) * 4),
+                    hp: Math.round((11500 + w * 2800) * superMult),
+                    spd: 30 + spdBonus * 0.85,
+                    baseDmg: 12 + (superRank - 1) * 4,
+                    reward: 650 + w * 65, scorePts: 2400 + w * 200, coins: 50 + (superRank - 1) * 15,
+                    armorPct: Math.min(0.72, 0.28 + (superRank - 1) * 0.10),
+                    slowResist: Math.min(0.94, 0.82 + (superRank - 1) * 0.04),
+                    regenPct: Math.min(0.075, 0.032 + (superRank - 1) * 0.008),
+                    enragePct: Math.min(0.50, 0.40 + (superRank - 1) * 0.03),
+                    enrageBoost: Math.min(1.80, 1.50 + (superRank - 1) * 0.08),
+                    empTargets: 2,
+                    summonThresholds: superRank >= 2 ? [0.85, 0.70, 0.55, 0.40, 0.20] : [0.80, 0.60, 0.40, 0.20],
+                    summonCount: Math.min(10, 5 + (superRank - 1)),
+                    aura: 'rgba(220, 38, 38, 0.48)', border: '#ef4444',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
             }
@@ -2663,19 +2664,20 @@
                 return {
                     tier: 2, bossRank: mkNum,
                     name: `⚡ CYBER 7×7 OVERLORD ${mkTag}`,
-                    size: Math.min(58, 48 + Math.floor(w / 4) * 2),
-                    hp: Math.round((700 + w * 235) * mult),
-                    spd: 33 + spdBonus * 0.92,
-                    baseDmg: 6 + Math.floor(w / 3),
-                    reward: 170 + w * 18, scorePts: 480 + w * 40, coins: 15 + Math.floor(w / 4) * 3,
-                    armorPct: Math.min(0.48, 0.08 + Math.max(0, w - 3) * 0.035),
-                    slowResist: Math.min(0.84, 0.50 + Math.max(0, w - 3) * 0.03),
-                    regenPct: w >= 6 ? Math.min(0.042, 0.012 + (w - 6) * 0.0035) : 0,
-                    enragePct: w >= 6 ? 0.30 : 0,
-                    enrageBoost: Math.min(1.55, 1.32 + Math.max(0, w - 6) * 0.03),
-                    summonThresholds: w >= 9 ? [0.65, 0.35] : [0.50],
-                    summonCount: Math.min(7, 2 + Math.floor(w / 3)),
-                    aura: 'rgba(168, 85, 247, 0.36)', border: '#c084fc',
+                    size: Math.min(62, 50 + Math.floor(w / 4) * 2),
+                    hp: Math.round((2100 + w * 720) * mult),
+                    spd: 38 + spdBonus * 0.95,
+                    baseDmg: 8 + Math.floor(w / 2),
+                    reward: 260 + w * 26, scorePts: 720 + w * 60, coins: 20 + Math.floor(w / 4) * 5,
+                    armorPct: Math.min(0.64, 0.22 + Math.max(0, w - 3) * 0.04),
+                    slowResist: Math.min(0.90, 0.60 + Math.max(0, w - 3) * 0.035),
+                    regenPct: Math.min(0.055, 0.018 + Math.max(0, w - 3) * 0.004),
+                    enragePct: 0.35,
+                    enrageBoost: Math.min(1.68, 1.45 + Math.max(0, w - 3) * 0.03),
+                    empTargets: 1,
+                    summonThresholds: w >= 9 ? [0.75, 0.50, 0.25] : [0.65, 0.35],
+                    summonCount: Math.min(8, 3 + Math.floor(w / 3)),
+                    aura: 'rgba(168, 85, 247, 0.40)', border: '#c084fc',
                     stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
                 };
             }
@@ -2683,23 +2685,41 @@
                 return {
                     tier: 1, bossRank: mkNum,
                     name: `${forceKind === 'vanguard' ? '👹 VANGUARD 5×5' : '👹 IRON 5×5 BOSS'} ${mkTag}`,
-                    size: Math.min(52, 42 + Math.floor(w / 4) * 2),
-                    hp: Math.round((390 + w * 155) * mult),
-                    spd: 38 + spdBonus,
-                    baseDmg: 4 + Math.floor(w / 3),
-                    reward: 110 + w * 14, scorePts: 280 + w * 32, coins: 10 + Math.floor(w / 4) * 2,
-                    armorPct: Math.min(0.42, Math.max(0, w - 3) * 0.03),
-                    slowResist: Math.min(0.76, 0.25 + Math.max(0, w - 2) * 0.035),
-                    regenPct: w >= 6 ? Math.min(0.032, 0.008 + (w - 6) * 0.003) : 0,
-                    enragePct: w >= 6 ? 0.28 : 0,
-                    enrageBoost: Math.min(1.50, 1.30 + Math.max(0, w - 6) * 0.025),
-                    summonThresholds: w >= 6 ? [0.50] : [],
-                    summonCount: w >= 6 ? Math.min(5, 2 + Math.floor((w - 6) / 3)) : 0,
-                    aura: 'rgba(239, 68, 68, 0.32)', border: '#f87171',
+                    size: Math.min(56, 44 + Math.floor(w / 4) * 2),
+                    hp: Math.round((1150 + w * 460) * mult),
+                    spd: 42 + spdBonus,
+                    baseDmg: 6 + Math.floor(w / 2),
+                    reward: 170 + w * 20, scorePts: 420 + w * 45, coins: 14 + Math.floor(w / 4) * 3,
+                    armorPct: Math.min(0.58, 0.15 + Math.max(0, w - 2) * 0.04),
+                    slowResist: Math.min(0.84, 0.35 + Math.max(0, w - 2) * 0.04),
+                    regenPct: w >= 4 ? Math.min(0.045, 0.015 + (w - 4) * 0.0035) : 0,
+                    enragePct: w >= 4 ? 0.35 : 0,
+                    enrageBoost: Math.min(1.60, 1.40 + Math.max(0, w - 4) * 0.03),
+                    empTargets: w >= 8 ? 1 : 0,
+                    summonThresholds: w >= 4 ? [0.50] : [],
+                    summonCount: w >= 4 ? Math.min(7, 3 + Math.floor((w - 4) / 2)) : 0,
+                    aura: 'rgba(239, 68, 68, 0.36)', border: '#f87171',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
             }
             return null;
+        }
+
+        function triggerBossEmp(boss) {
+            const count = boss.empTargets || 0;
+            if (count <= 0 || placed.length === 0) return;
+            const nearby = placed
+                .map(tw => ({ tw, d: Math.hypot(tw.x - boss.x, tw.y - boss.y) }))
+                .filter(item => item.d <= 195)
+                .sort((a, b) => a.d - b.d)
+                .slice(0, count);
+            if (nearby.length === 0) return;
+            shockwaves.push({ x: boss.x, y: boss.y, r: 16, maxR: 195, life: 0.34, maxLife: 0.34, isEmp: true });
+            for (const { tw } of nearby) {
+                tw.stunT = Math.max(tw.stunT || 0, 1.5);
+                spawnTdBurst(tw.x, tw.y, '#fde047', 10);
+                popups.push({ x: tw.x, y: tw.y - 24, text: '⚡ EMP STUN!', color: '#fde047', life: 44 });
+            }
         }
 
         function dealCreepDmg(c, rawDmg, bossBonus = 1) {
@@ -2839,6 +2859,7 @@
                             isSuper5x5x5: !!bossSpec.isSuper5x5x5,
                             enragePct: bossSpec.enragePct || 0,
                             enrageBoost: bossSpec.enrageBoost || 1.35,
+                            empTargets: bossSpec.empTargets || 0,
                             enraged: false,
                             bossTier: bossSpec.tier,
                             bossRank: bossSpec.bossRank || 1,
@@ -2945,11 +2966,16 @@
                 }
                 if (c.isBoss && c.enragePct > 0 && !c.enraged && c.hp > 0 && (c.hp / c.maxHp) <= c.enragePct) {
                     c.enraged = true;
-                    c.spd *= (c.enrageBoost || 1.35);
+                    c.spd *= (c.enrageBoost || 1.45);
+                    if (c.isSuper5x5x5) {
+                        // Emergency 10% Shield Surge heal when the Super 5x5x5 Monster enrages!
+                        c.hp = Math.min(c.maxHp, c.hp + Math.round(c.maxHp * 0.10));
+                    }
+                    triggerBossEmp(c);
                     safeSfx('warning');
-                    spawnTdBurst(c.x, c.y, '#ef4444', 22);
-                    const rageTxt = c.isSuper5x5x5 ? `🔥 ${c.bossName} ENRAGED!! 🔥` : `🔥 ${c.bossName} ENRAGED!!`;
-                    popups.push({ x: W / 2, y: 118, text: rageTxt, color: '#f97316', life: 72 });
+                    spawnTdBurst(c.x, c.y, '#ef4444', 26);
+                    const rageTxt = c.isSuper5x5x5 ? `🔥 ${c.bossName} ENRAGED + SHIELD SURGE!! 🔥` : `🔥 ${c.bossName} ENRAGED!!`;
+                    popups.push({ x: W / 2, y: 118, text: rageTxt, color: '#f97316', life: 76 });
                 }
                 if (c.isRewinder && c.hp > 0) {
                     c.rewindCd -= dt;
@@ -2987,17 +3013,18 @@
                     const ratio = c.hp / c.maxHp;
                     if (ratio <= c.summonThresholds[0]) {
                         c.summonThresholds.shift();
-                        const minHp = Math.round((28 + wave * 8) * getWaveHpMult(wave) * 0.65);
+                        const minHp = Math.round((45 + wave * 14) * getWaveHpMult(wave) * 0.90);
                         for (let m = 0; m < c.summonCount; m++) {
                             creeps.push({
                                 x: c.x + (Math.random() - 0.5) * 18, y: c.y + (Math.random() - 0.5) * 18, wp: c.wp,
-                                hp: minHp, maxHp: minHp, spd: 96 + Math.min(55, wave * 3.5), slowT: 0,
-                                isBoss: false, isFast: true, size: 18, baseDmg: 1,
-                                reward: 12, scorePts: 14, coins: 0, armorPct: 0, slowResist: 0, regenPct: 0
+                                hp: minHp, maxHp: minHp, spd: 102 + Math.min(62, wave * 4), slowT: 0,
+                                isBoss: false, isFast: true, size: 19, baseDmg: 1,
+                                reward: 14, scorePts: 16, coins: 0, armorPct: 0.10, slowResist: 0.2, regenPct: 0
                             });
                         }
+                        triggerBossEmp(c);
                         safeSfx('warning');
-                        spawnTdBurst(c.x, c.y, c.border || '#fde047', 12);
+                        spawnTdBurst(c.x, c.y, c.border || '#fde047', 14);
                         popups.push({ x: c.x, y: c.y - 34, text: `👾 BOSS SUMMONED MINIONS!`, color: '#f472b6', life: 48 });
                     }
                 }
@@ -3033,6 +3060,7 @@
             // Towers fire (INFINITE upgrade scaling!)
             for (const tw of placed) {
                 if (tw.rewindFlash > 0) tw.rewindFlash = Math.max(0, tw.rewindFlash - dt);
+                if (tw.stunT > 0) { tw.stunT = Math.max(0, tw.stunT - dt); continue; }
                 tw.cd -= dt;
                 if (tw.cd > 0) continue;
                 const cfg = TOWERS[tw.typeIdx];
@@ -3193,6 +3221,14 @@
                         ctx.lineWidth = 3;
                         ctx.beginPath(); ctx.arc(tw.x, tw.y, 26, 0, Math.PI * 2); ctx.stroke();
                         ctx.restore();
+                    } else if (tw.stunT > 0) {
+                        ctx.save();
+                        ctx.setLineDash([4, 3]);
+                        ctx.strokeStyle = '#fde047';
+                        ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(tw.x, tw.y, 26, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        ctx.restore();
                     } else if (tw.rewindFlash > 0) {
                         ctx.save();
                         ctx.strokeStyle = '#e879f9';
@@ -3335,13 +3371,13 @@
                 ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw * Math.max(0, c.hp / c.maxHp), bh);
             }
 
-            // Bazooka fiery shockwaves!
+            // Bazooka fiery shockwaves & Boss EMP shockwaves!
             for (const sw of shockwaves) {
                 const alpha = Math.max(0, sw.life / sw.maxLife);
                 ctx.save();
                 ctx.globalAlpha = alpha * 0.75;
-                ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
-                ctx.strokeStyle = '#fde047';
+                ctx.fillStyle = sw.isEmp ? 'rgba(168, 85, 247, 0.22)' : 'rgba(249, 115, 22, 0.35)';
+                ctx.strokeStyle = sw.isEmp ? '#38bdf8' : '#fde047';
                 ctx.lineWidth = 4;
                 ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 ctx.restore();
