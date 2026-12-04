@@ -2628,14 +2628,15 @@
             const mult = Math.pow(1.25, Math.max(0, w - 2));
             const spdBonus = Math.min(34, Math.max(0, w - 2) * 2.2);
             if (!forceKind && w % 5 === 0) {
+                const superMult = Math.pow(1.28, Math.max(0, w - 5));
                 return {
-                    tier: 3, name: '👑 OMEGA 9×9 TITAN', size: 54,
-                    hp: Math.round((1150 + w * 280) * mult), spd: 27 + spdBonus * 0.8, baseDmg: 8 + Math.floor(w / 10),
-                    reward: 260 + w * 16, scorePts: 800 + w * 50, coins: 25,
-                    slowResist: 0.65, regenPct: w >= 10 ? 0.02 : 0,
-                    summonThresholds: [0.66, 0.33], summonCount: 3 + (w >= 10 ? 1 : 0),
-                    aura: 'rgba(250, 204, 21, 0.34)', border: '#fde047',
-                    stickers: ['#facc15', '#ef4444', '#f97316', '#fef08a']
+                    tier: 4, isSuper5x5x5: true, name: '👹 SUPER 5×5×5 MONSTER', size: 62,
+                    hp: Math.round((2600 + w * 650) * superMult), spd: 25 + spdBonus * 0.72, baseDmg: 10,
+                    reward: 400 + w * 30, scorePts: 1500 + w * 100, coins: 40,
+                    slowResist: 0.75, regenPct: 0.02, enragePct: 0.30,
+                    summonThresholds: [0.75, 0.50, 0.25], summonCount: 4,
+                    aura: 'rgba(220, 38, 38, 0.40)', border: '#ef4444',
+                    stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
             }
             if (forceKind === 'overlord' || (!forceKind && (w % 3 === 0 || (w >= 7 && w % 2 === 1)))) {
@@ -2711,7 +2712,8 @@
             toSpawn = totalWaveSpawns;
             spawnCd = 0.42;
             const multTxt = getWaveHpMult(w).toFixed(1);
-            if (w === 3) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 3 (x${multTxt}): 🛡️ ARMORED BRUTES!`, color: '#60a5fa', life: 74 });
+            if (w % 5 === 0) popups.push({ x: W / 2, y: 145, text: `🚨 WAVE ${w}: 👹 SUPER 5×5×5 MONSTER WAVE!! 🚨`, color: '#ef4444', life: 92 });
+            else if (w === 3) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 3 (x${multTxt}): 🛡️ ARMORED BRUTES!`, color: '#60a5fa', life: 74 });
             else if (w === 6) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 6 (x${multTxt}): ⚡ HYPER RUSHERS!`, color: '#f472b6', life: 74 });
             else if (w === 8) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 8 (x${multTxt}): 🔥 REGEN MAGMA CUBES!`, color: '#fb923c', life: 74 });
             else if (w === 10) popups.push({ x: W / 2, y: 145, text: `💀 WAVE 10 (x${multTxt}): DOUBLE-BOSS NIGHTMARE!`, color: '#ef4444', life: 80 });
@@ -2776,6 +2778,9 @@
                             hp: bossSpec.hp, maxHp: bossSpec.hp,
                             spd: bossSpec.spd, slowT: 0,
                             isBoss: true, isFast: false,
+                            isSuper5x5x5: !!bossSpec.isSuper5x5x5,
+                            enragePct: bossSpec.enragePct || 0,
+                            enraged: false,
                             bossTier: bossSpec.tier,
                             bossName: bossSpec.name,
                             size: bossSpec.size,
@@ -2856,6 +2861,13 @@
                 if (c.slowT > 0) c.slowT = Math.max(0, c.slowT - dt);
                 if (c.regenPct > 0 && c.hp > 0 && c.hp < c.maxHp) {
                     c.hp = Math.min(c.maxHp, c.hp + c.maxHp * c.regenPct * dt);
+                }
+                if (c.isSuper5x5x5 && !c.enraged && c.hp > 0 && (c.hp / c.maxHp) <= (c.enragePct || 0.30)) {
+                    c.enraged = true;
+                    c.spd *= 1.35;
+                    safeSfx('warning');
+                    spawnTdBurst(c.x, c.y, '#ef4444', 22);
+                    popups.push({ x: W / 2, y: 118, text: '🔥 SUPER 5×5×5 MONSTER ENRAGED!! 🔥', color: '#f97316', life: 72 });
                 }
                 if (c.isBoss && c.summonThresholds && c.summonThresholds.length > 0 && c.hp > 0) {
                     const ratio = c.hp / c.maxHp;
@@ -3067,49 +3079,95 @@
                 }
             }
 
-            // Creeps & Colossal Big Bosses!
+            // Creeps & Colossal Big Bosses (including the every-5-waves SUPER 5×5×5 MONSTER!)
             let activeBoss = null;
             for (const c of creeps) {
                 const sz = c.size || (c.isBoss ? 44 : (c.isFast ? 20 : 24));
                 if (c.isBoss) {
-                    activeBoss = c;
-                    const pulse = 1 + Math.sin(tdClock * 7) * 0.08;
+                    if (!activeBoss || (c.bossTier || 0) >= (activeBoss.bossTier || 0)) activeBoss = c;
+                    const pulse = 1 + Math.sin(tdClock * (c.enraged ? 14 : 7)) * 0.1;
                     ctx.save();
                     // Glowing boss shockwave aura
-                    ctx.fillStyle = c.aura || 'rgba(239, 68, 68, 0.30)';
+                    ctx.fillStyle = c.enraged ? 'rgba(249, 115, 22, 0.45)' : (c.aura || 'rgba(239, 68, 68, 0.30)');
                     ctx.beginPath();
-                    ctx.arc(c.x, c.y, (sz * 0.72) * pulse, 0, Math.PI * 2);
+                    ctx.arc(c.x, c.y, (sz * 0.76) * pulse, 0, Math.PI * 2);
                     ctx.fill();
+                    if (c.isSuper5x5x5) {
+                        ctx.strokeStyle = c.enraged ? '#fde047' : '#ef4444';
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.arc(c.x, c.y, (sz * 0.84) * pulse, 0, Math.PI * 2);
+                        ctx.stroke();
+                    }
                     // Boss curved horns!
                     const hh = sz / 2;
-                    ctx.fillStyle = c.bossTier >= 3 ? '#facc15' : '#7f1d1d';
+                    ctx.fillStyle = c.isSuper5x5x5 ? '#dc2626' : (c.bossTier >= 3 ? '#facc15' : '#7f1d1d');
                     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
                     ctx.beginPath();
                     ctx.moveTo(c.x - hh * 0.65, c.y - hh + 4);
-                    ctx.lineTo(c.x - hh * 1.1, c.y - hh - 11);
+                    ctx.lineTo(c.x - hh * 1.15, c.y - hh - (c.isSuper5x5x5 ? 16 : 11));
                     ctx.lineTo(c.x - hh * 0.25, c.y - hh + 2);
                     ctx.closePath(); ctx.fill(); ctx.stroke();
                     ctx.beginPath();
                     ctx.moveTo(c.x + hh * 0.65, c.y - hh + 4);
-                    ctx.lineTo(c.x + hh * 1.1, c.y - hh - 11);
+                    ctx.lineTo(c.x + hh * 1.15, c.y - hh - (c.isSuper5x5x5 ? 16 : 11));
                     ctx.lineTo(c.x + hh * 0.25, c.y - hh + 2);
                     ctx.closePath(); ctx.fill(); ctx.stroke();
                     ctx.restore();
                 }
-                drawMiniCubie(ctx, c.x, c.y, sz, {
-                    stroke: c.border || (c.isBoss ? '#fde047' : '#0f172a'),
-                    stickers: c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9']
-                        : (c.stickers || (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15']))
-                });
-                if (c.isBoss) {
-                    ctx.font = `${c.bossTier >= 3 ? 18 : 14}px sans-serif`;
-                    ctx.textAlign = 'center';
-                    ctx.fillText(c.bossTier >= 3 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), c.x, c.y - sz / 2 - 12);
+                if (c.isSuper5x5x5) {
+                    // Authentic colossal 5×5×5 obsidian-crimson Monster Grid (25 stickers + fierce face!)
+                    const half = sz / 2;
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    ctx.fillStyle = '#0f172a';
+                    ctx.strokeStyle = c.enraged ? '#fde047' : '#ef4444';
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath(); ctx.roundRect(-half, -half, sz, sz, 9); ctx.fill(); ctx.stroke();
+                    const pad = 4;
+                    const cell = (sz - pad * 2 - 4 * 2) / 5;
+                    const pal = c.slowT > 0 ? ['#38bdf8', '#0284c7', '#7dd3fc'] : ['#dc2626', '#991b1b', '#f97316', '#facc15', '#7f1d1d'];
+                    for (let r = 0; r < 5; r++) {
+                        for (let col = 0; col < 5; col++) {
+                            ctx.fillStyle = pal[(r * 3 + col * 2) % pal.length];
+                            ctx.fillRect(-half + pad + col * (cell + 2), -half + pad + r * (cell + 2), cell, cell);
+                        }
+                    }
+                    // Angry glowing eyes, slanted brows & sharp fangs!
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(-17, -12, 13, 10); ctx.fillRect(4, -12, 13, 10);
+                    ctx.fillStyle = c.enraged ? '#ffffff' : '#fef08a';
+                    ctx.fillRect(-14, -9, 7, 5); ctx.fillRect(7, -9, 7, 5);
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(-19, -15); ctx.lineTo(-4, -9);
+                    ctx.moveTo(19, -15); ctx.lineTo(4, -9);
+                    ctx.stroke();
+                    // Fangs
+                    ctx.fillStyle = '#0f172a'; ctx.fillRect(-15, 7, 30, 11);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.moveTo(-12, 7); ctx.lineTo(-8, 16); ctx.lineTo(-4, 7);
+                    ctx.moveTo(-2, 7); ctx.lineTo(0, 14); ctx.lineTo(2, 7);
+                    ctx.moveTo(4, 7); ctx.lineTo(8, 16); ctx.lineTo(12, 7);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    drawMiniCubie(ctx, c.x, c.y, sz, {
+                        stroke: c.border || (c.isBoss ? '#fde047' : '#0f172a'),
+                        stickers: c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9']
+                            : (c.stickers || (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15']))
+                    });
                 }
-                const bw = c.isBoss ? sz + 14 : 32;
-                const bh = c.isBoss ? 6 : 4;
+                if (c.isBoss) {
+                    ctx.font = `${c.isSuper5x5x5 ? 19 : (c.bossTier >= 3 ? 18 : 14)}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.isSuper5x5x5 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), c.x, c.y - sz / 2 - 14);
+                }
+                const bw = c.isSuper5x5x5 ? sz + 22 : (c.isBoss ? sz + 14 : 32);
+                const bh = c.isSuper5x5x5 ? 7 : (c.isBoss ? 6 : 4);
                 ctx.fillStyle = '#0f172a'; ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw, bh);
-                ctx.fillStyle = c.isBoss ? (c.border || '#ef4444') : '#4ade80';
+                ctx.fillStyle = c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isBoss ? (c.border || '#ef4444') : '#4ade80');
                 ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw * Math.max(0, c.hp / c.maxHp), bh);
             }
 
@@ -3188,11 +3246,12 @@
                     ctx.roundRect(bx, by, bw, bh, 12);
                     ctx.fill();
                     ctx.stroke();
-                    ctx.fillStyle = '#fef08a';
+                    ctx.fillStyle = activeBoss.enraged ? '#fde047' : '#fef08a';
                     ctx.font = '900 12px DynaPuff, Outfit, sans-serif';
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText(activeBoss.bossName || '👹 BIG BOSS', bx + 12, by + 13);
+                    const bLabel = activeBoss.enraged ? '🔥 ENRAGED 5×5×5 MONSTER!' : (activeBoss.bossName || '👹 BIG BOSS');
+                    ctx.fillText(bLabel, bx + 12, by + 13);
                     ctx.fillStyle = '#f8fafc';
                     ctx.font = '800 11px Outfit, sans-serif';
                     ctx.textAlign = 'right';
@@ -3200,7 +3259,7 @@
                     // Fill bar
                     ctx.fillStyle = '#1e293b';
                     ctx.beginPath(); ctx.roundRect(bx + 12, by + 24, bw - 24, 11, 6); ctx.fill();
-                    ctx.fillStyle = activeBoss.bossTier >= 3 ? '#facc15' : (activeBoss.bossTier === 2 ? '#a855f7' : '#ef4444');
+                    ctx.fillStyle = activeBoss.isSuper5x5x5 ? (activeBoss.enraged ? '#f97316' : '#dc2626') : (activeBoss.bossTier === 2 ? '#a855f7' : '#ef4444');
                     ctx.beginPath(); ctx.roundRect(bx + 12, by + 24, Math.max(0, (bw - 24) * pct), 11, 6); ctx.fill();
                     ctx.restore();
                 } else if (shovelMode) {

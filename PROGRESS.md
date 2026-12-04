@@ -1,36 +1,35 @@
 # Summary
 - What changed:
-  - **Added 🪓 Shovel tool to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
-    - Added **`🪓 Shovel`** both as the 5th button right on the bottom in-canvas shop bar (`x = 588..708`, always usable in Big Screen mode), as a synced bezel button (`#btn-td-shovel`, `toggleTdShovel()`), and via keyboard hotkey `S`.
-    - Tracks total `invested` money on every tower (build cost + every infinite upgrade). Turning Shovel ON highlights all placed towers with red dashed outlines, live `🪓+$refund` (`70%` cash-back) tags, and a top-center banner; tapping a tower digs it up, refunds `70%` into the corner `MONEY` tracker, auto-exits Shovel mode, and frees the pad to immediately plant a stronger tower.
-  - **Made every wave even harder & steeper** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Increased creep compounding to `1.28^(wave-1)`, boss compounding to `1.25^(wave-2)`, faster march speed (`+4.5 px/s/wave`), tighter bursts (down to `0.14s`), unlocked **💀 Triple-Boss Apocalypse** at `Wave 12+`, and added live `DIFFICULTY x...` banners on every wave.
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Updated TD hint text, bumped extra game scripts to `?v=7`, and bumped `sw.js` `CACHE_NAME` to `cube4fun-app-v10`.
+  - **Added every-5-waves `👹 SUPER 5×5×5 MONSTER` Raid Boss to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
+    - Replaced the Wave 5/10/15/... boss tier with a colossal `62px` **`👹 SUPER 5×5×5 MONSTER`** rendered as an authentic 25-cell 5×5 mosaic cube with glowing eyes, slanted brows, sharp fangs, twin obsidian-crimson horns, pulsing shockwave rings, and golden crown.
+    - Tuned to be super strong and tough: `5,850 HP` on Wave 5 (`31,328 HP` on Wave 10, `146,370 HP` on Wave 15), `75%` Frost slow resistance, `2.0%` max HP/sec self-regeneration, `3` minion summon waves (`75%`/`50%`/`25%` HP spawning `4` minions each), **`🔥 ENRAGED`** phase below `30%` HP (`+35%` stomp speed + fiery top-center HP bar), `10 ❤️` fortress slam damage, and massive defeat jackpot (`+$400 + 30×wave` cash, `+40 💰` unified Arcade Coins, `1,500 + 100×wave` score, and confetti).
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Updated TD hint copy, bumped extra game scripts to `?v=8`, and bumped `sw.js` `CACHE_NAME` to `cube4fun-app-v11`.
 - How verified:
   - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
-  - Verified live Canvas2D simulation (`0` failures): built & upgraded Blaster (`$105` invested -> `$35` left), activated Shovel (`🪓 SHOVEL ON`, `🪓+$74` tag, bezel `aria-pressed="true"`), shoveled Pad 0 (`+$74 -> $109`), planted stronger `💣 Cannon` (`$85 -> $24`) on the freed pad, verified `S` hotkey toggle, and verified escalating `DIFFICULTY x...` wave banners.
+  - Simulated Waves 1–5 live in Canvas2D (`0` failures): confirmed Wave 5 spawns `👹 SUPER 5×5×5 MONSTER` (`5,850 HP` in top-center Boss HP bar), triggers minion summons, enters `🔥 ENRAGED 5×5×5 MONSTER!` below `30%` HP, and awards `+40 💰` + confetti on defeat.
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
 - What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make every wave in Cube Tower Defense ramp noticeably harder and add a Shovel tool to dig up towers for a 70% cash refund so players can replace them with stronger towers, verify live, and push cleanly to `origin/main`.
+1. Spawn a super-strong, hard-to-beat `👹 SUPER 5×5×5 MONSTER` every 5 waves (`5, 10, 15, ...`) in Cube Tower Defense with authentic 5×5×5 monster visuals, regen, minion waves, and Enrage phase, verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Push steeper wave-by-wave difficulty (`1.28×` creeps, `1.25×` bosses, Wave 12+ Triple-Boss Apocalypse, `DIFFICULTY x...` banners)
-- [x] Add `🪓 Shovel` button (in-canvas shop bar + bezel + `S` hotkey) with `70%` invested refund & immediate tower swap
-- [x] Bump cache versions (`?v=7`, `sw.js` `cube4fun-app-v10`), verify live (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Build every-5-waves `👹 SUPER 5×5×5 MONSTER` boss (25-cell 5×5 mosaic + horns + fangs + `5,850+` HP + `75%` slow resist + `2%/s` regen + `3` minion waves + `<30%` Enrage phase + `+40 💰` jackpot) in Cube Tower Defense
+- [x] Bump cache versions (`?v=8`, `sw.js` `cube4fun-app-v11`), verify live through Wave 5 (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Refunding 70% of total invested cash (build cost plus all infinite upgrade costs) rewards early tower building while making late-game tower swaps into Cannons/Teslas smooth and strategic.
+- Prioritized highest boss tier for the top-center Boss HP bar so the `SUPER 5×5×5 MONSTER` always takes center stage on Wave 10+ multi-boss waves.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-03: BC rankings checked: no changes; added every-5-waves colossal `👹 SUPER 5×5×5 MONSTER` boss (`5,850 HP` on Wave 5, `31k+` Wave 10, 25-cell 5×5 monster artwork, `75%` slow resist, `2%/s` regen, `3` minion waves, `<30%` Enrage speed boost, `+40 💰` jackpot) to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v11`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added `🪓 Shovel` tool (in-canvas shop bar + bezel button + `S` hotkey, 70% total-invested refund, red highlight & refund tags) and pushed steeper wave-by-wave escalation (`1.28×` creep HP, `1.25×` boss HP, Wave 12+ Triple-Boss Apocalypse, `DIFFICULTY x...` wave banners) in Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v10`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; upgraded Cube Tower Defense with compounding wave difficulty (`1.22×` creep HP, `1.18×` boss HP, faster bursts, Wave 3 Armored Brutes, Wave 6 Hyper Rushers, Wave 8 Regen Magma Cubes, Wave 7+ every-wave bosses, Wave 10+ Double-Boss waves, top-right danger badge) in `arcade-extra-games-a.js`, bumped `games.html` (`?v=6`) and `sw.js` (`cube4fun-app-v9`), verified live across Waves 1–10+ (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; unlocked infinite attacker tower levels in Cube Tower Defense (`getUpgradeCost(lv)`, infinite damage/chain/splash/slow scaling, high-level halos, live `⬆$cost` tags) in `arcade-extra-games-a.js` & `games.html`, bumped `sw.js` to `cube4fun-app-v8`, verified live past `Lv7` (`0` failures), and pushed to `origin/main`.
