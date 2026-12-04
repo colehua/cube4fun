@@ -2623,7 +2623,11 @@
         let rewinderSlot = -1, rewinderSpawnedThisWave = false;
 
         function getWaveHpMult(w) {
-            return Math.pow(1.28, Math.max(0, w - 1));
+            return Math.pow(1.26, Math.max(0, w - 1));
+        }
+
+        function getWaveGoldMult(w) {
+            return Math.pow(1.24, Math.max(0, w - 1));
         }
 
         function toRomanRank(n) {
@@ -2632,30 +2636,31 @@
         }
 
         function getBossSpec(w, forceKind = '') {
-            // MASSIVELY stronger escalating bosses: huge HP, heavy armor, fast regen, Frost resist, EMP Stun & Enrage!
-            const mult = Math.pow(1.48, Math.max(0, w - 2)) * (1 + Math.max(0, w - 2) * 0.22);
-            const spdBonus = Math.min(76, Math.max(0, w - 2) * 4.2);
+            // HUGE escalating bosses matched to exponential infinite upgrades so EVERY wave is hard yet 100% possible!
+            const mult = Math.pow(1.34, Math.max(0, w - 2)) * (1 + Math.max(0, w - 2) * 0.10);
+            const spdBonus = Math.min(32, Math.max(0, w - 2) * 2.2);
+            const goldMult = getWaveGoldMult(w);
             const mkNum = Math.max(1, Math.floor((w + 1) / 2));
             const mkTag = `MK ${toRomanRank(mkNum)}`;
             if (!forceKind && w % 5 === 0) {
                 const superRank = Math.max(1, Math.floor(w / 5));
-                const superMult = Math.pow(1.55, Math.max(0, w - 5)) * (1 + (superRank - 1) * 0.75);
+                const superMult = Math.pow(1.38, Math.max(0, w - 5)) * (1 + (superRank - 1) * 0.35);
                 return {
                     tier: 4, isSuper5x5x5: true, bossRank: superRank,
                     name: `👹 SUPER 5×5×5 MK ${toRomanRank(superRank)}`,
-                    size: Math.min(76, 64 + (superRank - 1) * 4),
-                    hp: Math.round((11500 + w * 2800) * superMult),
-                    spd: 30 + spdBonus * 0.85,
-                    baseDmg: 12 + (superRank - 1) * 4,
-                    reward: 650 + w * 65, scorePts: 2400 + w * 200, coins: 50 + (superRank - 1) * 15,
-                    armorPct: Math.min(0.72, 0.28 + (superRank - 1) * 0.10),
-                    slowResist: Math.min(0.94, 0.82 + (superRank - 1) * 0.04),
-                    regenPct: Math.min(0.075, 0.032 + (superRank - 1) * 0.008),
-                    enragePct: Math.min(0.50, 0.40 + (superRank - 1) * 0.03),
-                    enrageBoost: Math.min(1.80, 1.50 + (superRank - 1) * 0.08),
+                    size: Math.min(74, 62 + (superRank - 1) * 3),
+                    hp: Math.round((8500 + w * 1900) * superMult),
+                    spd: 26 + spdBonus * 0.65,
+                    baseDmg: 10 + (superRank - 1) * 2,
+                    reward: Math.round(360 * goldMult), scorePts: 2400 + w * 200, coins: 50 + (superRank - 1) * 15,
+                    armorPct: Math.min(0.55, 0.24 + (superRank - 1) * 0.08),
+                    slowResist: Math.min(0.82, 0.70 + (superRank - 1) * 0.04),
+                    regenPct: Math.min(0.026, 0.016 + (superRank - 1) * 0.003),
+                    enragePct: Math.min(0.40, 0.32 + (superRank - 1) * 0.02),
+                    enrageBoost: Math.min(1.42, 1.30 + (superRank - 1) * 0.03),
                     empTargets: 2,
-                    summonThresholds: superRank >= 2 ? [0.85, 0.70, 0.55, 0.40, 0.20] : [0.80, 0.60, 0.40, 0.20],
-                    summonCount: Math.min(10, 5 + (superRank - 1)),
+                    summonThresholds: superRank >= 2 ? [0.75, 0.50, 0.25] : [0.70, 0.40],
+                    summonCount: Math.min(6, 3 + superRank),
                     aura: 'rgba(220, 38, 38, 0.48)', border: '#ef4444',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
@@ -2664,19 +2669,19 @@
                 return {
                     tier: 2, bossRank: mkNum,
                     name: `⚡ CYBER 7×7 OVERLORD ${mkTag}`,
-                    size: Math.min(62, 50 + Math.floor(w / 4) * 2),
-                    hp: Math.round((2100 + w * 720) * mult),
-                    spd: 38 + spdBonus * 0.95,
-                    baseDmg: 8 + Math.floor(w / 2),
-                    reward: 260 + w * 26, scorePts: 720 + w * 60, coins: 20 + Math.floor(w / 4) * 5,
-                    armorPct: Math.min(0.64, 0.22 + Math.max(0, w - 3) * 0.04),
-                    slowResist: Math.min(0.90, 0.60 + Math.max(0, w - 3) * 0.035),
-                    regenPct: Math.min(0.055, 0.018 + Math.max(0, w - 3) * 0.004),
-                    enragePct: 0.35,
-                    enrageBoost: Math.min(1.68, 1.45 + Math.max(0, w - 3) * 0.03),
+                    size: Math.min(60, 48 + Math.floor(w / 4) * 2),
+                    hp: Math.round((1550 + w * 540) * mult),
+                    spd: 33 + spdBonus * 0.78,
+                    baseDmg: 6 + Math.floor(w / 4),
+                    reward: Math.round(165 * goldMult), scorePts: 720 + w * 60, coins: 20 + Math.floor(w / 4) * 5,
+                    armorPct: Math.min(0.50, 0.18 + Math.max(0, w - 3) * 0.03),
+                    slowResist: Math.min(0.76, 0.48 + Math.max(0, w - 3) * 0.025),
+                    regenPct: Math.min(0.020, 0.010 + Math.max(0, w - 3) * 0.0015),
+                    enragePct: 0.30,
+                    enrageBoost: Math.min(1.38, 1.28 + Math.max(0, w - 3) * 0.02),
                     empTargets: 1,
-                    summonThresholds: w >= 9 ? [0.75, 0.50, 0.25] : [0.65, 0.35],
-                    summonCount: Math.min(8, 3 + Math.floor(w / 3)),
+                    summonThresholds: w >= 9 ? [0.65, 0.35] : [0.50],
+                    summonCount: Math.min(5, 2 + Math.floor(w / 4)),
                     aura: 'rgba(168, 85, 247, 0.40)', border: '#c084fc',
                     stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
                 };
@@ -2685,19 +2690,19 @@
                 return {
                     tier: 1, bossRank: mkNum,
                     name: `${forceKind === 'vanguard' ? '👹 VANGUARD 5×5' : '👹 IRON 5×5 BOSS'} ${mkTag}`,
-                    size: Math.min(56, 44 + Math.floor(w / 4) * 2),
-                    hp: Math.round((1150 + w * 460) * mult),
-                    spd: 42 + spdBonus,
-                    baseDmg: 6 + Math.floor(w / 2),
-                    reward: 170 + w * 20, scorePts: 420 + w * 45, coins: 14 + Math.floor(w / 4) * 3,
-                    armorPct: Math.min(0.58, 0.15 + Math.max(0, w - 2) * 0.04),
-                    slowResist: Math.min(0.84, 0.35 + Math.max(0, w - 2) * 0.04),
-                    regenPct: w >= 4 ? Math.min(0.045, 0.015 + (w - 4) * 0.0035) : 0,
-                    enragePct: w >= 4 ? 0.35 : 0,
-                    enrageBoost: Math.min(1.60, 1.40 + Math.max(0, w - 4) * 0.03),
+                    size: Math.min(54, 43 + Math.floor(w / 4) * 2),
+                    hp: Math.round((850 + w * 380) * mult),
+                    spd: 36 + spdBonus * 0.85,
+                    baseDmg: 5 + Math.floor(w / 4),
+                    reward: Math.round(120 * goldMult), scorePts: 420 + w * 45, coins: 14 + Math.floor(w / 4) * 3,
+                    armorPct: Math.min(0.45, 0.12 + Math.max(0, w - 2) * 0.03),
+                    slowResist: Math.min(0.68, 0.28 + Math.max(0, w - 2) * 0.03),
+                    regenPct: w >= 4 ? Math.min(0.016, 0.008 + (w - 4) * 0.0015) : 0,
+                    enragePct: w >= 4 ? 0.30 : 0,
+                    enrageBoost: Math.min(1.35, 1.25 + Math.max(0, w - 4) * 0.02),
                     empTargets: w >= 8 ? 1 : 0,
                     summonThresholds: w >= 4 ? [0.50] : [],
-                    summonCount: w >= 4 ? Math.min(7, 3 + Math.floor((w - 4) / 2)) : 0,
+                    summonCount: w >= 4 ? Math.min(4, 2 + Math.floor((w - 4) / 3)) : 0,
                     aura: 'rgba(239, 68, 68, 0.36)', border: '#f87171',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
@@ -2710,21 +2715,26 @@
             if (count <= 0 || placed.length === 0) return;
             const nearby = placed
                 .map(tw => ({ tw, d: Math.hypot(tw.x - boss.x, tw.y - boss.y) }))
-                .filter(item => item.d <= 195)
+                .filter(item => item.d <= 195 && (item.tw.empImmunityT || 0) <= 0)
                 .sort((a, b) => a.d - b.d)
                 .slice(0, count);
             if (nearby.length === 0) return;
             shockwaves.push({ x: boss.x, y: boss.y, r: 16, maxR: 195, life: 0.34, maxLife: 0.34, isEmp: true });
             for (const { tw } of nearby) {
-                tw.stunT = Math.max(tw.stunT || 0, 1.5);
+                tw.stunT = Math.max(tw.stunT || 0, 1.0);
+                tw.empImmunityT = 5.0; // Prevents permastun chains during multi-boss waves!
                 spawnTdBurst(tw.x, tw.y, '#fde047', 10);
                 popups.push({ x: tw.x, y: tw.y - 24, text: '⚡ EMP STUN!', color: '#fde047', life: 44 });
             }
         }
 
-        function dealCreepDmg(c, rawDmg, bossBonus = 1) {
+        function dealCreepDmg(c, rawDmg, bossBonus = 1, isRocket = false) {
             let dmg = (c.isBoss && bossBonus > 1) ? Math.round(rawDmg * bossBonus) : rawDmg;
-            if (c.armorPct > 0) dmg = Math.max(1, Math.round(dmg * (1 - c.armorPct)));
+            if (c.armorPct > 0) {
+                // Bazooka rockets pierce 50% of Boss Armor!
+                const effArmor = isRocket ? c.armorPct * 0.5 : c.armorPct;
+                dmg = Math.max(1, Math.round(dmg * (1 - effArmor)));
+            }
             c.hp -= dmg;
         }
 
@@ -2885,14 +2895,15 @@
                         // Exactly ONE ⏪ REWIND CUBE per wave: zaps nearby upgraded towers back down 1 level!
                         rewinderSpawnedThisWave = true;
                         const hpMult = getWaveHpMult(wave);
-                        const baseSpd = 64 + Math.min(82, (wave - 1) * 4.5);
-                        const rHp = Math.round((80 + wave * 18) * hpMult);
+                        const goldMult = getWaveGoldMult(wave);
+                        const baseSpd = 64 + Math.min(58, (wave - 1) * 3.5);
+                        const rHp = Math.round((75 + wave * 16) * hpMult);
                         creeps.push({
                             x: PATH[0].x, y: PATH[0].y, wp: 1,
-                            hp: rHp, maxHp: rHp, spd: baseSpd * 0.88, slowT: 0,
+                            hp: rHp, maxHp: rHp, spd: baseSpd * 0.86, slowT: 0,
                             isBoss: false, isRewinder: true,
                             rewindCd: 1.1, zappedPads: [],
-                            size: 28, baseDmg: 2, reward: 35 + Math.min(40, wave * 4),
+                            size: 28, baseDmg: 2, reward: Math.round(38 * goldMult),
                             scorePts: 55 + wave * 5, coins: 2,
                             armorPct: 0, slowResist: 0.25, regenPct: 0,
                             stickers: ['#a855f7', '#38bdf8', '#c084fc', '#e879f9'],
@@ -2902,7 +2913,8 @@
                         popups.push({ x: W / 2, y: 124, text: '⏪ REWIND CUBE! Stop it before it lowers Weapon Levels!', color: '#e879f9', life: 72 });
                     } else {
                         const hpMult = getWaveHpMult(wave);
-                        const baseSpd = 64 + Math.min(82, (wave - 1) * 4.5);
+                        const goldMult = getWaveGoldMult(wave);
+                        const baseSpd = 64 + Math.min(58, (wave - 1) * 3.5);
                         const isRegen = wave >= 8 && toSpawn % 6 === 1;
                         const isHyper = !isRegen && wave >= 6 && toSpawn % 5 === 2;
                         const isArmored = !isRegen && !isHyper && wave >= 3 && toSpawn % 4 === 1;
@@ -2910,28 +2922,28 @@
 
                         let hp = Math.round((44 + wave * 10) * hpMult);
                         let spd = baseSpd;
-                        let size = 24, baseDmg = 1, reward = 14 + Math.min(20, wave), slowResist = 0, regenPct = 0, stickers = null, border = '#0f172a';
+                        let size = 24, baseDmg = 1, reward = Math.round(16 * goldMult), slowResist = 0, regenPct = 0, stickers = null, border = '#0f172a';
                         if (isRegen) {
-                            hp = Math.round(hp * 2.1);
-                            spd = baseSpd * 0.96;
-                            size = 27; baseDmg = 2; reward += 12; regenPct = 0.04;
+                            hp = Math.round(hp * 2.0);
+                            spd = baseSpd * 0.94;
+                            size = 27; baseDmg = 2; reward = Math.round(28 * goldMult); regenPct = 0.025;
                             stickers = ['#fb923c', '#ef4444', '#facc15', '#dc2626'];
                             border = '#fb923c';
                         } else if (isHyper) {
                             hp = Math.round(hp * 0.78);
-                            spd = Math.min(185, baseSpd * 1.48);
-                            size = 20; baseDmg = 1; reward += 8; slowResist = 0.25;
+                            spd = Math.min(158, baseSpd * 1.40);
+                            size = 20; baseDmg = 1; reward = Math.round(22 * goldMult); slowResist = 0.22;
                             stickers = ['#f472b6', '#ec4899', '#fde047', '#f472b6'];
                             border = '#f472b6';
                         } else if (isArmored) {
-                            hp = Math.round(hp * 2.6);
+                            hp = Math.round(hp * 2.4);
                             spd = baseSpd * 0.76;
-                            size = 28; baseDmg = 2; reward += 10; slowResist = 0.2;
+                            size = 28; baseDmg = 2; reward = Math.round(26 * goldMult); slowResist = 0.2;
                             stickers = ['#3b82f6', '#1d4ed8', '#94a3b8', '#60a5fa'];
                             border = '#93c5fd';
                         } else if (isFast) {
                             hp = Math.round(hp * 0.62);
-                            spd = Math.min(165, baseSpd * 1.32);
+                            spd = Math.min(148, baseSpd * 1.28);
                             size = 20;
                         }
                         creeps.push({
@@ -2948,7 +2960,7 @@
                 if (waveDelay >= 1.8) {
                     waveDelay = 0;
                     score += wave * 45;
-                    changeGold(35 + wave * 8);
+                    changeGold(Math.round((45 + wave * 10) * getWaveGoldMult(wave)));
                     const g = safeCoins(4 + Math.floor(wave / 3), `TD Wave ${wave} Clear!`, 'td', true);
                     popups.push({ x: W / 2, y: 170, text: `🏆 WAVE ${wave} CLEAR! +${g || 4}💰`, color: '#4ade80', life: 54 });
                     safeSfx('fanfare');
@@ -2968,8 +2980,8 @@
                     c.enraged = true;
                     c.spd *= (c.enrageBoost || 1.45);
                     if (c.isSuper5x5x5) {
-                        // Emergency 10% Shield Surge heal when the Super 5x5x5 Monster enrages!
-                        c.hp = Math.min(c.maxHp, c.hp + Math.round(c.maxHp * 0.10));
+                        // Emergency 8% Shield Surge heal when the Super 5x5x5 Monster enrages!
+                        c.hp = Math.min(c.maxHp, c.hp + Math.round(c.maxHp * 0.08));
                     }
                     triggerBossEmp(c);
                     safeSfx('warning');
@@ -3057,15 +3069,16 @@
                 }
             }
 
-            // Towers fire (INFINITE upgrade scaling!)
+            // Towers fire (EXPONENTIAL INFINITE upgrade scaling so every wave is possible!)
             for (const tw of placed) {
                 if (tw.rewindFlash > 0) tw.rewindFlash = Math.max(0, tw.rewindFlash - dt);
+                if (tw.empImmunityT > 0) tw.empImmunityT = Math.max(0, tw.empImmunityT - dt);
                 if (tw.stunT > 0) { tw.stunT = Math.max(0, tw.stunT - dt); continue; }
                 tw.cd -= dt;
                 if (tw.cd > 0) continue;
                 const cfg = TOWERS[tw.typeIdx];
-                const rng = Math.min(340, cfg.range + (tw.lv - 1) * 14);
-                const dmg = Math.round(cfg.dmg * (1 + (tw.lv - 1) * 0.60));
+                const rng = Math.min(350, cfg.range + (tw.lv - 1) * 14);
+                const dmg = Math.round(cfg.dmg * Math.pow(1.42, tw.lv - 1));
                 let target = null, bestProg = -1;
                 for (const c of creeps) {
                     if (Math.hypot(c.x - tw.x, c.y - tw.y) <= rng && c.wp > bestProg) {
@@ -3073,7 +3086,7 @@
                     }
                 }
                 if (!target) continue;
-                tw.cd = Math.max(0.08, cfg.rate * Math.pow(0.90, tw.lv - 1));
+                tw.cd = Math.max(0.10, cfg.rate * Math.pow(0.91, tw.lv - 1));
                 if (cfg.chain) {
                     // Instant chain lightning (gains extra chain targets every 2 levels!)
                     const maxChain = cfg.chain + Math.floor((tw.lv - 1) / 2);
@@ -3112,7 +3125,7 @@
                     if (s.splash) {
                         for (const c of creeps) {
                             if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) {
-                                dealCreepDmg(c, s.dmg, s.bossBonus || 1);
+                                dealCreepDmg(c, s.dmg, s.bossBonus || 1, !!s.isRocket);
                             }
                         }
                         if (s.isRocket) {

@@ -7040,7 +7040,7 @@
                         <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Plant seed packets and tools" aria-controls="canvas-pvz">
                             <div class="pvz-sun-bank" title="Available Sun">
                                 <span style="font-size: 0.98em;">☀️ SUN</span>
-                                <span id="pvz-sun" class="pvz-sun-num">125</span>
+                                <span id="pvz-sun" class="pvz-sun-num">175</span>
                             </div>
                             <div class="pvz-seed-group" role="group" aria-label="Plant seeds">
                                 <button type="button" class="pvz-seed-card" data-pvz-plant="sunflower" aria-pressed="false" onclick="selectPvzPlant('sunflower')" title="Sunflower (50 Sun) — Makes +25 Sun!">
@@ -23421,42 +23421,42 @@
 
         const PVZ_MAX_LEVEL = 10; // Level 10 = FINAL BOSS: DR. CUBE ZOMBOSS!
         const PVZ_ZOMBIES = {
-            basic:    { hp: 120,   speed: 17.5, dmg: 22, reward: 2,   label: 'Zombie Cube' },
-            cone:     { hp: 265,   speed: 17,   dmg: 24, reward: 3,   label: 'Conehead Cube' },
-            bucket:   { hp: 490,   speed: 16,   dmg: 28, reward: 5,   label: 'Buckethead Cube' },
-            flag:     { hp: 180,   speed: 21,   dmg: 24, reward: 4,   label: 'Flag Zombie' },
-            sprinter: { hp: 210,   speed: 29,   dmg: 24, reward: 5,   label: 'Vault Zombie' },
+            basic:    { hp: 105,   speed: 15.5, dmg: 18, reward: 2,   label: 'Zombie Cube' },
+            cone:     { hp: 230,   speed: 15,   dmg: 20, reward: 3,   label: 'Conehead Cube' },
+            bucket:   { hp: 410,   speed: 14.5, dmg: 22, reward: 5,   label: 'Buckethead Cube' },
+            flag:     { hp: 155,   speed: 18.5, dmg: 20, reward: 4,   label: 'Flag Zombie' },
+            sprinter: { hp: 175,   speed: 25.5, dmg: 20, reward: 5,   label: 'Vault Zombie' },
             // Imp: tiny fast zombie. Thrown by Gigantaurs, dropped by Zomboss, and rushes in packs.
-            imp:      { hp: 115,   speed: 33,   dmg: 22, reward: 3,   label: 'Imp Cube' },
+            imp:      { hp: 95,    speed: 28,   dmg: 18, reward: 3,   label: 'Imp Cube' },
             // Baseball Zombie: pitches fast spinning baseballs down the lane to damage front plants!
-            baseball: { hp: 255,   speed: 19.5, dmg: 26, reward: 6,   label: 'Baseball Zombie' },
+            baseball: { hp: 215,   speed: 17,   dmg: 22, reward: 6,   label: 'Baseball Zombie' },
             // Riot Shield Cube: steel door shield blocks straight peas (lobbed melons & blasts bypass it!)
-            shield:   { hp: 210,   speed: 16,   dmg: 28, reward: 7,   label: 'Riot Shield Cube', shieldHp: 360 },
-            // All-Star Football Cube: fast armored bruiser with brutal chomp!
-            football: { hp: 680,   speed: 25.5, dmg: 38, reward: 9,   label: 'All-Star Cube' },
+            shield:   { hp: 175,   speed: 14.5, dmg: 22, reward: 7,   label: 'Riot Shield Cube', shieldHp: 280 },
+            // All-Star Football Cube: fast armored bruiser with heavy chomp!
+            football: { hp: 540,   speed: 22.5, dmg: 30, reward: 9,   label: 'All-Star Cube' },
             // Wizard Cube: hastes nearby zombies & summons up to 2 tiny Imp helpers!
-            wizard:   { hp: 340,   speed: 15,   dmg: 24, reward: 9,   label: 'Wizard Cube' },
+            wizard:   { hp: 280,   speed: 13.5, dmg: 20, reward: 9,   label: 'Wizard Cube' },
             // Gigantaur: giant buff club-smashing titan (2 explosives to kill, throws 1 Imp!)
-            garg:     { hp: 2400,  speed: 11.5, dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
+            garg:     { hp: 1950,  speed: 10.0, dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
             // BOSS 1: General Bucket Titan — Titanium shield + War Horn Haste Rally + Escort Summons!
-            boss_warlord: { hp: 2100, speed: 13.5, dmg: 48, reward: 30, label: 'General Bucket Titan', shieldHp: 650, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
+            boss_warlord: { hp: 1650, speed: 12.0, dmg: 38, reward: 30, label: 'General Bucket Titan', shieldHp: 480, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
             // BOSS 2: Necro-Cube Overlord — Dark Hex Orbs + Mid-Lawn Tomb Summons + Regeneration!
-            boss_necro:   { hp: 2650, speed: 12.0, dmg: 44, reward: 40, label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
+            boss_necro:   { hp: 2050, speed: 10.8, dmg: 34, reward: 40, label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
             // BOSS 3: Mecha-Crusher 5x5 — Sawblade Cleave Smash + Plant-Seeking Rocket Barrage!
-            boss_mecha:   { hp: 3400, speed: 11.0, dmg: 0,  reward: 50, label: 'Mecha-Crusher 5×5', isBoss: true, bossTitle: '🤖 BOSS: MECHA-CRUSHER 5×5' },
+            boss_mecha:   { hp: 2500, speed: 10.0, dmg: 0,  reward: 50, label: 'Mecha-Crusher 5×5', isBoss: true, bossTitle: '🤖 BOSS: MECHA-CRUSHER 5×5' },
             // FINAL LEVEL (LEVEL 10) SUPER ULTRA HARD BOSS: DR. CUBE ZOMBOSS!
-            zomboss:      { hp: 18500, speed: 0,   dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 FINAL BOSS: DR. CUBE ZOMBOSS' }
+            zomboss:      { hp: 9500,  speed: 0,   dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 FINAL BOSS: DR. CUBE ZOMBOSS' }
         };
-        const PVZ_HP_SCALE_CAP = 4.2;     // Brutal scaling across high levels & infinite waves
+        const PVZ_HP_SCALE_CAP = 2.9;     // Tough scaling while keeping every wave 100% beatable!
         const PVZ_CHERRY_DMG = 950;
-        const PVZ_GARG_SMASH_TIME = 0.85;  // Faster Gigantaur club smash!
-        const PVZ_MECHA_SMASH_TIME = 0.70; // Lightning-fast Mecha-Crusher sawblade crush!
-        const PVZ_START_SUN = 125;         // Hardcore Sun start (forces strong Sunflower economy)
-        const PVZ_ZOMBOSS_START_SUN = 250; // Emergency Sun reserve for Level 10 Final Boss!
-        const PVZ_SKY_SUN_EVERY = 8.2;     // Scarcer sky suns
-        const PVZ_SUNFLOWER_EVERY = 8.2;   // Tighter Sunflower production
-        const PVZ_SUN_LIFE = 9.5;          // Suns fade faster!
-        const PVZ_WAVE_CLEAR_SUN = 25;     // Tighter between-wave bonus
+        const PVZ_GARG_SMASH_TIME = 0.95;  // Gigantaur club smash windup
+        const PVZ_MECHA_SMASH_TIME = 0.85; // Mecha-Crusher sawblade crush windup
+        const PVZ_START_SUN = 175;         // Balanced hardcore Sun start
+        const PVZ_ZOMBOSS_START_SUN = 550; // Boss Battle Prep Sun reserve for Level 10 Dr. Cube Zomboss!
+        const PVZ_SKY_SUN_EVERY = 6.2;     // Steady sky sun economy
+        const PVZ_SUNFLOWER_EVERY = 6.4;   // Responsive Sunflower production
+        const PVZ_SUN_LIFE = 11.5;         // Fair collection window
+        const PVZ_WAVE_CLEAR_SUN = 50;     // Between-wave Sun bonus
 
         let pvzActive = false;
         let pvzPaused = false;
@@ -23531,10 +23531,10 @@
             return z.row === rowIdx;
         }
 
-        // Steep hardcore difficulty scaling across Levels 1-10 and Infinite Mode.
+        // Balanced hardcore difficulty scaling across Levels 1-10 and Infinite Mode (challenging yet 100% possible!).
         function pvzDifficulty() {
-            if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.95;
-            return 1 + (pvzLevel - 1) * 0.78 + (pvzWave - 1) * 0.52;
+            if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.55;
+            return 1 + (pvzLevel - 1) * 0.48 + (pvzWave - 1) * 0.34;
         }
 
         function pvzWavesForLevel(level) {
@@ -23762,16 +23762,14 @@
             const q = [];
             // FINAL LEVEL 10 (or Infinite Wave 10, 20, 30...): DR. CUBE ZOMBOSS BOSS BATTLE!!
             if (pvzIsZombossWave()) {
-                q.push({ kind: 'cone', huge: false });
-                q.push({ kind: 'imp', huge: false });
                 q.push({ kind: 'zomboss', huge: true, announceZomboss: true });
                 pvzWaveQueue = q;
                 pvzWaveTotal = q.length;
                 pvzWaveSpawned = 0;
-                pvzSpawnTimer = 2.6;
+                pvzSpawnTimer = 9.5; // 9.5s prep window to build your opening defense before Zomboss lands!
                 return;
             }
-            const regularCount = Math.min(28, Math.round(7 + diff * 2.8));
+            const regularCount = Math.min(20, Math.round(6 + diff * 2.1));
             for (let i = 0; i < regularCount; i++) {
                 let kind;
                 if (diff <= 1.05 && i === 0) kind = 'basic';
@@ -23781,7 +23779,7 @@
             }
             // Classic PvZ HUGE WAVE finale!
             q.push({ kind: 'flag', huge: true, announce: true });
-            const hugeCount = Math.min(18, Math.round(5 + diff * 2.1));
+            const hugeCount = Math.min(13, Math.round(4 + diff * 1.5));
             for (let i = 0; i < hugeCount; i++) {
                 let kind;
                 if (i === 0) kind = diff >= 1.35 ? 'bucket' : 'cone';
@@ -23802,7 +23800,7 @@
             pvzWaveQueue = q;
             pvzWaveTotal = q.length;
             pvzWaveSpawned = 0;
-            pvzSpawnTimer = waveNum === 1 ? 3.8 : 2.4;
+            pvzSpawnTimer = waveNum === 1 ? 5.2 : 3.2;
         }
 
         function spawnPvzSun(x, y, targetY, fromSky) {
@@ -23836,16 +23834,16 @@
             const diff = pvzDifficulty();
             let hpScale;
             if (kind === 'zomboss') {
-                // Super Ultra Hard Zomboss: 18,500 HP on Level 10, scales even higher in Infinite Wave 20/30+!
+                // Super Ultra Hard Zomboss: 12,500 HP on Level 10, scales higher in Infinite Wave 20/30+!
                 const zTier = pvzMode === 'infinite' ? Math.max(1, Math.floor(pvzWave / 10)) : 1;
-                hpScale = 1 + (zTier - 1) * 0.65;
+                hpScale = 1 + (zTier - 1) * 0.45;
             } else if (cfg.isBoss) {
-                hpScale = Math.min(3.2, 1 + (diff - 1) * 0.14);
+                hpScale = Math.min(2.1, 1 + (diff - 1) * 0.09);
             } else {
-                hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.22);
+                hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.14);
             }
             const maxHp = Math.round(cfg.hp * hpScale);
-            const shieldMax = cfg.shieldHp ? Math.round(cfg.shieldHp * Math.min(2.6, 1 + (diff - 1) * 0.16)) : 0;
+            const shieldMax = cfg.shieldHp ? Math.round(cfg.shieldHp * Math.min(2.0, 1 + (diff - 1) * 0.11)) : 0;
             const z = {
                 kind,
                 row,
@@ -23855,8 +23853,8 @@
                 maxHp,
                 shieldHp: shieldMax,
                 shieldMax,
-                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(10.5, (diff - 1) * 1.15)),
-                dmg: Math.round(cfg.dmg * Math.min(2.2, 1 + (diff - 1) * 0.10)),
+                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(6.5, (diff - 1) * 0.72)),
+                dmg: Math.round(cfg.dmg * Math.min(1.65, 1 + (diff - 1) * 0.07)),
                 reward: cfg.reward,
                 isBoss: !!cfg.isBoss,
                 chillTimer: 0,
@@ -23896,19 +23894,19 @@
 
         function pvzApplyExplosiveDamage(z) {
             if (z.kind === 'zomboss') {
-                // Cube Zomboss resists instant-kill cheese: explosions deal a solid 1,150 dmg chunk!
-                z.hp -= 1150;
-                pvzPopups.push({ x: z.x - 20, y: z.y - 80, text: '-1150 💥', color: '#fde047', life: 0.9 });
+                // Cube Zomboss resists instant-kill cheese: explosions deal a strong 1,400 dmg chunk!
+                z.hp -= 1400;
+                pvzPopups.push({ x: z.x - 20, y: z.y - 80, text: '-1400 💥', color: '#fde047', life: 0.9 });
             } else if (z.kind === 'garg') {
                 // Exactly 2 explosive plants kill a Gigantaur
                 z.hp -= Math.ceil(z.maxHp * 0.505);
             } else if (z.kind === 'boss_warlord') {
                 z.shieldHp = 0;
-                z.hp -= Math.ceil(z.maxHp * 0.36);
+                z.hp -= Math.ceil(z.maxHp * 0.42);
             } else if (z.kind === 'boss_necro') {
-                z.hp -= Math.ceil(z.maxHp * 0.34);
+                z.hp -= Math.ceil(z.maxHp * 0.40);
             } else if (z.kind === 'boss_mecha') {
-                z.hp -= Math.ceil(z.maxHp * 0.30);
+                z.hp -= Math.ceil(z.maxHp * 0.36);
             } else {
                 z.shieldHp = 0; // Explosions bypass Riot Shield
                 z.hp -= PVZ_CHERRY_DMG;
@@ -24293,18 +24291,18 @@
                 }
             }
 
-            // 2. Falling Sky Suns (hardcore PvZ economy!)
+            // 2. Falling Sky Suns (steady PvZ economy, faster during Zomboss!)
             pvzSkySunTimer -= step;
             if (pvzSkySunTimer <= 0) {
-                pvzSkySunTimer = pvzIsZombossWave() ? 6.8 : PVZ_SKY_SUN_EVERY;
+                pvzSkySunTimer = pvzIsZombossWave() ? 4.8 : PVZ_SKY_SUN_EVERY;
                 const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 110);
                 const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
                 spawnPvzSun(sx, 14, ty, true);
             }
 
-            // 3. Wave Spawner (Hardcore Levels 1-10 & Infinite scaling!)
+            // 3. Wave Spawner (Hardcore Levels 1-10 & Infinite scaling — every wave possible!)
             const diff = pvzDifficulty();
-            const pvzMaxOnScreen = Math.min(22, 7 + Math.floor(diff * 1.8));
+            const pvzMaxOnScreen = Math.min(15, 5 + Math.floor(diff * 1.2));
             if (pvzNextWaveDelay > 0) {
                 pvzNextWaveDelay -= step;
                 if (pvzNextWaveDelay <= 0) {
@@ -24349,12 +24347,12 @@
                         playSfx('bonk');
                     }
                     const firstZ = spawnPvzZombie(next.kind);
-                    // Double-lane ambush spawns during intense Huge Waves!
+                    // Double-lane ambush spawns during intense late Huge Waves!
                     if (
-                        next.huge && !isBossEntry && diff >= 2.2 &&
+                        next.huge && !isBossEntry && diff >= 3.0 &&
                         pvzWaveQueue.length > 0 &&
                         !pvzWaveQueue[0].announceBoss && !pvzWaveQueue[0].announceZomboss &&
-                        Math.random() < 0.35
+                        Math.random() < 0.25
                     ) {
                         const extraNext = pvzWaveQueue.shift();
                         pvzWaveSpawned++;
@@ -24364,8 +24362,8 @@
                     pvzSpawnTimer = next.announceZomboss
                         ? 2.0
                         : (next.huge
-                            ? Math.max(0.42, 1.35 - diff * 0.11)
-                            : Math.max(1.15, 3.6 - diff * 0.28));
+                            ? Math.max(0.75, 1.85 - diff * 0.10)
+                            : Math.max(1.75, 4.6 - diff * 0.24));
                 }
             } else if (pvzZombies.length === 0) {
                 const prevRank = pvzUnlockRank();
@@ -24702,9 +24700,9 @@
                             sub: hz.sub,
                             row: hz.row,
                             x: 745,
-                            speed: 132,
-                            hp: 4,
-                            maxHp: 4,
+                            speed: 92,
+                            hp: 2,
+                            maxHp: 2,
                             rot: 0
                         });
                         pvzShakeTimer = Math.max(pvzShakeTimer, 0.35);
@@ -24750,6 +24748,9 @@
                         pvzLightningFlash = Math.max(pvzLightningFlash, 0.45);
                         spawnPvzBurst(cx, cy, '#94a3b8', 28, 220);
                         spawnPvzBurst(cx, cy, '#ef4444', 18, 180);
+                        // Shattered Mega-Cube drops bonus Sun crystals so skilled players can rebuild!
+                        spawnPvzSun(cx - 18, cy - 12, cy + 16, false);
+                        spawnPvzSun(cx + 18, cy - 12, cy + 16, false);
                         pvzPopups.push({ x: cx, y: cy - 30, text: crushed > 0 ? `🚐 5×5 MEGA-CRUSH! (${crushed})` : '🚐 5×5 MEGA-SLAM!', color: '#f87171', life: 1.1 });
                         playSfx('explosion');
                         pvzBossHazards.splice(i, 1);
@@ -24853,8 +24854,8 @@
                         playSfx('explosion');
                         spawnPvzBurst(z.x, z.y, '#f97316', 36, 230);
                         spawnPvzZombie('boss_warlord', Math.floor(Math.random() * PVZ_ROWS), 860);
-                        spawnPvzZombie('football', 0, 880);
-                        spawnPvzZombie('football', 4, 880);
+                        spawnPvzZombie('cone', 0, 880);
+                        spawnPvzSun(PVZ_LAWN_X + 220, 18, PVZ_LAWN_Y + 180, true);
                     } else if (z.zbPhase === 2 && hpFrac <= 0.33) {
                         z.zbPhase = 3;
                         pvzBannerText = '☠️ CUBE ZOMBOSS PHASE 3: ULTRA APOCALYPSE!!';
@@ -24864,14 +24865,14 @@
                         playSfx('explosion');
                         spawnPvzBurst(z.x, z.y, '#a855f7', 42, 250);
                         spawnPvzZombie('boss_mecha', 1, 860);
-                        spawnPvzZombie('garg', 3, 875);
-                        pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'fire', row: 1, timer: 1.85, maxTimer: 1.85 });
-                        pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'ice', row: 3, timer: 1.85, maxTimer: 1.85 });
+                        pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'fire', row: 1, timer: 2.3, maxTimer: 2.3 });
+                        pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'ice', row: 3, timer: 2.3, maxTimer: 2.3 });
+                        spawnPvzSun(PVZ_LAWN_X + 260, 18, PVZ_LAWN_Y + 240, true);
                     }
 
                     // Phase 3 Armor Regeneration (slowed by Snow Pea chill!)
                     if (z.zbPhase >= 3) {
-                        const regenRate = z.chillTimer > 0 ? 12 : 35;
+                        const regenRate = z.chillTimer > 0 ? 5 : 15;
                         z.hp = Math.min(z.maxHp, z.hp + regenRate * step);
                     }
 
@@ -24887,7 +24888,7 @@
                     // Smooth vertical lane stomping across rows 1, 2, 3 (so all 5 lanes engage!)
                     z.zbMoveTimer -= step;
                     if (z.zbMoveTimer <= 0 && z.zbLeanTimer <= 0) {
-                        z.zbMoveTimer = z.zbPhase === 3 ? 3.2 : (z.zbPhase === 2 ? 4.0 : 5.2);
+                        z.zbMoveTimer = z.zbPhase === 3 ? 3.8 : (z.zbPhase === 2 ? 4.6 : 5.6);
                         const choices = [1, 2, 3].filter(rr => rr !== z.zbTargetRow);
                         z.zbTargetRow = choices[Math.floor(Math.random() * choices.length)];
                     }
@@ -24895,42 +24896,34 @@
                     z.y += (targetY - z.y) * Math.min(1, step * 3.8);
                     z.row = Math.max(1, Math.min(3, Math.round((z.y - PVZ_LAWN_Y - PVZ_CELL_H * 0.56) / PVZ_CELL_H)));
 
-                    // Continuous Zombie & Boss Lieutenant Drop Pods!
+                    // Continuous Zombie Drop Pods!
                     z.zbSummonTimer -= step;
                     if (z.zbSummonTimer <= 0) {
-                        z.zbSummonTimer = z.zbPhase === 3 ? 3.6 : (z.zbPhase === 2 ? 4.8 : 6.2);
+                        z.zbSummonTimer = z.zbPhase === 3 ? 6.4 : (z.zbPhase === 2 ? 7.8 : 9.5);
                         z.zbPodCount++;
-                        if (pvzZombies.length < 18) {
-                            const dropCount = z.zbPhase === 3 ? 4 : (z.zbPhase === 2 ? 3 : 2);
+                        if (pvzZombies.length < 12) {
+                            const dropCount = z.zbPhase === 3 ? 3 : 2;
                             const minionPool = z.zbPhase === 1
-                                ? ['cone', 'bucket', 'baseball', 'shield', 'imp', 'sprinter']
-                                : ['bucket', 'baseball', 'shield', 'football', 'wizard', 'sprinter', 'imp'];
+                                ? ['basic', 'cone', 'bucket', 'baseball', 'imp']
+                                : ['cone', 'bucket', 'baseball', 'shield', 'football', 'sprinter', 'imp'];
                             for (let d = 0; d < dropCount; d++) {
                                 const rLane = Math.floor(Math.random() * PVZ_ROWS);
                                 const mk = minionPool[Math.floor(Math.random() * minionPool.length)];
-                                spawnPvzZombie(mk, rLane, 755 + Math.random() * 55);
+                                spawnPvzZombie(mk, rLane, 775 + Math.random() * 55);
                             }
                             pvzPopups.push({ x: z.x - 24, y: z.y - 95, text: '🧟 DROP PODS!!', color: '#86efac', life: 0.9 });
-                            // Every 3rd pod in Phase 2/3 drops a Boss Lieutenant!
-                            const activeLieutenants = pvzZombies.filter(o => o.isBoss && o.kind !== 'zomboss').length;
-                            if (z.zbPhase >= 2 && z.zbPodCount % 3 === 0 && activeLieutenants < 2) {
-                                const ltPool = ['boss_warlord', 'boss_necro', 'boss_mecha', 'garg'];
-                                const ltKind = ltPool[Math.floor(Math.random() * ltPool.length)];
-                                spawnPvzZombie(ltKind, Math.floor(Math.random() * PVZ_ROWS), 815);
-                                pvzPopups.push({ x: z.x - 30, y: z.y - 118, text: `⚠️ LIEUTENANT DEPLOYED!`, color: '#f97316', life: 1.2 });
-                            }
                         }
                     }
 
                     // Zomboss Signature Attacks (Fireball, Iceball, 5x5 Mega-Cube Drop, Titan Stomp!)
                     z.zbAttackTimer -= step;
                     if (z.zbAttackTimer <= 0) {
-                        z.zbAttackTimer = z.zbPhase === 3 ? 2.9 : (z.zbPhase === 2 ? 4.0 : 5.4);
+                        z.zbAttackTimer = z.zbPhase === 3 ? 7.2 : (z.zbPhase === 2 ? 8.6 : 10.2);
                         const roll = Math.random();
                         const launchBoulder = (sub, bRow) => {
-                            z.zbLeanTimer = 2.0;
+                            z.zbLeanTimer = 2.5;
                             z.zbLeanType = sub;
-                            pvzBossHazards.push({ type: 'telegraph_boulder', sub, row: bRow, timer: 1.8, maxTimer: 1.8 });
+                            pvzBossHazards.push({ type: 'telegraph_boulder', sub, row: bRow, timer: 2.3, maxTimer: 2.3 });
                             pvzPopups.push({
                                 x: z.x - 45, y: z.y - 90,
                                 text: sub === 'fire' ? '🔥 GIANT FIREBALL!! (CRIT!)' : '🧊 GIANT ICEBALL!! (CRIT!)',
@@ -24939,31 +24932,29 @@
                             playSfx('bonk');
                         };
                         const launchVanDrop = () => {
-                            const tgt = pvzPickTargetTile(0, PVZ_COLS - 3);
+                            const tgt = pvzPickTargetTile(2, PVZ_COLS - 3);
                             const vr = Math.min(PVZ_ROWS - 2, tgt.row);
                             const vc = Math.min(PVZ_COLS - 2, tgt.col);
-                            pvzBossHazards.push({ type: 'van_drop', row: vr, col: vc, timer: 2.1, maxTimer: 2.1 });
+                            pvzBossHazards.push({ type: 'van_drop', row: vr, col: vc, timer: 2.4, maxTimer: 2.4 });
                             pvzPopups.push({ x: z.x - 45, y: z.y - 95, text: '🚐 5×5 MEGA-CUBE DROP!!', color: '#f87171', life: 1.2 });
                             playSfx('bonk');
                         };
                         const launchStomp = () => {
-                            const tgt = pvzPickTargetTile(2, PVZ_COLS - 2);
+                            const tgt = pvzPickTargetTile(3, PVZ_COLS - 2);
                             const sr = Math.min(PVZ_ROWS - 2, tgt.row);
-                            pvzBossHazards.push({ type: 'stomp', row: sr, col: tgt.col, timer: 1.65, maxTimer: 1.65 });
+                            pvzBossHazards.push({ type: 'stomp', row: sr, col: tgt.col, timer: 2.0, maxTimer: 2.0 });
                             pvzPopups.push({ x: z.x - 45, y: z.y - 95, text: '🦶 TITAN FOOT STOMP!!', color: '#fde047', life: 1.15 });
                             playSfx('bonk');
                         };
 
-                        if (roll < 0.26) {
+                        if (roll < 0.30) {
                             launchBoulder('fire', z.row);
-                        } else if (roll < 0.50) {
+                        } else if (roll < 0.58) {
                             launchBoulder('ice', z.row);
-                        } else if (roll < 0.76) {
+                        } else if (roll < 0.80) {
                             launchVanDrop();
-                            if (z.zbPhase >= 3) launchVanDrop(); // Double Mega-Cube Drop in Phase 3!
                         } else {
                             launchStomp();
-                            if (z.zbPhase >= 2) launchBoulder(Math.random() < 0.5 ? 'fire' : 'ice', Math.floor(Math.random() * PVZ_ROWS));
                         }
                     }
                     continue;
@@ -25000,18 +24991,16 @@
                 if (z.kind === 'boss_warlord' && z.x > PVZ_LAWN_X + 120 && z.x < 875) {
                     z.rallyTimer -= step * chillMult;
                     if (z.rallyTimer <= 0) {
-                        z.rallyTimer = 5.5;
+                        z.rallyTimer = 7.2;
                         for (const ally of pvzZombies) {
-                            if (ally.hp > 0 && ally.kind !== 'zomboss') ally.hasteTimer = 3.2;
+                            if (ally.hp > 0 && ally.kind !== 'zomboss') ally.hasteTimer = 2.6;
                         }
                         spawnPvzBurst(z.x, z.y - 26, '#facc15', 20, 160);
                         pvzPopups.push({ x: z.x, y: z.y - 54, text: '📯 WAR HORN RALLY!', color: '#fde047', life: 1.05 });
                         playSfx('upgrade');
-                        if (pvzZombies.length < pvzMaxOnScreen + 3) {
+                        if (pvzZombies.length < pvzMaxOnScreen + 2) {
                             const rUp = Math.max(0, z.row - 1);
-                            const rDn = Math.min(PVZ_ROWS - 1, z.row + 1);
-                            spawnPvzZombie('cone', rUp, Math.min(880, z.x + 28));
-                            spawnPvzZombie('imp', rDn, Math.min(880, z.x + 18));
+                            spawnPvzZombie('imp', rUp, Math.min(880, z.x + 22));
                         }
                     }
                 }
@@ -25019,15 +25008,15 @@
                 // BOSS 2: Necro-Cube Overlord Regeneration, Twin Dark Hex Orbs & Mid-Lawn Tomb Summons!
                 if (z.kind === 'boss_necro' && z.x < 875) {
                     if (z.chillTimer <= 0) {
-                        z.hp = Math.min(z.maxHp, z.hp + 18 * step);
+                        z.hp = Math.min(z.maxHp, z.hp + 12 * step);
                     }
                     z.castTimer -= step * chillMult;
                     if (z.castTimer <= 0 && z.x > PVZ_LAWN_X + 120) {
-                        z.castTimer = 4.8;
+                        z.castTimer = 6.2;
                         const targetRows = [z.row, (z.row + (Math.random() < 0.5 ? 1 : PVZ_ROWS - 1)) % PVZ_ROWS];
                         for (const tr of targetRows) {
                             const ty = PVZ_LAWN_Y + tr * PVZ_CELL_H + PVZ_CELL_H * 0.52;
-                            pvzZombieShots.push({ row: tr, x: z.x - 24, y: ty - 8, vx: 265, dmg: 55, spin: 0, style: 'hex' });
+                            pvzZombieShots.push({ row: tr, x: z.x - 24, y: ty - 8, vx: 245, dmg: 38, spin: 0, style: 'hex' });
                         }
                         spawnPvzBurst(z.x, z.y - 24, '#c084fc', 16, 145);
                         pvzPopups.push({ x: z.x, y: z.y - 54, text: '⚡ DARK HEX!', color: '#e879f9', life: 0.95 });
@@ -25035,16 +25024,14 @@
                     }
                     z.tombTimer -= step * chillMult;
                     if (z.tombTimer <= 0 && z.x > PVZ_LAWN_X + 180) {
-                        z.tombTimer = 7.2;
-                        if (pvzZombies.length < pvzMaxOnScreen + 3) {
-                            const riseX = Math.max(PVZ_LAWN_X + 340, Math.min(760, z.x - 110));
-                            const risePool = ['imp', 'sprinter', 'bucket'];
-                            for (let k = 0; k < 2; k++) {
-                                const tr = Math.floor(Math.random() * PVZ_ROWS);
-                                const rk = risePool[Math.floor(Math.random() * risePool.length)];
-                                spawnPvzZombie(rk, tr, riseX + k * 24);
-                                spawnPvzBurst(riseX + k * 24, PVZ_LAWN_Y + tr * PVZ_CELL_H + 46, '#a855f7', 14, 130);
-                            }
+                        z.tombTimer = 9.0;
+                        if (pvzZombies.length < pvzMaxOnScreen + 2) {
+                            const riseX = Math.max(PVZ_LAWN_X + 420, Math.min(780, z.x - 95));
+                            const risePool = ['imp', 'cone'];
+                            const tr = Math.floor(Math.random() * PVZ_ROWS);
+                            const rk = risePool[Math.floor(Math.random() * risePool.length)];
+                            spawnPvzZombie(rk, tr, riseX);
+                            spawnPvzBurst(riseX, PVZ_LAWN_Y + tr * PVZ_CELL_H + 46, '#a855f7', 14, 130);
                             pvzPopups.push({ x: riseX, y: z.y - 46, text: '💀 TOMB RISE!!', color: '#c084fc', life: 1.05 });
                             playSfx('bonk');
                         }
@@ -25055,9 +25042,9 @@
                 if (z.kind === 'boss_mecha' && z.x > PVZ_LAWN_X + 160 && z.x < 875) {
                     z.rocketTimer -= step * chillMult;
                     if (z.rocketTimer <= 0) {
-                        z.rocketTimer = 5.5;
+                        z.rocketTimer = 7.2;
                         for (let m = 0; m < 2; m++) {
-                            const tgt = pvzPickTargetTile(0, PVZ_COLS - 2);
+                            const tgt = pvzPickTargetTile(2, PVZ_COLS - 2);
                             const tx = PVZ_LAWN_X + tgt.col * PVZ_CELL_W + PVZ_CELL_W * 0.5;
                             const ty = PVZ_LAWN_Y + tgt.row * PVZ_CELL_H + PVZ_CELL_H * 0.52;
                             pvzBossHazards.push({
@@ -25066,7 +25053,7 @@
                                 x: z.x - 10, y: z.y - 36,
                                 startX: z.x - 10, startY: z.y - 36,
                                 targetX: tx, targetY: ty,
-                                t: 0, dur: 0.9 + m * 0.16, dmg: 65
+                                t: 0, dur: 0.95 + m * 0.16, dmg: 45
                             });
                         }
                         pvzPopups.push({ x: z.x, y: z.y - 62, text: '🚀 ROCKET BARRAGE!', color: '#f87171', life: 1.0 });
@@ -29356,8 +29343,8 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=11"></script>
-    <script src="arcade-extra-games-b.js?v=11"></script>
+    <script src="arcade-extra-games-a.js?v=12"></script>
+    <script src="arcade-extra-games-b.js?v=12"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

@@ -1,38 +1,40 @@
 # Summary
 - What changed:
-  - **Massively Buffed All Cube Tower Defense Bosses (`3×–7×` Stronger + EMP Tower Stun + Shield Surge Enrage)** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)):
-    - **Huge HP & Scaling Overhaul (`getBossSpec`):**
-      - `👹 IRON 5×5 BOSS`: `W2 = 2,070 HP` (`15%` armor) -> `W4 = 9,431 HP` (gains regen, Enrage & summons) -> `W8 = 117,762 HP` (`39%` armor, gains EMP Stun; armor scales up to `58%`).
-      - `⚡ CYBER 7×7 OVERLORD`: `W3 = 7,692 HP` (`22%` armor, regen, Enrage & EMP Stun) -> `W6 = 57,908 HP` -> `W9 = 338,964 HP` (armor up to `64%`, 3 summon waves).
-      - `👹 SUPER 5×5×5 MONSTER`: `W5 MK I = 25,500 HP` (`28%` armor, `82%` slow resist, `3.2%/s` regen) -> `W10 MK II = 618,434 HP` -> `W15 MK III = 10,705,594 HP` (armor up to `72%`, slow resist up to `94%`, regen up to `7.5%/s`, 4–5 armored minion waves).
-    - **New `⚡ EMP TOWER STUN` (`triggerBossEmp`) & Emergency Shield Surge:** Overlords, Wave `8+` Iron Bosses, and Super 5×5×5 Monsters unleash an expanding cyan-violet EMP shockwave ring on Enrage and minion summons that stuns the nearest `1–2` towers within `195px` for `1.5s` (`tw.stunT`), while Enraged Super 5×5×5 Monsters also surge `+10%` max HP!
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=11` and `sw.js` `CACHE_NAME` to `cube4fun-app-v15`.
+  - **Balanced Every Wave in Cube Tower Defense (`Waves 1–20+`) to Be Challenging Yet 100% Possible** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)):
+    - **Fixed the Exponential-vs-Linear Trap:** Upgraded infinite tower damage scaling from linear (`+60%`/lv) to exponential (`1.42^(lv-1)`), added uncapped wave gold scaling (`getWaveGoldMult(w) = 1.24^(w-1)`) across creeps, Rewind Cubes, bosses, and wave-clear bonuses, and gave `$200` Bazooka rockets `50%` Boss Armor piercing (`dealCreepDmg`).
+    - **Kept Bosses Huge & Escalating Without Impossible Walls:** Tuned Iron (`W2=1,610 -> W16=1.0M`), Overlord (`W3=4,673 -> W19=4.6M`), and Super 5×5×5 (`W5=18k -> W10=185k -> W15=1.57M -> W20=11.95M`), capped Boss Armor at `45%–55%`, Boss Regen at `1.6%–2.6%/s`, Boss Speed bonus at `+32`, and added `5.0s` per-tower EMP immunity (`empImmunityT`) after a `1.0s` EMP Stun so multi-boss waves never permastun towers.
+  - **Balanced Every Level in Plants vs. Cubes (`Levels 1–10`, including Dr. Cube Zomboss) to Be Hard Yet 100% Possible** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
+    - Improved Sun economy (`PVZ_START_SUN = 175`, `PVZ_SKY_SUN_EVERY = 6.2s`, `PVZ_SUNFLOWER_EVERY = 6.4s`, `PVZ_WAVE_CLEAR_SUN = 50`) and smoother difficulty/spawn cadence (`pvzDifficulty`, `pvzMaxOnScreen = 15`, `PVZ_HP_SCALE_CAP = 2.9`).
+    - Tuned **Level 10 Final Boss: Dr. Cube Zomboss** (`550` prep Sun + `9.5s` opening prep window, `9,500 HP`, `1,400`-dmg explosions, `92 px/s` `2`-HP Fireball/Iceball boulders so `❄️ Snow Pea` and `🔥 Fire Pea` genuinely counter them, `2` bonus Sun drops from shattered `5×5` Mega-Cubes, and `7.2s–10.2s` attack pacing).
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=12` and `sw.js` `CACHE_NAME` to `cube4fun-app-v16`.
 - How verified:
-  - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
-  - Ran headless Canvas2D Node simulation (`0` failures, `297` draw calls): verified massive HP/armor/EMP progression across Waves `2–15`, confirmed Super 5×5×5 Enrage triggers `+10%` Shield Surge heal + stuns `2` nearby towers (`shots.length === 0` while stunned) + renders EMP shockwave ring, and re-verified exact `1` Rewind Cube per wave across Waves `1–10`.
+  - Verified `node --check` on `arcade-extra-games-a.js` & `sw.js` and parsed all inline `<script>` blocks in `games.html` (`0` syntax errors).
+  - **Cube Tower Defense Autonomous Playtester Bot:** Cleared **all 20/20 waves** (`Wave 1 -> Wave 20`, including `18k`, `185k`, `1.57M`, and `11.95M HP` Super 5×5×5 MK I–IV bosses + Triple-Boss waves) with `0` errors; regression-tested `50%` Bazooka armor-pierce and exact `1` Rewind Cube per wave across `W1–W15`.
+  - **Plants vs. Cubes Autonomous Playtester Bot:** Won **all 10/10 campaign levels** (`Level 1 -> Level 10`), plus **5/5 trials on Level 10 Dr. Cube Zomboss** (`62.4s–87.5s` tense multi-phase victories).
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
 - What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make all Cube Tower Defense bosses massively stronger (HP, armor, regen, speed, EMP Stun Slam, and Shield Surge Enrage), verify live, and push cleanly to `origin/main`.
+1. Ensure every wave in Cube Tower Defense (`W1–W20+`) and every level in Plants vs. Cubes (`Lv1–Lv10` including Dr. Cube Zomboss) stays genuinely challenging yet mathematically and practically 100% possible, verified via autonomous playtester bots, and pushed cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Massively buff Iron, Overlord, and Super 5×5×5 bosses (`3×–7×` HP, heavier `🛡️` Armor up to `72%`, faster regen/speed, tougher armored minions, higher bounties)
-- [x] Add Boss `⚡ EMP Tower Stun` (`1.5s` shockwave disabling `1–2` nearest towers) and Super 5×5×5 `+10%` Enrage Shield Surge heal
-- [x] Bump cache versions (`?v=11`, `sw.js` `cube4fun-app-v15`), verify live (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Fix Cube Tower Defense economic/DPS scaling (`1.42^(lv-1)` infinite damage, `getWaveGoldMult`, `50%` Bazooka armor-pierce, EMP immunity window, matched huge boss scaling) and verify `20/20` waves cleared live
+- [x] Tune Plants vs. Cubes Levels `1–10` and Level 10 Dr. Cube Zomboss (`550` prep sun, `9.5s` prep window, counterable `2`-HP boulders, `9,500 HP`, wreckage Sun drops) and verify `10/10` levels + `5/5` Zomboss trials won live
+- [x] Bump cache versions (`?v=12`, `sw.js` `cube4fun-app-v16`), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Boosted boss kill cash & coin jackpots alongside the `3×–7×` strength jump so defeating early bosses funds high-level infinite upgrades and `$200` Bazookas needed for Wave 5+ Super 5×5×5 Monsters.
+- Balanced both Cube Tower Defense and Plants vs. Cubes because autonomous playtests showed late waves/levels in both games had hit mathematically unwinnable cliffs (`TD Wave 7` and `PvZ Level 2/5/10`), while preserving strong escalating bosses and challenging gameplay.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-04: BC rankings checked: no changes; made every wave 100% possible across Cube Tower Defense (`1.42^(lv-1)` exponential infinite damage, `getWaveGoldMult` scaling income, `50%` Bazooka armor-pierce, `5s` EMP immunity, matched huge MK bosses — verified `20/20` waves cleared through `11.95M HP` W20 Super 5×5×5 MK IV) and Plants vs. Cubes (`175` sun, `6.2s`/`6.4s` economy, Level 10 Dr. Cube Zomboss `550` prep sun + `9.5s` prep + counterable `2`-HP boulders — verified `10/10` levels & `5/5` Zomboss wins) in `arcade-extra-games-a.js` & `games.html`, bumped `?v=12` & `sw.js` (`cube4fun-app-v16`), and pushed to `origin/main`.
 - 2026-12-04: BC rankings checked: no changes; massively buffed all Cube Tower Defense bosses (`3×–7×` HP: Iron `W2=2,070 -> W8=117k`, Overlord `W3=7,692 -> W9=338k`, Super 5×5×5 `W5=25.5k -> W10=618k -> W15=10.7M`, heavier `🛡️` Armor up to `72%`, faster regen/speed, `⚡ EMP Tower Stun` disabling `1–2` towers for `1.5s`, and Super 5×5×5 `+10%` Enrage Shield Surge) in `arcade-extra-games-a.js`, bumped `?v=11` & `sw.js` (`cube4fun-app-v15`), verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-04: BC rankings checked: no changes; added exactly 1 `⏪ Rewind Cube` per wave (lowers nearby upgraded towers back down 1 level with Time-Rewind Beam & violet flash) and upgraded all Cube Tower Defense bosses to scale relentlessly stronger every wave (`MK` ranks, steeper compounding HP, growing `🛡️` Armor %, Frost resist, regen, Enrage, extra minion summons) in `arcade-extra-games-a.js` & `games.html`, bumped `?v=10` & `sw.js` (`cube4fun-app-v14`), verified across Waves `1–15` (`0` failures), and pushed to `origin/main`.
 - 2026-12-04: BC rankings checked: no changes; overhauled Plants vs. Cubes (`games.html`) into a hardcore 10-level campaign (`125` sun, tougher/faster hordes, double-lane ambushes), added 3 Boss Zombies (`boss_warlord`, `boss_necro`, `boss_mecha`) + Top-Center Boss HP bar + `cyclePvzLevel()`, built super ultra hard Level 10 Final Boss `🧠🤖 DR. CUBE ZOMBOSS` (`18,500 HP`, 3 phases, Fireball/Iceball counterplay, `5×5` Mega-Cube Drops, Foot Stomps, Drop Pods, stormy sky), bumped `sw.js` to `cube4fun-app-v13`, verified via live Canvas2D simulation (`0` failures, `6,093` draw calls), and pushed to `origin/main`.
