@@ -2618,51 +2618,94 @@
         let score = 0, best = readBestScore(BEST_KEY), wave = 1, gold = 140, lives = 15;
         let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0, tdClock = 0;
         let selectedType = 0, shovelMode = false;
-        let placed = [], creeps = [], shots = [], arcs = [], shockwaves = [], popups = [], bursts = [];
+        let placed = [], creeps = [], shots = [], arcs = [], rewindArcs = [], shockwaves = [], popups = [], bursts = [];
         let toSpawn = 0, totalWaveSpawns = 0, spawnCd = 0, waveDelay = 2.0;
+        let rewinderSlot = -1, rewinderSpawnedThisWave = false;
 
         function getWaveHpMult(w) {
             return Math.pow(1.28, Math.max(0, w - 1));
         }
 
+        function toRomanRank(n) {
+            const romans = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+            return n < romans.length ? romans[n] : String(n);
+        }
+
         function getBossSpec(w, forceKind = '') {
-            const mult = Math.pow(1.25, Math.max(0, w - 2));
-            const spdBonus = Math.min(34, Math.max(0, w - 2) * 2.2);
+            // Bosses grow relentlessly stronger every wave in HP, armor, speed, regen, slow-resist & summons!
+            const mult = Math.pow(1.36, Math.max(0, w - 2)) * (1 + Math.max(0, w - 2) * 0.12);
+            const spdBonus = Math.min(62, Math.max(0, w - 2) * 3.4);
+            const mkNum = Math.max(1, Math.floor((w + 1) / 2));
+            const mkTag = `MK ${toRomanRank(mkNum)}`;
             if (!forceKind && w % 5 === 0) {
-                const superMult = Math.pow(1.28, Math.max(0, w - 5));
+                const superRank = Math.max(1, Math.floor(w / 5));
+                const superMult = Math.pow(1.42, Math.max(0, w - 5)) * (1 + (superRank - 1) * 0.40);
                 return {
-                    tier: 4, isSuper5x5x5: true, name: '👹 SUPER 5×5×5 MONSTER', size: 62,
-                    hp: Math.round((2600 + w * 650) * superMult), spd: 25 + spdBonus * 0.72, baseDmg: 10,
-                    reward: 400 + w * 30, scorePts: 1500 + w * 100, coins: 40,
-                    slowResist: 0.75, regenPct: 0.02, enragePct: 0.30,
-                    summonThresholds: [0.75, 0.50, 0.25], summonCount: 4,
-                    aura: 'rgba(220, 38, 38, 0.40)', border: '#ef4444',
+                    tier: 4, isSuper5x5x5: true, bossRank: superRank,
+                    name: `👹 SUPER 5×5×5 MK ${toRomanRank(superRank)}`,
+                    size: Math.min(72, 62 + (superRank - 1) * 3),
+                    hp: Math.round((3200 + w * 760) * superMult),
+                    spd: 26 + spdBonus * 0.78,
+                    baseDmg: 10 + (superRank - 1) * 3,
+                    reward: 420 + w * 45, scorePts: 1600 + w * 140, coins: 40 + (superRank - 1) * 10,
+                    armorPct: Math.min(0.58, 0.15 + (superRank - 1) * 0.08),
+                    slowResist: Math.min(0.90, 0.75 + (superRank - 1) * 0.05),
+                    regenPct: Math.min(0.06, 0.022 + (superRank - 1) * 0.006),
+                    enragePct: Math.min(0.42, 0.30 + (superRank - 1) * 0.03),
+                    enrageBoost: Math.min(1.65, 1.38 + (superRank - 1) * 0.06),
+                    summonThresholds: superRank >= 2 ? [0.80, 0.60, 0.40, 0.20] : [0.75, 0.50, 0.25],
+                    summonCount: Math.min(8, 4 + (superRank - 1)),
+                    aura: 'rgba(220, 38, 38, 0.44)', border: '#ef4444',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
             }
             if (forceKind === 'overlord' || (!forceKind && (w % 3 === 0 || (w >= 7 && w % 2 === 1)))) {
                 return {
-                    tier: 2, name: '⚡ CYBER 7×7 OVERLORD', size: 48,
-                    hp: Math.round((620 + w * 195) * mult), spd: 32 + spdBonus * 0.9, baseDmg: 6 + Math.floor(w / 10),
-                    reward: 155 + w * 12, scorePts: 450 + w * 30, coins: 15,
-                    slowResist: 0.50, regenPct: w >= 9 ? 0.015 : 0,
-                    summonThresholds: [0.50], summonCount: 2 + (w >= 9 ? 1 : 0),
-                    aura: 'rgba(168, 85, 247, 0.32)', border: '#c084fc',
+                    tier: 2, bossRank: mkNum,
+                    name: `⚡ CYBER 7×7 OVERLORD ${mkTag}`,
+                    size: Math.min(58, 48 + Math.floor(w / 4) * 2),
+                    hp: Math.round((700 + w * 235) * mult),
+                    spd: 33 + spdBonus * 0.92,
+                    baseDmg: 6 + Math.floor(w / 3),
+                    reward: 170 + w * 18, scorePts: 480 + w * 40, coins: 15 + Math.floor(w / 4) * 3,
+                    armorPct: Math.min(0.48, 0.08 + Math.max(0, w - 3) * 0.035),
+                    slowResist: Math.min(0.84, 0.50 + Math.max(0, w - 3) * 0.03),
+                    regenPct: w >= 6 ? Math.min(0.042, 0.012 + (w - 6) * 0.0035) : 0,
+                    enragePct: w >= 6 ? 0.30 : 0,
+                    enrageBoost: Math.min(1.55, 1.32 + Math.max(0, w - 6) * 0.03),
+                    summonThresholds: w >= 9 ? [0.65, 0.35] : [0.50],
+                    summonCount: Math.min(7, 2 + Math.floor(w / 3)),
+                    aura: 'rgba(168, 85, 247, 0.36)', border: '#c084fc',
                     stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
                 };
             }
             if (forceKind === 'vanguard' || w >= 7 || (w >= 2 && w % 2 === 0)) {
                 return {
-                    tier: 1, name: forceKind === 'vanguard' ? '👹 VANGUARD 5×5 BOSS' : '👹 IRON 5×5 BOSS', size: 42,
-                    hp: Math.round((340 + w * 135) * mult), spd: 37 + spdBonus, baseDmg: 4 + Math.floor(w / 10),
-                    reward: 95 + w * 10, scorePts: 250 + w * 24, coins: 10,
-                    slowResist: 0.25, regenPct: 0,
-                    summonThresholds: [], summonCount: 0,
-                    aura: 'rgba(239, 68, 68, 0.30)', border: '#f87171',
+                    tier: 1, bossRank: mkNum,
+                    name: `${forceKind === 'vanguard' ? '👹 VANGUARD 5×5' : '👹 IRON 5×5 BOSS'} ${mkTag}`,
+                    size: Math.min(52, 42 + Math.floor(w / 4) * 2),
+                    hp: Math.round((390 + w * 155) * mult),
+                    spd: 38 + spdBonus,
+                    baseDmg: 4 + Math.floor(w / 3),
+                    reward: 110 + w * 14, scorePts: 280 + w * 32, coins: 10 + Math.floor(w / 4) * 2,
+                    armorPct: Math.min(0.42, Math.max(0, w - 3) * 0.03),
+                    slowResist: Math.min(0.76, 0.25 + Math.max(0, w - 2) * 0.035),
+                    regenPct: w >= 6 ? Math.min(0.032, 0.008 + (w - 6) * 0.003) : 0,
+                    enragePct: w >= 6 ? 0.28 : 0,
+                    enrageBoost: Math.min(1.50, 1.30 + Math.max(0, w - 6) * 0.025),
+                    summonThresholds: w >= 6 ? [0.50] : [],
+                    summonCount: w >= 6 ? Math.min(5, 2 + Math.floor((w - 6) / 3)) : 0,
+                    aura: 'rgba(239, 68, 68, 0.32)', border: '#f87171',
                     stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
                 };
             }
             return null;
+        }
+
+        function dealCreepDmg(c, rawDmg, bossBonus = 1) {
+            let dmg = (c.isBoss && bossBonus > 1) ? Math.round(rawDmg * bossBonus) : rawDmg;
+            if (c.armorPct > 0) dmg = Math.max(1, Math.round(dmg * (1 - c.armorPct)));
+            c.hp -= dmg;
         }
 
         function syncShovelBtn() {
@@ -2712,8 +2755,22 @@
             totalWaveSpawns = Math.min(82, 6 + w * 3 + Math.floor(w * w * 0.35));
             toSpawn = totalWaveSpawns;
             spawnCd = 0.42;
+            // Exactly ONE ⏪ Rewind Cube per wave, guaranteed never to collide with Boss spawn slots!
+            rewinderSpawnedThisWave = false;
+            const bossSlots = new Set([0]);
+            if (w >= 12) {
+                bossSlots.add(Math.floor((totalWaveSpawns * 2) / 3));
+                bossSlots.add(Math.floor(totalWaveSpawns / 3));
+            } else if (w >= 10) {
+                bossSlots.add(Math.floor(totalWaveSpawns / 2));
+            }
+            let rSlot = Math.max(1, Math.floor(totalWaveSpawns * 0.42));
+            while (bossSlots.has(rSlot) && rSlot > 1) rSlot--;
+            if (bossSlots.has(rSlot)) rSlot = 1;
+            rewinderSlot = rSlot;
+
             const multTxt = getWaveHpMult(w).toFixed(1);
-            if (w % 5 === 0) popups.push({ x: W / 2, y: 145, text: `🚨 WAVE ${w}: 👹 SUPER 5×5×5 MONSTER WAVE!! 🚨`, color: '#ef4444', life: 92 });
+            if (w % 5 === 0) popups.push({ x: W / 2, y: 145, text: `🚨 WAVE ${w}: 👹 SUPER 5×5×5 MONSTER MK ${toRomanRank(Math.floor(w / 5))}!! 🚨`, color: '#ef4444', life: 92 });
             else if (w === 3) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 3 (x${multTxt}): 🛡️ ARMORED BRUTES!`, color: '#60a5fa', life: 74 });
             else if (w === 6) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 6 (x${multTxt}): ⚡ HYPER RUSHERS!`, color: '#f472b6', life: 74 });
             else if (w === 8) popups.push({ x: W / 2, y: 145, text: `⚠️ WAVE 8 (x${multTxt}): 🔥 REGEN MAGMA CUBES!`, color: '#fb923c', life: 74 });
@@ -2730,7 +2787,7 @@
             score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0; shovelMode = false;
             syncShovelBtn();
             goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0; tdClock = 0;
-            placed = []; creeps = []; shots = []; arcs = []; shockwaves = []; popups = []; bursts = [];
+            placed = []; creeps = []; shots = []; arcs = []; rewindArcs = []; shockwaves = []; popups = []; bursts = [];
             waveDelay = 0;
             queueWave(1);
             const pBtn = document.getElementById('btn-td-pause');
@@ -2781,14 +2838,17 @@
                             isBoss: true, isFast: false,
                             isSuper5x5x5: !!bossSpec.isSuper5x5x5,
                             enragePct: bossSpec.enragePct || 0,
+                            enrageBoost: bossSpec.enrageBoost || 1.35,
                             enraged: false,
                             bossTier: bossSpec.tier,
+                            bossRank: bossSpec.bossRank || 1,
                             bossName: bossSpec.name,
                             size: bossSpec.size,
                             baseDmg: bossSpec.baseDmg,
                             reward: bossSpec.reward,
                             scorePts: bossSpec.scorePts,
                             coins: bossSpec.coins,
+                            armorPct: bossSpec.armorPct || 0,
                             slowResist: bossSpec.slowResist,
                             regenPct: bossSpec.regenPct || 0,
                             aura: bossSpec.aura,
@@ -2798,7 +2858,27 @@
                             summonCount: bossSpec.summonCount
                         });
                         safeSfx('warning');
-                        popups.push({ x: W / 2, y: 120, text: `⚠️ ${bossSpec.name} INCOMING!`, color: bossSpec.border, life: 72 });
+                        const armTag = bossSpec.armorPct > 0 ? ` (🛡️${Math.round(bossSpec.armorPct * 100)}% ARMOR)` : '';
+                        popups.push({ x: W / 2, y: 120, text: `⚠️ ${bossSpec.name}${armTag} INCOMING!`, color: bossSpec.border, life: 74 });
+                    } else if (!rewinderSpawnedThisWave && (toSpawn === rewinderSlot || toSpawn === 1)) {
+                        // Exactly ONE ⏪ REWIND CUBE per wave: zaps nearby upgraded towers back down 1 level!
+                        rewinderSpawnedThisWave = true;
+                        const hpMult = getWaveHpMult(wave);
+                        const baseSpd = 64 + Math.min(82, (wave - 1) * 4.5);
+                        const rHp = Math.round((80 + wave * 18) * hpMult);
+                        creeps.push({
+                            x: PATH[0].x, y: PATH[0].y, wp: 1,
+                            hp: rHp, maxHp: rHp, spd: baseSpd * 0.88, slowT: 0,
+                            isBoss: false, isRewinder: true,
+                            rewindCd: 1.1, zappedPads: [],
+                            size: 28, baseDmg: 2, reward: 35 + Math.min(40, wave * 4),
+                            scorePts: 55 + wave * 5, coins: 2,
+                            armorPct: 0, slowResist: 0.25, regenPct: 0,
+                            stickers: ['#a855f7', '#38bdf8', '#c084fc', '#e879f9'],
+                            border: '#e879f9'
+                        });
+                        safeSfx('warning');
+                        popups.push({ x: W / 2, y: 124, text: '⏪ REWIND CUBE! Stop it before it lowers Weapon Levels!', color: '#e879f9', life: 72 });
                     } else {
                         const hpMult = getWaveHpMult(wave);
                         const baseSpd = 64 + Math.min(82, (wave - 1) * 4.5);
@@ -2838,7 +2918,7 @@
                             hp, maxHp: hp, spd, slowT: 0,
                             isBoss: false, isFast, isArmored, isHyper, isRegen,
                             size, baseDmg, reward, scorePts: 15 + wave * 2,
-                            coins: 0, slowResist, regenPct, stickers, border
+                            coins: 0, armorPct: 0, slowResist, regenPct, stickers, border
                         });
                     }
                 }
@@ -2856,31 +2936,64 @@
                 }
             }
 
-            // Move creeps, regenerate Magma/High-Boss HP, & check Big Boss minion summons!
+            // Move creeps, run Rewind Cube de-level beam, regenerate HP, & trigger Boss Enrage / Minion summons!
             for (let i = creeps.length - 1; i >= 0; i--) {
                 const c = creeps[i];
                 if (c.slowT > 0) c.slowT = Math.max(0, c.slowT - dt);
                 if (c.regenPct > 0 && c.hp > 0 && c.hp < c.maxHp) {
                     c.hp = Math.min(c.maxHp, c.hp + c.maxHp * c.regenPct * dt);
                 }
-                if (c.isSuper5x5x5 && !c.enraged && c.hp > 0 && (c.hp / c.maxHp) <= (c.enragePct || 0.30)) {
+                if (c.isBoss && c.enragePct > 0 && !c.enraged && c.hp > 0 && (c.hp / c.maxHp) <= c.enragePct) {
                     c.enraged = true;
-                    c.spd *= 1.35;
+                    c.spd *= (c.enrageBoost || 1.35);
                     safeSfx('warning');
                     spawnTdBurst(c.x, c.y, '#ef4444', 22);
-                    popups.push({ x: W / 2, y: 118, text: '🔥 SUPER 5×5×5 MONSTER ENRAGED!! 🔥', color: '#f97316', life: 72 });
+                    const rageTxt = c.isSuper5x5x5 ? `🔥 ${c.bossName} ENRAGED!! 🔥` : `🔥 ${c.bossName} ENRAGED!!`;
+                    popups.push({ x: W / 2, y: 118, text: rageTxt, color: '#f97316', life: 72 });
+                }
+                if (c.isRewinder && c.hp > 0) {
+                    c.rewindCd -= dt;
+                    if (c.rewindCd <= 0) {
+                        // Find closest upgraded (Lv >= 2) tower within 155px not yet zapped by this Rewind Cube
+                        let bestTw = null, bestDist = 155;
+                        for (const tw of placed) {
+                            if (tw.lv <= 1) continue;
+                            if (c.zappedPads && c.zappedPads.includes(tw.padIdx)) continue;
+                            const distTw = Math.hypot(tw.x - c.x, tw.y - c.y);
+                            if (distTw <= bestDist) {
+                                bestDist = distTw;
+                                bestTw = tw;
+                            }
+                        }
+                        if (bestTw) {
+                            const prevLv = bestTw.lv;
+                            bestTw.lv = Math.max(1, bestTw.lv - 1);
+                            const prevUpCost = getUpgradeCost(bestTw.lv);
+                            bestTw.invested = Math.max(TOWERS[bestTw.typeIdx].cost, (bestTw.invested || TOWERS[bestTw.typeIdx].cost) - prevUpCost);
+                            bestTw.rewindFlash = 0.9;
+                            if (!c.zappedPads) c.zappedPads = [];
+                            c.zappedPads.push(bestTw.padIdx);
+                            rewindArcs.push({ x1: c.x, y1: c.y, x2: bestTw.x, y2: bestTw.y, life: 0.45, maxLife: 0.45 });
+                            spawnTdBurst(bestTw.x, bestTw.y, '#e879f9', 16);
+                            safeSfx('warning');
+                            popups.push({ x: bestTw.x, y: bestTw.y - 26, text: `⏪ LV ${prevLv} → LV ${bestTw.lv}!`, color: '#e879f9', life: 64 });
+                            c.rewindCd = 2.4;
+                        } else {
+                            c.rewindCd = 0.25;
+                        }
+                    }
                 }
                 if (c.isBoss && c.summonThresholds && c.summonThresholds.length > 0 && c.hp > 0) {
                     const ratio = c.hp / c.maxHp;
                     if (ratio <= c.summonThresholds[0]) {
                         c.summonThresholds.shift();
-                        const minHp = Math.round((28 + wave * 8) * getWaveHpMult(wave) * 0.6);
+                        const minHp = Math.round((28 + wave * 8) * getWaveHpMult(wave) * 0.65);
                         for (let m = 0; m < c.summonCount; m++) {
                             creeps.push({
                                 x: c.x + (Math.random() - 0.5) * 18, y: c.y + (Math.random() - 0.5) * 18, wp: c.wp,
-                                hp: minHp, maxHp: minHp, spd: 94 + Math.min(45, wave * 3), slowT: 0,
+                                hp: minHp, maxHp: minHp, spd: 96 + Math.min(55, wave * 3.5), slowT: 0,
                                 isBoss: false, isFast: true, size: 18, baseDmg: 1,
-                                reward: 12, scorePts: 14, coins: 0, slowResist: 0, regenPct: 0
+                                reward: 12, scorePts: 14, coins: 0, armorPct: 0, slowResist: 0, regenPct: 0
                             });
                         }
                         safeSfx('warning');
@@ -2919,6 +3032,7 @@
 
             // Towers fire (INFINITE upgrade scaling!)
             for (const tw of placed) {
+                if (tw.rewindFlash > 0) tw.rewindFlash = Math.max(0, tw.rewindFlash - dt);
                 tw.cd -= dt;
                 if (tw.cd > 0) continue;
                 const cfg = TOWERS[tw.typeIdx];
@@ -2942,7 +3056,7 @@
                     }
                     let px = tw.x, py = tw.y;
                     for (const h of hits) {
-                        h.hp -= dmg;
+                        dealCreepDmg(h, dmg);
                         arcs.push({ x1: px, y1: py, x2: h.x, y2: h.y, life: 0.16 });
                         px = h.x; py = h.y;
                     }
@@ -2970,8 +3084,7 @@
                     if (s.splash) {
                         for (const c of creeps) {
                             if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) {
-                                const hitDmg = (c.isBoss && s.bossBonus > 1) ? Math.round(s.dmg * s.bossBonus) : s.dmg;
-                                c.hp -= hitDmg;
+                                dealCreepDmg(c, s.dmg, s.bossBonus || 1);
                             }
                         }
                         if (s.isRocket) {
@@ -2981,7 +3094,7 @@
                         }
                         safeSfx('explosion');
                     } else {
-                        s.target.hp -= s.dmg;
+                        dealCreepDmg(s.target, s.dmg, s.bossBonus || 1);
                         if (s.slow) s.target.slowT = Math.max(s.target.slowT, s.slow);
                     }
                     shots.splice(i, 1);
@@ -2992,7 +3105,7 @@
                 }
             }
 
-            // Reap dead creeps & celebrate Big Boss kills!
+            // Reap dead creeps & celebrate Big Boss / Rewind Cube kills!
             for (let i = creeps.length - 1; i >= 0; i--) {
                 if (creeps[i].hp <= 0) {
                     const c = creeps[i];
@@ -3005,6 +3118,10 @@
                         if (c.bossTier >= 3) safeConfetti(28);
                         spawnTdBurst(c.x, c.y, c.border || '#fde047', 26);
                         popups.push({ x: Math.max(120, Math.min(W - 120, c.x)), y: Math.max(90, c.y - 24), text: `💥 BOSS DOWN! +$${c.reward} (+${g || c.coins}💰)`, color: '#fde047', life: 68 });
+                    } else if (c.isRewinder) {
+                        const g = safeCoins(c.coins || 2, 'Stopped Rewind Cube!', 'td', true);
+                        spawnTdBurst(c.x, c.y, '#e879f9', 18);
+                        popups.push({ x: c.x, y: c.y - 16, text: `⏪ STOPPED! +$${c.reward} (+${g || 2}💰)`, color: '#e879f9', life: 48 });
                     } else {
                         popups.push({ x: c.x, y: c.y - 12, text: `+$${c.reward}`, color: '#fde047', life: 28 });
                     }
@@ -3025,6 +3142,9 @@
             }
             for (let i = arcs.length - 1; i >= 0; i--) {
                 arcs[i].life -= dt; if (arcs[i].life <= 0) arcs.splice(i, 1);
+            }
+            for (let i = rewindArcs.length - 1; i >= 0; i--) {
+                rewindArcs[i].life -= dt; if (rewindArcs[i].life <= 0) rewindArcs.splice(i, 1);
             }
             for (let i = popups.length - 1; i >= 0; i--) {
                 popups[i].y -= 0.7 * dt * 60; popups[i].life -= dt * 60;
@@ -3072,6 +3192,13 @@
                         ctx.strokeStyle = '#ef4444';
                         ctx.lineWidth = 3;
                         ctx.beginPath(); ctx.arc(tw.x, tw.y, 26, 0, Math.PI * 2); ctx.stroke();
+                        ctx.restore();
+                    } else if (tw.rewindFlash > 0) {
+                        ctx.save();
+                        ctx.strokeStyle = '#e879f9';
+                        ctx.fillStyle = 'rgba(192, 132, 252, 0.34)';
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath(); ctx.arc(tw.x, tw.y, 27 + Math.sin(tdClock * 20) * 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                         ctx.restore();
                     } else if (tw.lv >= 4) {
                         ctx.save();
@@ -3136,6 +3263,18 @@
                     ctx.closePath(); ctx.fill(); ctx.stroke();
                     ctx.restore();
                 }
+                if (c.isRewinder) {
+                    // Swirling violet-cyan Time-Rewind Aura Ring!
+                    ctx.save();
+                    ctx.translate(c.x, c.y);
+                    ctx.fillStyle = 'rgba(168, 85, 247, 0.34)';
+                    ctx.beginPath(); ctx.arc(0, 0, sz * 0.85, 0, Math.PI * 2); ctx.fill();
+                    ctx.rotate(-tdClock * 5.2);
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(0, 0, sz * 0.92, 0, Math.PI * 2); ctx.stroke();
+                    ctx.restore();
+                }
                 if (c.isSuper5x5x5) {
                     // Authentic colossal 5×5×5 obsidian-crimson Monster Grid (25 stickers + fierce face!)
                     const half = sz / 2;
@@ -3184,11 +3323,15 @@
                     ctx.font = `${c.isSuper5x5x5 ? 19 : (c.bossTier >= 3 ? 18 : 14)}px sans-serif`;
                     ctx.textAlign = 'center';
                     ctx.fillText(c.isSuper5x5x5 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), c.x, c.y - sz / 2 - 14);
+                } else if (c.isRewinder) {
+                    ctx.font = '14px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('⏪', c.x, c.y - sz / 2 - 13);
                 }
-                const bw = c.isSuper5x5x5 ? sz + 22 : (c.isBoss ? sz + 14 : 32);
+                const bw = c.isSuper5x5x5 ? sz + 22 : (c.isBoss ? sz + 14 : (c.isRewinder ? 38 : 32));
                 const bh = c.isSuper5x5x5 ? 7 : (c.isBoss ? 6 : 4);
                 ctx.fillStyle = '#0f172a'; ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw, bh);
-                ctx.fillStyle = c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isBoss ? (c.border || '#ef4444') : '#4ade80');
+                ctx.fillStyle = c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isBoss ? (c.border || '#ef4444') : (c.isRewinder ? '#e879f9' : '#4ade80'));
                 ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw * Math.max(0, c.hp / c.maxHp), bh);
             }
 
@@ -3233,6 +3376,16 @@
             for (const a of arcs) {
                 ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(a.x1, a.y1); ctx.lineTo((a.x1 + a.x2) / 2 + (Math.random() - 0.5) * 14, (a.y1 + a.y2) / 2 + (Math.random() - 0.5) * 14); ctx.lineTo(a.x2, a.y2); ctx.stroke();
+            }
+            for (const ra of rewindArcs) {
+                const alpha = Math.max(0, ra.life / ra.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.moveTo(ra.x1, ra.y1); ctx.lineTo(ra.x2, ra.y2); ctx.stroke();
+                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(ra.x1, ra.y1); ctx.lineTo((ra.x1 + ra.x2) / 2 + (Math.random() - 0.5) * 16, (ra.y1 + ra.y2) / 2 + (Math.random() - 0.5) * 16); ctx.lineTo(ra.x2, ra.y2); ctx.stroke();
+                ctx.restore();
             }
 
             // Top-Left Corner Money / Cash Tracker Widget (always visible, even in Big Screen!)
@@ -3298,7 +3451,8 @@
                     ctx.font = '900 12px DynaPuff, Outfit, sans-serif';
                     ctx.textAlign = 'left';
                     ctx.textBaseline = 'middle';
-                    const bLabel = activeBoss.enraged ? '🔥 ENRAGED 5×5×5 MONSTER!' : (activeBoss.bossName || '👹 BIG BOSS');
+                    const armInfo = activeBoss.armorPct > 0 ? ` • 🛡️${Math.round(activeBoss.armorPct * 100)}%` : '';
+                    const bLabel = (activeBoss.enraged ? `🔥 ENRAGED ${activeBoss.bossName || 'BOSS'}!` : (activeBoss.bossName || '👹 BIG BOSS')) + armInfo;
                     ctx.fillText(bLabel, bx + 12, by + 13);
                     ctx.fillStyle = '#f8fafc';
                     ctx.font = '800 11px Outfit, sans-serif';
@@ -3396,7 +3550,7 @@
                 { padIdx: 1, x: PADS[1].x, y: PADS[1].y, typeIdx: 0, lv: 1, cd: 0, invested: TOWERS[0].cost },
                 { padIdx: 5, x: PADS[5].x, y: PADS[5].y, typeIdx: 3, lv: 1, cd: 0, invested: TOWERS[3].cost }
             ];
-            creeps = []; shots = []; arcs = []; shovelMode = false;
+            creeps = []; shots = []; arcs = []; rewindArcs = []; shovelMode = false;
             syncShovelBtn();
             updateHud();
             draw('🏰 CUBE TOWER DEFENSE!', 'Build & upgrade infinitely • Use 🪓 Shovel to swap towers for stronger ones!', '#fde047');

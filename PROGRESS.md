@@ -1,46 +1,39 @@
 # Summary
 - What changed:
-  - **Overhauled Plants vs. Cubes into a Hardcore 10-Level Campaign with Boss Zombies & Level 10 Final Boss: Dr. Cube Zomboss** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
-    - **Way Harder Economy & Waves:** Tighter starting Sun (`125`), scarcer sky/Sunflower suns (`8.2s`), faster fading suns (`9.5s`), stronger/faster/hungrier zombies (`+40–60%` HP, `~2×` chomp DPS, up to `22` on-screen horde cap, steeper `0.78×/lv` & `0.95×/inf-wave` scaling, double-lane Huge Wave ambush spawns, faster Baseballs & dual-Imp Wizards).
-    - **3 New Boss Zombies + Top-Center Boss Health Bar:**
-      - `🪖 General Bucket Titan` (`boss_warlord`: `2,100 HP` + `650` Titanium Shield, War Horn Rally haste + Cone/Imp escorts, `0.72×` chill resist).
-      - `⚡ Necro-Cube Overlord` (`boss_necro`: `2,650 HP`, `18 HP/s` regen unless chilled, twin `55`-dmg Dark Hex Orbs, mid-lawn Tomb Rise summons).
-      - `🤖 Mecha-Crusher 5×5` (`boss_mecha`: `3,400 HP`, `0.70s` Sawblade Crush + `80`-dmg rear cleave, twin `65`-dmg Rocket Barrage).
-      - Escalating boss schedule across Levels `2–9` (culminating in a Level 9 Triple-Boss Gauntlet) and Infinite Waves `3+`.
-    - **Level 10 Final Boss — `🧠🤖 DR. CUBE ZOMBOSS` (`zomboss`, SUPER ULTRA HARD):**
-      - Towering 3-lane `5×5` Cyber-Cube Mech (`18,500 HP`, glass cockpit pilot, stormy crimson rooftop sky & lightning flashes, `1,150`-dmg explosive cap, lawnmower anti-insta-kill deflection for `600` dmg).
-      - **3 Escalating Phases** (`100%` Awakening -> `66%` Cyber Overdrive + Warlord/All-Stars -> `33%` Ultra Apocalypse + Mecha/Gigantaur + dual boulders + `35 HP/s` regen).
-      - **5 Signature Attacks:** Rolling `🔥 Giant Fireball` (extinguished by `❄️ Snow Pea`), rolling `🧊 Giant Iceball` (melted by `🔥 Fire Pea` / `🌶️ Jalapeño`), `🚐 5×5 Steel Mega-Cube Drop` (`2×2` crush), `🦶 Titan Foot Stomp` (`2`-tile crush + Imps), and continuous Zombie/Boss Lieutenant Drop Pods. Also invades Infinite Wave `10, 20, 30...`.
-    - Added unlocked-level selector (`🗺️ Lv 1/10`, `cyclePvzLevel()`) in the seed bar and clamped saved `cube_pvz_level` to `1..10`.
-  - **Bumped cache version** ([sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped `CACHE_NAME` to `cube4fun-app-v13`.
+  - **Added 1-Per-Wave `⏪ Rewind Cube` (Weapon De-Leveler) & Relentlessly Stronger MK Bosses to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
+    - **Exactly 1 `⏪ REWIND CUBE` per wave:** Scheduled into a dedicated non-boss wave slot (`rewinderSlot` + `rewinderSpawnedThisWave` guard). Features a swirling violet-cyan Time-Warp aura and `⏪` badge; zaps nearby upgraded towers (`Lv >= 2`, within `155px`) with a glowing Time-Rewind Beam (`rewindArcs`) to lower their level back to the previous level (`Lv N → Lv N-1`, minimum `Lv 1`), flashing the tower violet and updating `invested` cash accurately. Never zaps the same pad twice from the same cube and pays a bounty (`+$35+`, `+2 💰`) when stopped.
+    - **Bosses Scale Stronger Every Wave (`getBossSpec`, `dealCreepDmg`):**
+      - Steeper compounding HP (`1.36×` + linear rank boost for Iron/Overlord; `1.42×` + `+40%/MK` for `SUPER 5×5×5 MK I/II/III`: e.g., Iron `W2=700 -> W4=2,316 -> W8=17,740`, Overlord `W3=2,140 -> W6=10,683 -> W9=44,573`, Super 5×5×5 `W5=7,000 -> W10=87,296 -> W15=876,009`).
+      - Added progressive **Boss Armor** (`armorPct` scaling up to `42%` Iron / `48%` Overlord / `58%` Super 5×5×5) displayed live (`🛡️XX%`) in the Top-Center Boss Health Bar.
+      - Scaled boss speed, Frost slow resistance (up to `90%`), HP regeneration (up to `6%/s`), Wave `6+` Enrage bursts for all bosses, extra minion summon waves, larger boss sizes, and higher base heart damage + kill bounties.
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Updated TD status & hint copy, bumped extra game scripts to `?v=10`, and bumped `sw.js` `CACHE_NAME` to `cube4fun-app-v14`.
 - How verified:
-  - Verified `node --check sw.js` and parsed all inline `<script>` blocks in `games.html` (`0` syntax errors).
-  - Ran headless Canvas2D Node simulation (`0` failures, `6,093` draw calls): verified Level 1 hardcore tuning (`125` sun, `2` waves, dense hordes), Levels `2–10` boss schedule, Warlord/Necro/Mecha abilities, Level 10 Dr. Cube Zomboss (`18,500 HP`, lawnmower `600`-dmg anti-cheese, `1,150`-dmg explosive cap, Snow Pea/Jalapeño boulder counterplay, `2×2` Mega-Cube Drop & Stomp, Phases `1 -> 2 -> 3`, `+500 💰` combined victory jackpot), `cyclePvzLevel()`, and Infinite Wave 10 Zomboss raid.
+  - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
+  - Ran headless Canvas2D Node simulation (`0` failures, `598` draw calls): verified **exact count = 1** Rewind Cube per wave across all Waves `1–15`, confirmed `Lv 4 -> Lv 3` demotion with beam/flash without affecting `Lv 1` towers or double-zapping a pad, and verified monotonic HP/armor/slow-resist/regen/summon growth + `30%` armor damage reduction + enrage across Waves `2–15`.
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
-- What to review: [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
+- What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make Plants vs. Cubes significantly harder, add distinct mid-campaign Boss Zombies, and build a super ultra hard Dr. Cube Zomboss final boss on Level 10 (plus Infinite Wave 10+), verify live, and push cleanly to `origin/main`.
+1. Add a 1-per-wave Rewind Cube that lowers weapon levels back down by 1 and scale all Cube Tower Defense bosses progressively stronger every wave, verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Crank up Plants vs. Cubes difficulty across economy, zombie stats, horde caps, and wave scaling
-- [x] Add 3 Boss Zombies (`boss_warlord`, `boss_necro`, `boss_mecha`) with custom sprites, abilities, and top-center Boss Health Bar
-- [x] Build Level 10 Final Boss `🧠🤖 DR. CUBE ZOMBOSS` (`18,500 HP`, 3 phases, Fireball/Iceball counterplay, 5×5 Mega-Cube Drops, Foot Stomps, Drop Pods, stormy arena) + `cyclePvzLevel()` switcher
-- [x] Bump `sw.js` (`cube4fun-app-v13`), verify via syntax + 6,093-call Canvas2D simulation (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Add exactly 1 `⏪ Rewind Cube` per wave (`rewinderSlot` + `rewinderSpawnedThisWave`, `Lv N -> Lv N-1` Time-Rewind Beam, violet aura & tower flash)
+- [x] Scale all TD bosses relentlessly stronger every wave (HP, `MK` ranks, progressive `🛡️` Armor %, speed, Frost resist, regen, Enrage, extra minion waves, base dmg)
+- [x] Bump cache versions (`?v=10`, `sw.js` `cube4fun-app-v14`), verify via live Canvas2D simulation (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Defined Campaign Mode as a 10-Level arc (`PVZ_MAX_LEVEL = 10`) so Level 10 serves as the climactic "last level" Dr. Cube Zomboss showdown, while also spawning scaled Dr. Cube Zomboss raids every 10 waves in Infinite Mode.
-- Prevented lawnmowers from 1-shotting Dr. Cube Zomboss (instead dealing `600` dmg on impact) and capped explosions at `1,150` dmg so the final boss stays super ultra hard with authentic Fire/Ice elemental counterplay.
+- Rewind Cubes demote upgraded towers by 1 level (`Lv N -> Lv N-1`, minimum `Lv 1`) once per pad per Rewind Cube so they create exciting priority targeting without erasing `Lv 1` towers or instantly zeroing a whole board.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-04: BC rankings checked: no changes; added exactly 1 `⏪ Rewind Cube` per wave (lowers nearby upgraded towers back down 1 level with Time-Rewind Beam & violet flash) and upgraded all Cube Tower Defense bosses to scale relentlessly stronger every wave (`MK` ranks, steeper compounding HP, growing `🛡️` Armor %, Frost resist, regen, Enrage, extra minion summons) in `arcade-extra-games-a.js` & `games.html`, bumped `?v=10` & `sw.js` (`cube4fun-app-v14`), verified across Waves `1–15` (`0` failures), and pushed to `origin/main`.
 - 2026-12-04: BC rankings checked: no changes; overhauled Plants vs. Cubes (`games.html`) into a hardcore 10-level campaign (`125` sun, tougher/faster hordes, double-lane ambushes), added 3 Boss Zombies (`boss_warlord`, `boss_necro`, `boss_mecha`) + Top-Center Boss HP bar + `cyclePvzLevel()`, built super ultra hard Level 10 Final Boss `🧠🤖 DR. CUBE ZOMBOSS` (`18,500 HP`, 3 phases, Fireball/Iceball counterplay, `5×5` Mega-Cube Drops, Foot Stomps, Drop Pods, stormy sky), bumped `sw.js` to `cube4fun-app-v13`, verified via live Canvas2D simulation (`0` failures, `6,093` draw calls), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added `$200` `🚀 Bazooka` tower (`145` base dmg scaling infinitely, `+35%` Boss Breaker bonus, `215px` range, `82px` fiery shockwave splash, flaming homing rockets) and 6-slot shop bar to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v12`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added every-5-waves colossal `👹 SUPER 5×5×5 MONSTER` boss (`5,850 HP` on Wave 5, `31k+` Wave 10, 25-cell 5×5 monster artwork, `75%` slow resist, `2%/s` regen, `3` minion waves, `<30%` Enrage speed boost, `+40 💰` jackpot) to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v11`, verified live (`0` failures), and pushed to `origin/main`.
