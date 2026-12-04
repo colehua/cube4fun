@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 28 Rubik's Cube arcade games and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 41 Rubik's Cube arcade games and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="28 Rubik's Cube arcade games, 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="41 Rubik's Cube arcade games, 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -749,7 +749,10 @@
         body:not(.switch-fullscreen-mode) #panel-crush .nintendo-switch-console.no-switch-deck {
             max-width: min(560px, 96vw);
         }
-        body:not(.switch-fullscreen-mode) #panel-jump .nintendo-switch-console.no-switch-deck {
+        body:not(.switch-fullscreen-mode) #panel-jump .nintendo-switch-console.no-switch-deck,
+        body:not(.switch-fullscreen-mode) #panel-pinball .nintendo-switch-console.no-switch-deck,
+        body:not(.switch-fullscreen-mode) #panel-bowling .nintendo-switch-console.no-switch-deck,
+        body:not(.switch-fullscreen-mode) #panel-knife .nintendo-switch-console.no-switch-deck {
             max-width: min(490px, 96vw);
         }
         .nintendo-switch-console.no-switch-deck .switch-screen-unit {
@@ -1541,6 +1544,7 @@
         body.switch-fullscreen-mode .game-panel.active > #dunk-status,
         body.switch-fullscreen-mode .game-panel.active > #dodge-status,
         body.switch-fullscreen-mode .game-panel.active > #pong-status,
+        body.switch-fullscreen-mode .game-panel.active > .extra-game-status,
         body.switch-fullscreen-mode .game-panel.active > .loadout-pill-strip,
         body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.hopper-direct-stage):not(.cubetube-theater-wrap) {
             display: none !important;
@@ -1622,7 +1626,20 @@
         #canvas-crush { --fs-ar: calc(520 / 520); }
         #canvas-jump { --fs-ar: calc(480 / 560); }
         #canvas-golf,
-        #canvas-archery { --fs-ar: calc(720 / 440); }
+        #canvas-archery,
+        #canvas-obby,
+        #canvas-redlight,
+        #canvas-soccer,
+        #canvas-hockey { --fs-ar: calc(720 / 440); }
+        #canvas-circle,
+        #canvas-slither,
+        #canvas-tank,
+        #canvas-td,
+        #canvas-miner,
+        #canvas-clicker { --fs-ar: calc(720 / 460); }
+        #canvas-pinball,
+        #canvas-bowling { --fs-ar: calc(460 / 580); }
+        #canvas-knife { --fs-ar: calc(480 / 560); }
         #canvas-fish { --fs-ar: calc(700 / 460); }
         #canvas-pizza { --fs-ar: calc(720 / 380); }
         #canvas-stacker { --fs-ar: calc(380 / 460); }
@@ -5209,6 +5226,45 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('hopper')">
                     🐸 Cube Hopper <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">SUPER!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('circle')">
+                    ⭕ Stay in the Circle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('obby')">
+                    🏃 Cube Obby <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('slither')">
+                    🐍 Cube Slither <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('redlight')">
+                    🚦 Red Light Green Light <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('tank')">
+                    🛡️ Tank Battle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('td')">
+                    🏰 Tower Defense <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('soccer')">
+                    ⚽ Cube Soccer <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('hockey')">
+                    🏒 Air Hockey <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pinball')">
+                    🎰 Cube Pinball <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bowling')">
+                    🎳 Cube Bowling <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('knife')">
+                    🗡️ Knife Hit <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('miner')">
+                    ⛏️ Gold Miner <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('clicker')">
+                    🍪 Cube Clicker <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pvz')">
                     🌻 Plants vs. Cubes <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
@@ -5292,12 +5348,12 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 28 games by category">☰ All (28)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 41 games by category">☰ All (41)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head">
-                <h2 id="games-picker-title">🎮 All 28 Games &amp; 10 Videos</h2>
+                <h2 id="games-picker-title">🎮 All 41 Games &amp; 10 Videos</h2>
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -5306,6 +5362,12 @@
                 <div>
                     <h3 class="games-picker-cat-title">🏃 Action &amp; Strategy</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('circle')"><span>⭕ Stay in the Circle</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('obby')"><span>🏃 Cube Obby</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('slither')"><span>🐍 Cube Slither</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('redlight')"><span>🚦 Red Light Green Light</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('tank')"><span>🛡️ Cube Tank Battle</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('td')"><span>🏰 Cube Tower Defense</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pvz')"><span>🌻 Plants vs. Cubes</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="18:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('jump')"><span>🦘 Cube Jump</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pizza')"><span>🍕 Pizza Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
@@ -5321,6 +5383,12 @@
                 <div>
                     <h3 class="games-picker-cat-title">🎯 Sports, Aim &amp; Arcade</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('soccer')"><span>⚽ Cube Soccer</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('hockey')"><span>🏒 Cube Air Hockey</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('pinball')"><span>🎰 Cube Pinball</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('bowling')"><span>🎳 Cube Bowling</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('knife')"><span>🗡️ Cube Knife Hit</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('miner')"><span>⛏️ Cube Gold Miner</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('golf')"><span>⛳ Cube Golf</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('fish')"><span>🎣 Cube Fishing</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('archery')"><span>🏹 Cube Archery</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
@@ -5338,6 +5406,7 @@
                 <div>
                     <h3 class="games-picker-cat-title">🧠 Puzzles &amp; Speedcubing</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('clicker')"><span>🍪 Cube Clicker</span><span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('crush')"><span>🍬 Cube Crush</span><span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="20:55:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('2048')"><span>🎲 2048 Cubes</span></button>
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('simon')"><span>🧩 Color Memory</span></button>
@@ -6567,7 +6636,7 @@
                     </div>
                 </div>
                 <div id="catch-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #fde047; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Slide your hand left &amp; right to catch falling Cubes (+10) &amp; Gold Cubes (+5 💰), grab 🧲 Magnets, dodge 💣 Bombs &amp; keep moving before the 5x5x5 Boss comes!
+                    🖐️ Slide your hand left &amp; right to catch falling Cubes (+10) &amp; Gold Cubes (+5 💰), grab 🧲 Magnets &amp; dodge 💣 Bombs!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -6594,7 +6663,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Direct Hand Controls</strong>: Slide your finger or mouse smoothly left &amp; right! | ⌨️ <strong>Keyboard</strong>: A/D or ⬅️/➡️ • Don't stand still or the 👹 <strong>5x5x5 Boss</strong> will crush you!
+                    🖐️ <strong>Direct Hand Controls</strong>: Slide your finger or mouse smoothly left &amp; right! | ⌨️ <strong>Keyboard</strong>: A/D or ⬅️/➡️ • Build huge combos for extra coins!
                 </div>
             </div>
 
@@ -6755,7 +6824,7 @@
                     </div>
                 </div>
                 <div id="dodge-status" style="font-family: 'DynaPuff', cursive; font-size: 1em; color: #f472b6; min-height: 22px; margin: 2px 0 8px 0; text-align: center;">
-                    🖐️ Glide your finger/mouse anywhere — grab 💥 EMP Bombs to blast all meteors into coins, and keep moving before the 👹 5x5x5 Boss comes!
+                    🖐️ Glide your finger/mouse anywhere — grab 💥 EMP Bombs to blast all meteors into coins, 💰 Gems &amp; 🛡️ Shields!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -6782,7 +6851,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.88em; max-width: 850px; line-height: 1.5;">
-                    🖐️ <strong>Direct Hand-Glide</strong>: Touch &amp; slide anywhere on the space arena! Grab 💰 Gems (+3 💰), 🛡️ Shields, &amp; 💥 EMP Bombs! Don't stay in one spot or the 👹 <strong>5x5x5 Boss</strong> crushes you!
+                    🖐️ <strong>Direct Hand-Glide</strong>: Touch &amp; slide anywhere on the space arena! Grab 💰 Gems (+3 💰), 🛡️ Shields, &amp; 💥 EMP Bombs to survive endless waves!
                 </div>
             </div>
 
@@ -7333,6 +7402,592 @@
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
                     🖐️ Drag back to draw &amp; aim, release to loose an arrow • 🎯 Bullseye = +50 pts, +4 💰 &amp; +1 Bonus Arrow! • 🍎 Golden Apple = +100 pts &amp; +6 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 29: STAY IN THE CIRCLE (ROBLOX EDITION!) -->
+            <!-- ============================================== -->
+            <div id="panel-circle" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⭕ Stay in the Circle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="circle-score">0</span></span>
+                        <span>ALIVE: <span id="circle-alive">12/12</span></span>
+                        <span>ROUND: <span id="circle-round">1</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="circle-best">0</span></span>
+                    </div>
+                </div>
+                <div id="circle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⭕ Roblox Edition! Stay inside the glowing circle — dodge Sweepers, Meteors, Lasers, Wind &amp; Ice to be Last Cubie Standing!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">ROBLOX • STAY IN THE CIRCLE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-circle-pause" type="button" class="deck-pause-btn" onclick="togglePauseCircle()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-circle-start" type="button" class="switch-bezel-start-btn" onclick="startCircleGame()" title="Start / Restart Stay in the Circle">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-circle" class="arcade-canvas" width="720" height="460" title="Slide finger or WASD/Arrows to stay inside the Roblox Circle! Press Space or JUMP to hop over Sweepers!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag anywhere (or WASD/Arrows) to stay inside the circle • 🦘 Tap <strong>JUMP</strong> / <strong>Space</strong> to hop over the Sweeper Beam • 👑 Outlast all 11 Roblox Cubies for +15 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 30: CUBE OBBY (ROBLOX PARKOUR COURSE!) -->
+            <!-- ============================================== -->
+            <div id="panel-obby" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🏃 Cube Obby <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="obby-score">0</span></span>
+                        <span>STAGE: <span id="obby-stage">1</span></span>
+                        <span>LIVES: <span id="obby-lives">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="obby-best">0</span></span>
+                    </div>
+                </div>
+                <div id="obby-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏃 Roblox Parkour! Double-Jump across moving &amp; fading tiles, dodge red Kill-Bricks &amp; reach 🚩 Checkpoints!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">ROBLOX PARKOUR • CUBE OBBY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-obby-pause" type="button" class="deck-pause-btn" onclick="togglePauseObby()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-obby-start" type="button" class="switch-bezel-start-btn" onclick="startObbyGame()" title="Start / Restart Cube Obby">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-obby" class="arcade-canvas" width="720" height="440" title="Use on-screen ◀ ▶ ⬆ buttons or A/D + Space to double-jump across the Obby!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Tap <strong>◀ ▶ ⬆</strong> touch buttons (or A/D + Space) • ✨ Mid-air Double-Jump • 🌀 Blue Bounce Pads • 🚩 Checkpoints save your spawn &amp; give +5 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 31: CUBE SLITHER (SLITHER.IO ARENA!) -->
+            <!-- ============================================== -->
+            <div id="panel-slither" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🐍 Cube Slither <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="slither-score">0</span></span>
+                        <span>LEN: <span id="slither-len">14</span></span>
+                        <span>KO: <span id="slither-kills">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="slither-best">0</span></span>
+                    </div>
+                </div>
+                <div id="slither-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #00f0ff; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🐍 Slither.io Neon Arena! Eat glowing orbs, hold to ⚡ BOOST &amp; cut off rival Cube Worms!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">NEON ARENA • CUBE SLITHER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-slither-pause" type="button" class="deck-pause-btn" onclick="togglePauseSlither()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-slither-start" type="button" class="switch-bezel-start-btn" onclick="startSlitherGame()" title="Start / Restart Cube Slither">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-slither" class="arcade-canvas" width="720" height="460" title="Point with finger/mouse to steer • Hold click/touch or Space to Turbo Boost!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Move pointer/finger in 360° (or Left/Right keys) • ⚡ Hold Click/Touch or Space to Turbo Boost • 💥 Takedowns drop Mega Orbs + 6 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 32: RED LIGHT, GREEN LIGHT (ROBLOX RACE!) -->
+            <!-- ============================================== -->
+            <div id="panel-redlight" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🚦 Red Light, Green Light <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="redlight-score">0</span></span>
+                        <span>ROUND: <span id="redlight-round">1</span></span>
+                        <span>LIVES: <span id="redlight-lives">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="redlight-best">0</span></span>
+                    </div>
+                </div>
+                <div id="redlight-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🟢 HOLD to sprint on GREEN LIGHT • 🔴 RELEASE instantly on RED LIGHT before the 7×7 Watcher zaps you!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SURVIVAL RACE • RED LIGHT GREEN LIGHT</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-redlight-pause" type="button" class="deck-pause-btn" onclick="togglePauseRedlight()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart Red Light Green Light">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-redlight" class="arcade-canvas" width="720" height="440" title="Hold screen (or Space/Right/D) on GREEN LIGHT and release before RED LIGHT!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Hold screen/mouse (or Space / D / ➡️) to sprint • 🟡 Yellow = Stop Soon • 🏁 Cross the finish line for +10 💰 &amp; next faster round!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 33: CUBE TANK BATTLE (RICOCHET ARENA!) -->
+            <!-- ============================================== -->
+            <div id="panel-tank" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🛡️ Cube Tank Battle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="tank-score">0</span></span>
+                        <span>WAVE: <span id="tank-wave">1</span></span>
+                        <span>HP: <span id="tank-hp">❤️❤️❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="tank-best">0</span></span>
+                    </div>
+                </div>
+                <div id="tank-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #22c55e; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🛡️ Drive your Rubik's Tank &amp; bank ricochet shells off walls to smash enemy tank waves &amp; Boss Tanks!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">RICOCHET ARENA • TANK BATTLE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-tank-pause" type="button" class="deck-pause-btn" onclick="togglePauseTank()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-tank-start" type="button" class="switch-bezel-start-btn" onclick="startTankGame()" title="Start / Restart Cube Tank Battle">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-tank" class="arcade-canvas" width="720" height="460" title="WASD/Arrows to drive • Tap/Click anywhere (or Space) to fire ricochet shells!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    ⌨️ WASD/Arrows (or drag on mobile) to drive • 🎯 Tap/Click anywhere to fire bouncing shells • Grab 🔫 Triple Shot &amp; ❤️ Repair drops!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 34: CUBE TOWER DEFENSE (4-TOWER PATH TD!) -->
+            <!-- ============================================== -->
+            <div id="panel-td" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🏰 Cube Tower Defense <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="td-score">0</span></span>
+                        <span>WAVE: <span id="td-wave">1</span></span>
+                        <span>GOLD: $<span id="td-gold">140</span></span>
+                        <span>BASE: <span id="td-lives">15</span>❤️</span>
+                        <span class="record-pill">🏆 BEST: <span id="td-best">0</span></span>
+                    </div>
+                </div>
+                <div id="td-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏰 Pick 🔫 Blaster, ❄️ Frost, 💣 Cannon or ⚡ Tesla below — tap + Pads to build &amp; tap Towers to UPGRADE!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">STRATEGY • TOWER DEFENSE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-td-pause" type="button" class="deck-pause-btn" onclick="togglePauseTd()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-td-start" type="button" class="switch-bezel-start-btn" onclick="startTdGame()" title="Start / Restart Cube Tower Defense">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-td" class="arcade-canvas" width="720" height="460" title="Select a tower at the bottom and tap + Pads to build or tap existing towers to upgrade!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🔫 Blaster (Fast) • ❄️ Frost (Slows) • 💣 Cannon (Splash Boom) • ⚡ Tesla (3× Chain Lightning) • Tap built towers to upgrade up to Lv3!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 35: CUBE SOCCER (1V1 TURBO CUP!) -->
+            <!-- ============================================== -->
+            <div id="panel-soccer" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⚽ Cube Soccer <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="soccer-score">0</span></span>
+                        <span>MATCH: <span id="soccer-match">0 - 0</span></span>
+                        <span>CUP RD: <span id="soccer-round">1</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="soccer-best">0</span></span>
+                    </div>
+                </div>
+                <div id="soccer-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⚽ 1v1 Turbo Cup! Dribble, tap/Space to ⚡ KICK BOOST &amp; score 5 goals to win each Cup Round!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">STADIUM • CUBE SOCCER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-soccer-pause" type="button" class="deck-pause-btn" onclick="togglePauseSoccer()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-soccer-start" type="button" class="switch-bezel-start-btn" onclick="startSoccerGame()" title="Start / Restart Cube Soccer">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-soccer" class="arcade-canvas" width="720" height="440" title="Slide finger or WASD/Arrows to dribble • Tap/Space for Kick Boost!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag anywhere (or WASD/Arrows) • ⚡ Tap/Space to Turbo Kick toward the ball • 🏆 Win 5-goal matches for +12 💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 36: CUBE AIR HOCKEY (NEON RINK!) -->
+            <!-- ============================================== -->
+            <div id="panel-hockey" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🏒 Cube Air Hockey <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="hockey-score">0</span></span>
+                        <span>MATCH: <span id="hockey-match">0 - 0</span></span>
+                        <span>ROUND: <span id="hockey-round">1</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="hockey-best">0</span></span>
+                    </div>
+                </div>
+                <div id="hockey-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #00f0ff; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏒 Slide your mallet fast on the left half of the neon rink to rocket-smash the Cube Puck!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">NEON RINK • AIR HOCKEY</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-hockey-pause" type="button" class="deck-pause-btn" onclick="togglePauseHockey()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-hockey-start" type="button" class="switch-bezel-start-btn" onclick="startHockeyGame()" title="Start / Restart Cube Air Hockey">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-hockey" class="arcade-canvas" width="720" height="440" title="Slide finger/mouse on the left side (or WASD/Arrows) to strike the puck!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Direct hand velocity control — fast flicks launch super power shots • 🚨 First to 7 Goals wins the Rink Cup (+12 💰)!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 37: CUBE PINBALL (NEON ARCADE MACHINE!) -->
+            <!-- ============================================== -->
+            <div id="panel-pinball" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🎰 Cube Pinball <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="pinball-score">0</span></span>
+                        <span>BALLS: <span id="pinball-balls">⚪⚪⚪</span></span>
+                        <span>MULT: <span id="pinball-mult">1x</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="pinball-best">0</span></span>
+                    </div>
+                </div>
+                <div id="pinball-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f472b6; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎰 Tap Left/Right halves (or A/D / Arrows) to snap the flippers &amp; smash neon Pop Bumpers!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">ARCADE • CUBE PINBALL</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-pinball-pause" type="button" class="deck-pause-btn" onclick="togglePausePinball()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-pinball-start" type="button" class="switch-bezel-start-btn" onclick="startPinballGame()" title="Start / Restart Cube Pinball">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-pinball" class="arcade-canvas" width="460" height="580" title="Tap Left/Right halves of the table (or Left/Right / A/D / Z/M) to flip!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Multi-touch Left/Right flippers (or ⬅️/➡️ / A/D / Z/M) • Rack up 5× Multiplier on neon Pop Bumpers!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 38: CUBE BOWLING (10-FRAME PHYSICS ALLEY!) -->
+            <!-- ============================================== -->
+            <div id="panel-bowling" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🎳 Cube Bowling <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="bowling-score">0</span></span>
+                        <span>FRAME: <span id="bowling-frame">1/10</span></span>
+                        <span>STRIKES: <span id="bowling-strikes">0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="bowling-best">0</span></span>
+                    </div>
+                </div>
+                <div id="bowling-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f59e0b; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎳 Position your Rubik's Ball &amp; SWIPE UP (or press Space) to bowl Strikes (+5 💰) &amp; Spares (+3 💰)!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">10-FRAME ALLEY • BOWLING</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-bowling-pause" type="button" class="deck-pause-btn" onclick="togglePauseBowling()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-bowling-start" type="button" class="switch-bezel-start-btn" onclick="startBowlingGame()" title="Start / Restart Cube Bowling">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-bowling" class="arcade-canvas" width="460" height="580" title="Swipe UP to roll with curve spin, or tap / press Space along the aim arrow!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Swipe UP diagonally for curve spin (or tap/Space on the aim line) • Knock all 10 pins down for a Strike!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 39: CUBE KNIFE HIT (SPINNING TARGET + BOSSES!) -->
+            <!-- ============================================== -->
+            <div id="panel-knife" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🗡️ Cube Knife Hit <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="knife-score">0</span></span>
+                        <span>STAGE: <span id="knife-stage">1</span></span>
+                        <span>KNIVES: <span id="knife-left">7</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="knife-best">0</span></span>
+                    </div>
+                </div>
+                <div id="knife-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🗡️ Tap or press Space to stick knives into the spinning Rubik's Wheel — slice orbiting $ Coins &amp; shatter Boss Cubes!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">PRECISION • KNIFE HIT</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-knife-pause" type="button" class="deck-pause-btn" onclick="togglePauseKnife()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-knife-start" type="button" class="switch-bezel-start-btn" onclick="startKnifeGame()" title="Start / Restart Cube Knife Hit">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-knife" class="arcade-canvas" width="480" height="560" title="Tap anywhere or press Space to throw a cyber-knife!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎯 Don't hit another stuck knife • 🪙 Orbiting Coins = +3 💰 • 👑 Every 4th stage is a Golden Boss Cube (+10 💰)!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 40: CUBE GOLD MINER (SWINGING CLAW MINE!) -->
+            <!-- ============================================== -->
+            <div id="panel-miner" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⛏️ Cube Gold Miner <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="miner-score">0</span>/<span id="miner-goal">450</span></span>
+                        <span>LV: <span id="miner-level">1</span></span>
+                        <span>TIME: <span id="miner-time">45s</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="miner-best">0</span></span>
+                    </div>
+                </div>
+                <div id="miner-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #facc15; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⛏️ Tap or press Space/Down to launch your swinging claw! Grab Gold Cubes, Diamonds &amp; Mystery Bags!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">TREASURE CLAW • GOLD MINER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-miner-pause" type="button" class="deck-pause-btn" onclick="togglePauseMiner()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-miner-start" type="button" class="switch-bezel-start-btn" onclick="startMinerGame()" title="Start / Restart Cube Gold Miner">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-miner" class="arcade-canvas" width="720" height="460" title="Tap anywhere or press Space/Down to launch the grappling claw!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    💎 Diamonds = Fast &amp; +380 pts (+6 💰) • 🟨 Giant Gold = +250 pts (+4 💰) • 🧨 TNT clears nearby rocks • Beat the goal before time runs out!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 41: CUBE CLICKER TYCOON (90s FEVER BLITZ!) -->
+            <!-- ============================================== -->
+            <div id="panel-clicker" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🍪 Cube Clicker Tycoon <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>CRAFTED: <span id="clicker-score">0</span></span>
+                        <span>RATE: <span id="clicker-cps">0/s</span></span>
+                        <span>TIME: <span id="clicker-time">90s</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="clicker-best">0</span></span>
+                    </div>
+                </div>
+                <div id="clicker-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🍪 90-Second Tycoon Blitz! Tap the giant Cube fast for 🔥 FEVER x5, catch ⭐ Golden Flyers &amp; buy Auto-Cubers!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">TYCOON BLITZ • CUBE CLICKER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-clicker-pause" type="button" class="deck-pause-btn" onclick="togglePauseClicker()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-clicker-start" type="button" class="switch-bezel-start-btn" onclick="startClickerGame()" title="Start / Restart Cube Clicker Tycoon">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <canvas id="canvas-clicker" class="arcade-canvas" width="720" height="460" title="Tap the giant Cube (or Space) and click Auto-Cuber shop upgrades on the right!"></canvas>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    👆 Tap fast for x2 / x3 / x5 🔥 FEVER • ⭐ Catch Golden Flying Cubes (+5 💰) • 🛒 Buy Mini-Bots, Speed Mats, Factories &amp; Space Solvers!
                 </div>
             </div>
 
@@ -8138,6 +8793,7 @@
             if (excludeId !== 'fish' && typeof fishActive !== 'undefined' && fishActive && !fishPaused) togglePauseFish();
             if (excludeId !== 'pizza' && typeof pizzaActive !== 'undefined' && pizzaActive && !pizzaPaused) togglePausePizza();
             if (excludeId !== 'archery' && typeof archeryActive !== 'undefined' && archeryActive && !archeryPaused) togglePauseArchery();
+            if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.pauseAll === 'function') ExtraArcadeGames.pauseAll(excludeId);
         }
 
         function scrollGameTabs(deltaX) {
@@ -8272,6 +8928,8 @@
                     renderPizzaIdle();
                 } else if (gameId === 'archery' && typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') {
                     renderArcheryIdle();
+                } else if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.renderIdle === 'function') {
+                    ExtraArcadeGames.renderIdle(gameId);
                 }
             }
 
@@ -8357,6 +9015,19 @@
         };
 
         const COIN_LEDGER_GAMES = [
+            { id: 'circle', label: '⭕ Stay in the Circle' },
+            { id: 'obby', label: '🏃 Cube Obby' },
+            { id: 'slither', label: '🐍 Cube Slither' },
+            { id: 'redlight', label: '🚦 Red Light Green Light' },
+            { id: 'tank', label: '🛡️ Cube Tank Battle' },
+            { id: 'td', label: '🏰 Cube Tower Defense' },
+            { id: 'soccer', label: '⚽ Cube Soccer' },
+            { id: 'hockey', label: '🏒 Cube Air Hockey' },
+            { id: 'pinball', label: '🎰 Cube Pinball' },
+            { id: 'bowling', label: '🎳 Cube Bowling' },
+            { id: 'knife', label: '🗡️ Cube Knife Hit' },
+            { id: 'miner', label: '⛏️ Cube Gold Miner' },
+            { id: 'clicker', label: '🍪 Cube Clicker Tycoon' },
             { id: 'pvz', label: '🌻 Plants vs. Cubes' },
             { id: 'crush', label: '🍬 Cube Crush' },
             { id: 'jump', label: '🦘 Cube Jump' },
@@ -9412,6 +10083,14 @@
                 if (typeof balloonActive !== 'undefined') { balloonActive = false; balloonPaused = false; }
                 if (typeof tetrisActive !== 'undefined') { tetrisActive = false; tetrisPaused = false; }
                 if (typeof racerActive !== 'undefined') { racerActive = false; racerPaused = false; }
+                if (typeof pvzActive !== 'undefined') { pvzActive = false; pvzPaused = false; }
+                if (typeof crushActive !== 'undefined') { crushActive = false; crushPaused = false; }
+                if (typeof jumpActive !== 'undefined') { jumpActive = false; jumpPaused = false; }
+                if (typeof golfActive !== 'undefined') { golfActive = false; golfPaused = false; }
+                if (typeof fishActive !== 'undefined') { fishActive = false; fishPaused = false; }
+                if (typeof pizzaActive !== 'undefined') { pizzaActive = false; pizzaPaused = false; }
+                if (typeof archeryActive !== 'undefined') { archeryActive = false; archeryPaused = false; }
+                if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.stopAll === 'function') ExtraArcadeGames.stopAll();
             }
 
             // Reload every game's best score variable and HUD display from the newly active account
@@ -9534,6 +10213,9 @@
             if (typeof archeryBest !== 'undefined') {
                 archeryBest = parseInt(localStorage.getItem('cube_archery_best') || '0', 10);
                 const el = document.getElementById('archery-best'); if (el) el.textContent = archeryBest;
+            }
+            if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.reloadBests === 'function') {
+                ExtraArcadeGames.reloadBests();
             }
             if (typeof loadCinemaFunProgress === 'function') loadCinemaFunProgress();
 
@@ -11515,7 +12197,7 @@
         }, 100);
 
         // ==========================================
-        // 2.9 SHARED 5x5x5 BOSS ANTI-CAMPING RENDERER (ZERO-ALLOCATION, ZERO-LAG!)
+        // 2.9 CUBE HOPPER 5x5x5 BOSS ANTI-CAMPING RENDERER (CUBE HOPPER ONLY!)
         // ==========================================
         const BOSS_5X5_COLORS = [
             '#ef4444', '#f97316', '#fde047', '#ffffff', '#ef4444',
@@ -11644,9 +12326,6 @@
         // ==========================================
         const runnerCanvas = document.getElementById('canvas-runner');
         const rCtx = runnerCanvas ? runnerCanvas.getContext('2d', { alpha: false }) : null;
-        let runnerLaneCampSec = 0;
-        let runnerBossWarned = false;
-        let runnerBossAttack = null;
         const elRunnerScore = document.getElementById('runner-score');
         const elRunnerSpeed = document.getElementById('runner-speed');
         const elRunnerCoins = document.getElementById('runner-coins');
@@ -11863,9 +12542,6 @@
             runnerRobotWarningTimer = 0;
             runnerRobotWarningLane = -1;
             runnerCircleFx = null;
-            runnerLaneCampSec = 0;
-            runnerBossWarned = false;
-            runnerBossAttack = null;
             updateDashButtons();
 
             document.getElementById('runner-score').textContent = '0';
@@ -11932,20 +12608,16 @@
         }
 
         function moveRunnerLane(dir) {
-            if (!runnerActive || runnerPaused || runnerBossAttack) return;
+            if (!runnerActive || runnerPaused) return;
             const nextLane = Math.max(0, Math.min(2, runnerTargetLane + dir));
             if (nextLane !== runnerTargetLane) {
                 runnerTargetLane = nextLane;
-                runnerLaneCampSec = 0;
-                runnerBossWarned = false;
                 playSfx('jump');
             }
         }
 
         function runnerJumpAction() {
-            if (!runnerActive || runnerPaused || runnerBossAttack) return;
-            runnerLaneCampSec = 0;
-            runnerBossWarned = false;
+            if (!runnerActive || runnerPaused) return;
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             if (!runnerIsJumping) {
                 // Allow instant slide-cancel into a jump (Tom Hero Run feel!)
@@ -11975,9 +12647,7 @@
         }
 
         function runnerSlideAction() {
-            if (!runnerActive || runnerPaused || runnerBossAttack) return;
-            runnerLaneCampSec = 0;
-            runnerBossWarned = false;
+            if (!runnerActive || runnerPaused) return;
             if (runnerIsJumping) {
                 // Mid-air Fast-Drop / Aerial Dive-Stomp (lands straight into a ground slide!)
                 runnerIsDiveStomping = true;
@@ -12178,29 +12848,6 @@
             if (runnerShootCooldown > 0) runnerShootCooldown = Math.max(0, runnerShootCooldown - stepFactor);
             if (runnerInvulnerable > 0) runnerInvulnerable = Math.max(0, runnerInvulnerable - stepFactor);
             if (runnerRobotWarningTimer > 0) runnerRobotWarningTimer = Math.max(0, runnerRobotWarningTimer - stepFactor);
-
-            // 5x5x5 Monster Anti-Camping Check (staying in the same lane for 7.0s -> NO ESCAPE!)
-            if (runnerBossAttack) {
-                runnerBossAttack.prog += dtMs / 460;
-                if (runnerBossAttack.prog >= 1) {
-                    triggerScreenShake(16);
-                    playSfx('explosion');
-                    draw3DHighway();
-                    gameOverRunner('👹 KILLED BY THE HUGE 5x5x5 MONSTER! No escape after 7s!');
-                    return;
-                }
-            } else {
-                runnerLaneCampSec += dtMs / 1000;
-                if (runnerLaneCampSec >= 4.5 && !runnerBossWarned) {
-                    runnerBossWarned = true;
-                    playSfx('warning');
-                }
-                if (runnerLaneCampSec >= 7.0) {
-                    const pX = runnerCanvas.width / 2 + (runnerCurrentLaneX - 1) * (runnerCanvas.width * 0.24);
-                    runnerBossAttack = { x: pX, targetY: runnerCanvas.height * 0.78, prog: 0 };
-                    playSfx('turbo');
-                }
-            }
 
             // Throttled HUD DOM sync (updates at most ~8x/sec instead of 60-120x/sec -> eliminates DOM layout lag!)
             if (nowMs - runnerLastHudMs >= 115 || runnerFrame <= 2) {
@@ -14109,19 +14756,6 @@
                 rCtx.fillStyle = '#fef08a';
                 rCtx.fillText(`⚠️ SHOOTING BOT IN ${laneTag}! SWIPE OUT, ⬆️ JUMP, ⬇️ SLIDE, OR ⭕ SHOOT!`, w / 2, by + 24);
                 rCtx.restore();
-            }
-
-            // 5x5x5 Monster Anti-Camping Warning & Giant Unescapable Swoop Slam!
-            if (runnerActive) {
-                const campTargetX = w / 2 + (runnerCurrentLaneX - 1) * (w * 0.24);
-                const campTargetY = h * 0.78;
-                if (runnerBossAttack) {
-                    const p = Math.min(1, runnerBossAttack.prog);
-                    const bossY = -100 + (campTargetY + 100) * (p * p);
-                    drawFiveByFiveBoss(rCtx, campTargetX, bossY, 146, runnerFrame, p);
-                } else if (runnerLaneCampSec >= 4.5) {
-                    drawFiveByFiveBossWarning(rCtx, w, campTargetX, campTargetY, 7.0 - runnerLaneCampSec, runnerFrame, `⚠️ MOVE LANES! 5x5x5 MONSTER IN ${Math.max(0.1, 7.0 - runnerLaneCampSec).toFixed(1)}s!`);
-                }
             }
 
             rCtx.restore(); // Restore screen shake transform
@@ -18262,6 +18896,9 @@
                 else if (activePanel.id === 'panel-fish') togglePauseFish();
                 else if (activePanel.id === 'panel-pizza') togglePausePizza();
                 else if (activePanel.id === 'panel-archery') togglePauseArchery();
+                else if (typeof ExtraArcadeGames !== 'undefined' && typeof ExtraArcadeGames.togglePause === 'function') {
+                    ExtraArcadeGames.togglePause(activePanel.id.replace('panel-', ''));
+                }
                 return;
             }
 
@@ -18750,15 +19387,11 @@
         let catchSpawnTimer = 0;
         let catchItems = [];
         let catchPopups = [];
-        let catchIdleAnchorX = 320;
-        let catchIdleSec = 0;
-        let catchBossWarned = false;
-        let catchBossAttack = null;
 
         if (document.getElementById('catch-best')) document.getElementById('catch-best').textContent = catchBest;
 
         function nudgeCatchBasket(dx) {
-            if (!catchActive || catchPaused || catchBossAttack) return;
+            if (!catchActive || catchPaused) return;
             catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(640 - CATCH_BASKET_W / 2 - 6, catchBasketX + dx));
         }
 
@@ -18869,15 +19502,6 @@
                 catchCtx.fillText(p.text, p.x, p.y);
             }
 
-            // 5x5x5 Monster Anti-Camping Warning & Huge Swoop Slam!
-            if (catchBossAttack) {
-                const p = Math.min(1, catchBossAttack.prog);
-                const bossY = -95 + ((h - 42) + 95) * (p * p);
-                drawFiveByFiveBoss(catchCtx, catchBasketX, bossY, 132, catchFrame, p);
-            } else if (catchActive && catchIdleSec >= 4.5) {
-                drawFiveByFiveBossWarning(catchCtx, w, catchBasketX, h - 30, 7.0 - catchIdleSec, catchFrame);
-            }
-
             if (overlayTitle) {
                 catchCtx.fillStyle = 'rgba(2, 6, 23, 0.78)';
                 catchCtx.fillRect(w * 0.11, h * 0.28, w * 0.78, h * 0.42);
@@ -18909,10 +19533,6 @@
             catchCombo = 1;
             catchLives = 5;
             catchBasketX = 320;
-            catchIdleAnchorX = 320;
-            catchIdleSec = 0;
-            catchBossWarned = false;
-            catchBossAttack = null;
             catchMagnetTimer = 0;
             catchSpawnTimer = 25;
             catchItems = [];
@@ -18921,7 +19541,7 @@
             const pBtn = document.getElementById('btn-catch-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             const st = document.getElementById('catch-status');
-            if (st) st.textContent = '🧺 Catch falling Cubes & Gold Cubes (+5 💰) • Grab 🧲 Magnets • Keep moving before the 5x5x5 Boss comes!';
+            if (st) st.textContent = '🧺 Catch falling Cubes & Gold Cubes (+5 💰) • Grab 🧲 Magnets • Dodge 💣 Bombs!';
             catchLastTime = performance.now();
             playSfx('jump');
             catchLoop();
@@ -18951,34 +19571,6 @@
             catchLastTime = now;
             catchFrame++;
             const w = catchCanvas.width, h = catchCanvas.height;
-
-            // 5x5x5 Monster Anti-Camping Check (7.0s -> ZERO ESCAPE!)
-            if (catchBossAttack) {
-                catchBossAttack.prog += dt / 28;
-                if (catchBossAttack.prog >= 1) {
-                    catchLives = 0;
-                    catchActive = false;
-                    playSfx('explosion');
-                    updateCatchHud();
-                    drawCatchScene('💀 KILLED BY 5x5x5 MONSTER!', `No escape after 7s in one spot! Score: ${catchScore} • Tap or START to play again!`);
-                    return;
-                }
-            } else if (Math.abs(catchBasketX - catchIdleAnchorX) >= 38) {
-                if (catchBossWarned) catchPopups.push({ x: catchBasketX, y: h - 70, text: '😅 DODGED 5x5x5 MONSTER!', color: '#4ade80', life: 36 });
-                catchIdleAnchorX = catchBasketX;
-                catchIdleSec = 0;
-                catchBossWarned = false;
-            } else {
-                catchIdleSec += dt / 60;
-                if (catchIdleSec >= 4.5 && !catchBossWarned) {
-                    catchBossWarned = true;
-                    playSfx('warning');
-                }
-                if (catchIdleSec >= 7.0) {
-                    catchBossAttack = { prog: 0 };
-                    playSfx('turbo');
-                }
-            }
 
             if (catchMagnetTimer > 0) catchMagnetTimer = Math.max(0, catchMagnetTimer - dt);
             catchSpawnTimer -= dt;
@@ -19086,7 +19678,6 @@
             let catchPtrId = null, catchRect = null;
             window.addEventListener('blur', () => { catchPtrId = null; catchRect = null; });
             const moveCatchToClientX = (clientX) => {
-                if (catchBossAttack) return;
                 const rect = catchRect || (catchRect = catchCanvas.getBoundingClientRect());
                 const px = ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width;
                 catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(catchCanvas.width - CATCH_BASKET_W / 2 - 6, px));
@@ -21335,16 +21926,11 @@
         let dodgeSpawnTimer = 30;
         let dodgePickupTimer = 110;
         let dodgeFrame = 0;
-        let dodgeIdleAnchorX = 320;
-        let dodgeIdleAnchorY = 210;
-        let dodgeIdleSec = 0;
-        let dodgeBossWarned = false;
-        let dodgeBossAttack = null;
 
         if (document.getElementById('dodge-best')) document.getElementById('dodge-best').textContent = dodgeBest;
 
         function nudgeDodgeShip(dx, dy) {
-            if (!dodgeActive || dodgePaused || dodgeBossAttack) return;
+            if (!dodgeActive || dodgePaused) return;
             dodgePlayer.tx = Math.max(22, Math.min(618, dodgePlayer.tx + dx));
             dodgePlayer.ty = Math.max(22, Math.min(398, dodgePlayer.ty + dy));
         }
@@ -21491,15 +22077,6 @@
                 dodgeCtx.fillText(p.text, p.x, p.y);
             }
 
-            // 5x5x5 Monster Anti-Camping Warning & Huge Swoop Slam!
-            if (dodgeBossAttack) {
-                const p = Math.min(1, dodgeBossAttack.prog);
-                const bossY = -95 + (dodgePlayer.y + 95) * (p * p);
-                drawFiveByFiveBoss(dodgeCtx, dodgePlayer.x, bossY, 132, dodgeFrame, p);
-            } else if (dodgeActive && dodgeIdleSec >= 4.5) {
-                drawFiveByFiveBossWarning(dodgeCtx, w, dodgePlayer.x, dodgePlayer.y, 7.0 - dodgeIdleSec, dodgeFrame);
-            }
-
             if (overlayTitle) {
                 dodgeCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
                 dodgeCtx.fillRect(w * 0.10, h * 0.28, w * 0.80, h * 0.40);
@@ -21544,11 +22121,6 @@
             dodgeSpawnTimer = 25;
             dodgePickupTimer = 95;
             dodgeFrame = 0;
-            dodgeIdleAnchorX = 320;
-            dodgeIdleAnchorY = 210;
-            dodgeIdleSec = 0;
-            dodgeBossWarned = false;
-            dodgeBossAttack = null;
             updateDodgeHud();
             const pBtn = document.getElementById('btn-dodge-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -21585,51 +22157,11 @@
             dodgeWave = 1 + Math.floor(dodgeScore / 120);
             if (dodgePlayer.invuln > 0) dodgePlayer.invuln = Math.max(0, dodgePlayer.invuln - dt);
 
-            // Smooth buttery glide toward hand target (frozen once 5x5x5 Monster attacks -> ZERO ESCAPE!)
-            if (!dodgeBossAttack) {
-                dodgePlayer.x += (dodgePlayer.tx - dodgePlayer.x) * Math.min(1, 0.24 * dt);
-                dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
-            }
+            // Smooth buttery glide toward hand target
+            dodgePlayer.x += (dodgePlayer.tx - dodgePlayer.x) * Math.min(1, 0.24 * dt);
+            dodgePlayer.y += (dodgePlayer.ty - dodgePlayer.y) * Math.min(1, 0.24 * dt);
             dodgePlayer.trail.push({ x: dodgePlayer.x, y: dodgePlayer.y });
             if (dodgePlayer.trail.length > 12) dodgePlayer.trail.shift();
-
-            // 5x5x5 Monster Anti-Camping Check (7.0s -> ZERO ESCAPE!)
-            if (dodgeBossAttack) {
-                dodgeBossAttack.prog += dt / 28;
-                if (dodgeBossAttack.prog >= 1) {
-                    dodgeLives = 0;
-                    dodgePlayer.shield = false;
-                    dodgeActive = false;
-                    playSfx('explosion');
-                    const fin = Math.floor(dodgeScore);
-                    if (fin > dodgeBest) {
-                        dodgeBest = fin;
-                        localStorage.setItem('cube_dodge_best', String(dodgeBest));
-                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
-                    }
-                    updateDodgeHud();
-                    drawDodgeScene('💀 KILLED BY 5x5x5 MONSTER!', `No escape after 7s in one spot! Wave ${dodgeWave} • Score: ${fin} • Tap or START to fly again!`);
-                    return;
-                }
-            } else if (Math.hypot(dodgePlayer.x - dodgeIdleAnchorX, dodgePlayer.y - dodgeIdleAnchorY) >= 34) {
-                if (dodgeBossWarned) {
-                    dodgePopups.push({ x: dodgePlayer.x, y: dodgePlayer.y - 20, text: '😅 DODGED 5x5x5 MONSTER!', color: '#4ade80', life: 38 });
-                }
-                dodgeIdleAnchorX = dodgePlayer.x;
-                dodgeIdleAnchorY = dodgePlayer.y;
-                dodgeIdleSec = 0;
-                dodgeBossWarned = false;
-            } else {
-                dodgeIdleSec += dt / 60;
-                if (dodgeIdleSec >= 4.5 && !dodgeBossWarned) {
-                    dodgeBossWarned = true;
-                    playSfx('warning');
-                }
-                if (dodgeIdleSec >= 7.0) {
-                    dodgeBossAttack = { prog: 0 };
-                    playSfx('turbo');
-                }
-            }
 
             // Spawn telegraphed meteors (capped at 10 for fair survival!)
             dodgeSpawnTimer -= dt;
@@ -25068,7 +25600,11 @@
         let jumpPlayer = { x: 240, y: 460, vx: 0, vy: -11, jet: 0 };
         let jumpPlatforms = [], jumpCoins = [], jumpEnemies = [], jumpBullets = [], jumpParticles = [], jumpPopups = [];
         let jumpCamY = 0, jumpTargetX = null, jumpKeys = { left: false, right: false };
-        let jumpTiltEnabled = false, jumpTiltListening = false, jumpTiltGamma = 0, jumpTiltSmooth = 0, jumpTiltHeard = false;
+        const jumpIsTouchDevice = (typeof window !== 'undefined') && ('ontouchstart' in window || (navigator && navigator.maxTouchPoints > 0));
+        let jumpTiltEnabled = (localStorage.getItem('cube_jump_tilt') !== '0') && jumpIsTouchDevice;
+        let jumpTiltListening = false, jumpTiltGamma = 0, jumpTiltSmooth = 0, jumpTiltHeard = false, jumpTiltOrientHeard = false;
+        let jumpTiltPermAsked = false;
+        let jumpLastMonsterY = 0;
         let jumpShootCd = 0, jumpShootAnim = 0, jumpAimAngle = -Math.PI / 2;
         let jumpDying = false, jumpDeathReason = 'fall', jumpDyingTimer = 0, jumpClock = 0;
         let jumpPtrDown = null;
@@ -25081,26 +25617,89 @@
             if (bo) bo.textContent = jumpPlayer.jet > 0 ? '🚀 JETPACK!' : (jumpTiltEnabled ? '📱 TILT ON' : '🔫 BLASTER');
             const b = document.getElementById('jump-best'); if (b) b.textContent = String(jumpBest);
             const tBtn = document.getElementById('btn-jump-tilt');
-            if (tBtn) tBtn.setAttribute('aria-pressed', jumpTiltEnabled ? 'true' : 'false');
+            if (tBtn) {
+                tBtn.setAttribute('aria-pressed', jumpTiltEnabled ? 'true' : 'false');
+                tBtn.textContent = jumpTiltEnabled ? '📱 Tilt ON' : '📱 Tilt';
+            }
+        }
+
+        function getJumpScreenAngle() {
+            if (typeof screen !== 'undefined' && screen.orientation && typeof screen.orientation.angle === 'number') {
+                return screen.orientation.angle;
+            }
+            return (typeof window !== 'undefined' && typeof window.orientation === 'number') ? window.orientation : 0;
         }
 
         function handleJumpOrientation(e) {
             if (e.gamma === null && e.beta === null) return;
-            jumpTiltHeard = true;
-            const angle = (screen.orientation && typeof screen.orientation.angle === 'number')
-                ? screen.orientation.angle
-                : (typeof window.orientation === 'number' ? window.orientation : 0);
-            let raw = e.gamma || 0;
-            if (angle === 90) raw = e.beta || 0;
-            else if (angle === -90 || angle === 270) raw = -(e.beta || 0);
-            else if (angle === 180) raw = -(e.gamma || 0);
-            jumpTiltGamma = Math.max(-40, Math.min(40, raw));
+            const angle = getJumpScreenAngle();
+            let raw = (typeof e.gamma === 'number') ? e.gamma : 0;
+            if (angle === 90) raw = (typeof e.beta === 'number') ? e.beta : 0;
+            else if (angle === -90 || angle === 270) raw = -((typeof e.beta === 'number') ? e.beta : 0);
+            else if (angle === 180) raw = -((typeof e.gamma === 'number') ? e.gamma : 0);
+            if (!Number.isFinite(raw)) return;
+            if (Math.abs(raw) > 0.35) {
+                jumpTiltHeard = true;
+                jumpTiltOrientHeard = true;
+            }
+            jumpTiltGamma = Math.max(-42, Math.min(42, raw));
+        }
+
+        function handleJumpMotion(e) {
+            // Fallback accelerometer steering (Doodle Jump style) when deviceorientation isn't firing non-zero gamma
+            if (jumpTiltOrientHeard) return;
+            const acc = e && e.accelerationIncludingGravity;
+            if (!acc || (typeof acc.x !== 'number' && typeof acc.y !== 'number')) return;
+            const angle = getJumpScreenAngle();
+            const isIOS = typeof navigator !== 'undefined' && /iPad|iPhone|iPod/i.test(navigator.userAgent || '');
+            let ax = (typeof acc.x === 'number') ? acc.x : 0;
+            let ay = (typeof acc.y === 'number') ? acc.y : 0;
+            let tiltAxis = isIOS ? ax : -ax;
+            if (angle === 90) tiltAxis = isIOS ? -ay : ay;
+            else if (angle === -90 || angle === 270) tiltAxis = isIOS ? ay : -ay;
+            else if (angle === 180) tiltAxis = -tiltAxis;
+            const deg = Math.max(-42, Math.min(42, tiltAxis * 6.0));
+            if (Math.abs(deg) > 0.45) jumpTiltHeard = true;
+            jumpTiltGamma = deg;
         }
 
         function attachJumpTiltListener() {
             if (jumpTiltListening) return;
             window.addEventListener('deviceorientation', handleJumpOrientation, true);
+            window.addEventListener('devicemotion', handleJumpMotion, true);
             jumpTiltListening = true;
+        }
+
+        function maybeAutoEnableJumpTiltFromGesture() {
+            if (localStorage.getItem('cube_jump_tilt') === '0') return;
+            if (typeof DeviceOrientationEvent === 'undefined' && typeof DeviceMotionEvent === 'undefined') return;
+            if (jumpTiltListening && jumpTiltEnabled) return;
+            const needsOrientPerm = typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function';
+            const needsMotionPerm = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+            if (needsOrientPerm || needsMotionPerm) {
+                if (jumpTiltPermAsked) return;
+                jumpTiltPermAsked = true;
+                const req = needsOrientPerm ? DeviceOrientationEvent.requestPermission() : DeviceMotionEvent.requestPermission();
+                Promise.resolve(req).then((perm) => {
+                    if (perm === 'granted') {
+                        if (needsMotionPerm && needsOrientPerm) {
+                            try { DeviceMotionEvent.requestPermission().catch(() => {}); } catch (_) {}
+                        }
+                        attachJumpTiltListener();
+                        jumpTiltEnabled = true;
+                        localStorage.setItem('cube_jump_tilt', '1');
+                        const st = document.getElementById('jump-status');
+                        if (st) st.textContent = '📱 Tilt ON! Tilt your phone left/right like Doodle Jump & tap to shoot!';
+                        updateJumpHud();
+                    }
+                }).catch(() => {});
+            } else {
+                attachJumpTiltListener();
+                if (jumpIsTouchDevice || localStorage.getItem('cube_jump_tilt') === '1') {
+                    jumpTiltEnabled = true;
+                    updateJumpHud();
+                }
+            }
         }
 
         async function toggleJumpTilt(forceOn = null) {
@@ -25115,14 +25714,15 @@
                 updateJumpHud();
                 return;
             }
-            if (typeof DeviceOrientationEvent === 'undefined') {
+            if (typeof DeviceOrientationEvent === 'undefined' && typeof DeviceMotionEvent === 'undefined') {
                 jumpTiltEnabled = false;
                 if (st) st.textContent = 'ℹ️ Motion tilt sensor not available on this device — use drag or Arrow/A-D keys!';
                 updateJumpHud();
                 return;
             }
             try {
-                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    jumpTiltPermAsked = true;
                     const perm = await DeviceOrientationEvent.requestPermission();
                     if (perm !== 'granted') {
                         jumpTiltEnabled = false;
@@ -25131,11 +25731,14 @@
                         return;
                     }
                 }
+                if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+                    try { await DeviceMotionEvent.requestPermission(); } catch (_) {}
+                }
                 attachJumpTiltListener();
                 jumpTiltEnabled = true;
                 jumpTargetX = null;
                 localStorage.setItem('cube_jump_tilt', '1');
-                if (st) st.textContent = '📱 Tilt ON! Tilt your phone left/right to steer & tap anywhere to shoot monsters!';
+                if (st) st.textContent = '📱 Tilt ON! Tilt your phone left/right like Doodle Jump & tap anywhere to shoot!';
                 playSfx('score');
                 updateJumpHud();
             } catch (err) {
@@ -25145,12 +25748,14 @@
             }
         }
 
-        // Auto-enable saved tilt preference on Android/devices that do not require an iOS permission prompt
-        if (localStorage.getItem('cube_jump_tilt') === '1'
-            && typeof DeviceOrientationEvent !== 'undefined'
-            && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+        // Auto-attach tilt listeners immediately on Android & non-iOS-prompt mobile browsers (just like Doodle Jump!)
+        if (localStorage.getItem('cube_jump_tilt') !== '0'
+            && (typeof DeviceOrientationEvent !== 'undefined' || typeof DeviceMotionEvent !== 'undefined')
+            && !(typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function')) {
             attachJumpTiltListener();
-            jumpTiltEnabled = true;
+            if (jumpIsTouchDevice || localStorage.getItem('cube_jump_tilt') === '1') {
+                jumpTiltEnabled = true;
+            }
             updateJumpHud();
         }
 
@@ -25209,11 +25814,14 @@
             if (!forceSolid && Math.random() < 0.32) {
                 jumpCoins.push({ x: x + w / 2, y: y - 26, got: false });
             }
-            if (!forceSolid && y < -260 && Math.random() < 0.11) {
+            // Rare, fair monsters (way fewer than before: 3.2% chance after 110m climb, >=540px vertical gap, max 1 on screen!)
+            const onScreenMonsters = jumpEnemies.filter(e => e.alive && e.y > jumpCamY - 220 && e.y < jumpCamY + 600).length;
+            if (!forceSolid && y < -900 && onScreenMonsters === 0 && (jumpLastMonsterY === 0 || (jumpLastMonsterY - y) >= 540) && Math.random() < 0.032) {
+                jumpLastMonsterY = y;
                 jumpEnemies.push({
                     x: x + w / 2,
                     y: y - 34,
-                    vx: Math.random() < 0.5 ? 1.45 : -1.45,
+                    vx: Math.random() < 0.5 ? 1.12 : -1.12,
                     phase: Math.random() * Math.PI * 2,
                     alive: true
                 });
@@ -25224,7 +25832,7 @@
             jumpActive = false;
             const bonus = Math.floor(jumpScore / 40);
             if (bonus > 0) addArcadeCoins(bonus, 'Cube Jump Climb!', { source: 'jump' });
-            playSfx('gameover');
+            playSfx('crash');
             updateJumpHud();
             const title = jumpDeathReason === 'monster' ? '👾 ZAPPED BY A MONSTER!' : '🦘 SKY CLIMB OVER!';
             const sub = jumpDeathReason === 'monster'
@@ -25240,6 +25848,7 @@
         function startJumpGame() {
             if (jumpRaf) cancelAnimationFrame(jumpRaf);
             pauseAllActiveGames('jump');
+            maybeAutoEnableJumpTiltFromGesture();
             jumpActive = true;
             jumpPaused = false;
             jumpDying = false;
@@ -25248,6 +25857,7 @@
             jumpClock = 0;
             jumpScore = 0;
             jumpCamY = 0;
+            jumpLastMonsterY = 0;
             jumpTargetX = null;
             jumpPtrDown = null;
             jumpShootCd = 0;
@@ -25311,18 +25921,19 @@
                 return;
             }
 
-            // Horizontal steering: Keyboard > Drag > Phone Tilt > Gentle Coast
+            // Horizontal steering: Keyboard > Active Drag > Doodle Jump Phone Tilt > Gentle Coast
             if (jumpKeys.left) {
-                jumpPlayer.vx = -6.6;
+                jumpPlayer.vx = -6.8;
             } else if (jumpKeys.right) {
-                jumpPlayer.vx = 6.6;
+                jumpPlayer.vx = 6.8;
             } else if (jumpTargetX !== null) {
                 const dx = jumpTargetX - jumpPlayer.x;
-                jumpPlayer.vx = Math.max(-8.8, Math.min(8.8, dx * 0.22));
+                jumpPlayer.vx = Math.max(-9.0, Math.min(9.0, dx * 0.22));
             } else if (jumpTiltEnabled && jumpTiltHeard) {
-                const dead = Math.abs(jumpTiltGamma) < 2.2 ? 0 : jumpTiltGamma;
-                jumpTiltSmooth += (dead - jumpTiltSmooth) * Math.min(1, step * 0.35);
-                jumpPlayer.vx = Math.max(-8.8, Math.min(8.8, jumpTiltSmooth * 0.38));
+                const dead = Math.abs(jumpTiltGamma) < 1.6 ? 0 : jumpTiltGamma;
+                jumpTiltSmooth += (dead - jumpTiltSmooth) * Math.min(1, step * 0.42);
+                const norm = Math.min(1, Math.abs(jumpTiltSmooth) / 24);
+                jumpPlayer.vx = Math.sign(jumpTiltSmooth) * Math.pow(norm, 1.08) * 9.4;
             } else {
                 jumpPlayer.vx *= 0.86;
             }
@@ -25558,7 +26169,12 @@
             }
             ctx.save();
             ctx.translate(jumpPlayer.x, py);
-            if (jumpDying) ctx.rotate(jumpDyingTimer * 8);
+            if (jumpDying) {
+                ctx.rotate(jumpDyingTimer * 8);
+            } else {
+                // Smooth Doodle Jump tilt-lean in the movement direction!
+                ctx.rotate(Math.max(-0.26, Math.min(0.26, jumpPlayer.vx * 0.028)));
+            }
             // Blaster snout when shooting!
             if (jumpShootAnim > 0 && !jumpDying) {
                 ctx.save();
@@ -25584,8 +26200,9 @@
                 ctx.moveTo(3, -7); ctx.lineTo(9, -1); ctx.moveTo(9, -7); ctx.lineTo(3, -1);
                 ctx.stroke();
             } else {
+                const eyeShift = Math.max(-2.2, Math.min(2.2, jumpPlayer.vx * 0.3));
                 ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-6, -4, 4, 0, Math.PI * 2); ctx.arc(6, -4, 4, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-5, -4, 2, 0, Math.PI * 2); ctx.arc(7, -4, 2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-6 + eyeShift, -4, 2.1, 0, Math.PI * 2); ctx.arc(6 + eyeShift, -4, 2.1, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
 
@@ -25657,6 +26274,7 @@
             };
             jumpCanvas.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
+                maybeAutoEnableJumpTiltFromGesture();
                 if (!jumpActive) { startJumpGame(); return; }
                 if (jumpPaused || jumpDying) return;
                 const pt = getJumpPt(e);
@@ -25668,10 +26286,10 @@
                 if (!jumpActive || jumpPaused || jumpDying) return;
                 if (e.buttons > 0 || e.pointerType === 'touch') {
                     const pt = getJumpPt(e);
-                    if (jumpPtrDown && Math.abs(pt.x - jumpPtrDown.x) > 10) {
+                    if (jumpPtrDown && Math.abs(pt.x - jumpPtrDown.x) > 12) {
                         jumpPtrDown.dragged = true;
                     }
-                    if (!jumpTiltEnabled && (!jumpPtrDown || jumpPtrDown.dragged)) {
+                    if ((!jumpTiltEnabled || !jumpTiltHeard || (jumpPtrDown && jumpPtrDown.dragged)) && (!jumpPtrDown || jumpPtrDown.dragged)) {
                         jumpTargetX = pt.x;
                     }
                 }
@@ -27711,6 +28329,8 @@
             } catch (_) {}
         })();
     </script>
+    <script src="arcade-extra-games-a.js?v=1"></script>
+    <script src="arcade-extra-games-b.js?v=1"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

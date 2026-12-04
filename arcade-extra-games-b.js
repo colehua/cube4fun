@@ -1,0 +1,1747 @@
+// =========================================================================
+// 🧊 AGENT COLE'S CUBE ARCADE — EXTRA GAMES PACK B (GAMES 36–41)
+// 36. Cube Air Hockey     37. Cube Pinball         38. Cube Bowling
+// 39. Cube Knife Hit      40. Cube Gold Miner      41. Cube Clicker Tycoon
+// =========================================================================
+(function (global) {
+    'use strict';
+
+    const Extra = global.ExtraArcadeGames;
+    if (!Extra || !Extra.helpers) return;
+    const {
+        safeSfx, safeAudio, safeCoins, safeConfetti,
+        saveBestScore, readBestScore, setElText,
+        isPanelActive, isTypingTarget, getCanvasPoint,
+        drawOverlay, drawMiniCubie, registerGame
+    } = Extra.helpers;
+
+    function pauseOthers(myId) {
+        try {
+            if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames(myId);
+        } catch (_) {}
+        Extra.pauseAll(myId);
+    }
+
+    // =========================================================================
+    // GAME 36: 🏒 CUBE AIR HOCKEY (NEON RINK TABLE!)
+    // Silky hand-drag mallet with real velocity transfer & glowing neon sparks!
+    // =========================================================================
+    (function initHockeyGame() {
+        const canvas = document.getElementById('canvas-hockey');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_hockey_best';
+        const GOAL_TOP = H / 2 - 74, GOAL_BOT = H / 2 + 74;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, myG = 0, aiG = 0;
+        let me = { x: 110, y: H / 2, vx: 0, vy: 0, r: 24 };
+        let ai = { x: W - 110, y: H / 2, vx: 0, vy: 0, r: 24 };
+        let puck = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 15 };
+        let sparks = [], banner = { text: '', life: 0 };
+        let ptrTarget = null, keys = { up: false, down: false, left: false, right: false };
+
+        function updateHud() {
+            setElText('hockey-score', score);
+            setElText('hockey-match', `${myG} - ${aiG}`);
+            setElText('hockey-round', round);
+            setElText('hockey-best', best);
+        }
+
+        function spawnSparks(x, y, col, n = 10) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 2 + Math.random() * 5;
+                sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, col, life: 18 + Math.random() * 10 });
+            }
+            if (sparks.length > 70) sparks.splice(0, sparks.length - 70);
+        }
+
+        function resetFaceoff(serveRight = true) {
+            me.x = 110; me.y = H / 2; me.vx = 0; me.vy = 0;
+            ai.x = W - 110; ai.y = H / 2; ai.vx = 0; ai.vy = 0;
+            puck.x = W / 2 + (serveRight ? 36 : -36);
+            puck.y = H / 2;
+            puck.vx = 0; puck.vy = (Math.random() - 0.5) * 1.5;
+        }
+
+        function startHockeyGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('hockey');
+            active = true; paused = false;
+            score = 0; round = 1; myG = 0; aiG = 0;
+            sparks = []; ptrTarget = null;
+            banner = { text: '🏒 FIRST TO 7 GOALS WINS!', life: 1.6 };
+            resetFaceoff(false);
+            const pBtn = document.getElementById('btn-hockey-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseHockey() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-hockey-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ AIR HOCKEY PAUSED', 'Press P or Resume to smash the puck!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function collideMallet(m) {
+            const dx = puck.x - m.x, dy = puck.y - m.y;
+            const d = Math.hypot(dx, dy);
+            const minD = puck.r + m.r;
+            if (d < minD && d > 0.01) {
+                const nx = dx / d, ny = dy / d;
+                puck.x = m.x + nx * (minD + 1);
+                puck.y = m.y + ny * (minD + 1);
+                const relVx = puck.vx - m.vx, relVy = puck.vy - m.vy;
+                const vn = relVx * nx + relVy * ny;
+                if (vn < 0) {
+                    puck.vx -= 1.85 * vn * nx;
+                    puck.vy -= 1.85 * vn * ny;
+                }
+                puck.vx += m.vx * 0.45 + nx * 2.2;
+                puck.vy += m.vy * 0.45 + ny * 2.2;
+                const spd = Math.hypot(puck.vx, puck.vy);
+                if (spd > 15.5) { puck.vx = (puck.vx / spd) * 15.5; puck.vy = (puck.vy / spd) * 15.5; }
+                spawnSparks(puck.x - nx * puck.r, puck.y - ny * puck.r, '#00f0ff', 9);
+                safeSfx('brick');
+            }
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+
+            const prevMx = me.x, prevMy = me.y;
+            if (ptrTarget) {
+                const tx = Math.max(36, Math.min(W / 2 - me.r - 4, ptrTarget.x));
+                const ty = Math.max(36, Math.min(H - 36, ptrTarget.y));
+                me.x += (tx - me.x) * Math.min(1, 0.42 * step);
+                me.y += (ty - me.y) * Math.min(1, 0.42 * step);
+            } else {
+                const kx = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+                const ky = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
+                me.x = Math.max(36, Math.min(W / 2 - me.r - 4, me.x + kx * 7.2 * step));
+                me.y = Math.max(36, Math.min(H - 36, me.y + ky * 7.2 * step));
+            }
+            me.vx = (me.x - prevMx) / Math.max(0.2, step);
+            me.vy = (me.y - prevMy) / Math.max(0.2, step);
+
+            // Smart fair AI mallet
+            const prevAx = ai.x, prevAy = ai.y;
+            const aiSpd = Math.min(7.5, 4.1 + round * 0.65);
+            const tx = puck.x > W * 0.46 ? Math.min(W - 44, Math.max(W / 2 + ai.r + 6, puck.x + 14)) : W - 92;
+            const ty = Math.max(44, Math.min(H - 44, puck.y));
+            const adx = tx - ai.x, ady = ty - ai.y, ad = Math.hypot(adx, ady) || 1;
+            ai.x += (adx / ad) * Math.min(aiSpd, ad * 0.22) * step;
+            ai.y += (ady / ad) * Math.min(aiSpd, ad * 0.22) * step;
+            ai.vx = (ai.x - prevAx) / Math.max(0.2, step);
+            ai.vy = (ai.y - prevAy) / Math.max(0.2, step);
+
+            // Sub-stepped puck physics so fast smashes never tunnel!
+            const sub = 3;
+            for (let s = 0; s < sub; s++) {
+                puck.x += (puck.vx * step) / sub;
+                puck.y += (puck.vy * step) / sub;
+                collideMallet(me);
+                collideMallet(ai);
+                if (puck.y < 18 + puck.r) { puck.y = 18 + puck.r; puck.vy = Math.abs(puck.vy) * 0.94; spawnSparks(puck.x, 18, '#38bdf8', 5); }
+                if (puck.y > H - 18 - puck.r) { puck.y = H - 18 - puck.r; puck.vy = -Math.abs(puck.vy) * 0.94; spawnSparks(puck.x, H - 18, '#38bdf8', 5); }
+
+                const inGoal = puck.y > GOAL_TOP + 6 && puck.y < GOAL_BOT - 6;
+                if (puck.x < 18 + puck.r) {
+                    if (inGoal) {
+                        aiG++;
+                        safeSfx('bonk');
+                        spawnSparks(22, puck.y, '#ef4444', 18);
+                        banner = { text: '😬 AI GOAL!', life: 1.3 };
+                        resetFaceoff(false);
+                        if (aiG >= 7) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            best = saveBestScore(BEST_KEY, score, 'hockey-best');
+                            const b = Math.floor(score / 45);
+                            if (b > 0) safeCoins(b, 'Cube Air Hockey!', 'hockey', false);
+                            safeSfx('crash');
+                            updateHud();
+                            draw('🏒 MATCH OVER!', `Reached Rink Round ${round} • Score: ${score}`, '#f87171');
+                            return;
+                        }
+                        break;
+                    } else {
+                        puck.x = 18 + puck.r; puck.vx = Math.abs(puck.vx) * 0.94;
+                    }
+                } else if (puck.x > W - 18 - puck.r) {
+                    if (inGoal) {
+                        myG++;
+                        score += 75;
+                        const g = safeCoins(3, 'Air Hockey Goal!', 'hockey', true);
+                        safeSfx('fanfare');
+                        spawnSparks(W - 22, puck.y, '#4ade80', 18);
+                        banner = { text: `🚨 GOAL!! +75 (+${g || 3}💰)`, life: 1.4 };
+                        resetFaceoff(true);
+                        if (myG >= 7) {
+                            round++; myG = 0; aiG = 0; score += 200;
+                            safeCoins(12, `Air Hockey Round ${round - 1} Champion!`, 'hockey', false);
+                            safeConfetti(24);
+                            banner = { text: `🏆 RINK CHAMPION! ROUND ${round}!`, life: 1.9 };
+                        }
+                        break;
+                    } else {
+                        puck.x = W - 18 - puck.r; puck.vx = -Math.abs(puck.vx) * 0.94;
+                    }
+                }
+            }
+            puck.vx *= Math.pow(0.994, step);
+            puck.vy *= Math.pow(0.994, step);
+
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const sp = sparks[i];
+                sp.x += sp.vx * step; sp.y += sp.vy * step; sp.life -= step;
+                if (sp.life <= 0) sparks.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'hockey-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#00f0ff') {
+            ctx.fillStyle = '#070e21'; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
+            ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke();
+            ctx.beginPath(); ctx.arc(W / 2, H / 2, 66, 0, Math.PI * 2); ctx.stroke();
+
+            // Goals
+            ctx.fillStyle = 'rgba(0, 240, 255, 0.35)'; ctx.fillRect(4, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
+            ctx.fillStyle = 'rgba(244, 63, 94, 0.35)'; ctx.fillRect(W - 18, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
+
+            // Mallets
+            const drawMallet = (m, col, inner) => {
+                ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = inner;
+                ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.48, 0, Math.PI * 2); ctx.fill();
+            };
+            drawMallet(me, '#0284c7', '#38bdf8');
+            drawMallet(ai, '#dc2626', '#fb7185');
+
+            // Glowing Cube Puck
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(puck.x, puck.y, puck.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawMiniCubie(ctx, puck.x, puck.y, 14, { face: false });
+
+            for (const sp of sparks) {
+                ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+            }
+            if (banner.life > 0) {
+                ctx.fillStyle = 'rgba(15,23,42,0.88)';
+                ctx.beginPath(); ctx.roundRect(W / 2 - 175, 22, 350, 38, 12); ctx.fill();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(banner.text, W / 2, 47);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            resetFaceoff(false); updateHud();
+            draw('🏒 CUBE AIR HOCKEY!', 'Slide your finger/mouse on the left side to smash the puck • First to 7!', '#00f0ff');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startHockeyGame(); return; }
+            if (paused) { togglePauseHockey(); return; }
+            ptrTarget = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused) return;
+            ptrTarget = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('hockey') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.up = true; ptrTarget = null; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.down = true; ptrTarget = null; }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+        });
+
+        global.startHockeyGame = startHockeyGame;
+        global.togglePauseHockey = togglePauseHockey;
+        registerGame('hockey', {
+            start: startHockeyGame,
+            togglePause: togglePauseHockey,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 37: 🎰 CUBE PINBALL (NEON ARCADE PINBALL MACHINE!)
+    // Sub-stepped physics, responsive Left/Right flippers, 4 pop bumpers, 3 balls!
+    // =========================================================================
+    (function initPinballGame() {
+        const canvas = document.getElementById('canvas-pinball');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_pinball_best';
+        const BUMPERS = [
+            { x: 165, y: 155, r: 28, col: '#ec4899', flash: 0, pts: 50 },
+            { x: 295, y: 155, r: 28, col: '#38bdf8', flash: 0, pts: 50 },
+            { x: 230, y: 245, r: 32, col: '#facc15', flash: 0, pts: 100 },
+            { x: 130, y: 290, r: 22, col: '#4ade80', flash: 0, pts: 40 },
+            { x: 330, y: 290, r: 22, col: '#a855f7', flash: 0, pts: 40 }
+        ];
+        const WALLS = [
+            // Side guide rails funneling toward flippers
+            { x1: 28, y1: 425, x2: 122, y2: 492 },
+            { x1: 432, y1: 425, x2: 338, y2: 492 },
+            // Upper slingshot triangles
+            { x1: 72, y1: 350, x2: 118, y2: 422 },
+            { x1: 388, y1: 350, x2: 342, y2: 422 }
+        ];
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), balls = 3, mult = 1;
+        let ball = { x: 230, y: 80, vx: 0, vy: 0, r: 11 };
+        let flipL = { px: 122, py: 492, len: 88, angle: 0.42, prev: 0.42, pressed: false };
+        let flipR = { px: 338, py: 492, len: 88, angle: Math.PI - 0.42, prev: Math.PI - 0.42, pressed: false };
+        let popups = [], touches = new Map(), keysL = false, keysR = false;
+
+        function updateHud() {
+            setElText('pinball-score', score);
+            setElText('pinball-balls', balls > 0 ? '⚪'.repeat(balls) : '💀');
+            setElText('pinball-mult', `${mult}x`);
+            setElText('pinball-best', best);
+        }
+
+        function launchBall() {
+            ball = { x: 408, y: 310, vx: -2.2 - Math.random() * 2.5, vy: -14.5 - Math.random() * 2.0, r: 11 };
+            safeSfx('turbo');
+        }
+
+        function startPinballGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('pinball');
+            active = true; paused = false;
+            score = 0; balls = 3; mult = 1; popups = [];
+            launchBall();
+            const pBtn = document.getElementById('btn-pinball-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePausePinball() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-pinball-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ PINBALL PAUSED', 'Press P or Resume to flip!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function collideSegment(x1, y1, x2, y2, bounce = 0.85, extraPush = 0) {
+            const dx = x2 - x1, dy = y2 - y1;
+            const l2 = dx * dx + dy * dy || 1;
+            const t = Math.max(0, Math.min(1, ((ball.x - x1) * dx + (ball.y - y1) * dy) / l2));
+            const cx = x1 + t * dx, cy = y1 + t * dy;
+            const rx = ball.x - cx, ry = ball.y - cy;
+            const d = Math.hypot(rx, ry);
+            const minD = ball.r + 6;
+            if (d < minD && d > 0.001) {
+                const nx = rx / d, ny = ry / d;
+                ball.x = cx + nx * (minD + 0.5);
+                ball.y = cy + ny * (minD + 0.5);
+                const vn = ball.vx * nx + ball.vy * ny;
+                if (vn < 0) {
+                    ball.vx -= (1 + bounce) * vn * nx;
+                    ball.vy -= (1 + bounce) * vn * ny;
+                }
+                if (extraPush > 0) {
+                    ball.vx += nx * extraPush * (0.4 + t * 0.9);
+                    ball.vy += ny * extraPush * (0.4 + t * 0.9) - 2.5;
+                    safeSfx('jump');
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            const tVals = Array.from(touches.values());
+            flipL.pressed = keysL || tVals.includes('L');
+            flipR.pressed = keysR || tVals.includes('R');
+
+            const targetL = flipL.pressed ? -0.52 : 0.42;
+            const targetR = flipR.pressed ? (Math.PI + 0.52) : (Math.PI - 0.42);
+            flipL.prev = flipL.angle; flipR.prev = flipR.angle;
+            flipL.angle += (targetL - flipL.angle) * Math.min(1, 0.55 * step);
+            flipR.angle += (targetR - flipR.angle) * Math.min(1, 0.55 * step);
+            const flSpeed = Math.abs(flipL.angle - flipL.prev);
+            const frSpeed = Math.abs(flipR.angle - flipR.prev);
+
+            for (const bm of BUMPERS) if (bm.flash > 0) bm.flash = Math.max(0, bm.flash - dt);
+
+            const sub = 4;
+            for (let s = 0; s < sub; s++) {
+                ball.vy += (0.29 * step) / sub;
+                ball.x += (ball.vx * step) / sub;
+                ball.y += (ball.vy * step) / sub;
+
+                // Outer table walls & curved top arch
+                if (ball.x < 24 + ball.r) { ball.x = 24 + ball.r; ball.vx = Math.abs(ball.vx) * 0.86; }
+                if (ball.x > W - 24 - ball.r) { ball.x = W - 24 - ball.r; ball.vx = -Math.abs(ball.vx) * 0.86; }
+                if (ball.y < 30 + ball.r) { ball.y = 30 + ball.r; ball.vy = Math.abs(ball.vy) * 0.88; }
+                // Top corner arches so ball rolls smoothly into bumper zone!
+                const archDistL = Math.hypot(ball.x - 100, ball.y - 100);
+                if (ball.x < 100 && ball.y < 100 && archDistL > 72) {
+                    const nx = (100 - ball.x) / archDistL, ny = (100 - ball.y) / archDistL;
+                    ball.x = 100 - nx * 72; ball.y = 100 - ny * 72;
+                    const vn = ball.vx * nx + ball.vy * ny;
+                    if (vn < 0) { ball.vx -= 1.8 * vn * nx; ball.vy -= 1.8 * vn * ny; }
+                }
+                const archDistR = Math.hypot(ball.x - (W - 100), ball.y - 100);
+                if (ball.x > W - 100 && ball.y < 100 && archDistR > 72) {
+                    const nx = (W - 100 - ball.x) / archDistR, ny = (100 - ball.y) / archDistR;
+                    ball.x = W - 100 - nx * 72; ball.y = 100 - ny * 72;
+                    const vn = ball.vx * nx + ball.vy * ny;
+                    if (vn < 0) { ball.vx -= 1.8 * vn * nx; ball.vy -= 1.8 * vn * ny; }
+                }
+
+                // Static guide walls
+                for (const wl of WALLS) collideSegment(wl.x1, wl.y1, wl.x2, wl.y2, 0.88, 0);
+
+                // Flippers!
+                const lTipX = flipL.px + Math.cos(flipL.angle) * flipL.len;
+                const lTipY = flipL.py + Math.sin(flipL.angle) * flipL.len;
+                collideSegment(flipL.px, flipL.py, lTipX, lTipY, 0.75, flipL.pressed && flSpeed > 0.04 ? 14.5 : (flipL.pressed ? 4.5 : 0));
+
+                const rTipX = flipR.px + Math.cos(flipR.angle) * flipR.len;
+                const rTipY = flipR.py + Math.sin(flipR.angle) * flipR.len;
+                collideSegment(flipR.px, flipR.py, rTipX, rTipY, 0.75, flipR.pressed && frSpeed > 0.04 ? 14.5 : (flipR.pressed ? 4.5 : 0));
+
+                // Pop Bumpers!
+                for (const bm of BUMPERS) {
+                    const dx = ball.x - bm.x, dy = ball.y - bm.y, d = Math.hypot(dx, dy);
+                    if (d < bm.r + ball.r && d > 0.01) {
+                        const nx = dx / d, ny = dy / d;
+                        ball.x = bm.x + nx * (bm.r + ball.r + 1);
+                        ball.y = bm.y + ny * (bm.r + ball.r + 1);
+                        ball.vx = nx * 9.8; ball.vy = ny * 9.8;
+                        bm.flash = 0.18;
+                        const pts = bm.pts * mult;
+                        score += pts;
+                        if (score >= mult * 1200 && mult < 5) { mult++; safeSfx('levelup'); }
+                        if (Math.random() < 0.35) safeCoins(1, 'Pinball Bumper!', 'pinball', true);
+                        safeSfx('score');
+                        popups.push({ x: bm.x, y: bm.y - bm.r, text: `+${pts}`, color: bm.col, life: 32 });
+                    }
+                }
+            }
+
+            // Speed clamp
+            const spd = Math.hypot(ball.vx, ball.vy);
+            if (spd > 18) { ball.vx = (ball.vx / spd) * 18; ball.vy = (ball.vy / spd) * 18; }
+
+            // Drain below flippers
+            if (ball.y > H + 20) {
+                balls--;
+                mult = 1;
+                safeSfx('bonk');
+                updateHud();
+                if (balls <= 0) {
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    best = saveBestScore(BEST_KEY, score, 'pinball-best');
+                    const bon = Math.floor(score / 80);
+                    if (bon > 0) safeCoins(bon, 'Cube Pinball!', 'pinball', false);
+                    safeSfx('crash');
+                    draw('🎰 TILT / BALLS OUT!', `Final Score: ${score} • Tap or START for 3 fresh balls!`, '#fde047');
+                    return;
+                }
+                launchBall();
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 0.7 * step; popups[i].life -= step;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'pinball-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#f472b6') {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#1e1b4b'); g.addColorStop(1, '#090d1f');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.roundRect(18, 22, W - 36, H - 10, [82, 82, 8, 8]); ctx.stroke();
+
+            // Guide rails
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+            for (const wl of WALLS) {
+                ctx.beginPath(); ctx.moveTo(wl.x1, wl.y1); ctx.lineTo(wl.x2, wl.y2); ctx.stroke();
+            }
+
+            // Pop Bumpers
+            for (const bm of BUMPERS) {
+                ctx.fillStyle = bm.flash > 0 ? '#ffffff' : bm.col;
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(bm.x, bm.y, bm.r + (bm.flash > 0 ? 4 : 0), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(String(bm.pts), bm.x, bm.y + 5);
+            }
+
+            // Flippers
+            const drawFlipper = (fl, col) => {
+                const tx = fl.px + Math.cos(fl.angle) * fl.len;
+                const ty = fl.py + Math.sin(fl.angle) * fl.len;
+                ctx.strokeStyle = col; ctx.lineWidth = 14; ctx.lineCap = 'round';
+                ctx.beginPath(); ctx.moveTo(fl.px, fl.py); ctx.lineTo(tx, ty); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(fl.px, fl.py, 7, 0, Math.PI * 2); ctx.fill();
+            };
+            drawFlipper(flipL, flipL.pressed ? '#fde047' : '#38bdf8');
+            drawFlipper(flipR, flipR.pressed ? '#fde047' : '#f472b6');
+
+            // Pinball
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ball.x - 3, ball.y - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+
+            // Bottom touch hint labels
+            ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('◀ TAP LEFT FLIPPER', W * 0.25, H - 18);
+            ctx.fillText('TAP RIGHT FLIPPER ▶', W * 0.75, H - 18);
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            ball = { x: 230, y: 100, vx: 0, vy: 0, r: 11 };
+            updateHud();
+            draw('🎰 CUBE PINBALL!', 'Tap Left/Right sides (or A/D / Arrows) to flip • Smash neon bumpers!', '#f472b6');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startPinballGame(); return; }
+            if (paused) { togglePausePinball(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            touches.set(e.pointerId, pt.x < W / 2 ? 'L' : 'R');
+        });
+        canvas.addEventListener('pointerup', (e) => touches.delete(e.pointerId));
+        canvas.addEventListener('pointercancel', (e) => touches.delete(e.pointerId));
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('pinball') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'z' || e.key === 'Z') { e.preventDefault(); keysL = true; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'm' || e.key === 'M') { e.preventDefault(); keysR = true; }
+            if (e.key === ' ' && !active) { e.preventDefault(); startPinballGame(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A' || e.key === 'z' || e.key === 'Z') keysL = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'm' || e.key === 'M') keysR = false;
+        });
+
+        global.startPinballGame = startPinballGame;
+        global.togglePausePinball = togglePausePinball;
+        registerGame('pinball', {
+            start: startPinballGame,
+            togglePause: togglePausePinball,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 38: 🎳 CUBE BOWLING (10-FRAME PHYSICS BOWLING ALLEY!)
+    // Swipe UP to curve & roll! Pin-to-pin collisions, Strikes & Spares!
+    // =========================================================================
+    (function initBowlingGame() {
+        const canvas = document.getElementById('canvas-bowling');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_bowling_best';
+        const LANE_L = 104, LANE_R = W - 104;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), frameNum = 1, rollNum = 1, strikes = 0;
+        let phase = 'aim'; // aim | roll | settle
+        let ball = { x: W / 2, y: H - 72, vx: 0, vy: 0, spin: 0, r: 19 };
+        let pins = [], drag = null, settleTimer = 0, aimOsc = 0;
+        let banner = { text: '', life: 0 };
+
+        function updateHud() {
+            setElText('bowling-score', score);
+            setElText('bowling-frame', `${Math.min(10, frameNum)}/10`);
+            setElText('bowling-strikes', strikes);
+            setElText('bowling-best', best);
+        }
+
+        function resetPins() {
+            pins = [];
+            const rows = 4;
+            for (let row = 0; row < rows; row++) {
+                const count = row + 1;
+                const py = 175 - row * 28;
+                const startX = W / 2 - (count - 1) * 20;
+                for (let c = 0; c < count; c++) {
+                    pins.push({ x: startX + c * 40, y: py, vx: 0, vy: 0, down: false, ang: 0 });
+                }
+            }
+        }
+
+        function resetBall() {
+            ball = { x: W / 2, y: H - 72, vx: 0, vy: 0, spin: 0, r: 19 };
+            phase = 'aim';
+        }
+
+        function startBowlingGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('bowling');
+            active = true; paused = false;
+            score = 0; frameNum = 1; rollNum = 1; strikes = 0;
+            drag = null; banner = { text: '🎳 SWIPE UP TO BOWL!', life: 1.5 };
+            resetPins();
+            resetBall();
+            const pBtn = document.getElementById('btn-bowling-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseBowling() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-bowling-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ BOWLING PAUSED', 'Press P or Resume for your next roll!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function launchRoll(vx, vy, spin) {
+            if (phase !== 'aim') return;
+            ball.vx = Math.max(-5.5, Math.min(5.5, vx));
+            ball.vy = Math.min(-10.5, Math.max(-18.5, vy));
+            ball.spin = Math.max(-0.14, Math.min(0.14, spin));
+            phase = 'roll';
+            settleTimer = 0;
+            safeSfx('jump');
+        }
+
+        function endRoll() {
+            const downNow = pins.filter(p => p.down).length;
+            if (rollNum === 1) {
+                if (downNow === 10) {
+                    strikes++;
+                    score += 30;
+                    const g = safeCoins(5, 'BOWLING STRIKE!!', 'bowling', true);
+                    safeSfx('fanfare');
+                    banner = { text: `🎳 STRIKE!! +30 (+${g || 5}💰)`, life: 1.6 };
+                    frameNum++;
+                    rollNum = 1;
+                    resetPins();
+                } else {
+                    score += downNow * 2;
+                    banner = { text: `${downNow} PINS! Roll 2 for Spare!`, life: 1.3 };
+                    rollNum = 2;
+                    pins = pins.filter(p => !p.down);
+                }
+            } else {
+                const remaining = pins.filter(p => !p.down).length;
+                if (remaining === 0) {
+                    score += 20;
+                    const g = safeCoins(3, 'BOWLING SPARE!', 'bowling', true);
+                    safeSfx('upgrade');
+                    banner = { text: `✨ SPARE!! +20 (+${g || 3}💰)`, life: 1.5 };
+                } else {
+                    score += downNow * 2;
+                    banner = { text: `Frame ${frameNum} Done!`, life: 1.1 };
+                }
+                frameNum++;
+                rollNum = 1;
+                resetPins();
+            }
+
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'bowling-best');
+            updateHud();
+
+            if (frameNum > 10) {
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                const bon = Math.floor(score / 18);
+                if (bon > 0) safeCoins(bon, '10-Frame Cube Bowling!', 'bowling', false);
+                safeConfetti(24);
+                safeSfx('fanfare');
+                draw('🏆 10 FRAMES COMPLETE!', `Score: ${score} • Strikes: ${strikes} • Tap START to bowl again!`, '#fde047');
+                return;
+            }
+            resetBall();
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            aimOsc += dt * 2.6;
+            if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+
+            if (phase === 'roll') {
+                ball.vx += ball.spin * step;
+                ball.x += ball.vx * step;
+                ball.y += ball.vy * step;
+                // Gutters
+                if (ball.x < LANE_L + 10) { ball.x = LANE_L + 6; ball.vx = 0; ball.spin = 0; }
+                if (ball.x > LANE_R - 10) { ball.x = LANE_R - 6; ball.vx = 0; ball.spin = 0; }
+
+                // Ball hits pins
+                for (const p of pins) {
+                    const dx = p.x - ball.x, dy = p.y - ball.y, d = Math.hypot(dx, dy);
+                    if (d < ball.r + 11 && d > 0.01) {
+                        const nx = dx / d, ny = dy / d;
+                        if (!p.down) safeSfx('brick');
+                        p.down = true;
+                        p.vx += nx * 7.5 + ball.vx * 0.6;
+                        p.vy += ny * 7.5 + ball.vy * 0.4;
+                    }
+                }
+                // Pin-to-pin chain scatter!
+                for (let i = 0; i < pins.length; i++) {
+                    const a = pins[i];
+                    if (Math.hypot(a.vx, a.vy) > 0.3) {
+                        a.x += a.vx * step; a.y += a.vy * step;
+                        a.vx *= Math.pow(0.93, step); a.vy *= Math.pow(0.93, step);
+                        a.ang += 0.22 * step;
+                        for (let j = 0; j < pins.length; j++) {
+                            if (i === j) continue;
+                            const b = pins[j];
+                            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+                            if (d < 20 && d > 0.01) {
+                                b.down = true;
+                                b.vx += (dx / d) * 4.8;
+                                b.vy += (dy / d) * 4.8;
+                            }
+                        }
+                    }
+                }
+                if (ball.y < 30 || Math.abs(ball.vy) < 0.3) {
+                    settleTimer += dt;
+                    if (settleTimer >= 0.72) endRoll();
+                }
+            }
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            // Gutters
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(LANE_L - 22, 40, LANE_R - LANE_L + 44, H - 50);
+            // Polished bowling wood lane
+            const wood = ctx.createLinearGradient(LANE_L, 0, LANE_R, 0);
+            wood.addColorStop(0, '#d97706'); wood.addColorStop(0.5, '#f59e0b'); wood.addColorStop(1, '#d97706');
+            ctx.fillStyle = wood;
+            ctx.fillRect(LANE_L, 48, LANE_R - LANE_L, H - 58);
+
+            // Lane arrows & foul line
+            ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)'; ctx.lineWidth = 2;
+            for (let x = LANE_L + 28; x < LANE_R; x += 28) {
+                ctx.beginPath(); ctx.moveTo(x, 48); ctx.lineTo(x, H - 10); ctx.stroke();
+            }
+            ctx.fillStyle = '#dc2626'; ctx.fillRect(LANE_L, H - 115, LANE_R - LANE_L, 4);
+
+            // Pins
+            for (const p of pins) {
+                ctx.save(); ctx.translate(p.x, p.y);
+                if (p.down) { ctx.rotate(p.ang); ctx.globalAlpha = 0.65; }
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+
+            // Aim guide line
+            if (phase === 'aim') {
+                const aimX = drag ? (ball.x + (drag.cx - drag.sx) * 0.9) : (ball.x + Math.sin(aimOsc) * 58);
+                ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(ball.x, ball.y - 20); ctx.lineTo(aimX, ball.y - 165); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Rubik's Bowling Ball
+            ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawMiniCubie(ctx, ball.x, ball.y, 18, { face: false });
+
+            if (banner.life > 0) {
+                ctx.fillStyle = 'rgba(15,23,42,0.88)';
+                ctx.beginPath(); ctx.roundRect(W / 2 - 165, 14, 330, 36, 12); ctx.fill();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 17px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(banner.text, W / 2, 38);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            resetPins(); resetBall(); updateHud();
+            draw('🎳 CUBE BOWLING!', 'Slide ball left/right & SWIPE UP (or Space) to bowl Strikes!', '#f59e0b');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startBowlingGame(); return; }
+            if (paused) { togglePauseBowling(); return; }
+            if (phase !== 'aim') return;
+            const pt = getCanvasPoint(canvas, e);
+            drag = { sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y };
+            ball.x = Math.max(LANE_L + 22, Math.min(LANE_R - 22, pt.x));
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused || !drag || phase !== 'aim') return;
+            const pt = getCanvasPoint(canvas, e);
+            drag.cx = pt.x; drag.cy = pt.y;
+            if (pt.y > H - 140) ball.x = Math.max(LANE_L + 22, Math.min(LANE_R - 22, pt.x));
+        });
+        const releaseBowl = () => {
+            if (!drag || phase !== 'aim') { drag = null; return; }
+            const dy = drag.cy - drag.sy;
+            const dx = drag.cx - drag.sx;
+            drag = null;
+            if (dy < -25) {
+                launchRoll(dx * 0.045, Math.max(-17.5, dy * 0.095), dx * 0.0005);
+            } else {
+                // Quick tap bowls along oscillating aim arrow!
+                launchRoll(Math.sin(aimOsc) * 2.8, -14.8, 0);
+            }
+        };
+        canvas.addEventListener('pointerup', releaseBowl);
+        canvas.addEventListener('pointercancel', () => { drag = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('bowling') || isTypingTarget(e)) return;
+            if (phase === 'aim') {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); ball.x = Math.max(LANE_L + 22, ball.x - 16); }
+                if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); ball.x = Math.min(LANE_R - 22, ball.x + 16); }
+            }
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                if (!active) startBowlingGame();
+                else if (phase === 'aim') launchRoll(Math.sin(aimOsc) * 2.8, -15.0, 0);
+            }
+        });
+
+        global.startBowlingGame = startBowlingGame;
+        global.togglePauseBowling = togglePauseBowling;
+        registerGame('bowling', {
+            start: startBowlingGame,
+            togglePause: togglePauseBowling,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 39: 🗡️ CUBE KNIFE HIT (SPINNING TARGET + BOSS STAGES!)
+    // Throw cyber-knives into the spinning Rubik's Cube wheel — don't hit stuck knives!
+    // =========================================================================
+    (function initKnifeGame() {
+        const canvas = document.getElementById('canvas-knife');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_knife_best';
+        const WHEEL_X = W / 2, WHEEL_Y = 205, WHEEL_R = 76;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), stage = 1, knivesLeft = 7;
+        let wheelAngle = 0, spinSpd = 1.6, spinClock = 0, wheelShake = 0;
+        let stuckAngles = [], apples = [], flying = null, popups = [];
+
+        function updateHud() {
+            setElText('knife-score', score);
+            setElText('knife-stage', stage);
+            setElText('knife-left', knivesLeft);
+            setElText('knife-best', best);
+        }
+
+        function setupStage(st) {
+            stage = st;
+            const isBoss = st % 4 === 0;
+            knivesLeft = isBoss ? 9 : Math.min(11, 5 + Math.floor(st / 2));
+            stuckAngles = [];
+            const pre = isBoss ? 3 : Math.min(3, Math.floor((st - 1) / 2));
+            for (let i = 0; i < pre; i++) stuckAngles.push((i / Math.max(1, pre)) * Math.PI * 2);
+            apples = [];
+            const appleCount = isBoss ? 3 : 2;
+            for (let i = 0; i < appleCount; i++) {
+                apples.push({ angle: 0.9 + i * 2.1, alive: true });
+            }
+            spinSpd = (1.55 + Math.min(1.6, st * 0.14)) * (st % 2 === 0 ? -1 : 1);
+            spinClock = 0;
+            flying = null;
+        }
+
+        function throwKnife() {
+            if (!active || paused || flying || knivesLeft <= 0) return;
+            flying = { y: H - 82, vy: -24 };
+            safeSfx('slice');
+        }
+
+        function startKnifeGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('knife');
+            active = true; paused = false;
+            score = 0; popups = [];
+            setupStage(1);
+            const pBtn = document.getElementById('btn-knife-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseKnife() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-knife-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ KNIFE HIT PAUSED', 'Press P or Resume to keep throwing!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            spinClock += dt;
+            if (wheelShake > 0) wheelShake = Math.max(0, wheelShake - dt * 28);
+            const mod = stage >= 3 ? (0.65 + 0.65 * Math.sin(spinClock * 1.9)) : 1;
+            wheelAngle += spinSpd * mod * dt;
+
+            if (flying) {
+                flying.y += flying.vy * step;
+                if (flying.y <= WHEEL_Y + WHEEL_R + 6) {
+                    const hitAngle = Math.PI / 2 - wheelAngle;
+                    const normDiff = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+                    // Check collision with stuck knives
+                    for (const sa of stuckAngles) {
+                        if (normDiff(hitAngle, sa) < 0.24) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            best = saveBestScore(BEST_KEY, score, 'knife-best');
+                            const b = Math.floor(score / 35);
+                            if (b > 0) safeCoins(b, 'Cube Knife Hit!', 'knife', false);
+                            safeSfx('crash');
+                            updateHud();
+                            draw('💥 KNIFE CLANG!', `Stage ${stage} • Score: ${score} • Tap or START to throw again!`, '#f87171');
+                            return;
+                        }
+                    }
+                    // Slice orbiting coins/apples!
+                    for (const ap of apples) {
+                        if (ap.alive && normDiff(hitAngle, ap.angle) < 0.34) {
+                            ap.alive = false;
+                            score += 25;
+                            const g = safeCoins(3, 'Sliced Orbit Coin!', 'knife', true);
+                            popups.push({ x: WHEEL_X, y: WHEEL_Y + WHEEL_R + 28, text: `🍎 +${g || 3} 💰!`, color: '#fde047', life: 38 });
+                        }
+                    }
+                    stuckAngles.push(hitAngle);
+                    knivesLeft--;
+                    score += 10;
+                    wheelShake = 6;
+                    flying = null;
+                    safeSfx('brick');
+
+                    if (knivesLeft <= 0) {
+                        const isBoss = stage % 4 === 0;
+                        score += isBoss ? 150 : 40;
+                        const g = safeCoins(isBoss ? 10 : 3, isBoss ? 'BOSS CUBE SHATTERED!' : `Stage ${stage} Clear!`, 'knife', !isBoss);
+                        safeSfx('fanfare');
+                        if (isBoss) safeConfetti(22);
+                        popups.push({ x: WHEEL_X, y: WHEEL_Y, text: isBoss ? `👑 BOSS BEAT! +${g || 10}💰` : `✨ STAGE ${stage + 1}!`, color: '#4ade80', life: 50 });
+                        setupStage(stage + 1);
+                    }
+                    if (score > best) best = saveBestScore(BEST_KEY, score, 'knife-best');
+                    updateHud();
+                }
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 0.7 * step; popups[i].life -= step;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const g = ctx.createLinearGradient(0, 0, 0, H);
+            g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e293b');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+            const isBoss = stage % 4 === 0;
+            const wy = WHEEL_Y - wheelShake;
+
+            // Stuck knives
+            for (const sa of stuckAngles) {
+                const a = sa + wheelAngle;
+                ctx.save(); ctx.translate(WHEEL_X + Math.cos(a) * WHEEL_R, wy + Math.sin(a) * WHEEL_R);
+                ctx.rotate(a - Math.PI / 2);
+                ctx.fillStyle = '#e2e8f0'; ctx.fillRect(-4, -10, 8, 36);
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(-6, 22, 12, 18);
+                ctx.restore();
+            }
+
+            // Orbiting apples/coins
+            for (const ap of apples) {
+                if (!ap.alive) continue;
+                const a = ap.angle + wheelAngle;
+                const ax = WHEEL_X + Math.cos(a) * (WHEEL_R + 20);
+                const ay = wy + Math.sin(a) * (WHEEL_R + 20);
+                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(ax, ay, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fef9c3'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('$', ax, ay + 4);
+            }
+
+            // Spinning Cube Wheel
+            ctx.save(); ctx.translate(WHEEL_X, wy); ctx.rotate(wheelAngle);
+            ctx.fillStyle = isBoss ? '#eab308' : '#1d4ed8';
+            ctx.strokeStyle = isBoss ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(0, 0, WHEEL_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            drawMiniCubie(ctx, 0, 0, 82, {
+                stickers: isBoss ? ['#fde047', '#ef4444', '#f97316', '#fde047'] : ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
+                face: isBoss
+            });
+            ctx.restore();
+
+            if (isBoss) {
+                ctx.fillStyle = '#fde047'; ctx.font = '900 16px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`👑 BOSS STAGE ${stage}!`, W / 2, 34);
+            }
+
+            // Flying or Ready knife
+            const ky = flying ? flying.y : H - 82;
+            ctx.fillStyle = '#f8fafc'; ctx.beginPath();
+            ctx.moveTo(W / 2, ky - 24); ctx.lineTo(W / 2 + 7, ky + 12); ctx.lineTo(W / 2 - 7, ky + 12); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0ea5e9'; ctx.fillRect(W / 2 - 6, ky + 12, 12, 22);
+
+            // Remaining knives indicator on left
+            for (let i = 0; i < knivesLeft; i++) {
+                ctx.fillStyle = '#38bdf8';
+                ctx.fillRect(22, H - 30 - i * 16, 22, 6);
+            }
+
+            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            setupStage(1); updateHud();
+            draw('🗡️ CUBE KNIFE HIT!', 'Tap or press Space to throw knives into the spinning Cube • Slice $ Coins!', '#38bdf8');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startKnifeGame(); return; }
+            if (paused) { togglePauseKnife(); return; }
+            throwKnife();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('knife') || isTypingTarget(e)) return;
+            if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+                e.preventDefault();
+                if (!active) startKnifeGame(); else throwKnife();
+            }
+        });
+
+        global.startKnifeGame = startKnifeGame;
+        global.togglePauseKnife = togglePauseKnife;
+        registerGame('knife', {
+            start: startKnifeGame,
+            togglePause: togglePauseKnife,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 40: ⛏️ CUBE GOLD MINER (SWINGING CLAW TREASURE MINE!)
+    // Drop the swinging claw to grab Gold Cubes, Diamonds, Bags & trigger TNT!
+    // =========================================================================
+    (function initMinerGame() {
+        const canvas = document.getElementById('canvas-miner');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_miner_best';
+        const PIVOT_X = W / 2, PIVOT_Y = 66;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, goal = 450, timeLeft = 45;
+        let claw = { angle: 0, dir: 1, len: 36, state: 'swing', grabbed: null };
+        let items = [], popups = [];
+
+        function updateHud() {
+            setElText('miner-score', score);
+            setElText('miner-goal', goal);
+            setElText('miner-level', level);
+            setElText('miner-time', `${Math.ceil(Math.max(0, timeLeft))}s`);
+            setElText('miner-best', best);
+        }
+
+        function setupMine(lv) {
+            level = lv;
+            goal = score + 380 + lv * 140;
+            timeLeft = 45;
+            claw = { angle: 0, dir: 1, len: 36, state: 'swing', grabbed: null };
+            items = [];
+            const defs = [
+                { kind: 'biggold', r: 28, val: 250, weight: 2.8, coins: 4, col: '#facc15', n: 3 },
+                { kind: 'gold', r: 18, val: 110, weight: 1.5, coins: 2, col: '#fde047', n: 4 },
+                { kind: 'diamond', r: 12, val: 380, weight: 0.9, coins: 6, col: '#38bdf8', n: 2 + Math.min(2, Math.floor(lv / 2)) },
+                { kind: 'bag', r: 17, val: 160, weight: 1.3, coins: 3, col: '#ec4899', n: 2 },
+                { kind: 'rock', r: 24, val: 25, weight: 3.6, coins: 0, col: '#64748b', n: 3 },
+                { kind: 'tnt', r: 18, val: 10, weight: 1.0, coins: 0, col: '#ef4444', n: 1 + (lv >= 2 ? 1 : 0) }
+            ];
+            for (const d of defs) {
+                for (let i = 0; i < d.n; i++) {
+                    let x = 0, y = 0, ok = false;
+                    for (let tries = 0; tries < 25; tries++) {
+                        x = 60 + Math.random() * (W - 120);
+                        y = 165 + Math.random() * (H - 210);
+                        if (!items.some(it => Math.hypot(it.x - x, it.y - y) < it.r + d.r + 18)) { ok = true; break; }
+                    }
+                    if (ok) items.push({ x, y, r: d.r, kind: d.kind, val: d.val, weight: d.weight, coins: d.coins, col: d.col });
+                }
+            }
+        }
+
+        function fireClaw() {
+            if (!active || paused || claw.state !== 'swing') return;
+            claw.state = 'extend';
+            safeSfx('slice');
+        }
+
+        function startMinerGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('miner');
+            active = true; paused = false;
+            score = 0; popups = [];
+            setupMine(1);
+            const pBtn = document.getElementById('btn-miner-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseMiner() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-miner-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ GOLD MINER PAUSED', 'Press P or Resume to mine more treasure!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            timeLeft -= dt;
+            if (timeLeft <= 0) {
+                if (score >= goal) {
+                    safeSfx('fanfare');
+                    safeCoins(6, `Mine Level ${level} Clear!`, 'miner', true);
+                    popups.push({ x: W / 2, y: 120, text: `⛏️ LEVEL ${level + 1}!`, color: '#4ade80', life: 55 });
+                    setupMine(level + 1);
+                } else {
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    best = saveBestScore(BEST_KEY, score, 'miner-best');
+                    const bon = Math.floor(score / 80);
+                    if (bon > 0) safeCoins(bon, 'Cube Gold Miner!', 'miner', false);
+                    safeSfx('crash');
+                    updateHud();
+                    draw('⛏️ SHIFT OVER!', `Score: ${score} (Needed ${goal}) • Level ${level}`, '#facc15');
+                    return;
+                }
+            }
+
+            if (claw.state === 'swing') {
+                claw.angle += claw.dir * 1.45 * dt;
+                if (claw.angle > 1.25) { claw.angle = 1.25; claw.dir = -1; }
+                if (claw.angle < -1.25) { claw.angle = -1.25; claw.dir = 1; }
+            } else if (claw.state === 'extend') {
+                claw.len += 7.4 * step;
+                const tx = PIVOT_X + Math.sin(claw.angle) * claw.len;
+                const ty = PIVOT_Y + Math.cos(claw.angle) * claw.len;
+                if (tx < 16 || tx > W - 16 || ty > H - 16) {
+                    claw.state = 'retract';
+                } else {
+                    for (let i = items.length - 1; i >= 0; i--) {
+                        const it = items[i];
+                        if (Math.hypot(tx - it.x, ty - it.y) < it.r + 10) {
+                            if (it.kind === 'tnt') {
+                                // Boom clears nearby rocks & items!
+                                safeSfx('explosion');
+                                popups.push({ x: it.x, y: it.y, text: '💥 TNT BOOM!', color: '#f97316', life: 42 });
+                                const bx = it.x, by = it.y;
+                                items = items.filter(o => Math.hypot(o.x - bx, o.y - by) > 95);
+                                claw.state = 'retract';
+                            } else {
+                                claw.grabbed = items.splice(i, 1)[0];
+                                claw.state = 'retract';
+                                safeSfx('brick');
+                            }
+                            break;
+                        }
+                    }
+                }
+            } else if (claw.state === 'retract') {
+                const spd = claw.grabbed ? (6.8 / claw.grabbed.weight) : 10.5;
+                claw.len -= spd * step;
+                if (claw.len <= 36) {
+                    claw.len = 36;
+                    claw.state = 'swing';
+                    if (claw.grabbed) {
+                        const it = claw.grabbed;
+                        claw.grabbed = null;
+                        const pts = it.kind === 'bag' ? (100 + Math.floor(Math.random() * 240)) : it.val;
+                        score += pts;
+                        if (it.coins > 0) safeCoins(it.coins, 'Mined Treasure!', 'miner', true);
+                        else safeSfx('score');
+                        popups.push({ x: PIVOT_X, y: PIVOT_Y + 34, text: `+${pts}${it.coins ? ` (+${it.coins}💰)` : ''}`, color: '#fde047', life: 42 });
+                        if (items.every(x => x.kind === 'rock' || x.kind === 'tnt') && score >= goal) {
+                            safeSfx('fanfare');
+                            setupMine(level + 1);
+                        }
+                    }
+                }
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 0.7 * step; popups[i].life -= step;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'miner-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 92);
+            const earth = ctx.createLinearGradient(0, 92, 0, H);
+            earth.addColorStop(0, '#451a03'); earth.addColorStop(1, '#1c0a00');
+            ctx.fillStyle = earth; ctx.fillRect(0, 92, W, H - 92);
+            ctx.fillStyle = '#78350f'; ctx.fillRect(0, 88, W, 8);
+
+            // Miner Cubie Rig
+            drawMiniCubie(ctx, PIVOT_X, 42, 34, { stickers: ['#facc15', '#f59e0b', '#38bdf8', '#facc15'] });
+
+            // Treasure items
+            for (const it of items) {
+                ctx.save(); ctx.translate(it.x, it.y);
+                if (it.kind === 'diamond') {
+                    ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(13, 0); ctx.lineTo(0, 14); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                } else if (it.kind === 'tnt') {
+                    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(-16, -16, 32, 32, 6); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TNT', 0, 4);
+                } else if (it.kind === 'bag') {
+                    ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', 0, 5);
+                } else if (it.kind === 'rock') {
+                    ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                } else {
+                    drawMiniCubie(ctx, 0, 0, it.r * 1.65, { stickers: ['#fde047', '#f59e0b', '#fef08a', '#eab308'], face: false });
+                }
+                ctx.restore();
+            }
+
+            // Rope & Claw
+            const tx = PIVOT_X + Math.sin(claw.angle) * claw.len;
+            const ty = PIVOT_Y + Math.cos(claw.angle) * claw.len;
+            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(PIVOT_X, PIVOT_Y); ctx.lineTo(tx, ty); ctx.stroke();
+            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (claw.grabbed) {
+                ctx.fillStyle = claw.grabbed.col;
+                ctx.beginPath(); ctx.arc(tx, ty + 10, claw.grabbed.r * 0.75, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            setupMine(1); updateHud();
+            draw('⛏️ CUBE GOLD MINER!', 'Tap or press Space/Down to launch the claw • Grab Gold Cubes & Diamonds!', '#facc15');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startMinerGame(); return; }
+            if (paused) { togglePauseMiner(); return; }
+            fireClaw();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('miner') || isTypingTarget(e)) return;
+            if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+                e.preventDefault();
+                if (!active) startMinerGame(); else fireClaw();
+            }
+        });
+
+        global.startMinerGame = startMinerGame;
+        global.togglePauseMiner = togglePauseMiner;
+        registerGame('miner', {
+            start: startMinerGame,
+            togglePause: togglePauseMiner,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 41: 🍪 CUBE CLICKER TYCOON (90s HYPER FEVER BLITZ!)
+    // Tap the giant Golden Rubik's Cube, fill FEVER x5, catch Golden Flyers &
+    // buy 5 Auto-Cuber upgrades right on canvas!
+    // =========================================================================
+    (function initClickerGame() {
+        const canvas = document.getElementById('canvas-clicker');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_clicker_best';
+        const CUBE_X = 225, CUBE_Y = 235, CUBE_R = 88;
+        const SHOP_X = 445, SHOP_W = 256;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let cubes = 0, totalCrafted = 0, best = readBestScore(BEST_KEY);
+        let timeLeft = 90, perClick = 1, perSec = 0, fever = 0, cubeScale = 1, rot = 0;
+        let upgrades = [];
+        let flyer = null, flyerCd = 8;
+        let popups = [], sparks = [], nextCoinMilestone = 200;
+
+        function initUpgrades() {
+            upgrades = [
+                { icon: '👆', name: 'Finger Tricks', desc: '+2/click', base: 18, owned: 0, addClick: 2, addSec: 0 },
+                { icon: '🤖', name: 'Mini-Bot', desc: '+4/sec', base: 40, owned: 0, addClick: 0, addSec: 4 },
+                { icon: '⚡', name: 'Speed Mat', desc: '+14/sec', base: 120, owned: 0, addClick: 0, addSec: 14 },
+                { icon: '🏭', name: 'Cube Factory', desc: '+45/sec', base: 360, owned: 0, addClick: 0, addSec: 45 },
+                { icon: '🚀', name: 'Space Solver', desc: '+140/sec', base: 1000, owned: 0, addClick: 0, addSec: 140 }
+            ];
+        }
+
+        function getCost(u) {
+            return Math.floor(u.base * Math.pow(1.42, u.owned));
+        }
+
+        function getMult() {
+            if (fever >= 90) return 5;
+            if (fever >= 60) return 3;
+            if (fever >= 30) return 2;
+            return 1;
+        }
+
+        function updateHud() {
+            setElText('clicker-score', Math.floor(totalCrafted));
+            setElText('clicker-cps', `${perSec * getMult()}/s`);
+            setElText('clicker-time', `${Math.ceil(Math.max(0, timeLeft))}s`);
+            setElText('clicker-best', best);
+        }
+
+        function tapGiantCube(px, py) {
+            if (!active || paused) return;
+            fever = Math.min(100, fever + 7.5);
+            const mult = getMult();
+            const gain = perClick * mult;
+            cubes += gain;
+            totalCrafted += gain;
+            cubeScale = 1.18;
+            safeSfx(mult >= 5 ? 'bonus' : 'score');
+            popups.push({ x: px || CUBE_X + (Math.random() - 0.5) * 50, y: py || CUBE_Y - 30, text: `+${gain}${mult > 1 ? ` x${mult}` : ''}`, color: mult >= 5 ? '#fde047' : '#38bdf8', life: 34 });
+            for (let i = 0; i < 6; i++) {
+                const a = Math.random() * Math.PI * 2;
+                sparks.push({ x: CUBE_X, y: CUBE_Y, vx: Math.cos(a) * (3 + Math.random() * 4), vy: Math.sin(a) * (3 + Math.random() * 4), col: ['#ef4444', '#facc15', '#38bdf8', '#4ade80'][i % 4], life: 22 });
+            }
+        }
+
+        function startClickerGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('clicker');
+            active = true; paused = false;
+            cubes = 0; totalCrafted = 0; timeLeft = 90;
+            perClick = 1; perSec = 0; fever = 0; cubeScale = 1;
+            flyer = null; flyerCd = 7; nextCoinMilestone = 200;
+            popups = []; sparks = [];
+            initUpgrades();
+            const pBtn = document.getElementById('btn-clicker-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseClicker() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-clicker-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ CLICKER PAUSED', 'Press P or Resume to keep crafting Cubes!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            const step = dt * 60;
+            rot += dt * (0.45 + fever * 0.015);
+            cubeScale += (1 - cubeScale) * Math.min(1, 0.22 * step);
+            fever = Math.max(0, fever - dt * 13);
+
+            const autoGain = perSec * getMult() * dt;
+            cubes += autoGain;
+            totalCrafted += autoGain;
+
+            // Milestone unified coin rewards!
+            if (totalCrafted >= nextCoinMilestone) {
+                const g = safeCoins(3, 'Cube Tycoon Milestone!', 'clicker', true);
+                popups.push({ x: CUBE_X, y: 80, text: `🏆 MILESTONE! +${g || 3} 💰`, color: '#fde047', life: 48 });
+                nextCoinMilestone = Math.floor(nextCoinMilestone * 2.1);
+            }
+
+            // Flying Golden Mystery Cube!
+            flyerCd -= dt;
+            if (!flyer && flyerCd <= 0) {
+                flyerCd = 11 + Math.random() * 6;
+                flyer = { x: -30, y: 75 + Math.random() * 270, vx: 115 };
+            }
+            if (flyer) {
+                flyer.x += flyer.vx * dt;
+                if (flyer.x > SHOP_X + 20) flyer = null;
+            }
+
+            timeLeft -= dt;
+            if (timeLeft <= 0) {
+                timeLeft = 0; active = false;
+                if (raf) cancelAnimationFrame(raf);
+                const fin = Math.floor(totalCrafted);
+                best = saveBestScore(BEST_KEY, fin, 'clicker-best');
+                const bon = Math.min(40, Math.floor(fin / 250));
+                if (bon > 0) safeCoins(bon, 'Cube Clicker Blitz!', 'clicker', false);
+                safeConfetti(28);
+                safeSfx('fanfare');
+                updateHud();
+                draw('🍪 TYCOON BLITZ COMPLETE!', `Crafted ${fin.toLocaleString()} Cubes! • Tap START to beat your record!`, '#fde047');
+                return;
+            }
+
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const sp = sparks[i]; sp.x += sp.vx * step; sp.y += sp.vy * step; sp.life -= step;
+                if (sp.life <= 0) sparks.splice(i, 1);
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 0.9 * step; popups[i].life -= step;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (Math.floor(totalCrafted) > best) best = saveBestScore(BEST_KEY, Math.floor(totalCrafted), 'clicker-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const g = ctx.createLinearGradient(0, 0, W, H);
+            g.addColorStop(0, '#0f172a'); g.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+            // Bank balance & Fever meter (left side)
+            ctx.fillStyle = '#fde047'; ctx.font = '900 22px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`🧊 ${Math.floor(cubes).toLocaleString()} CUBES`, CUBE_X, 42);
+            const mult = getMult();
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(75, 56, 300, 18, 9); ctx.fill();
+            ctx.fillStyle = mult >= 5 ? '#ef4444' : (mult >= 3 ? '#f97316' : '#38bdf8');
+            ctx.beginPath(); ctx.roundRect(75, 56, 300 * (fever / 100), 18, 9); ctx.fill();
+            ctx.fillStyle = '#ffffff'; ctx.font = '800 11px Outfit, sans-serif';
+            ctx.fillText(mult > 1 ? `🔥 FEVER x${mult}! KEEP TAPPING!` : '🔥 TAP FAST FOR FEVER MULTIPLIER!', CUBE_X, 69);
+
+            // Giant Bouncy Spinning Rubik's Cube!
+            ctx.save();
+            ctx.translate(CUBE_X, CUBE_Y);
+            ctx.scale(cubeScale, cubeScale);
+            ctx.fillStyle = mult >= 5 ? 'rgba(250, 204, 21, 0.25)' : 'rgba(56, 189, 248, 0.16)';
+            ctx.beginPath(); ctx.arc(0, 0, CUBE_R + 18, 0, Math.PI * 2); ctx.fill();
+            drawMiniCubie(ctx, 0, 0, 134, { rot: Math.sin(rot) * 0.22, stroke: mult >= 5 ? '#fde047' : '#38bdf8' });
+            ctx.restore();
+            ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('👆 TAP / CLICK CUBE (OR PRESS SPACE)!', CUBE_X, H - 30);
+
+            // Flying Golden Mystery Cube
+            if (flyer) {
+                drawMiniCubie(ctx, flyer.x, flyer.y, 34, { stickers: ['#fde047', '#f59e0b', '#ffffff', '#fde047'], stroke: '#ffffff', rot: rot * 2 });
+                ctx.fillStyle = '#fde047'; ctx.font = '900 11px Outfit, sans-serif';
+                ctx.fillText('⭐ TAP!', flyer.x, flyer.y - 22);
+            }
+
+            // Right-Hand Upgrade Shop Panel
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(SHOP_X - 8, 16, SHOP_W + 16, H - 32, 16); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#38bdf8'; ctx.font = '900 15px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🛒 AUTO-CUBER SHOP', SHOP_X + SHOP_W / 2, 42);
+
+            for (let i = 0; i < upgrades.length; i++) {
+                const u = upgrades[i];
+                const cost = getCost(u);
+                const canBuy = cubes >= cost;
+                const by = 58 + i * 74;
+                ctx.fillStyle = canBuy ? 'rgba(34, 197, 94, 0.22)' : 'rgba(30, 41, 59, 0.85)';
+                ctx.strokeStyle = canBuy ? '#4ade80' : '#334155'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(SHOP_X, by, SHOP_W, 64, 12); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 14px DynaPuff, sans-serif';
+                ctx.fillText(`${u.icon} ${u.name} (${u.owned})`, SHOP_X + 12, by + 26);
+                ctx.fillStyle = '#94a3b8'; ctx.font = '700 12px Outfit, sans-serif';
+                ctx.fillText(u.desc, SHOP_X + 12, by + 48);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = canBuy ? '#fde047' : '#64748b'; ctx.font = '900 13px Outfit, sans-serif';
+                ctx.fillText(`🧊 ${cost}`, SHOP_X + SHOP_W - 12, by + 38);
+            }
+
+            for (const sp of sparks) { ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 3, sp.y - 3, 6, 6); }
+            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            initUpgrades(); cubes = 0; totalCrafted = 0; fever = 0; timeLeft = 90;
+            updateHud();
+            draw('🍪 CUBE CLICKER TYCOON!', '90-Second Blitz! Tap fast for 🔥 FEVER x5 & buy Auto-Cuber Upgrades!', '#fde047');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startClickerGame(); return; }
+            if (paused) { togglePauseClicker(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            // Catch Flying Golden Cube!
+            if (flyer && Math.hypot(pt.x - flyer.x, pt.y - flyer.y) < 34) {
+                const bonus = Math.max(75, Math.floor((perClick * 20 + perSec * 8)));
+                cubes += bonus; totalCrafted += bonus;
+                const g = safeCoins(5, 'Golden Mystery Cube!', 'clicker', true);
+                safeSfx('fanfare');
+                popups.push({ x: flyer.x, y: flyer.y, text: `⭐ +${bonus} (+${g || 5}💰)!`, color: '#fde047', life: 48 });
+                flyer = null;
+                return;
+            }
+            // Buy Shop Upgrades
+            if (pt.x >= SHOP_X && pt.x <= SHOP_X + SHOP_W) {
+                for (let i = 0; i < upgrades.length; i++) {
+                    const by = 58 + i * 74;
+                    if (pt.y >= by && pt.y <= by + 64) {
+                        const u = upgrades[i];
+                        const cost = getCost(u);
+                        if (cubes >= cost) {
+                            cubes -= cost; u.owned++;
+                            perClick += u.addClick; perSec += u.addSec;
+                            safeSfx('upgrade');
+                            popups.push({ x: SHOP_X + SHOP_W / 2, y: by + 20, text: `✅ ${u.name}!`, color: '#4ade80', life: 36 });
+                            updateHud();
+                        } else {
+                            safeSfx('bonk');
+                        }
+                        return;
+                    }
+                }
+            }
+            tapGiantCube(pt.x, pt.y);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('clicker') || isTypingTarget(e)) return;
+            if (e.key === ' ') {
+                e.preventDefault();
+                if (!active) startClickerGame(); else tapGiantCube();
+            }
+        });
+
+        global.startClickerGame = startClickerGame;
+        global.togglePauseClicker = togglePauseClicker;
+        registerGame('clicker', {
+            start: startClickerGame,
+            togglePause: togglePauseClicker,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active,
+            isPaused: () => paused,
+            renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // Initialize all 13 extra games' best displays & idle preview canvases immediately!
+    Extra.initAll();
+})(window);
