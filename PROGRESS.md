@@ -1,32 +1,37 @@
 # Summary
 - What changed:
-  - **Added corner Money Tracker widget to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Added a glowing top-left `MONEY` (`$140`) coin badge directly on the TD canvas (always visible even in Big Screen mode) with live pop animation and floating `+$` / `-$` change deltas via `changeGold()`, plus a compact top-right `🌊 W1 • ❤️ 15` Wave & Base Hearts pill.
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=3` and `sw.js` `CACHE_NAME` to `cube4fun-app-v6`.
+  - **Added 3 escalating Big Boss tiers to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
+    - **Wave 2, 4, 8, ... — `👹 IRON 5×5 BOSS`** (`42px`, `340 + wave * 125` HP, `25%` slow resistance, `4 ❤️` breach dmg, `+$90` cash, `+10 💰`, `250` pts).
+    - **Wave 3, 6, 9, ... — `⚡ CYBER 7×7 OVERLORD`** (`48px`, `620 + wave * 185` HP, `50%` slow resistance, summons `2` fast minions at `50%` HP, `6 ❤️` breach dmg, `+$150` cash, `+15 💰`, `450` pts).
+    - **Wave 5, 10, 15, ... — `👑 OMEGA 9×9 TITAN`** (`54px`, `1150 + wave * 260` HP, `65%` slow resistance, summons `3` minions at `66%` & `33%` HP, `8 ❤️` breach dmg, `+$250` cash, `+25 💰`, `800` pts + confetti).
+  - **Big Boss visuals & HUD** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js)): Added pulsing boss shockwave auras, curved horns, floating boss icons/crowns, explosion particle bursts, and a live top-center **BIG BOSS HP Bar** cleanly positioned between the top-left `MONEY` card and top-right `🌊 W • ❤️` pill.
+  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped extra game scripts to `?v=4` and `sw.js` `CACHE_NAME` to `cube4fun-app-v7`.
 - How verified:
   - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
-  - Ran live Canvas2D simulation of Cube Tower Defense (`0` failures): confirmed top-left `MONEY` `$140` renders on start, buying a `$50` Blaster tower updates it live to `$90` with `-$50` delta, defeating creeps updates it live (`$146`), and top-right `W1 • 15` renders cleanly.
+  - Simulated Waves 1–6 live in headless Canvas2D (`0` failures): verified Wave 2 `👹 IRON 5×5 BOSS` (`590 HP`), Wave 3 `⚡ CYBER 7×7 OVERLORD` (`1,175 HP` + minion summon), Wave 5 `👑 OMEGA 9×9 TITAN` (`2,450 HP` + confetti), live top-center Boss HP bar, and unified Arcade Coin jackpots on each boss kill.
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
 - What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add an always-visible corner Money tracker on the Cube Tower Defense canvas, verify live, and push cleanly to `origin/main`.
+1. Add much stronger Big Bosses to Cube Tower Defense with distinct tiers, visuals, minion summons, and a live Boss HP bar, verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Add glowing top-left `MONEY` corner tracker (with live `+$`/`-$` deltas) and top-right Wave/Hearts pill to Cube Tower Defense
-- [x] Bump cache versions (`?v=3`, `sw.js` `cube4fun-app-v6`), verify live (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Add 3 Big Boss tiers (`Iron 5×5`, `Cyber 7×7 Overlord`, `Omega 9×9 Titan`), boss visuals, minion summons, and top-center Boss HP bar to Cube Tower Defense
+- [x] Bump cache versions (`?v=4`, `sw.js` `cube4fun-app-v7`), verify live across Waves 1–6 (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Placed the Money tracker in the open top-left corner (`y = 10..52`) above the `y = 90` TD road so it never overlaps the path, creeps, or build pads.
+- Started Big Bosses on Wave 2 (`Iron 5×5`), Wave 3 (`Cyber 7×7 Overlord`), and Wave 5 (`Omega 9×9 Titan`) so players encounter tough bosses right away while keeping them beatable with upgraded towers.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-03: BC rankings checked: no changes; added 3 escalating Big Boss tiers (`👹 IRON 5×5 BOSS`, `⚡ CYBER 7×7 OVERLORD`, `👑 OMEGA 9×9 TITAN`) with pulsing auras, horns, Frost resistance, minion summons, explosion bursts, coin jackpots, and a top-center Boss HP bar to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v7`, verified live across Waves 1–6 (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added glowing top-left `MONEY` corner widget (with pulse & `+$`/`-$` delta) and top-right Wave/Lives pill to Cube Tower Defense in `arcade-extra-games-a.js`, bumped `games.html` (`?v=3`) and `sw.js` (`cube4fun-app-v6`), verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added Minecraft/Roblox-style Virtual Drag Joystick (multi-touch with `JUMP`, dynamic thumb anchor, 4-way arrows) and slightly eased Stay in the Circle tuning (`1.95s` grace, `r=178`, gentler Sweeper/Meteor/Wind/Laser/Teleport) in `arcade-extra-games-a.js` & `games.html`, bumped `sw.js` to `cube4fun-app-v5`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; restricted 5x5x5 anti-camping monster strictly to Cube Hopper (removed from Runner/Catcher/Dodge), upgraded Cube Jump with auto-enabled Doodle Jump phone tilt (`deviceorientation` + `devicemotion` + iOS auto-permission) and >3x fewer monsters (avg 2.7/10k px), built authentic Roblox Stay in the Circle + 12 more complete games (`28 -> 41` total in `arcade-extra-games-a.js`, `arcade-extra-games-b.js`, `games.html`), synced all 13 best keys in `arcade-accounts.js`, bumped `sw.js` to `cube4fun-app-v4`, updated `manifest.webmanifest`/`theme.js`, verified via full static + live runtime simulation (`0` failures), and pushed to `origin/main`.

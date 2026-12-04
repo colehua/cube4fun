@@ -2615,10 +2615,50 @@
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), wave = 1, gold = 140, lives = 15;
-        let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0;
+        let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0, tdClock = 0;
         let selectedType = 0;
-        let placed = [], creeps = [], shots = [], arcs = [], popups = [];
+        let placed = [], creeps = [], shots = [], arcs = [], popups = [], bursts = [];
         let toSpawn = 0, spawnCd = 0, waveDelay = 2.0;
+
+        function getBossSpec(w) {
+            if (w % 5 === 0) {
+                return {
+                    tier: 3, name: '👑 OMEGA 9×9 TITAN', size: 54,
+                    hp: 1150 + w * 260, spd: 26, baseDmg: 8, reward: 250, scorePts: 800, coins: 25,
+                    slowResist: 0.65, summonThresholds: [0.66, 0.33], summonCount: 3,
+                    aura: 'rgba(250, 204, 21, 0.34)', border: '#fde047',
+                    stickers: ['#facc15', '#ef4444', '#f97316', '#fef08a']
+                };
+            }
+            if (w % 3 === 0) {
+                return {
+                    tier: 2, name: '⚡ CYBER 7×7 OVERLORD', size: 48,
+                    hp: 620 + w * 185, spd: 31, baseDmg: 6, reward: 150, scorePts: 450, coins: 15,
+                    slowResist: 0.50, summonThresholds: [0.50], summonCount: 2,
+                    aura: 'rgba(168, 85, 247, 0.32)', border: '#c084fc',
+                    stickers: ['#a855f7', '#ec4899', '#ef4444', '#fde047']
+                };
+            }
+            if (w >= 2 && w % 2 === 0) {
+                return {
+                    tier: 1, name: '👹 IRON 5×5 BOSS', size: 42,
+                    hp: 340 + w * 125, spd: 36, baseDmg: 4, reward: 90, scorePts: 250, coins: 10,
+                    slowResist: 0.25, summonThresholds: [], summonCount: 0,
+                    aura: 'rgba(239, 68, 68, 0.30)', border: '#f87171',
+                    stickers: ['#dc2626', '#facc15', '#991b1b', '#f97316']
+                };
+            }
+            return null;
+        }
+
+        function spawnTdBurst(x, y, col, n = 16) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 1.8 + Math.random() * 5.2;
+                bursts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: 3 + Math.random() * 5, col, life: 24 + Math.random() * 14 });
+            }
+            if (bursts.length > 90) bursts.splice(0, bursts.length - 90);
+        }
 
         function changeGold(delta) {
             gold = Math.max(0, gold + delta);
@@ -2646,8 +2686,8 @@
             pauseOthers('td');
             active = true; paused = false;
             score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0;
-            goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0;
-            placed = []; creeps = []; shots = []; arcs = []; popups = [];
+            goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0; tdClock = 0;
+            placed = []; creeps = []; shots = []; arcs = []; popups = []; bursts = [];
             waveDelay = 0;
             queueWave(1);
             const pBtn = document.getElementById('btn-td-pause');
@@ -2676,6 +2716,7 @@
         }
 
         function update(dt) {
+            tdClock += dt;
             if (goldPulse > 0) goldPulse = Math.max(0, goldPulse - dt * 4.5);
             if (goldDeltaTimer > 0) goldDeltaTimer = Math.max(0, goldDeltaTimer - dt);
             if (toSpawn > 0) {
@@ -2683,16 +2724,41 @@
                 if (spawnCd <= 0) {
                     toSpawn--;
                     spawnCd = Math.max(0.35, 0.92 - wave * 0.04);
-                    const isBoss = toSpawn === 0 && wave % 3 === 0;
-                    const isFast = !isBoss && wave >= 2 && toSpawn % 4 === 0;
-                    const hp = isBoss ? (180 + wave * 65) : (isFast ? (22 + wave * 9) : (38 + wave * 16));
-                    creeps.push({
-                        x: PATH[0].x, y: PATH[0].y, wp: 1,
-                        hp, maxHp: hp,
-                        spd: isBoss ? 44 : (isFast ? 96 : 64 + Math.min(28, wave * 2)),
-                        slowT: 0, isBoss, isFast,
-                        reward: isBoss ? 45 : 14
-                    });
+                    const bossSpec = (toSpawn === 0) ? getBossSpec(wave) : null;
+                    if (bossSpec) {
+                        creeps.push({
+                            x: PATH[0].x, y: PATH[0].y, wp: 1,
+                            hp: bossSpec.hp, maxHp: bossSpec.hp,
+                            spd: bossSpec.spd, slowT: 0,
+                            isBoss: true, isFast: false,
+                            bossTier: bossSpec.tier,
+                            bossName: bossSpec.name,
+                            size: bossSpec.size,
+                            baseDmg: bossSpec.baseDmg,
+                            reward: bossSpec.reward,
+                            scorePts: bossSpec.scorePts,
+                            coins: bossSpec.coins,
+                            slowResist: bossSpec.slowResist,
+                            aura: bossSpec.aura,
+                            border: bossSpec.border,
+                            stickers: bossSpec.stickers,
+                            summonThresholds: bossSpec.summonThresholds.slice(),
+                            summonCount: bossSpec.summonCount
+                        });
+                        safeSfx('warning');
+                        popups.push({ x: W / 2, y: 120, text: `⚠️ ${bossSpec.name} INCOMING!`, color: bossSpec.border, life: 72 });
+                    } else {
+                        const isFast = wave >= 2 && toSpawn % 4 === 0;
+                        const hp = isFast ? (22 + wave * 9) : (38 + wave * 16);
+                        creeps.push({
+                            x: PATH[0].x, y: PATH[0].y, wp: 1,
+                            hp, maxHp: hp,
+                            spd: isFast ? 96 : 64 + Math.min(28, wave * 2),
+                            slowT: 0, isBoss: false, isFast,
+                            size: isFast ? 20 : 24, baseDmg: 1,
+                            reward: 14, scorePts: 15, coins: 0, slowResist: 0
+                        });
+                    }
                 }
             } else if (creeps.length === 0) {
                 waveDelay += dt;
@@ -2708,20 +2774,39 @@
                 }
             }
 
-            // Move creeps
+            // Move creeps & check Big Boss minion summons!
             for (let i = creeps.length - 1; i >= 0; i--) {
                 const c = creeps[i];
                 if (c.slowT > 0) c.slowT = Math.max(0, c.slowT - dt);
+                if (c.isBoss && c.summonThresholds && c.summonThresholds.length > 0 && c.hp > 0) {
+                    const ratio = c.hp / c.maxHp;
+                    if (ratio <= c.summonThresholds[0]) {
+                        c.summonThresholds.shift();
+                        const minHp = 24 + wave * 8;
+                        for (let m = 0; m < c.summonCount; m++) {
+                            creeps.push({
+                                x: c.x + (Math.random() - 0.5) * 18, y: c.y + (Math.random() - 0.5) * 18, wp: c.wp,
+                                hp: minHp, maxHp: minHp, spd: 94, slowT: 0,
+                                isBoss: false, isFast: true, size: 18, baseDmg: 1,
+                                reward: 10, scorePts: 12, coins: 0, slowResist: 0
+                            });
+                        }
+                        safeSfx('warning');
+                        spawnTdBurst(c.x, c.y, c.border || '#fde047', 12);
+                        popups.push({ x: c.x, y: c.y - 34, text: `👾 BOSS SUMMONED MINIONS!`, color: '#f472b6', life: 48 });
+                    }
+                }
                 const tgt = PATH[c.wp];
                 const dx = tgt.x - c.x, dy = tgt.y - c.y;
                 const d = Math.hypot(dx, dy);
-                const spd = c.spd * (c.slowT > 0 ? 0.5 : 1);
+                const slowFactor = c.slowT > 0 ? (0.5 + (c.slowResist || 0) * 0.5) : 1;
+                const spd = c.spd * slowFactor;
                 if (d <= spd * dt + 2) {
                     c.x = tgt.x; c.y = tgt.y; c.wp++;
                     if (c.wp >= PATH.length) {
                         creeps.splice(i, 1);
-                        lives -= c.isBoss ? 3 : 1;
-                        safeSfx('bonk');
+                        lives -= (c.baseDmg || (c.isBoss ? 4 : 1));
+                        safeSfx(c.isBoss ? 'explosion' : 'bonk');
                         if (lives <= 0) {
                             lives = 0; active = false;
                             if (raf) cancelAnimationFrame(raf);
@@ -2798,17 +2883,31 @@
                 }
             }
 
-            // Reap dead creeps
+            // Reap dead creeps & celebrate Big Boss kills!
             for (let i = creeps.length - 1; i >= 0; i--) {
                 if (creeps[i].hp <= 0) {
                     const c = creeps[i];
                     changeGold(c.reward);
-                    score += c.isBoss ? 120 : 15;
-                    popups.push({ x: c.x, y: c.y - 12, text: `+$${c.reward}`, color: '#fde047', life: 28 });
+                    score += (c.scorePts || (c.isBoss ? 250 : 15));
+                    if (c.isBoss) {
+                        const g = safeCoins(c.coins || 10, `${c.bossName || 'Big Boss'} Defeated!`, 'td', false);
+                        safeSfx('explosion');
+                        safeSfx('fanfare');
+                        if (c.bossTier >= 3) safeConfetti(28);
+                        spawnTdBurst(c.x, c.y, c.border || '#fde047', 26);
+                        popups.push({ x: Math.max(120, Math.min(W - 120, c.x)), y: Math.max(90, c.y - 24), text: `💥 BOSS DOWN! +$${c.reward} (+${g || c.coins}💰)`, color: '#fde047', life: 68 });
+                    } else {
+                        popups.push({ x: c.x, y: c.y - 12, text: `+$${c.reward}`, color: '#fde047', life: 28 });
+                    }
                     creeps.splice(i, 1);
                 }
             }
 
+            for (let i = bursts.length - 1; i >= 0; i--) {
+                const pt = bursts[i];
+                pt.x += pt.vx * dt * 60; pt.y += pt.vy * dt * 60; pt.life -= dt * 60;
+                if (pt.life <= 0) bursts.splice(i, 1);
+            }
             for (let i = arcs.length - 1; i >= 0; i--) {
                 arcs[i].life -= dt; if (arcs[i].life <= 0) arcs.splice(i, 1);
             }
@@ -2858,14 +2957,56 @@
                 }
             }
 
-            // Creeps
+            // Creeps & Colossal Big Bosses!
+            let activeBoss = null;
             for (const c of creeps) {
-                const sz = c.isBoss ? 34 : (c.isFast ? 20 : 24);
+                const sz = c.size || (c.isBoss ? 44 : (c.isFast ? 20 : 24));
+                if (c.isBoss) {
+                    activeBoss = c;
+                    const pulse = 1 + Math.sin(tdClock * 7) * 0.08;
+                    ctx.save();
+                    // Glowing boss shockwave aura
+                    ctx.fillStyle = c.aura || 'rgba(239, 68, 68, 0.30)';
+                    ctx.beginPath();
+                    ctx.arc(c.x, c.y, (sz * 0.72) * pulse, 0, Math.PI * 2);
+                    ctx.fill();
+                    // Boss curved horns!
+                    const hh = sz / 2;
+                    ctx.fillStyle = c.bossTier >= 3 ? '#facc15' : '#7f1d1d';
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(c.x - hh * 0.65, c.y - hh + 4);
+                    ctx.lineTo(c.x - hh * 1.1, c.y - hh - 11);
+                    ctx.lineTo(c.x - hh * 0.25, c.y - hh + 2);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(c.x + hh * 0.65, c.y - hh + 4);
+                    ctx.lineTo(c.x + hh * 1.1, c.y - hh - 11);
+                    ctx.lineTo(c.x + hh * 0.25, c.y - hh + 2);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
                 drawMiniCubie(ctx, c.x, c.y, sz, {
-                    stickers: c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9'] : (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15'])
+                    stroke: c.isBoss ? (c.border || '#fde047') : '#0f172a',
+                    stickers: c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9']
+                        : (c.stickers || (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15']))
                 });
-                ctx.fillStyle = '#0f172a'; ctx.fillRect(c.x - 16, c.y - sz / 2 - 8, 32, 4);
-                ctx.fillStyle = '#4ade80'; ctx.fillRect(c.x - 16, c.y - sz / 2 - 8, 32 * Math.max(0, c.hp / c.maxHp), 4);
+                if (c.isBoss) {
+                    ctx.font = `${c.bossTier >= 3 ? 18 : 14}px sans-serif`;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(c.bossTier >= 3 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), c.x, c.y - sz / 2 - 12);
+                }
+                const bw = c.isBoss ? sz + 14 : 32;
+                const bh = c.isBoss ? 6 : 4;
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw, bh);
+                ctx.fillStyle = c.isBoss ? (c.border || '#ef4444') : '#4ade80';
+                ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw * Math.max(0, c.hp / c.maxHp), bh);
+            }
+
+            // Boss explosion particles
+            for (const pt of bursts) {
+                ctx.fillStyle = pt.col;
+                ctx.fillRect(pt.x - pt.r / 2, pt.y - pt.r / 2, pt.r, pt.r);
             }
 
             // Shots & Lightning Arcs
@@ -2914,14 +3055,43 @@
                 ctx.fillText(`$${gold}`, -33, 8);
                 ctx.restore();
 
-                // Live +/- delta tag right beside the Money tracker
+                // Live +/- delta tag neatly under/beside the Money tracker
                 if (goldDeltaTimer > 0 && lastGoldDelta !== 0) {
                     ctx.save();
                     ctx.globalAlpha = Math.min(1, goldDeltaTimer * 1.4);
-                    ctx.font = '900 14px DynaPuff, Outfit, sans-serif';
+                    ctx.font = '900 13px DynaPuff, Outfit, sans-serif';
                     ctx.textAlign = 'left';
                     ctx.fillStyle = lastGoldDelta > 0 ? '#4ade80' : '#fb7185';
-                    ctx.fillText(lastGoldDelta > 0 ? `+$${lastGoldDelta}` : `-$${Math.abs(lastGoldDelta)}`, 172, 36);
+                    ctx.fillText(lastGoldDelta > 0 ? `+$${lastGoldDelta}` : `-$${Math.abs(lastGoldDelta)}`, activeBoss ? 18 : 172, activeBoss ? 65 : 36);
+                    ctx.restore();
+                }
+
+                // Dramatic Top-Center BIG BOSS Health Bar (fits cleanly between Money & Wave pills!)
+                if (activeBoss) {
+                    const bx = 176, by = 10, bw = 352, bh = 42;
+                    const pct = Math.max(0, activeBoss.hp / activeBoss.maxHp);
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                    ctx.strokeStyle = activeBoss.border || '#ef4444';
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(bx, by, bw, bh, 12);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '900 12px DynaPuff, Outfit, sans-serif';
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(activeBoss.bossName || '👹 BIG BOSS', bx + 12, by + 13);
+                    ctx.fillStyle = '#f8fafc';
+                    ctx.font = '800 11px Outfit, sans-serif';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${Math.ceil(activeBoss.hp)} / ${activeBoss.maxHp} HP`, bx + bw - 12, by + 13);
+                    // Fill bar
+                    ctx.fillStyle = '#1e293b';
+                    ctx.beginPath(); ctx.roundRect(bx + 12, by + 24, bw - 24, 11, 6); ctx.fill();
+                    ctx.fillStyle = activeBoss.bossTier >= 3 ? '#facc15' : (activeBoss.bossTier === 2 ? '#a855f7' : '#ef4444');
+                    ctx.beginPath(); ctx.roundRect(bx + 12, by + 24, Math.max(0, (bw - 24) * pct), 11, 6); ctx.fill();
                     ctx.restore();
                 }
 
