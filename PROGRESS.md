@@ -1,34 +1,47 @@
 # Summary
 - What changed:
-  - **Added `$200` `🚀 Bazooka` Tower to Cube Tower Defense** ([arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
-    - Added 5th tower **`🚀 Bazooka`** (`$200` cost, `215px` long range, **`145` base damage** scaling `+60%`/level infinitely, **`+35%` Boss Breaker bonus** against Big Bosses & the Super 5×5×5 Monster, `82px` splash blast scaling up to `165px`, flaming homing rocket projectile, expanding fiery shockwave ring + particle bursts).
-    - Upgraded the bottom in-canvas shop bar cleanly to 6 slots (`🔫 Blaster $50`, `❄️ Frost $65`, `💣 Cannon $85`, `⚡ Tesla $110`, `🚀 Bazooka $200`, `🪓 Shovel`) with zero overlap and full Shovel `70%` refund support (`+$140` at Lv1).
-  - **Bumped cache versions** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Updated TD status & hint copy, bumped extra game scripts to `?v=9`, and bumped `sw.js` `CACHE_NAME` to `cube4fun-app-v12`.
+  - **Overhauled Plants vs. Cubes into a Hardcore 10-Level Campaign with Boss Zombies & Level 10 Final Boss: Dr. Cube Zomboss** ([games.html](file:///home/huazicheng/repos/cube4fun/games.html)):
+    - **Way Harder Economy & Waves:** Tighter starting Sun (`125`), scarcer sky/Sunflower suns (`8.2s`), faster fading suns (`9.5s`), stronger/faster/hungrier zombies (`+40–60%` HP, `~2×` chomp DPS, up to `22` on-screen horde cap, steeper `0.78×/lv` & `0.95×/inf-wave` scaling, double-lane Huge Wave ambush spawns, faster Baseballs & dual-Imp Wizards).
+    - **3 New Boss Zombies + Top-Center Boss Health Bar:**
+      - `🪖 General Bucket Titan` (`boss_warlord`: `2,100 HP` + `650` Titanium Shield, War Horn Rally haste + Cone/Imp escorts, `0.72×` chill resist).
+      - `⚡ Necro-Cube Overlord` (`boss_necro`: `2,650 HP`, `18 HP/s` regen unless chilled, twin `55`-dmg Dark Hex Orbs, mid-lawn Tomb Rise summons).
+      - `🤖 Mecha-Crusher 5×5` (`boss_mecha`: `3,400 HP`, `0.70s` Sawblade Crush + `80`-dmg rear cleave, twin `65`-dmg Rocket Barrage).
+      - Escalating boss schedule across Levels `2–9` (culminating in a Level 9 Triple-Boss Gauntlet) and Infinite Waves `3+`.
+    - **Level 10 Final Boss — `🧠🤖 DR. CUBE ZOMBOSS` (`zomboss`, SUPER ULTRA HARD):**
+      - Towering 3-lane `5×5` Cyber-Cube Mech (`18,500 HP`, glass cockpit pilot, stormy crimson rooftop sky & lightning flashes, `1,150`-dmg explosive cap, lawnmower anti-insta-kill deflection for `600` dmg).
+      - **3 Escalating Phases** (`100%` Awakening -> `66%` Cyber Overdrive + Warlord/All-Stars -> `33%` Ultra Apocalypse + Mecha/Gigantaur + dual boulders + `35 HP/s` regen).
+      - **5 Signature Attacks:** Rolling `🔥 Giant Fireball` (extinguished by `❄️ Snow Pea`), rolling `🧊 Giant Iceball` (melted by `🔥 Fire Pea` / `🌶️ Jalapeño`), `🚐 5×5 Steel Mega-Cube Drop` (`2×2` crush), `🦶 Titan Foot Stomp` (`2`-tile crush + Imps), and continuous Zombie/Boss Lieutenant Drop Pods. Also invades Infinite Wave `10, 20, 30...`.
+    - Added unlocked-level selector (`🗺️ Lv 1/10`, `cyclePvzLevel()`) in the seed bar and clamped saved `cube_pvz_level` to `1..10`.
+  - **Bumped cache version** ([sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)): Bumped `CACHE_NAME` to `cube4fun-app-v13`.
 - How verified:
-  - Verified `node --check` on `arcade-extra-games-a.js` and `sw.js`.
-  - Ran live Canvas2D simulation (`0` failures): confirmed `🚀 Bazooka $200` renders in the 6-slot shop bar, blocks purchase below `$200` (`Need $200!`), deducts exact `$200` when affordable, launches homing rockets (`turbo` SFX) with shockwave explosions (`explosion` SFX), and refunds exact `70%` (`+$140`) when shoveled.
+  - Verified `node --check sw.js` and parsed all inline `<script>` blocks in `games.html` (`0` syntax errors).
+  - Ran headless Canvas2D Node simulation (`0` failures, `6,093` draw calls): verified Level 1 hardcore tuning (`125` sun, `2` waves, dense hordes), Levels `2–10` boss schedule, Warlord/Necro/Mecha abilities, Level 10 Dr. Cube Zomboss (`18,500 HP`, lawnmower `600`-dmg anti-cheese, `1,150`-dmg explosive cap, Snow Pea/Jalapeño boulder counterplay, `2×2` Mega-Cube Drop & Stomp, Phases `1 -> 2 -> 3`, `+500 💰` combined victory jackpot), `cyclePvzLevel()`, and Infinite Wave 10 Zomboss raid.
   - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-a.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
+- What to review: [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add a super-strong `$200` Bazooka tower with huge splash & boss-breaking rocket damage to Cube Tower Defense, verify live, and push cleanly to `origin/main`.
+1. Make Plants vs. Cubes significantly harder, add distinct mid-campaign Boss Zombies, and build a super ultra hard Dr. Cube Zomboss final boss on Level 10 (plus Infinite Wave 10+), verify live, and push cleanly to `origin/main`.
 
 Next step: None — all changes verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Add `$200` `🚀 Bazooka` tower (`145` dmg, `215px` range, `82px` shockwave splash, `+35%` Boss Breaker bonus, flaming homing rockets) and 6-slot shop bar in Cube Tower Defense
-- [x] Bump cache versions (`?v=9`, `sw.js` `cube4fun-app-v12`), verify live (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Crank up Plants vs. Cubes difficulty across economy, zombie stats, horde caps, and wave scaling
+- [x] Add 3 Boss Zombies (`boss_warlord`, `boss_necro`, `boss_mecha`) with custom sprites, abilities, and top-center Boss Health Bar
+- [x] Build Level 10 Final Boss `🧠🤖 DR. CUBE ZOMBOSS` (`18,500 HP`, 3 phases, Fireball/Iceball counterplay, 5×5 Mega-Cube Drops, Foot Stomps, Drop Pods, stormy arena) + `cyclePvzLevel()` switcher
+- [x] Bump `sw.js` (`cube4fun-app-v13`), verify via syntax + 6,093-call Canvas2D simulation (`0` failures), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Included a `+35%` Boss Breaker multiplier on Bazooka rockets so investing `$200` into Bazookas feels super rewarding against Iron, Overlord, and Super 5×5×5 Monster bosses.
+- Defined Campaign Mode as a 10-Level arc (`PVZ_MAX_LEVEL = 10`) so Level 10 serves as the climactic "last level" Dr. Cube Zomboss showdown, while also spawning scaled Dr. Cube Zomboss raids every 10 waves in Infinite Mode.
+- Prevented lawnmowers from 1-shotting Dr. Cube Zomboss (instead dealing `600` dmg on impact) and capped explosions at `1,150` dmg so the final boss stays super ultra hard with authentic Fire/Ice elemental counterplay.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-04: BC rankings checked: no changes; overhauled Plants vs. Cubes (`games.html`) into a hardcore 10-level campaign (`125` sun, tougher/faster hordes, double-lane ambushes), added 3 Boss Zombies (`boss_warlord`, `boss_necro`, `boss_mecha`) + Top-Center Boss HP bar + `cyclePvzLevel()`, built super ultra hard Level 10 Final Boss `🧠🤖 DR. CUBE ZOMBOSS` (`18,500 HP`, 3 phases, Fireball/Iceball counterplay, `5×5` Mega-Cube Drops, Foot Stomps, Drop Pods, stormy sky), bumped `sw.js` to `cube4fun-app-v13`, verified via live Canvas2D simulation (`0` failures, `6,093` draw calls), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added `$200` `🚀 Bazooka` tower (`145` base dmg scaling infinitely, `+35%` Boss Breaker bonus, `215px` range, `82px` fiery shockwave splash, flaming homing rockets) and 6-slot shop bar to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v12`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added every-5-waves colossal `👹 SUPER 5×5×5 MONSTER` boss (`5,850 HP` on Wave 5, `31k+` Wave 10, 25-cell 5×5 monster artwork, `75%` slow resist, `2%/s` regen, `3` minion waves, `<30%` Enrage speed boost, `+40 💰` jackpot) to Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v11`, verified live (`0` failures), and pushed to `origin/main`.
 - 2026-12-03: BC rankings checked: no changes; added `🪓 Shovel` tool (in-canvas shop bar + bezel button + `S` hotkey, 70% total-invested refund, red highlight & refund tags) and pushed steeper wave-by-wave escalation (`1.28×` creep HP, `1.25×` boss HP, Wave 12+ Triple-Boss Apocalypse, `DIFFICULTY x...` wave banners) in Cube Tower Defense (`arcade-extra-games-a.js`, `games.html`), bumped `sw.js` to `cube4fun-app-v10`, verified live (`0` failures), and pushed to `origin/main`.
