@@ -2610,14 +2610,15 @@
             { id: 'blaster', icon: '🔫', name: 'Blaster', cost: 50, range: 135, dmg: 18, rate: 0.42, col: '#38bdf8' },
             { id: 'frost', icon: '❄️', name: 'Frost', cost: 65, range: 120, dmg: 9, rate: 0.72, col: '#67e8f9', slow: 1.8 },
             { id: 'cannon', icon: '💣', name: 'Cannon', cost: 85, range: 140, dmg: 38, rate: 1.05, col: '#f97316', splash: 54 },
-            { id: 'tesla', icon: '⚡', name: 'Tesla', cost: 110, range: 130, dmg: 26, rate: 0.65, col: '#fde047', chain: 3 }
+            { id: 'tesla', icon: '⚡', name: 'Tesla', cost: 110, range: 130, dmg: 26, rate: 0.65, col: '#fde047', chain: 3 },
+            { id: 'bazooka', icon: '🚀', name: 'Bazooka', cost: 200, range: 215, dmg: 145, rate: 1.25, col: '#ef4444', splash: 82, isRocket: true, bossBonus: 1.35 }
         ];
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), wave = 1, gold = 140, lives = 15;
         let goldPulse = 0, lastGoldDelta = 0, goldDeltaTimer = 0, tdClock = 0;
         let selectedType = 0, shovelMode = false;
-        let placed = [], creeps = [], shots = [], arcs = [], popups = [], bursts = [];
+        let placed = [], creeps = [], shots = [], arcs = [], shockwaves = [], popups = [], bursts = [];
         let toSpawn = 0, totalWaveSpawns = 0, spawnCd = 0, waveDelay = 2.0;
 
         function getWaveHpMult(w) {
@@ -2729,7 +2730,7 @@
             score = 0; wave = 1; gold = 140; lives = 15; selectedType = 0; shovelMode = false;
             syncShovelBtn();
             goldPulse = 0; lastGoldDelta = 0; goldDeltaTimer = 0; tdClock = 0;
-            placed = []; creeps = []; shots = []; arcs = []; popups = []; bursts = [];
+            placed = []; creeps = []; shots = []; arcs = []; shockwaves = []; popups = []; bursts = [];
             waveDelay = 0;
             queueWave(1);
             const pBtn = document.getElementById('btn-td-pause');
@@ -2947,23 +2948,36 @@
                     }
                     safeSfx('laser');
                 } else {
-                    const splashR = cfg.splash ? Math.min(130, cfg.splash + (tw.lv - 1) * 6) : 0;
+                    const splashR = cfg.splash ? Math.min(cfg.isRocket ? 165 : 130, cfg.splash + (tw.lv - 1) * (cfg.isRocket ? 8 : 6)) : 0;
                     const slowDur = cfg.slow ? Math.min(4.0, cfg.slow + (tw.lv - 1) * 0.25) : 0;
-                    shots.push({ x: tw.x, y: tw.y, target, dmg, splash: splashR, slow: slowDur, col: cfg.col });
-                    safeSfx('score');
+                    shots.push({
+                        x: tw.x, y: tw.y, target, dmg, splash: splashR, slow: slowDur,
+                        col: cfg.col, isRocket: !!cfg.isRocket, bossBonus: cfg.bossBonus || 1,
+                        angle: Math.atan2(target.y - tw.y, target.x - tw.x)
+                    });
+                    safeSfx(cfg.isRocket ? 'turbo' : 'score');
                 }
             }
 
-            // Update projectiles
+            // Update projectiles (including homing Bazooka Rockets with massive shockwave blasts!)
             for (let i = shots.length - 1; i >= 0; i--) {
                 const s = shots[i];
                 if (!creeps.includes(s.target)) { shots.splice(i, 1); continue; }
                 const dx = s.target.x - s.x, dy = s.target.y - s.y;
                 const d = Math.hypot(dx, dy);
-                if (d < 14) {
+                s.angle = Math.atan2(dy, dx);
+                if (d < (s.isRocket ? 18 : 14)) {
                     if (s.splash) {
                         for (const c of creeps) {
-                            if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) c.hp -= s.dmg;
+                            if (Math.hypot(c.x - s.target.x, c.y - s.target.y) <= s.splash) {
+                                const hitDmg = (c.isBoss && s.bossBonus > 1) ? Math.round(s.dmg * s.bossBonus) : s.dmg;
+                                c.hp -= hitDmg;
+                            }
+                        }
+                        if (s.isRocket) {
+                            shockwaves.push({ x: s.target.x, y: s.target.y, r: 14, maxR: s.splash, life: 0.28, maxLife: 0.28 });
+                            spawnTdBurst(s.target.x, s.target.y, '#f97316', 16);
+                            spawnTdBurst(s.target.x, s.target.y, '#fde047', 10);
                         }
                         safeSfx('explosion');
                     } else {
@@ -2972,8 +2986,9 @@
                     }
                     shots.splice(i, 1);
                 } else {
-                    s.x += (dx / d) * 420 * dt;
-                    s.y += (dy / d) * 420 * dt;
+                    const spd = s.isRocket ? 375 : 420;
+                    s.x += (dx / d) * spd * dt;
+                    s.y += (dy / d) * spd * dt;
                 }
             }
 
@@ -3001,6 +3016,12 @@
                 const pt = bursts[i];
                 pt.x += pt.vx * dt * 60; pt.y += pt.vy * dt * 60; pt.life -= dt * 60;
                 if (pt.life <= 0) bursts.splice(i, 1);
+            }
+            for (let i = shockwaves.length - 1; i >= 0; i--) {
+                const sw = shockwaves[i];
+                sw.life -= dt;
+                sw.r = sw.maxR * (1 - Math.max(0, sw.life / sw.maxLife));
+                if (sw.life <= 0) shockwaves.splice(i, 1);
             }
             for (let i = arcs.length - 1; i >= 0; i--) {
                 arcs[i].life -= dt; if (arcs[i].life <= 0) arcs.splice(i, 1);
@@ -3171,16 +3192,43 @@
                 ctx.fillRect(c.x - bw / 2, c.y - sz / 2 - 9, bw * Math.max(0, c.hp / c.maxHp), bh);
             }
 
-            // Boss explosion particles
+            // Bazooka fiery shockwaves!
+            for (const sw of shockwaves) {
+                const alpha = Math.max(0, sw.life / sw.maxLife);
+                ctx.save();
+                ctx.globalAlpha = alpha * 0.75;
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.35)';
+                ctx.strokeStyle = '#fde047';
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+
+            // Boss & Rocket explosion particles
             for (const pt of bursts) {
                 ctx.fillStyle = pt.col;
                 ctx.fillRect(pt.x - pt.r / 2, pt.y - pt.r / 2, pt.r, pt.r);
             }
 
-            // Shots & Lightning Arcs
+            // Shots, Homing Bazooka Rockets & Lightning Arcs
             for (const s of shots) {
-                ctx.fillStyle = s.col;
-                ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
+                if (s.isRocket) {
+                    ctx.save();
+                    ctx.translate(s.x, s.y);
+                    ctx.rotate(s.angle || 0);
+                    // Flame trail
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.moveTo(-8, 0); ctx.lineTo(-20 - Math.random() * 5, -5); ctx.lineTo(-20 - Math.random() * 5, 5); ctx.closePath(); ctx.fill();
+                    // Rocket body & warhead
+                    ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.roundRect(-9, -4.5, 16, 9, 3); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ef4444';
+                    ctx.beginPath(); ctx.moveTo(7, -5); ctx.lineTo(15, 0); ctx.lineTo(7, 5); ctx.closePath(); ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = s.col;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill();
+                }
             }
             for (const a of arcs) {
                 ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
@@ -3298,31 +3346,31 @@
                 ctx.restore();
             }
 
-            // Bottom Tower Shop Bar + Shovel Button (y = 412..460)
+            // Bottom Tower Shop Bar (5 Towers incl. $200 🚀 Bazooka + 🪓 Shovel, y = 412..460)
             ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
             ctx.fillRect(0, 412, W, 48);
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(0, 412); ctx.lineTo(W, 412); ctx.stroke();
             for (let i = 0; i < TOWERS.length; i++) {
                 const t = TOWERS[i];
-                const bx = 12 + i * 144;
+                const bx = 8 + i * 118;
                 const sel = !shovelMode && selectedType === i;
-                ctx.fillStyle = sel ? 'rgba(56, 189, 248, 0.28)' : 'rgba(30, 41, 59, 0.9)';
+                ctx.fillStyle = sel ? (t.isRocket ? 'rgba(239, 68, 68, 0.35)' : 'rgba(56, 189, 248, 0.28)') : (t.isRocket && gold >= t.cost ? 'rgba(127, 29, 29, 0.55)' : 'rgba(30, 41, 59, 0.9)');
                 ctx.strokeStyle = sel ? '#fde047' : (gold >= t.cost ? t.col : '#475569');
-                ctx.lineWidth = sel ? 3 : 1.5;
-                ctx.beginPath(); ctx.roundRect(bx, 418, 136, 36, 10); ctx.fill(); ctx.stroke();
+                ctx.lineWidth = sel ? 3 : (t.isRocket && gold >= t.cost ? 2.2 : 1.5);
+                ctx.beginPath(); ctx.roundRect(bx, 418, 112, 36, 9); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = gold >= t.cost ? '#ffffff' : '#64748b';
-                ctx.font = '800 12px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`${t.icon} ${t.name} $${t.cost}`, bx + 68, 441);
+                ctx.font = '800 10.5px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`${t.icon} ${t.name} $${t.cost}`, bx + 56, 440);
             }
-            // 5th Slot: 🪓 Shovel Button (dig up a tower to swap it for a better one!)
+            // 6th Slot: 🪓 Shovel Button (dig up a tower to swap it for a better one!)
             ctx.fillStyle = shovelMode ? 'rgba(220, 38, 38, 0.85)' : 'rgba(51, 65, 85, 0.92)';
             ctx.strokeStyle = shovelMode ? '#fde047' : '#ef4444';
             ctx.lineWidth = shovelMode ? 3 : 2;
-            ctx.beginPath(); ctx.roundRect(588, 418, 120, 36, 10); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(598, 418, 114, 36, 9); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 12px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(shovelMode ? '🪓 SHOVEL ON' : '🪓 Shovel', 648, 441);
+            ctx.font = '900 11px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(shovelMode ? '🪓 SHOVEL ON' : '🪓 Shovel', 655, 440);
 
             ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
@@ -3360,11 +3408,11 @@
             if (paused) { togglePauseTd(); return; }
             const pt = getCanvasPoint(canvas, e);
             if (pt.y >= 412) {
-                if (pt.x >= 584) {
+                if (pt.x >= 594) {
                     toggleTdShovel();
                     return;
                 }
-                const idx = Math.floor((pt.x - 12) / 144);
+                const idx = Math.floor((pt.x - 8) / 118);
                 if (idx >= 0 && idx < TOWERS.length) {
                     selectedType = idx;
                     shovelMode = false;
