@@ -29,7 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="gangnam-music.js"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=presence3"></script>
+    <script src="arcade-accounts.js?v=sync4"></script>
     <style>
         :root {
             --neon-cyan: #00f0ff;
@@ -10706,9 +10706,8 @@
             return Number.isFinite(parsed) ? Math.max(0, parsed) : 100;
         }
 
-        function setArcadeCoins(val) {
-            const coins = Math.max(0, Math.floor(Number.isFinite(val) ? val : 0));
-            localStorage.setItem('cube_arcade_coins', coins);
+        function renderArcadeCoinDisplays(val) {
+            const coins = Math.max(0, Math.floor(Number.isFinite(val) ? val : getArcadeCoins()));
             const g = document.getElementById('global-coin-count');
             if (g) g.textContent = coins;
             const s = document.getElementById('shop-coin-balance');
@@ -10722,7 +10721,15 @@
             const w = document.getElementById('wallet-dialog-total');
             if (w) w.textContent = coins;
             if (typeof runnerCoins !== 'undefined') runnerCoins = coins;
-            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+            const dlg = document.getElementById('coin-wallet-dialog');
+            if (dlg && dlg.open) renderCoinWalletDialog();
+        }
+
+        function setArcadeCoins(val, saveOpts) {
+            const coins = Math.max(0, Math.floor(Number.isFinite(val) ? val : 0));
+            localStorage.setItem('cube_arcade_coins', coins);
+            renderArcadeCoinDisplays(coins);
+            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress(saveOpts);
         }
 
         function renderCoinWalletDialog() {
@@ -10756,6 +10763,12 @@
                 if (!dlg.open) dlg.showModal();
             } else {
                 dlg.setAttribute('open', '');
+            }
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
+                CubeAccounts.syncActiveNow().then(() => {
+                    renderArcadeCoinDisplays(getArcadeCoins());
+                    if (dlg.open) renderCoinWalletDialog();
+                }).catch(() => {});
             }
         }
 
@@ -10797,7 +10810,7 @@
         function spendArcadeCoins(amount) {
             const current = getArcadeCoins();
             if (current < amount) return false;
-            setArcadeCoins(current - amount);
+            setArcadeCoins(current - amount, { immediate: true });
             return true;
         }
 
@@ -10996,6 +11009,12 @@
             const modal = document.getElementById('upgrade-shop-modal');
             if (modal) modal.classList.add('open');
             renderUpgradeShop();
+            if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
+                CubeAccounts.syncActiveNow().then(() => {
+                    renderArcadeCoinDisplays(getArcadeCoins());
+                    renderUpgradeShop();
+                }).catch(() => {});
+            }
         }
 
         function closeUpgradeShop() {
@@ -11657,7 +11676,6 @@
         function openAccountModal(defaultTab) {
             getAudioContext();
             if (typeof pauseAllActiveGames === 'function') pauseAllActiveGames(null);
-            if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress({ immediate: true });
             playSfx('pause');
             const shopModal = document.getElementById('upgrade-shop-modal');
             if (shopModal) shopModal.classList.remove('open');
@@ -11843,9 +11861,9 @@
             }
             if (typeof loadCinemaFunProgress === 'function') loadCinemaFunProgress();
 
-            // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen
+            // Refresh Coins, XP, Skins, Switch Themes, Shop, and Idle screen (pure UI update, no dirty save!)
             invalidateArcadeUpgradesCache();
-            setArcadeCoins(getArcadeCoins());
+            renderArcadeCoinDisplays(getArcadeCoins());
             updateXPDisplays(getArcadeXP());
             applyActiveCustomizations();
             renderUpgradeShop();
@@ -13828,15 +13846,15 @@
             playSfx('jump');
         }
 
-        // Initialize active customizations and balances immediately
+        // Initialize active customizations and balances immediately (pure UI render — never dirty localStorage before cloud pull!)
         window.addEventListener('DOMContentLoaded', () => {
-            setArcadeCoins(getArcadeCoins());
-            addArcadeXP(0);
+            renderArcadeCoinDisplays(getArcadeCoins());
+            updateXPDisplays(getArcadeXP());
             applyActiveCustomizations();
         });
         setTimeout(() => {
-            setArcadeCoins(getArcadeCoins());
-            addArcadeXP(0);
+            renderArcadeCoinDisplays(getArcadeCoins());
+            updateXPDisplays(getArcadeXP());
             applyActiveCustomizations();
         }, 100);
 
@@ -25049,7 +25067,7 @@
 
         // 22 Distinct PvZ Plants — Start with ONLY Sunflower & Peashooter, unlock 2 NEW plants EVERY level!
         const PVZ_PLANTS = {
-            sunflower:     { id: 'sunflower',     name: 'Sunflower',   cost: 50,  cd: 3.5,  hp: 110,  icon: '🌻', unlockLevel: 1,  desc: 'Makes +25 Sun!' },
+            sunflower:     { id: 'sunflower',     name: 'Sunflower',   cost: 50,  cd: 3.5,  hp: 110,  icon: '🌻', unlockLevel: 1,  desc: 'Makes +50 Sun (PvZ 2)!' },
             peashooter:    { id: 'peashooter',    name: 'Peashooter',  cost: 100, cd: 3.2,  hp: 125,  icon: '🟢', unlockLevel: 1,  desc: 'Fires green peas' },
             wallnut:       { id: 'wallnut',       name: 'Wall-Nut',    cost: 50,  cd: 7.5,  hp: 580,  icon: '🥜', unlockLevel: 2,  desc: 'Tough shield wall' },
             cherry:        { id: 'cherry',        name: 'Cherry Bomb', cost: 150, cd: 12.5, hp: 999,  icon: '🍒', unlockLevel: 2,  desc: '3×3 KABOOM blast!', instant: true },
@@ -25066,7 +25084,7 @@
             squash:        { id: 'squash',        name: 'Squash',      cost: 50,  cd: 11.0, hp: 220,  icon: '🎃', unlockLevel: 8,  desc: 'Leaps & crushes!' },
             starfruit:     { id: 'starfruit',     name: 'Starfruit',   cost: 150, cd: 5.2,  hp: 130,  icon: '🌟', unlockLevel: 8,  desc: 'Shoots 5-way stars!' },
             threepeater:   { id: 'threepeater',   name: 'Tri-Pea',     cost: 300, cd: 6.5,  hp: 130,  icon: '🌵', unlockLevel: 9,  desc: 'Shoots 3 lanes!' },
-            twinsunflower: { id: 'twinsunflower', name: 'Twin Sun',    cost: 150, cd: 6.5,  hp: 125,  icon: '✨', unlockLevel: 9,  desc: 'Makes DOUBLE +50 Sun!' },
+            twinsunflower: { id: 'twinsunflower', name: 'Twin Sun',    cost: 125, cd: 6.5,  hp: 125,  icon: '✨', unlockLevel: 9,  desc: 'Makes DOUBLE +100 Sun!' },
             melonpult:     { id: 'melonpult',     name: 'Melon-Pult',  cost: 325, cd: 7.5,  hp: 140,  icon: '🍉', unlockLevel: 10, desc: 'Heavy lobbed splash' },
             wintermelon:   { id: 'wintermelon',   name: 'Winter Melon',cost: 425, cd: 8.5,  hp: 155,  icon: '🧊', unlockLevel: 10, desc: 'Chilling splash lob!' },
             gatling:       { id: 'gatling',       name: 'Gatling Pea', cost: 350, cd: 7.5,  hp: 155,  icon: '⭐', unlockLevel: 11, desc: '4-pea mega burst!' },
@@ -25076,7 +25094,7 @@
 
         const PVZ_STAGES = {
             day:     { id: 'day',     label: '☀️ Day Lawn',       pillCls: '',              tip: 'Normal sunny lawn — steady sky Suns fall across all 5 grass lanes.' },
-            night:   { id: 'night',   label: '🌙 Night Lawn',     pillCls: 'stage-night',   tip: 'Midnight lawn! Rare Moon Suns — bring 🌻 Sunflowers & FREE 0-Sun 🍄 Puff-Shrooms!' },
+            night:   { id: 'night',   label: '🌙 Night Lawn',     pillCls: 'stage-night',   tip: 'Midnight lawn! No sky Sun (PvZ 2 Dark Ages) — bring 🌻 Sunflowers & FREE 0-Sun 🍄 Puff-Shrooms!' },
             water:   { id: 'water',   label: '🌊 Water Pool',     pillCls: 'stage-water',   tip: 'Middle lanes 3 & 4 are POOL WATER! Bring 🪷 Lily Pad or 🐱 Cattail to defend the water!' },
             fog:     { id: 'fog',     label: '🌫️ Foggy Twilight', pillCls: 'stage-fog',     tip: 'Misty fog hides far-right zombies — 🔥 Fire Pea & 🌶️ Jalapeño clear the mist!' },
             roof:    { id: 'roof',    label: '🧱 Sunset Roof',    pillCls: 'stage-roof',    tip: 'Rooftop battle! Lobbed & blast plants (🍉 Melon, 🍒 Cherry, 🌶️ Jalapeño, 🎃 Squash) deal +20% DMG!' },
@@ -25122,12 +25140,20 @@
         const PVZ_CHERRY_DMG = 1400;
         const PVZ_GARG_SMASH_TIME = 1.15;
         const PVZ_MECHA_SMASH_TIME = 1.05;
-        const PVZ_START_SUN = 250;
-        const PVZ_ZOMBOSS_START_SUN = 750;
-        const PVZ_SKY_SUN_EVERY = 4.6;
-        const PVZ_SUNFLOWER_EVERY = 4.8;
-        const PVZ_SUN_LIFE = 15.0;
-        const PVZ_WAVE_CLEAR_SUN = 100;
+        // Exact Plants vs. Zombies 2 (PvZ 2) Sun Economy:
+        // 50 start sun, +50 per sun orb, Sunflower first sun ~5.5s then every 24s,
+        // Sky sun starts at 6s and slows +0.5s per drop up to 12s (0 sky suns on Night).
+        const PVZ_SUN_VALUE = 50;
+        const PVZ_MAX_SUN = 9900;
+        const PVZ_START_SUN = 50;
+        const PVZ_ZOMBOSS_START_SUN = 150;
+        const PVZ_SKY_SUN_BASE = 6.0;
+        const PVZ_SKY_SUN_STEP = 0.5;
+        const PVZ_SKY_SUN_MAX = 12.0;
+        const PVZ_SUNFLOWER_FIRST = 5.5;
+        const PVZ_SUNFLOWER_EVERY = 24.0;
+        const PVZ_SUN_LIFE = 8.0;
+        const PVZ_WAVE_CLEAR_SUN = 0;
 
         let pvzActive = false;
         let pvzPaused = false;
@@ -25164,7 +25190,8 @@
         let pvzParticles = [];
         let pvzPopups = [];
         let pvzCooldowns = {};
-        let pvzSkySunTimer = 5.0;
+        let pvzSkySunTimer = PVZ_SKY_SUN_BASE;
+        let pvzSkySunCount = 0;
         let pvzWaveQueue = [];
         let pvzWaveTotal = 10;
         let pvzWaveSpawned = 0;
@@ -25918,7 +25945,7 @@
                 pvzWaveQueue = q;
                 pvzWaveTotal = q.length;
                 pvzWaveSpawned = 0;
-                pvzSpawnTimer = 11.0;
+                pvzSpawnTimer = 14.0;
                 return;
             }
             const regularCount = (pvzMode === 'zombotany1' || pvzMode === 'zombotany2')
@@ -25959,15 +25986,16 @@
             pvzWaveQueue = q;
             pvzWaveTotal = q.length;
             pvzWaveSpawned = 0;
-            pvzSpawnTimer = waveNum === 1 ? 7.4 : 4.5;
+            pvzSpawnTimer = waveNum === 1 ? 12.5 : 5.0;
         }
 
-        function spawnPvzSun(x, y, targetY, fromSky) {
+        function spawnPvzSun(x, y, targetY, fromSky, value = PVZ_SUN_VALUE) {
             pvzSuns.push({
                 x, y, targetY,
                 vx: fromSky ? (Math.random() - 0.5) * 14 : (Math.random() - 0.5) * 44,
                 vy: fromSky ? 42 : -95,
                 life: PVZ_SUN_LIFE,
+                value,
                 collecting: false,
                 fromSky
             });
@@ -26025,6 +26053,11 @@
             const prevStage = pvzStage;
             pvzStage = newStage;
             if (prevStage === newStage) return;
+            if (newStage === 'night') {
+                pvzSkySunTimer = Infinity;
+            } else if (prevStage === 'night') {
+                pvzSkySunTimer = Math.min(PVZ_SKY_SUN_MAX, PVZ_SKY_SUN_BASE + pvzSkySunCount * PVZ_SKY_SUN_STEP);
+            }
             if (newStage === 'water') {
                 // Protect existing plants on rows 2 & 3 with free Lily Pads when transitioning into a Water wave!
                 for (const r of [2, 3]) {
@@ -26198,7 +26231,7 @@
             if (pvzLoadout.length === 0) pvzLoadout = pvzDefaultLoadoutForStage(pvzStage, pvzMode);
             renderPvzSeedSlots();
             const isZombossStart = pvzIsZombossWave();
-            pvzSun = isZombossStart ? PVZ_ZOMBOSS_START_SUN : ((pvzStage === 'night' || pvzStage === 'water') ? PVZ_START_SUN + 25 : PVZ_START_SUN);
+            pvzSun = isZombossStart ? PVZ_ZOMBOSS_START_SUN : PVZ_START_SUN;
             pvzDefeated = 0;
             pvzShovelMode = false;
             pvzSelectedPlant = pvzLoadout.includes('sunflower') ? 'sunflower' : (pvzLoadout[0] || 'peashooter');
@@ -26214,7 +26247,8 @@
             pvzPopups = [];
             pvzMowers = Array.from({ length: PVZ_ROWS }, (_, r) => ({ row: r, x: 58, state: 'ready' }));
             pvzResetCooldowns();
-            pvzSkySunTimer = isZombossStart ? 3.5 : (pvzStage === 'night' ? 14.0 : 4.8);
+            pvzSkySunCount = 0;
+            pvzSkySunTimer = pvzStage === 'night' ? Infinity : PVZ_SKY_SUN_BASE;
             pvzLightningFlash = isZombossStart ? 0.85 : 0;
 
             const stInfo = PVZ_STAGES[pvzStage] || PVZ_STAGES.day;
@@ -26225,8 +26259,6 @@
             pvzBannerTimer = isZombossStart ? 3.4 : 2.6;
             pvzNextWaveDelay = 0;
             buildPvzWaveQueue(1);
-            spawnPvzSun(PVZ_LAWN_X + 260, 18, PVZ_LAWN_Y + 150, true);
-            if (isZombossStart || pvzStage === 'night') spawnPvzSun(PVZ_LAWN_X + 460, 18, PVZ_LAWN_Y + 260, true);
 
             const st = document.getElementById('pvz-status');
             if (st) {
@@ -26259,10 +26291,11 @@
                 if (s.collecting) continue;
                 const d = Math.hypot(px - s.x, py - s.y);
                 if (d <= 48) {
+                    const val = s.value || PVZ_SUN_VALUE;
                     s.collecting = true;
-                    pvzSun += 25;
+                    pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + val);
                     collectedAny = true;
-                    pvzPopups.push({ x: s.x, y: s.y - 12, text: '+25 ☀️', color: '#fde047', life: 0.9 });
+                    pvzPopups.push({ x: s.x, y: s.y - 12, text: `+${val} ☀️`, color: '#fde047', life: 0.9 });
                     spawnPvzBurst(s.x, s.y, '#fde047', 10, 95);
                     playSfx('coin');
                 }
@@ -26358,7 +26391,7 @@
                 return;
             }
             let initTimer = 0.35;
-            if (cfg.id === 'sunflower' || cfg.id === 'twinsunflower') initTimer = 3.2;
+            if (cfg.id === 'sunflower' || cfg.id === 'twinsunflower') initTimer = PVZ_SUNFLOWER_FIRST;
             else if (cfg.id === 'cherry') initTimer = 0.62;
             else if (cfg.id === 'jalapeno') initTimer = 0.52;
             else if (cfg.id === 'iceshroom') initTimer = 0.45;
@@ -26611,13 +26644,16 @@
                 }
             }
 
-            // 2. Falling Sky Suns (Rare Moon Suns on Night stages; steady on Day/Water/Fog/Roof!)
-            pvzSkySunTimer -= step;
-            if (pvzSkySunTimer <= 0) {
-                pvzSkySunTimer = pvzIsZombossWave() ? 3.8 : (pvzStage === 'night' ? 9.0 : PVZ_SKY_SUN_EVERY);
-                const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 110);
-                const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
-                spawnPvzSun(sx, 14, ty, true);
+            // 2. Falling Sky Suns (Exact PvZ 2: +50 sun every 6s slowing to 12s; NO sky sun on Night/Dark Ages)
+            if (pvzStage !== 'night') {
+                pvzSkySunTimer -= step;
+                if (pvzSkySunTimer <= 0) {
+                    pvzSkySunCount++;
+                    pvzSkySunTimer = Math.min(PVZ_SKY_SUN_MAX, PVZ_SKY_SUN_BASE + pvzSkySunCount * PVZ_SKY_SUN_STEP);
+                    const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 110);
+                    const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
+                    spawnPvzSun(sx, 14, ty, true, PVZ_SUN_VALUE);
+                }
             }
 
             // 3. Wave Spawner
@@ -26698,9 +26734,9 @@
                 const prevRank = pvzUnlockRank();
                 if (pvzMode === 'levels') {
                     if (pvzWave < pvzLevelWaves) {
-                        pvzSun += PVZ_WAVE_CLEAR_SUN;
+                        if (PVZ_WAVE_CLEAR_SUN > 0) pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + PVZ_WAVE_CLEAR_SUN);
                         const wCoins = addArcadeCoins(25, `PvZ Lv${pvzLevel} Wave ${pvzWave} Cleared!`, { source: 'pvz' });
-                        pvzBannerText = `✅ WAVE ${pvzWave}/${pvzLevelWaves} CLEARED! +${PVZ_WAVE_CLEAR_SUN} ☀️ & +${wCoins} 💰!`;
+                        pvzBannerText = `✅ WAVE ${pvzWave}/${pvzLevelWaves} CLEARED! +${wCoins} 💰!`;
                         pvzBannerTimer = 2.6;
                         pvzNextWaveDelay = 3.6;
                         playSfx('fanfare');
@@ -26760,9 +26796,9 @@
                     }
                 } else if (pvzMode === 'zombotany1' || pvzMode === 'zombotany2') {
                     if (pvzWave < pvzLevelWaves) {
-                        pvzSun += PVZ_WAVE_CLEAR_SUN;
+                        if (PVZ_WAVE_CLEAR_SUN > 0) pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + PVZ_WAVE_CLEAR_SUN);
                         const wCoins = addArcadeCoins(35, `${PVZ_MODES[pvzMode].shortLabel} Wave ${pvzWave} Cleared!`, { source: 'pvz' });
-                        pvzBannerText = `✅ WAVE ${pvzWave}/${pvzLevelWaves} CLEARED! +${PVZ_WAVE_CLEAR_SUN} ☀️ & +${wCoins} 💰!`;
+                        pvzBannerText = `✅ WAVE ${pvzWave}/${pvzLevelWaves} CLEARED! +${wCoins} 💰!`;
                         pvzBannerTimer = 2.6;
                         pvzNextWaveDelay = 3.6;
                         playSfx('fanfare');
@@ -26805,11 +26841,11 @@
                     }
                     const unlockedNow = pvzNewlyUnlockedPlants(prevRank, pvzUnlockRank());
                     if (unlockedNow.length) pvzNewlyUnlockedIds = unlockedNow.map(p => p.id);
-                    pvzSun += PVZ_WAVE_CLEAR_SUN;
+                    if (PVZ_WAVE_CLEAR_SUN > 0) pvzSun = Math.min(PVZ_MAX_SUN, pvzSun + PVZ_WAVE_CLEAR_SUN);
                     const waveCoins = addArcadeCoins(pvzIsZombossWave() ? 150 : 35, `PvZ Infinite Wave ${pvzWave} Cleared! 🌻`, { source: 'pvz' });
                     pvzBannerText = unlockedNow.length
                         ? `🎉 WAVE ${pvzWave} CLEARED! UNLOCKED ${unlockedNow.map(p => `${p.icon} ${p.name}`).join(', ')}!`
-                        : `🏆 WAVE ${pvzWave} CLEARED! +${PVZ_WAVE_CLEAR_SUN} ☀️ & +${waveCoins} 💰!`;
+                        : `🏆 WAVE ${pvzWave} CLEARED! +${waveCoins} 💰!`;
                     pvzBannerTimer = 3.0;
                     pvzNextWaveDelay = 3.8;
                     playSfx('fanfare');
@@ -27288,8 +27324,6 @@
                         pvzLightningFlash = Math.max(pvzLightningFlash, 0.45);
                         spawnPvzBurst(cx, cy, '#94a3b8', 28, 220);
                         spawnPvzBurst(cx, cy, '#ef4444', 18, 180);
-                        spawnPvzSun(cx - 18, cy - 12, cy + 16, false);
-                        spawnPvzSun(cx + 18, cy - 12, cy + 16, false);
                         pvzPopups.push({ x: cx, y: cy - 30, text: crushed > 0 ? `🚐 5×5 MEGA-CRUSH! (${crushed})` : '🚐 5×5 MEGA-SLAM!', color: '#f87171', life: 1.1 });
                         playSfx('explosion');
                         pvzBossHazards.splice(i, 1);
@@ -27385,7 +27419,6 @@
                         spawnPvzBurst(z.x, z.y, '#f97316', 36, 230);
                         spawnPvzZombie('boss_warlord', Math.floor(Math.random() * PVZ_ROWS), 860);
                         spawnPvzZombie('cone', 0, 880);
-                        spawnPvzSun(PVZ_LAWN_X + 220, 18, PVZ_LAWN_Y + 180, true);
                     } else if (z.zbPhase === 2 && hpFrac <= 0.33) {
                         z.zbPhase = 3;
                         pvzBannerText = '☠️ CUBE ZOMBOSS PHASE 3: ULTRA APOCALYPSE!!';
@@ -27397,7 +27430,6 @@
                         spawnPvzZombie('boss_mecha', 1, 860);
                         pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'fire', row: 1, timer: 2.3, maxTimer: 2.3 });
                         pvzBossHazards.push({ type: 'telegraph_boulder', sub: 'ice', row: 3, timer: 2.3, maxTimer: 2.3 });
-                        spawnPvzSun(PVZ_LAWN_X + 260, 18, PVZ_LAWN_Y + 240, true);
                     }
                     if (z.zbPhase >= 3) {
                         const regenRate = z.chillTimer > 0 ? 5 : 15;
@@ -28835,10 +28867,13 @@
                 }
             }
 
-            // 7. Glowing Golden Suns
+            // 7. Glowing Golden Suns (PvZ 2: +50 Sun, blinks in final 2.2s before vanishing)
             for (const s of pvzSuns) {
                 const pulse = 1 + Math.sin(pvzClock * 7 + s.x) * 0.08;
                 ctx.save(); ctx.translate(s.x, s.y); ctx.scale(pulse, pulse);
+                if (!s.collecting && typeof s.life === 'number' && s.life < 2.2) {
+                    ctx.globalAlpha = 0.32 + 0.68 * (Math.sin(pvzClock * 18) * 0.5 + 0.5);
+                }
                 ctx.fillStyle = 'rgba(253, 224, 71, 0.35)';
                 ctx.beginPath(); ctx.arc(0, 0, 28, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#facc15';
@@ -28848,6 +28883,9 @@
                 }
                 ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#92400e'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(String(s.value || PVZ_SUN_VALUE), 0, 0.5);
+                ctx.textBaseline = 'alphabetic';
                 ctx.restore();
             }
 

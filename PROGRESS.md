@@ -1,39 +1,50 @@
 # Summary
 - What changed:
-  - Added Wall-Nut and Tall-Nut First Aid healing in Plants vs. Cubes ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Placing a `Wall-Nut` on a damaged `Wall-Nut` restores it to full HP (`580/580`), clears chill, spends `50` Sun, and starts recharge cooldown (`5.63s`).
-    - Placing a `Tall-Nut` on a damaged `Tall-Nut` restores it to full HP (`1250/1250`), clears chill, spends `125` Sun, and starts recharge cooldown.
-    - Healing keeps any `Lily Pad` underneath on water rows and shows green and gold sparkles, a `💚 Wall-Nut HEALED!` / `💚 Tall-Nut HEALED!` popup, an upgrade sound, and a green `💚 HEAL` hover box.
-    - Clicking a full-HP `Wall-Nut` or `Tall-Nut` shows `Full HP!` and does not spend Sun.
-  - Bumped the service worker cache in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) from `cube4fun-app-v21` to `cube4fun-app-v22`.
+  - **Exact PvZ 2 Sun Economy** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Set starting Sun to `50` (`150` on Level 10 Zomboss) with no instant `t=0` sky sun and no wave-clear free sun dumps (`PVZ_WAVE_CLEAR_SUN = 0`, `PVZ_MAX_SUN = 9900`).
+    - Set every sun orb value to `+50` (`PVZ_SUN_VALUE = 50`) with an `8.0s` ground lifetime and a final `2.2s` blink warning.
+    - Set `Sunflower` first production to `5.5s` then every `24.0s` (`+50` Sun), and `Twin Sunflower` cost to `125` producing `2 × 50` (`+100` Sun) every `24.0s`.
+    - Set falling sky sun interval to start at `6.0s` and lengthen by `+0.5s` per drop up to `12.0s`; disabled sky sun on `Night` stages (PvZ 2 Dark Ages style).
+    - Adjusted wave-1 prep timer to `12.5s` (`14.0s` on Zomboss) so `50`-sun starts play smoothly.
+  - **Bulletproof Cross-Device Account Money Sync** ([arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [rocket-vault.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/rocket-vault.html)):
+    - Added monotonic revision + dirty tracking (`_syncMeta` inside `dataJson`, `localDirty`, `syncedCloudRev`, `syncedBaseCoins`) so clean devices always adopt Cloud coins regardless of device clock skew, and concurrent edits delta-merge (`cloudCoins + (localCoins - syncedBaseCoins)`).
+    - Enforced boot-sync safety: an existing cloud account never writes to Firestore until it reconciles with Cloud at least once since page boot.
+    - Made heartbeat (`10s`), `window.focus`, `online`, Coin Wallet, Upgrade Shop, and Account Modal pull live Cloud coins and refresh HUD displays without interrupting gameplay.
+    - Cut cloud push debounce from `1400ms` to `400ms` (with immediate flush on shop spends & Vault bounties), switched progress writes to lightweight ~2.6 KB `updateMask` `PATCH`es (omitting large `avatarPhoto` payloads), added a `fetchLater()` unload backup (with `AbortController` cleanup and polyfill), removed `beforeunload` for bfcache safety, and eliminated fake boot-time coin/XP writes in `games.html` via `renderArcadeCoinDisplays()`.
+  - Bumped cache version to `arcade-accounts.js?v=sync4` and `sw.js` `cube4fun-app-v23` ([sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)).
 - Verified (and how):
-  - Passed JavaScript syntax checks on the inline script in `games.html` (`1,156,698` bytes) and `node --check sw.js` (`0` errors).
-  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8094/games.html`, `0` console errors): planted `Wall-Nut` (`pvzSun: 500 -> 450`), confirmed full-HP click kept `pvzSun: 450`, damaged `Wall-Nut` to `45/580` HP and healed it back to `580/580` (`pvzSun: 400`, `cdAfterHeal: 5.63`), and damaged `Tall-Nut` to `120/1250` HP and healed it back to `1250/1250`.
-  - Checked Cole Hua BC rankings earlier today (`0` changes; `bc-rankings.html` untouched).
+  - Passed JS syntax checks on `games.html` (`1,158,931` bytes), `rocket-vault.html` (`96,760` bytes), `arcade-accounts.js` (`133,938` bytes), and `sw.js` (`5,107` bytes).
+  - Passed `6/6` automated multi-device virtual Firestore tests (`verify_sync_and_syntax.mjs`): fresh sign-in with `+10h` clock skew, live heartbeat `+250` earn & `-500` spend pulls, stale-device boot-race delta merge (`+5h` skew), concurrent `+200` / `-100` delta merge, lightweight `2,627`-byte `PATCH` omitting `50 KB` `avatarPhoto`, and `fetchLater()` arm + abort verification.
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8095/games.html` & `rocket-vault.html`, `0` console errors/warnings): `23/23` PvZ 2 sun assertions passed, `5/5` autonomous bot wins (`lv1_day`, `night_stage` with `0` sky suns, `water_stage`, `lv10_zomboss`, `plant_zombie_1`, `1–4` max suns on screen), and live read-only Firestore directory fetch (`cloudOk: true`, `6` accounts).
+  - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Healing a `Wall-Nut` / `Tall-Nut` standing on a `Lily Pad` in a live water row was checked by code path inspection (`!canHealNut` in the water check and in-place HP restore), not run in a separate water-row browser test.
+  - Signing into a live production account on two physical devices simultaneously (simulated with isolated virtual devices + mock Firestore, plus read-only check against live Firestore).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Allow placing a new `Wall-Nut` (or `Tall-Nut`) on top of an existing damaged one in Plants vs. Cubes to heal it back to full HP, verify live, and push to `origin/main`.
+1. Match Plants vs. Cubes sun production exactly to Plants vs. Zombies 2 so suns never flood the lawn.
+2. Guarantee signing into or opening an account on a different device shows the exact same amount of money, verify live, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Add `Wall-Nut` and `Tall-Nut` First Aid healing and green `💚 HEAL` hover preview in `games.html`
-- [x] Protect full-HP nuts so clicking them never wastes Sun
-- [x] Bump `sw.js` cache to `cube4fun-app-v22`
-- [x] Verify syntax and live Chrome gameplay (`0` errors)
+- [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
+- [x] Implement exact PvZ 2 sun economy in `games.html` (`50` start, `+50` orb, `6s -> 12s` sky, `5.5s` then `24s` Sunflower / `125`-cost Twin Sun, `0` sky sun on Night, `8s` life, `0` wave dump)
+- [x] Upgrade cross-device account money sync in `arcade-accounts.js`, `games.html`, and `rocket-vault.html` (revision/dirty reconciliation, delta merge, live heartbeat/focus/wallet/shop pulls, lightweight `updateMask` `PATCH`, `fetchLater()` backup, zero boot-time fake saves)
+- [x] Bump `arcade-accounts.js?v=sync4` and `sw.js` `cube4fun-app-v23`
+- [x] Verify syntax, `6/6` multi-device sync tests, and live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` console errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Included `Tall-Nut` alongside `Wall-Nut` so both defensive nut plants support First Aid healing, matching classic PvZ behavior.
+- Kept Level 10 Zomboss starting sun at `150` (with `50` on all standard/Night/Water/Fog/Roof/Plant-Zombie levels) so the final boss stays beatable with zero artificial sun rain.
+- Stored `_syncMeta` inside the existing `dataJson` string field rather than adding new top-level Firestore fields so existing Firestore Security Rules stay 100% compatible.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-05: BC rankings checked: no changes; matched Plants vs. Cubes sun economy exactly to PvZ 2 (`games.html`: `50` start sun, `+50` per sun, `6s -> 12s` sky sun, `0` sky sun on Night, `5.5s` initial then `24s` Sunflower & `125`-cost Twin Sun, `8s` sun life with blink, `0` wave sun dump) and fixed cross-device account money sync (`arcade-accounts.js?v=sync4`, `games.html`, `rocket-vault.html`, `sw.js` `cube4fun-app-v23`: revision+dirty reconciliation immune to clock skew, boot-sync guard, delta-safe concurrent merge, live 10s heartbeat/focus/online/wallet/shop cloud pulls, `400ms` lightweight ~2.6KB `updateMask` PATCH + `fetchLater()` unload backup, pure `renderArcadeCoinDisplays()` on boot); verified `6/6` multi-device sync tests + live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added Wall-Nut & Tall-Nut First Aid healing in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v22`): placing a Wall-Nut (or Tall-Nut) on a damaged one heals it to 100% HP (`580/580` or `1250/1250`) with green/gold sparkles, `💚 HEALED!` popup, hover `💚 HEAL` indicator, and full-HP protection so Sun is never wasted; verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; enforced strict Plant/Zombie head guard in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v21`): renamed mode button & picker chips to `🫛 Plant/Zombie` (`Plant/Zombie 1` / `Plant/Zombie 2`), prevented auto-booting into Plant/Zombie mode from `localStorage`, guarded both `spawnPvzZombie()` and `drawPvzZombieSprite()` with `isPvzPlantZombieMode()` so zombie heads are ONLY plants when Plant/Zombie mode is pressed (100% plant heads inside Plant/Zombie 1 & 2, 0% outside), verified live in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; made Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v20`) much easier and more fun (`250` start sun / `750` Zomboss sun, faster `4.6s`/`4.8s` sky & sunflower suns, `0.75×` plant cooldowns, ~30% softer & ~22% slower zombies with `1.8` HP scale cap, `5,800 HP` Zomboss, fewer zombies per wave with `9` max on screen & `7.4s` prep head-start, and ~25–30% stronger plant attacks), verified `5/5` casual bot wins (Lv 1, Lv 5, Lv 6 Water, Lv 10 Zomboss, Plant Zombie 1) live in Chrome (`0` errors), and pushed to `origin/main`.
