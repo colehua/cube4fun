@@ -1900,8 +1900,9 @@
     })();
 
     // =========================================================================
-    // GAME 32: 🚦 RED LIGHT, GREEN LIGHT (ROBLOX SURVIVAL RACE!)
-    // Hold to Sprint on GREEN, FREEZE immediately on RED! Outrun rival Cubies!
+    // GAME 32: 🚦 RED LIGHT, GREEN LIGHT (LONG 100m SQUID ARENA RACE!)
+    // Hold to Sprint on GREEN, FREEZE immediately on RED! Long scrolling track
+    // to reach the Giant Doll — stopped NPCs are NEVER zapped!
     // =========================================================================
     (function initRedlightGame() {
         const canvas = document.getElementById('canvas-redlight');
@@ -1910,14 +1911,18 @@
 
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_redlight_best';
-        const FINISH_X = W - 110;
         const START_X = 64;
+        const COURSE_LEN = 2200; // 4x longer 100m walk to reach the Giant Doll!
+        const FINISH_X = START_X + COURSE_LEN;
+        const DOLL_WORLD_X = FINISH_X + 76;
+        const PLAYER_Y = 256;
 
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), round = 1, lives = 3, timeLeft = 32;
-        let light = 'GREEN', lightTimer = 2.6, zapFlash = 0;
-        let holding = false, playerX = START_X, playerSpeed = 0, graceMove = 0;
-        let rivals = [], coins = [], popups = [];
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, lives = 3, timeLeft = 62;
+        let light = 'GREEN', lightTimer = 2.8, zapFlash = 0, animT = 0;
+        let holding = false, playerX = START_X, playerSpeed = 0, graceMove = 0, camX = 0;
+        let rivals = [], coins = [], popups = [], zapBeams = [];
+        let zappedWhileStoppedCount = 0;
 
         function updateHud() {
             setElText('redlight-score', score);
@@ -1927,17 +1932,39 @@
         }
 
         function setupRound() {
-            playerX = START_X; playerSpeed = 0; holding = false;
-            timeLeft = Math.max(18, 34 - round * 2);
-            light = 'GREEN'; lightTimer = 2.4; zapFlash = 0;
+            playerX = START_X; playerSpeed = 0; holding = false; camX = 0;
+            timeLeft = Math.max(42, 64 - (round - 1) * 4);
+            light = 'GREEN'; lightTimer = 2.7; zapFlash = 0; graceMove = 0;
+            zapBeams = [];
             rivals = [];
-            const lanes = [108, 156, 204, 296, 344, 392];
+            const lanes = [116, 142, 168, 194, 220, 294, 320, 346, 372, 398];
+            const nums = ['067', '218', '199', '001', '101', '240', '388', '120', '222', '333'];
+            const cols = ['#10b981', '#14b8a6', '#22c55e', '#38bdf8', '#facc15', '#f472b6', '#a855f7', '#fb923c', '#34d399', '#60a5fa'];
             for (let i = 0; i < lanes.length; i++) {
-                rivals.push({ x: START_X, y: lanes[i], spd: 72 + Math.random() * 44, alive: true, react: 0.1 + Math.random() * 0.25, col: ['#f472b6', '#38bdf8', '#facc15', '#a855f7', '#fb923c', '#4ade80'][i] });
+                rivals.push({
+                    x: START_X - 8 + (i % 3) * 10,
+                    y: lanes[i],
+                    vx: 0,
+                    maxSpd: 96 + Math.random() * 44,
+                    moving: false,
+                    alive: true,
+                    finished: false,
+                    slipTimer: 0,
+                    wantStopAtYellow: 0.08 + Math.random() * 0.22,
+                    yellowElapsed: 0,
+                    num: nums[i],
+                    col: cols[i],
+                    phase: Math.random() * Math.PI * 2
+                });
             }
             coins = [];
-            for (let i = 0; i < 5; i++) {
-                coins.push({ x: 150 + i * 95, y: 250, got: false });
+            const coinCount = 18;
+            for (let i = 0; i < coinCount; i++) {
+                coins.push({
+                    x: START_X + 130 + i * Math.floor((COURSE_LEN - 200) / coinCount),
+                    y: PLAYER_Y,
+                    got: false
+                });
             }
         }
 
@@ -1947,6 +1974,7 @@
             pauseOthers('redlight');
             active = true; paused = false;
             score = 0; round = 1; lives = 3;
+            zappedWhileStoppedCount = 0;
             popups = [];
             setupRound();
             const pBtn = document.getElementById('btn-redlight-pause');
@@ -1965,7 +1993,7 @@
                 if (raf) cancelAnimationFrame(raf);
                 if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
                 safeSfx('pause');
-                draw('⏸️ PAUSED', 'Press P or Resume to continue the race!');
+                draw('⏸️ PAUSED', 'Press P or Resume to continue the 100m race!');
             } else {
                 if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 safeSfx('resume');
@@ -1986,46 +2014,65 @@
         }
 
         function update(dt) {
+            animT += dt;
             timeLeft -= dt;
             if (zapFlash > 0) zapFlash = Math.max(0, zapFlash - dt);
+            for (let i = zapBeams.length - 1; i >= 0; i--) {
+                zapBeams[i].life -= dt;
+                if (zapBeams[i].life <= 0) zapBeams.splice(i, 1);
+            }
+
             if (timeLeft <= 0) {
-                finishRedlight('Ran out of time before the finish line!');
+                finishRedlight('Ran out of time before reaching the Giant Doll!');
                 return;
             }
 
             lightTimer -= dt;
             if (lightTimer <= 0) {
-                const fast = Math.min(0.65, (round - 1) * 0.08);
+                const fast = Math.min(0.55, (round - 1) * 0.07);
                 if (light === 'GREEN') {
                     light = 'YELLOW';
-                    lightTimer = Math.max(0.32, 0.52 - fast * 0.2);
+                    lightTimer = Math.max(0.46, 0.72 - fast * 0.18);
+                    for (const r of rivals) {
+                        r.yellowElapsed = 0;
+                        r.slipTimer = 0;
+                    }
                     safeSfx('warning');
                 } else if (light === 'YELLOW') {
                     light = 'RED';
-                    lightTimer = Math.max(1.25, 2.3 - fast * 0.4) + Math.random() * 0.9;
-                    graceMove = 0.16;
+                    lightTimer = Math.max(1.4, 2.25 - fast * 0.35) + Math.random() * 0.85;
+                    graceMove = 0.22;
+                    // At most 1 rival occasionally fails to brake in time — fake characters NEVER die easily,
+                    // and a stopped character is NEVER zapped!
+                    const activeRunners = rivals.filter(r => r.alive && !r.finished);
+                    if (activeRunners.length > 2 && Math.random() < Math.min(0.48, 0.24 + (round - 1) * 0.05)) {
+                        const unlucky = activeRunners[Math.floor(Math.random() * activeRunners.length)];
+                        unlucky.slipTimer = 0.42 + Math.random() * 0.22;
+                    }
                     safeSfx('laser');
                 } else {
                     light = 'GREEN';
-                    lightTimer = Math.max(1.1, 2.5 - fast * 0.5) + Math.random() * 1.4;
+                    lightTimer = Math.max(1.55, 2.85 - fast * 0.45) + Math.random() * 1.45;
+                    for (const r of rivals) r.slipTimer = 0;
                     safeSfx('score');
                 }
             }
 
             if (light === 'RED' && graceMove > 0) graceMove = Math.max(0, graceMove - dt);
 
-            // Player sprint
+            // Player sprint across the long 2200px courtyard
             if (holding) {
-                playerSpeed = Math.min(138 + round * 6, playerSpeed + 520 * dt);
+                const topSpd = 152 + Math.min(36, (round - 1) * 7);
+                playerSpeed = Math.min(topSpd, playerSpeed + 620 * dt);
                 playerX += playerSpeed * dt;
                 if (light === 'RED' && graceMove <= 0 && zapFlash <= 0) {
                     lives--;
                     zapFlash = 0.65;
-                    playerX = Math.max(START_X, playerX - 65);
+                    playerX = Math.max(START_X, playerX - 80);
                     playerSpeed = 0;
                     holding = false;
                     safeSfx('explosion');
-                    popups.push({ x: playerX, y: 215, text: '⚡ CAUGHT MOVING! -1 ❤️', color: '#f87171', life: 48 });
+                    popups.push({ x: playerX, y: PLAYER_Y - 34, text: '⚡ CAUGHT MOVING! -1 ❤️', color: '#f87171', life: 50 });
                     updateHud();
                     if (lives <= 0) {
                         finishRedlight('Moved during RED LIGHT!');
@@ -2033,38 +2080,82 @@
                     }
                 }
             } else {
-                playerSpeed = Math.max(0, playerSpeed - 850 * dt);
+                playerSpeed = Math.max(0, playerSpeed - 1200 * dt);
             }
+
+            // Smooth camera follow so player walks far across the arena toward the Giant Doll
+            const targetCam = Math.max(0, Math.min(DOLL_WORLD_X - W + 76, playerX - 185));
+            camX += (targetCam - camX) * Math.min(1, dt * 8.5);
 
             // Collect track coins
             for (const c of coins) {
-                if (!c.got && Math.abs(playerX - c.x) < 22) {
+                if (!c.got && Math.abs(playerX - c.x) < 24) {
                     c.got = true;
-                    score += 20;
-                    const g = safeCoins(2, 'Track Coin!', 'redlight', true);
-                    popups.push({ x: c.x, y: 225, text: `+${g || 2} 💰`, color: '#fde047', life: 34 });
+                    score += 15;
+                    const g = safeCoins(1, 'Track Coin!', 'redlight', true);
+                    popups.push({ x: c.x, y: PLAYER_Y - 26, text: `+${g || 1} 💰`, color: '#fde047', life: 34 });
                 }
             }
 
-            // Update rivals
+            // Update fake NPC runners: realistic braking & NEVER zap stopped NPCs!
             for (const r of rivals) {
-                if (!r.alive || r.x >= FINISH_X) continue;
-                if (light === 'GREEN' || (light === 'YELLOW' && Math.random() < 0.7)) {
-                    r.x += r.spd * dt;
-                } else if (light === 'RED' && Math.random() < 0.004 * round) {
-                    r.alive = false;
-                    popups.push({ x: r.x, y: r.y - 16, text: '⚡ ZAPPED!', color: '#fca5a5', life: 36 });
+                if (!r.alive || r.finished) continue;
+                if (light === 'GREEN') {
+                    r.vx = Math.min(r.maxSpd, r.vx + 420 * dt);
+                    r.x += r.vx * dt;
+                    r.moving = r.vx > 14;
+                } else if (light === 'YELLOW') {
+                    r.yellowElapsed += dt;
+                    if (r.yellowElapsed < r.wantStopAtYellow) {
+                        r.vx = Math.min(r.maxSpd, r.vx + 220 * dt);
+                        r.x += r.vx * dt;
+                    } else {
+                        r.vx = Math.max(0, r.vx - 950 * dt);
+                        r.x += r.vx * dt;
+                    }
+                    r.moving = r.vx > 14;
+                } else {
+                    // RED LIGHT
+                    if (r.slipTimer > 0) {
+                        // Only this rare slipping NPC keeps stumbling forward visibly!
+                        r.slipTimer = Math.max(0, r.slipTimer - dt);
+                        r.vx = Math.max(48, r.maxSpd * 0.65);
+                        r.x += r.vx * dt;
+                        r.moving = true;
+                    } else {
+                        // Normal NPC brakes immediately to a full statue freeze!
+                        r.vx = Math.max(0, r.vx - 1650 * dt);
+                        if (r.vx < 10) r.vx = 0;
+                        r.x += r.vx * dt;
+                        r.moving = r.vx > 14;
+                    }
+
+                    // STRICT RULE: Only zap an NPC if they are ACTUALLY MOVING after grace period!
+                    if (graceMove <= 0 && r.moving && r.vx > 18) {
+                        if (!r.moving || r.vx <= 18) zappedWhileStoppedCount++;
+                        r.alive = false;
+                        r.vx = 0;
+                        r.moving = false;
+                        zapBeams.push({ tx: r.x, ty: r.y, life: 0.45 });
+                        popups.push({ x: r.x, y: r.y - 18, text: `⚡ #${r.num} MOVED!`, color: '#fca5a5', life: 42 });
+                    }
+                }
+                if (r.x >= FINISH_X) {
+                    r.x = FINISH_X + 12;
+                    r.vx = 0;
+                    r.moving = false;
+                    r.finished = true;
                 }
             }
 
-            // Crossed Finish Line!
+            // Crossed Finish Line & Reached the Giant Doll!
             if (playerX >= FINISH_X) {
-                const timeBonus = Math.floor(timeLeft * 5);
-                score += 120 + timeBonus;
-                const g = safeCoins(10, `Red Light Round ${round} Clear!`, 'redlight', false);
+                const timeBonus = Math.floor(timeLeft * 6);
+                score += 180 + timeBonus;
+                const g = safeCoins(14, `Red Light 100m Round ${round} Clear!`, 'redlight', false);
                 safeSfx('fanfare');
-                safeConfetti(22);
-                popups.push({ x: FINISH_X - 40, y: 210, text: `🏆 ROUND ${round} CLEAR! +${g || 10}💰`, color: '#4ade80', life: 60 });
+                safeConfetti(26);
+                popups.push({ x: FINISH_X - 40, y: PLAYER_Y - 40, text: `🏆 ROUND ${round} CLEAR! +${g || 14}💰`, color: '#4ade80', life: 64 });
                 round++;
                 setupRound();
             }
@@ -2077,85 +2168,203 @@
             updateHud();
         }
 
+        function drawDoll(cx, cy, size, isRed, isYellow) {
+            // Iconic Squid Game Giant Doll Cube Watcher ("the dude")
+            ctx.save();
+            // Doll dress / torso
+            ctx.fillStyle = '#f97316';
+            ctx.strokeStyle = '#7c2d12';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(cx - size * 0.42, cy + size * 0.16, size * 0.84, size * 0.56, 8);
+            ctx.fill(); ctx.stroke();
+            // Yellow collar shirt
+            ctx.fillStyle = '#facc15';
+            ctx.fillRect(cx - size * 0.34, cy + size * 0.14, size * 0.68, size * 0.18);
+            // Head (turns away on GREEN, turns sideways on YELLOW, stares with RED laser eyes on RED!)
+            drawMiniCubie(ctx, cx, cy - size * 0.14, size * 0.76, {
+                body: isRed ? '#7f1d1d' : (isYellow ? '#78350f' : '#1e293b'),
+                stickers: isRed ? ['#ef4444', '#fca5a5', '#ef4444', '#fde047'] : ['#fde68a', '#f59e0b', '#fde68a', '#f59e0b'],
+                face: isRed || isYellow,
+                lookX: isRed ? -2.8 : -1.2
+            });
+            if (isRed) {
+                // Glowing red scanner eyes
+                ctx.fillStyle = '#ff0040';
+                ctx.beginPath();
+                ctx.arc(cx - size * 0.15, cy - size * 0.2, 4.5, 0, Math.PI * 2);
+                ctx.arc(cx + size * 0.11, cy - size * 0.2, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+            } else if (!isYellow) {
+                // Back of head hair bun while facing away!
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath();
+                ctx.arc(cx, cy - size * 0.14, size * 0.25, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
-            // Sandy sunlit arena floor
+            // Sandy sunlit Squid Courtyard floor
             ctx.fillStyle = '#fde68a';
             ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#fef3c7';
-            for (let y = 84; y < H - 30; y += 48) {
-                ctx.fillRect(0, y, W, 22);
+            for (let y = 94; y < H - 16; y += 32) {
+                ctx.fillRect(0, y, W, 14);
             }
-            // Top sky banner
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, 0, W, 74);
 
-            // Start & Finish lines
+            // Courtyard painted wall strip along top of sand
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(0, 82, W, 16);
+            ctx.fillStyle = '#15803d';
+            ctx.fillRect(0, 94, W, 6);
+
+            // World-space scrolling layer
+            ctx.save();
+            ctx.translate(-camX, 0);
+
+            // Distance markers every 10 meters (220px = 10m from 100m down to 0m!)
+            ctx.font = '900 13px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            for (let m = 0; m <= 100; m += 10) {
+                const wx = FINISH_X - (m / 100) * COURSE_LEN;
+                if (wx < camX - 40 || wx > camX + W + 40) continue;
+                ctx.strokeStyle = m === 0 ? '#ef4444' : 'rgba(146, 64, 14, 0.28)';
+                ctx.lineWidth = m === 0 ? 4 : 2;
+                ctx.setLineDash(m === 0 ? [] : [8, 8]);
+                ctx.beginPath(); ctx.moveTo(wx, 100); ctx.lineTo(wx, H); ctx.stroke();
+                ctx.setLineDash([]);
+                if (m > 0 && m < 100) {
+                    ctx.fillStyle = 'rgba(146, 64, 14, 0.72)';
+                    ctx.fillText(`${m}m`, wx, 114);
+                    ctx.fillText(`${m}m`, wx, H - 10);
+                }
+            }
+
+            // Start line & Finish line
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(START_X - 4, 74, 8, H - 74);
-            for (let y = 74; y < H; y += 20) {
-                ctx.fillStyle = ((y / 20) % 2 === 0) ? '#ef4444' : '#ffffff';
-                ctx.fillRect(FINISH_X, y, 16, 20);
+            ctx.fillRect(START_X - 4, 100, 8, H - 100);
+            for (let y = 100; y < H; y += 18) {
+                ctx.fillStyle = (((y - 100) / 18) % 2 === 0) ? '#ef4444' : '#ffffff';
+                ctx.fillRect(FINISH_X, y, 16, 18);
             }
 
-            // Traffic Light Indicator & Timer
-            const lightCol = light === 'GREEN' ? '#22c55e' : (light === 'YELLOW' ? '#facc15' : '#ef4444');
-            ctx.fillStyle = lightCol;
-            ctx.beginPath(); ctx.roundRect(W / 2 - 140, 12, 280, 50, 14); ctx.fill();
-            ctx.fillStyle = '#0f172a'; ctx.font = '900 22px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(light === 'GREEN' ? '🟢 GREEN LIGHT! RUN!' : (light === 'YELLOW' ? '🟡 STOP SOON!!' : '🔴 RED LIGHT! FREEZE!'), W / 2, 44);
-            ctx.fillStyle = '#fde047'; ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'right';
-            ctx.fillText(`⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, W - 20, 44);
+            // Giant Doll ("the dude") at the end of the 100m arena!
+            drawDoll(DOLL_WORLD_X, PLAYER_Y, 74, light === 'RED', light === 'YELLOW');
 
-            // Giant 7x7 Robotic Doll Watcher on the right!
-            const wx = W - 52, wy = 250;
-            drawMiniCubie(ctx, wx, wy, 56, {
-                body: light === 'RED' ? '#991b1b' : '#1e293b',
-                stickers: light === 'RED' ? ['#ef4444', '#fde047', '#ef4444', '#fde047'] : ['#334155', '#475569', '#334155', '#475569'],
-                face: light === 'RED'
-            });
+            // Red laser scanner cone from the Giant Doll across the whole courtyard
             if (light === 'RED') {
-                // Red laser scanner cone!
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.18)';
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
                 ctx.beginPath();
-                ctx.moveTo(wx - 24, wy);
-                ctx.lineTo(0, 74);
-                ctx.lineTo(0, H);
+                ctx.moveTo(DOLL_WORLD_X - 24, PLAYER_Y - 12);
+                ctx.lineTo(camX - 20, 100);
+                ctx.lineTo(camX - 20, H);
                 ctx.closePath();
                 ctx.fill();
             }
 
-            // Coins
+            // Track coins
             for (const c of coins) {
-                if (c.got) continue;
+                if (c.got || c.x < camX - 20 || c.x > camX + W + 20) continue;
                 ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fef9c3'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('$', c.x, c.y + 4);
             }
 
-            // Rivals
+            // Fake NPC rivals (alive runners in numbered green tracksuits!)
             for (const r of rivals) {
-                if (!r.alive) continue;
-                drawMiniCubie(ctx, r.x, r.y, 24, { stickers: [r.col, '#ffffff', r.col, '#0f172a'] });
+                if (!r.alive || r.x < camX - 40 || r.x > camX + W + 40) continue;
+                const bob = r.moving ? Math.sin(animT * 14 + r.phase) * 3 : 0;
+                drawMiniCubie(ctx, r.x, r.y + bob, 24, {
+                    body: '#065f46',
+                    stickers: [r.col, '#ffffff', '#10b981', '#064e3b'],
+                    stroke: (!r.moving && light === 'RED') ? '#38bdf8' : '#0f172a',
+                    lookX: r.moving ? 2 : 0
+                });
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '800 9px Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(r.num, r.x, r.y + 21);
             }
 
-            // Player Cubie (center lane y=250)
-            drawMiniCubie(ctx, playerX, 250, 32, {
-                stroke: holding ? '#22c55e' : '#0f172a',
-                lookX: holding ? 2.5 : 0
+            // Player Cubie (#456)
+            const pBob = (holding && playerSpeed > 15) ? Math.sin(animT * 18) * 3.5 : 0;
+            drawMiniCubie(ctx, playerX, PLAYER_Y + pBob, 34, {
+                stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                lookX: holding ? 2.6 : 0
             });
+            ctx.fillStyle = '#0f172a';
+            ctx.font = '900 11px Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('YOU #456', playerX, PLAYER_Y + 28);
+
+            // Zap laser beams (player or moving NPC only!)
+            for (const zb of zapBeams) {
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(zb.tx, zb.ty); ctx.stroke();
+            }
             if (zapFlash > 0) {
-                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
-                ctx.beginPath(); ctx.moveTo(wx - 20, wy); ctx.lineTo(playerX, 250); ctx.stroke();
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5.5;
+                ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(playerX, PLAYER_Y); ctx.stroke();
             }
 
-            // Popups
-            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            // World-space popups
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
                 ctx.strokeText(pp.text, pp.x, pp.y);
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
             }
+            ctx.restore();
+
+            // Top HUD Banner
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, 0, W, 82);
+
+            // Light Status Pill
+            const lightCol = light === 'GREEN' ? '#22c55e' : (light === 'YELLOW' ? '#facc15' : '#ef4444');
+            ctx.fillStyle = lightCol;
+            ctx.beginPath(); ctx.roundRect(14, 10, 290, 42, 12); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(light === 'GREEN' ? '🟢 GREEN LIGHT! RUN!' : (light === 'YELLOW' ? '🟡 DOLL TURNING...' : '🔴 RED LIGHT! FREEZE!'), 159, 37);
+
+            // Distance & Timer
+            const metersLeft = Math.max(0, Math.ceil(((FINISH_X - playerX) / COURSE_LEN) * 100));
+            const aliveNpcs = rivals.filter(r => r.alive).length;
+            ctx.fillStyle = '#38bdf8'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`📏 ${metersLeft}m to Doll`, 318, 28);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '800 12px Outfit, sans-serif';
+            ctx.fillText(`👥 ${aliveNpcs}/${rivals.length} NPCs Alive`, 318, 46);
+
+            ctx.fillStyle = timeLeft < 10 ? '#f87171' : '#fde047';
+            ctx.font = '900 20px Outfit, sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText(`⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, W - 74, 38);
+
+            // Mini live Doll-Cam in top-right so you see the Doll turn even from 100m away!
+            ctx.fillStyle = light === 'RED' ? 'rgba(239,68,68,0.28)' : 'rgba(30,41,59,0.9)';
+            ctx.strokeStyle = lightCol; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(W - 64, 8, 52, 66, 10); ctx.fill(); ctx.stroke();
+            drawDoll(W - 38, 43, 34, light === 'RED', light === 'YELLOW');
+
+            // Full-Course Minimap Progress Bar at bottom of HUD banner (y=58..74)
+            const mapX = 16, mapW = W - 92, mapY = 64;
+            ctx.fillStyle = '#1e293b';
+            ctx.beginPath(); ctx.roundRect(mapX, mapY - 5, mapW, 10, 5); ctx.fill();
+            const pRatio = Math.max(0, Math.min(1, (playerX - START_X) / COURSE_LEN));
+            ctx.fillStyle = '#22c55e';
+            ctx.beginPath(); ctx.roundRect(mapX, mapY - 5, Math.max(8, mapW * pRatio), 10, 5); ctx.fill();
+            // NPC dots on minimap
+            for (const r of rivals) {
+                if (!r.alive) continue;
+                const rr = Math.max(0, Math.min(1, (r.x - START_X) / COURSE_LEN));
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath(); ctx.arc(mapX + rr * mapW, mapY, 3, 0, Math.PI * 2); ctx.fill();
+            }
+            // Player marker on minimap
+            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(mapX + pRatio * mapW, mapY, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
@@ -2173,7 +2382,7 @@
         function renderIdle() {
             setupRound();
             updateHud();
-            draw('🚦 RED LIGHT, GREEN LIGHT!', 'HOLD screen or Space to SPRINT on 🟢 GREEN • RELEASE instantly on 🔴 RED!', '#4ade80');
+            draw('🚦 RED LIGHT, GREEN LIGHT (100m)!', 'HOLD screen or Space to RUN across the long 100m arena • FREEZE on 🔴 RED!', '#4ade80');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -2199,6 +2408,13 @@
 
         global.startRedlightGame = startRedlightGame;
         global.togglePauseRedlight = togglePauseRedlight;
+        global.__getRedlightState = () => ({
+            active, courseLen: COURSE_LEN, finishX: FINISH_X, playerX, light, timeLeft,
+            aliveRivals: rivals.filter(r => r.alive).length,
+            totalRivals: rivals.length,
+            zappedWhileStoppedCount,
+            rivals: rivals.map(r => ({ num: r.num, x: Math.round(r.x), vx: Math.round(r.vx), moving: r.moving, alive: r.alive }))
+        });
         registerGame('redlight', {
             start: startRedlightGame,
             togglePause: togglePauseRedlight,
@@ -3703,8 +3919,8 @@
     })();
 
     // =========================================================================
-    // GAME 35: ⚽ CUBE SOCCER (1v1 TURBO ARCADE SOCCER!)
-    // Fast Rocket-League-style 2D soccer with Kick Boost & Tournament Rounds!
+    // GAME 35: ⚽ CUBE HEAD SOCCER CUP (SIDE-VIEW GRAVITY VOLLEY SOCCER!)
+    // Side-view stadium with jumping headers, crossbars & flaming power kicks!
     // =========================================================================
     (function initSoccerGame() {
         const canvas = document.getElementById('canvas-soccer');
@@ -3713,15 +3929,19 @@
 
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_soccer_best';
-        const GOAL_TOP = H / 2 - 72, GOAL_BOT = H / 2 + 72;
+        const GROUND_Y = H - 54;
+        const GOAL_W = 46;
+        const GOAL_H = 148;
+        const GOAL_TOP = GROUND_Y - GOAL_H;
+        const GRAV = 1480;
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), round = 1, myGoals = 0, aiGoals = 0;
-        let me = { x: 140, y: H / 2, vx: 0, vy: 0, boost: 0 };
-        let ai = { x: W - 140, y: H / 2, vx: 0, vy: 0 };
-        let ball = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 14 };
+        let me = { x: 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
+        let ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0 };
+        let ball = { x: W / 2, y: 150, vx: 0, vy: 0, r: 15, fire: 0, spin: 0 };
         let ptrTarget = null, keys = { up: false, down: false, left: false, right: false };
-        let banner = { text: '', life: 0 }, popups = [];
+        let banner = { text: '', life: 0 }, sparks = [];
 
         function updateHud() {
             setElText('soccer-score', score);
@@ -3730,19 +3950,43 @@
             setElText('soccer-best', best);
         }
 
-        function resetKickoff() {
-            me = { x: 140, y: H / 2, vx: 0, vy: 0, boost: 0 };
-            ai = { x: W - 140, y: H / 2, vx: 0, vy: 0 };
-            ball = { x: W / 2, y: H / 2, vx: (Math.random() < 0.5 ? -1.5 : 1.5), vy: (Math.random() - 0.5) * 2.5, r: 14 };
+        function spawnSparks(x, y, col, n = 10) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = 90 + Math.random() * 220;
+                sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, col, life: 0.35 + Math.random() * 0.25 });
+            }
+            if (sparks.length > 70) sparks.splice(0, sparks.length - 70);
         }
 
-        function kickBoost() {
-            if (!active || paused || me.boost > 0) return;
-            me.boost = 0.25;
-            const a = Math.atan2(ball.y - me.y, ball.x - me.x);
-            me.vx += Math.cos(a) * 8.5;
-            me.vy += Math.sin(a) * 8.5;
-            safeSfx('turbo');
+        function resetKickoff(serveRight = true) {
+            me = { x: 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
+            ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0 };
+            ball = { x: W / 2, y: 120, vx: serveRight ? 75 : -75, vy: -80, r: 15, fire: 0, spin: 0 };
+        }
+
+        function doJump(p) {
+            if (!p.onGround) return;
+            p.vy = -590;
+            p.onGround = false;
+            safeSfx('jump');
+        }
+
+        function powerKick() {
+            if (!active || paused || me.kickCd > 0) return;
+            me.kickCd = 0.42;
+            me.kickAnim = 0.22;
+            const dx = ball.x - me.x, dy = ball.y - me.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 84) {
+                ball.vx = 520 + Math.max(0, me.vx * 0.4);
+                ball.vy = -340 + (dy < -10 ? -90 : 20);
+                ball.fire = 0.9;
+                spawnSparks(ball.x, ball.y, '#f97316', 14);
+                safeSfx('turbo');
+            } else {
+                safeSfx('slice');
+            }
         }
 
         function startSoccerGame() {
@@ -3751,8 +3995,9 @@
             pauseOthers('soccer');
             active = true; paused = false;
             score = 0; round = 1; myGoals = 0; aiGoals = 0;
-            ptrTarget = null; banner = { text: '⚽ KICKOFF! FIRST TO 5 GOALS!', life: 1.6 }; popups = [];
-            resetKickoff();
+            ptrTarget = null; sparks = [];
+            banner = { text: '⚽ HEAD SOCCER CUP! FIRST TO 5!', life: 1.7 };
+            resetKickoff(true);
             const pBtn = document.getElementById('btn-soccer-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud();
@@ -3769,7 +4014,7 @@
                 if (raf) cancelAnimationFrame(raf);
                 if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
                 safeSfx('pause');
-                draw('⏸️ SOCCER PAUSED', 'Press P or Resume for the second half!');
+                draw('⏸️ HEAD SOCCER PAUSED', 'Press P or Resume for the second half!');
             } else {
                 if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 safeSfx('resume');
@@ -3778,129 +4023,244 @@
             }
         }
 
-        function update(dt) {
-            const step = dt * 60;
-            if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
-            if (me.boost > 0) me.boost = Math.max(0, me.boost - dt);
-
-            let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-            let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0);
-            if (ix === 0 && iy === 0 && ptrTarget) {
-                const dx = ptrTarget.x - me.x, dy = ptrTarget.y - me.y, d = Math.hypot(dx, dy);
-                if (d > 8) { ix = dx / d; iy = dy / d; }
-            } else if (ix !== 0 || iy !== 0) {
-                const m = Math.hypot(ix, iy); ix /= m; iy /= m;
+        function stepActor(p, dt) {
+            p.vy += GRAV * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            if (p.y >= GROUND_Y - p.r) {
+                p.y = GROUND_Y - p.r;
+                p.vy = 0;
+                p.onGround = true;
             }
-            me.vx = me.vx * Math.pow(0.82, step) + ix * 1.18 * step;
-            me.vy = me.vy * Math.pow(0.82, step) + iy * 1.18 * step;
-            me.x = Math.max(30, Math.min(W - 30, me.x + me.vx * step));
-            me.y = Math.max(30, Math.min(H - 30, me.y + me.vy * step));
+            p.x = Math.max(GOAL_W + p.r, Math.min(W - GOAL_W - p.r, p.x));
+        }
 
-            // Fair smart AI striker/goalie
-            const aiSpd = Math.min(5.2, 3.0 + round * 0.45);
-            const targetX = ball.x > W * 0.38 ? Math.min(W - 42, ball.x + 18) : W - 95;
-            const targetY = Math.max(55, Math.min(H - 55, ball.y));
-            const adx = targetX - ai.x, ady = targetY - ai.y, ad = Math.hypot(adx, ady) || 1;
-            ai.vx = (adx / ad) * Math.min(aiSpd, ad * 0.14);
-            ai.vy = (ady / ad) * Math.min(aiSpd, ad * 0.14);
-            ai.x = Math.max(W * 0.45, Math.min(W - 30, ai.x + ai.vx * step));
-            ai.y = Math.max(30, Math.min(H - 30, ai.y + ai.vy * step));
+        function collideBallWithPlayer(p, isMe) {
+            const dx = ball.x - p.x, dy = ball.y - p.y;
+            const d = Math.hypot(dx, dy);
+            const minD = ball.r + p.r;
+            if (d < minD && d > 0.01) {
+                const nx = dx / d, ny = dy / d;
+                ball.x = p.x + nx * (minD + 1);
+                ball.y = p.y + ny * (minD + 1);
+                const power = isMe ? 330 : (290 + round * 18);
+                ball.vx = nx * power + p.vx * 0.65;
+                ball.vy = Math.min(-180, ny * power + p.vy * 0.55 - 120);
+                ball.spin = ball.vx * 0.015;
+                spawnSparks(ball.x - nx * ball.r, ball.y - ny * ball.r, isMe ? '#38bdf8' : '#fb7185', 6);
+                safeSfx('brick');
+            }
+        }
 
-            // Ball physics & player kicks
-            const hitBall = (p, power) => {
-                const dx = ball.x - p.x, dy = ball.y - p.y, d = Math.hypot(dx, dy);
-                if (d < 34 && d > 0.01) {
-                    const nx = dx / d, ny = dy / d;
-                    ball.x = p.x + nx * 35; ball.y = p.y + ny * 35;
-                    ball.vx = nx * power + p.vx * 0.75;
-                    ball.vy = ny * power + p.vy * 0.75;
-                    safeSfx('jump');
-                }
-            };
-            hitBall(me, me.boost > 0 ? 11.5 : 6.8);
-            hitBall(ai, 6.2 + round * 0.3);
+        function update(dt) {
+            if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+            if (me.kickCd > 0) me.kickCd = Math.max(0, me.kickCd - dt);
+            if (me.kickAnim > 0) me.kickAnim = Math.max(0, me.kickAnim - dt);
+            if (ai.kickCd > 0) ai.kickCd = Math.max(0, ai.kickCd - dt);
+            if (ball.fire > 0) ball.fire = Math.max(0, ball.fire - dt);
 
-            ball.x += ball.vx * step; ball.y += ball.vy * step;
-            ball.vx *= Math.pow(0.985, step); ball.vy *= Math.pow(0.985, step);
-            if (ball.y < 24) { ball.y = 24; ball.vy = Math.abs(ball.vy) * 0.88; }
-            if (ball.y > H - 24) { ball.y = H - 24; ball.vy = -Math.abs(ball.vy) * 0.88; }
+            // Player horizontal + jump controls
+            let dirX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+            if (dirX === 0 && ptrTarget) {
+                const diff = ptrTarget.x - me.x;
+                if (Math.abs(diff) > 14) dirX = Math.sign(diff);
+            }
+            me.vx += (dirX * 320 - me.vx) * Math.min(1, dt * 14);
+            if (keys.up) doJump(me);
+            stepActor(me, dt);
 
-            // Goals vs side walls
-            const inGoalY = ball.y > GOAL_TOP && ball.y < GOAL_BOT;
-            if (ball.x < 18) {
-                if (inGoalY) {
+            // AI Side-View Header / Goalkeeper
+            const aiSpd = Math.min(310, 175 + round * 24);
+            const desiredX = ball.x > W * 0.36 ? Math.min(W - GOAL_W - 28, ball.x + 26) : W - 155;
+            const adiff = desiredX - ai.x;
+            ai.vx += (Math.max(-aiSpd, Math.min(aiSpd, adiff * 4.2)) - ai.vx) * Math.min(1, dt * 10);
+            if (ai.onGround && Math.abs(ball.x - ai.x) < 75 && ball.y < GROUND_Y - 68 && ball.y > GROUND_Y - 195) {
+                doJump(ai);
+            }
+            if (ai.kickCd <= 0 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 58 && ball.x < ai.x + 12) {
+                ai.kickCd = 0.78;
+                ball.vx = -(370 + round * 22);
+                ball.vy = -265;
+                safeSfx('jump');
+            }
+            stepActor(ai, dt);
+
+            // Gravity Ball Physics
+            ball.vy += 920 * dt;
+            ball.x += ball.vx * dt;
+            ball.y += ball.vy * dt;
+            ball.vx *= Math.pow(0.996, dt * 60);
+            ball.spin = ball.vx * 0.012;
+
+            collideBallWithPlayer(me, true);
+            collideBallWithPlayer(ai, false);
+
+            // Floor & Ceiling bounces
+            if (ball.y > GROUND_Y - ball.r) {
+                ball.y = GROUND_Y - ball.r;
+                ball.vy = -Math.abs(ball.vy) * 0.78;
+                if (Math.abs(ball.vy) < 40) ball.vy = 0;
+            }
+            if (ball.y < 16 + ball.r) {
+                ball.y = 16 + ball.r;
+                ball.vy = Math.abs(ball.vy) * 0.75;
+            }
+
+            // Crossbars (left & right top goal posts!)
+            if (ball.x < GOAL_W + ball.r && Math.abs(ball.y - GOAL_TOP) < ball.r + 6) {
+                ball.vy = -Math.abs(ball.vy) * 0.8 - 110;
+                ball.vx = Math.abs(ball.vx) * 0.75 + 90;
+                safeSfx('bonk');
+            }
+            if (ball.x > W - GOAL_W - ball.r && Math.abs(ball.y - GOAL_TOP) < ball.r + 6) {
+                ball.vy = -Math.abs(ball.vy) * 0.8 - 110;
+                ball.vx = -Math.abs(ball.vx) * 0.75 - 90;
+                safeSfx('bonk');
+            }
+
+            // Side walls vs Goals
+            const inGoal = ball.y > GOAL_TOP + 8;
+            if (ball.x < GOAL_W - 6) {
+                if (inGoal) {
                     aiGoals++;
                     safeSfx('bonk');
-                    banner = { text: '😬 AI SCORED!', life: 1.4 };
-                    resetKickoff();
+                    spawnSparks(GOAL_W, ball.y, '#ef4444', 18);
+                    banner = { text: '😬 AI HEADER GOAL!', life: 1.4 };
+                    resetKickoff(false);
                     if (aiGoals >= 5) {
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         best = saveBestScore(BEST_KEY, score, 'soccer-best');
                         const b = Math.floor(score / 45);
-                        if (b > 0) safeCoins(b, 'Cube Soccer Cup!', 'soccer', false);
+                        if (b > 0) safeCoins(b, 'Cube Head Soccer!', 'soccer', false);
                         safeSfx('crash');
                         updateHud();
-                        draw('⚽ MATCH OVER!', `Reached Cup Round ${round} • Score: ${score}`, '#f87171');
+                        draw('⚽ FULL TIME!', `Reached Cup Round ${round} • Score: ${score}`, '#f87171');
                         return;
                     }
                 } else {
-                    ball.x = 18; ball.vx = Math.abs(ball.vx) * 0.88;
+                    ball.x = GOAL_W + ball.r; ball.vx = Math.abs(ball.vx) * 0.82;
                 }
-            } else if (ball.x > W - 18) {
-                if (inGoalY) {
+            } else if (ball.x > W - GOAL_W + 6) {
+                if (inGoal) {
                     myGoals++;
-                    score += 80;
-                    const g = safeCoins(3, 'GOAL!!', 'soccer', true);
+                    score += 85 + (ball.fire > 0 ? 25 : 0);
+                    const g = safeCoins(3, 'Header Goal!!', 'soccer', true);
                     safeSfx('fanfare');
-                    banner = { text: `⚽ GOAL!! +80 (+${g || 3}💰)`, life: 1.5 };
-                    resetKickoff();
+                    spawnSparks(W - GOAL_W, ball.y, '#4ade80', 22);
+                    banner = { text: ball.fire > 0 ? `🔥 SUPER VOLLEY GOAL!! +110 (+${g || 3}💰)` : `⚽ GOAL!! +85 (+${g || 3}💰)`, life: 1.5 };
+                    resetKickoff(true);
                     if (myGoals >= 5) {
-                        round++;
-                        myGoals = 0; aiGoals = 0;
-                        score += 200;
-                        safeCoins(12, `Soccer Cup Round ${round - 1} Won!`, 'soccer', false);
+                        round++; myGoals = 0; aiGoals = 0; score += 220;
+                        safeCoins(12, `Head Soccer Round ${round - 1} Trophy!`, 'soccer', false);
                         safeConfetti(24);
-                        banner = { text: `🏆 CUP WON! ROUND ${round}!`, life: 2.0 };
+                        banner = { text: `🏆 CUP CHAMPION! ROUND ${round}!`, life: 2.0 };
                     }
                 } else {
-                    ball.x = W - 18; ball.vx = -Math.abs(ball.vx) * 0.88;
+                    ball.x = W - GOAL_W - ball.r; ball.vx = -Math.abs(ball.vx) * 0.82;
                 }
             }
 
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const sp = sparks[i];
+                sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 400 * dt; sp.life -= dt;
+                if (sp.life <= 0) sparks.splice(i, 1);
+            }
             if (score > best) best = saveBestScore(BEST_KEY, score, 'soccer-best');
             updateHud();
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#4ade80') {
-            // Grass pitch stripes
-            for (let i = 0; i < 12; i++) {
-                ctx.fillStyle = i % 2 === 0 ? '#15803d' : '#166534';
-                ctx.fillRect(i * (W / 12), 0, W / 12 + 1, H);
+            // Night stadium sky + floodlight glow
+            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+            sky.addColorStop(0, '#0f172a');
+            sky.addColorStop(0.65, '#1e3a8a');
+            sky.addColorStop(1, '#1d4ed8');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, GROUND_Y);
+
+            // Floodlight cones & crowd stands
+            ctx.fillStyle = 'rgba(254, 240, 138, 0.1)';
+            ctx.beginPath(); ctx.moveTo(90, 0); ctx.lineTo(10, GROUND_Y); ctx.lineTo(250, GROUND_Y); ctx.closePath(); ctx.fill();
+            ctx.beginPath(); ctx.moveTo(W - 90, 0); ctx.lineTo(W - 250, GROUND_Y); ctx.lineTo(W - 10, GROUND_Y); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.fillRect(0, GROUND_Y - 52, W, 52);
+            for (let x = 18; x < W; x += 24) {
+                ctx.fillStyle = ['#38bdf8', '#facc15', '#f472b6', '#4ade80', '#ffffff'][(x / 24) % 5];
+                ctx.fillRect(x, GROUND_Y - 40 + ((x * 7) % 18), 8, 8);
             }
-            ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 3;
-            ctx.strokeRect(14, 14, W - 28, H - 28);
-            ctx.beginPath(); ctx.moveTo(W / 2, 14); ctx.lineTo(W / 2, H - 14); ctx.stroke();
-            ctx.beginPath(); ctx.arc(W / 2, H / 2, 62, 0, Math.PI * 2); ctx.stroke();
 
-            // Goals
-            ctx.fillStyle = 'rgba(56, 189, 248, 0.35)'; ctx.fillRect(0, GOAL_TOP, 16, GOAL_BOT - GOAL_TOP);
-            ctx.fillStyle = 'rgba(239, 68, 68, 0.35)'; ctx.fillRect(W - 16, GOAL_TOP, 16, GOAL_BOT - GOAL_TOP);
+            // Grass pitch floor
+            ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+            ctx.fillStyle = '#22c55e'; ctx.fillRect(0, GROUND_Y, W, 8);
+            ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(W / 2 - 2, GROUND_Y, 4, H - GROUND_Y);
 
-            // Players & Ball
-            drawMiniCubie(ctx, me.x, me.y, 34, { stroke: me.boost > 0 ? '#fde047' : '#38bdf8' });
-            drawMiniCubie(ctx, ai.x, ai.y, 34, { stickers: ['#ef4444', '#f97316', '#ef4444', '#fde047'], stroke: '#ef4444' });
+            // Side-view Goals with Mesh Netting & White Crossbars
+            const drawGoal = (gx, isLeft) => {
+                ctx.fillStyle = isLeft ? 'rgba(56, 189, 248, 0.22)' : 'rgba(244, 63, 94, 0.22)';
+                ctx.fillRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
+                ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+                for (let x = gx + 10; x < gx + GOAL_W; x += 10) {
+                    ctx.beginPath(); ctx.moveTo(x, GOAL_TOP); ctx.lineTo(x, GROUND_Y); ctx.stroke();
+                }
+                for (let y = GOAL_TOP + 14; y < GROUND_Y; y += 16) {
+                    ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + GOAL_W, y); ctx.stroke();
+                }
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+                ctx.strokeRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
+            };
+            drawGoal(0, true);
+            drawGoal(W - GOAL_W, false);
 
+            // Players (Side-view Big-Head Cubies with kicking boot!)
+            const drawStriker = (p, isMe) => {
+                // Shadow
+                ctx.fillStyle = 'rgba(0,0,0,0.3)';
+                ctx.beginPath(); ctx.ellipse(p.x, GROUND_Y + 4, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+                // Boot
+                const bootKick = (isMe && me.kickAnim > 0) ? 14 : 0;
+                ctx.fillStyle = isMe ? '#38bdf8' : '#ef4444';
+                ctx.beginPath();
+                ctx.roundRect(p.x + (isMe ? -4 + bootKick : -18), p.y + p.r - 6, 22, 10, 5);
+                ctx.fill();
+                // Big Cube Head!
+                drawMiniCubie(ctx, p.x, p.y - 4, p.r * 1.95, {
+                    stickers: isMe ? ['#38bdf8', '#facc15', '#22c55e', '#ffffff'] : ['#ef4444', '#f97316', '#fde047', '#dc2626'],
+                    stroke: (isMe && me.kickAnim > 0) ? '#fde047' : '#0f172a',
+                    lookX: isMe ? 2.5 : -2.5
+                });
+            };
+            drawStriker(me, true);
+            drawStriker(ai, false);
+
+            // Soccer Ball (with flaming aura on Power Volley!)
+            if (ball.fire > 0) {
+                ctx.fillStyle = 'rgba(249, 115, 22, 0.45)';
+                ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 8, 0, Math.PI * 2); ctx.fill();
+            }
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#0f172a';
-            ctx.beginPath(); ctx.arc(ball.x, ball.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, 5.5, 0, Math.PI * 2); ctx.fill();
+
+            for (const sp of sparks) {
+                ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);
+            }
+
+            // Touch Action Pads on bottom corners (visible & clickable on mobile & desktop!)
+            ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(W - 188, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(W - 96, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('⬆️ JUMP', W - 146, H - 22);
+            ctx.fillStyle = '#fde047';
+            ctx.fillText('⚡ KICK', W - 54, H - 22);
 
             if (banner.life > 0) {
-                ctx.fillStyle = 'rgba(15,23,42,0.85)';
-                ctx.beginPath(); ctx.roundRect(W / 2 - 190, 20, 380, 38, 12); ctx.fill();
-                ctx.fillStyle = '#fde047'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(banner.text, W / 2, 46);
+                ctx.fillStyle = 'rgba(15,23,42,0.88)';
+                ctx.beginPath(); ctx.roundRect(W / 2 - 205, 16, 410, 38, 12); ctx.fill();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 17px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(banner.text, W / 2, 41);
             }
 
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -3917,16 +4277,19 @@
         }
 
         function renderIdle() {
-            resetKickoff(); updateHud();
-            draw('⚽ CUBE SOCCER CUP!', 'Slide finger / WASD to dribble • Tap/Space for ⚡ KICK BOOST • First to 5!', '#4ade80');
+            resetKickoff(true); updateHud();
+            draw('⚽ CUBE HEAD SOCCER CUP!', 'A/D or Slide to Move • W/↑/⬆️ JUMP for Headers • Space/⚡ KICK for Fire Volley!', '#4ade80');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { startSoccerGame(); return; }
             if (paused) { togglePauseSoccer(); return; }
-            ptrTarget = getCanvasPoint(canvas, e);
-            kickBoost();
+            const pt = getCanvasPoint(canvas, e);
+            if (pt.y > H - 54 && pt.x > W - 196 && pt.x < W - 100) { doJump(me); return; }
+            if (pt.y > H - 54 && pt.x >= W - 100) { powerKick(); return; }
+            ptrTarget = pt;
+            if (pt.y < GROUND_Y - 120) doJump(me);
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
@@ -3935,17 +4298,15 @@
         canvas.addEventListener('pointerup', () => { ptrTarget = null; });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('soccer') || isTypingTarget(e)) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; }
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.up = true; }
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.down = true; }
-            if (e.key === ' ') { e.preventDefault(); if (!active) startSoccerGame(); else kickBoost(); }
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.up = true; doJump(me); }
+            if (e.key === ' ') { e.preventDefault(); if (!active) startSoccerGame(); else powerKick(); }
         });
         window.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
             if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
         });
 
         global.startSoccerGame = startSoccerGame;

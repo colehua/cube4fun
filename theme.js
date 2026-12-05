@@ -160,7 +160,7 @@
         { icon: '🔤', title: 'Notation Guide', desc: 'Learn R, U, F, L, D, B, wide moves & slice notation', href: 'notation.html', keys: 'notation moves letters prime' },
         { icon: '📰', title: 'Cubing News & Updates', desc: 'Latest speedcubing updates & cube price tracker', href: 'news.html', keys: 'news updates cube prices' },
         { icon: '✍️', title: "Cole's Blog", desc: 'Stories, competition recaps & cubing thoughts', href: 'blog.html', keys: 'blog posts articles cole' },
-        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '41 games, 10 voiced videos, unified coin bank & upgrade shop', href: 'games.html', keys: 'games arcade switch runner hopper circle roblox obby slither redlight tank tower defense soccer hockey pinball bowling knife miner clicker flappy 2048 pvz crush jump golf fish pizza archery videos shop' }
+        { icon: '🚀', title: "Agent Cole's Cube Arcade", desc: '61 games (including all 9 Squid Games!), 10 voiced videos, unified coin bank & upgrade shop', href: 'games.html', keys: 'games arcade switch runner hopper circle roblox obby slither redlight squid dalgona tugwar marbles glassbridge squidfinal mingle pentathlon ddakji suika parking rhythm asteroids holeio digdug pacmaze volleyball plinko jetski colorsort dragon tank tower defense soccer hockey pinball bowling knife miner clicker flappy 2048 pvz zombotany crush jump golf fish pizza archery videos shop' }
     ];
 
     function buildQuickJumpDialog() {

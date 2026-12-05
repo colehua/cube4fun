@@ -1,0 +1,2834 @@
+// =========================================================================
+// 🎮 AGENT COLE'S CUBE ARCADE — EXTRA GAMES PACK D (GAMES 50–61!)
+// 50. Suika Cube Merge     51. Cube Parking Jam      52. Cube Rhythm Beats
+// 53. Cube Asteroids       54. Cube Hole.io          55. Cube Dig Dug
+// 56. Cube Pac-Maze        57. Cube Beach Volleyball 58. Cube Plinko Drop
+// 59. Cube Jet Ski         60. Cube Color Sort       61. Cube Dragon Flight
+// =========================================================================
+(function (global) {
+    'use strict';
+
+    const Extra = global.ExtraArcadeGames;
+    if (!Extra || !Extra.helpers) return;
+    const {
+        safeSfx, safeAudio, safeCoins, safeConfetti,
+        saveBestScore, readBestScore, setElText,
+        isPanelActive, isTypingTarget, getCanvasPoint,
+        drawOverlay, drawMiniCubie, registerGame
+    } = Extra.helpers;
+
+    function pauseOthers(myId) {
+        try {
+            if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames(myId);
+        } catch (_) {}
+        Extra.pauseAll(myId);
+    }
+
+    function playTone(freq, dur = 0.12, type = 'triangle', gain = 0.14) {
+        try {
+            const ac = typeof global.getAudioContext === 'function' ? global.getAudioContext() : null;
+            if (!ac) return;
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, ac.currentTime);
+            g.gain.setValueAtTime(gain, ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+            osc.connect(g); g.connect(ac.destination);
+            osc.start(); osc.stop(ac.currentTime + dur);
+        } catch (_) {}
+    }
+
+    // =========================================================================
+    // GAME 50: 🍉 SUIKA CUBE MERGE (PHYSICS JAR DROP & MERGE!)
+    // Drop cube tiers into the glass jar — identical pairs merge into bigger cubes!
+    // =========================================================================
+    (function initSuikaGame() {
+        const canvas = document.getElementById('canvas-suika');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_suika_best';
+        const JAR_L = 56, JAR_R = W - 56, JAR_B = H - 24, LINE_Y = 114;
+        const TIERS = [
+            { r: 16, col: '#ef4444', label: '1x1', pts: 10 },
+            { r: 21, col: '#f97316', label: '2x2', pts: 25 },
+            { r: 27, col: '#facc15', label: '3x3', pts: 55 },
+            { r: 34, col: '#22c55e', label: '4x4', pts: 110 },
+            { r: 41, col: '#06b6d4', label: '5x5', pts: 200 },
+            { r: 49, col: '#3b82f6', label: '6x6', pts: 350 },
+            { r: 58, col: '#a855f7', label: '7x7', pts: 560 },
+            { r: 68, col: '#ec4899', label: '🌈', pts: 1000 }
+        ];
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), merges = 0;
+        let aimX = W / 2, curTier = 0, nextTier = 1, dropCd = 0, dangerT = 0;
+        let balls = [], popups = [];
+
+        function updateHud() {
+            setElText('suika-score', score);
+            setElText('suika-merges', merges);
+            setElText('suika-best', best);
+        }
+
+        function pickSmallTier() { return Math.floor(Math.random() * 4); }
+
+        function dropCube() {
+            if (!active || paused || dropCd > 0) return;
+            const t = TIERS[curTier];
+            const x = Math.max(JAR_L + t.r + 2, Math.min(JAR_R - t.r - 2, aimX));
+            balls.push({ x, y: 74, vx: (Math.random() - 0.5) * 14, vy: 20, tier: curTier, r: t.r, age: 0 });
+            curTier = nextTier;
+            nextTier = pickSmallTier();
+            dropCd = 0.42;
+            safeSfx('jump');
+        }
+
+        function startSuikaGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('suika');
+            active = true; paused = false;
+            score = 0; merges = 0; aimX = W / 2; curTier = 0; nextTier = 1; dropCd = 0; dangerT = 0;
+            balls = []; popups = [];
+            const pBtn = document.getElementById('btn-suika-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseSuika() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-suika-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ SUIKA MERGE PAUSED', 'Press P or Resume to keep merging!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            if (dropCd > 0) dropCd = Math.max(0, dropCd - dt);
+            const sub = 3, sdt = dt / sub;
+            for (let s = 0; s < sub; s++) {
+                for (const b of balls) {
+                    b.age += sdt;
+                    b.vy += 860 * sdt;
+                    b.x += b.vx * sdt; b.y += b.vy * sdt;
+                    b.vx *= 0.996;
+                    if (b.x - b.r < JAR_L) { b.x = JAR_L + b.r; b.vx = Math.abs(b.vx) * 0.45; }
+                    if (b.x + b.r > JAR_R) { b.x = JAR_R - b.r; b.vx = -Math.abs(b.vx) * 0.45; }
+                    if (b.y + b.r > JAR_B) { b.y = JAR_B - b.r; b.vy = -Math.abs(b.vy) * 0.25; b.vx *= 0.94; }
+                }
+                // Pairwise circle resolution + equal-tier merge
+                for (let i = 0; i < balls.length; i++) {
+                    for (let j = i + 1; j < balls.length; j++) {
+                        const a = balls[i], b = balls[j];
+                        if (!a || !b || a.dead || b.dead) continue;
+                        const dx = b.x - a.x, dy = b.y - a.y;
+                        const d = Math.hypot(dx, dy);
+                        const minD = a.r + b.r;
+                        if (d < minD && d > 0.001) {
+                            if (a.tier === b.tier && a.tier < TIERS.length - 1) {
+                                a.dead = true; b.dead = true;
+                                const nt = a.tier + 1;
+                                const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+                                balls.push({ x: mx, y: my, vx: (a.vx + b.vx) * 0.25, vy: -90, tier: nt, r: TIERS[nt].r, age: 0.4 });
+                                merges++;
+                                score += TIERS[nt].pts;
+                                if (nt >= 4) safeCoins(nt - 2, `Merged ${TIERS[nt].label} Cube!`, 'suika', true);
+                                if (nt === TIERS.length - 1) safeConfetti(28);
+                                safeSfx(nt >= 5 ? 'fanfare' : 'score');
+                                popups.push({ x: mx, y: my - 10, text: `${TIERS[nt].label} +${TIERS[nt].pts}!`, color: '#fde047', life: 42 });
+                            } else {
+                                const nx = dx / d, ny = dy / d;
+                                const overlap = (minD - d) * 0.5;
+                                a.x -= nx * overlap; a.y -= ny * overlap;
+                                b.x += nx * overlap; b.y += ny * overlap;
+                                const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+                                const vn = rvx * nx + rvy * ny;
+                                if (vn < 0) {
+                                    const imp = -0.62 * vn;
+                                    a.vx -= imp * nx; a.vy -= imp * ny;
+                                    b.vx += imp * nx; b.vy += imp * ny;
+                                }
+                            }
+                        }
+                    }
+                }
+                balls = balls.filter(b => !b.dead);
+            }
+
+            // Check overflow danger line on settled cubes
+            const overflowing = balls.some(b => b.age > 1.2 && (b.y - b.r) < LINE_Y);
+            if (overflowing) dangerT += dt; else dangerT = Math.max(0, dangerT - dt * 2);
+            if (dangerT >= 2.2) {
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                best = saveBestScore(BEST_KEY, score, 'suika-best');
+                const bon = Math.floor(score / 60);
+                if (bon > 0) safeCoins(bon, 'Suika Cube Merge!', 'suika', false);
+                safeSfx('crash');
+                updateHud();
+                draw('🍉 JAR OVERFLOWED!', `Merges: ${merges} • Score: ${score}`, '#f87171');
+                return;
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 28 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'suika-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            // Glass Jar walls
+            ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
+            ctx.fillRect(JAR_L, LINE_Y - 12, JAR_R - JAR_L, JAR_B - LINE_Y + 12);
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.moveTo(JAR_L, LINE_Y - 16); ctx.lineTo(JAR_L, JAR_B); ctx.lineTo(JAR_R, JAR_B); ctx.lineTo(JAR_R, LINE_Y - 16); ctx.stroke();
+
+            // Red Danger Line
+            ctx.strokeStyle = dangerT > 0 ? '#ef4444' : 'rgba(248, 113, 113, 0.45)';
+            ctx.lineWidth = 3; ctx.setLineDash([10, 8]);
+            ctx.beginPath(); ctx.moveTo(JAR_L + 4, LINE_Y); ctx.lineTo(JAR_R - 4, LINE_Y); ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Drop aim line & preview cube
+            const ct = TIERS[curTier];
+            const px = Math.max(JAR_L + ct.r + 2, Math.min(JAR_R - ct.r - 2, aimX));
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(px, 74); ctx.lineTo(px, JAR_B); ctx.stroke();
+            ctx.fillStyle = ct.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(px, 66, ct.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#0f172a'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(ct.label, px, 70);
+
+            // Next indicator
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'right';
+            ctx.fillText('NEXT:', W - 52, 30);
+            ctx.fillStyle = TIERS[nextTier].col;
+            ctx.beginPath(); ctx.arc(W - 28, 26, 13, 0, Math.PI * 2); ctx.fill();
+
+            // Physics Merged Cube Spheres
+            for (const b of balls) {
+                const t = TIERS[b.tier];
+                ctx.fillStyle = t.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                drawMiniCubie(ctx, b.x, b.y, b.r * 1.15, { stickers: [t.col, '#ffffff', t.col, '#fde047'], face: b.tier >= 2 });
+                ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.max(10, Math.floor(b.r * 0.42))}px Outfit, sans-serif`; ctx.textAlign = 'center';
+                ctx.fillText(t.label, b.x, b.y + b.r * 0.68);
+            }
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            balls = []; updateHud();
+            draw('🍉 SUIKA CUBE MERGE!', 'Move finger/mouse to aim • Tap or Space to drop & merge up to 🌈 Mega-Cube!', '#f97316');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startSuikaGame(); return; }
+            if (paused) { togglePauseSuika(); return; }
+            aimX = getCanvasPoint(canvas, e).x;
+            dropCube();
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused) return;
+            aimX = getCanvasPoint(canvas, e).x;
+        });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('suika') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); aimX = Math.max(JAR_L + 16, aimX - 24); }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); aimX = Math.min(JAR_R - 16, aimX + 24); }
+            if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); if (!active) startSuikaGame(); else dropCube(); }
+        });
+
+        global.startSuikaGame = startSuikaGame;
+        global.togglePauseSuika = togglePauseSuika;
+        registerGame('suika', {
+            start: startSuikaGame, togglePause: togglePauseSuika,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 51: 🚗 CUBE PARKING JAM (6x6 SLIDING CAR PUZZLE!)
+    // Slide blocking cars vertically/horizontally to drive the 🔴 Red Car out!
+    // =========================================================================
+    (function initParkingGame() {
+        const canvas = document.getElementById('canvas-parking');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_parking_best';
+        const N = 6, BOARD = 420, OX = (W - BOARD) / 2, OY = 88, CELL = BOARD / N;
+
+        // Verified 100% solvable Rush-Hour style parking puzzles!
+        const LEVELS = [
+            [
+                { r: 2, c: 0, len: 2, dir: 'h', hero: true, col: '#ef4444' },
+                { r: 0, c: 2, len: 3, dir: 'v', col: '#38bdf8' },
+                { r: 3, c: 1, len: 2, dir: 'h', col: '#facc15' },
+                { r: 1, c: 4, len: 3, dir: 'v', col: '#22c55e' },
+                { r: 4, c: 3, len: 2, dir: 'h', col: '#a855f7' }
+            ],
+            [
+                { r: 2, c: 1, len: 2, dir: 'h', hero: true, col: '#ef4444' },
+                { r: 0, c: 0, len: 2, dir: 'h', col: '#22c55e' },
+                { r: 0, c: 3, len: 3, dir: 'v', col: '#38bdf8' },
+                { r: 1, c: 0, len: 3, dir: 'v', col: '#f97316' },
+                { r: 3, c: 2, len: 2, dir: 'h', col: '#facc15' },
+                { r: 2, c: 5, len: 3, dir: 'v', col: '#a855f7' },
+                { r: 5, c: 2, len: 3, dir: 'h', col: '#ec4899' }
+            ],
+            [
+                { r: 2, c: 0, len: 2, dir: 'h', hero: true, col: '#ef4444' },
+                { r: 0, c: 2, len: 2, dir: 'v', col: '#38bdf8' },
+                { r: 2, c: 2, len: 2, dir: 'v', col: '#facc15' },
+                { r: 4, c: 0, len: 3, dir: 'h', col: '#22c55e' },
+                { r: 0, c: 4, len: 3, dir: 'v', col: '#a855f7' },
+                { r: 3, c: 3, len: 2, dir: 'h', col: '#f97316' },
+                { r: 1, c: 5, len: 3, dir: 'v', col: '#ec4899' },
+                { r: 5, c: 3, len: 2, dir: 'h', col: '#06b6d4' }
+            ],
+            [
+                { r: 2, c: 0, len: 2, dir: 'h', hero: true, col: '#ef4444' },
+                { r: 0, c: 0, len: 2, dir: 'v', col: '#22c55e' },
+                { r: 0, c: 1, len: 2, dir: 'h', col: '#38bdf8' },
+                { r: 1, c: 2, len: 2, dir: 'v', col: '#facc15' },
+                { r: 0, c: 3, len: 3, dir: 'v', col: '#a855f7' },
+                { r: 3, c: 1, len: 2, dir: 'h', col: '#f97316' },
+                { r: 3, c: 4, len: 2, dir: 'v', col: '#ec4899' },
+                { r: 1, c: 5, len: 3, dir: 'v', col: '#06b6d4' },
+                { r: 5, c: 2, len: 3, dir: 'h', col: '#84cc16' }
+            ],
+            [
+                { r: 2, c: 1, len: 2, dir: 'h', hero: true, col: '#ef4444' },
+                { r: 0, c: 0, len: 3, dir: 'v', col: '#38bdf8' },
+                { r: 0, c: 1, len: 2, dir: 'h', col: '#22c55e' },
+                { r: 0, c: 3, len: 3, dir: 'v', col: '#facc15' },
+                { r: 1, c: 4, len: 2, dir: 'h', col: '#a855f7' },
+                { r: 2, c: 4, len: 2, dir: 'v', col: '#f97316' },
+                { r: 3, c: 0, len: 3, dir: 'h', col: '#ec4899' },
+                { r: 4, c: 2, len: 2, dir: 'v', col: '#06b6d4' },
+                { r: 4, c: 3, len: 2, dir: 'h', col: '#84cc16' },
+                { r: 5, c: 4, len: 2, dir: 'h', col: '#14b8a6' }
+            ]
+        ];
+
+        let active = false, paused = false;
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, moves = 0;
+        let cars = [], drag = null;
+
+        function updateHud() {
+            setElText('parking-score', score);
+            setElText('parking-level', level);
+            setElText('parking-moves', moves);
+            setElText('parking-best', best);
+        }
+
+        function loadLevel(lv) {
+            level = lv; moves = 0; drag = null;
+            const tpl = LEVELS[(lv - 1) % LEVELS.length];
+            cars = tpl.map(c => ({ ...c }));
+            updateHud();
+            draw();
+        }
+
+        function isOccupied(r, c, ignoreIdx) {
+            if (r < 0 || r >= N || c < 0 || c >= N) return true;
+            for (let i = 0; i < cars.length; i++) {
+                if (i === ignoreIdx) continue;
+                const car = cars[i];
+                for (let k = 0; k < car.len; k++) {
+                    const cr = car.dir === 'v' ? car.r + k : car.r;
+                    const cc = car.dir === 'h' ? car.c + k : car.c;
+                    if (cr === r && cc === c) return true;
+                }
+            }
+            return false;
+        }
+
+        function trySlideCar(idx, delta) {
+            const car = cars[idx];
+            if (!car || delta === 0) return false;
+            const step = Math.sign(delta);
+            let moved = false;
+            for (let s = 0; s < Math.abs(delta); s++) {
+                const nr = car.dir === 'v' ? car.r + step : car.r;
+                const nc = car.dir === 'h' ? car.c + step : car.c;
+                // Check leading edge cell
+                const checkR = car.dir === 'v' ? (step > 0 ? car.r + car.len : car.r - 1) : nr;
+                const checkC = car.dir === 'h' ? (step > 0 ? car.c + car.len : car.c - 1) : nc;
+                if (!isOccupied(checkR, checkC, idx)) {
+                    car.r = nr; car.c = nc; moved = true;
+                } else break;
+            }
+            if (moved) {
+                moves++;
+                safeSfx('brick');
+                // Check win: Hero Red Car reached right edge (c + len === N)!
+                if (car.hero && car.c + car.len >= N) {
+                    const pts = Math.max(80, 260 - moves * 6);
+                    score += pts;
+                    best = saveBestScore(BEST_KEY, score, 'parking-best');
+                    safeCoins(7, `Parking Jam Level ${level} Clear!`, 'parking', false);
+                    safeSfx('fanfare'); safeConfetti(22);
+                    loadLevel(level + 1);
+                    return true;
+                }
+                updateHud();
+                draw();
+            }
+            return moved;
+        }
+
+        function startParkingGame() {
+            safeAudio();
+            pauseOthers('parking');
+            active = true; paused = false;
+            score = 0;
+            const pBtn = document.getElementById('btn-parking-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            loadLevel(1);
+            safeSfx('fanfare');
+        }
+
+        function togglePauseParking() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-parking-pause');
+            if (paused) {
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ PARKING PAUSED', 'Press P or Resume to clear the lot!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                draw();
+            }
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#ef4444') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fde047'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`🚗 LOT #${level} • Moves: ${moves}`, 20, 42);
+
+            // Reset button
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(W - 140, 18, 120, 36, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('🔄 Reset Lot', W - 80, 41);
+
+            // Asphalt 6x6 Grid
+            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6;
+            ctx.beginPath(); ctx.roundRect(OX - 6, OY - 6, BOARD + 12, BOARD + 12, 14); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 2;
+            for (let i = 1; i < N; i++) {
+                ctx.beginPath(); ctx.moveTo(OX + i * CELL, OY); ctx.lineTo(OX + i * CELL, OY + BOARD); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(OX, OY + i * CELL); ctx.lineTo(OX + BOARD, OY + i * CELL); ctx.stroke();
+            }
+
+            // EXIT GATE on Row 2 Right Edge!
+            ctx.fillStyle = '#22c55e';
+            ctx.fillRect(OX + BOARD + 2, OY + 2 * CELL + 4, 24, CELL - 8);
+            ctx.fillStyle = '#0f172a'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('OUT', OX + BOARD + 14, OY + 2.5 * CELL + 4);
+
+            // Draw Cube Cars
+            for (const car of cars) {
+                const x = OX + car.c * CELL + 5;
+                const y = OY + car.r * CELL + 5;
+                const cw = (car.dir === 'h' ? car.len * CELL : CELL) - 10;
+                const ch = (car.dir === 'v' ? car.len * CELL : CELL) - 10;
+                ctx.fillStyle = car.col;
+                ctx.strokeStyle = car.hero ? '#fef08a' : '#0f172a';
+                ctx.lineWidth = car.hero ? 4 : 3;
+                ctx.beginPath(); ctx.roundRect(x, y, cw, ch, 12); ctx.fill(); ctx.stroke();
+                // Windshield & headlights
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+                ctx.beginPath(); ctx.roundRect(x + 8, y + 8, cw - 16, ch - 16, 6); ctx.fill();
+                if (car.hero) {
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('🏎️ ➡️', x + cw / 2, y + ch / 2 + 7);
+                }
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function renderIdle() {
+            loadLevel(1);
+            draw('🚗 CUBE PARKING JAM!', 'Drag blocking cars along their lanes to free the 🔴 Red Car out the EXIT!', '#ef4444');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startParkingGame(); return; }
+            if (paused) { togglePauseParking(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            if (pt.x > W - 146 && pt.y < 60) { loadLevel(level); safeSfx('brick'); return; }
+            const c = Math.floor((pt.x - OX) / CELL);
+            const r = Math.floor((pt.y - OY) / CELL);
+            for (let i = 0; i < cars.length; i++) {
+                const car = cars[i];
+                const inH = car.dir === 'h' && r === car.r && c >= car.c && c < car.c + car.len;
+                const inV = car.dir === 'v' && c === car.c && r >= car.r && r < car.r + car.len;
+                if (inH || inV) { drag = { idx: i, startX: pt.x, startY: pt.y }; break; }
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused || !drag) return;
+            const pt = getCanvasPoint(canvas, e);
+            const car = cars[drag.idx];
+            if (!car) return;
+            if (car.dir === 'h') {
+                const dx = pt.x - drag.startX;
+                if (Math.abs(dx) >= CELL * 0.55) {
+                    if (trySlideCar(drag.idx, Math.sign(dx))) drag.startX = pt.x;
+                }
+            } else {
+                const dy = pt.y - drag.startY;
+                if (Math.abs(dy) >= CELL * 0.55) {
+                    if (trySlideCar(drag.idx, Math.sign(dy))) drag.startY = pt.y;
+                }
+            }
+        });
+        canvas.addEventListener('pointerup', () => { drag = null; });
+
+        global.startParkingGame = startParkingGame;
+        global.togglePauseParking = togglePauseParking;
+        registerGame('parking', {
+            start: startParkingGame, togglePause: togglePauseParking,
+            stop() { active = false; paused = false; },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 52: 🎵 CUBE RHYTHM BEATS (4-LANE SYNTH MUSIC HERO!)
+    // Tap the 4 neon lanes (or D / F / J / K) in time with falling musical cubes!
+    // =========================================================================
+    (function initRhythmGame() {
+        const canvas = document.getElementById('canvas-rhythm');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_rhythm_best';
+        const HIT_Y = H - 86;
+        const LANE_W = 112, OX = (W - LANE_W * 4) / 2;
+        const LANE_COLS = ['#ef4444', '#38bdf8', '#22c55e', '#facc15'];
+        const LANE_KEYS = ['D', 'F', 'J', 'K'];
+        const FREQS = [261.63, 329.63, 392.00, 523.25]; // C4 E4 G4 C5 pentatonic!
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), combo = 0, lives = 8;
+        let notes = [], spawnT = 0, beatStep = 0, laneFlash = [0, 0, 0, 0], popups = [];
+
+        function updateHud() {
+            setElText('rhythm-score', score);
+            setElText('rhythm-combo', `${combo}x`);
+            setElText('rhythm-lives', lives > 0 ? '🎵'.repeat(Math.min(5, lives)) : '💀');
+            setElText('rhythm-best', best);
+        }
+
+        function hitLane(lane) {
+            if (!active || paused) return;
+            laneFlash[lane] = 0.18;
+            let bestIdx = -1, bestDist = 72;
+            for (let i = 0; i < notes.length; i++) {
+                const n = notes[i];
+                if (n.lane !== lane) continue;
+                const d = Math.abs(n.y - HIT_Y);
+                if (d < bestDist) { bestDist = d; bestIdx = i; }
+            }
+            if (bestIdx >= 0) {
+                notes.splice(bestIdx, 1);
+                combo++;
+                const mult = Math.min(4, 1 + Math.floor(combo / 10));
+                const perfect = bestDist < 26;
+                const pts = (perfect ? 50 : 25) * mult;
+                score += pts;
+                playTone(FREQS[lane] * (combo > 20 ? 1.5 : 1), 0.14, 'triangle', 0.16);
+                if (combo > 0 && combo % 15 === 0) safeCoins(3, `${combo}x Rhythm Combo!`, 'rhythm', true);
+                popups.push({ x: OX + lane * LANE_W + LANE_W / 2, y: HIT_Y - 24, text: perfect ? `⚡ PERFECT +${pts}` : `✨ GOOD +${pts}`, color: perfect ? '#fde047' : '#4ade80', life: 28 });
+            } else {
+                combo = 0;
+                playTone(130, 0.08, 'sawtooth', 0.08);
+            }
+            updateHud();
+        }
+
+        function startRhythmGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('rhythm');
+            active = true; paused = false;
+            score = 0; combo = 0; lives = 8; notes = []; spawnT = 0.3; beatStep = 0; popups = [];
+            const pBtn = document.getElementById('btn-rhythm-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseRhythm() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-rhythm-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ RHYTHM PAUSED', 'Press P or Resume to drop the beat!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            for (let i = 0; i < 4; i++) laneFlash[i] = Math.max(0, laneFlash[i] - dt);
+            spawnT -= dt;
+            if (spawnT <= 0) {
+                const pattern = [0, 1, 2, 3, 2, 1, 0, 2, 3, 1, 3, 2, 0, 1, 3, 2];
+                const lane = (beatStep % 5 === 4) ? Math.floor(Math.random() * 4) : pattern[beatStep % pattern.length];
+                notes.push({ lane, y: -24 });
+                beatStep++;
+                spawnT = Math.max(0.26, 0.56 - Math.min(0.28, score / 8500));
+            }
+            const noteSpd = 270 + Math.min(180, score / 40);
+            for (let i = notes.length - 1; i >= 0; i--) {
+                notes[i].y += noteSpd * dt;
+                if (notes[i].y > H + 12) {
+                    notes.splice(i, 1);
+                    combo = 0; lives--;
+                    safeSfx('bonk');
+                    if (lives <= 0) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        best = saveBestScore(BEST_KEY, score, 'rhythm-best');
+                        const bon = Math.floor(score / 70);
+                        if (bon > 0) safeCoins(bon, 'Cube Rhythm Beats!', 'rhythm', false);
+                        safeSfx('crash');
+                        updateHud();
+                        draw('🎵 TRACK COMPLETE!', `Final Score: ${score} • Best: ${best}`, '#38bdf8');
+                        return;
+                    }
+                }
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 34 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'rhythm-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            ctx.fillStyle = '#090d1f'; ctx.fillRect(0, 0, W, H);
+            for (let i = 0; i < 4; i++) {
+                const lx = OX + i * LANE_W;
+                ctx.fillStyle = laneFlash[i] > 0 ? 'rgba(255,255,255,0.16)' : (i % 2 === 0 ? 'rgba(30,41,59,0.7)' : 'rgba(15,23,42,0.7)');
+                ctx.fillRect(lx, 0, LANE_W - 4, H);
+                // Hit receptor pad
+                ctx.fillStyle = laneFlash[i] > 0 ? LANE_COLS[i] : 'rgba(15,23,42,0.92)';
+                ctx.strokeStyle = LANE_COLS[i]; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.roundRect(lx + 10, HIT_Y - 22, LANE_W - 24, 44, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(LANE_KEYS[i], lx + (LANE_W - 4) / 2, HIT_Y + 6);
+            }
+
+            // Falling musical cube tiles
+            for (const n of notes) {
+                const cx = OX + n.lane * LANE_W + (LANE_W - 4) / 2;
+                ctx.fillStyle = LANE_COLS[n.lane]; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(cx - 38, n.y - 16, 76, 32, 10); ctx.fill(); ctx.stroke();
+            }
+
+            if (combo >= 5) {
+                ctx.fillStyle = '#fde047'; ctx.font = '900 24px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`🔥 ${combo} COMBO (x${Math.min(4, 1 + Math.floor(combo / 10))})`, W / 2, 46);
+            }
+            ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            notes = []; updateHud();
+            draw('🎵 CUBE RHYTHM BEATS!', 'Tap the 4 neon pads or press D / F / J / K when cube notes hit the line!', '#38bdf8');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startRhythmGame(); return; }
+            if (paused) { togglePauseRhythm(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            const lane = Math.max(0, Math.min(3, Math.floor((pt.x - OX) / LANE_W)));
+            hitLane(lane);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('rhythm') || isTypingTarget(e)) return;
+            const k = e.key.toLowerCase();
+            if (k === 'd' || e.key === 'ArrowLeft') { e.preventDefault(); if (!active) startRhythmGame(); else if (!e.repeat) hitLane(0); }
+            else if (k === 'f' || e.key === 'ArrowDown') { e.preventDefault(); if (!e.repeat) hitLane(1); }
+            else if (k === 'j' || e.key === 'ArrowUp') { e.preventDefault(); if (!e.repeat) hitLane(2); }
+            else if (k === 'k' || e.key === 'ArrowRight') { e.preventDefault(); if (!e.repeat) hitLane(3); }
+            else if (e.key === ' ' && !active) { e.preventDefault(); startRhythmGame(); }
+        });
+
+        global.startRhythmGame = startRhythmGame;
+        global.togglePauseRhythm = togglePauseRhythm;
+        registerGame('rhythm', {
+            start: startRhythmGame, togglePause: togglePauseRhythm,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 53: 🚀 CUBE ASTEROIDS (360° ZERO-G SPACE SHOOTER!)
+    // Pilot a 360° wrap-around thruster ship & split giant Cube Asteroids!
+    // =========================================================================
+    (function initAsteroidsGame() {
+        const canvas = document.getElementById('canvas-asteroids');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_asteroids_best';
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), wave = 1, lives = 3;
+        let ship = { x: W / 2, y: H / 2, vx: 0, vy: 0, a: -Math.PI / 2, invuln: 2 };
+        let rocks = [], bullets = [], sparks = [], fireCd = 0;
+        let ptrAim = null, keys = { l: false, r: false, u: false, fire: false };
+
+        function updateHud() {
+            setElText('asteroids-score', score);
+            setElText('asteroids-wave', wave);
+            setElText('asteroids-lives', lives > 0 ? '🚀'.repeat(lives) : '💀');
+            setElText('asteroids-best', best);
+        }
+
+        function spawnRock(x, y, sz) {
+            const a = Math.random() * Math.PI * 2;
+            const spd = (4 - sz) * 42 + 45 + wave * 8;
+            rocks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, sz, r: sz === 3 ? 34 : (sz === 2 ? 22 : 13), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 2.5 });
+        }
+
+        function spawnWave() {
+            rocks = [];
+            const cnt = Math.min(9, 3 + wave);
+            for (let i = 0; i < cnt; i++) {
+                let x = Math.random() * W, y = Math.random() * H;
+                if (Math.hypot(x - ship.x, y - ship.y) < 130) x = (x + W / 2) % W;
+                spawnRock(x, y, 3);
+            }
+        }
+
+        function shoot() {
+            if (!active || paused || fireCd > 0) return;
+            fireCd = 0.16;
+            bullets.push({ x: ship.x + Math.cos(ship.a) * 18, y: ship.y + Math.sin(ship.a) * 18, vx: Math.cos(ship.a) * 480 + ship.vx * 0.3, vy: Math.sin(ship.a) * 480 + ship.vy * 0.3, life: 1.05 });
+            safeSfx('laser');
+        }
+
+        function startAsteroidsGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('asteroids');
+            active = true; paused = false;
+            score = 0; wave = 1; lives = 3;
+            ship = { x: W / 2, y: H / 2, vx: 0, vy: 0, a: -Math.PI / 2, invuln: 2.0 };
+            bullets = []; sparks = []; ptrAim = null;
+            spawnWave();
+            const pBtn = document.getElementById('btn-asteroids-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseAsteroids() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-asteroids-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ ASTEROIDS PAUSED', 'Press P or Resume to blast rocks!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function wrap(o) {
+            if (o.x < 0) o.x += W; else if (o.x > W) o.x -= W;
+            if (o.y < 0) o.y += H; else if (o.y > H) o.y -= H;
+        }
+
+        function update(dt) {
+            if (fireCd > 0) fireCd = Math.max(0, fireCd - dt);
+            if (ship.invuln > 0) ship.invuln = Math.max(0, ship.invuln - dt);
+
+            if (ptrAim) {
+                const dx = ptrAim.x - ship.x, dy = ptrAim.y - ship.y;
+                ship.a = Math.atan2(dy, dx);
+                if (Math.hypot(dx, dy) > 48) { ship.vx += Math.cos(ship.a) * 280 * dt; ship.vy += Math.sin(ship.a) * 280 * dt; }
+                shoot();
+            } else {
+                if (keys.l) ship.a -= 3.9 * dt;
+                if (keys.r) ship.a += 3.9 * dt;
+                if (keys.u) { ship.vx += Math.cos(ship.a) * 320 * dt; ship.vy += Math.sin(ship.a) * 320 * dt; }
+                if (keys.fire) shoot();
+            }
+            ship.vx *= Math.pow(0.985, dt * 60); ship.vy *= Math.pow(0.985, dt * 60);
+            ship.x += ship.vx * dt; ship.y += ship.vy * dt; wrap(ship);
+
+            for (let i = bullets.length - 1; i >= 0; i--) {
+                const b = bullets[i];
+                b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; wrap(b);
+                if (b.life <= 0) { bullets.splice(i, 1); continue; }
+                for (let j = rocks.length - 1; j >= 0; j--) {
+                    const r = rocks[j];
+                    if (Math.hypot(b.x - r.x, b.y - r.y) < r.r + 5) {
+                        bullets.splice(i, 1);
+                        rocks.splice(j, 1);
+                        score += (4 - r.sz) * 35;
+                        safeSfx('explosion');
+                        for (let k = 0; k < 8; k++) sparks.push({ x: r.x, y: r.y, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 180, life: 0.35 });
+                        if (r.sz > 1) { spawnRock(r.x, r.y, r.sz - 1); spawnRock(r.x, r.y, r.sz - 1); }
+                        break;
+                    }
+                }
+            }
+
+            for (const r of rocks) {
+                r.x += r.vx * dt; r.y += r.vy * dt; r.rot += r.vr * dt; wrap(r);
+                if (ship.invuln <= 0 && Math.hypot(ship.x - r.x, ship.y - r.y) < r.r + 12) {
+                    lives--; ship.invuln = 2.2; ship.x = W / 2; ship.y = H / 2; ship.vx = 0; ship.vy = 0;
+                    safeSfx('explosion');
+                    if (lives <= 0) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        best = saveBestScore(BEST_KEY, score, 'asteroids-best');
+                        const bon = Math.floor(score / 65);
+                        if (bon > 0) safeCoins(bon, 'Cube Asteroids!', 'asteroids', false);
+                        safeSfx('crash');
+                        updateHud();
+                        draw('🚀 SHIP DESTROYED!', `Reached Wave ${wave} • Score: ${score}`, '#f87171');
+                        return;
+                    }
+                }
+            }
+
+            if (rocks.length === 0) {
+                wave++; score += 150;
+                safeCoins(5, `Asteroids Wave ${wave - 1} Clear!`, 'asteroids', true);
+                safeSfx('fanfare');
+                spawnWave();
+            }
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                sparks[i].x += sparks[i].vx * dt; sparks[i].y += sparks[i].vy * dt; sparks[i].life -= dt;
+                if (sparks[i].life <= 0) sparks.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'asteroids-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            for (let i = 0; i < 40; i++) ctx.fillRect((i * 197) % W, (i * 131) % H, 2, 2);
+
+            for (const r of rocks) {
+                drawMiniCubie(ctx, r.x, r.y, r.r * 1.75, {
+                    body: '#334155', stickers: ['#64748b', '#94a3b8', '#475569', '#cbd5e1'],
+                    stroke: '#38bdf8', rot: r.rot, face: false
+                });
+            }
+            ctx.fillStyle = '#fde047';
+            for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); }
+            for (const sp of sparks) { ctx.fillStyle = '#fb923c'; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4); }
+
+            // Zero-G Ship
+            if (ship.invuln <= 0 || Math.floor(ship.invuln * 12) % 2 === 0) {
+                ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.a);
+                ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-14, -12); ctx.lineTo(-8, 0); ctx.lineTo(-14, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.restore();
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            ship = { x: W / 2, y: H / 2, vx: 0, vy: 0, a: -Math.PI / 2, invuln: 0 }; spawnWave(); updateHud();
+            draw('🚀 CUBE ASTEROIDS!', 'A/D Rotate • W Thrust • Space Shoot (or drag/hold screen to fly & autofire!)', '#38bdf8');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startAsteroidsGame(); return; }
+            if (paused) { togglePauseAsteroids(); return; }
+            ptrAim = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrAim = getCanvasPoint(canvas, e); });
+        canvas.addEventListener('pointerup', () => { ptrAim = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('asteroids') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrAim = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrAim = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; ptrAim = null; }
+            if (e.key === ' ') { e.preventDefault(); if (!active) startAsteroidsGame(); else keys.fire = true; }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.u = false;
+            if (e.key === ' ') keys.fire = false;
+        });
+
+        global.startAsteroidsGame = startAsteroidsGame;
+        global.togglePauseAsteroids = togglePauseAsteroids;
+        registerGame('asteroids', {
+            start: startAsteroidsGame, togglePause: togglePauseAsteroids,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 54: 🕳️ CUBE HOLE.IO (SWALLOW THE BLOCKY CITY IN 60s!)
+    // Grow your black hole by swallowing cones -> cars -> trees -> skyscrapers!
+    // =========================================================================
+    (function initHoleioGame() {
+        const canvas = document.getElementById('canvas-holeio');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const WORLD = 1400;
+        const BEST_KEY = 'cube_holeio_best';
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), timeLeft = 60, eaten = 0;
+        let hole = { x: WORLD / 2, y: WORLD / 2, r: 22 };
+        let props = [], popups = [], ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+
+        function updateHud() {
+            setElText('holeio-score', score);
+            setElText('holeio-size', Math.round(hole.r));
+            setElText('holeio-time', `${Math.ceil(Math.max(0, timeLeft))}s`);
+            setElText('holeio-best', best);
+        }
+
+        function seedCity() {
+            props = [];
+            const defs = [
+                { kind: 'cone', r: 8, pts: 10, grow: 0.45, col: '#f97316', n: 55 },
+                { kind: 'bush', r: 14, pts: 22, grow: 0.7, col: '#22c55e', n: 40 },
+                { kind: 'car', r: 20, pts: 45, grow: 1.05, col: '#38bdf8', n: 32 },
+                { kind: 'tree', r: 26, pts: 70, grow: 1.35, col: '#15803d', n: 26 },
+                { kind: 'house', r: 36, pts: 130, grow: 1.9, col: '#facc15', n: 18 },
+                { kind: 'tower', r: 50, pts: 260, grow: 2.6, col: '#a855f7', n: 10 }
+            ];
+            for (const d of defs) {
+                for (let i = 0; i < d.n; i++) {
+                    props.push({ x: 70 + Math.random() * (WORLD - 140), y: 70 + Math.random() * (WORLD - 140), ...d });
+                }
+            }
+        }
+
+        function startHoleioGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('holeio');
+            active = true; paused = false;
+            score = 0; eaten = 0; timeLeft = 60;
+            hole = { x: WORLD / 2, y: WORLD / 2, r: 22 };
+            ptrTarget = null; popups = [];
+            seedCity();
+            const pBtn = document.getElementById('btn-holeio-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseHoleio() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-holeio-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ HOLE.IO PAUSED', 'Press P or Resume to swallow more city!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            timeLeft -= dt;
+            if (timeLeft <= 0) {
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                best = saveBestScore(BEST_KEY, score, 'holeio-best');
+                const bon = Math.floor(score / 110);
+                if (bon > 0) safeCoins(bon, 'Cube Hole.io!', 'holeio', false);
+                safeSfx('fanfare'); safeConfetti(22);
+                updateHud();
+                draw('🕳️ CITY SWALLOWED!', `Ate ${eaten} blocks • Final Size: ${Math.round(hole.r)} • Score: ${score}`, '#a855f7');
+                return;
+            }
+            let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+            let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+            if (ix === 0 && iy === 0 && ptrTarget) {
+                const dx = ptrTarget.x - W / 2, dy = ptrTarget.y - H / 2, d = Math.hypot(dx, dy);
+                if (d > 10) { ix = dx / d; iy = dy / d; }
+            } else if (ix !== 0 || iy !== 0) {
+                const m = Math.hypot(ix, iy); ix /= m; iy /= m;
+            }
+            const spd = 230 + hole.r * 0.8;
+            hole.x = Math.max(hole.r, Math.min(WORLD - hole.r, hole.x + ix * spd * dt));
+            hole.y = Math.max(hole.r, Math.min(WORLD - hole.r, hole.y + iy * spd * dt));
+
+            for (let i = props.length - 1; i >= 0; i--) {
+                const p = props[i];
+                if (p.r < hole.r * 0.92 && Math.hypot(p.x - hole.x, p.y - hole.y) < hole.r) {
+                    props.splice(i, 1);
+                    eaten++;
+                    score += p.pts;
+                    hole.r = Math.min(125, hole.r + p.grow);
+                    safeSfx(p.pts >= 130 ? 'score' : 'brick');
+                    if (p.pts >= 130) popups.push({ x: hole.x, y: hole.y - hole.r, text: `+${p.pts} 🏙️`, color: '#fde047', life: 34 });
+                }
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 30 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'holeio-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#a855f7') {
+            ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, W, H);
+            const camX = hole.x - W / 2, camY = hole.y - H / 2;
+            ctx.save(); ctx.translate(-camX, -camY);
+
+            // City roads grid
+            ctx.fillStyle = '#475569'; ctx.fillRect(0, 0, WORLD, WORLD);
+            ctx.fillStyle = '#1e293b';
+            for (let x = 0; x <= WORLD; x += 220) ctx.fillRect(x - 24, 0, 48, WORLD);
+            for (let y = 0; y <= WORLD; y += 220) ctx.fillRect(0, y - 24, WORLD, 48);
+
+            // Black Hole vortex
+            ctx.fillStyle = '#020617'; ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(hole.x, hole.y, hole.r * 0.68, 0, Math.PI * 2); ctx.stroke();
+
+            // City Props (green ring when swallowable!)
+            for (const p of props) {
+                if (p.x < camX - 60 || p.x > camX + W + 60 || p.y < camY - 60 || p.y > camY + H + 60) continue;
+                const edible = p.r < hole.r * 0.92;
+                ctx.fillStyle = p.col;
+                ctx.strokeStyle = edible ? '#fde047' : '#0f172a';
+                ctx.lineWidth = edible ? 2.5 : 2;
+                ctx.beginPath(); ctx.roundRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2, 6); ctx.fill(); ctx.stroke();
+            }
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            ctx.restore();
+
+            ctx.fillStyle = 'rgba(15,23,42,0.84)'; ctx.beginPath(); ctx.roundRect(14, 12, 245, 36, 10); ctx.fill();
+            ctx.fillStyle = '#fde047'; ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`🕳️ SIZE ${Math.round(hole.r)} • ⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, 26, 35);
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            hole = { x: WORLD / 2, y: WORLD / 2, r: 22 }; seedCity(); updateHud();
+            draw('🕳️ CUBE HOLE.IO!', 'Drag finger or WASD to steer your Black Hole • Eat small props to swallow skyscrapers!', '#a855f7');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startHoleioGame(); return; }
+            if (paused) { togglePauseHoleio(); return; }
+            ptrTarget = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
+        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('holeio') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; ptrTarget = null; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.d = true; ptrTarget = null; }
+            if (e.key === ' ' && !active) { e.preventDefault(); startHoleioGame(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.u = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.d = false;
+        });
+
+        global.startHoleioGame = startHoleioGame;
+        global.togglePauseHoleio = togglePauseHoleio;
+        registerGame('holeio', {
+            start: startHoleioGame, togglePause: togglePauseHoleio,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 55: ⛏️ CUBE DIG DUG (TUNNEL CARVER + FALLING ROCKS + AIR PUMP!)
+    // Dig tunnels underground, drop boulders onto monsters & pop them with Air Pump!
+    // =========================================================================
+    (function initDigdugGame() {
+        const canvas = document.getElementById('canvas-digdug');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_digdug_best';
+        const COLS = 17, ROWS = 12, CW = W / COLS, CH = H / ROWS;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, lives = 3;
+        let grid = [], me = { x: 8 * CW + CW / 2, y: 5 * CH + CH / 2, fx: 1, fy: 0, invuln: 1.5 };
+        let enemies = [], rocks = [], pump = null, popups = [];
+        let ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+
+        function updateHud() {
+            setElText('digdug-score', score);
+            setElText('digdug-round', round);
+            setElText('digdug-lives', lives > 0 ? '❤️'.repeat(lives) : '💀');
+            setElText('digdug-best', best);
+        }
+
+        function setupStage() {
+            grid = Array.from({ length: ROWS }, (_, r) => Array.from({ length: COLS }, () => (r < 2 ? 0 : 1)));
+            // Carve starting cross tunnel
+            for (let r = 2; r <= 6; r++) grid[r][8] = 0;
+            for (let c = 6; c <= 10; c++) grid[5][c] = 0;
+            me = { x: 8 * CW + CW / 2, y: 5 * CH + CH / 2, fx: 1, fy: 0, invuln: 1.5 };
+            pump = null;
+            // Enemy caves & monster cubes
+            enemies = [];
+            const spots = [[3, 3], [13, 3], [3, 9], [13, 9], [8, 10]];
+            const cnt = Math.min(spots.length, 2 + round);
+            for (let i = 0; i < cnt; i++) {
+                const [c, r] = spots[i];
+                for (let k = -1; k <= 1; k++) grid[r][Math.max(1, Math.min(COLS - 2, c + k))] = 0;
+                enemies.push({ x: c * CW + CW / 2, y: r * CH + CH / 2, puff: 0, spd: 68 + round * 9, col: i % 2 === 0 ? '#ef4444' : '#22c55e' });
+            }
+            // Heavy drop-rocks
+            rocks = [
+                { c: 4, r: 2, y: 2 * CH + CH / 2, state: 'idle', timer: 0 },
+                { c: 12, r: 2, y: 2 * CH + CH / 2, state: 'idle', timer: 0 },
+                { c: 8, r: 7, y: 7 * CH + CH / 2, state: 'idle', timer: 0 }
+            ];
+        }
+
+        function firePump() {
+            if (!active || paused) return;
+            pump = { x: me.x, y: me.y, fx: me.fx, fy: me.fy, life: 0.25 };
+            safeSfx('slice');
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const en = enemies[i];
+                const dx = en.x - me.x, dy = en.y - me.y;
+                const proj = dx * me.fx + dy * me.fy;
+                const perp = Math.abs(dx * me.fy - dy * me.fx);
+                if (proj > 0 && proj < 110 && perp < 32) {
+                    en.puff++;
+                    safeSfx('jump');
+                    if (en.puff >= 3) {
+                        enemies.splice(i, 1);
+                        score += 200;
+                        safeCoins(3, 'Popped Dig Dug Monster!', 'digdug', true);
+                        safeSfx('explosion');
+                        popups.push({ x: en.x, y: en.y - 12, text: '💥 POP! +200', color: '#fde047', life: 40 });
+                    }
+                    break;
+                }
+            }
+        }
+
+        function startDigdugGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('digdug');
+            active = true; paused = false;
+            score = 0; round = 1; lives = 3; ptrTarget = null; popups = [];
+            setupStage();
+            const pBtn = document.getElementById('btn-digdug-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseDigdug() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-digdug-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ DIG DUG PAUSED', 'Press P or Resume to keep digging!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            if (me.invuln > 0) me.invuln = Math.max(0, me.invuln - dt);
+            if (pump) { pump.life -= dt; if (pump.life <= 0) pump = null; }
+
+            let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+            let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+            if (ix === 0 && iy === 0 && ptrTarget) {
+                const dx = ptrTarget.x - me.x, dy = ptrTarget.y - me.y;
+                if (Math.hypot(dx, dy) > 10) {
+                    if (Math.abs(dx) > Math.abs(dy)) ix = Math.sign(dx); else iy = Math.sign(dy);
+                }
+            }
+            if (ix !== 0) { iy = 0; me.fx = ix; me.fy = 0; }
+            else if (iy !== 0) { me.fx = 0; me.fy = iy; }
+            me.x = Math.max(CW / 2, Math.min(W - CW / 2, me.x + ix * 165 * dt));
+            me.y = Math.max(CH * 1.5, Math.min(H - CH / 2, me.y + iy * 165 * dt));
+
+            // Carve dirt cell under player!
+            const mc = Math.floor(me.x / CW), mr = Math.floor(me.y / CH);
+            if (grid[mr] && grid[mr][mc] === 1) { grid[mr][mc] = 0; score += 5; }
+
+            // Rocks fall when dirt directly beneath them is dug away!
+            for (let i = rocks.length - 1; i >= 0; i--) {
+                const rk = rocks[i];
+                const belowR = Math.min(ROWS - 1, rk.r + 1);
+                if (rk.state === 'idle' && grid[belowR][rk.c] === 0) { rk.state = 'wobble'; rk.timer = 0.55; }
+                else if (rk.state === 'wobble') { rk.timer -= dt; if (rk.timer <= 0) rk.state = 'fall'; }
+                else if (rk.state === 'fall') {
+                    rk.y += 280 * dt;
+                    const rx = rk.c * CW + CW / 2;
+                    for (let j = enemies.length - 1; j >= 0; j--) {
+                        if (Math.hypot(enemies[j].x - rx, enemies[j].y - rk.y) < 30) {
+                            score += 350;
+                            safeCoins(5, 'Rock Crush Bonus!', 'digdug', true);
+                            safeSfx('explosion');
+                            popups.push({ x: rx, y: rk.y, text: '🪨 CRUSH! +350!', color: '#4ade80', life: 48 });
+                            enemies.splice(j, 1);
+                        }
+                    }
+                    const curR = Math.floor((rk.y + CH / 2) / CH);
+                    if (curR >= ROWS || (curR > rk.r + 1 && grid[curR] && grid[curR][rk.c] === 1)) {
+                        safeSfx('bonk');
+                        rocks.splice(i, 1);
+                    }
+                }
+            }
+
+            // Enemies chase player (slower when ghosting through dirt!)
+            for (const en of enemies) {
+                if (en.puff > 0) { en.puff = Math.max(0, en.puff - 0.35 * dt); continue; }
+                const dx = me.x - en.x, dy = me.y - en.y, d = Math.hypot(dx, dy) || 1;
+                const ec = Math.floor(en.x / CW), er = Math.floor(en.y / CH);
+                const inDirt = grid[er] && grid[er][ec] === 1;
+                const spd = inDirt ? en.spd * 0.48 : en.spd;
+                en.x += (dx / d) * spd * dt; en.y += (dy / d) * spd * dt;
+                if (me.invuln <= 0 && d < 24) {
+                    lives--; me.invuln = 1.8;
+                    me.x = 8 * CW + CW / 2; me.y = 5 * CH + CH / 2;
+                    safeSfx('explosion');
+                    if (lives <= 0) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        best = saveBestScore(BEST_KEY, score, 'digdug-best');
+                        const bon = Math.floor(score / 65);
+                        if (bon > 0) safeCoins(bon, 'Cube Dig Dug!', 'digdug', false);
+                        safeSfx('crash');
+                        updateHud();
+                        draw('⛏️ CAVE-IN!', `Cleared ${round - 1} Caves • Score: ${score}`, '#f87171');
+                        return;
+                    }
+                }
+            }
+
+            if (enemies.length === 0) {
+                round++; score += 250;
+                safeCoins(8, `Dig Dug Cave ${round - 1} Clear!`, 'digdug', false);
+                safeSfx('fanfare'); safeConfetti(20);
+                setupStage();
+            }
+
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 28 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'digdug-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, 0, W, CH * 2);
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, CH * 2, W, H - CH * 2);
+            const strataCols = ['#b45309', '#9a3412', '#7c2d12', '#581c87'];
+            for (let r = 2; r < ROWS; r++) {
+                ctx.fillStyle = strataCols[Math.min(3, Math.floor((r - 2) / 3))];
+                for (let c = 0; c < COLS; c++) {
+                    if (grid[r][c] === 1) ctx.fillRect(c * CW, r * CH, CW + 1, CH + 1);
+                }
+            }
+            // Falling Rocks
+            for (const rk of rocks) {
+                const wob = rk.state === 'wobble' ? Math.sin(performance.now() * 0.04) * 3 : 0;
+                ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(rk.c * CW + CW / 2 + wob, rk.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            // Air Pump harpoon line
+            if (pump) {
+                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.moveTo(pump.x, pump.y); ctx.lineTo(pump.x + pump.fx * 96, pump.y + pump.fy * 96); ctx.stroke();
+            }
+            // Monsters
+            for (const en of enemies) {
+                drawMiniCubie(ctx, en.x, en.y, 24 + en.puff * 7, { body: '#450a0a', stickers: [en.col, '#fde047', en.col, '#f97316'], stroke: '#ffffff' });
+            }
+            // Player Dig Dug Cubie
+            if (me.invuln <= 0 || Math.floor(me.invuln * 12) % 2 === 0) {
+                drawMiniCubie(ctx, me.x, me.y, 26, { stickers: ['#38bdf8', '#ffffff', '#38bdf8', '#facc15'], stroke: '#fde047' });
+            }
+            // Pump button (bottom-right)
+            ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(W - 134, H - 48, 120, 38, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('💨 PUMP (Space)', W - 74, H - 24);
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            setupStage(); updateHud();
+            draw('⛏️ CUBE DIG DUG!', 'Drag / WASD to dig tunnels • Undermine Rocks to crush monsters • Space / 💨 PUMP to pop!', '#f97316');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startDigdugGame(); return; }
+            if (paused) { togglePauseDigdug(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            if (pt.x > W - 140 && pt.y > H - 54) { firePump(); return; }
+            ptrTarget = pt;
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
+        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('digdug') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; ptrTarget = null; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.d = true; ptrTarget = null; }
+            if (e.key === ' ') { e.preventDefault(); if (!active) startDigdugGame(); else if (!e.repeat) firePump(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.u = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.d = false;
+        });
+
+        global.startDigdugGame = startDigdugGame;
+        global.togglePauseDigdug = togglePauseDigdug;
+        registerGame('digdug', {
+            start: startDigdugGame, togglePause: togglePauseDigdug,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 56: 👻 CUBE PAC-MAZE (NEON PELLET MAZE + POWER CUBES!)
+    // Chomp all pellets in the maze, grab Power Cubes & eat scared Blue Ghosts!
+    // =========================================================================
+    (function initPacmazeGame() {
+        const canvas = document.getElementById('canvas-pacmaze');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_pacmaze_best';
+        const MAP = [
+            '###############',
+            '#O.....#.....O#',
+            '#.###.#.#.###.#',
+            '#.............#',
+            '#.###.###.###.#',
+            '#.....#.#.....#',
+            '###.#.....#.###',
+            '#...#.###.#...#',
+            '###.#.....#.###',
+            '#.....#.#.....#',
+            '#.###.###.###.#',
+            '#.............#',
+            '#.###.#.#.###.#',
+            '#O.....#.....O#',
+            '###############'
+        ];
+        const N = 15, CELL = W / N;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, lives = 3, frightT = 0;
+        let pellets = [], pac = { r: 11, c: 7, x: 7.5 * CELL, y: 11.5 * CELL, dr: 0, dc: 1, ndr: 0, ndc: 1 };
+        let ghosts = [], swipeStart = null;
+
+        function updateHud() {
+            setElText('pacmaze-score', score);
+            setElText('pacmaze-level', level);
+            setElText('pacmaze-lives', lives > 0 ? '🟡'.repeat(lives) : '💀');
+            setElText('pacmaze-best', best);
+        }
+
+        function isWall(r, c) { return r < 0 || r >= N || c < 0 || c >= N || MAP[r][c] === '#'; }
+
+        function setupMaze() {
+            pellets = [];
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    if (MAP[r][c] === '.' || MAP[r][c] === 'O') pellets.push({ r, c, power: MAP[r][c] === 'O', eaten: false });
+                }
+            }
+            pac = { r: 11, c: 7, x: 7.5 * CELL, y: 11.5 * CELL, dr: 0, dc: 1, ndr: 0, ndc: 1 };
+            frightT = 0;
+            const cols = ['#ef4444', '#f472b6', '#38bdf8', '#fb923c'];
+            ghosts = [
+                { r: 3, c: 3, x: 3.5 * CELL, y: 3.5 * CELL, dr: 0, dc: 1, col: cols[0] },
+                { r: 3, c: 11, x: 11.5 * CELL, y: 3.5 * CELL, dr: 0, dc: -1, col: cols[1] },
+                { r: 6, c: 7, x: 7.5 * CELL, y: 6.5 * CELL, dr: 0, dc: 1, col: cols[2] },
+                { r: 8, c: 7, x: 7.5 * CELL, y: 8.5 * CELL, dr: 0, dc: -1, col: cols[3] }
+            ];
+        }
+
+        function startPacmazeGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('pacmaze');
+            active = true; paused = false;
+            score = 0; level = 1; lives = 3;
+            setupMaze();
+            const pBtn = document.getElementById('btn-pacmaze-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePausePacmaze() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-pacmaze-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ PAC-MAZE PAUSED', 'Press P or Resume to keep chomping!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function stepGridMover(m, spd, dt, chooseDir) {
+            const cx = (m.c + 0.5) * CELL, cy = (m.r + 0.5) * CELL;
+            const dist = Math.hypot(m.x - cx, m.y - cy);
+            if (dist < spd * dt + 2) {
+                m.x = cx; m.y = cy;
+                chooseDir(m);
+                if (!isWall(m.r + m.dr, m.c + m.dc)) {
+                    m.r += m.dr; m.c += m.dc;
+                } else {
+                    m.dr = 0; m.dc = 0;
+                }
+            }
+            const tx = (m.c + 0.5) * CELL, ty = (m.r + 0.5) * CELL;
+            const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy);
+            if (d > 0.5) {
+                const move = Math.min(d, spd * dt);
+                m.x += (dx / d) * move; m.y += (dy / d) * move;
+            }
+        }
+
+        function update(dt) {
+            if (frightT > 0) frightT = Math.max(0, frightT - dt);
+            stepGridMover(pac, 165, dt, (m) => {
+                if (!isWall(m.r + m.ndr, m.c + m.ndc)) { m.dr = m.ndr; m.dc = m.ndc; }
+            });
+
+            // Eat pellets
+            let left = 0;
+            for (const p of pellets) {
+                if (p.eaten) continue;
+                if (p.r === pac.r && p.c === pac.c) {
+                    p.eaten = true;
+                    score += p.power ? 50 : 10;
+                    if (p.power) { frightT = 7.0; safeSfx('turbo'); } else playTone(520, 0.04, 'square', 0.05);
+                } else left++;
+            }
+            if (left === 0) {
+                level++; score += 300;
+                safeCoins(10, `Pac-Maze Level ${level - 1} Clear!`, 'pacmaze', false);
+                safeSfx('fanfare'); safeConfetti(24);
+                setupMaze();
+                return;
+            }
+
+            // Ghosts AI
+            const gSpd = frightT > 0 ? 95 : Math.min(148, 108 + level * 9);
+            for (const g of ghosts) {
+                stepGridMover(g, gSpd, dt, (m) => {
+                    const dirs = [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dr, dc]) => !isWall(m.r + dr, m.c + dc) && !(dr === -m.dr && dc === -m.dc));
+                    const pool = dirs.length ? dirs : [[0, 1], [0, -1], [1, 0], [-1, 0]].filter(([dr, dc]) => !isWall(m.r + dr, m.c + dc));
+                    if (!pool.length) return;
+                    if (Math.random() < 0.65) {
+                        pool.sort((a, b) => {
+                            const da = Math.hypot((m.r + a[0]) - pac.r, (m.c + a[1]) - pac.c);
+                            const db = Math.hypot((m.r + b[0]) - pac.r, (m.c + b[1]) - pac.c);
+                            return frightT > 0 ? db - da : da - db;
+                        });
+                        [m.dr, m.dc] = pool[0];
+                    } else {
+                        [m.dr, m.dc] = pool[Math.floor(Math.random() * pool.length)];
+                    }
+                });
+
+                if (Math.hypot(g.x - pac.x, g.y - pac.y) < CELL * 0.65) {
+                    if (frightT > 0) {
+                        score += 200;
+                        safeCoins(3, 'Chomped Scared Ghost!', 'pacmaze', true);
+                        safeSfx('score');
+                        g.r = 6; g.c = 7; g.x = 7.5 * CELL; g.y = 6.5 * CELL;
+                    } else {
+                        lives--;
+                        safeSfx('explosion');
+                        pac = { r: 11, c: 7, x: 7.5 * CELL, y: 11.5 * CELL, dr: 0, dc: 1, ndr: 0, ndc: 1 };
+                        if (lives <= 0) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            best = saveBestScore(BEST_KEY, score, 'pacmaze-best');
+                            const bon = Math.floor(score / 60);
+                            if (bon > 0) safeCoins(bon, 'Cube Pac-Maze!', 'pacmaze', false);
+                            safeSfx('crash');
+                            updateHud();
+                            draw('👻 CAUGHT BY GHOSTS!', `Reached Maze ${level} • Score: ${score}`, '#f87171');
+                            return;
+                        }
+                    }
+                }
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'pacmaze-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            ctx.fillStyle = '#020617'; ctx.fillRect(0, 0, W, H);
+            for (let r = 0; r < N; r++) {
+                for (let c = 0; c < N; c++) {
+                    if (MAP[r][c] === '#') {
+                        ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#60a5fa'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(c * CELL + 2, r * CELL + 2, CELL - 4, CELL - 4, 6); ctx.fill(); ctx.stroke();
+                    }
+                }
+            }
+            for (const p of pellets) {
+                if (p.eaten) continue;
+                ctx.fillStyle = p.power ? '#fde047' : '#fed7aa';
+                ctx.beginPath(); ctx.arc((p.c + 0.5) * CELL, (p.r + 0.5) * CELL, p.power ? 8 : 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            // Ghosts
+            for (const g of ghosts) {
+                const col = frightT > 0 ? '#2563eb' : g.col;
+                drawMiniCubie(ctx, g.x, g.y, CELL * 0.72, { body: col, stickers: [col, '#ffffff', col, '#ffffff'], stroke: frightT > 0 ? '#93c5fd' : '#ffffff' });
+            }
+            // Pac-Cubie
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+            const mouth = 0.25 + Math.abs(Math.sin(performance.now() * 0.015)) * 0.45;
+            const ang = Math.atan2(pac.dr, pac.dc);
+            ctx.beginPath(); ctx.moveTo(pac.x, pac.y);
+            ctx.arc(pac.x, pac.y, CELL * 0.38, ang + mouth, ang + Math.PI * 2 - mouth);
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            setupMaze(); updateHud();
+            draw('👻 CUBE PAC-MAZE!', 'Swipe or WASD/Arrows to chomp pellets • Grab corner Power Cubes to eat Ghosts!', '#facc15');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startPacmazeGame(); return; }
+            if (paused) { togglePausePacmaze(); return; }
+            swipeStart = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused || !swipeStart) return;
+            const pt = getCanvasPoint(canvas, e);
+            const dx = pt.x - swipeStart.x, dy = pt.y - swipeStart.y;
+            if (Math.hypot(dx, dy) > 16) {
+                if (Math.abs(dx) > Math.abs(dy)) { pac.ndr = 0; pac.ndc = Math.sign(dx); }
+                else { pac.ndr = Math.sign(dy); pac.ndc = 0; }
+                swipeStart = pt;
+            }
+        });
+        canvas.addEventListener('pointerup', () => { swipeStart = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('pacmaze') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); pac.ndr = 0; pac.ndc = -1; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); pac.ndr = 0; pac.ndc = 1; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); pac.ndr = -1; pac.ndc = 0; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); pac.ndr = 1; pac.ndc = 0; }
+            if (e.key === ' ' && !active) { e.preventDefault(); startPacmazeGame(); }
+        });
+
+        global.startPacmazeGame = startPacmazeGame;
+        global.togglePausePacmaze = togglePausePacmaze;
+        registerGame('pacmaze', {
+            start: startPacmazeGame, togglePause: togglePausePacmaze,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 57: 🏐 CUBE BEACH VOLLEYBALL (1v1 HIGH-NET SPIKE DUEL!)
+    // Jump & spike the beach ball over the center net — don't let it touch your sand!
+    // =========================================================================
+    (function initVolleyballGame() {
+        const canvas = document.getElementById('canvas-volleyball');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_volleyball_best';
+        const SAND_Y = H - 56, NET_X = W / 2, NET_TOP = SAND_Y - 134;
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), myPts = 0, aiPts = 0, setNum = 1;
+        let me = { x: 160, y: SAND_Y - 22, vx: 0, vy: 0, r: 24, onGround: true };
+        let ai = { x: W - 160, y: SAND_Y - 22, vx: 0, vy: 0, r: 24, onGround: true };
+        let ball = { x: 160, y: 150, vx: 0, vy: 0, r: 17 };
+        let ptrTarget = null, keys = { l: false, r: false, u: false }, banner = { text: '', life: 0 };
+
+        function updateHud() {
+            setElText('volleyball-score', score);
+            setElText('volleyball-match', `${myPts} - ${aiPts}`);
+            setElText('volleyball-set', setNum);
+            setElText('volleyball-best', best);
+        }
+
+        function resetServe(myServe) {
+            me = { x: 160, y: SAND_Y - 24, vx: 0, vy: 0, r: 24, onGround: true };
+            ai = { x: W - 160, y: SAND_Y - 24, vx: 0, vy: 0, r: 24, onGround: true };
+            ball = { x: myServe ? 170 : W - 170, y: 140, vx: 0, vy: -40, r: 17 };
+        }
+
+        function startVolleyballGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('volleyball');
+            active = true; paused = false;
+            score = 0; myPts = 0; aiPts = 0; setNum = 1; ptrTarget = null;
+            banner = { text: '🏐 FIRST TO 7 POINTS WINS THE SET!', life: 1.7 };
+            resetServe(true);
+            const pBtn = document.getElementById('btn-volleyball-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseVolleyball() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-volleyball-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ VOLLEYBALL PAUSED', 'Press P or Resume to serve!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function bounceActor(p, isMe, dt) {
+            p.vy += 1350 * dt;
+            p.x += p.vx * dt; p.y += p.vy * dt;
+            if (p.y >= SAND_Y - p.r) { p.y = SAND_Y - p.r; p.vy = 0; p.onGround = true; }
+            if (isMe) p.x = Math.max(p.r + 8, Math.min(NET_X - p.r - 8, p.x));
+            else p.x = Math.max(NET_X + p.r + 8, Math.min(W - p.r - 8, p.x));
+
+            const dx = ball.x - p.x, dy = ball.y - p.y, d = Math.hypot(dx, dy), minD = ball.r + p.r;
+            if (d < minD && d > 0.01) {
+                const nx = dx / d, ny = dy / d;
+                ball.x = p.x + nx * (minD + 2); ball.y = p.y + ny * (minD + 2);
+                const spike = !p.onGround ? 1.25 : 1.0;
+                ball.vx = nx * 340 * spike + p.vx * 0.45;
+                ball.vy = Math.min(-340, ny * 460 * spike - 140);
+                safeSfx('jump');
+            }
+        }
+
+        function update(dt) {
+            if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+            let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+            if (dx === 0 && ptrTarget) { const df = ptrTarget.x - me.x; if (Math.abs(df) > 12) dx = Math.sign(df); }
+            me.vx = dx * 310;
+            if (keys.u && me.onGround) { me.vy = -560; me.onGround = false; safeSfx('jump'); }
+
+            // AI Beach Blocker
+            const aiTarget = ball.x > NET_X - 20 ? ball.x + 12 : W - 155;
+            const ad = aiTarget - ai.x;
+            ai.vx = Math.max(-280, Math.min(280, ad * 4.5));
+            if (ai.onGround && ball.x > NET_X && Math.abs(ball.x - ai.x) < 55 && ball.y < SAND_Y - 75 && ball.y > SAND_Y - 190) {
+                ai.vy = -530; ai.onGround = false;
+            }
+
+            bounceActor(me, true, dt);
+            bounceActor(ai, false, dt);
+
+            ball.vy += 680 * dt;
+            ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+            if (ball.x < ball.r) { ball.x = ball.r; ball.vx = Math.abs(ball.vx) * 0.85; }
+            if (ball.x > W - ball.r) { ball.x = W - ball.r; ball.vx = -Math.abs(ball.vx) * 0.85; }
+            if (ball.y < ball.r) { ball.y = ball.r; ball.vy = Math.abs(ball.vy) * 0.8; }
+
+            // Center Net Post Collision
+            if (Math.abs(ball.x - NET_X) < ball.r + 6 && ball.y > NET_TOP - ball.r) {
+                if (ball.y < NET_TOP + 10) { ball.y = NET_TOP - ball.r; ball.vy = -Math.abs(ball.vy) * 0.75 - 80; }
+                else { ball.vx = (ball.x < NET_X ? -1 : 1) * Math.max(120, Math.abs(ball.vx) * 0.8); }
+                safeSfx('bonk');
+            }
+
+            // Sand Landing = Point Scored!
+            if (ball.y >= SAND_Y - ball.r) {
+                if (ball.x > NET_X) {
+                    myPts++; score += 80;
+                    safeCoins(3, 'Volleyball Spike Point!', 'volleyball', true);
+                    safeSfx('score');
+                    banner = { text: '🏐 SPIKE POINT!! +80', life: 1.3 };
+                    resetServe(true);
+                    if (myPts >= 7) {
+                        setNum++; myPts = 0; aiPts = 0; score += 220;
+                        safeCoins(12, `Beach Volleyball Set ${setNum - 1} Trophy!`, 'volleyball', false);
+                        safeSfx('fanfare'); safeConfetti(26);
+                        banner = { text: `🏆 SET WON! ENTERING SET ${setNum}!`, life: 2.0 };
+                    }
+                } else {
+                    aiPts++;
+                    safeSfx('bonk');
+                    banner = { text: '😬 AI POINT!', life: 1.2 };
+                    resetServe(false);
+                    if (aiPts >= 7) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        best = saveBestScore(BEST_KEY, score, 'volleyball-best');
+                        const bon = Math.floor(score / 45);
+                        if (bon > 0) safeCoins(bon, 'Cube Volleyball!', 'volleyball', false);
+                        safeSfx('crash');
+                        updateHud();
+                        draw('🏐 MATCH OVER!', `Reached Set ${setNum} • Score: ${score}`, '#f87171');
+                        return;
+                    }
+                }
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'volleyball-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
+            const sky = ctx.createLinearGradient(0, 0, 0, SAND_Y);
+            sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.7, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SAND_Y);
+            // Sun & ocean horizon
+            ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W - 95, 72, 34, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0369a1'; ctx.fillRect(0, SAND_Y - 38, W, 38);
+            // Golden beach sand
+            ctx.fillStyle = '#fcd34d'; ctx.fillRect(0, SAND_Y, W, H - SAND_Y);
+            // High Center Net
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(NET_X - 5, NET_TOP, 10, SAND_Y - NET_TOP);
+            ctx.fillStyle = '#ef4444'; ctx.fillRect(NET_X - 7, NET_TOP, 14, 14);
+
+            drawMiniCubie(ctx, me.x, me.y, me.r * 1.9, { stickers: ['#38bdf8', '#fde047', '#22c55e', '#ffffff'], lookX: 2.5 });
+            drawMiniCubie(ctx, ai.x, ai.y, ai.r * 1.9, { stickers: ['#f43f5e', '#f97316', '#fde047', '#ec4899'], lookX: -2.5 });
+
+            // Striped Beach Volleyball
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 0.55, 0, Math.PI); ctx.fill();
+
+            if (banner.life > 0) {
+                ctx.fillStyle = 'rgba(15,23,42,0.85)'; ctx.beginPath(); ctx.roundRect(W / 2 - 190, 18, 380, 38, 12); ctx.fill();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 17px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(banner.text, W / 2, 43);
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            resetServe(true); updateHud();
+            draw('🏐 CUBE BEACH VOLLEYBALL!', 'Drag or A/D to move • W/↑/Space/Tap upper sky to JUMP & SPIKE over the net!', '#facc15');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startVolleyballGame(); return; }
+            if (paused) { togglePauseVolleyball(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            ptrTarget = pt;
+            if (pt.y < SAND_Y - 95 && me.onGround) { me.vy = -560; me.onGround = false; safeSfx('jump'); }
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
+        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('volleyball') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { e.preventDefault(); if (!active) startVolleyballGame(); else keys.u = true; }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.u = false;
+        });
+
+        global.startVolleyballGame = startVolleyballGame;
+        global.togglePauseVolleyball = togglePauseVolleyball;
+        registerGame('volleyball', {
+            start: startVolleyballGame, togglePause: togglePauseVolleyball,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 58: 🎯 CUBE PLINKO DROP (NEON PEG CARNIVAL JACKPOT!)
+    // Aim & drop 20 bouncy Cube Balls down 10 rows of glowing pegs into x10 slots!
+    // =========================================================================
+    (function initPlinkoGame() {
+        const canvas = document.getElementById('canvas-plinko');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_plinko_best';
+        const SLOTS = [
+            { label: 'x10', pts: 500, col: '#ec4899' },
+            { label: 'x3', pts: 150, col: '#a855f7' },
+            { label: 'x2', pts: 100, col: '#38bdf8' },
+            { label: '+1⚽', pts: 50, extra: 1, col: '#22c55e' },
+            { label: 'x5', pts: 250, col: '#facc15' },
+            { label: '+1⚽', pts: 50, extra: 1, col: '#22c55e' },
+            { label: 'x2', pts: 100, col: '#38bdf8' },
+            { label: 'x3', pts: 150, col: '#a855f7' },
+            { label: 'x10', pts: 500, col: '#ec4899' }
+        ];
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), ballsLeft = 20, aimX = W / 2, dropCd = 0;
+        let pegs = [], balls = [], popups = [];
+
+        function buildPegs() {
+            pegs = [];
+            for (let row = 0; row < 10; row++) {
+                const cnt = 6 + (row % 2);
+                const spacing = (W - 96) / 6;
+                const ox = row % 2 === 0 ? 48 + spacing * 0.5 : 48;
+                for (let i = 0; i < cnt; i++) {
+                    pegs.push({ x: ox + i * spacing, y: 108 + row * 38, flash: 0 });
+                }
+            }
+        }
+
+        function updateHud() {
+            setElText('plinko-score', score);
+            setElText('plinko-balls', ballsLeft);
+            setElText('plinko-best', best);
+        }
+
+        function dropBall() {
+            if (!active || paused || ballsLeft <= 0 || dropCd > 0) return;
+            ballsLeft--; dropCd = 0.22;
+            balls.push({ x: Math.max(46, Math.min(W - 46, aimX)) + (Math.random() - 0.5) * 4, y: 54, vx: (Math.random() - 0.5) * 28, vy: 20, r: 10, col: ['#fde047', '#38bdf8', '#f472b6', '#4ade80'][ballsLeft % 4] });
+            safeSfx('jump');
+            updateHud();
+        }
+
+        function startPlinkoGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('plinko');
+            active = true; paused = false;
+            score = 0; ballsLeft = 20; aimX = W / 2; dropCd = 0;
+            balls = []; popups = [];
+            buildPegs();
+            const pBtn = document.getElementById('btn-plinko-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePausePlinko() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-plinko-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ PLINKO PAUSED', 'Press P or Resume to drop balls!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            if (dropCd > 0) dropCd = Math.max(0, dropCd - dt);
+            for (const p of pegs) if (p.flash > 0) p.flash = Math.max(0, p.flash - dt);
+
+            for (let i = balls.length - 1; i >= 0; i--) {
+                const b = balls[i];
+                b.vy += 760 * dt;
+                b.x += b.vx * dt; b.y += b.vy * dt;
+                if (b.x < 24 + b.r) { b.x = 24 + b.r; b.vx = Math.abs(b.vx) * 0.7; }
+                if (b.x > W - 24 - b.r) { b.x = W - 24 - b.r; b.vx = -Math.abs(b.vx) * 0.7; }
+                for (const p of pegs) {
+                    const dx = b.x - p.x, dy = b.y - p.y, d = Math.hypot(dx, dy);
+                    if (d < b.r + 7 && d > 0.01) {
+                        const nx = dx / d, ny = dy / d;
+                        b.x = p.x + nx * (b.r + 7.5); b.y = p.y + ny * (b.r + 7.5);
+                        const vn = b.vx * nx + b.vy * ny;
+                        b.vx -= 1.65 * vn * nx + (Math.random() - 0.5) * 35;
+                        b.vy -= 1.65 * vn * ny;
+                        p.flash = 0.2;
+                        playTone(360 + p.y * 0.7, 0.05, 'sine', 0.07);
+                    }
+                }
+                if (b.y > H - 56) {
+                    const slotW = (W - 48) / SLOTS.length;
+                    const idx = Math.max(0, Math.min(SLOTS.length - 1, Math.floor((b.x - 24) / slotW)));
+                    const sl = SLOTS[idx];
+                    score += sl.pts;
+                    if (sl.extra) ballsLeft += sl.extra;
+                    if (sl.pts >= 250) { safeCoins(sl.pts >= 500 ? 6 : 3, `Plinko ${sl.label} Jackpot!`, 'plinko', true); safeSfx('fanfare'); }
+                    else safeSfx('score');
+                    popups.push({ x: b.x, y: H - 72, text: `${sl.label} +${sl.pts}!`, color: sl.col, life: 40 });
+                    balls.splice(i, 1);
+                }
+            }
+
+            if (ballsLeft <= 0 && balls.length === 0) {
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                best = saveBestScore(BEST_KEY, score, 'plinko-best');
+                const bon = Math.floor(score / 120);
+                if (bon > 0) safeCoins(bon, 'Cube Plinko Carnival!', 'plinko', false);
+                safeSfx('fanfare'); safeConfetti(26);
+                updateHud();
+                draw('🎯 PLINKO JACKPOT!', `Total Carnival Score: ${score} • Best: ${best}`, '#ec4899');
+                return;
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 30 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'plinko-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#ec4899') {
+            ctx.fillStyle = '#090d1f'; ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.strokeRect(20, 20, W - 40, H - 36);
+
+            // Top Aim Rail & Drop Indicator
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.arc(Math.max(46, Math.min(W - 46, aimX)), 52, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#cbd5e1'; ctx.font = '800 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`⚽ BALLS LEFT: ${ballsLeft} • TAP OR SPACE TO DROP!`, W / 2, 34);
+
+            // Glowing Peg Pyramid
+            for (const p of pegs) {
+                ctx.fillStyle = p.flash > 0 ? '#fde047' : '#e2e8f0';
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.flash > 0 ? 8.5 : 6, 0, Math.PI * 2); ctx.fill();
+            }
+
+            // Bottom Multiplier Slots
+            const slotW = (W - 48) / SLOTS.length;
+            for (let i = 0; i < SLOTS.length; i++) {
+                const sx = 24 + i * slotW;
+                ctx.fillStyle = SLOTS[i].col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(sx + 2, H - 62, slotW - 4, 42, 8); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(SLOTS[i].label, sx + slotW / 2, H - 36);
+            }
+
+            for (const b of balls) {
+                ctx.fillStyle = b.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            buildPegs(); balls = []; ballsLeft = 20; updateHud();
+            draw('🎯 CUBE PLINKO DROP!', 'Aim across the top rail & Tap/Space to drop bouncy Cube Balls into x10 Jackpots!', '#ec4899');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startPlinkoGame(); return; }
+            if (paused) { togglePausePlinko(); return; }
+            aimX = getCanvasPoint(canvas, e).x;
+            dropBall();
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused) aimX = getCanvasPoint(canvas, e).x; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('plinko') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); aimX = Math.max(46, aimX - 24); }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); aimX = Math.min(W - 46, aimX + 24); }
+            if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); if (!active) startPlinkoGame(); else dropBall(); }
+        });
+
+        global.startPlinkoGame = startPlinkoGame;
+        global.togglePausePlinko = togglePausePlinko;
+        registerGame('plinko', {
+            start: startPlinkoGame, togglePause: togglePausePlinko,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 59: 🌊 CUBE JET SKI (TURBO RIVER SLALOM + JUMP RAMPS!)
+    // Weave through glowing Buoy Gates, launch off Jump Ramps & dodge Whirlpools!
+    // =========================================================================
+    (function initJetskiGame() {
+        const canvas = document.getElementById('canvas-jetski');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_jetski_best';
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), gates = 0, lives = 3;
+        let ski = { x: W / 2, y: H - 94, vx: 0, airT: 0, invuln: 0 };
+        let objs = [], wake = [], popups = [], spawnT = 0, scroll = 0;
+        let ptrX = null, keys = { l: false, r: false };
+
+        function updateHud() {
+            setElText('jetski-score', score);
+            setElText('jetski-gates', gates);
+            setElText('jetski-lives', lives > 0 ? '🌊'.repeat(lives) : '💀');
+            setElText('jetski-best', best);
+        }
+
+        function startJetskiGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('jetski');
+            active = true; paused = false;
+            score = 0; gates = 0; lives = 3;
+            ski = { x: W / 2, y: H - 94, vx: 0, airT: 0, invuln: 1.0 };
+            objs = []; wake = []; popups = []; spawnT = 0.4; ptrX = null;
+            const pBtn = document.getElementById('btn-jetski-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseJetski() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-jetski-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ JET SKI PAUSED', 'Press P or Resume to ride the waves!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            const spd = 240 + Math.min(180, gates * 5);
+            scroll = (scroll + spd * dt) % 60;
+            if (ski.airT > 0) ski.airT = Math.max(0, ski.airT - dt);
+            if (ski.invuln > 0) ski.invuln = Math.max(0, ski.invuln - dt);
+
+            let dir = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+            if (dir === 0 && ptrX !== null) {
+                const df = ptrX - ski.x;
+                if (Math.abs(df) > 8) dir = Math.max(-1, Math.min(1, df / 45));
+            }
+            ski.vx += (dir * 340 - ski.vx) * Math.min(1, dt * 11);
+            ski.x = Math.max(54, Math.min(W - 54, ski.x + ski.vx * dt));
+            score += Math.round(dt * 12);
+
+            if (ski.airT <= 0) wake.push({ x: ski.x, y: ski.y + 20, life: 0.45 });
+            for (let i = wake.length - 1; i >= 0; i--) {
+                wake[i].y += spd * 0.7 * dt; wake[i].life -= dt;
+                if (wake[i].life <= 0) wake.splice(i, 1);
+            }
+
+            spawnT -= dt;
+            if (spawnT <= 0) {
+                const r = Math.random();
+                if (r < 0.44) objs.push({ kind: 'gate', x: 115 + Math.random() * (W - 230), y: -30, w: 120, hit: false });
+                else if (r < 0.66) objs.push({ kind: 'ramp', x: 85 + Math.random() * (W - 170), y: -30, r: 24, hit: false });
+                else objs.push({ kind: 'whirl', x: 75 + Math.random() * (W - 150), y: -30, r: 26, hit: false });
+                spawnT = Math.max(0.45, 0.92 - gates * 0.012);
+            }
+
+            for (let i = objs.length - 1; i >= 0; i--) {
+                const o = objs[i];
+                o.y += spd * dt;
+                if (o.y > H + 40) { objs.splice(i, 1); continue; }
+                if (o.hit) continue;
+                if (o.kind === 'gate' && Math.abs(o.y - ski.y) < 20 && Math.abs(o.x - ski.x) < o.w / 2) {
+                    o.hit = true; gates++; score += 80;
+                    safeCoins(2, 'Slalom Buoy Gate!', 'jetski', true);
+                    safeSfx('score');
+                    popups.push({ x: ski.x, y: ski.y - 28, text: `🚩 GATE #${gates}! +80`, color: '#4ade80', life: 34 });
+                } else if (o.kind === 'ramp' && ski.airT <= 0 && Math.hypot(o.x - ski.x, o.y - ski.y) < 34) {
+                    o.hit = true; ski.airT = 0.85; score += 120;
+                    safeCoins(3, 'Jet Ski Mega Jump!', 'jetski', true);
+                    safeSfx('turbo');
+                    popups.push({ x: ski.x, y: ski.y - 34, text: '🚀 BIG AIR! +120!', color: '#fde047', life: 42 });
+                } else if (o.kind === 'whirl' && ski.airT <= 0 && ski.invuln <= 0 && Math.hypot(o.x - ski.x, o.y - ski.y) < 32) {
+                    o.hit = true; lives--; ski.invuln = 1.4;
+                    safeSfx('explosion');
+                    popups.push({ x: ski.x, y: ski.y - 26, text: '🌀 WHIRLPOOL! -1 🌊', color: '#f87171', life: 42 });
+                    if (lives <= 0) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        best = saveBestScore(BEST_KEY, score, 'jetski-best');
+                        const bon = Math.floor(score / 75);
+                        if (bon > 0) safeCoins(bon, 'Cube Jet Ski!', 'jetski', false);
+                        safeSfx('crash');
+                        updateHud();
+                        draw('🌊 WIPEOUT!', `Cleared ${gates} Slalom Gates • Score: ${score}`, '#38bdf8');
+                        return;
+                    }
+                }
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 30 * dt; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'jetski-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#06b6d4') {
+            ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, W, H);
+            // River banks & moving water ripples
+            ctx.fillStyle = '#15803d'; ctx.fillRect(0, 0, 32, H); ctx.fillRect(W - 32, 0, 32, H);
+            ctx.fillStyle = '#fde68a'; ctx.fillRect(32, 0, 10, H); ctx.fillRect(W - 42, 0, 10, H);
+            ctx.strokeStyle = 'rgba(186, 230, 253, 0.25)'; ctx.lineWidth = 3;
+            for (let y = scroll - 60; y < H; y += 60) {
+                ctx.beginPath(); ctx.moveTo(60, y); ctx.lineTo(W - 60, y); ctx.stroke();
+            }
+            for (const wk of wake) {
+                ctx.fillStyle = `rgba(255,255,255,${wk.life})`;
+                ctx.beginPath(); ctx.arc(wk.x, wk.y, 12 * (0.6 - wk.life), 0, Math.PI * 2); ctx.fill();
+            }
+            for (const o of objs) {
+                if (o.kind === 'gate') {
+                    ctx.strokeStyle = o.hit ? '#4ade80' : '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([8, 6]);
+                    ctx.beginPath(); ctx.moveTo(o.x - o.w / 2, o.y); ctx.lineTo(o.x + o.w / 2, o.y); ctx.stroke(); ctx.setLineDash([]);
+                    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(o.x - o.w / 2, o.y, 10, 0, Math.PI * 2); ctx.arc(o.x + o.w / 2, o.y, 10, 0, Math.PI * 2); ctx.fill();
+                } else if (o.kind === 'ramp') {
+                    ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.roundRect(o.x - 24, o.y - 18, 48, 36, 6); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 16px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('▲', o.x, o.y + 6);
+                } else {
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.stroke();
+                    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r * 0.7, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#38bdf8'; ctx.font = '900 18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌀', o.x, o.y + 6);
+                }
+            }
+            // Jet Ski Rider (scales up when airborne!)
+            const scale = ski.airT > 0 ? 1 + Math.sin((ski.airT / 0.85) * Math.PI) * 0.45 : 1;
+            ctx.save(); ctx.translate(ski.x, ski.y); ctx.scale(scale, scale);
+            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(18, 18); ctx.lineTo(-18, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
+            drawMiniCubie(ctx, 0, 2, 22, { stickers: ['#38bdf8', '#facc15', '#ec4899', '#22c55e'] });
+            ctx.restore();
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) { ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y); ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            objs = []; ski = { x: W / 2, y: H - 94, vx: 0, airT: 0, invuln: 0 }; updateHud();
+            draw('🌊 CUBE JET SKI!', 'Slide finger or A/D to weave through Buoy Gates, hit Jump Ramps & dodge Whirlpools!', '#06b6d4');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startJetskiGame(); return; }
+            if (paused) { togglePauseJetski(); return; }
+            ptrX = getCanvasPoint(canvas, e).x;
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrX = getCanvasPoint(canvas, e).x; });
+        canvas.addEventListener('pointerup', () => { ptrX = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('jetski') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrX = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrX = null; }
+            if (e.key === ' ' && !active) { e.preventDefault(); startJetskiGame(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+        });
+
+        global.startJetskiGame = startJetskiGame;
+        global.togglePauseJetski = togglePauseJetski;
+        registerGame('jetski', {
+            start: startJetskiGame, togglePause: togglePauseJetski,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 60: 🧪 CUBE COLOR SORT (RUBIK'S TUBE POURING PUZZLE!)
+    // Tap a tube then tap another to pour matching Rubik's colors until sorted!
+    // =========================================================================
+    (function initColorsortGame() {
+        const canvas = document.getElementById('canvas-colorsort');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_colorsort_best';
+        const PALETTE = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#f97316', '#a855f7', '#ec4899'];
+
+        let active = false, paused = false;
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, moves = 0;
+        let tubes = [], selected = -1, history = [];
+
+        function updateHud() {
+            setElText('colorsort-score', score);
+            setElText('colorsort-level', level);
+            setElText('colorsort-moves', moves);
+            setElText('colorsort-best', best);
+        }
+
+        function generateLevel(lv) {
+            level = lv; moves = 0; selected = -1; history = [];
+            const colorsCount = Math.min(6, 3 + Math.floor((lv + 1) / 2));
+            const pool = [];
+            for (let c = 0; c < colorsCount; c++) {
+                for (let k = 0; k < 4; k++) pool.push(c);
+            }
+            // Fisher-Yates shuffle ensuring not already solved
+            for (let tries = 0; tries < 10; tries++) {
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                tubes = [];
+                for (let i = 0; i < colorsCount; i++) tubes.push(pool.slice(i * 4, i * 4 + 4));
+                tubes.push([], []); // 2 empty helper tubes guarantee solvability!
+                if (!isSolved()) break;
+            }
+            updateHud();
+            draw();
+        }
+
+        function isSolved() {
+            return tubes.every(t => t.length === 0 || (t.length === 4 && t.every(c => c === t[0])));
+        }
+
+        function undoMove() {
+            if (!active || paused || history.length === 0) return;
+            tubes = history.pop();
+            selected = -1;
+            safeSfx('brick');
+            draw();
+        }
+
+        function clickTube(idx) {
+            if (!active || paused) return;
+            if (selected === -1) {
+                if (tubes[idx].length > 0) { selected = idx; safeSfx('brick'); draw(); }
+                return;
+            }
+            if (selected === idx) { selected = -1; draw(); return; }
+            const src = tubes[selected], dst = tubes[idx];
+            const top = src[src.length - 1];
+            if (dst.length < 4 && (dst.length === 0 || dst[dst.length - 1] === top)) {
+                history.push(tubes.map(t => t.slice()));
+                while (src.length > 0 && src[src.length - 1] === top && dst.length < 4) {
+                    dst.push(src.pop());
+                }
+                moves++;
+                selected = -1;
+                safeSfx('score');
+                if (isSolved()) {
+                    const pts = Math.max(100, 260 - moves * 4);
+                    score += pts;
+                    best = saveBestScore(BEST_KEY, score, 'colorsort-best');
+                    safeCoins(7, `Color Sort Level ${level} Clear!`, 'colorsort', false);
+                    safeSfx('fanfare'); safeConfetti(22);
+                    generateLevel(level + 1);
+                    return;
+                }
+                updateHud(); draw();
+            } else {
+                selected = tubes[idx].length > 0 ? idx : -1;
+                safeSfx('bonk');
+                draw();
+            }
+        }
+
+        function startColorsortGame() {
+            safeAudio();
+            pauseOthers('colorsort');
+            active = true; paused = false;
+            score = 0;
+            const pBtn = document.getElementById('btn-colorsort-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            generateLevel(1);
+            safeSfx('fanfare');
+        }
+
+        function togglePauseColorsort() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-colorsort-pause');
+            if (paused) {
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ COLOR SORT PAUSED', 'Press P or Resume to keep sorting!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                draw();
+            }
+        }
+
+        function getTubeRect(i) {
+            const cnt = tubes.length;
+            const tw = 56, th = 196, gap = Math.min(24, (W - 60 - cnt * tw) / Math.max(1, cnt - 1));
+            const totalW = cnt * tw + (cnt - 1) * gap;
+            const ox = (W - totalW) / 2;
+            return { x: ox + i * (tw + gap), y: 165, w: tw, h: th };
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#22c55e') {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fde047'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText(`🧪 COLOR SORT LEVEL ${level} • Moves: ${moves}`, 20, 42);
+
+            // Undo & Restart buttons
+            ctx.fillStyle = '#334155'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(W - 220, 16, 94, 36, 10); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(W - 116, 16, 96, 36, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('↩️ Undo', W - 173, 39);
+            ctx.fillText('🔄 New', W - 68, 39);
+
+            for (let i = 0; i < tubes.length; i++) {
+                const rc = getTubeRect(i);
+                const lift = selected === i ? -22 : 0;
+                ctx.fillStyle = 'rgba(30, 41, 59, 0.75)';
+                ctx.strokeStyle = selected === i ? '#fde047' : '#94a3b8';
+                ctx.lineWidth = selected === i ? 4 : 3;
+                ctx.beginPath(); ctx.roundRect(rc.x, rc.y + lift, rc.w, rc.h, [6, 6, 26, 26]); ctx.fill(); ctx.stroke();
+
+                const t = tubes[i];
+                for (let k = 0; k < t.length; k++) {
+                    const bx = rc.x + 6, by = rc.y + lift + rc.h - 14 - (k + 1) * 42;
+                    ctx.fillStyle = PALETTE[t[k]]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(bx, by, rc.w - 12, 38, 8); ctx.fill(); ctx.stroke();
+                }
+            }
+            ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('Tap one tube to lift its top Rubik color, then tap another tube to pour!', W / 2, H - 28);
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function renderIdle() {
+            generateLevel(1);
+            draw('🧪 CUBE COLOR SORT!', 'Tap tubes to pour matching Rubik colors until each filled tube holds 1 pure color!', '#22c55e');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startColorsortGame(); return; }
+            if (paused) { togglePauseColorsort(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            if (pt.y < 58 && pt.x > W - 224 && pt.x < W - 122) { undoMove(); return; }
+            if (pt.y < 58 && pt.x >= W - 122) { generateLevel(level); safeSfx('brick'); return; }
+            for (let i = 0; i < tubes.length; i++) {
+                const rc = getTubeRect(i);
+                if (pt.x >= rc.x - 6 && pt.x <= rc.x + rc.w + 6 && pt.y >= rc.y - 30 && pt.y <= rc.y + rc.h + 10) {
+                    clickTube(i); break;
+                }
+            }
+        });
+
+        global.startColorsortGame = startColorsortGame;
+        global.togglePauseColorsort = togglePauseColorsort;
+        registerGame('colorsort', {
+            start: startColorsortGame, togglePause: togglePauseColorsort,
+            stop() { active = false; paused = false; },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    // =========================================================================
+    // GAME 61: 🐉 CUBE DRAGON FLIGHT (FIRE-BREATHING SKY SHOOTER!)
+    // Fly a golden Cube Dragon, collect 🔥 Fire Orbs for Triple Breath & slay Wyverns!
+    // =========================================================================
+    (function initDragonGame() {
+        const canvas = document.getElementById('canvas-dragon');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx) return;
+
+        const W = canvas.width, H = canvas.height;
+        const BEST_KEY = 'cube_dragon_best';
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let score = 0, best = readBestScore(BEST_KEY), wave = 1, lives = 4, power = 1;
+        let me = { x: 110, y: H / 2, invuln: 1.2 };
+        let flames = [], foes = [], orbs = [], eShots = [], fireCd = 0, spawnT = 0, scroll = 0;
+        let ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+
+        function updateHud() {
+            setElText('dragon-score', score);
+            setElText('dragon-wave', wave);
+            setElText('dragon-lives', lives > 0 ? '🔥'.repeat(lives) : '💀');
+            setElText('dragon-best', best);
+        }
+
+        function startDragonGame() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('dragon');
+            active = true; paused = false;
+            score = 0; wave = 1; lives = 4; power = 1;
+            me = { x: 110, y: H / 2, invuln: 1.4 };
+            flames = []; foes = []; orbs = []; eShots = []; spawnT = 0.5; ptrTarget = null;
+            const pBtn = document.getElementById('btn-dragon-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function togglePauseDragon() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-dragon-pause');
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+                safeSfx('pause');
+                draw('⏸️ DRAGON FLIGHT PAUSED', 'Press P or Resume to unleash fire!');
+            } else {
+                if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        function update(dt) {
+            scroll = (scroll + 110 * dt) % W;
+            if (me.invuln > 0) me.invuln = Math.max(0, me.invuln - dt);
+
+            let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+            let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+            if (ix === 0 && iy === 0 && ptrTarget) {
+                const dx = ptrTarget.x - me.x, dy = ptrTarget.y - me.y, d = Math.hypot(dx, dy);
+                if (d > 8) { ix = dx / d; iy = dy / d; }
+            }
+            me.x = Math.max(42, Math.min(W * 0.65, me.x + ix * 290 * dt));
+            me.y = Math.max(42, Math.min(H - 42, me.y + iy * 290 * dt));
+
+            // Continuous Dragon Flame Breath!
+            fireCd -= dt;
+            if (fireCd <= 0) {
+                fireCd = 0.17;
+                flames.push({ x: me.x + 26, y: me.y, vx: 520, vy: 0 });
+                if (power >= 2) { flames.push({ x: me.x + 22, y: me.y - 10, vx: 500, vy: -75 }); flames.push({ x: me.x + 22, y: me.y + 10, vx: 500, vy: 75 }); }
+                if (power >= 3) { flames.push({ x: me.x + 18, y: me.y - 16, vx: 470, vy: -155 }); flames.push({ x: me.x + 18, y: me.y + 16, vx: 470, vy: 155 }); }
+            }
+
+            // Spawn Sky Foes & Wyvern Bosses!
+            spawnT -= dt;
+            if (spawnT <= 0) {
+                const isBoss = foes.length === 0 && score >= wave * 450;
+                if (isBoss) {
+                    foes.push({ x: W + 45, y: H / 2, vx: -55, hp: 18 + wave * 8, maxHp: 18 + wave * 8, r: 42, boss: true, shootT: 1.1 });
+                    spawnT = 2.8;
+                } else {
+                    foes.push({ x: W + 24, y: 55 + Math.random() * (H - 110), vx: -(125 + wave * 15 + Math.random() * 60), hp: 2 + Math.floor(wave / 2), maxHp: 2 + Math.floor(wave / 2), r: 22, boss: false, shootT: 1.4 + Math.random() });
+                    spawnT = Math.max(0.45, 1.05 - wave * 0.06);
+                }
+            }
+
+            for (let i = flames.length - 1; i >= 0; i--) {
+                const fl = flames[i];
+                fl.x += fl.vx * dt; fl.y += fl.vy * dt;
+                if (fl.x > W + 20 || fl.y < -20 || fl.y > H + 20) { flames.splice(i, 1); continue; }
+                for (let j = foes.length - 1; j >= 0; j--) {
+                    const f = foes[j];
+                    if (Math.hypot(fl.x - f.x, fl.y - f.y) < f.r + 10) {
+                        flames.splice(i, 1); f.hp--;
+                        if (f.hp <= 0) {
+                            foes.splice(j, 1);
+                            score += f.boss ? 420 : 55;
+                            safeSfx('explosion');
+                            if (f.boss) {
+                                wave++;
+                                safeCoins(10, `Slayed Sky Wyvern Wave ${wave - 1}!`, 'dragon', false);
+                                safeConfetti(26);
+                                orbs.push({ x: f.x, y: f.y });
+                            } else if (Math.random() < 0.18) {
+                                orbs.push({ x: f.x, y: f.y });
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+
+            for (let i = foes.length - 1; i >= 0; i--) {
+                const f = foes[i];
+                if (f.boss) {
+                    if (f.x > W - 110) f.x += f.vx * dt;
+                    f.y = H / 2 + Math.sin(performance.now() * 0.0022) * 145;
+                } else {
+                    f.x += f.vx * dt;
+                }
+                f.shootT -= dt;
+                if (f.shootT <= 0 && f.x < W - 20) {
+                    f.shootT = f.boss ? 0.85 : 2.1;
+                    const a = Math.atan2(me.y - f.y, me.x - f.x);
+                    eShots.push({ x: f.x - f.r, y: f.y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260 });
+                }
+                if (me.invuln <= 0 && Math.hypot(me.x - f.x, me.y - f.y) < f.r + 18) {
+                    lives--; me.invuln = 1.4; safeSfx('explosion');
+                }
+                if (f.x < -50) foes.splice(i, 1);
+            }
+
+            for (let i = eShots.length - 1; i >= 0; i--) {
+                const s = eShots[i];
+                s.x += s.vx * dt; s.y += s.vy * dt;
+                if (me.invuln <= 0 && Math.hypot(s.x - me.x, s.y - me.y) < 22) {
+                    eShots.splice(i, 1); lives--; me.invuln = 1.4; safeSfx('explosion');
+                    continue;
+                }
+                if (s.x < -20 || s.y < -20 || s.y > H + 20) eShots.splice(i, 1);
+            }
+
+            for (let i = orbs.length - 1; i >= 0; i--) {
+                orbs[i].x -= 110 * dt;
+                if (Math.hypot(orbs[i].x - me.x, orbs[i].y - me.y) < 34) {
+                    orbs.splice(i, 1); power = Math.min(3, power + 1); score += 90;
+                    safeSfx('fanfare');
+                } else if (orbs[i].x < -20) orbs.splice(i, 1);
+            }
+
+            if (lives <= 0) {
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                best = saveBestScore(BEST_KEY, score, 'dragon-best');
+                const bon = Math.floor(score / 70);
+                if (bon > 0) safeCoins(bon, 'Cube Dragon Flight!', 'dragon', false);
+                safeSfx('crash');
+                updateHud();
+                draw('🐉 DRAGON DOWN!', `Reached Sky Wave ${wave} • Score: ${score}`, '#f97316');
+                return;
+            }
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'dragon-best');
+            updateHud();
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
+            const sky = ctx.createLinearGradient(0, 0, 0, H);
+            sky.addColorStop(0, '#1e1b4b'); sky.addColorStop(0.55, '#7c2d12'); sky.addColorStop(1, '#ea580c');
+            ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+            // Scrolling sky clouds
+            ctx.fillStyle = 'rgba(255,255,255,0.16)';
+            for (let i = 0; i < 6; i++) {
+                const cx = (i * 155 - scroll + W * 2) % (W + 140) - 70;
+                ctx.beginPath(); ctx.ellipse(cx, 75 + (i % 3) * 140, 56, 20, 0, 0, Math.PI * 2); ctx.fill();
+            }
+            // Orbs
+            for (const o of orbs) {
+                ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(o.x, o.y, 13, 0, Math.PI * 2); ctx.fill();
+                ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔥', o.x, o.y + 5);
+            }
+            // Dragon Flames
+            for (const fl of flames) {
+                ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(fl.x, fl.y, 7, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(fl.x + 2, fl.y, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
+            for (const s of eShots) {
+                ctx.fillStyle = '#c084fc'; ctx.beginPath(); ctx.arc(s.x, s.y, 6, 0, Math.PI * 2); ctx.fill();
+            }
+            // Sky Foes & Boss Wyverns
+            for (const f of foes) {
+                drawMiniCubie(ctx, f.x, f.y, f.r * 1.7, {
+                    body: f.boss ? '#581c87' : '#312e81',
+                    stickers: f.boss ? ['#a855f7', '#ef4444', '#facc15', '#ec4899'] : ['#6366f1', '#f43f5e', '#38bdf8', '#a855f7'],
+                    stroke: f.boss ? '#fde047' : '#ffffff', lookX: -2.5
+                });
+                if (f.boss) {
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(f.x - 42, f.y - f.r - 16, 84, 8);
+                    ctx.fillStyle = '#ef4444'; ctx.fillRect(f.x - 42, f.y - f.r - 16, 84 * (f.hp / f.maxHp), 8);
+                }
+            }
+            // Golden Cube Dragon
+            if (me.invuln <= 0 || Math.floor(me.invuln * 12) % 2 === 0) {
+                // Flapping Dragon Wing!
+                const flap = Math.sin(performance.now() * 0.018) * 16;
+                ctx.fillStyle = '#f59e0b';
+                ctx.beginPath(); ctx.moveTo(me.x - 10, me.y); ctx.lineTo(me.x - 32, me.y - 24 + flap); ctx.lineTo(me.x + 8, me.y - 12); ctx.closePath(); ctx.fill();
+                drawMiniCubie(ctx, me.x, me.y, 34, { body: '#b45309', stickers: ['#facc15', '#f97316', '#ef4444', '#fde047'], stroke: '#fef08a', lookX: 2.5 });
+            }
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+        }
+
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function renderIdle() {
+            me = { x: 110, y: H / 2, invuln: 0 }; foes = []; flames = []; updateHud();
+            draw('🐉 CUBE DRAGON FLIGHT!', 'Drag finger or WASD to soar & breathe fire • Grab 🔥 Orbs for 5-way Spread Flame!', '#f97316');
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startDragonGame(); return; }
+            if (paused) { togglePauseDragon(); return; }
+            ptrTarget = getCanvasPoint(canvas, e);
+        });
+        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
+        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('dragon') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.u = true; ptrTarget = null; }
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.d = true; ptrTarget = null; }
+            if (e.key === ' ' && !active) { e.preventDefault(); startDragonGame(); }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
+            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.u = false;
+            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.d = false;
+        });
+
+        global.startDragonGame = startDragonGame;
+        global.togglePauseDragon = togglePauseDragon;
+        registerGame('dragon', {
+            start: startDragonGame, togglePause: togglePauseDragon,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+    })();
+
+    Extra.initAll();
+})(window);

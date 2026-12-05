@@ -1179,8 +1179,9 @@
     })();
 
     // =========================================================================
-    // GAME 40: ⛏️ CUBE GOLD MINER (SWINGING CLAW TREASURE MINE!)
-    // Drop the swinging claw to grab Gold Cubes, Diamonds, Bags & trigger TNT!
+    // GAME 40: ⛏️ CUBE TURBO DRILL MINER (VERTICAL STRATA EXCAVATION RIG!)
+    // Pilot a downward laser-drill rig through subterranean strata, mine Gold
+    // & Diamond veins, grab Fuel Pods, blast Bedrock & reach the Magma Core!
     // =========================================================================
     (function initMinerGame() {
         const canvas = document.getElementById('canvas-miner');
@@ -1189,52 +1190,86 @@
 
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_miner_best';
-        const PIVOT_X = W / 2, PIVOT_Y = 66;
+        const COLS = 10;
+        const TILE_W = W / COLS;
+        const TILE_H = 48;
+        const DRILL_Y = 128;
 
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), level = 1, goal = 450, timeLeft = 45;
-        let claw = { angle: 0, dir: 1, len: 36, state: 'swing', grabbed: null };
-        let items = [], popups = [];
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, depthM = 0, fuel = 100, blasts = 3;
+        let drillX = W / 2, drillVx = 0, scrollY = 0, nextRowIdx = 0, blastFlash = 0;
+        let rows = [], popups = [], sparks = [];
+        let ptrX = null, keys = { left: false, right: false };
 
         function updateHud() {
             setElText('miner-score', score);
-            setElText('miner-goal', goal);
+            setElText('miner-goal', `${Math.floor(depthM)}m`);
             setElText('miner-level', level);
-            setElText('miner-time', `${Math.ceil(Math.max(0, timeLeft))}s`);
+            setElText('miner-time', `${Math.ceil(Math.max(0, fuel))}%⛽`);
             setElText('miner-best', best);
         }
 
-        function setupMine(lv) {
-            level = lv;
-            goal = score + 380 + lv * 140;
-            timeLeft = 45;
-            claw = { angle: 0, dir: 1, len: 36, state: 'swing', grabbed: null };
-            items = [];
-            const defs = [
-                { kind: 'biggold', r: 28, val: 250, weight: 2.8, coins: 4, col: '#facc15', n: 3 },
-                { kind: 'gold', r: 18, val: 110, weight: 1.5, coins: 2, col: '#fde047', n: 4 },
-                { kind: 'diamond', r: 12, val: 380, weight: 0.9, coins: 6, col: '#38bdf8', n: 2 + Math.min(2, Math.floor(lv / 2)) },
-                { kind: 'bag', r: 17, val: 160, weight: 1.3, coins: 3, col: '#ec4899', n: 2 },
-                { kind: 'rock', r: 24, val: 25, weight: 3.6, coins: 0, col: '#64748b', n: 3 },
-                { kind: 'tnt', r: 18, val: 10, weight: 1.0, coins: 0, col: '#ef4444', n: 1 + (lv >= 2 ? 1 : 0) }
-            ];
-            for (const d of defs) {
-                for (let i = 0; i < d.n; i++) {
-                    let x = 0, y = 0, ok = false;
-                    for (let tries = 0; tries < 25; tries++) {
-                        x = 60 + Math.random() * (W - 120);
-                        y = 165 + Math.random() * (H - 210);
-                        if (!items.some(it => Math.hypot(it.x - x, it.y - y) < it.r + d.r + 18)) { ok = true; break; }
-                    }
-                    if (ok) items.push({ x, y, r: d.r, kind: d.kind, val: d.val, weight: d.weight, coins: d.coins, col: d.col });
-                }
+        function makeRow(rowIdx) {
+            const strata = Math.min(5, 1 + Math.floor(rowIdx / 18));
+            const cells = [];
+            for (let c = 0; c < COLS; c++) {
+                const r = Math.random();
+                let kind = 'dirt';
+                if (rowIdx < 3) {
+                    kind = r < 0.22 ? 'gold' : 'dirt';
+                } else if (r < 0.075) kind = 'fuel';
+                else if (r < 0.13 + strata * 0.015) kind = 'diamond';
+                else if (r < 0.30) kind = 'gold';
+                else if (r < 0.35) kind = 'tnt';
+                else if (r < 0.48 + strata * 0.03) kind = 'bedrock';
+                else if (strata >= 2 && r < 0.54 + strata * 0.025) kind = 'lava';
+                cells.push({ kind, dug: false });
             }
+            // Always guarantee at least 2 passable safe cells so no row is an impossible wall!
+            const safe1 = Math.floor(Math.random() * COLS);
+            const safe2 = (safe1 + 2 + Math.floor(Math.random() * (COLS - 3))) % COLS;
+            if (cells[safe1].kind === 'bedrock' || cells[safe1].kind === 'lava') cells[safe1].kind = 'dirt';
+            if (cells[safe2].kind === 'bedrock' || cells[safe2].kind === 'lava') cells[safe2].kind = 'gold';
+            return { idx: rowIdx, cells };
         }
 
-        function fireClaw() {
-            if (!active || paused || claw.state !== 'swing') return;
-            claw.state = 'extend';
-            safeSfx('slice');
+        function resetMine() {
+            drillX = W / 2; drillVx = 0; scrollY = 0; depthM = 0; level = 1; fuel = 100; blasts = 3;
+            blastFlash = 0; nextRowIdx = 0; rows = []; popups = []; sparks = [];
+            for (let i = 0; i < 14; i++) rows.push(makeRow(nextRowIdx++));
+        }
+
+        function spawnSparks(x, y, col, n = 8) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2, s = 60 + Math.random() * 170;
+                sparks.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, col, life: 0.35 + Math.random() * 0.2 });
+            }
+            if (sparks.length > 80) sparks.splice(0, sparks.length - 80);
+        }
+
+        function triggerBlastWave() {
+            if (!active || paused || blasts <= 0) return;
+            blasts--;
+            blastFlash = 0.45;
+            safeSfx('explosion');
+            let smashed = 0;
+            for (const rw of rows) {
+                const ry = DRILL_Y + 46 + rw.idx * TILE_H - scrollY;
+                if (ry < DRILL_Y - 40 || ry > DRILL_Y + 195) continue;
+                for (let c = 0; c < COLS; c++) {
+                    const cell = rw.cells[c];
+                    const cx = c * TILE_W + TILE_W / 2;
+                    if (!cell.dug && Math.hypot(cx - drillX, ry - DRILL_Y) < 165) {
+                        cell.dug = true;
+                        smashed++;
+                        if (cell.kind === 'bedrock' || cell.kind === 'lava') score += 35;
+                        else if (cell.kind === 'gold') score += 90;
+                        else if (cell.kind === 'diamond') score += 220;
+                    }
+                }
+            }
+            spawnSparks(drillX, DRILL_Y + 26, '#f97316', 24);
+            popups.push({ x: drillX, y: DRILL_Y - 12, text: `💥 BLAST x${smashed}!`, color: '#fb923c', life: 45 });
         }
 
         function startMinerGame() {
@@ -1242,8 +1277,8 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('miner');
             active = true; paused = false;
-            score = 0; popups = [];
-            setupMine(1);
+            score = 0; ptrX = null;
+            resetMine();
             const pBtn = document.getElementById('btn-miner-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud();
@@ -1260,7 +1295,7 @@
                 if (raf) cancelAnimationFrame(raf);
                 if (pBtn) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
                 safeSfx('pause');
-                draw('⏸️ GOLD MINER PAUSED', 'Press P or Resume to mine more treasure!');
+                draw('⏸️ DRILL RIG PAUSED', 'Press P or Resume to keep boring deeper!');
             } else {
                 if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
                 safeSfx('resume');
@@ -1269,82 +1304,120 @@
             }
         }
 
-        function update(dt) {
-            const step = dt * 60;
-            timeLeft -= dt;
-            if (timeLeft <= 0) {
-                if (score >= goal) {
-                    safeSfx('fanfare');
-                    safeCoins(6, `Mine Level ${level} Clear!`, 'miner', true);
-                    popups.push({ x: W / 2, y: 120, text: `⛏️ LEVEL ${level + 1}!`, color: '#4ade80', life: 55 });
-                    setupMine(level + 1);
-                } else {
-                    active = false;
-                    if (raf) cancelAnimationFrame(raf);
-                    best = saveBestScore(BEST_KEY, score, 'miner-best');
-                    const bon = Math.floor(score / 80);
-                    if (bon > 0) safeCoins(bon, 'Cube Gold Miner!', 'miner', false);
-                    safeSfx('crash');
-                    updateHud();
-                    draw('⛏️ SHIFT OVER!', `Score: ${score} (Needed ${goal}) • Level ${level}`, '#facc15');
-                    return;
-                }
-            }
-
-            if (claw.state === 'swing') {
-                claw.angle += claw.dir * 1.45 * dt;
-                if (claw.angle > 1.25) { claw.angle = 1.25; claw.dir = -1; }
-                if (claw.angle < -1.25) { claw.angle = -1.25; claw.dir = 1; }
-            } else if (claw.state === 'extend') {
-                claw.len += 7.4 * step;
-                const tx = PIVOT_X + Math.sin(claw.angle) * claw.len;
-                const ty = PIVOT_Y + Math.cos(claw.angle) * claw.len;
-                if (tx < 16 || tx > W - 16 || ty > H - 16) {
-                    claw.state = 'retract';
-                } else {
-                    for (let i = items.length - 1; i >= 0; i--) {
-                        const it = items[i];
-                        if (Math.hypot(tx - it.x, ty - it.y) < it.r + 10) {
-                            if (it.kind === 'tnt') {
-                                // Boom clears nearby rocks & items!
-                                safeSfx('explosion');
-                                popups.push({ x: it.x, y: it.y, text: '💥 TNT BOOM!', color: '#f97316', life: 42 });
-                                const bx = it.x, by = it.y;
-                                items = items.filter(o => Math.hypot(o.x - bx, o.y - by) > 95);
-                                claw.state = 'retract';
-                            } else {
-                                claw.grabbed = items.splice(i, 1)[0];
-                                claw.state = 'retract';
-                                safeSfx('brick');
+        function digCell(rw, c, cx, cy) {
+            const cell = rw.cells[c];
+            if (cell.dug) return;
+            cell.dug = true;
+            if (cell.kind === 'gold') {
+                score += 95;
+                safeCoins(2, 'Gold Ore Vein!', 'miner', true);
+                safeSfx('score');
+                spawnSparks(cx, cy, '#facc15', 10);
+                popups.push({ x: cx, y: cy, text: '+95 💰', color: '#fde047', life: 36 });
+            } else if (cell.kind === 'diamond') {
+                score += 220;
+                safeCoins(4, 'Diamond Crystal!', 'miner', true);
+                safeSfx('fanfare');
+                spawnSparks(cx, cy, '#38bdf8', 14);
+                popups.push({ x: cx, y: cy, text: '💎 +220!', color: '#38bdf8', life: 40 });
+            } else if (cell.kind === 'fuel') {
+                fuel = Math.min(100, fuel + 26);
+                score += 40;
+                safeSfx('resume');
+                spawnSparks(cx, cy, '#4ade80', 12);
+                popups.push({ x: cx, y: cy, text: '⛽ +26% FUEL', color: '#4ade80', life: 38 });
+            } else if (cell.kind === 'tnt') {
+                safeSfx('explosion');
+                spawnSparks(cx, cy, '#f97316', 20);
+                popups.push({ x: cx, y: cy, text: '💥 TNT CHAIN!', color: '#fb923c', life: 44 });
+                for (const orw of rows) {
+                    if (Math.abs(orw.idx - rw.idx) <= 1) {
+                        for (let oc = Math.max(0, c - 1); oc <= Math.min(COLS - 1, c + 1); oc++) {
+                            if (!orw.cells[oc].dug) {
+                                orw.cells[oc].dug = true;
+                                score += orw.cells[oc].kind === 'diamond' ? 200 : (orw.cells[oc].kind === 'gold' ? 90 : 25);
                             }
-                            break;
                         }
                     }
                 }
-            } else if (claw.state === 'retract') {
-                const spd = claw.grabbed ? (6.8 / claw.grabbed.weight) : 10.5;
-                claw.len -= spd * step;
-                if (claw.len <= 36) {
-                    claw.len = 36;
-                    claw.state = 'swing';
-                    if (claw.grabbed) {
-                        const it = claw.grabbed;
-                        claw.grabbed = null;
-                        const pts = it.kind === 'bag' ? (100 + Math.floor(Math.random() * 240)) : it.val;
-                        score += pts;
-                        if (it.coins > 0) safeCoins(it.coins, 'Mined Treasure!', 'miner', true);
-                        else safeSfx('score');
-                        popups.push({ x: PIVOT_X, y: PIVOT_Y + 34, text: `+${pts}${it.coins ? ` (+${it.coins}💰)` : ''}`, color: '#fde047', life: 42 });
-                        if (items.every(x => x.kind === 'rock' || x.kind === 'tnt') && score >= goal) {
-                            safeSfx('fanfare');
-                            setupMine(level + 1);
-                        }
-                    }
+            } else if (cell.kind === 'bedrock') {
+                fuel -= 14;
+                safeSfx('bonk');
+                spawnSparks(cx, cy, '#94a3b8', 12);
+                popups.push({ x: cx, y: cy, text: '🪨 HARD ROCK -14%⛽', color: '#f87171', life: 42 });
+            } else if (cell.kind === 'lava') {
+                fuel -= 22;
+                safeSfx('explosion');
+                spawnSparks(cx, cy, '#ef4444', 16);
+                popups.push({ x: cx, y: cy, text: '🌋 LAVA BURN -22%⛽', color: '#ef4444', life: 44 });
+            } else {
+                score += 6;
+                spawnSparks(cx, cy, '#b45309', 4);
+            }
+        }
+
+        function update(dt) {
+            if (blastFlash > 0) blastFlash = Math.max(0, blastFlash - dt);
+            let dirX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+            if (dirX === 0 && ptrX !== null) {
+                const diff = ptrX - drillX;
+                if (Math.abs(diff) > 8) dirX = Math.max(-1, Math.min(1, diff / 42));
+            }
+            drillVx += (dirX * 340 - drillVx) * Math.min(1, dt * 15);
+            drillX = Math.max(26, Math.min(W - 26, drillX + drillVx * dt));
+
+            const drillSpeed = 112 + Math.min(130, level * 14);
+            scrollY += drillSpeed * dt;
+            depthM = scrollY / 16;
+            const newLv = 1 + Math.floor(depthM / 60);
+            if (newLv > level) {
+                level = newLv;
+                blasts = Math.min(5, blasts + 1);
+                fuel = Math.min(100, fuel + 18);
+                safeSfx('fanfare');
+                safeCoins(5, `Mine Strata ${level}!`, 'miner', true);
+                popups.push({ x: W / 2, y: DRILL_Y - 26, text: `⬇️ STRATA ${level}! +1 💥 BLAST`, color: '#4ade80', life: 56 });
+            }
+
+            // Steady fuel burn
+            fuel -= (4.8 + level * 0.45) * dt;
+
+            // Ensure underground rows exist ahead of the drill
+            while (rows.length > 0 && (DRILL_Y + 46 + rows[0].idx * TILE_H - scrollY) < -TILE_H * 2) {
+                rows.shift();
+            }
+            while (rows.length < 15) rows.push(makeRow(nextRowIdx++));
+
+            // Collide drill nose with blocks
+            const noseY = DRILL_Y + 26;
+            const col = Math.max(0, Math.min(COLS - 1, Math.floor(drillX / TILE_W)));
+            for (const rw of rows) {
+                const ry = DRILL_Y + 46 + rw.idx * TILE_H - scrollY;
+                if (noseY >= ry && noseY <= ry + TILE_H) {
+                    digCell(rw, col, col * TILE_W + TILE_W / 2, ry + TILE_H / 2);
                 }
             }
 
+            if (fuel <= 0) {
+                fuel = 0;
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                best = saveBestScore(BEST_KEY, score, 'miner-best');
+                const bon = Math.floor(score / 85);
+                if (bon > 0) safeCoins(bon, 'Cube Turbo Drill!', 'miner', false);
+                safeSfx('crash');
+                updateHud();
+                draw('⛏️ OUT OF FUEL!', `Reached ${Math.floor(depthM)}m (Strata ${level}) • Score: ${score}`, '#facc15');
+                return;
+            }
+
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const sp = sparks[i];
+                sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.life -= dt;
+                if (sp.life <= 0) sparks.splice(i, 1);
+            }
             for (let i = popups.length - 1; i >= 0; i--) {
-                popups[i].y -= 0.7 * step; popups[i].life -= step;
+                popups[i].y -= 36 * dt; popups[i].life -= dt * 60;
                 if (popups[i].life <= 0) popups.splice(i, 1);
             }
             if (score > best) best = saveBestScore(BEST_KEY, score, 'miner-best');
@@ -1352,51 +1425,91 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 92);
-            const earth = ctx.createLinearGradient(0, 92, 0, H);
-            earth.addColorStop(0, '#451a03'); earth.addColorStop(1, '#1c0a00');
-            ctx.fillStyle = earth; ctx.fillRect(0, 92, W, H - 92);
-            ctx.fillStyle = '#78350f'; ctx.fillRect(0, 88, W, 8);
+            // Deep earth shaft backdrop (dark excavated tunnel behind dug blocks)
+            ctx.fillStyle = '#1c1008';
+            ctx.fillRect(0, 0, W, H);
 
-            // Miner Cubie Rig
-            drawMiniCubie(ctx, PIVOT_X, 42, 34, { stickers: ['#facc15', '#f59e0b', '#38bdf8', '#facc15'] });
-
-            // Treasure items
-            for (const it of items) {
-                ctx.save(); ctx.translate(it.x, it.y);
-                if (it.kind === 'diamond') {
-                    ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.moveTo(0, -14); ctx.lineTo(13, 0); ctx.lineTo(0, 14); ctx.lineTo(-13, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-                } else if (it.kind === 'tnt') {
-                    ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.roundRect(-16, -16, 32, 32, 6); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#ffffff'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TNT', 0, 4);
-                } else if (it.kind === 'bag') {
-                    ctx.fillStyle = '#ec4899'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
-                    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#ffffff'; ctx.font = '900 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('?', 0, 5);
-                } else if (it.kind === 'rock') {
-                    ctx.fillStyle = '#64748b'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.arc(0, 0, it.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                } else {
-                    drawMiniCubie(ctx, 0, 0, it.r * 1.65, { stickers: ['#fde047', '#f59e0b', '#fef08a', '#eab308'], face: false });
+            // Underground block rows
+            for (const rw of rows) {
+                const ry = DRILL_Y + 46 + rw.idx * TILE_H - scrollY;
+                if (ry > H + TILE_H || ry < -TILE_H) continue;
+                const strata = Math.min(5, 1 + Math.floor(rw.idx / 18));
+                const dirtCols = ['#78350f', '#713f12', '#312e81', '#3b0764', '#450a0a'];
+                for (let c = 0; c < COLS; c++) {
+                    const cell = rw.cells[c];
+                    if (cell.dug) continue;
+                    const x = c * TILE_W;
+                    ctx.fillStyle = cell.kind === 'bedrock' ? '#475569' : (cell.kind === 'lava' ? '#dc2626' : dirtCols[strata - 1]);
+                    ctx.fillRect(x + 1, ry + 1, TILE_W - 2, TILE_H - 2);
+                    ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 1.5;
+                    ctx.strokeRect(x + 1, ry + 1, TILE_W - 2, TILE_H - 2);
+                    const cx = x + TILE_W / 2, cy = ry + TILE_H / 2;
+                    if (cell.kind === 'gold') {
+                        ctx.fillStyle = '#facc15';
+                        ctx.beginPath(); ctx.roundRect(cx - 12, cy - 10, 24, 20, 5); ctx.fill();
+                        ctx.fillStyle = '#fef08a'; ctx.fillRect(cx - 6, cy - 5, 8, 6);
+                    } else if (cell.kind === 'diamond') {
+                        ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.moveTo(cx, cy - 13); ctx.lineTo(cx + 12, cy); ctx.lineTo(cx, cy + 13); ctx.lineTo(cx - 12, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+                    } else if (cell.kind === 'fuel') {
+                        ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(cx - 13, cy - 13, 26, 26, 6); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.font = '900 12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('⛽', cx, cy + 5);
+                    } else if (cell.kind === 'tnt') {
+                        ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(cx - 14, cy - 12, 28, 24, 5); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TNT', cx, cy + 4);
+                    } else if (cell.kind === 'bedrock') {
+                        ctx.fillStyle = '#94a3b8'; ctx.fillRect(x + 8, ry + 8, TILE_W - 16, 6);
+                    } else if (cell.kind === 'lava') {
+                        ctx.fillStyle = '#fb923c';
+                        ctx.beginPath(); ctx.arc(cx - 8, cy, 7, 0, Math.PI * 2); ctx.arc(cx + 10, cy + 2, 6, 0, Math.PI * 2); ctx.fill();
+                    }
                 }
-                ctx.restore();
             }
 
-            // Rope & Claw
-            const tx = PIVOT_X + Math.sin(claw.angle) * claw.len;
-            const ty = PIVOT_Y + Math.cos(claw.angle) * claw.len;
-            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(PIVOT_X, PIVOT_Y); ctx.lineTo(tx, ty); ctx.stroke();
-            ctx.fillStyle = '#94a3b8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(tx, ty, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            if (claw.grabbed) {
-                ctx.fillStyle = claw.grabbed.col;
-                ctx.beginPath(); ctx.arc(tx, ty + 10, claw.grabbed.r * 0.75, 0, Math.PI * 2); ctx.fill();
+            // Blast shockwave ring
+            if (blastFlash > 0) {
+                ctx.strokeStyle = `rgba(251, 146, 60, ${blastFlash * 2})`; ctx.lineWidth = 6;
+                ctx.beginPath(); ctx.arc(drillX, DRILL_Y + 20, (0.5 - blastFlash) * 320, 0, Math.PI * 2); ctx.stroke();
             }
 
-            ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            // Turbo Drill Rig Machine
+            ctx.save();
+            ctx.translate(drillX, DRILL_Y);
+            // Spinning metal drill bit pointing DOWN!
+            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.moveTo(-16, 12); ctx.lineTo(16, 12); ctx.lineTo(0, 38); ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(-11, 18); ctx.lineTo(11, 18); ctx.moveTo(-6, 26); ctx.lineTo(6, 26); ctx.stroke();
+            // Yellow Cube Drill Cabin
+            drawMiniCubie(ctx, 0, -4, 34, { stickers: ['#facc15', '#f59e0b', '#38bdf8', '#facc15'], stroke: '#fde047' });
+            ctx.restore();
+
+            for (const sp of sparks) {
+                ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);
+            }
+
+            // Top Fuel Gauge & Blast Button Bar
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+            ctx.fillRect(0, 0, W, 48);
+            ctx.fillStyle = '#94a3b8'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'left';
+            ctx.fillText('⛽ FUEL', 14, 29);
+            ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(72, 15, 180, 18, 9); ctx.fill();
+            ctx.fillStyle = fuel > 35 ? '#22c55e' : (fuel > 18 ? '#facc15' : '#ef4444');
+            ctx.beginPath(); ctx.roundRect(72, 15, Math.max(6, 1.8 * fuel), 18, 9); ctx.fill();
+
+            ctx.fillStyle = '#fde047'; ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`⬇️ ${Math.floor(depthM)}m • STRATA ${level}`, W / 2 + 24, 30);
+
+            // Clickable Blast Wave button
+            ctx.fillStyle = blasts > 0 ? '#ea580c' : '#334155';
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(W - 142, 8, 128, 32, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif';
+            ctx.fillText(`💥 BLAST (${blasts})`, W - 78, 29);
+
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
@@ -1415,22 +1528,35 @@
         }
 
         function renderIdle() {
-            setupMine(1); updateHud();
-            draw('⛏️ CUBE GOLD MINER!', 'Tap or press Space/Down to launch the claw • Grab Gold Cubes & Diamonds!', '#facc15');
+            resetMine(); updateHud();
+            draw('⛏️ CUBE TURBO DRILL MINER!', 'Slide finger or A/D to steer downward • Mine Gold & 💎 • Grab ⛽ • Space for 💥 BLAST!', '#facc15');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { startMinerGame(); return; }
             if (paused) { togglePauseMiner(); return; }
-            fireClaw();
+            const pt = getCanvasPoint(canvas, e);
+            if (pt.y < 54 && pt.x > W - 150) { triggerBlastWave(); return; }
+            ptrX = pt.x;
         });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused) return;
+            if (e.buttons > 0 || e.pointerType === 'touch') ptrX = getCanvasPoint(canvas, e).x;
+        });
+        canvas.addEventListener('pointerup', () => { ptrX = null; });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('miner') || isTypingTarget(e)) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; ptrX = null; }
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; ptrX = null; }
             if (e.key === ' ' || e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
                 e.preventDefault();
-                if (!active) startMinerGame(); else fireClaw();
+                if (!active) startMinerGame(); else triggerBlastWave();
             }
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
         });
 
         global.startMinerGame = startMinerGame;

@@ -1728,6 +1728,12 @@ body.ninja-fullscreen-mode .c4f-ios-tabbar {
     display: none !important;
 }
 
+html.c4f-standalone-app body.switch-fullscreen-mode,
+html.c4f-standalone-app body.ninja-fullscreen-mode {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
 /* ==========================================================================
    GET IPHONE APP BUTTON & NATIVE INSTALL GUIDE DIALOG
    ========================================================================== */
