@@ -4978,21 +4978,71 @@
         }
 
         /* ==========================================
-           GAME 22: PLANTS VS. CUBES (AUTHENTIC PVZ SEED BANK)
+           GAME 22: PLANTS VS. CUBES (LEFT-SIDE VERTICAL SEED BANK)
            ========================================== */
-        .pvz-seed-bar {
-            container: pvz-seeds / inline-size;
-            inline-size: 100%;
-            box-sizing: border-box;
+        .pvz-play-layout {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            width: 100%;
+            min-width: 0;
+            min-height: 0;
+            flex: 1 1 0;
+            background: #1a1008;
+            overflow: hidden;
+        }
+        .pvz-stage-col {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            overflow: hidden;
+        }
+        .pvz-tools-strip {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
             gap: 5px;
-            padding: 6px 8px;
-            background: linear-gradient(180deg, #6b3e1f 0%, #4b2a14 100%);
-            border-bottom: 3px solid #2f1809;
-            box-shadow: inset 0 2px 0 rgba(255, 226, 173, 0.25);
+            padding: 5px 8px;
+            background: linear-gradient(180deg, #5c3317 0%, #3d210e 100%);
+            border-bottom: 2.5px solid #261307;
+            flex-shrink: 0;
+        }
+        .pvz-seed-bar {
+            flex: 0 0 auto;
+            width: 84px;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
+            gap: 5px;
+            padding: 6px 5px;
+            background: linear-gradient(90deg, #5c3317 0%, #44240f 100%);
+            border-right: 3px solid #2b1507;
+            box-shadow: inset -2px 0 0 rgba(255, 226, 173, 0.18);
+            overflow-y: auto;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .pvz-seed-bar::-webkit-scrollbar { display: none; }
+        .pvz-seed-bar #pvz-slot-tray {
+            display: flex;
+            flex-direction: column;
+            flex-wrap: nowrap;
+            align-items: stretch;
+            gap: 5px;
+            width: 100%;
+        }
+        .pvz-seed-bar .pvz-sun-bank,
+        .pvz-seed-bar .pvz-seed-card {
+            width: 100%;
+            min-inline-size: 0;
+            box-sizing: border-box;
+            flex-shrink: 0;
         }
         .pvz-seed-group {
             display: inline-flex;
@@ -5234,67 +5284,58 @@
             opacity: 0.82;
         }
 
-        /* COMPACT SINGLE-ROW PVZ SEED BAR IN BIG SCREEN & SHORT PHONE SCREENS (ZERO CANVAS CLIPPING!) */
+        /* COMPACT LEFT-SIDE VERTICAL SEED RAIL & SINGLE-ROW TOOLS IN BIG SCREEN & PHONES */
+        body.switch-fullscreen-mode .pvz-play-layout {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+        }
         body.switch-fullscreen-mode .pvz-seed-bar {
+            width: 76px !important;
+            padding: 4px 4px !important;
+            gap: 3px !important;
+            overflow-y: auto !important;
+        }
+        body.switch-fullscreen-mode .pvz-seed-bar .pvz-sun-bank {
+            padding: 3px 3px !important;
+            font-size: 0.74em !important;
+        }
+        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-card {
+            min-block-size: 38px !important;
+            padding: 2px 3px !important;
+        }
+        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-ico { font-size: 1.0em !important; }
+        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-name { font-size: 0.54em !important; }
+        body.switch-fullscreen-mode .pvz-tools-strip {
             flex-wrap: nowrap !important;
             overflow-x: auto !important;
             justify-content: flex-start !important;
-            padding: 4px 6px !important;
-            gap: 4px !important;
-            flex-shrink: 0 !important;
-            scrollbar-width: none;
-            -webkit-overflow-scrolling: touch;
-        }
-        body.switch-fullscreen-mode .pvz-seed-bar::-webkit-scrollbar { display: none; }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-group {
-            flex-wrap: nowrap !important;
-            flex-shrink: 0 !important;
-            gap: 4px !important;
-        }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-sun-bank {
-            min-inline-size: 54px !important;
             padding: 3px 6px !important;
-            font-size: 0.84em !important;
-            flex-shrink: 0 !important;
+            gap: 4px !important;
+            scrollbar-width: none;
         }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-card {
-            min-inline-size: 52px !important;
-            min-block-size: 40px !important;
-            padding: 2px 5px !important;
-            flex-shrink: 0 !important;
-        }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-ico { font-size: 1.05em !important; }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-seed-name { font-size: 0.56em !important; }
-        body.switch-fullscreen-mode .pvz-seed-bar .pvz-tool-btn {
-            min-block-size: 36px !important;
-            min-inline-size: 40px !important;
-            padding: 4px 8px !important;
+        body.switch-fullscreen-mode .pvz-tools-strip::-webkit-scrollbar { display: none; }
+        body.switch-fullscreen-mode .pvz-tools-strip .pvz-tool-btn {
+            min-block-size: 32px !important;
+            min-inline-size: 38px !important;
+            padding: 3px 8px !important;
             font-size: 0.72em !important;
             white-space: nowrap !important;
             flex-shrink: 0 !important;
         }
-        body.switch-fullscreen-mode .pvz-seed-sep {
-            display: none !important;
-        }
         @media (max-width: 720px) {
-            .pvz-seed-bar {
+            .pvz-seed-bar { width: 68px; padding: 4px 3px; gap: 3px; }
+            .pvz-seed-bar .pvz-seed-card { min-block-size: 38px; padding: 2px 2px; }
+            .pvz-seed-bar .pvz-seed-name { font-size: 0.54em; }
+            .pvz-tools-strip {
                 flex-wrap: nowrap;
                 overflow-x: auto;
                 justify-content: flex-start;
                 scrollbar-width: none;
                 -webkit-overflow-scrolling: touch;
             }
-            .pvz-seed-bar::-webkit-scrollbar { display: none; }
-            .pvz-seed-bar .pvz-seed-group {
-                flex-wrap: nowrap;
-                flex-shrink: 0;
-            }
-            .pvz-seed-bar .pvz-sun-bank,
-            .pvz-seed-bar .pvz-seed-card,
-            .pvz-seed-bar .pvz-tool-btn {
-                flex-shrink: 0;
-                white-space: nowrap;
-            }
+            .pvz-tools-strip::-webkit-scrollbar { display: none; }
+            .pvz-tools-strip .pvz-tool-btn { flex-shrink: 0; white-space: nowrap; }
         }
 
         /* NATIVE <DIALOG> PVZ SEED CHOOSER ("CHOOSE YOUR PLANTS!" — 7 SLOTS + ALL PLANTS + LET'S ROCK!) */
@@ -7673,25 +7714,28 @@
                             </div>
                         </div>
 
-                        <!-- AUTHENTIC PVZ 7-SLOT SEED BANK TRAY + PLANTS BUTTON -->
-                        <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="Plant seed slots and tools" aria-controls="canvas-pvz">
-                            <div class="pvz-sun-bank" title="Available Sun">
-                                <span style="font-size: 0.92em;">☀️ SUN</span>
-                                <span id="pvz-sun" class="pvz-sun-num">175</span>
+                        <!-- LEFT-SIDE 7-SLOT PICKED PLANTS RAIL + LAWN STAGE -->
+                        <div class="pvz-play-layout">
+                            <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" aria-orientation="vertical" aria-label="Your 7 picked plant slots" aria-controls="canvas-pvz">
+                                <div class="pvz-sun-bank" title="Available Sun">
+                                    <span style="font-size: 0.86em;">☀️ SUN</span>
+                                    <span id="pvz-sun" class="pvz-sun-num">175</span>
+                                </div>
+                                <div id="pvz-slot-tray" class="pvz-seed-group" role="group" aria-label="7 active plant seed slots"></div>
                             </div>
-                            <div id="pvz-slot-tray" class="pvz-seed-group" role="group" aria-label="7 active plant seed slots"></div>
-                            <span class="pvz-seed-sep" role="separator" aria-orientation="vertical"></span>
-                            <div class="pvz-seed-group" role="group" aria-label="Plant chooser, lawn tools and mode">
-                                <button id="btn-pvz-plants" type="button" class="pvz-tool-btn" onclick="openPvzPlantPicker({ forStart: !pvzActive })" title="Open All Plants &amp; Pick Your 7 Seed Slots (B)">🌱 Plants</button>
-                                <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant (S)">🪓 Shovel</button>
-                                <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 2×</button>
-                                <button id="btn-pvz-level" type="button" class="pvz-tool-btn" onclick="cyclePvzLevel()" title="Switch between unlocked levels (1–10)">🗺️ Lv 1/10</button>
-                                <button id="btn-pvz-mode" type="button" class="pvz-tool-btn" onclick="togglePvzMode()" aria-pressed="false" title="Switch Mode: Levels, Infinite, ZomBotany 1, ZomBotany 2">🎮 Mode</button>
+                            <div class="pvz-stage-col">
+                                <div class="pvz-tools-strip" role="toolbar" aria-label="Plant chooser, lawn tools and mode">
+                                    <button id="btn-pvz-plants" type="button" class="pvz-tool-btn" onclick="openPvzPlantPicker({ forStart: !pvzActive })" title="Open All Plants &amp; Pick Your 7 Seed Slots (B)">🌱 Plants</button>
+                                    <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant (S)">🪓 Shovel</button>
+                                    <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 2×</button>
+                                    <button id="btn-pvz-level" type="button" class="pvz-tool-btn" onclick="cyclePvzLevel()" title="Switch between unlocked levels (1–10)">🗺️ Lv 1/10</button>
+                                    <button id="btn-pvz-plantzombie" type="button" class="pvz-tool-btn" onclick="togglePlantZombieMode()" aria-pressed="false" title="Play Plant Zombie Mode (Zombies with Plant Heads &amp; Attacks!)">🫛 Plant Zombie</button>
+                                    <button id="btn-pvz-mode" type="button" class="pvz-tool-btn" onclick="togglePvzMode()" aria-pressed="false" title="Switch Mode: Levels, Infinite, Plant Zombie 1, Plant Zombie 2">🎮 Mode</button>
+                                </div>
+                                <div class="fs-canvas-fit">
+                                    <canvas id="canvas-pvz" class="arcade-canvas" width="900" height="520" title="Tap suns to collect +25 Sun! Pick a plant on the left and tap any lawn tile!"></canvas>
+                                </div>
                             </div>
-                        </div>
-
-                        <div class="fs-canvas-fit">
-                            <canvas id="canvas-pvz" class="arcade-canvas" width="900" height="520" title="Tap suns to collect +25 Sun! Pick a plant above and tap any lawn tile!"></canvas>
                         </div>
                     </div>
                 </div>
@@ -7713,8 +7757,8 @@
                     <div id="pvz-picker-modes" class="pvz-picker-modes" role="group" aria-label="Select Plants vs. Cubes game mode">
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="levels" aria-pressed="true" onclick="setPvzModeFromPicker('levels')">🗺️ Campaign (Lv 1–10)</button>
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="infinite" aria-pressed="false" onclick="setPvzModeFromPicker('infinite')">♾️ Infinite</button>
-                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany1" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany1')">🫛 ZomBotany 1</button>
-                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany2" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany2')">🔥 ZomBotany 2</button>
+                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany1" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany1')">🫛 Plant Zombie 1 (Day)</button>
+                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany2" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany2')">🔥 Plant Zombie 2 (Pool)</button>
                     </div>
                     <div id="pvz-picker-brief" class="pvz-picker-brief"></div>
                     <div class="pvz-slots-section">
@@ -25003,24 +25047,30 @@
         const PVZ_MAX_LEVEL = 10; // Level 10 = FINAL BOSS: DR. CUBE ZOMBOSS!
         const PVZ_CHAMP_RANK = 11; // Rank 11 = Beat Level 10 Zomboss (unlocks Gatling Pea!)
 
-        // 16 Distinct PvZ Plants — Start with ONLY Sunflower & Peashooter, unlock new plants every level!
+        // 22 Distinct PvZ Plants — Start with ONLY Sunflower & Peashooter, unlock 2 NEW plants EVERY level!
         const PVZ_PLANTS = {
-            sunflower:   { id: 'sunflower',   name: 'Sunflower',   cost: 50,  cd: 3.5,  hp: 110, icon: '🌻', unlockLevel: 1,  desc: 'Makes +25 Sun!' },
-            peashooter:  { id: 'peashooter',  name: 'Peashooter',  cost: 100, cd: 3.2,  hp: 125, icon: '🟢', unlockLevel: 1,  desc: 'Fires green peas' },
-            wallnut:     { id: 'wallnut',     name: 'Wall-Nut',    cost: 50,  cd: 7.5,  hp: 580, icon: '🥜', unlockLevel: 2,  desc: 'Tough shield wall' },
-            cherry:      { id: 'cherry',      name: 'Cherry Bomb', cost: 150, cd: 12.5, hp: 999, icon: '🍒', unlockLevel: 2,  desc: '3×3 KABOOM blast!', instant: true },
-            potatomine:  { id: 'potatomine',  name: 'Spud Mine',   cost: 25,  cd: 8.5,  hp: 95,  icon: '🥔', unlockLevel: 3,  desc: 'Cheap buried bomb' },
-            snowpea:     { id: 'snowpea',     name: 'Snow Pea',    cost: 175, cd: 4.5,  hp: 125, icon: '❄️', unlockLevel: 3,  desc: 'Chills & cools fire' },
-            puffshroom:  { id: 'puffshroom',  name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,  icon: '🍄', unlockLevel: 4,  desc: '0 Sun Night hero!' },
-            repeater:    { id: 'repeater',    name: 'Repeater',    cost: 200, cd: 5.0,  hp: 125, icon: '🔫', unlockLevel: 4,  desc: 'Double pea shots' },
-            jalapeno:    { id: 'jalapeno',    name: 'Jalapeño',    cost: 125, cd: 14.0, hp: 999, icon: '🌶️', unlockLevel: 5,  desc: 'Scorches full row!', instant: true },
-            lilypad:     { id: 'lilypad',     name: 'Lily Pad',    cost: 25,  cd: 2.8,  hp: 130, icon: '🪷', unlockLevel: 6,  desc: 'Plant on Water!', aquatic: true, isPad: true },
-            cattail:     { id: 'cattail',     name: 'Cattail',     cost: 200, cd: 7.0,  hp: 165, icon: '🐱', unlockLevel: 6,  desc: 'Water homing spikes', aquatic: true },
-            firepea:     { id: 'firepea',     name: 'Fire Pea',    cost: 225, cd: 5.5,  hp: 130, icon: '🔥', unlockLevel: 7,  desc: 'Splash fire & fog light' },
-            squash:      { id: 'squash',      name: 'Squash',      cost: 50,  cd: 11.0, hp: 220, icon: '🎃', unlockLevel: 8,  desc: 'Leaps & crushes!' },
-            threepeater: { id: 'threepeater', name: 'Tri-Pea',     cost: 300, cd: 6.5,  hp: 130, icon: '🌵', unlockLevel: 9,  desc: 'Shoots 3 lanes!' },
-            melonpult:   { id: 'melonpult',   name: 'Melon-Pult',  cost: 325, cd: 7.5,  hp: 140, icon: '🍉', unlockLevel: 10, desc: 'Heavy lobbed splash' },
-            gatling:     { id: 'gatling',     name: 'Gatling Pea', cost: 350, cd: 7.5,  hp: 155, icon: '⭐', unlockLevel: 11, desc: '4-pea mega burst!' }
+            sunflower:     { id: 'sunflower',     name: 'Sunflower',   cost: 50,  cd: 3.5,  hp: 110,  icon: '🌻', unlockLevel: 1,  desc: 'Makes +25 Sun!' },
+            peashooter:    { id: 'peashooter',    name: 'Peashooter',  cost: 100, cd: 3.2,  hp: 125,  icon: '🟢', unlockLevel: 1,  desc: 'Fires green peas' },
+            wallnut:       { id: 'wallnut',       name: 'Wall-Nut',    cost: 50,  cd: 7.5,  hp: 580,  icon: '🥜', unlockLevel: 2,  desc: 'Tough shield wall' },
+            cherry:        { id: 'cherry',        name: 'Cherry Bomb', cost: 150, cd: 12.5, hp: 999,  icon: '🍒', unlockLevel: 2,  desc: '3×3 KABOOM blast!', instant: true },
+            potatomine:    { id: 'potatomine',    name: 'Spud Mine',   cost: 25,  cd: 8.5,  hp: 95,   icon: '🥔', unlockLevel: 3,  desc: 'Cheap buried bomb' },
+            snowpea:       { id: 'snowpea',       name: 'Snow Pea',    cost: 175, cd: 4.5,  hp: 125,  icon: '❄️', unlockLevel: 3,  desc: 'Chills & cools fire' },
+            puffshroom:    { id: 'puffshroom',    name: 'Puff-Shroom', cost: 0,   cd: 3.6,  hp: 90,   icon: '🍄', unlockLevel: 4,  desc: '0 Sun Night hero!' },
+            repeater:      { id: 'repeater',      name: 'Repeater',    cost: 200, cd: 5.0,  hp: 125,  icon: '🔫', unlockLevel: 4,  desc: 'Double pea shots' },
+            jalapeno:      { id: 'jalapeno',      name: 'Jalapeño',    cost: 125, cd: 14.0, hp: 999,  icon: '🌶️', unlockLevel: 5,  desc: 'Scorches full row!', instant: true },
+            chomper:       { id: 'chomper',       name: 'Chomper',     cost: 150, cd: 6.5,  hp: 185,  icon: '🪻', unlockLevel: 5,  desc: 'Devours zombie whole!' },
+            lilypad:       { id: 'lilypad',       name: 'Lily Pad',    cost: 25,  cd: 2.8,  hp: 130,  icon: '🪷', unlockLevel: 6,  desc: 'Plant on Water!', aquatic: true, isPad: true },
+            cattail:       { id: 'cattail',       name: 'Cattail',     cost: 200, cd: 7.0,  hp: 165,  icon: '🐱', unlockLevel: 6,  desc: 'Water homing spikes', aquatic: true },
+            firepea:       { id: 'firepea',       name: 'Fire Pea',    cost: 225, cd: 5.5,  hp: 130,  icon: '🔥', unlockLevel: 7,  desc: 'Splash fire & fog light' },
+            tallnut:       { id: 'tallnut',       name: 'Tall-Nut',    cost: 125, cd: 9.5,  hp: 1250, icon: '🌰', unlockLevel: 7,  desc: 'Giant 1250-HP wall!' },
+            squash:        { id: 'squash',        name: 'Squash',      cost: 50,  cd: 11.0, hp: 220,  icon: '🎃', unlockLevel: 8,  desc: 'Leaps & crushes!' },
+            starfruit:     { id: 'starfruit',     name: 'Starfruit',   cost: 150, cd: 5.2,  hp: 130,  icon: '🌟', unlockLevel: 8,  desc: 'Shoots 5-way stars!' },
+            threepeater:   { id: 'threepeater',   name: 'Tri-Pea',     cost: 300, cd: 6.5,  hp: 130,  icon: '🌵', unlockLevel: 9,  desc: 'Shoots 3 lanes!' },
+            twinsunflower: { id: 'twinsunflower', name: 'Twin Sun',    cost: 150, cd: 6.5,  hp: 125,  icon: '✨', unlockLevel: 9,  desc: 'Makes DOUBLE +50 Sun!' },
+            melonpult:     { id: 'melonpult',     name: 'Melon-Pult',  cost: 325, cd: 7.5,  hp: 140,  icon: '🍉', unlockLevel: 10, desc: 'Heavy lobbed splash' },
+            wintermelon:   { id: 'wintermelon',   name: 'Winter Melon',cost: 425, cd: 8.5,  hp: 155,  icon: '🧊', unlockLevel: 10, desc: 'Chilling splash lob!' },
+            gatling:       { id: 'gatling',       name: 'Gatling Pea', cost: 350, cd: 7.5,  hp: 155,  icon: '⭐', unlockLevel: 11, desc: '4-pea mega burst!' },
+            iceshroom:     { id: 'iceshroom',     name: 'Ice-Shroom',  cost: 75,  cd: 15.0, hp: 999,  icon: '❄️', unlockLevel: 11, desc: 'Freezes EVERY zombie!', instant: true }
         };
         const PVZ_PLANT_ORDER = Object.keys(PVZ_PLANTS);
 
@@ -25034,10 +25084,10 @@
         };
 
         const PVZ_MODES = {
-            levels:     { id: 'levels',     shortLabel: '🗺️ Levels',      title: '🗺️ Campaign (Levels 1–10)',    waves: null },
-            infinite:   { id: 'infinite',   shortLabel: '♾️ Infinite',    title: '♾️ Infinite Survival',         waves: 999 },
-            zombotany1: { id: 'zombotany1', shortLabel: '🫛 ZomBotany 1', title: '🫛 ZomBotany 1 (Day Plant-Heads)', waves: 3 },
-            zombotany2: { id: 'zombotany2', shortLabel: '🔥 ZomBotany 2', title: '🔥 ZomBotany 2 (Pool Plant Strike!)', waves: 3 }
+            levels:     { id: 'levels',     shortLabel: '🗺️ Levels',         title: '🗺️ Campaign (Levels 1–10)',          waves: null },
+            infinite:   { id: 'infinite',   shortLabel: '♾️ Infinite',       title: '♾️ Infinite Survival',               waves: 999 },
+            zombotany1: { id: 'zombotany1', shortLabel: '🫛 Plant Zombie 1', title: '🫛 Plant Zombie Mode 1 (Day)',       waves: 3 },
+            zombotany2: { id: 'zombotany2', shortLabel: '🔥 Plant Zombie 2', title: '🔥 Plant Zombie Mode 2 (Water Pool)', waves: 3 }
         };
         const PVZ_MODE_ORDER = ['levels', 'infinite', 'zombotany1', 'zombotany2'];
 
@@ -25240,7 +25290,7 @@
                 tryAdd('wallnut');
                 tryAdd('jalapeno');
             }
-            const priority = ['gatling', 'melonpult', 'firepea', 'repeater', 'peashooter', 'snowpea', 'squash', 'wallnut', 'jalapeno', 'cherry', 'potatomine', 'threepeater', 'puffshroom', 'cattail', 'lilypad'];
+            const priority = ['twinsunflower', 'wintermelon', 'gatling', 'melonpult', 'firepea', 'starfruit', 'repeater', 'peashooter', 'snowpea', 'tallnut', 'chomper', 'squash', 'wallnut', 'jalapeno', 'cherry', 'iceshroom', 'potatomine', 'threepeater', 'puffshroom', 'cattail', 'lilypad'];
             for (const id of priority) tryAdd(id);
             return picks.slice(0, PVZ_MAX_SLOTS);
         }
@@ -25332,49 +25382,9 @@
             return 4;
         }
 
+        // STRICT RULE: Only ONE Boss Zombie in every 10 levels (Level 10 / Infinite Waves 10, 20, 30...)!
         function pvzBossesForWave() {
             if (pvzIsZombossWave()) return ['zomboss'];
-            if (pvzMode === 'zombotany1') {
-                return pvzWave === 3 ? ['boss_warlord'] : [];
-            }
-            if (pvzMode === 'zombotany2') {
-                if (pvzWave === 2) return ['boss_warlord'];
-                if (pvzWave === 3) return ['boss_mecha'];
-                return [];
-            }
-            if (pvzMode === 'infinite') {
-                if (pvzWave <= 2) return [];
-                if (pvzWave === 3) return ['boss_warlord'];
-                if (pvzWave === 4) return ['boss_necro'];
-                if (pvzWave === 5) return ['boss_mecha'];
-                if (pvzWave === 6) return ['garg'];
-                if (pvzWave === 7) return ['boss_warlord', 'boss_necro'];
-                if (pvzWave === 8) return ['boss_mecha', 'garg'];
-                if (pvzWave === 9) return ['boss_warlord', 'boss_necro', 'boss_mecha'];
-                const pool = ['boss_warlord', 'boss_necro', 'boss_mecha', 'garg'];
-                const count = Math.min(4, 2 + Math.floor(pvzWave / 8));
-                const list = [];
-                for (let i = 0; i < count; i++) list.push(pool[(pvzWave + i) % pool.length]);
-                return list;
-            }
-            if (pvzLevel <= 2) return [];
-            if (pvzLevel === 3) return pvzWave === 2 ? ['boss_warlord'] : [];
-            if (pvzLevel === 4) return pvzWave === 2 ? ['boss_necro'] : [];
-            if (pvzLevel === 5) return pvzWave === 2 ? ['boss_warlord'] : (pvzWave === 3 ? ['boss_mecha'] : []);
-            if (pvzLevel === 6) return pvzWave === 2 ? ['boss_necro'] : (pvzWave === 3 ? ['boss_necro', 'boss_mecha'] : []);
-            if (pvzLevel === 7) return pvzWave === 2 ? ['garg'] : (pvzWave === 3 ? ['boss_mecha', 'garg'] : []);
-            if (pvzLevel === 8) {
-                if (pvzWave === 2) return ['boss_warlord'];
-                if (pvzWave === 3) return ['boss_necro'];
-                if (pvzWave === 4) return ['boss_warlord', 'boss_mecha'];
-                return [];
-            }
-            if (pvzLevel === 9) {
-                if (pvzWave === 2) return ['boss_necro'];
-                if (pvzWave === 3) return ['boss_mecha', 'garg'];
-                if (pvzWave === 4) return ['boss_warlord', 'boss_necro', 'boss_mecha'];
-                return [];
-            }
             return [];
         }
 
@@ -25403,8 +25413,16 @@
             if (sunEl) sunEl.textContent = String(pvzSun);
             if (modeLabelEl) {
                 modeLabelEl.textContent = pvzMode === 'infinite' ? 'INFINITE WAVE'
-                    : (pvzMode === 'zombotany1' ? 'ZOMBOTANY 1'
-                    : (pvzMode === 'zombotany2' ? 'ZOMBOTANY 2' : 'LEVEL'));
+                    : (pvzMode === 'zombotany1' ? 'PLANT ZOMBIE 1'
+                    : (pvzMode === 'zombotany2' ? 'PLANT ZOMBIE 2' : 'LEVEL'));
+            }
+            const pzBtn = document.getElementById('btn-pvz-plantzombie');
+            if (pzBtn) {
+                const isPZ = pvzMode === 'zombotany1' || pvzMode === 'zombotany2';
+                pzBtn.setAttribute('aria-pressed', isPZ ? 'true' : 'false');
+                pzBtn.classList.toggle('mode-zb1', pvzMode === 'zombotany1');
+                pzBtn.classList.toggle('mode-zb2', pvzMode === 'zombotany2');
+                pzBtn.textContent = pvzMode === 'zombotany2' ? '🔥 Plant Zombie 2' : (pvzMode === 'zombotany1' ? '🫛 Plant Zombie 1' : '🫛 Plant Zombie');
             }
             if (waveEl) {
                 if (pvzMode === 'infinite') {
@@ -25514,12 +25532,11 @@
                 } else if (pvzMode === 'zombotany2') {
                     scout = '🫛 Peashooter, ❄️ Snow Pea, 🔫 <strong>Gatling Pea</strong>, 🌰 Tall-Nut, 🎃 <strong>Squash</strong> & 🌶️ <strong>Jalapeño Zombies</strong>!';
                 } else if (pvzMode === 'levels' && targetLv >= PVZ_MAX_LEVEL) {
-                    scout = '🧠🤖 <strong>DR. CUBE ZOMBOSS</strong> + Giant 🔥 Fireballs, 🧊 Iceballs, 5×5 Mega-Cubes & Drop Pods!';
-                } else if (pvzMode === 'levels' && targetLv >= 3) {
-                    const bMap = { 3: '🪖 Bucket Titan', 4: '⚡ Necro Overlord', 5: '🪖 Titan + 🤖 Mecha-Crusher', 6: '⚡ Necro + 🤖 Mecha', 7: '🦍 Gigantaur + 🤖 Mecha', 8: '🪖 Titan + ⚡ Necro + 🤖 Mecha', 9: 'Triple Boss Gauntlet!' };
-                    scout = `⚠️ Incoming Bosses: <strong>${bMap[targetLv] || 'Elite Bosses'}</strong> + Armored Zombies`;
+                    scout = '☠️ <strong>LEVEL 10 BOSS (1 Boss per 10 Levels): DR. CUBE ZOMBOSS</strong> + Fireballs, Iceballs & Mega-Cubes!';
+                } else if (pvzMode === 'levels') {
+                    scout = '🧟 Normal Zombie Cubes (no plant zombies &amp; no bosses — Boss appears once every 10 levels on Lv 10!)';
                 } else if (pvzMode === 'infinite') {
-                    scout = '♾️ Endless escalating waves • Mostly Normal Day + Night, Water, Fog & Roof • Zomboss every 10th wave!';
+                    scout = '♾️ Endless normal waves (no plant zombies) • 1 Boss Zombie every 10 waves (Wave 10, 20, 30...)!';
                 }
                 let warnHtml = '';
                 if (targetStage === 'water' && !pvzLoadout.includes('lilypad') && !pvzLoadout.includes('cattail')) {
@@ -25530,7 +25547,7 @@
                 const nextLocked = PVZ_PLANT_ORDER.map(id => PVZ_PLANTS[id]).find(p => p.unlockLevel > pvzUnlockRank());
                 const unlockLine = nextLocked
                     ? ` • 🎁 Next unlock: <strong>${nextLocked.icon} ${nextLocked.name}</strong> (${nextLocked.unlockLevel > PVZ_MAX_LEVEL ? 'Beat Lv 10 Zomboss or ZomBotany 2' : 'Beat Lv ' + (nextLocked.unlockLevel - 1)})`
-                    : ' • 🌟 <strong>ALL 16 PLANTS UNLOCKED!</strong>';
+                    : ` • 🌟 <strong>ALL ${PVZ_PLANT_ORDER.length} PLANTS UNLOCKED!</strong>`;
                 briefEl.innerHTML = `<div><strong>${stInfo.label}:</strong> ${stInfo.tip}</div><div style="margin-top:4px;">${scout}${unlockLine}</div>${warnHtml}`;
             }
 
@@ -25808,7 +25825,7 @@
             } else {
                 playSfx('bonk');
                 const st = document.getElementById('pvz-status');
-                if (st) st.textContent = '🔒 Beat Level 1 first to unlock Level 2 (🥔 Spud Mine) & more levels up to Level 10!';
+                if (st) st.textContent = '🔒 Beat Level 1 first to unlock Level 2 (🥜 Wall-Nut & 🍒 Cherry Bomb) & more levels up to Level 10!';
                 return;
             }
             pvzLevelComplete = false;
@@ -25832,9 +25849,8 @@
             openPvzPlantPicker({ forStart: true, levelOverride: pvzLevel });
         }
 
-        function togglePvzMode() {
-            const nextIdx = (PVZ_MODE_ORDER.indexOf(pvzMode) + 1) % PVZ_MODE_ORDER.length;
-            pvzMode = PVZ_MODE_ORDER[nextIdx];
+        function applyPvzModeSelection(nextMode) {
+            pvzMode = PVZ_MODES[nextMode] ? nextMode : 'levels';
             localStorage.setItem('cube_pvz_mode', pvzMode);
             if (pvzMode === 'levels') pvzLevel = Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked);
             pvzLevelComplete = false;
@@ -25849,6 +25865,16 @@
             updatePvzHud();
             drawPvzScene(mInfo.title, 'Pick your 7 Plants, then press 🚀 LET\'S ROCK!');
             openPvzPlantPicker({ forStart: true, levelOverride: pvzMode === 'levels' ? pvzLevel : null });
+        }
+
+        function togglePvzMode() {
+            const nextIdx = (PVZ_MODE_ORDER.indexOf(pvzMode) + 1) % PVZ_MODE_ORDER.length;
+            applyPvzModeSelection(PVZ_MODE_ORDER[nextIdx]);
+        }
+
+        function togglePlantZombieMode() {
+            const next = pvzMode === 'zombotany1' ? 'zombotany2' : (pvzMode === 'zombotany2' ? 'levels' : 'zombotany1');
+            applyPvzModeSelection(next);
         }
 
         function pickPvzZombieKind(diff, isHuge) {
@@ -26312,9 +26338,10 @@
             pvzSun -= cfg.cost;
             pvzCooldowns[cfg.id] = pvzEffectiveCd(cfg.id);
             let initTimer = 0.35;
-            if (cfg.id === 'sunflower') initTimer = 3.2;
+            if (cfg.id === 'sunflower' || cfg.id === 'twinsunflower') initTimer = 3.2;
             else if (cfg.id === 'cherry') initTimer = 0.62;
             else if (cfg.id === 'jalapeno') initTimer = 0.52;
+            else if (cfg.id === 'iceshroom') initTimer = 0.45;
             else if (cfg.id === 'potatomine') initTimer = 3.6;
 
             const hasPad = isWater && (cfg.isPad || canPlantOnPad || cfg.id === 'cattail');
@@ -26786,14 +26813,67 @@
                     const px = PVZ_LAWN_X + c * PVZ_CELL_W + PVZ_CELL_W * 0.52;
                     const py = PVZ_LAWN_Y + r * PVZ_CELL_H + PVZ_CELL_H * 0.48;
 
-                    if (p.type === 'lilypad' || p.type === 'wallnut') {
+                    if (p.type === 'lilypad' || p.type === 'wallnut' || p.type === 'tallnut') {
                         continue;
-                    } else if (p.type === 'sunflower') {
+                    } else if (p.type === 'sunflower' || p.type === 'twinsunflower') {
                         p.timer -= pStep;
                         if (p.timer <= 0) {
                             p.timer = PVZ_SUNFLOWER_EVERY;
-                            spawnPvzSun(px + (Math.random() - 0.5) * 16, py - 10, py + 18, false);
+                            spawnPvzSun(px - 10, py - 10, py + 18, false);
+                            if (p.type === 'twinsunflower') spawnPvzSun(px + 14, py - 12, py + 20, false);
                             p.recoil = 1;
+                        }
+                    } else if (p.type === 'iceshroom') {
+                        p.timer -= step;
+                        if (p.timer <= 0) {
+                            pvzDestroyPlant(p.row, p.col, true);
+                            pvzShakeTimer = 0.28;
+                            spawnPvzBurst(px, py, '#7dd3fc', 28, 220);
+                            pvzPopups.push({ x: px, y: py - 24, text: '❄️ DEEP FREEZE!!', color: '#7dd3fc', life: 1.2 });
+                            playSfx('fanfare');
+                            for (const z of pvzZombies) {
+                                if (z.hp <= 0) continue;
+                                z.slowTimer = Math.max(z.slowTimer || 0, 6.5);
+                                z.hp -= z.kind === 'zomboss' ? 120 : 45;
+                                z.hitFlash = 0.25;
+                            }
+                            for (let hi = pvzBossHazards.length - 1; hi >= 0; hi--) {
+                                if (pvzBossHazards[hi].type === 'boulder' && pvzBossHazards[hi].sub === 'fire') pvzBossHazards.splice(hi, 1);
+                            }
+                        }
+                    } else if (p.type === 'chomper') {
+                        if (p.timer > 0) {
+                            p.timer -= pStep;
+                        } else {
+                            let victim = null;
+                            for (const z of pvzZombies) {
+                                if (z.hp > 0 && pvzZombieOccupiesRow(z, r) && z.flyTimer <= 0 && z.x >= px - 18 && z.x <= px + 92) {
+                                    if (!victim || z.x < victim.x) victim = z;
+                                }
+                            }
+                            if (victim) {
+                                if (victim.kind === 'zomboss' || victim.isBoss) {
+                                    victim.hp -= 320; victim.hitFlash = 0.2;
+                                    p.timer = 4.5;
+                                    pvzPopups.push({ x: px + 26, y: py - 24, text: '🪻 MEGA BITE! -320', color: '#c084fc', life: 0.9 });
+                                } else {
+                                    victim.hp = 0;
+                                    p.timer = 8.5;
+                                    pvzPopups.push({ x: px + 24, y: py - 24, text: '🪻 CHOMP!!', color: '#e879f9', life: 0.95 });
+                                }
+                                p.recoil = 1;
+                                spawnPvzBurst(px + 28, py, '#a855f7', 12, 120);
+                                playSfx('bonk');
+                            }
+                        }
+                    } else if (p.type === 'starfruit') {
+                        p.timer -= pStep;
+                        if (p.timer <= 0 && pvzZombies.some(z => z.hp > 0 && z.x <= 895)) {
+                            const dirs = [[1, 0], [0.7, -0.7], [0.7, 0.7], [0, -1], [0, 1]];
+                            for (const [dx, dy] of dirs) {
+                                pvzPeas.push({ row: r, x: px, y: py - 4, vx: dx * 360, vy: dy * 360, dmg: 22, star: true, ice: false, fire: false, lob: false });
+                            }
+                            p.recoil = 1; p.timer = 1.48; playSfx('score');
                         }
                     } else if (p.type === 'cherry') {
                         p.timer -= step;
@@ -26928,7 +27008,7 @@
                             p.timer = 1.32;
                             playSfx('score');
                         }
-                    } else if (p.type === 'melonpult') {
+                    } else if (p.type === 'melonpult' || p.type === 'wintermelon') {
                         p.timer -= pStep;
                         if (p.timer <= 0 && rowHasZombieAhead(r, px - 10)) {
                             let target = null;
@@ -26941,12 +27021,13 @@
                                 const tx = Math.max(px + 55, target.x - 16);
                                 const dur = Math.max(0.45, Math.min(0.9, (tx - px) / 480));
                                 const roofMult = pvzStage === 'roof' ? 1.2 : 1.0;
+                                const isWinter = p.type === 'wintermelon';
                                 pvzPeas.push({
                                     row: r, x: px + 10, y: py - 24, startX: px + 10, targetX: tx, baseY: py - 12,
-                                    t: 0, dur, dmg: Math.round(68 * roofMult), splash: Math.round(28 * roofMult), ice: false, fire: false, lob: true
+                                    t: 0, dur, dmg: Math.round((isWinter ? 78 : 68) * roofMult), splash: Math.round((isWinter ? 34 : 28) * roofMult), ice: isWinter, fire: false, lob: true
                                 });
                                 p.recoil = 1;
-                                p.timer = 2.02;
+                                p.timer = isWinter ? 1.95 : 2.02;
                                 playSfx('jump');
                             }
                         }
@@ -27005,14 +27086,30 @@
                             const critMult = (z.kind === 'zomboss' && z.zbLeanTimer > 0) ? 1.35 : 1.0;
                             if (pvzZombieOccupiesRow(z, pea.row) && distX < (z.kind === 'zomboss' ? 88 : 46)) {
                                 z.hp -= Math.round(pea.dmg * critMult);
+                                if (pea.ice) z.slowTimer = Math.max(z.slowTimer || 0, 4.5);
                                 z.hitFlash = 0.16;
                             } else if (Math.abs(z.row - pea.row) <= (z.kind === 'zomboss' ? 2 : 1) && distX < (z.kind === 'zomboss' ? 110 : 75)) {
                                 z.hp -= Math.round(pea.splash * critMult);
+                                if (pea.ice) z.slowTimer = Math.max(z.slowTimer || 0, 3.6);
                                 z.hitFlash = 0.12;
                             }
                         }
                         pvzPeas.splice(i, 1);
                     }
+                    continue;
+                }
+                if (pea.star) {
+                    pea.x += pea.vx * step; pea.y += (pea.vy || 0) * step;
+                    if (pea.x < 60 || pea.x > 915 || pea.y < 10 || pea.y > 515) { pvzPeas.splice(i, 1); continue; }
+                    let hitStar = false;
+                    for (const z of pvzZombies) {
+                        if (z.hp <= 0) continue;
+                        if (Math.hypot(z.x - pea.x, (z.y - 8) - pea.y) < (z.kind === 'zomboss' ? 68 : 28)) {
+                            if (z.shieldHp > 0) z.shieldHp = Math.max(0, z.shieldHp - pea.dmg); else z.hp -= pea.dmg;
+                            z.hitFlash = 0.12; spawnPvzBurst(pea.x, pea.y, '#fde047', 5, 90); hitStar = true; break;
+                        }
+                    }
+                    if (hitStar) pvzPeas.splice(i, 1);
                     continue;
                 }
                 pea.x += pea.vx * step;
@@ -27938,19 +28035,60 @@
                     ctx.beginPath(); ctx.roundRect(hx + 6, hy - 5, 10, 10, 3); ctx.fill(); ctx.stroke();
                     ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(hx + 2, hy - 2, 2, 0, Math.PI * 2); ctx.fill();
                 }
-            } else if (type === 'melonpult') {
-                ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2.5;
+            } else if (type === 'melonpult' || type === 'wintermelon') {
+                const isW = type === 'wintermelon';
+                ctx.fillStyle = isW ? '#0284c7' : '#16a34a'; ctx.strokeStyle = isW ? '#082f49' : '#052e16'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.ellipse(0, 14, 22, 12, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.strokeStyle = '#15803d'; ctx.lineWidth = 5;
+                ctx.strokeStyle = isW ? '#38bdf8' : '#15803d'; ctx.lineWidth = 5;
                 ctx.beginPath(); ctx.moveTo(-8, 12); ctx.lineTo(-14 + rec * 1.5, -14); ctx.stroke();
-                ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2.5;
+                ctx.fillStyle = isW ? '#38bdf8' : '#15803d'; ctx.strokeStyle = isW ? '#0c4a6e' : '#052e16'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(4, -4, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5;
+                ctx.strokeStyle = isW ? '#e0f2fe' : '#4ade80'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(4, -4, 10, -0.7, 0.7); ctx.stroke();
                 ctx.fillStyle = '#ffffff';
                 ctx.beginPath(); ctx.arc(0, -6, 3.2, 0, Math.PI * 2); ctx.arc(9, -6, 3.2, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#0f172a';
                 ctx.beginPath(); ctx.arc(1, -6, 1.6, 0, Math.PI * 2); ctx.arc(10, -6, 1.6, 0, Math.PI * 2); ctx.fill();
+            } else if (type === 'tallnut') {
+                const hpFrac = plant ? plant.hp / plant.maxHp : 1;
+                ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.ellipse(0, -8, 22, 34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(-4, -12, 13, 24, 0, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(-7, -18, 5, 0, Math.PI * 2); ctx.arc(7, -18, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-6, -18, 2.5, 0, Math.PI * 2); ctx.arc(8, -18, 2.5, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#451a03'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(-13, -25); ctx.lineTo(-2, -22); ctx.moveTo(13, -25); ctx.lineTo(2, -22); ctx.stroke();
+                if (hpFrac < 0.5) { ctx.beginPath(); ctx.moveTo(-14, -4); ctx.lineTo(-2, 4); ctx.lineTo(-8, 14); ctx.stroke(); }
+            } else if (type === 'chomper') {
+                const chewing = plant && plant.timer > 0;
+                ctx.strokeStyle = '#15803d'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-6, 22); ctx.lineTo(-4, 0); ctx.stroke();
+                ctx.fillStyle = chewing ? '#7e22ce' : '#a855f7'; ctx.strokeStyle = '#3b0764'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(2, -10, 19, chewing ? 0 : 0.35, chewing ? Math.PI * 2 : Math.PI * 2 - 0.35); ctx.lineTo(2, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+                if (!chewing) {
+                    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.moveTo(14, -16); ctx.lineTo(20, -12); ctx.lineTo(14, -10); ctx.fill();
+                    ctx.beginPath(); ctx.moveTo(14, -4); ctx.lineTo(20, -8); ctx.lineTo(14, -10); ctx.fill();
+                }
+            } else if (type === 'starfruit') {
+                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#854d0e'; ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                for (let k = 0; k < 10; k++) {
+                    const a = (k / 10) * Math.PI * 2 - Math.PI / 2;
+                    const rad = k % 2 === 0 ? 22 : 10;
+                    if (k === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad); else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+                }
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-4, -2, 2.5, 0, Math.PI * 2); ctx.arc(4, -2, 2.5, 0, Math.PI * 2); ctx.fill();
+            } else if (type === 'twinsunflower') {
+                for (const ox of [-11, 11]) {
+                    ctx.strokeStyle = '#15803d'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(ox * 0.4, 22); ctx.lineTo(ox, 2); ctx.stroke();
+                    ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ox, -10, 14, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(ox, -10, 9, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(ox - 3, -12, 1.8, 0, Math.PI * 2); ctx.arc(ox + 3, -12, 1.8, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (type === 'iceshroom') {
+                ctx.fillStyle = '#bae6fd'; ctx.strokeStyle = '#0369a1'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(-12, 4, 24, 18, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(0, 2, 22, 16, 0, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-5, 11, 2.5, 0, Math.PI * 2); ctx.arc(5, 11, 2.5, 0, Math.PI * 2); ctx.fill();
             }
             ctx.restore();
         }
@@ -28607,10 +28745,13 @@
                 } else if (pea.spore) {
                     ctx.fillStyle = '#c084fc'; ctx.strokeStyle = '#581c87'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.arc(pea.x, pea.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                } else if (pea.star) {
+                    ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#a16207'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(pea.x, pea.y, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                 } else if (pea.lob) {
-                    ctx.fillStyle = '#15803d'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = 2.5;
+                    ctx.fillStyle = pea.ice ? '#38bdf8' : '#15803d'; ctx.strokeStyle = pea.ice ? '#0c4a6e' : '#052e16'; ctx.lineWidth = 2.5;
                     ctx.beginPath(); ctx.arc(pea.x, pea.y, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2;
+                    ctx.strokeStyle = pea.ice ? '#e0f2fe' : '#4ade80'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.arc(pea.x, pea.y, 8, -0.8, 0.8); ctx.stroke();
                 } else if (pea.fire) {
                     ctx.fillStyle = '#f97316'; ctx.strokeStyle = '#b91c1c'; ctx.lineWidth = 2.5;
