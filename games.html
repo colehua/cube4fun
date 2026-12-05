@@ -26313,8 +26313,13 @@
                 return;
             }
             const isWater = pvzIsWaterRow(row);
+            const isNutType = cfg.id === 'wallnut' || cfg.id === 'tallnut';
+            const canHealNut = !!(existing && isNutType && existing.type === cfg.id && existing.hp < existing.maxHp);
             const canPlantOnPad = existing && existing.type === 'lilypad' && !cfg.isPad;
-            if (existing && !canPlantOnPad) {
+            if (existing && !canPlantOnPad && !canHealNut) {
+                if (isNutType && existing.type === cfg.id && existing.hp >= existing.maxHp) {
+                    pvzPopups.push({ x: cx, y: cy - 16, text: `${cfg.icon} Full HP!`, color: '#86efac', life: 0.75 });
+                }
                 playSfx('bonk');
                 return;
             }
@@ -26323,7 +26328,7 @@
                 playSfx('bonk');
                 return;
             }
-            if (isWater && !cfg.aquatic && !cfg.instant && !canPlantOnPad) {
+            if (isWater && !cfg.aquatic && !cfg.instant && !canPlantOnPad && !canHealNut) {
                 pvzPopups.push({ x: cx, y: cy - 12, text: '🪷 Place Lily Pad First!', color: '#7dd3fc', life: 0.95 });
                 playSfx('bonk');
                 return;
@@ -26341,6 +26346,17 @@
 
             pvzSun -= cfg.cost;
             pvzCooldowns[cfg.id] = pvzEffectiveCd(cfg.id);
+            if (canHealNut) {
+                existing.hp = existing.maxHp;
+                existing.chillTimer = 0;
+                existing.recoil = 1;
+                spawnPvzBurst(cx, cy, '#4ade80', 14, 120);
+                spawnPvzBurst(cx, cy - 8, '#fde047', 10, 95);
+                pvzPopups.push({ x: cx, y: cy - 26, text: `💚 ${cfg.name} HEALED!`, color: '#4ade80', life: 1.05 });
+                playSfx('upgrade');
+                updatePvzHud();
+                return;
+            }
             let initTimer = 0.35;
             if (cfg.id === 'sunflower' || cfg.id === 'twinsunflower') initTimer = 3.2;
             else if (cfg.id === 'cherry') initTimer = 0.62;
@@ -28644,15 +28660,23 @@
                 const gy = PVZ_LAWN_Y + row * PVZ_CELL_H;
                 const existing = pvzGrid[row][col];
                 const selCfg = PVZ_PLANTS[pvzSelectedPlant];
-                const canPlace = !pvzShovelMode && selCfg && isPvzPlantUnlocked(selCfg.id) &&
+                const canHeal = !pvzShovelMode && selCfg && isPvzPlantUnlocked(selCfg.id) &&
+                    existing && (selCfg.id === 'wallnut' || selCfg.id === 'tallnut') &&
+                    existing.type === selCfg.id && existing.hp < existing.maxHp;
+                const canPlace = canHeal || (!pvzShovelMode && selCfg && isPvzPlantUnlocked(selCfg.id) &&
                     ((!existing && (!pvzIsWaterRow(row) ? !selCfg.aquatic : (selCfg.aquatic || selCfg.instant))) ||
-                     (existing && existing.type === 'lilypad' && !selCfg.isPad));
-                ctx.fillStyle = pvzShovelMode ? 'rgba(239, 68, 68, 0.35)' : (canPlace ? 'rgba(254, 240, 138, 0.32)' : 'rgba(239, 68, 68, 0.22)');
+                     (existing && existing.type === 'lilypad' && !selCfg.isPad)));
+                ctx.fillStyle = pvzShovelMode ? 'rgba(239, 68, 68, 0.35)' : (canHeal ? 'rgba(74, 222, 128, 0.36)' : (canPlace ? 'rgba(254, 240, 138, 0.32)' : 'rgba(239, 68, 68, 0.22)'));
                 ctx.fillRect(gx, gy, PVZ_CELL_W, PVZ_CELL_H);
-                ctx.strokeStyle = pvzShovelMode ? '#ef4444' : (canPlace ? '#fde047' : '#f87171');
+                ctx.strokeStyle = pvzShovelMode ? '#ef4444' : (canHeal ? '#4ade80' : (canPlace ? '#fde047' : '#f87171'));
                 ctx.lineWidth = 3;
                 ctx.strokeRect(gx + 2, gy + 2, PVZ_CELL_W - 4, PVZ_CELL_H - 4);
-                if (canPlace) {
+                if (canHeal) {
+                    ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillStyle = '#4ade80'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+                    ctx.strokeText('💚 HEAL', gx + PVZ_CELL_W / 2, gy + 16);
+                    ctx.fillText('💚 HEAL', gx + PVZ_CELL_W / 2, gy + 16);
+                } else if (canPlace) {
                     ctx.save();
                     ctx.globalAlpha = 0.55;
                     drawPvzPlantSprite(ctx, pvzSelectedPlant, gx + PVZ_CELL_W / 2, gy + PVZ_CELL_H * 0.54, null);

@@ -1,51 +1,40 @@
 # Summary
 - What changed:
-  - **Plants vs. Cubes Full Overhaul** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js)):
-    - Added a `🌱 Plants` button and native `<dialog id="pvz-picker-dialog">` with **7 seed slots**, every-level plant unlocks (16 total plants from Lv 1–10 + Champion Gatling Pea unlock), unhurried pre-level selection before every level, and a `🚀 LET'S ROCK!` start button (`cube_pvz_loadout` cloud-synced).
-    - Added stage variety: mostly Normal Day (~60%), plus Night (`night`), Water Pool (`water` with Lily Pad two-layer planting, Cattail, Ducky Tubes, and Pool Cleaners), Fog (`fog`), Roof (`roof`), and Level 10 Stormy Dr. Cube Zomboss (`zomboss`).
-    - Added PvZ 1-style **ZomBotany 1 (Day)** and **ZomBotany 2 (Water Pool)** modes featuring 7 plant-attack zombie types (Peashooter, Wall-Nut, Snow Pea, Gatling, Tall-Nut, Squash, and Jalapeño Zombies).
-  - **Phone Big Screen / Landscape Clipping Fix** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [theme.css](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.css)):
-    - Fixed invalid CSS `#2048-status` selectors (which caused the browser to drop the entire Big Screen hide rule and steal 154px on phones), switched to `100dvw`/`100dvh` fixed full-viewport containers, added `.fs-canvas-fit` with `container-type: size` (`cqw`/`cqh`) exact-aspect canvas sizing, cleared standalone app padding in fullscreen, and made seed/tray bars single-row scrollable on phones.
-  - **Red Light, Green Light Upgrade** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js)):
-    - Made the course **4× longer** (`COURSE_LEN = 2200`, `100m -> 0m` scrolling track with minimap and live Doll-Cam) to reach the Giant Doll.
-    - Fixed fake NPC runners so they do not die easily and **never** get zapped when stopped (`!r.moving || r.vx <= 18`).
-  - **All 9 Squid Game Modes + 12 More Distinct Fun Games (`41 -> 61` Games) & Differentiated Duplicates** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [arcade-extra-games-b.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-b.js), [arcade-extra-games-c.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-c.js), [arcade-extra-games-d.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-d.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - Added all 8 remaining Squid Game modes (`dalgona`, `tugwar`, `marbles`, `glassbridge`, `squidfinal`, `mingle`, `pentathlon`, `ddakji`) plus upgraded `redlight` = **all 9 Squid Games**, grouped in a new `🦑 Squid Game Arena` picker category.
-    - Added 12 distinct new games (`suika`, `parking`, `rhythm`, `asteroids`, `holeio`, `digdug`, `pacmaze`, `volleyball`, `plinko`, `jetski`, `colorsort`, `dragon`).
-    - Differentiated the two overlapping existing games: turned `soccer` into Side-View Gravity **Cube Head Soccer Cup** (distinct from Air Hockey) and turned `miner` into Vertical **Cube Turbo Drill Miner** (distinct from Cube Fishing).
-    - Synced all 20 new best-score keys in `arcade-accounts.js`, updated `manifest.webmanifest`/`theme.js` to 61 games, added packs `c` & `d` to `sw.js`, and bumped cache to `cube4fun-app-v17` (`?v=13`).
-- How verified:
-  - Static audit (`full_audit_61.mjs`) and `node --check` on all JS files passed with 0 errors (`62` unique tabs/picker/panels = `61` games + `cinema`, `118/118` DOM IDs matched, `33/33` `BEST_KEY`s synced, CSS braces balanced).
-  - Live Chrome DevTools MCP: Plants vs. Cubes passed `27/27` feature assertions + `8/8` autonomous bot wins (Day, Night, Water Pool, Fog, Roof, Lv 10 Zomboss, ZomBotany 1 & 2); Red Light, Green Light verified `courseLen = 2200`, `stoppedNpcDeaths = 0`, `10/10` NPCs alive across 3 Red Light cycles; `22/22` new/upgraded games passed live start/input/render/pause/resume/stop tests; Phone Big Screen verified `0` clipping & `arDiff = 0` on Landscape `844×390` (with visual screenshot inspection) and Portrait `390×844` in standalone mode.
-  - Checked live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched).
-- Review page: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1105_pvz-squid-20games-mobile-fs.html`
+  - Added Wall-Nut and Tall-Nut First Aid healing in Plants vs. Cubes ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Placing a `Wall-Nut` on a damaged `Wall-Nut` restores it to full HP (`580/580`), clears chill, spends `50` Sun, and starts recharge cooldown (`5.63s`).
+    - Placing a `Tall-Nut` on a damaged `Tall-Nut` restores it to full HP (`1250/1250`), clears chill, spends `125` Sun, and starts recharge cooldown.
+    - Healing keeps any `Lily Pad` underneath on water rows and shows green and gold sparkles, a `💚 Wall-Nut HEALED!` / `💚 Tall-Nut HEALED!` popup, an upgrade sound, and a green `💚 HEAL` hover box.
+    - Clicking a full-HP `Wall-Nut` or `Tall-Nut` shows `Full HP!` and does not spend Sun.
+  - Bumped the service worker cache in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) from `cube4fun-app-v21` to `cube4fun-app-v22`.
+- Verified (and how):
+  - Passed JavaScript syntax checks on the inline script in `games.html` (`1,156,698` bytes) and `node --check sw.js` (`0` errors).
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8094/games.html`, `0` console errors): planted `Wall-Nut` (`pvzSun: 500 -> 450`), confirmed full-HP click kept `pvzSun: 450`, damaged `Wall-Nut` to `45/580` HP and healed it back to `580/580` (`pvzSun: 400`, `cdAfterHeal: 5.63`), and damaged `Tall-Nut` to `120/1250` HP and healed it back to `1250/1250`.
+  - Checked Cole Hua BC rankings earlier today (`0` changes; `bc-rankings.html` untouched).
+- Not verified:
+  - Healing a `Wall-Nut` / `Tall-Nut` standing on a `Lily Pad` in a live water row was checked by code path inspection (`!canHealNut` in the water check and in-place HP restore), not run in a separate water-row browser test.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Overhaul Plants vs. Cubes (Plants picker button, 7 slots, per-level unlocks, pre-level picking + Let's Rock start, Day/Night/Water/Fog/Roof stages, ZomBotany 1 & 2 modes).
-2. Fix Phone Big Screen / landscape clipping so 100% of every game fits inside the phone viewport.
-3. Upgrade Red Light, Green Light (4× longer 100m track to reach the Giant Doll; fake NPCs do not die easily and never get zapped when stopped).
-4. Differentiate overlapping existing games (`soccer`, `miner`) and add all remaining Squid Game modes + 12 more distinct fun games (`41 -> 61` total), verify everything, and push to `origin/main`.
+Allow placing a new `Wall-Nut` (or `Tall-Nut`) on top of an existing damaged one in Plants vs. Cubes to heal it back to full HP, verify live, and push to `origin/main`.
 
-Next step: None — all changes verified and pushed to `origin/main`.
+Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Overhaul Plants vs. Cubes (16 plants, 7-slot `<dialog>` picker, per-level unlocks, pre-level Let's Rock, Day/Night/Water/Fog/Roof/Zomboss stages, ZomBotany 1 & 2) and verify `27/27` checks + `8/8` bot wins
-- [x] Fix Phone Big Screen clipping (valid `[id="2048-status"]` CSS, `100dvw`/`100dvh`, `.fs-canvas-fit` `cqw`/`cqh`, standalone padding reset) and verify Portrait + Landscape with `0` clipping
-- [x] Upgrade Red Light, Green Light (`2200px` 100m scrolling track, `0` stopped-NPC zaps) and differentiate `soccer` (Head Soccer) + `miner` (Turbo Drill Rig)
-- [x] Build all 8 remaining Squid Game modes (`arcade-extra-games-c.js`) and 12 new distinct games (`arcade-extra-games-d.js`), wire into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` (`v17`), verify `22/22` live
-- [x] Build HTML review report, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Add `Wall-Nut` and `Tall-Nut` First Aid healing and green `💚 HEAL` hover preview in `games.html`
+- [x] Protect full-HP nuts so clicking them never wastes Sun
+- [x] Bump `sw.js` cache to `cube4fun-app-v22`
+- [x] Verify syntax and live Chrome gameplay (`0` errors)
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Included all Season 1 & Season 2 iconic Squid Game challenges in kid-friendly Rubik's Cube cartoon style (`redlight`, `dalgona`, `tugwar`, `marbles`, `glassbridge`, `squidfinal`, `mingle`, `pentathlon`, `ddakji`).
-- Pushed all completed & verified work together in one clean commit to `origin/main` so Plants vs. Cubes, Mobile Big Screen, Red Light Green Light, and all 20 new games go live immediately.
+- Included `Tall-Nut` alongside `Wall-Nut` so both defensive nut plants support First Aid healing, matching classic PvZ behavior.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-05: BC rankings checked: no changes; added Wall-Nut & Tall-Nut First Aid healing in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v22`): placing a Wall-Nut (or Tall-Nut) on a damaged one heals it to 100% HP (`580/580` or `1250/1250`) with green/gold sparkles, `💚 HEALED!` popup, hover `💚 HEAL` indicator, and full-HP protection so Sun is never wasted; verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; enforced strict Plant/Zombie head guard in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v21`): renamed mode button & picker chips to `🫛 Plant/Zombie` (`Plant/Zombie 1` / `Plant/Zombie 2`), prevented auto-booting into Plant/Zombie mode from `localStorage`, guarded both `spawnPvzZombie()` and `drawPvzZombieSprite()` with `isPvzPlantZombieMode()` so zombie heads are ONLY plants when Plant/Zombie mode is pressed (100% plant heads inside Plant/Zombie 1 & 2, 0% outside), verified live in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; made Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v20`) much easier and more fun (`250` start sun / `750` Zomboss sun, faster `4.6s`/`4.8s` sky & sunflower suns, `0.75×` plant cooldowns, ~30% softer & ~22% slower zombies with `1.8` HP scale cap, `5,800 HP` Zomboss, fewer zombies per wave with `9` max on screen & `7.4s` prep head-start, and ~25–30% stronger plant attacks), verified `5/5` casual bot wins (Lv 1, Lv 5, Lv 6 Water, Lv 10 Zomboss, Plant Zombie 1) live in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; upgraded Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v19`) with a Left-Side Vertical 7-Slot Picked Plants Rail (`#pvz-seed-bar` beside the lawn + slim `.pvz-tools-strip`), expanded to `22` distinct plants unlocking `+2` new plants every single level (`2 -> 4 -> ... -> 22`, adding Chomper, Tall-Nut, Starfruit, Twin Sunflower, Winter Melon, Ice-Shroom), added dedicated `🫛 Plant Zombie` mode button (0 plant zombies in normal/infinite levels; plant zombies strictly in Plant Zombie 1/2 mode), enforced strictly `1` boss zombie every `10` levels (Level 10 / Infinite Waves 10, 20, 30...), verified live in Chrome (`844×390` screenshot + 0 console errors), and pushed to `origin/main`.
