@@ -3446,6 +3446,31 @@
         setTimeout(resizeCanvas, 60);
     });
 
+    const adminBtn = document.getElementById('gm2-admin-btn');
+    if (adminBtn) {
+        adminBtn.addEventListener('click', () => {
+            if (window.CubeAdmin && typeof window.CubeAdmin.open === 'function') {
+                window.CubeAdmin.open();
+            }
+        });
+    }
+    window.addEventListener('cube-admin-coins-changed', () => {
+        syncHeaderUI();
+    });
+    if (window.CubePlatform && typeof window.CubePlatform.onAppLifecycle === 'function') {
+        window.CubePlatform.onAppLifecycle({
+            onPause() {
+                if (modeState === 'playing') togglePause();
+            },
+            onResume() {
+                if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
+                    CubeAccounts.syncActiveNow().catch(() => {});
+                }
+                syncHeaderUI();
+            }
+        });
+    }
+
     // Pointer Controls on Canvas
     canvas.addEventListener('pointerdown', (e) => {
         SFX.ensure();

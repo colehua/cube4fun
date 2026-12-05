@@ -18,8 +18,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync4"></script>
+    <script src="arcade-accounts.js?v=sync5"></script>
+    <script src="arcade-admin.js?v=1" defer></script>
     <style>
         /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
         @media (prefers-reduced-motion: no-preference) {
@@ -882,6 +884,7 @@
                     <span id="gm2-coins-val">100</span>
                     <span class="gm2-coin-pop" id="gm2-coin-pop">+0</span>
                 </div>
+                <button type="button" class="gm2-icon-btn" id="gm2-admin-btn" aria-label="Open Admin Coin Control" title="🔐 Admin Coin Control">🔐</button>
                 <div class="gm2-pill gm2-pill-stars" title="Total Mastery Stars earned in Game Mode 2">
                     <span>⭐</span>
                     <span id="gm2-total-stars">0 / 18</span>
@@ -995,6 +998,6 @@
         </section>
     </div>
 
-    <script src="game-mode2-engine.js?v=2"></script>
+    <script src="game-mode2-engine.js?v=3"></script>
 </body>
 </html>

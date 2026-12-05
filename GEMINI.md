@@ -55,3 +55,10 @@ Always keep `PROGRESS.md` updated at project root:
 - Short sentences in the active voice (~20 words max per instruction).
 - Keep exact technical names, paths, and numbers.
 - Never end with a question or open offer.
+
+## 6. Mobile App Portability Guardrails (iOS App Store & Android Google Play)
+Keep all code directly reusable for future Capacitor iOS/Android builds (see `MOBILE_APP_MIGRATION.md` and `mobile-bridge.js`):
+- Use **relative paths only** (never `/...` root-relative `src`/`href` paths).
+- Gate all `navigator.serviceWorker.register` calls behind `window.CubePlatform.shouldRegisterServiceWorker()` (or `!window.Capacitor?.isNativePlatform?.()`) so native WebViews never clash with `sw.js`.
+- Use Pointer Events (`pointerdown`/`pointermove`/`pointerup` + `touch-action: none`), `viewport-fit=cover`, `env(safe-area-inset-*)`, and `font-size: max(1rem, 1em)` on inputs so iOS Safari/WKWebView never auto-zooms.
+- Route haptics, external links, and critical storage mirrors through `window.CubePlatform` (`mobile-bridge.js`).

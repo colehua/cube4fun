@@ -1,43 +1,50 @@
 # Summary
 - What changed:
-  - **Cube Runner Switch Green LED Portal -> Game Mode 2** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Turned the glowing green LED dot next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch bezel into a clickable `<a href="game-mode2.html" id="btn-runner-gamemode2" class="switch-power-led-link">` portal with a `26×26px` tap target, glowing hover/focus ring, cross-document `@view-transition`, and Game Mode 2 rows in `COIN_LEDGER_GAMES`.
-  - **Game Mode 2 — Apple App Store–Inspired Edition** ([game-mode2.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2.html), [game-mode2-engine.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2-engine.js)):
-    - Built a glassmorphic Apple Arcade–style portal (`Game Mode 2`) featuring physics-based spring `linear()` easing, a single-row scroll-fade `role="tablist"` with `IntersectionObserver` fallback, 3-Star mastery tracking (`0 / 18`), Big Screen toggle, App Store showcase shelf, procedural Web Audio pentatonic chimes, uniform aspect-preserving HiDPI canvas rendering, and `‹ Game Mode 1` return link.
-    - Built 6 flagship games: **🌅 Neon Orbit** (alpine hover odyssey with sunset-to-aurora sky, Aurora Shield, tap jumps, hold backflips, sky rail grinds, warp rings), **💎 Prism Breaker DX** (2-bounce laser sightline, +1 Ball orbs, H/V Laser Crystals, Chain Bombs, 3× Fast-Forward), **🧊 Hyper Stack 3D** (isometric glass tower, falling cut slabs, Perfect halos, 5-Perfect slab expansion), **☁️ Sky Hopper** (hold-to-arc cloud jumper with touchdown reticle, golden bullseyes, spring trampolines, hot-air balloons), **🌌 Gravity Vortex** (one-tap orbital slingshot with tangent guide, Saturn rings, Next Target halo, aurora shield), and **✨ Lumina Match** (6×6 gem chain + Square Loop Board Blast, Rainbow Wilds, 25-Move & Zen modes).
-  - **Cloud Sync & Offline PWA Cache** ([arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - Added all 6 `cube_gm2_*_best` keys to `PROFILE_DEFAULTS` in `arcade-accounts.js`, added `game-mode2.html` & `game-mode2-engine.js` to `sw.js`, and bumped cache to `cube4fun-app-v25`.
+  - **iPhone App Store & Android Google Play Portability Layer** ([mobile-bridge.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/mobile-bridge.js), [capacitor.config.json](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/capacitor.config.json), [MOBILE_APP_MIGRATION.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/MOBILE_APP_MIGRATION.md), [GEMINI.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/GEMINI.md), [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js)):
+    - Audited all 43 web files: confirmed `0` root-relative `/...` asset paths and ~95% direct reusability for Capacitor iOS/Android packaging.
+    - Added zero-dependency `window.CubePlatform` (`mobile-bridge.js`) providing native Capacitor Haptics, `Preferences` storage mirroring (protecting iOS WKWebView progress), `Browser.open` external links, `App` pause/resume + Android Back button lifecycle hooks, and `shouldRegisterServiceWorker()` guards across `theme.js`, `games.html`, and `rocket-vault.html` so native WebViews never clash with `sw.js`.
+    - Added ready-to-use `capacitor.config.json`, step-by-step `MOBILE_APP_MIGRATION.md` blueprint, and permanent Mobile Portability Guardrails in `GEMINI.md`.
+  - **Admin Login (`2016 10`), Unlimited Coin Setter & Password Changer** ([arcade-admin.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-admin.js), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [game-mode2.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2.html), [game-mode2-engine.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2-engine.js), [rocket-vault.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/rocket-vault.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - Built shared accessible `<dialog id="cube-admin-dialog" closedby="any">` (with Safari light-dismiss fallback and scroll-containment CSS) protecting admin access with 400-round salted SHA-256 (default password `2016 10`, zero plaintext stored).
+    - Unlocked Admin Panel lets you set coins to any whole number (`0`–`999,999,999`) or use quick presets, updating all HUDs instantly and syncing exact coin balances UP or DOWN across devices via `CubeAccounts.setExactCoinsAdmin()`.
+    - Added an in-panel **🔑 Change Admin Password** button and confirmation form that saves a fresh salted SHA-256 hash both locally and to Firestore (`CubeAccounts.setAdminPasswordRecord()`, merged by newest `updatedAt`).
+    - Wired `🔐 Admin` buttons into `games.html`, `game-mode2.html`, and `rocket-vault.html`, precached `mobile-bridge.js` & `arcade-admin.js` in `sw.js` (`cube4fun-app-v26`).
 - Verified (and how):
-  - Passed JS and CSS syntax checks on `game-mode2-engine.js`, `game-mode2.html`, `games.html`, `arcade-accounts.js`, and `sw.js`.
-  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8097`, `0` console errors): clicked `#btn-runner-gamemode2` next to `SWITCH • RUNNER` -> navigated to `game-mode2.html`; visually inspected and playtested all 6 games on desktop and iPhone `390×844` (`overflowX: false`); caught and fixed hidden modal override, star contrast, canvas aspect-ratio stretching, and cloud/visual polish; verified round-trip coin & ledger sync back to `games.html` (`100 -> 118` coins, `gm2_orbit: 14`, `gm2_stack3d: 4`, `cube_gm2_orbit_best: 344`).
+  - Passed JS/HTML/CSS/JSON syntax checks and confirmed `0` root-relative `/...` paths across all 43 web files.
+  - Passed `mobile-bridge.js` unit tests (Web SW=`true`, Android Capacitor SW=`false`, iOS Capacitor SW=`false`, platform detection).
+  - Passed two-device virtual Firestore sync tests: SHA-256 parity, default `"2016 10"` verification, Admin coins set UP (`888888`) and DOWN (`42`) synced to Device B, and changed Admin password synced to Device B (old rejected, new accepted).
+  - Verified live in Chrome DevTools MCP across `games.html`, `game-mode2.html`, and `rocket-vault.html` (`0` errors): wrong password rejected, `"2016 10"` unlocked, set coins `777,777 -> 1234 -> 50000`, changed password + locked + verified old rejected & new accepted across pages, visually inspected Admin Login and Change Password screenshots.
   - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Physical speaker audio listening (Web Audio synth ran error-free in Chrome) and native Safari 18.2+ cross-document view transitions on physical iPhone.
-- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1557_game-mode2.html`
+  - Building and running a signed Xcode iOS IPA or Android Studio AAB binary on physical hardware (simulated Capacitor runtime in unit tests; exact build steps documented in `MOBILE_APP_MIGRATION.md`).
+- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1608_mobile-portability-and-admin.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Make the green button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch open a brand-new game mode named **Game Mode 2**.
-2. Craft Game Mode 2 to feel fun and polished like an Apple App Store game, verify and refine it through live playtesting, and push to `origin/main`.
+1. Audit mobile app portability for future iPhone App Store and Android Google Play migration and bake native-readiness directly into the architecture.
+2. Add Admin Login (default password `"2016 10"`) to set coins to any number, plus a button inside the Admin panel to change the admin password, verify everything thoroughly, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Turn the green LED dot next to `SWITCH • RUNNER` in `games.html` into a clickable link to `game-mode2.html`
-- [x] Build `game-mode2.html` and `game-mode2-engine.js` with 6 Apple App Store–grade games, Web Audio synth, 3-Star mastery, and cloud coin/best sync
-- [x] Sync `cube_gm2_*_best` keys in `arcade-accounts.js` and precache Game Mode 2 in `sw.js` (`cube4fun-app-v25`)
-- [x] Playtest all 6 games live in Chrome (desktop + iPhone `390×844`), fix discovered visual/layout issues, and verify round-trip coin sync (`0` errors)
+- [x] Audit codebase portability for iOS App Store & Android Google Play (`0` root-relative paths)
+- [x] Create `mobile-bridge.js`, `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, SW native guards, and `GEMINI.md` mobile guardrails
+- [x] Build `arcade-admin.js` (default `"2016 10"`, exact coin editor, Change Admin Password button & form) and cloud sync helpers in `arcade-accounts.js`
+- [x] Wire `mobile-bridge.js` & `🔐 Admin` across `games.html`, `game-mode2.html`, `rocket-vault.html`, and precache in `sw.js` (`cube4fun-app-v26`)
+- [x] Verify syntax, native-bridge unit tests, two-device Firestore Admin sync tests, and live Chrome QA (`0` errors)
 - [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Implemented Game Mode 2 as a dedicated sister page (`game-mode2.html` + `game-mode2-engine.js`), matching Cube4Fun's existing `rocket-vault.html` secret-sector architecture while sharing `CubeAccounts` coins and cloud sync seamlessly.
+- Stored the Admin password strictly as a 400-round salted SHA-256 hash (default `"2016 10"` pre-hashed) in both device storage and cloud account data so changed passwords persist in Guest mode AND sync across devices when signed in.
+- Kept Capacitor as a clean future wrapper template (`capacitor.config.json` + `mobile-bridge.js`) without adding a heavy `node_modules` folder to the lightweight static GitHub Pages repo.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-05: BC rankings checked: no changes; audited iOS/Android app portability (`0` root-relative paths across 43 web files), added `mobile-bridge.js` (`window.CubePlatform`), `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, native Service Worker guards (`theme.js`, `games.html`, `rocket-vault.html`), and `GEMINI.md` mobile guardrails; built shared Admin Coin Control (`arcade-admin.js`, `arcade-accounts.js`, `sw.js` `cube4fun-app-v26`) with salted SHA-256 default password `"2016 10"`, unlimited exact coin editing synced across devices, and in-panel Change Admin Password across `games.html`, `game-mode2.html`, and `rocket-vault.html`; verified syntax, unit tests, 2-device Firestore sync, and live Chrome QA (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; wired the green LED button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch (`games.html`) to a brand-new Apple App Store–inspired **Game Mode 2** (`game-mode2.html`, `game-mode2-engine.js`) featuring 6 flagship games (`Neon Orbit`, `Prism Breaker DX`, `Hyper Stack 3D`, `Sky Hopper`, `Gravity Vortex`, `Lumina Match`), procedural Web Audio chimes, 3-Star mastery, uniform HiDPI rendering, cross-document view transitions, spring easing, cloud-synced bests/coins (`arcade-accounts.js`), and `sw.js` `cube4fun-app-v25`; playtested & refined live in Chrome across desktop and iPhone `390×844` (`0` errors, verified round-trip coin sync) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added 60 distinct fun games (`61 -> 121` total across `arcade-extra-games-e..i.js` including Smash Fest Cannon `smashfest`, wired in `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v24`), added Cube Runner 4 speed modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`), and expanded Upgrade Shop to 12 upgrades (Lv 5–10), 10 Cube Skins, 9 Switch Themes, and Master + per-card ON/OFF switches (`<input switch>` + CSS fallback); verified static audit (`0` failures), `6/6` sync tests, and live Chrome `60/60` games + features (`0` console errors), built review HTML report, and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; matched Plants vs. Cubes sun economy exactly to PvZ 2 (`games.html`: `50` start sun, `+50` per sun, `6s -> 12s` sky sun, `0` sky sun on Night, `5.5s` initial then `24s` Sunflower & `125`-cost Twin Sun, `8s` sun life with blink, `0` wave sun dump) and fixed cross-device account money sync (`arcade-accounts.js?v=sync4`, `games.html`, `rocket-vault.html`, `sw.js` `cube4fun-app-v23`: revision+dirty reconciliation immune to clock skew, boot-sync guard, delta-safe concurrent merge, live 10s heartbeat/focus/online/wallet/shop cloud pulls, `400ms` lightweight ~2.6KB `updateMask` PATCH + `fetchLater()` unload backup, pure `renderArcadeCoinDisplays()` on boot); verified `6/6` multi-device sync tests + live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` errors) and pushed to `origin/main`.

@@ -506,9 +506,20 @@
 
     function registerCubeAppServiceWorker() {
         try {
-            if (!('serviceWorker' in navigator)) return;
-            const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-            if (!okProto) return;
+            if (window.CubePlatform && typeof window.CubePlatform.shouldRegisterServiceWorker === 'function') {
+                if (!window.CubePlatform.shouldRegisterServiceWorker()) return;
+            } else {
+                const isNative = Boolean(
+                    (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform())
+                    || window.cordova
+                    || location.protocol === 'capacitor:'
+                    || location.protocol === 'ionic:'
+                );
+                if (isNative) return;
+                if (!('serviceWorker' in navigator)) return;
+                const okProto = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+                if (!okProto) return;
+            }
             navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
         } catch (e) {}
     }

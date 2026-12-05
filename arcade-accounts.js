@@ -94,6 +94,7 @@
         cube_arcade_coin_ledger: '{}',
         cube_arcade_xp: '0',
         cube_arcade_upgrades: DEFAULT_UPGRADES_JSON,
+        cube_arcade_admin_pw_hash: '',
         cube_cinema_quiz_claimed: '[]',
         cube_cinema_watched: '[]',
         cube_runner_best: '0',
@@ -1892,11 +1893,23 @@
         merged.cube_cinema_watched = mergeJsonArrayUnion(l.cube_cinema_watched, c.cube_cinema_watched);
         merged.cube_hopper_unlocked_skins = mergeJsonArrayUnion(l.cube_hopper_unlocked_skins, c.cube_hopper_unlocked_skins);
         merged.cube_hopper_skin = l.cube_hopper_skin || c.cube_hopper_skin || '3x3';
+        merged.cube_arcade_admin_pw_hash = (function (la, ca) {
+            const parseRec = function (raw) {
+                try {
+                    const obj = raw ? JSON.parse(raw) : null;
+                    return (obj && typeof obj === 'object' && obj.hash && obj.salt) ? obj : null;
+                } catch (_) { return null; }
+            };
+            const lr = parseRec(la);
+            const cr = parseRec(ca);
+            if (lr && cr) return (Number(lr.updatedAt || 0) >= Number(cr.updatedAt || 0)) ? la : ca;
+            return lr ? la : (cr ? ca : '');
+        })(l.cube_arcade_admin_pw_hash, c.cube_arcade_admin_pw_hash);
 
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
             if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' ||
-                k === 'cube_arcade_upgrades' || k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
+                k === 'cube_arcade_upgrades' || k === 'cube_arcade_admin_pw_hash' || k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
                 k === 'cube_hopper_unlocked_skins' || k === 'cube_hopper_skin') {
                 continue;
             }
@@ -3114,6 +3127,41 @@
         }, 0);
     }
 
+    async function setExactCoinsAdmin(amount) {
+        const clean = Math.max(0, Math.min(999999999, Math.floor(Number(amount))));
+        if (!Number.isFinite(clean)) return 0;
+        const activeKey = getActiveAccountKey();
+        if (activeKey && !hasSyncedCloudSinceBoot[activeKey] && isCloudSupported()) {
+            try { await syncActiveNow(); } catch (_) {}
+        }
+        safeSet('cube_arcade_coins', String(clean));
+        if (global.CubePlatform && typeof global.CubePlatform.mirrorToNativePrefs === 'function') {
+            global.CubePlatform.mirrorToNativePrefs('cube_arcade_coins', String(clean));
+        }
+        if (activeKey) {
+            saveActiveProgress({ immediate: true });
+            notifyChange(getActiveAccount(), 'admin_coins');
+        }
+        return clean;
+    }
+
+    async function setAdminPasswordRecord(recordJson) {
+        const clean = String(recordJson || '');
+        const activeKey = getActiveAccountKey();
+        if (activeKey && !hasSyncedCloudSinceBoot[activeKey] && isCloudSupported()) {
+            try { await syncActiveNow(); } catch (_) {}
+        }
+        safeSet('cube_arcade_admin_pw_hash', clean);
+        if (global.CubePlatform && typeof global.CubePlatform.mirrorToNativePrefs === 'function') {
+            global.CubePlatform.mirrorToNativePrefs('cube_arcade_admin_pw_hash', clean);
+        }
+        if (activeKey) {
+            saveActiveProgress({ immediate: true });
+            notifyChange(getActiveAccount(), 'admin_password');
+        }
+        return true;
+    }
+
     global.CubeAccounts = {
         AVATARS: AVATARS,
         MIN_PASSWORD_LEN: MIN_PASSWORD_LEN,
@@ -3150,6 +3198,10 @@
         syncAllWithCloud: syncAllWithCloud,
         syncActiveNow: syncActiveNow,
         getCloudStatus: getCloudStatus,
+        setExactCoinsAdmin: setExactCoinsAdmin,
+        setAdminPasswordRecord: setAdminPasswordRecord,
+        hashPassword: hashPassword,
+        constantTimeEqual: constantTimeEqual,
         sha256Hex: sha256Hex,
         onChange: onChange
     };

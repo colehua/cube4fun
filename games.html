@@ -28,8 +28,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="gangnam-music.js"></script>
+    <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync4"></script>
+    <script src="arcade-accounts.js?v=sync5"></script>
+    <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
             --neon-cyan: #00f0ff;
@@ -5985,6 +5987,9 @@
                 </button>
                 <button id="btn-open-shop" type="button" class="btn-arcade-nav" onclick="openUpgradeShop()" style="background: linear-gradient(135deg, #d97706 0%, #dc2626 100%); color: #ffffff; border: 1.5px solid #ffd700; font-family: 'DynaPuff', cursive;" title="Open Upgrade Shop (U)">
                     🛒 Shop
+                </button>
+                <button id="btn-open-admin" type="button" class="btn-arcade-nav" onclick="if(window.CubeAdmin)CubeAdmin.open()" style="background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%); color: #ffffff; border: 1.5px solid #38bdf8; font-family: 'DynaPuff', cursive;" title="Admin Login: Set coins & manage password">
+                    🔐 Admin
                 </button>
                 <a href="index.html" class="btn-arcade-nav btn-return-site">
                     🚪 Home
@@ -14251,6 +14256,7 @@
             }
         }
 
+        window.addEventListener('cube-admin-coins-changed', () => { try { renderArcadeCoinDisplays(); if (typeof renderUpgradeShop === 'function' && document.getElementById('upgrade-shop-modal')?.classList.contains('open')) renderUpgradeShop(); } catch (_) {} });
         window.addEventListener('storage', (e) => {
             if (!e.key || e.key === 'cube_arcade_coins' || e.key === 'cube_arcade_coin_ledger') {
                 const coins = getArcadeCoins();
@@ -35998,7 +36004,7 @@
                 document.documentElement.classList.add('c4f-standalone-app');
             }
             try {
-                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                if (window.CubePlatform ? window.CubePlatform.shouldRegisterServiceWorker() : ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))) {
                     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
                 }
             } catch (_) {}

@@ -11,8 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
+    <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync4"></script>
+    <script src="arcade-accounts.js?v=sync5"></script>
+    <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
             --bg-deep: #020617;
@@ -950,6 +952,7 @@
             <span class="vault-badge">🚀 LEVEL 2 SECRET SECTOR</span>
             <nav class="vault-nav-links" aria-label="Secret Vault Navigation">
                 <button id="btn-vault-account" type="button" class="vault-link account-nav-btn" onclick="openVaultAccountModal()">👤 Sign In</button>
+                <button id="btn-vault-admin" type="button" class="vault-link" onclick="if(window.CubeAdmin)CubeAdmin.open()" title="Admin Login: Set coins & manage password">🔐 Admin</button>
                 <a href="games.html" class="vault-link primary">🎮 Back to Switch Arcade</a>
                 <a href="secret.html" class="vault-link">🕶️ Secret HQ</a>
                 <a href="index.html" class="vault-link">🏠 Home</a>
@@ -3144,7 +3147,7 @@
                 document.documentElement.classList.add('c4f-standalone-app');
             }
             try {
-                if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+                if (window.CubePlatform ? window.CubePlatform.shouldRegisterServiceWorker() : ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1'))) {
                     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
                 }
             } catch (_) {}
