@@ -7719,7 +7719,7 @@
                             <div id="pvz-seed-bar" class="pvz-seed-bar" role="toolbar" aria-orientation="vertical" aria-label="Your 7 picked plant slots" aria-controls="canvas-pvz">
                                 <div class="pvz-sun-bank" title="Available Sun">
                                     <span style="font-size: 0.86em;">☀️ SUN</span>
-                                    <span id="pvz-sun" class="pvz-sun-num">175</span>
+                                    <span id="pvz-sun" class="pvz-sun-num">250</span>
                                 </div>
                                 <div id="pvz-slot-tray" class="pvz-seed-group" role="group" aria-label="7 active plant seed slots"></div>
                             </div>
@@ -25092,42 +25092,42 @@
         const PVZ_MODE_ORDER = ['levels', 'infinite', 'zombotany1', 'zombotany2'];
 
         const PVZ_ZOMBIES = {
-            basic:        { hp: 105,   speed: 15.5, dmg: 18, reward: 2,   label: 'Zombie Cube' },
-            cone:         { hp: 230,   speed: 15,   dmg: 20, reward: 3,   label: 'Conehead Cube' },
-            bucket:       { hp: 410,   speed: 14.5, dmg: 22, reward: 5,   label: 'Buckethead Cube' },
-            flag:         { hp: 155,   speed: 18.5, dmg: 20, reward: 4,   label: 'Flag Zombie' },
-            sprinter:     { hp: 175,   speed: 25.5, dmg: 20, reward: 5,   label: 'Vault Zombie' },
-            imp:          { hp: 95,    speed: 28,   dmg: 18, reward: 3,   label: 'Imp Cube' },
-            baseball:     { hp: 215,   speed: 17,   dmg: 22, reward: 6,   label: 'Baseball Zombie' },
-            shield:       { hp: 175,   speed: 14.5, dmg: 22, reward: 7,   label: 'Riot Shield Cube', shieldHp: 280 },
-            football:     { hp: 540,   speed: 22.5, dmg: 30, reward: 9,   label: 'All-Star Cube' },
-            wizard:       { hp: 280,   speed: 13.5, dmg: 20, reward: 9,   label: 'Wizard Cube' },
-            // ZomBotany 1 & 2: Zombies with PvZ 1 Plant Heads & Plant Attacks!
-            z_peashooter: { hp: 165,   speed: 14.5, dmg: 20, reward: 6,   label: 'Peashooter Zombie', isPlantHead: true },
-            z_wallnut:    { hp: 620,   speed: 12.5, dmg: 22, reward: 8,   label: 'Wall-Nut Zombie',   isPlantHead: true },
-            z_snowpea:    { hp: 200,   speed: 14.5, dmg: 20, reward: 8,   label: 'Snow Pea Zombie',   isPlantHead: true },
-            z_gatling:    { hp: 275,   speed: 14.0, dmg: 22, reward: 11,  label: 'Gatling Pea Zombie',isPlantHead: true },
-            z_tallnut:    { hp: 1080,  speed: 11.5, dmg: 24, reward: 12,  label: 'Tall-Nut Zombie',   isPlantHead: true },
-            z_squash:     { hp: 235,   speed: 16.0, dmg: 20, reward: 10,  label: 'Squash Zombie',     isPlantHead: true },
-            z_jalapeno:   { hp: 250,   speed: 15.0, dmg: 20, reward: 12,  label: 'Jalapeño Zombie',   isPlantHead: true },
+            basic:        { hp: 70,    speed: 11.8, dmg: 12, reward: 2,   label: 'Zombie Cube' },
+            cone:         { hp: 155,   speed: 11.5, dmg: 13, reward: 3,   label: 'Conehead Cube' },
+            bucket:       { hp: 270,   speed: 11.2, dmg: 15, reward: 5,   label: 'Buckethead Cube' },
+            flag:         { hp: 105,   speed: 14.0, dmg: 13, reward: 4,   label: 'Flag Zombie' },
+            sprinter:     { hp: 120,   speed: 18.5, dmg: 14, reward: 5,   label: 'Vault Zombie' },
+            imp:          { hp: 62,    speed: 19.5, dmg: 12, reward: 3,   label: 'Imp Cube' },
+            baseball:     { hp: 145,   speed: 13.0, dmg: 15, reward: 6,   label: 'Baseball Zombie' },
+            shield:       { hp: 120,   speed: 11.2, dmg: 15, reward: 7,   label: 'Riot Shield Cube', shieldHp: 165 },
+            football:     { hp: 350,   speed: 16.5, dmg: 19, reward: 9,   label: 'All-Star Cube' },
+            wizard:       { hp: 185,   speed: 11.0, dmg: 14, reward: 9,   label: 'Wizard Cube' },
+            // Plant Zombie Mode 1 & 2: Zombies with PvZ 1 Plant Heads & Plant Attacks!
+            z_peashooter: { hp: 115,   speed: 11.5, dmg: 13, reward: 6,   label: 'Peashooter Zombie', isPlantHead: true },
+            z_wallnut:    { hp: 410,   speed: 10.2, dmg: 14, reward: 8,   label: 'Wall-Nut Zombie',   isPlantHead: true },
+            z_snowpea:    { hp: 140,   speed: 11.5, dmg: 13, reward: 8,   label: 'Snow Pea Zombie',   isPlantHead: true },
+            z_gatling:    { hp: 190,   speed: 11.2, dmg: 15, reward: 11,  label: 'Gatling Pea Zombie',isPlantHead: true },
+            z_tallnut:    { hp: 720,   speed: 9.5,  dmg: 16, reward: 12,  label: 'Tall-Nut Zombie',   isPlantHead: true },
+            z_squash:     { hp: 160,   speed: 12.5, dmg: 14, reward: 10,  label: 'Squash Zombie',     isPlantHead: true },
+            z_jalapeno:   { hp: 170,   speed: 11.8, dmg: 14, reward: 12,  label: 'Jalapeño Zombie',   isPlantHead: true },
             // Boss Zombies & Level 10 Final Boss!
-            garg:         { hp: 1950,  speed: 10.0, dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
-            boss_warlord: { hp: 1650,  speed: 12.0, dmg: 38, reward: 30,  label: 'General Bucket Titan', shieldHp: 480, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
-            boss_necro:   { hp: 2050,  speed: 10.8, dmg: 34, reward: 40,  label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
-            boss_mecha:   { hp: 2500,  speed: 10.0, dmg: 0,  reward: 50,  label: 'Mecha-Crusher 5×5', isBoss: true, bossTitle: '🤖 BOSS: MECHA-CRUSHER 5×5' },
-            zomboss:      { hp: 9500,  speed: 0,    dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 FINAL BOSS: DR. CUBE ZOMBOSS' }
+            garg:         { hp: 1350,  speed: 8.5,  dmg: 0,  reward: 25,  label: 'Gigantaur', isBoss: true, bossTitle: '🦍 BOSS: GIGANTAUR TITAN' },
+            boss_warlord: { hp: 1150,  speed: 9.8,  dmg: 24, reward: 30,  label: 'General Bucket Titan', shieldHp: 320, isBoss: true, bossTitle: '🪖 BOSS: GENERAL BUCKET TITAN' },
+            boss_necro:   { hp: 1400,  speed: 9.0,  dmg: 22, reward: 40,  label: 'Necro-Cube Overlord', isBoss: true, bossTitle: '⚡ BOSS: NECRO-CUBE OVERLORD' },
+            boss_mecha:   { hp: 1700,  speed: 8.5,  dmg: 0,  reward: 50,  label: 'Mecha-Crusher 5×5', isBoss: true, bossTitle: '🤖 BOSS: MECHA-CRUSHER 5×5' },
+            zomboss:      { hp: 5800,  speed: 0,    dmg: 0,  reward: 250, label: 'Dr. Cube Zomboss', isBoss: true, isZomboss: true, bossTitle: '🧠🤖 FINAL BOSS: DR. CUBE ZOMBOSS' }
         };
 
-        const PVZ_HP_SCALE_CAP = 2.9;
-        const PVZ_CHERRY_DMG = 950;
-        const PVZ_GARG_SMASH_TIME = 0.95;
-        const PVZ_MECHA_SMASH_TIME = 0.85;
-        const PVZ_START_SUN = 175;
-        const PVZ_ZOMBOSS_START_SUN = 550;
-        const PVZ_SKY_SUN_EVERY = 6.2;
-        const PVZ_SUNFLOWER_EVERY = 6.4;
-        const PVZ_SUN_LIFE = 11.5;
-        const PVZ_WAVE_CLEAR_SUN = 50;
+        const PVZ_HP_SCALE_CAP = 1.8;
+        const PVZ_CHERRY_DMG = 1400;
+        const PVZ_GARG_SMASH_TIME = 1.15;
+        const PVZ_MECHA_SMASH_TIME = 1.05;
+        const PVZ_START_SUN = 250;
+        const PVZ_ZOMBOSS_START_SUN = 750;
+        const PVZ_SKY_SUN_EVERY = 4.6;
+        const PVZ_SUNFLOWER_EVERY = 4.8;
+        const PVZ_SUN_LIFE = 15.0;
+        const PVZ_WAVE_CLEAR_SUN = 100;
 
         let pvzActive = false;
         let pvzPaused = false;
@@ -25367,10 +25367,10 @@
         }
 
         function pvzDifficulty() {
-            if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.55;
-            if (pvzMode === 'zombotany1') return 1.15 + (pvzWave - 1) * 0.42;
-            if (pvzMode === 'zombotany2') return 1.65 + (pvzWave - 1) * 0.52;
-            return 1 + (pvzLevel - 1) * 0.48 + (pvzWave - 1) * 0.34;
+            if (pvzMode === 'infinite') return 1 + (pvzWave - 1) * 0.30;
+            if (pvzMode === 'zombotany1') return 1.0 + (pvzWave - 1) * 0.24;
+            if (pvzMode === 'zombotany2') return 1.2 + (pvzWave - 1) * 0.28;
+            return 1 + (pvzLevel - 1) * 0.28 + (pvzWave - 1) * 0.22;
         }
 
         function pvzWavesForLevel(level) {
@@ -25395,9 +25395,9 @@
 
         function pvzEffectiveCd(plantId) {
             const cfg = PVZ_PLANTS[plantId];
-            if (!cfg) return 4;
-            if (plantId === 'puffshroom' && pvzStage === 'night') return 2.4;
-            return cfg.cd;
+            if (!cfg) return 3.2;
+            if (plantId === 'puffshroom' && pvzStage === 'night') return 1.8;
+            return Number((cfg.cd * 0.75).toFixed(2));
         }
 
         function updatePvzHud() {
@@ -25917,12 +25917,12 @@
                 pvzWaveQueue = q;
                 pvzWaveTotal = q.length;
                 pvzWaveSpawned = 0;
-                pvzSpawnTimer = 9.5;
+                pvzSpawnTimer = 11.0;
                 return;
             }
             const regularCount = (pvzMode === 'zombotany1' || pvzMode === 'zombotany2')
-                ? Math.min(13, Math.round(7 + diff * 1.4))
-                : Math.min(20, Math.round(6 + diff * 2.1));
+                ? Math.min(10, Math.round(4 + diff * 1.1))
+                : Math.min(12, Math.round(4 + diff * 1.3));
             for (let i = 0; i < regularCount; i++) {
                 let kind;
                 if (pvzMode === 'zombotany1' && i === 0) kind = 'z_peashooter';
@@ -25935,8 +25935,8 @@
             }
             q.push({ kind: 'flag', huge: true, announce: true });
             const hugeCount = (pvzMode === 'zombotany1' || pvzMode === 'zombotany2')
-                ? Math.min(8, Math.round(4 + diff * 1.0))
-                : Math.min(13, Math.round(4 + diff * 1.5));
+                ? Math.min(6, Math.round(3 + diff * 0.8))
+                : Math.min(7, Math.round(3 + diff * 0.9));
             for (let i = 0; i < hugeCount; i++) {
                 let kind;
                 if (pvzMode === 'zombotany1' && i === 0) kind = 'z_wallnut';
@@ -25958,7 +25958,7 @@
             pvzWaveQueue = q;
             pvzWaveTotal = q.length;
             pvzWaveSpawned = 0;
-            pvzSpawnTimer = waveNum === 1 ? 5.2 : 3.2;
+            pvzSpawnTimer = waveNum === 1 ? 7.4 : 4.5;
         }
 
         function spawnPvzSun(x, y, targetY, fromSky) {
@@ -26060,10 +26060,10 @@
             } else if (cfg.isBoss) {
                 hpScale = Math.min(2.1, 1 + (diff - 1) * 0.09);
             } else {
-                hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.14);
+                hpScale = Math.min(PVZ_HP_SCALE_CAP, 1 + (diff - 1) * 0.09);
             }
             const maxHp = Math.round(cfg.hp * hpScale);
-            const shieldMax = cfg.shieldHp ? Math.round(cfg.shieldHp * Math.min(2.0, 1 + (diff - 1) * 0.11)) : 0;
+            const shieldMax = cfg.shieldHp ? Math.round(cfg.shieldHp * Math.min(1.6, 1 + (diff - 1) * 0.08)) : 0;
             const z = {
                 kind,
                 row,
@@ -26073,8 +26073,8 @@
                 maxHp,
                 shieldHp: shieldMax,
                 shieldMax,
-                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(6.5, (diff - 1) * 0.72)),
-                dmg: Math.round(cfg.dmg * Math.min(1.65, 1 + (diff - 1) * 0.07)),
+                speed: kind === 'zomboss' ? 0 : (cfg.speed + Math.min(3.5, (diff - 1) * 0.42)),
+                dmg: Math.round(cfg.dmg * Math.min(1.35, 1 + (diff - 1) * 0.05)),
                 reward: cfg.reward,
                 isBoss: !!cfg.isBoss,
                 chillTimer: 0,
@@ -26594,7 +26594,7 @@
             // 2. Falling Sky Suns (Rare Moon Suns on Night stages; steady on Day/Water/Fog/Roof!)
             pvzSkySunTimer -= step;
             if (pvzSkySunTimer <= 0) {
-                pvzSkySunTimer = pvzIsZombossWave() ? 4.8 : (pvzStage === 'night' ? 16.5 : PVZ_SKY_SUN_EVERY);
+                pvzSkySunTimer = pvzIsZombossWave() ? 3.8 : (pvzStage === 'night' ? 9.0 : PVZ_SKY_SUN_EVERY);
                 const sx = PVZ_LAWN_X + 45 + Math.random() * (PVZ_COLS * PVZ_CELL_W - 110);
                 const ty = PVZ_LAWN_Y + 45 + Math.random() * (PVZ_ROWS * PVZ_CELL_H - 95);
                 spawnPvzSun(sx, 14, ty, true);
@@ -26602,7 +26602,7 @@
 
             // 3. Wave Spawner
             const diff = pvzDifficulty();
-            const pvzMaxOnScreen = Math.min(15, 5 + Math.floor(diff * 1.2));
+            const pvzMaxOnScreen = Math.min(9, 4 + Math.floor(diff * 0.75));
             if (pvzNextWaveDelay > 0) {
                 pvzNextWaveDelay -= step;
                 if (pvzNextWaveDelay <= 0) {
@@ -26658,10 +26658,10 @@
                     }
                     const firstZ = spawnPvzZombie(next.kind);
                     if (
-                        next.huge && !isBossEntry && diff >= 3.0 &&
+                        next.huge && !isBossEntry && diff >= 4.2 &&
                         pvzWaveQueue.length > 0 &&
                         !pvzWaveQueue[0].announceBoss && !pvzWaveQueue[0].announceZomboss &&
-                        Math.random() < 0.25
+                        Math.random() < 0.18
                     ) {
                         const extraNext = pvzWaveQueue.shift();
                         pvzWaveSpawned++;
@@ -26669,10 +26669,10 @@
                         spawnPvzZombie(extraNext.kind, altRow);
                     }
                     pvzSpawnTimer = next.announceZomboss
-                        ? 2.0
+                        ? 2.6
                         : (next.huge
-                            ? Math.max(0.75, 1.85 - diff * 0.10)
-                            : Math.max(1.75, 4.6 - diff * 0.24));
+                            ? Math.max(1.4, 2.6 - diff * 0.12)
+                            : Math.max(2.7, 6.0 - diff * 0.30));
                 }
             } else if (pvzZombies.length === 0) {
                 const prevRank = pvzUnlockRank();
@@ -26871,7 +26871,7 @@
                         if (p.timer <= 0 && pvzZombies.some(z => z.hp > 0 && z.x <= 895)) {
                             const dirs = [[1, 0], [0.7, -0.7], [0.7, 0.7], [0, -1], [0, 1]];
                             for (const [dx, dy] of dirs) {
-                                pvzPeas.push({ row: r, x: px, y: py - 4, vx: dx * 360, vy: dy * 360, dmg: 22, star: true, ice: false, fire: false, lob: false });
+                                pvzPeas.push({ row: r, x: px, y: py - 4, vx: dx * 360, vy: dy * 360, dmg: 28, star: true, ice: false, fire: false, lob: false });
                             }
                             p.recoil = 1; p.timer = 1.48; playSfx('score');
                         }
@@ -26919,7 +26919,7 @@
                         if (p.timer <= 0 && rowHasZombieAhead(r, px - 10, maxRange)) {
                             pvzPeas.push({
                                 row: r, x: px + 18, y: py + 4, vx: 360,
-                                dmg: 20, spore: true, maxX: maxRange + 20,
+                                dmg: 26, spore: true, maxX: maxRange + 20,
                                 ice: false, fire: false, lob: false
                             });
                             p.recoil = 1;
@@ -26961,7 +26961,7 @@
                         if (p.secondShotTimer > 0) {
                             p.secondShotTimer -= pStep;
                             if (p.secondShotTimer <= 0 && rowHasZombieAhead(r, px - 10)) {
-                                pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 410, dmg: 24, ice: false, fire: false, lob: false });
+                                pvzPeas.push({ row: r, x: px + 26, y: py - 8, vx: 415, dmg: 30, ice: false, fire: false, lob: false });
                                 p.recoil = 1;
                                 if (p.burstLeft > 1) {
                                     p.burstLeft--;
@@ -26978,8 +26978,8 @@
                             const isFire = p.type === 'firepea';
                             pvzPeas.push({
                                 row: r, x: px + 26, y: py - 8, vx: isFire ? 430 : 405,
-                                dmg: isFire ? 38 : (isIce ? 26 : 24),
-                                ice: isIce, fire: isFire, splash: isFire ? 14 : 0, lob: false
+                                dmg: isFire ? 48 : (isIce ? 34 : 32),
+                                ice: isIce, fire: isFire, splash: isFire ? 20 : 0, lob: false
                             });
                             if (isFire) pvzFogClearTimers[r] = Math.max(pvzFogClearTimers[r], 2.6);
                             p.recoil = 1;
@@ -27002,7 +27002,7 @@
                         if (p.timer <= 0 && lanes.some(rr => rowHasZombieAhead(rr, px - 10))) {
                             for (const rr of lanes) {
                                 const ly = PVZ_LAWN_Y + rr * PVZ_CELL_H + PVZ_CELL_H * 0.48;
-                                pvzPeas.push({ row: rr, x: px + 24, y: ly - 8, vx: 390, dmg: 22, ice: false, fire: false, lob: false });
+                                pvzPeas.push({ row: rr, x: px + 24, y: ly - 8, vx: 400, dmg: 28, ice: false, fire: false, lob: false });
                             }
                             p.recoil = 1;
                             p.timer = 1.32;
@@ -27024,7 +27024,7 @@
                                 const isWinter = p.type === 'wintermelon';
                                 pvzPeas.push({
                                     row: r, x: px + 10, y: py - 24, startX: px + 10, targetX: tx, baseY: py - 12,
-                                    t: 0, dur, dmg: Math.round((isWinter ? 78 : 68) * roofMult), splash: Math.round((isWinter ? 34 : 28) * roofMult), ice: isWinter, fire: false, lob: true
+                                    t: 0, dur, dmg: Math.round((isWinter ? 98 : 85) * roofMult), splash: Math.round((isWinter ? 44 : 36) * roofMult), ice: isWinter, fire: false, lob: true
                                 });
                                 p.recoil = 1;
                                 p.timer = isWinter ? 1.95 : 2.02;
