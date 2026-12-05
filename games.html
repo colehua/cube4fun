@@ -7689,7 +7689,7 @@
                     </div>
                 </div>
                 <div id="pvz-status" role="status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #86efac; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🌻 Pick your 7 Plants before every level! Unlock a NEW plant every level across Day, Night, Water Pool, Fog, Roof &amp; ZomBotany Plant-Attack Modes!
+                    🌻 Pick your 7 Plants on the left! Unlock 2 NEW plants every level — press 🫛 Plant/Zombie mode for plant-headed zombies!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -7729,8 +7729,8 @@
                                     <button id="btn-pvz-shovel" type="button" class="pvz-tool-btn" onclick="togglePvzShovel()" aria-pressed="false" title="Dig up a plant (S)">🪓 Shovel</button>
                                     <button id="btn-pvz-fast" type="button" class="pvz-tool-btn" onclick="togglePvzFast()" aria-pressed="false" title="Toggle 2× Fast-Forward">⚡ 2×</button>
                                     <button id="btn-pvz-level" type="button" class="pvz-tool-btn" onclick="cyclePvzLevel()" title="Switch between unlocked levels (1–10)">🗺️ Lv 1/10</button>
-                                    <button id="btn-pvz-plantzombie" type="button" class="pvz-tool-btn" onclick="togglePlantZombieMode()" aria-pressed="false" title="Play Plant Zombie Mode (Zombies with Plant Heads &amp; Attacks!)">🫛 Plant Zombie</button>
-                                    <button id="btn-pvz-mode" type="button" class="pvz-tool-btn" onclick="togglePvzMode()" aria-pressed="false" title="Switch Mode: Levels, Infinite, Plant Zombie 1, Plant Zombie 2">🎮 Mode</button>
+                                    <button id="btn-pvz-plantzombie" type="button" class="pvz-tool-btn" onclick="togglePlantZombieMode()" aria-pressed="false" title="Play Plant/Zombie Mode (Zombies with Plant Heads &amp; Attacks!)">🫛 Plant/Zombie</button>
+                                    <button id="btn-pvz-mode" type="button" class="pvz-tool-btn" onclick="togglePvzMode()" aria-pressed="false" title="Switch Mode: Levels, Infinite, Plant/Zombie 1, Plant/Zombie 2">🎮 Mode</button>
                                 </div>
                                 <div class="fs-canvas-fit">
                                     <canvas id="canvas-pvz" class="arcade-canvas" width="900" height="520" title="Tap suns to collect +25 Sun! Pick a plant on the left and tap any lawn tile!"></canvas>
@@ -7740,7 +7740,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 860px; line-height: 1.45;">
-                    🌱 Press <strong>Plants</strong> to pick your <strong>7 seed slots</strong> before every level • 🗺️ Unlock a <strong>NEW plant every level</strong> across ☀️ Day, 🌙 Night, 🌊 Water Pool, 🌫️ Fog &amp; 🧱 Roof • 🫛 Try <strong>ZomBotany 1 &amp; 2</strong> where zombies fire plant attacks like PvZ 1!
+                    🌱 Picked plants stay on the <strong>left side</strong> • 🗺️ Unlock <strong>2 NEW plants every level</strong> (1 Boss every 10 levels!) • 🫛 Press <strong>Plant/Zombie</strong> mode to face zombies with plant heads &amp; attacks!
                 </div>
             </div>
 
@@ -7757,8 +7757,8 @@
                     <div id="pvz-picker-modes" class="pvz-picker-modes" role="group" aria-label="Select Plants vs. Cubes game mode">
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="levels" aria-pressed="true" onclick="setPvzModeFromPicker('levels')">🗺️ Campaign (Lv 1–10)</button>
                         <button type="button" class="pvz-mode-chip" data-pvz-mode="infinite" aria-pressed="false" onclick="setPvzModeFromPicker('infinite')">♾️ Infinite</button>
-                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany1" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany1')">🫛 Plant Zombie 1 (Day)</button>
-                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany2" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany2')">🔥 Plant Zombie 2 (Pool)</button>
+                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany1" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany1')">🫛 Plant/Zombie 1 (Day)</button>
+                        <button type="button" class="pvz-mode-chip" data-pvz-mode="zombotany2" aria-pressed="false" onclick="setPvzModeFromPicker('zombotany2')">🔥 Plant/Zombie 2 (Pool)</button>
                     </div>
                     <div id="pvz-picker-brief" class="pvz-picker-brief"></div>
                     <div class="pvz-slots-section">
@@ -25086,8 +25086,8 @@
         const PVZ_MODES = {
             levels:     { id: 'levels',     shortLabel: '🗺️ Levels',         title: '🗺️ Campaign (Levels 1–10)',          waves: null },
             infinite:   { id: 'infinite',   shortLabel: '♾️ Infinite',       title: '♾️ Infinite Survival',               waves: 999 },
-            zombotany1: { id: 'zombotany1', shortLabel: '🫛 Plant Zombie 1', title: '🫛 Plant Zombie Mode 1 (Day)',       waves: 3 },
-            zombotany2: { id: 'zombotany2', shortLabel: '🔥 Plant Zombie 2', title: '🔥 Plant Zombie Mode 2 (Water Pool)', waves: 3 }
+            zombotany1: { id: 'zombotany1', shortLabel: '🫛 Plant/Zombie 1', title: '🫛 Plant/Zombie Mode 1 (Day)',        waves: 3 },
+            zombotany2: { id: 'zombotany2', shortLabel: '🔥 Plant/Zombie 2', title: '🔥 Plant/Zombie Mode 2 (Water Pool)', waves: 3 }
         };
         const PVZ_MODE_ORDER = ['levels', 'infinite', 'zombotany1', 'zombotany2'];
 
@@ -25138,8 +25138,10 @@
         let pvzSun = PVZ_START_SUN;
         let pvzWave = 1;
         let pvzBest = parseInt(localStorage.getItem('cube_pvz_best') || '0', 10);
+        // Always start in normal Levels mode — Plant/Zombie mode ONLY activates when you press Plant/Zombie!
         const _savedPvzMode = localStorage.getItem('cube_pvz_mode');
-        let pvzMode = PVZ_MODES[_savedPvzMode] ? _savedPvzMode : 'levels';
+        let pvzMode = (_savedPvzMode === 'infinite') ? 'infinite' : 'levels';
+        function isPvzPlantZombieMode() { return pvzMode === 'zombotany1' || pvzMode === 'zombotany2'; }
         let pvzLevelUnlocked = Math.min(PVZ_CHAMP_RANK, Math.max(1, parseInt(localStorage.getItem('cube_pvz_level') || '1', 10) || 1));
         let pvzLevel = Math.min(PVZ_MAX_LEVEL, pvzLevelUnlocked);
         let pvzLevelWaves = 2;
@@ -25413,16 +25415,16 @@
             if (sunEl) sunEl.textContent = String(pvzSun);
             if (modeLabelEl) {
                 modeLabelEl.textContent = pvzMode === 'infinite' ? 'INFINITE WAVE'
-                    : (pvzMode === 'zombotany1' ? 'PLANT ZOMBIE 1'
-                    : (pvzMode === 'zombotany2' ? 'PLANT ZOMBIE 2' : 'LEVEL'));
+                    : (pvzMode === 'zombotany1' ? 'PLANT/ZOMBIE 1'
+                    : (pvzMode === 'zombotany2' ? 'PLANT/ZOMBIE 2' : 'LEVEL'));
             }
             const pzBtn = document.getElementById('btn-pvz-plantzombie');
             if (pzBtn) {
-                const isPZ = pvzMode === 'zombotany1' || pvzMode === 'zombotany2';
+                const isPZ = isPvzPlantZombieMode();
                 pzBtn.setAttribute('aria-pressed', isPZ ? 'true' : 'false');
                 pzBtn.classList.toggle('mode-zb1', pvzMode === 'zombotany1');
                 pzBtn.classList.toggle('mode-zb2', pvzMode === 'zombotany2');
-                pzBtn.textContent = pvzMode === 'zombotany2' ? '🔥 Plant Zombie 2' : (pvzMode === 'zombotany1' ? '🫛 Plant Zombie 1' : '🫛 Plant Zombie');
+                pzBtn.textContent = pvzMode === 'zombotany2' ? '🔥 Plant/Zombie 2' : (pvzMode === 'zombotany1' ? '🫛 Plant/Zombie 1' : '🫛 Plant/Zombie');
             }
             if (waveEl) {
                 if (pvzMode === 'infinite') {
@@ -25546,7 +25548,7 @@
                 }
                 const nextLocked = PVZ_PLANT_ORDER.map(id => PVZ_PLANTS[id]).find(p => p.unlockLevel > pvzUnlockRank());
                 const unlockLine = nextLocked
-                    ? ` • 🎁 Next unlock: <strong>${nextLocked.icon} ${nextLocked.name}</strong> (${nextLocked.unlockLevel > PVZ_MAX_LEVEL ? 'Beat Lv 10 Zomboss or ZomBotany 2' : 'Beat Lv ' + (nextLocked.unlockLevel - 1)})`
+                    ? ` • 🎁 Next unlock: <strong>${nextLocked.icon} ${nextLocked.name}</strong> (${nextLocked.unlockLevel > PVZ_MAX_LEVEL ? 'Beat Lv 10 Zomboss or Plant/Zombie 2' : 'Beat Lv ' + (nextLocked.unlockLevel - 1)})`
                     : ` • 🌟 <strong>ALL ${PVZ_PLANT_ORDER.length} PLANTS UNLOCKED!</strong>`;
                 briefEl.innerHTML = `<div><strong>${stInfo.label}:</strong> ${stInfo.tip}</div><div style="margin-top:4px;">${scout}${unlockLine}</div>${warnHtml}`;
             }
@@ -25880,11 +25882,10 @@
         function pickPvzZombieKind(diff, isHuge) {
             const r = Math.random();
             if (pvzMode === 'zombotany1') {
-                if (r < (isHuge ? 0.38 : 0.34)) return 'z_peashooter';
-                if (r < (isHuge ? 0.62 : 0.54)) return 'z_wallnut';
-                if (r < 0.78) return 'cone';
-                if (r < 0.90) return 'bucket';
-                return 'basic';
+                if (r < 0.45) return 'z_peashooter';
+                if (r < 0.75) return 'z_wallnut';
+                if (r < 0.90) return 'z_snowpea';
+                return 'z_squash';
             }
             if (pvzMode === 'zombotany2') {
                 if (r < (isHuge ? 0.16 : 0.12)) return 'z_jalapeno';
@@ -26048,6 +26049,9 @@
         }
 
         function spawnPvzZombie(kind, rowOverride = null, xOverride = null, extra = null) {
+            if (!isPvzPlantZombieMode() && PVZ_ZOMBIES[kind] && PVZ_ZOMBIES[kind].isPlantHead) {
+                kind = 'basic';
+            }
             const cfg = PVZ_ZOMBIES[kind] || PVZ_ZOMBIES.basic;
             const row = kind === 'zomboss'
                 ? 2
@@ -28225,7 +28229,7 @@
             else if (z.kind === 'boss_necro') coatCol = '#3b0764';
             else if (z.kind === 'boss_mecha') coatCol = '#0f172a';
             else if (z.kind === 'garg') coatCol = '#334155';
-            else if (cfg.isPlantHead) coatCol = '#3f2e21';
+            else if (cfg.isPlantHead && isPvzPlantZombieMode()) coatCol = '#3f2e21';
             ctx.fillStyle = coatCol;
             ctx.strokeStyle = z.kind === 'boss_mecha' ? '#ef4444' : '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.roundRect(-14, -4, 28, 26, 6); ctx.fill(); ctx.stroke();
@@ -28321,7 +28325,7 @@
             ctx.translate(0, -18 + wobble * 0.35);
             ctx.rotate(wobble * 0.025);
 
-            if (cfg.isPlantHead) {
+            if (cfg.isPlantHead && isPvzPlantZombieMode()) {
                 const hpFrac = z.hp / z.maxHp;
                 if (z.kind === 'z_peashooter' || z.kind === 'z_snowpea' || z.kind === 'z_gatling') {
                     const hCol = z.hitFlash > 0 ? '#ffffff' : (z.kind === 'z_snowpea' ? '#38bdf8' : (z.kind === 'z_gatling' ? '#15803d' : '#22c55e'));
