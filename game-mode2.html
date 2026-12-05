@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#060913">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Game Mode 2">
+    <meta name="description" content="Game Mode 2 — Secret Apple App Store-inspired arcade collection hidden behind the Cube Runner Switch power button on Learn Cube 4 Fun.">
+    <title>🟢 Game Mode 2 • Learn Cube 4 Fun</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="db-config.js"></script>
+    <script src="arcade-accounts.js?v=sync4"></script>
+    <style>
+        /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition {
+                navigation: auto;
+            }
+        }
+
+        /* Registered custom properties for smooth scroll-driven tab edge fades (modern-web-guidance: tabs) */
+        @property --fade-start {
+            syntax: "<length>";
+            inherits: false;
+            initial-value: 0px;
+        }
+        @property --fade-end {
+            syntax: "<length>";
+            inherits: false;
+            initial-value: 0px;
+        }
+
+        :root {
+            --bg-0: #060913;
+            --bg-1: #0c1222;
+            --glass: rgba(15, 23, 42, 0.72);
+            --glass-strong: rgba(15, 23, 42, 0.88);
+            --hairline: rgba(255, 255, 255, 0.11);
+            --hairline-strong: rgba(255, 255, 255, 0.22);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --emerald: #22c55e;
+            --gold: #fbbf24;
+            --game-accent: #fb923c;
+            --game-accent-2: #f43f5e;
+            /* Physics-based spring & bounce curves (modern-web-guidance: physics-based-easing) */
+            --spring-easing: linear(
+                0, 0.016 0.5%, 0.06 1%, 0.226 2%, 1.05 8%, 1.12 13%, 1.09 19%,
+                0.98 31%, 0.99 45%, 1.005 62%, 1
+            );
+            --bounce-easing: linear(
+                0, 0.214 14.7%, 0.386 23.7%, 0.598 31.9%, 0.999 44.7%,
+                0.807 52.6%, 0.762 56%, 0.747 59.4%, 0.758 62.4%, 0.793 65.6%,
+                0.999 77.4%, 0.961 81.2%, 0.949 84.8%, 0.956 88%, 0.993 95.5%, 1
+            );
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        [hidden] {
+            display: none !important;
+        }
+        .st-on { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, 0.55); }
+        .st-off { color: rgba(255, 255, 255, 0.2); }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            background: var(--bg-0);
+            color: var(--text);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Outfit", "Segoe UI", sans-serif;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ambient Apple Arcade Aurora Background */
+        .gm2-ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(62% 48% at 18% 8%, color-mix(in srgb, var(--game-accent) 26%, transparent), transparent 70%),
+                radial-gradient(58% 48% at 86% 18%, color-mix(in srgb, var(--game-accent-2) 22%, transparent), transparent 72%),
+                radial-gradient(70% 55% at 50% 100%, rgba(34, 197, 94, 0.11), transparent 70%),
+                linear-gradient(180deg, #060913 0%, #090f1f 55%, #050811 100%);
+            transition: background 0.45s ease;
+        }
+
+        .gm2-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: max(10px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom)) 16px;
+        }
+
+        /* TOP GLASS NAVIGATION BAR */
+        .gm2-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 8px 13px;
+            border-radius: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(150%);
+            -webkit-backdrop-filter: blur(22px) saturate(150%);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+            margin-bottom: 10px;
+        }
+
+        .gm2-brand-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .gm2-back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 7px 13px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.35s ease-out, background-color 0.18s ease, border-color 0.18s ease;
+            transition-timing-function: var(--spring-easing), ease, ease;
+        }
+        .gm2-back-btn:hover,
+        .gm2-back-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: translateY(-1px) scale(1.02);
+            outline: none;
+        }
+        .gm2-back-btn:focus-visible {
+            box-shadow: 0 0 0 2.5px #fde047;
+        }
+
+        .gm2-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gm2-led-emblem {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #bbf7d0 0%, #22c55e 52%, #15803d 100%);
+            box-shadow: 0 0 14px rgba(34, 197, 94, 0.95), 0 0 0 3px rgba(34, 197, 94, 0.22);
+            flex-shrink: 0;
+        }
+        .gm2-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            white-space: nowrap;
+        }
+        .gm2-pro-tag {
+            font-size: 0.66rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.14));
+            border: 1px solid rgba(74, 222, 128, 0.45);
+            color: #86efac;
+        }
+
+        .gm2-status-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gm2-pill {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #f1f5f9;
+            white-space: nowrap;
+        }
+        .gm2-pill-coins {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(245, 158, 11, 0.12));
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+        }
+        .gm2-pill-stars {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.14));
+            border-color: rgba(125, 211, 252, 0.35);
+            color: #e0f2fe;
+        }
+        .gm2-avatar-img {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .gm2-coin-pop {
+            position: absolute;
+            right: 8px;
+            top: -12px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            color: #4ade80;
+            text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.25s ease, transform 0.5s ease-out;
+        }
+        .gm2-coin-pop.show {
+            opacity: 1;
+            transform: translateY(-10px);
+        }
+
+        .gm2-icon-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: transform 0.32s ease-out, background-color 0.16s ease;
+            transition-timing-function: var(--spring-easing), ease;
+        }
+        .gm2-icon-btn:hover,
+        .gm2-icon-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.18);
+            transform: scale(1.08);
+            outline: none;
+        }
+        .gm2-icon-btn:focus-visible {
+            box-shadow: 0 0 0 2.5px #fde047;
+        }
+
+        /* SCROLLABLE SINGLE-ROW APPLE ARCADE GAME TABS (modern-web-guidance: tabs) */
+        .gm2-tablist {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding: 2px 4px 6px 4px;
+            margin-bottom: 10px;
+            scroll-snap-type: inline proximity;
+            scroll-padding-inline: 2.5rem;
+            --fade-size: 2.5rem;
+            --fade-dir: right;
+            --fade-start-pos: 0;
+            --fade-end-pos: 100%;
+            mask:
+                linear-gradient(black, black) no-clip subtract,
+                linear-gradient(to var(--fade-dir), black, transparent) var(--fade-start-pos) 0 / var(--fade-start) 100% no-repeat no-clip,
+                linear-gradient(to var(--fade-dir), transparent, black) var(--fade-end-pos) 0 / var(--fade-end) 100% no-repeat no-clip;
+            animation: gm2-reveal-fade-start linear both, gm2-hide-fade-end linear both;
+            animation-timeline: scroll(self inline);
+            animation-range: 0 var(--fade-size), calc(100% - var(--fade-size)) 100%;
+        }
+        .gm2-tablist::-webkit-scrollbar { display: none; }
+
+        @keyframes gm2-reveal-fade-start {
+            to { --fade-start: var(--fade-size); }
+        }
+        @keyframes gm2-hide-fade-end {
+            from { --fade-end: var(--fade-size); }
+        }
+
+        /* IntersectionObserver fallback when scroll-driven animations are unsupported */
+        @supports not (animation-timeline: scroll()) {
+            .gm2-tablist {
+                animation: none;
+                transition: --fade-start 0.2s, --fade-end 0.2s;
+            }
+            .gm2-tablist.more-start { --fade-start: var(--fade-size); }
+            .gm2-tablist.more-end { --fade-end: var(--fade-size); }
+        }
+
+        .gm2-tab {
+            position: relative;
+            flex: none;
+            scroll-snap-align: start;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px 12px 14px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.35s ease-out, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+            transition-timing-function: var(--spring-easing), ease, ease, ease;
+        }
+        .gm2-tab:hover {
+            background: rgba(30, 41, 59, 0.88);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+        .gm2-tab:focus-visible {
+            outline: 2.5px solid #fde047;
+            outline-offset: 2px;
+        }
+        /* Active tab indicated via border pseudo-element + aria-selected (never color alone) */
+        .gm2-tab[aria-selected="true"] {
+            background: linear-gradient(135deg, color-mix(in srgb, var(--game-accent) 26%, #0f172a), color-mix(in srgb, var(--game-accent-2) 18%, #0f172a));
+            border-color: color-mix(in srgb, var(--game-accent) 68%, white);
+            color: #ffffff;
+            box-shadow: 0 8px 24px color-mix(in srgb, var(--game-accent) 26%, transparent);
+        }
+        .gm2-tab[aria-selected="true"]::after {
+            content: "";
+            position: absolute;
+            inset: auto 14px 3px 14px;
+            border-block-end: 3px solid var(--game-accent);
+            border-radius: 999px;
+        }
+        .gm2-tab-icon { font-size: 1.15rem; line-height: 1; }
+        .gm2-tab-stars {
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            color: #fbbf24;
+            opacity: 0.95;
+        }
+
+        /* HERO STAGE CARD */
+        .gm2-stage-card {
+            position: relative;
+            border-radius: 28px;
+            background: var(--glass);
+            backdrop-filter: blur(20px) saturate(145%);
+            -webkit-backdrop-filter: blur(20px) saturate(145%);
+            border: 1px solid var(--hairline);
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .gm2-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 9px 14px;
+            background: rgba(6, 10, 22, 0.65);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .gm2-hud-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+        .gm2-hud-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--game-accent) 32%, #0f172a), color-mix(in srgb, var(--game-accent-2) 28%, #0f172a));
+            border: 1px solid color-mix(in srgb, var(--game-accent) 55%, transparent);
+            box-shadow: 0 4px 16px color-mix(in srgb, var(--game-accent) 28%, transparent);
+            flex-shrink: 0;
+        }
+        .gm2-hud-name {
+            margin: 0;
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: -0.015em;
+            color: #ffffff;
+            line-height: 1.15;
+        }
+        .gm2-hud-genre {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        .gm2-hud-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gm2-metric-chip {
+            display: inline-flex;
+            align-items: baseline;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.09);
+        }
+        .gm2-metric-label {
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        .gm2-metric-val {
+            font-size: 1rem;
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            color: #ffffff;
+        }
+        .gm2-star-meter {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 6px 10px;
+            border-radius: 12px;
+            background: rgba(251, 191, 36, 0.09);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            font-size: 0.92rem;
+            letter-spacing: 1px;
+        }
+        .gm2-star-pip {
+            color: rgba(255, 255, 255, 0.22);
+            transition: transform 0.4s ease-out, color 0.2s ease, text-shadow 0.2s ease;
+            transition-timing-function: var(--bounce-easing), ease, ease;
+        }
+        .gm2-star-pip.lit {
+            color: #fbbf24;
+            text-shadow: 0 0 12px rgba(251, 191, 36, 0.85);
+            transform: scale(1.18);
+        }
+
+        .gm2-hud-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .gm2-action-btn {
+            padding: 7px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #f8fafc;
+            font-family: inherit;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.3s ease-out, background-color 0.16s ease, border-color 0.16s ease;
+            transition-timing-function: var(--spring-easing), ease, ease;
+        }
+        .gm2-action-btn:hover,
+        .gm2-action-btn:focus-visible {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-1px);
+            outline: none;
+        }
+        .gm2-action-btn:focus-visible {
+            box-shadow: 0 0 0 2.5px #fde047;
+        }
+        .gm2-action-btn.accent {
+            background: linear-gradient(135deg, var(--game-accent), var(--game-accent-2));
+            border-color: rgba(255, 255, 255, 0.3);
+            color: #ffffff;
+            box-shadow: 0 6px 18px color-mix(in srgb, var(--game-accent) 38%, transparent);
+        }
+
+        /* CANVAS VIEWPORT */
+        .gm2-viewport {
+            position: relative;
+            width: 100%;
+            height: clamp(340px, 64dvh, 600px);
+            background: #040711;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #gm2-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+            touch-action: none;
+        }
+
+        /* GLASS OVERLAYS (START / PAUSE / GAME OVER) */
+        .gm2-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: radial-gradient(circle at center, rgba(6, 9, 19, 0.36), rgba(6, 9, 19, 0.72));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 4;
+            transition: opacity 0.22s ease;
+        }
+        .gm2-modal-card {
+            width: min(410px, 94%);
+            max-height: 94%;
+            overflow-y: auto;
+            padding: 18px 20px 16px;
+            border-radius: 24px;
+            background: rgba(12, 18, 34, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            text-align: center;
+            animation: gm2-pop-in 0.38s ease-out both;
+            animation-timing-function: var(--spring-easing);
+        }
+        @keyframes gm2-pop-in {
+            from { transform: scale(0.92) translateY(10px); opacity: 0; }
+            to { transform: scale(1) translateY(0); opacity: 1; }
+        }
+        .gm2-modal-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: color-mix(in srgb, var(--game-accent) 22%, transparent);
+            border: 1px solid color-mix(in srgb, var(--game-accent) 55%, transparent);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        .gm2-modal-title {
+            margin: 0 0 6px;
+            font-size: 1.48rem;
+            font-weight: 900;
+            letter-spacing: -0.025em;
+            color: #ffffff;
+        }
+        .gm2-modal-desc {
+            margin: 0 0 12px;
+            font-size: 0.88rem;
+            line-height: 1.44;
+            color: #cbd5e1;
+        }
+        .gm2-modal-stars {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 4px 0 10px;
+            font-size: 1.55rem;
+        }
+        .gm2-modal-stars span {
+            color: rgba(255, 255, 255, 0.18);
+        }
+        .gm2-modal-stars span.earned {
+            color: #fbbf24;
+            text-shadow: 0 0 18px rgba(251, 191, 36, 0.85);
+        }
+        .gm2-modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 0 0 12px;
+        }
+        .gm2-stat-box {
+            padding: 7px 6px;
+            border-radius: 13px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .gm2-stat-box .k {
+            display: block;
+            font-size: 0.65rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+        .gm2-stat-box .v {
+            display: block;
+            font-size: 1rem;
+            font-weight: 900;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+        .gm2-primary-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 11px 18px;
+            border: none;
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--game-accent), var(--game-accent-2));
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            box-shadow: 0 10px 28px color-mix(in srgb, var(--game-accent) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+            transition: transform 0.35s ease-out, filter 0.16s ease;
+            transition-timing-function: var(--spring-easing), ease;
+        }
+        .gm2-primary-btn:hover,
+        .gm2-primary-btn:focus-visible {
+            transform: translateY(-2px) scale(1.02);
+            filter: brightness(1.08);
+            outline: none;
+        }
+        .gm2-primary-btn:focus-visible {
+            box-shadow: 0 0 0 3px #fde047;
+        }
+        .gm2-primary-btn:active {
+            transform: scale(0.97);
+        }
+        .gm2-secondary-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .gm2-ghost-btn {
+            flex: 1;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gm2-ghost-btn:hover { background: rgba(255, 255, 255, 0.14); }
+
+        /* STAGE FOOTER BAR (TOUCH CONTROLS + TIPS) */
+        .gm2-stage-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 16px;
+            background: rgba(6, 10, 22, 0.72);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.82rem;
+            color: #cbd5e1;
+        }
+        .gm2-controls-hint {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            line-height: 1.35;
+        }
+        .gm2-live-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(74, 222, 128, 0.35);
+            color: #86efac;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* APP STORE SHOWCASE GRID */
+        .gm2-shelf-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 6px 4px 10px;
+        }
+        .gm2-shelf-head h2 {
+            margin: 0;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+        .gm2-shelf-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+        .gm2-shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 12px;
+        }
+        .gm2-app-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.68);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            text-align: left;
+            color: inherit;
+            font-family: inherit;
+            transition: transform 0.35s ease-out, border-color 0.2s ease, background-color 0.2s ease;
+            transition-timing-function: var(--spring-easing), ease, ease;
+        }
+        .gm2-app-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.26);
+            background: rgba(22, 33, 58, 0.84);
+        }
+        .gm2-app-card.active {
+            border-color: color-mix(in srgb, var(--game-accent) 75%, white);
+            box-shadow: 0 10px 26px color-mix(in srgb, var(--game-accent) 20%, transparent);
+        }
+        .gm2-app-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.7rem;
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 6px 14px rgba(0, 0, 0, 0.35);
+        }
+        .gm2-app-meta {
+            flex: 1;
+            min-width: 0;
+        }
+        .gm2-app-title {
+            font-size: 0.96rem;
+            font-weight: 800;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .gm2-app-sub {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+        .gm2-app-progress {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 5px;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .gm2-app-get {
+            padding: 6px 13px;
+            border-radius: 999px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 1px solid rgba(56, 189, 248, 0.42);
+            color: #7dd3fc;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            flex-shrink: 0;
+        }
+        .gm2-app-card.active .gm2-app-get {
+            background: rgba(34, 197, 94, 0.22);
+            border-color: rgba(74, 222, 128, 0.55);
+            color: #86efac;
+        }
+
+        /* FULLSCREEN BIG SCREEN MODE */
+        body.gm2-fullscreen .gm2-topbar,
+        body.gm2-fullscreen .gm2-tablist,
+        body.gm2-fullscreen .gm2-shelf-head,
+        body.gm2-fullscreen .gm2-shelf-grid {
+            display: none;
+        }
+        body.gm2-fullscreen .gm2-shell {
+            max-width: 100%;
+            padding: 8px;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+        }
+        body.gm2-fullscreen .gm2-stage-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 0;
+            border-radius: 18px;
+        }
+        body.gm2-fullscreen .gm2-viewport {
+            flex: 1;
+            max-height: none;
+            aspect-ratio: auto;
+        }
+
+        /* MOBILE OPTIMIZATION */
+        @media (max-width: 680px) {
+            .gm2-shell { padding: max(10px, env(safe-area-inset-top)) 10px max(24px, env(safe-area-inset-bottom)) 10px; }
+            .gm2-topbar { padding: 8px 10px; border-radius: 18px; }
+            .gm2-pro-tag { display: none; }
+            .gm2-title { font-size: 1.02rem; }
+            .gm2-hud { padding: 8px 10px; }
+            .gm2-viewport { height: clamp(320px, 58dvh, 480px); }
+            .gm2-modal-card { padding: 18px 16px; }
+            .gm2-modal-title { font-size: 1.38rem; }
+            .gm2-shelf-grid { grid-template-columns: 1fr; }
+        }
+
+        /* REDUCED MOTION RESPECT */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gm2-ambient" aria-hidden="true"></div>
+    <div class="gm2-shell">
+        <header class="gm2-topbar">
+            <div class="gm2-brand-group">
+                <a href="games.html" class="gm2-back-btn" id="gm2-back-link" title="Return to Game Mode 1 (Cube Runner & 121 Arcade Games)">‹ Game Mode 1</a>
+                <div class="gm2-logo">
+                    <span class="gm2-led-emblem" aria-hidden="true"></span>
+                    <h1 class="gm2-title">Game Mode 2</h1>
+                    <span class="gm2-pro-tag">App Store Edition</span>
+                </div>
+            </div>
+            <div class="gm2-status-group">
+                <div class="gm2-pill" id="gm2-account-pill" title="Synced with your Cube4Fun Arcade Account">
+                    <span id="gm2-account-avatar">😎</span>
+                    <span id="gm2-account-name">Guest</span>
+                </div>
+                <div class="gm2-pill gm2-pill-coins" id="gm2-coins-pill" title="Unified Cube4Fun Coin Bank (synced across Game Mode 1 & 2)">
+                    <span>💰</span>
+                    <span id="gm2-coins-val">100</span>
+                    <span class="gm2-coin-pop" id="gm2-coin-pop">+0</span>
+                </div>
+                <div class="gm2-pill gm2-pill-stars" title="Total Mastery Stars earned in Game Mode 2">
+                    <span>⭐</span>
+                    <span id="gm2-total-stars">0 / 18</span>
+                </div>
+                <button type="button" class="gm2-icon-btn" id="gm2-sound-btn" aria-label="Toggle sound" aria-pressed="true" title="Sound Effects ON/OFF">🔊</button>
+                <button type="button" class="gm2-icon-btn" id="gm2-fs-btn" aria-label="Toggle full screen" aria-pressed="false" title="Big Screen Mode">⛶</button>
+            </div>
+        </header>
+
+        <!-- SINGLE-ROW SCROLLABLE GAME SWITCHER -->
+        <div class="gm2-tablist" id="gm2-tablist" role="tablist" aria-label="Game Mode 2 Games">
+            <button type="button" class="gm2-tab" role="tab" id="tab-orbit" data-gm2="orbit" aria-selected="true" tabindex="0">
+                <span class="gm2-tab-icon">🌅</span><span>Neon Orbit</span><span class="gm2-tab-stars" id="tab-stars-orbit">☆☆☆</span>
+            </button>
+            <button type="button" class="gm2-tab" role="tab" id="tab-prism" data-gm2="prism" aria-selected="false" tabindex="-1">
+                <span class="gm2-tab-icon">💎</span><span>Prism Breaker DX</span><span class="gm2-tab-stars" id="tab-stars-prism">☆☆☆</span>
+            </button>
+            <button type="button" class="gm2-tab" role="tab" id="tab-stack3d" data-gm2="stack3d" aria-selected="false" tabindex="-1">
+                <span class="gm2-tab-icon">🧊</span><span>Hyper Stack 3D</span><span class="gm2-tab-stars" id="tab-stars-stack3d">☆☆☆</span>
+            </button>
+            <button type="button" class="gm2-tab" role="tab" id="tab-skyhop" data-gm2="skyhop" aria-selected="false" tabindex="-1">
+                <span class="gm2-tab-icon">☁️</span><span>Sky Hopper</span><span class="gm2-tab-stars" id="tab-stars-skyhop">☆☆☆</span>
+            </button>
+            <button type="button" class="gm2-tab" role="tab" id="tab-vortex" data-gm2="vortex" aria-selected="false" tabindex="-1">
+                <span class="gm2-tab-icon">🌌</span><span>Gravity Vortex</span><span class="gm2-tab-stars" id="tab-stars-vortex">☆☆☆</span>
+            </button>
+            <button type="button" class="gm2-tab" role="tab" id="tab-lumina" data-gm2="lumina" aria-selected="false" tabindex="-1">
+                <span class="gm2-tab-icon">✨</span><span>Lumina Match</span><span class="gm2-tab-stars" id="tab-stars-lumina">☆☆☆</span>
+            </button>
+        </div>
+
+        <!-- MAIN PLAYABLE STAGE -->
+        <main class="gm2-stage-card" role="tabpanel" id="gm2-stage-panel" aria-labelledby="tab-orbit">
+            <div class="gm2-hud">
+                <div class="gm2-hud-title">
+                    <div class="gm2-hud-icon" id="gm2-hud-icon">🌅</div>
+                    <div>
+                        <h2 class="gm2-hud-name" id="gm2-hud-name">Neon Orbit</h2>
+                        <div class="gm2-hud-genre" id="gm2-hud-genre">Alpine Hover Odyssey • Tap &amp; Hold Backflips</div>
+                    </div>
+                </div>
+                <div class="gm2-hud-metrics">
+                    <div class="gm2-metric-chip">
+                        <span class="gm2-metric-label" id="gm2-score-label">Score</span>
+                        <span class="gm2-metric-val" id="gm2-score-val">0</span>
+                    </div>
+                    <div class="gm2-metric-chip" id="gm2-extra-chip" hidden>
+                        <span class="gm2-metric-label" id="gm2-extra-label">Combo</span>
+                        <span class="gm2-metric-val" id="gm2-extra-val">1x</span>
+                    </div>
+                    <div class="gm2-metric-chip">
+                        <span class="gm2-metric-label">Best</span>
+                        <span class="gm2-metric-val" id="gm2-best-val">0</span>
+                    </div>
+                    <div class="gm2-star-meter" id="gm2-star-meter" title="Live 3-Star Mastery Progress">
+                        <span class="gm2-star-pip" id="gm2-star-1">★</span>
+                        <span class="gm2-star-pip" id="gm2-star-2">★</span>
+                        <span class="gm2-star-pip" id="gm2-star-3">★</span>
+                    </div>
+                </div>
+                <div class="gm2-hud-actions">
+                    <button type="button" class="gm2-action-btn accent" id="gm2-special-btn" hidden>⚡ Fast</button>
+                    <button type="button" class="gm2-action-btn" id="gm2-pause-btn" title="Pause / Resume (P or Esc)">⏸ Pause</button>
+                    <button type="button" class="gm2-action-btn" id="gm2-restart-btn" title="Instant Restart (R)">↻</button>
+                </div>
+            </div>
+
+            <div class="gm2-viewport" id="gm2-viewport">
+                <canvas id="gm2-canvas" width="960" height="600" aria-label="Game Mode 2 interactive game canvas"></canvas>
+
+                <!-- START / PAUSE / GAME OVER GLASS OVERLAY -->
+                <div class="gm2-overlay" id="gm2-overlay">
+                    <div class="gm2-modal-card">
+                        <div class="gm2-modal-badge" id="gm2-modal-badge">🌅 Game Mode 2 Exclusive</div>
+                        <h3 class="gm2-modal-title" id="gm2-modal-title">Neon Orbit</h3>
+                        <p class="gm2-modal-desc" id="gm2-modal-desc">Glide down glowing alpine slopes, tap to jump chasms, hold mid-air to pull backflips, and grind neon sky rails!</p>
+                        <div class="gm2-modal-stars" id="gm2-modal-stars" hidden>
+                            <span id="gm2-ov-s1">★</span>
+                            <span id="gm2-ov-s2">★</span>
+                            <span id="gm2-ov-s3">★</span>
+                        </div>
+                        <div class="gm2-modal-stats" id="gm2-modal-stats" hidden>
+                            <div class="gm2-stat-box"><span class="k">Score</span><span class="v" id="gm2-ov-score">0</span></div>
+                            <div class="gm2-stat-box"><span class="k">Best</span><span class="v" id="gm2-ov-best">0</span></div>
+                            <div class="gm2-stat-box"><span class="k">Coins</span><span class="v" id="gm2-ov-coins" style="color:#fde047;">+0</span></div>
+                        </div>
+                        <button type="button" class="gm2-primary-btn" id="gm2-primary-btn">▶ Play Now</button>
+                        <div class="gm2-secondary-row" id="gm2-secondary-row" hidden>
+                            <button type="button" class="gm2-ghost-btn" id="gm2-secondary-btn">↻ Restart</button>
+                            <button type="button" class="gm2-ghost-btn" id="gm2-next-game-btn">Next Game ›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gm2-stage-footer">
+                <div class="gm2-controls-hint" id="gm2-controls-hint">
+                    🖐️ Tap / Click / Space to Jump • Hold mid-air to Backflip • Land cleanly for Speed Burst!
+                </div>
+                <div class="gm2-live-badge" id="gm2-live-badge">Ready • 3★ Mastery</div>
+            </div>
+        </main>
+
+        <!-- APP STORE COLLECTION SHELF -->
+        <section aria-label="Game Mode 2 Featured Collection">
+            <div class="gm2-shelf-head">
+                <h2>✨ Game Mode 2 Collection</h2>
+                <span class="gm2-shelf-sub">Every coin syncs straight to your Cube4Fun Account Bank</span>
+            </div>
+            <div class="gm2-shelf-grid" id="gm2-shelf-grid"></div>
+        </section>
+    </div>
+
+    <script src="game-mode2-engine.js?v=2"></script>
+</body>
+</html>

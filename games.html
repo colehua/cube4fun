@@ -1340,6 +1340,12 @@
             min-width: 0;
             flex: 1 1 0;
         }
+        /* Cross-Document View Transitions (Game Mode 1 <-> Game Mode 2) */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition {
+                navigation: auto;
+            }
+        }
         .switch-power-led {
             width: 7px;
             height: 7px;
@@ -1347,6 +1353,43 @@
             background: #22c55e;
             box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
             flex-shrink: 0;
+        }
+        .switch-power-led-link {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            margin: -9px -4px -9px -7px;
+            border-radius: 50%;
+            text-decoration: none;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: transform 0.24s ease-out, background-color 0.18s ease;
+        }
+        .switch-power-led-link .switch-power-led {
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle at 32% 32%, #bbf7d0 0%, #22c55e 52%, #15803d 100%);
+            box-shadow: 0 0 10px rgba(34, 197, 94, 0.95), 0 0 0 2px rgba(34, 197, 94, 0.3);
+            transition: transform 0.24s ease-out, box-shadow 0.22s ease;
+        }
+        .switch-power-led-link:hover,
+        .switch-power-led-link:focus-visible {
+            background: rgba(34, 197, 94, 0.22);
+            transform: scale(1.18);
+            outline: none;
+        }
+        .switch-power-led-link:focus-visible {
+            box-shadow: 0 0 0 2px #fde047;
+        }
+        .switch-power-led-link:hover .switch-power-led,
+        .switch-power-led-link:focus-visible .switch-power-led {
+            box-shadow: 0 0 16px #4ade80, 0 0 0 3px rgba(74, 222, 128, 0.5);
+        }
+        .switch-power-led-link:active {
+            transform: scale(0.92);
         }
         .switch-bezel-label {
             font-family: 'Outfit', sans-serif;
@@ -6614,7 +6657,9 @@
                         <div class="switch-screen-unit">
                             <div class="switch-bezel-bar">
                                 <div class="switch-bezel-left">
-                                    <span class="switch-power-led" aria-hidden="true"></span>
+                                    <a href="game-mode2.html" id="btn-runner-gamemode2" class="switch-power-led-link" aria-label="Enter Game Mode 2" title="🟢 Press to enter Game Mode 2!">
+                                        <span class="switch-power-led" aria-hidden="true"></span>
+                                    </a>
                                     <span class="switch-bezel-label">SWITCH • RUNNER</span>
                                 </div>
                                 <div class="switch-bezel-center">
@@ -13983,6 +14028,12 @@
         };
 
         const COIN_LEDGER_GAMES = [
+            { id: 'gm2_orbit', label: '🌅 GM2: Neon Orbit' },
+            { id: 'gm2_prism', label: '💎 GM2: Prism Breaker DX' },
+            { id: 'gm2_stack3d', label: '🧊 GM2: Hyper Stack 3D' },
+            { id: 'gm2_skyhop', label: '☁️ GM2: Sky Hopper' },
+            { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
+            { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
             { id: 'smashfest', label: '💥 Smash Fest Cannon' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
             { id: 'vampire', label: '🦇 Cube Survivors' },

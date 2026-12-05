@@ -1,50 +1,44 @@
 # Summary
 - What changed:
-  - **60 New Distinct Games + Smash Fest Cannon (`61 -> 121` Games)** ([arcade-extra-games-e.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-e.js), [arcade-extra-games-f.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-f.js), [arcade-extra-games-g.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-g.js), [arcade-extra-games-h.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-h.js), [arcade-extra-games-i.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-i.js), [arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Added 5 standalone game packs (12 games each = 60 new games) led by **Smash Fest Cannon** (`smashfest`, featured right after Cube Hopper with a `HOT!` badge: carnival physics cannon with dotted trajectory guide, Glass Jars, Wood Crates, Stone Blocks, Hanging Piñatas, TNT Barrels, and Iron / Split-3 / Bomb cannonballs).
-    - Wired all 60 games into `games.html` (`122` tabs, `122` Switch panels, `COIN_LEDGER_GAMES`, `#games-picker-search` live search box, and 5 new picker categories), added `ExtraArcadeGames.start(id)`, synced all 60 `cube_<id>_best` keys in [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), cached Packs E–I in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v24`), and updated `61 -> 121` in [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest) and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js).
-  - **Cube Runner 4 Difficulty Modes & 5-Level Rocket Multi-Jump** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Added `RUNNER_DIFFICULTIES` and the `.runner-mode-bar` selector: **Easy** (`0.14–0.62`, slow), **Medium** (`0.24–1.05`, normal), **Hard** (`0.44–1.55`, fast, `2X` coins), and **Extreme** (`0.78–2.35`, super fast, `3X` coins).
-    - Expanded `doubleJump` to `5` levels: Lv 1 = Double Jump (`2x`), Lv 2 = Triple Jump (`3x`), Lv 3 = Quad Jump (`4x`), Lv 4 = Penta Jump (`5x`), Lv 5 = Hexa Jump (`6x`).
-  - **Power-Up ON/OFF Toggle & Expanded Upgrade Shop** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js)):
-    - Added Master Power-Ups ON/OFF switch in the Upgrade Shop, a quick `⚡ Power-Ups: ON/OFF` toggle on Cube Runner, and per-upgrade ON/OFF switches on every owned card using `<input type="checkbox" switch role="switch">` with `'switch' in HTMLInputElement.prototype` fallback styling. Purchased levels stay saved when turned OFF.
-    - Raised existing upgrade caps to Lv 10 (`dash`, `magnet`, `blaster`, `shield`, `multiplier`), added 6 new gameplay-wired upgrades (`slowmo` Lv 10, `lucky` Lv 10, `revive` Lv 5, `drone` Lv 10, `fever` Lv 10, `stomp` Lv 10 -> `12` total), plus 5 new Cube Skins (`10` total) and 4 new Switch Themes (`9` total), all cloud-synced via `mergeArcadeUpgrades()`.
+  - **Cube Runner Switch Green LED Portal -> Game Mode 2** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Turned the glowing green LED dot next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch bezel into a clickable `<a href="game-mode2.html" id="btn-runner-gamemode2" class="switch-power-led-link">` portal with a `26×26px` tap target, glowing hover/focus ring, cross-document `@view-transition`, and Game Mode 2 rows in `COIN_LEDGER_GAMES`.
+  - **Game Mode 2 — Apple App Store–Inspired Edition** ([game-mode2.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2.html), [game-mode2-engine.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2-engine.js)):
+    - Built a glassmorphic Apple Arcade–style portal (`Game Mode 2`) featuring physics-based spring `linear()` easing, a single-row scroll-fade `role="tablist"` with `IntersectionObserver` fallback, 3-Star mastery tracking (`0 / 18`), Big Screen toggle, App Store showcase shelf, procedural Web Audio pentatonic chimes, uniform aspect-preserving HiDPI canvas rendering, and `‹ Game Mode 1` return link.
+    - Built 6 flagship games: **🌅 Neon Orbit** (alpine hover odyssey with sunset-to-aurora sky, Aurora Shield, tap jumps, hold backflips, sky rail grinds, warp rings), **💎 Prism Breaker DX** (2-bounce laser sightline, +1 Ball orbs, H/V Laser Crystals, Chain Bombs, 3× Fast-Forward), **🧊 Hyper Stack 3D** (isometric glass tower, falling cut slabs, Perfect halos, 5-Perfect slab expansion), **☁️ Sky Hopper** (hold-to-arc cloud jumper with touchdown reticle, golden bullseyes, spring trampolines, hot-air balloons), **🌌 Gravity Vortex** (one-tap orbital slingshot with tangent guide, Saturn rings, Next Target halo, aurora shield), and **✨ Lumina Match** (6×6 gem chain + Square Loop Board Blast, Rainbow Wilds, 25-Move & Zen modes).
+  - **Cloud Sync & Offline PWA Cache** ([arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - Added all 6 `cube_gm2_*_best` keys to `PROFILE_DEFAULTS` in `arcade-accounts.js`, added `game-mode2.html` & `game-mode2-engine.js` to `sw.js`, and bumped cache to `cube4fun-app-v25`.
 - Verified (and how):
-  - Passed static audit (`audit_121_games.mjs`, `0` failures): JS syntax across all 12 JS files + inline `<script>`s in `games.html` & `rocket-vault.html`, CSS brace balance (`913`), `122` unique tabs/picker/panels, `540/540` DOM IDs, `60/60` account best keys, and valid `manifest.webmanifest`.
-  - Passed `6/6` cross-device money sync tests (`verify_sync_and_syntax.mjs`) after account/upgrade schema updates.
-  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8096/games.html`, `0` console errors): `60/60` new games mounted, started with non-blank canvases, accepted Space + Pointer input, paused/resumed, and stopped cleanly; verified Rocket Multi-Jump counts (`1..6` for Lv `0..5`), all 4 Runner speeds, Master & per-card ON/OFF switches, picker search, and visual screenshots of Smash Fest Cannon (target hit `+150`) and the Upgrade Shop.
+  - Passed JS and CSS syntax checks on `game-mode2-engine.js`, `game-mode2.html`, `games.html`, `arcade-accounts.js`, and `sw.js`.
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8097`, `0` console errors): clicked `#btn-runner-gamemode2` next to `SWITCH • RUNNER` -> navigated to `game-mode2.html`; visually inspected and playtested all 6 games on desktop and iPhone `390×844` (`overflowX: false`); caught and fixed hidden modal override, star contrast, canvas aspect-ratio stretching, and cloud/visual polish; verified round-trip coin & ledger sync back to `games.html` (`100 -> 118` coins, `gm2_orbit: 14`, `gm2_stack3d: 4`, `cube_gm2_orbit_best: 344`).
   - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Playing all 60 new games all the way to full multi-level win/loss states by hand (all 60 passed live mount/start/input/pause checks; Smash Fest Cannon was played and visually inspected).
-  - Native Safari 17.4+ `<input type="checkbox" switch>` rendering on physical iOS/macOS (Chrome used the verified `html.no-native-switch` CSS pill fallback).
-  - Live production GitHub Pages Service Worker update from `v23` to `v24`.
-- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1538_60games-smashfest-shop-runner.html`
+  - Physical speaker audio listening (Web Audio synth ran error-free in Chrome) and native Safari 18.2+ cross-document view transitions on physical iPhone.
+- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1557_game-mode2.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add 60 more fun, distinct games (`61 -> 121` total) including a Smash Fest-style game.
-2. Add Easy, Medium, Hard, and Extreme speed modes to Cube Runner, plus 5-level Rocket Multi-Jump (Lv 1 Double through Lv 5 Hexa Jump).
-3. Add Power-Up Upgrades ON/OFF switches (Master + per-upgrade), more upgrades, and higher max levels in the Upgrade Shop; verify with 0 errors and push to `origin/main`.
+1. Make the green button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch open a brand-new game mode named **Game Mode 2**.
+2. Craft Game Mode 2 to feel fun and polished like an Apple App Store game, verify and refine it through live playtesting, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Build 5 standalone game packs (`arcade-extra-games-e..i.js`) totaling 60 distinct fun games including Smash Fest Cannon (`smashfest`)
-- [x] Wire all 60 games into `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v24`)
-- [x] Add Cube Runner 4 difficulty modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`)
-- [x] Expand Upgrade Shop to 12 gameplay-wired upgrades (up to Lv 10), 10 Cube Skins, 9 Switch Themes, and Master + per-upgrade ON/OFF switches
-- [x] Verify static audit (`0` failures), `6/6` cross-device sync tests, and live Chrome `60/60` games + features (`0` console errors)
+- [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
+- [x] Turn the green LED dot next to `SWITCH • RUNNER` in `games.html` into a clickable link to `game-mode2.html`
+- [x] Build `game-mode2.html` and `game-mode2-engine.js` with 6 Apple App Store–grade games, Web Audio synth, 3-Star mastery, and cloud coin/best sync
+- [x] Sync `cube_gm2_*_best` keys in `arcade-accounts.js` and precache Game Mode 2 in `sw.js` (`cube4fun-app-v25`)
+- [x] Playtest all 6 games live in Chrome (desktop + iPhone `390×844`), fix discovered visual/layout issues, and verify round-trip coin sync (`0` errors)
 - [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Used `html.no-native-switch` feature-detected CSS pill styling when `'switch' in HTMLInputElement.prototype` is `false` so the offline-ready static GitHub Pages app needs zero external CDN polyfill while Safari 17.4+ keeps native `<input type="checkbox" switch>`.
-- Kept `bc-rankings.html` untouched because live Cole Hua BC rankings showed `0` changes earlier today.
+- Implemented Game Mode 2 as a dedicated sister page (`game-mode2.html` + `game-mode2-engine.js`), matching Cube4Fun's existing `rocket-vault.html` secret-sector architecture while sharing `CubeAccounts` coins and cloud sync seamlessly.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-05: BC rankings checked: no changes; wired the green LED button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch (`games.html`) to a brand-new Apple App Store–inspired **Game Mode 2** (`game-mode2.html`, `game-mode2-engine.js`) featuring 6 flagship games (`Neon Orbit`, `Prism Breaker DX`, `Hyper Stack 3D`, `Sky Hopper`, `Gravity Vortex`, `Lumina Match`), procedural Web Audio chimes, 3-Star mastery, uniform HiDPI rendering, cross-document view transitions, spring easing, cloud-synced bests/coins (`arcade-accounts.js`), and `sw.js` `cube4fun-app-v25`; playtested & refined live in Chrome across desktop and iPhone `390×844` (`0` errors, verified round-trip coin sync) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added 60 distinct fun games (`61 -> 121` total across `arcade-extra-games-e..i.js` including Smash Fest Cannon `smashfest`, wired in `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v24`), added Cube Runner 4 speed modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`), and expanded Upgrade Shop to 12 upgrades (Lv 5–10), 10 Cube Skins, 9 Switch Themes, and Master + per-card ON/OFF switches (`<input switch>` + CSS fallback); verified static audit (`0` failures), `6/6` sync tests, and live Chrome `60/60` games + features (`0` console errors), built review HTML report, and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; matched Plants vs. Cubes sun economy exactly to PvZ 2 (`games.html`: `50` start sun, `+50` per sun, `6s -> 12s` sky sun, `0` sky sun on Night, `5.5s` initial then `24s` Sunflower & `125`-cost Twin Sun, `8s` sun life with blink, `0` wave sun dump) and fixed cross-device account money sync (`arcade-accounts.js?v=sync4`, `games.html`, `rocket-vault.html`, `sw.js` `cube4fun-app-v23`: revision+dirty reconciliation immune to clock skew, boot-sync guard, delta-safe concurrent merge, live 10s heartbeat/focus/online/wallet/shop cloud pulls, `400ms` lightweight ~2.6KB `updateMask` PATCH + `fetchLater()` unload backup, pure `renderArcadeCoinDisplays()` on boot); verified `6/6` multi-device sync tests + live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added Wall-Nut & Tall-Nut First Aid healing in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v22`): placing a Wall-Nut (or Tall-Nut) on a damaged one heals it to 100% HP (`580/580` or `1250/1250`) with green/gold sparkles, `💚 HEALED!` popup, hover `💚 HEAL` indicator, and full-HP protection so Sun is never wasted; verified live in Chrome (`0` errors) and pushed to `origin/main`.
