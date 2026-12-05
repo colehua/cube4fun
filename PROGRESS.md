@@ -1,49 +1,51 @@
 # Summary
 - What changed:
-  - **Exact PvZ 2 Sun Economy** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Set starting Sun to `50` (`150` on Level 10 Zomboss) with no instant `t=0` sky sun and no wave-clear free sun dumps (`PVZ_WAVE_CLEAR_SUN = 0`, `PVZ_MAX_SUN = 9900`).
-    - Set every sun orb value to `+50` (`PVZ_SUN_VALUE = 50`) with an `8.0s` ground lifetime and a final `2.2s` blink warning.
-    - Set `Sunflower` first production to `5.5s` then every `24.0s` (`+50` Sun), and `Twin Sunflower` cost to `125` producing `2 × 50` (`+100` Sun) every `24.0s`.
-    - Set falling sky sun interval to start at `6.0s` and lengthen by `+0.5s` per drop up to `12.0s`; disabled sky sun on `Night` stages (PvZ 2 Dark Ages style).
-    - Adjusted wave-1 prep timer to `12.5s` (`14.0s` on Zomboss) so `50`-sun starts play smoothly.
-  - **Bulletproof Cross-Device Account Money Sync** ([arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [rocket-vault.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/rocket-vault.html)):
-    - Added monotonic revision + dirty tracking (`_syncMeta` inside `dataJson`, `localDirty`, `syncedCloudRev`, `syncedBaseCoins`) so clean devices always adopt Cloud coins regardless of device clock skew, and concurrent edits delta-merge (`cloudCoins + (localCoins - syncedBaseCoins)`).
-    - Enforced boot-sync safety: an existing cloud account never writes to Firestore until it reconciles with Cloud at least once since page boot.
-    - Made heartbeat (`10s`), `window.focus`, `online`, Coin Wallet, Upgrade Shop, and Account Modal pull live Cloud coins and refresh HUD displays without interrupting gameplay.
-    - Cut cloud push debounce from `1400ms` to `400ms` (with immediate flush on shop spends & Vault bounties), switched progress writes to lightweight ~2.6 KB `updateMask` `PATCH`es (omitting large `avatarPhoto` payloads), added a `fetchLater()` unload backup (with `AbortController` cleanup and polyfill), removed `beforeunload` for bfcache safety, and eliminated fake boot-time coin/XP writes in `games.html` via `renderArcadeCoinDisplays()`.
-  - Bumped cache version to `arcade-accounts.js?v=sync4` and `sw.js` `cube4fun-app-v23` ([sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)).
+  - **60 New Distinct Games + Smash Fest Cannon (`61 -> 121` Games)** ([arcade-extra-games-e.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-e.js), [arcade-extra-games-f.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-f.js), [arcade-extra-games-g.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-g.js), [arcade-extra-games-h.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-h.js), [arcade-extra-games-i.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-i.js), [arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Added 5 standalone game packs (12 games each = 60 new games) led by **Smash Fest Cannon** (`smashfest`, featured right after Cube Hopper with a `HOT!` badge: carnival physics cannon with dotted trajectory guide, Glass Jars, Wood Crates, Stone Blocks, Hanging Piñatas, TNT Barrels, and Iron / Split-3 / Bomb cannonballs).
+    - Wired all 60 games into `games.html` (`122` tabs, `122` Switch panels, `COIN_LEDGER_GAMES`, `#games-picker-search` live search box, and 5 new picker categories), added `ExtraArcadeGames.start(id)`, synced all 60 `cube_<id>_best` keys in [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), cached Packs E–I in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v24`), and updated `61 -> 121` in [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest) and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js).
+  - **Cube Runner 4 Difficulty Modes & 5-Level Rocket Multi-Jump** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Added `RUNNER_DIFFICULTIES` and the `.runner-mode-bar` selector: **Easy** (`0.14–0.62`, slow), **Medium** (`0.24–1.05`, normal), **Hard** (`0.44–1.55`, fast, `2X` coins), and **Extreme** (`0.78–2.35`, super fast, `3X` coins).
+    - Expanded `doubleJump` to `5` levels: Lv 1 = Double Jump (`2x`), Lv 2 = Triple Jump (`3x`), Lv 3 = Quad Jump (`4x`), Lv 4 = Penta Jump (`5x`), Lv 5 = Hexa Jump (`6x`).
+  - **Power-Up ON/OFF Toggle & Expanded Upgrade Shop** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js)):
+    - Added Master Power-Ups ON/OFF switch in the Upgrade Shop, a quick `⚡ Power-Ups: ON/OFF` toggle on Cube Runner, and per-upgrade ON/OFF switches on every owned card using `<input type="checkbox" switch role="switch">` with `'switch' in HTMLInputElement.prototype` fallback styling. Purchased levels stay saved when turned OFF.
+    - Raised existing upgrade caps to Lv 10 (`dash`, `magnet`, `blaster`, `shield`, `multiplier`), added 6 new gameplay-wired upgrades (`slowmo` Lv 10, `lucky` Lv 10, `revive` Lv 5, `drone` Lv 10, `fever` Lv 10, `stomp` Lv 10 -> `12` total), plus 5 new Cube Skins (`10` total) and 4 new Switch Themes (`9` total), all cloud-synced via `mergeArcadeUpgrades()`.
 - Verified (and how):
-  - Passed JS syntax checks on `games.html` (`1,158,931` bytes), `rocket-vault.html` (`96,760` bytes), `arcade-accounts.js` (`133,938` bytes), and `sw.js` (`5,107` bytes).
-  - Passed `6/6` automated multi-device virtual Firestore tests (`verify_sync_and_syntax.mjs`): fresh sign-in with `+10h` clock skew, live heartbeat `+250` earn & `-500` spend pulls, stale-device boot-race delta merge (`+5h` skew), concurrent `+200` / `-100` delta merge, lightweight `2,627`-byte `PATCH` omitting `50 KB` `avatarPhoto`, and `fetchLater()` arm + abort verification.
-  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8095/games.html` & `rocket-vault.html`, `0` console errors/warnings): `23/23` PvZ 2 sun assertions passed, `5/5` autonomous bot wins (`lv1_day`, `night_stage` with `0` sky suns, `water_stage`, `lv10_zomboss`, `plant_zombie_1`, `1–4` max suns on screen), and live read-only Firestore directory fetch (`cloudOk: true`, `6` accounts).
+  - Passed static audit (`audit_121_games.mjs`, `0` failures): JS syntax across all 12 JS files + inline `<script>`s in `games.html` & `rocket-vault.html`, CSS brace balance (`913`), `122` unique tabs/picker/panels, `540/540` DOM IDs, `60/60` account best keys, and valid `manifest.webmanifest`.
+  - Passed `6/6` cross-device money sync tests (`verify_sync_and_syntax.mjs`) after account/upgrade schema updates.
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8096/games.html`, `0` console errors): `60/60` new games mounted, started with non-blank canvases, accepted Space + Pointer input, paused/resumed, and stopped cleanly; verified Rocket Multi-Jump counts (`1..6` for Lv `0..5`), all 4 Runner speeds, Master & per-card ON/OFF switches, picker search, and visual screenshots of Smash Fest Cannon (target hit `+150`) and the Upgrade Shop.
   - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Signing into a live production account on two physical devices simultaneously (simulated with isolated virtual devices + mock Firestore, plus read-only check against live Firestore).
+  - Playing all 60 new games all the way to full multi-level win/loss states by hand (all 60 passed live mount/start/input/pause checks; Smash Fest Cannon was played and visually inspected).
+  - Native Safari 17.4+ `<input type="checkbox" switch>` rendering on physical iOS/macOS (Chrome used the verified `html.no-native-switch` CSS pill fallback).
+  - Live production GitHub Pages Service Worker update from `v23` to `v24`.
+- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1538_60games-smashfest-shop-runner.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Match Plants vs. Cubes sun production exactly to Plants vs. Zombies 2 so suns never flood the lawn.
-2. Guarantee signing into or opening an account on a different device shows the exact same amount of money, verify live, and push to `origin/main`.
+1. Add 60 more fun, distinct games (`61 -> 121` total) including a Smash Fest-style game.
+2. Add Easy, Medium, Hard, and Extreme speed modes to Cube Runner, plus 5-level Rocket Multi-Jump (Lv 1 Double through Lv 5 Hexa Jump).
+3. Add Power-Up Upgrades ON/OFF switches (Master + per-upgrade), more upgrades, and higher max levels in the Upgrade Shop; verify with 0 errors and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Implement exact PvZ 2 sun economy in `games.html` (`50` start, `+50` orb, `6s -> 12s` sky, `5.5s` then `24s` Sunflower / `125`-cost Twin Sun, `0` sky sun on Night, `8s` life, `0` wave dump)
-- [x] Upgrade cross-device account money sync in `arcade-accounts.js`, `games.html`, and `rocket-vault.html` (revision/dirty reconciliation, delta merge, live heartbeat/focus/wallet/shop pulls, lightweight `updateMask` `PATCH`, `fetchLater()` backup, zero boot-time fake saves)
-- [x] Bump `arcade-accounts.js?v=sync4` and `sw.js` `cube4fun-app-v23`
-- [x] Verify syntax, `6/6` multi-device sync tests, and live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` console errors)
-- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Build 5 standalone game packs (`arcade-extra-games-e..i.js`) totaling 60 distinct fun games including Smash Fest Cannon (`smashfest`)
+- [x] Wire all 60 games into `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v24`)
+- [x] Add Cube Runner 4 difficulty modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`)
+- [x] Expand Upgrade Shop to 12 gameplay-wired upgrades (up to Lv 10), 10 Cube Skins, 9 Switch Themes, and Master + per-upgrade ON/OFF switches
+- [x] Verify static audit (`0` failures), `6/6` cross-device sync tests, and live Chrome `60/60` games + features (`0` console errors)
+- [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Kept Level 10 Zomboss starting sun at `150` (with `50` on all standard/Night/Water/Fog/Roof/Plant-Zombie levels) so the final boss stays beatable with zero artificial sun rain.
-- Stored `_syncMeta` inside the existing `dataJson` string field rather than adding new top-level Firestore fields so existing Firestore Security Rules stay 100% compatible.
+- Used `html.no-native-switch` feature-detected CSS pill styling when `'switch' in HTMLInputElement.prototype` is `false` so the offline-ready static GitHub Pages app needs zero external CDN polyfill while Safari 17.4+ keeps native `<input type="checkbox" switch>`.
+- Kept `bc-rankings.html` untouched because live Cole Hua BC rankings showed `0` changes earlier today.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-05: BC rankings checked: no changes; added 60 distinct fun games (`61 -> 121` total across `arcade-extra-games-e..i.js` including Smash Fest Cannon `smashfest`, wired in `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v24`), added Cube Runner 4 speed modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`), and expanded Upgrade Shop to 12 upgrades (Lv 5–10), 10 Cube Skins, 9 Switch Themes, and Master + per-card ON/OFF switches (`<input switch>` + CSS fallback); verified static audit (`0` failures), `6/6` sync tests, and live Chrome `60/60` games + features (`0` console errors), built review HTML report, and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; matched Plants vs. Cubes sun economy exactly to PvZ 2 (`games.html`: `50` start sun, `+50` per sun, `6s -> 12s` sky sun, `0` sky sun on Night, `5.5s` initial then `24s` Sunflower & `125`-cost Twin Sun, `8s` sun life with blink, `0` wave sun dump) and fixed cross-device account money sync (`arcade-accounts.js?v=sync4`, `games.html`, `rocket-vault.html`, `sw.js` `cube4fun-app-v23`: revision+dirty reconciliation immune to clock skew, boot-sync guard, delta-safe concurrent merge, live 10s heartbeat/focus/online/wallet/shop cloud pulls, `400ms` lightweight ~2.6KB `updateMask` PATCH + `fetchLater()` unload backup, pure `renderArcadeCoinDisplays()` on boot); verified `6/6` multi-device sync tests + live Chrome `23/23` PvZ 2 checks + `5/5` bot wins (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added Wall-Nut & Tall-Nut First Aid healing in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v22`): placing a Wall-Nut (or Tall-Nut) on a damaged one heals it to 100% HP (`580/580` or `1250/1250`) with green/gold sparkles, `💚 HEALED!` popup, hover `💚 HEAL` indicator, and full-HP protection so Sun is never wasted; verified live in Chrome (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; enforced strict Plant/Zombie head guard in Plants vs. Cubes (`games.html`, `sw.js` `cube4fun-app-v21`): renamed mode button & picker chips to `🫛 Plant/Zombie` (`Plant/Zombie 1` / `Plant/Zombie 2`), prevented auto-booting into Plant/Zombie mode from `localStorage`, guarded both `spawnPvzZombie()` and `drawPvzZombieSprite()` with `isPvzPlantZombieMode()` so zombie heads are ONLY plants when Plant/Zombie mode is pressed (100% plant heads inside Plant/Zombie 1 & 2, 0% outside), verified live in Chrome (`0` errors), and pushed to `origin/main`.

@@ -74,6 +74,14 @@
         shield: 0,
         multiplier: 0,
         doubleJump: 0,
+        slowmo: 0,
+        lucky: 0,
+        revive: 0,
+        drone: 0,
+        fever: 0,
+        stomp: 0,
+        powerupsEnabled: true,
+        disabledUpgrades: [],
         cubeSkin: 'default',
         switchSkin: 'neon',
         unlockedCubeSkins: ['default'],
@@ -153,6 +161,66 @@
         cube_jetski_best: '0',
         cube_colorsort_best: '0',
         cube_dragon_best: '0',
+        cube_smashfest_best: '0',
+        cube_brawl_best: '0',
+        cube_vampire_best: '0',
+        cube_angry_best: '0',
+        cube_jetpack_best: '0',
+        cube_fruit_best: '0',
+        cube_billiards_best: '0',
+        cube_sub_best: '0',
+        cube_climb_best: '0',
+        cube_laser_best: '0',
+        cube_sumo_best: '0',
+        cube_whip_best: '0',
+        cube_baseball_best: '0',
+        cube_boxing_best: '0',
+        cube_skate_best: '0',
+        cube_ski_best: '0',
+        cube_surf_best: '0',
+        cube_tennis_best: '0',
+        cube_bmx_best: '0',
+        cube_f1_best: '0',
+        cube_darts_best: '0',
+        cube_karate_best: '0',
+        cube_curling_best: '0',
+        cube_dodgeball_best: '0',
+        cube_mech_best: '0',
+        cube_sniper_best: '0',
+        cube_zombie_best: '0',
+        cube_heli_best: '0',
+        cube_wizard_best: '0',
+        cube_pirate_best: '0',
+        cube_ninja_best: '0',
+        cube_bomber_best: '0',
+        cube_turret_best: '0',
+        cube_brawler_best: '0',
+        cube_gladiator_best: '0',
+        cube_alien_best: '0',
+        cube_mine_best: '0',
+        cube_connect4_best: '0',
+        cube_battleship_best: '0',
+        cube_checkers_best: '0',
+        cube_memory_best: '0',
+        cube_pipes_best: '0',
+        cube_blocks_best: '0',
+        cube_wordle_best: '0',
+        cube_mahjong_best: '0',
+        cube_sudoku_best: '0',
+        cube_nonogram_best: '0',
+        cube_tower_best: '0',
+        cube_burger_best: '0',
+        cube_sushi_best: '0',
+        cube_lemonade_best: '0',
+        cube_farm_best: '0',
+        cube_claw_best: '0',
+        cube_gravity_best: '0',
+        cube_snakeio_best: '0',
+        cube_piano_best: '0',
+        cube_rope_best: '0',
+        cube_stackjump_best: '0',
+        cube_draw_best: '0',
+        cube_bossrush_best: '0',
         cube_rocket_vault_best: '0',
         cube_vault_finder_claimed: null,
         cube_vault_daily_date: null,
@@ -1769,12 +1837,16 @@
         let a = {}, b = {};
         try { const p = JSON.parse(localRaw || DEFAULT_UPGRADES_JSON); if (p && typeof p === 'object') a = p; } catch (e) {}
         try { const p = JSON.parse(cloudRaw || DEFAULT_UPGRADES_JSON); if (p && typeof p === 'object') b = p; } catch (e) {}
-        const numKeys = ['dash', 'magnet', 'blaster', 'shield', 'multiplier', 'doubleJump'];
+        const numKeys = ['dash', 'magnet', 'blaster', 'shield', 'multiplier', 'doubleJump', 'slowmo', 'lucky', 'revive', 'drone', 'fever', 'stomp'];
         const merged = Object.assign({}, b, a);
         for (let i = 0; i < numKeys.length; i++) {
             const nk = numKeys[i];
             merged[nk] = Math.max(Number(a[nk]) || 0, Number(b[nk]) || 0);
         }
+        if (typeof a.powerupsEnabled === 'boolean') merged.powerupsEnabled = a.powerupsEnabled;
+        else if (typeof b.powerupsEnabled === 'boolean') merged.powerupsEnabled = b.powerupsEnabled;
+        else merged.powerupsEnabled = true;
+        merged.disabledUpgrades = Array.isArray(a.disabledUpgrades) ? a.disabledUpgrades.slice() : (Array.isArray(b.disabledUpgrades) ? b.disabledUpgrades.slice() : []);
         const uniq = function (l1, l2, fallback) {
             const seen = Object.create(null);
             const res = [];

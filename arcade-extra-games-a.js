@@ -175,6 +175,10 @@
                 if (g && g.stop) g.stop();
             }
         },
+        start(id) {
+            const g = registry[id];
+            if (g && g.start) g.start();
+        },
         togglePause(id) {
             const g = registry[id];
             if (g && g.togglePause) g.togglePause();
