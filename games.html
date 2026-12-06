@@ -3456,6 +3456,30 @@
         }
         .cc-overlay-jump:active { transform: scale(0.95); }
         .cc-overlay-jump:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-overlay-mine {
+            position: absolute;
+            right: 122px;
+            bottom: 14px;
+            z-index: 4;
+            min-inline-size: 98px;
+            min-block-size: 46px;
+            padding: 8px 16px;
+            border-radius: 14px;
+            border: 2px solid rgba(253, 186, 116, 0.92);
+            background: linear-gradient(135deg, rgba(234, 88, 12, 0.88), rgba(217, 119, 6, 0.88));
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 900;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.55);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
+        }
+        .cc-overlay-mine:active { transform: scale(0.95); }
+        .cc-overlay-mine:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
         .cc-touch-actions {
             display: flex;
             flex-wrap: wrap;
@@ -10704,6 +10728,7 @@
                             <div class="cc-stage-wrap">
                                 <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
                                 <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
+                                <button id="btn-cc-overlay-mine" type="button" class="cc-overlay-mine" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setMineHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="event.stopPropagation();" title="Hold or Tap to Mine (L-Click / M)">⛏️ MINE</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space)">⬆️ JUMP</button>
                             </div>
                         </div>
@@ -36768,7 +36793,7 @@
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=2"></script>
-    <script src="arcade-extra-games-k.js?v=6"></script>
+    <script src="arcade-extra-games-k.js?v=7"></script>
     <script src="arcade-mega-200-catalog.js?v=1"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=2"></script>

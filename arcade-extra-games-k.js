@@ -28,16 +28,17 @@
     const SAVE_KEY = 'cube_cubecraft_inf_v3';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_TILES = 24; // 0..23 procedural 16x16 pixel-art tiles (includes distinct Bedrock, TNT & Spiky Cactus!)
+    const ATLAS_TILES = 27; // 0..26 unique handcrafted 16x16 pixel-art tiles — EVERY block looks distinct!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
     // -------------------------------------------------------------------------
+    // Gentle Minecraft-authentic half-heart damage (0.5 ❤️ on Easy/Normal, 1.0 ❤️ on Hard)!
     const DIFFICULTIES = {
-        peaceful: { id: 'peaceful', label: 'Peaceful', icon: '🕊️', maxZombies: 0, speed: 0,    dmg: 0, cd: 2.0,  hp: 0, regenSec: 3.5 },
-        easy:     { id: 'easy',     label: 'Easy',     icon: '🙂', maxZombies: 2, speed: 1.55, dmg: 1, cd: 1.6,  hp: 4, regenSec: 0   },
-        normal:   { id: 'normal',   label: 'Normal',   icon: '⚔️', maxZombies: 4, speed: 2.15, dmg: 1, cd: 1.15, hp: 6, regenSec: 0   },
-        hard:     { id: 'hard',     label: 'Hard',     icon: '💀', maxZombies: 7, speed: 2.75, dmg: 2, cd: 0.95, hp: 9, regenSec: 0   }
+        peaceful: { id: 'peaceful', label: 'Peaceful', icon: '🕊️', maxZombies: 0, speed: 0,    dmg: 0,   cd: 2.0,  hp: 0, regenSec: 3.5 },
+        easy:     { id: 'easy',     label: 'Easy',     icon: '🙂', maxZombies: 2, speed: 1.55, dmg: 0.5, cd: 1.8,  hp: 4, regenSec: 0   },
+        normal:   { id: 'normal',   label: 'Normal',   icon: '⚔️', maxZombies: 4, speed: 2.15, dmg: 0.5, cd: 1.4,  hp: 6, regenSec: 0   },
+        hard:     { id: 'hard',     label: 'Hard',     icon: '💀', maxZombies: 7, speed: 2.75, dmg: 1.0, cd: 1.1,  hp: 9, regenSec: 0   }
     };
 
     // Harvest tiers: 0=Hand, 1=Wood Pick, 2=Stone Pick, 3=Iron Pick, 4=Diamond Pick, 99=Unbreakable
@@ -60,10 +61,10 @@
         { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 3.80, hardness: 'Hard',       color: '#64748b', tags: 'stone rock castle house build' },
         { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#fdba74', coinBonus: 2, tags: 'metal ore deep mine ingot' },
         { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#a855f7', emissive: true, coinBonus: 10, tags: 'purple portal strong deep dark' },
-        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 18, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.40, hardness: 'Medium',     color: '#c2410c', tags: 'workbench craft recipes house' },
+        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 25, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.40, hardness: 'Medium',     color: '#c2410c', tags: 'workbench craft recipes house' },
         { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
-        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 23, side: 23, bot: 23, minTier: 0,  toolType: 'none', breakTime: 0.55, hardness: 'Easy • Prickly!', color: '#16a34a', prickly: true, tags: 'desert plant spike green hurt' },
-        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 13, side: 12, bot: 17, minTier: 0,  toolType: 'pick', breakTime: 1.10, hardness: 'Medium',     color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
+        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 24, side: 23, bot: 24, minTier: 0,  toolType: 'none', breakTime: 0.55, hardness: 'Easy • Prickly!', color: '#16a34a', prickly: true, tags: 'desert plant spike green hurt' },
+        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 26, side: 26, bot: 26, minTier: 0,  toolType: 'pick', breakTime: 1.10, hardness: 'Medium',     color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
         { id: 21, item: 'b_21',    name: 'Bedrock',        icon: '⬛', top: 20, side: 20, bot: 20, minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Unbreakable', color: '#1e293b', indestructible: true, tags: 'unbreakable bottom deep dark floor' },
         { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' }
     ];
@@ -147,90 +148,206 @@
     }
 
     // -------------------------------------------------------------------------
-    // 2. PROCEDURAL 16x16 PIXEL-ART ATLAS (23 TILES: DISTINCT BEDROCK + TNT!)
+    // 2. PROCEDURAL 16x16 PIXEL-ART ATLAS (27 UNIQUE TILES — EVERY BLOCK DISTINCT!)
     // -------------------------------------------------------------------------
+    function getAtlasPixelColor(idx, x, y) {
+        const n2 = (px, py, s) => { const v = Math.sin(px * 127.1 + py * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+        const n = n2(x, y, idx + 1);
+        switch (idx) {
+            case 0: // Grass Top: lush blades + bright clover & tiny sunlit yellow buds
+                if ((x === 3 && y === 4) || (x === 11 && y === 12)) return '#fef08a';
+                if ((x + y * 2) % 6 === 0) return '#229a3b';
+                return n < 0.22 ? '#29a343' : (n < 0.68 ? '#4ad05d' : '#74e870');
+            case 1: { // Grass Side: scalloped overhanging turf over pebble soil
+                const edge = 3 + ((x * 5 + 2) % 3);
+                if (y < edge) return (y === edge - 1) ? '#228b3b' : (n < 0.45 ? '#3ec452' : '#65e066');
+                if ((x === 4 && y === 9) || (x === 12 && y === 13)) return '#a88362';
+                return n < 0.28 ? '#683f22' : (n < 0.74 ? '#845431' : '#9c683f');
+            }
+            case 2: // Dirt: warm sienna soil with distinct tan pebbles & dark root flecks
+                if ((x === 3 && y === 3) || (x === 10 && y === 6) || (x === 6 && y === 12) || (x === 13 && y === 10)) return '#c4a484';
+                if ((x === 4 && y === 4) || (x === 11 && y === 7) || (x === 7 && y === 13)) return '#4d2d16';
+                return n < 0.26 ? '#6b4123' : (n < 0.72 ? '#875633' : '#9e6b43');
+            case 3: // Stone: cool chiseled sedimentary rock layers
+                if (y % 4 === 0 && (x % 5 !== 0)) return '#647080';
+                if (y % 4 === 1 && (x % 6 === 2)) return '#b8c1cc';
+                return n < 0.28 ? '#707b8a' : (n < 0.72 ? '#8d98a7' : '#a6b0bd');
+            case 4: // Oak Log Side: deep vertical grooved walnut bark with knots
+                if ((x === 5 && y >= 6 && y <= 8) || (x === 11 && y >= 10 && y <= 12)) return '#3d220e';
+                if (x % 4 === 0) return '#4b2c13';
+                if (x % 4 === 2) return '#8f5e32';
+                return n < 0.45 ? '#6e4522' : '#7e5028';
+            case 5: { // Oak Log Top: concentric light/dark tree rings inside bark rim
+                const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+                if (d > 6.3) return '#523015';
+                return Math.floor(d) % 2 === 0 ? '#d4a76a' : '#a87a44';
+            }
+            case 6: { // Oak Leaves: clustered foliage puffs with deep dark twig gaps
+                const hole = ((x % 5 === 0) && (y % 5 === 2)) || ((x % 5 === 3) && (y % 5 === 0));
+                if (hole) return '#0b3b18';
+                if ((x + y) % 4 === 0) return '#4ade80';
+                return n < 0.28 ? '#156b2c' : (n < 0.7 ? '#22963e' : '#34bd52');
+            }
+            case 7: { // Oak Planks: bright golden honey-oak horizontal boards + nail dots
+                if (y % 4 === 0) return '#7c4d20';
+                const joint = (x + Math.floor(y / 4) * 7) % 12 === 0;
+                if (joint) return '#7c4d20';
+                if ((y % 4 === 2) && ((x + Math.floor(y / 4) * 7) % 12 === 1 || (x + Math.floor(y / 4) * 7) % 12 === 11)) return '#5c3614';
+                return (y % 4 === 1) ? '#e0ad68' : (n < 0.45 ? '#c68d49' : '#d69e58');
+            }
+            case 8: { // Sand: creamy warm gold with diagonal wind-blown dune ripples!
+                const wave = Math.sin((x * 0.65) + (y * 0.9));
+                if (wave > 0.65) return '#fef3c7';
+                if (wave < -0.55) return '#d6b669';
+                return n < 0.3 ? '#e5c97b' : '#f5de96';
+            }
+            case 9: { // Water: vivid ocean turquoise with white-cyan wave crests!
+                const crest = ((x + Math.floor(Math.sin(y * 0.8) * 2)) + y * 2) % 8 === 0;
+                if (crest) return '#bae6fd';
+                return (y % 4 === 0) ? '#0284c7' : (n < 0.5 ? '#0ea5e9' : '#38bdf8');
+            }
+            case 10: { // Bricks: staggered terracotta crimson clay with bright mortar & top sheen
+                const row = Math.floor(y / 4);
+                if (y % 4 === 0 || (x + (row % 2) * 4) % 8 === 0) return '#e2e8f0';
+                if (y % 4 === 1) return '#dc5245';
+                return n < 0.4 ? '#9e2e24' : '#be3d31';
+            }
+            case 11: // Glass: crisp pale-cyan beveled frame with sharp diagonal shine streaks
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#f0f9ff';
+                if (x === 1 || y === 1 || x === 14 || y === 14) return '#93c5fd';
+                if ((x + y === 6 || x + y === 7 || x + y === 21) && x > 2 && x < 13) return '#ffffff';
+                return '#bae6fd';
+            case 12: { // Glowstone: warm amber-bronze honeycomb crystal lantern
+                const web = ((x * 2 + y) % 6 === 0) || ((x - y * 2 + 32) % 7 === 0);
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#92400e';
+                if (web) return '#d97706';
+                return n < 0.3 ? '#facc15' : (n < 0.72 ? '#fef08a' : '#ffffff');
+            }
+            case 13: { // Diamond Ore: unique faceted diamond-shaped cyan crystal lozenges!
+                const d1 = Math.abs(x - 4) + Math.abs(y - 4) <= 2;
+                const d2 = Math.abs(x - 11) + Math.abs(y - 6) <= 2;
+                const d3 = Math.abs(x - 6) + Math.abs(y - 12) <= 2;
+                const d4 = Math.abs(x - 12) + Math.abs(y - 12) <= 1;
+                if (d1 || d2 || d3 || d4) {
+                    if ((x === 4 && y === 3) || (x === 11 && y === 5) || (x === 6 && y === 11)) return '#ffffff';
+                    return (x + y) % 2 === 0 ? '#06b6d4' : '#67e8f9';
+                }
+                return n < 0.35 ? '#5b6778' : '#7c899c';
+            }
+            case 14: { // Coal Ore: unique diagonal chunky jet-black anthracite seams!
+                const seam1 = Math.abs((x - 2) - (y - 3)) <= 1 && x >= 2 && x <= 7 && y >= 2 && y <= 8;
+                const seam2 = Math.abs((x - 9) - (y - 9)) <= 1 && x >= 8 && x <= 14 && y >= 8 && y <= 14;
+                const lump3 = x >= 10 && x <= 13 && y >= 2 && y <= 4;
+                if (seam1 || seam2 || lump3) return (x + y) % 3 === 0 ? '#334155' : '#090d16';
+                return n < 0.35 ? '#647080' : '#8591a2';
+            }
+            case 15: { // Cobblestone: bold rounded multi-tone river cobbles with dark crevices
+                const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6;
+                const by = y % 5;
+                if (bx === 0 || by === 0 || (bx === 1 && by === 1)) return '#334155';
+                const stoneIdx = (Math.floor((x + (Math.floor(y / 5) % 2) * 3) / 6) * 7 + Math.floor(y / 5) * 3) % 4;
+                if (by === 1) return '#cbd5e1';
+                return ['#64748b', '#94a3b8', '#788496', '#adb8c7'][stoneIdx];
+            }
+            case 16: { // Iron Ore: unique horizontal metallic rusty-champagne iron streaks!
+                const vein1 = (y === 3 || y === 4) && x >= 2 && x <= 8;
+                const vein2 = (y === 8 || y === 9) && x >= 7 && x <= 14;
+                const vein3 = (y === 12 || y === 13) && x >= 2 && x <= 7;
+                if (vein1 || vein2 || vein3) return (y % 2 === 0) ? '#fed7aa' : '#d97706';
+                return n < 0.35 ? '#666d78' : '#89909c';
+            }
+            case 17: { // Obsidian: pitch volcanic glass with glowing diagonal purple/magenta crystal streaks!
+                const streak = ((x + y) === 8 || (x + y) === 19 || (x === y + 4 && x > 6)) && (x % 2 === 0 || y % 2 === 0);
+                if (streak) return '#c084fc';
+                if (n < 0.14) return '#6b21a8';
+                return n < 0.45 ? '#261042' : '#120821';
+            }
+            case 18: // Crafting Table Top: bold oak-framed 3x3 crafting grid with corner rivets
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#4a2810';
+                if ((x === 1 || x === 14) && (y === 1 || y === 14)) return '#cbd5e1'; // metal rivets!
+                if (x === 5 || x === 10 || y === 5 || y === 10) return '#3b1d0a';
+                return ((Math.floor(x / 5) + Math.floor(y / 5)) % 2 === 0) ? '#e5aa5e' : '#c9883c';
+            case 19: { // Snow Block: frosty white with delicate pale-blue 5-pixel snowflake stars!
+                const sf1 = (Math.abs(x - 4) + Math.abs(y - 5)) <= 1;
+                const sf2 = (Math.abs(x - 11) + Math.abs(y - 11)) <= 1;
+                if (sf1 || sf2) return '#93c5fd';
+                return n < 0.22 ? '#e0f2fe' : '#ffffff';
+            }
+            case 20: { // Bedrock: ultra-distinct chaotic pitch-black & stark pale-silver fractures
+                const bx = Math.floor(x / 2), by = Math.floor(y / 2);
+                const cell = n2(bx, by, 91);
+                const crack = ((x * 3 + y * 5) % 7 === 0) || ((x + by * 3) % 9 === 0);
+                if (crack || cell < 0.32) return '#090b10';
+                if (cell < 0.56) return '#1f2430';
+                if (cell < 0.80) return '#424a59';
+                return '#a6b0bf';
+            }
+            case 21: { // TNT Side: Crimson dynamite sticks + crisp white band spelling "TNT"!
+                const tntMask = ['111010010111', '010011010010', '010010110010', '010010010010'];
+                if (y >= 5 && y <= 10) {
+                    if (y === 5 || y === 10) return '#e2e8f0';
+                    const lx = x - 2, ly = y - 6;
+                    if (lx >= 0 && lx < 12 && ly >= 0 && ly < 4 && tntMask[ly][lx] === '1') return '#0f172a';
+                    return '#ffffff';
+                }
+                if (x % 4 === 0) return '#7f1d1d';
+                return n < 0.35 ? '#b91c1c' : (n < 0.75 ? '#dc2626' : '#ef4444');
+            }
+            case 22: // TNT Top: bundled red dynamite ends with burning central wick!
+                if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#fef08a' : '#111827';
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#7f1d1d';
+                return ((x % 4 === 0) || (y % 4 === 0)) ? '#991b1b' : '#dc2626';
+            case 23: // Cactus Side: ribbed emerald cactus with bright yellow thorn spikes!
+                if ((x % 4 === 2) && (y % 4 === 1)) return '#fef08a';
+                if (x % 4 === 0) return '#0f5132';
+                return n < 0.4 ? '#15803d' : '#22c55e';
+            case 24: { // Cactus Top: concentric radial green cactus rosette crown!
+                const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+                if (d < 1.8) return '#bef264';
+                if (x === 7 || x === 8 || y === 7 || y === 8) return '#0f5132';
+                if (d > 6.2) return '#14532d';
+                return Math.floor(d) % 2 === 0 ? '#22c55e' : '#16a34a';
+            }
+            case 25: { // Crafting Table Side: oak apron with hanging pixel-art iron saw & hammer!
+                if (y < 3) return '#6b3a17';
+                if (x === 0 || x === 15 || y === 15) return '#4a2810';
+                // Iron saw on left (x=3..6, y=5..12)
+                if (x >= 3 && x <= 6 && y >= 5 && y <= 6) return '#7c2d12'; // handle
+                if (x >= 4 && x <= 5 && y >= 7 && y <= 12) return (y % 2 === 0) ? '#e2e8f0' : '#94a3b8';
+                // Hammer on right (x=9..13, y=5..12)
+                if (x >= 9 && x <= 13 && y >= 5 && y <= 7) return '#cbd5e1'; // hammer head
+                if (x === 11 && y >= 8 && y <= 13) return '#78350f'; // hammer handle
+                return y % 4 === 0 ? '#7c4d20' : '#c68d49';
+            }
+            case 26: { // Cube Trophy: gleaming iconic 3x3 Rubik's Cube mosaic in gold/black frame!
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#facc15'; // golden trophy border!
+                if (x === 1 || y === 1 || x === 14 || y === 14 || x === 5 || x === 6 || x === 10 || x === 11 || y === 5 || y === 6 || y === 10 || y === 11) return '#0f172a';
+                const gx = x < 5 ? 0 : (x < 10 ? 1 : 2);
+                const gy = y < 5 ? 0 : (y < 10 ? 1 : 2);
+                const palette = [
+                    ['#ef4444', '#facc15', '#3b82f6'],
+                    ['#22c55e', '#ffffff', '#f97316'],
+                    ['#3b82f6', '#ef4444', '#22c55e']
+                ];
+                return palette[gy][gx];
+            }
+            default:
+                return '#ff00ff';
+        }
+    }
+
     function buildTextureAtlasCanvas() {
         const c = document.createElement('canvas');
         c.width = ATLAS_TILES * 16;
         c.height = 16;
         const g = c.getContext('2d');
-        const n2 = (x, y, s) => { const v = Math.sin(x * 127.1 + y * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
-        const fill = (idx, fn) => {
+        for (let idx = 0; idx < ATLAS_TILES; idx++) {
             const ox = idx * 16;
             for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
-                g.fillStyle = fn(x, y, n2(x, y, idx + 1));
+                g.fillStyle = getAtlasPixelColor(idx, x, y);
                 g.fillRect(ox + x, y, 1, 1);
             }
-        };
-        // 0 Grass top, 1 Grass side, 2 Dirt, 3 Stone
-        fill(0, (x, y, n) => n < 0.25 ? '#2ea843' : (n < 0.65 ? '#48c759' : '#6be068'));
-        fill(1, (x, y, n) => y < 3 + ((x * 5 + 3) % 3) ? (n < 0.4 ? '#35b44b' : '#58d663') : (n < 0.28 ? '#6d4426' : (n < 0.72 ? '#875734' : '#9c6740')));
-        fill(2, (x, y, n) => n < 0.25 ? '#664023' : (n < 0.72 ? '#855634' : '#9e6b43'));
-        fill(3, (x, y, n) => n < 0.28 ? '#6b7280' : (n < 0.74 ? '#86909e' : '#9ca3af'));
-        // 4 Wood side, 5 Wood top, 6 Leaves, 7 Planks
-        fill(4, (x, y, n) => x % 4 === 0 ? '#543318' : (n < 0.45 ? '#714724' : '#85562e'));
-        fill(5, (x, y) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); return d > 6.4 ? '#59371b' : (Math.floor(d) % 2 === 0 ? '#c79a61' : '#a87c47'); });
-        fill(6, (x, y, n) => n < 0.24 ? '#156129' : (n < 0.62 ? '#228b3b' : '#3ec458'));
-        fill(7, (x, y, n) => (y % 4 === 0 || (x + Math.floor(y / 4) * 7) % 12 === 0) ? '#7d5227' : (n < 0.4 ? '#be894b' : '#d29c5c'));
-        // 8 Sand, 9 Water, 10 Brick, 11 Glass, 12 Glowstone
-        fill(8, (x, y, n) => n < 0.25 ? '#d9bf77' : (n < 0.75 ? '#eed68d' : '#faeaab'));
-        fill(9, (x, y, n) => (x + y * 2) % 7 === 0 ? '#7dd3fc' : (n < 0.5 ? '#0284c7' : '#0ea5e9'));
-        fill(10, (x, y, n) => (y % 4 === 0 || (x + (Math.floor(y / 4) % 2) * 4) % 8 === 0) ? '#cbd5e1' : (n < 0.4 ? '#9f3329' : '#c04438'));
-        fill(11, (x, y) => (x === 0 || y === 0 || x === 15 || y === 15) ? '#e0f2fe' : ((x + y === 7 || x + y === 8 || x + y === 22) && x > 2 && x < 13 ? '#ffffff' : '#7dd3fc'));
-        fill(12, (x, y, n) => (x === 0 || y === 0 || x === 15 || y === 15) ? '#b45309' : (n < 0.28 ? '#f59e0b' : (n < 0.68 ? '#fde047' : '#fef9c3')));
-        // 13 Diamond Ore, 14 Coal Ore, 15 Cobble, 16 Iron Ore
-        const oreSpot = (x, y) => (x >= 3 && x <= 5 && y >= 3 && y <= 5) || (x >= 10 && x <= 12 && y >= 4 && y <= 6) || (x >= 5 && x <= 8 && y >= 9 && y <= 12) || (x >= 11 && x <= 13 && y >= 11 && y <= 13);
-        fill(13, (x, y, n) => oreSpot(x, y) ? ((x + y) % 2 === 0 ? '#22d3ee' : '#a5f3fc') : (n < 0.35 ? '#64748b' : '#8593a6'));
-        fill(14, (x, y, n) => oreSpot(x, y) ? ((x + y) % 2 === 0 ? '#0f172a' : '#1e293b') : (n < 0.35 ? '#64748b' : '#8593a6'));
-        fill(15, (x, y, n) => (y % 5 === 0 || (x + Math.floor(y / 5) * 4) % 7 === 0) ? '#475569' : (n < 0.3 ? '#6b7280' : (n < 0.72 ? '#848e9c' : '#a3acb8')));
-        fill(16, (x, y, n) => oreSpot(x, y) ? ((x + y) % 2 === 0 ? '#ea580c' : '#fed7aa') : (n < 0.35 ? '#64748b' : '#8593a6'));
-        // 17 Obsidian, 18 Crafting Table, 19 Snow
-        fill(17, (x, y, n) => n < 0.16 ? '#7e22ce' : (n < 0.42 ? '#3b0764' : '#1e1033'));
-        fill(18, (x, y) => {
-            if (x === 0 || y === 0 || x === 15 || y === 15) return '#5c3416';
-            if (x === 5 || x === 10 || y === 5 || y === 10) return '#3b1f0c';
-            return ((x + y) % 2 === 0) ? '#d99b52' : '#c4863d';
-        });
-        fill(19, (x, y, n) => n < 0.2 ? '#dbeafe' : (n < 0.65 ? '#f1f5f9' : '#ffffff'));
-        // 20 BEDROCK: Ultra-distinct high-contrast jagged obsidian-black & pale-slate mosaic!
-        fill(20, (x, y) => {
-            const bx = Math.floor(x / 2), by = Math.floor(y / 2);
-            const cell = n2(bx, by, 91);
-            const crack = ((x * 3 + y * 5) % 7 === 0) || ((x + by * 3) % 9 === 0);
-            if (crack || cell < 0.32) return '#090b10';      // Pitch black fractures
-            if (cell < 0.56) return '#1f2430';                // Deep charcoal chunks
-            if (cell < 0.80) return '#424a59';                // Dark slate
-            return '#9aa3b2';                                  // Stark light gray bedrock flecks
-        });
-        // 21 TNT SIDE: Iconic Red dynamite sticks + Crisp White middle band with black "TNT" letters!
-        const tntMask = [
-            '111010010111',
-            '010011010010',
-            '010010110010',
-            '010010010010'
-        ];
-        fill(21, (x, y, n) => {
-            if (y >= 5 && y <= 10) {
-                if (y === 5 || y === 10) return '#e2e8f0';
-                const lx = x - 2, ly = y - 6;
-                if (lx >= 0 && lx < 12 && ly >= 0 && ly < 4 && tntMask[ly][lx] === '1') return '#0f172a';
-                return '#ffffff';
-            }
-            if (x % 4 === 0) return '#7f1d1d'; // stick dividers
-            return n < 0.35 ? '#b91c1c' : (n < 0.75 ? '#dc2626' : '#ef4444');
-        });
-        // 22 TNT TOP/BOTTOM: Red dynamite bundle with black fuse center
-        fill(22, (x, y) => {
-            if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#f8fafc' : '#111827';
-            if (x === 0 || y === 0 || x === 15 || y === 15) return '#7f1d1d';
-            return ((x % 4 === 0) || (y % 4 === 0)) ? '#991b1b' : '#dc2626';
-        });
-        // 23 CACTUS: Ribbed deep emerald cactus with sharp pale-yellow needles!
-        fill(23, (x, y, n) => {
-            if ((x % 4 === 2) && (y % 4 === 1)) return '#fef08a'; // sharp prickly spines!
-            if (x % 4 === 0) return '#0f5132';                     // dark vertical cactus rib groove
-            return n < 0.4 ? '#15803d' : '#22c55e';
-        });
+        }
         return c;
     }
 
@@ -716,8 +833,8 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, MAX_HEARTS, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
-        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState
+        CS, CH, WATER_Y, MAX_HEARTS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor
     };
 
     // -------------------------------------------------------------------------
@@ -810,7 +927,7 @@
         // Rock-solid Jump, Direct-Pointer Mining & Animal Hit state
         let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, mineBtnHeld = false;
         let mineAimPt = null, hoveredMob = null;
-        let miningTargetKey = '', miningProgress = 0;
+        let miningTargetKey = '', miningTargetBlock = null, miningProgress = 0, miningDecayGrace = 0;
 
         // Survival & Creative Inventories (Survival starts 100% EMPTY!)
         let inv = Object.create(null);
@@ -1567,27 +1684,32 @@
             }
             miningProgress = 0;
             miningTargetKey = '';
+            miningTargetBlock = null;
+            miningDecayGrace = 0;
             syncHUD();
         }
 
-        // Progressive timed mining — NEVER instant in Survival OR Creative!
+        // Progressive timed mining — NEVER instant in Survival OR Creative, works via Hold OR Rapid Tap!
         function stepProgressiveMining(dt) {
-            if (!targetHit) { miningProgress = 0; miningTargetKey = ''; return; }
+            if (!targetHit) return;
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
             if (!def) return;
             if (hit.y === 0 || (def.indestructible && mode !== 'creative')) {
                 miningProgress = 0;
+                miningTargetBlock = null;
                 if (Math.random() < dt * 2.5) addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
                 return;
             }
             const key = `${hit.x},${hit.y},${hit.z}`;
             if (key !== miningTargetKey) { miningTargetKey = key; miningProgress = 0; }
+            miningTargetBlock = { x: hit.x, y: hit.y, z: hit.z, id: hit.id };
+            miningDecayGrace = 1.8; // Keep cracks intact for 1.8s between taps/slips!
 
             const tool = getHeldToolInfo();
             let dur;
             if (mode === 'creative') {
-                // Creative still respects easy vs hard block feel (0.32s..0.75s), NEVER instant!
+                // Creative still respects easy vs hard block feel (0.30s..0.75s), NEVER instant!
                 dur = Math.max(0.30, Math.min(0.75, def.breakTime * 0.14 + 0.26));
             } else {
                 let mult = 1.0;
@@ -1609,9 +1731,13 @@
         function singleTapMine() {
             if (!active || paused) return;
             if (attackMobIfTargeted()) return;
-            if (!targetHit) return;
+            if (!targetHit) {
+                addPopup('⛏️ Look at a nearby block to mine!', '#94a3b8');
+                return;
+            }
             handSwing = 1.0;
-            // Chip progress — NEVER instant-breaks on a single tap!
+            playCraftSfx('hit');
+            // Snappy chip progress — NEVER instant-breaks on 1 tap, always shows growing cracks!
             stepProgressiveMining(0.24);
         }
 
@@ -1748,10 +1874,11 @@
                     }
                     if (d < 1.08 && Math.abs(player.y - m.y) < 1.6 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
                         hurtCd = diff.cd;
-                        hurtFlash = 0.45;
-                        hearts = Math.max(0, hearts - diff.dmg);
+                        hurtFlash = 0.42;
+                        hearts = Math.max(0, Math.round((hearts - diff.dmg) * 2) / 2);
                         playCraftSfx('hurt');
-                        addPopup(`💔 NIGHT ZOMBIE HIT! -${diff.dmg} ❤️`, '#fb7185');
+                        const dmgStr = diff.dmg === 0.5 ? '½' : String(diff.dmg);
+                        addPopup(`💔 NIGHT ZOMBIE HIT! -${dmgStr} ❤️`, '#fb7185');
                         if (hearts <= 0) {
                             hearts = MAX_HEARTS;
                             player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
@@ -1775,9 +1902,9 @@
             for (const [px, py, pz] of pts) {
                 const bx = Math.floor(px), by = Math.floor(py), bz = Math.floor(pz);
                 if (world.get(bx, by, bz) === 19) {
-                    hurtCd = 0.85;
-                    hurtFlash = 0.48;
-                    hearts = Math.max(0, hearts - 1);
+                    hurtCd = 1.35;
+                    hurtFlash = 0.42;
+                    hearts = Math.max(0, Math.round((hearts - 0.5) * 2) / 2);
                     playCraftSfx('hurt');
                     if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
                     // Gentle prickly knockback away from the cactus!
@@ -1787,8 +1914,8 @@
                     if (!playerCollides(pushX, player.y, player.z)) player.x = pushX;
                     if (!playerCollides(player.x, player.y, pushZ)) player.z = pushZ;
                     player.vy = Math.max(player.vy, 3.6);
-                    addPopup('🌵 OUCH! CACTUS PRICK! -1 ❤️', '#fb7185');
-                    announceStatus(`🌵 Ouch! You touched a prickly Cactus! Hearts: ${hearts}/${MAX_HEARTS}`);
+                    addPopup('🌵 OUCH! CACTUS PRICK! -½ ❤️', '#fb7185');
+                    announceStatus(`🌵 Ouch! You touched a prickly Cactus (-½ ❤️)! Hearts: ${hearts}/${MAX_HEARTS}`);
                     if (hearts <= 0) {
                         hearts = MAX_HEARTS;
                         player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
@@ -1946,17 +2073,21 @@
             const activeRay = (mineBtnHeld && mineAimPt && document.pointerLockElement !== glCanvas)
                 ? screenRayDir(mineAimPt.x, mineAimPt.y)
                 : lookDir();
-            targetHit = raycastVoxel(world, player.x, eyeY, player.z, activeRay.x, activeRay.y, activeRay.z, 6.8);
+            targetHit = raycastVoxel(world, player.x, eyeY, player.z, activeRay.x, activeRay.y, activeRay.z, 7.5);
             if (!targetHit && mineBtnHeld && mineAimPt) {
                 const centerRay = lookDir();
-                targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 6.8);
+                targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
             }
             hoveredMob = findMobOnRay(lookDir(), 5.5);
-            if (mineBtnHeld) {
+            const holdingMineNow = Boolean(mineBtnHeld || keys.KeyM || keys.KeyQ);
+            if (holdingMineNow) {
                 stepProgressiveMining(dt);
-            } else if (!mineBtnHeld && miningProgress > 0) {
-                // Cool down slowly if user stops holding (allows rapid tapping too!)
-                miningProgress = Math.max(0, miningProgress - dt * 0.45);
+            } else if (miningDecayGrace > 0) {
+                miningDecayGrace = Math.max(0, miningDecayGrace - dt);
+            } else if (miningProgress > 0) {
+                // Cool down slowly only after 1.8s grace expires (so rapid tapping ALWAYS works!)
+                miningProgress = Math.max(0, miningProgress - dt * 0.40);
+                if (miningProgress <= 0) { miningTargetBlock = null; miningTargetKey = ''; }
             }
 
             checkCactusDamage();
@@ -2290,21 +2421,28 @@
             gl.drawArrays(gl.TRIANGLES, 0, dynVerts.length / 6);
 
             // 3D Selection Wireframe + Growing 3D Block Mining Cracks (Stages 1..10!)
-            if (active && targetHit) {
-                const b = targetHit.hit, e = 0.008;
-                const x0 = b.x - e, x1 = b.x + 1 + e, y0 = b.y - e, y1 = b.y + 1 + e, z0 = b.z - e, z1 = b.z + 1 + e;
-                const edges = [
-                    [x0,y0,z0,x1,y0,z0],[x1,y0,z0,x1,y0,z1],[x1,y0,z1,x0,y0,z1],[x0,y0,z1,x0,y0,z0],
-                    [x0,y1,z0,x1,y1,z0],[x1,y1,z0,x1,y1,z1],[x1,y1,z1,x0,y1,z1],[x0,y1,z1,x0,y1,z0],
-                    [x0,y0,z0,x0,y1,z0],[x1,y0,z0,x1,y1,z0],[x1,y0,z1,x1,y1,z1],[x0,y0,z1,x0,y1,z1]
-                ];
+            if (active && (targetHit || (miningProgress > 0.03 && miningTargetBlock))) {
                 const wire = [];
-                for (const ln of edges) wire.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
-                if (miningProgress > 0.03) {
-                    pushBlockCracks(wire, b, miningProgress);
+                if (targetHit) {
+                    const b = targetHit.hit, e = 0.008;
+                    const x0 = b.x - e, x1 = b.x + 1 + e, y0 = b.y - e, y1 = b.y + 1 + e, z0 = b.z - e, z1 = b.z + 1 + e;
+                    const edges = [
+                        [x0,y0,z0,x1,y0,z0],[x1,y0,z0,x1,y0,z1],[x1,y0,z1,x0,y0,z1],[x0,y0,z1,x0,y0,z0],
+                        [x0,y1,z0,x1,y1,z0],[x1,y1,z0,x1,y1,z1],[x1,y1,z1,x0,y1,z1],[x0,y1,z1,x0,y1,z0],
+                        [x0,y0,z0,x0,y1,z0],[x1,y0,z0,x1,y1,z0],[x1,y0,z1,x1,y1,z1],[x0,y0,z1,x0,y1,z1]
+                    ];
+                    for (const ln of edges) wire.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
                 }
-                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wire), gl.DYNAMIC_DRAW);
-                gl.drawArrays(gl.LINES, 0, wire.length / 6);
+                if (miningProgress > 0.03) {
+                    const crackBlk = miningTargetBlock || (targetHit && targetHit.hit);
+                    if (crackBlk && world.get(crackBlk.x, crackBlk.y, crackBlk.z) !== 0) {
+                        pushBlockCracks(wire, crackBlk, miningProgress);
+                    }
+                }
+                if (wire.length > 0) {
+                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wire), gl.DYNAMIC_DRAW);
+                    gl.drawArrays(gl.LINES, 0, wire.length / 6);
+                }
             }
         }
 
@@ -2330,16 +2468,53 @@
             hctx.fillText(coordTxt, 20, 22);
             hctx.restore();
 
-            // 7 Hearts Bar right below coordinates in Survival Mode!
+            // 7 Minecraft Pixel-Art Hearts Bar (supports crisp Full & Half Hearts!)
             if (mode === 'survival') {
                 hctx.save();
-                const heartStr = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
-                hctx.font = '14px sans-serif';
-                const hw = Math.ceil(hctx.measureText(heartStr).width) + 18;
-                hctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+                const hw = MAX_HEARTS * 19 + 16;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.70)';
                 hctx.beginPath(); hctx.roundRect(10, 38, hw, 24, 10); hctx.fill();
-                hctx.textBaseline = 'middle';
-                hctx.fillText(heartStr, 18, 50);
+                const drawHeart = (cx, cy, fillAmt) => {
+                    const s = 6.5;
+                    const pathHeart = () => {
+                        hctx.beginPath();
+                        hctx.moveTo(cx, cy + s * 0.85);
+                        hctx.bezierCurveTo(cx - s * 1.15, cy + s * 0.15, cx - s * 1.15, cy - s * 0.85, cx - s * 0.45, cy - s * 0.85);
+                        hctx.bezierCurveTo(cx - s * 0.1, cy - s * 0.85, cx, cy - s * 0.45, cx, cy - s * 0.35);
+                        hctx.bezierCurveTo(cx, cy - s * 0.45, cx + s * 0.1, cy - s * 0.85, cx + s * 0.45, cy - s * 0.85);
+                        hctx.bezierCurveTo(cx + s * 1.15, cy - s * 0.85, cx + s * 1.15, cy + s * 0.15, cx, cy + s * 0.85);
+                        hctx.closePath();
+                    };
+                    // Dark empty heart base
+                    pathHeart();
+                    hctx.fillStyle = '#334155';
+                    hctx.fill();
+                    // Full or crisp left-half red fill!
+                    if (fillAmt > 0) {
+                        hctx.save();
+                        if (fillAmt < 1) {
+                            hctx.beginPath();
+                            hctx.rect(cx - s * 1.4, cy - s * 1.2, s * 1.4, s * 2.4);
+                            hctx.clip();
+                        }
+                        pathHeart();
+                        hctx.fillStyle = '#ef4444';
+                        hctx.fill();
+                        // Tiny glossy pixel highlight
+                        hctx.fillStyle = '#fca5a5';
+                        hctx.fillRect(cx - s * 0.55, cy - s * 0.52, 2.2, 2.2);
+                        hctx.restore();
+                    }
+                    pathHeart();
+                    hctx.strokeStyle = '#0f172a';
+                    hctx.lineWidth = 1.4;
+                    hctx.stroke();
+                };
+                for (let i = 0; i < MAX_HEARTS; i++) {
+                    const rem = Math.max(0, Math.min(1, hearts - i));
+                    const fillAmt = rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0);
+                    drawHeart(24 + i * 19, 50.5, fillAmt);
+                }
                 hctx.restore();
             }
 
@@ -2538,7 +2713,13 @@
                 mineAimPt = null;
                 mineBtnHeld = Boolean(on);
                 if (on) {
-                    if (attackMobIfTargeted()) mineBtnHeld = false;
+                    if (attackMobIfTargeted()) {
+                        mineBtnHeld = false;
+                    } else if (targetHit) {
+                        handSwing = 1.0;
+                        playCraftSfx('hit');
+                        stepProgressiveMining(0.18);
+                    }
                 }
             },
             place: placeOrUseAction,
@@ -2640,29 +2821,33 @@
             }
 
             // 2) On Touch: bottom-left corner acts as the virtual movement joystick (unless tapping a nearby animal above!)
-            if (e.pointerType === 'touch' && pt.x < W * 0.28 && pt.y > H * 0.45 && !moveJoy.active) {
+            if (e.pointerType === 'touch' && pt.x < W * 0.24 && pt.y > H * 0.56 && !moveJoy.active) {
                 moveJoy = { active: true, id: e.pointerId, sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y, dx: 0, dy: 0 };
                 try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 return;
             }
 
-            // 3) Start reliable hold-to-mine on BOTH Touch AND Mouse — aims at the exact block you press!
+            // 3) Start reliable hold-to-mine (AND instant tap-chip!) on BOTH Touch AND Mouse — aims at the exact block you press!
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
-            const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 6.8);
+            const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
             if (ptrHit) {
                 targetHit = ptrHit;
                 mineAimPt = locked ? null : { x: pt.x, y: pt.y };
                 mineBtnHeld = true;
-                handSwing = Math.max(handSwing, 0.8);
+                handSwing = 1.0;
+                playCraftSfx('hit');
+                stepProgressiveMining(0.18); // Immediate visible crack chip on press (works for rapid tapping & holding!)
             } else {
                 const centerRay = lookDir();
-                const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 6.8);
+                const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
                 mineAimPt = null;
                 if (centerHit) {
                     targetHit = centerHit;
                     mineBtnHeld = true;
-                    handSwing = Math.max(handSwing, 0.8);
+                    handSwing = 1.0;
+                    playCraftSfx('hit');
+                    stepProgressiveMining(0.18);
                 } else {
                     mineBtnHeld = false;
                 }
@@ -2693,9 +2878,10 @@
             }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 const totalDist = Math.hypot(e.clientX - lookDrag.startX, e.clientY - lookDrag.startY);
-                // Ignore tiny hand/trackpad jitter (<= 18px) so holding to mine NEVER gets interrupted!
+                const dragThreshold = mineBtnHeld ? 30 : 14;
+                // Ignore hand/trackpad/finger tremor (<= 30px while mining) so holding to mine NEVER gets interrupted!
                 if (!lookDrag.moved) {
-                    if (totalDist <= 18) return;
+                    if (totalDist <= dragThreshold) return;
                     lookDrag.moved = true;
                     mineBtnHeld = false;
                     mineAimPt = null;

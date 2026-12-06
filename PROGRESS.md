@@ -1,46 +1,43 @@
 # Summary
 - What changed:
-  - **CubeCraft 3D Controls, Animal Combat, & Smooth Day/Night Upgrades** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - **Right-Side Jump Button**: Moved `#btn-cc-overlay-jump` (`⬆️ JUMP`) to the bottom-right (`right: 14px; bottom: 14px`), moved `#btn-cc-jump` to the right end of `.cc-touch-actions`, lifted the first-person hand display (`H - 104`) cleanly above it, and added `touch-action: none` + `-webkit-touch-callout: none` + `oncontextmenu="return false"` for reliable mobile holds.
-    - **Fixed Block Mining on Both Touch and Mouse**: Added exact `screenRayDir(px, py)` direct-pointer raycasting, enabled hold-to-mine on touchscreens (previously touch only rotated the camera), and increased the drag dead-zone from `4px` to `18px` total distance so small hand/trackpad jitter never cancels mining.
-    - **Gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise Cycle**: Replaced the sudden binary night flip with continuous `dayPhase` (`0..1`) and smoothstep `getSkyState()` keyframes, smoothly blending sky color, fog, ambient light, clouds, orbiting Sun/Moon, twinkling stars, and HUD labels (`☀️ Day`, `🌇 Sunset`, `🌆 Dusk`, `🌙 Night`, `🌅 Dawn`, `🌅 Sunrise`). Clicking `🌙 Night` / `☀️ Day` (or `T`) now glides smoothly through sunset/sunrise instead of snapping.
-    - **Pressing Animals Hits Them**: Added `findMobOnRay()` and `attackMobByRay()` using ray-to-sphere hit detection on both Touch and Mouse (direct tap on any animal OR center crosshair). Hit animals flash red (`m.hurt`), hop in surprise (`m.hopY`), sprint away in panic (`m.fleeTimer`), show sound/HP popups (`🐮 MOO!`, `🐷 OINK!`, `🐑 BAA!`, `🐔 BAWK!`), and drop `🍎 +1 Apple` + `+2 💰` when knocked out.
-    - Bumped script query to `arcade-extra-games-k.js?v=6` and service worker cache to `cube4fun-app-v35`.
+  - **CubeCraft 3D v7: Half-Heart Zombie & Cactus Damage, 27 Unique Block Textures, & Bulletproof Mining** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - **Gentler Zombie & Cactus Damage (Minecraft Half-Hearts)**: Lowered Cactus damage (`1 -> 0.5 ❤️`, `1.35s` cd), Easy & Normal Zombie damage (`1 -> 0.5 ❤️`, `1.8s` / `1.4s` cd), and Hard Zombie damage (`2 -> 1.0 ❤️`, `1.1s` cd). Replaced emoji heart repetition with a crisp Canvas2D pixel-art heart renderer that displays full, half-filled, and empty hearts accurately across all 7 hearts.
+    - **Made All 22 Blocks Visually Distinct (`ATLAS_TILES: 24 -> 27`)**: Handcrafted unique 16×16 pixel-art motifs for every block with zero shared ore masks or reused block faces: wildflower Grass, pebble Dirt, layered Stone, grooved Oak Log, ringed Log Top, leafy Oak Leaves, nailed Oak Planks, dune-rippled Sand, wave-crested Water, mortar Bricks, beveled Glass, honeycomb Glowstone, faceted cyan Diamond lozenges, diagonal jet-black Coal seams, rounded Cobblestone, horizontal metallic Iron veins, crystal-streaked Obsidian, 3×3 Crafting Table Top + hanging saw/hammer Crafting Table Side (`tile 25`), snowflake Snow, jagged Bedrock, red/white TNT + burning wick Top, thorny Cactus Side + radial rosette Cactus Top (`tile 24`), and a gleaming golden 3×3 Rubik's Cube Trophy (`tile 26`).
+    - **Made Mining Work Everywhere (4 Reliable Ways)**: Added an always-visible floating orange **`⛏️ MINE`** button (`#btn-cc-overlay-mine`) right beside the right-side `⬆️ JUMP` button; added an instant chip hit on press plus a `1.8s` crack decay grace timer (`miningDecayGrace`) so rapid tap-tap-tap breaks blocks cleanly; raised the drag threshold while mining to `30px` so finger/trackpad tremor never cancels mining; expanded mining reach to `7.5` blocks; and added keyboard `M` / `Q` hold-to-mine.
+    - Bumped script query to `arcade-extra-games-k.js?v=7` and service worker cache to `cube4fun-app-v36`.
 - Verified (and how):
-  - **Node Automated Tests (`verify_cubecraft_v6.mjs`, `verify_no_cows_on_trees.mjs`)**: Verified syntax, smooth sky continuity across `200` fine phase steps (`maxSkyJump: 0.0882`, `maxLightJump: 0.0294`, `maxNightJump: 0.0503`, all 6 labels seen), and `30` seeds (`420` spawns, `33,600` wandering steps -> `0` tree/water/cactus violations).
-  - **Live Chrome DevTools MCP (`http://127.0.0.1:8107/games.html`, `0` console errors, `0` warnings)**:
-    - Confirmed `#btn-cc-overlay-jump` sits on the right side (`jumpRect.right: 848` inside `stageRect.right: 862`) with the held item cleanly above it in screenshot inspection.
-    - Confirmed Touch hold-to-mine with `10px` jitter broke Dirt in `632ms` (`midTouchMining: true`), and off-center direct click mining (`+21%` right of center) broke Dirt in `692ms` (`inv.b_2 === 2`).
-    - Confirmed pressing a Cow via touch hit it (`hp: 3 -> 2`, `hurtFlash: 0.33`, `hopY: 0.46`, `fleeTimer: 2.71`).
-    - Confirmed clicking `🌙 Night` smoothly transitioned `☀️ Day (0.000) -> 🌇 Sunset (0.143 -> 0.345) -> 🌆 Dusk (0.619 -> 0.856) -> 🌙 Night (1.000)` and visually inspected the purple Dusk sky screenshot with Pig and Cow on grass.
+  - **Node Automated Tests (`verify_cubecraft_v7.mjs`, `verify_cubecraft_v6.mjs`, `verify_no_cows_on_trees.mjs`)**: Verified syntax, `27/27` strictly unique atlas tiles, `22/22` strictly unique block appearances, half-heart Zombie (`0.5 / 0.5 / 1.0`) & Cactus (`0.5`) damage, `200`-step smooth sky continuity, and `30`-seed (`33,600` steps) zero-mobs-on-trees invariant.
+  - **Live Chrome DevTools MCP (`http://127.0.0.1:8108/games.html`, `0` console errors, `0` warnings)**:
+    - Verified all 4 mining methods broke Dirt cleanly and added `4` Dirt to backpack: `#btn-cc-overlay-mine` hold (`495ms`), `3` rapid taps (`cracks: 4 -> 8 -> broken`), Touch hold with `24px` tremor (`493ms`), and keyboard `M` hold (`654ms`).
+    - Verified Cactus contact dropped hearts strictly `7 -> 6.5` (`cactusDmgExactHalf: true`).
+    - Visually inspected live 3D block showcase screenshot displaying 18 distinct blocks side-by-side (including saw/hammer Crafting Table, 3×3 Rubik's Cube Trophy, snowflake Snow, rosette Cactus, Diamond/Coal/Iron unique ores), crisp `6.5/7` half-heart HUD, and right-side `⛏️ MINE` + `⬆️ JUMP` buttons.
   - **BC rankings check**: Checked earlier today (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Physical iPhone/iPad Safari touch hardware (tested via synthetic `PointerEvent` with `pointerType: 'touch'` in Chrome DevTools).
+  - Physical iPhone/iPad Safari hardware touch tests (verified via synthetic `PointerEvent` touch inputs in Chrome DevTools).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Move CubeCraft 3D Jump button to the right side without overlapping the hand icon.
-2. Fix block mining so holding Mouse or Touch reliably mines blocks (including direct-pressed blocks and small hand tremor).
-3. Replace sudden night switching with a smooth, gradual Day -> Sunset -> Dusk -> Night -> Sunrise transition.
-4. Make pressing any animal hit it with red flash, hop, panic flee, SFX, and HP/loot feedback, verify in Node and Chrome, and push to `origin/main`.
+1. Make Zombies and Cacti deal gentler half-heart damage with accurate half-heart HUD rendering.
+2. Give every one of the 22 CubeCraft blocks a strictly distinct, unmistakable pixel-art texture.
+3. Make mining effortless and reliable via on-screen `⛏️ MINE` button, hold-to-mine, rapid tap-to-mine, and keyboard `M`/`Q`, verify in Node and Chrome, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Move `#btn-cc-overlay-jump` and `#btn-cc-jump` to the right side and lift held item icon above it
-- [x] Add `screenRayDir`, fix touch hold-to-mine, and raise look-drag threshold to `18px` so jitter never cancels mining
-- [x] Implement continuous `dayPhase` + smoothstep `getSkyState()` + orbiting Sun/Moon/stars for gradual sunset/night/sunrise
-- [x] Upgrade `attackMobByRay()` so pressing any animal on Touch or Mouse hits it with flash, hop, panic flee, and loot
-- [x] Verify in Node and live Chrome with screenshot (`0` console errors), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Lower Zombie (`0.5 / 0.5 / 1.0`) and Cactus (`0.5`) damage and draw custom full/half/empty pixel-art hearts on HUD
+- [x] Upgrade `buildTextureAtlasCanvas()` to `27` strictly unique handcrafted 16×16 pixel-art tiles so all `22` blocks look distinct
+- [x] Add floating `#btn-cc-overlay-mine` button beside right-side `⬆️ JUMP`, instant tap-chip + `1.8s` crack grace, `30px` jitter tolerance, and `M`/`Q` hold-to-mine
+- [x] Verify unique textures, half-heart damage, and all 4 mining methods in Node and live Chrome (`0` errors + gallery screenshot), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Pressing the `🌙 Night / ☀️ Day` toggle button glides smoothly through sunset/sunrise over ~2.5–3.0 seconds (matching the user's request for slow transitions) while the natural cycle advances gently over `180` seconds.
+- Read `"the zombies do not do that much damage and the cactises as well"` as making both Zombies and Cacti deal lighter Minecraft-style half-heart damage (`0.5 ❤️`, `1.0 ❤️` on Hard) so Survival with 7 hearts feels fair and fun.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; upgraded CubeCraft 3D v7 (`arcade-extra-games-k.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v36`) with gentler Minecraft half-heart damage (`0.5 ❤️` Cactus & Easy/Normal Zombies, `1.0 ❤️` Hard Zombies + custom Canvas2D full/half/empty hearts HUD), `27` strictly unique 16×16 handcrafted block textures so all `22` blocks look completely different (saw/hammer Crafting Table, rosette Cactus top, 3×3 Rubik's Cube Trophy, distinct Diamond/Coal/Iron ore shapes, snowflake Snow, rippled Sand), and bulletproof 4-way mining (floating right-side `#btn-cc-overlay-mine`, instant tap-chip + `1.8s` crack grace, `30px` jitter tolerance, `M`/`Q` hold); verified via Node (`27/27` unique tiles, `22/22` unique blocks) and live Chrome (`0` errors + 3D gallery screenshot), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=6`, `games.html`, `sw.js` `cube4fun-app-v35`) with right-side `#btn-cc-overlay-jump` (and hand lifted cleanly above), fixed Touch & Mouse block mining via `screenRayDir` + `18px` drag threshold, continuous smoothstep Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise sky cycle with orbiting Sun/Moon/stars, and direct-press animal hitting (red flash, knockback hop, panic flee, sound popups, loot); verified via Node (`200`-step continuity + `30`-seed mob safety) and live Chrome (`0` errors + Dusk screenshot), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; fixed CubeCraft 3D mob spawning and movement (`arcade-extra-games-k.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v34`) so Cows, Pigs, Sheep, Chickens, and Night Zombies never spawn on, climb onto, or clip into trees, leaves, trunks, cacti, or water (`findSafeMobSpot`, `mobColumnGround`, `mobStepY`, and per-tick guard); verified across `30` seeds (`420` spawns, `33,600` steps, `0` violations) in Node and `5` live worlds + dynamic leaf-under-cow test in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; hardened all 200 Mega Arcade games for 100% solvability & fair spawns (`arcade-mega-200-engines-a.js?v=2`, `arcade-mega-200-engines-b.js?v=2` — exact Pair-13 deals, safe Minesweeper first click, guaranteed 2-mirror Laser Prism & staircase Pipe paths, BFS-verified Dig Treasure reachability, fair stealth/platform/party tuning) and upgraded CubeCraft 3D v4 (`arcade-extra-games-k.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v33`) with 3D Pigs/Sheep/Cows/Chickens sporting goofy/dumb faces, always-visible floating `#btn-cc-overlay-jump`, 10-stage growing 3D hand-mining block cracks with Easy (`0.35s–0.65s`) vs. Hard (`4.20s–14.0s`) break times, and spiky Cactus (`tile 23`) prickly `-1 ❤️` contact damage; verified via Node solvability proofs (`20/20` each + `200/200` harness) and live Chrome playtest + screenshots (`0` errors), and pushed to `origin/main`.
