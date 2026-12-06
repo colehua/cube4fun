@@ -3434,7 +3434,7 @@
         #canvas-cubecraft-hud { pointer-events: none; }
         .cc-overlay-jump {
             position: absolute;
-            left: 14px;
+            right: 14px;
             bottom: 14px;
             z-index: 4;
             min-inline-size: 96px;
@@ -3451,7 +3451,8 @@
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            touch-action: none;
         }
         .cc-overlay-jump:active { transform: scale(0.95); }
         .cc-overlay-jump:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
@@ -3475,7 +3476,8 @@
             cursor: pointer;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: manipulation;
+            -webkit-touch-callout: none;
+            touch-action: none;
         }
         .cc-act-btn:focus-visible {
             outline: 3px solid #fde047;
@@ -10702,7 +10704,7 @@
                             <div class="cc-stage-wrap">
                                 <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
                                 <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
-                                <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" onpointerdown="event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space)">⬆️ JUMP</button>
+                                <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space)">⬆️ JUMP</button>
                             </div>
                         </div>
                     </div>
@@ -10719,10 +10721,10 @@
                     <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(8)" title="Slot 9">9 · Empty</button>
                 </div>
                 <div class="cc-touch-actions">
-                    <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" onpointerdown="CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
-                    <button id="btn-cc-mine" type="button" class="cc-act-btn" style="border-color:#fb923c;" onpointerdown="CubeCraftActions.setMineHold(true)" onpointerup="CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="CubeCraftActions.mine()">⛏️ MINE (Hold L-Click)</button>
+                    <button id="btn-cc-mine" type="button" class="cc-act-btn" style="border-color:#fb923c;" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setMineHold(true)" onpointerup="CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="CubeCraftActions.mine()">⛏️ MINE (Hold L-Click)</button>
                     <button id="btn-cc-place" type="button" class="cc-act-btn" style="border-color:#4ade80;" onclick="CubeCraftActions.place()">🧱 PLACE / IGNITE TNT (R-Click)</button>
                     <button id="btn-cc-craft" type="button" class="cc-act-btn cc-act-craft" onclick="CubeCraftActions.openCraft()">⚒️ CRAFT (E)</button>
+                    <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
                     🎮 <strong>Minecraft Controls</strong>: <strong>WASD</strong> Walk • <strong>Space / JUMP</strong> Jump (2× Fly in Creative) • <strong>Shift</strong> Edge-Safe Sneak • <strong>Ctrl / 2×W</strong> Sprint • <strong>Hold L-Click</strong> Timed Mine • <strong>R-Click</strong> Place / Ignite 🧨 TNT / Crafting Table • <strong>E</strong> Craft or Search Blocks (Creative) • <strong>1–9 / Wheel</strong> Hotbar • <strong>T</strong> Day/Night!
@@ -36766,7 +36768,7 @@
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=2"></script>
-    <script src="arcade-extra-games-k.js?v=5"></script>
+    <script src="arcade-extra-games-k.js?v=6"></script>
     <script src="arcade-mega-200-catalog.js?v=1"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=2"></script>

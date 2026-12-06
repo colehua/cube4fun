@@ -675,10 +675,49 @@
         ]);
     }
 
+    // Continuous ultra-smooth Minecraft Day -> Golden Sunset -> Purple Dusk -> Starry Night -> Dawn -> Sunrise sky
+    const SKY_KEYS = [
+        { p: 0.00, sky: [0.47, 0.76, 0.98], light: 1.00, night: 0.00, cloud: [0.97, 0.98, 1.00], label: '☀️ Day' },
+        { p: 0.34, sky: [0.50, 0.75, 0.96], light: 0.99, night: 0.00, cloud: [0.98, 0.97, 0.96], label: '☀️ Day' },
+        { p: 0.42, sky: [0.80, 0.64, 0.58], light: 0.88, night: 0.16, cloud: [1.00, 0.84, 0.72], label: '🌇 Sunset' },
+        { p: 0.48, sky: [0.88, 0.48, 0.34], light: 0.76, night: 0.36, cloud: [0.98, 0.66, 0.50], label: '🌇 Sunset' },
+        { p: 0.54, sky: [0.46, 0.28, 0.44], light: 0.60, night: 0.64, cloud: [0.62, 0.44, 0.62], label: '🌆 Dusk' },
+        { p: 0.60, sky: [0.16, 0.14, 0.28], light: 0.48, night: 0.86, cloud: [0.30, 0.30, 0.46], label: '🌆 Dusk' },
+        { p: 0.65, sky: [0.04, 0.07, 0.16], light: 0.42, night: 1.00, cloud: [0.18, 0.23, 0.38], label: '🌙 Night' },
+        { p: 0.82, sky: [0.04, 0.07, 0.16], light: 0.42, night: 1.00, cloud: [0.18, 0.23, 0.38], label: '🌙 Night' },
+        { p: 0.88, sky: [0.24, 0.18, 0.34], light: 0.54, night: 0.72, cloud: [0.46, 0.36, 0.54], label: '🌅 Dawn' },
+        { p: 0.93, sky: [0.76, 0.46, 0.42], light: 0.72, night: 0.38, cloud: [0.94, 0.68, 0.60], label: '🌅 Sunrise' },
+        { p: 0.97, sky: [0.72, 0.74, 0.78], light: 0.88, night: 0.14, cloud: [0.98, 0.90, 0.84], label: '🌅 Sunrise' },
+        { p: 1.00, sky: [0.47, 0.76, 0.98], light: 1.00, night: 0.00, cloud: [0.97, 0.98, 1.00], label: '☀️ Day' }
+    ];
+
+    function getSkyState(phase) {
+        const p = ((phase % 1) + 1) % 1;
+        let a = SKY_KEYS[0], b = SKY_KEYS[1];
+        for (let i = 0; i < SKY_KEYS.length - 1; i++) {
+            if (p >= SKY_KEYS[i].p && p <= SKY_KEYS[i + 1].p) { a = SKY_KEYS[i]; b = SKY_KEYS[i + 1]; break; }
+        }
+        const span = Math.max(0.0001, b.p - a.p);
+        const rawT = Math.max(0, Math.min(1, (p - a.p) / span));
+        const t = rawT * rawT * (3 - 2 * rawT); // smoothstep for zero abrupt transitions!
+        const mix = (x, y) => x + (y - x) * t;
+        const sky = [mix(a.sky[0], b.sky[0]), mix(a.sky[1], b.sky[1]), mix(a.sky[2], b.sky[2])];
+        const cloud = [mix(a.cloud[0], b.cloud[0]), mix(a.cloud[1], b.cloud[1]), mix(a.cloud[2], b.cloud[2])];
+        const light = mix(a.light, b.light);
+        const nightFactor = mix(a.night, b.night);
+        let label = '☀️ Day';
+        if (p >= 0.38 && p < 0.51) label = '🌇 Sunset';
+        else if (p >= 0.51 && p < 0.62) label = '🌆 Dusk';
+        else if (p >= 0.62 && p < 0.85) label = '🌙 Night';
+        else if (p >= 0.85 && p < 0.91) label = '🌅 Dawn';
+        else if (p >= 0.91 && p < 0.99) label = '🌅 Sunrise';
+        return { phase: p, sky, cloud, light, nightFactor, label };
+    }
+
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
         CS, CH, WATER_Y, MAX_HEARTS, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
-        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState
     };
 
     // -------------------------------------------------------------------------
@@ -762,14 +801,15 @@
             const savedDiff = localStorage.getItem(DIFF_KEY);
             if (savedDiff && DIFFICULTIES[savedDiff]) difficulty = savedDiff;
         } catch (_) {}
-        let isNight = false, dayTimer = 0, flyMode = false;
+        let dayPhase = 0.16, skyTargetPhase = null, isNight = false, flyMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
         let hearts = MAX_HEARTS, hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
 
-        // Rock-solid Jump & Progressive Mining state
+        // Rock-solid Jump, Direct-Pointer Mining & Animal Hit state
         let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, mineBtnHeld = false;
+        let mineAimPt = null, hoveredMob = null;
         let miningTargetKey = '', miningProgress = 0;
 
         // Survival & Creative Inventories (Survival starts 100% EMPTY!)
@@ -856,6 +896,7 @@
                 else if (kind === 'craft') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, t); osc.frequency.exponentialRampToValueAtTime(1046, t + 0.16); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
                 else if (kind === 'diamond') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.2); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
                 else if (kind === 'jump') { osc.type = 'sine'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(380, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); }
+                else if (kind === 'animal_hit') { osc.type = 'triangle'; osc.frequency.setValueAtTime(320, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.11); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
                 else if (kind === 'fuse') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t); osc.frequency.linearRampToValueAtTime(980, t + 0.14); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.24);
@@ -1199,6 +1240,7 @@
                     mode,
                     difficulty,
                     isNight,
+                    dayPhase,
                     hearts,
                     mined: blocksMined,
                     placed: blocksPlaced,
@@ -1232,7 +1274,14 @@
                 if (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) creativeHotbar = d.creativeHotbar.slice();
                 if (d.mode === 'creative' || d.mode === 'survival') mode = d.mode;
                 if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
-                if (typeof d.isNight === 'boolean') isNight = d.isNight;
+                if (typeof d.dayPhase === 'number' && Number.isFinite(d.dayPhase)) {
+                    dayPhase = ((d.dayPhase % 1) + 1) % 1;
+                    isNight = getSkyState(dayPhase).nightFactor >= 0.75;
+                } else if (typeof d.isNight === 'boolean') {
+                    isNight = d.isNight;
+                    dayPhase = isNight ? 0.68 : 0.16;
+                }
+                skyTargetPhase = null;
                 if (typeof d.hearts === 'number') hearts = Math.max(1, Math.min(MAX_HEARTS, d.hearts));
                 blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
                 diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
@@ -1268,10 +1317,10 @@
             const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
             player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
             active = true; paused = false;
-            isNight = false; dayTimer = 0;
+            isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hurtCd = 0; regenTimer = 0;
             primedTnts = [];
-            miningProgress = 0; miningTargetKey = '';
+            miningProgress = 0; miningTargetKey = ''; mineBtnHeld = false; mineAimPt = null;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
@@ -1291,6 +1340,24 @@
             const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
             const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
             return { x: -sy * cp, y: sp, z: -cy * cp };
+        }
+
+        // Exact 3D world ray through any canvas pixel (px, py) matching mat4ViewFPS + mat4Perspective!
+        function screenRayDir(px, py) {
+            const ndcX = (px / Math.max(1, W)) * 2 - 1;
+            const ndcY = 1 - (py / Math.max(1, H)) * 2;
+            const aspect = Math.max(0.2, W / Math.max(1, H));
+            const tanHalf = Math.tan((fovCur * Math.PI / 180) * 0.5);
+            const vx = ndcX * aspect * tanHalf;
+            const vy = ndcY * tanHalf;
+            const cy = Math.cos(player.yaw), sy = Math.sin(player.yaw);
+            const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
+            // Camera basis from mat4ViewFPS: right=(cy,0,-sy), up=(sy*sp,cp,cy*sp), forward=(-sy*cp,sp,-cy*cp)
+            const dx = (-sy * cp) + cy * vx + (sy * sp) * vy;
+            const dy = sp + cp * vy;
+            const dz = (-cy * cp) + (-sy) * vx + (cy * sp) * vy;
+            const len = Math.hypot(dx, dy, dz) || 1;
+            return { x: dx / len, y: dy / len, z: dz / len };
         }
 
         function igniteTNT(x, y, z, fuseSec = 2.6) {
@@ -1361,43 +1428,90 @@
             syncHUD();
         }
 
-        function attackMobIfTargeted() {
-            const dir = lookDir();
-            const ex = player.x, ey = player.y + 1.52, ez = player.z;
-            const tool = getHeldToolInfo();
+        const ANIMAL_META = {
+            pig:     { icon: '🐷', name: 'Pig',     cry: 'OINK!', col: '#f472b6', rad: 0.86, cy: 0.58 },
+            cow:     { icon: '🐮', name: 'Cow',     cry: 'MOO!',  col: '#d97706', rad: 0.95, cy: 0.72 },
+            sheep:   { icon: '🐑', name: 'Sheep',   cry: 'BAA!',  col: '#f8fafc', rad: 0.88, cy: 0.64 },
+            chicken: { icon: '🐔', name: 'Chicken', cry: 'BAWK!', col: '#facc15', rad: 0.72, cy: 0.45 },
+            zombie:  { icon: '🧟', name: 'Zombie',  cry: 'GRRR!', col: '#4ade80', rad: 0.85, cy: 0.95 }
+        };
+
+        function findMobOnRay(ray, maxDist = 6.2) {
+            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
+            const ex = player.x, ey = player.y + (sneaking ? 1.32 : 1.52), ez = player.z;
+            let bestMob = null, bestIdx = -1, bestT = maxDist;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
-                const mx = m.x - ex, my = (m.y + 0.85) - ey, mz = m.z - ez;
-                const dist = Math.hypot(mx, my, mz);
-                if (dist < 4.2) {
-                    const dot = (mx * dir.x + my * dir.y + mz * dir.z) / Math.max(0.01, dist);
-                    if (dot > 0.86) {
-                        handSwing = 1.0;
-                        m.hp -= tool.dmg;
-                        m.hurt = 0.25;
-                        m.x += dir.x * 0.9; m.z += dir.z * 0.9;
-                        playCraftSfx('mine');
-                        spawnBreakParticles(m.type === 'zombie' ? '#4ade80' : '#f8fafc', 10);
-                        if (m.hp <= 0) {
-                            mobs.splice(i, 1);
-                            if (m.type === 'zombie') {
-                                H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
-                                addItem('iron', 1);
-                                playCraftSfx('diamond');
-                                addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️', '#4ade80');
-                            } else {
-                                addItem('apple', 1);
-                                addPopup('🍎 +1 Apple', '#fb7185');
-                            }
-                            syncHUD();
-                        } else {
-                            addPopup(`💥 -${tool.dmg} HP`, '#fb923c');
-                        }
-                        return true;
-                    }
+                const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+                const mx = m.x - ex, my = (m.y + meta.cy + (m.hopY || 0)) - ey, mz = m.z - ez;
+                const t = mx * ray.x + my * ray.y + mz * ray.z;
+                if (t <= 0.1 || t >= bestT) continue;
+                const px = mx - ray.x * t, py = my - ray.y * t, pz = mz - ray.z * t;
+                const perpDist = Math.hypot(px, py, pz);
+                if (perpDist <= meta.rad) {
+                    bestT = t; bestMob = m; bestIdx = i;
                 }
             }
-            return false;
+            return bestMob ? { mob: bestMob, idx: bestIdx, dist: bestT } : null;
+        }
+
+        function attackMobByRay(ray) {
+            const hit = findMobOnRay(ray, 6.2);
+            if (!hit) return false;
+            const m = hit.mob;
+            const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+            const tool = getHeldToolInfo();
+            handSwing = 1.0;
+            m.hp -= tool.dmg;
+            m.hurt = 0.42;
+            m.hopVy = 4.6;
+            m.hopY = Math.max(m.hopY || 0, 0.08);
+            m.fleeTimer = 2.8;
+            // Safe knockback push away from player without shoving into trees/walls!
+            const kx = m.x - player.x, kz = m.z - player.z;
+            const kd = Math.hypot(kx, kz) || 1;
+            const awayX = kx / kd, awayZ = kz / kd;
+            m.yaw = Math.atan2(awayX, awayZ);
+            for (const stepDist of [0.85, 0.45]) {
+                const nx = m.x + awayX * stepDist, nz = m.z + awayZ * stepDist;
+                const ny = world.mobStepY(nx, nz, m.y);
+                if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; break; }
+            }
+            playCraftSfx(m.type === 'zombie' ? 'mine' : 'animal_hit');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
+            spawnBreakParticles('#fb7185', 8);
+            spawnBreakParticles(meta.col, 6);
+            if (m.hp <= 0) {
+                mobs.splice(hit.idx, 1);
+                if (m.type === 'zombie') {
+                    H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
+                    addItem('iron', 1);
+                    playCraftSfx('diamond');
+                    addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️', '#4ade80');
+                    announceStatus('⚔️ Night Zombie defeated! +10 💰 +1 Iron!');
+                } else {
+                    H_API.safeCoins(2, `${meta.name} Bonked!`, 'cubecraft', false);
+                    addItem('apple', 1);
+                    addPopup(`${meta.icon} ${meta.cry} +1 🍎 +2 💰`, '#fb7185');
+                    announceStatus(`${meta.icon} You knocked out a ${meta.name}! +1 Apple & +2 💰!`);
+                    // Keep the world lively by spawning a replacement farm animal nearby if herd gets small
+                    const liveAnimals = mobs.filter(x => x.type !== 'zombie').length;
+                    if (liveAnimals < 6) {
+                        const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
+                        const face = FACE_STYLES[Math.floor(Math.random() * FACE_STYLES.length)];
+                        mobs.push({ type: m.type, face, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hp: 3, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0 });
+                    }
+                }
+                syncHUD();
+            } else {
+                addPopup(`${meta.icon} ${meta.cry} -${tool.dmg} HP (${m.hp} ❤️)`, '#fb923c');
+                announceStatus(`${meta.icon} Hit ${meta.name}! (${m.hp} HP left)`);
+            }
+            return true;
+        }
+
+        function attackMobIfTargeted() {
+            return attackMobByRay(lookDir());
         }
 
         function finishBreakingBlock(hit) {
@@ -1591,6 +1705,12 @@
 
             for (const m of mobs) {
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
+                if (m.fleeTimer > 0) m.fleeTimer = Math.max(0, m.fleeTimer - dt);
+                if ((m.hopY || 0) > 0 || (m.hopVy || 0) !== 0) {
+                    m.hopY = (m.hopY || 0) + (m.hopVy || 0) * dt;
+                    m.hopVy = (m.hopVy || 0) - 18.0 * dt;
+                    if (m.hopY <= 0) { m.hopY = 0; m.hopVy = 0; }
+                }
                 m.timer -= dt;
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
@@ -1610,8 +1730,9 @@
                     }
                 }
                 if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken') {
-                    if (m.timer <= 0) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
-                    const animalSpd = m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9);
+                    if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
+                    const baseSpd = m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9);
+                    const animalSpd = (m.fleeTimer > 0) ? baseSpd * 2.25 : baseSpd;
                     const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
                     const ny = world.mobStepY(nx, nz, m.y);
                     if (ny !== null) {
@@ -1716,19 +1837,31 @@
             if (paused) return;
             if (craftDlgEl && craftDlgEl.open) return;
 
-            // Gentle automatic Day / Night cycle (105s Day -> 75s Night)
-            dayTimer += dt;
-            if (!isNight && dayTimer >= 105) {
-                isNight = true; dayTimer = 0;
+            // Continuous gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise cycle!
+            if (skyTargetPhase !== null) {
+                const fwdDelta = ((skyTargetPhase - dayPhase) % 1 + 1) % 1;
+                const step = dt * 0.16; // Smooth ~3-second cinematic sunset/sunrise glide!
+                if (fwdDelta <= step || fwdDelta > 0.992) {
+                    dayPhase = skyTargetPhase;
+                    skyTargetPhase = null;
+                } else {
+                    dayPhase = (dayPhase + step) % 1;
+                }
+            } else {
+                dayPhase = (dayPhase + dt / DAY_CYCLE_SEC) % 1;
+            }
+            const skyState = getSkyState(dayPhase);
+            if (!isNight && skyState.nightFactor >= 0.75) {
+                isNight = true;
                 syncNightZombies(false);
                 syncHUD();
                 const diff = DIFFICULTIES[difficulty];
                 announceStatus(diff.maxZombies > 0 ? `🌙 Night fell (${diff.label}) — Zombies are coming out!` : '🌙 Peaceful Night fell — 0 Zombies!');
-            } else if (isNight && dayTimer >= 75) {
-                isNight = false; dayTimer = 0;
+            } else if (isNight && skyState.nightFactor <= 0.45) {
+                isNight = false;
                 syncNightZombies(true);
                 syncHUD();
-                announceStatus('☀️ Morning sunrise! Daytime is safe from Zombies!');
+                announceStatus('🌅 Morning sunrise! Daytime is safe from Zombies!');
             }
 
             let fwd = 0, str = 0;
@@ -1809,8 +1942,16 @@
                 }
             }
 
-            const d = lookDir();
-            targetHit = raycastVoxel(world, player.x, player.y + (sneaking ? 1.32 : 1.52), player.z, d.x, d.y, d.z, 6.2);
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            const activeRay = (mineBtnHeld && mineAimPt && document.pointerLockElement !== glCanvas)
+                ? screenRayDir(mineAimPt.x, mineAimPt.y)
+                : lookDir();
+            targetHit = raycastVoxel(world, player.x, eyeY, player.z, activeRay.x, activeRay.y, activeRay.z, 6.8);
+            if (!targetHit && mineBtnHeld && mineAimPt) {
+                const centerRay = lookDir();
+                targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 6.8);
+            }
+            hoveredMob = findMobOnRay(lookDir(), 5.5);
             if (mineBtnHeld) {
                 stepProgressiveMining(dt);
             } else if (!mineBtnHeld && miningProgress > 0) {
@@ -1968,13 +2109,14 @@
         function render3D() {
             if (!gl) return;
             const undergroundDark = Math.max(0, Math.min(1, (26 - player.y) / 20));
-            const baseSky = isNight ? [0.04, 0.07, 0.16] : [0.47, 0.76, 0.98];
+            const skyState = getSkyState(dayPhase);
+            const baseSky = skyState.sky;
             const sky = [
                 baseSky[0] * (1 - undergroundDark * 0.85),
                 baseSky[1] * (1 - undergroundDark * 0.85),
                 baseSky[2] * (1 - undergroundDark * 0.85)
             ];
-            const skyLight = isNight ? 0.44 : 1.0;
+            const skyLight = skyState.light;
 
             gl.viewport(0, 0, glCanvas.width, glCanvas.height);
             gl.clearColor(sky[0], sky[1], sky[2], 1.0);
@@ -2020,10 +2162,32 @@
                 }
             }
 
-            // Dynamic Sun/Moon, Clouds, Primed Flashing TNT & 3D Mobs
+            // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs
             const dynVerts = [];
-            pushBox(dynVerts, player.x + 30, 68, player.z - 30, 6, 6, 6, isNight ? [0.92, 0.96, 1.0] : [1.0, 0.96, 0.55]);
-            const cCol = isNight ? [0.20, 0.25, 0.40] : [0.97, 0.98, 1.0];
+            const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
+            const sunH = Math.cos(orbitAng);
+            const sunSide = Math.sin(orbitAng);
+            if (sunH > -0.25) {
+                const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
+                const sunCol = [1.0, 0.96 - warm * 0.42, 0.58 - warm * 0.44];
+                pushBox(dynVerts, player.x + sunSide * 44, player.y + 8 + sunH * 42, player.z - 34, 6.2, 6.2, 6.2, sunCol);
+            }
+            const moonH = -sunH;
+            if (moonH > -0.25) {
+                pushBox(dynVerts, player.x - sunSide * 44, player.y + 8 + moonH * 42, player.z - 34, 5.4, 5.4, 5.4, [0.92, 0.96, 1.0]);
+            }
+            if (skyState.nightFactor > 0.35) {
+                const starB = Math.min(1, (skyState.nightFactor - 0.35) / 0.45);
+                for (let s = 0; s < 14; s++) {
+                    const tw = 0.7 + 0.3 * Math.sin(elapsed * 2.4 + s * 1.9);
+                    const sc = [0.92 * starB * tw, 0.95 * starB * tw, 1.0 * starB * tw];
+                    const sx = player.x + Math.sin(s * 2.39) * 46;
+                    const sz = player.z + Math.cos(s * 1.73) * 46;
+                    const sy = player.y + 34 + (s % 4) * 5;
+                    pushBox(dynVerts, sx, sy, sz, 0.65, 0.65, 0.65, sc);
+                }
+            }
+            const cCol = skyState.cloud;
             for (let c = 0; c < 7; c++) {
                 const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
                 const cz = player.z - 36 + ((c * 11) % 72);
@@ -2037,7 +2201,7 @@
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
             for (const m of mobs) {
-                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07;
+                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
                 const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx, ly, lz, sx, sy, sz, col);
                 const hurtTint = m.hurt > 0;
                 if (m.type === 'pig') {
@@ -2154,7 +2318,8 @@
             const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow' };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const depthTag = player.y < 14 ? ' • 💎 Deep' : (player.y < 32 ? ' • ⛏️ Underground' : '');
-            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${isNight ? '🌙 Night' : '☀️ Day'} • ${diff.icon} ${diff.label}`;
+            const skyHud = getSkyState(dayPhase);
+            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${skyHud.label} • ${diff.icon} ${diff.label}`;
             hctx.save();
             hctx.font = '800 11.5px Outfit, monospace';
             const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 20;
@@ -2217,8 +2382,20 @@
                 hctx.restore();
             }
 
-            // Target Block Callout
-            if (targetHit) {
+            // Target Animal or Block Callout
+            if (hoveredMob && !mineBtnHeld) {
+                const meta = ANIMAL_META[hoveredMob.mob.type] || ANIMAL_META.pig;
+                const txt = `${meta.icon} ${meta.name} (${hoveredMob.mob.hp} ❤️)  •  Press / Click to Hit!`;
+                hctx.save();
+                hctx.font = '800 12px Outfit, sans-serif';
+                const tw = hctx.measureText(txt).width + 20;
+                hctx.fillStyle = 'rgba(153, 27, 27, 0.80)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
+                hctx.fillStyle = '#fef2f2';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(txt, W / 2, 52);
+                hctx.restore();
+            } else if (targetHit) {
                 const def = BLOCKS[targetHit.hit.id];
                 const tool = getHeldToolInfo();
                 if (def) {
@@ -2248,13 +2425,13 @@
                 }
             }
 
-            // Held Item in Bottom-Right Hand
+            // Held Item in Right Hand (positioned cleanly ABOVE the right-side JUMP button!)
             const heldK = getHeldItemKey();
             const held = heldK ? ITEMS[heldK] : { icon: '✋', color: '#f5c29b', name: 'Hand' };
-            const swingY = Math.sin(handSwing * Math.PI) * 28;
+            const swingY = Math.sin(handSwing * Math.PI) * 24;
             const swingRot = -0.18 - Math.sin(handSwing * Math.PI) * 0.52;
             hctx.save();
-            hctx.translate(W - 76, H - 52 + swingY);
+            hctx.translate(W - 62, H - 104 + swingY);
             hctx.rotate(swingRot);
             hctx.fillStyle = held.color || '#64748b';
             hctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
@@ -2296,7 +2473,7 @@
                 world.ensureAround(0.5, 0.5, gl, 25);
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
                 hearts = MAX_HEARTS;
-                isNight = false; dayTimer = 0;
+                isNight = false; dayPhase = 0.16; skyTargetPhase = null;
                 resetSurvivalInventory();
             }
             spawnMobsAround(player.x, player.z);
@@ -2347,17 +2524,23 @@
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold JUMP/Space to rise, Shift to descend!' : '🥾 Fly Mode OFF!');
             },
             toggleNight() {
-                isNight = !isNight; dayTimer = 0;
-                syncNightZombies(!isNight);
-                syncHUD();
+                const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
+                skyTargetPhase = wantNight ? 0.68 : 0.18;
                 const diff = DIFFICULTIES[difficulty];
-                announceStatus(isNight
-                    ? (diff.maxZombies > 0 ? `🌙 Night Sky ON! Watch out — ${diff.label} Zombies spawn in the dark!` : '🌙 Peaceful Night Sky ON — 0 Zombies!')
-                    : '☀️ Daytime Sky ON — Safe from Zombies!');
+                announceStatus(wantNight
+                    ? (diff.maxZombies > 0 ? `🌇 Sunset starting! Slowly turning to ${diff.label} Night...` : '🌇 Sunset starting! Slowly turning to Peaceful Night...')
+                    : '🌅 Sunrise starting! Slowly turning to bright Daytime...');
+                addPopup(wantNight ? '🌇 SUNSET -> NIGHT...' : '🌅 SUNRISE -> DAY...', wantNight ? '#fb923c' : '#fde047');
             },
             selectSlot(i) { selectedSlot = Math.max(0, Math.min(8, i)); syncHUD(); },
             mine: singleTapMine,
-            setMineHold(on) { mineBtnHeld = Boolean(on); if (on) attackMobIfTargeted(); },
+            setMineHold(on) {
+                mineAimPt = null;
+                mineBtnHeld = Boolean(on);
+                if (on) {
+                    if (attackMobIfTargeted()) mineBtnHeld = false;
+                }
+            },
             place: placeOrUseAction,
             jump: requestJump,
             setJumpHold(on) { jumpBtnHeld = Boolean(on); if (on) requestJump(); },
@@ -2442,24 +2625,53 @@
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             const pt = H_API.getCanvasPoint(glCanvas, e);
-            if (e.pointerType === 'touch') {
-                if (pt.x < W * 0.38 && !moveJoy.active) {
-                    moveJoy = { active: true, id: e.pointerId, sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y, dx: 0, dy: 0 };
-                    try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-                    return;
-                }
-                lookDrag = { active: true, id: e.pointerId, lx: e.clientX, ly: e.clientY, moved: false };
+            if (e.button === 2) { placeOrUseAction(); return; }
+
+            const locked = document.pointerLockElement === glCanvas;
+            const ray = locked ? lookDir() : screenRayDir(pt.x, pt.y);
+
+            // 1) Pressing/clicking ANY animal or zombie directly hits it immediately (works on Touch AND Mouse!)
+            if (attackMobByRay(ray)) {
+                lookDrag = { active: !locked, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                mineBtnHeld = false;
+                mineAimPt = null;
+                if (!locked) { try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {} }
+                return;
+            }
+
+            // 2) On Touch: bottom-left corner acts as the virtual movement joystick (unless tapping a nearby animal above!)
+            if (e.pointerType === 'touch' && pt.x < W * 0.28 && pt.y > H * 0.45 && !moveJoy.active) {
+                moveJoy = { active: true, id: e.pointerId, sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y, dx: 0, dy: 0 };
                 try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                 return;
             }
-            if (e.button === 2) { placeOrUseAction(); return; }
-            if (document.pointerLockElement === glCanvas) {
-                if (!attackMobIfTargeted()) mineBtnHeld = true;
-                return;
+
+            // 3) Start reliable hold-to-mine on BOTH Touch AND Mouse — aims at the exact block you press!
+            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 6.8);
+            if (ptrHit) {
+                targetHit = ptrHit;
+                mineAimPt = locked ? null : { x: pt.x, y: pt.y };
+                mineBtnHeld = true;
+                handSwing = Math.max(handSwing, 0.8);
+            } else {
+                const centerRay = lookDir();
+                const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 6.8);
+                mineAimPt = null;
+                if (centerHit) {
+                    targetHit = centerHit;
+                    mineBtnHeld = true;
+                    handSwing = Math.max(handSwing, 0.8);
+                } else {
+                    mineBtnHeld = false;
+                }
             }
-            lookDrag = { active: true, id: e.pointerId, lx: e.clientX, ly: e.clientY, moved: false };
-            if (!attackMobIfTargeted()) mineBtnHeld = true;
-            try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+
+            if (!locked) {
+                lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+            }
         });
 
         window.addEventListener('pointermove', (e) => {
@@ -2480,8 +2692,18 @@
                 return;
             }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
+                const totalDist = Math.hypot(e.clientX - lookDrag.startX, e.clientY - lookDrag.startY);
+                // Ignore tiny hand/trackpad jitter (<= 18px) so holding to mine NEVER gets interrupted!
+                if (!lookDrag.moved) {
+                    if (totalDist <= 18) return;
+                    lookDrag.moved = true;
+                    mineBtnHeld = false;
+                    mineAimPt = null;
+                    lookDrag.lx = e.clientX;
+                    lookDrag.ly = e.clientY;
+                    return;
+                }
                 const dx = e.clientX - lookDrag.lx, dy = e.clientY - lookDrag.ly;
-                if (Math.abs(dx) + Math.abs(dy) > 4) { lookDrag.moved = true; mineBtnHeld = false; }
                 lookDrag.lx = e.clientX; lookDrag.ly = e.clientY;
                 player.yaw -= dx * 0.0052;
                 player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - dy * 0.0052));
@@ -2493,8 +2715,10 @@
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 lookDrag.active = false;
                 mineBtnHeld = false;
+                mineAimPt = null;
             } else if (e.button === 0) {
                 mineBtnHeld = false;
+                mineAimPt = null;
             }
         };
         window.addEventListener('pointerup', endPtr);
@@ -2550,8 +2774,23 @@
             },
             _testSetBlock(x, y, z, id) { world.set(x, y, z, id); },
             _testGetBlock(x, y, z) { return world.get(x, y, z); },
-            getDebugState: () => ({
+            _testSetDayPhase(p) {
+                dayPhase = ((p % 1) + 1) % 1;
+                skyTargetPhase = null;
+                isNight = getSkyState(dayPhase).nightFactor >= 0.75;
+                syncNightZombies(false);
+                syncHUD();
+                render3D(); renderHUD();
+            },
+            getDebugState: () => {
+                const skyNow = getSkyState(dayPhase);
+                return {
                 active, paused, mode, difficulty, flyMode, isNight, hasWebGL: !!gl,
+                dayPhase: Number(dayPhase.toFixed(3)),
+                nightFactor: Number(skyNow.nightFactor.toFixed(3)),
+                timeLabel: skyNow.label,
+                skyColor: skyNow.sky.map(v => Number(v.toFixed(3))),
+                skyLight: Number(skyNow.light.toFixed(3)),
                 seed: world.seed,
                 viewport: { W, H },
                 loadedChunks: world.chunks.size,
@@ -2559,25 +2798,29 @@
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
                 zombieCount: mobs.filter(m => m.type === 'zombie').length,
                 zombies: mobs.filter(m => m.type === 'zombie').map(m => ({
-                    x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
+                    x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
                 animals: mobs.filter(m => m.type !== 'zombie').map(m => ({
-                    type: m.type, face: m.face,
+                    type: m.type, face: m.face, hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
                 primedTntCount: primedTnts.length,
                 miningProgress: Number(miningProgress.toFixed(2)),
+                mineBtnHeld,
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
                 heldItem: getHeldItemKey(),
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
                 targetHit,
+                hoveredMob: hoveredMob ? { type: hoveredMob.mob.type, hp: hoveredMob.mob.hp } : null,
                 player: { x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)), vy: Number(player.vy.toFixed(2)), grounded: player.grounded }
-            })
+                };
+            }
         });
     }
 

@@ -1,38 +1,47 @@
 # Summary
 - What changed:
-  - **Kept Cows & All Mobs Off Trees in CubeCraft 3D** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - Root cause: `world.groundHeight(wx, wz)` scanned from the top of the sky downward and stopped at the first non-air block, which placed spawning and wandering Cows, Pigs, Sheep, Chickens, and Zombies on top of Oak Leaves (`id=5`), Oak Logs (`id=4`), or Cactus (`id=19`).
-    - Added `isMobFloorBlock()`, `hasTreeDirectlyUnder()`, `isMobFootprintClear()`, `mobColumnGround()`, `mobStepY()`, and `findSafeMobSpot()` in `createInfiniteWorld`, and hardened `groundHeight()` to ignore tree leaves, logs, water, and cacti.
-    - Updated `spawnMobsAround()`, `syncNightZombies()`, and `updateMobs()` so all animals and zombies spawn on open solid ground, turn away from tree trunks/leaves/cacti/water while wandering, and automatically move off leaves/trunks if blocks change beneath them.
-    - Bumped `arcade-extra-games-k.js?v=5` in `games.html` and `CACHE_NAME = 'cube4fun-app-v34'` in `sw.js`.
+  - **CubeCraft 3D Controls, Animal Combat, & Smooth Day/Night Upgrades** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - **Right-Side Jump Button**: Moved `#btn-cc-overlay-jump` (`⬆️ JUMP`) to the bottom-right (`right: 14px; bottom: 14px`), moved `#btn-cc-jump` to the right end of `.cc-touch-actions`, lifted the first-person hand display (`H - 104`) cleanly above it, and added `touch-action: none` + `-webkit-touch-callout: none` + `oncontextmenu="return false"` for reliable mobile holds.
+    - **Fixed Block Mining on Both Touch and Mouse**: Added exact `screenRayDir(px, py)` direct-pointer raycasting, enabled hold-to-mine on touchscreens (previously touch only rotated the camera), and increased the drag dead-zone from `4px` to `18px` total distance so small hand/trackpad jitter never cancels mining.
+    - **Gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise Cycle**: Replaced the sudden binary night flip with continuous `dayPhase` (`0..1`) and smoothstep `getSkyState()` keyframes, smoothly blending sky color, fog, ambient light, clouds, orbiting Sun/Moon, twinkling stars, and HUD labels (`☀️ Day`, `🌇 Sunset`, `🌆 Dusk`, `🌙 Night`, `🌅 Dawn`, `🌅 Sunrise`). Clicking `🌙 Night` / `☀️ Day` (or `T`) now glides smoothly through sunset/sunrise instead of snapping.
+    - **Pressing Animals Hits Them**: Added `findMobOnRay()` and `attackMobByRay()` using ray-to-sphere hit detection on both Touch and Mouse (direct tap on any animal OR center crosshair). Hit animals flash red (`m.hurt`), hop in surprise (`m.hopY`), sprint away in panic (`m.fleeTimer`), show sound/HP popups (`🐮 MOO!`, `🐷 OINK!`, `🐑 BAA!`, `🐔 BAWK!`), and drop `🍎 +1 Apple` + `+2 💰` when knocked out.
+    - Bumped script query to `arcade-extra-games-k.js?v=6` and service worker cache to `cube4fun-app-v35`.
 - Verified (and how):
-  - **Node 30-Seed Stress Test (`verify_no_cows_on_trees.mjs`)**: Checked syntax + `30` seeds, `420` spawns, and `33,600` wandering steps -> `0` tree/water/cactus floor violations, `0` trunk clips, `0` mobs perched over trees.
-  - **Live Chrome DevTools MCP (`http://127.0.0.1:8106/games.html`, `0` console errors, `0` warnings)**: Tested `5` distinct world seeds (`2026`, `579947`, `630929`, `647841`, `612443`), daytime animals (`10/10` on Grass `groundId: 1`), Night Zombies (`4/4` on valid ground), and live block replacement turning Grass under a Cow into Oak Leaves (`id=5`) -> Cow immediately relocated onto Grass (`leafEscapeOk: true`).
+  - **Node Automated Tests (`verify_cubecraft_v6.mjs`, `verify_no_cows_on_trees.mjs`)**: Verified syntax, smooth sky continuity across `200` fine phase steps (`maxSkyJump: 0.0882`, `maxLightJump: 0.0294`, `maxNightJump: 0.0503`, all 6 labels seen), and `30` seeds (`420` spawns, `33,600` wandering steps -> `0` tree/water/cactus violations).
+  - **Live Chrome DevTools MCP (`http://127.0.0.1:8107/games.html`, `0` console errors, `0` warnings)**:
+    - Confirmed `#btn-cc-overlay-jump` sits on the right side (`jumpRect.right: 848` inside `stageRect.right: 862`) with the held item cleanly above it in screenshot inspection.
+    - Confirmed Touch hold-to-mine with `10px` jitter broke Dirt in `632ms` (`midTouchMining: true`), and off-center direct click mining (`+21%` right of center) broke Dirt in `692ms` (`inv.b_2 === 2`).
+    - Confirmed pressing a Cow via touch hit it (`hp: 3 -> 2`, `hurtFlash: 0.33`, `hopY: 0.46`, `fleeTimer: 2.71`).
+    - Confirmed clicking `🌙 Night` smoothly transitioned `☀️ Day (0.000) -> 🌇 Sunset (0.143 -> 0.345) -> 🌆 Dusk (0.619 -> 0.856) -> 🌙 Night (1.000)` and visually inspected the purple Dusk sky screenshot with Pig and Cow on grass.
   - **BC rankings check**: Checked earlier today (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Building custom player staircases over trees to test every possible player-constructed overhang (mobs reject any floor with tree blocks up to `6` blocks directly beneath it).
+  - Physical iPhone/iPad Safari touch hardware (tested via synthetic `PointerEvent` with `pointerType: 'touch'` in Chrome DevTools).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Ensure Cows and all other mobs in CubeCraft 3D never spawn on, climb onto, or stay on trees, leaves, trunks, water, or cacti.
-2. Verify across 30 seeds in Node and 5 live worlds in Chrome (`0` console errors), update `PROGRESS.md`, commit, and push to `origin/main`.
+1. Move CubeCraft 3D Jump button to the right side without overlapping the hand icon.
+2. Fix block mining so holding Mouse or Touch reliably mines blocks (including direct-pressed blocks and small hand tremor).
+3. Replace sudden night switching with a smooth, gradual Day -> Sunset -> Dusk -> Night -> Sunrise transition.
+4. Make pressing any animal hit it with red flash, hop, panic flee, SFX, and HP/loot feedback, verify in Node and Chrome, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Replace naive top-down mob height lookup with tree-safe `mobColumnGround`, `mobStepY`, and `findSafeMobSpot`
-- [x] Add continuous per-tick guard in `updateMobs` so no mob stays on leaves, logs, water, or cacti
-- [x] Verify `0` violations across `30` seeds (`33,600` steps) in Node and `5` live worlds in Chrome (`0` errors)
-- [x] Update `PROGRESS.md`, bump cache versions (`?v=5`, `cube4fun-app-v34`), commit, and push to `origin/main`
+- [x] Move `#btn-cc-overlay-jump` and `#btn-cc-jump` to the right side and lift held item icon above it
+- [x] Add `screenRayDir`, fix touch hold-to-mine, and raise look-drag threshold to `18px` so jitter never cancels mining
+- [x] Implement continuous `dayPhase` + smoothstep `getSkyState()` + orbiting Sun/Moon/stars for gradual sunset/night/sunrise
+- [x] Upgrade `attackMobByRay()` so pressing any animal on Touch or Mouse hits it with flash, hop, panic flee, and loot
+- [x] Verify in Node and live Chrome with screenshot (`0` console errors), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Applied the no-trees rule to all animals (Cows, Pigs, Sheep, Chickens) and Night Zombies (as well as player groundHeight spawns), not only Cows, so no mob ever floats on treetops.
+- Pressing the `🌙 Night / ☀️ Day` toggle button glides smoothly through sunset/sunrise over ~2.5–3.0 seconds (matching the user's request for slow transitions) while the natural cycle advances gently over `180` seconds.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=6`, `games.html`, `sw.js` `cube4fun-app-v35`) with right-side `#btn-cc-overlay-jump` (and hand lifted cleanly above), fixed Touch & Mouse block mining via `screenRayDir` + `18px` drag threshold, continuous smoothstep Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise sky cycle with orbiting Sun/Moon/stars, and direct-press animal hitting (red flash, knockback hop, panic flee, sound popups, loot); verified via Node (`200`-step continuity + `30`-seed mob safety) and live Chrome (`0` errors + Dusk screenshot), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; fixed CubeCraft 3D mob spawning and movement (`arcade-extra-games-k.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v34`) so Cows, Pigs, Sheep, Chickens, and Night Zombies never spawn on, climb onto, or clip into trees, leaves, trunks, cacti, or water (`findSafeMobSpot`, `mobColumnGround`, `mobStepY`, and per-tick guard); verified across `30` seeds (`420` spawns, `33,600` steps, `0` violations) in Node and `5` live worlds + dynamic leaf-under-cow test in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; hardened all 200 Mega Arcade games for 100% solvability & fair spawns (`arcade-mega-200-engines-a.js?v=2`, `arcade-mega-200-engines-b.js?v=2` — exact Pair-13 deals, safe Minesweeper first click, guaranteed 2-mirror Laser Prism & staircase Pipe paths, BFS-verified Dig Treasure reachability, fair stealth/platform/party tuning) and upgraded CubeCraft 3D v4 (`arcade-extra-games-k.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v33`) with 3D Pigs/Sheep/Cows/Chickens sporting goofy/dumb faces, always-visible floating `#btn-cc-overlay-jump`, 10-stage growing 3D hand-mining block cracks with Easy (`0.35s–0.65s`) vs. Hard (`4.20s–14.0s`) break times, and spiky Cactus (`tile 23`) prickly `-1 ❤️` contact damage; verified via Node solvability proofs (`20/20` each + `200/200` harness) and live Chrome playtest + screenshots (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added 200 distinct new games (`123 -> 323` total) via `arcade-mega-200-catalog.js`, `arcade-mega-200-engines-a.js`, and `arcade-mega-200-engines-b.js` (25 distinct gameplay engines × 8 tailored games each), wired zero-bloat dynamic `#panel-mega200` & `☰ All (323)` picker in `games.html`, added compact cloud-synced `cube_mega200_bests` in `arcade-accounts.js`, updated `theme.js`/`manifest.webmanifest`/`sw.js` (`cube4fun-app-v32`), verified `200/200` games in Node Canvas2D harness (`0` exceptions, `0` NaNs) + `25/25` engines live in Chrome (`0` console errors), and pushed to `origin/main`.
