@@ -1,51 +1,39 @@
 # Summary
 - What changed:
-  - **Made All 200 Mega Arcade Games Winnable & Fair** ([arcade-mega-200-engines-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-mega-200-engines-a.js), [arcade-mega-200-engines-b.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-mega-200-engines-b.js)):
-    - Fixed Pair-13 Solitaire (`m_pyramid_13`) to deal exact matching Pair-13 pairs so every board clears 100%.
-    - Added safe first-click relocation in `m_mines_neon`, guaranteed unobstructed 2-mirror solutions in Laser Prism Router (`m_mirror_beam`), guaranteed staircase paths in Cyber Pipe Circuit (`m_pipe_flow`), and generous move budgets in Color Flood (`m_color_flood`).
-    - Added BFS reachability checks and safe boulder gravity in Dig Treasure (`m_mole_gold`, `m_boulder_dash`), plus fair spawns and timing windows across `wall_platformer`, `stealth_heist`, `wave_surfer`, `timing_vault`, `balance_tower`, and `party_chaos`.
-  - **Upgraded CubeCraft 3D** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - **3D Animal Faces (Including Goofy & Dumb Faces)**: Added 3D Cows (horns, spots, muzzle, udder) and Chickens (wings, beak, wattle) alongside Pigs and Sheep, with rotated 3D face styles (`derp_cross` cross-eyed + floppy tongue, `derp_wide` lopsided wall-eyed + buck tooth, `derp_shock` uneven dots + unibrow + O mouth, `derp_blep` giant+squint eyes + blep tongue, and `normal`).
-    - **Always-Visible On-Screen Jump Button**: Added floating `#btn-cc-overlay-jump` (`⬆️ JUMP`) inside `.cc-stage-wrap` bottom-left (visible in Normal and Big Screen without scrolling).
-    - **Growing 3D Hand-Mining Cracks + Easy vs. Hard Block Hardness**: Added 10 progressive jagged dark 3D crack stages drawn directly onto the mined block in WebGL plus a high-contrast `⛏️ Crack X/10 (Y%) • Hardness` HUD pill. Tuned bare-hand break speeds from Super Easy (`0.35s` Leaves, `0.65s` Dirt) to Hard/Ultra Hard (`4.20s` Stone, `5.80s` Iron, `7.80s` Diamond, `14.0s` Obsidian, Unbreakable Bedrock).
-    - **Prickly Cactus Texture & Contact Damage**: Added dedicated spiky ribbed Cactus texture (`tile 23`), natural desert/beach cactus spawns, and `checkCactusDamage()` dealing `-1 ❤️`, red hurt flash, knockback bounce, hurt SFX, and `🌵 OUCH! CACTUS PRICK! -1 ❤️` popup when touched in Survival.
-    - Bumped query versions (`arcade-extra-games-k.js?v=4`, `arcade-mega-200-engines-a.js?v=2`, `arcade-mega-200-engines-b.js?v=2`) and PWA cache `cube4fun-app-v33`.
+  - **Kept Cows & All Mobs Off Trees in CubeCraft 3D** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - Root cause: `world.groundHeight(wx, wz)` scanned from the top of the sky downward and stopped at the first non-air block, which placed spawning and wandering Cows, Pigs, Sheep, Chickens, and Zombies on top of Oak Leaves (`id=5`), Oak Logs (`id=4`), or Cactus (`id=19`).
+    - Added `isMobFloorBlock()`, `hasTreeDirectlyUnder()`, `isMobFootprintClear()`, `mobColumnGround()`, `mobStepY()`, and `findSafeMobSpot()` in `createInfiniteWorld`, and hardened `groundHeight()` to ignore tree leaves, logs, water, and cacti.
+    - Updated `spawnMobsAround()`, `syncNightZombies()`, and `updateMobs()` so all animals and zombies spawn on open solid ground, turn away from tree trunks/leaves/cacti/water while wandering, and automatically move off leaves/trunks if blocks change beneath them.
+    - Bumped `arcade-extra-games-k.js?v=5` in `games.html` and `CACHE_NAME = 'cube4fun-app-v34'` in `sw.js`.
 - Verified (and how):
-  - **Node Solvability & Audit Suite** (`verify_all_possible_and_cubecraft_v4.mjs`, `audit_mega200.mjs`): Passed syntax checks, CubeCraft hardness ordering & Cactus tile `23`, `20/20` solvability/safety trials each for Pair-13, Laser Prism Router, Cyber Pipe Circuit, Minesweeper first click, Dig Treasure BFS reachability, and Stealth Heist spawns, plus all `200/200` Mega Arcade games (`7,208` draw calls, `0` exceptions, `0` NaNs).
-  - **Live Chrome DevTools MCP (`http://127.0.0.1:8105/games.html`, `0` console errors, `0` warnings)**:
-    - Verified `10` spawned animals (`pig`, `cow`, `sheep`, `chicken`, `7` goofy faces) and visually inspected live screenshots showing 3D Pig snout/tongue, Cow horns/face, Sheep goofy eyes, and Chicken beak/wattle.
-    - Verified `#btn-cc-overlay-jump` jumps cleanly (`startY: 47` -> `peakY: 48.46`, `delta: +1.46`, `landedGrounded: true`).
-    - Verified bare-hand Easy vs. Hard break times and growing 3D cracks: Dirt broke in `692ms`, Stone broke in `4,246ms` (`6.14×` harder) stepping cleanly through all 10 crack stages `[1..10]`, and visually inspected live 3D branching dark cracks on Diamond Ore (`Crack 7/10 (69%) • Very Hard`).
-    - Verified Cactus contact hurt: touching Cactus dropped `hearts` `7 -> 6` with knockback bounce (`z: 19.31 -> 19.63`, `vy: +0.65`) and visually inspected the spiky ribbed Cactus texture and `6/7` hearts HUD.
-    - Live-loaded 6 hardened Mega Arcade 200 games (`m_pyramid_13`, `m_mines_neon`, `m_mirror_beam`, `m_pipe_flow`, `m_mole_gold`, `m_stealth_ninja`) with `0` console errors.
-  - **BC rankings check**: Verified earlier in session (`0` changes; `bc-rankings.html` untouched).
+  - **Node 30-Seed Stress Test (`verify_no_cows_on_trees.mjs`)**: Checked syntax + `30` seeds, `420` spawns, and `33,600` wandering steps -> `0` tree/water/cactus floor violations, `0` trunk clips, `0` mobs perched over trees.
+  - **Live Chrome DevTools MCP (`http://127.0.0.1:8106/games.html`, `0` console errors, `0` warnings)**: Tested `5` distinct world seeds (`2026`, `579947`, `630929`, `647841`, `612443`), daytime animals (`10/10` on Grass `groundId: 1`), Night Zombies (`4/4` on valid ground), and live block replacement turning Grass under a Cow into Oak Leaves (`id=5`) -> Cow immediately relocated onto Grass (`leafEscapeOk: true`).
+  - **BC rankings check**: Checked earlier today (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Playing all 200 individual Mega Arcade games to end-screen completion manually in a browser (all 200 ran cleanly in the automated Node harness, 6 puzzle/stealth generators passed `20/20` solvability proofs each, and 6 hardened games ran live in Chrome).
+  - Building custom player staircases over trees to test every possible player-constructed overhang (mobs reject any floor with tree blocks up to `6` blocks directly beneath it).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Audit and harden all 200 Mega Arcade games so every generated board, maze, stealth spawn, and timing stage is possible to win.
-2. Add 3D animal faces (including goofy/dumb faces) for Pigs, Sheep, Cows, and Chickens in CubeCraft 3D.
-3. Add an always-visible on-screen Jump button, real growing 3D hand-mining cracks across 10 stages, and clear Easy vs. Hard block hardness times.
-4. Add prickly Cactus contact damage and spiky texture, verify live in Chrome, update `PROGRESS.md`, and push to `origin/main`.
+1. Ensure Cows and all other mobs in CubeCraft 3D never spawn on, climb onto, or stay on trees, leaves, trunks, water, or cacti.
+2. Verify across 30 seeds in Node and 5 live worlds in Chrome (`0` console errors), update `PROGRESS.md`, commit, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Harden Mega Arcade 200 generators and mechanics (`arcade-mega-200-engines-a.js`, `arcade-mega-200-engines-b.js`) so every game is winnable and fair
-- [x] Add 3D Pigs, Sheep, Cows, and Chickens with normal + 4 goofy/dumb face styles (`arcade-extra-games-k.js`)
-- [x] Add always-visible floating `⬆️ JUMP` button (`#btn-cc-overlay-jump`), 10-stage growing 3D block cracks, and Easy vs. Hard block break speeds
-- [x] Add spiky ribbed Cactus texture (`tile 23`) and prickly `-1 ❤️` contact damage + knockback bounce
-- [x] Pass Node solvability & `200/200` audits + live Chrome visual & interactive QA (`0` console errors), update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Replace naive top-down mob height lookup with tree-safe `mobColumnGround`, `mobStepY`, and `findSafeMobSpot`
+- [x] Add continuous per-tick guard in `updateMobs` so no mob stays on leaves, logs, water, or cacti
+- [x] Verify `0` violations across `30` seeds (`33,600` steps) in Node and `5` live worlds in Chrome (`0` errors)
+- [x] Update `PROGRESS.md`, bump cache versions (`?v=5`, `cube4fun-app-v34`), commit, and push to `origin/main`
 
 Assumptions:
-- Kept Cactus contact damage Survival-only (`mode === 'survival'`), matching Minecraft so Creative builders are not knocked around while placing desert decorations.
+- Applied the no-trees rule to all animals (Cows, Pigs, Sheep, Chickens) and Night Zombies (as well as player groundHeight spawns), not only Cows, so no mob ever floats on treetops.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; fixed CubeCraft 3D mob spawning and movement (`arcade-extra-games-k.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v34`) so Cows, Pigs, Sheep, Chickens, and Night Zombies never spawn on, climb onto, or clip into trees, leaves, trunks, cacti, or water (`findSafeMobSpot`, `mobColumnGround`, `mobStepY`, and per-tick guard); verified across `30` seeds (`420` spawns, `33,600` steps, `0` violations) in Node and `5` live worlds + dynamic leaf-under-cow test in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; hardened all 200 Mega Arcade games for 100% solvability & fair spawns (`arcade-mega-200-engines-a.js?v=2`, `arcade-mega-200-engines-b.js?v=2` — exact Pair-13 deals, safe Minesweeper first click, guaranteed 2-mirror Laser Prism & staircase Pipe paths, BFS-verified Dig Treasure reachability, fair stealth/platform/party tuning) and upgraded CubeCraft 3D v4 (`arcade-extra-games-k.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v33`) with 3D Pigs/Sheep/Cows/Chickens sporting goofy/dumb faces, always-visible floating `#btn-cc-overlay-jump`, 10-stage growing 3D hand-mining block cracks with Easy (`0.35s–0.65s`) vs. Hard (`4.20s–14.0s`) break times, and spiky Cactus (`tile 23`) prickly `-1 ❤️` contact damage; verified via Node solvability proofs (`20/20` each + `200/200` harness) and live Chrome playtest + screenshots (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added 200 distinct new games (`123 -> 323` total) via `arcade-mega-200-catalog.js`, `arcade-mega-200-engines-a.js`, and `arcade-mega-200-engines-b.js` (25 distinct gameplay engines × 8 tailored games each), wired zero-bloat dynamic `#panel-mega200` & `☰ All (323)` picker in `games.html`, added compact cloud-synced `cube_mega200_bests` in `arcade-accounts.js`, updated `theme.js`/`manifest.webmanifest`/`sw.js` (`cube4fun-app-v32`), verified `200/200` games in Node Canvas2D harness (`0` exceptions, `0` NaNs) + `25/25` engines live in Chrome (`0` console errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; upgraded CubeCraft 3D v3 (`arcade-extra-games-k.js`, `games.html?v=3`, `sw.js` `cube4fun-app-v31`) to a wild natural `CH=64` super-deep infinite world (hills, trees, grass, no pre-built house), empty starting inventory with real mined drops, fixed edge-to-edge Big Screen mode with dynamic WebGL resize, progressive timed mining in Survival & Creative (no instant mine), 7 hearts, night-only Zombies with Peaceful/Easy/Normal/Hard settings, distinct unbreakable Bedrock floor (`y=0..2`), craftable/ignitable explosive TNT blocks, IME-safe Creative Block Search (37 items), and instant brand-new seed `New World`; verified via Node tests + live Chrome playtest & 4 screenshots (`0` errors) and pushed to `origin/main`.

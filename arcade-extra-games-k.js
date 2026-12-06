@@ -478,17 +478,100 @@
             }
         }
 
+        function isMobFloorBlock(id) {
+            // Never allow animals or zombies to stand on Air(0), Oak Log(4), Oak Leaves(5), Water(8), or Cactus(19)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19;
+        }
+
+        function hasTreeDirectlyUnder(ix, floorY, iz) {
+            for (let cy = floorY - 1; cy >= Math.max(1, floorY - 6); cy--) {
+                const cid = get(ix, cy, iz);
+                if (cid === 4 || cid === 5) return true;
+            }
+            return false;
+        }
+
+        function isMobFootprintClear(wx, footY, wz, r = 0.26) {
+            const c0 = get(Math.floor(wx - r), footY, Math.floor(wz - r));
+            const c1 = get(Math.floor(wx + r), footY, Math.floor(wz - r));
+            const c2 = get(Math.floor(wx - r), footY, Math.floor(wz + r));
+            const c3 = get(Math.floor(wx + r), footY, Math.floor(wz + r));
+            return c0 === 0 && c1 === 0 && c2 === 0 && c3 === 0;
+        }
+
+        function mobColumnGround(wx, wz, requireOpenSky = false) {
+            const ix = Math.floor(wx), iz = Math.floor(wz);
+            getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
+            for (let y = CH - 3; y >= WATER_Y - 1; y--) {
+                const id = get(ix, y, iz);
+                if (id === 0) continue;
+                if (requireOpenSky && (id === 4 || id === 5 || id === 8 || id === 19)) return null;
+                if (!isMobFloorBlock(id)) continue;
+                if (get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0
+                    && !hasTreeDirectlyUnder(ix, y, iz)
+                    && isMobFootprintClear(wx, y + 1, wz, 0.28)) {
+                    return y + 1;
+                }
+            }
+            return null;
+        }
+
+        function mobStepY(wx, wz, curY) {
+            const ix = Math.floor(wx), iz = Math.floor(wz);
+            getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
+            const baseY = Math.round(curY);
+            const offsets = [0, 1, -1];
+            for (const dy of offsets) {
+                const y = baseY + dy;
+                if (y < WATER_Y || y >= CH - 2) continue;
+                const below = get(ix, y - 1, iz);
+                if (!isMobFloorBlock(below)) continue;
+                if (get(ix, y, iz) !== 0 || get(ix, y + 1, iz) !== 0) continue;
+                if (hasTreeDirectlyUnder(ix, y - 1, iz)) continue;
+                if (!isMobFootprintClear(wx, y, wz, 0.26)) continue;
+                return y;
+            }
+            return null;
+        }
+
+        function findSafeMobSpot(cx, cz, minDist, maxDist, baseAngle = 0) {
+            // Pass 1: open-sky grass/ground (zero trees overhead or underfoot!)
+            for (let pass = 0; pass < 2; pass++) {
+                const requireOpenSky = pass === 0;
+                for (let attempt = 0; attempt < 20; attempt++) {
+                    const a = baseAngle + attempt * 0.47;
+                    const frac = ((attempt * 0.37) % 1);
+                    const d = minDist + frac * Math.max(0.5, maxDist - minDist);
+                    const mx = Math.floor(cx + Math.cos(a) * d) + 0.5;
+                    const mz = Math.floor(cz + Math.sin(a) * d) + 0.5;
+                    const gy = mobColumnGround(mx, mz, requireOpenSky);
+                    if (gy !== null) return { x: mx, y: gy, z: mz };
+                }
+            }
+            const fallbackY = mobColumnGround(cx, cz, false);
+            return { x: Math.floor(cx) + 0.5, y: fallbackY !== null ? fallbackY : groundHeight(cx, cz), z: Math.floor(cz) + 0.5 };
+        }
+
         function groundHeight(wx, wz) {
             const ix = Math.floor(wx), iz = Math.floor(wz);
             getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
+            // Prefer real solid ground with clear headroom, never spawning on top of tree leaves/trunks/cacti!
+            for (let y = CH - 3; y >= 1; y--) {
+                const id = get(ix, y, iz);
+                if (isMobFloorBlock(id) && get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0) return y + 1;
+            }
             for (let y = CH - 2; y >= 1; y--) {
                 const id = get(ix, y, iz);
-                if (id !== 0 && id !== 8) return y + 1;
+                if (id !== 0 && id !== 8 && id !== 5 && id !== 4 && id !== 19) return y + 1;
             }
             return WATER_Y + 2;
         }
 
-        return { seed, chunks, edits, get, set, getChunk, ensureAround, groundHeight, getBiomeAt: (x, z) => getBiomeAt(x, z, seed) };
+        return {
+            seed, chunks, edits, get, set, getChunk, ensureAround,
+            groundHeight, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
+            getBiomeAt: (x, z) => getBiomeAt(x, z, seed)
+        };
     }
 
     // -------------------------------------------------------------------------
@@ -804,9 +887,8 @@
             }
             for (let i = curZ; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
-                const dist = 14 + Math.random() * 10;
-                const mx = player.x + Math.cos(a) * dist, mz = player.z + Math.sin(a) * dist;
-                mobs.push({ type: 'zombie', x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: a, hp: diff.hp, timer: 0, hurt: 0 });
+                const spot = world.findSafeMobSpot(player.x, player.z, 13, 22, a);
+                mobs.push({ type: 'zombie', x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0 });
             }
         }
 
@@ -814,16 +896,17 @@
 
         function spawnMobsAround(px, pz) {
             mobs = [];
-            // Lively farm herd: Pigs, Sheep, Cows & Chickens — many with goofy/dumb faces!
+            // Lively farm herd: Pigs, Sheep, Cows & Chickens — strictly on open ground, NEVER on trees!
             const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'pig', 'cow', 'sheep', 'chicken', 'pig', 'sheep'];
             for (let i = 0; i < animalTypes.length; i++) {
                 const a = (i / animalTypes.length) * Math.PI * 2 + 0.35;
-                const d = i < 4 ? (4.8 + i * 1.1) : (9.5 + (i % 3) * 4.2);
-                const mx = px + Math.cos(a) * d, mz = pz + Math.sin(a) * d;
+                const minD = i < 4 ? 4.5 : 8.5;
+                const maxD = i < 4 ? 9.5 : 17.5;
+                const spot = world.findSafeMobSpot(px, pz, minD, maxD, a);
                 const face = FACE_STYLES[(i + Math.floor(Math.random() * 2)) % FACE_STYLES.length];
                 // Face toward spawn on first frame so players spot their goofy faces right away!
-                const lookSpawn = Math.atan2(px - mx, pz - mz);
-                mobs.push({ type: animalTypes[i], face, x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: lookSpawn, hp: 3, timer: 2.2 + (i % 3), hurt: 0 });
+                const lookSpawn = Math.atan2(px - spot.x, pz - spot.z);
+                mobs.push({ type: animalTypes[i], face, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: 3, timer: 2.2 + (i % 3), hurt: 0 });
             }
             syncNightZombies(false);
         }
@@ -1511,25 +1594,36 @@
                 m.timer -= dt;
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
-                    m.x = player.x + Math.cos(a) * 18;
-                    m.z = player.z + Math.sin(a) * 18;
-                    m.y = world.groundHeight(m.x, m.z);
+                    const spot = world.findSafeMobSpot(player.x, player.z, 11, 20, a);
+                    m.x = spot.x; m.y = spot.y; m.z = spot.z;
+                }
+                // Safety guard: NEVER let any cow, pig, sheep, chicken, or zombie stand on trees, leaves, cacti, water, or inside trunks!
+                const curBelow = world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z));
+                const curBody = world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z));
+                if (!world.isMobFloorBlock(curBelow) || curBody !== 0) {
+                    const safeY = world.mobColumnGround(m.x, m.z, false);
+                    if (safeY !== null) {
+                        m.y = safeY;
+                    } else {
+                        const spot = world.findSafeMobSpot(player.x, player.z, 6, 16, Math.random() * Math.PI * 2);
+                        m.x = spot.x; m.y = spot.y; m.z = spot.z;
+                    }
                 }
                 if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken') {
                     if (m.timer <= 0) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
                     const animalSpd = m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9);
                     const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
-                    const ny = world.groundHeight(nx, nz);
-                    if (Math.abs(ny - m.y) <= 1.2 && world.get(Math.floor(nx), ny - 1, Math.floor(nz)) !== 8) {
+                    const ny = world.mobStepY(nx, nz, m.y);
+                    if (ny !== null) {
                         m.x = nx; m.z = nz; m.y = ny;
-                    } else m.yaw += Math.PI * 0.7;
+                    } else m.yaw += Math.PI * 0.68 + (Math.random() - 0.5) * 0.5;
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 24) {
                         m.yaw = Math.atan2(dx, dz);
                         const nx = m.x + (dx / d) * diff.speed * dt, nz = m.z + (dz / d) * diff.speed * dt;
-                        const ny = world.groundHeight(nx, nz);
-                        if (Math.abs(ny - m.y) <= 1.4) { m.x = nx; m.z = nz; m.y = ny; }
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
                     }
                     if (d < 1.08 && Math.abs(player.y - m.y) < 1.6 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
                         hurtCd = diff.cd;
@@ -2464,7 +2558,17 @@
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
                 zombieCount: mobs.filter(m => m.type === 'zombie').length,
-                animals: mobs.filter(m => m.type !== 'zombie').map(m => ({ type: m.type, face: m.face, x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)) })),
+                zombies: mobs.filter(m => m.type === 'zombie').map(m => ({
+                    x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
+                    groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
+                    bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
+                })),
+                animals: mobs.filter(m => m.type !== 'zombie').map(m => ({
+                    type: m.type, face: m.face,
+                    x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
+                    groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
+                    bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
+                })),
                 primedTntCount: primedTnts.length,
                 miningProgress: Number(miningProgress.toFixed(2)),
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
