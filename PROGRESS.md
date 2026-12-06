@@ -1,44 +1,44 @@
 # Summary
 - What changed:
-  - **New Game #122: 👹 Maze Escape** ([arcade-extra-games-j.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-j.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Built a labyrinth chase game where a horned crimson Monster actively hunts you via BFS shortest-path AI while you race to the glowing emerald `EXIT` portal across 5 rotating dungeon biomes (`Emerald Crypt`, `Cyber Indigo Vault`, `Obsidian Forge`, `Venom Sewer`, `Royal Amethyst`), growing from `11×9` up to `21×15`.
-    - Added 3 difficulty modes via accessible `<fieldset>` radio pills: **🐢 Easy** (super slow monster `0.38×`, no goo, `1×` coins), **🏃 Medium** (normal speed monster `0.76×`, no goo, `1.5×` coins), and **🧪 Hard** (normal speed monster `0.76×` + bubbling sticky toxic floor goo that slows you to `0.56×`, `2.5×` coins).
-    - Added `verifyLevelWinnable()` (goo-weighted Dijkstra + live active-pursuit chase simulation at `88%` human speed) inside `generateGuaranteedMaze()` so every generated level is guaranteed winnable with a safe human margin.
-    - Added corner-assist steering, dynamic touch Virtual Drag Joystick + WASD/Arrow keys, directional Exit compass, proximity heartbeat vignette & Web Audio SFX, collectible Coins, and rare `⚡` Speed Dash Boots (temporary speed burst + goo immunity).
-  - **Arcade Wiring, Cloud Sync & PWA Cache**:
-    - Featured `👹 Maze Escape` right after `💥 Smash Fest` in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), updated `121 -> 122` game counts in `games.html`, [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), added `cube_mazeescape_best` to [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), and precached `arcade-extra-games-j.js` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v27`).
+  - **New Game #123: ⛏️ CubeCraft 3D (Real-Time 3D WebGL Voxel Sandbox)** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Built a zero-dependency pure-WebGL first-person 3D Minecraft-style voxel engine (100% offline & iOS/Android Capacitor app-ready) with a procedural `16×16` `gl.NEAREST` pixel-art texture atlas (`12` block types: Grass, Dirt, Stone, Oak Log, Leaves, Planks, Sand, Water, Bricks, Glass, emissive Glowstone, and Diamond Cube Ore worth `+5 💰` each).
+    - Generates a `36×18×36` voxel world (`23,328` cells, `~30k` hidden-face-culled vertices rebuilding in ~`15ms`) with rolling hills, oak trees, sandy lakeside pond, starter brick-roofed cabin with Glowstone skylight, glittering Diamond Cube monument, drifting blocky clouds, square Sun/Moon, and animated 3D Cube Sheep & Survival Zombies (`+10 💰` bounty).
+    - Implemented Amanatides & Woo 3D DDA voxel raycasting with a crisp white 3D selection wireframe, AABB 3D walk/jump/swim/Fly physics, 9-slot Block Hotbar (`1–9` + scroll wheel), swinging held-block preview, Creative & Survival modes, Day/Night toggle, Desktop Drag/Pointer-Lock look + Mobile split-screen Virtual Stick & Mine/Place/Jump controls, and compact RLE `💾 Save` / `🌍 New World` persistence.
+    - Built accessible `role="toolbar" focusgroup="toolbar wrap"` controls and block hotbar with feature-detected roving-tabindex fallback and `.cc-sr-only` `role="status"` announcements.
+  - **Arcade Wiring, Cloud Sync & Offline Cache**:
+    - Featured `⛏️ CubeCraft 3D` right after `💥 Smash Fest` in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), updated `122 -> 123` counts in `games.html`, [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), added `cube_cubecraft_best` to [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), and precached `arcade-extra-games-k.js` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v28`).
 - Verified (and how):
-  - **300-level mathematical winnability stress test**: `100/100` Easy (`minMargin: 2.09s`, `0` goo), `100/100` Medium (`minMargin: 1.57s`, `0` goo), and `100/100` Hard (`minMargin: 1.44s`, avg `25.4` goo tiles, `0` zero-goo mazes) passed across Levels 1–20.
-  - **Syntax & CSS check**: Verified `arcade-extra-games-j.js`, `games.html` (`931` balanced CSS braces, `123` unique tabs), `arcade-accounts.js`, `sw.js`, `theme.js`, and `manifest.webmanifest`.
-  - **Live Chrome DevTools MCP (`http://127.0.0.1:8099`, `0` console errors)**: Verified Easy/Medium/Hard speeds and goo rendering, steered live via keyboard on Hard mode to escape Level 1 (`+50` coins, `best: 1`, auto-loaded Level 2 Cyber Indigo Vault with `7` goo puddles), verified Monster active BFS catch Game Over, Pause/Resume, and visual screenshots.
+  - **Node syntax & 3D core unit test**: Verified JS/JSON/CSS balance (`948` braces) plus `CubeCraftCore` world generation (`23,328` voxels), face-culled mesh (`30,468` verts in `15ms`), and exact 3D DDA raycast hit.
+  - **Live Chrome WebGL QA (`http://127.0.0.1:8100`, `0` console errors)**: Verified live 3D WebGL rendering with screenshots of Daytime cabin/hills/trees/clouds/Sun/Sheep, Mining an Oak Log, Placing glowing Glowstone, Creative Fly Mode (`y: 9.61`), Night Mode + Survival Mode (`9` mobs + cabin respawn), RLE Save & full-reload persistence (`blocksMined: 1, blocksPlaced: 1`), and verified the `.cc-sr-only` fix eliminated duplicate status text.
   - **BC rankings**: Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Physical touchscreen drag-joystick feel on a physical iPhone/Android handset (verified virtual joystick pointer handlers and live keyboard chase in desktop Chrome).
-- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-06_1119_maze-escape.html`
+  - Desktop Pointer Lock (`requestPointerLock`) mouse capture and multi-touch mobile controls on a physical iPhone/Android handset (tested drag-look, keyboard walk/fly, mining, placing, night, survival, and save/reload live in Chrome).
+- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-06_1128_cubecraft-3d.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add a polished Maze Escape game where a monster chases you to the exit, with Easy (super slow monster), Medium (normal speed), and Hard (normal speed + sticky floor goo that slows you down).
-2. Mathematically guarantee every single generated level is possible to win, verify live with 0 errors, and push to `origin/main`.
+1. Build a real 3D Minecraft-style voxel sandbox game named **CubeCraft 3D** with zero external dependencies (mobile-app & offline ready).
+2. Verify live 3D rendering, block mining/placing, Fly/Day-Night/Creative-Survival modes, and save/reload persistence with 0 errors, then push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Build `arcade-extra-games-j.js` with braided mazes, BFS chasing monster, Easy/Medium/Hard + sticky goo, corner-assist, touch joystick, and guaranteed-winnable pursuit verifier
-- [x] Wire Maze Escape into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v27`)
-- [x] Prove `300/300` generated levels (`100` Easy, `100` Medium, `100` Hard) are 100% winnable
-- [x] Playtest Easy, Medium, and Hard live in Chrome (live Hard Level 1 escape + Level 2 Monster catch + `0` errors)
+- [x] Build pure-WebGL 3D voxel engine (`arcade-extra-games-k.js`) with 16×16 procedural pixel atlas, 12 block types, DDA raycasting, 3D Sheep & Survival Zombies, Fly Mode, Day/Night, and RLE Save/Load
+- [x] Wire CubeCraft 3D into `games.html` (accessible toolbars & 9-slot hotbar), `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v28`)
+- [x] Verify 3D core unit tests and live Chrome WebGL rendering, mining, placing, flying, Night/Survival, and Save/Reload (`0` errors)
+- [x] Fix duplicate visually-visible `sr-only` status line spotted in screenshot and re-verify
 - [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Set Hard mode monster speed to `0.76×` player normal speed (identical to Medium) while floor goo slows the player to `0.56×`, so stepping through goo lets the monster gain on you while every level remains proven winnable with `>= 1.44s` human safety margin.
+- Built CubeCraft 3D using pure zero-dependency WebGL 1.0 instead of a CDN Three.js import so the game works 100% offline in the iPhone PWA and transfers directly into future iOS/Android Capacitor app bundles.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; added Game #123 **⛏️ CubeCraft 3D** (`arcade-extra-games-k.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v28`) — pure-WebGL first-person 3D Minecraft-style voxel sandbox with 16×16 pixel-art texture atlas (12 blocks including Diamond Cube Ore `+5 💰`), `36×18×36` hills/lake/trees/cabin world, DDA raycasting + 3D wireframe, Creative Fly & Survival 3D Zombies (`+10 💰`), wandering 3D Sheep, Day/Night sky, 9-slot hotbar, and RLE world Save/Load; verified live in Chrome WebGL with screenshots (`0` errors) and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added Game #122 **👹 Maze Escape** (`arcade-extra-games-j.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v27`) with BFS-chasing Monster, 5 dungeon biomes, corner-assist + virtual drag joystick, ⚡ Dash Boots, and 3 modes (`Easy` `0.38×` super slow monster, `Medium` `0.76×` normal monster, `Hard` `0.76×` normal monster + `0.56×` sticky bubbling floor goo) backed by a Dijkstra + live-chase winnability verifier; proved `300/300` generated mazes winnable, playtested live Hard Level 1 escape & Level 2 catch in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; audited iOS/Android app portability (`0` root-relative paths across 43 web files), added `mobile-bridge.js` (`window.CubePlatform`), `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, native Service Worker guards (`theme.js`, `games.html`, `rocket-vault.html`), and `GEMINI.md` mobile guardrails; built shared Admin Coin Control (`arcade-admin.js`, `arcade-accounts.js`, `sw.js` `cube4fun-app-v26`) with salted SHA-256 default password `"2016 10"`, unlimited exact coin editing synced across devices, and in-panel Change Admin Password across `games.html`, `game-mode2.html`, and `rocket-vault.html`; verified syntax, unit tests, 2-device Firestore sync, and live Chrome QA (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; wired the green LED button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch (`games.html`) to a brand-new Apple App Store–inspired **Game Mode 2** (`game-mode2.html`, `game-mode2-engine.js`) featuring 6 flagship games (`Neon Orbit`, `Prism Breaker DX`, `Hyper Stack 3D`, `Sky Hopper`, `Gravity Vortex`, `Lumina Match`), procedural Web Audio chimes, 3-Star mastery, uniform HiDPI rendering, cross-document view transitions, spring easing, cloud-synced bests/coins (`arcade-accounts.js`), and `sw.js` `cube4fun-app-v25`; playtested & refined live in Chrome across desktop and iPhone `390×844` (`0` errors, verified round-trip coin sync) and pushed to `origin/main`.

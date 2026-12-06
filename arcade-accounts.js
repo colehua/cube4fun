@@ -223,6 +223,7 @@
         cube_draw_best: '0',
         cube_bossrush_best: '0',
         cube_mazeescape_best: '0',
+        cube_cubecraft_best: '0',
         cube_gm2_orbit_best: '0',
         cube_gm2_prism_best: '0',
         cube_gm2_stack3d_best: '0',

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 122 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 123 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="122 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="123 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -3354,6 +3354,103 @@
             border-radius: 999px;
             cursor: pointer;
         }
+        /* CubeCraft 3D Toolbar, Hotbar & Layered WebGL+HUD Viewport (modern-web-guidance: toolbar) */
+        .cc-sr-only { position: absolute; clip-path: inset(50%); overflow: hidden; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; white-space: nowrap; }
+        .cc-toolbar, .cc-hotbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin: 0 0 7px 0;
+        }
+        .cc-toolbar [role="group"] {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .cc-toolbar [role="separator"] {
+            align-self: stretch;
+            border-inline-start: 1.5px solid rgba(148, 163, 184, 0.35);
+            margin: 3px 2px;
+        }
+        .cc-tool-btn, .cc-hotbar-slot {
+            min-inline-size: 36px;
+            min-block-size: 34px;
+            padding: 5px 11px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.88);
+            border: 1.5px solid rgba(148, 163, 184, 0.36);
+            color: #e2e8f0;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+            cursor: pointer;
+            user-select: none;
+        }
+        .cc-tool-btn:focus-visible, .cc-hotbar-slot:focus-visible {
+            outline: 3px solid #fde047;
+            outline-offset: 2px;
+        }
+        .cc-tool-btn[aria-pressed="true"], .cc-hotbar-slot[aria-pressed="true"] {
+            background: linear-gradient(135deg, rgba(22, 163, 74, 0.45), rgba(14, 165, 233, 0.38));
+            border-color: #4ade80;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px #4ade80 inset, 0 0 12px rgba(74, 222, 128, 0.4);
+        }
+        @media (hover: hover) {
+            .cc-tool-btn:hover, .cc-hotbar-slot:hover {
+                border-color: #f8fafc;
+                background: rgba(30, 41, 59, 0.95);
+            }
+        }
+        @media (pointer: coarse) {
+            .cc-tool-btn, .cc-hotbar-slot { min-inline-size: 44px; min-block-size: 44px; }
+        }
+        @media (forced-colors: active) {
+            .cc-tool-btn[aria-pressed="true"], .cc-hotbar-slot[aria-pressed="true"] {
+                outline: 2px solid Highlight;
+                color: ButtonText;
+            }
+        }
+        .cc-stage-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            aspect-ratio: 780 / 480;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #78c2fa;
+        }
+        .cc-stage-wrap canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+        }
+        #canvas-cubecraft-hud { pointer-events: none; }
+        .cc-touch-actions {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 7px;
+        }
+        .cc-act-btn {
+            min-block-size: 40px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            background: rgba(15, 23, 42, 0.88);
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
         /* Maze Escape Accessible Easy / Medium / Hard Selector */
         .maze-diff-bar {
             display: flex;
@@ -6109,6 +6206,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('smashfest')">
                     💥 Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
+                    ⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mazeescape')">
                     👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span>
                 </button>
@@ -6471,13 +6571,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 122 games by category">☰ All (122)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 123 games by category">☰ All (123)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 122 Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 122 games (e.g. Smash Fest, Boss, Pool)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 340px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: 0.9em; outline: none;">
+                <h2 id="games-picker-title">🎮 All 123 Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 123 games (e.g. Smash Fest, Boss, Pool)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 340px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: 0.9em; outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -6487,6 +6587,7 @@
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest & Physics Chaos (NEW!)</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
@@ -10159,6 +10260,86 @@
             <!-- ============================================== -->
             <!-- GAME 62: 💥 SMASH FEST CANNON -->
             <!-- ============================================== -->
+            <div id="panel-cubecraft" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D VOXEL!</span></h2>
+                    <div class="game-score-display">
+                        <span>CRAFT SCORE: <span id="cubecraft-score">0</span></span>
+                        <span>BLOCK: <span id="cubecraft-stat2">Grass</span></span>
+                        <span>MODE: <span id="cubecraft-stat3">CREATIVE</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="cubecraft-best">0</span></span>
+                    </div>
+                </div>
+                <div id="cubecraft-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⛏️ Real 3D Voxel Sandbox! Mine glittering 💎 Diamond Cubes (+5 💰), build castles, fly in Creative or battle 3D Zombies in Survival!
+                </div>
+                <p id="cubecraft-live-status" role="status" class="cc-sr-only"></p>
+                <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode and world tools" aria-controls="canvas-cubecraft">
+                    <div role="group" aria-label="Game Mode">
+                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Unlimited blocks + Fly">🎨 Creative</button>
+                        <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: Battle roaming 3D Cube Zombies for +10 coins">⚔️ Survival</button>
+                    </div>
+                    <span role="separator" aria-orientation="vertical"></span>
+                    <div role="group" aria-label="World Options">
+                        <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode (F or double-tap Space)">🕊️ Fly</button>
+                        <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky">🌙 Night</button>
+                    </div>
+                    <span role="separator" aria-orientation="vertical"></span>
+                    <div role="group" aria-label="World Save">
+                        <button type="button" class="cc-tool-btn" onclick="CubeCraftActions.save()" title="Save your 3D world to this device">💾 Save</button>
+                        <button type="button" class="cc-tool-btn" onclick="CubeCraftActions.newWorld()" title="Generate a fresh new 3D voxel world">🌍 New World</button>
+                    </div>
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">3D WEBGL VOXEL ENGINE • CUBECRAFT</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-cubecraft-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('cubecraft')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-cubecraft-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('cubecraft')" title="Start ⛏️ CubeCraft 3D">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <div class="cc-stage-wrap">
+                                <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
+                                <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div id="cubecraft-hotbar" class="cc-hotbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft Block Hotbar" aria-controls="canvas-cubecraft" style="margin-top:8px;">
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="true" onclick="CubeCraftActions.selectSlot(0)" title="1: Grass">1 🟩 Grass</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(1)" title="2: Stone">2 🪨 Stone</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(2)" title="3: Planks">3 🧱 Planks</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(3)" title="4: Oak Log">4 🪵 Log</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(4)" title="5: Bricks">5 🟥 Bricks</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(5)" title="6: Glass">6 🪟 Glass</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(6)" title="7: Glowstone">7 💡 Glow</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(7)" title="8: Sand">8 🟨 Sand</button>
+                    <button type="button" class="cc-hotbar-slot" aria-pressed="false" onclick="CubeCraftActions.selectSlot(8)" title="9: Diamond Cube">9 💎 Diamond</button>
+                </div>
+                <div class="cc-touch-actions">
+                    <button type="button" class="cc-act-btn" onclick="CubeCraftActions.mine()" style="border-color:#fb923c;">⛏️ MINE (L-Click / Q)</button>
+                    <button type="button" class="cc-act-btn" onclick="CubeCraftActions.place()" style="border-color:#4ade80;">🧱 PLACE (R-Click / E)</button>
+                    <button type="button" class="cc-act-btn" onclick="CubeCraftActions.jump()" style="border-color:#38bdf8;">⬆️ JUMP (Space)</button>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 820px; line-height: 1.45;">
+                    🖱️ <strong>Desktop</strong>: Drag (or double-click for 360° Mouse Look) • <strong>WASD</strong> walk • <strong>Space</strong> jump (double-tap to Fly!) • <strong>L-Click</strong> Mine • <strong>R-Click / E</strong> Place • <strong>1–9</strong> Blocks | 📱 <strong>Touch</strong>: Left side = Move Stick • Right side = Look • Use Mine / Place / Jump buttons!
+                </div>
+            </div>
+
             <div id="panel-mazeescape" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></h2>
@@ -14176,6 +14357,7 @@
             { id: 'gm2_skyhop', label: '☁️ GM2: Sky Hopper' },
             { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
+            { id: 'cubecraft', label: '⛏️ CubeCraft 3D' },
             { id: 'mazeescape', label: '👹 Maze Escape' },
             { id: 'smashfest', label: '💥 Smash Fest Cannon' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
@@ -36158,6 +36340,7 @@
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=1"></script>
+    <script src="arcade-extra-games-k.js?v=1"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">
