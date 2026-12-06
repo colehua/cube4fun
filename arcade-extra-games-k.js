@@ -1,16 +1,17 @@
 // =========================================================================
-// ⛏️ CUBECRAFT 3D — INFINITE-WORLD 3D VOXEL SANDBOX & CRAFTING (PACK K v2)
-// Pure zero-dependency WebGL 3D Minecraft-style engine (Offline & Mobile-Ready):
-// - TRUE INFINITE chunked 3D world (16x28x16 chunks streaming infinitely X/Z)
-// - 4 Biomes: Oak Forest, Emerald Plains, Golden Desert (Cacti), Alpine Snow
-// - Rock-solid Minecraft Jump physics (foot probe + coyote + buffer + JUMP btn)
-// - Exact Minecraft Controls: WASD, Space Jump/Swim/2x-Fly, Shift Sneak (edge-safe),
-//   Ctrl/2x-W Sprint + FOV boost, Hold L-Click Progressive Mining, R-Click Place/Use,
-//   E Crafting & Inventory Dialog, 1-9 / Wheel Hotbar, Pointer Lock + Drag + Touch
-// - Authentic Harvest Tool Tiers: Bare Hand -> Wood Pick (Stone/Coal) -> Stone Pick
-//   (Iron) -> Iron Pick (Diamond +5 coins!) -> Diamond Pick (Obsidian +10 coins!)
-// - 17 Crafting Recipes with 3x3 Minecraft Grid preview + 1-Tap Craft
-// - Sparse RLE/Edit Save & Load so infinite worlds save in < 5 KB!
+// ⛏️ CUBECRAFT 3D v3 — PURE MINECRAFT-GRADE INFINITE 3D VOXEL SANDBOX
+// Pure zero-dependency WebGL 3D engine (Offline & iOS/Android Portable):
+// - Wild Natural Infinite World: Rolling grassy hills, Oak trees, water
+//   lakes, 4 biomes (Forest, Plains, Desert, Alpine Snow) — build your own house!
+// - SUPER DEEP Underground (CH = 64): Dig 35-48 blocks straight down through
+//   Stone, Caves, Coal, Iron, Diamond & Obsidian until distinct unbreakable Bedrock!
+// - Empty Starting Inventory: Start with nothing; mine blocks to collect them!
+// - NO Instant Mining: Authentic progressive timed mining in Survival & Creative!
+// - TNT Blocks: Craftable & searchable, Right-Click to ignite with 3D pulsing
+//   fuse, spherical craters (Bedrock-proof!), drops, and chain-reaction blasts!
+// - 7 Hearts + Night-Only Zombies + 4 Difficulties (Peaceful/Easy/Normal/Hard)!
+// - Creative Block Search: Search ANY block or tool by name/keyword (IME-safe)!
+// - Dynamic Big Screen WebGL Resize + Fixed Jump Physics & Holdable JUMP Button!
 // =========================================================================
 (function (global) {
     'use strict';
@@ -18,103 +19,134 @@
     const Extra = global.ExtraArcadeGames;
     const H_API = Extra && Extra.helpers;
 
-    const CS = 16;   // Chunk width/depth (16x16 like Minecraft!)
-    const CH = 28;   // Chunk height
-    const VIEW_RAD = 2; // 5x5 active chunks = 80x80 visible blocks streaming infinitely!
-    const WATER_Y = 7;
-    const SAVE_KEY = 'cube_cubecraft_inf_v2';
+    const CS = 16;          // 16x16 Minecraft chunk width/depth
+    const CH = 64;          // Super-deep 64-block vertical world down to Bedrock!
+    const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
+    const WATER_Y = 36;     // Sea level (gives 35-48 blocks of deep underground mining!)
+    const MAX_HEARTS = 7;   // 7 Hearts!
+    const DAY_CYCLE_SEC = 180;
+    const SAVE_KEY = 'cube_cubecraft_inf_v3';
+    const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_TILES = 20;
+    const ATLAS_TILES = 23; // 0..22 procedural 16x16 pixel-art tiles
 
     // -------------------------------------------------------------------------
-    // 1. BLOCKS & ITEMS REGISTRY (HARVEST TIERS, DROPS, BREAK TIMES, TOOLS)
+    // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
     // -------------------------------------------------------------------------
-    // Harvest tiers: 0=Hand, 1=Wood Pick, 2=Stone Pick, 3=Iron Pick, 4=Diamond Pick
+    const DIFFICULTIES = {
+        peaceful: { id: 'peaceful', label: 'Peaceful', icon: '🕊️', maxZombies: 0, speed: 0,    dmg: 0, cd: 2.0,  hp: 0, regenSec: 3.5 },
+        easy:     { id: 'easy',     label: 'Easy',     icon: '🙂', maxZombies: 2, speed: 1.55, dmg: 1, cd: 1.6,  hp: 4, regenSec: 0   },
+        normal:   { id: 'normal',   label: 'Normal',   icon: '⚔️', maxZombies: 4, speed: 2.15, dmg: 1, cd: 1.15, hp: 6, regenSec: 0   },
+        hard:     { id: 'hard',     label: 'Hard',     icon: '💀', maxZombies: 7, speed: 2.75, dmg: 2, cd: 0.95, hp: 9, regenSec: 0   }
+    };
+
+    // Harvest tiers: 0=Hand, 1=Wood Pick, 2=Stone Pick, 3=Iron Pick, 4=Diamond Pick, 99=Unbreakable
     const BLOCKS = [
         null,
-        { id: 1,  item: 'b_2',     name: 'Grass',          icon: '🟩', top: 0,  side: 1,  bot: 2,  minTier: 0, toolType: 'none', breakTime: 0.45, color: '#4ade80' },
-        { id: 2,  item: 'b_2',     name: 'Dirt',           icon: '🟫', top: 2,  side: 2,  bot: 2,  minTier: 0, toolType: 'none', breakTime: 0.40, color: '#a16207' },
-        { id: 3,  item: 'b_14',    name: 'Stone',          icon: '🪨', top: 3,  side: 3,  bot: 3,  minTier: 1, toolType: 'pick', breakTime: 1.25, color: '#94a3b8' },
-        { id: 4,  item: 'b_4',     name: 'Oak Log',        icon: '🪵', top: 5,  side: 4,  bot: 5,  minTier: 0, toolType: 'axe',  breakTime: 0.85, color: '#92400e' },
-        { id: 5,  item: 'b_5',     name: 'Oak Leaves',     icon: '🌿', top: 6,  side: 6,  bot: 6,  minTier: 0, toolType: 'none', breakTime: 0.22, color: '#22c55e', appleDrop: 0.30 },
-        { id: 6,  item: 'b_6',     name: 'Oak Planks',     icon: '🧱', top: 7,  side: 7,  bot: 7,  minTier: 0, toolType: 'axe',  breakTime: 0.70, color: '#d97706' },
-        { id: 7,  item: 'b_7',     name: 'Sand',           icon: '🟨', top: 8,  side: 8,  bot: 8,  minTier: 0, toolType: 'none', breakTime: 0.38, color: '#fde047' },
-        { id: 8,  item: null,      name: 'Water',          icon: '🟦', top: 9,  side: 9,  bot: 9,  minTier: 9, toolType: 'none', breakTime: 99,   color: '#38bdf8', transparent: true },
-        { id: 9,  item: 'b_9',     name: 'Bricks',         icon: '🟥', top: 10, side: 10, bot: 10, minTier: 1, toolType: 'pick', breakTime: 1.15, color: '#dc2626' },
-        { id: 10, item: 'b_10',    name: 'Glass',          icon: '🪟', top: 11, side: 11, bot: 11, minTier: 0, toolType: 'none', breakTime: 0.30, color: '#bae6fd', transparent: true },
-        { id: 11, item: 'b_11',    name: 'Glowstone',      icon: '💡', top: 12, side: 12, bot: 12, minTier: 0, toolType: 'none', breakTime: 0.45, color: '#facc15', emissive: true },
-        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3, toolType: 'pick', breakTime: 2.00, color: '#22d3ee', emissive: true, coinBonus: 5 },
-        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1, toolType: 'pick', breakTime: 1.35, color: '#475569' },
-        { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🧱', top: 15, side: 15, bot: 15, minTier: 1, toolType: 'pick', breakTime: 1.10, color: '#64748b' },
-        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2, toolType: 'pick', breakTime: 1.70, color: '#fdba74', coinBonus: 2 },
-        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4, toolType: 'pick', breakTime: 2.50, color: '#a855f7', emissive: true, coinBonus: 10 },
-        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 18, bot: 7,  minTier: 0, toolType: 'axe',  breakTime: 0.70, color: '#c2410c' },
-        { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0, toolType: 'none', breakTime: 0.35, color: '#f1f5f9' },
-        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 6,  side: 6,  bot: 6,  minTier: 0, toolType: 'none', breakTime: 0.40, color: '#16a34a' },
-        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 13, side: 12, bot: 17, minTier: 0, toolType: 'pick', breakTime: 0.55, color: '#38bdf8', emissive: true }
+        { id: 1,  item: 'b_1',     name: 'Grass Block',    icon: '🟩', top: 0,  side: 1,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.80, color: '#4ade80', tags: 'nature hill ground lawn green' },
+        { id: 2,  item: 'b_2',     name: 'Dirt',           icon: '🟫', top: 2,  side: 2,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.72, color: '#a16207', tags: 'soil earth mud ground' },
+        { id: 3,  item: 'b_14',    name: 'Stone',          icon: '🪨', top: 3,  side: 3,  bot: 3,  minTier: 1,  toolType: 'pick', breakTime: 2.40, color: '#94a3b8', tags: 'rock cave mining grey' },
+        { id: 4,  item: 'b_4',     name: 'Oak Log',        icon: '🪵', top: 5,  side: 4,  bot: 5,  minTier: 0,  toolType: 'axe',  breakTime: 1.55, color: '#92400e', tags: 'wood tree trunk timber lumber' },
+        { id: 5,  item: 'b_5',     name: 'Oak Leaves',     icon: '🌿', top: 6,  side: 6,  bot: 6,  minTier: 0,  toolType: 'none', breakTime: 0.45, color: '#22c55e', appleDrop: 0.25, tags: 'tree foliage bush plant' },
+        { id: 6,  item: 'b_6',     name: 'Oak Planks',     icon: '🧱', top: 7,  side: 7,  bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.25, color: '#d97706', tags: 'wood house build wall floor' },
+        { id: 7,  item: 'b_7',     name: 'Sand',           icon: '🟨', top: 8,  side: 8,  bot: 8,  minTier: 0,  toolType: 'none', breakTime: 0.70, color: '#fde047', tags: 'desert beach yellow tnt glass' },
+        { id: 8,  item: 'b_8',     name: 'Water',          icon: '🟦', top: 9,  side: 9,  bot: 9,  minTier: 99, toolType: 'none', breakTime: 999,  color: '#38bdf8', transparent: true, tags: 'liquid lake river ocean swim' },
+        { id: 9,  item: 'b_9',     name: 'Bricks',         icon: '🟥', top: 10, side: 10, bot: 10, minTier: 1,  toolType: 'pick', breakTime: 2.30, color: '#dc2626', tags: 'red house castle wall build' },
+        { id: 10, item: 'b_10',    name: 'Glass',          icon: '🪟', top: 11, side: 11, bot: 11, minTier: 0,  toolType: 'none', breakTime: 0.50, color: '#bae6fd', transparent: true, tags: 'window clear house see through' },
+        { id: 11, item: 'b_11',    name: 'Glowstone',      icon: '💡', top: 12, side: 12, bot: 12, minTier: 0,  toolType: 'none', breakTime: 0.85, color: '#facc15', emissive: true, tags: 'light lamp torch bright night glow' },
+        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 4.50, color: '#22d3ee', emissive: true, coinBonus: 5, tags: 'gem blue rare deep mine ore' },
+        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 2.50, color: '#475569', tags: 'fuel dark ore mine tnt' },
+        { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.20, color: '#64748b', tags: 'stone rock castle house build' },
+        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 3.30, color: '#fdba74', coinBonus: 2, tags: 'metal ore deep mine ingot' },
+        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 7.20, color: '#a855f7', emissive: true, coinBonus: 10, tags: 'purple portal strong deep dark' },
+        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 18, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.25, color: '#c2410c', tags: 'workbench craft recipes house' },
+        { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.60, color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
+        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 6,  side: 6,  bot: 6,  minTier: 0,  toolType: 'none', breakTime: 0.65, color: '#16a34a', tags: 'desert plant spike green' },
+        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 13, side: 12, bot: 17, minTier: 0,  toolType: 'pick', breakTime: 0.90, color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
+        { id: 21, item: 'b_21',    name: 'Bedrock',        icon: '⬛', top: 20, side: 20, bot: 20, minTier: 99, toolType: 'none', breakTime: 999,  color: '#1e293b', indestructible: true, tags: 'unbreakable bottom deep dark floor' },
+        { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.55, color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
 
     const ITEMS = {
-        b_1:  { name: 'Grass',          icon: '🟩', blockId: 1,  color: '#4ade80' },
-        b_2:  { name: 'Dirt',           icon: '🟫', blockId: 2,  color: '#a16207' },
-        b_3:  { name: 'Stone',          icon: '🪨', blockId: 3,  color: '#94a3b8' },
-        b_4:  { name: 'Oak Log',        icon: '🪵', blockId: 4,  color: '#92400e' },
-        b_5:  { name: 'Leaves',         icon: '🌿', blockId: 5,  color: '#22c55e' },
-        b_6:  { name: 'Oak Planks',     icon: '🪵', blockId: 6,  color: '#d97706' },
-        b_7:  { name: 'Sand',           icon: '🟨', blockId: 7,  color: '#fde047' },
-        b_9:  { name: 'Bricks',         icon: '🟥', blockId: 9,  color: '#dc2626' },
-        b_10: { name: 'Glass',          icon: '🪟', blockId: 10, color: '#bae6fd' },
-        b_11: { name: 'Glowstone',      icon: '💡', blockId: 11, color: '#facc15' },
-        b_14: { name: 'Cobblestone',    icon: '🪨', blockId: 14, color: '#64748b' },
-        b_16: { name: 'Obsidian',       icon: '🟣', blockId: 16, color: '#a855f7' },
-        b_17: { name: 'Crafting Table', icon: '🧰', blockId: 17, color: '#c2410c' },
-        b_18: { name: 'Snow',           icon: '❄️', blockId: 18, color: '#f1f5f9' },
-        b_19: { name: 'Cactus',         icon: '🌵', blockId: 19, color: '#16a34a' },
-        b_20: { name: 'Cube Trophy',    icon: '🧊', blockId: 20, color: '#38bdf8' },
-        stick:        { name: 'Stick',           icon: '🥢', color: '#a16207' },
-        coal:         { name: 'Coal',            icon: '⚫', color: '#334155' },
-        iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0' },
-        diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee' },
-        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2, color: '#ef4444' },
-        wood_pick:    { name: 'Wood Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 1, speed: 2.3, dmg: 2, color: '#b45309' },
-        stone_pick:   { name: 'Stone Pickaxe',   icon: '⛏️', toolType: 'pick', tier: 2, speed: 3.5, dmg: 2, color: '#64748b' },
-        iron_pick:    { name: 'Iron Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 3, speed: 5.2, dmg: 3, color: '#cbd5e1' },
-        diamond_pick: { name: 'Diamond Pickaxe', icon: '⛏️', toolType: 'pick', tier: 4, speed: 7.5, dmg: 4, color: '#22d3ee' },
-        wood_axe:     { name: 'Wood Axe',        icon: '🪓', toolType: 'axe',  tier: 1, speed: 3.0, dmg: 3, color: '#b45309' },
-        iron_axe:     { name: 'Iron Axe',        icon: '🪓', toolType: 'axe',  tier: 3, speed: 5.5, dmg: 4, color: '#cbd5e1' },
-        wood_sword:   { name: 'Wood Sword',      icon: '🗡️', toolType: 'sword', tier: 1, speed: 1.3, dmg: 3, color: '#b45309' },
-        stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.3, dmg: 4, color: '#64748b' },
-        iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.4, dmg: 6, color: '#e2e8f0' },
-        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.5, dmg: 9, color: '#22d3ee' }
+        b_1:  { name: 'Grass Block',    icon: '🟩', blockId: 1,  color: '#4ade80', tags: 'nature hill ground lawn green block' },
+        b_2:  { name: 'Dirt',           icon: '🟫', blockId: 2,  color: '#a16207', tags: 'soil earth mud ground block' },
+        b_3:  { name: 'Stone',          icon: '🪨', blockId: 3,  color: '#94a3b8', tags: 'rock cave grey block' },
+        b_4:  { name: 'Oak Log',        icon: '🪵', blockId: 4,  color: '#92400e', tags: 'wood tree trunk timber block' },
+        b_5:  { name: 'Oak Leaves',     icon: '🌿', blockId: 5,  color: '#22c55e', tags: 'tree bush green block' },
+        b_6:  { name: 'Oak Planks',     icon: '🪵', blockId: 6,  color: '#d97706', tags: 'wood house wall build block' },
+        b_7:  { name: 'Sand',           icon: '🟨', blockId: 7,  color: '#fde047', tags: 'desert beach yellow block' },
+        b_8:  { name: 'Water Block',    icon: '🟦', blockId: 8,  color: '#38bdf8', tags: 'liquid lake river ocean pool block' },
+        b_9:  { name: 'Bricks',         icon: '🟥', blockId: 9,  color: '#dc2626', tags: 'red castle wall house block' },
+        b_10: { name: 'Glass',          icon: '🪟', blockId: 10, color: '#bae6fd', tags: 'window clear transparent house block' },
+        b_11: { name: 'Glowstone',      icon: '💡', blockId: 11, color: '#facc15', tags: 'light lamp bright night torch block' },
+        b_12: { name: 'Diamond Ore',    icon: '💎', blockId: 12, color: '#22d3ee', tags: 'gem blue rare ore block' },
+        b_13: { name: 'Coal Ore',       icon: '⚫', blockId: 13, color: '#475569', tags: 'fuel ore dark block' },
+        b_14: { name: 'Cobblestone',    icon: '🪨', blockId: 14, color: '#64748b', tags: 'stone rock castle house block' },
+        b_15: { name: 'Iron Ore',       icon: '⚙️', blockId: 15, color: '#fdba74', tags: 'metal ore block' },
+        b_16: { name: 'Obsidian',       icon: '🟣', blockId: 16, color: '#a855f7', tags: 'purple dark portal strong block' },
+        b_17: { name: 'Crafting Table', icon: '🧰', blockId: 17, color: '#c2410c', tags: 'workbench craft house block' },
+        b_18: { name: 'Snow Block',     icon: '❄️', blockId: 18, color: '#f1f5f9', tags: 'ice winter white mountain block' },
+        b_19: { name: 'Cactus',         icon: '🌵', blockId: 19, color: '#16a34a', tags: 'desert green spike block' },
+        b_20: { name: 'Cube Trophy',    icon: '🧊', blockId: 20, color: '#38bdf8', tags: 'legendary glow rubik trophy block' },
+        b_21: { name: 'Bedrock',        icon: '⬛', blockId: 21, color: '#1e293b', tags: 'unbreakable deep bottom dark floor block' },
+        b_22: { name: 'TNT',            icon: '🧨', blockId: 22, color: '#ef4444', tags: 'bomb explode dynamite boom blast block' },
+        stick:        { name: 'Stick',           icon: '🥢', color: '#a16207', tags: 'wood craft handle item' },
+        coal:         { name: 'Coal',            icon: '⚫', color: '#334155', tags: 'fuel ore tnt item' },
+        iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0', tags: 'metal ore ingot item' },
+        diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare item' },
+        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2, color: '#ef4444', tags: 'food heal health eat' },
+        wood_pick:    { name: 'Wood Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 1, speed: 2.0, dmg: 2, color: '#b45309', tags: 'tool mine stone coal' },
+        stone_pick:   { name: 'Stone Pickaxe',   icon: '⛏️', toolType: 'pick', tier: 2, speed: 3.1, dmg: 2, color: '#64748b', tags: 'tool mine iron stone' },
+        iron_pick:    { name: 'Iron Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 3, speed: 4.6, dmg: 3, color: '#cbd5e1', tags: 'tool mine diamond iron' },
+        diamond_pick: { name: 'Diamond Pickaxe', icon: '⛏️', toolType: 'pick', tier: 4, speed: 6.2, dmg: 4, color: '#22d3ee', tags: 'tool mine obsidian fast' },
+        wood_axe:     { name: 'Wood Axe',        icon: '🪓', toolType: 'axe',  tier: 1, speed: 2.8, dmg: 3, color: '#b45309', tags: 'tool chop tree wood' },
+        iron_axe:     { name: 'Iron Axe',        icon: '🪓', toolType: 'axe',  tier: 3, speed: 5.0, dmg: 4, color: '#cbd5e1', tags: 'tool chop tree wood fast' },
+        wood_sword:   { name: 'Wood Sword',      icon: '🗡️', toolType: 'sword', tier: 1, speed: 1.2, dmg: 3, color: '#b45309', tags: 'weapon fight zombie' },
+        stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie' },
+        iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie' },
+        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie strong' }
     };
 
-    // 17 Authentic Minecraft Recipes (with classic 3x3 grid visuals!)
+    // 18 Authentic Minecraft Recipes (including TNT!)
     const RECIPES = [
-        { id: 'planks',      out: 'b_6',           qty: 4, cost: { b_4: 1 },                grid: ['🪵','','','','','','','',''], tip: 'Basic wood building block' },
+        { id: 'planks',      out: 'b_6',           qty: 4, cost: { b_4: 1 },                grid: ['🪵','','','','','','','',''], tip: 'Basic wood building block for your house' },
         { id: 'sticks',      out: 'stick',         qty: 4, cost: { b_6: 2 },                grid: ['','🧱','','','🧱','','','',''], tip: 'Used for Pickaxes, Axes & Swords' },
         { id: 'table',       out: 'b_17',          qty: 1, cost: { b_6: 4 },                grid: ['🧱','🧱','','🧱','🧱','','','',''], tip: 'Right-click to open Crafting!' },
-        { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Unlocks Stone & Coal Ore!' },
-        { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 3x faster!' },
-        { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies' },
-        { id: 'stone_pick',  out: 'stone_pick',    qty: 1, cost: { b_14: 3, stick: 2 },     grid: ['🪨','🪨','🪨','','🥢','','','🥢',''], tip: 'Tier 2: Unlocks Iron Ore!' },
-        { id: 'stone_sword', out: 'stone_sword',   qty: 1, cost: { b_14: 2, stick: 1 },     grid: ['','🪨','','','🪨','','','🥢',''], tip: '4 DMG vs Zombies' },
-        { id: 'iron_pick',   out: 'iron_pick',     qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','⚙️','','🥢','','','🥢',''], tip: 'Tier 3: Unlocks Diamond Ore!' },
-        { id: 'iron_axe',    out: 'iron_axe',      qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','','⚙️','🥢','','','🥢',''], tip: 'Chops wood 5.5x faster!' },
-        { id: 'iron_sword',  out: 'iron_sword',    qty: 1, cost: { iron: 2, stick: 1 },     grid: ['','⚙️','','','⚙️','','','🥢',''], tip: '6 DMG vs Zombies' },
-        { id: 'dia_pick',    out: 'diamond_pick',  qty: 1, cost: { diamond: 3, stick: 2 },  grid: ['💎','💎','💎','','🥢','','','🥢',''], tip: 'Tier 4: Unlocks Obsidian + Ultra Speed!' },
-        { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — 1-shots Zombies!' },
-        { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Smelt Sand + Coal into Glass!' },
+        { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
+        { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
+        { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Night Zombies' },
+        { id: 'stone_pick',  out: 'stone_pick',    qty: 1, cost: { b_14: 3, stick: 2 },     grid: ['🪨','🪨','🪨','','🥢','','','🥢',''], tip: 'Tier 2: Harvests Iron Ore!' },
+        { id: 'stone_sword', out: 'stone_sword',   qty: 1, cost: { b_14: 2, stick: 1 },     grid: ['','🪨','','','🪨','','','🥢',''], tip: '4 DMG vs Night Zombies' },
+        { id: 'iron_pick',   out: 'iron_pick',     qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','⚙️','','🥢','','','🥢',''], tip: 'Tier 3: Harvests deep Diamond Ore!' },
+        { id: 'iron_axe',    out: 'iron_axe',      qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','','⚙️','🥢','','','🥢',''], tip: 'Chops wood 5x faster!' },
+        { id: 'iron_sword',  out: 'iron_sword',    qty: 1, cost: { iron: 2, stick: 1 },     grid: ['','⚙️','','','⚙️','','','🥢',''], tip: '6 DMG vs Night Zombies' },
+        { id: 'dia_pick',    out: 'diamond_pick',  qty: 1, cost: { diamond: 3, stick: 2 },  grid: ['💎','💎','💎','','🥢','','','🥢',''], tip: 'Tier 4: Harvests deep Obsidian!' },
+        { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — crushes Night Zombies!' },
+        { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Place & Right-Click to IGNITE BOOM!' },
+        { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
-        { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red builder bricks!' },
+        { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
-    const CREATIVE_HOTBAR = ['diamond_pick', 'b_1', 'b_6', 'b_14', 'b_9', 'b_10', 'b_11', 'b_17', 'b_20'];
+    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_14', 'b_9', 'b_10', 'b_11', 'b_22', 'b_21', 'diamond_pick'];
+    const CREATIVE_CATALOG_KEYS = Object.keys(ITEMS);
+
+    function searchCreativeItems(query) {
+        const q = String(query || '').trim().toLowerCase();
+        if (!q) return CREATIVE_CATALOG_KEYS.slice();
+        const terms = q.split(/\s+/);
+        return CREATIVE_CATALOG_KEYS.filter(k => {
+            const it = ITEMS[k];
+            const hay = `${it.name} ${it.tags || ''} ${k}`.toLowerCase();
+            return terms.every(t => hay.includes(t));
+        });
+    }
 
     // -------------------------------------------------------------------------
-    // 2. PROCEDURAL 16x16 PIXEL-ART ATLAS (20 TILES)
+    // 2. PROCEDURAL 16x16 PIXEL-ART ATLAS (23 TILES: DISTINCT BEDROCK + TNT!)
     // -------------------------------------------------------------------------
     function buildTextureAtlasCanvas() {
         const c = document.createElement('canvas');
@@ -159,14 +191,53 @@
             return ((x + y) % 2 === 0) ? '#d99b52' : '#c4863d';
         });
         fill(19, (x, y, n) => n < 0.2 ? '#dbeafe' : (n < 0.65 ? '#f1f5f9' : '#ffffff'));
+        // 20 BEDROCK: Ultra-distinct high-contrast jagged obsidian-black & pale-slate mosaic!
+        fill(20, (x, y) => {
+            const bx = Math.floor(x / 2), by = Math.floor(y / 2);
+            const cell = n2(bx, by, 91);
+            const crack = ((x * 3 + y * 5) % 7 === 0) || ((x + by * 3) % 9 === 0);
+            if (crack || cell < 0.32) return '#090b10';      // Pitch black fractures
+            if (cell < 0.56) return '#1f2430';                // Deep charcoal chunks
+            if (cell < 0.80) return '#424a59';                // Dark slate
+            return '#9aa3b2';                                  // Stark light gray bedrock flecks
+        });
+        // 21 TNT SIDE: Iconic Red dynamite sticks + Crisp White middle band with black "TNT" letters!
+        const tntMask = [
+            '111010010111',
+            '010011010010',
+            '010010110010',
+            '010010010010'
+        ];
+        fill(21, (x, y, n) => {
+            if (y >= 5 && y <= 10) {
+                if (y === 5 || y === 10) return '#e2e8f0';
+                const lx = x - 2, ly = y - 6;
+                if (lx >= 0 && lx < 12 && ly >= 0 && ly < 4 && tntMask[ly][lx] === '1') return '#0f172a';
+                return '#ffffff';
+            }
+            if (x % 4 === 0) return '#7f1d1d'; // stick dividers
+            return n < 0.35 ? '#b91c1c' : (n < 0.75 ? '#dc2626' : '#ef4444');
+        });
+        // 22 TNT TOP/BOTTOM: Red dynamite bundle with black fuse center
+        fill(22, (x, y) => {
+            if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#f8fafc' : '#111827';
+            if (x === 0 || y === 0 || x === 15 || y === 15) return '#7f1d1d';
+            return ((x % 4 === 0) || (y % 4 === 0)) ? '#991b1b' : '#dc2626';
+        });
         return c;
     }
 
     // -------------------------------------------------------------------------
-    // 3. DETERMINISTIC INFINITE 2D NOISE & CHUNK STREAMER
+    // 3. DETERMINISTIC INFINITE NOISE, SUPER-DEEP TERRAIN & CHUNK STREAMER
     // -------------------------------------------------------------------------
     function hash2(ix, iz, seed) {
         let h = (ix * 374761393 + iz * 668265263 + seed * 1442695041) | 0;
+        h = Math.imul(h ^ (h >>> 13), 1274126177);
+        return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    }
+
+    function hash3(ix, iy, iz, seed) {
+        let h = (ix * 374761393 + iy * 1274126177 + iz * 668265263 + seed * 1442695041) | 0;
         h = Math.imul(h ^ (h >>> 13), 1274126177);
         return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
     }
@@ -183,26 +254,41 @@
         return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz;
     }
 
+    function smoothNoise3(x, y, z, seed) {
+        const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
+        const fx = x - ix, fy = y - iy, fz = z - iz;
+        const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+        const n000 = hash3(ix, iy, iz, seed),     n100 = hash3(ix + 1, iy, iz, seed);
+        const n010 = hash3(ix, iy + 1, iz, seed), n110 = hash3(ix + 1, iy + 1, iz, seed);
+        const n001 = hash3(ix, iy, iz + 1, seed), n101 = hash3(ix + 1, iy, iz + 1, seed);
+        const n011 = hash3(ix, iy + 1, iz + 1, seed), n111 = hash3(ix + 1, iy + 1, iz + 1, seed);
+        const nx00 = n000 + (n100 - n000) * ux, nx10 = n010 + (n110 - n010) * ux;
+        const nx01 = n001 + (n101 - n001) * ux, nx11 = n011 + (n111 - n011) * ux;
+        const nxy0 = nx00 + (nx10 - nx00) * uy, nxy1 = nx01 + (nx11 - nx01) * uy;
+        return nxy0 + (nxy1 - nxy0) * uz;
+    }
+
     function fbm(x, z, seed) {
-        return smoothNoise(x * 0.045, z * 0.045, seed) * 0.62
-             + smoothNoise(x * 0.11, z * 0.11, seed + 17) * 0.28
-             + smoothNoise(x * 0.24, z * 0.24, seed + 53) * 0.10;
+        return smoothNoise(x * 0.038, z * 0.038, seed) * 0.58
+             + smoothNoise(x * 0.095, z * 0.095, seed + 17) * 0.30
+             + smoothNoise(x * 0.21, z * 0.21, seed + 53) * 0.12;
     }
 
     function getBiomeAt(wx, wz, seed) {
-        if (Math.abs(wx) < 12 && Math.abs(wz) < 12) return 'forest'; // Guaranteed lush starter biome!
-        const temp = smoothNoise(wx * 0.018 + 31, wz * 0.018 - 19, seed + 101);
-        const moist = smoothNoise(wx * 0.018 - 11, wz * 0.018 + 47, seed + 209);
-        if (temp > 0.66 && moist < 0.48) return 'desert';
-        if (temp < 0.34) return 'snow';
-        if (moist > 0.52) return 'forest';
+        // Guaranteed scenic rolling green hills & trees around spawn — build your own house!
+        if (Math.abs(wx) < 20 && Math.abs(wz) < 20) return 'forest';
+        const temp = smoothNoise(wx * 0.016 + 31, wz * 0.016 - 19, seed + 101);
+        const moist = smoothNoise(wx * 0.016 - 11, wz * 0.016 + 47, seed + 209);
+        if (temp > 0.65 && moist < 0.48) return 'desert';
+        if (temp < 0.35) return 'snow';
+        if (moist > 0.50) return 'forest';
         return 'plains';
     }
 
     function createInfiniteWorld(seedVal) {
-        const seed = seedVal || 2026;
+        const seed = (typeof seedVal === 'number' && !Number.isNaN(seedVal)) ? seedVal : 2026;
         const chunks = new Map();
-        const edits = new Map(); // Sparse player edits: "x,y,z" -> blockId
+        const edits = new Map();
 
         const cKey = (cx, cz) => cx + ',' + cz;
         const eKey = (x, y, z) => x + ',' + y + ',' + z;
@@ -226,26 +312,44 @@
                     const wz = baseZ + lz;
                     const biome = getBiomeAt(wx, wz, seed);
                     const n = fbm(wx, wz, seed);
-                    let h = Math.round(5 + n * (biome === 'snow' ? 14 : (biome === 'desert' ? 7 : 9)));
-                    h = Math.max(4, Math.min(CH - 6, h));
-
-                    // Gentle flat starter clearing around cabin, starter tree & ore showcase
-                    if (wx >= -4 && wx <= 14 && wz >= -5 && wz <= 9) h = 9;
+                    // Natural rolling hills high above y=0 so players can mine 35-48 blocks straight down!
+                    let h = Math.round(34 + n * (biome === 'snow' ? 19 : (biome === 'desert' ? 9 : 13)));
+                    // Keep spawn point strictly above water on lush grassy hills
+                    if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
+                    h = Math.max(30, Math.min(CH - 8, h));
 
                     for (let y = 0; y <= h; y++) {
-                        if (y === 0) setL(lx, y, lz, 3); // indestructible bedrock layer
-                        else if (y < h - 2) {
-                            const r = hash2(wx * 3 + y * 13, wz * 5 - y * 7, seed + 77);
-                            if (y <= 3 && r < 0.045) setL(lx, y, lz, 16);      // Obsidian near bedrock
-                            else if (y <= 7 && r < 0.085) setL(lx, y, lz, 12); // Diamond Cube Ore!
-                            else if (y <= 11 && r < 0.145) setL(lx, y, lz, 15);// Iron Ore
-                            else if (r < 0.22) setL(lx, y, lz, 13);            // Coal Ore
-                            else setL(lx, y, lz, 3);                           // Stone
+                        // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
+                        if (y === 0) {
+                            setL(lx, y, lz, 21);
+                            continue;
+                        }
+                        if (y <= 2) {
+                            const br = hash3(wx, y, wz, seed + 909);
+                            if ((y === 1 && br < 0.65) || (y === 2 && br < 0.30)) {
+                                setL(lx, y, lz, 21);
+                                continue;
+                            }
+                        }
+
+                        // Natural deep underground cave pockets (y = 6..28, keep spawn column solid)
+                        if (y >= 6 && y <= Math.min(28, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
+                            const cave = smoothNoise3(wx * 0.14, y * 0.17, wz * 0.14, seed + 404);
+                            if (cave > 0.77) continue; // Carves exciting dark caves underground!
+                        }
+
+                        if (y < h - 3) {
+                            const r = hash3(wx, y, wz, seed + 77);
+                            if (y <= 6 && r < 0.045) setL(lx, y, lz, 16);        // Deep Obsidian pockets near bedrock
+                            else if (y <= 14 && r < 0.085) setL(lx, y, lz, 12);  // Deep Diamond Cube Ore!
+                            else if (y <= 26 && r < 0.145) setL(lx, y, lz, 15);  // Mid-Deep Iron Ore
+                            else if (y <= 36 && r < 0.215) setL(lx, y, lz, 13);  // Upper-Mid Coal Ore
+                            else setL(lx, y, lz, 3);                              // Stone
                         } else if (y < h) {
-                            setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 13 ? 3 : 2));
+                            setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 47 ? 3 : 2));
                         } else {
                             if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
-                            else if (biome === 'snow' && h >= 11) setL(lx, y, lz, 18);
+                            else if (biome === 'snow' && h >= 44) setL(lx, y, lz, 18);
                             else setL(lx, y, lz, 1);
                         }
                     }
@@ -253,14 +357,14 @@
                         for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
                     }
 
-                    // Trees & Cacti (keep away from chunk border 2px so canopies stay seamless inside chunk!)
+                    // Natural Wild Trees & Cacti (NO pre-built house! Keep tiny 2x2 spawn stand clear)
                     if (lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3 && h > WATER_Y + 1) {
-                        const nearSpawn = wx >= -5 && wx <= 14 && wz >= -5 && wz <= 10;
+                        const onSpawnFoot = Math.abs(wx) <= 2 && Math.abs(wz) <= 2;
                         const tr = hash2(wx, wz, seed + 555);
-                        if (!nearSpawn && biome === 'desert' && tr < 0.015) {
-                            const ch = 2 + Math.floor(tr * 150) % 2;
+                        if (!onSpawnFoot && biome === 'desert' && tr < 0.016) {
+                            const ch = 2 + (Math.floor(tr * 150) % 2);
                             for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
-                        } else if (!nearSpawn && (biome === 'forest' ? tr < 0.032 : (biome === 'plains' ? tr < 0.008 : tr < 0.012)) && getL(lx, h, lz) === 1) {
+                        } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
                             const th = 4 + (Math.abs(wx + wz) % 2);
                             for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 4);
                             for (let dx = -2; dx <= 2; dx++) {
@@ -277,39 +381,22 @@
                 }
             }
 
-            // Starter Chunk (0, 0): Cozy Cabin with Crafting Table + Visible Ore Cliff for Immediate Fun!
+            // Guarantee at least one nearby natural Oak Tree in starter chunk (0,0) so Survival always has trees in sight!
             if (cx === 0 && cz === 0) {
-                for (let x = 2; x <= 6; x++) {
-                    for (let z = 1; z <= 4; z++) {
-                        setL(x, 9, z, 6);
-                        const edge = x === 2 || x === 6 || z === 1 || z === 4;
-                        const door = x === 4 && z === 4;
-                        if (edge && !door) {
-                            setL(x, 10, z, (x === 2 || x === 6) && (z === 1 || z === 4) ? 4 : 6);
-                            setL(x, 11, z, (z === 1 && (x === 3 || x === 5)) || (x === 6 && z === 2) ? 10 : 6);
+                const tx = 5, tz = 5;
+                let th0 = WATER_Y + 2;
+                for (let y = CH - 8; y >= 25; y--) { if (getL(tx, y, tz) === 1) { th0 = y; break; } }
+                if (getL(tx, th0, tz) === 1 && getL(tx, th0 + 1, tz) === 0) {
+                    for (let ty = 1; ty <= 4; ty++) setL(tx, th0 + ty, tz, 4);
+                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
+                        if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - 4) <= 3 && !(dx === 0 && dz === 0 && dy < 4)) {
+                            if (getL(tx + dx, th0 + dy, tz + dz) === 0) setL(tx + dx, th0 + dy, tz + dz, 5);
                         }
-                        setL(x, 12, z, 9);
                     }
                 }
-                setL(4, 12, 2, 11); // Glowstone skylight
-                setL(3, 10, 2, 17); // Built-in Crafting Table inside cabin!
-                setL(1, 10, 4, 17); // Outdoor Crafting Table right by the front door!
-                // Handy Oak Tree right beside cabin for Survival wood start
-                for (let y = 10; y <= 13; y++) setL(9, y, 3, 4);
-                for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = 13; dy <= 14; dy++) {
-                    if (!(dx === 0 && dz === 0 && dy === 13)) setL(9 + dx, dy, 3 + dz, 5);
-                }
-                // Exposed Starter Ore Vein Ridge sitting flush on y=9 (enough to progress every pickaxe tier!)
-                // Row z=4: Stone x3 + Coal x3
-                setL(11, 10, 4, 3);  setL(12, 10, 4, 3);  setL(13, 10, 4, 3);
-                setL(11, 11, 4, 13); setL(12, 11, 4, 13); setL(13, 11, 4, 13);
-                // Row z=5: Iron Ore x3 + Diamond Cube Ore x3 + Obsidian x2
-                setL(11, 10, 5, 15); setL(12, 10, 5, 15); setL(13, 10, 5, 15);
-                setL(11, 11, 5, 12); setL(12, 11, 5, 12); setL(13, 11, 5, 12);
-                setL(11, 10, 6, 16); setL(12, 10, 6, 16);
             }
 
-            // Re-apply any saved player edits in this chunk
+            // Re-apply saved sparse player edits in this chunk
             for (const [k, val] of edits.entries()) {
                 const parts = k.split(',');
                 const ex = parseInt(parts[0], 10), ey = parseInt(parts[1], 10), ez = parseInt(parts[2], 10);
@@ -320,7 +407,6 @@
 
             const chunk = { cx, cz, vox, vbo: null, vertCount: 0, dirty: true };
             chunks.set(cKey(cx, cz), chunk);
-            // Keep water/glass chunk boundaries seamless when streaming new chunks
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             for (const [dx, dz] of dirs) {
                 const nb = chunks.get(cKey(cx + dx, cz + dz));
@@ -345,14 +431,13 @@
         }
 
         function set(wx, wy, wz, id) {
-            if (wy <= 0 || wy >= CH) return false;
+            if (wy < 0 || wy >= CH) return false;
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
             const ch = getChunk(cx, cz, true);
             const lx = mod(wx, CS), lz = mod(wz, CS);
             ch.vox[(wy * CS + lz) * CS + lx] = id;
             ch.dirty = true;
             edits.set(eKey(wx, wy, wz), id);
-            // Mark neighbor chunks dirty when editing on a chunk boundary
             if (lx === 0) { const n = getChunk(cx - 1, cz, false); if (n) n.dirty = true; }
             if (lx === CS - 1) { const n = getChunk(cx + 1, cz, false); if (n) n.dirty = true; }
             if (lz === 0) { const n = getChunk(cx, cz - 1, false); if (n) n.dirty = true; }
@@ -377,7 +462,7 @@
                     }
                 }
             }
-            // Unload far chunks beyond radius + 2 so infinite exploration uses constant RAM!
+            // Always unload far chunks beyond radius + 2 so infinite exploration uses constant RAM!
             for (const [k, ch] of chunks.entries()) {
                 if (Math.abs(ch.cx - pcx) > VIEW_RAD + 2 || Math.abs(ch.cz - pcz) > VIEW_RAD + 2) {
                     if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
@@ -393,14 +478,14 @@
                 const id = get(ix, y, iz);
                 if (id !== 0 && id !== 8) return y + 1;
             }
-            return 10;
+            return WATER_Y + 2;
         }
 
         return { seed, chunks, edits, get, set, getChunk, ensureAround, groundHeight, getBiomeAt: (x, z) => getBiomeAt(x, z, seed) };
     }
 
     // -------------------------------------------------------------------------
-    // 4. PER-CHUNK FACE-CULLED MESH BUILDER & 3D DDA RAYCASTER
+    // 4. FAST PER-CHUNK FACE-CULLED MESH BUILDER (OPTIMIZED FOR CH = 64!)
     // -------------------------------------------------------------------------
     const FACES = [
         { dir: [0, 1, 0],  light: 1.00, tex: 'top',  v: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]] },
@@ -415,18 +500,30 @@
 
     function buildChunkMesh(world, ch) {
         const verts = [];
+        const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
+        const STRIDE_Y = CS * CS;
         for (let y = 0; y < CH; y++) {
+            const yOff = y * STRIDE_Y;
             for (let lz = 0; lz < CS; lz++) {
+                const zOff = yOff + lz * CS;
+                const wz = bz + lz;
                 for (let lx = 0; lx < CS; lx++) {
-                    const id = ch.vox[(y * CS + lz) * CS + lx];
+                    const id = vox[zOff + lx];
                     if (id === 0) continue;
                     const def = BLOCKS[id];
                     if (!def) continue;
-                    const wx = bx + lx, wz = bz + lz;
+                    const wx = bx + lx;
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
-                        const nid = world.get(wx + f.dir[0], y + f.dir[1], wz + f.dir[2]);
+                        const ny = y + f.dir[1];
+                        if (ny < 0) continue; // Skip invisible bottom of bedrock
+                        const nlx = lx + f.dir[0], nlz = lz + f.dir[2];
+                        let nid;
+                        if (ny >= CH) nid = 0;
+                        else if (nlx >= 0 && nlx < CS && nlz >= 0 && nlz < CS) nid = vox[(ny * CS + nlz) * CS + nlx];
+                        else nid = world.get(wx + f.dir[0], ny, wz + f.dir[2]);
+
                         if (nid !== 0) {
                             const ndef = BLOCKS[nid];
                             if (ndef && (!ndef.transparent || nid === id)) continue;
@@ -434,7 +531,7 @@
                         const tile = def[f.tex];
                         const u0 = (tile + 0.015) / ATLAS_TILES;
                         const u1 = (tile + 0.985) / ATLAS_TILES;
-                        const light = def.emissive ? 1.18 : f.light;
+                        const light = def.emissive ? 1.18 : (y < 20 ? f.light * (0.68 + (y / 20) * 0.32) : f.light);
                         for (let qi = 0; qi < 6; qi++) {
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
@@ -459,7 +556,7 @@
         let tMY = dy !== 0 ? ((dy > 0 ? y + 1 - oy : oy - y) * tDY) : 1e9;
         let tMZ = dz !== 0 ? ((dz > 0 ? z + 1 - oz : oz - z) * tDZ) : 1e9;
         let prev = { x, y, z }, dist = 0;
-        for (let i = 0; i < 44 && dist <= maxDist; i++) {
+        for (let i = 0; i < 48 && dist <= maxDist; i++) {
             const id = world.get(x, y, z);
             if (id !== 0 && id !== 8) return { hit: { x, y, z, id }, prev };
             prev = { x, y, z };
@@ -488,8 +585,11 @@
         ]);
     }
 
-    // Export Core for Node automated tests!
-    global.CubeCraftCore = { CS, CH, BLOCKS, ITEMS, RECIPES, TIER_NAMES, createInfiniteWorld, buildChunkMesh, raycastVoxel };
+    // Export Core for automated unit tests!
+    global.CubeCraftCore = {
+        CS, CH, WATER_Y, MAX_HEARTS, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems
+    };
 
     // -------------------------------------------------------------------------
     // 5. MAIN CUBECRAFT 3D INTERACTIVE RUNTIME
@@ -502,7 +602,31 @@
         const gl = glCanvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true })
             || glCanvas.getContext('experimental-webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
         const hctx = hudCanvas.getContext('2d');
-        const W = hudCanvas.width, H = hudCanvas.height;
+        const stageWrap = glCanvas.parentElement;
+
+        let W = hudCanvas.width || 780;
+        let H = hudCanvas.height || 480;
+
+        // Dynamic Viewport & Big Screen Resolution Sync (so Big Screen fills the whole monitor sharp!)
+        function syncViewportSize() {
+            if (!stageWrap) return;
+            const rect = stageWrap.getBoundingClientRect();
+            if (rect.width < 120 || rect.height < 80) return;
+            const maxDim = document.body.classList.contains('switch-fullscreen-mode') ? 1360 : 920;
+            const scale = Math.min(1, maxDim / Math.max(rect.width, rect.height));
+            const tw = Math.max(320, Math.round(rect.width * scale));
+            const th = Math.max(200, Math.round(rect.height * scale));
+            if (Math.abs(tw - W) > 4 || Math.abs(th - H) > 4) {
+                W = tw; H = th;
+                glCanvas.width = W; glCanvas.height = H;
+                hudCanvas.width = W; hudCanvas.height = H;
+            }
+        }
+        if (typeof ResizeObserver !== 'undefined' && stageWrap) {
+            new ResizeObserver(() => syncViewportSize()).observe(stageWrap);
+        }
+        window.addEventListener('resize', syncViewportSize);
+        document.addEventListener('fullscreenchange', () => setTimeout(syncViewportSize, 60));
 
         let worldProg = null, colorProg = null, dynBuf = null, atlasTex = null;
         if (gl) {
@@ -518,7 +642,7 @@
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
                    float shade = min(1.22, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
-                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(24.0, 46.0, vDist));
+                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(26.0, 52.0, vDist));
                    gl_FragColor = vec4(col, 1.0);
                  }`
             );
@@ -542,32 +666,30 @@
 
         // Player & Game State
         let active = false, paused = false;
-        let mode = 'survival'; // Default Survival so mining drops, tool tiers & crafting shine right away (Creative 1 click away!)
-        let isNight = false, flyMode = false;
+        let mode = 'survival';
+        let difficulty = 'normal';
+        try {
+            const savedDiff = localStorage.getItem(DIFF_KEY);
+            if (savedDiff && DIFFICULTIES[savedDiff]) difficulty = savedDiff;
+        } catch (_) {}
+        let isNight = false, dayTimer = 0, flyMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
-        let hearts = 5, hurtCd = 0, handSwing = 0, elapsed = 0;
+        let hearts = MAX_HEARTS, hurtCd = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
 
-        // Rock-solid Jump state (fixes every grounded-flicker bug!)
-        let coyoteTimer = 0;
-        let jumpBufferTimer = 0;
-        let jumpBtnHeld = false;
-        let mineBtnHeld = false;
+        // Rock-solid Jump & Progressive Mining state
+        let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, mineBtnHeld = false;
+        let miningTargetKey = '', miningProgress = 0;
 
-        // Progressive Mining State (like real Minecraft!)
-        let miningTargetKey = '';
-        let miningProgress = 0; // 0..1
-
-        // Survival Inventory & 9-Slot Hotbar
+        // Survival & Creative Inventories (Survival starts 100% EMPTY!)
         let inv = Object.create(null);
         let survivalHotbar = new Array(9).fill(null);
+        let creativeHotbar = CREATIVE_DEFAULT_HOTBAR.slice();
 
         function resetSurvivalInventory() {
             inv = Object.create(null);
             survivalHotbar = new Array(9).fill(null);
-            // Start with 2 crisp Apples so Survival feels welcoming!
-            addItem('apple', 2);
         }
 
         function addItem(itemKey, count = 1) {
@@ -592,7 +714,7 @@
         }
 
         function activeHotbarList() {
-            return mode === 'creative' ? CREATIVE_HOTBAR : survivalHotbar;
+            return mode === 'creative' ? creativeHotbar : survivalHotbar;
         }
 
         function getHeldItemKey() {
@@ -602,22 +724,23 @@
         function getHeldToolInfo() {
             const k = getHeldItemKey();
             const it = k ? ITEMS[k] : null;
-            if (mode === 'creative') return { toolType: 'pick', tier: 4, speed: 99, dmg: 9 };
+            if (mode === 'creative') return { toolType: 'pick', tier: 4, speed: 4.0, dmg: 9 };
             if (!it || !it.toolType) return { toolType: 'hand', tier: 0, speed: 1.0, dmg: 1 };
             return { toolType: it.toolType, tier: it.tier || 0, speed: it.speed || 1.0, dmg: it.dmg || 1 };
         }
 
         let world = createInfiniteWorld(2026);
-        let player = { x: 4.5, y: 10.01, z: 7.4, vx: 0, vy: 0, vz: 0, yaw: 0.12, pitch: -0.14, grounded: true };
+        let player = { x: 0.5, y: 42.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true };
         let targetHit = null;
         let mobs = [];
+        let primedTnts = []; // { x, y, z, fuse, maxFuse }
         const popups = [];
         const breakParts = [];
         const keys = Object.create(null);
         let lookDrag = { active: false, id: null, lx: 0, ly: 0, moved: false };
         let moveJoy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
 
-        // Web Audio SFX
+        // Web Audio SFX (including sizzling fuse & booming TNT explosion!)
         let localAc = null;
         function playCraftSfx(kind) {
             try {
@@ -625,33 +748,70 @@
                 const ac = (typeof global.getAudioContext === 'function' ? global.getAudioContext() : null) || localAc || (localAc = new (global.AudioContext || global.webkitAudioContext)());
                 if (!ac) return;
                 if (ac.state === 'suspended') ac.resume().catch(() => {});
-                const t = ac.currentTime, osc = ac.createOscillator(), g = ac.createGain();
+                const t = ac.currentTime;
+                if (kind === 'boom') {
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.55), ac.sampleRate);
+                    const ch = buf.getChannelData(0);
+                    for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 1.5);
+                    const src = ac.createBufferSource(); src.buffer = buf;
+                    const filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.setValueAtTime(340, t); filt.frequency.exponentialRampToValueAtTime(55, t + 0.5);
+                    const g = ac.createGain(); g.gain.setValueAtTime(0.32, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.54);
+                    src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t);
+                    return;
+                }
+                const osc = ac.createOscillator(), g = ac.createGain();
                 if (kind === 'hit') { osc.type = 'triangle'; osc.frequency.setValueAtTime(160, t); osc.frequency.exponentialRampToValueAtTime(90, t + 0.05); g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.06); }
                 else if (kind === 'mine') { osc.type = 'square'; osc.frequency.setValueAtTime(210, t); osc.frequency.exponentialRampToValueAtTime(70, t + 0.09); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); }
                 else if (kind === 'place') { osc.type = 'triangle'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(390, t + 0.08); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); }
                 else if (kind === 'craft') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, t); osc.frequency.exponentialRampToValueAtTime(1046, t + 0.16); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
                 else if (kind === 'diamond') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.2); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
                 else if (kind === 'jump') { osc.type = 'sine'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(380, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); }
+                else if (kind === 'fuse') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t); osc.frequency.linearRampToValueAtTime(980, t + 0.14); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.24);
             } catch (_) {}
+        }
+
+        // Mobs: Passive animals in Day & Night; ZOMBIES STRICTLY AT NIGHT (and 0 in Peaceful!)
+        function syncNightZombies(announceDayBurn = false) {
+            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+            const allowZombies = isNight && mode === 'survival' && diff.maxZombies > 0;
+            const prevZ = mobs.filter(m => m.type === 'zombie').length;
+
+            if (!allowZombies) {
+                if (prevZ > 0) {
+                    mobs = mobs.filter(m => m.type !== 'zombie');
+                    if (announceDayBurn) {
+                        addPopup('☀️ Zombies vanished in sunlight!', '#fde047');
+                    }
+                }
+                return;
+            }
+            let curZ = mobs.filter(m => m.type === 'zombie').length;
+            if (curZ > diff.maxZombies) {
+                let toDrop = curZ - diff.maxZombies;
+                for (let i = mobs.length - 1; i >= 0 && toDrop > 0; i--) {
+                    if (mobs[i].type === 'zombie') { mobs.splice(i, 1); toDrop--; }
+                }
+                return;
+            }
+            for (let i = curZ; i < diff.maxZombies; i++) {
+                const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
+                const dist = 14 + Math.random() * 10;
+                const mx = player.x + Math.cos(a) * dist, mz = player.z + Math.sin(a) * dist;
+                mobs.push({ type: 'zombie', x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: a, hp: diff.hp, timer: 0, hurt: 0 });
+            }
         }
 
         function spawnMobsAround(px, pz) {
             mobs = [];
             for (let i = 0; i < 6; i++) {
                 const a = (i / 6) * Math.PI * 2 + 0.4;
-                const d = 9 + (i % 3) * 5;
+                const d = 10 + (i % 3) * 5;
                 const mx = px + Math.cos(a) * d, mz = pz + Math.sin(a) * d;
                 mobs.push({ type: i % 3 === 0 ? 'pig' : 'sheep', x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: a, hp: 2, timer: 1.5, hurt: 0 });
             }
-            if (mode === 'survival') {
-                for (let i = 0; i < 4; i++) {
-                    const a = i * 1.6 + 0.8;
-                    const mx = px + Math.cos(a) * 18, mz = pz + Math.sin(a) * 18;
-                    mobs.push({ type: 'zombie', x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: 0, hp: 5, timer: 0, hurt: 0 });
-                }
-            }
+            syncNightZombies(false);
         }
 
         function announceStatus(msg) {
@@ -662,13 +822,13 @@
         }
 
         function addPopup(text, color) {
-            popups.push({ x: W / 2 + (Math.random() - 0.5) * 80, y: H / 2 - 42, text, color: color || '#fde047', life: 1.1 });
+            popups.push({ x: W / 2 + (Math.random() - 0.5) * 90, y: H / 2 - 42, text, color: color || '#fde047', life: 1.2 });
         }
 
         function spawnBreakParticles(color, count = 10) {
             for (let i = 0; i < count; i++) {
-                const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 140;
-                breakParts.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, s: 4 + Math.random() * 5, color: color || '#cbd5e1', life: 0.42 });
+                const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 150;
+                breakParts.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 45, s: 4 + Math.random() * 5, color: color || '#cbd5e1', life: 0.45 });
             }
         }
 
@@ -685,7 +845,7 @@
                     btn.title = `${idx + 1}: ${it.name}${mode === 'survival' && !it.toolType ? ' (' + cnt + ')' : ''}`;
                 } else {
                     btn.textContent = `${idx + 1} · Empty`;
-                    btn.title = `Slot ${idx + 1} (Empty — Mine blocks or press E to Craft!)`;
+                    btn.title = `Slot ${idx + 1} (Empty — Mine blocks to collect!)`;
                 }
             });
         }
@@ -694,9 +854,10 @@
             const totalScore = blocksMined + blocksPlaced + craftedCount * 5 + diamondsFound * 10;
             const heldK = getHeldItemKey();
             const heldName = heldK && ITEMS[heldK] ? ITEMS[heldK].name : 'Bare Hand';
+            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             H_API.setElText('cubecraft-score', totalScore);
             H_API.setElText('cubecraft-stat2', heldName);
-            H_API.setElText('cubecraft-stat3', mode === 'creative' ? (flyMode ? 'FLY 🕊️' : 'CREATIVE') : `❤️ ${hearts}/5`);
+            H_API.setElText('cubecraft-stat3', mode === 'creative' ? (flyMode ? 'FLY 🕊️' : 'CREATIVE') : `❤️ ${hearts}/${MAX_HEARTS}`);
             H_API.saveBestScore(BEST_KEY, totalScore, 'cubecraft-best');
 
             const setP = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', val ? 'true' : 'false'); };
@@ -704,11 +865,21 @@
             setP('btn-cc-survival', mode === 'survival');
             setP('btn-cc-fly', flyMode);
             setP('btn-cc-night', isNight);
+
+            const nightBtn = document.getElementById('btn-cc-night');
+            if (nightBtn) nightBtn.textContent = isNight ? '☀️ Day' : '🌙 Night';
+            const craftToolBtn = document.getElementById('btn-cc-toolbar-craft');
+            if (craftToolBtn) craftToolBtn.textContent = mode === 'creative' ? '🔍 Blocks (E)' : '⚒️ Craft (E)';
+            const craftActBtn = document.getElementById('btn-cc-craft');
+            if (craftActBtn) craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '⚒️ CRAFT (E)';
+            const diffSel = document.getElementById('cc-difficulty-select');
+            if (diffSel && diffSel.value !== diff.id) diffSel.value = diff.id;
+
             syncHotbarDOM();
         }
 
         // ---------------------------------------------------------------------
-        // 6. MINECRAFT CRAFTING DIALOG (NATIVE <dialog closedby="any">)
+        // 6. CRAFTING & CREATIVE BLOCK SEARCH DIALOG (<dialog closedby="any">)
         // ---------------------------------------------------------------------
         function canCraftRecipe(r) {
             if (mode === 'creative') return true;
@@ -726,7 +897,6 @@
             }
             addItem(r.out, r.qty);
             craftedCount++;
-            // Auto-select newly crafted tools or items in hotbar!
             const idx = survivalHotbar.indexOf(r.out);
             if (idx >= 0 && mode === 'survival') selectedSlot = idx;
             playCraftSfx('craft');
@@ -739,17 +909,79 @@
             return true;
         }
 
+        function equipCreativeBlock(itemKey) {
+            if (!ITEMS[itemKey]) return false;
+            const existing = creativeHotbar.indexOf(itemKey);
+            if (existing >= 0) {
+                selectedSlot = existing;
+            } else {
+                creativeHotbar[selectedSlot] = itemKey;
+            }
+            playCraftSfx('place');
+            const it = ITEMS[itemKey];
+            announceStatus(`🎨 Equipped ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
+            addPopup(`🎨 ${it.icon} ${it.name}`, '#38bdf8');
+            syncHUD();
+            renderCraftDialog();
+            return true;
+        }
+
+        function renderCreativeCatalog(query) {
+            const grid = document.getElementById('cc-creative-results');
+            const countEl = document.getElementById('cc-creative-count');
+            if (!grid) return;
+            const matches = searchCreativeItems(query);
+            if (countEl) countEl.textContent = `${matches.length} / ${CREATIVE_CATALOG_KEYS.length} items`;
+            if (matches.length === 0) {
+                grid.innerHTML = '<div class="cc-inv-pill">No blocks matched that search. Try "tnt", "bedrock", "diamond", "glass", or "wood".</div>';
+                return;
+            }
+            const held = getHeldItemKey();
+            grid.innerHTML = matches.map(k => {
+                const it = ITEMS[k];
+                const isHeld = held === k;
+                const kind = it.blockId ? 'Block' : (it.toolType ? 'Tool' : 'Item');
+                return `
+                    <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
+                        <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
+                        <span class="cc-cat-meta">
+                            <span class="cc-cat-name">${it.name}</span>
+                            <span class="cc-cat-kind">${kind} • ∞</span>
+                        </span>
+                    </button>
+                `;
+            }).join('');
+            grid.querySelectorAll('[data-cat-equip]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    equipCreativeBlock(btn.getAttribute('data-cat-equip'));
+                });
+            });
+        }
+
         function renderCraftDialog() {
             const dlg = document.getElementById('cubecraft-craft-dialog');
             if (!dlg) return;
+            const titleEl = dlg.querySelector('#cc-craft-title');
+            const creativeSec = dlg.querySelector('#cc-creative-search-section');
+            const survivalInvSec = dlg.querySelector('#cc-survival-inv-section');
             const invBox = dlg.querySelector('#cc-craft-inv');
             const recBox = dlg.querySelector('#cc-craft-recipes');
-            if (invBox) {
+
+            if (titleEl) {
+                titleEl.textContent = mode === 'creative'
+                    ? '🔍 Creative Block Search & Crafting Catalog'
+                    : '⚒️ CubeCraft Crafting Table & Backpack';
+            }
+            if (creativeSec) creativeSec.hidden = (mode !== 'creative');
+            if (survivalInvSec) survivalInvSec.hidden = (mode === 'creative');
+
+            if (mode === 'creative') {
+                const inp = dlg.querySelector('#cc-creative-search');
+                renderCreativeCatalog(inp ? inp.value : '');
+            } else if (invBox) {
                 const entries = Object.entries(inv).filter(([, c]) => c > 0);
-                if (mode === 'creative') {
-                    invBox.innerHTML = '<span class="cc-inv-pill">🎨 Creative Mode: Infinite Materials &amp; All Recipes Unlocked!</span>';
-                } else if (entries.length === 0) {
-                    invBox.innerHTML = '<span class="cc-inv-pill">🪵 Punch a Tree first to collect Oak Logs, then craft Planks, Sticks &amp; a Wood Pickaxe!</span>';
+                if (entries.length === 0) {
+                    invBox.innerHTML = '<span class="cc-inv-pill">🎒 Backpack is empty! Mine trees, grass, dirt, or stone to collect blocks!</span>';
                 } else {
                     invBox.innerHTML = entries.map(([k, c]) => {
                         const it = ITEMS[k];
@@ -810,9 +1042,13 @@
             Object.keys(keys).forEach(k => { keys[k] = false; });
             renderCraftDialog();
             if (!dlg.open) dlg.showModal();
+            if (mode === 'creative') {
+                const inp = dlg.querySelector('#cc-creative-search');
+                if (inp) { inp.focus(); inp.select(); }
+            }
         }
 
-        // Feature-detected Safari light-dismiss fallback for Craft Dialog (modern-web-guidance: dialog)
+        // Dialog light-dismiss Safari fallback + IME-safe Creative Search Enter handling
         const craftDlgEl = document.getElementById('cubecraft-craft-dialog');
         if (craftDlgEl) {
             craftDlgEl.addEventListener('close', () => { craftDlgEl.returnValue = ''; });
@@ -825,27 +1061,54 @@
                 craftDlgEl.addEventListener('pointerdown', (e) => { downOut = outside(e); });
                 craftDlgEl.addEventListener('pointerup', (e) => { if (downOut && outside(e)) craftDlgEl.close(); });
             }
+            const searchForm = craftDlgEl.querySelector('#cc-search-form');
+            const searchInp = craftDlgEl.querySelector('#cc-creative-search');
+            if (searchInp) {
+                searchInp.addEventListener('input', () => renderCreativeCatalog(searchInp.value));
+                // IME-safe enter-to-submit (modern-web-guidance: ime-safe-enter-submit)
+                searchInp.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter') {
+                        event.preventDefault();
+                        if (event.isComposing || event.keyCode === 229) return;
+                        if (searchForm) searchForm.requestSubmit();
+                    }
+                });
+            }
+            if (searchForm) {
+                searchForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const matches = searchCreativeItems(searchInp ? searchInp.value : '');
+                    if (matches.length > 0) {
+                        equipCreativeBlock(matches[0]);
+                        craftDlgEl.close();
+                    }
+                });
+            }
         }
 
         // ---------------------------------------------------------------------
-        // 7. SPARSE INFINITE WORLD SAVE / LOAD
+        // 7. SPARSE INFINITE WORLD SAVE / LOAD & TRUE NEW WORLD GENERATOR
         // ---------------------------------------------------------------------
         function saveWorldToStorage() {
             try {
-                const editArr = Array.from(world.edits.entries()).slice(-4000);
+                const editArr = Array.from(world.edits.entries()).slice(-5000);
                 localStorage.setItem(SAVE_KEY, JSON.stringify({
                     seed: world.seed,
                     edits: editArr,
                     p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
                     inv,
                     hotbar: survivalHotbar,
+                    creativeHotbar,
                     mode,
+                    difficulty,
+                    isNight,
+                    hearts,
                     mined: blocksMined,
                     placed: blocksPlaced,
                     diamonds: diamondsFound,
                     crafted: craftedCount
                 }));
-                announceStatus(`💾 Infinite CubeCraft world saved (${editArr.length} edited blocks + inventory)!`);
+                announceStatus(`💾 Infinite CubeCraft world saved (${editArr.length} edited blocks)!`);
                 if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
             } catch (_) {
                 announceStatus('⚠️ Could not save world.');
@@ -858,17 +1121,22 @@
                 if (!raw) return false;
                 const d = JSON.parse(raw);
                 if (!d || typeof d.seed !== 'number') return false;
+                for (const ch of world.chunks.values()) if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
                 world = createInfiniteWorld(d.seed);
                 if (Array.isArray(d.edits)) {
                     for (const [k, v] of d.edits) world.edits.set(k, v);
                 }
                 if (d.p) {
                     player.x = d.p.x; player.y = d.p.y; player.z = d.p.z;
-                    player.yaw = d.p.yaw || 0.12; player.pitch = d.p.pitch || -0.14;
+                    player.yaw = d.p.yaw || -0.78; player.pitch = d.p.pitch || -0.14;
                 }
                 if (d.inv && typeof d.inv === 'object') inv = Object.assign(Object.create(null), d.inv);
                 if (Array.isArray(d.hotbar) && d.hotbar.length === 9) survivalHotbar = d.hotbar.slice();
+                if (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) creativeHotbar = d.creativeHotbar.slice();
                 if (d.mode === 'creative' || d.mode === 'survival') mode = d.mode;
+                if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
+                if (typeof d.isNight === 'boolean') isNight = d.isNight;
+                if (typeof d.hearts === 'number') hearts = Math.max(1, Math.min(MAX_HEARTS, d.hearts));
                 blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
                 diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
                 world.ensureAround(player.x, player.z, gl, 25);
@@ -877,25 +1145,123 @@
         }
 
         function generateFreshWorld() {
+            H_API.safeAudio();
+            if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('cubecraft');
+            Extra.pauseAll('cubecraft');
+            const oldSeed = world.seed;
+            let newSeed = (Date.now() % 900000) + Math.floor(Math.random() * 99999) + 1;
+            if (newSeed === oldSeed) newSeed += 7919;
+
             for (const ch of world.chunks.values()) if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
-            world = createInfiniteWorld(Math.floor(Math.random() * 99999));
-            world.ensureAround(4.5, 7.4, gl, 25);
-            player = { x: 4.5, y: world.groundHeight(4.5, 7.4) + 0.01, z: 7.4, vx: 0, vy: 0, vz: 0, yaw: 0.12, pitch: -0.14, grounded: true };
-            hearts = 5;
+            world = createInfiniteWorld(newSeed);
+            world.ensureAround(0.5, 0.5, gl, 25);
+
+            // Force immediate upload of starter chunks so brand-new hills appear instantly!
+            if (gl) {
+                for (const ch of world.chunks.values()) {
+                    const data = buildChunkMesh(world, ch);
+                    ch.vbo = gl.createBuffer();
+                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+                    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+                    ch.vertCount = data.length / 6;
+                    ch.dirty = false;
+                }
+            }
+
+            const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
+            player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+            active = true; paused = false;
+            isNight = false; dayTimer = 0;
+            hearts = MAX_HEARTS; hurtCd = 0; regenTimer = 0;
+            primedTnts = [];
+            miningProgress = 0; miningTargetKey = '';
+            blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
             try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-            announceStatus('🌍 Generated a brand-new Infinite CubeCraft 3D world! Punch trees -> press E to Craft!');
+            announceStatus(`🌍 Brand-new World #${newSeed} generated! Rolling hills, trees & grass — mine blocks to build your house!`);
+            addPopup(`🌍 NEW WORLD #${newSeed}!`, '#4ade80');
+            const pBtn = document.getElementById('btn-cubecraft-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
             syncHUD();
+            render3D(); renderHUD();
         }
 
         // ---------------------------------------------------------------------
-        // 8. MINING (TOOL TIERS + PROGRESSIVE CRACKING), PLACING & COMBAT
+        // 8. TIMED MINING (NO INSTANT MINE!), TNT EXPLOSIONS, PLACING & COMBAT
         // ---------------------------------------------------------------------
         function lookDir() {
             const cp = Math.cos(player.pitch), sp = Math.sin(player.pitch);
             const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
             return { x: -sy * cp, y: sp, z: -cy * cp };
+        }
+
+        function igniteTNT(x, y, z, fuseSec = 2.6) {
+            if (world.get(x, y, z) !== 22) return false;
+            world.set(x, y, z, 0);
+            primedTnts.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, fuse: fuseSec, maxFuse: fuseSec });
+            playCraftSfx('fuse');
+            addPopup('🧨 TNT LIT! STAND BACK!', '#fb923c');
+            announceStatus('🧨 TNT ignited! Stand back — BOOM in 2.6 seconds!');
+            return true;
+        }
+
+        function detonateTNT(tnt) {
+            playCraftSfx('boom');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('heavy');
+            const cx = Math.floor(tnt.x), cy = Math.floor(tnt.y), cz = Math.floor(tnt.z);
+            const R = 3.6;
+            let blown = 0;
+            for (let dy = -3; dy <= 3; dy++) {
+                for (let dz = -3; dz <= 3; dz++) {
+                    for (let dx = -3; dx <= 3; dx++) {
+                        const dist = Math.hypot(dx, dy, dz);
+                        if (dist > R) continue;
+                        const bx = cx + dx, by = cy + dy, bz = cz + dz;
+                        if (by <= 0 || by >= CH - 1) continue;
+                        const id = world.get(bx, by, bz);
+                        if (id === 0 || id === 8 || id === 21) continue; // Bedrock is 100% Blast-Proof!
+                        if (id === 22) {
+                            igniteTNT(bx, by, bz, 0.38); // Chain-reaction TNT!
+                            continue;
+                        }
+                        const def = BLOCKS[id];
+                        world.set(bx, by, bz, 0);
+                        blown++;
+                        blocksMined++;
+                        if (mode === 'survival' && def && def.item && id !== 21) {
+                            addItem(def.item, 1);
+                            if (def.coinBonus) {
+                                if (id === 12) diamondsFound++;
+                                H_API.safeCoins(def.coinBonus, `${def.name} Blasted!`, 'cubecraft', false);
+                            }
+                        }
+                    }
+                }
+            }
+            // Blast nearby mobs!
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                if (Math.hypot(m.x - tnt.x, m.y - tnt.y, m.z - tnt.z) < 5.5) {
+                    m.hp -= 12;
+                    if (m.hp <= 0) {
+                        if (m.type === 'zombie') H_API.safeCoins(10, 'TNT Blasted Zombie!', 'cubecraft', false);
+                        mobs.splice(i, 1);
+                    }
+                }
+            }
+            // Blast player lightly if standing right on top in Survival
+            const pDist = Math.hypot(player.x - tnt.x, (player.y + 0.8) - tnt.y, player.z - tnt.z);
+            if (pDist < 4.0 && mode === 'survival' && difficulty !== 'peaceful') {
+                const dmg = pDist < 2.2 ? 2 : 1;
+                hearts = Math.max(1, hearts - dmg);
+                player.vy = 7.2;
+            }
+            spawnBreakParticles('#fb923c', 22);
+            spawnBreakParticles('#f8fafc', 12);
+            addPopup(`💥 KABOOM! ${blown} blocks blasted!`, '#fb923c');
+            announceStatus(`💥 TNT exploded! Blasted ${blown} blocks (Bedrock survived untouched)!`);
+            syncHUD();
         }
 
         function attackMobIfTargeted() {
@@ -918,7 +1284,7 @@
                         if (m.hp <= 0) {
                             mobs.splice(i, 1);
                             if (m.type === 'zombie') {
-                                H_API.safeCoins(10, 'Cube Zombie Defeated!', 'cubecraft', false);
+                                H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
                                 addItem('iron', 1);
                                 playCraftSfx('diamond');
                                 addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️', '#4ade80');
@@ -939,8 +1305,16 @@
 
         function finishBreakingBlock(hit) {
             const { x, y, z, id } = hit;
-            if (y === 0) { addPopup('🪨 Bedrock cannot break!', '#94a3b8'); return; }
             const def = BLOCKS[id];
+            if (!def) return;
+            if (y === 0 || def.indestructible) {
+                if (mode !== 'creative' || y === 0) {
+                    addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
+                    announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
+                    miningProgress = 0;
+                    return;
+                }
+            }
             const tool = getHeldToolInfo();
             const canHarvest = mode === 'creative' || tool.tier >= def.minTier;
 
@@ -955,24 +1329,29 @@
                 addPopup(`⚠️ Need ${req} to harvest ${def.name}!`, '#fb7185');
                 announceStatus(`⚠️ ${def.name} broke without dropping! Craft a ${req} (press E) to harvest it!`);
             } else {
-                // Drop real item into inventory!
-                if (def.appleDrop && Math.random() < def.appleDrop) {
-                    addItem('apple', 1);
-                    addPopup('🍎 Found an Apple!', '#fb7185');
-                } else if (def.item) {
-                    addItem(def.item, 1);
-                    const dropIt = ITEMS[def.item];
-                    if (def.coinBonus) {
-                        if (id === 12) diamondsFound++;
-                        playCraftSfx('diamond');
-                        H_API.safeCoins(def.coinBonus, `${def.name} Harvested!`, 'cubecraft', true);
-                        addPopup(`${dropIt.icon} +1 ${dropIt.name}  •  +${def.coinBonus} 💰!`, '#22d3ee');
+                if (mode === 'survival') {
+                    if (def.item) {
+                        addItem(def.item, 1);
+                        const dropIt = ITEMS[def.item];
+                        if (def.coinBonus) {
+                            if (id === 12) diamondsFound++;
+                            playCraftSfx('diamond');
+                            H_API.safeCoins(def.coinBonus, `${def.name} Harvested!`, 'cubecraft', true);
+                            addPopup(`${dropIt.icon} +1 ${dropIt.name}  •  +${def.coinBonus} 💰!`, '#22d3ee');
+                        } else {
+                            playCraftSfx('mine');
+                            addPopup(`+1 ${dropIt.icon} ${dropIt.name}`, '#f8fafc');
+                        }
                     } else {
                         playCraftSfx('mine');
-                        addPopup(`+1 ${dropIt.icon} ${dropIt.name}`, '#f8fafc');
+                    }
+                    if (def.appleDrop && Math.random() < def.appleDrop) {
+                        addItem('apple', 1);
+                        addPopup('🍎 Bonus Apple!', '#fb7185');
                     }
                 } else {
                     playCraftSfx('mine');
+                    addPopup(`⛏️ Broke ${def.icon} ${def.name}`, '#e2e8f0');
                 }
             }
             miningProgress = 0;
@@ -980,20 +1359,32 @@
             syncHUD();
         }
 
+        // Progressive timed mining — NEVER instant in Survival OR Creative!
         function stepProgressiveMining(dt) {
             if (!targetHit) { miningProgress = 0; miningTargetKey = ''; return; }
             const hit = targetHit.hit;
-            if (hit.y === 0) { miningProgress = 0; return; }
+            const def = BLOCKS[hit.id];
+            if (!def) return;
+            if (hit.y === 0 || (def.indestructible && mode !== 'creative')) {
+                miningProgress = 0;
+                if (Math.random() < dt * 2.5) addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
+                return;
+            }
             const key = `${hit.x},${hit.y},${hit.z}`;
             if (key !== miningTargetKey) { miningTargetKey = key; miningProgress = 0; }
-            const def = BLOCKS[hit.id];
-            const tool = getHeldToolInfo();
-            let mult = 1.0;
-            if (mode === 'creative') mult = 99;
-            else if (def.toolType === tool.toolType && tool.tier >= def.minTier) mult = tool.speed;
-            else if (def.minTier > tool.tier) mult = 0.42; // Wrong tool mines noticeably slower (authentic Minecraft!)
 
-            const dur = Math.max(0.06, def.breakTime / mult);
+            const tool = getHeldToolInfo();
+            let dur;
+            if (mode === 'creative') {
+                // Creative takes short realistic mining time (~0.42s), NEVER instant 0-frame pop!
+                dur = 0.42;
+            } else {
+                let mult = 1.0;
+                if (def.toolType === tool.toolType && tool.tier >= def.minTier) mult = tool.speed;
+                else if (def.minTier > tool.tier) mult = 0.45;
+                dur = Math.max(0.32, def.breakTime / mult);
+            }
+
             miningProgress += dt / dur;
             handSwing = Math.max(handSwing, 0.35 + 0.55 * Math.abs(Math.sin(elapsed * 16)));
             if (Math.random() < dt * 10) {
@@ -1010,41 +1401,42 @@
             if (attackMobIfTargeted()) return;
             if (!targetHit) return;
             handSwing = 1.0;
-            if (mode === 'creative') {
-                finishBreakingBlock(targetHit.hit);
-            } else {
-                // Single tap gives a chunky 35% mine hit so tapping repeatedly OR holding both feel awesome!
-                stepProgressiveMining(0.32);
-            }
+            // Chip progress — NEVER instant-breaks on a single tap!
+            stepProgressiveMining(0.24);
         }
 
         function placeOrUseAction() {
             if (!active || paused) return;
-            // 1. Right-clicking a Crafting Table opens Crafting!
+            // 1. Right-clicking placed TNT ignites it!
+            if (targetHit && targetHit.hit.id === 22) {
+                igniteTNT(targetHit.hit.x, targetHit.hit.y, targetHit.hit.z);
+                return;
+            }
+            // 2. Right-clicking a Crafting Table opens Crafting!
             if (targetHit && targetHit.hit.id === 17) {
                 openCraftDialog();
                 return;
             }
-            // 2. Eating an Apple restores +2 Hearts in Survival!
+            // 3. Eating an Apple restores +2 Hearts up to MAX_HEARTS (7)!
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            if (heldIt && heldIt.food && mode === 'survival' && hearts < 5) {
+            if (heldIt && heldIt.food && mode === 'survival' && hearts < MAX_HEARTS) {
                 if (consumeItem(heldK, 1)) {
-                    hearts = Math.min(5, hearts + heldIt.food);
+                    hearts = Math.min(MAX_HEARTS, hearts + heldIt.food);
                     playCraftSfx('craft');
-                    addPopup('🍎 ATE APPLE! +2 ❤️', '#4ade80');
+                    addPopup(`🍎 ATE APPLE! ❤️ ${hearts}/${MAX_HEARTS}`, '#4ade80');
                     syncHUD();
                 }
                 return;
             }
-            // 3. Place Block!
+            // 4. Place Block!
             if (!targetHit || !heldIt || !heldIt.blockId) {
-                if (heldIt && !heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a tool — select a block to place!`, '#94a3b8');
+                if (!heldIt) addPopup('✋ Backpack empty — hold Mine on trees or grass first!', '#94a3b8');
+                else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a tool — pick a block to place!`, '#94a3b8');
                 return;
             }
             const { x, y, z } = targetHit.prev;
             if (y <= 0 || y >= CH - 1) return;
-            // Prevent placing inside player's own 3D AABB
             if (Math.abs((x + 0.5) - player.x) < 0.76 && Math.abs((z + 0.5) - player.z) < 0.76 &&
                 (y + 1 > player.y + 0.04) && (y < player.y + 1.72)) {
                 return;
@@ -1059,7 +1451,7 @@
         }
 
         // ---------------------------------------------------------------------
-        // 9. ROCK-SOLID MINECRAFT PHYSICS (FIXED JUMPING + SNEAK + SPRINT + SWIM)
+        // 9. ROCK-SOLID MINECRAFT PHYSICS (ZERO-JITTER JUMP + SNEAK + SPRINT)
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
             const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
@@ -1088,10 +1480,22 @@
         }
 
         function updateMobs(dt) {
+            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+            // Peaceful heart regeneration
+            if (active && !paused && mode === 'survival' && diff.regenSec > 0 && hearts < MAX_HEARTS) {
+                regenTimer += dt;
+                if (regenTimer >= diff.regenSec) {
+                    regenTimer = 0;
+                    hearts = Math.min(MAX_HEARTS, hearts + 1);
+                    syncHUD();
+                }
+            }
+            // Enforce Night-Only Zombies & Difficulty cap continuously!
+            syncNightZombies(false);
+
             for (const m of mobs) {
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
                 m.timer -= dt;
-                // Respawn far mobs near player as they explore the infinite world!
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
                     m.x = player.x + Math.cos(a) * 18;
@@ -1107,20 +1511,21 @@
                     } else m.yaw += Math.PI * 0.7;
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
-                    if (d > 0.3 && d < 20) {
+                    if (d > 0.3 && d < 24) {
                         m.yaw = Math.atan2(dx, dz);
-                        const nx = m.x + (dx / d) * 2.1 * dt, nz = m.z + (dz / d) * 2.1 * dt;
+                        const nx = m.x + (dx / d) * diff.speed * dt, nz = m.z + (dz / d) * diff.speed * dt;
                         const ny = world.groundHeight(nx, nz);
                         if (Math.abs(ny - m.y) <= 1.4) { m.x = nx; m.z = nz; m.y = ny; }
                     }
-                    if (d < 1.05 && Math.abs(player.y - m.y) < 1.5 && hurtCd <= 0 && mode === 'survival') {
-                        hurtCd = 1.1; hearts--;
+                    if (d < 1.08 && Math.abs(player.y - m.y) < 1.6 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
+                        hurtCd = diff.cd;
+                        hearts = Math.max(0, hearts - diff.dmg);
                         playCraftSfx('hurt');
-                        addPopup('💔 ZOMBIE HIT! -1 ❤️', '#fb7185');
+                        addPopup(`💔 NIGHT ZOMBIE HIT! -${diff.dmg} ❤️`, '#fb7185');
                         if (hearts <= 0) {
-                            hearts = 5;
-                            player.x = 4.5; player.y = world.groundHeight(4.5, 7.4) + 0.01; player.z = 7.4;
-                            addPopup('🏠 RESPAWNED AT CABIN!', '#38bdf8');
+                            hearts = MAX_HEARTS;
+                            player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
+                            addPopup('🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
                         }
                         syncHUD();
                     }
@@ -1138,21 +1543,46 @@
                 if (p.life <= 0) breakParts.splice(i, 1);
             }
 
-            // Stream infinite chunks around player continuously!
+            // Update Primed TNT fuses!
+            for (let i = primedTnts.length - 1; i >= 0; i--) {
+                const t = primedTnts[i];
+                t.fuse -= dt;
+                if (t.fuse <= 0) {
+                    primedTnts.splice(i, 1);
+                    detonateTNT(t);
+                }
+            }
+
             world.ensureAround(player.x, player.z, gl, 2);
 
             if (!active) {
                 const a = elapsed * 0.22;
-                player.x = 5 + Math.cos(a) * 12;
-                player.z = 4 + Math.sin(a) * 12;
-                player.y = 15.2 + Math.sin(a * 2) * 0.6;
-                player.yaw = Math.atan2(-(5 - player.x), -(4 - player.z));
-                player.pitch = -0.36;
+                const baseH = world.groundHeight(0.5, 0.5);
+                player.x = 0.5 + Math.cos(a) * 12;
+                player.z = 0.5 + Math.sin(a) * 12;
+                player.y = baseH + 7.2 + Math.sin(a * 2) * 0.6;
+                player.yaw = Math.atan2(-(0.5 - player.x), -(0.5 - player.z));
+                player.pitch = -0.34;
                 updateMobs(dt);
                 return;
             }
             if (paused) return;
             if (craftDlgEl && craftDlgEl.open) return;
+
+            // Gentle automatic Day / Night cycle (105s Day -> 75s Night)
+            dayTimer += dt;
+            if (!isNight && dayTimer >= 105) {
+                isNight = true; dayTimer = 0;
+                syncNightZombies(false);
+                syncHUD();
+                const diff = DIFFICULTIES[difficulty];
+                announceStatus(diff.maxZombies > 0 ? `🌙 Night fell (${diff.label}) — Zombies are coming out!` : '🌙 Peaceful Night fell — 0 Zombies!');
+            } else if (isNight && dayTimer >= 75) {
+                isNight = false; dayTimer = 0;
+                syncNightZombies(true);
+                syncHUD();
+                announceStatus('☀️ Morning sunrise! Daytime is safe from Zombies!');
+            }
 
             let fwd = 0, str = 0;
             if (keys.KeyW || keys.ArrowUp) fwd += 1;
@@ -1168,14 +1598,13 @@
             fovCur += (targetFov - fovCur) * Math.min(1, dt * 10);
 
             const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
-            let moveSpd = flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2));
+            const moveSpd = flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2));
             let mx = (-sy * fwd + cy * str), mz = (-cy * fwd - sy * str);
             const mLen = Math.hypot(mx, mz);
             if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
 
             const inWater = world.get(Math.floor(player.x), Math.floor(player.y + 0.4), Math.floor(player.z)) === 8;
 
-            // Grounded check + Coyote Time + Jump Buffer (100% reliable Minecraft jumping!)
             const onFloorNow = !flyMode && isSolidUnder(player.x, player.y - 0.07, player.z) && player.vy <= 0.1;
             player.grounded = onFloorNow;
             if (onFloorNow) coyoteTimer = 0.13;
@@ -1196,7 +1625,7 @@
                 mx *= 0.65; mz *= 0.65;
             } else {
                 if (jumpBufferTimer > 0 && coyoteTimer > 0) {
-                    player.vy = 8.45; // Effortlessly clears 1.5 blocks!
+                    player.vy = 8.45;
                     player.grounded = false;
                     coyoteTimer = 0;
                     jumpBufferTimer = 0;
@@ -1206,7 +1635,6 @@
                 player.vy = Math.max(-26, player.vy - 22.5 * dt);
             }
 
-            // Horizontal movement with Minecraft Shift-Sneak edge-safety!
             const nx = player.x + mx * dt;
             if (!playerCollides(nx, player.y, player.z)) {
                 if (!sneaking || !player.grounded || isSolidUnder(nx, player.y - 0.12, player.z)) player.x = nx;
@@ -1216,12 +1644,11 @@
                 if (!sneaking || !player.grounded || isSolidUnder(player.x, player.y - 0.12, nz)) player.z = nz;
             }
 
-            // Vertical movement with tunnel-proof substeps & zero-jitter floor-top snap!
             const totalDy = player.vy * dt;
             const steps = Math.max(1, Math.ceil(Math.abs(totalDy) / 0.35));
             const stepDy = totalDy / steps;
             for (let s = 0; s < steps; s++) {
-                const ny = Math.max(1.001, Math.min(CH + 8, player.y + stepDy));
+                const ny = Math.max(1.001, Math.min(CH + 14, player.y + stepDy));
                 if (!playerCollides(player.x, ny, player.z)) {
                     player.y = ny;
                 } else {
@@ -1235,20 +1662,20 @@
                 }
             }
 
-            // Raycast & Progressive Mining!
             const d = lookDir();
             targetHit = raycastVoxel(world, player.x, player.y + (sneaking ? 1.32 : 1.52), player.z, d.x, d.y, d.z, 6.2);
             if (mineBtnHeld) {
                 stepProgressiveMining(dt);
-            } else {
-                miningProgress = 0;
+            } else if (!mineBtnHeld && miningProgress > 0) {
+                // Cool down slowly if user stops holding (allows rapid tapping too!)
+                miningProgress = Math.max(0, miningProgress - dt * 0.45);
             }
 
             updateMobs(dt);
         }
 
         // ---------------------------------------------------------------------
-        // 10. WEBGL 3D RENDERING (INFINITE CHUNKS + CLOUDS + MOBS + WIREFRAME)
+        // 10. WEBGL 3D RENDERING (DEEP CHUNKS + PRIMED TNT + MOBS + WIREFRAME)
         // ---------------------------------------------------------------------
         function pushBox(arr, x, y, z, sx, sy, sz, col) {
             const x0 = x, x1 = x + sx, y0 = y, y1 = y + sy, z0 = z, z1 = z + sz;
@@ -1268,14 +1695,21 @@
 
         function render3D() {
             if (!gl) return;
-            const sky = isNight ? [0.04, 0.07, 0.16] : [0.47, 0.76, 0.98];
+            const undergroundDark = Math.max(0, Math.min(1, (26 - player.y) / 20));
+            const baseSky = isNight ? [0.04, 0.07, 0.16] : [0.47, 0.76, 0.98];
+            const sky = [
+                baseSky[0] * (1 - undergroundDark * 0.85),
+                baseSky[1] * (1 - undergroundDark * 0.85),
+                baseSky[2] * (1 - undergroundDark * 0.85)
+            ];
             const skyLight = isNight ? 0.44 : 1.0;
+
             gl.viewport(0, 0, glCanvas.width, glCanvas.height);
             gl.clearColor(sky[0], sky[1], sky[2], 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
-            const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, 95.0);
+            const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, 115.0);
             const view = mat4ViewFPS(player.x, player.y + (sneaking ? 1.32 : 1.52), player.z, player.yaw, player.pitch);
 
             gl.useProgram(worldProg);
@@ -1294,7 +1728,6 @@
             gl.enableVertexAttribArray(aUv);
             gl.enableVertexAttribArray(aLight);
 
-            // Upload dirty chunks & draw every active chunk in our infinite world!
             let uploaded = 0;
             for (const ch of world.chunks.values()) {
                 if (ch.dirty && uploaded < 4) {
@@ -1315,14 +1748,21 @@
                 }
             }
 
-            // Dynamic Clouds, Sun/Moon & 3D Mobs centered around infinite player coords!
+            // Dynamic Sun/Moon, Clouds, Primed Flashing TNT & 3D Mobs
             const dynVerts = [];
-            pushBox(dynVerts, player.x + 28, 30, player.z - 28, 5, 5, 5, isNight ? [0.92, 0.96, 1.0] : [1.0, 0.96, 0.55]);
-            const cCol = isNight ? [0.22, 0.27, 0.42] : [0.97, 0.98, 1.0];
+            pushBox(dynVerts, player.x + 30, 68, player.z - 30, 6, 6, 6, isNight ? [0.92, 0.96, 1.0] : [1.0, 0.96, 0.55]);
+            const cCol = isNight ? [0.20, 0.25, 0.40] : [0.97, 0.98, 1.0];
             for (let c = 0; c < 7; c++) {
-                const cx = player.x - 32 + (((c * 13 + elapsed * 0.5) % 64) + 64) % 64;
-                const cz = player.z - 32 + ((c * 11) % 64);
-                pushBox(dynVerts, cx, 24 + (c % 2), cz, 6.0, 0.9, 3.6, cCol);
+                const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
+                const cz = player.z - 36 + ((c * 11) % 72);
+                pushBox(dynVerts, cx, 58 + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+            }
+            // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM!
+            for (const t of primedTnts) {
+                const flash = Math.floor(t.fuse * 10) % 2 === 0;
+                const swell = 1.0 + Math.max(0, 0.4 - t.fuse) * 0.45;
+                const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
+                pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.08;
@@ -1376,21 +1816,36 @@
         function renderHUD() {
             hctx.clearRect(0, 0, W, H);
             if (!gl) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D', 'WebGL is unavailable in this browser.', '#f59e0b'); return; }
-            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D INFINITE', 'Infinite 3D World • Mine, Craft Pickaxes & Build! Tap or press START!', '#4ade80'); return; }
+            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D INFINITE', 'Wild Hills, Trees, Deep Caves, TNT & Crafting! Press START!', '#4ade80'); return; }
 
-            // Top-Left Coordinates & Biome Badge (Infinite World Proof!)
+            // Top-Left Coordinates, Depth, Time & Difficulty Badge
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
-            const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Alpine Snow' };
-            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)}  •  ${bLabels[biome]}  •  ∞`;
+            const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow' };
+            const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+            const depthTag = player.y < 14 ? ' • 💎 Deep' : (player.y < 32 ? ' • ⛏️ Underground' : '');
+            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${isNight ? '🌙 Night' : '☀️ Day'} • ${diff.icon} ${diff.label}`;
             hctx.save();
             hctx.font = '800 11.5px Outfit, monospace';
             const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 20;
-            hctx.fillStyle = 'rgba(2, 6, 23, 0.68)';
+            hctx.fillStyle = 'rgba(2, 6, 23, 0.70)';
             hctx.beginPath(); hctx.roundRect(10, 10, coordW, 24, 10); hctx.fill();
             hctx.fillStyle = '#e2e8f0';
             hctx.textBaseline = 'middle';
             hctx.fillText(coordTxt, 20, 22);
             hctx.restore();
+
+            // 7 Hearts Bar right below coordinates in Survival Mode!
+            if (mode === 'survival') {
+                hctx.save();
+                const heartStr = '❤️'.repeat(hearts) + '🖤'.repeat(Math.max(0, MAX_HEARTS - hearts));
+                hctx.font = '14px sans-serif';
+                const hw = Math.ceil(hctx.measureText(heartStr).width) + 18;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.65)';
+                hctx.beginPath(); hctx.roundRect(10, 38, hw, 24, 10); hctx.fill();
+                hctx.textBaseline = 'middle';
+                hctx.fillText(heartStr, 18, 50);
+                hctx.restore();
+            }
 
             // Center Crosshair
             hctx.save();
@@ -1402,44 +1857,59 @@
             hctx.stroke();
             hctx.restore();
 
-            // Mining Progress Bar right under Crosshair!
+            // Progressive Mining Crack Bar under Crosshair
             if (miningProgress > 0.02) {
+                const pct = Math.min(100, Math.round(miningProgress * 100));
                 hctx.save();
-                hctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
-                hctx.beginPath(); hctx.roundRect(W / 2 - 42, H / 2 + 16, 84, 9, 4); hctx.fill();
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - 48, H / 2 + 16, 96, 14, 5); hctx.fill();
                 hctx.fillStyle = '#4ade80';
-                hctx.beginPath(); hctx.roundRect(W / 2 - 40, H / 2 + 18, 80 * Math.min(1, miningProgress), 5, 3); hctx.fill();
+                hctx.beginPath(); hctx.roundRect(W / 2 - 45, H / 2 + 19, 90 * Math.min(1, miningProgress), 8, 3); hctx.fill();
+                hctx.fillStyle = '#ffffff';
+                hctx.font = '800 10px Outfit, sans-serif';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(`⛏️ ${pct}%`, W / 2, H / 2 + 39);
                 hctx.restore();
             }
 
-            // Target Block + Required Tool Callout
+            // Target Block Callout
             if (targetHit) {
                 const def = BLOCKS[targetHit.hit.id];
                 const tool = getHeldToolInfo();
                 if (def) {
-                    const needWarning = mode === 'survival' && def.minTier > tool.tier;
-                    const txt = needWarning
-                        ? `${def.icon} ${def.name}  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`
-                        : `${def.icon} ${def.name}${def.id === 17 ? '  •  R-Click Craft!' : '  •  Hold L-Click Mine'}`;
+                    let txt, warn = false;
+                    if (def.indestructible && (mode !== 'creative' || targetHit.hit.y === 0)) {
+                        txt = `${def.icon} ${def.name}  •  🔒 Unbreakable!`;
+                        warn = true;
+                    } else if (def.id === 22) {
+                        txt = `${def.icon} ${def.name}  •  R-Click IGNITE BOOM! / Hold L-Click Pick Up`;
+                    } else if (def.id === 17) {
+                        txt = `${def.icon} ${def.name}  •  R-Click Craft!`;
+                    } else if (mode === 'survival' && def.minTier > tool.tier) {
+                        txt = `${def.icon} ${def.name}  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`;
+                        warn = true;
+                    } else {
+                        txt = `${def.icon} ${def.name}  •  Hold L-Click Mine`;
+                    }
                     hctx.save();
                     hctx.font = '800 12px Outfit, sans-serif';
                     const tw = hctx.measureText(txt).width + 20;
-                    hctx.fillStyle = needWarning ? 'rgba(127, 29, 29, 0.86)' : 'rgba(2, 6, 23, 0.72)';
+                    hctx.fillStyle = warn ? 'rgba(127, 29, 29, 0.86)' : 'rgba(2, 6, 23, 0.72)';
                     hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
-                    hctx.fillStyle = needWarning ? '#fecaca' : '#f8fafc';
+                    hctx.fillStyle = warn ? '#fecaca' : '#f8fafc';
                     hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                     hctx.fillText(txt, W / 2, 52);
                     hctx.restore();
                 }
             }
 
-            // Held Tool or Block in Bottom-Right Hand
+            // Held Item in Bottom-Right Hand
             const heldK = getHeldItemKey();
             const held = heldK ? ITEMS[heldK] : { icon: '✋', color: '#f5c29b', name: 'Hand' };
             const swingY = Math.sin(handSwing * Math.PI) * 28;
             const swingRot = -0.18 - Math.sin(handSwing * Math.PI) * 0.52;
             hctx.save();
-            hctx.translate(W - 78, H - 52 + swingY);
+            hctx.translate(W - 76, H - 52 + swingY);
             hctx.rotate(swingRot);
             hctx.fillStyle = held.color || '#64748b';
             hctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
@@ -1451,11 +1921,11 @@
             hctx.restore();
 
             for (const p of breakParts) {
-                hctx.save(); hctx.globalAlpha = Math.max(0, p.life / 0.42);
+                hctx.save(); hctx.globalAlpha = Math.max(0, p.life / 0.45);
                 hctx.fillStyle = p.color; hctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); hctx.restore();
             }
             for (const pop of popups) {
-                hctx.save(); hctx.globalAlpha = Math.max(0, pop.life / 1.1);
+                hctx.save(); hctx.globalAlpha = Math.max(0, pop.life / 1.2);
                 hctx.font = '900 17px DynaPuff, Outfit, sans-serif'; hctx.textAlign = 'center';
                 hctx.lineWidth = 4; hctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
                 hctx.strokeText(pop.text, pop.x, pop.y); hctx.fillStyle = pop.color; hctx.fillText(pop.text, pop.x, pop.y); hctx.restore();
@@ -1474,16 +1944,19 @@
             H_API.safeAudio();
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('cubecraft');
             Extra.pauseAll('cubecraft');
+            syncViewportSize();
             active = true; paused = false;
             const loaded = tryLoadSavedWorld();
             if (!loaded) {
-                world.ensureAround(4.5, 7.4, gl, 25);
-                player = { x: 4.5, y: world.groundHeight(4.5, 7.4) + 0.01, z: 7.4, vx: 0, vy: 0, vz: 0, yaw: 0.12, pitch: -0.14, grounded: true };
+                world.ensureAround(0.5, 0.5, gl, 25);
+                player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+                hearts = MAX_HEARTS;
+                isNight = false; dayTimer = 0;
                 resetSurvivalInventory();
             }
             spawnMobsAround(player.x, player.z);
             syncHUD();
-            announceStatus('⛏️ Infinite CubeCraft 3D! WASD move • Space/JUMP button to jump • Hold L-Click Mine • R-Click Place • E Craft Tools!');
+            announceStatus('⛏️ Welcome to Wild CubeCraft 3D! Empty hands, rolling hills & trees — hold Mine to gather wood & build your house! Zombies come ONLY at night!');
             const pBtn = document.getElementById('btn-cubecraft-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
         }
@@ -1506,19 +1979,37 @@
         global.CubeCraftActions = {
             setMode(m) {
                 mode = (m === 'creative') ? 'creative' : 'survival';
-                if (mode === 'survival') { flyMode = false; hearts = 5; }
-                spawnMobsAround(player.x, player.z);
+                if (mode === 'survival') { flyMode = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
+                syncNightZombies(false);
                 syncHUD();
                 announceStatus(mode === 'survival'
-                    ? '⚔️ Survival Mode: Mine wood -> press E to craft Wood/Stone/Iron/Diamond Pickaxes!'
-                    : '🎨 Creative Mode: Infinite blocks, instant mining & Fly Mode (F or 2× Space)!');
+                    ? '⚔️ Survival Mode: Mine blocks to collect them, press E to craft tools & TNT, survive 7 hearts against Night Zombies!'
+                    : '🎨 Creative Mode: Press E (or 🔍 Blocks) to search ANY block (TNT, Bedrock, Diamond...) + Fly Mode (F or 2× Space)!');
+            },
+            setDifficulty(d) {
+                if (!DIFFICULTIES[d]) return;
+                difficulty = d;
+                try { localStorage.setItem(DIFF_KEY, difficulty); } catch (_) {}
+                const info = DIFFICULTIES[difficulty];
+                if (difficulty === 'peaceful') hearts = MAX_HEARTS;
+                syncNightZombies(false);
+                syncHUD();
+                announceStatus(`${info.icon} Difficulty set to ${info.label}! ${info.maxZombies === 0 ? '0 Zombies day & night + heart regen!' : `Up to ${info.maxZombies} Zombies at Night (${info.dmg} ❤️ dmg)!`}`);
             },
             toggleFly() {
                 if (mode === 'survival') { announceStatus('🕊️ Switch to Creative Mode to enable Fly Mode!'); return; }
                 flyMode = !flyMode; player.vy = 0; syncHUD();
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold JUMP/Space to rise, Shift to descend!' : '🥾 Fly Mode OFF!');
             },
-            toggleNight() { isNight = !isNight; syncHUD(); announceStatus(isNight ? '🌙 Night Sky ON!' : '☀️ Daytime Sky ON!'); },
+            toggleNight() {
+                isNight = !isNight; dayTimer = 0;
+                syncNightZombies(!isNight);
+                syncHUD();
+                const diff = DIFFICULTIES[difficulty];
+                announceStatus(isNight
+                    ? (diff.maxZombies > 0 ? `🌙 Night Sky ON! Watch out — ${diff.label} Zombies spawn in the dark!` : '🌙 Peaceful Night Sky ON — 0 Zombies!')
+                    : '☀️ Daytime Sky ON — Safe from Zombies!');
+            },
             selectSlot(i) { selectedSlot = Math.max(0, Math.min(8, i)); syncHUD(); },
             mine: singleTapMine,
             setMineHold(on) { mineBtnHeld = Boolean(on); if (on) attackMobIfTargeted(); },
@@ -1527,6 +2018,8 @@
             setJumpHold(on) { jumpBtnHeld = Boolean(on); if (on) requestJump(); },
             openCraft: openCraftDialog,
             craftRecipe,
+            equipCreativeBlock,
+            igniteAt: igniteTNT,
             save: saveWorldToStorage,
             newWorld: generateFreshWorld
         };
@@ -1536,14 +2029,14 @@
             ['cubecraft-toolbar', 'cubecraft-hotbar'].forEach(barId => {
                 const bar = document.getElementById(barId);
                 if (!bar) return;
-                const items = Array.from(bar.querySelectorAll('button'));
+                const items = Array.from(bar.querySelectorAll('button, select'));
                 items.forEach((b, i) => (b.tabIndex = i ? -1 : 0));
                 bar.addEventListener('focusin', ({ target }) => {
                     if (items.includes(target)) items.forEach(b => (b.tabIndex = b === target ? 0 : -1));
                 });
                 bar.addEventListener('keydown', (e) => {
                     const idx = items.indexOf(document.activeElement);
-                    if (idx < 0) return;
+                    if (idx < 0 || document.activeElement.tagName === 'SELECT') return;
                     const rtl = getComputedStyle(bar).direction === 'rtl';
                     let next = -1;
                     if (e.key === 'ArrowRight') next = (idx + (rtl ? -1 : 1) + items.length) % items.length;
@@ -1555,7 +2048,7 @@
             });
         }
 
-        // Exact Minecraft Keyboard Controls!
+        // Exact Minecraft Keyboard Controls
         window.addEventListener('keydown', (e) => {
             if (!H_API.isPanelActive('cubecraft') || H_API.isTypingTarget(e)) return;
             if (craftDlgEl && craftDlgEl.open) {
@@ -1619,7 +2112,6 @@
                 if (!attackMobIfTargeted()) mineBtnHeld = true;
                 return;
             }
-            // Start drag-look OR hold-to-mine if pointer stays still
             lookDrag = { active: true, id: e.pointerId, lx: e.clientX, ly: e.clientY, moved: false };
             if (!attackMobIfTargeted()) mineBtnHeld = true;
             try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1675,6 +2167,7 @@
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
             lastTs = ts;
             if (H_API.isPanelActive('cubecraft')) {
+                syncViewportSize();
                 update(dt);
                 render3D();
                 renderHUD();
@@ -1682,10 +2175,11 @@
             requestAnimationFrame(loop);
         }
 
-        // Boot scenic preview
-        world.ensureAround(4.5, 7.4, gl, 25);
+        // Boot natural scenic preview
+        world.ensureAround(0.5, 0.5, gl, 25);
+        player.y = world.groundHeight(0.5, 0.5) + 0.001;
         resetSurvivalInventory();
-        spawnMobsAround(4.5, 7.4);
+        spawnMobsAround(0.5, 0.5);
         H_API.setElText('cubecraft-best', H_API.readBestScore(BEST_KEY));
         syncHUD();
         requestAnimationFrame(loop);
@@ -1694,7 +2188,7 @@
             start, stop, togglePause,
             isActive: () => active,
             isPaused: () => paused,
-            renderIdle: () => { world.ensureAround(player.x, player.z, gl, 25); render3D(); renderHUD(); },
+            renderIdle: () => { syncViewportSize(); world.ensureAround(player.x, player.z, gl, 25); render3D(); renderHUD(); },
             reloadBest: () => H_API.setElText('cubecraft-best', H_API.readBestScore(BEST_KEY)),
             _testMove(x, y, z, yaw, pitch) {
                 if (typeof x === 'number') player.x = x;
@@ -1709,11 +2203,18 @@
                 targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, d.x, d.y, d.z, 6.2);
                 render3D(); renderHUD();
             },
+            _testSetBlock(x, y, z, id) { world.set(x, y, z, id); },
+            _testGetBlock(x, y, z) { return world.get(x, y, z); },
             getDebugState: () => ({
-                active, paused, mode, flyMode, isNight, hasWebGL: !!gl,
+                active, paused, mode, difficulty, flyMode, isNight, hasWebGL: !!gl,
+                seed: world.seed,
+                viewport: { W, H },
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
-                blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts,
+                blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
+                zombieCount: mobs.filter(m => m.type === 'zombie').length,
+                primedTntCount: primedTnts.length,
+                miningProgress: Number(miningProgress.toFixed(2)),
                 heldItem: getHeldItemKey(),
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
