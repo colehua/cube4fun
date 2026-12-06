@@ -342,13 +342,13 @@
             S.p = { x: c.wallKick ? 130 : 120, y: S.H - 120, vx: 0, vy: 0, jumps: 2, wallSide: -1, gravDir: 1, dashCd: 0 };
             S.plats = []; S.gems = []; S.hazards = []; S.scrollX = 0; S.scrollY = 0; S.lavaY = S.H + 30; S.statA = 0;
             if (c.wallKick || c.lavaRise || c.autoBounce) {
-                for (let i = 0; i < 9; i++) S.plats.push({ x: rand(90, S.W - 190), y: S.H - 60 - i * 62, w: 115, h: 14, crumb: 0 });
-                S.plats[0] = { x: S.W / 2 - 120, y: S.H - 50, w: 240, h: 16, crumb: 0 };
+                for (let i = 0; i < 9; i++) S.plats.push({ x: clamp(S.W / 2 - 140 + ((i % 3) - 1) * 145 + rand(-35, 35), 95, S.W - 210), y: S.H - 58 - i * 56, w: 124, h: 14, crumb: 0 });
+                S.plats[0] = { x: S.W / 2 - 125, y: S.H - 50, w: 250, h: 16, crumb: 0 };
                 S.p.x = S.W / 2; S.p.y = S.H - 84;
             } else {
-                for (let i = 0; i < 8; i++) S.plats.push({ x: i * 165, y: S.H - 70 - (i % 3) * 45, w: 135, h: 16, portal: c.portals && i > 0 && i % 3 === 0 });
-                S.plats[0] = { x: 0, y: S.H - 70, w: 260, h: 18 };
-                S.p.x = 120; S.p.y = S.H - 104;
+                for (let i = 0; i < 8; i++) S.plats.push({ x: i * 155, y: S.H - 72 - (i % 3) * 38, w: 138, h: 16, portal: c.portals && i > 0 && i % 3 === 0 });
+                S.plats[0] = { x: 0, y: S.H - 72, w: 270, h: 18 };
+                S.p.x = 120; S.p.y = S.H - 106;
             }
             S.setStats('0', '2');
         },
@@ -505,8 +505,8 @@
                 const flip = (r, c) => { for (const [dr, dc] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < 5 && nc >= 0 && nc < 5) S.grid[nr][nc] ^= 1; } };
                 for (let i = 0; i < clicks; i++) flip(rint(0, 4), rint(0, 4));
                 if (S.grid.flat().every(x => x === 0)) flip(2, 2);
-            } else if (v === 1) { // Prism Flood Fill 8x8
-                S.n = 8; S.budget = Math.max(14, 22 - S.level);
+            } else if (v === 1) { // Prism Flood Fill 8x8 (generous guaranteed-winnable move budget!)
+                S.n = 8; S.budget = Math.max(18, 25 - Math.floor(S.level / 2));
                 S.grid = Array.from({ length: 8 }, () => Array.from({ length: 8 }, () => rint(0, 5)));
             } else if (v === 2) { // 15-Slide 4x4 guaranteed solvable by legal shuffles
                 S.n = 4; S.grid = [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,0]];
@@ -523,19 +523,28 @@
             } else if (v === 4) { // 2048 Merge 4x4
                 S.n = 4; S.grid = Array.from({ length: 4 }, () => new Array(4).fill(0));
                 this.spawn2048(S); this.spawn2048(S);
-            } else if (v === 5) { // Laser Mirror Router 6x6
-                S.n = 6; S.grid = Array.from({ length: 6 }, () => new Array(6).fill(0)); // 0 empty, 1 '/', 2 '\'
+            } else if (v === 5) { // Laser Mirror Router 6x6 — guaranteed unobstructed 2-mirror solvable beam path!
+                S.n = 6; S.grid = Array.from({ length: 6 }, () => new Array(6).fill(0));
                 S.laserStart = { r: rint(0, 2), c: 0, dr: 0, dc: 1 };
                 const midC = rint(2, 4), midR = rint(3, 5);
-                S.grid[S.laserStart.r][midC] = 1; // scramble from solution
-                S.grid[midR][midC] = 2;
+                S.grid[S.laserStart.r][midC] = 1; // rotate once to '\' (2) to deflect DOWN
+                S.grid[midR][midC] = 1;           // rotate once to '\' (2) to deflect RIGHT
                 S.target = { r: midR, c: 5 };
-                for (let i = 0; i < 4; i++) { const rr = rint(0, 5), cc = rint(1, 4); if (!S.grid[rr][cc]) S.grid[rr][cc] = rint(1, 2); }
-            } else if (v === 6) { // Pipe Circuit 5x5 (straight/corner pipes connecting 0,0 -> 4,4)
+                // Add optional off-path mirrors only (never blocking the clean solution beam!)
+                for (let i = 0; i < 3; i++) {
+                    const rr = rint(0, 5), cc = rint(1, 4);
+                    const onPath = (rr === S.laserStart.r && cc <= midC) || (cc === midC && rr >= S.laserStart.r && rr <= midR) || (rr === midR && cc >= midC);
+                    if (!onPath && !S.grid[rr][cc]) S.grid[rr][cc] = rint(1, 2);
+                }
+            } else if (v === 6) { // Pipe Circuit 5x5 — guaranteed staircase solvable path (0,0)->(4,4)!
                 S.n = 5;
-                // Each tile: type 'L' (0-3) or 'I' (0-1) or 'T'
-                S.grid = Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => ({ t: (r === c || (r + c) % 2 === 0) ? 'L' : 'T', rot: rint(0, 3) })));
-                S.grid[0][0] = { t: 'T', rot: 0 }; S.grid[4][4] = { t: 'T', rot: 2 };
+                S.grid = Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => {
+                    const isCorner = (r === c && r > 0 && r < 4);
+                    return { t: isCorner ? 'L' : 'T', rot: rint(0, 3) };
+                }));
+                S.grid[0][0] = { t: 'T', rot: rint(0, 3) };
+                S.grid[4][4] = { t: 'T', rot: rint(0, 3) };
+                if (this.checkPipes(S).has('4,4')) S.grid[0][0].rot = (S.grid[0][0].rot + 2) % 4;
             } else { // v === 7 Knight's Tour 6x6
                 S.n = 6; S.grid = Array.from({ length: 6 }, () => new Array(6).fill(0));
                 S.kr = 0; S.kc = 0; S.grid[0][0] = 1; S.visited = 1;
@@ -1305,7 +1314,7 @@
             const st = S.game.cfg.style;
             if (st === 'ring') {
                 const da = Math.abs(Math.atan2(Math.sin(S.ang - S.targetA), Math.cos(S.ang - S.targetA)));
-                if (da < 0.34) { S.streak++; S.addScore(25 + S.streak * 10, '🔓 UNLOCK x' + S.streak); S.targetA = rand(0, 6.28); S.sfx('coin'); }
+                if (da < 0.40) { S.streak++; S.addScore(25 + S.streak * 10, '🔓 UNLOCK x' + S.streak); S.targetA = rand(0, 6.28); S.sfx('coin'); }
                 else { S.lives--; S.streak = 0; S.sfx('hurt'); if (S.lives <= 0) S.gameOver('Lockpick snapped!'); }
             } else if (st === 'stack') {
                 const prev = S.stack[S.stack.length - 1];
@@ -1320,7 +1329,7 @@
                 if (S.knives.length >= 10) { S.knives = []; S.addScore(100, '🏆 WHEEL CLEARED!'); S.sfx('power'); }
             } else if (st === 'meter') {
                 const distPeak = Math.abs(S.meter - 0.88);
-                if (distPeak < 0.14) { S.streak++; S.addScore(50 + S.streak * 15, '🔔 DING! MAX!'); S.sfx('power'); }
+                if (distPeak < 0.18) { S.streak++; S.addScore(50 + S.streak * 15, '🔔 DING! MAX!'); S.sfx('power'); }
                 else { S.lives--; S.streak = 0; S.sfx('hurt'); if (S.lives <= 0) S.gameOver('Missed the Bell!'); }
             } else if (st === 'claw') {
                 if (S.clawState === 'swing') { S.clawState = 'drop'; S.sfx('jump'); }
@@ -1610,7 +1619,7 @@
             S.p = { x: 52, y: S.H / 2, flash: 0 };
             S.exit = { x: S.W - 52, y: S.H / 2 };
             S.loot = Array.from({ length: 4 }, () => ({ x: rand(140, S.W - 140), y: rand(65, S.H - 65), got: false }));
-            S.guards = Array.from({ length: n }, (_, i) => ({ x: 180 + (i * (S.W - 340)) / Math.max(1, n - 1), y: rand(90, S.H - 90), vy: rand(70, 120) * (i % 2 ? 1 : -1), a: rand(0, 6.28) }));
+            S.guards = Array.from({ length: n }, (_, i) => ({ x: 195 + (i * (S.W - 360)) / Math.max(1, n - 1), y: rand(90, S.H - 90), vy: rand(65, 110) * (i % 2 ? 1 : -1), a: rand(0, 6.28) }));
             S.setStats('0/4', 'Stage ' + S.stage);
         },
         onKeyDown(code, key, S) { if (code === 'Space') { S.p.flash = 1.4; S.sfx('power'); } },

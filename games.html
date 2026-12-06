@@ -3432,6 +3432,29 @@
             touch-action: none;
         }
         #canvas-cubecraft-hud { pointer-events: none; }
+        .cc-overlay-jump {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            z-index: 4;
+            min-inline-size: 96px;
+            min-block-size: 46px;
+            padding: 8px 16px;
+            border-radius: 14px;
+            border: 2px solid rgba(125, 211, 252, 0.9);
+            background: linear-gradient(135deg, rgba(2, 132, 199, 0.86), rgba(37, 99, 235, 0.86));
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.92rem;
+            font-weight: 900;
+            box-shadow: 0 6px 20px rgba(2, 6, 23, 0.55);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .cc-overlay-jump:active { transform: scale(0.95); }
+        .cc-overlay-jump:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
         .cc-touch-actions {
             display: flex;
             flex-wrap: wrap;
@@ -10679,6 +10702,7 @@
                             <div class="cc-stage-wrap">
                                 <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
                                 <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
+                                <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" onpointerdown="event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space)">⬆️ JUMP</button>
                             </div>
                         </div>
                     </div>
@@ -36742,10 +36766,10 @@
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=2"></script>
-    <script src="arcade-extra-games-k.js?v=3"></script>
+    <script src="arcade-extra-games-k.js?v=4"></script>
     <script src="arcade-mega-200-catalog.js?v=1"></script>
-    <script src="arcade-mega-200-engines-a.js?v=1"></script>
-    <script src="arcade-mega-200-engines-b.js?v=1"></script>
+    <script src="arcade-mega-200-engines-a.js?v=2"></script>
+    <script src="arcade-mega-200-engines-b.js?v=2"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

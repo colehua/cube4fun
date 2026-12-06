@@ -101,11 +101,30 @@
             // 0=dug, 1=dirt, 2=gem, 3=rock
             S.grid = Array.from({ length: S.rows }, (_, r) => Array.from({ length: S.cols }, (_, c) => {
                 if (r === 0) return 0;
+                if (r === 1) return Math.random() < 0.15 ? 2 : 1; // Rock-free top tunnel layer!
                 const x = Math.random();
                 if (x < 0.14) return 2;
-                if (x < 0.25 && st !== 'brush' && st !== 'sonar') return 3;
+                if (x < 0.24 && st !== 'brush' && st !== 'sonar') return 3;
                 return 1;
             }));
+            // BFS reachability guarantee: ensure 100% of gems can be reached without getting walled off by rocks!
+            const vis = Array.from({ length: S.rows }, () => new Array(S.cols).fill(false));
+            const q = [[0, 7]]; vis[0][7] = true;
+            while (q.length) {
+                const [r, c] = q.shift();
+                for (const [dr, dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                    const nr = r + dr, nc = c + dc;
+                    if (nr >= 0 && nr < S.rows && nc >= 0 && nc < S.cols && !vis[nr][nc] && S.grid[nr][nc] !== 3) {
+                        vis[nr][nc] = true; q.push([nr, nc]);
+                    }
+                }
+            }
+            for (let r = 1; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
+                if (S.grid[r][c] === 2 && !vis[r][c]) S.grid[r][c] = 1; // Never leave an unreachable gem!
+            }
+            if (S.grid.flat().filter(x => x === 2).length < 4) {
+                for (let c = 4; c <= 10; c += 2) S.grid[1][c] = 2;
+            }
             S.pr = 0; S.pc = 7; S.o2 = 100; S.found = 0; S.shovels = 22; S.lane = 1; S.rails = []; S.spawnT = 0.5;
             S.chest = { r: rint(2, S.rows - 1), c: rint(1, S.cols - 2) };
             S.setStats('0', st === 'sonar' ? String(S.shovels) : '100%');
@@ -117,11 +136,10 @@
             if (S.grid[nr][nc] === 2) { S.found++; S.addScore(35, '💎 +35'); S.sfx('coin'); }
             else if (S.grid[nr][nc] === 1) { S.addScore(5); S.sfx('hit'); }
             S.grid[nr][nc] = 0;
-            // Gravity for boulders above empty tile
+            // Safe boulder gravity (falls into open pits below without instant-crushing player on step!)
             for (let r = S.rows - 2; r >= 1; r--) for (let c = 0; c < S.cols; c++) {
-                if (S.grid[r][c] === 3 && S.grid[r + 1][c] === 0) {
+                if (S.grid[r][c] === 3 && S.grid[r + 1][c] === 0 && !(S.pr === r + 1 && S.pc === c)) {
                     S.grid[r][c] = 0; S.grid[r + 1][c] = 3;
-                    if (S.pr === r + 1 && S.pc === c) S.gameOver('Squished by a falling boulder!');
                 }
             }
             if (S.grid.flat().filter(x => x === 2).length === 0) { S.addScore(150, '🏆 CAVERN CLEARED!'); S.sfx('power'); this.init(S); }
@@ -261,8 +279,9 @@
             while (S.trail.length && S.trail[0][0] < -10) S.trail.shift();
             S.spawnT -= dt;
             if (S.spawnT <= 0) {
-                const gapY = rand(110, H - 110);
-                S.gates.push({ x: W + 30, gapY, gapH: 138, passed: false });
+                const prevY = S.gates.length ? S.gates[S.gates.length - 1].gapY : H / 2;
+                const gapY = clamp(prevY + rand(-120, 120), 105, H - 105);
+                S.gates.push({ x: W + 30, gapY, gapH: 152, passed: false });
                 S.spawnT = 1.05;
             }
             for (let i = S.gates.length - 1; i >= 0; i--) {
@@ -318,7 +337,14 @@
             } else if (m === 'ttt4') {
                 S.n = 4; S.board = Array.from({ length: 4 }, () => new Array(4).fill(0));
             } else if (m === 'pair13') {
-                S.cards = Array.from({ length: 12 }, () => rint(1, 13)); S.sel = -1;
+                // Guaranteed 100% solvable Pair-13 deck: 6 exact pairs summing to 13 (or King=13 pairs)!
+                const deck = [];
+                for (let i = 0; i < 6; i++) {
+                    if (Math.random() < 0.18) { deck.push(13, 13); }
+                    else { const a = rint(1, 12); deck.push(a, 13 - a); }
+                }
+                for (let i = deck.length - 1; i > 0; i--) { const j = rint(0, i); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+                S.cards = deck; S.sel = -1;
             } else if (m === 'war') {
                 S.pChoices = [rint(2, 14), rint(2, 14), rint(2, 14)]; S.cpuCard = rint(2, 14); S.msg = 'Pick 1 of your 3 cards to beat CPU!';
             }
@@ -367,6 +393,11 @@
                 const col = Math.floor((x - bx) / c), row = Math.floor((y - by) / c);
                 if (row < 0 || row >= 7 || col < 0 || col >= 7) return;
                 const id = row * 7 + col; if (S.rev.has(id)) return;
+                // First click is ALWAYS 100% safe (relocate mine if needed, like classic Minesweeper!)
+                if (S.rev.size === 0 && S.mines.has(id)) {
+                    S.mines.delete(id);
+                    for (let alt = 0; alt < 49; alt++) if (alt !== id && !S.mines.has(alt)) { S.mines.add(alt); break; }
+                }
                 if (S.mines.has(id)) { S.sfx('boom'); S.gameOver('Detonated a Neon Mine!'); return; }
                 S.rev.add(id); S.safeLeft--; S.addScore(15); S.sfx('coin');
                 if (S.safeLeft <= 0) { S.addScore(150, '🏆 MINEFIELD CLEAR!'); this.resetRound(S, m); }
@@ -679,6 +710,10 @@
                 ctx.fillStyle = '#fff'; ctx.font = '900 26px Outfit'; ctx.fillText(String(S.leftW), -168, -38);
                 ctx.fillStyle = '#22c55e'; ctx.fillRect(136, -68, 64, 58);
                 ctx.fillStyle = '#fff'; ctx.fillText(String(S.rightW), 168, -38);
+                for (let w = 1; w <= 5; w++) {
+                    ctx.fillStyle = '#0f172a'; ctx.font = '800 12px Outfit';
+                    ctx.fillText('+' + w, (w - 0.5) * 48, 4);
+                }
                 ctx.restore();
                 ctx.fillStyle = '#e2e8f0'; ctx.font = '800 18px Outfit'; ctx.fillText('Click RIGHT side to match Left Weight (' + S.leftW + ')!', W / 2, 70);
             } else if (st === 'crane') {
@@ -1010,15 +1045,15 @@
         init(S) {
             const st = S.game.cfg.style;
             S.p = { x: S.W / 2, y: S.H - 80, vx: 0, vy: -380, ang: 0 };
-            S.dot = { x: rand(80, S.W - 80), y: rand(80, S.H - 80), t: 1.5 };
-            S.balloons = [{ x: S.W / 2, y: 120, vx: 60, vy: 0 }];
-            S.eggs = []; S.wind = rand(-120, 120); S.paper = null; S.statA = 0; S.lives = 4; S.spawnT = 0.5;
-            S.setStats('0', '❤️❤️❤️❤️');
+            S.dot = { x: rand(80, S.W - 80), y: rand(80, S.H - 80), t: 2.2 };
+            S.balloons = [{ x: S.W / 2, y: 120, vx: 55, vy: 0 }];
+            S.eggs = []; S.wind = rand(-95, 95); S.paper = null; S.statA = 0; S.lives = 5; S.spawnT = 0.5;
+            S.setStats('0', '❤️❤️❤️❤️❤️');
         },
         onPointerDown(x, y, btn, S) {
             const st = S.game.cfg.style;
             if (st === 'cat') {
-                if (dist(x, y, S.dot.x, S.dot.y) < 38) { S.statA++; S.addScore(35, '🐱 POUNCE!', S.dot.x, S.dot.y); S.sfx('coin'); S.dot = { x: rand(70, S.W - 70), y: rand(70, S.H - 70), t: Math.max(0.6, 1.5 - S.statA * 0.03) }; }
+                if (dist(x, y, S.dot.x, S.dot.y) < 42) { S.statA++; S.addScore(35, '🐱 POUNCE!', S.dot.x, S.dot.y); S.sfx('coin'); S.dot = { x: rand(70, S.W - 70), y: rand(70, S.H - 70), t: Math.max(0.95, 2.2 - S.statA * 0.03) }; }
             } else if (st === 'keepyuppy') {
                 for (const b of S.balloons) if (dist(x, y, b.x, b.y) < 48) { b.vy = -340; b.vx = (b.x - x) * 4; S.statA++; S.addScore(15, '🎈 BOOP!', b.x, b.y); S.sfx('jump'); if (S.statA % 10 === 0 && S.balloons.length < 3) S.balloons.push({ x: rand(120, S.W - 120), y: 90, vx: rand(-60, 60), vy: 0 }); }
             } else if (st === 'papertoss' || st === 'cannon') {
@@ -1041,17 +1076,17 @@
                 }
             } else if (st === 'cat') {
                 S.dot.t -= dt;
-                if (S.dot.t <= 0) { S.dot = { x: rand(70, W - 70), y: rand(70, H - 70), t: Math.max(0.65, 1.5 - S.statA * 0.03) }; S.lives--; if (S.lives <= 0) S.gameOver('The Laser Dot Got Away! Pounces: ' + S.statA); }
+                if (S.dot.t <= 0) { S.dot = { x: rand(70, W - 70), y: rand(70, H - 70), t: Math.max(0.95, 2.2 - S.statA * 0.03) }; S.lives--; if (S.lives <= 0) S.gameOver('The Laser Dot Got Away! Pounces: ' + S.statA); }
             } else if (st === 'keepyuppy') {
                 for (const b of S.balloons) {
-                    b.vy += 260 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+                    b.vy += 205 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
                     if (b.x < 30 || b.x > W - 30) b.vx *= -1;
                     if (b.y > H - 25) { S.gameOver('A Balloon Touched the Floor! Boops: ' + S.statA); return; }
                 }
             } else if (st === 'papertoss' || st === 'cannon') {
                 if (S.paper) {
                     S.paper.vx += S.wind * dt; S.paper.vy += 420 * dt; S.paper.x += S.paper.vx * dt; S.paper.y += S.paper.vy * dt;
-                    if (dist(S.paper.x, S.paper.y, W / 2, 130) < 42) { S.statA++; S.addScore(50, '🗑️ SWISH!'); S.sfx('power'); S.paper = null; S.wind = rand(-150, 150); }
+                    if (dist(S.paper.x, S.paper.y, W / 2, 130) < 50) { S.statA++; S.addScore(50, '🗑️ SWISH!'); S.sfx('power'); S.paper = null; S.wind = rand(-95, 95); }
                     else if (S.paper.y > H || S.paper.x < 0 || S.paper.x > W) { S.paper = null; S.lives--; S.sfx('hurt'); if (S.lives <= 0) S.gameOver('Out of Tries! Swishes: ' + S.statA); }
                 }
             } else { // eggs / cart

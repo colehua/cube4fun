@@ -28,7 +28,7 @@
     const SAVE_KEY = 'cube_cubecraft_inf_v3';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_TILES = 23; // 0..22 procedural 16x16 pixel-art tiles
+    const ATLAS_TILES = 24; // 0..23 procedural 16x16 pixel-art tiles (includes distinct Bedrock, TNT & Spiky Cactus!)
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -41,30 +41,31 @@
     };
 
     // Harvest tiers: 0=Hand, 1=Wood Pick, 2=Stone Pick, 3=Iron Pick, 4=Diamond Pick, 99=Unbreakable
+    // Break times give clear Easy (0.35-0.75s), Medium (1.35-1.85s), Hard (3.8-7.8s), and Ultra Hard (14s) feel!
     const BLOCKS = [
         null,
-        { id: 1,  item: 'b_1',     name: 'Grass Block',    icon: '🟩', top: 0,  side: 1,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.80, color: '#4ade80', tags: 'nature hill ground lawn green' },
-        { id: 2,  item: 'b_2',     name: 'Dirt',           icon: '🟫', top: 2,  side: 2,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.72, color: '#a16207', tags: 'soil earth mud ground' },
-        { id: 3,  item: 'b_14',    name: 'Stone',          icon: '🪨', top: 3,  side: 3,  bot: 3,  minTier: 1,  toolType: 'pick', breakTime: 2.40, color: '#94a3b8', tags: 'rock cave mining grey' },
-        { id: 4,  item: 'b_4',     name: 'Oak Log',        icon: '🪵', top: 5,  side: 4,  bot: 5,  minTier: 0,  toolType: 'axe',  breakTime: 1.55, color: '#92400e', tags: 'wood tree trunk timber lumber' },
-        { id: 5,  item: 'b_5',     name: 'Oak Leaves',     icon: '🌿', top: 6,  side: 6,  bot: 6,  minTier: 0,  toolType: 'none', breakTime: 0.45, color: '#22c55e', appleDrop: 0.25, tags: 'tree foliage bush plant' },
-        { id: 6,  item: 'b_6',     name: 'Oak Planks',     icon: '🧱', top: 7,  side: 7,  bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.25, color: '#d97706', tags: 'wood house build wall floor' },
-        { id: 7,  item: 'b_7',     name: 'Sand',           icon: '🟨', top: 8,  side: 8,  bot: 8,  minTier: 0,  toolType: 'none', breakTime: 0.70, color: '#fde047', tags: 'desert beach yellow tnt glass' },
-        { id: 8,  item: 'b_8',     name: 'Water',          icon: '🟦', top: 9,  side: 9,  bot: 9,  minTier: 99, toolType: 'none', breakTime: 999,  color: '#38bdf8', transparent: true, tags: 'liquid lake river ocean swim' },
-        { id: 9,  item: 'b_9',     name: 'Bricks',         icon: '🟥', top: 10, side: 10, bot: 10, minTier: 1,  toolType: 'pick', breakTime: 2.30, color: '#dc2626', tags: 'red house castle wall build' },
-        { id: 10, item: 'b_10',    name: 'Glass',          icon: '🪟', top: 11, side: 11, bot: 11, minTier: 0,  toolType: 'none', breakTime: 0.50, color: '#bae6fd', transparent: true, tags: 'window clear house see through' },
-        { id: 11, item: 'b_11',    name: 'Glowstone',      icon: '💡', top: 12, side: 12, bot: 12, minTier: 0,  toolType: 'none', breakTime: 0.85, color: '#facc15', emissive: true, tags: 'light lamp torch bright night glow' },
-        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 4.50, color: '#22d3ee', emissive: true, coinBonus: 5, tags: 'gem blue rare deep mine ore' },
-        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 2.50, color: '#475569', tags: 'fuel dark ore mine tnt' },
-        { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.20, color: '#64748b', tags: 'stone rock castle house build' },
-        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 3.30, color: '#fdba74', coinBonus: 2, tags: 'metal ore deep mine ingot' },
-        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 7.20, color: '#a855f7', emissive: true, coinBonus: 10, tags: 'purple portal strong deep dark' },
-        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 18, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.25, color: '#c2410c', tags: 'workbench craft recipes house' },
-        { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.60, color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
-        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 6,  side: 6,  bot: 6,  minTier: 0,  toolType: 'none', breakTime: 0.65, color: '#16a34a', tags: 'desert plant spike green' },
-        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 13, side: 12, bot: 17, minTier: 0,  toolType: 'pick', breakTime: 0.90, color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
-        { id: 21, item: 'b_21',    name: 'Bedrock',        icon: '⬛', top: 20, side: 20, bot: 20, minTier: 99, toolType: 'none', breakTime: 999,  color: '#1e293b', indestructible: true, tags: 'unbreakable bottom deep dark floor' },
-        { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.55, color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' }
+        { id: 1,  item: 'b_1',     name: 'Grass Block',    icon: '🟩', top: 0,  side: 1,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.75, hardness: 'Easy',       color: '#4ade80', tags: 'nature hill ground lawn green' },
+        { id: 2,  item: 'b_2',     name: 'Dirt',           icon: '🟫', top: 2,  side: 2,  bot: 2,  minTier: 0,  toolType: 'none', breakTime: 0.65, hardness: 'Easy',       color: '#a16207', tags: 'soil earth mud ground' },
+        { id: 3,  item: 'b_14',    name: 'Stone',          icon: '🪨', top: 3,  side: 3,  bot: 3,  minTier: 1,  toolType: 'pick', breakTime: 4.20, hardness: 'Hard',       color: '#94a3b8', tags: 'rock cave mining grey' },
+        { id: 4,  item: 'b_4',     name: 'Oak Log',        icon: '🪵', top: 5,  side: 4,  bot: 5,  minTier: 0,  toolType: 'axe',  breakTime: 1.85, hardness: 'Medium',     color: '#92400e', tags: 'wood tree trunk timber lumber' },
+        { id: 5,  item: 'b_5',     name: 'Oak Leaves',     icon: '🌿', top: 6,  side: 6,  bot: 6,  minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#22c55e', appleDrop: 0.25, tags: 'tree foliage bush plant' },
+        { id: 6,  item: 'b_6',     name: 'Oak Planks',     icon: '🧱', top: 7,  side: 7,  bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.35, hardness: 'Medium',     color: '#d97706', tags: 'wood house build wall floor' },
+        { id: 7,  item: 'b_7',     name: 'Sand',           icon: '🟨', top: 8,  side: 8,  bot: 8,  minTier: 0,  toolType: 'none', breakTime: 0.60, hardness: 'Easy',       color: '#fde047', tags: 'desert beach yellow tnt glass' },
+        { id: 8,  item: 'b_8',     name: 'Water',          icon: '🟦', top: 9,  side: 9,  bot: 9,  minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Liquid',     color: '#38bdf8', transparent: true, tags: 'liquid lake river ocean swim' },
+        { id: 9,  item: 'b_9',     name: 'Bricks',         icon: '🟥', top: 10, side: 10, bot: 10, minTier: 1,  toolType: 'pick', breakTime: 4.20, hardness: 'Hard',       color: '#dc2626', tags: 'red house castle wall build' },
+        { id: 10, item: 'b_10',    name: 'Glass',          icon: '🪟', top: 11, side: 11, bot: 11, minTier: 0,  toolType: 'none', breakTime: 0.40, hardness: 'Super Easy', color: '#bae6fd', transparent: true, tags: 'window clear house see through' },
+        { id: 11, item: 'b_11',    name: 'Glowstone',      icon: '💡', top: 12, side: 12, bot: 12, minTier: 0,  toolType: 'none', breakTime: 0.85, hardness: 'Easy',       color: '#facc15', emissive: true, tags: 'light lamp torch bright night glow' },
+        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 7.80, hardness: 'Very Hard',  color: '#22d3ee', emissive: true, coinBonus: 5, tags: 'gem blue rare deep mine ore' },
+        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 4.40, hardness: 'Hard',       color: '#475569', tags: 'fuel dark ore mine tnt' },
+        { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 3.80, hardness: 'Hard',       color: '#64748b', tags: 'stone rock castle house build' },
+        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#fdba74', coinBonus: 2, tags: 'metal ore deep mine ingot' },
+        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#a855f7', emissive: true, coinBonus: 10, tags: 'purple portal strong deep dark' },
+        { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 18, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.40, hardness: 'Medium',     color: '#c2410c', tags: 'workbench craft recipes house' },
+        { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
+        { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 23, side: 23, bot: 23, minTier: 0,  toolType: 'none', breakTime: 0.55, hardness: 'Easy • Prickly!', color: '#16a34a', prickly: true, tags: 'desert plant spike green hurt' },
+        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 13, side: 12, bot: 17, minTier: 0,  toolType: 'pick', breakTime: 1.10, hardness: 'Medium',     color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
+        { id: 21, item: 'b_21',    name: 'Bedrock',        icon: '⬛', top: 20, side: 20, bot: 20, minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Unbreakable', color: '#1e293b', indestructible: true, tags: 'unbreakable bottom deep dark floor' },
+        { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -224,6 +225,12 @@
             if (x === 0 || y === 0 || x === 15 || y === 15) return '#7f1d1d';
             return ((x % 4 === 0) || (y % 4 === 0)) ? '#991b1b' : '#dc2626';
         });
+        // 23 CACTUS: Ribbed deep emerald cactus with sharp pale-yellow needles!
+        fill(23, (x, y, n) => {
+            if ((x % 4 === 2) && (y % 4 === 1)) return '#fef08a'; // sharp prickly spines!
+            if (x % 4 === 0) return '#0f5132';                     // dark vertical cactus rib groove
+            return n < 0.4 ? '#15803d' : '#22c55e';
+        });
         return c;
     }
 
@@ -361,7 +368,7 @@
                     if (lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3 && h > WATER_Y + 1) {
                         const onSpawnFoot = Math.abs(wx) <= 2 && Math.abs(wz) <= 2;
                         const tr = hash2(wx, wz, seed + 555);
-                        if (!onSpawnFoot && biome === 'desert' && tr < 0.016) {
+                        if (!onSpawnFoot && (biome === 'desert' || getL(lx, h, lz) === 7) && tr < (biome === 'desert' ? 0.022 : 0.014)) {
                             const ch = 2 + (Math.floor(tr * 150) % 2);
                             for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
                         } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
@@ -675,7 +682,7 @@
         let isNight = false, dayTimer = 0, flyMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
-        let hearts = MAX_HEARTS, hurtCd = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
+        let hearts = MAX_HEARTS, hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
 
         // Rock-solid Jump & Progressive Mining state
@@ -803,13 +810,20 @@
             }
         }
 
+        const FACE_STYLES = ['derp_cross', 'derp_wide', 'normal', 'derp_shock', 'derp_blep', 'normal'];
+
         function spawnMobsAround(px, pz) {
             mobs = [];
-            for (let i = 0; i < 6; i++) {
-                const a = (i / 6) * Math.PI * 2 + 0.4;
-                const d = 10 + (i % 3) * 5;
+            // Lively farm herd: Pigs, Sheep, Cows & Chickens — many with goofy/dumb faces!
+            const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'pig', 'cow', 'sheep', 'chicken', 'pig', 'sheep'];
+            for (let i = 0; i < animalTypes.length; i++) {
+                const a = (i / animalTypes.length) * Math.PI * 2 + 0.35;
+                const d = i < 4 ? (4.8 + i * 1.1) : (9.5 + (i % 3) * 4.2);
                 const mx = px + Math.cos(a) * d, mz = pz + Math.sin(a) * d;
-                mobs.push({ type: i % 3 === 0 ? 'pig' : 'sheep', x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: a, hp: 2, timer: 1.5, hurt: 0 });
+                const face = FACE_STYLES[(i + Math.floor(Math.random() * 2)) % FACE_STYLES.length];
+                // Face toward spawn on first frame so players spot their goofy faces right away!
+                const lookSpawn = Math.atan2(px - mx, pz - mz);
+                mobs.push({ type: animalTypes[i], face, x: mx, y: world.groundHeight(mx, mz), z: mz, yaw: lookSpawn, hp: 3, timer: 2.2 + (i % 3), hurt: 0 });
             }
             syncNightZombies(false);
         }
@@ -1376,13 +1390,12 @@
             const tool = getHeldToolInfo();
             let dur;
             if (mode === 'creative') {
-                // Creative takes short realistic mining time (~0.42s), NEVER instant 0-frame pop!
-                dur = 0.42;
+                // Creative still respects easy vs hard block feel (0.32s..0.75s), NEVER instant!
+                dur = Math.max(0.30, Math.min(0.75, def.breakTime * 0.14 + 0.26));
             } else {
                 let mult = 1.0;
                 if (def.toolType === tool.toolType && tool.tier >= def.minTier) mult = tool.speed;
-                else if (def.minTier > tool.tier) mult = 0.45;
-                dur = Math.max(0.32, def.breakTime / mult);
+                dur = Math.max(0.30, def.breakTime / mult);
             }
 
             miningProgress += dt / dur;
@@ -1502,9 +1515,10 @@
                     m.z = player.z + Math.sin(a) * 18;
                     m.y = world.groundHeight(m.x, m.z);
                 }
-                if (m.type === 'sheep' || m.type === 'pig') {
-                    if (m.timer <= 0) { m.timer = 2 + Math.random() * 3; m.yaw += (Math.random() - 0.5) * 2.2; }
-                    const nx = m.x + Math.sin(m.yaw) * 0.9 * dt, nz = m.z + Math.cos(m.yaw) * 0.9 * dt;
+                if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken') {
+                    if (m.timer <= 0) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
+                    const animalSpd = m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9);
+                    const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
                     const ny = world.groundHeight(nx, nz);
                     if (Math.abs(ny - m.y) <= 1.2 && world.get(Math.floor(nx), ny - 1, Math.floor(nz)) !== 8) {
                         m.x = nx; m.z = nz; m.y = ny;
@@ -1519,6 +1533,7 @@
                     }
                     if (d < 1.08 && Math.abs(player.y - m.y) < 1.6 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
                         hurtCd = diff.cd;
+                        hurtFlash = 0.45;
                         hearts = Math.max(0, hearts - diff.dmg);
                         playCraftSfx('hurt');
                         addPopup(`💔 NIGHT ZOMBIE HIT! -${diff.dmg} ❤️`, '#fb7185');
@@ -1533,10 +1548,48 @@
             }
         }
 
+        function checkCactusDamage() {
+            if (mode !== 'survival' || hurtCd > 0) return;
+            const r = 0.36;
+            const pts = [
+                [player.x - r, player.y + 0.12, player.z - r], [player.x + r, player.y + 0.12, player.z - r],
+                [player.x - r, player.y + 0.12, player.z + r], [player.x + r, player.y + 0.12, player.z + r],
+                [player.x - r, player.y + 0.95, player.z - r], [player.x + r, player.y + 0.95, player.z + r],
+                [player.x,     player.y - 0.08, player.z]
+            ];
+            for (const [px, py, pz] of pts) {
+                const bx = Math.floor(px), by = Math.floor(py), bz = Math.floor(pz);
+                if (world.get(bx, by, bz) === 19) {
+                    hurtCd = 0.85;
+                    hurtFlash = 0.48;
+                    hearts = Math.max(0, hearts - 1);
+                    playCraftSfx('hurt');
+                    if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
+                    // Gentle prickly knockback away from the cactus!
+                    const kx = player.x - (bx + 0.5), kz = player.z - (bz + 0.5);
+                    const kd = Math.hypot(kx, kz) || 1;
+                    const pushX = player.x + (kx / kd) * 0.32, pushZ = player.z + (kz / kd) * 0.32;
+                    if (!playerCollides(pushX, player.y, player.z)) player.x = pushX;
+                    if (!playerCollides(player.x, player.y, pushZ)) player.z = pushZ;
+                    player.vy = Math.max(player.vy, 3.6);
+                    addPopup('🌵 OUCH! CACTUS PRICK! -1 ❤️', '#fb7185');
+                    announceStatus(`🌵 Ouch! You touched a prickly Cactus! Hearts: ${hearts}/${MAX_HEARTS}`);
+                    if (hearts <= 0) {
+                        hearts = MAX_HEARTS;
+                        player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
+                        addPopup('🌵 PRICKED TO RESPAWN!', '#38bdf8');
+                    }
+                    syncHUD();
+                    return;
+                }
+            }
+        }
+
         function update(dt) {
             elapsed += dt;
             if (handSwing > 0) handSwing = Math.max(0, handSwing - dt * 5.5);
             if (hurtCd > 0) hurtCd = Math.max(0, hurtCd - dt);
+            if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt);
             for (let i = popups.length - 1; i >= 0; i--) { popups[i].life -= dt; popups[i].y -= 34 * dt; if (popups[i].life <= 0) popups.splice(i, 1); }
             for (let i = breakParts.length - 1; i >= 0; i--) {
                 const p = breakParts[i]; p.life -= dt; p.vy += 320 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -1671,6 +1724,7 @@
                 miningProgress = Math.max(0, miningProgress - dt * 0.45);
             }
 
+            checkCactusDamage();
             updateMobs(dt);
         }
 
@@ -1690,6 +1744,130 @@
             for (const f of fcs) for (const qi of QUAD_IDX) {
                 const p = f.v[qi];
                 arr.push(p[0], p[1], p[2], col[0] * f.s, col[1] * f.s, col[2] * f.s);
+            }
+        }
+
+        // Local-space rotated 3D box builder so animals & their goofy faces turn cleanly in 3D!
+        function pushLocalBox(arr, cx, cy, cz, yaw, lx, ly, lz, sx, sy, sz, col) {
+            const s = Math.sin(yaw), c = Math.cos(yaw);
+            const xf = (x, y, z) => [cx + x * c + z * s, cy + y, cz - x * s + z * c];
+            const x0 = lx, x1 = lx + sx, y0 = ly, y1 = ly + sy, z0 = lz, z1 = lz + sz;
+            const fcs = [
+                { v: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], s: 1.0 },
+                { v: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], s: 0.6 },
+                { v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s: 0.95 },
+                { v: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], s: 0.74 },
+                { v: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], s: 0.84 },
+                { v: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s: 0.78 }
+            ];
+            for (const f of fcs) for (const qi of QUAD_IDX) {
+                const lp = f.v[qi];
+                const wp = xf(lp[0], lp[1], lp[2]);
+                arr.push(wp[0], wp[1], wp[2], col[0] * f.s, col[1] * f.s, col[2] * f.s);
+            }
+        }
+
+        // Draw expressive normal OR hilarious goofy/dumb 3D faces onto the +Z front of any mob head!
+        function pushAnimalFace(arr, cx, cy, cz, yaw, faceZ, headY, headH, faceType, isZombie) {
+            const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(arr, cx, cy, cz, yaw, lx, ly, lz, sx, sy, sz, col);
+            const WHT = [0.98, 0.99, 1.0], BLK = [0.06, 0.06, 0.09], PNK = [0.98, 0.35, 0.56], RED = [0.92, 0.14, 0.18];
+            const midY = headY + headH * 0.56;
+            if (isZombie) {
+                B(-0.18, midY, faceZ, 0.12, 0.09, 0.03, BLK);
+                B( 0.06, midY, faceZ, 0.12, 0.09, 0.03, BLK);
+                B(-0.14, midY + 0.02, faceZ + 0.015, 0.05, 0.05, 0.02, RED);
+                B( 0.09, midY + 0.02, faceZ + 0.015, 0.05, 0.05, 0.02, RED);
+                B(-0.11, headY + 0.08, faceZ, 0.22, 0.07, 0.03, [0.10, 0.28, 0.14]);
+                return;
+            }
+            if (faceType === 'derp_cross') {
+                // Cross-eyed derp + giant floppy pink tongue sticking out!
+                B(-0.19, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
+                B( 0.04, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
+                B(-0.09, midY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.02, BLK); // pupils slammed inward!
+                B( 0.03, midY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.02, BLK);
+                B(-0.08, headY + 0.04, faceZ, 0.16, 0.05, 0.03, BLK);       // open dumb grin
+                B( 0.01, headY - 0.04, faceZ + 0.02, 0.09, 0.11, 0.04, PNK);// giant pink floppy tongue!
+            } else if (faceType === 'derp_wide') {
+                // Wall-eyed lopsided chameleon eyes (one way UP-left, one way DOWN-right!) + single buck tooth!
+                B(-0.20, midY + 0.04, faceZ, 0.14, 0.14, 0.03, WHT);
+                B(-0.19, midY + 0.09, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
+                B( 0.06, midY - 0.06, faceZ, 0.15, 0.15, 0.03, WHT);
+                B( 0.14, midY - 0.04, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
+                B(-0.10, headY + 0.05, faceZ, 0.20, 0.05, 0.03, BLK);
+                B(-0.03, headY + 0.01, faceZ + 0.02, 0.06, 0.07, 0.03, WHT); // goofy single buck tooth!
+            } else if (faceType === 'derp_shock') {
+                // Tiny uneven dot eyes + huge O-shaped shocked dumb mouth + silly unibrow!
+                B(-0.16, midY + 0.03, faceZ, 0.11, 0.11, 0.03, WHT);
+                B( 0.06, midY + 0.01, faceZ, 0.12, 0.12, 0.03, WHT);
+                B(-0.12, midY + 0.06, faceZ + 0.02, 0.04, 0.04, 0.02, BLK);
+                B( 0.10, midY + 0.04, faceZ + 0.02, 0.04, 0.04, 0.02, BLK);
+                B(-0.15, midY + 0.15, faceZ + 0.01, 0.30, 0.04, 0.02, [0.18, 0.14, 0.12]); // unibrow!
+                B(-0.07, headY + 0.03, faceZ, 0.14, 0.13, 0.03, BLK); // giant O mouth
+                B(-0.04, headY + 0.06, faceZ + 0.02, 0.08, 0.05, 0.02, PNK);
+            } else if (faceType === 'derp_blep') {
+                // One HUGE googly eye + one tiny squint eye + sideways pink blep!
+                B(-0.20, midY - 0.02, faceZ, 0.17, 0.17, 0.03, WHT);
+                B(-0.13, midY + 0.04, faceZ + 0.02, 0.06, 0.06, 0.02, BLK);
+                B( 0.08, midY + 0.03, faceZ, 0.10, 0.05, 0.03, BLK);         // squinty right eye
+                B(-0.05, headY + 0.02, faceZ + 0.02, 0.11, 0.08, 0.05, PNK); // cheeky blep tongue!
+            } else {
+                // Cute classic Minecraft wide-set eyes!
+                B(-0.19, midY, faceZ, 0.13, 0.10, 0.03, WHT);
+                B( 0.06, midY, faceZ, 0.13, 0.10, 0.03, WHT);
+                B(-0.19, midY, faceZ + 0.02, 0.06, 0.09, 0.02, BLK);
+                B( 0.13, midY, faceZ + 0.02, 0.06, 0.09, 0.02, BLK);
+            }
+        }
+
+        // Progressive 3D Block Cracks (10 escalating break stages rendered directly onto all 6 faces!)
+        const CRACK_SEGS = [
+            // Stage 1: tiny center fracture
+            [0.44, 0.48, 0.56, 0.54], [0.50, 0.44, 0.52, 0.58],
+            // Stage 2: first fork
+            [0.56, 0.54, 0.66, 0.45], [0.44, 0.48, 0.34, 0.57],
+            // Stage 3: vertical crack
+            [0.50, 0.44, 0.45, 0.28], [0.52, 0.58, 0.58, 0.72],
+            // Stage 4: side branches
+            [0.66, 0.45, 0.78, 0.52], [0.34, 0.57, 0.22, 0.46],
+            // Stage 5: upper-left & lower-right spiderweb
+            [0.45, 0.28, 0.28, 0.20], [0.58, 0.72, 0.76, 0.80],
+            // Stage 6: cross fractures
+            [0.66, 0.45, 0.70, 0.24], [0.34, 0.57, 0.30, 0.78],
+            // Stage 7: near edges
+            [0.28, 0.20, 0.10, 0.14], [0.76, 0.80, 0.90, 0.86],
+            // Stage 8: diagonal shatter
+            [0.78, 0.52, 0.92, 0.42], [0.22, 0.46, 0.08, 0.58],
+            // Stage 9: opposite corners
+            [0.70, 0.24, 0.88, 0.12], [0.30, 0.78, 0.12, 0.88],
+            // Stage 10: full shattered cross-web right before break!
+            [0.28, 0.20, 0.48, 0.08], [0.76, 0.80, 0.52, 0.92], [0.22, 0.46, 0.14, 0.26], [0.78, 0.52, 0.86, 0.74]
+        ];
+
+        function pushBlockCracks(wireArr, b, progress) {
+            const stage = Math.min(10, Math.ceil(progress * 10));
+            const count = Math.min(CRACK_SEGS.length, stage * 2 + (stage === 10 ? 2 : 0));
+            const e = 0.013;
+            const cCol = [0.05, 0.05, 0.07];
+            const addFaceSeg = (u0, v0, u1, v1) => {
+                // Map (u,v) onto all 6 faces of block (b.x, b.y, b.z)
+                const faces = [
+                    [[b.x + u0, b.y + 1 + e, b.z + v0], [b.x + u1, b.y + 1 + e, b.z + v1]], // +Y top
+                    [[b.x + u0, b.y - e,     b.z + v0], [b.x + u1, b.y - e,     b.z + v1]], // -Y bot
+                    [[b.x + u0, b.y + v0, b.z + 1 + e], [b.x + u1, b.y + v1, b.z + 1 + e]], // +Z front
+                    [[b.x + u0, b.y + v0, b.z - e],     [b.x + u1, b.y + v1, b.z - e]],     // -Z back
+                    [[b.x + 1 + e, b.y + v0, b.z + u0], [b.x + 1 + e, b.y + v1, b.z + u1]], // +X right
+                    [[b.x - e,     b.y + v0, b.z + u0], [b.x - e,     b.y + v1, b.z + u1]]  // -X left
+                ];
+                for (const [p0, p1] of faces) {
+                    wireArr.push(p0[0], p0[1], p0[2], cCol[0], cCol[1], cCol[2], p1[0], p1[1], p1[2], cCol[0], cCol[1], cCol[2]);
+                }
+            };
+            for (let i = 0; i < count; i++) {
+                const [u0, v0, u1, v1] = CRACK_SEGS[i];
+                addFaceSeg(u0, v0, u1, v1);
+                // Thicken cracks visually at stage >= 5 with a parallel offset fracture line!
+                if (stage >= 5) addFaceSeg(u0 + 0.014, v0 - 0.012, u1 + 0.014, v1 - 0.012);
             }
         }
 
@@ -1765,22 +1943,78 @@
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
             for (const m of mobs) {
-                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.08;
-                if (m.type === 'sheep' || m.type === 'pig') {
-                    const bodyC = m.type === 'pig' ? [0.96, 0.66, 0.72] : [0.96, 0.97, 0.98];
-                    const headC = m.type === 'pig' ? [0.98, 0.72, 0.78] : [0.25, 0.24, 0.28];
-                    pushBox(dynVerts, m.x - 0.36, m.y + 0.35 + bob, m.z - 0.45, 0.72, 0.62, 0.9, bodyC);
-                    pushBox(dynVerts, m.x - 0.22, m.y + 0.55 + bob, m.z + 0.38, 0.44, 0.42, 0.42, headC);
-                    pushBox(dynVerts, m.x - 0.3, m.y, m.z - 0.32, 0.16, 0.36, 0.16, headC);
-                    pushBox(dynVerts, m.x + 0.14, m.y, m.z - 0.32, 0.16, 0.36, 0.16, headC);
-                    pushBox(dynVerts, m.x - 0.3, m.y, m.z + 0.18, 0.16, 0.36, 0.16, headC);
-                    pushBox(dynVerts, m.x + 0.14, m.y, m.z + 0.18, 0.16, 0.36, 0.16, headC);
+                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07;
+                const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx, ly, lz, sx, sy, sz, col);
+                const hurtTint = m.hurt > 0;
+                if (m.type === 'pig') {
+                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : [0.96, 0.64, 0.72];
+                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : [0.98, 0.72, 0.79];
+                    const pSnout = [0.94, 0.54, 0.64];
+                    B(-0.34, 0.34, -0.44, 0.68, 0.56, 0.88, pBody);          // chubby pink body
+                    B(-0.23, 0.52,  0.34, 0.46, 0.44, 0.42, pHead);          // head
+                    B(-0.12, 0.56,  0.74, 0.24, 0.14, 0.09, pSnout);         // pig snout!
+                    B(-0.08, 0.61,  0.82, 0.04, 0.05, 0.02, [0.35, 0.14, 0.20]); // nostrils
+                    B( 0.04, 0.61,  0.82, 0.04, 0.05, 0.02, [0.35, 0.14, 0.20]);
+                    B(-0.27, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);         // ears
+                    B( 0.20, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);
+                    B(-0.28, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);          // 4 legs
+                    B( 0.12, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);
+                    B(-0.28, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
+                    B( 0.12, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76, 0.52, 0.44, m.face, false);
+                } else if (m.type === 'sheep') {
+                    const wool = hurtTint ? [1.0, 0.45, 0.45] : [0.96, 0.97, 0.99];
+                    const skin = [0.88, 0.74, 0.64];
+                    const hoof = [0.26, 0.22, 0.20];
+                    B(-0.38, 0.36, -0.46, 0.76, 0.64, 0.92, wool);           // fluffy wool body
+                    B(-0.24, 0.86,  0.34, 0.48, 0.14, 0.44, wool);           // fluffy wool hair tuft!
+                    B(-0.22, 0.52,  0.36, 0.44, 0.40, 0.40, skin);           // beige face
+                    B(-0.28, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);           // floppy ears
+                    B( 0.21, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);
+                    B(-0.28, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);           // 4 legs
+                    B( 0.12, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);
+                    B(-0.28, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
+                    B( 0.12, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76, 0.52, 0.40, m.face, false);
+                } else if (m.type === 'cow') {
+                    const brown = hurtTint ? [1.0, 0.35, 0.35] : [0.38, 0.24, 0.16];
+                    const patch = [0.95, 0.95, 0.96];
+                    const horn = [0.85, 0.82, 0.74];
+                    const muzzle = [0.82, 0.72, 0.70];
+                    B(-0.38, 0.42, -0.52, 0.76, 0.68, 1.04, brown);          // cow body
+                    B(-0.39, 0.62, -0.18, 0.78, 0.32, 0.36, patch);          // classic white cow spots!
+                    B(-0.16, 0.34, -0.22, 0.32, 0.10, 0.26, [0.96, 0.68, 0.74]); // pink udder
+                    B(-0.24, 0.64,  0.44, 0.48, 0.46, 0.40, brown);          // head
+                    B(-0.16, 0.64,  0.82, 0.32, 0.16, 0.06, muzzle);         // cow muzzle
+                    B(-0.28, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // left horn
+                    B( 0.21, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // right horn
+                    B(-0.32, 0.00, -0.38, 0.17, 0.44, 0.17, brown);          // 4 legs
+                    B( 0.15, 0.00, -0.38, 0.17, 0.44, 0.17, brown);
+                    B(-0.32, 0.00,  0.22, 0.17, 0.44, 0.17, patch);
+                    B( 0.15, 0.00,  0.22, 0.17, 0.44, 0.17, brown);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.84, 0.64, 0.46, m.face, false);
+                } else if (m.type === 'chicken') {
+                    const white = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
+                    const beak = [0.98, 0.76, 0.16];
+                    const red = [0.90, 0.16, 0.20];
+                    B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, white);          // plump chicken body
+                    B(-0.27, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // wings
+                    B( 0.21, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
+                    B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, white);          // head
+                    B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, beak);           // orange beak!
+                    B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
+                    B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
+                    B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42, 0.48, 0.34, m.face, false);
                 } else {
-                    const skin = m.hurt > 0 ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
-                    pushBox(dynVerts, m.x - 0.26, m.y + 1.28 + bob, m.z - 0.26, 0.52, 0.52, 0.52, skin);
-                    pushBox(dynVerts, m.x - 0.30, m.y + 0.56 + bob, m.z - 0.18, 0.60, 0.72, 0.36, [0.12, 0.52, 0.85]);
-                    pushBox(dynVerts, m.x - 0.26, m.y, m.z - 0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]);
-                    pushBox(dynVerts, m.x + 0.04, m.y, m.z - 0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]);
+                    const skin = hurtTint ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
+                    B(-0.26, 1.28, -0.26, 0.52, 0.52, 0.52, skin);           // zombie head
+                    B(-0.30, 0.56, -0.18, 0.60, 0.72, 0.36, [0.12, 0.52, 0.85]); // shirt
+                    B(-0.46, 0.98,  0.02, 0.16, 0.18, 0.52, skin);           // outstretched arms!
+                    B( 0.30, 0.98,  0.02, 0.16, 0.18, 0.52, skin);
+                    B(-0.26, 0.00, -0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]); // legs
+                    B( 0.04, 0.00, -0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
                 }
             }
 
@@ -1797,7 +2031,7 @@
             gl.vertexAttribPointer(cColA, 3, gl.FLOAT, false, 24, 12);
             gl.drawArrays(gl.TRIANGLES, 0, dynVerts.length / 6);
 
-            // 3D Selection Wireframe
+            // 3D Selection Wireframe + Growing 3D Block Mining Cracks (Stages 1..10!)
             if (active && targetHit) {
                 const b = targetHit.hit, e = 0.008;
                 const x0 = b.x - e, x1 = b.x + 1 + e, y0 = b.y - e, y1 = b.y + 1 + e, z0 = b.z - e, z1 = b.z + 1 + e;
@@ -1808,6 +2042,9 @@
                 ];
                 const wire = [];
                 for (const ln of edges) wire.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
+                if (miningProgress > 0.03) {
+                    pushBlockCracks(wire, b, miningProgress);
+                }
                 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wire), gl.DYNAMIC_DRAW);
                 gl.drawArrays(gl.LINES, 0, wire.length / 6);
             }
@@ -1857,18 +2094,32 @@
             hctx.stroke();
             hctx.restore();
 
-            // Progressive Mining Crack Bar under Crosshair
+            // Red prickly/damage screen vignette when hurt by Cactus or Night Zombie!
+            if (hurtFlash > 0) {
+                hctx.save();
+                hctx.fillStyle = `rgba(220, 38, 38, ${(hurtFlash / 0.48) * 0.34})`;
+                hctx.fillRect(0, 0, W, H);
+                hctx.restore();
+            }
+
+            // Progressive Mining Crack Stage Bar under Crosshair
             if (miningProgress > 0.02) {
                 const pct = Math.min(100, Math.round(miningProgress * 100));
+                const stage = Math.min(10, Math.ceil(miningProgress * 10));
+                const def = targetHit ? BLOCKS[targetHit.hit.id] : null;
                 hctx.save();
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
-                hctx.beginPath(); hctx.roundRect(W / 2 - 48, H / 2 + 16, 96, 14, 5); hctx.fill();
-                hctx.fillStyle = '#4ade80';
-                hctx.beginPath(); hctx.roundRect(W / 2 - 45, H / 2 + 19, 90 * Math.min(1, miningProgress), 8, 3); hctx.fill();
-                hctx.fillStyle = '#ffffff';
-                hctx.font = '800 10px Outfit, sans-serif';
+                hctx.beginPath(); hctx.roundRect(W / 2 - 54, H / 2 + 16, 108, 14, 5); hctx.fill();
+                hctx.fillStyle = miningProgress > 0.7 ? '#facc15' : '#4ade80';
+                hctx.beginPath(); hctx.roundRect(W / 2 - 51, H / 2 + 19, 102 * Math.min(1, miningProgress), 8, 3); hctx.fill();
+                hctx.font = '800 10.5px Outfit, sans-serif';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-                hctx.fillText(`⛏️ ${pct}%`, W / 2, H / 2 + 39);
+                const crackTxt = `⛏️ Crack ${stage}/10 (${pct}%)${def && def.hardness ? ' • ' + def.hardness : ''}`;
+                const cw = Math.ceil(hctx.measureText(crackTxt).width) + 16;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.78)';
+                hctx.beginPath(); hctx.roundRect(W / 2 - cw / 2, H / 2 + 32, cw, 18, 6); hctx.fill();
+                hctx.fillStyle = '#ffffff';
+                hctx.fillText(crackTxt, W / 2, H / 2 + 41);
                 hctx.restore();
             }
 
@@ -1886,10 +2137,10 @@
                     } else if (def.id === 17) {
                         txt = `${def.icon} ${def.name}  •  R-Click Craft!`;
                     } else if (mode === 'survival' && def.minTier > tool.tier) {
-                        txt = `${def.icon} ${def.name}  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`;
+                        txt = `${def.icon} ${def.name} (${def.hardness})  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`;
                         warn = true;
                     } else {
-                        txt = `${def.icon} ${def.name}  •  Hold L-Click Mine`;
+                        txt = `${def.icon} ${def.name} (${def.hardness})  •  Hold L-Click Mine`;
                     }
                     hctx.save();
                     hctx.font = '800 12px Outfit, sans-serif';
@@ -2213,8 +2464,10 @@
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
                 zombieCount: mobs.filter(m => m.type === 'zombie').length,
+                animals: mobs.filter(m => m.type !== 'zombie').map(m => ({ type: m.type, face: m.face, x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)) })),
                 primedTntCount: primedTnts.length,
                 miningProgress: Number(miningProgress.toFixed(2)),
+                crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
                 heldItem: getHeldItemKey(),
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
