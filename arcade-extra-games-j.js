@@ -1095,16 +1095,30 @@
             ctx.fill();
 
             ctx.translate(mx, my + Math.sin(monster.chomp) * 2);
-            // Monster horns
-            ctx.fillStyle = '#fca5a5';
+            // Big, long sweeping curved Monster horns!
+            const hornGrad = ctx.createLinearGradient(0, -mSize * 1.2, 0, -mSize * 0.35);
+            hornGrad.addColorStop(0, '#fef9c3');
+            hornGrad.addColorStop(0.55, '#fca5a5');
+            hornGrad.addColorStop(1, '#b91c1c');
+            ctx.fillStyle = hornGrad;
+            ctx.strokeStyle = '#7f1d1d';
+            ctx.lineWidth = 2;
+            // Left sweeping horn
             ctx.beginPath();
-            ctx.moveTo(-mSize * 0.35, -mSize * 0.42);
-            ctx.lineTo(-mSize * 0.52, -mSize * 0.74);
-            ctx.lineTo(-mSize * 0.14, -mSize * 0.45);
-            ctx.moveTo(mSize * 0.35, -mSize * 0.42);
-            ctx.lineTo(mSize * 0.52, -mSize * 0.74);
-            ctx.lineTo(mSize * 0.14, -mSize * 0.45);
+            ctx.moveTo(-mSize * 0.44, -mSize * 0.32);
+            ctx.quadraticCurveTo(-mSize * 0.92, -mSize * 0.62, -mSize * 0.86, -mSize * 1.18);
+            ctx.quadraticCurveTo(-mSize * 0.50, -mSize * 0.78, -mSize * 0.14, -mSize * 0.46);
+            ctx.closePath();
             ctx.fill();
+            ctx.stroke();
+            // Right sweeping horn
+            ctx.beginPath();
+            ctx.moveTo(mSize * 0.44, -mSize * 0.32);
+            ctx.quadraticCurveTo(mSize * 0.92, -mSize * 0.62, mSize * 0.86, -mSize * 1.18);
+            ctx.quadraticCurveTo(mSize * 0.50, -mSize * 0.78, mSize * 0.14, -mSize * 0.46);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
             // Monster body
             const mb = ctx.createLinearGradient(-mSize / 2, -mSize / 2, mSize / 2, mSize / 2);
             mb.addColorStop(0, '#dc2626');

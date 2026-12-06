@@ -1927,6 +1927,8 @@
         let holding = false, playerX = START_X, playerSpeed = 0, graceMove = 0, camX = 0;
         let rivals = [], coins = [], popups = [], zapBeams = [];
         let zappedWhileStoppedCount = 0;
+        let roundZapBudget = 2;
+        let roundZappedCount = 0;
 
         function updateHud() {
             setElText('redlight-score', score);
@@ -1941,6 +1943,9 @@
             light = 'GREEN'; lightTimer = 2.7; zapFlash = 0; graceMove = 0;
             zapBeams = [];
             rivals = [];
+            // Cap eliminations to 2 or 3 out of 10 NPCs per round so mostly survivors make it!
+            roundZapBudget = 2 + Math.floor(Math.random() * 2);
+            roundZappedCount = 0;
             const lanes = [116, 142, 168, 194, 220, 294, 320, 346, 372, 398];
             const nums = ['067', '218', '199', '001', '101', '240', '388', '120', '222', '333'];
             const cols = ['#10b981', '#14b8a6', '#22c55e', '#38bdf8', '#facc15', '#f472b6', '#a855f7', '#fb923c', '#34d399', '#60a5fa'];
@@ -2046,12 +2051,13 @@
                     light = 'RED';
                     lightTimer = Math.max(1.4, 2.25 - fast * 0.35) + Math.random() * 0.85;
                     graceMove = 0.22;
-                    // At most 1 rival occasionally fails to brake in time — fake characters NEVER die easily,
+                    // Cap total NPC eliminations to 2 or 3 per round (7-8 survivors out of 10!),
                     // and a stopped character is NEVER zapped!
                     const activeRunners = rivals.filter(r => r.alive && !r.finished);
-                    if (activeRunners.length > 2 && Math.random() < Math.min(0.48, 0.24 + (round - 1) * 0.05)) {
+                    const remainingZaps = roundZapBudget - roundZappedCount;
+                    if (remainingZaps > 0 && activeRunners.length > (10 - roundZapBudget) && Math.random() < 0.44) {
                         const unlucky = activeRunners[Math.floor(Math.random() * activeRunners.length)];
-                        unlucky.slipTimer = 0.42 + Math.random() * 0.22;
+                        unlucky.slipTimer = 0.45 + Math.random() * 0.22;
                     }
                     safeSfx('laser');
                 } else {
@@ -2135,9 +2141,10 @@
                     }
 
                     // STRICT RULE: Only zap an NPC if they are ACTUALLY MOVING after grace period!
-                    if (graceMove <= 0 && r.moving && r.vx > 18) {
+                    if (graceMove <= 0 && r.moving && r.vx > 18 && roundZappedCount < roundZapBudget) {
                         if (!r.moving || r.vx <= 18) zappedWhileStoppedCount++;
                         r.alive = false;
+                        roundZappedCount++;
                         r.vx = 0;
                         r.moving = false;
                         zapBeams.push({ tx: r.x, ty: r.y, life: 0.45 });

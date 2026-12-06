@@ -1,43 +1,42 @@
 # Summary
 - What changed:
-  - **New Game #123: ⛏️ CubeCraft 3D (Real-Time 3D WebGL Voxel Sandbox)** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
-    - Built a zero-dependency pure-WebGL first-person 3D Minecraft-style voxel engine (100% offline & iOS/Android Capacitor app-ready) with a procedural `16×16` `gl.NEAREST` pixel-art texture atlas (`12` block types: Grass, Dirt, Stone, Oak Log, Leaves, Planks, Sand, Water, Bricks, Glass, emissive Glowstone, and Diamond Cube Ore worth `+5 💰` each).
-    - Generates a `36×18×36` voxel world (`23,328` cells, `~30k` hidden-face-culled vertices rebuilding in ~`15ms`) with rolling hills, oak trees, sandy lakeside pond, starter brick-roofed cabin with Glowstone skylight, glittering Diamond Cube monument, drifting blocky clouds, square Sun/Moon, and animated 3D Cube Sheep & Survival Zombies (`+10 💰` bounty).
-    - Implemented Amanatides & Woo 3D DDA voxel raycasting with a crisp white 3D selection wireframe, AABB 3D walk/jump/swim/Fly physics, 9-slot Block Hotbar (`1–9` + scroll wheel), swinging held-block preview, Creative & Survival modes, Day/Night toggle, Desktop Drag/Pointer-Lock look + Mobile split-screen Virtual Stick & Mine/Place/Jump controls, and compact RLE `💾 Save` / `🌍 New World` persistence.
-    - Built accessible `role="toolbar" focusgroup="toolbar wrap"` controls and block hotbar with feature-detected roving-tabindex fallback and `.cc-sr-only` `role="status"` announcements.
-  - **Arcade Wiring, Cloud Sync & Offline Cache**:
-    - Featured `⛏️ CubeCraft 3D` right after `💥 Smash Fest` in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), updated `122 -> 123` counts in `games.html`, [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), added `cube_cubecraft_best` to [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), and precached `arcade-extra-games-k.js` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v28`).
+  - **Red Light, Green Light — 2–3 Zaps Cap, Mostly Survivors** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js)):
+    - Added `roundZapBudget = 2 + Math.floor(Math.random() * 2)` (`2` or `3` max zapped out of `10` NPCs per round) and `roundZappedCount`, ensuring `7–8` out of `10` NPCs (`70%–80%`, mostly survivors) survive each round while stopped NPCs are still never zapped.
+  - **Maze Escape — Bigger, Longer Monster Horns** ([arcade-extra-games-j.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-j.js)):
+    - Upgraded the Maze Escape Monster's horns from tiny nubs (`-0.74 * mSize`) to sweeping, curved ivory-to-crimson horns reaching `±0.92 * mSize` wide and `-1.18 * mSize` tall with crisp dark outlines.
+  - Bumped `?v=15` (`arcade-extra-games-a.js`), `?v=2` (`arcade-extra-games-j.js`) in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html) and `CACHE_NAME` to `cube4fun-app-v29` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js).
 - Verified (and how):
-  - **Node syntax & 3D core unit test**: Verified JS/JSON/CSS balance (`948` braces) plus `CubeCraftCore` world generation (`23,328` voxels), face-culled mesh (`30,468` verts in `15ms`), and exact 3D DDA raycast hit.
-  - **Live Chrome WebGL QA (`http://127.0.0.1:8100`, `0` console errors)**: Verified live 3D WebGL rendering with screenshots of Daytime cabin/hills/trees/clouds/Sun/Sheep, Mining an Oak Log, Placing glowing Glowstone, Creative Fly Mode (`y: 9.61`), Night Mode + Survival Mode (`9` mobs + cabin respawn), RLE Save & full-reload persistence (`blocksMined: 1, blocksPlaced: 1`), and verified the `.cc-sr-only` fix eliminated duplicate status text.
-  - **BC rankings**: Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
+  - Passed JS syntax checks on `arcade-extra-games-a.js`, `arcade-extra-games-j.js`, and `sw.js`.
+  - Passed 50-round Red Light zap-cap simulation (`maxZapped: 3`, `minSurvivorsOutOf10: 7`).
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8101/games.html`, `0` console errors): inspected Maze Escape screenshot confirming the big sweeping Monster horns and verified Red Light, Green Light runs cleanly.
+  - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Desktop Pointer Lock (`requestPointerLock`) mouse capture and multi-touch mobile controls on a physical iPhone/Android handset (tested drag-look, keyboard walk/fly, mining, placing, night, survival, and save/reload live in Chrome).
-- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-06_1128_cubecraft-3d.html`
+  - Playing an entire 60-second Red Light round manually from start to finish line in the browser (verified via live launch + 50-round distribution check).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Build a real 3D Minecraft-style voxel sandbox game named **CubeCraft 3D** with zero external dependencies (mobile-app & offline ready).
-2. Verify live 3D rendering, block mining/placing, Fly/Day-Night/Creative-Survival modes, and save/reload persistence with 0 errors, then push to `origin/main`.
+1. Tune Red Light, Green Light so only 2 or 3 NPCs get zapped per round and mostly survivors finish.
+2. Make the Maze Escape Monster's horns noticeably longer and bigger, verify live, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Build pure-WebGL 3D voxel engine (`arcade-extra-games-k.js`) with 16×16 procedural pixel atlas, 12 block types, DDA raycasting, 3D Sheep & Survival Zombies, Fly Mode, Day/Night, and RLE Save/Load
-- [x] Wire CubeCraft 3D into `games.html` (accessible toolbars & 9-slot hotbar), `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v28`)
-- [x] Verify 3D core unit tests and live Chrome WebGL rendering, mining, placing, flying, Night/Survival, and Save/Reload (`0` errors)
-- [x] Fix duplicate visually-visible `sr-only` status line spotted in screenshot and re-verify
-- [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Cap Red Light, Green Light NPC eliminations to 2–3 per round (`7–8` survivors out of `10`) in `arcade-extra-games-a.js`
+- [x] Upgrade Maze Escape Monster horns to bigger, longer curved gradient horns in `arcade-extra-games-j.js`
+- [x] Bump script cache versions in `games.html` and `sw.js` (`cube4fun-app-v29`)
+- [x] Verify syntax, 50-round Red Light distribution, and live Chrome visuals (`0` errors)
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Built CubeCraft 3D using pure zero-dependency WebGL 1.0 instead of a CDN Three.js import so the game works 100% offline in the iPhone PWA and transfers directly into future iOS/Android Capacitor app bundles.
+- Kept the existing rule that stopped NPCs are never zapped in Red Light, Green Light while capping total moving-NPC zaps per round to 2 or 3.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; capped Red Light, Green Light NPC zaps to 2–3 per round so 7–8/10 survive (`arcade-extra-games-a.js`), enlarged Maze Escape Monster horns into big long curved ivory-to-crimson horns (`arcade-extra-games-j.js`), bumped `games.html` query versions and `sw.js` `cube4fun-app-v29`, verified live in Chrome + 50-round check (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added Game #123 **⛏️ CubeCraft 3D** (`arcade-extra-games-k.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v28`) — pure-WebGL first-person 3D Minecraft-style voxel sandbox with 16×16 pixel-art texture atlas (12 blocks including Diamond Cube Ore `+5 💰`), `36×18×36` hills/lake/trees/cabin world, DDA raycasting + 3D wireframe, Creative Fly & Survival 3D Zombies (`+10 💰`), wandering 3D Sheep, Day/Night sky, 9-slot hotbar, and RLE world Save/Load; verified live in Chrome WebGL with screenshots (`0` errors) and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added Game #122 **👹 Maze Escape** (`arcade-extra-games-j.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v27`) with BFS-chasing Monster, 5 dungeon biomes, corner-assist + virtual drag joystick, ⚡ Dash Boots, and 3 modes (`Easy` `0.38×` super slow monster, `Medium` `0.76×` normal monster, `Hard` `0.76×` normal monster + `0.56×` sticky bubbling floor goo) backed by a Dijkstra + live-chase winnability verifier; proved `300/300` generated mazes winnable, playtested live Hard Level 1 escape & Level 2 catch in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; audited iOS/Android app portability (`0` root-relative paths across 43 web files), added `mobile-bridge.js` (`window.CubePlatform`), `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, native Service Worker guards (`theme.js`, `games.html`, `rocket-vault.html`), and `GEMINI.md` mobile guardrails; built shared Admin Coin Control (`arcade-admin.js`, `arcade-accounts.js`, `sw.js` `cube4fun-app-v26`) with salted SHA-256 default password `"2016 10"`, unlimited exact coin editing synced across devices, and in-panel Change Admin Password across `games.html`, `game-mode2.html`, and `rocket-vault.html`; verified syntax, unit tests, 2-device Firestore sync, and live Chrome QA (`0` errors) and pushed to `origin/main`.
