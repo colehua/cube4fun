@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 123 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 323 Rubik's Cube arcade games (including CubeCraft 3D, Smash Fest, Maze Escape, 200 Mega Arcade hits & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="123 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="323 Rubik's Cube arcade games (including CubeCraft 3D, Smash Fest, 200 Mega Arcade hits & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -3730,6 +3730,7 @@
             color: #94a3b8;
         }
         /* Big Screen Fix for CubeCraft 3D: truly expand 3D viewport to fill the entire screen! */
+        body.switch-fullscreen-mode #panel-mega200 .cc-toolbar,
         body.switch-fullscreen-mode #panel-cubecraft .cc-toolbar,
         body.switch-fullscreen-mode #panel-cubecraft .cc-controls-hint {
             display: none !important;
@@ -6873,13 +6874,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 123 games by category">☰ All (123)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 323 games by category">☰ All (323)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 123 Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 123 games (e.g. Smash Fest, Boss, Pool)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 340px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: 0.9em; outline: none;">
+                <h2 id="games-picker-title">🎮 All 323 Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 323 games (CubeCraft, Samurai, Blackjack, Ski, Taco)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -10562,6 +10563,56 @@
             <!-- ============================================== -->
             <!-- GAME 62: 💥 SMASH FEST CANNON -->
             <!-- ============================================== -->
+            <div id="panel-mega200" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 id="mega200-title" class="game-title-text">🚀 Orbital Strike <span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #0ea5e9);">#124</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="mega200-score">0</span></span>
+                        <span><span id="mega200-stat2-label">WAVE</span>: <span id="mega200-stat2">1</span></span>
+                        <span><span id="mega200-stat3-label">SHIELD</span>: <span id="mega200-stat3">4</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="mega200-best">0</span></span>
+                    </div>
+                </div>
+                <div id="mega200-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎮 Mega Arcade 200! Play 200 distinct handcrafted games across 25 genres!
+                </div>
+                <div class="cc-toolbar" style="margin-bottom: 7px;">
+                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="Previous Mega-200 Game">◀ Prev Game</button>
+                    <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Game out of the 200 New Games">🎲 Random Game (200)</button>
+                    <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="Next Mega-200 Game">Next Game ▶</button>
+                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 323 Games">☰ All 323</button>
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span id="mega200-bezel-label" class="switch-bezel-label">MEGA ARCADE 200 ENGINE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-mega200-pause" type="button" class="deck-pause-btn" onclick="MegaArcade200.togglePause()" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-mega200-start" type="button" class="switch-bezel-start-btn" onclick="MegaArcade200.start()" title="Start Game">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit" style="--fs-ar: 1.625;">
+                            <canvas id="canvas-mega200" class="arcade-canvas" width="780" height="480" title="Mega Arcade 200"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div id="mega200-controls" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 820px; line-height: 1.45;">
+                    🎮 Controls: Use Mouse/Touch or Keyboard (WASD / Arrows / Space) • Press START or Click Canvas!
+                </div>
+            </div>
+
             <div id="panel-cubecraft" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">INFINITE 3D!</span></h2>
@@ -14399,16 +14450,17 @@
             if (tablist) {
                 const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
                 tablist.addEventListener('keydown', (e) => {
-                    const idx = tabs.indexOf(document.activeElement);
+                    const liveTabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+                    const idx = liveTabs.indexOf(document.activeElement);
                     if (idx < 0) return;
                     let nextIdx = -1;
-                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % tabs.length;
-                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + tabs.length) % tabs.length;
+                    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % liveTabs.length;
+                    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + liveTabs.length) % liveTabs.length;
                     else if (e.key === 'Home') nextIdx = 0;
-                    else if (e.key === 'End') nextIdx = tabs.length - 1;
+                    else if (e.key === 'End') nextIdx = liveTabs.length - 1;
                     if (nextIdx >= 0) {
                         e.preventDefault();
-                        tabs[nextIdx].focus();
+                        liveTabs[nextIdx].focus();
                     }
                 });
                 // IntersectionObserver edge-fade fallback when scroll-driven animations are unsupported
@@ -14475,6 +14527,15 @@
                 }
             }
 
+            if (typeof MegaArcade200 !== 'undefined' && MegaArcade200.has(gameId)) {
+                const megaPanel = document.getElementById('panel-mega200');
+                if (megaPanel) megaPanel.classList.add('active');
+                MegaArcade200.load(gameId);
+                if (typeof pauseAllActiveGames === 'function') pauseAllActiveGames('mega200');
+                const vid = document.getElementById('cube-comedy-video');
+                if (vid && !vid.paused) vid.pause();
+                return;
+            }
             const targetPanel = document.getElementById('panel-' + gameId);
             if (targetPanel) {
                 targetPanel.classList.add('active');
@@ -36682,6 +36743,9 @@
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=2"></script>
     <script src="arcade-extra-games-k.js?v=3"></script>
+    <script src="arcade-mega-200-catalog.js?v=1"></script>
+    <script src="arcade-mega-200-engines-a.js?v=1"></script>
+    <script src="arcade-mega-200-engines-b.js?v=1"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

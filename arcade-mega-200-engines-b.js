@@ -1,0 +1,1442 @@
+// =========================================================================
+// 🎮 AGENT COLE'S CUBE ARCADE — MEGA 200 ENGINES PART B (ENGINES 14–25)
+//    + UNIFIED MEGA-ARCADE 200 RUNTIME, PICKER INJECTOR & CLOUD BEST SYNC
+// 14. lander_flight  15. dig_treasure  16. wave_surfer  17. card_board
+// 18. target_frenzy  19. orbit_hook    20. balance_tower 21. ocean_action
+// 22. winter_sky     23. cyber_hack    24. rhythm_dodge 25. party_chaos
+// =========================================================================
+(function (global) {
+    'use strict';
+
+    const E = global.MEGA_200_ENGINES || (global.MEGA_200_ENGINES = Object.create(null));
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const dist = (x1, y1, x2, y2) => Math.hypot(x2 - x1, y2 - y1);
+    const rand = (a, b) => a + Math.random() * (b - a);
+    const rint = (a, b) => Math.floor(rand(a, b + 1));
+
+    // =========================================================================
+    // 14. LANDER_FLIGHT (Mars lander, cave chopper, balloon, wingsuit, sub, UFO)
+    // =========================================================================
+    E.lander_flight = {
+        init(S) {
+            const st = S.game.cfg.style;
+            S.p = { x: st === 'lander' ? S.W / 2 : 120, y: st === 'lander' ? 80 : S.H / 2, vx: 0, vy: 0, fuel: 100 };
+            S.pad = { x: rand(140, S.W - 140), y: S.H - 42, w: 110 };
+            S.rings = Array.from({ length: 5 }, (_, i) => ({ x: 260 + i * 160, y: rand(90, S.H - 90), got: false }));
+            S.rocks = Array.from({ length: 4 }, (_, i) => ({ x: 320 + i * 190, y: rand(70, S.H - 70), r: 22 }));
+            S.statA = 0; S.setStats('100%', '0');
+        },
+        update(dt, S) {
+            const c = S.game.cfg, p = S.p, W = S.W, H = S.H;
+            const thrust = S.keys.Space || S.keys.ArrowUp || S.keys.KeyW || S.ptr.down;
+            const lr = (S.keys.ArrowRight || S.keys.KeyD ? 1 : 0) - (S.keys.ArrowLeft || S.keys.KeyA ? 1 : 0);
+            if (c.style === 'lander') {
+                if (thrust && p.fuel > 0) { p.vy -= (c.gravity * 2.3) * dt; p.fuel = Math.max(0, p.fuel - 16 * dt); S.burst(p.x, p.y + 18, '#fb923c', 1); }
+                let ax = lr; if (S.ptr.down && !ax) ax = clamp((S.ptr.x - p.x) / 90, -1, 1);
+                p.vx += ax * 165 * dt; p.vy += (c.gravity || 100) * dt;
+                p.x = clamp(p.x + p.vx * dt, 24, W - 24); p.y = clamp(p.y + p.vy * dt, 24, H - 24);
+                if (p.y + 16 >= S.pad.y && Math.abs(p.x - S.pad.x) < S.pad.w / 2) {
+                    if (Math.abs(p.vy) < 135) {
+                        S.statA++; S.addScore(100 + Math.round(p.fuel), '🚀 SOFT LANDING!'); S.sfx('power');
+                        p.x = rand(140, W - 140); p.y = 70; p.vx = 0; p.vy = 0; p.fuel = 100; S.pad.x = rand(140, W - 140);
+                    } else S.gameOver('Hard Crash! Touch down slower!');
+                } else if (p.y >= H - 25) S.gameOver('Missed the Landing Pad!');
+                S.setStats(Math.round(p.fuel) + '%', String(S.statA));
+                return;
+            }
+            if (c.style === 'ufo') {
+                let ax = lr, ay = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
+                if (S.ptr.down && !ax && !ay) { ax = clamp((S.ptr.x - p.x) / 50, -1, 1); ay = clamp((S.ptr.y - p.y) / 50, -1, 1); }
+                p.x = clamp(p.x + ax * 260 * dt, 40, W - 40); p.y = clamp(p.y + ay * 200 * dt, 40, H - 120);
+                for (const r of S.rings) {
+                    r.y = H - 36;
+                    if (Math.abs(p.x - r.x) < 38) { S.statA++; S.addScore(25, '🛸 BEAMED!', r.x, r.y - 30); S.sfx('coin'); r.x = rand(70, W - 70); }
+                }
+                for (const rk of S.rocks) { rk.x -= 160 * dt; if (rk.x < -30) { rk.x = W + 30; rk.y = rand(50, H - 120); } if (dist(p.x, p.y, rk.x, rk.y) < rk.r + 16) S.gameOver('Hit interceptor jet!'); }
+                S.setStats(String(S.statA), '100%');
+                return;
+            }
+            // Tunnel / Balloon / Wingsuit / Sub
+            if (thrust) { p.vy -= 560 * dt; S.burst(p.x - 12, p.y + 8, S.game.accent, 1); }
+            p.vy = clamp(p.vy + (c.gravity || 210) * dt, -280, 290);
+            p.y = clamp(p.y + p.vy * dt, 24, H - 24);
+            const spd = 200 + Math.min(140, S.score * 0.25);
+            S.addScore(dt * 10);
+            for (const r of S.rings) {
+                r.x -= spd * dt;
+                if (dist(p.x, p.y, r.x, r.y) < 34) { S.statA++; S.addScore(30, '⭐ RING!', r.x, r.y); S.sfx('coin'); r.x = W + rand(60, 180); r.y = rand(75, H - 75); }
+                if (r.x < -30) { r.x = W + rand(50, 150); r.y = rand(75, H - 75); }
+            }
+            for (const rk of S.rocks) {
+                rk.x -= spd * dt;
+                if (rk.x < -30) { rk.x = W + rand(80, 220); rk.y = rand(60, H - 60); }
+                if (dist(p.x, p.y, rk.x, rk.y) < rk.r + 14) { S.gameOver('Crashed into obstacle!'); return; }
+            }
+            S.setStats(String(S.statA), Math.round(H - p.y) + 'm');
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            if (st === 'lander') {
+                ctx.fillStyle = '#475569'; ctx.fillRect(0, H - 26, W, 26);
+                ctx.fillStyle = '#4ade80'; ctx.fillRect(S.pad.x - S.pad.w / 2, S.pad.y, S.pad.w, 16);
+            } else {
+                for (const r of S.rings) { ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(r.x, r.y, 18, 0, Math.PI * 2); ctx.stroke(); }
+                for (const rk of S.rocks) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, Math.PI * 2); ctx.fill(); }
+            }
+            if (st === 'ufo') {
+                ctx.fillStyle = 'rgba(163,230,53,0.22)'; ctx.beginPath(); ctx.moveTo(p.x - 14, p.y + 12); ctx.lineTo(p.x - 42, H - 20); ctx.lineTo(p.x + 42, H - 20); ctx.lineTo(p.x + 14, p.y + 12); ctx.closePath(); ctx.fill();
+            }
+            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(p.x - 18, p.y - 12, 36, 24, 10); ctx.fill(); ctx.stroke();
+        }
+    };
+
+    // =========================================================================
+    // 15. DIG_TREASURE (Dig, boulder dash, pearl diver, sonar dig, fossil, rails)
+    // =========================================================================
+    E.dig_treasure = {
+        init(S) {
+            const st = S.game.cfg.style;
+            S.cols = 15; S.rows = 10;
+            // 0=dug, 1=dirt, 2=gem, 3=rock
+            S.grid = Array.from({ length: S.rows }, (_, r) => Array.from({ length: S.cols }, (_, c) => {
+                if (r === 0) return 0;
+                const x = Math.random();
+                if (x < 0.14) return 2;
+                if (x < 0.25 && st !== 'brush' && st !== 'sonar') return 3;
+                return 1;
+            }));
+            S.pr = 0; S.pc = 7; S.o2 = 100; S.found = 0; S.shovels = 22; S.lane = 1; S.rails = []; S.spawnT = 0.5;
+            S.chest = { r: rint(2, S.rows - 1), c: rint(1, S.cols - 2) };
+            S.setStats('0', st === 'sonar' ? String(S.shovels) : '100%');
+        },
+        stepDig(S, dr, dc) {
+            const nr = clamp(S.pr + dr, 0, S.rows - 1), nc = clamp(S.pc + dc, 0, S.cols - 1);
+            if (S.grid[nr][nc] === 3) { S.sfx('hurt'); return; }
+            S.pr = nr; S.pc = nc;
+            if (S.grid[nr][nc] === 2) { S.found++; S.addScore(35, '💎 +35'); S.sfx('coin'); }
+            else if (S.grid[nr][nc] === 1) { S.addScore(5); S.sfx('hit'); }
+            S.grid[nr][nc] = 0;
+            // Gravity for boulders above empty tile
+            for (let r = S.rows - 2; r >= 1; r--) for (let c = 0; c < S.cols; c++) {
+                if (S.grid[r][c] === 3 && S.grid[r + 1][c] === 0) {
+                    S.grid[r][c] = 0; S.grid[r + 1][c] = 3;
+                    if (S.pr === r + 1 && S.pc === c) S.gameOver('Squished by a falling boulder!');
+                }
+            }
+            if (S.grid.flat().filter(x => x === 2).length === 0) { S.addScore(150, '🏆 CAVERN CLEARED!'); S.sfx('power'); this.init(S); }
+        },
+        onKeyDown(code, key, S) {
+            const st = S.game.cfg.style;
+            if (st === 'rails') {
+                if (code === 'ArrowUp' || code === 'KeyW') S.lane = Math.max(0, S.lane - 1);
+                if (code === 'ArrowDown' || code === 'KeyS') S.lane = Math.min(2, S.lane + 1);
+                return;
+            }
+            if (code === 'ArrowUp' || code === 'KeyW') this.stepDig(S, -1, 0);
+            if (code === 'ArrowDown' || code === 'KeyS') this.stepDig(S, 1, 0);
+            if (code === 'ArrowLeft' || code === 'KeyA') this.stepDig(S, 0, -1);
+            if (code === 'ArrowRight' || code === 'KeyD') this.stepDig(S, 0, 1);
+            if (code === 'Space' && st === 'bombdig') {
+                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+                    const rr = S.pr + dr, cc = S.pc + dc;
+                    if (rr >= 0 && rr < S.rows && cc >= 0 && cc < S.cols) {
+                        if (S.grid[rr][cc] === 2) { S.found++; S.addScore(35); }
+                        S.grid[rr][cc] = 0;
+                    }
+                }
+                S.sfx('boom');
+            }
+        },
+        onPointerDown(x, y, btn, S) {
+            const st = S.game.cfg.style;
+            if (st === 'rails') { S.lane = clamp(Math.floor((y - 90) / 110), 0, 2); return; }
+            const cw = S.W / S.cols, ch = S.H / S.rows;
+            const c = clamp(Math.floor(x / cw), 0, S.cols - 1), r = clamp(Math.floor(y / ch), 0, S.rows - 1);
+            if (st === 'sonar' || st === 'brush') {
+                if (S.grid[r][c] === 0) return;
+                S.grid[r][c] = 0; S.shovels--; S.sfx('hit');
+                if (st === 'sonar') {
+                    const d = Math.abs(r - S.chest.r) + Math.abs(c - S.chest.c);
+                    if (d === 0) { S.found++; S.shovels += 8; S.addScore(120, '💰 TREASURE!'); S.sfx('power'); S.chest = { r: rint(1, S.rows - 1), c: rint(1, S.cols - 2) }; S.grid[S.chest.r][S.chest.c] = 1; }
+                    else S.addPopup(d <= 2 ? '🔥 BURNING HOT!' : (d <= 5 ? '🟡 WARM' : '❄️ COLD'), d <= 2 ? '#ef4444' : '#38bdf8');
+                    if (S.shovels <= 0) S.gameOver('Out of Shovels! Chests: ' + S.found);
+                } else {
+                    if (Math.random() < 0.25) { S.found++; S.addScore(40, '🦴 FOSSIL!'); S.sfx('coin'); } else S.addScore(5);
+                }
+            } else {
+                const dr = r > S.pr ? 1 : r < S.pr ? -1 : 0, dc = c > S.pc ? 1 : c < S.pc ? -1 : 0;
+                if (Math.abs(r - S.pr) > Math.abs(c - S.pc)) this.stepDig(S, dr, 0); else this.stepDig(S, 0, dc);
+            }
+        },
+        update(dt, S) {
+            const st = S.game.cfg.style;
+            if (st === 'diver') {
+                if (S.pr === 0) S.o2 = Math.min(100, S.o2 + 45 * dt); else S.o2 -= 8 * dt;
+                if (S.o2 <= 0) S.gameOver('Ran out of Oxygen!');
+            } else if (st === 'rails') {
+                S.addScore(dt * 15); S.spawnT -= dt;
+                if (S.spawnT <= 0) { S.rails.push({ x: S.W + 30, lane: rint(0, 2), gem: Math.random() < 0.55 }); S.spawnT = 0.72; }
+                for (let i = S.rails.length - 1; i >= 0; i--) {
+                    const o = S.rails[i]; o.x -= 280 * dt;
+                    if (Math.abs(o.x - 130) < 30 && o.lane === S.lane) {
+                        if (o.gem) { S.found++; S.addScore(30, '💎 +30'); S.sfx('coin'); S.rails.splice(i, 1); }
+                        else { S.gameOver('Minecart slammed a barrier!'); return; }
+                    } else if (o.x < -30) S.rails.splice(i, 1);
+                }
+            }
+            S.setStats(String(S.found), st === 'sonar' ? String(S.shovels) : Math.round(S.o2) + '%');
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style;
+            if (st === 'rails') {
+                for (let l = 0; l < 3; l++) {
+                    const y = 140 + l * 110;
+                    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(S.W, y); ctx.stroke();
+                }
+                for (const o of S.rails) { ctx.fillStyle = o.gem ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(o.x, 140 + o.lane * 110, 18, 0, Math.PI * 2); ctx.fill(); }
+                ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.roundRect(104, 118 + S.lane * 110, 52, 44, 10); ctx.fill();
+                return;
+            }
+            const cw = S.W / S.cols, ch = S.H / S.rows;
+            for (let r = 0; r < S.rows; r++) for (let c = 0; c < S.cols; c++) {
+                const v = S.grid[r][c];
+                if (v === 0) continue;
+                ctx.fillStyle = v === 3 ? '#64748b' : (v === 2 && st !== 'sonar' && st !== 'brush' ? S.game.accent : (st === 'diver' ? '#0369a1' : '#78350f'));
+                ctx.fillRect(c * cw + 1, r * ch + 1, cw - 2, ch - 2);
+                if (v === 2 && st !== 'sonar' && st !== 'brush') { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(c * cw + cw / 2, r * ch + ch / 2, 10, 0, Math.PI * 2); ctx.fill(); }
+            }
+            if (st !== 'sonar' && st !== 'brush') {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(S.pc * cw + cw / 2, S.pr * ch + ch / 2, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+        }
+    };
+
+    // =========================================================================
+    // 16. WAVE_SURFER (Geometry Wave, 3D Warp Tube, Orbit Flip, Laser Limbo)
+    // =========================================================================
+    E.wave_surfer = {
+        init(S) {
+            S.y = S.H / 2; S.vy = 0; S.ang = 0; S.orbitIn = false; S.trail = []; S.gates = []; S.spawnT = 0.6; S.statA = 0;
+            S.setStats('0', '1x');
+        },
+        onPointerDown(x, y, btn, S) {
+            if (S.game.cfg.style === 'orbit') { S.orbitIn = !S.orbitIn; S.sfx('jump'); }
+        },
+        onKeyDown(code, key, S) {
+            if (code === 'Space' && S.game.cfg.style === 'orbit') { S.orbitIn = !S.orbitIn; S.sfx('jump'); }
+        },
+        update(dt, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            S.addScore(dt * 16);
+            if (st === 'orbit' || st === 'tube') {
+                const dir = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+                S.ang += (st === 'orbit' ? 2.4 : (dir * 3.2 || (S.ptr.down ? clamp((S.ptr.x - W / 2) / 140, -1, 1) * 3.4 : 0))) * dt;
+                S.spawnT -= dt;
+                if (S.spawnT <= 0) { S.gates.push({ a: rand(0, 6.28), r: st === 'tube' ? 15 : (Math.random() < 0.5 ? 105 : 165), orb: Math.random() < 0.5 }); S.spawnT = 0.75; }
+                const pr = st === 'tube' ? 175 : (S.orbitIn ? 105 : 165);
+                const px = W / 2 + Math.cos(S.ang) * pr, py = H / 2 + Math.sin(S.ang) * pr;
+                for (let i = S.gates.length - 1; i >= 0; i--) {
+                    const g = S.gates[i];
+                    if (st === 'tube') g.r += 140 * dt;
+                    const gx = W / 2 + Math.cos(g.a) * g.r, gy = H / 2 + Math.sin(g.a) * g.r;
+                    if (dist(px, py, gx, gy) < 24) {
+                        if (g.orb) { S.statA++; S.addScore(25, '⭐ +25', gx, gy); S.sfx('coin'); S.gates.splice(i, 1); }
+                        else { S.gameOver('Hit orbiting hazard!'); return; }
+                    } else if (st === 'tube' && g.r > 240) S.gates.splice(i, 1);
+                }
+                S.setStats(String(S.statA), 'MAX');
+                return;
+            }
+            const up = S.keys.Space || S.keys.ArrowUp || S.keys.KeyW || (S.ptr.down && S.ptr.y < H * 0.72);
+            if (st === 'limbo') {
+                const duck = S.keys.ArrowDown || S.keys.KeyS || (S.ptr.down && S.ptr.y >= H * 0.72);
+                S.y = duck ? H - 48 : (up ? H - 155 : H - 85);
+            } else {
+                const spdY = 270;
+                S.y = clamp(S.y + (up ? -spdY : spdY) * dt, 26, H - 26);
+            }
+            S.trail.push([150, S.y]); S.trail.forEach(pt => (pt[0] -= 260 * dt));
+            while (S.trail.length && S.trail[0][0] < -10) S.trail.shift();
+            S.spawnT -= dt;
+            if (S.spawnT <= 0) {
+                const gapY = rand(110, H - 110);
+                S.gates.push({ x: W + 30, gapY, gapH: 138, passed: false });
+                S.spawnT = 1.05;
+            }
+            for (let i = S.gates.length - 1; i >= 0; i--) {
+                const g = S.gates[i]; g.x -= (S.game.cfg.speed || 250) * dt;
+                if (Math.abs(g.x - 150) < 22 && Math.abs(S.y - g.gapY) > g.gapH / 2) { S.gameOver('Clipped the neon barrier!'); return; }
+                if (!g.passed && g.x < 130) { g.passed = true; S.statA++; S.addScore(20); S.sfx('coin'); }
+                if (g.x < -40) S.gates.splice(i, 1);
+            }
+            S.setStats(String(S.statA), Math.round(S.score) + 'm');
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            if (st === 'orbit' || st === 'tube') {
+                ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(W / 2, H / 2, 135, 0, Math.PI * 2); ctx.stroke();
+                const pr = st === 'tube' ? 175 : (S.orbitIn ? 105 : 165);
+                for (const g of S.gates) { ctx.fillStyle = g.orb ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(g.a) * g.r, H / 2 + Math.sin(g.a) * g.r, 12, 0, Math.PI * 2); ctx.fill(); }
+                ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.arc(W / 2 + Math.cos(S.ang) * pr, H / 2 + Math.sin(S.ang) * pr, 14, 0, Math.PI * 2); ctx.fill();
+                return;
+            }
+            for (const g of S.gates) {
+                ctx.fillStyle = '#ef4444';
+                ctx.fillRect(g.x - 14, 0, 28, g.gapY - g.gapH / 2);
+                ctx.fillRect(g.x - 14, g.gapY + g.gapH / 2, 28, H - (g.gapY + g.gapH / 2));
+            }
+            ctx.strokeStyle = S.game.accent; ctx.lineWidth = 6; ctx.beginPath();
+            S.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(168, S.y); ctx.lineTo(138, S.y - 12); ctx.lineTo(138, S.y + 12); ctx.closePath(); ctx.fill();
+        }
+    };
+
+    // =========================================================================
+    // 17. CARD_BOARD (8 distinct classic card, dice & strategy board games!)
+    // =========================================================================
+    E.card_board = {
+        init(S) {
+            const m = S.game.cfg.mode; S.round = 1; S.streak = 0; S.chips = 100; S.pot = 0;
+            this.resetRound(S, m);
+        },
+        cardVal(c) { return Math.min(10, c); },
+        handSum(arr) { let s = arr.reduce((a, b) => a + Math.min(10, b), 0); if (arr.includes(1) && s + 10 <= 21) s += 10; return s; },
+        resetRound(S, m) {
+            if (m === 'blackjack') {
+                S.pHand = [rint(1, 13), rint(1, 13)]; S.dHand = [rint(1, 13), rint(1, 13)]; S.msg = 'HIT or STAND!';
+            } else if (m === 'yahtzee' || m === 'farkle') {
+                S.dice = Array.from({ length: 5 }, () => rint(1, 6)); S.held = [false, false, false, false, false]; S.rolls = 2; S.pot = 0; S.msg = 'Click Dice to Hold, or Roll/Bank!';
+            } else if (m === 'mines') {
+                S.n = 7; S.mines = new Set(); while (S.mines.size < 9) S.mines.add(rint(0, 48));
+                S.rev = new Set(); S.safeLeft = 40;
+            } else if (m === 'reversi') {
+                S.n = 6; S.board = Array.from({ length: 6 }, () => new Array(6).fill(0));
+                S.board[2][2] = 2; S.board[3][3] = 2; S.board[2][3] = 1; S.board[3][2] = 1;
+            } else if (m === 'ttt4') {
+                S.n = 4; S.board = Array.from({ length: 4 }, () => new Array(4).fill(0));
+            } else if (m === 'pair13') {
+                S.cards = Array.from({ length: 12 }, () => rint(1, 13)); S.sel = -1;
+            } else if (m === 'war') {
+                S.pChoices = [rint(2, 14), rint(2, 14), rint(2, 14)]; S.cpuCard = rint(2, 14); S.msg = 'Pick 1 of your 3 cards to beat CPU!';
+            }
+        },
+        onPointerDown(x, y, btn, S) {
+            const m = S.game.cfg.mode, W = S.W, H = S.H;
+            if (m === 'blackjack') {
+                if (y > 330 && y < 405) {
+                    if (x < W / 2) { // HIT
+                        S.pHand.push(rint(1, 13)); S.sfx('place');
+                        if (this.handSum(S.pHand) > 21) { S.chips -= 25; S.streak = 0; S.sfx('hurt'); S.addPopup('💥 BUST!', '#ef4444'); if (S.chips <= 0) S.gameOver('Out of Chips!'); else this.resetRound(S, m); }
+                    } else { // STAND
+                        while (this.handSum(S.dHand) < 17) S.dHand.push(rint(1, 13));
+                        const ps = this.handSum(S.pHand), ds = this.handSum(S.dHand);
+                        if (ds > 21 || ps >= ds) { S.chips += 35; S.streak++; S.addScore(50 + S.streak * 10, '🃏 WIN! +35'); S.sfx('power'); }
+                        else { S.chips -= 25; S.streak = 0; S.sfx('hurt'); S.addPopup('DEALER WINS (' + ds + ')', '#ef4444'); }
+                        if (S.chips <= 0) S.gameOver('Out of Chips!'); else this.resetRound(S, m);
+                    }
+                }
+            } else if (m === 'yahtzee' || m === 'farkle') {
+                for (let i = 0; i < 5; i++) {
+                    const dx = W / 2 - 225 + i * 95;
+                    if (x >= dx && x <= dx + 76 && y >= 155 && y <= 235) { S.held[i] = !S.held[i]; S.sfx('hit'); return; }
+                }
+                if (y > 315 && y < 390) {
+                    if (x < W / 2) { // ROLL
+                        if (m === 'yahtzee' && S.rolls <= 0) return;
+                        for (let i = 0; i < 5; i++) if (!S.held[i]) S.dice[i] = rint(1, 6);
+                        S.rolls--; S.sfx('place');
+                        if (m === 'farkle') {
+                            const pts = S.dice.filter(d => d === 1).length * 25 + S.dice.filter(d => d === 5).length * 10;
+                            if (pts === 0) { S.pot = 0; S.sfx('hurt'); S.addPopup('💥 BUST!', '#ef4444'); this.resetRound(S, m); }
+                            else S.pot += pts;
+                        }
+                    } else { // SCORE / BANK
+                        const counts = {}; S.dice.forEach(d => counts[d] = (counts[d] || 0) + 1);
+                        const mx = Math.max(...Object.values(counts));
+                        const gain = m === 'farkle' ? Math.max(20, S.pot) : (mx >= 5 ? 200 : mx === 4 ? 120 : mx === 3 ? 70 : S.dice.reduce((a, b) => a + b, 0) * 2);
+                        S.addScore(gain, '🎲 +' + gain); S.round++; S.sfx('power');
+                        if (S.round > 8) S.gameOver('8 Rounds Done! Total: ' + Math.floor(S.score));
+                        else this.resetRound(S, m);
+                    }
+                }
+            } else if (m === 'mines') {
+                const sz = 350, bx = (W - sz) / 2, by = 60, c = sz / 7;
+                const col = Math.floor((x - bx) / c), row = Math.floor((y - by) / c);
+                if (row < 0 || row >= 7 || col < 0 || col >= 7) return;
+                const id = row * 7 + col; if (S.rev.has(id)) return;
+                if (S.mines.has(id)) { S.sfx('boom'); S.gameOver('Detonated a Neon Mine!'); return; }
+                S.rev.add(id); S.safeLeft--; S.addScore(15); S.sfx('coin');
+                if (S.safeLeft <= 0) { S.addScore(150, '🏆 MINEFIELD CLEAR!'); this.resetRound(S, m); }
+            } else if (m === 'reversi' || m === 'ttt4') {
+                const n = S.n, sz = 336, bx = (W - sz) / 2, by = 66, c = sz / n;
+                const col = Math.floor((x - bx) / c), row = Math.floor((y - by) / c);
+                if (row < 0 || row >= n || col < 0 || col >= n || S.board[row][col] !== 0) return;
+                S.board[row][col] = 1; S.addScore(15); S.sfx('place');
+                if (m === 'reversi') {
+                    for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[-1,1],[1,-1]]) {
+                        const nr = row + dr, nc = col + dc;
+                        if (nr >= 0 && nr < 6 && nc >= 0 && nc < 6 && S.board[nr][nc] === 2) { S.board[nr][nc] = 1; S.addScore(10); }
+                    }
+                }
+                // AI move
+                const emp = []; for (let r = 0; r < n; r++) for (let cc = 0; cc < n; cc++) if (!S.board[r][cc]) emp.push([r, cc]);
+                if (emp.length) { const [ar, ac] = emp[rint(0, emp.length - 1)]; S.board[ar][ac] = 2; }
+                else { S.addScore(100, '🏆 BOARD COMPLETE!'); S.round++; this.resetRound(S, m); }
+            } else if (m === 'pair13') {
+                for (let i = 0; i < S.cards.length; i++) {
+                    if (!S.cards[i]) continue;
+                    const cx = W / 2 - 270 + (i % 6) * 94, cy = 110 + Math.floor(i / 6) * 145;
+                    if (x >= cx && x <= cx + 80 && y >= cy && y <= cy + 120) {
+                        if (S.cards[i] === 13) { S.cards[i] = 0; S.addScore(35, '👑 KING 13!'); S.sfx('coin'); S.sel = -1; }
+                        else if (S.sel < 0) { S.sel = i; S.sfx('hit'); }
+                        else if (S.sel !== i && S.cards[S.sel] + S.cards[i] === 13) { S.cards[S.sel] = 0; S.cards[i] = 0; S.sel = -1; S.addScore(45, '🔺 PAIR = 13!'); S.sfx('power'); }
+                        else { S.sel = -1; S.sfx('hurt'); }
+                        if (S.cards.every(v => v === 0)) { S.addScore(100, '🏆 CLEARED!'); this.resetRound(S, m); }
+                        return;
+                    }
+                }
+            } else if (m === 'war') {
+                for (let i = 0; i < 3; i++) {
+                    const cx = W / 2 - 190 + i * 140;
+                    if (x >= cx && x <= cx + 100 && y >= 270 && y <= 400) {
+                        const mine = S.pChoices[i], cpu = S.cpuCard;
+                        if (mine >= cpu) { S.streak++; S.addScore(35 + S.streak * 10, `⚔️ ${mine} > ${cpu}!`); S.sfx('power'); }
+                        else { S.chips -= 25; S.streak = 0; S.sfx('hurt'); S.addPopup(`CPU ${cpu} > ${mine}`, '#ef4444'); }
+                        if (S.chips <= 0) S.gameOver('War Over!'); else this.resetRound(S, m);
+                        return;
+                    }
+                }
+            }
+        },
+        update(dt, S) {
+            const m = S.game.cfg.mode;
+            if (m === 'mines') S.setStats(String(S.safeLeft), '9');
+            else if (m === 'blackjack' || m === 'war') S.setStats('$' + S.chips, String(S.streak));
+            else S.setStats(String(S.round), String(S.pot || S.rolls || 0));
+        },
+        render(ctx, S) {
+            const m = S.game.cfg.mode, W = S.W, H = S.H;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const card = (cx, cy, val, hi) => {
+                ctx.fillStyle = hi ? '#fde047' : '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(cx, cy, 80, 114, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.font = '900 32px Outfit';
+                const lbl = val === 1 ? 'A' : val === 11 ? 'J' : val === 12 ? 'Q' : val === 13 ? 'K' : val === 14 ? 'A' : String(val);
+                ctx.fillText(lbl, cx + 40, cy + 58);
+            };
+            if (m === 'blackjack') {
+                ctx.fillStyle = '#94a3b8'; ctx.font = '800 18px Outfit'; ctx.fillText('DEALER: ' + S.dHand[0] + ' + ?', W / 2, 46);
+                card(W / 2 - 40, 70, S.dHand[0]);
+                ctx.fillStyle = '#4ade80'; ctx.fillText('YOUR HAND: ' + this.handSum(S.pHand), W / 2, 206);
+                S.pHand.forEach((v, i) => card(W / 2 - S.pHand.length * 46 + i * 92, 222, v));
+                ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.roundRect(W / 2 - 170, 345, 150, 56, 12); ctx.fill();
+                ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.roundRect(W / 2 + 20, 345, 150, 56, 12); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '900 20px Outfit'; ctx.fillText('HIT', W / 2 - 95, 373); ctx.fillText('STAND', W / 2 + 95, 373);
+            } else if (m === 'yahtzee' || m === 'farkle') {
+                ctx.fillStyle = '#fff'; ctx.font = '800 20px Outfit'; ctx.fillText(m === 'farkle' ? 'POT: ' + S.pot + ' (Click Roll or Bank!)' : 'ROLLS LEFT: ' + S.rolls + ' (Click Dice to Lock)', W / 2, 95);
+                S.dice.forEach((d, i) => {
+                    const dx = W / 2 - 225 + i * 95;
+                    ctx.fillStyle = S.held[i] ? '#fde047' : '#ffffff'; ctx.beginPath(); ctx.roundRect(dx, 155, 76, 76, 14); ctx.fill();
+                    ctx.fillStyle = '#0f172a'; ctx.font = '900 36px Outfit'; ctx.fillText(String(d), dx + 38, 195);
+                });
+                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(W / 2 - 180, 320, 160, 60, 12); ctx.fill();
+                ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.roundRect(W / 2 + 20, 320, 160, 60, 12); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '900 20px Outfit'; ctx.fillText('🎲 ROLL', W / 2 - 100, 350); ctx.fillText('💰 SCORE/BANK', W / 2 + 100, 350);
+            } else if (m === 'mines') {
+                const sz = 350, bx = (W - sz) / 2, by = 60, c = sz / 7;
+                for (let r = 0; r < 7; r++) for (let col = 0; col < 7; col++) {
+                    const id = r * 7 + col, open = S.rev.has(id);
+                    ctx.fillStyle = open ? '#0f172a' : '#334155'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(bx + col * c + 2, by + r * c + 2, c - 4, c - 4, 6); ctx.fill(); ctx.stroke();
+                    if (open) {
+                        let cnt = 0;
+                        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const nr = r + dr, nc = col + dc; if (nr >= 0 && nr < 7 && nc >= 0 && nc < 7 && S.mines.has(nr * 7 + nc)) cnt++; }
+                        if (cnt) { ctx.fillStyle = '#38bdf8'; ctx.font = '900 22px Outfit'; ctx.fillText(String(cnt), bx + col * c + c / 2, by + r * c + c / 2); }
+                    }
+                }
+            } else if (m === 'reversi' || m === 'ttt4') {
+                const n = S.n, sz = 336, bx = (W - sz) / 2, by = 66, c = sz / n;
+                for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) {
+                    ctx.fillStyle = '#1e293b'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 2;
+                    ctx.fillRect(bx + col * c + 2, by + r * c + 2, c - 4, c - 4); ctx.strokeRect(bx + col * c + 2, by + r * c + 2, c - 4, c - 4);
+                    const v = S.board[r][col];
+                    if (v) {
+                        ctx.fillStyle = v === 1 ? '#4ade80' : '#ef4444';
+                        if (m === 'reversi') { ctx.beginPath(); ctx.arc(bx + col * c + c / 2, by + r * c + c / 2, c * 0.34, 0, Math.PI * 2); ctx.fill(); }
+                        else { ctx.font = '900 36px Outfit'; ctx.fillText(v === 1 ? 'X' : 'O', bx + col * c + c / 2, by + r * c + c / 2); }
+                    }
+                }
+            } else if (m === 'pair13') {
+                ctx.fillStyle = '#fde047'; ctx.font = '800 18px Outfit'; ctx.fillText('TAP PAIRS THAT ADD UP TO 13 (OR SOLO KING = 13)!', W / 2, 55);
+                S.cards.forEach((v, i) => { if (v) card(W / 2 - 270 + (i % 6) * 94, 110 + Math.floor(i / 6) * 145, v, S.sel === i); });
+            } else if (m === 'war') {
+                ctx.fillStyle = '#ef4444'; ctx.font = '800 20px Outfit'; ctx.fillText('CPU PLAYED:', W / 2, 50);
+                card(W / 2 - 40, 80, S.cpuCard);
+                ctx.fillStyle = '#4ade80'; ctx.fillText('PICK YOUR CARD TO BEAT IT:', W / 2, 235);
+                S.pChoices.forEach((v, i) => card(W / 2 - 180 + i * 140, 270, v));
+            }
+        }
+    };
+
+    // =========================================================================
+    // 18. TARGET_FRENZY (Ducks, Chain Bubble, Balloons, Moles, Frog Tongue!)
+    // =========================================================================
+    E.target_frenzy = {
+        init(S) {
+            S.targets = []; S.rings = []; S.timeLeft = S.game.cfg.timeSec || 45; S.combo = 0; S.spawnT = 0.2; S.tongue = null;
+            S.setStats('0', S.timeLeft + 's');
+        },
+        onPointerDown(x, y, btn, S) {
+            const st = S.game.cfg.style;
+            if (st === 'chain') { S.rings.push({ x, y, r: 10, maxR: 85, life: 1.0 }); S.sfx('shoot'); return; }
+            if (st === 'frog') { S.tongue = { x, y, t: 0.18 }; S.sfx('jump'); }
+            let hit = false;
+            for (let i = S.targets.length - 1; i >= 0; i--) {
+                const t = S.targets[i];
+                if (dist(x, y, t.x, t.y) < t.r + 14) {
+                    hit = true; S.targets.splice(i, 1);
+                    if (t.bad) { S.combo = 0; S.timeLeft = Math.max(1, S.timeLeft - 4); S.sfx('hurt'); S.addPopup('💣 -4s!', '#ef4444'); }
+                    else { S.combo++; const pts = (t.gold ? 45 : 20) + S.combo * 3; S.addScore(pts, `+${pts}!`, t.x, t.y); S.burst(t.x, t.y, S.game.accent, 10); S.sfx('coin'); }
+                    break;
+                }
+            }
+            if (!hit) S.combo = 0;
+        },
+        update(dt, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            S.timeLeft -= dt; if (S.timeLeft <= 0) S.gameOver('Time Up! Score: ' + Math.floor(S.score));
+            if (S.tongue) { S.tongue.t -= dt; if (S.tongue.t <= 0) S.tongue = null; }
+            S.spawnT -= dt;
+            if (S.spawnT <= 0 && S.targets.length < 14) {
+                const bad = Math.random() < 0.16 && st !== 'chain' && st !== 'comets';
+                S.targets.push({ x: st === 'ducks' ? -25 : rand(50, W - 50), y: st === 'comets' ? -20 : rand(60, H - 70), vx: st === 'ducks' ? rand(130, 220) : rand(-90, 90), vy: st === 'comets' ? rand(95, 160) : rand(-70, 70), r: rand(18, 28), bad, gold: !bad && Math.random() < 0.2, life: 4.5 });
+                S.spawnT = 0.42;
+            }
+            for (let i = S.rings.length - 1; i >= 0; i--) {
+                const rg = S.rings[i]; rg.r = Math.min(rg.maxR, rg.r + 130 * dt); rg.life -= dt;
+                for (let j = S.targets.length - 1; j >= 0; j--) {
+                    const t = S.targets[j];
+                    if (dist(rg.x, rg.y, t.x, t.y) < rg.r + t.r) {
+                        S.targets.splice(j, 1); S.combo++; S.addScore(15 * S.combo, '🫧 CHAIN x' + S.combo, t.x, t.y); S.sfx('coin');
+                        S.rings.push({ x: t.x, y: t.y, r: 10, maxR: 78, life: 0.85 });
+                    }
+                }
+                if (rg.life <= 0) S.rings.splice(i, 1);
+            }
+            for (let i = S.targets.length - 1; i >= 0; i--) {
+                const t = S.targets[i]; t.x += t.vx * dt; t.y += t.vy * dt; t.life -= dt;
+                if (st !== 'ducks' && st !== 'comets') { if (t.x < 30 || t.x > W - 30) t.vx *= -1; if (t.y < 30 || t.y > H - 30) t.vy *= -1; }
+                if (t.life <= 0 || t.x > W + 40 || t.y > H + 40) S.targets.splice(i, 1);
+            }
+            S.setStats('x' + S.combo, Math.ceil(S.timeLeft) + 's');
+        },
+        render(ctx, S) {
+            if (S.tongue) { ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(S.W / 2, S.H - 20); ctx.lineTo(S.tongue.x, S.tongue.y); ctx.stroke(); }
+            for (const rg of S.rings) { ctx.strokeStyle = S.game.accent; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke(); }
+            for (const t of S.targets) {
+                ctx.fillStyle = t.bad ? '#ef4444' : (t.gold ? '#fde047' : S.game.accent);
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(t.bad ? '💣' : (t.gold ? '⭐' : S.game.icon), t.x, t.y + 1);
+            }
+        }
+    };
+
+    // =========================================================================
+    // 19. ORBIT_HOOK (Planet slingshot, grapple swing, polarity, zero-G, tether)
+    // =========================================================================
+    E.orbit_hook = {
+        init(S) {
+            const st = S.game.cfg.style;
+            S.planets = [{ x: 180, y: S.H / 2, r: 34 }, { x: 420, y: S.H / 2 - 60, r: 30 }, { x: 640, y: S.H / 2 + 50, r: 32 }];
+            S.curP = 0; S.ang = 0; S.flying = false; S.p = { x: 180, y: S.H / 2 - 58, vx: 0, vy: 0, pol: 1 };
+            S.ball = { x: S.W / 2, y: S.H / 2, vx: 60, vy: 40 }; S.targets = Array.from({ length: 6 }, () => ({ x: rand(90, S.W - 90), y: rand(70, S.H - 70) }));
+            S.statA = 0; S.setStats('0', '1x');
+        },
+        launch(S) {
+            if (S.game.cfg.style === 'planets' && !S.flying) {
+                S.flying = true; S.p.vx = -Math.sin(S.ang) * 410; S.p.vy = Math.cos(S.ang) * 410; S.sfx('jump');
+            } else if (S.game.cfg.style === 'polarity') { S.p.pol *= -1; S.statA++; S.sfx('hit'); }
+        },
+        onPointerDown(x, y, btn, S) { this.launch(S); },
+        onKeyDown(code, key, S) { if (code === 'Space') this.launch(S); },
+        update(dt, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            if (st === 'planets') {
+                if (!S.flying) {
+                    S.ang += 2.8 * dt;
+                    const pl = S.planets[S.curP]; p.x = pl.x + Math.cos(S.ang) * (pl.r + 22); p.y = pl.y + Math.sin(S.ang) * (pl.r + 22);
+                } else {
+                    p.x += p.vx * dt; p.y += p.vy * dt;
+                    for (let i = 0; i < S.planets.length; i++) {
+                        if (i === S.curP) continue;
+                        const pl = S.planets[i];
+                        if (dist(p.x, p.y, pl.x, pl.y) < pl.r + 30) {
+                            S.curP = i; S.flying = false; S.ang = Math.atan2(p.y - pl.y, p.x - pl.x);
+                            S.statA++; S.addScore(40, '🪐 LANDED!', pl.x, pl.y); S.sfx('power');
+                            const other = (i + 1) % S.planets.length;
+                            S.planets[other] = { x: rand(120, W - 120), y: rand(90, H - 90), r: rand(26, 36) };
+                            break;
+                        }
+                    }
+                    if (p.x < -30 || p.x > W + 30 || p.y < -30 || p.y > H + 30) S.gameOver('Drifted into deep space! Planets: ' + S.statA);
+                }
+            } else if (st === 'tether' || st === 'zerog') {
+                const mx = S.ptr.moved ? S.ptr.x : W / 2 + Math.cos(S.elapsed) * 140;
+                const my = S.ptr.moved ? S.ptr.y : H / 2 + Math.sin(S.elapsed) * 90;
+                p.vx = (p.vx + (mx - p.x) * 8 * dt) * 0.94; p.vy = (p.vy + (my - p.y) * 8 * dt) * 0.94;
+                p.x = clamp(p.x + p.vx * dt, 20, W - 20); p.y = clamp(p.y + p.vy * dt, 20, H - 20);
+                for (const t of S.targets) {
+                    if (dist(p.x, p.y, t.x, t.y) < 34) {
+                        S.statA++; S.addScore(25, '⛓️ SMASH!', t.x, t.y); S.burst(t.x, t.y, S.game.accent, 10); S.sfx('hit');
+                        t.x = rand(60, W - 60); t.y = rand(60, H - 60);
+                    }
+                }
+            } else { // swing / polarity
+                const hook = S.keys.Space || S.ptr.down;
+                p.vy += (st === 'polarity' ? 380 * p.pol : (hook ? -420 : 480)) * dt;
+                p.y = clamp(p.y + p.vy * dt, 30, H - 30); p.x = 180;
+                S.addScore(dt * 15);
+                for (const t of S.targets) {
+                    t.x -= 210 * dt;
+                    if (dist(p.x, p.y, t.x, t.y) < 30) { S.statA++; S.addScore(25, '⭐ +25', t.x, t.y); S.sfx('coin'); t.x = W + rand(40, 140); t.y = rand(60, H - 60); }
+                    if (t.x < -20) { t.x = W + rand(40, 140); t.y = rand(60, H - 60); }
+                }
+            }
+            S.setStats(String(S.statA), S.game.cfg.style === 'polarity' ? (p.pol > 0 ? 'SOUTH' : 'NORTH') : '1x');
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style;
+            if (st === 'planets') {
+                S.planets.forEach((pl, i) => {
+                    ctx.fillStyle = i === S.curP ? S.game.accent : '#6366f1'; ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, Math.PI * 2); ctx.fill();
+                });
+            } else {
+                if (st === 'tether' && S.ptr.moved) { ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(S.ptr.x, S.ptr.y); ctx.lineTo(S.p.x, S.p.y); ctx.stroke(); }
+                for (const t of S.targets) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(t.x, t.y, 13, 0, Math.PI * 2); ctx.fill(); }
+            }
+            ctx.fillStyle = '#fff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+    };
+
+    // =========================================================================
+    // 20. BALANCE_TOWER (Seesaw, Crate Crane, Bridge, Domino, Cups, Sand, Unicycle)
+    // =========================================================================
+    E.balance_tower = {
+        init(S) {
+            S.tilt = 0; S.tiltV = 0; S.leftW = rint(3, 8); S.rightW = 0; S.crates = []; S.cx = S.W / 2; S.statA = 0; S.hp = 100; S.targetCup = rint(0, 5);
+            S.setStats('0', '100%');
+        },
+        onPointerDown(x, y, btn, S) {
+            const st = S.game.cfg.style;
+            if (st === 'seesaw') {
+                const add = Math.max(1, Math.min(5, Math.ceil((x - S.W / 2) / 55)));
+                if (x > S.W / 2) {
+                    S.rightW += add; S.sfx('place');
+                    if (S.rightW === S.leftW) { S.statA++; S.addScore(60, '⚖️ BALANCED!'); S.sfx('power'); S.leftW = rint(3, 12); S.rightW = 0; }
+                    else if (S.rightW > S.leftW) { S.sfx('hurt'); S.addPopup('TOO HEAVY!', '#ef4444'); S.rightW = 0; }
+                }
+            } else if (st === 'crane') {
+                const prevX = S.crates.length ? S.crates[S.crates.length - 1].x : S.W / 2;
+                if (Math.abs(S.cx - prevX) > 65) S.gameOver('Crate Tower Toppled! Height: ' + S.crates.length);
+                else { S.crates.push({ x: S.cx, y: S.H - 40 - S.crates.length * 36 }); S.statA++; S.addScore(30, '🏗️ STACK ' + S.crates.length); S.sfx('place'); }
+            } else if (st === 'cups') {
+                const idx = clamp(Math.floor((x - 140) / 85), 0, 5);
+                if (idx === S.targetCup) { S.statA++; S.addScore(25, '🥤 FAST!'); S.sfx('coin'); S.targetCup = rint(0, 5); } else S.sfx('hurt');
+            } else if (st === 'sand' || st === 'bridge' || st === 'domino') {
+                S.hp = Math.min(100, S.hp + 18); S.statA++; S.addScore(15, '🛡️ REINFORCED!'); S.sfx('place');
+            } else { S.tiltV += x < S.W / 2 ? -1.4 : 1.4; }
+        },
+        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2 + 110, S.H / 2, 0, S); },
+        update(dt, S) {
+            const st = S.game.cfg.style;
+            S.cx = S.W / 2 + Math.sin(S.elapsed * (1.8 + S.statA * 0.1)) * 180;
+            if (st === 'unicycle') {
+                if (S.keys.ArrowLeft || S.keys.KeyA) S.tiltV -= 4.5 * dt;
+                if (S.keys.ArrowRight || S.keys.KeyD) S.tiltV += 4.5 * dt;
+                S.tiltV += (Math.sin(S.elapsed * 2.2) * 1.1 + S.tilt * 1.5) * dt; S.tilt += S.tiltV * dt; S.tiltV *= 0.96;
+                S.addScore(dt * 18);
+                if (Math.abs(S.tilt) > 1.05) S.gameOver('Lost Balance!');
+            } else if (st === 'sand' || st === 'bridge' || st === 'domino') {
+                S.hp -= (12 + S.statA * 0.4) * dt; S.addScore(dt * 12);
+                if (S.hp <= 0) S.gameOver('Structure Collapsed!');
+            }
+            S.setStats(String(S.statA), st === 'seesaw' ? `${S.rightW}/${S.leftW}` : Math.round(S.hp) + '%');
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (st === 'seesaw') {
+                const ang = clamp((S.rightW - S.leftW) * 0.06, -0.4, 0.4);
+                ctx.save(); ctx.translate(W / 2, H - 140); ctx.rotate(ang);
+                ctx.fillStyle = S.game.accent; ctx.fillRect(-240, -10, 480, 20);
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(-200, -68, 64, 58);
+                ctx.fillStyle = '#fff'; ctx.font = '900 26px Outfit'; ctx.fillText(String(S.leftW), -168, -38);
+                ctx.fillStyle = '#22c55e'; ctx.fillRect(136, -68, 64, 58);
+                ctx.fillStyle = '#fff'; ctx.fillText(String(S.rightW), 168, -38);
+                ctx.restore();
+                ctx.fillStyle = '#e2e8f0'; ctx.font = '800 18px Outfit'; ctx.fillText('Click RIGHT side to match Left Weight (' + S.leftW + ')!', W / 2, 70);
+            } else if (st === 'crane') {
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(S.cx, 0); ctx.lineTo(S.cx, 90); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.fillRect(S.cx - 34, 90, 68, 34);
+                S.crates.slice(-9).forEach((c, i) => { ctx.fillStyle = S.game.accent; ctx.fillRect(c.x - 34, H - 40 - i * 36, 68, 34); });
+            } else if (st === 'cups') {
+                for (let i = 0; i < 6; i++) {
+                    ctx.fillStyle = i === S.targetCup ? '#4ade80' : '#1e293b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.roundRect(140 + i * 85, H / 2 - 40, 70, 90, 12); ctx.fill(); ctx.stroke();
+                }
+            } else if (st === 'unicycle') {
+                ctx.save(); ctx.translate(W / 2, H - 90); ctx.rotate(S.tilt);
+                ctx.strokeStyle = S.game.accent; ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -150); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(0, -150, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            } else {
+                ctx.fillStyle = S.game.accent; ctx.fillRect(W / 2 - 140, H - 60 - S.hp * 2.4, 280, S.hp * 2.4);
+                ctx.fillStyle = '#fff'; ctx.font = '900 22px Outfit'; ctx.fillText('TAP TO REINFORCE! (' + Math.round(S.hp) + '%)', W / 2, 70);
+            }
+        }
+    };
+
+    // =========================================================================
+    // 21. OCEAN_ACTION (Surf, Kayak, Whale, Harbor, Octopus Ink, Reef, Pirate)
+    // =========================================================================
+    E.ocean_action = {
+        init(S) {
+            S.p = { x: 150, y: S.H / 2, vy: 0, hp: 4 }; S.objs = []; S.spawnT = 0.5; S.statA = 0; S.inkT = 0;
+            S.setStats('0', '❤️❤️❤️❤️');
+        },
+        onPointerDown(x, y, btn, S) {
+            if (S.game.cfg.style === 'squid' || S.game.cfg.style === 'broadside') { S.inkT = 1.0; S.sfx('boom'); S.burst(S.p.x, S.p.y, S.game.accent, 14); }
+            else { S.p.vy = -260; S.sfx('jump'); }
+        },
+        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.p.x, S.p.y, 0, S); },
+        update(dt, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            if (S.inkT > 0) S.inkT -= dt;
+            const ud = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
+            const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+            if (st === 'whale') {
+                p.vy += (S.ptr.down || S.keys.ArrowDown ? 380 : -220) * dt; p.vy = clamp(p.vy, -320, 320); p.y = clamp(p.y + p.vy * dt, 40, H - 40);
+            } else {
+                if (S.ptr.down) { p.x = clamp(p.x + (S.ptr.x - p.x) * 6 * dt, 35, W - 35); p.y = clamp(p.y + (S.ptr.y - p.y) * 6 * dt, 35, H - 35); }
+                else { p.x = clamp(p.x + lr * 250 * dt, 35, W - 35); p.y = clamp(p.y + ud * 250 * dt, 35, H - 35); }
+            }
+            S.addScore(dt * 12); S.spawnT -= dt;
+            if (S.spawnT <= 0) {
+                S.objs.push({ x: W + 25, y: rand(55, H - 55), good: Math.random() < 0.55, r: 18 });
+                S.spawnT = 0.58;
+            }
+            for (let i = S.objs.length - 1; i >= 0; i--) {
+                const o = S.objs[i]; o.x -= (210 + S.score * 0.2) * dt;
+                if (dist(p.x, p.y, o.x, o.y) < o.r + 18) {
+                    if (o.good || S.inkT > 0) { S.statA++; S.addScore(30, '+30 🌊', o.x, o.y); S.sfx('coin'); S.objs.splice(i, 1); }
+                    else { S.objs.splice(i, 1); p.hp--; S.sfx('hurt'); if (p.hp <= 0) S.gameOver('Sunk at Sea!'); }
+                } else if (o.x < -30) S.objs.splice(i, 1);
+            }
+            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
+        },
+        render(ctx, S) {
+            ctx.fillStyle = 'rgba(14,165,233,0.18)'; ctx.fillRect(0, S.H / 2, S.W, S.H / 2);
+            for (const o of S.objs) {
+                ctx.fillStyle = o.good ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fill();
+            }
+            if (S.inkT > 0) { ctx.strokeStyle = S.game.accent; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 65, 0, Math.PI * 2); ctx.stroke(); }
+            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(S.p.x - 20, S.p.y - 14, 40, 28, 10); ctx.fill(); ctx.stroke();
+        }
+    };
+
+    // =========================================================================
+    // 22. WINTER_SKY (Slalom Ski, Halfpipe Flip, Snowball Fight, Ice Skate, Cloud)
+    // =========================================================================
+    E.winter_sky = {
+        init(S) {
+            S.p = { x: S.W / 2, y: S.H - 90, vx: 0, vy: 0, spin: 0, hp: 4 };
+            S.items = []; S.balls = []; S.spawnT = 0.5; S.statA = 0;
+            S.setStats('0', '❤️❤️❤️❤️');
+        },
+        onPointerDown(x, y, btn, S) {
+            if (S.game.cfg.style === 'snowball') {
+                const a = Math.atan2(y - S.p.y, x - S.p.x);
+                S.balls.push({ x: S.p.x, y: S.p.y, vx: Math.cos(a) * 460, vy: Math.sin(a) * 460 }); S.sfx('shoot');
+            } else { S.p.vy = -340; S.sfx('jump'); }
+        },
+        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2, 100, 0, S); },
+        update(dt, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+            if (S.ptr.down && st !== 'snowball') p.x = clamp(p.x + (S.ptr.x - p.x) * 7 * dt, 30, W - 30);
+            else p.x = clamp(p.x + lr * 310 * dt, 30, W - 30);
+            if (st === 'ramp' || st === 'cloud') {
+                p.vy += 680 * dt; p.y += p.vy * dt;
+                if (p.y > H - 65) { p.y = H - 65; p.vy = 0; if (Math.abs(p.spin) > 2) { S.statA++; S.addScore(50, '🏂 TRICK LAND!'); S.sfx('power'); } p.spin = 0; }
+                else if (S.keys.Space || S.ptr.down) p.spin += 7 * dt;
+            }
+            S.addScore(dt * 12); S.spawnT -= dt;
+            if (S.spawnT <= 0) {
+                S.items.push({ x: rand(50, W - 50), y: -25, good: Math.random() < 0.55, r: 18 });
+                S.spawnT = 0.55;
+            }
+            for (let i = S.balls.length - 1; i >= 0; i--) {
+                const b = S.balls[i]; b.x += b.vx * dt; b.y += b.vy * dt;
+                for (let j = S.items.length - 1; j >= 0; j--) if (dist(b.x, b.y, S.items[j].x, S.items[j].y) < 26) {
+                    S.statA++; S.addScore(30, '⛄ HIT!', b.x, b.y); S.sfx('hit'); S.items.splice(j, 1); S.balls.splice(i, 1); break;
+                }
+            }
+            for (let i = S.items.length - 1; i >= 0; i--) {
+                const it = S.items[i]; it.y += (195 + S.score * 0.18) * dt;
+                if (dist(p.x, p.y, it.x, it.y) < 30) {
+                    if (it.good) { S.statA++; S.addScore(25, '❄️ +25', it.x, it.y); S.sfx('coin'); S.items.splice(i, 1); }
+                    else { S.items.splice(i, 1); p.hp--; S.sfx('hurt'); if (p.hp <= 0) S.gameOver('Wiped out on the Slopes!'); }
+                } else if (it.y > H + 30) S.items.splice(i, 1);
+            }
+            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
+        },
+        render(ctx, S) {
+            for (const b of S.balls) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, Math.PI * 2); ctx.fill(); }
+            for (const it of S.items) { ctx.fillStyle = it.good ? '#38bdf8' : '#ef4444'; ctx.beginPath(); ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2); ctx.fill(); }
+            ctx.save(); ctx.translate(S.p.x, S.p.y); ctx.rotate(S.p.spin);
+            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(-16, -20, 32, 40, 8); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+    };
+
+    // =========================================================================
+    // 23. CYBER_HACK (Firewall Sort, Wave Tuner, Reactor Heat, Blink, Matrix, EMP)
+    // =========================================================================
+    E.cyber_hack = {
+        init(S) {
+            S.hp = 5; S.statA = 0;
+            S.packets = [
+                { x: 140, y: 160, virus: true },
+                { x: 260, y: 310, virus: false }
+            ];
+            S.spawnT = 0.45;
+            S.tFreq = rand(2, 5); S.tAmp = rand(40, 110); S.freq = 1.5; S.amp = 30;
+            S.cores = [35, 40, 30, 45]; S.px = 80; S.py = S.H / 2; S.empR = 0; S.targetHex = 'A7'; S.hexGrid = [];
+            this.newHex(S);
+            S.setStats('0', '❤️ 5');
+        },
+        newHex(S) {
+            const pool = ['A7','F3','9C','E1','4B','7D','2F','8A','C5','0E','5B','D4'];
+            S.hexGrid = pool.sort(() => Math.random() - 0.5); S.targetHex = S.hexGrid[rint(0, 11)];
+        },
+        onPointerDown(x, y, btn, S) {
+            const st = S.game.cfg.style;
+            if (st === 'reactor') {
+                const idx = clamp(Math.floor((x - 110) / 145), 0, 3);
+                S.cores[idx] = Math.max(10, S.cores[idx] - 28); S.statA++; S.addScore(15); S.sfx('hit');
+            } else if (st === 'matrix') {
+                for (let i = 0; i < 12; i++) {
+                    const bx = S.W / 2 - 220 + (i % 4) * 114, by = 130 + Math.floor(i / 4) * 95;
+                    if (x >= bx && x <= bx + 100 && y >= by && y <= by + 80) {
+                        if (S.hexGrid[i] === S.targetHex) { S.statA++; S.addScore(40, '💻 HACKED!'); S.sfx('power'); this.newHex(S); }
+                        else { S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Firewall Lockout!'); }
+                    }
+                }
+            } else if (st === 'blink') {
+                S.px = x; S.py = y; S.statA++; S.sfx('jump');
+            } else if (st === 'emp') {
+                S.empR = 14; S.sfx('power');
+            } else { // firewall / prism / dish
+                for (let i = S.packets.length - 1; i >= 0; i--) {
+                    const pk = S.packets[i];
+                    if (dist(x, y, pk.x, pk.y) < 34) {
+                        S.packets.splice(i, 1);
+                        if (pk.virus) { S.statA++; S.addScore(25, '🛡️ BLOCKED!', pk.x, pk.y); S.sfx('coin'); }
+                        else { S.hp--; S.sfx('hurt'); S.addPopup('DELETED GOOD DATA!', '#ef4444'); if (S.hp <= 0) S.gameOver('System Corrupted!'); }
+                        return;
+                    }
+                }
+            }
+        },
+        onKeyDown(code, key, S) { if (code === 'Space') this.onPointerDown(S.W / 2, S.H / 2, 0, S); },
+        update(dt, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            if (st === 'signal') {
+                if (S.ptr.down) { S.freq = clamp(1 + (S.ptr.x / W) * 5, 1, 6); S.amp = clamp((1 - S.ptr.y / H) * 130, 15, 130); }
+                else {
+                    S.freq = clamp(S.freq + (((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0)) * 2 * dt, 1, 6);
+                    S.amp = clamp(S.amp + (((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0) - ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0)) * 60 * dt, 15, 130);
+                }
+                const err = Math.abs(S.freq - S.tFreq) * 22 + Math.abs(S.amp - S.tAmp) * 0.7;
+                if (err < 14) { S.statA++; S.addScore(100, '📻 SIGNAL LOCKED!'); S.sfx('power'); S.tFreq = rand(1.5, 5.5); S.tAmp = rand(35, 115); }
+                S.setStats(String(S.statA), Math.max(0, Math.round(100 - err)) + '%');
+                return;
+            }
+            if (st === 'reactor') {
+                S.addScore(dt * 15);
+                for (let i = 0; i < 4; i++) { S.cores[i] += rand(7, 15) * dt; if (S.cores[i] >= 100) S.gameOver('Reactor Meltdown on Core ' + (i + 1) + '!'); }
+                S.setStats(String(S.statA), Math.round(Math.max(...S.cores)) + '°');
+                return;
+            }
+            if (S.empR > 0) {
+                S.empR += 320 * dt;
+                for (let i = S.packets.length - 1; i >= 0; i--) if (Math.abs(dist(W / 2, H / 2, S.packets[i].x, S.packets[i].y) - S.empR) < 28) { S.statA++; S.addScore(25); S.packets.splice(i, 1); }
+                if (S.empR > 260) S.empR = 0;
+            }
+            S.spawnT -= dt;
+            if (S.spawnT <= 0) {
+                S.packets.push({ x: st === 'emp' ? (Math.random() < 0.5 ? 0 : W) : -20, y: rand(60, H - 60), virus: Math.random() < 0.65 });
+                S.spawnT = 0.65;
+            }
+            for (let i = S.packets.length - 1; i >= 0; i--) {
+                const pk = S.packets[i];
+                if (st === 'emp') { const a = Math.atan2(H / 2 - pk.y, W / 2 - pk.x); pk.x += Math.cos(a) * 140 * dt; pk.y += Math.sin(a) * 140 * dt; if (dist(pk.x, pk.y, W / 2, H / 2) < 26) { S.packets.splice(i, 1); S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Core Breached!'); } }
+                else if (st === 'blink') { if (dist(S.px, S.py, pk.x, pk.y) < 30) { S.statA++; S.addScore(30, '✨ DATA!'); S.sfx('coin'); S.packets.splice(i, 1); } else pk.x += 120 * dt; if (pk.x > W + 20) S.packets.splice(i, 1); }
+                else {
+                    pk.x += 165 * dt;
+                    if (pk.x > W - 25) {
+                        S.packets.splice(i, 1);
+                        if (pk.virus) { S.hp--; S.sfx('hurt'); if (S.hp <= 0) S.gameOver('Firewall Breached!'); }
+                        else { S.addScore(15); }
+                    }
+                }
+            }
+            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, S.hp)));
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (st === 'signal') {
+                const drawW = (freq, amp, col) => { ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); for (let x = 20; x < W - 20; x += 6) { const y = H / 2 + Math.sin(x * 0.015 * freq + S.elapsed * 3) * amp; x === 20 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.stroke(); };
+                drawW(S.tFreq, S.tAmp, '#fde047'); drawW(S.freq, S.amp, '#22d3ee');
+                ctx.fillStyle = '#fff'; ctx.font = '800 16px Outfit'; ctx.fillText('DRAG OR USE WASD TO MATCH THE GOLD WAVE!', W / 2, 46);
+            } else if (st === 'reactor') {
+                S.cores.forEach((v, i) => {
+                    const x = 120 + i * 145;
+                    ctx.fillStyle = '#1e293b'; ctx.fillRect(x, 80, 90, 300);
+                    ctx.fillStyle = v > 75 ? '#ef4444' : '#22c55e'; ctx.fillRect(x + 8, 380 - v * 2.9, 74, v * 2.9);
+                    ctx.fillStyle = '#fff'; ctx.font = '800 18px Outfit'; ctx.fillText('CORE ' + (i + 1), x + 45, 410);
+                });
+            } else if (st === 'matrix') {
+                ctx.fillStyle = '#4ade80'; ctx.font = '900 32px monospace'; ctx.fillText('DECRYPT TARGET: [ ' + S.targetHex + ' ]', W / 2, 68);
+                S.hexGrid.forEach((code, i) => {
+                    const bx = W / 2 - 220 + (i % 4) * 114, by = 130 + Math.floor(i / 4) * 95;
+                    ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.roundRect(bx, by, 100, 80, 10); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#4ade80'; ctx.font = '900 24px monospace'; ctx.fillText(code, bx + 50, by + 40);
+                });
+            } else {
+                if (st === 'emp') {
+                    ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.arc(W / 2, H / 2, 24, 0, Math.PI * 2); ctx.fill();
+                    if (S.empR > 0) { ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(W / 2, H / 2, S.empR, 0, Math.PI * 2); ctx.stroke(); }
+                } else if (st === 'blink') {
+                    ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(S.px, S.py, 16, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = 'rgba(74, 222, 128, 0.22)'; ctx.fillRect(W - 36, 20, 22, H - 40);
+                    ctx.strokeStyle = S.game.accent; ctx.lineWidth = 4; ctx.strokeRect(W - 36, 20, 22, H - 40);
+                }
+                for (const pk of S.packets) {
+                    ctx.fillStyle = pk.virus ? '#ef4444' : '#4ade80';
+                    ctx.beginPath(); ctx.roundRect(pk.x - 16, pk.y - 16, 32, 32, 8); ctx.fill();
+                    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 14px monospace'; ctx.fillText(pk.virus ? '!' : 'OK', pk.x, pk.y + 1);
+                }
+            }
+        }
+    };
+
+    // =========================================================================
+    // 24. RHYTHM_DODGE (Laser Floor, Anvils, Saws, Trains, Spotlight, Fences)
+    // =========================================================================
+    E.rhythm_dodge = {
+        init(S) {
+            S.p = { x: S.W / 2, y: S.H - 70, vy: 0, hp: 4 };
+            S.haz = []; S.gems = []; S.spawnT = 0.5; S.statA = 0; S.spot = { x: S.W / 2, y: S.H / 2, r: 78, t: 3.5 };
+            S.setStats('0', '❤️❤️❤️❤️');
+        },
+        onPointerDown(x, y, btn, S) {
+            if (S.game.cfg.style === 'fences') { S.p.vy = -420; S.sfx('jump'); }
+        },
+        onKeyDown(code, key, S) { if (code === 'Space' && S.game.cfg.style === 'fences') { S.p.vy = -420; S.sfx('jump'); } },
+        update(dt, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            let dx = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+            let dy = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
+            if (S.ptr.down && st !== 'fences') { p.x = clamp(p.x + (S.ptr.x - p.x) * 8 * dt, 24, W - 24); if (st !== 'falling') p.y = clamp(p.y + (S.ptr.y - p.y) * 8 * dt, 24, H - 24); }
+            else if (st !== 'fences') { p.x = clamp(p.x + dx * 290 * dt, 24, W - 24); if (st !== 'falling') p.y = clamp(p.y + dy * 290 * dt, 24, H - 24); }
+            else { p.vy += 900 * dt; p.y = Math.min(H - 60, p.y + p.vy * dt); p.x = 140; }
+
+            S.addScore(dt * 15);
+            if (st === 'spotlight') {
+                S.spot.t -= dt;
+                if (S.spot.t <= 0) {
+                    if (dist(p.x, p.y, S.spot.x, S.spot.y) <= S.spot.r) { S.statA++; S.addScore(50, '🌟 SAFE!'); S.sfx('power'); }
+                    else { p.hp--; S.sfx('hurt'); if (p.hp <= 0) S.gameOver('Missed the Spotlight!'); }
+                    S.spot = { x: rand(110, W - 110), y: rand(95, H - 95), r: Math.max(46, 78 - S.statA * 2), t: Math.max(1.4, 3.0 - S.statA * 0.1) };
+                }
+                S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
+                return;
+            }
+            S.spawnT -= dt;
+            if (S.spawnT <= 0) {
+                if (st === 'falling') S.haz.push({ x: rand(40, W - 40), y: -25, vx: 0, vy: rand(220, 340), r: 22 });
+                else if (st === 'fences' || st === 'lanes' || st === 'crusher') S.haz.push({ x: W + 25, y: st === 'lanes' ? 75 + rint(0, 4) * 82 : H - 62, vx: -280, vy: 0, r: 22 });
+                else { const a = rand(0, 6.28); S.haz.push({ x: Math.random() < 0.5 ? -20 : W + 20, y: rand(40, H - 40), vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, r: 18 }); }
+                if (Math.random() < 0.45) S.gems.push({ x: rand(60, W - 60), y: st === 'falling' ? H - 70 : rand(60, H - 60) });
+                S.spawnT = Math.max(0.28, 0.72 - S.score * 0.001);
+            }
+            for (let i = S.gems.length - 1; i >= 0; i--) {
+                if (dist(p.x, p.y, S.gems[i].x, S.gems[i].y) < 28) { S.statA++; S.addScore(25, '⭐ +25'); S.sfx('coin'); S.gems.splice(i, 1); }
+            }
+            for (let i = S.haz.length - 1; i >= 0; i--) {
+                const h = S.haz[i]; h.x += h.vx * dt; h.y += h.vy * dt;
+                if (dist(p.x, p.y, h.x, h.y) < h.r + 14) { S.haz.splice(i, 1); p.hp--; S.sfx('hurt'); S.burst(p.x, p.y, '#ef4444', 12); if (p.hp <= 0) S.gameOver('Knocked out by Hazard!'); }
+                else if (h.x < -50 || h.x > W + 50 || h.y < -50 || h.y > H + 50) S.haz.splice(i, 1);
+            }
+            S.setStats(String(S.statA), '❤️'.repeat(Math.max(0, p.hp)));
+        },
+        render(ctx, S) {
+            if (S.game.cfg.style === 'spotlight') {
+                ctx.fillStyle = 'rgba(250,204,21,0.28)'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(S.spot.x, S.spot.y, S.spot.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
+            for (const g of S.gems) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(g.x, g.y, 10, 0, Math.PI * 2); ctx.fill(); }
+            for (const h of S.haz) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill(); }
+            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+    };
+
+    // =========================================================================
+    // 25. PARTY_CHAOS (Trampoline Flip, Pogo, Cart, Cat Laser, Paper Toss, Eggs, Keepy-Uppy!)
+    // =========================================================================
+    E.party_chaos = {
+        init(S) {
+            const st = S.game.cfg.style;
+            S.p = { x: S.W / 2, y: S.H - 80, vx: 0, vy: -380, ang: 0 };
+            S.dot = { x: rand(80, S.W - 80), y: rand(80, S.H - 80), t: 1.5 };
+            S.balloons = [{ x: S.W / 2, y: 120, vx: 60, vy: 0 }];
+            S.eggs = []; S.wind = rand(-120, 120); S.paper = null; S.statA = 0; S.lives = 4; S.spawnT = 0.5;
+            S.setStats('0', '❤️❤️❤️❤️');
+        },
+        onPointerDown(x, y, btn, S) {
+            const st = S.game.cfg.style;
+            if (st === 'cat') {
+                if (dist(x, y, S.dot.x, S.dot.y) < 38) { S.statA++; S.addScore(35, '🐱 POUNCE!', S.dot.x, S.dot.y); S.sfx('coin'); S.dot = { x: rand(70, S.W - 70), y: rand(70, S.H - 70), t: Math.max(0.6, 1.5 - S.statA * 0.03) }; }
+            } else if (st === 'keepyuppy') {
+                for (const b of S.balloons) if (dist(x, y, b.x, b.y) < 48) { b.vy = -340; b.vx = (b.x - x) * 4; S.statA++; S.addScore(15, '🎈 BOOP!', b.x, b.y); S.sfx('jump'); if (S.statA % 10 === 0 && S.balloons.length < 3) S.balloons.push({ x: rand(120, S.W - 120), y: 90, vx: rand(-60, 60), vy: 0 }); }
+            } else if (st === 'papertoss' || st === 'cannon') {
+                S.paper = { x: S.W / 2, y: S.H - 45, vx: (x - S.W / 2) * 2.2, vy: -460 }; S.sfx('shoot');
+            }
+        },
+        update(dt, S) {
+            const st = S.game.cfg.style, p = S.p, W = S.W, H = S.H;
+            if (st === 'trampoline' || st === 'pogo') {
+                const hold = S.keys.Space || S.ptr.down;
+                const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+                p.x = clamp(p.x + lr * 260 * dt, 60, W - 60);
+                p.vy += 680 * dt; p.y += p.vy * dt;
+                if (hold && p.y < H - 90) p.ang += 8.2 * dt;
+                if (p.y >= H - 70) {
+                    const norm = Math.abs(Math.atan2(Math.sin(p.ang), Math.cos(p.ang)));
+                    if (norm > 1.25 && S.statA > 0) { S.lives--; S.sfx('hurt'); S.addPopup('💥 FACEPLANT!', '#ef4444'); if (S.lives <= 0) S.gameOver('Trampoline Wipeout!'); }
+                    else { const flips = Math.round(Math.abs(p.ang) / (Math.PI * 2)); if (flips > 0) { S.statA += flips; S.addScore(flips * 40, `🤸 ${flips}x FLIP!`); S.sfx('power'); } }
+                    p.y = H - 70; p.vy = -440 - Math.min(180, S.statA * 8); p.ang = 0; S.sfx('jump');
+                }
+            } else if (st === 'cat') {
+                S.dot.t -= dt;
+                if (S.dot.t <= 0) { S.dot = { x: rand(70, W - 70), y: rand(70, H - 70), t: Math.max(0.65, 1.5 - S.statA * 0.03) }; S.lives--; if (S.lives <= 0) S.gameOver('The Laser Dot Got Away! Pounces: ' + S.statA); }
+            } else if (st === 'keepyuppy') {
+                for (const b of S.balloons) {
+                    b.vy += 260 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+                    if (b.x < 30 || b.x > W - 30) b.vx *= -1;
+                    if (b.y > H - 25) { S.gameOver('A Balloon Touched the Floor! Boops: ' + S.statA); return; }
+                }
+            } else if (st === 'papertoss' || st === 'cannon') {
+                if (S.paper) {
+                    S.paper.vx += S.wind * dt; S.paper.vy += 420 * dt; S.paper.x += S.paper.vx * dt; S.paper.y += S.paper.vy * dt;
+                    if (dist(S.paper.x, S.paper.y, W / 2, 130) < 42) { S.statA++; S.addScore(50, '🗑️ SWISH!'); S.sfx('power'); S.paper = null; S.wind = rand(-150, 150); }
+                    else if (S.paper.y > H || S.paper.x < 0 || S.paper.x > W) { S.paper = null; S.lives--; S.sfx('hurt'); if (S.lives <= 0) S.gameOver('Out of Tries! Swishes: ' + S.statA); }
+                }
+            } else { // eggs / cart
+                const lr = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+                p.x = S.ptr.down ? clamp(S.ptr.x, 40, W - 40) : clamp(p.x + lr * 340 * dt, 40, W - 40);
+                S.spawnT -= dt; if (S.spawnT <= 0) { S.eggs.push({ x: rand(60, W - 60), y: -20, vy: rand(180, 270) }); S.spawnT = 0.65; }
+                for (let i = S.eggs.length - 1; i >= 0; i--) {
+                    const eg = S.eggs[i]; eg.y += eg.vy * dt;
+                    if (Math.abs(eg.x - p.x) < 44 && Math.abs(eg.y - (H - 55)) < 26) { S.statA++; S.addScore(25, '🥚 CAUGHT!'); S.sfx('coin'); S.eggs.splice(i, 1); }
+                    else if (eg.y > H + 20) { S.eggs.splice(i, 1); S.lives--; S.sfx('hurt'); if (S.lives <= 0) S.gameOver('Too Many Splat Eggs!'); }
+                }
+            }
+            S.setStats(String(S.statA), st === 'papertoss' ? '💨 ' + Math.round(S.wind) : '❤️'.repeat(Math.max(0, S.lives)));
+        },
+        render(ctx, S) {
+            const st = S.game.cfg.style, W = S.W, H = S.H;
+            if (st === 'trampoline' || st === 'pogo') {
+                ctx.fillStyle = '#38bdf8'; ctx.fillRect(W / 2 - 140, H - 46, 280, 16);
+                ctx.save(); ctx.translate(S.p.x, S.p.y); ctx.rotate(S.p.ang);
+                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(-18, -24, 36, 48, 10); ctx.fill(); ctx.stroke(); ctx.restore();
+            } else if (st === 'cat') {
+                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(S.dot.x, S.dot.y, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = 'rgba(239,68,68,0.45)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(S.dot.x, S.dot.y, 26, 0, Math.PI * 2); ctx.stroke();
+            } else if (st === 'keepyuppy') {
+                for (const b of S.balloons) { ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.arc(b.x, b.y, 28, 0, Math.PI * 2); ctx.fill(); }
+            } else if (st === 'papertoss' || st === 'cannon') {
+                ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(W / 2, 130, 36, 0, Math.PI * 2); ctx.stroke();
+                if (S.paper) { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(S.paper.x, S.paper.y, 12, 0, Math.PI * 2); ctx.fill(); }
+                ctx.fillStyle = '#94a3b8'; ctx.font = '800 18px Outfit'; ctx.textAlign = 'center'; ctx.fillText('CLICK ABOVE TO TOSS! WIND: ' + Math.round(S.wind), W / 2, H - 18);
+            } else {
+                for (const eg of S.eggs) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(eg.x, eg.y, 14, 0, Math.PI * 2); ctx.fill(); }
+                ctx.fillStyle = S.game.accent; ctx.beginPath(); ctx.roundRect(S.p.x - 42, H - 65, 84, 24, 10); ctx.fill();
+            }
+        }
+    };
+
+    // =========================================================================
+    // 26. UNIFIED MEGA ARCADE 200 RUNTIME + PICKER/TAB INJECTOR + CLOUD BESTS
+    // =========================================================================
+    const BESTS_STORAGE_KEY = 'cube_mega200_bests';
+
+    function readAllBests() {
+        try {
+            const o = JSON.parse(localStorage.getItem(BESTS_STORAGE_KEY) || '{}');
+            return (o && typeof o === 'object') ? o : {};
+        } catch (_) { return {}; }
+    }
+
+    function saveMegaBest(gameId, scoreVal) {
+        const clean = Math.max(0, Math.floor(scoreVal || 0));
+        const map = readAllBests();
+        const prev = parseInt(map[gameId] || '0', 10) || 0;
+        const best = Math.max(prev, clean);
+        if (clean > prev) {
+            map[gameId] = best;
+            try { localStorage.setItem(BESTS_STORAGE_KEY, JSON.stringify(map)); } catch (_) {}
+            try {
+                if (typeof global.CubeAccounts !== 'undefined' && typeof global.CubeAccounts.saveActiveProgress === 'function') {
+                    global.CubeAccounts.saveActiveProgress();
+                }
+            } catch (_) {}
+        }
+        return best;
+    }
+
+    function initMegaArcade200() {
+        const GAMES = global.MEGA_200_GAMES || [];
+        const CATS = global.MEGA_200_CATEGORIES || [];
+        const byId = Object.create(null);
+        GAMES.forEach((g, idx) => { g._idx = idx; byId[g.id] = g; });
+
+        const canvas = typeof document !== 'undefined' ? document.getElementById('canvas-mega200') : null;
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        const Extra = global.ExtraArcadeGames;
+        const H_API = Extra && Extra.helpers;
+
+        let currentGame = GAMES[0] || null;
+        let active = false, paused = false, overMsg = '', score = 0, elapsed = 0, lastCoinStep = 0;
+        let parts = [], pops = [];
+        let state = null;
+        const keys = Object.create(null);
+        const ptr = { x: 390, y: 240, down: false, moved: false };
+        let localAc = null;
+
+        function playSfx(kind, freqArg) {
+            try {
+                if (typeof global.soundEnabled !== 'undefined' && !global.soundEnabled) return;
+                const ac = (typeof global.getAudioContext === 'function' ? global.getAudioContext() : null) || localAc || (localAc = new (global.AudioContext || global.webkitAudioContext)());
+                if (!ac) return;
+                if (ac.state === 'suspended') ac.resume().catch(() => {});
+                const t = ac.currentTime, osc = ac.createOscillator(), g = ac.createGain();
+                if (kind === 'tone') { osc.type = 'sine'; osc.frequency.setValueAtTime(freqArg || 440, t); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
+                else if (kind === 'coin') { osc.type = 'sine'; osc.frequency.setValueAtTime(660, t); osc.frequency.exponentialRampToValueAtTime(990, t + 0.11); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
+                else if (kind === 'power') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, t); osc.frequency.exponentialRampToValueAtTime(1046, t + 0.18); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); }
+                else if (kind === 'jump') { osc.type = 'sine'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(460, t + 0.1); g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11); }
+                else if (kind === 'shoot') { osc.type = 'square'; osc.frequency.setValueAtTime(360, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.08); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.09); }
+                else if (kind === 'boom') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(130, t); osc.frequency.exponentialRampToValueAtTime(36, t + 0.24); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.26); }
+                else if (kind === 'hurt') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(180, t); osc.frequency.exponentialRampToValueAtTime(65, t + 0.18); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); }
+                else { osc.type = 'triangle'; osc.frequency.setValueAtTime(280, t); osc.frequency.exponentialRampToValueAtTime(180, t + 0.07); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.08); }
+                osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.27);
+            } catch (_) {}
+        }
+
+        function buildStateObj() {
+            const W = canvas ? canvas.width : 780, H = canvas ? canvas.height : 480;
+            return {
+                W, H, game: currentGame, keys, ptr,
+                get score() { return score; },
+                get elapsed() { return elapsed; },
+                sfx: playSfx,
+                addScore(pts, label, px, py) {
+                    if (!pts) return;
+                    score += pts;
+                    if (label) pops.push({ x: px || W / 2, y: py || H / 2 - 40, text: label, col: currentGame.accent, life: 0.95 });
+                    const curStep = Math.floor(score / 100);
+                    if (curStep > lastCoinStep) {
+                        const bonus = (curStep - lastCoinStep) * 4;
+                        lastCoinStep = curStep;
+                        if (H_API) H_API.safeCoins(bonus, currentGame.name + ' Bonus!', currentGame.id, true);
+                    }
+                    syncHeader();
+                },
+                addPopup(text, col, px, py) { pops.push({ x: px || W / 2, y: py || H / 2 - 30, text, col: col || '#fde047', life: 1.0 }); },
+                burst(x, y, col, n = 10) {
+                    for (let i = 0; i < n; i++) {
+                        const a = rand(0, 6.28), sp = rand(50, 190);
+                        parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, s: rand(3, 7), col: col || '#fde047', life: 0.45 });
+                    }
+                },
+                setStats(s2, s3) {
+                    const e2 = document.getElementById('mega200-stat2'); if (e2) e2.textContent = String(s2);
+                    const e3 = document.getElementById('mega200-stat3'); if (e3) e3.textContent = String(s3);
+                },
+                gameOver(reason) {
+                    active = false; overMsg = reason || 'Game Over!';
+                    const best = saveMegaBest(currentGame.id, score);
+                    const be = document.getElementById('mega200-best'); if (be) be.textContent = String(best);
+                    if (score >= 40 && H_API) H_API.safeCoins(Math.min(25, Math.max(2, Math.floor(score / 40))), currentGame.name + ' Finish!', currentGame.id, false);
+                    if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
+                    playSfx('hurt');
+                }
+            };
+        }
+
+        function syncHeader() {
+            if (!currentGame || typeof document === 'undefined') return;
+            const g = currentGame;
+            const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+            const titleEl = document.getElementById('mega200-title');
+            if (titleEl) titleEl.innerHTML = `${g.icon} ${g.name} <span class="badge-best" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);">#${124 + g._idx}</span>`;
+            setT('mega200-score', Math.floor(score));
+            setT('mega200-stat2-label', g.stat2 || 'STAT');
+            setT('mega200-stat3-label', g.stat3 || 'INFO');
+            setT('mega200-status', `${g.icon} ${g.desc}`);
+            setT('mega200-controls', `🎮 Controls: ${g.controls} • Press START or Click Canvas to Play!`);
+            setT('mega200-bezel-label', `MEGA ARCADE #${124 + g._idx} • ${g.name.toUpperCase()}`);
+            const best = parseInt(readAllBests()[g.id] || '0', 10) || 0;
+            setT('mega200-best', Math.max(best, Math.floor(score)));
+        }
+
+        function load(gameId) {
+            const g = byId[gameId];
+            if (!g) return false;
+            currentGame = g;
+            active = false; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0;
+            parts = []; pops = [];
+            state = buildStateObj();
+            const eng = E[g.engine];
+            if (eng && eng.init) eng.init(state);
+            syncHeader();
+            const pBtn = document.getElementById('btn-mega200-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            render();
+            return true;
+        }
+
+        function start() {
+            if (!currentGame) return;
+            if (H_API) H_API.safeAudio();
+            if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('mega200');
+            if (Extra) Extra.pauseAll('mega200');
+            active = true; paused = false; overMsg = ''; score = 0; elapsed = 0; lastCoinStep = 0;
+            parts = []; pops = [];
+            state = buildStateObj();
+            const eng = E[currentGame.engine];
+            if (eng && eng.init) eng.init(state);
+            syncHeader();
+            const pBtn = document.getElementById('btn-mega200-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
+        }
+
+        function togglePause() {
+            if (!active) return;
+            paused = !paused;
+            const pBtn = document.getElementById('btn-mega200-pause');
+            if (pBtn) pBtn.textContent = paused ? '▶ Resume' : '⏸️ Pause';
+        }
+
+        function stop() { active = false; paused = false; }
+
+        function render() {
+            if (!ctx || !canvas || !currentGame) return;
+            const W = canvas.width, H = canvas.height;
+            const grd = ctx.createLinearGradient(0, 0, 0, H);
+            grd.addColorStop(0, currentGame.bg1 || '#0f172a');
+            grd.addColorStop(1, currentGame.bg2 || '#1e293b');
+            ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+            // Subtle crisp cyber-grid background
+            ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+            for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+            for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+            const eng = E[currentGame.engine];
+            if (eng && eng.render && state) eng.render(ctx, state);
+
+            for (const p of parts) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, p.life / 0.45);
+                ctx.fillStyle = p.col; ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s); ctx.restore();
+            }
+            for (const pop of pops) {
+                ctx.save(); ctx.globalAlpha = Math.max(0, pop.life);
+                ctx.font = '900 18px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(2,6,23,0.85)';
+                ctx.strokeText(pop.text, pop.x, pop.y); ctx.fillStyle = pop.col; ctx.fillText(pop.text, pop.x, pop.y); ctx.restore();
+            }
+
+            if (!active && H_API) {
+                if (overMsg) H_API.drawOverlay(ctx, W, H, `${currentGame.icon} ${overMsg}`, `Final Score: ${Math.floor(score)} • Click or Press START to Play Again!`, currentGame.accent);
+                else H_API.drawOverlay(ctx, W, H, `${currentGame.icon} ${currentGame.name.toUpperCase()}`, `${currentGame.desc}`, currentGame.accent);
+            } else if (paused && H_API) {
+                H_API.drawOverlay(ctx, W, H, '⏸️ PAUSED', 'Press P or Resume to continue playing!', '#38bdf8');
+            }
+        }
+
+        // Inject all 200 tabs into #arcade-game-tabs & 25 category sections into #games-picker-dialog!
+        function hydrateUI() {
+            if (typeof document === 'undefined') return;
+            const tabBar = document.getElementById('arcade-game-tabs');
+            const cinemaTab = tabBar ? tabBar.querySelector('.cinema-tab-btn') : null;
+            if (tabBar && !tabBar.dataset.mega200Hydrated) {
+                tabBar.dataset.mega200Hydrated = '1';
+                const frag = document.createDocumentFragment();
+                for (const g of GAMES) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('role', 'tab');
+                    btn.setAttribute('aria-selected', 'false');
+                    btn.className = 'game-tab-btn';
+                    btn.setAttribute('onclick', `switchGame('${g.id}')`);
+                    btn.innerHTML = `${g.icon} ${g.name} <span class="badge-best badge-new-auto" data-added-date="2026-12-06" data-added-time="12:00:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>`;
+                    frag.appendChild(btn);
+                }
+                if (cinemaTab) tabBar.insertBefore(frag, cinemaTab); else tabBar.appendChild(frag);
+            }
+
+            const pickerBody = document.querySelector('#games-picker-dialog .games-picker-body');
+            if (pickerBody && !pickerBody.dataset.mega200Hydrated) {
+                pickerBody.dataset.mega200Hydrated = '1';
+                const frag = document.createDocumentFragment();
+                for (const cat of CATS) {
+                    const list = GAMES.filter(g => g.cat === cat.id);
+                    if (!list.length) continue;
+                    const sec = document.createElement('div');
+                    sec.className = 'games-picker-section';
+                    sec.innerHTML = `<h3 class="games-picker-cat-title" style="color:${cat.color};">${cat.title} (8 NEW!)</h3><div class="games-picker-grid">${list.map(g => `<button type="button" class="games-picker-item" data-game-search="${(g.id + ' ' + g.name + ' ' + g.desc + ' ' + cat.title).toLowerCase().replace(/"/g, '')}" onclick="pickGameFromDialog('${g.id}')"><span>${g.icon} ${g.name}</span><span class="badge-best" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);">NEW!</span></button>`).join('')}</div>`;
+                    frag.appendChild(sec);
+                }
+                const firstSec = pickerBody.querySelector('.games-picker-section');
+                if (firstSec && firstSec.nextSibling) pickerBody.insertBefore(frag, firstSec.nextSibling);
+                else pickerBody.appendChild(frag);
+            }
+        }
+
+        if (canvas && ctx) {
+            canvas.style.touchAction = 'none';
+            const getPt = (e) => H_API ? H_API.getCanvasPoint(canvas, e) : { x: e.offsetX, y: e.offsetY };
+            canvas.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                const pt = getPt(e); ptr.x = pt.x; ptr.y = pt.y; ptr.down = true; ptr.moved = true;
+                if (!active) { start(); return; }
+                if (paused) { togglePause(); return; }
+                const eng = E[currentGame.engine];
+                if (eng && eng.onPointerDown) eng.onPointerDown(pt.x, pt.y, e.button, state);
+            });
+            window.addEventListener('pointermove', (e) => {
+                if (!H_API || !H_API.isPanelActive('mega200')) return;
+                const pt = getPt(e); ptr.x = pt.x; ptr.y = pt.y; ptr.moved = true;
+                if (active && !paused && currentGame) {
+                    const eng = E[currentGame.engine];
+                    if (eng && eng.onPointerMove) eng.onPointerMove(pt.x, pt.y, state);
+                }
+            });
+            const up = (e) => {
+                if (!ptr.down) return;
+                ptr.down = false;
+                if (active && !paused && currentGame) {
+                    const pt = getPt(e);
+                    const eng = E[currentGame.engine];
+                    if (eng && eng.onPointerUp) eng.onPointerUp(pt.x, pt.y, state);
+                }
+            };
+            window.addEventListener('pointerup', up);
+            window.addEventListener('pointercancel', up);
+
+            window.addEventListener('keydown', (e) => {
+                if (!H_API || !H_API.isPanelActive('mega200') || H_API.isTypingTarget(e)) return;
+                if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+                if (e.code === 'KeyP') { togglePause(); return; }
+                if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
+                keys[e.code] = true;
+                if (active && !paused && currentGame && !e.repeat) {
+                    const eng = E[currentGame.engine];
+                    if (eng && eng.onKeyDown) eng.onKeyDown(e.code, e.key, state);
+                }
+            });
+            window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+            let lastTs = performance.now();
+            function loop(ts) {
+                const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+                lastTs = ts;
+                if (H_API && H_API.isPanelActive('mega200')) {
+                    if (active && !paused && currentGame && state) {
+                        elapsed += dt;
+                        const eng = E[currentGame.engine];
+                        if (eng && eng.update) eng.update(dt, state);
+                    }
+                    for (let i = parts.length - 1; i >= 0; i--) { parts[i].life -= dt; parts[i].x += parts[i].vx * dt; parts[i].y += parts[i].vy * dt; if (parts[i].life <= 0) parts.splice(i, 1); }
+                    for (let i = pops.length - 1; i >= 0; i--) { pops[i].life -= dt; pops[i].y -= 32 * dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+                    render();
+                }
+                requestAnimationFrame(loop);
+            }
+            hydrateUI();
+            if (currentGame) load(currentGame.id);
+            requestAnimationFrame(loop);
+
+            if (H_API) {
+                H_API.registerGame('mega200', {
+                    start, stop, togglePause,
+                    isActive: () => active,
+                    isPaused: () => paused,
+                    renderIdle: render,
+                    reloadBest: syncHeader
+                });
+            }
+        }
+
+        global.MegaArcade200 = {
+            count: () => GAMES.length,
+            list: () => GAMES,
+            categories: () => CATS,
+            has: (id) => Boolean(byId[id]),
+            get: (id) => byId[id] || null,
+            current: () => currentGame,
+            load, start, togglePause, stop,
+            randomGame() {
+                const pick = GAMES[rint(0, GAMES.length - 1)];
+                if (pick && typeof global.switchGame === 'function') global.switchGame(pick.id);
+            },
+            prevGame() {
+                if (!currentGame) return;
+                const prev = GAMES[(currentGame._idx - 1 + GAMES.length) % GAMES.length];
+                if (prev && typeof global.switchGame === 'function') global.switchGame(prev.id);
+            },
+            nextGame() {
+                if (!currentGame) return;
+                const next = GAMES[(currentGame._idx + 1) % GAMES.length];
+                if (next && typeof global.switchGame === 'function') global.switchGame(next.id);
+            },
+            getDebugState: () => ({
+                id: currentGame ? currentGame.id : null,
+                engine: currentGame ? currentGame.engine : null,
+                variant: currentGame ? currentGame.variant : null,
+                active, paused, score: Math.floor(score), totalGames: GAMES.length
+            })
+        };
+    }
+
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initMegaArcade200);
+        else initMegaArcade200();
+    } else {
+        global.MegaArcade200Init = initMegaArcade200;
+    }
+})(typeof window !== 'undefined' ? window : globalThis);
