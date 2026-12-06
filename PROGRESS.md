@@ -1,41 +1,43 @@
 # Summary
 - What changed:
-  - **Red Light, Green Light — 2–3 Zaps Cap, Mostly Survivors** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js)):
-    - Added `roundZapBudget = 2 + Math.floor(Math.random() * 2)` (`2` or `3` max zapped out of `10` NPCs per round) and `roundZappedCount`, ensuring `7–8` out of `10` NPCs (`70%–80%`, mostly survivors) survive each round while stopped NPCs are still never zapped.
-  - **Maze Escape — Bigger, Longer Monster Horns** ([arcade-extra-games-j.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-j.js)):
-    - Upgraded the Maze Escape Monster's horns from tiny nubs (`-0.74 * mSize`) to sweeping, curved ivory-to-crimson horns reaching `±0.92 * mSize` wide and `-1.18 * mSize` tall with crisp dark outlines.
-  - Bumped `?v=15` (`arcade-extra-games-a.js`), `?v=2` (`arcade-extra-games-j.js`) in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html) and `CACHE_NAME` to `cube4fun-app-v29` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js).
+  - **CubeCraft 3D v2 — Infinite World, Fixed Jumping + Jump Button, Exact Minecraft Controls, Crafting & Tool Tiers** ([arcade-extra-games-k.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-k.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - **Fixed Jumping & Dedicated Jump Button**: Replaced flickering v1 ground check with 4-corner `isSolidUnder()` probing, `0.13s` coyote time, `0.12s` jump buffer, tunnel-proof vertical substeps, and zero-jitter floor snapping (`+1.46`-block jump arc), paired with a holdable **`⬆️ JUMP (Space)`** button (`#btn-cc-jump`) and `Space` key.
+    - **Exact Minecraft Controls**: `WASD` walk/strafe, `Space` jump/swim/2× Creative fly, `Shift` edge-safe sneak/fly down, `Ctrl` or double-tap `W` sprint with smooth FOV boost (`68° -> 76°`), hold `Left-Click` progressive mining with crack bar, `Right-Click` place block / eat Apple / open Crafting Table, `E` Crafting & Inventory toggle, `1–9`/mouse wheel Hotbar, `F` Fly, `T` Day/Night, Pointer Lock (`dblclick`) + drag look + mobile split touch controls.
+    - **Mining Drops, 5 Harvest Tool Tiers & 17 Crafting Recipes**: Survival mode drops mined items into a 9-slot Hotbar & Backpack and enforces tool tiers (Bare Hand -> `Wood Pickaxe` for Stone/Coal -> `Stone Pickaxe` for Iron `+2 💰` -> `Iron Pickaxe` for Diamond `+5 💰` -> `Diamond Pickaxe` for Obsidian `+10 💰`). Added native `<dialog id="cubecraft-craft-dialog" closedby="any">` (with Safari pointer fallback and scroll-lock CSS) showing classic `3×3` crafting grids and one-tap crafting.
+    - **True Infinite 3D World**: Replaced the fixed `36×18×36` map with an infinite streaming `16×28×16` chunk engine (`5×5` active view grid with bounded chunk unloading), 4 biomes (Forest, Plains, Desert with Cacti, Alpine Snow), live Coordinates/Biome HUD, sparse edit save/load (`~345 B`), and a starter cabin + Crafting Tables + exposed Ore Ridge (`Coal`, `Iron`, `Diamond`, `Obsidian`).
+    - Bumped `arcade-extra-games-k.js?v=2` in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html) and `CACHE_NAME` to `cube4fun-app-v30` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js).
 - Verified (and how):
-  - Passed JS syntax checks on `arcade-extra-games-a.js`, `arcade-extra-games-j.js`, and `sw.js`.
-  - Passed 50-round Red Light zap-cap simulation (`maxZapped: 3`, `minSurvivorsOutOf10: 7`).
-  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8101/games.html`, `0` console errors): inspected Maze Escape screenshot confirming the big sweeping Monster horns and verified Red Light, Green Light runs cleanly.
+  - Passed Node syntax & `CubeCraftCore` unit tests (`arcade-extra-games-k.js`, `sw.js`, `games.html`): verified infinite chunk streaming & unloading across `(500, -500)`, `(-2000, 1500)`, `(10000, -10000)`, sparse edit survival across unload/reload, all 4 biomes (`forest`, `plains`, `desert`, `snow`), starter landmarks, and all 17 recipes & 5 harvest tiers.
+  - Verified live in Chrome DevTools MCP (`http://127.0.0.1:8102/games.html`, isolated context `verify-cubecraft-inf`, `0` console errors/warnings): verified `0.00`-jitter standing, `+1.46`-block jumps via BOTH `#btn-cc-jump` AND `Space`, `WASD` walk, Oak Log drops, bare-hand Stone harvest rejection warning, `E` Crafting Dialog open/close & Wood Pickaxe crafting, Cobblestone & Coal harvesting with crafted Wood Pickaxe, far-coordinate infinite chunk streaming (`loadedChunks: 25`, Snow/Plains biomes), sparse save/reload persistence (`345 B`), and inspected screenshots of both the live 3D world + Jump/Hotbar controls and the `3×3` Crafting Dialog.
   - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Playing an entire 60-second Red Light round manually from start to finish line in the browser (verified via live launch + 50-round distribution check).
+  - Physical iOS/Android touch-screen playtesting (verified desktop pointer/keyboard simulation and coarse touch-target CSS rules in Chrome).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Tune Red Light, Green Light so only 2 or 3 NPCs get zapped per round and mostly survivors finish.
-2. Make the Maze Escape Monster's horns noticeably longer and bigger, verify live, and push to `origin/main`.
+1. Fix CubeCraft 3D jumping and add a prominent Jump button alongside Space.
+2. Match Minecraft controls (`WASD`, `Space`, `Shift` sneak, `Ctrl`/2×`W` sprint, hold L-Click mine, R-Click place/use, `E` craft, `1–9`/wheel hotbar).
+3. Add mining item drops, 5 harvest tool tiers, and a Crafting Table & Inventory dialog with 17 recipes.
+4. Upgrade CubeCraft 3D to a true infinite multi-biome chunked 3D world, verify live, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Cap Red Light, Green Light NPC eliminations to 2–3 per round (`7–8` survivors out of `10`) in `arcade-extra-games-a.js`
-- [x] Upgrade Maze Escape Monster horns to bigger, longer curved gradient horns in `arcade-extra-games-j.js`
-- [x] Bump script cache versions in `games.html` and `sw.js` (`cube4fun-app-v29`)
-- [x] Verify syntax, 50-round Red Light distribution, and live Chrome visuals (`0` errors)
+- [x] Rebuild `arcade-extra-games-k.js` with infinite `16×28×16` chunk streaming, 4 biomes, fixed jump physics, exact Minecraft controls, 5 harvest tool tiers, and 17 crafting recipes
+- [x] Wire holdable `⬆️ JUMP` / `⛏️ MINE` / `🧱 PLACE` / `⚒️ CRAFT (E)` buttons, Survival HUD, and native `<dialog id="cubecraft-craft-dialog">` in `games.html` (`?v=2`) and bump `sw.js` (`cube4fun-app-v30`)
+- [x] Verify syntax, infinite-world unit tests (caught & fixed chunk-unloader early return bug), and full live Chrome WebGL playtest + screenshots (`0` errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Kept the existing rule that stopped NPCs are never zapped in Red Light, Green Light while capping total moving-NPC zaps per round to 2 or 3.
+- Defaulted CubeCraft 3D to Survival mode so mining drops, harvest tool tiers, and crafting progression work immediately, while keeping Creative mode (infinite blocks + Fly) one click away in the toolbar.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js`, `games.html?v=2`, `sw.js` `cube4fun-app-v30`) to a true infinite `16×28×16` multi-biome chunked 3D world with fixed zero-jitter jumping (`+1.46` blocks) + holdable `⬆️ JUMP` button, exact Minecraft controls (`WASD`, `Space`, edge-safe `Shift` sneak, `Ctrl`/2×`W` sprint, hold L-Click mine, R-Click place/eat/table, `E` craft), 5 harvest tool tiers, native `<dialog closedby="any">` 3×3 Crafting Table (17 recipes), and sparse infinite save/load (`~345 B`); verified via Node core tests + full live Chrome WebGL playtest & screenshots (`0` errors) and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; capped Red Light, Green Light NPC zaps to 2–3 per round so 7–8/10 survive (`arcade-extra-games-a.js`), enlarged Maze Escape Monster horns into big long curved ivory-to-crimson horns (`arcade-extra-games-j.js`), bumped `games.html` query versions and `sw.js` `cube4fun-app-v29`, verified live in Chrome + 50-round check (`0` errors), and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added Game #123 **⛏️ CubeCraft 3D** (`arcade-extra-games-k.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v28`) — pure-WebGL first-person 3D Minecraft-style voxel sandbox with 16×16 pixel-art texture atlas (12 blocks including Diamond Cube Ore `+5 💰`), `36×18×36` hills/lake/trees/cabin world, DDA raycasting + 3D wireframe, Creative Fly & Survival 3D Zombies (`+10 💰`), wandering 3D Sheep, Day/Night sky, 9-slot hotbar, and RLE world Save/Load; verified live in Chrome WebGL with screenshots (`0` errors) and pushed to `origin/main`.
 - 2026-12-06: BC rankings checked: no changes; added Game #122 **👹 Maze Escape** (`arcade-extra-games-j.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v27`) with BFS-chasing Monster, 5 dungeon biomes, corner-assist + virtual drag joystick, ⚡ Dash Boots, and 3 modes (`Easy` `0.38×` super slow monster, `Medium` `0.76×` normal monster, `Hard` `0.76×` normal monster + `0.56×` sticky bubbling floor goo) backed by a Dijkstra + live-chase winnability verifier; proved `300/300` generated mazes winnable, playtested live Hard Level 1 escape & Level 2 catch in Chrome (`0` errors), and pushed to `origin/main`.
