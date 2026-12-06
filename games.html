@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 121 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 122 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="121 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="122 Rubik's Cube arcade games (including Smash Fest & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -3354,6 +3354,80 @@
             border-radius: 999px;
             cursor: pointer;
         }
+        /* Maze Escape Accessible Easy / Medium / Hard Selector */
+        .maze-diff-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border: 0;
+            padding: 0;
+            margin: 0 0 8px 0;
+        }
+        .maze-diff-legend {
+            position: absolute;
+            clip-path: inset(50%);
+            overflow: hidden;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+            padding: 0;
+            border: 0;
+            white-space: nowrap;
+        }
+        .maze-diff-opt {
+            position: relative;
+            display: inline-flex;
+        }
+        .maze-diff-opt input[type="radio"] {
+            position: absolute;
+            clip-path: inset(50%);
+            overflow: hidden;
+            width: 1px;
+            height: 1px;
+            margin: -1px;
+        }
+        .maze-diff-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            color: #cbd5e1;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+        }
+        .maze-diff-pill:hover { transform: translateY(-1px); border-color: #f8fafc; color: #ffffff; }
+        .maze-diff-opt input[type="radio"]:focus-visible + .maze-diff-pill {
+            outline: 3px solid #fde047;
+            outline-offset: 2px;
+        }
+        .maze-diff-opt input[value="easy"]:checked + .maze-diff-pill {
+            background: rgba(22, 163, 74, 0.35);
+            border-color: #4ade80;
+            color: #dcfce7;
+            box-shadow: 0 0 14px rgba(74, 222, 128, 0.4);
+        }
+        .maze-diff-opt input[value="medium"]:checked + .maze-diff-pill {
+            background: rgba(2, 132, 199, 0.35);
+            border-color: #38bdf8;
+            color: #e0f2fe;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+        }
+        .maze-diff-opt input[value="hard"]:checked + .maze-diff-pill {
+            background: rgba(126, 34, 206, 0.42);
+            border-color: #a3e635;
+            color: #ecfccb;
+            box-shadow: 0 0 16px rgba(163, 230, 53, 0.45);
+        }
         .runner-powerup-quick-btn.is-off {
             border-color: #f87171;
             background: rgba(185, 28, 28, 0.35);
@@ -6035,6 +6109,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('smashfest')">
                     💥 Smash Fest <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mazeescape')">
+                    👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('circle')">
                     ⭕ Stay in the Circle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
@@ -6394,13 +6471,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 121 games by category">☰ All (121)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 122 games by category">☰ All (122)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 121 Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 121 games (e.g. Smash Fest, Boss, Pool)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 340px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: 0.9em; outline: none;">
+                <h2 id="games-picker-title">🎮 All 122 Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 122 games (e.g. Smash Fest, Boss, Pool)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 340px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: 0.9em; outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -6410,6 +6487,7 @@
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest & Physics Chaos (NEW!)</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="angry cube slingshot cube slingshot 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('angry')"><span>🐦 Cube Slingshot</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
@@ -10081,6 +10159,65 @@
             <!-- ============================================== -->
             <!-- GAME 62: 💥 SMASH FEST CANNON -->
             <!-- ============================================== -->
+            <div id="panel-mazeescape" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></h2>
+                    <div class="game-score-display">
+                        <span>ESCAPED: <span id="mazeescape-score">0</span></span>
+                        <span>LEVEL: <span id="mazeescape-stat2">1</span></span>
+                        <span>MODE: <span id="mazeescape-stat3">MEDIUM</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="mazeescape-best">0</span></span>
+                    </div>
+                </div>
+                <div id="mazeescape-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.94em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏃 Medium: Normal Speed Monster • Reach the glowing green 🚪 EXIT before the 👹 Monster catches you!
+                </div>
+                <fieldset class="maze-diff-bar">
+                    <legend class="maze-diff-legend">Choose Maze Escape Difficulty</legend>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="maze-diff-easy" name="mazeescape_diff" value="easy" onchange="setMazeEscapeDifficulty('easy')">
+                        <label class="maze-diff-pill" for="maze-diff-easy">🐢 Easy • Super Slow Monster</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="maze-diff-medium" name="mazeescape_diff" value="medium" checked onchange="setMazeEscapeDifficulty('medium')">
+                        <label class="maze-diff-pill" for="maze-diff-medium">🏃 Medium • Normal Monster (1.5X 💰)</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="maze-diff-hard" name="mazeescape_diff" value="hard" onchange="setMazeEscapeDifficulty('hard')">
+                        <label class="maze-diff-pill" for="maze-diff-hard">🧪 Hard • Normal + Sticky Goo (2.5X 💰)</label>
+                    </div>
+                </fieldset>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">LABYRINTH CHASE • MAZE ESCAPE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-mazeescape-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('mazeescape')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-mazeescape-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('mazeescape')" title="Start / Restart 👹 Maze Escape">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-mazeescape" class="arcade-canvas" width="760" height="520" title="👹 Maze Escape"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🖐️ Drag anywhere on the maze (Virtual Joystick) or use <strong>WASD / Arrow Keys</strong> • Follow the green compass arrow to the 🚪 EXIT • Grab ⚡ Speed Boots to zip right over Hard Mode Sticky Goo!
+                </div>
+            </div>
+
             <div id="panel-smashfest" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">💥 Smash Fest Cannon <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></h2>
@@ -14039,6 +14176,7 @@
             { id: 'gm2_skyhop', label: '☁️ GM2: Sky Hopper' },
             { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
+            { id: 'mazeescape', label: '👹 Maze Escape' },
             { id: 'smashfest', label: '💥 Smash Fest Cannon' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
             { id: 'vampire', label: '🦇 Cube Survivors' },
@@ -36019,6 +36157,7 @@
     <script src="arcade-extra-games-g.js?v=14"></script>
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
+    <script src="arcade-extra-games-j.js?v=1"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

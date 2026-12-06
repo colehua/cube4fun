@@ -1,49 +1,45 @@
 # Summary
 - What changed:
-  - **iPhone App Store & Android Google Play Portability Layer** ([mobile-bridge.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/mobile-bridge.js), [capacitor.config.json](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/capacitor.config.json), [MOBILE_APP_MIGRATION.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/MOBILE_APP_MIGRATION.md), [GEMINI.md](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/GEMINI.md), [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js)):
-    - Audited all 43 web files: confirmed `0` root-relative `/...` asset paths and ~95% direct reusability for Capacitor iOS/Android packaging.
-    - Added zero-dependency `window.CubePlatform` (`mobile-bridge.js`) providing native Capacitor Haptics, `Preferences` storage mirroring (protecting iOS WKWebView progress), `Browser.open` external links, `App` pause/resume + Android Back button lifecycle hooks, and `shouldRegisterServiceWorker()` guards across `theme.js`, `games.html`, and `rocket-vault.html` so native WebViews never clash with `sw.js`.
-    - Added ready-to-use `capacitor.config.json`, step-by-step `MOBILE_APP_MIGRATION.md` blueprint, and permanent Mobile Portability Guardrails in `GEMINI.md`.
-  - **Admin Login (`2016 10`), Unlimited Coin Setter & Password Changer** ([arcade-admin.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-admin.js), [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [game-mode2.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2.html), [game-mode2-engine.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/game-mode2-engine.js), [rocket-vault.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/rocket-vault.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - Built shared accessible `<dialog id="cube-admin-dialog" closedby="any">` (with Safari light-dismiss fallback and scroll-containment CSS) protecting admin access with 400-round salted SHA-256 (default password `2016 10`, zero plaintext stored).
-    - Unlocked Admin Panel lets you set coins to any whole number (`0`–`999,999,999`) or use quick presets, updating all HUDs instantly and syncing exact coin balances UP or DOWN across devices via `CubeAccounts.setExactCoinsAdmin()`.
-    - Added an in-panel **🔑 Change Admin Password** button and confirmation form that saves a fresh salted SHA-256 hash both locally and to Firestore (`CubeAccounts.setAdminPasswordRecord()`, merged by newest `updatedAt`).
-    - Wired `🔐 Admin` buttons into `games.html`, `game-mode2.html`, and `rocket-vault.html`, precached `mobile-bridge.js` & `arcade-admin.js` in `sw.js` (`cube4fun-app-v26`).
+  - **New Game #122: 👹 Maze Escape** ([arcade-extra-games-j.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-j.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)):
+    - Built a labyrinth chase game where a horned crimson Monster actively hunts you via BFS shortest-path AI while you race to the glowing emerald `EXIT` portal across 5 rotating dungeon biomes (`Emerald Crypt`, `Cyber Indigo Vault`, `Obsidian Forge`, `Venom Sewer`, `Royal Amethyst`), growing from `11×9` up to `21×15`.
+    - Added 3 difficulty modes via accessible `<fieldset>` radio pills: **🐢 Easy** (super slow monster `0.38×`, no goo, `1×` coins), **🏃 Medium** (normal speed monster `0.76×`, no goo, `1.5×` coins), and **🧪 Hard** (normal speed monster `0.76×` + bubbling sticky toxic floor goo that slows you to `0.56×`, `2.5×` coins).
+    - Added `verifyLevelWinnable()` (goo-weighted Dijkstra + live active-pursuit chase simulation at `88%` human speed) inside `generateGuaranteedMaze()` so every generated level is guaranteed winnable with a safe human margin.
+    - Added corner-assist steering, dynamic touch Virtual Drag Joystick + WASD/Arrow keys, directional Exit compass, proximity heartbeat vignette & Web Audio SFX, collectible Coins, and rare `⚡` Speed Dash Boots (temporary speed burst + goo immunity).
+  - **Arcade Wiring, Cloud Sync & PWA Cache**:
+    - Featured `👹 Maze Escape` right after `💥 Smash Fest` in [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), updated `121 -> 122` game counts in `games.html`, [manifest.webmanifest](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/manifest.webmanifest), and [theme.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/theme.js), added `cube_mazeescape_best` to [arcade-accounts.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-accounts.js), and precached `arcade-extra-games-j.js` in [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js) (`cube4fun-app-v27`).
 - Verified (and how):
-  - Passed JS/HTML/CSS/JSON syntax checks and confirmed `0` root-relative `/...` paths across all 43 web files.
-  - Passed `mobile-bridge.js` unit tests (Web SW=`true`, Android Capacitor SW=`false`, iOS Capacitor SW=`false`, platform detection).
-  - Passed two-device virtual Firestore sync tests: SHA-256 parity, default `"2016 10"` verification, Admin coins set UP (`888888`) and DOWN (`42`) synced to Device B, and changed Admin password synced to Device B (old rejected, new accepted).
-  - Verified live in Chrome DevTools MCP across `games.html`, `game-mode2.html`, and `rocket-vault.html` (`0` errors): wrong password rejected, `"2016 10"` unlocked, set coins `777,777 -> 1234 -> 50000`, changed password + locked + verified old rejected & new accepted across pages, visually inspected Admin Login and Change Password screenshots.
-  - Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
+  - **300-level mathematical winnability stress test**: `100/100` Easy (`minMargin: 2.09s`, `0` goo), `100/100` Medium (`minMargin: 1.57s`, `0` goo), and `100/100` Hard (`minMargin: 1.44s`, avg `25.4` goo tiles, `0` zero-goo mazes) passed across Levels 1–20.
+  - **Syntax & CSS check**: Verified `arcade-extra-games-j.js`, `games.html` (`931` balanced CSS braces, `123` unique tabs), `arcade-accounts.js`, `sw.js`, `theme.js`, and `manifest.webmanifest`.
+  - **Live Chrome DevTools MCP (`http://127.0.0.1:8099`, `0` console errors)**: Verified Easy/Medium/Hard speeds and goo rendering, steered live via keyboard on Hard mode to escape Level 1 (`+50` coins, `best: 1`, auto-loaded Level 2 Cyber Indigo Vault with `7` goo puddles), verified Monster active BFS catch Game Over, Pause/Resume, and visual screenshots.
+  - **BC rankings**: Checked live Cole Hua BC rankings across all 18 events (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Building and running a signed Xcode iOS IPA or Android Studio AAB binary on physical hardware (simulated Capacitor runtime in unit tests; exact build steps documented in `MOBILE_APP_MIGRATION.md`).
-- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-05_1608_mobile-portability-and-admin.html`
+  - Physical touchscreen drag-joystick feel on a physical iPhone/Android handset (verified virtual joystick pointer handlers and live keyboard chase in desktop Chrome).
+- Change review HTML report: `C:\Users\S\ClaudeReports\how-to-solve-rubiks-cube\2026-12-06_1119_maze-escape.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Audit mobile app portability for future iPhone App Store and Android Google Play migration and bake native-readiness directly into the architecture.
-2. Add Admin Login (default password `"2016 10"`) to set coins to any number, plus a button inside the Admin panel to change the admin password, verify everything thoroughly, and push to `origin/main`.
+1. Add a polished Maze Escape game where a monster chases you to the exit, with Easy (super slow monster), Medium (normal speed), and Hard (normal speed + sticky floor goo that slows you down).
+2. Mathematically guarantee every single generated level is possible to win, verify live with 0 errors, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Check live Cole Hua BC rankings (`0` changes; `bc-rankings.html` untouched)
-- [x] Audit codebase portability for iOS App Store & Android Google Play (`0` root-relative paths)
-- [x] Create `mobile-bridge.js`, `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, SW native guards, and `GEMINI.md` mobile guardrails
-- [x] Build `arcade-admin.js` (default `"2016 10"`, exact coin editor, Change Admin Password button & form) and cloud sync helpers in `arcade-accounts.js`
-- [x] Wire `mobile-bridge.js` & `🔐 Admin` across `games.html`, `game-mode2.html`, `rocket-vault.html`, and precache in `sw.js` (`cube4fun-app-v26`)
-- [x] Verify syntax, native-bridge unit tests, two-device Firestore Admin sync tests, and live Chrome QA (`0` errors)
+- [x] Build `arcade-extra-games-j.js` with braided mazes, BFS chasing monster, Easy/Medium/Hard + sticky goo, corner-assist, touch joystick, and guaranteed-winnable pursuit verifier
+- [x] Wire Maze Escape into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, and `sw.js` (`cube4fun-app-v27`)
+- [x] Prove `300/300` generated levels (`100` Easy, `100` Medium, `100` Hard) are 100% winnable
+- [x] Playtest Easy, Medium, and Hard live in Chrome (live Hard Level 1 escape + Level 2 Monster catch + `0` errors)
 - [x] Build HTML change review report, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Stored the Admin password strictly as a 400-round salted SHA-256 hash (default `"2016 10"` pre-hashed) in both device storage and cloud account data so changed passwords persist in Guest mode AND sync across devices when signed in.
-- Kept Capacitor as a clean future wrapper template (`capacitor.config.json` + `mobile-bridge.js`) without adding a heavy `node_modules` folder to the lightweight static GitHub Pages repo.
+- Set Hard mode monster speed to `0.76×` player normal speed (identical to Medium) while floor goo slows the player to `0.56×`, so stepping through goo lets the monster gain on you while every level remains proven winnable with `>= 1.44s` human safety margin.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-06: BC rankings checked: no changes; added Game #122 **👹 Maze Escape** (`arcade-extra-games-j.js`, wired into `games.html`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v27`) with BFS-chasing Monster, 5 dungeon biomes, corner-assist + virtual drag joystick, ⚡ Dash Boots, and 3 modes (`Easy` `0.38×` super slow monster, `Medium` `0.76×` normal monster, `Hard` `0.76×` normal monster + `0.56×` sticky bubbling floor goo) backed by a Dijkstra + live-chase winnability verifier; proved `300/300` generated mazes winnable, playtested live Hard Level 1 escape & Level 2 catch in Chrome (`0` errors), and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; audited iOS/Android app portability (`0` root-relative paths across 43 web files), added `mobile-bridge.js` (`window.CubePlatform`), `capacitor.config.json`, `MOBILE_APP_MIGRATION.md`, native Service Worker guards (`theme.js`, `games.html`, `rocket-vault.html`), and `GEMINI.md` mobile guardrails; built shared Admin Coin Control (`arcade-admin.js`, `arcade-accounts.js`, `sw.js` `cube4fun-app-v26`) with salted SHA-256 default password `"2016 10"`, unlimited exact coin editing synced across devices, and in-panel Change Admin Password across `games.html`, `game-mode2.html`, and `rocket-vault.html`; verified syntax, unit tests, 2-device Firestore sync, and live Chrome QA (`0` errors) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; wired the green LED button next to `SWITCH • RUNNER` on Cube Runner's Nintendo Switch (`games.html`) to a brand-new Apple App Store–inspired **Game Mode 2** (`game-mode2.html`, `game-mode2-engine.js`) featuring 6 flagship games (`Neon Orbit`, `Prism Breaker DX`, `Hyper Stack 3D`, `Sky Hopper`, `Gravity Vortex`, `Lumina Match`), procedural Web Audio chimes, 3-Star mastery, uniform HiDPI rendering, cross-document view transitions, spring easing, cloud-synced bests/coins (`arcade-accounts.js`), and `sw.js` `cube4fun-app-v25`; playtested & refined live in Chrome across desktop and iPhone `390×844` (`0` errors, verified round-trip coin sync) and pushed to `origin/main`.
 - 2026-12-05: BC rankings checked: no changes; added 60 distinct fun games (`61 -> 121` total across `arcade-extra-games-e..i.js` including Smash Fest Cannon `smashfest`, wired in `games.html`, `arcade-extra-games-a.js`, `arcade-accounts.js`, `manifest.webmanifest`, `theme.js`, `sw.js` `cube4fun-app-v24`), added Cube Runner 4 speed modes (`Easy`, `Medium`, `Hard 2X`, `Extreme 3X`) and 5-level Rocket Multi-Jump (`2x`–`6x`), and expanded Upgrade Shop to 12 upgrades (Lv 5–10), 10 Cube Skins, 9 Switch Themes, and Master + per-card ON/OFF switches (`<input switch>` + CSS fallback); verified static audit (`0` failures), `6/6` sync tests, and live Chrome `60/60` games + features (`0` console errors), built review HTML report, and pushed to `origin/main`.
