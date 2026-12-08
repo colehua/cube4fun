@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 323 Rubik's Cube arcade games (including CubeCraft 3D, Smash Fest, Maze Escape, 200 Mega Arcade hits & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 179 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="323 Rubik's Cube arcade games (including CubeCraft 3D, Smash Fest, 200 Mega Arcade hits & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="179 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -31,6 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync5"></script>
+    <script src="arcade-3d-fx.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -6923,13 +6924,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 323 games by category">☰ All (323)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 179 unique games by category">☰ All (179)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 323 Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 323 games (CubeCraft, Samurai, Blackjack, Ski, Taco)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 179 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 179 unique games (CubeCraft, Red Light 3D, Obby 3D, Blackjack)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -10627,9 +10628,9 @@
                 </div>
                 <div class="cc-toolbar" style="margin-bottom: 7px;">
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="Previous Mega-200 Game">◀ Prev Game</button>
-                    <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Game out of the 200 New Games">🎲 Random Game (200)</button>
+                    <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Curated Game">🎲 Random Game (56)</button>
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="Next Mega-200 Game">Next Game ▶</button>
-                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 323 Games">☰ All 323</button>
+                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 179 Unique Games">☰ All 179</button>
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -26433,6 +26434,185 @@
         function drawHopperScene(overlayTitle, overlaySub) {
             if (!hopperCtx || !hopperCanvas) return;
             const w = hopperCanvas.width, h = hopperCanvas.height;
+            const C3 = window.Cube3D;
+            if (C3 && C3.isEnabled('hopper')) {
+                // 🧊 3D MODE: TRUE CROSSY-ROAD 3D VOXEL PERSPECTIVE!
+                const skyG = hopperCtx.createLinearGradient(0, 0, 0, h);
+                skyG.addColorStop(0, '#020617'); skyG.addColorStop(0.5, '#0f172a'); skyG.addColorStop(1, '#1e293b');
+                hopperCtx.fillStyle = skyG;
+                hopperCtx.fillRect(0, 0, w, h);
+
+                const cam = C3.makeTiltedCam(w, h, {
+                    cx: w * 0.5, cy: h * 0.5, halfW: w * 0.5, halfH: h * 0.5,
+                    screenCx: w * 0.5, screenCy: h * 0.54, depthBase: 2.85, tiltStrength: 0.66,
+                    scaleX: 0.90, tiltY: 0.78, heightScale: 1.05
+                });
+                const baseScreenY = h - 56;
+                const startRow = Math.max(0, Math.floor(hopperCamRow) - 2);
+                const endRow = Math.floor(hopperCamRow) + 11;
+                const pRowY = baseScreenY - (hopperPlayer.visualRow - hopperCamRow) * HOP_ROW_H;
+                let playerDrawn = false;
+
+                const drawHopperHero3D = () => {
+                    const px = hopperPlayer.visualX;
+                    const hopProg = hopperPlayer.hopAnim > 0 ? (hopperPlayer.hopAnim / 14) : 0;
+                    const hopLift = hopProg > 0 ? Math.sin(Math.min(1, hopProg) * Math.PI) * (hopperPlayer.hopHeight || 12) : 0;
+                    const blinkDim = hopperInvuln > 0 && (Math.floor(hopperFrame / 4) % 2 === 0);
+                    const activeSkin = getActiveHopperSkin();
+                    hopperCtx.save();
+                    if (blinkDim) hopperCtx.globalAlpha = 0.48;
+                    C3.drawRubikCube3D(hopperCtx, cam, px, pRowY, 6 + hopLift * 1.4, activeSkin.size, {
+                        height: activeSkin.size * 1.05, grid: activeSkin.order,
+                        topColors: HOPPER_RUBIK_PALETTE, frontColors: HOPPER_RUBIK_PALETTE,
+                        outline: hopperShield ? '#38bdf8' : '#4ade80'
+                    });
+                    if (hopperShield) {
+                        const sp = cam.project(px, pRowY, 18 + hopLift * 1.4);
+                        hopperCtx.strokeStyle = 'rgba(56, 189, 248, 0.88)'; hopperCtx.lineWidth = 2.5;
+                        hopperCtx.beginPath(); hopperCtx.arc(sp.x, sp.y, 24 * sp.s, 0, Math.PI * 2); hopperCtx.stroke();
+                    }
+                    hopperCtx.restore();
+                };
+
+                // Draw lanes from FARTHEST (endRow) to NEAREST (startRow) for crisp 3D occlusion!
+                for (let r = endRow; r >= startRow; r--) {
+                    const lane = ensureHopperLane(r);
+                    const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
+                    if (sy < -HOP_ROW_H || sy > h + HOP_ROW_H) continue;
+                    const y0 = sy - HOP_ROW_H * 0.5, y1 = sy + HOP_ROW_H * 0.5;
+
+                    if (lane.kind === 'safe') {
+                        C3.drawBox(hopperCtx, cam, 0, y0, w, y1, 0, 7, (r % 2 === 0) ? '#15803d' : '#16a34a', {
+                            top: (r % 2 === 0) ? '#16a34a' : '#22c55e', front: '#065f46', side: '#064e3b', stroke: null
+                        });
+                    } else if (lane.kind === 'river') {
+                        const p0 = cam.project(0, y0, -4), p1 = cam.project(w, y0, -4), p2 = cam.project(w, y1, -4), p3 = cam.project(0, y1, -4);
+                        C3.drawQuad(hopperCtx, [p0, p1, p2, p3], '#0284c7', null);
+                        for (let li = 0; li < lane.logs.length; li++) {
+                            const lg = lane.logs[li];
+                            C3.drawBox(hopperCtx, cam, lg.x, sy - 14, lg.x + lg.w, sy + 14, -4, 6, '#d97706', {
+                                top: '#f59e0b', front: '#92400e', side: '#78350f', stroke: '#fef08a', lw: 1.2
+                            });
+                        }
+                    } else if (lane.kind === 'train') {
+                        C3.drawBox(hopperCtx, cam, 0, y0, w, y1, 0, 3, '#1e293b', { top: '#334155', front: '#0f172a', stroke: null });
+                        const redAlert = (lane.trainWarn > 0 || lane.trainActive);
+                        const blinkA = (Math.floor(hopperFrame / 5) % 2 === 0);
+                        // Steel rails in 3D
+                        for (const ry of [sy - 10, sy + 8]) {
+                            const rl0 = cam.project(0, ry, 4), rl1 = cam.project(w, ry, 4);
+                            hopperCtx.strokeStyle = '#e2e8f0'; hopperCtx.lineWidth = 2.5 * rl0.s;
+                            hopperCtx.beginPath(); hopperCtx.moveTo(rl0.x, rl0.y); hopperCtx.lineTo(rl1.x, rl1.y); hopperCtx.stroke();
+                        }
+                        // 3D Crossing Signal Posts on both edges!
+                        for (const sx of [26, w - 26]) {
+                            C3.drawBox(hopperCtx, cam, sx - 3, sy - 3, sx + 3, sy + 3, 3, 28, '#334155', { top: '#94a3b8', front: '#0f172a' });
+                            const lamp = cam.project(sx, sy, 28);
+                            hopperCtx.fillStyle = (redAlert && blinkA) ? '#ff1e42' : (redAlert ? '#991b1b' : '#475569');
+                            hopperCtx.beginPath(); hopperCtx.arc(lamp.x, lamp.y, Math.max(4, 7 * lamp.s), 0, Math.PI * 2); hopperCtx.fill();
+                        }
+                        if (lane.trainActive) {
+                            C3.drawBox(hopperCtx, cam, lane.trainX, sy - 16, lane.trainX + 310, sy + 16, 4, 34, '#e11d48', {
+                                top: '#fb7185', front: '#be123c', side: '#881337', stroke: '#fde047', lw: 1.6
+                            });
+                        }
+                    } else {
+                        C3.drawBox(hopperCtx, cam, 0, y0, w, y1, 0, 2, lane.policeLane ? '#172038' : '#1e293b', {
+                            top: lane.policeLane ? '#1e293b' : '#334155', front: '#0f172a', stroke: null
+                        });
+                        for (let dx = 16; dx < w; dx += 52) {
+                            const d0 = cam.project(dx, sy, 2.5), d1 = cam.project(dx + 22, sy, 2.5);
+                            hopperCtx.strokeStyle = lane.policeLane ? 'rgba(56,189,248,0.4)' : 'rgba(253,224,71,0.34)';
+                            hopperCtx.lineWidth = 2; hopperCtx.beginPath(); hopperCtx.moveTo(d0.x, d0.y); hopperCtx.lineTo(d1.x, d1.y); hopperCtx.stroke();
+                        }
+                    }
+
+                    // 3D Stacked Voxel Pine Trees
+                    if (lane.trees && lane.trees.length > 0) {
+                        for (let ti = 0; ti < lane.trees.length; ti++) {
+                            const tx = (lane.trees[ti] + 0.5) * HOP_COL_W;
+                            C3.drawBox(hopperCtx, cam, tx - 6, sy - 6, tx + 6, sy + 6, 7, 19, '#78350f', { top: '#92400e', front: '#78350f', side: '#451a03' });
+                            C3.drawBox(hopperCtx, cam, tx - 16, sy - 14, tx + 16, sy + 14, 19, 38, '#16a34a', { top: '#4ade80', front: '#15803d', side: '#14532d' });
+                            C3.drawBox(hopperCtx, cam, tx - 11, sy - 10, tx + 11, sy + 10, 38, 50, '#22c55e', { top: '#86efac', front: '#16a34a', side: '#15803d' });
+                        }
+                    }
+
+                    // 3D Powerups & Coins
+                    if (lane.powerup) {
+                        const ux = (lane.powerup.col + 0.5) * HOP_COL_W;
+                        const up = cam.project(ux, sy, 14 + Math.sin(hopperFrame * 0.16) * 4);
+                        hopperCtx.font = `bold ${Math.round(18 * up.s)}px sans-serif`; hopperCtx.textAlign = 'center'; hopperCtx.textBaseline = 'middle';
+                        hopperCtx.fillText(lane.powerup.type === 'spring' ? '⚡' : (lane.powerup.type === 'heart' ? '❤️' : '🛡️'), up.x, up.y);
+                        hopperCtx.textBaseline = 'alphabetic';
+                    }
+                    if (lane.coinCol >= 0) {
+                        const cx = (lane.coinCol + 0.5) * HOP_COL_W;
+                        C3.drawShadow(hopperCtx, cam, cx, sy, 9, 6, 0.3);
+                        const cp = cam.project(cx, sy, 14 + Math.sin(hopperFrame * 0.12 + r) * 3);
+                        hopperCtx.fillStyle = '#fde047'; hopperCtx.strokeStyle = '#b45309'; hopperCtx.lineWidth = 2;
+                        hopperCtx.beginPath(); hopperCtx.arc(cp.x, cp.y, Math.max(4, 9 * cp.s), 0, Math.PI * 2); hopperCtx.fill(); hopperCtx.stroke();
+                    }
+
+                    // 3D Extruded Rubik's Cars & Trucks!
+                    for (let ci = 0; ci < lane.cars.length; ci++) {
+                        const car = lane.cars[ci];
+                        C3.drawBox(hopperCtx, cam, car.x, sy - 14, car.x + car.w, sy + 14, 2, 16, car.color, {
+                            top: C3.shade(car.color, 1.15), front: car.color, side: C3.shade(car.color, 0.65), stroke: '#ffffff', lw: 1.1
+                        });
+                        // Raised 3D Car Roof Cab!
+                        C3.drawBox(hopperCtx, cam, car.x + car.w * 0.18, sy - 11, car.x + car.w * 0.82, sy + 11, 16, 26, car.color, {
+                            top: C3.shade(car.color, 1.28), front: '#0f172a', side: C3.shade(car.color, 0.7), stroke: '#0f172a', lw: 1
+                        });
+                    }
+                    if (lane.policeActive) {
+                        const pxCar = lane.policeX, pw = 78;
+                        const sirenFlip = (Math.floor(hopperFrame / 2) % 2 === 0);
+                        C3.drawBox(hopperCtx, cam, pxCar, sy - 14, pxCar + pw, sy + 14, 2, 17, '#0f172a', { top: '#f8fafc', front: '#0f172a', stroke: '#38bdf8', lw: 1.5 });
+                        C3.drawBox(hopperCtx, cam, pxCar + pw * 0.36, sy - 8, pxCar + pw * 0.64, sy + 8, 17, 24, sirenFlip ? '#ef4444' : '#38bdf8', {
+                            top: sirenFlip ? '#ef4444' : '#38bdf8', front: sirenFlip ? '#38bdf8' : '#ef4444'
+                        });
+                    }
+
+                    if (!playerDrawn && sy >= pRowY - HOP_ROW_H * 0.45) {
+                        drawHopperHero3D();
+                        playerDrawn = true;
+                    }
+                }
+                if (!playerDrawn) drawHopperHero3D();
+
+                // Sparks, Popups, 5x5x5 Boss & Overlay
+                for (let si = 0; si < hopperSparks.length; si++) {
+                    const sp = hopperSparks[si], pp = cam.project(sp.x, sp.y, 14);
+                    hopperCtx.fillStyle = sp.color; hopperCtx.fillRect(pp.x - 2, pp.y - 2, 4, 4);
+                }
+                hopperCtx.textAlign = 'center'; hopperCtx.lineJoin = 'round';
+                for (let i = 0; i < hopperPopups.length; i++) {
+                    const p = hopperPopups[i], pp = cam.project(p.x, p.y, 34);
+                    hopperCtx.font = 'bold 17px "DynaPuff", cursive';
+                    hopperCtx.strokeStyle = '#020617'; hopperCtx.lineWidth = 4; hopperCtx.strokeText(p.text, pp.x, pp.y);
+                    hopperCtx.fillStyle = p.color; hopperCtx.fillText(p.text, pp.x, pp.y);
+                }
+                if (hopperBossAttack) {
+                    const p = Math.min(1, hopperBossAttack.prog), hp = cam.project(hopperPlayer.visualX, pRowY, 16);
+                    drawFiveByFiveBoss(hopperCtx, hp.x, -95 + (hp.y + 95) * (p * p), 134, hopperFrame, p);
+                } else if (hopperActive && hopperIdleSec >= 4.5) {
+                    const hp = cam.project(hopperPlayer.visualX, pRowY, 16);
+                    drawFiveByFiveBossWarning(hopperCtx, w, hp.x, hp.y, 7.0 - hopperIdleSec, hopperFrame, `⚠️ MOVE! HUGE 5x5x5 MONSTER IN ${Math.max(0.1, 7.0 - hopperIdleSec).toFixed(1)}s!`);
+                }
+                if (overlayTitle) {
+                    hopperCtx.fillStyle = 'rgba(2, 6, 23, 0.80)';
+                    hopperCtx.fillRect(w * 0.08, h * 0.26, w * 0.84, h * 0.44);
+                    hopperCtx.strokeStyle = '#4ade80'; hopperCtx.lineWidth = 2.5;
+                    hopperCtx.strokeRect(w * 0.08, h * 0.26, w * 0.84, h * 0.44);
+                    hopperCtx.font = 'bold 28px "DynaPuff", cursive'; hopperCtx.fillStyle = '#fde047';
+                    hopperCtx.fillText(overlayTitle, w / 2, h * 0.42);
+                    hopperCtx.font = 'bold 15px "Outfit", sans-serif'; hopperCtx.fillStyle = '#e0f2fe';
+                    hopperCtx.fillText(overlaySub || 'Swipe ⬆️ ⬇️ ⬅️ ➡️ or tap ahead to hop!', w / 2, h * 0.54);
+                    hopperCtx.fillStyle = '#4ade80';
+                    hopperCtx.fillText('🌊 Ride Hover-Rafts • 🚄 Dodge Express Trains • ⚡ Hit Spring Pads!', w / 2, h * 0.63);
+                }
+                return;
+            }
             hopperCtx.fillStyle = '#020617';
             hopperCtx.fillRect(0, 0, w, h);
 
@@ -29307,6 +29487,136 @@
         function drawRacerScene(overlayTitle, overlaySub) {
             if (!racerCtx || !racerCanvas) return;
             const w = racerCanvas.width, h = racerCanvas.height;
+            const C3 = window.Cube3D;
+            if (C3 && C3.isEnabled('racer')) {
+                // 🧊 3D MODE: OUTRUN / MARIO-KART 3D CHASE-CAM NEON HIGHWAY!
+                const horY = 148;
+                const cam = C3.makeForwardCam(w, h, { focal: 340, horizonY: horY, camH: 108, camX: (racerPlayer.x - 320) * 0.42, centerX: w * 0.5 });
+
+                // Retro sunset neon highway sky + glowing sun + silhouette mountains!
+                const sky = racerCtx.createLinearGradient(0, 0, 0, horY);
+                sky.addColorStop(0, '#020617'); sky.addColorStop(0.55, '#312e81'); sky.addColorStop(1, '#db2777');
+                racerCtx.fillStyle = sky; racerCtx.fillRect(0, 0, w, horY);
+                const sunG = racerCtx.createRadialGradient(w * 0.5, horY - 12, 8, w * 0.5, horY - 12, 76);
+                sunG.addColorStop(0, '#fef08a'); sunG.addColorStop(0.45, '#fb923c'); sunG.addColorStop(1, 'rgba(219,39,119,0)');
+                racerCtx.fillStyle = sunG; racerCtx.beginPath(); racerCtx.arc(w * 0.5, horY - 12, 76, 0, Math.PI * 2); racerCtx.fill();
+                // Distant synthwave peaks
+                racerCtx.fillStyle = '#1e1b4b';
+                racerCtx.beginPath(); racerCtx.moveTo(0, horY);
+                racerCtx.lineTo(90, horY - 42); racerCtx.lineTo(185, horY - 12); racerCtx.lineTo(290, horY - 56);
+                racerCtx.lineTo(395, horY - 18); racerCtx.lineTo(520, horY - 48); racerCtx.lineTo(w, horY - 14);
+                racerCtx.lineTo(w, horY); racerCtx.closePath(); racerCtx.fill();
+
+                // Receding 3D green grass plains + asphalt highway + alternating red/white curbs!
+                racerCtx.fillStyle = '#15803d'; racerCtx.fillRect(0, horY, w, h - horY);
+                const zNear = 55, zFar = 1450;
+                const rNL = cam.project(-206, 0, zNear), rNR = cam.project(206, 0, zNear);
+                const rFL = cam.project(-206, 0, zFar), rFR = cam.project(206, 0, zFar);
+                C3.drawQuad(racerCtx, [rFL, rFR, rNR, rNL], '#1e293b', null);
+
+                const speedScroll = (racerFrame * (racerBoost > 0 ? 22 : 13)) % 90;
+                for (let seg = 15; seg >= 0; seg--) {
+                    const z0 = Math.max(45, seg * 90 - speedScroll + 50);
+                    const z1 = z0 + 90;
+                    const isRed = seg % 2 === 0;
+                    const col = isRed ? '#ef4444' : '#f8fafc';
+                    // Left & Right 3D Curbs
+                    C3.drawQuad(racerCtx, [cam.project(-226, 4, z1), cam.project(-204, 4, z1), cam.project(-204, 4, z0), cam.project(-226, 4, z0)], col, null);
+                    C3.drawQuad(racerCtx, [cam.project(204, 4, z1), cam.project(226, 4, z1), cam.project(226, 4, z0), cam.project(204, 4, z0)], col, null);
+                    // Yellow dashed lane dividers
+                    if (isRed) {
+                        for (const lx of [-100, 0, 100]) {
+                            C3.drawQuad(racerCtx, [cam.project(lx - 4, 1, z0 + 50), cam.project(lx + 4, 1, z0 + 50), cam.project(lx + 4, 1, z0), cam.project(lx - 4, 1, z0)], 'rgba(253, 224, 71, 0.72)', null);
+                        }
+                    }
+                }
+
+                const mapObjTo3D = (x2, y2) => ({ x3: (x2 - 320) * 1.04, z3: Math.max(45, (395 - y2) * 2.55 + 88) });
+                const drawKart3D = (x3, z3, col, tilt, isHero) => {
+                    const fp = cam.project(x3, 0, z3);
+                    const bp = cam.project(x3, 20, z3);
+                    const s = bp.s;
+                    const kw = Math.max(12, 60 * s), kh = Math.max(8, 28 * s);
+                    racerCtx.save();
+                    racerCtx.translate(bp.x, bp.y);
+                    racerCtx.rotate(tilt * 0.55);
+                    // Ground shadow
+                    racerCtx.fillStyle = 'rgba(2, 6, 23, 0.48)';
+                    racerCtx.beginPath(); racerCtx.ellipse(0, (fp.y - bp.y) + 4 * s, kw * 0.62, kh * 0.34, 0, 0, Math.PI * 2); racerCtx.fill();
+                    // Wide rear tires
+                    racerCtx.fillStyle = '#020617';
+                    racerCtx.fillRect(-kw * 0.58, -kh * 0.15, kw * 0.18, kh * 0.72);
+                    racerCtx.fillRect(kw * 0.40, -kh * 0.15, kw * 0.18, kh * 0.72);
+                    // 3D Kart Body + Top Hood + Spoiler!
+                    C3.drawObbyBox3D(racerCtx, -kw * 0.48, -kh * 0.25, kw * 0.96, kh * 0.72, 0, kh * 0.45, col, {
+                        top: C3.shade(col, 1.25), front: col, side: C3.shade(col, 0.68), stroke: isHero ? '#fde047' : '#ffffff'
+                    });
+                    // Mini Rubik's Cube Driver Helmet on top!
+                    const hSz = kw * 0.44;
+                    C3.drawObbyBox3D(racerCtx, -hSz * 0.5, -kh * 0.92, hSz, hSz * 0.85, 0, hSz * 0.28, '#0f172a', { top: '#facc15', front: '#0f172a' });
+                    racerCtx.fillStyle = '#ef4444'; racerCtx.fillRect(-kw * 0.38, kh * 0.05, kw * 0.16, kh * 0.22);
+                    racerCtx.fillRect(kw * 0.22, kh * 0.05, kw * 0.16, kh * 0.22);
+                    if (isHero && racerBoost > 0) {
+                        racerCtx.fillStyle = '#fde047';
+                        racerCtx.beginPath();
+                        racerCtx.moveTo(-kw * 0.22, kh * 0.45);
+                        racerCtx.lineTo(0, kh * 1.25 + Math.sin(racerFrame * 0.9) * 8 * s);
+                        racerCtx.lineTo(kw * 0.22, kh * 0.45);
+                        racerCtx.closePath(); racerCtx.fill();
+                    }
+                    racerCtx.restore();
+                };
+
+                // Depth-sort road objects far -> near!
+                const sorted = racerObjs.map(ob => ({ ob, ...mapObjTo3D(ob.x, ob.y) })).sort((a, b) => b.z3 - a.z3);
+                for (const it of sorted) {
+                    const ob = it.ob;
+                    if (ob.kind === 'rival') {
+                        drawKart3D(it.x3, it.z3, ob.color, 0, false);
+                    } else if (ob.kind === 'boost') {
+                        const p0 = cam.project(it.x3 - 26, 2, it.z3 + 42), p1 = cam.project(it.x3 + 26, 2, it.z3 + 42);
+                        const p2 = cam.project(it.x3 + 26, 2, it.z3 - 22), p3 = cam.project(it.x3 - 26, 2, it.z3 - 22);
+                        C3.drawQuad(racerCtx, [p0, p1, p2, p3], 'rgba(56, 189, 248, 0.58)', '#fde047', 2);
+                    } else if (ob.kind === 'banana') {
+                        const bp = cam.project(it.x3, 14, it.z3);
+                        racerCtx.font = `bold ${Math.max(12, Math.round(32 * bp.s))}px sans-serif`;
+                        racerCtx.textAlign = 'center'; racerCtx.textBaseline = 'middle';
+                        racerCtx.fillText('🍌', bp.x, bp.y);
+                        racerCtx.textBaseline = 'alphabetic';
+                    } else {
+                        const cp = cam.project(it.x3, 18 + Math.sin(racerFrame * 0.14 + it.z3) * 4, it.z3);
+                        racerCtx.fillStyle = '#fde047'; racerCtx.strokeStyle = '#b45309'; racerCtx.lineWidth = 2;
+                        racerCtx.beginPath(); racerCtx.arc(cp.x, cp.y, Math.max(4, 15 * cp.s), 0, Math.PI * 2); racerCtx.fill(); racerCtx.stroke();
+                    }
+                }
+
+                // Hero 3D Kart in foreground!
+                const hero3 = mapObjTo3D(racerPlayer.x, 348);
+                racerCtx.save();
+                if (racerInvuln > 0 && Math.floor(racerFrame / 4) % 2 === 0) racerCtx.globalAlpha = 0.45;
+                drawKart3D(hero3.x3, hero3.z3, '#0284c7', racerPlayer.tilt, true);
+                racerCtx.restore();
+
+                // Popups & Overlay
+                racerCtx.textAlign = 'center';
+                for (let i = 0; i < racerPopups.length; i++) {
+                    const p = racerPopups[i];
+                    racerCtx.font = 'bold 17px "DynaPuff", cursive';
+                    racerCtx.strokeStyle = '#020617'; racerCtx.lineWidth = 4; racerCtx.strokeText(p.text, p.x, p.y);
+                    racerCtx.fillStyle = p.color; racerCtx.fillText(p.text, p.x, p.y);
+                }
+                if (overlayTitle) {
+                    racerCtx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+                    racerCtx.fillRect(w * 0.10, h * 0.27, w * 0.80, h * 0.42);
+                    racerCtx.strokeStyle = '#fb923c'; racerCtx.lineWidth = 2.5;
+                    racerCtx.strokeRect(w * 0.10, h * 0.27, w * 0.80, h * 0.42);
+                    racerCtx.font = 'bold 28px "DynaPuff", cursive'; racerCtx.fillStyle = '#fde047';
+                    racerCtx.fillText(overlayTitle, w / 2, h * 0.44);
+                    racerCtx.font = 'bold 15px "Outfit", sans-serif'; racerCtx.fillStyle = '#e0f2fe';
+                    racerCtx.fillText(overlaySub || 'Slide left & right to drift past rival karts!', w / 2, h * 0.56);
+                }
+                return;
+            }
             // Grass verge
             racerCtx.fillStyle = '#15803d';
             racerCtx.fillRect(0, 0, w, h);
@@ -36767,6 +37077,10 @@
         }
 
         window.addEventListener('keydown', preventFrozenPageKeys);
+        if (window.Cube3D) {
+            window.Cube3D.mountToggle('hopper', () => { if (!hopperActive) renderHopperIdle(); else drawHopperScene(); });
+            window.Cube3D.mountToggle('racer', () => { if (!racerActive) renderRacerIdle(); else drawRacerScene(); });
+        }
 
         // Register Offline App Service Worker & iPhone Standalone Safe-Area Detection
         (function initArcadeIPhoneApp() {
@@ -36783,20 +37097,20 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=15"></script>
+    <script src="arcade-extra-games-a.js?v=16"></script>
     <script src="arcade-extra-games-b.js?v=14"></script>
-    <script src="arcade-extra-games-c.js?v=14"></script>
+    <script src="arcade-extra-games-c.js?v=15"></script>
     <script src="arcade-extra-games-d.js?v=14"></script>
     <script src="arcade-extra-games-e.js?v=14"></script>
     <script src="arcade-extra-games-f.js?v=14"></script>
     <script src="arcade-extra-games-g.js?v=14"></script>
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
-    <script src="arcade-extra-games-j.js?v=2"></script>
+    <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=7"></script>
-    <script src="arcade-mega-200-catalog.js?v=1"></script>
+    <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
-    <script src="arcade-mega-200-engines-b.js?v=2"></script>
+    <script src="arcade-mega-200-engines-b.js?v=3"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

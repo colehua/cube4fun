@@ -804,10 +804,242 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', overlayAccent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('circle'));
+            const playerOut = player.outSec > 0.02;
+
+            if (use3D) {
+                // =============================================================
+                // 🧊 3D MODE: ROBLOX FLOATING 3D NEON ARENA STADIUM!
+                // =============================================================
+                const skyG = ctx.createLinearGradient(0, 0, 0, H);
+                skyG.addColorStop(0, '#020617');
+                skyG.addColorStop(0.55, '#0f172a');
+                skyG.addColorStop(1, '#1e1b4b');
+                ctx.fillStyle = skyG;
+                ctx.fillRect(0, 0, W, H);
+                // Twinkling void stars
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
+                for (let s = 0; s < 26; s++) {
+                    const sx = ((s * 97 + clock * 4) % W);
+                    const sy = (s * 43) % (H * 0.42);
+                    const sr = 1 + (s % 2);
+                    ctx.fillRect(sx, sy, sr, sr);
+                }
+
+                const cam = C3.makeTiltedCam(W, H, {
+                    screenCy: H * 0.54, depthBase: 2.85, tiltStrength: 0.64,
+                    scaleX: 0.88, tiltY: 0.72, heightScale: 1.08
+                });
+
+                // Thick floating 3D Baseplate slab!
+                C3.drawBox(ctx, cam, 18, 22, W - 18, H - 22, -26, 0, '#334155', {
+                    top: '#1e293b', front: '#0f172a', side: '#172033', stroke: '#38bdf8', lw: 1.6
+                });
+                // Perspective 3D studio grid lines on top of baseplate
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
+                ctx.lineWidth = 1;
+                for (let gx = 48; gx < W - 18; gx += 48) {
+                    const p0 = cam.project(gx, 22, 0), p1 = cam.project(gx, H - 22, 0);
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                for (let gy = 58; gy < H - 22; gy += 48) {
+                    const p0 = cam.project(18, gy, 0), p1 = cam.project(W - 18, gy, 0);
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                ctx.restore();
+
+                // 3D Raised Glowing Safe Circle Arena Disk!
+                const ringCol = playerOut ? '#ef4444' : (eventState.type === 'ICE' ? '#38bdf8' : '#22c55e');
+                const ringFill = eventState.type === 'ICE' ? '#0ea5e9' : (playerOut ? '#7f1d1d' : '#15803d');
+                C3.drawCylinder3D(ctx, cam, circle.x, circle.y, circle.r, 0, 7, ringFill, C3.shade(ringCol, 0.55), ringCol);
+                const cTop = cam.project(circle.x, circle.y, 7);
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.ellipse(cTop.x, cTop.y, Math.max(4, (circle.r - 6) * cTop.sx), Math.max(3, (circle.r - 6) * cTop.sy), 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+
+                // Next Teleport Circle 3D Portal Preview
+                if (nextCircle) {
+                    const np = cam.project(nextCircle.x, nextCircle.y, 8);
+                    ctx.save();
+                    ctx.setLineDash([8, 6]);
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#fde047';
+                    ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+                    ctx.beginPath();
+                    ctx.ellipse(np.x, np.y, Math.max(4, nextCircle.r * np.sx), Math.max(3, nextCircle.r * np.sy), 0, 0, Math.PI * 2);
+                    ctx.fill(); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = '900 18px DynaPuff, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`NEW CIRCLE: ${Math.max(0.1, nextCircle.countdown).toFixed(1)}s`, np.x, np.y);
+                    ctx.restore();
+                }
+
+                // 3D Wind Streaks
+                if (eventState.type === 'WIND') {
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
+                    ctx.lineWidth = 2.5;
+                    const wa = Math.atan2(eventState.windY, eventState.windX);
+                    for (let i = 0; i < 14; i++) {
+                        const t = ((clock * 260 + i * 73) % (W + 120)) - 60;
+                        const wx0 = (i * 97 + Math.cos(wa) * t + W * 4) % W;
+                        const wy0 = (i * 61 + Math.sin(wa) * t + H * 4) % H;
+                        const p0 = cam.project(wx0, wy0, 24), p1 = cam.project(wx0 + Math.cos(wa) * 38, wy0 + Math.sin(wa) * 38, 24);
+                        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // 3D Floating Spinning Coins
+                for (const c of coins) {
+                    const bob = 12 + Math.sin(clock * 6 + c.x) * 4;
+                    C3.drawShadow(ctx, cam, c.x, c.y, 9, 7, 0.34);
+                    const cp = cam.project(c.x, c.y, bob);
+                    const cr = Math.max(5, 10 * cp.s);
+                    ctx.save();
+                    ctx.fillStyle = '#d97706';
+                    ctx.beginPath(); ctx.ellipse(cp.x, cp.y + 3, cr, cr * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.ellipse(cp.x, cp.y, cr, cr * 0.85, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef9c3'; ctx.font = `900 ${Math.round(cr * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText('$', cp.x, cp.y + 0.5);
+                    ctx.restore();
+                }
+
+                // 3D Meteor Impact Rings & Falling Flaming 3D Meteors!
+                for (const m of meteors) {
+                    const gp = cam.project(m.x, m.y, 8);
+                    ctx.save();
+                    if (m.boom > 0) {
+                        ctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
+                        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.ellipse(gp.x, gp.y, m.r * 1.25 * gp.sx, m.r * 1.25 * gp.sy, 0, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+                        // Rising 3D fireball dome
+                        ctx.fillStyle = 'rgba(251, 146, 60, 0.52)';
+                        ctx.beginPath();
+                        ctx.arc(gp.x, gp.y - 8, m.r * 0.72 * gp.s, Math.PI, 0);
+                        ctx.fill();
+                    } else {
+                        const prog = 1 - Math.max(0, m.t / (m.maxT || 1.25));
+                        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
+                        ctx.fillStyle = `rgba(239, 68, 68, ${0.15 + prog * 0.35})`;
+                        ctx.beginPath();
+                        ctx.ellipse(gp.x, gp.y, m.r * gp.sx, m.r * gp.sy, 0, 0, Math.PI * 2);
+                        ctx.fill(); ctx.stroke();
+                        ctx.beginPath();
+                        ctx.ellipse(gp.x, gp.y, Math.max(2, m.r * prog * gp.sx), Math.max(2, m.r * prog * gp.sy), 0, 0, Math.PI * 2);
+                        ctx.stroke();
+                        // Falling 3D Meteor Rock descending from the sky!
+                        const alt = Math.max(0, (1 - prog) * 240);
+                        C3.drawBox(ctx, cam, m.x - 13, m.y - 13, m.x + 13, m.y + 13, alt + 6, alt + 32, '#ef4444', {
+                            top: '#fde047', front: '#f97316', side: '#991b1b', stroke: '#450a0a'
+                        });
+                    }
+                    ctx.restore();
+                }
+
+                // 3D Laser Slice Walls!
+                for (const ls of lasers) {
+                    const dx = Math.cos(ls.angle) * 520, dy = Math.sin(ls.angle) * 520;
+                    const b0 = cam.project(ls.cx - dx, ls.cy - dy, 8), b1 = cam.project(ls.cx + dx, ls.cy + dy, 8);
+                    ctx.save();
+                    if (ls.warn > 0) {
+                        ctx.setLineDash([8, 8]);
+                        ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)'; ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+                    } else {
+                        const t0 = cam.project(ls.cx - dx, ls.cy - dy, 38), t1 = cam.project(ls.cx + dx, ls.cy + dy, 38);
+                        C3.drawQuad(ctx, [b0, b1, t1, t0], 'rgba(236, 72, 153, 0.45)', '#f472b6', 2);
+                        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+                        ctx.beginPath(); ctx.moveTo((b0.x + t0.x) * 0.5, (b0.y + t0.y) * 0.5); ctx.lineTo((b1.x + t1.x) * 0.5, (b1.y + t1.y) * 0.5); ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // 3D Elevated Sweeper Arm & Central Tower Hub!
+                if (eventState.type === 'SWEEPER') {
+                    const bx = Math.cos(eventState.sweepAngle) * (circle.r + 12);
+                    const by = Math.sin(eventState.sweepAngle) * (circle.r + 12);
+                    C3.drawCylinder3D(ctx, cam, circle.x, circle.y, 15, 7, 34, '#fde047', '#1e293b', '#f59e0b');
+                    const pA = cam.project(circle.x - bx, circle.y - by, 18);
+                    const pB = cam.project(circle.x + bx, circle.y + by, 18);
+                    const sA = cam.project(circle.x - bx, circle.y - by, 8);
+                    const sB = cam.project(circle.x + bx, circle.y + by, 8);
+                    ctx.save();
+                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.45)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(sA.x, sA.y); ctx.lineTo(sB.x, sB.y); ctx.stroke();
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 13;
+                    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Painter's depth-sorted 3D Rubik's Cube Rivals + Player!
+                const actors = [];
+                for (const rv of rivals) if (rv.alive) actors.push({ isPlayer: false, y: rv.y, rv });
+                actors.push({ isPlayer: true, y: player.y });
+                actors.sort((a, b) => a.y - b.y);
+
+                for (const ac of actors) {
+                    if (ac.isPlayer) {
+                        const pts = C3.drawRubikCube3D(ctx, cam, player.x, player.y, 7 + player.z, 30, {
+                            outline: playerOut ? '#ef4444' : '#38bdf8'
+                        });
+                        const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
+                        const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 10;
+                        ctx.save();
+                        ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = '#0284c7';
+                        ctx.beginPath(); ctx.roundRect(tagX - 20, tagY - 11, 40, 14, 6); ctx.fill();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillText('YOU', tagX, tagY);
+                        ctx.restore();
+                    } else {
+                        const rv = ac.rv;
+                        const pts = C3.drawRubikCube3D(ctx, cam, rv.x, rv.y, 7 + rv.z, 23, {
+                            topColors: rv.palette, frontColors: rv.palette,
+                            outline: rv.outSec > 0 ? '#ef4444' : '#0f172a'
+                        });
+                        const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
+                        const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 6;
+                        ctx.save();
+                        ctx.font = '700 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = 'rgba(15,23,42,0.72)';
+                        ctx.fillRect(tagX - 28, tagY - 10, 56, 12);
+                        ctx.fillStyle = '#e2e8f0';
+                        ctx.fillText(rv.name, tagX, tagY - 1);
+                        ctx.restore();
+                    }
+                }
+
+                // 3D-projected Particles & Popups
+                for (const p of particles) {
+                    const pp = cam.project(p.x, p.y, 18);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(pp.x - p.r / 2, pp.y - p.r / 2, p.r * pp.s, p.r * pp.s);
+                }
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of popups) {
+                    const pr = cam.project(pp.x, pp.y, 38);
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.strokeText(pp.text, pr.x, pr.y);
+                    ctx.fillStyle = pp.color; ctx.fillText(pp.text, pr.x, pr.y);
+                }
+            } else {
             ctx.drawImage(getBaseplate(), 0, 0);
 
             // Safe Circle Floor Glow
-            const playerOut = player.outSec > 0.02;
             ctx.save();
             ctx.beginPath();
             ctx.arc(circle.x, circle.y, circle.r, 0, Math.PI * 2);
@@ -965,6 +1197,7 @@
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
                 ctx.strokeText(pp.text, pp.x, pp.y);
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+            }
             }
 
             // Top Roblox Event Banner
@@ -1161,6 +1394,7 @@
 
         global.startCircleGame = startCircleGame;
         global.togglePauseCircle = togglePauseCircle;
+        if (global.Cube3D) global.Cube3D.mountToggle('circle', () => { if (!active) renderIdle(); else draw(); });
         registerGame('circle', {
             start: startCircleGame,
             togglePause: togglePauseCircle,
@@ -1415,44 +1649,93 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('obby'));
             const grad = ctx.createLinearGradient(0, 0, 0, H);
-            grad.addColorStop(0, '#0f172a'); grad.addColorStop(0.55, '#1d4ed8'); grad.addColorStop(1, '#38bdf8');
+            grad.addColorStop(0, use3D ? '#061029' : '#0f172a');
+            grad.addColorStop(0.55, use3D ? '#1e3a8a' : '#1d4ed8');
+            grad.addColorStop(1, '#38bdf8');
             ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
 
-            // Fluffy sky clouds
+            // Fluffy sky clouds (+ distant 3D floating sky islands in 3D Mode!)
+            if (use3D) {
+                for (let i = 0; i < 5; i++) {
+                    const ix = ((i * 230 - camX * 0.14) % (W + 220) + (W + 220)) % (W + 220) - 90;
+                    const iy = 120 + (i % 3) * 46;
+                    C3.drawObbyBox3D(ctx, ix, iy, 64, 14, 14, 9, '#1e3a8a', { top: '#3b82f6', side: '#0f172a', stroke: 'rgba(148,163,184,0.25)' });
+                }
+            }
             ctx.fillStyle = 'rgba(255,255,255,0.22)';
             for (let i = 0; i < 6; i++) {
                 const cx = ((i * 190 - camX * 0.25) % (W + 160) + (W + 160)) % (W + 160) - 80;
                 ctx.beginPath(); ctx.ellipse(cx, 65 + (i % 3) * 38, 48, 18, 0, 0, Math.PI * 2); ctx.fill();
             }
 
-            // Bubbling Lava floor at bottom
-            ctx.fillStyle = '#ea580c';
-            ctx.fillRect(0, H - 30, W, 30);
-            ctx.fillStyle = '#facc15';
-            ctx.fillRect(0, H - 30, W, 6);
+            // Bubbling Lava floor at bottom (3D perspective lava sea in 3D Mode!)
+            if (use3D) {
+                const lg = ctx.createLinearGradient(0, H - 46, 0, H);
+                lg.addColorStop(0, '#facc15'); lg.addColorStop(0.28, '#f97316'); lg.addColorStop(1, '#9a3412');
+                ctx.fillStyle = lg;
+                ctx.fillRect(0, H - 44, W, 44);
+                ctx.strokeStyle = 'rgba(254, 240, 138, 0.45)'; ctx.lineWidth = 1.5;
+                for (let gx = -80; gx < W + 120; gx += 52) {
+                    const ox = gx - ((camX * 0.65) % 52);
+                    ctx.beginPath(); ctx.moveTo(ox + 20, H - 44); ctx.lineTo(ox - 16, H); ctx.stroke();
+                }
+            } else {
+                ctx.fillStyle = '#ea580c';
+                ctx.fillRect(0, H - 30, W, 30);
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(0, H - 30, W, 6);
+            }
 
-            // Platforms
+            // Platforms (3D Extruded Shaded Roblox Obby Blocks with Top Studs in 3D Mode!)
             for (const pl of platforms) {
                 if (pl.goneTimer > 0) continue;
                 const sx = pl.x - camX;
-                if (sx + pl.w < -40 || sx > W + 40) continue;
+                if (sx + pl.w < -60 || sx > W + 60) continue;
                 ctx.save();
                 if (pl.fadeTimer >= 0) ctx.globalAlpha = 0.35 + (pl.fadeTimer / 0.72) * 0.65;
-                ctx.fillStyle = pl.kind === 'bounce' ? '#06b6d4' : (pl.kind === 'fade' ? '#f472b6' : pl.color);
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.roundRect(sx, pl.y, pl.w, pl.h, 6); ctx.fill(); ctx.stroke();
-                if (pl.isCheckpoint) {
-                    ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText(pl.reached ? '🚩' : '🏁', sx + pl.w / 2, pl.y - 6);
-                }
-                if (pl.kind === 'bounce') {
-                    ctx.fillStyle = '#fde047'; ctx.fillRect(sx + 10, pl.y - 5, pl.w - 20, 6);
-                }
-                if (pl.killX >= 0) {
-                    ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
-                    ctx.fillRect(sx + pl.killX, pl.y - 9, pl.killW, 10);
-                    ctx.strokeRect(sx + pl.killX, pl.y - 9, pl.killW, 10);
+                const pCol = pl.kind === 'bounce' ? '#06b6d4' : (pl.kind === 'fade' ? '#f472b6' : pl.color);
+                if (use3D) {
+                    const dx = 18, dy = 13;
+                    C3.drawObbyBox3D(ctx, sx, pl.y, pl.w, pl.h, dx, dy, pCol);
+                    // Classic Roblox 3D stud highlights along top face!
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.24)';
+                    for (let stX = sx + 14; stX < sx + pl.w - 10; stX += 20) {
+                        ctx.beginPath();
+                        ctx.ellipse(stX + dx * 0.45, pl.y - dy * 0.48, 5, 2.3, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    if (pl.isCheckpoint) {
+                        // 3D Checkpoint Pole & Waving Flag!
+                        const fx = sx + pl.w / 2 + dx * 0.4, fy = pl.y - dy * 0.5;
+                        ctx.fillStyle = '#e2e8f0'; ctx.fillRect(fx - 2, fy - 34, 4, 34);
+                        ctx.fillStyle = pl.reached ? '#22c55e' : '#facc15';
+                        ctx.beginPath(); ctx.moveTo(fx + 2, fy - 34); ctx.lineTo(fx + 22, fy - 27); ctx.lineTo(fx + 2, fy - 19); ctx.closePath(); ctx.fill();
+                    }
+                    if (pl.kind === 'bounce') {
+                        C3.drawObbyBox3D(ctx, sx + 10, pl.y - 6, pl.w - 20, 6, dx * 0.85, dy * 0.85, '#facc15', { top: '#fef08a', side: '#ca8a04' });
+                    }
+                    if (pl.killX >= 0) {
+                        C3.drawObbyBox3D(ctx, sx + pl.killX, pl.y - 11, pl.killW, 11, dx * 0.85, dy * 0.85, '#ef4444', { top: '#fca5a5', side: '#991b1b', stroke: '#fef08a' });
+                    }
+                } else {
+                    ctx.fillStyle = pCol;
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.roundRect(sx, pl.y, pl.w, pl.h, 6); ctx.fill(); ctx.stroke();
+                    if (pl.isCheckpoint) {
+                        ctx.font = '18px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(pl.reached ? '🚩' : '🏁', sx + pl.w / 2, pl.y - 6);
+                    }
+                    if (pl.kind === 'bounce') {
+                        ctx.fillStyle = '#fde047'; ctx.fillRect(sx + 10, pl.y - 5, pl.w - 20, 6);
+                    }
+                    if (pl.killX >= 0) {
+                        ctx.fillStyle = '#ef4444'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+                        ctx.fillRect(sx + pl.killX, pl.y - 9, pl.killW, 10);
+                        ctx.strokeRect(sx + pl.killX, pl.y - 9, pl.killW, 10);
+                    }
                 }
                 ctx.restore();
             }
@@ -1462,15 +1745,53 @@
                 if (c.got) continue;
                 const sx = c.x - camX;
                 if (sx < -20 || sx > W + 20) continue;
-                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(sx, c.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('$', sx, c.y + 4);
+                if (use3D) {
+                    const spin = 0.55 + Math.abs(Math.sin(performance.now() * 0.005 + c.x * 0.05)) * 0.45;
+                    ctx.fillStyle = '#b45309';
+                    ctx.beginPath(); ctx.ellipse(sx + 4, c.y - 2, 10 * spin, 10, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.ellipse(sx, c.y, 10 * spin, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef9c3'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('$', sx, c.y + 4);
+                } else {
+                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(sx, c.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#fef08a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('$', sx, c.y + 4);
+                }
             }
 
-            // Player Cubie
+            // Player Cubie (3D Extruded Rubik's Cube with dynamic landing shadow in 3D Mode!)
             if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) {
-                drawMiniCubie(ctx, player.x - camX, player.y, 30, { lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5)) });
+                const px = player.x - camX;
+                if (use3D) {
+                    // Cast shadow onto nearest platform below player
+                    let shadowY = null;
+                    for (const pl of platforms) {
+                        if (pl.goneTimer > 0) continue;
+                        if (player.x >= pl.x - 10 && player.x <= pl.x + pl.w + 10 && pl.y >= player.y + 12) {
+                            if (shadowY === null || pl.y < shadowY) shadowY = pl.y;
+                        }
+                    }
+                    if (shadowY !== null) {
+                        const shScale = Math.max(0.35, 1 - (shadowY - player.y) / 220);
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+                        ctx.beginPath(); ctx.ellipse(px + 6, shadowY - 5, 15 * shScale, 5 * shScale, 0, 0, Math.PI * 2); ctx.fill();
+                    }
+                    // 3D top & right cube depth extrusion behind Rubik face!
+                    const sz = 30, half = sz / 2;
+                    C3.drawObbyBox3D(ctx, px - half, player.y - half, sz, sz, 11, 8, '#0f172a', { top: '#facc15', side: '#22c55e', front: '#0f172a' });
+                    // Top 3x3 sticker accents
+                    C3.drawQuad(ctx, [
+                        { x: px - half + 3, y: player.y - half - 1 },
+                        { x: px - half + 11, y: player.y - half - 7 },
+                        { x: px + half + 7, y: player.y - half - 7 },
+                        { x: px + half - 1, y: player.y - half - 1 }
+                    ], '#fde047', '#0f172a', 1);
+                    drawMiniCubie(ctx, px, player.y, sz, { lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5)) });
+                } else {
+                    drawMiniCubie(ctx, px, player.y, 30, { lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5)) });
+                }
             }
 
             // Popups
@@ -1547,6 +1868,7 @@
 
         global.startObbyGame = startObbyGame;
         global.togglePauseObby = togglePauseObby;
+        if (global.Cube3D) global.Cube3D.mountToggle('obby', () => { if (!active) renderIdle(); else draw(); });
         registerGame('obby', {
             start: startObbyGame,
             togglePause: togglePauseObby,
@@ -2217,6 +2539,205 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('redlight'));
+
+            if (use3D) {
+                // =============================================================
+                // 🧊 3D MODE: OVER-THE-SHOULDER 3D SQUID GAME COURTYARD ARENA!
+                // =============================================================
+                const horY = 178;
+                const cam = C3.makeForwardCam(W, H, { focal: 420, horizonY: horY, camH: 118, camX: 0, centerX: W * 0.5 });
+                const laneTo3DX = (worldY) => (worldY - PLAYER_Y) * 1.95;
+                const worldTo3DZ = (worldX) => (worldX - playerX) * 0.92 + 170;
+
+                // Sunny painted sky backdrop
+                const sky = ctx.createLinearGradient(0, 82, 0, horY);
+                sky.addColorStop(0, '#38bdf8');
+                sky.addColorStop(1, '#bae6fd');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 82, W, horY - 82);
+
+                // Painted distant courtyard wall & clouds
+                const wallZ = Math.max(210, worldTo3DZ(DOLL_WORLD_X + 120));
+                const wL = cam.project(-420, 0, wallZ), wR = cam.project(420, 0, wallZ);
+                const wLT = cam.project(-420, 210, wallZ), wRT = cam.project(420, 210, wallZ);
+                C3.drawQuad(ctx, [wLT, wRT, wR, wL], '#93c5fd', '#60a5fa', 1.5);
+                // Sandy ground trapezoid
+                const gNearL = cam.project(-420, 0, 22), gNearR = cam.project(420, 0, 22);
+                C3.drawQuad(ctx, [wL, wR, gNearR, gNearL], '#fde68a', null);
+                // Side canyon courtyard walls in true 3D perspective
+                const sNearLT = cam.project(-420, 210, 22), sNearRT = cam.project(420, 210, 22);
+                C3.drawQuad(ctx, [sNearLT, wLT, wL, gNearL], '#d97706', '#92400e', 1.5);
+                C3.drawQuad(ctx, [wRT, sNearRT, gNearR, wR], '#b45309', '#78350f', 1.5);
+
+                // Receding 10m chalk bands & distance markers
+                for (let m = 100; m >= 0; m -= 10) {
+                    const wx = FINISH_X - (m / 100) * COURSE_LEN;
+                    const z = worldTo3DZ(wx);
+                    if (z < 24 || z > 2400) continue;
+                    const pL = cam.project(-360, 0, z), pR = cam.project(360, 0, z);
+                    if (m === 0) {
+                        // Bold checkered Finish Line!
+                        const z2 = z + 26;
+                        const pL2 = cam.project(-360, 0, z2), pR2 = cam.project(360, 0, z2);
+                        const segs = 14;
+                        for (let s = 0; s < segs; s++) {
+                            const u0 = s / segs, u1 = (s + 1) / segs;
+                            const lerp = (a, b, u) => ({ x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u });
+                            C3.drawQuad(ctx, [lerp(pL2, pR2, u0), lerp(pL2, pR2, u1), lerp(pL, pR, u1), lerp(pL, pR, u0)], s % 2 === 0 ? '#ef4444' : '#ffffff', null);
+                        }
+                    } else {
+                        ctx.save();
+                        ctx.strokeStyle = 'rgba(146, 64, 14, 0.34)';
+                        ctx.lineWidth = Math.max(1, 3 * (pL.s));
+                        ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
+                        if (pL.s > 0.25) {
+                            ctx.fillStyle = 'rgba(120, 53, 15, 0.8)';
+                            ctx.font = `900 ${Math.max(10, Math.round(18 * pL.s))}px Outfit, sans-serif`;
+                            ctx.textAlign = 'center';
+                            ctx.fillText(`${m}m`, (pL.x + pR.x) * 0.5, pL.y - 3);
+                        }
+                        ctx.restore();
+                    }
+                }
+
+                // Giant Shady Tree + Towering 3D Animatronic Doll at Finish!
+                const dollZ = Math.max(95, worldTo3DZ(DOLL_WORLD_X));
+                const dollFoot = cam.project(0, 0, dollZ);
+                const treeFoot = cam.project(0, 0, dollZ + 32);
+                const treeSc = Math.max(0.28, Math.min(2.6, treeFoot.s));
+                // Big tree behind Doll
+                ctx.fillStyle = '#78350f';
+                ctx.fillRect(treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc);
+                ctx.fillStyle = '#15803d';
+                ctx.beginPath(); ctx.arc(treeFoot.x, treeFoot.y - 190 * treeSc, 86 * treeSc, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#22c55e';
+                ctx.beginPath(); ctx.arc(treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 0, Math.PI * 2); ctx.fill();
+
+                // Giant 3D Doll scaled smoothly by distance!
+                const dSc = Math.max(0.45, Math.min(2.8, dollFoot.s * 1.45));
+                const dollEyesY = dollFoot.y - 115 * dSc;
+                // Ground shadow under Doll
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.32)';
+                ctx.beginPath(); ctx.ellipse(dollFoot.x, dollFoot.y, 44 * dSc, 12 * dSc, 0, 0, Math.PI * 2); ctx.fill();
+                drawDoll(dollFoot.x, dollFoot.y - 78 * dSc, 118 * dSc, light === 'RED', light === 'YELLOW');
+
+                // Red 3D laser scanner cone on RED LIGHT!
+                if (light === 'RED') {
+                    ctx.save();
+                    const coneG = ctx.createLinearGradient(0, dollEyesY, 0, H);
+                    coneG.addColorStop(0, 'rgba(239, 68, 68, 0.34)');
+                    coneG.addColorStop(1, 'rgba(239, 68, 68, 0.08)');
+                    ctx.fillStyle = coneG;
+                    ctx.beginPath();
+                    ctx.moveTo(dollFoot.x, dollEyesY);
+                    ctx.lineTo(0, H);
+                    ctx.lineTo(W, H);
+                    ctx.closePath();
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // Collect & painter-sort ALL 3D objects (Coins, NPCs, Player) from farthest Z -> closest Z!
+                const drawList = [];
+                for (const c of coins) {
+                    if (c.got) continue;
+                    const z = worldTo3DZ(c.x);
+                    if (z > 28 && z < 1600) drawList.push({ kind: 'coin', z, x3: laneTo3DX(c.y), c });
+                }
+                for (const r of rivals) {
+                    if (!r.alive) continue;
+                    const z = worldTo3DZ(r.x);
+                    if (z > 28 && z < 2000) drawList.push({ kind: 'npc', z, x3: laneTo3DX(r.y), r });
+                }
+                drawList.push({ kind: 'player', z: worldTo3DZ(playerX), x3: 0 });
+                drawList.sort((a, b) => b.z - a.z);
+
+                for (const it of drawList) {
+                    if (it.kind === 'coin') {
+                        const bob = 26 + Math.sin(animT * 6 + it.c.x) * 8;
+                        const cp = cam.project(it.x3, bob, it.z);
+                        const sh = cam.project(it.x3, 0, it.z);
+                        const rad = Math.max(4, 15 * cp.s);
+                        ctx.fillStyle = 'rgba(120, 53, 15, 0.28)';
+                        ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad, rad * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(1.2, 2.5 * cp.s);
+                        ctx.beginPath(); ctx.arc(cp.x, cp.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    } else if (it.kind === 'npc') {
+                        const r = it.r;
+                        const bob = r.moving ? Math.abs(Math.sin(animT * 14 + r.phase)) * 12 : 0;
+                        const fp = cam.project(it.x3, 0, it.z);
+                        const bp = cam.project(it.x3, 28 + bob, it.z);
+                        const sz = Math.max(9, 44 * bp.s);
+                        ctx.fillStyle = 'rgba(120, 53, 15, 0.34)';
+                        ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.52, sz * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+                        // 3D depth box behind NPC Rubik head!
+                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.18, '#065f46', {
+                            top: r.col, side: '#064e3b', front: '#065f46'
+                        });
+                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                            body: '#065f46',
+                            stickers: [r.col, '#ffffff', '#10b981', '#064e3b'],
+                            stroke: (!r.moving && light === 'RED') ? '#38bdf8' : '#0f172a',
+                            face: false
+                        });
+                        if (sz > 14) {
+                            ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.max(8, Math.round(sz * 0.32))}px Outfit, sans-serif`; ctx.textAlign = 'center';
+                            ctx.fillText(`#${r.num}`, bp.x, bp.y - sz * 0.72);
+                        }
+                    } else {
+                        // Player #456 in foreground 3D!
+                        const pBob = (holding && playerSpeed > 15) ? Math.abs(Math.sin(animT * 18)) * 14 : 0;
+                        const fp = cam.project(0, 0, it.z);
+                        const bp = cam.project(0, 34 + pBob, it.z);
+                        const sz = Math.max(24, 58 * bp.s);
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+                        ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, '#0f172a', {
+                            top: '#facc15', side: '#22c55e', front: '#0f172a'
+                        });
+                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                            stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                            face: false
+                        });
+                        ctx.fillStyle = '#0284c7';
+                        ctx.beginPath(); ctx.roundRect(bp.x - 34, bp.y + sz * 0.56, 68, 18, 8); ctx.fill();
+                        ctx.fillStyle = '#ffffff'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('YOU #456', bp.x, bp.y + sz * 0.56 + 13);
+                    }
+                }
+
+                // 3D Crimson Zap Laser Beams straight from Doll's eyes!
+                for (const zb of zapBeams) {
+                    const tp = cam.project(laneTo3DX(zb.ty), 28, Math.max(30, worldTo3DZ(zb.tx)));
+                    ctx.save();
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+                    ctx.beginPath(); ctx.moveTo(dollFoot.x, dollEyesY); ctx.lineTo(tp.x, tp.y); ctx.stroke();
+                    ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                if (zapFlash > 0) {
+                    const pp = cam.project(0, 34, worldTo3DZ(playerX));
+                    ctx.save();
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 7;
+                    ctx.beginPath(); ctx.moveTo(dollFoot.x, dollEyesY); ctx.lineTo(pp.x, pp.y); ctx.stroke();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // 3D Popups
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of popups) {
+                    const pr = cam.project(laneTo3DX(pp.y), 70, Math.max(40, worldTo3DZ(pp.x)));
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.strokeText(pp.text, pr.x, Math.max(106, Math.min(H - 18, pr.y)));
+                    ctx.fillStyle = pp.color;
+                    ctx.fillText(pp.text, pr.x, Math.max(106, Math.min(H - 18, pr.y)));
+                }
+            } else {
             // Sandy sunlit Squid Courtyard floor
             ctx.fillStyle = '#fde68a';
             ctx.fillRect(0, 0, W, H);
@@ -2329,6 +2850,7 @@
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
             }
             ctx.restore();
+            }
 
             // Top HUD Banner
             ctx.fillStyle = '#0f172a';
@@ -2419,6 +2941,7 @@
 
         global.startRedlightGame = startRedlightGame;
         global.togglePauseRedlight = togglePauseRedlight;
+        if (global.Cube3D) global.Cube3D.mountToggle('redlight', () => { if (!active) renderIdle(); else draw(); });
         global.__getRedlightState = () => ({
             active, courseLen: COURSE_LEN, finishX: FINISH_X, playerX, light, timeLeft,
             aliveRivals: rivals.filter(r => r.alive).length,
@@ -2687,7 +3210,98 @@
             updateHud();
         }
 
+        function getTankCam() {
+            const C3 = global.Cube3D;
+            return C3 ? C3.makeTiltedCam(W, H, { screenCy: H * 0.54, depthBase: 2.9, tiltStrength: 0.62, scaleX: 0.88, tiltY: 0.74, heightScale: 1.0 }) : null;
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('tank'));
+            if (use3D) {
+                const bg = ctx.createLinearGradient(0, 0, 0, H);
+                bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                const cam = getTankCam();
+                C3.drawBox(ctx, cam, 8, 8, W - 8, H - 8, -22, 0, '#1e293b', { top: '#0f172a', front: '#090f1d', side: '#141d31', stroke: '#38bdf8', lw: 1.8 });
+                ctx.save();
+                ctx.strokeStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 1;
+                for (let x = 40; x < W - 8; x += 40) {
+                    const p0 = cam.project(x, 8, 0), p1 = cam.project(x, H - 8, 0);
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                for (let y = 40; y < H - 8; y += 40) {
+                    const p0 = cam.project(8, y, 0), p1 = cam.project(W - 8, y, 0);
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                }
+                ctx.restore();
+
+                // Painter depth-sort Walls + Tanks + Pickups by bottom Y!
+                const items = [];
+                for (const w of WALLS) items.push({ kind: 'wall', y: w.y + w.h, w });
+                for (const p of pickups) items.push({ kind: 'pick', y: p.y, p });
+                for (const en of enemies) items.push({ kind: 'enemy', y: en.y, en });
+                items.push({ kind: 'player', y: player.y });
+                items.sort((a, b) => a.y - b.y);
+
+                const drawTank3D = (tx, ty, turrA, col, size) => {
+                    const hs = size * 0.5;
+                    C3.drawShadow(ctx, cam, tx, ty, hs * 1.2, hs, 0.42);
+                    // Lower treads/hull
+                    C3.drawBox(ctx, cam, tx - hs, ty - hs * 0.85, tx + hs, ty + hs * 0.85, 0, 14, '#1e293b', {
+                        top: '#334155', front: '#0f172a', side: '#172033', stroke: col, lw: 1.4
+                    });
+                    // Upper turret cupola
+                    C3.drawCylinder3D(ctx, cam, tx, ty, hs * 0.54, 14, 24, col, C3.shade(col, 0.62), '#0f172a');
+                    // 3D Turret Barrel!
+                    const b0 = cam.project(tx, ty, 20);
+                    const b1 = cam.project(tx + Math.cos(turrA) * size * 0.82, ty + Math.sin(turrA) * size * 0.82, 20);
+                    ctx.save();
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8 * b0.s; ctx.lineCap = 'round';
+                    ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+                    ctx.strokeStyle = col; ctx.lineWidth = 5 * b0.s;
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                for (const it of items) {
+                    if (it.kind === 'wall') {
+                        const w = it.w;
+                        C3.drawBox(ctx, cam, w.x, w.y, w.x + w.w, w.y + w.h, 0, 32, '#334155', {
+                            top: '#475569', front: '#1e293b', side: '#0f172a', stroke: '#38bdf8', lw: 1.5
+                        });
+                    } else if (it.kind === 'pick') {
+                        const pp = cam.project(it.p.x, it.p.y, 16);
+                        C3.drawShadow(ctx, cam, it.p.x, it.p.y, 10, 8, 0.35);
+                        ctx.font = `${Math.round(20 * pp.s)}px sans-serif`; ctx.textAlign = 'center';
+                        ctx.fillText(it.p.kind === 'triple' ? '🔫' : '❤️', pp.x, pp.y + 6);
+                    } else if (it.kind === 'enemy') {
+                        const en = it.en;
+                        drawTank3D(en.x, en.y, en.angle, en.isBoss ? '#facc15' : '#ef4444', en.isBoss ? 40 : 30);
+                        if (en.maxHp > 1) {
+                            const hp = cam.project(en.x, en.y, 38);
+                            ctx.fillStyle = '#0f172a'; ctx.fillRect(hp.x - 18, hp.y, 36, 5);
+                            ctx.fillStyle = '#ef4444'; ctx.fillRect(hp.x - 18, hp.y, 36 * (en.hp / en.maxHp), 5);
+                        }
+                    } else if (player.invuln <= 0 || Math.floor(player.invuln * 16) % 2 === 0) {
+                        drawTank3D(player.x, player.y, player.turret, '#22c55e', 34);
+                    }
+                }
+                for (const b of bullets) {
+                    C3.drawShadow(ctx, cam, b.x, b.y, 5, 4, 0.3);
+                    const bp = cam.project(b.x, b.y, 18);
+                    ctx.fillStyle = b.fromPlayer ? '#fde047' : '#f43f5e';
+                    ctx.beginPath(); ctx.arc(bp.x, bp.y, Math.max(3.5, 6 * bp.s), 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of popups) {
+                    const pr = cam.project(pp.x, pp.y, 34);
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pr.x, pr.y);
+                    ctx.fillStyle = pp.color; ctx.fillText(pp.text, pr.x, pr.y);
+                }
+                if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+                return;
+            }
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.strokeStyle = 'rgba(56,189,248,0.12)'; ctx.lineWidth = 1;
             for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
@@ -2765,13 +3379,15 @@
             e.preventDefault();
             if (!active) { startTankGame(); return; }
             if (paused) { togglePauseTank(); return; }
-            const pt = getCanvasPoint(canvas, e);
+            let pt = getCanvasPoint(canvas, e);
+            if (global.Cube3D && global.Cube3D.isEnabled('tank')) pt = getTankCam().unproject(pt.x, pt.y);
             aimPt = pt;
             firePlayerShot(pt.x, pt.y);
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            const pt = getCanvasPoint(canvas, e);
+            let pt = getCanvasPoint(canvas, e);
+            if (global.Cube3D && global.Cube3D.isEnabled('tank')) pt = getTankCam().unproject(pt.x, pt.y);
             aimPt = pt;
             if (e.pointerType === 'touch') {
                 // Smoothly steer tank gently toward touch drag too
@@ -2802,6 +3418,7 @@
 
         global.startTankGame = startTankGame;
         global.togglePauseTank = togglePauseTank;
+        if (global.Cube3D) global.Cube3D.mountToggle('tank', () => { if (!active) renderIdle(); else draw(); });
         registerGame('tank', {
             start: startTankGame,
             togglePause: togglePauseTank,
@@ -3422,7 +4039,154 @@
             updateHud();
         }
 
+        function getTdCam() {
+            const C3 = global.Cube3D;
+            return C3 ? C3.makeTiltedCam(W, 412, {
+                cx: W * 0.5, cy: 206, halfW: W * 0.5, halfH: 206,
+                screenCx: W * 0.5, screenCy: 224, depthBase: 2.95, tiltStrength: 0.60,
+                scaleX: 0.90, tiltY: 0.78, heightScale: 1.0
+            }) : null;
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('td'));
+            let activeBoss = null;
+
+            if (use3D) {
+                const bg = ctx.createLinearGradient(0, 0, 0, 412);
+                bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#0f172a');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                const cam = getTdCam();
+
+                // Raised 3D Fortress Battlefield Terrain Slab!
+                C3.drawBox(ctx, cam, 12, 14, W - 12, 404, -22, 0, '#14532d', {
+                    top: '#0f2942', front: '#091526', side: '#0b1c33', stroke: '#38bdf8', lw: 1.5
+                });
+                // Winding 3D Perspective Neon Road
+                ctx.save();
+                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 36;
+                ctx.beginPath();
+                const rp0 = cam.project(Math.max(24, PATH[0].x), PATH[0].y, 1);
+                ctx.moveTo(rp0.x, rp0.y);
+                for (let i = 1; i < PATH.length; i++) {
+                    const rp = cam.project(PATH[i].x, PATH[i].y, 1);
+                    ctx.lineTo(rp.x, rp.y);
+                }
+                ctx.stroke();
+                ctx.strokeStyle = 'rgba(56,189,248,0.48)'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 10]);
+                ctx.stroke();
+                ctx.restore();
+
+                // 3D Base Fortress Castle at PATH end!
+                C3.drawBox(ctx, cam, 650, 320, 694, 364, 0, 44, '#64748b', { top: '#94a3b8', front: '#475569', side: '#334155', stroke: '#38bdf8' });
+                const fortP = cam.project(672, 342, 52);
+                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🏰', fortP.x, fortP.y);
+
+                // Empty glowing 3D Build Pads
+                for (let i = 0; i < PADS.length; i++) {
+                    const pad = PADS[i];
+                    if (placed.some(t => t.padIdx === i)) continue;
+                    C3.drawCylinder3D(ctx, cam, pad.x, pad.y, 18, 0, 5, 'rgba(56, 189, 248, 0.28)', '#1e3a8a', '#38bdf8');
+                    const pp = cam.project(pad.x, pad.y, 6);
+                    ctx.fillStyle = '#bae6fd'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('+', pp.x, pp.y + 5);
+                }
+
+                // Painter depth-sort ALL 3D Towers + 3D Creeps & Bosses by world Y!
+                const ents = [];
+                for (const tw of placed) ents.push({ kind: 'tower', y: tw.y, tw });
+                for (const c of creeps) {
+                    if (c.isBoss && (!activeBoss || (c.bossTier || 0) >= (activeBoss.bossTier || 0))) activeBoss = c;
+                    ents.push({ kind: 'creep', y: c.y, c });
+                }
+                ents.sort((a, b) => a.y - b.y);
+
+                for (const e of ents) {
+                    if (e.kind === 'tower') {
+                        const tw = e.tw;
+                        const cfg = TOWERS[tw.typeIdx];
+                        const nextCost = getUpgradeCost(tw.lv);
+                        const canUp = gold >= nextCost;
+                        const refundVal = Math.round((tw.invested || cfg.cost) * 0.70);
+                        const tH = Math.min(58, 24 + tw.lv * 4);
+                        const col = shovelMode ? '#dc2626' : (tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : cfg.col));
+                        // 3D Stone Pedestal + Extruded Tower Spire!
+                        C3.drawCylinder3D(ctx, cam, tw.x, tw.y, 21, 0, 8, '#1e293b', '#0f172a', col);
+                        C3.drawBox(ctx, cam, tw.x - 13, tw.y - 13, tw.x + 13, tw.y + 13, 8, 8 + tH, col, {
+                            top: C3.shade(col, 1.2), front: col, side: C3.shade(col, 0.65), stroke: '#0f172a'
+                        });
+                        const topP = cam.project(tw.x, tw.y, 12 + tH);
+                        ctx.font = `${Math.round(18 * topP.s)}px sans-serif`; ctx.textAlign = 'center';
+                        ctx.fillText(cfg.icon, topP.x, topP.y + 4);
+                        ctx.fillStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : '#fde047');
+                        ctx.font = '900 10px Outfit, sans-serif';
+                        ctx.fillText(`Lv${tw.lv}`, topP.x, topP.y - 12);
+                        const baseP = cam.project(tw.x, tw.y + 22, 0);
+                        ctx.fillStyle = shovelMode ? '#fca5a5' : (canUp ? '#4ade80' : '#94a3b8');
+                        ctx.font = '900 9px Outfit, sans-serif';
+                        ctx.fillText(shovelMode ? `🪓+$${refundVal}` : `⬆$${nextCost}`, baseP.x, baseP.y + 7);
+                    } else {
+                        const c = e.c;
+                        const sz = c.size || (c.isBoss ? 44 : (c.isFast ? 20 : 24));
+                        const h = c.isSuper5x5x5 ? 58 : (c.isBoss ? 44 : (c.isFast ? 18 : 24));
+                        const pal = c.slowT > 0 ? ['#67e8f9', '#38bdf8', '#ffffff', '#67e8f9']
+                            : (c.isSuper5x5x5 ? ['#dc2626', '#991b1b', '#f97316', '#facc15', '#7f1d1d']
+                            : (c.stickers || (c.isBoss ? ['#facc15', '#ef4444', '#facc15', '#ef4444'] : ['#ef4444', '#f97316', '#dc2626', '#facc15'])));
+                        C3.drawRubikCube3D(ctx, cam, c.x, c.y, 2, sz * 0.92, {
+                            height: h, grid: c.isSuper5x5x5 ? 5 : 3,
+                            topColors: pal, frontColors: pal,
+                            outline: c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.border || '#0f172a')
+                        });
+                        const tp = cam.project(c.x, c.y, h + 10);
+                        if (c.isBoss) {
+                            ctx.font = `${c.isSuper5x5x5 ? 20 : 15}px sans-serif`; ctx.textAlign = 'center';
+                            ctx.fillText(c.isSuper5x5x5 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), tp.x, tp.y - 8);
+                        } else if (c.isRewinder) {
+                            ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+                            ctx.fillText('⏪', tp.x, tp.y - 7);
+                        }
+                        const bw = c.isSuper5x5x5 ? 58 : (c.isBoss ? 46 : 30);
+                        ctx.fillStyle = '#0f172a'; ctx.fillRect(tp.x - bw / 2, tp.y - 3, bw, 5);
+                        ctx.fillStyle = c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isRewinder ? '#e879f9' : '#4ade80');
+                        ctx.fillRect(tp.x - bw / 2, tp.y - 3, bw * Math.max(0, c.hp / c.maxHp), 5);
+                    }
+                }
+
+                // 3D Shockwaves, Bursts, Rockets, Shots & Beams!
+                for (const sw of shockwaves) {
+                    const sp = cam.project(sw.x, sw.y, 6);
+                    ctx.save(); ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.72;
+                    ctx.fillStyle = sw.isEmp ? 'rgba(168, 85, 247, 0.24)' : 'rgba(249, 115, 22, 0.35)';
+                    ctx.strokeStyle = sw.isEmp ? '#38bdf8' : '#fde047'; ctx.lineWidth = 3.5;
+                    ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sw.r * sp.sx, sw.r * sp.sy, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.restore();
+                }
+                for (const pt of bursts) {
+                    const bp = cam.project(pt.x, pt.y, 20);
+                    ctx.fillStyle = pt.col; ctx.fillRect(bp.x - pt.r / 2, bp.y - pt.r / 2, pt.r, pt.r);
+                }
+                for (const s of shots) {
+                    const sp = cam.project(s.x, s.y, s.isRocket ? 34 : 24);
+                    ctx.fillStyle = s.isRocket ? '#fb923c' : s.col;
+                    ctx.beginPath(); ctx.arc(sp.x, sp.y, s.isRocket ? 7 * sp.s : 5 * sp.s, 0, Math.PI * 2); ctx.fill();
+                    if (s.isRocket) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.5 * sp.s, 0, Math.PI * 2); ctx.fill(); }
+                }
+                for (const a of arcs) {
+                    const p1 = cam.project(a.x1, a.y1, 30), p2 = cam.project(a.x2, a.y2, 22);
+                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo((p1.x + p2.x) / 2 + (Math.random() - 0.5) * 14, (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 14); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                }
+                for (const ra of rewindArcs) {
+                    const p1 = cam.project(ra.x1, ra.y1, 24), p2 = cam.project(ra.x2, ra.y2, 28);
+                    ctx.save(); ctx.globalAlpha = Math.max(0, ra.life / ra.maxLife);
+                    ctx.strokeStyle = '#e879f9'; ctx.lineWidth = 5;
+                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    ctx.restore();
+                }
+            } else {
             ctx.fillStyle = '#0b1528'; ctx.fillRect(0, 0, W, H);
 
             // Winding Neon Road
@@ -3504,7 +4268,6 @@
             }
 
             // Creeps & Colossal Big Bosses (including the every-5-waves SUPER 5×5×5 MONSTER!)
-            let activeBoss = null;
             for (const c of creeps) {
                 const sz = c.size || (c.isBoss ? 44 : (c.isFast ? 20 : 24));
                 if (c.isBoss) {
@@ -3662,6 +4425,7 @@
                 ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(ra.x1, ra.y1); ctx.lineTo((ra.x1 + ra.x2) / 2 + (Math.random() - 0.5) * 16, (ra.y1 + ra.y2) / 2 + (Math.random() - 0.5) * 16); ctx.lineTo(ra.x2, ra.y2); ctx.stroke();
                 ctx.restore();
+            }
             }
 
             // Top-Left Corner Money / Cash Tracker Widget (always visible, even in Big Screen!)
@@ -3836,7 +4600,7 @@
             e.preventDefault();
             if (!active) { startTdGame(); return; }
             if (paused) { togglePauseTd(); return; }
-            const pt = getCanvasPoint(canvas, e);
+            let pt = getCanvasPoint(canvas, e);
             if (pt.y >= 412) {
                 if (pt.x >= 594) {
                     toggleTdShovel();
@@ -3851,9 +4615,10 @@
                 }
                 return;
             }
+            if (global.Cube3D && global.Cube3D.isEnabled('td')) pt = getTdCam().unproject(pt.x, pt.y);
             for (let i = 0; i < PADS.length; i++) {
                 const pad = PADS[i];
-                if (Math.hypot(pt.x - pad.x, pt.y - pad.y) <= 26) {
+                if (Math.hypot(pt.x - pad.x, pt.y - pad.y) <= 30) {
                     const existingIdx = placed.findIndex(t => t.padIdx === i);
                     const existing = existingIdx >= 0 ? placed[existingIdx] : null;
                     if (shovelMode) {
@@ -3918,6 +4683,7 @@
         global.startTdGame = startTdGame;
         global.togglePauseTd = togglePauseTd;
         global.toggleTdShovel = toggleTdShovel;
+        if (global.Cube3D) global.Cube3D.mountToggle('td', () => { if (!active) renderIdle(); else draw(); });
         registerGame('td', {
             start: startTdGame,
             togglePause: togglePauseTd,

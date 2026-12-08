@@ -1353,7 +1353,7 @@
                     if (!list.length) continue;
                     const sec = document.createElement('div');
                     sec.className = 'games-picker-section';
-                    sec.innerHTML = `<h3 class="games-picker-cat-title" style="color:${cat.color};">${cat.title} (8 NEW!)</h3><div class="games-picker-grid">${list.map(g => `<button type="button" class="games-picker-item" data-game-search="${(g.id + ' ' + g.name + ' ' + g.desc + ' ' + cat.title).toLowerCase().replace(/"/g, '')}" onclick="pickGameFromDialog('${g.id}')"><span>${g.icon} ${g.name}</span><span class="badge-best" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);">NEW!</span></button>`).join('')}</div>`;
+                    sec.innerHTML = `<h3 class="games-picker-cat-title" style="color:${cat.color};">${cat.title} (${list.length})</h3><div class="games-picker-grid">${list.map(g => `<button type="button" class="games-picker-item" data-game-search="${(g.id + ' ' + g.name + ' ' + g.desc + ' ' + cat.title).toLowerCase().replace(/"/g, '')}" onclick="pickGameFromDialog('${g.id}')"><span>${g.icon} ${g.name}</span><span class="badge-best" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);">NEW!</span></button>`).join('')}</div>`;
                     frag.appendChild(sec);
                 }
                 const firstSec = pickerBody.querySelector('.games-picker-section');

@@ -919,6 +919,149 @@
             ctx.fillText('✓ 100% WINNABLE', W - 14, 15);
             ctx.restore();
 
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('mazeescape'));
+
+            if (use3D) {
+                // =============================================================
+                // 🧊 3D MODE: TILTED PERSPECTIVE 3D DUNGEON LABYRINTH!
+                // =============================================================
+                const boardW = maze.cols * tileSize, boardH = maze.rows * tileSize;
+                const cam = C3.makeTiltedCam(W, H, {
+                    cx: ox + boardW * 0.5, cy: oy + boardH * 0.5,
+                    halfW: Math.max(120, boardW * 0.5), halfH: Math.max(100, boardH * 0.5),
+                    screenCx: W * 0.5, screenCy: H * 0.55,
+                    depthBase: 3.1, tiltStrength: 0.62, scaleX: 0.90, tiltY: 0.78, heightScale: 1.0
+                });
+
+                // Thick 3D Dungeon Slab Base!
+                C3.drawBox(ctx, cam, ox, oy, ox + boardW, oy + boardH, -16, 0, biome.wallSide, {
+                    top: biome.floorA, front: '#090d16', side: '#050812', stroke: biome.wallEdge, lw: 1.2
+                });
+
+                // Floor tiles + bubbling 3D sticky goo on Hard mode
+                for (let r = 0; r < maze.rows; r++) {
+                    for (let c = 0; c < maze.cols; c++) {
+                        if (maze.grid[r][c] !== 0) continue;
+                        const x0 = ox + c * tileSize, y0 = oy + r * tileSize;
+                        const p0 = cam.project(x0, y0, 0), p1 = cam.project(x0 + tileSize, y0, 0);
+                        const p2 = cam.project(x0 + tileSize, y0 + tileSize, 0), p3 = cam.project(x0, y0 + tileSize, 0);
+                        C3.drawQuad(ctx, [p0, p1, p2, p3], ((r + c) % 2 === 0) ? biome.floorA : biome.floorB, null);
+                        if (maze.gooSet.has(keyOf(c, r))) {
+                            const gp = cam.project(x0 + tileSize * 0.5, y0 + tileSize * 0.5, 1);
+                            const rx = tileSize * 0.44 * gp.sx, ry = tileSize * 0.40 * gp.sy;
+                            ctx.save();
+                            ctx.fillStyle = 'rgba(132, 204, 22, 0.72)';
+                            ctx.beginPath(); ctx.ellipse(gp.x, gp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+                            const bPhase = (elapsed * 2.2 + c * 1.3 + r * 0.9) % 1;
+                            ctx.fillStyle = `rgba(217, 249, 157, ${0.88 * (1 - bPhase)})`;
+                            ctx.beginPath(); ctx.arc(gp.x + Math.sin(c * 3 + r) * rx * 0.4, gp.y - bPhase * 8, 2.2 + bPhase * 2.4, 0, Math.PI * 2); ctx.fill();
+                            ctx.restore();
+                        }
+                    }
+                }
+
+                // Glowing 3D Exit Portal Base
+                const exW = ox + (maze.exit.c + 0.5) * tileSize;
+                const eyW = oy + (maze.exit.r + 0.5) * tileSize;
+                C3.drawCylinder3D(ctx, cam, exW, eyW, tileSize * 0.40, 0, 6, '#16a34a', '#065f46', '#86efac');
+
+                // Painter depth-sort ROW BY ROW: 3D Extruded Walls + Coins + Boots + Player + Horned 3D Monster!
+                const wallH = Math.max(16, tileSize * 0.78);
+                const pxW = ox + player.x * tileSize, pyW = oy + player.y * tileSize;
+                const mxW = ox + monster.x * tileSize, myW = oy + monster.y * tileSize;
+                const drawItems = [];
+                for (let r = 0; r < maze.rows; r++) {
+                    for (let c = 0; c < maze.cols; c++) {
+                        if (maze.grid[r][c] === 1) {
+                            drawItems.push({ kind: 'wall', y: oy + (r + 1) * tileSize, r, c });
+                        }
+                    }
+                }
+                for (const cn of maze.coins) if (!cn.taken) drawItems.push({ kind: 'coin', y: oy + (cn.r + 0.5) * tileSize, cn });
+                for (const bt of maze.boots) if (!bt.taken) drawItems.push({ kind: 'boot', y: oy + (bt.r + 0.5) * tileSize, bt });
+                drawItems.push({ kind: 'exit', y: eyW });
+                drawItems.push({ kind: 'player', y: pyW });
+                drawItems.push({ kind: 'monster', y: myW });
+                drawItems.sort((a, b) => a.y - b.y);
+
+                for (const it of drawItems) {
+                    if (it.kind === 'wall') {
+                        const x0 = ox + it.c * tileSize, y0 = oy + it.r * tileSize;
+                        C3.drawBox(ctx, cam, x0, y0, x0 + tileSize, y0 + tileSize, 0, wallH, biome.wallTop, {
+                            top: biome.wallTop, front: biome.wallSide, side: C3.shade(biome.wallSide, 0.75), stroke: biome.wallEdge, lw: 0.9
+                        });
+                    } else if (it.kind === 'exit') {
+                        const ep = cam.project(exW, eyW, 18 + Math.sin(elapsed * 5) * 3);
+                        ctx.save();
+                        ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
+                        ctx.beginPath(); ctx.arc(ep.x, ep.y, tileSize * 0.34 * ep.s, elapsed * 2.5, elapsed * 2.5 + Math.PI * 1.45); ctx.stroke();
+                        ctx.fillStyle = '#bbf7d0'; ctx.font = `900 ${Math.max(10, Math.round(tileSize * 0.34 * ep.s))}px Outfit, sans-serif`;
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('EXIT', ep.x, ep.y);
+                        ctx.restore();
+                    } else if (it.kind === 'coin') {
+                        const cxW = ox + (it.cn.c + 0.5) * tileSize, cyW = oy + (it.cn.r + 0.5) * tileSize;
+                        C3.drawShadow(ctx, cam, cxW, cyW, tileSize * 0.2, tileSize * 0.16, 0.3);
+                        const cp = cam.project(cxW, cyW, 10 + Math.sin(elapsed * 5 + it.cn.c) * 3);
+                        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.arc(cp.x, cp.y, Math.max(4, tileSize * 0.19 * cp.s), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    } else if (it.kind === 'boot') {
+                        const bxW = ox + (it.bt.c + 0.5) * tileSize, byW = oy + (it.bt.r + 0.5) * tileSize;
+                        const bp = cam.project(bxW, byW, 12 + Math.sin(elapsed * 6 + it.bt.r) * 3);
+                        ctx.font = `${Math.max(12, Math.round(tileSize * 0.44 * bp.s))}px sans-serif`;
+                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                        ctx.fillText('⚡', bp.x, bp.y);
+                    } else if (it.kind === 'player') {
+                        const pSz = Math.max(14, tileSize * 0.66);
+                        C3.drawRubikCube3D(ctx, cam, pxW, pyW, 2 + Math.abs(Math.sin(player.bob)) * 3, pSz, {
+                            height: pSz * 1.05,
+                            outline: dashTimer > 0 ? '#7dd3fc' : (player.onGoo ? '#a3e635' : '#f8fafc')
+                        });
+                    } else if (it.kind === 'monster') {
+                        const mSz = Math.max(18, tileSize * 0.78);
+                        const mH = mSz * 1.25;
+                        const hop = Math.abs(Math.sin(monster.chomp)) * 3;
+                        C3.drawShadow(ctx, cam, mxW, myW, mSz * 0.65, mSz * 0.5, 0.45);
+                        const pts = C3.drawBox(ctx, cam, mxW - mSz * 0.5, myW - mSz * 0.5, mxW + mSz * 0.5, myW + mSz * 0.5, hop, hop + mH, '#dc2626', {
+                            top: '#ef4444', front: '#b91c1c', side: '#7f1d1d', stroke: '#fecaca', lw: 1.5
+                        });
+                        // Towering 3D Curved Ivory-to-Crimson Monster Horns + Glowing Eyes + Teeth!
+                        const faceCx = (pts.tFL.x + pts.tFR.x) * 0.5;
+                        const topY = Math.min(pts.tFL.y, pts.tFR.y);
+                        const faceCy = (pts.tFL.y + pts.bFL.y) * 0.5;
+                        const fw = Math.abs(pts.tFR.x - pts.tFL.x);
+                        ctx.save();
+                        const hornG = ctx.createLinearGradient(0, topY - fw * 1.05, 0, topY + 4);
+                        hornG.addColorStop(0, '#fef9c3'); hornG.addColorStop(0.55, '#fca5a5'); hornG.addColorStop(1, '#b91c1c');
+                        ctx.fillStyle = hornG; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.8;
+                        // Left huge curved 3D horn
+                        ctx.beginPath();
+                        ctx.moveTo(faceCx - fw * 0.42, topY + 2);
+                        ctx.quadraticCurveTo(faceCx - fw * 0.98, topY - fw * 0.35, faceCx - fw * 0.88, topY - fw * 1.05);
+                        ctx.quadraticCurveTo(faceCx - fw * 0.50, topY - fw * 0.55, faceCx - fw * 0.14, topY - 1);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                        // Right huge curved 3D horn
+                        ctx.beginPath();
+                        ctx.moveTo(faceCx + fw * 0.42, topY + 2);
+                        ctx.quadraticCurveTo(faceCx + fw * 0.98, topY - fw * 0.35, faceCx + fw * 0.88, topY - fw * 1.05);
+                        ctx.quadraticCurveTo(faceCx + fw * 0.50, topY - fw * 0.55, faceCx + fw * 0.14, topY - 1);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                        // Angry yellow glowing predator eyes & chomping teeth on front 3D face
+                        ctx.fillStyle = '#fde047';
+                        ctx.beginPath();
+                        ctx.arc(faceCx - fw * 0.20, faceCy - fw * 0.12, Math.max(2.2, fw * 0.12), 0, Math.PI * 2);
+                        ctx.arc(faceCx + fw * 0.20, faceCy - fw * 0.12, Math.max(2.2, fw * 0.12), 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#09090b';
+                        ctx.fillRect(faceCx - fw * 0.28, faceCy + fw * 0.08, fw * 0.56, Math.max(4, fw * 0.22));
+                        ctx.fillStyle = '#ffffff';
+                        ctx.fillRect(faceCx - fw * 0.20, faceCy + fw * 0.08, fw * 0.11, Math.max(2.5, fw * 0.10));
+                        ctx.fillRect(faceCx + fw * 0.09, faceCy + fw * 0.08, fw * 0.11, Math.max(2.5, fw * 0.10));
+                        ctx.restore();
+                    }
+                }
+            } else {
             // Draw Floor Tiles & Beveled Maze Walls
             for (let r = 0; r < maze.rows; r++) {
                 for (let c = 0; c < maze.cols; c++) {
@@ -1145,6 +1288,7 @@
             ctx.fillRect(0 - mSize * 0.05, mSize * 0.12, mSize * 0.11, 3);
             ctx.fillRect(mSize * 0.11, mSize * 0.12, mSize * 0.11, 3);
             ctx.restore();
+            }
 
             // Danger Heartbeat Red Vignette when Monster is close!
             const sep = Math.hypot(player.x - monster.x, player.y - monster.y);
@@ -1253,6 +1397,7 @@
         }
 
         global.setMazeEscapeDifficulty = setDifficulty;
+        if (global.Cube3D) global.Cube3D.mountToggle('mazeescape', () => { draw(); });
 
         // Keyboard controls
         window.addEventListener('keydown', (e) => {

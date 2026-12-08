@@ -1052,6 +1052,113 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#38bdf8') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('glassbridge'));
+
+            if (use3D) {
+                // =============================================================
+                // 🧊 3D MODE: OVER-THE-SHOULDER 3D PERSPECTIVE GLASS BRIDGE!
+                // =============================================================
+                const horY = 128;
+                const bg = ctx.createLinearGradient(0, 62, 0, H);
+                bg.addColorStop(0, '#090d1f'); bg.addColorStop(0.35, '#1e1b4b'); bg.addColorStop(1, '#020617');
+                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                // Starry carnival abyss glow lights
+                ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
+                for (let s = 0; s < 16; s++) {
+                    ctx.beginPath(); ctx.arc(((s * 67) % W), 80 + ((s * 41) % (H - 160)), 1.8 + (s % 2), 0, Math.PI * 2); ctx.fill();
+                }
+
+                const cam = C3.makeForwardCam(W, H, { focal: 370, horizonY: horY, camH: 132, camX: 0, centerX: W * 0.5 });
+                const stepToZ = (rowIdx) => (rowIdx - camRow) * 92 + 195;
+
+                // Glowing 3D Steel Suspension Bridge Rails stretching to the horizon!
+                const zNear = 70, zFar = stepToZ(STEPS + 0.6);
+                for (const railX of [-166, -12, 12, 166]) {
+                    const p0 = cam.project(railX, -6, zNear), p1 = cam.project(railX, -6, Math.max(zNear + 20, zFar));
+                    ctx.save();
+                    ctx.strokeStyle = Math.abs(railX) > 100 ? '#ec4899' : '#64748b';
+                    ctx.lineWidth = Math.abs(railX) > 100 ? 5 : 3;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Draw Finish Platform first (farthest back!)
+                const zFin0 = stepToZ(STEPS), zFin1 = zFin0 + 110;
+                if (zFin0 > 55) {
+                    const fTL = cam.project(-175, 0, zFin1), fTR = cam.project(175, 0, zFin1);
+                    const fBL = cam.project(-175, 0, zFin0), fBR = cam.project(175, 0, zFin0);
+                    const fDL = cam.project(-175, -18, zFin0), fDR = cam.project(175, -18, zFin0);
+                    C3.drawQuad(ctx, [fBL, fBR, fDR, fDL], '#15803d', '#fde047', 1.5);
+                    C3.drawQuad(ctx, [fTL, fTR, fBR, fBL], '#16a34a', '#fde047', 2.5);
+                    ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.max(10, Math.round(20 * fBL.s))}px DynaPuff, sans-serif`; ctx.textAlign = 'center';
+                    ctx.fillText('🏆 FINISH 🏆', (fBL.x + fBR.x) * 0.5, (fTL.y + fBL.y) * 0.5 + 4);
+                }
+
+                // Draw 14 3D Beveled Glass Stepping Stone Pairs from FAR -> NEAR!
+                for (let i = STEPS - 1; i >= 0; i--) {
+                    const z0 = stepToZ(i), z1 = z0 + 74;
+                    if (z1 < 65 || z0 > 1350) continue;
+                    const row = bridge[i];
+                    const isNext = i === stepIdx + 1;
+                    for (let side = 0; side < 2; side++) {
+                        const x0 = side === 0 ? -156 : 16, x1 = side === 0 ? -16 : 156;
+                        const tFL = cam.project(x0, 0, z0), tFR = cam.project(x1, 0, z0);
+                        const tBL = cam.project(x0, 0, z1), tBR = cam.project(x1, 0, z1);
+                        if (row.broken[side]) {
+                            C3.drawQuad(ctx, [tBL, tBR, tFR, tFL], 'rgba(239, 68, 68, 0.08)', 'rgba(248, 113, 113, 0.45)', 1.5);
+                            continue;
+                        }
+                        const showGlint = (peekT > 0 && isNext && row.safe === side) || (row.revealed && row.safe === side);
+                        // 3D Glass front thickness slab (-10 thickness)
+                        const bFL = cam.project(x0, -10, z0), bFR = cam.project(x1, -10, z0);
+                        C3.drawQuad(ctx, [tFL, tFR, bFR, bFL], showGlint ? 'rgba(14, 165, 233, 0.65)' : 'rgba(100, 116, 139, 0.45)', null);
+                        // Top glass face
+                        C3.drawQuad(
+                            ctx,
+                            [tBL, tBR, tFR, tFL],
+                            showGlint ? 'rgba(56, 189, 248, 0.56)' : 'rgba(186, 230, 253, 0.24)',
+                            isNext ? (showGlint ? '#38bdf8' : '#f472b6') : 'rgba(226, 232, 240, 0.65)',
+                            isNext ? 3 : 1.6
+                        );
+                        // Specular glass highlight stripe
+                        const cx = (tFL.x + tFR.x + tBL.x + tBR.x) * 0.25;
+                        const cy = (tFL.y + tFR.y + tBL.y + tBR.y) * 0.25;
+                        if (tFL.s > 0.38) {
+                            ctx.fillStyle = '#e2e8f0'; ctx.font = `800 ${Math.max(9, Math.round(14 * tFL.s))}px Outfit, sans-serif`; ctx.textAlign = 'center';
+                            ctx.fillText(`#${i + 1} ${side === 0 ? 'L' : 'R'}`, cx, cy + 4);
+                        }
+                    }
+                }
+
+                // Player 3D Rubik's Cube standing/leaping on current step!
+                const p3X = stepIdx < 0 ? 0 : (playerSide === 0 ? -86 : 86);
+                const p3Z = Math.max(95, stepToZ(stepIdx) + 37);
+                const pHop = Math.sin((hopAnim / 0.2) * Math.PI) * 58;
+                const pFoot = cam.project(p3X, 0, p3Z);
+                const pBody = cam.project(p3X, 26 + pHop, p3Z);
+                const pSz = Math.max(22, 42 * pBody.s);
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
+                ctx.beginPath(); ctx.ellipse(pFoot.x, pFoot.y, pSz * 0.52, pSz * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+                C3.drawObbyBox3D(ctx, pBody.x - pSz * 0.5, pBody.y - pSz * 0.5, pSz, pSz, pSz * 0.24, pSz * 0.18, '#065f46', {
+                    top: '#4ade80', side: '#064e3b', front: '#065f46'
+                });
+                drawMiniCubie(ctx, pBody.x, pBody.y, pSz, {
+                    body: '#065f46', stickers: ['#10b981', '#ffffff', '#38bdf8', '#fde047'], stroke: '#4ade80', face: false
+                });
+
+                for (const sh of shards) {
+                    ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
+                    ctx.fillRect(sh.x - 4, sh.y - 4, 8, 8);
+                }
+
+                // Top HUD
+                ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 62);
+                ctx.fillStyle = '#38bdf8'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`🌉 ROUND ${round} • STEP ${Math.max(0, stepIdx + 1)}/${STEPS}`, 18, 39);
+                ctx.fillStyle = timeLeft < 10 ? '#f87171' : '#fde047'; ctx.textAlign = 'right';
+                ctx.fillText(`⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, W - 18, 39);
+            } else {
             // Starry Squid Carnival Big-Top Arena
             ctx.fillStyle = '#090d1f'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = 'rgba(236, 72, 153, 0.14)';
@@ -1113,6 +1220,7 @@
                 ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
                 ctx.fillRect(sh.x - 4, sh.y - 4, 8, 8);
             }
+            }
 
             // Bottom Control Bar: LEFT | GLINT PEEK | RIGHT
             ctx.fillStyle = '#2563eb'; ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 2.5;
@@ -1170,6 +1278,7 @@
 
         global.startGlassbridgeGame = startGlassbridgeGame;
         global.togglePauseGlassbridge = togglePauseGlassbridge;
+        if (global.Cube3D) global.Cube3D.mountToggle('glassbridge', () => { if (!active) renderIdle(); else draw(); });
         registerGame('glassbridge', {
             start: startGlassbridgeGame, togglePause: togglePauseGlassbridge,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
