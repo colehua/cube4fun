@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 179 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 180 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="179 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="180 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -3875,30 +3875,99 @@
             font-size: 0.68rem;
             color: #94a3b8;
         }
-        /* Big Screen Fix for CubeCraft 3D: truly expand 3D viewport to fill the entire screen! */
+        /* Big Screen Fix for CubeCraft 3D: show the ENTIRE game cleanly inside 100dvw x 100dvh on every device! */
+        body.switch-fullscreen-mode .cube-ios-tabbar,
         body.switch-fullscreen-mode #panel-mega200 .cc-toolbar,
-        body.switch-fullscreen-mode #panel-cubecraft .cc-toolbar,
+        body.switch-fullscreen-mode #panel-cubecraft .cc-touch-actions,
         body.switch-fullscreen-mode #panel-cubecraft .cc-controls-hint {
             display: none !important;
         }
+        body.switch-fullscreen-mode #panel-cubecraft.active {
+            justify-content: flex-start !important;
+            align-items: stretch !important;
+            gap: 3px !important;
+            height: 100% !important;
+            max-height: 100% !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .cc-toolbar {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            justify-content: flex-start !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 3px 6px !important;
+            margin: 0 !important;
+            gap: 5px !important;
+            flex-shrink: 0 !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .cc-toolbar > * {
+            flex-shrink: 0 !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .cc-tool-btn,
+        body.switch-fullscreen-mode #panel-cubecraft .cc-tool-select {
+            min-block-size: 28px !important;
+            padding: 3px 8px !important;
+            font-size: 0.74rem !important;
+            white-space: nowrap !important;
+        }
         body.switch-fullscreen-mode #panel-cubecraft .nintendo-switch-console {
             flex: 1 1 0 !important;
+            min-height: 0 !important;
             width: 100% !important;
             max-width: 100% !important;
             height: auto !important;
+            max-height: none !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .switch-screen-unit {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .fs-canvas-fit {
+            flex: 1 1 0 !important;
+            min-height: 0 !important;
+            width: 100% !important;
+            height: auto !important;
+            container-type: normal !important;
+            display: flex !important;
+            align-items: stretch !important;
+            justify-content: stretch !important;
         }
         body.switch-fullscreen-mode #panel-cubecraft .cc-stage-wrap {
+            flex: 1 1 0 !important;
             width: 100% !important;
             max-width: none !important;
             height: 100% !important;
+            min-height: 160px !important;
             max-height: 100% !important;
             aspect-ratio: auto !important;
             border-radius: 6px !important;
         }
-        body.switch-fullscreen-mode #panel-cubecraft .cc-hotbar,
-        body.switch-fullscreen-mode #panel-cubecraft .cc-touch-actions {
-            margin: 4px 0 0 0 !important;
+        body.switch-fullscreen-mode #panel-cubecraft .cc-hotbar {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            justify-content: safe center !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin: 2px 0 0 0 !important;
+            padding: 2px 4px !important;
+            gap: 4px !important;
             flex-shrink: 0 !important;
+        }
+        body.switch-fullscreen-mode #panel-cubecraft .cc-hotbar-slot {
+            flex: 0 0 auto !important;
+            min-block-size: 32px !important;
+            padding: 4px 8px !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
         }
         /* Maze Escape Accessible Easy / Medium / Hard Selector */
         .maze-diff-bar {
@@ -6658,6 +6727,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
                     ⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('coverrun')">
+                    🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">NEW!</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mazeescape')">
                     👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span>
                 </button>
@@ -7020,13 +7092,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 179 unique games by category">☰ All (179)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 180 unique games by category">☰ All (180)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 179 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 179 unique games (CubeCraft, Red Light 3D, Obby 3D, Blackjack)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 180 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 180 unique games (CubeCraft, Cover Run, Red Light 3D, Obby 3D)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -7037,6 +7109,7 @@
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
@@ -10885,6 +10958,50 @@
                         </div>
                     </div>
                 </dialog>
+            </div>
+
+            <div id="panel-coverrun" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">SNIPER 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="coverrun-score">0</span></span>
+                        <span>PROGRESS: <span id="coverrun-level">LV 1 • 100m</span></span>
+                        <span>HEARTS: <span id="coverrun-hp">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="coverrun-best">0</span></span>
+                    </div>
+                </div>
+                <div id="coverrun-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.94em; color: #facc15; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎯 Hide behind Cars &amp; Walls to block the Sniper NPC in the very back — cross the far Finish Line to WIN!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SNIPER ALLEY • COVER RUN</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-coverrun-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('coverrun')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-coverrun-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('coverrun')" title="Start / Restart 🎯 Cover Run">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-coverrun" class="arcade-canvas" width="780" height="480" title="🎯 Cover Run"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>WASD / Arrows / D-Pad</strong> Run • <strong>Space / ⚡ DASH</strong> Sprint between Cars &amp; Walls • Cars &amp; Walls block Sniper bullets • Cross the far 🏁 Finish Line to WIN!
+                </div>
             </div>
 
             <div id="panel-mazeescape" class="game-panel">
@@ -14915,6 +15032,7 @@
             { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
             { id: 'cubecraft', label: '⛏️ CubeCraft 3D' },
+            { id: 'coverrun', label: '🎯 Cover Run' },
             { id: 'mazeescape', label: '👹 Maze Escape' },
             { id: 'smashfest', label: '💥 Smash Fest Cannon' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
@@ -37200,7 +37318,7 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=16"></script>
+    <script src="arcade-extra-games-a.js?v=17"></script>
     <script src="arcade-extra-games-b.js?v=14"></script>
     <script src="arcade-extra-games-c.js?v=15"></script>
     <script src="arcade-extra-games-d.js?v=14"></script>
@@ -37210,7 +37328,8 @@
     <script src="arcade-extra-games-h.js?v=14"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=8"></script>
+    <script src="arcade-extra-games-k.js?v=9"></script>
+    <script src="arcade-extra-games-l.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

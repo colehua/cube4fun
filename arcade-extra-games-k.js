@@ -853,8 +853,8 @@
         let W = hudCanvas.width || 780;
         let H = hudCanvas.height || 480;
 
-        // Dynamic Viewport & Big Screen Resolution Sync (so Big Screen fills the whole monitor sharp!)
-        function syncViewportSize() {
+        // Dynamic Viewport & Big Screen Resolution Sync (so Big Screen ALWAYS fills 100% cleanly without clipping or blanking!)
+        function syncViewportSize(forceRender = false) {
             if (!stageWrap) return;
             const rect = stageWrap.getBoundingClientRect();
             if (rect.width < 120 || rect.height < 80) return;
@@ -862,17 +862,33 @@
             const scale = Math.min(1, maxDim / Math.max(rect.width, rect.height));
             const tw = Math.max(320, Math.round(rect.width * scale));
             const th = Math.max(200, Math.round(rect.height * scale));
-            if (Math.abs(tw - W) > 4 || Math.abs(th - H) > 4) {
+            const changed = (Math.abs(tw - W) > 2 || Math.abs(th - H) > 2);
+            if (changed) {
                 W = tw; H = th;
                 glCanvas.width = W; glCanvas.height = H;
                 hudCanvas.width = W; hudCanvas.height = H;
             }
+            if ((changed || forceRender) && gl && worldProg && typeof render3D === 'function' && typeof renderHUD === 'function') {
+                render3D();
+                renderHUD();
+            }
         }
+        const scheduleViewportSync = () => {
+            syncViewportSize(true);
+            requestAnimationFrame(() => syncViewportSize(true));
+            setTimeout(() => syncViewportSize(true), 120);
+            setTimeout(() => syncViewportSize(true), 320);
+        };
         if (typeof ResizeObserver !== 'undefined' && stageWrap) {
-            new ResizeObserver(() => syncViewportSize()).observe(stageWrap);
+            new ResizeObserver(() => syncViewportSize(true)).observe(stageWrap);
         }
-        window.addEventListener('resize', syncViewportSize);
-        document.addEventListener('fullscreenchange', () => setTimeout(syncViewportSize, 60));
+        if (typeof MutationObserver !== 'undefined' && document.body) {
+            new MutationObserver(() => scheduleViewportSync()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+        }
+        window.addEventListener('resize', scheduleViewportSync);
+        window.addEventListener('orientationchange', scheduleViewportSync);
+        document.addEventListener('fullscreenchange', scheduleViewportSync);
+        document.addEventListener('webkitfullscreenchange', scheduleViewportSync);
 
         let worldProg = null, colorProg = null, dynBuf = null, atlasTex = null;
         if (gl) {

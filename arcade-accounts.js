@@ -224,6 +224,7 @@
         cube_bossrush_best: '0',
         cube_mazeescape_best: '0',
         cube_cubecraft_best: '0',
+        cube_coverrun_best: '0',
         cube_mega200_bests: '{}',
         cube_gm2_orbit_best: '0',
         cube_gm2_prism_best: '0',

@@ -12,6 +12,7 @@ Assume the user is away from the keyboard. Work end to end independently without
 - **Decision making:** Make reasonable engineering decisions toward the goal. Record assumptions in `PROGRESS.md`.
 - **Never ask:** Do not ask questions or wait for approval. Decide, log in `PROGRESS.md`, and continue.
 - **Agency:** Own the task through to a verified finish.
+- **Ignore accidental YubiKey presses:** If a user prompt contains an accidental YubiKey OTP string (e.g., a random 44-character modhex string like `vvcccb...` or `cccccc...` typed mid-sentence or at the end), silently ignore the YubiKey string and execute the rest of the user's request as normal.
 
 ## 3. Mandatory 4-Step Auto-Sync Loop
 On every user task prompt, execute these steps unconditionally:
