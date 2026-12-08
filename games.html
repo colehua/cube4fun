@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 180 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 187 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="180 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="187 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -1601,10 +1601,25 @@
             display: flex !important;
             flex-direction: column !important;
             align-items: center !important;
-            justify-content: center !important;
+            justify-content: flex-start !important;
+            gap: 3px !important;
             padding: 0 !important;
             margin: 0 !important;
             overflow: hidden !important;
+        }
+        body.switch-fullscreen-mode .maze-diff-bar {
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            scrollbar-width: none;
+            max-width: 100% !important;
+            margin: 2px 0 !important;
+            gap: 5px !important;
+            flex-shrink: 0 !important;
+        }
+        body.switch-fullscreen-mode .maze-diff-pill {
+            padding: 4px 10px !important;
+            font-size: 0.76rem !important;
+            white-space: nowrap !important;
         }
         body.switch-fullscreen-mode .game-panel.active > .game-header-bar,
         body.switch-fullscreen-mode .game-panel.active > [id$="-status"]:not([id="2048-status"]),
@@ -1632,20 +1647,30 @@
         body.switch-fullscreen-mode .nintendo-switch-console.console-medium,
         body.switch-fullscreen-mode .nintendo-switch-console.console-compact,
         body.switch-fullscreen-mode .hopper-direct-stage {
+            flex: 1 1 0 !important;
             width: 100% !important;
             max-width: min(1560px, 100%) !important;
-            height: 100% !important;
+            height: auto !important;
             max-height: 100% !important;
             min-width: 0 !important;
             min-height: 0 !important;
             margin: 0 auto !important;
+            display: flex !important;
+            flex-direction: column !important;
             overflow: hidden !important;
         }
+        body.switch-fullscreen-mode .nintendo-switch-console:not(.no-switch-deck) {
+            flex-direction: row !important;
+        }
         body.switch-fullscreen-mode .switch-screen-unit {
-            height: 100% !important;
+            flex: 1 1 0 !important;
+            height: auto !important;
+            max-height: 100% !important;
             width: 100% !important;
             min-width: 0 !important;
             min-height: 0 !important;
+            display: flex !important;
+            flex-direction: column !important;
             justify-content: flex-start !important;
             overflow: hidden !important;
         }
@@ -3969,6 +3994,147 @@
             font-size: 0.76rem !important;
             white-space: nowrap !important;
         }
+        /* ⚔️ Battle... Multiplayer Lobby Overlay CSS */
+        .battle-stage-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 780px;
+            aspect-ratio: 780 / 480;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #060c1f;
+        }
+        .battle-stage-wrap > canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            touch-action: none;
+        }
+        body.switch-fullscreen-mode #panel-battle .battle-stage-wrap {
+            width: min(100cqw, calc(100cqh * 1.625)) !important;
+            height: min(100cqh, calc(100cqw / 1.625)) !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
+        .battle-lobby-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.88), rgba(2, 6, 23, 0.94));
+            overflow-y: auto;
+        }
+        .battle-card {
+            width: 100%;
+            max-width: 470px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 2px solid rgba(56, 189, 248, 0.65);
+            border-radius: 18px;
+            padding: 18px 20px;
+            text-align: center;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65);
+        }
+        .battle-card h3 {
+            margin: 0 0 6px;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            color: #fde047;
+        }
+        .battle-card p {
+            margin: 0 0 12px;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        .battle-btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .battle-btn {
+            min-inline-size: 120px;
+            min-block-size: 46px;
+            padding: 10px 20px;
+            border-radius: 14px;
+            border: 2px solid rgba(148, 163, 184, 0.55);
+            background: rgba(30, 41, 59, 0.95);
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.15s ease;
+        }
+        .battle-btn:hover { filter: brightness(1.12); transform: translateY(-1px); }
+        .battle-btn:active { transform: scale(0.96); }
+        .battle-btn-host { background: linear-gradient(135deg, #2563eb, #0284c7); border-color: #7dd3fc; }
+        .battle-btn-join { background: linear-gradient(135deg, #16a34a, #0d9488); border-color: #86efac; }
+        .battle-btn-yes  { background: linear-gradient(135deg, #16a34a, #22c55e); border-color: #bbf7d0; }
+        .battle-btn-no   { background: linear-gradient(135deg, #dc2626, #ef4444); border-color: #fecaca; }
+        .battle-input {
+            width: 100%;
+            max-width: 260px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 2px solid #38bdf8;
+            background: #020617;
+            color: #fde047;
+            font-family: 'Outfit', monospace;
+            font-size: max(1rem, 1.15rem);
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+        }
+        .battle-input-name {
+            letter-spacing: normal;
+            text-transform: none;
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.5);
+            max-width: 220px;
+            padding: 7px 12px;
+            font-size: max(1rem, 0.92rem);
+            margin-bottom: 10px;
+        }
+        .battle-code-badge {
+            display: inline-block;
+            padding: 8px 22px;
+            border-radius: 14px;
+            background: rgba(56, 189, 248, 0.16);
+            border: 2px dashed #38bdf8;
+            color: #fde047;
+            font-family: 'Outfit', monospace;
+            font-size: 1.5rem;
+            font-weight: 900;
+            letter-spacing: 0.16em;
+            margin: 6px 0 10px;
+        }
+        .battle-request-card {
+            margin-top: 12px;
+            padding: 14px;
+            border-radius: 14px;
+            background: rgba(250, 204, 21, 0.14);
+            border: 2px solid #facc15;
+        }
+        .battle-error {
+            margin: 8px 0 0;
+            padding: 7px 12px;
+            border-radius: 10px;
+            background: rgba(239, 68, 68, 0.2);
+            border: 1.5px solid #f87171;
+            color: #fecaca;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+
         /* Maze Escape Accessible Easy / Medium / Hard Selector */
         .maze-diff-bar {
             display: flex;
@@ -6727,8 +6893,29 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('cubecraft')">
                     ⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battle')">
+                    ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P!</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('coverrun')">
-                    🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">NEW!</span>
+                    🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('trainescape')">
+                    🚂 Train Roof Chase <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('floorislava')">
+                    🌋 Floor Is Lava <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('siegecatapult')">
+                    🏰 Castle Catapult <span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #f59e0b);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('ufoabduct')">
+                    🛸 UFO Tractor Beam <span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #22c55e);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pirateship')">
+                    ⛵ Pirate Sea Battle <span class="badge-best" style="background: linear-gradient(135deg, #0284c7, #f59e0b);">3D!</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('snowboard')">
+                    ⛷️ Alpine Downhill <span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">3D!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mazeescape')">
                     👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span>
@@ -7092,13 +7279,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 180 unique games by category">☰ All (180)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 187 unique games by category">☰ All (187)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 180 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 180 unique games (CubeCraft, Cover Run, Red Light 3D, Obby 3D)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 187 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 187 unique games (Battle..., CubeCraft, Cover Run, Train Chase, UFO, Pirate)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -7109,7 +7296,14 @@
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p host join set code yes no arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="trainescape train roof chase boxcar parkour jump duck bridge barrel 3d" onclick="pickGameFromDialog('trainescape')"><span>🚂 Train Roof Chase 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="floorislava floor is lava room sofa table furniture keys escape 3d" onclick="pickGameFromDialog('floorislava')"><span>🌋 Floor Is Lava Room 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="siegecatapult castle catapult siege boulder fireball cluster bomb demolition 3d" onclick="pickGameFromDialog('siegecatapult')"><span>🏰 Castle Catapult 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #f59e0b);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="ufoabduct ufo tractor beam flying saucer alien cow farm abduct 3d" onclick="pickGameFromDialog('ufoabduct')"><span>🛸 UFO Tractor Beam 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #22c55e);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="pirateship pirate sea battle galleon ship cannon island treasure 3d" onclick="pickGameFromDialog('pirateship')"><span>⛵ Pirate Sea Battle 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #0284c7, #f59e0b);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="snowboard alpine downhill ski slalom gate ramp trick snow mountain 3d" onclick="pickGameFromDialog('snowboard')"><span>⛷️ Alpine Downhill 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
@@ -10971,8 +11165,23 @@
                     </div>
                 </div>
                 <div id="coverrun-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.94em; color: #facc15; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🎯 Hide behind Cars &amp; Walls to block the Sniper NPC in the very back — cross the far Finish Line to WIN!
+                    🎯 Hide behind Cars &amp; Walls to block the Sniper NPC in the very back — cross the Finish Line to WIN!
                 </div>
+                <fieldset class="maze-diff-bar">
+                    <legend class="maze-diff-legend">Choose Cover Run Distance &amp; Difficulty</legend>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="coverrun-diff-easy" name="coverrun_diff" value="easy" onchange="setCoverRunDifficulty('easy')">
+                        <label class="maze-diff-pill" for="coverrun-diff-easy">🐢 Easy • Very Close Line (~41m)</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="coverrun-diff-normal" name="coverrun_diff" value="normal" checked onchange="setCoverRunDifficulty('normal')">
+                        <label class="maze-diff-pill" for="coverrun-diff-normal">🏃 Normal • Normal Line (~100m • 1.5X 💰)</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="coverrun-diff-hard" name="coverrun_diff" value="hard" onchange="setCoverRunDifficulty('hard')">
+                        <label class="maze-diff-pill" for="coverrun-diff-hard">🔥 Hard • Very Far Line (~194m • 2.5X 💰)</label>
+                    </div>
+                </fieldset>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
@@ -11001,6 +11210,373 @@
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
                     🎮 <strong>WASD / Arrows / D-Pad</strong> Run • <strong>Space / ⚡ DASH</strong> Sprint between Cars &amp; Walls • Cars &amp; Walls block Sniper bullets • Cross the far 🏁 Finish Line to WIN!
+                </div>
+            </div>
+
+            <div id="panel-battle" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">MULTIPLAYER 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>ROUNDS: <span id="battle-score">0 - 0</span></span>
+                        <span>ROLE: <span id="battle-stat2">LOBBY</span></span>
+                        <span>HEARTS: <span id="battle-stat3">❤️❤️❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 WINS: <span id="battle-best">0</span></span>
+                    </div>
+                </div>
+                <div id="battle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.94em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⚔️ Battle... Multiplayer! Press HOST to set a room code or JOIN to enter a friend's code!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">MULTIPLAYER ARENA • BATTLE...</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-battle-lobby" type="button" class="deck-pause-btn" onclick="BattleActions.openHome()" title="Back to Host / Join Lobby">🏠 Lobby</button>
+                                <button id="btn-battle-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('battle')" title="Pause / Resume (P)">⏸️ Pause</button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <div class="battle-stage-wrap">
+                                <canvas id="canvas-battle" width="780" height="480" title="⚔️ Battle..."></canvas>
+                                <div id="battle-lobby-overlay" class="battle-lobby-overlay">
+                                    <div class="battle-card">
+                                        <h3>⚔️ Battle...</h3>
+                                        <div id="battle-view-home">
+                                            <p>2-Player Multiplayer Battle Arena! Host with your own secret code or Join a friend.</p>
+                                            <label for="battle-name-input" class="cc-sr-only">Your player name</label>
+                                            <input id="battle-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. Cole)" maxlength="14" autocomplete="off">
+                                            <div class="battle-btn-row">
+                                                <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host</button>
+                                                <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join</button>
+                                            </div>
+                                            <div class="battle-btn-row" style="margin-top: 12px;">
+                                                <button id="btn-battle-bot" type="button" class="battle-btn" style="min-block-size:38px; padding:7px 14px; font-size:0.84rem;" onclick="BattleActions.startSoloBot()">🤖 Practice vs Bot</button>
+                                            </div>
+                                        </div>
+                                        <div id="battle-view-host-setup" hidden>
+                                            <p>Step 1: Type a secret room code, then press <strong>Set Code</strong>!</p>
+                                            <label for="battle-host-code-input" class="cc-sr-only">Set room code</label>
+                                            <input id="battle-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off">
+                                            <div class="battle-btn-row">
+                                                <button id="btn-battle-set-code" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.setHostCode()">✅ Set Code</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:96px;" onclick="BattleActions.randomHostCode()">🎲 Random</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:84px;" onclick="BattleActions.openHome()">← Back</button>
+                                            </div>
+                                        </div>
+                                        <div id="battle-view-host-wait" hidden>
+                                            <p>Room is live! Give this code to the other player:</p>
+                                            <div id="battle-active-code-display" class="battle-code-badge">----</div>
+                                            <p style="font-size:0.84rem; color:#94a3b8;">Waiting for a player to type your code and request to join...</p>
+                                            <div id="battle-request-card" class="battle-request-card" hidden>
+                                                <p id="battle-request-text" style="color:#fef9c3; font-weight:900; margin-bottom:10px;">🔔 A player wants to join!</p>
+                                                <div class="battle-btn-row">
+                                                    <button id="btn-battle-yes" type="button" class="battle-btn battle-btn-yes" onclick="BattleActions.acceptJoin()">✅ YES</button>
+                                                    <button id="btn-battle-no" type="button" class="battle-btn battle-btn-no" onclick="BattleActions.declineJoin()">❌ NO</button>
+                                                </div>
+                                            </div>
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="BattleActions.openHome()">Cancel Room</button>
+                                            </div>
+                                        </div>
+                                        <div id="battle-view-join-setup" hidden>
+                                            <p>Type the exact code the Host set, then press <strong>Join</strong>!</p>
+                                            <label for="battle-join-code-input" class="cc-sr-only">Enter host room code</label>
+                                            <input id="battle-join-code-input" type="text" class="battle-input" placeholder="TYPE CODE..." maxlength="12" autocomplete="off">
+                                            <div class="battle-btn-row">
+                                                <button id="btn-battle-join-submit" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.sendJoinRequest()">🚀 Join</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:84px;" onclick="BattleActions.openHome()">← Back</button>
+                                            </div>
+                                        </div>
+                                        <div id="battle-view-join-wait" hidden>
+                                            <p id="battle-join-wait-msg" style="color:#bae6fd; font-weight:800;">⏳ Request sent! Waiting for Host to press YES or NO...</p>
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn" onclick="BattleActions.openJoinSetup()">Try Another Code</button>
+                                                <button type="button" class="battle-btn" onclick="BattleActions.openHome()">← Back</button>
+                                            </div>
+                                        </div>
+                                        <div id="battle-lobby-error" class="battle-error" hidden></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    ⚔️ <strong>Host</strong> sets a code &amp; presses <strong>YES / NO</strong> • <strong>WASD / Arrows / D-Pad</strong> Move • <strong>Space / Click / 🔥 FIRE</strong> Shoot • First to 2 Rounds Wins +50 💰!
+                </div>
+            </div>
+
+            <div id="panel-trainescape" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🚂 Train Roof Chase <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="trainescape-score">0</span></span>
+                        <span>DISTANCE: <span id="trainescape-stat2">0m</span></span>
+                        <span>HEARTS: <span id="trainescape-stat3">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="trainescape-best">0</span></span>
+                    </div>
+                </div>
+                <div id="trainescape-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🚂 Leap across 3 speeding 3D boxcar trains, jump coupling gaps & duck under canyon arches!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">EXPRESS PARKOUR • TRAIN ROOF CHASE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-trainescape-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('trainescape')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-trainescape-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('trainescape')" title="Start / Restart 🚂 Train Roof Chase">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-trainescape" class="arcade-canvas" width="780" height="480" title="🚂 Train Roof Chase"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>A/D or Swipe Left/Right</strong> Switch Trains • <strong>W/Space/Swipe Up</strong> Jump Gaps & Barrels • <strong>S/Swipe Down</strong> Duck Bridges!
+                </div>
+            </div>
+
+            <div id="panel-floorislava" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🌋 Floor Is Lava Room <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="floorislava-score">0</span></span>
+                        <span>ROOM: <span id="floorislava-stat2">Room 1 • 🔑 0/3</span></span>
+                        <span>HEARTS: <span id="floorislava-stat3">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="floorislava-best">0</span></span>
+                    </div>
+                </div>
+                <div id="floorislava-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🌋 Don't touch the rising molten floor! Hop across drifting 3D sofas, tables & desks to collect 🔑 Keys!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">ROOM ESCAPE • FLOOR IS LAVA</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-floorislava-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('floorislava')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-floorislava-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('floorislava')" title="Start / Restart 🌋 Floor Is Lava Room">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-floorislava" class="arcade-canvas" width="780" height="480" title="🌋 Floor Is Lava Room"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>WASD / Arrows / Drag</strong> Move • <strong>Space / Tap</strong> Jump between 3D furniture • Grab all 🔑 Keys & reach the Escape Door!
+                </div>
+            </div>
+
+            <div id="panel-siegecatapult" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🏰 Castle Catapult Siege <span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #f59e0b);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="siegecatapult-score">0</span></span>
+                        <span>AMMO: <span id="siegecatapult-stat2">Castle 1 • 🪨 ×5</span></span>
+                        <span>KNIGHTS: <span id="siegecatapult-stat3">👑 2 left</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="siegecatapult-best">0</span></span>
+                    </div>
+                </div>
+                <div id="siegecatapult-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🏰 Pull back your 3D medieval catapult to launch Boulders, Fireballs & Cluster Bombs at 3D Castles!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">PHYSICS SIEGE • CASTLE CATAPULT</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-siegecatapult-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('siegecatapult')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-siegecatapult-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('siegecatapult')" title="Start / Restart 🏰 Castle Catapult Siege">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-siegecatapult" class="arcade-canvas" width="780" height="480" title="🏰 Castle Catapult Siege"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>Drag Back & Release (or Space)</strong> Fire Catapult • Hit Red 🧨 Powder Kegs for huge chain explosions!
+                </div>
+            </div>
+
+            <div id="panel-ufoabduct" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🛸 UFO Tractor Beam Rush <span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #22c55e);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="ufoabduct-score">0</span></span>
+                        <span>BEAMED: <span id="ufoabduct-stat2">🐄 0 Beamed</span></span>
+                        <span>HEARTS: <span id="ufoabduct-stat3">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="ufoabduct-best">0</span></span>
+                    </div>
+                </div>
+                <div id="ufoabduct-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🛸 Pilot your 3D Flying Saucer over the farm! Shine your 3D Cone Beam to abduct Cows & Golden Cubes!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SCI-FI ABDUCTION • UFO TRACTOR BEAM</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-ufoabduct-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('ufoabduct')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-ufoabduct-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('ufoabduct')" title="Start / Restart 🛸 UFO Tractor Beam Rush">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-ufoabduct" class="arcade-canvas" width="780" height="480" title="🛸 UFO Tractor Beam Rush"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>Hold Mouse/Finger or WASD + Space</strong> Hover & Activate Tractor Beam • Dodge red Police Choppers!
+                </div>
+            </div>
+
+            <div id="panel-pirateship" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⛵ Pirate Sea Battle <span class="badge-best" style="background: linear-gradient(135deg, #0284c7, #f59e0b);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="pirateship-score">0</span></span>
+                        <span>SUNK: <span id="pirateship-stat2">🏴‍☠️ 0 Sunk</span></span>
+                        <span>HULL: <span id="pirateship-stat3">❤️❤️❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="pirateship-best">0</span></span>
+                    </div>
+                </div>
+                <div id="pirateship-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⛵ Captain your 3D Pirate Galleon around tropical islands & fire Broadside Cannons at Skeleton Ships!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">NAVAL COMBAT • PIRATE SEA BATTLE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-pirateship-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('pirateship')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-pirateship-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('pirateship')" title="Start / Restart ⛵ Pirate Sea Battle">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-pirateship" class="arcade-canvas" width="780" height="480" title="⛵ Pirate Sea Battle"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>A/D or Left/Right</strong> Steer Galleon • <strong>Space / Tap Center</strong> Fire Left & Right Broadside Cannons!
+                </div>
+            </div>
+
+            <div id="panel-snowboard" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⛷️ Alpine Downhill 3D <span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">NEW 3D!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="snowboard-score">0</span></span>
+                        <span>GATES: <span id="snowboard-stat2">🚩 0 Gates</span></span>
+                        <span>HEARTS: <span id="snowboard-stat3">❤️❤️❤️</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="snowboard-best">0</span></span>
+                    </div>
+                </div>
+                <div id="snowboard-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⛷️ Carve down the 3D snowy peak! Pass through Slalom Gates & launch off 3D Snow Ramps for 360° Tricks!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">SLALOM & TRICKS • ALPINE DOWNHILL</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-snowboard-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('snowboard')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-snowboard-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('snowboard')" title="Start / Restart ⛷️ Alpine Downhill 3D">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-snowboard" class="arcade-canvas" width="780" height="480" title="⛷️ Alpine Downhill 3D"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>A/D / Arrows / Drag</strong> Carve Left & Right • Pass through 🚩 Slalom Gates • Hit blue 3D Ramps for 360° Spins!
                 </div>
             </div>
 
@@ -15032,7 +15608,14 @@
             { id: 'gm2_vortex', label: '🌌 GM2: Gravity Vortex' },
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
             { id: 'cubecraft', label: '⛏️ CubeCraft 3D' },
+            { id: 'battle', label: '⚔️ Battle...' },
             { id: 'coverrun', label: '🎯 Cover Run' },
+            { id: 'trainescape', label: '🚂 Train Roof Chase' },
+            { id: 'floorislava', label: '🌋 Floor Is Lava' },
+            { id: 'siegecatapult', label: '🏰 Castle Catapult' },
+            { id: 'ufoabduct', label: '🛸 UFO Tractor Beam' },
+            { id: 'pirateship', label: '⛵ Pirate Sea Battle' },
+            { id: 'snowboard', label: '⛷️ Alpine Downhill' },
             { id: 'mazeescape', label: '👹 Maze Escape' },
             { id: 'smashfest', label: '💥 Smash Fest Cannon' },
             { id: 'brawl', label: '🥊 Cube Smash Arena' },
@@ -16647,7 +17230,16 @@
             });
         }
 
+        function syncAllCanvasAspectRatios() {
+            document.querySelectorAll('.fs-canvas-fit > canvas, .runner-canvas-container > canvas, .flappy-canvas-wrap > canvas, .stacker-container > canvas').forEach(c => {
+                if (!c || c.id === 'canvas-cubecraft' || c.id === 'canvas-cubecraft-hud' || !c.width || !c.height) return;
+                c.style.setProperty('--fs-ar', (c.width / c.height).toFixed(4));
+            });
+        }
+        syncAllCanvasAspectRatios();
+
         async function enterSwitchFullscreen() {
+            syncAllCanvasAspectRatios();
             _switchFsSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
             document.body.classList.add('switch-fullscreen-mode');
             window.scrollTo(0, 0);
@@ -25583,62 +26175,79 @@
         function drawPongScene(overlayTitle, overlaySub) {
             if (!pongCtx || !pongCanvas) return;
             const w = pongCanvas.width, h = pongCanvas.height;
+            const C3 = window.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('pong'));
             pongCtx.fillStyle = '#040b1d';
             pongCtx.fillRect(0, 0, w, h);
 
-            // Center dashed net
-            pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-            pongCtx.lineWidth = 3;
-            pongCtx.setLineDash([12, 12]);
-            pongCtx.beginPath();
-            pongCtx.moveTo(w / 2, 10);
-            pongCtx.lineTo(w / 2, h - 10);
-            pongCtx.stroke();
-            pongCtx.setLineDash([]);
-
-            // Center ring
-            pongCtx.beginPath();
-            pongCtx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
-            pongCtx.stroke();
-
-            // Player Rubik Paddle (Left - Cyan/Gold)
-            pongCtx.fillStyle = '#00f0ff';
-            pongCtx.fillRect(24, pongPlayerY, PONG_PADDLE_W, PONG_PADDLE_H);
-            const pCols = ['#ef4444', '#fde047', '#22c55e', '#3b82f6'];
-            for (let k = 0; k < 4; k++) {
-                pongCtx.fillStyle = pCols[k];
-                pongCtx.fillRect(27, pongPlayerY + 6 + k * 22, PONG_PADDLE_W - 6, 17);
-            }
-
-            // Robo-Cuber Paddle (Right - Neon Pink)
-            pongCtx.fillStyle = '#ff007f';
-            pongCtx.fillRect(w - 24 - PONG_PADDLE_W, pongAiY, PONG_PADDLE_W, PONG_PADDLE_H);
-            pongCtx.fillStyle = '#fda4af';
-            pongCtx.fillRect(w - 21 - PONG_PADDLE_W, pongAiY + 8, PONG_PADDLE_W - 6, PONG_PADDLE_H - 16);
-
-            // Ball trail
-            for (let i = 0; i < pongBall.trail.length; i++) {
-                const tp = pongBall.trail[i];
-                const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
-                pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+            if (use3D) {
+                const cam = C3.makeTiltedCam(w, h, { screenCy: h * 0.54, depthBase: 3.0, tiltStrength: 0.56, scaleX: 0.88, tiltY: 0.74, heightScale: 0.90 });
+                // 3D Neon Table Tennis Court Slab
+                C3.drawBox(pongCtx, cam, 10, 10, w - 10, h - 10, -22, 0, '#0f172a', { top: '#0a1833', front: '#040914', stroke: '#38bdf8', lw: 2 });
+                // Center 3D Net & Ring
+                const nT = cam.project(w / 2, 12, 1), nB = cam.project(w / 2, h - 12, 1);
+                const nTT = cam.project(w / 2, 12, 14), nBT = cam.project(w / 2, h - 12, 14);
+                C3.drawQuad(pongCtx, [nTT, nBT, nB, nT], 'rgba(56, 189, 248, 0.22)', 'rgba(125, 211, 252, 0.72)', 1.5);
+                const mc = cam.project(w / 2, h / 2, 0.5);
+                pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; pongCtx.lineWidth = 2;
+                pongCtx.beginPath(); pongCtx.ellipse(mc.x, mc.y, 48 * mc.sx, 48 * mc.sy, 0, 0, Math.PI * 2); pongCtx.stroke();
+                // 3D Extruded Player & AI Paddles
+                C3.drawBox(pongCtx, cam, 24, pongPlayerY, 24 + PONG_PADDLE_W, pongPlayerY + PONG_PADDLE_H, 0, 18, '#00f0ff', { top: '#7dd3fc', front: '#0284c7', stroke: '#ffffff' });
+                C3.drawBox(pongCtx, cam, w - 24 - PONG_PADDLE_W, pongAiY, w - 24, pongAiY + PONG_PADDLE_H, 0, 18, '#ff007f', { top: '#fda4af', front: '#be123c', stroke: '#ffffff' });
+                // Ball trail in 3D
+                for (let i = 0; i < pongBall.trail.length; i++) {
+                    const tp = cam.project(pongBall.trail[i].x, pongBall.trail[i].y, 12);
+                    const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
+                    pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+                    pongCtx.beginPath(); pongCtx.arc(tp.x, tp.y, pongBall.r * 0.7 * tp.s, 0, Math.PI * 2); pongCtx.fill();
+                }
+                // 3D Rubik's Cube Ball with Table Shadow!
+                C3.drawRubikCube3D(pongCtx, cam, pongBall.x, pongBall.y, 4, pongBall.r * 2);
+            } else {
+                // Center dashed net
+                pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+                pongCtx.lineWidth = 3;
+                pongCtx.setLineDash([12, 12]);
                 pongCtx.beginPath();
-                pongCtx.arc(tp.x, tp.y, pongBall.r * 0.72, 0, Math.PI * 2);
-                pongCtx.fill();
+                pongCtx.moveTo(w / 2, 10);
+                pongCtx.lineTo(w / 2, h - 10);
+                pongCtx.stroke();
+                pongCtx.setLineDash([]);
+                pongCtx.beginPath();
+                pongCtx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
+                pongCtx.stroke();
+                pongCtx.fillStyle = '#00f0ff';
+                pongCtx.fillRect(24, pongPlayerY, PONG_PADDLE_W, PONG_PADDLE_H);
+                const pCols = ['#ef4444', '#fde047', '#22c55e', '#3b82f6'];
+                for (let k = 0; k < 4; k++) {
+                    pongCtx.fillStyle = pCols[k];
+                    pongCtx.fillRect(27, pongPlayerY + 6 + k * 22, PONG_PADDLE_W - 6, 17);
+                }
+                pongCtx.fillStyle = '#ff007f';
+                pongCtx.fillRect(w - 24 - PONG_PADDLE_W, pongAiY, PONG_PADDLE_W, PONG_PADDLE_H);
+                pongCtx.fillStyle = '#fda4af';
+                pongCtx.fillRect(w - 21 - PONG_PADDLE_W, pongAiY + 8, PONG_PADDLE_W - 6, PONG_PADDLE_H - 16);
+                for (let i = 0; i < pongBall.trail.length; i++) {
+                    const tp = pongBall.trail[i];
+                    const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
+                    pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+                    pongCtx.beginPath();
+                    pongCtx.arc(tp.x, tp.y, pongBall.r * 0.72, 0, Math.PI * 2);
+                    pongCtx.fill();
+                }
+                pongCtx.save();
+                pongCtx.translate(pongBall.x, pongBall.y);
+                pongCtx.fillStyle = '#fde047';
+                pongCtx.strokeStyle = '#ffffff';
+                pongCtx.lineWidth = 2;
+                pongCtx.fillRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+                pongCtx.strokeRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+                pongCtx.fillStyle = '#00f0ff';
+                pongCtx.fillRect(-pongBall.r + 3, -pongBall.r + 3, pongBall.r - 4, pongBall.r - 4);
+                pongCtx.fillStyle = '#ef4444';
+                pongCtx.fillRect(1, 1, pongBall.r - 4, pongBall.r - 4);
+                pongCtx.restore();
             }
-
-            // Mini Rubik's Cube Ball
-            pongCtx.save();
-            pongCtx.translate(pongBall.x, pongBall.y);
-            pongCtx.fillStyle = '#fde047';
-            pongCtx.strokeStyle = '#ffffff';
-            pongCtx.lineWidth = 2;
-            pongCtx.fillRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
-            pongCtx.strokeRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
-            pongCtx.fillStyle = '#00f0ff';
-            pongCtx.fillRect(-pongBall.r + 3, -pongBall.r + 3, pongBall.r - 4, pongBall.r - 4);
-            pongCtx.fillStyle = '#ef4444';
-            pongCtx.fillRect(1, 1, pongBall.r - 4, pongBall.r - 4);
-            pongCtx.restore();
 
             // Big scoreboard watermarks
             pongCtx.font = 'bold 42px "DynaPuff", cursive';
@@ -25671,6 +26280,7 @@
             }
         }
 
+        if (window.Cube3D) window.Cube3D.mountToggle('pong', () => { if (!pongActive) renderPongIdle(); else drawPongScene(); });
         function renderPongIdle() {
             pongPlayerY = 152;
             pongAiY = 152;
@@ -37318,8 +37928,8 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=17"></script>
-    <script src="arcade-extra-games-b.js?v=14"></script>
+    <script src="arcade-extra-games-a.js?v=18"></script>
+    <script src="arcade-extra-games-b.js?v=15"></script>
     <script src="arcade-extra-games-c.js?v=15"></script>
     <script src="arcade-extra-games-d.js?v=14"></script>
     <script src="arcade-extra-games-e.js?v=14"></script>
@@ -37329,7 +37939,9 @@
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=9"></script>
-    <script src="arcade-extra-games-l.js?v=1"></script>
+    <script src="arcade-extra-games-l.js?v=2"></script>
+    <script src="arcade-extra-games-m.js?v=1"></script>
+    <script src="arcade-extra-games-n.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

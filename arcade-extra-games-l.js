@@ -24,7 +24,19 @@
         const W = canvas.width;
         const H = canvas.height;
         const BEST_KEY = 'cube_coverrun_best';
+        const DIFF_KEY = 'cube_coverrun_diff';
         const ROAD_HALF = 250; // Playable street width = 500 (-250 .. +250)
+
+        const COVER_DIFFS = {
+            easy:   { id: 'easy',   label: 'Easy',   icon: '🐢', finishBase: 680,  finishStep: 140, sniperSpd: 44, reloadBase: 2.15, aimBase: 0.90, burstBase: 2, bulletSpd: 620, coinMult: 1.0 },
+            normal: { id: 'normal', label: 'Normal', icon: '🏃', finishBase: 1650, finishStep: 300, sniperSpd: 62, reloadBase: 1.80, aimBase: 0.76, burstBase: 3, bulletSpd: 770, coinMult: 1.5 },
+            hard:   { id: 'hard',   label: 'Hard',   icon: '🔥', finishBase: 3200, finishStep: 520, sniperSpd: 88, reloadBase: 1.32, aimBase: 0.56, burstBase: 5, bulletSpd: 940, coinMult: 2.5 }
+        };
+        let difficulty = 'normal';
+        try {
+            const saved = localStorage.getItem(DIFF_KEY);
+            if (saved && COVER_DIFFS[saved]) difficulty = saved;
+        } catch (_) {}
 
         const CAR_STYLES = [
             { name: 'Red Sedan',   body: '#ef4444', roof: '#fca5a5', stripe: '#991b1b' },
@@ -56,9 +68,10 @@
         let dragPtr = { id: null, sx: 0, sy: 0, dx: 0, dz: 0 };
 
         function updateHud() {
-            const distM = Math.max(0, Math.ceil(((finishZ - player.z) / finishZ) * 100));
+            const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
+            const distM = Math.max(0, Math.ceil((finishZ - player.z) / 16.5));
             setElText('coverrun-score', score);
-            setElText('coverrun-level', `LV ${level} • ${distM}m`);
+            setElText('coverrun-level', `${dCfg.icon} ${dCfg.label.toUpperCase()} • LV ${level} • ${distM}m`);
             setElText('coverrun-hp', player.hp > 0 ? '❤️'.repeat(player.hp) : '💀');
             setElText('coverrun-best', best);
         }
@@ -118,18 +131,19 @@
         }
 
         function buildLevel(lv) {
+            const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
             level = lv;
             levelWon = false;
             roundTime = 0;
             shotsBlocked = 0;
-            finishZ = 1650 + (lv - 1) * 320;
+            finishZ = dCfg.finishBase + (lv - 1) * dCfg.finishStep;
             sniperZ = finishZ + 84;
             player = { x: 0, z: 24, vx: 0, vz: 0, r: 16, hp: 3, maxHp: 3, invuln: 0.6, dashCd: 0, dashTimer: 0 };
             sniper = {
                 x: 0,
-                vx: 58 + Math.min(60, (lv - 1) * 12),
-                state: 'RELOAD', // Give player 1.3s safe opening to reach the first car/wall!
-                timer: 1.35,
+                vx: dCfg.sniperSpd + Math.min(55, (lv - 1) * 10),
+                state: 'RELOAD', // Give player safe opening to reach the first car/wall!
+                timer: difficulty === 'easy' ? 1.65 : (difficulty === 'hard' ? 1.1 : 1.35),
                 burstLeft: 0,
                 shotCd: 0,
                 aimX: 0,
@@ -297,42 +311,43 @@
             sniper.aimX += (player.x - sniper.aimX) * Math.min(1, dt * 7.5);
             sniper.aimZ += (player.z - sniper.aimZ) * Math.min(1, dt * 7.5);
 
+            const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
             sniper.timer -= dt;
             if (sniper.state === 'RELOAD') {
                 if (sniper.timer <= 0) {
                     sniper.state = 'AIM';
-                    sniper.timer = Math.max(0.50, 0.78 - (level - 1) * 0.04);
+                    sniper.timer = Math.max(0.42, dCfg.aimBase - (level - 1) * 0.04);
                     safeSfx('warning');
                 }
             } else if (sniper.state === 'AIM') {
                 if (sniper.timer <= 0) {
                     sniper.state = 'FIRE';
-                    sniper.burstLeft = Math.min(6, 3 + Math.floor((level - 1) / 2));
+                    sniper.burstLeft = Math.min(7, dCfg.burstBase + Math.floor((level - 1) / 2));
                     sniper.shotCd = 0;
                 }
             } else if (sniper.state === 'FIRE') {
                 sniper.shotCd -= dt;
                 if (sniper.shotCd <= 0 && sniper.burstLeft > 0) {
                     sniper.burstLeft--;
-                    sniper.shotCd = Math.max(0.16, 0.24 - (level - 1) * 0.015);
+                    sniper.shotCd = Math.max(0.14, (difficulty === 'hard' ? 0.18 : 0.24) - (level - 1) * 0.012);
                     sniper.muzzleFlash = 0.10;
                     // Fire fast bullet straight from Sniper NPC toward player!
                     const bdx = player.x - sniper.x + (Math.random() - 0.5) * 18;
                     const bdz = player.z - sniperZ;
                     const bLen = Math.hypot(bdx, bdz) || 1;
-                    const bSpd = 760 + Math.min(260, (level - 1) * 45);
+                    const bSpd = dCfg.bulletSpd + Math.min(220, (level - 1) * 40);
                     bullets.push({
                         x: sniper.x,
                         z: sniperZ - 14,
                         vx: (bdx / bLen) * bSpd,
                         vz: (bdz / bLen) * bSpd,
-                        life: 3.5
+                        life: 5.5
                     });
                     safeSfx('laser');
                 }
                 if (sniper.burstLeft <= 0 && sniper.shotCd <= -0.1) {
                     sniper.state = 'RELOAD';
-                    sniper.timer = Math.max(1.30, 1.85 - (level - 1) * 0.09);
+                    sniper.timer = Math.max(1.05, dCfg.reloadBase - (level - 1) * 0.07);
                 }
             }
 
@@ -411,17 +426,19 @@
                 active = false;
                 if (raf) cancelAnimationFrame(raf);
                 const noHitBonus = player.hp === player.maxHp ? 5 : 0;
-                const clearPts = 200 + shotsBlocked * 5 + noHitBonus * 10;
+                const dMult = (COVER_DIFFS[difficulty] || COVER_DIFFS.normal).coinMult;
+                const rewardCoins = Math.round((15 + noHitBonus) * dMult);
+                const clearPts = Math.round((200 + shotsBlocked * 5 + noHitBonus * 10) * dMult);
                 score += clearPts;
                 best = saveBestScore(BEST_KEY, score, 'coverrun-best');
-                const g = safeCoins(15 + noHitBonus, `Cover Run Level ${level} Victory!`, 'coverrun', false);
+                const g = safeCoins(rewardCoins, `Cover Run (${difficulty.toUpperCase()}) Level ${level} Win!`, 'coverrun', false);
                 safeSfx('fanfare');
                 safeConfetti(32);
                 const clearedLv = level;
                 level++;
-                setElText('coverrun-status', `🏆 LEVEL ${clearedLv} WIN! Crossed the Finish Line (${shotsBlocked} shots blocked) +${g || (15 + noHitBonus)}💰! Press START for Level ${level}!`);
+                setElText('coverrun-status', `🏆 ${difficulty.toUpperCase()} LEVEL ${clearedLv} WIN! Crossed the Finish Line (${shotsBlocked} shots blocked) +${g || rewardCoins}💰! Press START for Level ${level}!`);
                 updateHud();
-                draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} shots blocked by Cars & Walls) +${g || (15 + noHitBonus)}💰 • Tap for Level ${level}!`, '#4ade80');
+                draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} blocked) +${g || rewardCoins}💰 • Tap for Level ${level}!`, '#4ade80');
                 return;
             }
 
@@ -765,7 +782,7 @@
             ctx.fillStyle = '#0f172a'; ctx.font = '900 13px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(stTxt, 177, 30);
 
-            const metersLeft = Math.max(0, Math.ceil(((finishZ - player.z) / finishZ) * 100));
+            const metersLeft = Math.max(0, Math.ceil((finishZ - player.z) / 16.5));
             ctx.fillStyle = '#38bdf8'; ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`🏁 ${metersLeft}m to Line`, 356, 22);
             ctx.fillStyle = '#cbd5e1'; ctx.font = '800 11px Outfit, sans-serif';
@@ -877,12 +894,32 @@
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
+        function setCoverRunDifficulty(d) {
+            if (!COVER_DIFFS[d]) return;
+            difficulty = d;
+            try { localStorage.setItem(DIFF_KEY, difficulty); } catch (_) {}
+            ['easy', 'normal', 'hard'].forEach(k => {
+                const inp = document.getElementById('coverrun-diff-' + k);
+                if (inp) inp.checked = (k === difficulty);
+            });
+            const dCfg = COVER_DIFFS[difficulty];
+            const distDesc = difficulty === 'easy' ? 'Very Close Finish Line (~41m)!' : (difficulty === 'hard' ? 'Very Far Finish Line (~194m • 2.5X 💰)!' : 'Normal Distance Finish Line (~100m • 1.5X 💰)!');
+            setElText('coverrun-status', `${dCfg.icon} ${dCfg.label} Mode: ${distDesc} Hide behind Cars & Walls and cross the line to WIN!`);
+            if (active) startCoverRun(false);
+            else renderIdle();
+        }
+        ['easy', 'normal', 'hard'].forEach(k => {
+            const inp = document.getElementById('coverrun-diff-' + k);
+            if (inp) inp.checked = (k === difficulty);
+        });
+
+        global.setCoverRunDifficulty = setCoverRunDifficulty;
         global.startCoverRunGame = () => startCoverRun(false);
         global.togglePauseCoverRun = togglePauseCoverRun;
         if (global.Cube3D) global.Cube3D.mountToggle('coverrun', () => { if (!active) renderIdle(); else draw(); });
 
         global.__getCoverRunState = () => ({
-            active, level, levelWon, score, best,
+            active, difficulty, level, levelWon, score, best,
             finishZ, sniperZ, shotsBlocked, inCoverNow,
             carCount: covers.filter(c => c.kind === 'car').length,
             wallCount: covers.filter(c => c.kind === 'wall').length,

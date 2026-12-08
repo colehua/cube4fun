@@ -220,34 +220,80 @@
             updateHud();
         }
 
+        function getHockeyCam() {
+            const C3 = global.Cube3D;
+            return C3 ? C3.makeTiltedCam(W, H, {
+                screenCy: H * 0.54, depthBase: 3.1, tiltStrength: 0.55,
+                scaleX: 0.88, tiltY: 0.74, heightScale: 0.9
+            }) : null;
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#00f0ff') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('hockey'));
             ctx.fillStyle = '#070e21'; ctx.fillRect(0, 0, W, H);
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
-            ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke();
-            ctx.beginPath(); ctx.arc(W / 2, H / 2, 66, 0, Math.PI * 2); ctx.stroke();
 
-            // Goals
-            ctx.fillStyle = 'rgba(0, 240, 255, 0.35)'; ctx.fillRect(4, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
-            ctx.fillStyle = 'rgba(244, 63, 94, 0.35)'; ctx.fillRect(W - 18, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
+            if (use3D) {
+                const cam = getHockeyCam();
+                // Raised 3D Glowing Neon Air Hockey Table Slab
+                C3.drawBox(ctx, cam, 12, 12, W - 12, H - 12, -24, 0, '#0f172a', {
+                    top: '#0b1833', front: '#060c1a', side: '#091224', stroke: '#38bdf8', lw: 2
+                });
+                // Raised 3D Top & Bottom Side Bumpers
+                C3.drawBox(ctx, cam, 10, 8, W - 10, 20, 0, 14, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
+                // Center red/pink neon line & center faceoff ring
+                const mT = cam.project(W / 2, 20, 0.5), mB = cam.project(W / 2, H - 20, 0.5);
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.58)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(mT.x, mT.y); ctx.lineTo(mB.x, mB.y); ctx.stroke();
+                const mc = cam.project(W / 2, H / 2, 0.5);
+                ctx.beginPath(); ctx.ellipse(mc.x, mc.y, 66 * mc.sx, 66 * mc.sy, 0, 0, Math.PI * 2); ctx.stroke();
+                // Glowing recessed Goal Slots
+                C3.drawBox(ctx, cam, 4, GOAL_TOP, 18, GOAL_BOT, 0, 8, '#00f0ff', { top: 'rgba(0,240,255,0.55)', stroke: '#7dd3fc' });
+                C3.drawBox(ctx, cam, W - 18, GOAL_TOP, W - 4, GOAL_BOT, 0, 8, '#f43f5e', { top: 'rgba(244,63,94,0.55)', stroke: '#fda4af' });
 
-            // Mallets
-            const drawMallet = (m, col, inner) => {
-                ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = inner;
-                ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.48, 0, Math.PI * 2); ctx.fill();
-            };
-            drawMallet(me, '#0284c7', '#38bdf8');
-            drawMallet(ai, '#dc2626', '#fb7185');
-
-            // Glowing Cube Puck
-            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(puck.x, puck.y, puck.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            drawMiniCubie(ctx, puck.x, puck.y, 14, { face: false });
-
-            for (const sp of sparks) {
-                ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+                // Depth-sort 3D Mallets & 3D Cube Puck by world Y!
+                const items = [
+                    { kind: 'mallet', y: me.y, m: me, col: '#0284c7', top: '#38bdf8' },
+                    { kind: 'mallet', y: ai.y, m: ai, col: '#dc2626', top: '#fb7185' },
+                    { kind: 'puck', y: puck.y }
+                ].sort((a, b) => a.y - b.y);
+                for (const it of items) {
+                    if (it.kind === 'mallet') {
+                        C3.drawShadow(ctx, cam, it.m.x, it.m.y, it.m.r * 1.08, it.m.r * 0.9, 0.38);
+                        C3.drawCylinder3D(ctx, cam, it.m.x, it.m.y, it.m.r, 0, 10, it.col, C3.shade(it.col, 0.62), '#ffffff');
+                        C3.drawCylinder3D(ctx, cam, it.m.x, it.m.y, it.m.r * 0.45, 10, 22, it.top, it.col, '#ffffff');
+                    } else {
+                        C3.drawShadow(ctx, cam, puck.x, puck.y, puck.r * 1.1, puck.r * 0.95, 0.36);
+                        C3.drawCylinder3D(ctx, cam, puck.x, puck.y, puck.r, 0, 9, '#fde047', '#ca8a04', '#ffffff');
+                    }
+                }
+                // Front bottom neon rail drawn in front of table!
+                C3.drawBox(ctx, cam, 10, H - 20, W - 10, H - 8, 0, 12, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
+                for (const sp of sparks) {
+                    const p = cam.project(sp.x, sp.y, 10);
+                    ctx.fillStyle = sp.col; ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5);
+                }
+            } else {
+                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
+                ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(W / 2, 12); ctx.lineTo(W / 2, H - 12); ctx.stroke();
+                ctx.beginPath(); ctx.arc(W / 2, H / 2, 66, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = 'rgba(0, 240, 255, 0.35)'; ctx.fillRect(4, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
+                ctx.fillStyle = 'rgba(244, 63, 94, 0.35)'; ctx.fillRect(W - 18, GOAL_TOP, 14, GOAL_BOT - GOAL_TOP);
+                const drawMallet = (m, col, inner) => {
+                    ctx.fillStyle = col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = inner;
+                    ctx.beginPath(); ctx.arc(m.x, m.y, m.r * 0.48, 0, Math.PI * 2); ctx.fill();
+                };
+                drawMallet(me, '#0284c7', '#38bdf8');
+                drawMallet(ai, '#dc2626', '#fb7185');
+                ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(puck.x, puck.y, puck.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                drawMiniCubie(ctx, puck.x, puck.y, 14, { face: false });
+                for (const sp of sparks) {
+                    ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+                }
             }
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.88)';
@@ -273,15 +319,19 @@
             draw('🏒 CUBE AIR HOCKEY!', 'Slide your finger/mouse on the left side to smash the puck • First to 7!', '#00f0ff');
         }
 
+        const mapHockeyPt = (e) => {
+            const pt = getCanvasPoint(canvas, e);
+            return (global.Cube3D && global.Cube3D.isEnabled('hockey')) ? getHockeyCam().unproject(pt.x, pt.y) : pt;
+        };
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { startHockeyGame(); return; }
             if (paused) { togglePauseHockey(); return; }
-            ptrTarget = getCanvasPoint(canvas, e);
+            ptrTarget = mapHockeyPt(e);
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            ptrTarget = getCanvasPoint(canvas, e);
+            ptrTarget = mapHockeyPt(e);
         });
         canvas.addEventListener('pointerup', () => { ptrTarget = null; });
         window.addEventListener('keydown', (e) => {
@@ -300,6 +350,7 @@
 
         global.startHockeyGame = startHockeyGame;
         global.togglePauseHockey = togglePauseHockey;
+        if (global.Cube3D) global.Cube3D.mountToggle('hockey', () => { if (!active) renderIdle(); else draw(); });
         registerGame('hockey', {
             start: startHockeyGame,
             togglePause: togglePauseHockey,
@@ -809,46 +860,127 @@
             }
         }
 
+        function getBowlingCam() {
+            const C3 = global.Cube3D;
+            return C3 ? C3.makeTiltedCam(W, H, {
+                screenCy: H * 0.56, depthBase: 2.35, tiltStrength: 0.72,
+                scaleX: 0.92, tiltY: 0.78, heightScale: 0.92
+            }) : null;
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('bowling'));
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-            // Gutters
-            ctx.fillStyle = '#1e293b';
-            ctx.fillRect(LANE_L - 22, 40, LANE_R - LANE_L + 44, H - 50);
-            // Polished bowling wood lane
-            const wood = ctx.createLinearGradient(LANE_L, 0, LANE_R, 0);
-            wood.addColorStop(0, '#d97706'); wood.addColorStop(0.5, '#f59e0b'); wood.addColorStop(1, '#d97706');
-            ctx.fillStyle = wood;
-            ctx.fillRect(LANE_L, 48, LANE_R - LANE_L, H - 58);
 
-            // Lane arrows & foul line
-            ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)'; ctx.lineWidth = 2;
-            for (let x = LANE_L + 28; x < LANE_R; x += 28) {
-                ctx.beginPath(); ctx.moveTo(x, 48); ctx.lineTo(x, H - 10); ctx.stroke();
+            if (use3D) {
+                const cam = getBowlingCam();
+                // Alley neon back wall & glowing pin deck hood!
+                const hoodL = cam.project(LANE_L - 26, 36, 0), hoodR = cam.project(LANE_R + 26, 36, 0);
+                const hoodLT = cam.project(LANE_L - 26, 36, 78), hoodRT = cam.project(LANE_R + 26, 36, 78);
+                C3.drawQuad(ctx, [hoodLT, hoodRT, hoodR, hoodL], '#1e1b4b', '#a855f7', 2);
+
+                // Recessed Dark 3D Gutters + Polished Honey-Oak 3D Bowling Lane!
+                C3.drawBox(ctx, cam, LANE_L - 26, 40, LANE_R + 26, H - 8, -14, -4, '#1e293b', { top: '#1e293b', stroke: '#334155' });
+                C3.drawBox(ctx, cam, LANE_L, 46, LANE_R, H - 8, -4, 0, '#d97706', { top: '#f59e0b', front: '#92400e', side: '#b45309', stroke: '#78350f' });
+                // Receding lane plank lines & red foul line
+                ctx.strokeStyle = 'rgba(120, 53, 15, 0.34)'; ctx.lineWidth = 1.5;
+                for (let x = LANE_L + 28; x < LANE_R; x += 28) {
+                    const a = cam.project(x, 46, 0.5), b = cam.project(x, H - 8, 0.5);
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+                const fL = cam.project(LANE_L, H - 115, 0.8), fR = cam.project(LANE_R, H - 115, 0.8);
+                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); ctx.moveTo(fL.x, fL.y); ctx.lineTo(fR.x, fR.y); ctx.stroke();
+
+                // Aim guide line on 3D lane
+                if (phase === 'aim') {
+                    const aimX = drag ? (ball.x + (drag.cx - drag.sx) * 0.9) : (ball.x + Math.sin(aimOsc) * 58);
+                    const p0 = cam.project(ball.x, ball.y - 20, 2), p1 = cam.project(aimX, ball.y - 185, 2);
+                    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Painter-sort 3D Standing/Fallen Pins + 3D Bowling Ball far -> near!
+                const items = pins.map(p => ({ kind: 'pin', y: p.y, p }));
+                items.push({ kind: 'ball', y: ball.y });
+                items.sort((a, b) => a.y - b.y);
+
+                for (const it of items) {
+                    if (it.kind === 'pin') {
+                        const p = it.p;
+                        const base = cam.project(p.x, p.y, 0);
+                        const sc = base.s;
+                        ctx.save();
+                        if (p.down) ctx.globalAlpha = 0.72;
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.34)';
+                        ctx.beginPath(); ctx.ellipse(base.x, base.y, 9 * sc, 4 * sc, 0, 0, Math.PI * 2); ctx.fill();
+                        if (p.down) {
+                            // Fallen 3D pin lying on the wood lane
+                            ctx.translate(base.x, base.y);
+                            ctx.rotate(p.ang);
+                            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+                            ctx.beginPath(); ctx.roundRect(-14 * sc, -4.5 * sc, 28 * sc, 9 * sc, 4 * sc); ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#ef4444'; ctx.fillRect(2 * sc, -4 * sc, 4 * sc, 8 * sc);
+                        } else {
+                            // Tall standing 3D Bowling Pin with red neck bands!
+                            const ph = 36 * sc, pw = 9.5 * sc;
+                            ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            ctx.ellipse(base.x, base.y - ph * 0.34, pw, ph * 0.38, 0, 0, Math.PI * 2);
+                            ctx.fill(); ctx.stroke();
+                            ctx.fillStyle = '#ef4444';
+                            ctx.fillRect(base.x - pw * 0.56, base.y - ph * 0.72, pw * 1.12, ph * 0.14);
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath(); ctx.arc(base.x, base.y - ph * 0.85, pw * 0.62, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        }
+                        ctx.restore();
+                    } else {
+                        const bFoot = cam.project(ball.x, ball.y, 0);
+                        const bCen = cam.project(ball.x, ball.y, ball.r * 0.85);
+                        const br = Math.max(8, ball.r * bCen.s);
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+                        ctx.beginPath(); ctx.ellipse(bFoot.x, bFoot.y + 2, br * 1.08, br * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+                        const bg = ctx.createRadialGradient(bCen.x - br * 0.3, bCen.y - br * 0.35, br * 0.12, bCen.x, bCen.y, br);
+                        bg.addColorStop(0, '#60a5fa'); bg.addColorStop(0.55, '#1d4ed8'); bg.addColorStop(1, '#0f172a');
+                        ctx.fillStyle = bg; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(bCen.x, bCen.y, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        drawMiniCubie(ctx, bCen.x, bCen.y, br * 0.82, { face: false });
+                    }
+                }
+            } else {
+                // Gutters
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(LANE_L - 22, 40, LANE_R - LANE_L + 44, H - 50);
+                // Polished bowling wood lane
+                const wood = ctx.createLinearGradient(LANE_L, 0, LANE_R, 0);
+                wood.addColorStop(0, '#d97706'); wood.addColorStop(0.5, '#f59e0b'); wood.addColorStop(1, '#d97706');
+                ctx.fillStyle = wood;
+                ctx.fillRect(LANE_L, 48, LANE_R - LANE_L, H - 58);
+                ctx.strokeStyle = 'rgba(120, 53, 15, 0.35)'; ctx.lineWidth = 2;
+                for (let x = LANE_L + 28; x < LANE_R; x += 28) {
+                    ctx.beginPath(); ctx.moveTo(x, 48); ctx.lineTo(x, H - 10); ctx.stroke();
+                }
+                ctx.fillStyle = '#dc2626'; ctx.fillRect(LANE_L, H - 115, LANE_R - LANE_L, 4);
+                for (const p of pins) {
+                    ctx.save(); ctx.translate(p.x, p.y);
+                    if (p.down) { ctx.rotate(p.ang); ctx.globalAlpha = 0.65; }
+                    ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
+                    ctx.restore();
+                }
+                if (phase === 'aim') {
+                    const aimX = drag ? (ball.x + (drag.cx - drag.sx) * 0.9) : (ball.x + Math.sin(aimOsc) * 58);
+                    ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(ball.x, ball.y - 20); ctx.lineTo(aimX, ball.y - 165); ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                drawMiniCubie(ctx, ball.x, ball.y, 18, { face: false });
             }
-            ctx.fillStyle = '#dc2626'; ctx.fillRect(LANE_L, H - 115, LANE_R - LANE_L, 4);
-
-            // Pins
-            for (const p of pins) {
-                ctx.save(); ctx.translate(p.x, p.y);
-                if (p.down) { ctx.rotate(p.ang); ctx.globalAlpha = 0.65; }
-                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(0, 0, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
-                ctx.restore();
-            }
-
-            // Aim guide line
-            if (phase === 'aim') {
-                const aimX = drag ? (ball.x + (drag.cx - drag.sx) * 0.9) : (ball.x + Math.sin(aimOsc) * 58);
-                ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(ball.x, ball.y - 20); ctx.lineTo(aimX, ball.y - 165); ctx.stroke();
-                ctx.restore();
-            }
-
-            // Rubik's Bowling Ball
-            ctx.fillStyle = '#1d4ed8'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            drawMiniCubie(ctx, ball.x, ball.y, 18, { face: false });
 
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.88)';
@@ -918,6 +1050,7 @@
 
         global.startBowlingGame = startBowlingGame;
         global.togglePauseBowling = togglePauseBowling;
+        if (global.Cube3D) global.Cube3D.mountToggle('bowling', () => { if (!active) renderIdle(); else draw(); });
         registerGame('bowling', {
             start: startBowlingGame,
             togglePause: togglePauseBowling,

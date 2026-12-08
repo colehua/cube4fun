@@ -2324,12 +2324,108 @@
             updateHud();
         }
 
+        function getSlitherCam() {
+            const C3 = global.Cube3D;
+            return C3 ? C3.makeTiltedCam(W, H, {
+                screenCy: H * 0.54, depthBase: 3.1, tiltStrength: 0.52,
+                scaleX: 0.90, tiltY: 0.74, heightScale: 0.85
+            }) : null;
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#00f0ff') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('slither'));
             ctx.fillStyle = '#070b1a';
             ctx.fillRect(0, 0, W, H);
             const camX = (player ? player.x : ARENA / 2) - W / 2;
             const camY = (player ? player.y : ARENA / 2) - H / 2;
 
+            if (use3D) {
+                const cam = getSlitherCam();
+                const toP = (wx, wy, wz = 0) => cam.project(wx - camX, wy - camY, wz);
+                // 3D Tilted Cyber Floor Grid
+                const gStep = 60;
+                const x0 = Math.floor(camX / gStep) * gStep - 120;
+                const y0 = Math.floor(camY / gStep) * gStep - 120;
+                ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)'; ctx.lineWidth = 1;
+                for (let x = x0; x <= camX + W + 180; x += gStep) {
+                    const a = toP(x, camY - 120, 0), b = toP(x, camY + H + 120, 0);
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+                for (let y = y0; y <= camY + H + 180; y += gStep) {
+                    const a = toP(camX - 120, y, 0), b = toP(camX + W + 120, y, 0);
+                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+                // 3D Glowing Red Arena Perimeter Wall
+                const bTL = toP(0, 0, 0), bTR = toP(ARENA, 0, 0), bBR = toP(ARENA, ARENA, 0), bBL = toP(0, ARENA, 0);
+                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+                ctx.beginPath(); ctx.moveTo(bTL.x, bTL.y); ctx.lineTo(bTR.x, bTR.y); ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(bBL.x, bBL.y); ctx.closePath(); ctx.stroke();
+
+                // Painter-sort visible Orbs & 3D Worm Segments by screen Y!
+                const ents = [];
+                for (const o of orbs) {
+                    const sx = o.x - camX, sy = o.y - camY;
+                    if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
+                    ents.push({ kind: 'orb', y: sy, sx, sy, o });
+                }
+                const addWormEnts = (w, isPlayer) => {
+                    for (let i = w.segs.length - 1; i >= 1; i--) {
+                        const s = w.segs[i], sx = s.x - camX, sy = s.y - camY;
+                        if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
+                        ents.push({ kind: 'seg', y: sy, sx, sy, col: w.color, r: isPlayer ? 12 : 10.5 });
+                    }
+                    const hx = w.x - camX, hy = w.y - camY;
+                    if (hx >= -70 && hx <= W + 70 && hy >= -70 && hy <= H + 70) {
+                        ents.push({ kind: 'head', y: hy + 1, sx: hx, sy: hy, w, isPlayer });
+                    }
+                };
+                for (const b of bots) addWormEnts(b, false);
+                if (player) addWormEnts(player, true);
+                ents.sort((a, b) => a.y - b.y);
+
+                for (const e of ents) {
+                    if (e.kind === 'orb') {
+                        const sh = cam.project(e.sx, e.sy, 0);
+                        const op = cam.project(e.sx, e.sy, 9);
+                        const rad = Math.max(2.5, e.o.r * op.s);
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+                        ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad, rad * 0.45, 0, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = e.o.color;
+                        ctx.beginPath(); ctx.arc(op.x, op.y, rad, 0, Math.PI * 2); ctx.fill();
+                        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+                        ctx.beginPath(); ctx.arc(op.x - rad * 0.3, op.y - rad * 0.3, rad * 0.32, 0, Math.PI * 2); ctx.fill();
+                    } else if (e.kind === 'seg') {
+                        const sh = cam.project(e.sx, e.sy, 0);
+                        const sp = cam.project(e.sx, e.sy, 11);
+                        const rad = Math.max(4, e.r * sp.s);
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
+                        ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad * 1.05, rad * 0.5, 0, 0, Math.PI * 2); ctx.fill();
+                        const g = ctx.createRadialGradient(sp.x - rad * 0.3, sp.y - rad * 0.35, rad * 0.1, sp.x, sp.y, rad);
+                        g.addColorStop(0, C3.shade(e.col, 1.32));
+                        g.addColorStop(0.65, e.col);
+                        g.addColorStop(1, C3.shade(e.col, 0.58));
+                        ctx.fillStyle = g;
+                        ctx.beginPath(); ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2); ctx.fill();
+                    } else {
+                        const sz = e.isPlayer ? 25 : 21;
+                        C3.drawRubikCube3D(ctx, cam, e.sx, e.sy, 0, sz, {
+                            topColors: [e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color],
+                            frontColors: [e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color]
+                        });
+                        const lp = cam.project(e.sx, e.sy, sz * 0.9 + 12);
+                        ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(e.w.name, lp.x, lp.y);
+                    }
+                }
+                // 3D Popups
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of popups) {
+                    const pr = cam.project(pp.x - camX, pp.y - camY, 34);
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.strokeText(pp.text, pr.x, pr.y);
+                    ctx.fillStyle = pp.color; ctx.fillText(pp.text, pr.x, pr.y);
+                }
+            } else {
             // Grid
             ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
             ctx.lineWidth = 1;
@@ -2382,6 +2478,7 @@
                 ctx.strokeText(pp.text, pp.x - camX, pp.y - camY);
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x - camX, pp.y - camY);
             }
+            }
 
             // Minimap (top-right)
             const mm = 86, mx = W - mm - 12, my = 12;
@@ -2419,7 +2516,8 @@
         }
 
         const updateAim = (e) => {
-            const pt = getCanvasPoint(canvas, e);
+            let pt = getCanvasPoint(canvas, e);
+            if (global.Cube3D && global.Cube3D.isEnabled('slither')) pt = getSlitherCam().unproject(pt.x, pt.y);
             aimAngle = Math.atan2(pt.y - H / 2, pt.x - W / 2);
         };
         canvas.addEventListener('pointerdown', (e) => {
@@ -2449,6 +2547,7 @@
 
         global.startSlitherGame = startSlitherGame;
         global.togglePauseSlither = togglePauseSlither;
+        if (global.Cube3D) global.Cube3D.mountToggle('slither', () => { if (!active) renderIdle(); else draw(); });
         registerGame('slither', {
             start: startSlitherGame,
             togglePause: togglePauseSlither,
@@ -2491,6 +2590,7 @@
         let lastPodium = null;
         let podiumBannerTimer = 0;
         let lastClearedRound = 1;
+        let lastAwardedCoins = 0;
 
         function computeTop3Podium(includePlayerNow = false) {
             const list = finishOrder.map(e => Object.assign({}, e));
@@ -2778,16 +2878,18 @@
                 const pod = computeTop3Podium(true);
                 lastPodium = pod;
                 lastClearedRound = round;
-                podiumBannerTimer = 5.2;
-                const placeBonus = pod.playerPlace === 1 ? 10 : (pod.playerPlace === 2 ? 6 : (pod.playerPlace === 3 ? 3 : 0));
+                podiumBannerTimer = 5.5;
+                // Exact Podium Coin Rewards: 1st = 100 coins, 2nd = 50 coins, 3rd = 25 coins, 4th+ = 10 coins!
+                const exactCoins = pod.playerPlace === 1 ? 100 : (pod.playerPlace === 2 ? 50 : (pod.playerPlace === 3 ? 25 : 10));
+                lastAwardedCoins = exactCoins;
                 const placeTag = pod.playerPlace === 1 ? '🥇 1ST PLACE!' : (pod.playerPlace === 2 ? '🥈 2ND PLACE!' : (pod.playerPlace === 3 ? '🥉 3RD PLACE!' : `#${pod.playerPlace} FINISH!`));
                 const timeBonus = Math.floor(timeLeft * 6);
-                score += 180 + timeBonus + placeBonus * 10;
-                const g = safeCoins(14 + placeBonus, `Red Light 100m ${placeTag}`, 'redlight', false);
+                score += 180 + timeBonus + exactCoins * 2;
+                const g = safeCoins(exactCoins, `Red Light 100m ${placeTag}`, 'redlight', false);
                 safeSfx('fanfare');
-                safeConfetti(28);
-                setElText('redlight-status', `🏆 Round ${round} Podium — ${formatPodiumLine(pod)}`);
-                popups.push({ x: FINISH_X - 40, y: PLAYER_Y - 40, text: `${placeTag} +${g || (14 + placeBonus)}💰`, color: '#4ade80', life: 68 });
+                safeConfetti(pod.playerPlace === 1 ? 42 : 28);
+                setElText('redlight-status', `🏆 Round ${round} Podium — ${formatPodiumLine(pod)} • You earned +${g || exactCoins} 💰!`);
+                popups.push({ x: FINISH_X - 40, y: PLAYER_Y - 40, text: `${placeTag} +${g || exactCoins}💰`, color: '#4ade80', life: 72 });
                 round++;
                 setupRound();
             }
@@ -3228,7 +3330,7 @@
                 ctx.font = '900 16px DynaPuff, Outfit, sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText(`🏆 ROUND ${lastClearedRound} PODIUM — TOP 3 FINISHERS`, W * 0.5, by + 24);
-                const labels = ['🥇 1ST', '🥈 2ND', '🥉 3RD'];
+                const labels = ['🥇 1ST (+100💰)', '🥈 2ND (+50💰)', '🥉 3RD (+25💰)'];
                 const cardW = 138;
                 lastPodium.top3.forEach((e, i) => {
                     const cx = bx + 14 + i * (cardW + 9);
@@ -3301,6 +3403,8 @@
             finishOrder: finishOrder.slice(),
             podium: computeTop3Podium(false),
             lastPodium,
+            lastAwardedCoins,
+            _testFinishAt(px) { playerX = px; },
             rivals: rivals.map(r => ({ num: r.num, x: Math.round(r.x), vx: Math.round(r.vx), moving: r.moving, alive: r.alive, finished: r.finished }))
         });
         registerGame('redlight', {
@@ -5302,6 +5406,9 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#4ade80') {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('soccer'));
+
             // Night stadium sky + floodlight glow
             const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
             sky.addColorStop(0, '#0f172a');
@@ -5321,13 +5428,39 @@
                 ctx.fillRect(x, GROUND_Y - 40 + ((x * 7) % 18), 8, 8);
             }
 
-            // Grass pitch floor
-            ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
-            ctx.fillStyle = '#22c55e'; ctx.fillRect(0, GROUND_Y, W, 8);
-            ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(W / 2 - 2, GROUND_Y, 4, H - GROUND_Y);
+            // Grass pitch floor (Perspective 3D mowed stadium turf in 3D Mode!)
+            if (use3D) {
+                const pitchTop = GROUND_Y - 18;
+                ctx.fillStyle = '#166534';
+                ctx.fillRect(0, pitchTop, W, H - pitchTop);
+                for (let i = 0; i < 10; i++) {
+                    const x0 = (i / 10) * W, x1 = ((i + 1) / 10) * W;
+                    const bx0 = (x0 - W * 0.5) * 1.18 + W * 0.5;
+                    const bx1 = (x1 - W * 0.5) * 1.18 + W * 0.5;
+                    if (i % 2 === 0) C3.drawQuad(ctx, [{ x: x0, y: pitchTop }, { x: x1, y: pitchTop }, { x: bx1, y: H }, { x: bx0, y: H }], '#15803d', null);
+                }
+                // Perspective midfield line & center circle
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.moveTo(0, pitchTop); ctx.lineTo(W, pitchTop); ctx.moveTo(W / 2, pitchTop); ctx.lineTo(W / 2, H); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(W / 2, GROUND_Y + 6, 62, 16, 0, 0, Math.PI * 2); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+                ctx.fillStyle = '#22c55e'; ctx.fillRect(0, GROUND_Y, W, 8);
+                ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(W / 2 - 2, GROUND_Y, 4, H - GROUND_Y);
+            }
 
-            // Side-view Goals with Mesh Netting & White Crossbars
+            // Side-view Goals (3D Extruded Stadium Goal Cages in 3D Mode!)
             const drawGoal = (gx, isLeft) => {
+                if (use3D) {
+                    const dx = isLeft ? 16 : -16, dy = 14;
+                    C3.drawQuad(ctx, [
+                        { x: gx, y: GOAL_TOP }, { x: gx + GOAL_W, y: GOAL_TOP },
+                        { x: gx + GOAL_W + dx, y: GOAL_TOP - dy }, { x: gx + dx, y: GOAL_TOP - dy }
+                    ], 'rgba(255,255,255,0.22)', '#e2e8f0', 2);
+                    const backX = isLeft ? gx + dx : gx + GOAL_W + dx;
+                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)'; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(backX, GOAL_TOP - dy); ctx.lineTo(backX, GROUND_Y - dy); ctx.stroke();
+                }
                 ctx.fillStyle = isLeft ? 'rgba(56, 189, 248, 0.22)' : 'rgba(244, 63, 94, 0.22)';
                 ctx.fillRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
                 ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
@@ -5343,19 +5476,23 @@
             drawGoal(0, true);
             drawGoal(W - GOAL_W, false);
 
-            // Players (Side-view Big-Head Cubies with kicking boot!)
+            // Players (3D Extruded Big-Head Rubik's Strikers in 3D Mode!)
             const drawStriker = (p, isMe) => {
-                // Shadow
-                ctx.fillStyle = 'rgba(0,0,0,0.3)';
-                ctx.beginPath(); ctx.ellipse(p.x, GROUND_Y + 4, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
-                // Boot
+                const airScale = Math.max(0.45, 1 - (GROUND_Y - p.y) / 260);
+                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                ctx.beginPath(); ctx.ellipse(p.x + (use3D ? 5 : 0), GROUND_Y + 4, 22 * airScale, 6 * airScale, 0, 0, Math.PI * 2); ctx.fill();
                 const bootKick = (isMe && me.kickAnim > 0) ? 14 : 0;
                 ctx.fillStyle = isMe ? '#38bdf8' : '#ef4444';
                 ctx.beginPath();
                 ctx.roundRect(p.x + (isMe ? -4 + bootKick : -18), p.y + p.r - 6, 22, 10, 5);
                 ctx.fill();
-                // Big Cube Head!
-                drawMiniCubie(ctx, p.x, p.y - 4, p.r * 1.95, {
+                const sz = p.r * 1.95;
+                if (use3D) {
+                    C3.drawObbyBox3D(ctx, p.x - sz * 0.5, p.y - 4 - sz * 0.5, sz, sz, 11, 9, isMe ? '#0284c7' : '#b91c1c', {
+                        top: isMe ? '#7dd3fc' : '#fca5a5', side: isMe ? '#0369a1' : '#7f1d1d'
+                    });
+                }
+                drawMiniCubie(ctx, p.x, p.y - 4, sz, {
                     stickers: isMe ? ['#38bdf8', '#facc15', '#22c55e', '#ffffff'] : ['#ef4444', '#f97316', '#fde047', '#dc2626'],
                     stroke: (isMe && me.kickAnim > 0) ? '#fde047' : '#0f172a',
                     lookX: isMe ? 2.5 : -2.5
@@ -5364,13 +5501,25 @@
             drawStriker(me, true);
             drawStriker(ai, false);
 
-            // Soccer Ball (with flaming aura on Power Volley!)
+            // Soccer Ball (Glossy 3D shaded sphere + dynamic turf shadow in 3D Mode!)
+            if (use3D) {
+                const bScale = Math.max(0.35, 1 - (GROUND_Y - ball.y) / 320);
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
+                ctx.beginPath(); ctx.ellipse(ball.x + 4, GROUND_Y + 4, 15 * bScale, 5 * bScale, 0, 0, Math.PI * 2); ctx.fill();
+            }
             if (ball.fire > 0) {
                 ctx.fillStyle = 'rgba(249, 115, 22, 0.45)';
                 ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r + 8, 0, Math.PI * 2); ctx.fill();
             }
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (use3D) {
+                const bg = ctx.createRadialGradient(ball.x - 5, ball.y - 5, 2, ball.x, ball.y, ball.r);
+                bg.addColorStop(0, '#ffffff'); bg.addColorStop(0.7, '#e2e8f0'); bg.addColorStop(1, '#64748b');
+                ctx.fillStyle = bg; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.arc(ball.x, ball.y, 5.5, 0, Math.PI * 2); ctx.fill();
 
@@ -5442,6 +5591,7 @@
 
         global.startSoccerGame = startSoccerGame;
         global.togglePauseSoccer = togglePauseSoccer;
+        if (global.Cube3D) global.Cube3D.mountToggle('soccer', () => { if (!active) renderIdle(); else draw(); });
         registerGame('soccer', {
             start: startSoccerGame,
             togglePause: togglePauseSoccer,
