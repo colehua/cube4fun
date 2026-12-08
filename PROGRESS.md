@@ -1,50 +1,46 @@
 # Summary
 - What changed:
-  - **New Multiplayer Game #187: `⚔️ Battle...`** ([arcade-extra-games-n.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-n.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Built real cross-device multiplayer (`Host` -> type code -> `Set Code` -> `Join` -> type code -> incoming request `"A player wants to join!"` with `YES` / `NO` buttons -> live 3D/2D cyber battle arena with cover pillars, power-ups, 5 hearts, best-of-3 rounds, and dual Firestore REST `updateMask` + `BroadcastChannel` sync, plus optional Practice vs Bot).
-  - **6 Brand-New Completely Different 3D Games (#181–#186)** ([arcade-extra-games-m.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-m.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Added **🚂 Train Roof Chase**, **🌋 Floor Is Lava Room**, **🏰 Castle Catapult Siege**, **🛸 UFO Tractor Beam Rush**, **⛵ Pirate Sea Battle**, and **⛷️ Alpine Downhill 3D** — every game has a unique mechanic and clean 3D/2D toggle (`180 -> 187` unique games).
-  - **Clean 3D Mode Added to 5 More Existing Games (`22` Total 3D-Mode Games)** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [arcade-extra-games-b.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-b.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Upgraded **Cube Slither**, **Head Soccer**, **Air Hockey**, **Cube Bowling**, and **Cube Pong** with clean, natural 3D Mode toggles.
-  - **Cover Run Easy / Normal / Hard Distances** ([arcade-extra-games-l.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-l.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Added Easy (`finishZ = 680`, very close ~41m), Normal (`finishZ = 1650`, ~100m, 1.5X coins), and Hard (`finishZ = 3200`, very far ~194m, 2.5X coins).
-  - **Red Light, Green Light Exact Podium Coins** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js)): 1st Place = exact `100` coins, 2nd Place = `50` coins, 3rd Place = `25` coins.
-  - **Universal Big Screen Fix Across All Games** ([games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html)): Changed fullscreen consoles from `height: 100%` to `flex: 1 1 0; height: auto` so extra bars never clip canvases, added single-row compact difficulty bars, and added `syncAllCanvasAspectRatios()` to set exact `--fs-ar` on every canvas.
-  - Synced cloud best keys (`arcade-accounts.js`), `187`-game metadata (`theme.js`, `manifest.webmanifest`), and `sw.js` (`cube4fun-app-v40`).
-  - **Change review HTML page**: `C:\Users\S\ClaudeReports\cube4fun\2026-12-07_2144_battle-multiplayer-7-games-3d-bigscreen.html`
+  - **Upgraded Multiplayer Game #187: `⚔️ Battle...` to Full 3D Tactical Cover-Shooter** ([arcade-extra-games-n.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-n.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - **Opposite Sides**: Host spawns on the **BLUE SIDE** (left, `x = 92`) and Guest/Bot spawns on the **RED SIDE** (right, `x = 688`) inside a raised 3D perspective arena with perimeter walls and painted team zones.
+    - **7 Solid 3D Tactical Cover Walls**: Perfectly mirrored bunker walls and barricades with topological 3D depth sorting (`topoSort3D`), continuous segment-vs-AABB bullet collision (`raySegmentWallHit`), muzzle clearance checks (impossible to shoot through walls), ricochet sparks, scorch marks, tactical laser sight that stops on walls, and live `"🛡️ HIDDEN IN COVER"` shield highlighting when hiding behind a wall.
+    - **3D Soldiers with 3D Guns**: Animated 3D blocky tactical Rubik's soldiers holding detailed 3D rifles with recoil kickback, 3D star muzzle flashes, ejected brass shells, mouse/touch/auto aiming, and glowing 3D tracer rounds (`20` dmg/shot, `5` hits = kill).
+    - **Dual Health Bars (`100 HP`)**: Fighting-game top-of-canvas Blue vs Red Health Bars with animated white damage-drain trails, floating 3D overhead HP bars above both fighters, `-20` damage popups, and updated `#panel-battle` HUD (`YOUR HP` / `ENEMY HP`).
+    - **Single-Knockout Win + Exact `+200` Coins**: First player to drop the opponent's Health Bar to `0 HP` immediately wins and receives exact `+200 💰` coins (guarded per `matchId` against double-awards; loser gets `0`), with synced cross-device `winnerRole`, `🔄 REMATCH`, and `🏠 LOBBY` controls.
+    - Bumped `arcade-extra-games-n.js?v=2` in `games.html` and `sw.js` cache to `cube4fun-app-v41`.
 - Verified (and how):
-  - **Node Syntax & Inline Script Check**: Passed on all 8 JS files, `manifest.webmanifest`, and inline `games.html` script.
-  - **Live Chrome DevTools QA (`http://127.0.0.1:8112/games.html`, 2 isolated browser contexts, `0` console errors & `0` warnings on both pages)**:
-    - Verified `188` tabs (`187` unique games + Videos), `22/22` 3D-Mode toggles mounted, Cover Run distances (`680 < 1650 < 3200`), and Red Light 1st Place = exact `100` coins.
-    - Verified Universal Big Screen fit across `18/18` diverse games (including Runner, Hopper, CubeCraft, Battle, Cover Run, Maze Escape, Obby, Red Light, PvZ, 2048, Flappy, Stacker, Pong, Bowling, Hockey, Train Chase, Floor Is Lava, Snowboard).
-    - Verified live 2-context Firestore cloud multiplayer in **`⚔️ Battle...`**: Host set code `COLE77`/`COLE88`, isolated Guest sent join request, Host saw incoming request card (`YES`/`NO`), tested `NO` decline (Guest received decline message) and `YES` accept (BOTH Host & Guest entered live 3D arena), plus visual screenshots of Join Request, Live 3D Battle Arena, and Train Roof Chase 3D.
-  - **BC rankings check**: Checked earlier today (`0` changes; `bc-rankings.html` untouched).
+  - **Syntax Checks**: `node --check` passed on `arcade-extra-games-n.js` and `sw.js`.
+  - **Live 2-Context Cloud Multiplayer QA in Chrome (`http://127.0.0.1:8115/games.html`, isolated `battle-v2-host` & `battle-v2-guest`, `0` errors & `0` warnings on both pages)**:
+    - Verified Host (`ColeHost`) created room `WAR99`, Guest (`AlexJoin`) requested join over Firestore, Host saw `"🔔 AlexJoin wants to join Room \"WAR99\"!"` and pressed **YES**, and both entered the same `matchId` on opposite sides (`92` vs `688`) with `7` walls and `100/100 HP`.
+    - Verified **Wall Cover Blocking**: 3 straight shots fired while Guest was behind the center 3D wall dealt `0` damage (`p2.hp` stayed `100`, `inCover: true`).
+    - Verified **Exposed Gunfight, Health Bars, Knockout & Exact `+200` Coins**: Guest shot Host (`100 -> 80 HP`), Host shot Guest down to `0 HP`, both pages synced `matchWinnerRole: "host"`, Host coins rose `100 -> 300` (`+200`), Guest coins stayed `100` (`+0`), and Rematch auto-synced both back to `100/100 HP` on opposite sides.
+    - Verified **Practice vs Bot**, **Big Screen fit** (`bigFits: true`, `848×522`), and visually inspected 4 live screenshots (Cover Shielding, Mid-Fight Health Bars, Victory `+200` Banner, and Polished 3D Framing).
+  - **Live BC Rankings Check**: Queried all 18 events on `speedcubingcanada.org/api/province_rankings/{event}/bc/{0|1}` for `2026HUAC01` — all 7 rankings match `bc-rankings.html` identically (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Physical two-phone Safari cellular latency and individual Big Screen checks on all 187 panels (tested 18 representative layout archetypes).
+  - Physical two-phone Safari cellular gameplay latency.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-1. Add Easy (very close), Normal, and Hard (very far) line distances to Cover Run.
-2. Award exact 100 / 50 / 25 coins for 1st / 2nd / 3rd place in Red Light, Green Light.
-3. Fix Big Screen so every game fits cleanly inside the viewport.
-4. Add 6 genuinely distinct new 3D games + clean 3D Mode on 5 more existing games (22 total 3D-Mode games).
-5. Build multiplayer "Battle..." with Host, custom code, Set Code, Join, incoming request YES/NO approval, and live 3D arena; verify live in Chrome; generate HTML review page; commit and push to `origin/main`.
+Upgrade multiplayer "Battle..." into a polished 3D cover-shooter where joined players spawn on opposite sides, hide behind solid 3D walls from enemy gunfire, fight with 3D guns and visible health bars, eliminate the opponent to win exact +200 coins, verify live across 2 isolated Chrome contexts, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Add Easy / Normal / Hard line distances to Cover Run (`arcade-extra-games-l.js`, `games.html`)
-- [x] Set exact 100 / 50 / 25 coin rewards for 1st / 2nd / 3rd place in Red Light, Green Light (`arcade-extra-games-a.js`)
-- [x] Fix Big Screen layout & exact `--fs-ar` aspect ratio sync universally across all games (`games.html`)
-- [x] Add clean 3D Mode to 5 existing games (`slither`, `soccer`, `hockey`, `bowling`, `pong`)
-- [x] Build 6 completely different new 3D games (`trainescape`, `floorislava`, `siegecatapult`, `ufoabduct`, `pirateship`, `snowboard` in `arcade-extra-games-m.js`)
-- [x] Build multiplayer `⚔️ Battle...` (`arcade-extra-games-n.js`) with Host, Set Code, Join, YES/NO request approval, and live 3D arena; verify across 2 isolated Chrome contexts (`0` errors), build HTML review page, commit, and push to `origin/main`
+- [x] Check live BC speedcubing rankings against `bc-rankings.html` (no changes)
+- [x] Upgrade `arcade-extra-games-n.js` with opposite Blue/Red sides, 7 solid 3D cover walls, continuous wall-blocking physics, 3D soldiers & guns, overhead + top Health Bars, single-knockout win, exact `+200` coins, and rematch sync
+- [x] Update `games.html` HUD/hints (`?v=2`) and `sw.js` (`cube4fun-app-v41`)
+- [x] Verify full 2-context Firestore multiplayer, wall cover blocking, gunfight damage, exact `+200` coin win, Rematch sync, Bot mode, and Big Screen live in Chrome (`0` errors)
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Used Google Cloud Firestore `battle_rooms` with separate `hostJson` / `guestJson` `updateMask` patches plus `BroadcastChannel` for race-free cross-device and instant same-device multiplayer in `Battle...`.
-- Ignored the accidental YubiKey OTP string at the end of the prompt per user instruction and launched joined players straight into a full 3D/2D PvP cyber battle arena.
+- Set each player's Health Bar to `100 HP` (`20` damage per gun hit = `5` hits to kill) and awarded exact `+200` coins strictly to the winner once per `matchId` (including Practice vs Bot wins).
+- Kept 3D Mode ON by default with topological 3D depth sorting (`topoSort3D`) and a clean 2D toggle fallback.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-07: BC rankings checked: no changes; upgraded multiplayer ⚔️ Battle... (`arcade-extra-games-n.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v41`) into a full 3D tactical cover-shooter with opposite Blue/Red sides (`x=92` vs `x=688`), 7 solid 3D cover walls with exact `topoSort3D` & continuous `raySegmentWallHit` wall blocking + `"🛡️ HIDDEN IN COVER"` indicator, 3D soldiers holding 3D rifles with recoil/muzzle flash/laser sight, overhead + dual top fighting-game Health Bars (`100 HP`, `20` dmg/shot), single-knockout victory awarding exact `+200 💰` coins strictly to the winner, and cross-device Rematch sync; verified live across 2 isolated Chrome contexts + 4 screenshots (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; built multiplayer Game #187 ⚔️ Battle... (`arcade-extra-games-n.js?v=1` — Host, custom code, Set Code, Join, YES/NO request approval, live 3D/2D arena over Firestore REST + BroadcastChannel), built 6 distinct new 3D games (`arcade-extra-games-m.js?v=1`: Train Roof Chase, Floor Is Lava Room, Castle Catapult, UFO Tractor Beam, Pirate Sea Battle, Alpine Downhill), added clean 3D Mode to 5 existing games (`slither`, `soccer`, `hockey`, `bowling`, `pong` -> 22 total 3D-Mode games), added Easy/Normal/Hard distances to Cover Run (`arcade-extra-games-l.js?v=2`), set exact 100/50/25 coin rewards for Red Light 1st/2nd/3rd place (`arcade-extra-games-a.js?v=18`), fixed Universal Big Screen fit across all games (`games.html`), synced 187-game metadata/cloud keys/`sw.js` (`cube4fun-app-v40`), verified all features & 2-context live cloud multiplayer in Chrome (`0` errors, `0` warnings), built HTML review page, and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D Mode to authentic Roblox third-person chase-cam (`arcade-extra-games-a.js?v=17`), added 1st/2nd/3rd Place Podium (live leaders pill + round-clear Top 3 podium banner + Game Over podium) to Red Light Green Light (`arcade-extra-games-a.js`), fixed CubeCraft 3D Big Screen full-fit layout & WebGL viewport re-render (`games.html`, `arcade-extra-games-k.js?v=9`), built brand-new Game #180 🎯 Cover Run (`arcade-extra-games-l.js?v=1`, Sniper NPC in the very back, 3D Cars & Walls physically blocking shots, far Finish Line to cross & win, wired `games.html`/`arcade-accounts.js`/`theme.js`/`manifest.webmanifest`/`sw.js` `cube4fun-app-v39`), saved YubiKey-ignore preference in `GEMINI.md`, verified all 4 live in Chrome with screenshots (`0` errors, `0` warnings), built HTML review page, and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded CubeCraft 3D v8 (`arcade-extra-games-k.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v38`) with Tap-to-Place anywhere on any block face (quick `< 280ms` tap places at exact `screenRayDir` hit with `0` mining cracks, taps ignite TNT & open Crafting Table, holding `>= 280ms` promotes cleanly to timed mining, bare-hand/tool taps still chip immediately, removed surprise `dblclick` pointer-lock) and an always-visible bottom-left 4-way Front/Back/Left/Right `#cc-dpad` (`▲▼◀▶`, never disappears when untouched, supports mouse, multi-touch, and smooth thumb-sliding, `>= 44×44px` touch targets with `@container cc-stage` and safe-area insets); verified live in Chrome across desktop & `390×844` mobile with screenshots (`0` errors, `0` warnings), and pushed to `origin/main`.
