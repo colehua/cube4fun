@@ -1422,6 +1422,7 @@
         const BTN_L = { x: 54, y: H - 52, r: 36 };
         const BTN_R = { x: 144, y: H - 52, r: 36 };
         const BTN_J = { x: W - 64, y: H - 54, r: 42 };
+        const BTN_CAM_RESET = { x: W - 118, y: 12, w: 104, h: 30 };
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), stage = 1, lives = 3;
@@ -1429,8 +1430,19 @@
         let player = { x: 80, y: 240, vx: 0, vy: 0, grounded: false, jumpsLeft: 2, coyote: 0, invuln: 0 };
         let checkpoint = { x: 80, y: 240 };
         let platforms = [], coins = [], popups = [], particles = [];
-        let keys = { left: false, right: false };
+        let keys = { left: false, right: false, camLeft: false, camRight: false, zoomIn: false, zoomOut: false };
         let activeTouches = new Map();
+
+        // Roblox-Style 3D Orbit Camera (drag anywhere to look around 360° & tilt up/down!)
+        const DEFAULT_YAW = 0.16;
+        const DEFAULT_PITCH = 0.30;
+        const DEFAULT_DIST = 250;
+        let camYaw = DEFAULT_YAW;
+        let camPitch = DEFAULT_PITCH;
+        let camDist = DEFAULT_DIST;
+        let smoothPivotY = 90;
+        let camDrag = { id: null, startX: 0, startY: 0, lastX: 0, lastY: 0, moved: false, isRight: false };
+        let lastPlayerScreenPos = { x: W * 0.5, y: H * 0.57 };
 
         function updateHud() {
             setElText('obby-score', score);
@@ -1520,6 +1532,7 @@
             for (let i = 0; i < 14; i++) spawnObbyChunk();
             player = { x: 80, y: 270, vx: 0, vy: 0, grounded: false, jumpsLeft: 2, coyote: 0, invuln: 0 };
             checkpoint = { x: 80, y: 270 };
+            smoothPivotY = (350 - (player.y + 15)) * 1.15 + 24;
             const pBtn = document.getElementById('btn-obby-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud();
@@ -1627,6 +1640,16 @@
                 }
             }
 
+            // Keyboard camera orbit (Q/E or ,/.) and Roblox zoom (I/O)
+            if (keys.camLeft) camYaw -= 2.1 * dt;
+            if (keys.camRight) camYaw += 2.1 * dt;
+            if (keys.zoomIn) camDist = Math.max(150, camDist - 220 * dt);
+            if (keys.zoomOut) camDist = Math.min(390, camDist + 220 * dt);
+
+            // Smooth vertical pivot tracking so player cube stays right near center screen
+            const targetPivotY = (350 - (player.y + 15)) * 1.15 + 24;
+            smoothPivotY += (targetPivotY - smoothPivotY) * Math.min(1, 0.18 * step);
+
             // Camera & infinite procedural generation
             const targetCam = Math.max(0, player.x - W * 0.34);
             camX += (targetCam - camX) * Math.min(1, 0.14 * step);
@@ -1654,43 +1677,107 @@
 
             if (use3D) {
                 // =============================================================
-                // 🧊 AUTHENTIC ROBLOX 3D THIRD-PERSON CHASE-CAM OBBY!
-                // Forward progress (worldX) projects into 3D Depth (Z) ahead,
-                // vertical height (worldY) projects into 3D Elevation (Y)!
+                // 🧊 AUTHENTIC ROBLOX 3D ORBIT CAMERA OBBY!
+                // - Player Cube sits centered slightly below middle (~57% Y)
+                // - Drag anywhere (or Right-Drag / Q-E / Wheel) to orbit 360°
+                //   & tilt up/down around your Cube just like Roblox!
                 // =============================================================
-                const playerY3D = (350 - player.y) * 1.15;
-                const cam = C3.makeForwardCam(W, H, {
-                    focal: 430,
-                    horizonY: H * 0.34,
-                    camH: Math.max(96, playerY3D + 126),
-                    camX: 28,
-                    centerX: W * 0.50
-                });
-                const PZ = 232;
-                const toZ = (wx) => (wx - player.x) * 1.48 + PZ;
+                const toZ = (wx) => (wx - player.x) * 1.48;
                 const toY = (wy) => (350 - wy) * 1.15;
+                const pFootY = toY(player.y + 15);
+                const pivotY = active ? smoothPivotY : (pFootY + 24);
+                const focal = 420;
+                const screenCx = W * 0.50;
+                const screenCy = H * 0.555; // Places Player Cube right near middle, down a tiny bit (~57-58%)!
 
-                // Bright Roblox Daytime Sky + Radiant Sun
-                const sky = ctx.createLinearGradient(0, 0, 0, H * 0.62);
+                const cosP = Math.cos(camPitch), sinP = Math.sin(camPitch);
+                const cosY = Math.cos(camYaw), sinY = Math.sin(camYaw);
+                // Camera eye orbiting around Target (0, pivotY, 0)
+                const ex = sinY * cosP * camDist;
+                const ey = pivotY + sinP * camDist;
+                const ez = -cosY * cosP * camDist;
+
+                // Orthonormal Camera Basis: Forward F, Right R, Up U
+                const Fx = -sinY * cosP, Fy = -sinP, Fz = cosY * cosP;
+                const Rx = cosY, Ry = 0, Rz = sinY;
+                const Ux = -sinP * sinY, Uy = cosP, Uz = sinP * cosY;
+
+                const toCamSpace = (wx, wy, wz) => {
+                    const dx = wx - ex, dy = wy - ey, dz = wz - ez;
+                    return {
+                        cx: dx * Rx + dy * Ry + dz * Rz,
+                        cy: dx * Ux + dy * Uy + dz * Uz,
+                        cz: dx * Fx + dy * Fy + dz * Fz
+                    };
+                };
+
+                const projPt = (wx, wy, wz) => {
+                    const p = toCamSpace(wx, wy, wz);
+                    const cz = Math.max(14, p.cz);
+                    const s = focal / cz;
+                    return { x: screenCx + p.cx * s, y: screenCy - p.cy * s, s, cz: p.cz };
+                };
+
+                // Near-plane clipped 3D quad renderer (zero explosion when platforms pass behind camera!)
+                const NEAR_Z = 14;
+                const drawQuad3D = (worldPts, fill, stroke, lw = 1.2) => {
+                    const camPts = worldPts.map(pt => toCamSpace(pt.x, pt.y, pt.z));
+                    let allBehind = true;
+                    for (const p of camPts) if (p.cz > NEAR_Z) { allBehind = false; break; }
+                    if (allBehind) return null;
+
+                    const clipped = [];
+                    for (let i = 0; i < camPts.length; i++) {
+                        const a = camPts[i], b = camPts[(i + 1) % camPts.length];
+                        const aIn = a.cz >= NEAR_Z, bIn = b.cz >= NEAR_Z;
+                        if (aIn) clipped.push(a);
+                        if (aIn !== bIn) {
+                            const t = (NEAR_Z - a.cz) / (b.cz - a.cz);
+                            clipped.push({
+                                cx: a.cx + (b.cx - a.cx) * t,
+                                cy: a.cy + (b.cy - a.cy) * t,
+                                cz: NEAR_Z
+                            });
+                        }
+                    }
+                    if (clipped.length < 3) return null;
+                    const scr = clipped.map(p => {
+                        const s = focal / p.cz;
+                        return { x: screenCx + p.cx * s, y: screenCy - p.cy * s };
+                    });
+                    C3.drawQuad(ctx, scr, fill, stroke, lw);
+                    return scr;
+                };
+
+                // Dynamic Roblox Sky + Rotating Sun & Fluffy Clouds + Glowing Lava Sea!
+                const horizonY = Math.max(-180, Math.min(H + 180, screenCy + Math.tan(camPitch) * focal));
+                const skyBot = Math.max(0, Math.min(H, horizonY + 26));
+                const sky = ctx.createLinearGradient(0, 0, 0, Math.max(80, skyBot));
                 sky.addColorStop(0, '#0284c7');
                 sky.addColorStop(0.55, '#38bdf8');
                 sky.addColorStop(1, '#e0f2fe');
                 ctx.fillStyle = sky;
                 ctx.fillRect(0, 0, W, H);
 
-                // Radiant Sun in upper-right sky
-                const sunG = ctx.createRadialGradient(W * 0.82, 66, 8, W * 0.82, 66, 76);
-                sunG.addColorStop(0, 'rgba(254, 249, 195, 0.96)');
-                sunG.addColorStop(0.35, 'rgba(253, 224, 71, 0.55)');
-                sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-                ctx.fillStyle = sunG;
-                ctx.beginPath(); ctx.arc(W * 0.82, 66, 76, 0, Math.PI * 2); ctx.fill();
+                // Sun & fluffy clouds pan naturally with 360° camYaw!
+                const yawShift = ((camYaw / (Math.PI * 2)) % 1 + 1) % 1;
+                const sunX = ((W * 0.82 - yawShift * W * 2.2) % (W * 2.2) + W * 2.2) % (W * 2.2) - W * 0.25;
+                const sunY = Math.min(horizonY - 36, Math.max(38, horizonY - 125));
+                if (sunX > -90 && sunX < W + 90 && sunY > -80 && sunY < H) {
+                    const sunG = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 72);
+                    sunG.addColorStop(0, 'rgba(254, 249, 195, 0.96)');
+                    sunG.addColorStop(0.35, 'rgba(253, 224, 71, 0.55)');
+                    sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                    ctx.fillStyle = sunG;
+                    ctx.beginPath(); ctx.arc(sunX, sunY, 72, 0, Math.PI * 2); ctx.fill();
+                }
 
-                // Fluffy Roblox sky clouds
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
-                for (let i = 0; i < 7; i++) {
-                    const cx = ((i * 175 - player.x * 0.08) % (W + 180) + (W + 180)) % (W + 180) - 90;
-                    const cy = 44 + (i % 3) * 34;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+                for (let i = 0; i < 8; i++) {
+                    const span = W + 240;
+                    const cx = ((i * 165 - player.x * 0.06 - yawShift * span * 1.4) % span + span) % span - 120;
+                    const cy = horizonY - 58 - (i % 3) * 34;
+                    if (cy < -30 || cy > horizonY + 12) continue;
                     ctx.beginPath();
                     ctx.ellipse(cx, cy, 46, 15, 0, 0, Math.PI * 2);
                     ctx.ellipse(cx - 22, cy + 5, 26, 11, 0, 0, Math.PI * 2);
@@ -1698,156 +1785,195 @@
                     ctx.fill();
                 }
 
-                // Distant floating pastel Roblox Obby towers on the horizon
+                // Distant pastel Roblox Obby towers around the horizon
                 const towerCols = ['#a855f7', '#ec4899', '#f59e0b', '#10b981', '#3b82f6'];
-                for (let i = 0; i < 5; i++) {
-                    const tx = (i - 2) * 260 - ((player.x * 0.03) % 120);
-                    const tp = cam.project(tx, 10, 1400 + (i % 2) * 240);
-                    const tw = 38 + (i % 3) * 14, th = 72 + (i % 3) * 28;
+                for (let i = 0; i < 6; i++) {
+                    const ang = (i / 6) * Math.PI * 2;
+                    const tx = Math.sin(ang) * 1450;
+                    const tz = Math.cos(ang) * 1450;
+                    const tp = projPt(tx, -25, tz);
+                    if (tp.cz <= 80) continue;
+                    const tw = 34 + (i % 3) * 14, th = 68 + (i % 3) * 26;
                     ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
                     ctx.fillRect(tp.x - tw / 2, tp.y - th, tw, th);
-                    ctx.fillStyle = towerCols[i];
+                    ctx.fillStyle = towerCols[i % towerCols.length];
                     ctx.globalAlpha = 0.28;
-                    ctx.fillRect(tp.x - tw / 2, tp.y - th, tw, 12);
+                    ctx.fillRect(tp.x - tw / 2, tp.y - th, tw, 11);
                     ctx.globalAlpha = 1;
                 }
 
-                // Glowing Molten Lava Sea far below the floating Obby course!
-                const lavaY = -125;
-                const lFarL = cam.project(-1800, lavaY, 1750), lFarR = cam.project(1800, lavaY, 1750);
-                const lNearL = cam.project(-1800, lavaY, 28), lNearR = cam.project(1800, lavaY, 28);
-                const lavaGrad = ctx.createLinearGradient(0, lFarL.y, 0, H);
-                lavaGrad.addColorStop(0, '#fb923c');
-                lavaGrad.addColorStop(0.28, '#ea580c');
-                lavaGrad.addColorStop(1, '#7c2d12');
-                C3.drawQuad(ctx, [lFarL, lFarR, lNearR, lNearL], lavaGrad, null);
-                ctx.save();
-                ctx.strokeStyle = 'rgba(254, 240, 138, 0.34)';
-                ctx.lineWidth = 1.5;
-                const zPhase = ((player.x * 1.48) % 120 + 120) % 120;
-                for (let gz = 60; gz < 1500; gz += 120) {
-                    const zLine = Math.max(30, gz - zPhase + 60);
-                    const a = cam.project(-1400, lavaY, zLine), b = cam.project(1400, lavaY, zLine);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-                }
-                ctx.restore();
+                // Glowing Molten Lava Sea far below the floating Obby course (rotates in true 3D!)
+                const lavaY = -128;
+                const lavaTopY = Math.max(0, Math.min(H, horizonY + 8));
+                if (lavaTopY < H) {
+                    const lavaGrad = ctx.createLinearGradient(0, lavaTopY, 0, H);
+                    lavaGrad.addColorStop(0, '#fb923c');
+                    lavaGrad.addColorStop(0.28, '#ea580c');
+                    lavaGrad.addColorStop(1, '#7c2d12');
+                    ctx.fillStyle = lavaGrad;
+                    ctx.fillRect(0, lavaTopY, W, H - lavaTopY);
 
-                // True 3D perspective prism renderer for Roblox bricks, kill-bricks, & bounce pads!
-                const drawPrism3D = (x0, x1, yBot, yTop, zNearRaw, zFarRaw, col, opts) => {
-                    if (zFarRaw <= 26) return null;
-                    const zNear = Math.max(26, zNearRaw);
-                    const zFar = Math.max(zNear + 2, zFarRaw);
+                    ctx.save();
+                    ctx.beginPath(); ctx.rect(0, lavaTopY, W, H - lavaTopY); ctx.clip();
+                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.26)';
+                    ctx.lineWidth = 1.4;
+                    const zOff = ((player.x * 1.48) % 140 + 140) % 140;
+                    for (let gz = -700; gz <= 1400; gz += 140) {
+                        const zz = gz - zOff;
+                        const a = toCamSpace(-1100, lavaY, zz), b = toCamSpace(1100, lavaY, zz);
+                        if (a.cz <= NEAR_Z && b.cz <= NEAR_Z) continue;
+                        let p0 = a, p1 = b;
+                        if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
+                        if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
+                        ctx.beginPath();
+                        ctx.moveTo(screenCx + p0.cx * (focal / p0.cz), screenCy - p0.cy * (focal / p0.cz));
+                        ctx.lineTo(screenCx + p1.cx * (focal / p1.cz), screenCy - p1.cy * (focal / p1.cz));
+                        ctx.stroke();
+                    }
+                    for (let gx = -980; gx <= 980; gx += 140) {
+                        const a = toCamSpace(gx, lavaY, -700), b = toCamSpace(gx, lavaY, 1400);
+                        if (a.cz <= NEAR_Z && b.cz <= NEAR_Z) continue;
+                        let p0 = a, p1 = b;
+                        if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
+                        if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
+                        ctx.beginPath();
+                        ctx.moveTo(screenCx + p0.cx * (focal / p0.cz), screenCy - p0.cy * (focal / p0.cz));
+                        ctx.lineTo(screenCx + p1.cx * (focal / p1.cz), screenCy - p1.cy * (focal / p1.cz));
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+
+                // True 6-face backface-culled 3D box renderer (works seamlessly from EVERY 360° orbit angle!)
+                const drawBox3D = (x0, x1, y0, y1, z0, z1, col, opts) => {
                     const o = opts || {};
                     const topCol = o.top || C3.shade(col, 1.18);
+                    const botCol = o.bottom || C3.shade(col, 0.50);
+                    const sideCol = o.side || C3.shade(col, 0.72);
                     const frontCol = o.front || C3.shade(col, 0.90);
-                    const sideCol = o.side || C3.shade(col, 0.68);
-                    const stroke = o.stroke !== undefined ? o.stroke : 'rgba(15, 23, 42, 0.45)';
+                    const stroke = o.stroke !== undefined ? o.stroke : 'rgba(15, 23, 42, 0.48)';
                     const lw = o.lw || 1.2;
 
-                    const fBL = cam.project(x0, yBot, zFar), fBR = cam.project(x1, yBot, zFar);
-                    const fTL = cam.project(x0, yTop, zFar), fTR = cam.project(x1, yTop, zFar);
-                    const nBL = cam.project(x0, yBot, zNear), nBR = cam.project(x1, yBot, zNear);
-                    const nTL = cam.project(x0, yTop, zNear), nTR = cam.project(x1, yTop, zNear);
+                    const faces = [];
+                    if (ey < y0) faces.push({ key: 'bot', col: botCol, pts: [{ x: x0, y: y0, z: z0 }, { x: x1, y: y0, z: z0 }, { x: x1, y: y0, z: z1 }, { x: x0, y: y0, z: z1 }] });
+                    if (ex < x0) faces.push({ key: 'left', col: sideCol, pts: [{ x: x0, y: y1, z: z1 }, { x: x0, y: y1, z: z0 }, { x: x0, y: y0, z: z0 }, { x: x0, y: y0, z: z1 }] });
+                    if (ex > x1) faces.push({ key: 'right', col: sideCol, pts: [{ x: x1, y: y1, z: z0 }, { x: x1, y: y1, z: z1 }, { x: x1, y: y0, z: z1 }, { x: x1, y: y0, z: z0 }] });
+                    if (ez < z0) faces.push({ key: 'near', col: frontCol, pts: [{ x: x0, y: y1, z: z0 }, { x: x1, y: y1, z: z0 }, { x: x1, y: y0, z: z0 }, { x: x0, y: y0, z: z0 }] });
+                    if (ez > z1) faces.push({ key: 'far', col: frontCol, pts: [{ x: x1, y: y1, z: z1 }, { x: x0, y: y1, z: z1 }, { x: x0, y: y0, z: z1 }, { x: x1, y: y0, z: z1 }] });
+                    if (ey > y1) faces.push({ key: 'top', col: topCol, pts: [{ x: x0, y: y1, z: z1 }, { x: x1, y: y1, z: z1 }, { x: x1, y: y1, z: z0 }, { x: x0, y: y1, z: z0 }] });
 
-                    // Side wall facing camera (camera at x = +62 sees right wall of boxes to its left, left wall of boxes to its right)
-                    if (cam.camX > x1 - 1) {
-                        C3.drawQuad(ctx, [nBR, fBR, fTR, nTR], sideCol, stroke, lw);
-                    } else if (cam.camX < x0 + 1) {
-                        C3.drawQuad(ctx, [fBL, nBL, nTL, fTL], sideCol, stroke, lw);
-                    }
-                    // Underside when platform floats above eye level
-                    if (cam.camH < yBot) {
-                        C3.drawQuad(ctx, [nBL, nBR, fBR, fBL], C3.shade(col, 0.50), stroke, lw);
-                    }
-                    // Top surface
-                    if (cam.camH >= yTop - 6) {
-                        C3.drawQuad(ctx, [fTL, fTR, nTR, nTL], topCol, stroke, lw);
-                    }
-                    // Front vertical face closest to player
-                    C3.drawQuad(ctx, [nTL, nTR, nBR, nBL], frontCol, stroke, lw);
+                    for (const f of faces) drawQuad3D(f.pts, f.col, stroke, lw);
 
-                    // Iconic Roblox Circular Plastic Studs on top face!
-                    if (o.studs && cam.camH >= yTop - 6 && zNear < 900) {
-                        const rows = Math.max(2, Math.min(5, Math.round((zFar - zNear) / 36)));
-                        const cols = Math.max(2, Math.min(4, Math.round((x1 - x0) / 38)));
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-                        ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
-                        ctx.lineWidth = 0.8;
-                        for (let r = 0; r < rows; r++) {
-                            const sz = zNear + ((r + 0.5) / rows) * (zFar - zNear);
-                            for (let c = 0; c < cols; c++) {
-                                const sx = x0 + ((c + 0.5) / cols) * (x1 - x0);
-                                const sp = cam.project(sx, yTop + 0.5, sz);
-                                const rx = Math.max(2, 7.5 * sp.s), ry = Math.max(1.2, 3.4 * sp.s);
-                                ctx.beginPath();
-                                ctx.ellipse(sp.x, sp.y, rx, ry, 0, 0, Math.PI * 2);
-                                ctx.fill();
-                                ctx.stroke();
+                    // Iconic Roblox Circular Plastic Studs on visible top face!
+                    if (o.studs && ey > y1) {
+                        const midCam = toCamSpace((x0 + x1) * 0.5, y1, (z0 + z1) * 0.5);
+                        if (midCam.cz > 30 && midCam.cz < 950) {
+                            const rows = Math.max(2, Math.min(5, Math.round((z1 - z0) / 38)));
+                            const cols = Math.max(2, Math.min(4, Math.round((x1 - x0) / 38)));
+                            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+                            ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
+                            ctx.lineWidth = 0.8;
+                            for (let r = 0; r < rows; r++) {
+                                const sz = z0 + ((r + 0.5) / rows) * (z1 - z0);
+                                for (let c = 0; c < cols; c++) {
+                                    const sx = x0 + ((c + 0.5) / cols) * (x1 - x0);
+                                    const sp = projPt(sx, y1 + 0.5, sz);
+                                    if (sp.cz < NEAR_Z) continue;
+                                    const rx = Math.max(1.8, 7.2 * sp.s);
+                                    const ry = Math.max(1.1, Math.max(0.32, Math.abs(sinP)) * 7.2 * sp.s);
+                                    ctx.beginPath(); ctx.ellipse(sp.x, sp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                                }
                             }
                         }
                     }
-                    return { fTL, fTR, nTR, nTL, nBL, nBR };
+                };
+
+                // Draw 3x3 Rubik's Cube stickers on a visible face of the player's Cube!
+                const drawRubikFace = (p00, p10, p11, p01, palette, drawEyes) => {
+                    drawQuad3D([p00, p10, p11, p01], '#0f172a', '#020617', 1.6);
+                    const bilerp3 = (u, v) => ({
+                        x: (1 - u) * (1 - v) * p00.x + u * (1 - v) * p10.x + u * v * p11.x + (1 - u) * v * p01.x,
+                        y: (1 - u) * (1 - v) * p00.y + u * (1 - v) * p10.y + u * v * p11.y + (1 - u) * v * p01.y,
+                        z: (1 - u) * (1 - v) * p00.z + u * (1 - v) * p10.z + u * v * p11.z + (1 - u) * v * p01.z
+                    });
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            const u0 = c / 3 + 0.045, u1 = (c + 1) / 3 - 0.045;
+                            const v0 = r / 3 + 0.045, v1 = (r + 1) / 3 - 0.045;
+                            drawQuad3D([bilerp3(u0, v0), bilerp3(u1, v0), bilerp3(u1, v1), bilerp3(u0, v1)], palette[r * 3 + c], null, 0);
+                        }
+                    }
+                    if (drawEyes) {
+                        const eL = projPt(bilerp3(0.32, 0.38).x, bilerp3(0.32, 0.38).y, bilerp3(0.32, 0.38).z);
+                        const eR = projPt(bilerp3(0.68, 0.38).x, bilerp3(0.68, 0.38).y, bilerp3(0.68, 0.38).z);
+                        if (eL.cz > NEAR_Z && eR.cz > NEAR_Z) {
+                            const er = Math.max(2.2, 3.6 * eL.s);
+                            ctx.fillStyle = '#0f172a';
+                            ctx.beginPath(); ctx.arc(eL.x, eL.y, er, 0, Math.PI * 2); ctx.arc(eR.x, eR.y, er, 0, Math.PI * 2); ctx.fill();
+                            ctx.fillStyle = '#ffffff';
+                            ctx.beginPath(); ctx.arc(eL.x - er * 0.25, eL.y - er * 0.25, er * 0.38, 0, Math.PI * 2);
+                            ctx.arc(eR.x - er * 0.25, eR.y - er * 0.25, er * 0.38, 0, Math.PI * 2); ctx.fill();
+                        }
+                    }
                 };
 
                 const renderPlatform3D = (pl) => {
                     if (pl.goneTimer > 0) return;
-                    const zNear = toZ(pl.x);
-                    const zFar = toZ(pl.x + pl.w);
-                    if (zFar < 28 || zNear > 1750) return;
-
-                    const yTop = toY(pl.y);
-                    const yBot = yTop - 22;
-                    const halfW = pl.isCheckpoint ? 88 : (pl.kind === 'bounce' ? 74 : 62);
+                    const z0 = toZ(pl.x), z1 = toZ(pl.x + pl.w);
+                    if (z1 < -650 || z0 > 1750) return;
+                    const yTop = toY(pl.y), yBot = yTop - 22;
+                    const halfW = pl.isCheckpoint ? 86 : (pl.kind === 'bounce' ? 72 : 62);
                     const pCol = pl.kind === 'bounce' ? '#06b6d4' : (pl.kind === 'fade' ? '#ec4899' : pl.color);
 
                     ctx.save();
                     if (pl.fadeTimer >= 0) ctx.globalAlpha = 0.32 + (pl.fadeTimer / 0.72) * 0.68;
 
-                    // Vertical elevator guide poles for moving platforms!
                     if (pl.kind === 'moving') {
-                        const midZ = (Math.max(30, zNear) + zFar) * 0.5;
-                        const railBot = cam.project(-halfW - 6, toY(pl.baseY + 52), midZ);
-                        const railTop = cam.project(-halfW - 6, toY(pl.baseY - 52), midZ);
-                        ctx.strokeStyle = 'rgba(226, 232, 240, 0.52)';
-                        ctx.lineWidth = Math.max(1.5, 4 * railTop.s);
-                        ctx.beginPath(); ctx.moveTo(railBot.x, railBot.y); ctx.lineTo(railTop.x, railTop.y); ctx.stroke();
+                        const midZ = (z0 + z1) * 0.5;
+                        const railBot = projPt(-halfW - 6, toY(pl.baseY + 52), midZ);
+                        const railTop = projPt(-halfW - 6, toY(pl.baseY - 52), midZ);
+                        if (railBot.cz > NEAR_Z && railTop.cz > NEAR_Z) {
+                            ctx.strokeStyle = 'rgba(226, 232, 240, 0.52)';
+                            ctx.lineWidth = Math.max(1.5, 4 * railTop.s);
+                            ctx.beginPath(); ctx.moveTo(railBot.x, railBot.y); ctx.lineTo(railTop.x, railTop.y); ctx.stroke();
+                        }
                     }
 
-                    drawPrism3D(-halfW, halfW, yBot, yTop, zNear, zFar, pCol, { studs: true });
+                    drawBox3D(-halfW, halfW, yBot, yTop, z0, z1, pCol, { studs: true });
 
-                    // Classic Roblox Spawn Checkpoint Decal & Tall 3D Flagpole!
                     if (pl.isCheckpoint) {
-                        const midZ = (Math.max(32, zNear) + zFar) * 0.5;
-                        const padC = cam.project(0, yTop + 1, midZ);
-                        if (padC.s > 0.14) {
+                        const midZ = (z0 + z1) * 0.5;
+                        const padC = projPt(0, yTop + 1, midZ);
+                        if (padC.cz > NEAR_Z && padC.s > 0.14 && ey > yTop) {
                             ctx.strokeStyle = '#ffffff';
                             ctx.lineWidth = Math.max(1.5, 4 * padC.s);
                             ctx.beginPath();
-                            ctx.ellipse(padC.x, padC.y, 44 * padC.s, 18 * padC.s, 0, 0, Math.PI * 2);
+                            ctx.ellipse(padC.x, padC.y, 40 * padC.s, Math.max(6, Math.abs(sinP) * 40 * padC.s), 0, 0, Math.PI * 2);
                             ctx.stroke();
                         }
-                        const poleBase = cam.project(-halfW + 14, yTop, midZ);
-                        const poleTop = cam.project(-halfW + 14, yTop + 86, midZ);
-                        const flagTip = cam.project(-halfW + 58, yTop + 72, midZ);
-                        const flagBot = cam.project(-halfW + 14, yTop + 56, midZ);
-                        ctx.strokeStyle = '#f8fafc';
-                        ctx.lineWidth = Math.max(2, 5 * poleBase.s);
-                        ctx.beginPath(); ctx.moveTo(poleBase.x, poleBase.y); ctx.lineTo(poleTop.x, poleTop.y); ctx.stroke();
-                        C3.drawQuad(ctx, [poleTop, flagTip, flagBot], pl.reached ? '#22c55e' : '#facc15', '#0f172a', 1.2);
+                        const poleBase = projPt(-halfW + 14, yTop, midZ);
+                        const poleTop = projPt(-halfW + 14, yTop + 84, midZ);
+                        if (poleBase.cz > NEAR_Z && poleTop.cz > NEAR_Z) {
+                            ctx.strokeStyle = '#f8fafc';
+                            ctx.lineWidth = Math.max(2, 4.5 * poleBase.s);
+                            ctx.beginPath(); ctx.moveTo(poleBase.x, poleBase.y); ctx.lineTo(poleTop.x, poleTop.y); ctx.stroke();
+                            drawQuad3D([
+                                { x: -halfW + 14, y: yTop + 84, z: midZ },
+                                { x: -halfW + 58, y: yTop + 70, z: midZ },
+                                { x: -halfW + 14, y: yTop + 56, z: midZ }
+                            ], pl.reached ? '#22c55e' : '#facc15', '#0f172a', 1.2);
+                        }
                     }
 
-                    // Glowing Yellow 3D Bounce Pad Cushion!
                     if (pl.kind === 'bounce') {
-                        drawPrism3D(-halfW + 14, halfW - 14, yTop, yTop + 10, zNear + 14, zFar - 14, '#facc15', {
+                        drawBox3D(-halfW + 14, halfW - 14, yTop, yTop + 10, z0 + 12, z1 - 12, '#facc15', {
                             top: '#fef08a', front: '#eab308', side: '#ca8a04', stroke: '#713f12'
                         });
                     }
 
-                    // Glowing Red Roblox Laser Kill-Brick Bar spanning the platform!
                     if (pl.killX >= 0) {
-                        const kzNear = toZ(pl.x + pl.killX);
-                        const kzFar = toZ(pl.x + pl.killX + pl.killW);
-                        drawPrism3D(-halfW + 2, halfW - 2, yTop, yTop + 16, kzNear, kzFar, '#ef4444', {
+                        const kz0 = toZ(pl.x + pl.killX), kz1 = toZ(pl.x + pl.killX + pl.killW);
+                        drawBox3D(-halfW + 2, halfW - 2, yTop, yTop + 16, kz0, kz1, '#ef4444', {
                             top: '#fca5a5', front: '#ef4444', side: '#991b1b', stroke: '#fef08a', lw: 1.5
                         });
                     }
@@ -1857,13 +1983,12 @@
                 const renderCoin3D = (c) => {
                     if (c.got) return;
                     const cz = toZ(c.x);
-                    if (cz < 32 || cz > 1550) return;
-                    const cy = toY(c.y);
-                    const cp = cam.project(0, cy, cz);
+                    const cp = projPt(0, toY(c.y), cz);
+                    if (cp.cz < 24 || cp.cz > 1550) return;
                     const spin = 0.52 + Math.abs(Math.sin(performance.now() * 0.005 + c.x * 0.05)) * 0.48;
                     const rad = Math.max(4, 20 * cp.s);
                     ctx.fillStyle = '#b45309';
-                    ctx.beginPath(); ctx.ellipse(cp.x + rad * 0.25, cp.y - rad * 0.1, rad * spin, rad, 0, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.ellipse(cp.x + rad * 0.22, cp.y - rad * 0.1, rad * spin, rad, 0, 0, Math.PI * 2); ctx.fill();
                     ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(1.2, 2.5 * cp.s);
                     ctx.beginPath(); ctx.ellipse(cp.x, cp.y, rad * spin, rad, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
                     if (rad > 8) {
@@ -1872,37 +1997,12 @@
                     }
                 };
 
-                // Depth-sort ALL 3D platforms & coins strictly far-to-near around Player Z = PZ!
-                const farItems = [];
-                const underPlats = [];
-                const nearItems = [];
-                for (const pl of platforms) {
-                    if (pl.goneTimer > 0) continue;
-                    const zNear = toZ(pl.x), zFar = toZ(pl.x + pl.w);
-                    if (zFar < 28 || zNear > 1750) continue;
-                    if (zNear > PZ) farItems.push({ kind: 'pl', z: (zNear + zFar) * 0.5, pl });
-                    else if (zFar >= PZ - 15) underPlats.push(pl);
-                    else nearItems.push({ kind: 'pl', z: (zNear + zFar) * 0.5, pl });
-                }
-                for (const c of coins) {
-                    if (c.got) continue;
-                    const cz = toZ(c.x);
-                    if (cz < 32 || cz > 1550) continue;
-                    if (cz >= PZ) farItems.push({ kind: 'coin', z: cz, c });
-                    else nearItems.push({ kind: 'coin', z: cz, c });
-                }
-                farItems.sort((a, b) => b.z - a.z);
-                nearItems.sort((a, b) => b.z - a.z);
+                const renderPlayer3D = () => {
+                    const pScr = projPt(0, pFootY + 18, 0);
+                    lastPlayerScreenPos = { x: pScr.x, y: pScr.y };
+                    if (player.invuln > 0 && Math.floor(player.invuln * 14) % 2 !== 0) return;
 
-                for (const it of farItems) {
-                    if (it.kind === 'pl') renderPlatform3D(it.pl);
-                    else renderCoin3D(it.c);
-                }
-                for (const pl of underPlats) renderPlatform3D(pl);
-
-                // Player 3D Rubik's Cube Avatar + Dynamic Ground Shadow!
-                if (player.invuln <= 0 || Math.floor(player.invuln * 14) % 2 === 0) {
-                    // Cast crisp landing shadow onto nearest platform directly below player!
+                    // Dynamic landing shadow on the platform directly under player!
                     let shadowPlatY = null;
                     for (const pl of platforms) {
                         if (pl.goneTimer > 0) continue;
@@ -1910,63 +2010,108 @@
                             if (shadowPlatY === null || pl.y < shadowPlatY) shadowPlatY = pl.y;
                         }
                     }
-                    const pFootY = toY(player.y + 15);
                     if (shadowPlatY !== null) {
                         const shY = toY(shadowPlatY) + 1;
-                        const shP = cam.project(0, shY, PZ);
-                        const airGap = Math.max(0, shadowPlatY - (player.y + 15));
-                        const shScale = Math.max(0.38, 1 - airGap / 220);
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-                        ctx.beginPath(); ctx.ellipse(shP.x, shP.y, 24 * shP.s * shScale, 10 * shP.s * shScale, 0, 0, Math.PI * 2); ctx.fill();
-                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)'; ctx.lineWidth = 2;
-                        ctx.stroke();
-                    }
-
-                    // True 3D Rubik's Cube Avatar standing on Z = PZ!
-                    const cubeSz = 36;
-                    const halfC = cubeSz * 0.5;
-                    const pPts = drawPrism3D(-halfC, halfC, pFootY, pFootY + cubeSz, PZ - halfC, PZ + halfC, '#0f172a', {
-                        top: '#0f172a', front: '#0f172a', side: '#1e293b', stroke: '#020617', lw: 1.8
-                    });
-                    if (pPts) {
-                        const bilerp = (q, u, v) => ({
-                            x: (1 - u) * (1 - v) * q[0].x + u * (1 - v) * q[1].x + u * v * q[2].x + (1 - u) * v * q[3].x,
-                            y: (1 - u) * (1 - v) * q[0].y + u * (1 - v) * q[1].y + u * v * q[2].y + (1 - u) * v * q[3].y
-                        });
-                        const topQ = [pPts.fTL, pPts.fTR, pPts.nTR, pPts.nTL];
-                        const backQ = [pPts.nTL, pPts.nTR, pPts.nBR, pPts.nBL];
-                        const tPal = ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
-                        const bPal = ['#ef4444', '#ffffff', '#22c55e', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ef4444', '#38bdf8'];
-                        for (let r = 0; r < 3; r++) {
-                            for (let c = 0; c < 3; c++) {
-                                const u0 = c / 3 + 0.04, u1 = (c + 1) / 3 - 0.04;
-                                const v0 = r / 3 + 0.04, v1 = (r + 1) / 3 - 0.04;
-                                C3.drawQuad(ctx, [bilerp(topQ, u0, v0), bilerp(topQ, u1, v0), bilerp(topQ, u1, v1), bilerp(topQ, u0, v1)], tPal[r * 3 + c], null);
-                                C3.drawQuad(ctx, [bilerp(backQ, u0, v0), bilerp(backQ, u1, v0), bilerp(backQ, u1, v1), bilerp(backQ, u0, v1)], bPal[r * 3 + c], null);
-                            }
+                        const shP = projPt(0, shY, 0);
+                        if (shP.cz > NEAR_Z) {
+                            const airGap = Math.max(0, shadowPlatY - (player.y + 15));
+                            const shScale = Math.max(0.38, 1 - airGap / 220);
+                            ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
+                            ctx.beginPath();
+                            ctx.ellipse(shP.x, shP.y, 24 * shP.s * shScale, Math.max(5, Math.abs(sinP) * 24 * shP.s * shScale), 0, 0, Math.PI * 2);
+                            ctx.fill();
+                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)'; ctx.lineWidth = 2; ctx.stroke();
                         }
                     }
+
+                    // Full 6-Face 3D Rubik's Cube Avatar at (0, pFootY..pFootY+36, -18..+18)!
+                    const hC = 18, y0 = pFootY, y1 = pFootY + 36;
+                    const topPal = ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
+                    const botPal = ['#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff'];
+                    const backPal = ['#ef4444', '#ffffff', '#22c55e', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ef4444', '#38bdf8'];
+                    const frontPal = ['#f97316', '#facc15', '#f97316', '#fde047', '#ffffff', '#fde047', '#f97316', '#facc15', '#f97316'];
+                    const rightPal = ['#38bdf8', '#2563eb', '#38bdf8', '#ffffff', '#38bdf8', '#facc15', '#2563eb', '#38bdf8', '#2563eb'];
+                    const leftPal = ['#22c55e', '#16a34a', '#22c55e', '#facc15', '#22c55e', '#ffffff', '#16a34a', '#22c55e', '#16a34a'];
+
+                    if (ey < y0) drawRubikFace({ x: -hC, y: y0, z: -hC }, { x: hC, y: y0, z: -hC }, { x: hC, y: y0, z: hC }, { x: -hC, y: y0, z: hC }, botPal, false);
+                    if (ex < -hC) drawRubikFace({ x: -hC, y: y1, z: hC }, { x: -hC, y: y1, z: -hC }, { x: -hC, y: y0, z: -hC }, { x: -hC, y: y0, z: hC }, leftPal, false);
+                    if (ex > hC) drawRubikFace({ x: hC, y: y1, z: -hC }, { x: hC, y: y1, z: hC }, { x: hC, y: y0, z: hC }, { x: hC, y: y0, z: -hC }, rightPal, false);
+                    if (ez < -hC) drawRubikFace({ x: -hC, y: y1, z: -hC }, { x: hC, y: y1, z: -hC }, { x: hC, y: y0, z: -hC }, { x: -hC, y: y0, z: -hC }, backPal, false);
+                    if (ez > hC) drawRubikFace({ x: hC, y: y1, z: hC }, { x: -hC, y: y1, z: hC }, { x: -hC, y: y0, z: hC }, { x: hC, y: y0, z: hC }, frontPal, true);
+                    if (ey > y1) drawRubikFace({ x: -hC, y: y1, z: hC }, { x: hC, y: y1, z: hC }, { x: hC, y: y1, z: -hC }, { x: -hC, y: y1, z: -hC }, topPal, false);
+                };
+
+                // Exact camera-space depth sorting across EVERY 360° orbit angle!
+                const pCamDepth = toCamSpace(0, pFootY + 18, 0).cz;
+                const behindItems = [];
+                const underPlats = [];
+                const frontItems = [];
+
+                for (const pl of platforms) {
+                    if (pl.goneTimer > 0) continue;
+                    const z0 = toZ(pl.x), z1 = toZ(pl.x + pl.w);
+                    if (z1 < -650 || z0 > 1750) continue;
+                    const yTop = toY(pl.y), yBot = yTop - 22;
+                    const midZ = (z0 + z1) * 0.5;
+                    const plDepth = toCamSpace(0, (yTop + yBot) * 0.5, midZ).cz;
+                    const playerOverlapsZ = (0 >= z0 - 20 && 0 <= z1 + 20);
+                    if (playerOverlapsZ && pFootY >= yTop - 3 && ey >= yTop) {
+                        underPlats.push({ pl, depth: plDepth });
+                    } else if (playerOverlapsZ && pFootY + 36 <= yBot + 3 && ey < yBot) {
+                        frontItems.push({ kind: 'pl', pl, depth: plDepth });
+                    } else if (plDepth >= pCamDepth) {
+                        behindItems.push({ kind: 'pl', pl, depth: plDepth });
+                    } else {
+                        frontItems.push({ kind: 'pl', pl, depth: plDepth });
+                    }
+                }
+                for (const c of coins) {
+                    if (c.got) continue;
+                    const cz = toZ(c.x);
+                    if (cz < -600 || cz > 1550) continue;
+                    const cDepth = toCamSpace(0, toY(c.y), cz).cz;
+                    if (cDepth >= pCamDepth) behindItems.push({ kind: 'coin', c, depth: cDepth });
+                    else frontItems.push({ kind: 'coin', c, depth: cDepth });
                 }
 
-                for (const it of nearItems) {
+                behindItems.sort((a, b) => b.depth - a.depth);
+                underPlats.sort((a, b) => b.depth - a.depth);
+                frontItems.sort((a, b) => b.depth - a.depth);
+
+                for (const it of behindItems) {
+                    if (it.kind === 'pl') renderPlatform3D(it.pl);
+                    else renderCoin3D(it.c);
+                }
+                for (const u of underPlats) renderPlatform3D(u.pl);
+                renderPlayer3D();
+                for (const it of frontItems) {
                     if (it.kind === 'pl') renderPlatform3D(it.pl);
                     else renderCoin3D(it.c);
                 }
 
-                // 3D Stage Banner Pill at top-left
+                // 3D Stage & Camera Hint Pills at top
                 ctx.save();
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
                 ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
                 ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.roundRect(14, 12, 178, 30, 12); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#f8fafc'; ctx.font = '900 13px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(`🏃 STAGE ${stage}  •  ROBLOX 3D`, 26, 32);
+                ctx.beginPath(); ctx.roundRect(14, 12, 236, 30, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#f8fafc'; ctx.font = '900 12.5px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`🏃 STAGE ${stage}  •  DRAG TO LOOK 360°`, 24, 31);
+
+                // Reset Camera Pill (top-right)
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.75)';
+                ctx.lineWidth = 1.8;
+                ctx.beginPath(); ctx.roundRect(BTN_CAM_RESET.x, BTN_CAM_RESET.y, BTN_CAM_RESET.w, BTN_CAM_RESET.h, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 12px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🎥 Reset Cam', BTN_CAM_RESET.x + BTN_CAM_RESET.w * 0.5, BTN_CAM_RESET.y + 19);
                 ctx.restore();
 
                 // 3D Popups
                 ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
                 for (const pp of popups) {
-                    const pr = cam.project(0, toY(pp.y) + 26, Math.max(45, toZ(pp.x)));
+                    const pr = projPt(0, toY(pp.y) + 28, toZ(pp.x));
+                    if (pr.cz < NEAR_Z) continue;
                     ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
                     ctx.strokeText(pp.text, pr.x, Math.max(58, Math.min(H - 24, pr.y)));
                     ctx.fillStyle = pp.color;
@@ -2048,8 +2193,9 @@
                 ctx.restore();
             };
             const touches = Array.from(activeTouches.values());
-            drawBtn(BTN_L, use3D ? '▼' : '◀', touches.includes('L'));
-            drawBtn(BTN_R, use3D ? '▲' : '▶', touches.includes('R'));
+            const sideView = use3D && Math.abs(Math.sin(camYaw)) > 0.65;
+            drawBtn(BTN_L, (use3D && !sideView) ? '▼' : '◀', touches.includes('L'));
+            drawBtn(BTN_R, (use3D && !sideView) ? '▲' : '▶', touches.includes('R'));
             drawBtn(BTN_J, '⬆', false);
 
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -2075,21 +2221,83 @@
             draw('🏃 CUBE OBBY PARKOUR!', 'Double-Jump across rainbow platforms, dodge red bricks & hit 🚩 Checkpoints!', '#38bdf8');
         }
 
+        canvas.addEventListener('contextmenu', (e) => e.preventDefault());
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
+            const pt = getCanvasPoint(canvas, e);
+            const use3D = Boolean(global.Cube3D && global.Cube3D.isEnabled('obby'));
+
+            // Top-right Reset Camera pill works anytime in 3D Mode!
+            if (use3D && pt.x >= BTN_CAM_RESET.x - 6 && pt.x <= BTN_CAM_RESET.x + BTN_CAM_RESET.w + 6 &&
+                pt.y >= BTN_CAM_RESET.y - 6 && pt.y <= BTN_CAM_RESET.y + BTN_CAM_RESET.h + 6) {
+                camYaw = DEFAULT_YAW; camPitch = DEFAULT_PITCH; camDist = DEFAULT_DIST;
+                if (!active) renderIdle(); else draw();
+                return;
+            }
             if (!active) { startObbyGame(); return; }
             if (paused) { togglePauseObby(); return; }
-            const pt = getCanvasPoint(canvas, e);
-            if (Math.hypot(pt.x - BTN_L.x, pt.y - BTN_L.y) <= BTN_L.r + 14) activeTouches.set(e.pointerId, 'L');
-            else if (Math.hypot(pt.x - BTN_R.x, pt.y - BTN_R.y) <= BTN_R.r + 14) activeTouches.set(e.pointerId, 'R');
-            else jumpObby();
+
+            if (Math.hypot(pt.x - BTN_L.x, pt.y - BTN_L.y) <= BTN_L.r + 14) {
+                activeTouches.set(e.pointerId, 'L');
+                return;
+            }
+            if (Math.hypot(pt.x - BTN_R.x, pt.y - BTN_R.y) <= BTN_R.r + 14) {
+                activeTouches.set(e.pointerId, 'R');
+                return;
+            }
+            if (Math.hypot(pt.x - BTN_J.x, pt.y - BTN_J.y) <= BTN_J.r + 14) {
+                jumpObby();
+                return;
+            }
+
+            if (use3D) {
+                // Start Roblox-style drag-to-look orbit! Quick tap (<9px) still jumps cleanly on release.
+                camDrag = { id: e.pointerId, startX: pt.x, startY: pt.y, lastX: pt.x, lastY: pt.y, moved: false, isRight: e.button === 2 };
+                try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+            } else {
+                jumpObby();
+            }
         });
-        canvas.addEventListener('pointerup', (e) => activeTouches.delete(e.pointerId));
-        canvas.addEventListener('pointercancel', (e) => activeTouches.delete(e.pointerId));
+        canvas.addEventListener('pointermove', (e) => {
+            if (camDrag.id !== e.pointerId) return;
+            const pt = getCanvasPoint(canvas, e);
+            const dx = pt.x - camDrag.lastX;
+            const dy = pt.y - camDrag.lastY;
+            camDrag.lastX = pt.x; camDrag.lastY = pt.y;
+            if (!camDrag.moved && Math.hypot(pt.x - camDrag.startX, pt.y - camDrag.startY) >= 8) {
+                camDrag.moved = true;
+            }
+            if (camDrag.moved || camDrag.isRight) {
+                camYaw += dx * 0.0095;
+                camPitch = Math.max(-0.14, Math.min(1.15, camPitch + dy * 0.0075));
+                if (!active || paused) draw();
+            }
+        });
+        const endObbyPtr = (e) => {
+            activeTouches.delete(e.pointerId);
+            if (camDrag.id === e.pointerId) {
+                if (!camDrag.moved && !camDrag.isRight && active && !paused) jumpObby();
+                camDrag.id = null;
+            }
+        };
+        canvas.addEventListener('pointerup', endObbyPtr);
+        canvas.addEventListener('pointercancel', endObbyPtr);
+        canvas.addEventListener('wheel', (e) => {
+            if (!global.Cube3D || !global.Cube3D.isEnabled('obby')) return;
+            e.preventDefault();
+            camDist = Math.max(150, Math.min(390, camDist + Math.sign(e.deltaY) * 22));
+            if (!active || paused) draw();
+        }, { passive: false });
+
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('obby') || isTypingTarget(e)) return;
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; }
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; }
+            if (e.key === 'q' || e.key === 'Q' || e.key === ',') { keys.camLeft = true; }
+            if (e.key === 'e' || e.key === 'E' || e.key === '.') { keys.camRight = true; }
+            if (e.key === 'i' || e.key === 'I') { keys.zoomIn = true; }
+            if (e.key === 'o' || e.key === 'O') { keys.zoomOut = true; }
+            if (e.key === 'c' || e.key === 'C') { camYaw = DEFAULT_YAW; camPitch = DEFAULT_PITCH; camDist = DEFAULT_DIST; if (!active || paused) draw(); }
             if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
                 e.preventDefault();
                 if (!active) startObbyGame();
@@ -2099,10 +2307,25 @@
         window.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+            if (e.key === 'q' || e.key === 'Q' || e.key === ',') keys.camLeft = false;
+            if (e.key === 'e' || e.key === 'E' || e.key === '.') keys.camRight = false;
+            if (e.key === 'i' || e.key === 'I') keys.zoomIn = false;
+            if (e.key === 'o' || e.key === 'O') keys.zoomOut = false;
         });
 
         global.startObbyGame = startObbyGame;
         global.togglePauseObby = togglePauseObby;
+        global.__getObbyCameraState = () => ({
+            active, camYaw: Number(camYaw.toFixed(3)), camPitch: Number(camPitch.toFixed(3)), camDist: Math.round(camDist),
+            playerScreenX: Math.round(lastPlayerScreenPos.x), playerScreenY: Math.round(lastPlayerScreenPos.y),
+            playerScreenYRatio: Number((lastPlayerScreenPos.y / H).toFixed(3)), canvasW: W, canvasH: H
+        });
+        global.__setObbyCamera = (yaw, pitch, dist) => {
+            if (typeof yaw === 'number') camYaw = yaw;
+            if (typeof pitch === 'number') camPitch = Math.max(-0.14, Math.min(1.15, pitch));
+            if (typeof dist === 'number') camDist = Math.max(150, Math.min(390, dist));
+            draw();
+        };
         if (global.Cube3D) global.Cube3D.mountToggle('obby', () => { if (!active) renderIdle(); else draw(); });
         registerGame('obby', {
             start: startObbyGame,

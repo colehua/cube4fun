@@ -1,45 +1,44 @@
 # Summary
 - What changed:
-  - **Upgraded Multiplayer Game #187: `⚔️ Battle...` to Full 3D Tactical Cover-Shooter** ([arcade-extra-games-n.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-n.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - **Opposite Sides**: Host spawns on the **BLUE SIDE** (left, `x = 92`) and Guest/Bot spawns on the **RED SIDE** (right, `x = 688`) inside a raised 3D perspective arena with perimeter walls and painted team zones.
-    - **7 Solid 3D Tactical Cover Walls**: Perfectly mirrored bunker walls and barricades with topological 3D depth sorting (`topoSort3D`), continuous segment-vs-AABB bullet collision (`raySegmentWallHit`), muzzle clearance checks (impossible to shoot through walls), ricochet sparks, scorch marks, tactical laser sight that stops on walls, and live `"🛡️ HIDDEN IN COVER"` shield highlighting when hiding behind a wall.
-    - **3D Soldiers with 3D Guns**: Animated 3D blocky tactical Rubik's soldiers holding detailed 3D rifles with recoil kickback, 3D star muzzle flashes, ejected brass shells, mouse/touch/auto aiming, and glowing 3D tracer rounds (`20` dmg/shot, `5` hits = kill).
-    - **Dual Health Bars (`100 HP`)**: Fighting-game top-of-canvas Blue vs Red Health Bars with animated white damage-drain trails, floating 3D overhead HP bars above both fighters, `-20` damage popups, and updated `#panel-battle` HUD (`YOUR HP` / `ENEMY HP`).
-    - **Single-Knockout Win + Exact `+200` Coins**: First player to drop the opponent's Health Bar to `0 HP` immediately wins and receives exact `+200 💰` coins (guarded per `matchId` against double-awards; loser gets `0`), with synced cross-device `winnerRole`, `🔄 REMATCH`, and `🏠 LOBBY` controls.
-    - Bumped `arcade-extra-games-n.js?v=2` in `games.html` and `sw.js` cache to `cube4fun-app-v41`.
+  - **Roblox-Style 360° Orbit Camera & Centered Player Framing in Cube Obby 3D** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
+    - **Centered Cube Position**: Replaced the old fixed forward camera (which placed the Cube down at `87%` Y near the bottom) with a spherical 3D orbit camera targeting the Cube at `screenCy = H * 0.555`, placing the player's 3D Rubik's Cube right near the middle, slightly down (`57.7%` Y / `254px` of `440px`).
+    - **Full 360° Roblox Camera Controls**: Drag anywhere on `#canvas-obby` (touch finger, left-drag, or right-drag) to smoothly orbit 360° horizontally (`camYaw`) and tilt up/down (`camPitch`), use Mouse Wheel or `I`/`O` to zoom (`camDist` `150..390`), use `Q`/`E` (or `,`/`.`) to rotate left/right, and press `C` or click the top-right `🎥 Reset Cam` pill to reset the view. Quick taps (`< 8px`) still jump cleanly without accidental drags.
+    - **Full 6-Face 3D Rendering & Near-Plane Clipping**: Upgraded platforms, bounce pads, kill-bricks, checkpoints, lava grid, sky/clouds, and the 6-face Rubik's Cube avatar (complete with cute front eyes when you orbit around the front!) with exact backface culling, near-plane quad clipping, and camera-space depth sorting.
+    - Bumped `arcade-extra-games-a.js?v=19` and updated `#panel-obby` controls hint in `games.html`; bumped `sw.js` cache to `cube4fun-app-v42`.
 - Verified (and how):
-  - **Syntax Checks**: `node --check` passed on `arcade-extra-games-n.js` and `sw.js`.
-  - **Live 2-Context Cloud Multiplayer QA in Chrome (`http://127.0.0.1:8115/games.html`, isolated `battle-v2-host` & `battle-v2-guest`, `0` errors & `0` warnings on both pages)**:
-    - Verified Host (`ColeHost`) created room `WAR99`, Guest (`AlexJoin`) requested join over Firestore, Host saw `"🔔 AlexJoin wants to join Room \"WAR99\"!"` and pressed **YES**, and both entered the same `matchId` on opposite sides (`92` vs `688`) with `7` walls and `100/100 HP`.
-    - Verified **Wall Cover Blocking**: 3 straight shots fired while Guest was behind the center 3D wall dealt `0` damage (`p2.hp` stayed `100`, `inCover: true`).
-    - Verified **Exposed Gunfight, Health Bars, Knockout & Exact `+200` Coins**: Guest shot Host (`100 -> 80 HP`), Host shot Guest down to `0 HP`, both pages synced `matchWinnerRole: "host"`, Host coins rose `100 -> 300` (`+200`), Guest coins stayed `100` (`+0`), and Rematch auto-synced both back to `100/100 HP` on opposite sides.
-    - Verified **Practice vs Bot**, **Big Screen fit** (`bigFits: true`, `848×522`), and visually inspected 4 live screenshots (Cover Shielding, Mid-Fight Health Bars, Victory `+200` Banner, and Polished 3D Framing).
-  - **Live BC Rankings Check**: Queried all 18 events on `speedcubingcanada.org/api/province_rankings/{event}/bc/{0|1}` for `2026HUAC01` — all 7 rankings match `bc-rankings.html` identically (`0` changes; `bc-rankings.html` untouched).
+  - **Syntax Checks**: `node --check` passed on `arcade-extra-games-a.js` and `sw.js`.
+  - **Live Chrome DevTools QA (`http://127.0.0.1:8116/games.html`, isolated `obby-orbit-qa`, `0` console errors & `0` warnings)**:
+    - Verified default player cube position: `playerScreenX: 360`, `playerScreenY: 254` (`57.7%` of `440px` — middle, down a tiny bit).
+    - Verified real pointer drag rotated `camYaw` (`0.16 -> 1.439`) and `camPitch` (`0.30 -> 0.552`) cleanly while keeping the Cube locked at `57.4%` Y.
+    - Verified Mouse Wheel zoom (`210 -> 232`) and clicking the top-right `🎥 Reset Cam` pill restored default view (`camYaw: 0.16, camPitch: 0.30, camDist: 250`).
+    - Visually inspected 3 live screenshots (Default Behind View, 82° Side Orbit View, and Front Orbit View showing the Rubik's Cube's front eyes).
+  - **BC Rankings Check**: Checked earlier this session against `speedcubingcanada.org` (`0` changes; `bc-rankings.html` untouched).
 - Not verified:
-  - Physical two-phone Safari cellular gameplay latency.
+  - Physical iPhone multi-touch drag + movement simultaneous feel.
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Upgrade multiplayer "Battle..." into a polished 3D cover-shooter where joined players spawn on opposite sides, hide behind solid 3D walls from enemy gunfire, fight with 3D guns and visible health bars, eliminate the opponent to win exact +200 coins, verify live across 2 isolated Chrome contexts, and push to `origin/main`.
+Upgrade Cube Obby 3D Mode so players can orbit, tilt, and zoom the 3D camera around their Cube like Roblox, frame the Cube slightly below center instead of at the bottom, verify live in Chrome with screenshots, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Check live BC speedcubing rankings against `bc-rankings.html` (no changes)
-- [x] Upgrade `arcade-extra-games-n.js` with opposite Blue/Red sides, 7 solid 3D cover walls, continuous wall-blocking physics, 3D soldiers & guns, overhead + top Health Bars, single-knockout win, exact `+200` coins, and rematch sync
-- [x] Update `games.html` HUD/hints (`?v=2`) and `sw.js` (`cube4fun-app-v41`)
-- [x] Verify full 2-context Firestore multiplayer, wall cover blocking, gunfight damage, exact `+200` coin win, Rematch sync, Bot mode, and Big Screen live in Chrome (`0` errors)
+- [x] Replace Cube Obby 3D fixed camera with full 360° spherical Roblox orbit camera & near-plane clipped 6-face 3D renderer (`arcade-extra-games-a.js`)
+- [x] Position player's 3D Cube near center screen, slightly down (`~57.7%` Y instead of `87%` bottom)
+- [x] Add drag-to-look, right-drag, mouse wheel zoom, `Q`/`E`/`I`/`O`/`C` keys, and clickable `🎥 Reset Cam` pill (`arcade-extra-games-a.js`, `games.html`, `sw.js`)
+- [x] Verify default framing, live pointer drag, 360° orbit views, wheel zoom, and Reset Cam in Chrome (`0` errors)
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Set each player's Health Bar to `100 HP` (`20` damage per gun hit = `5` hits to kill) and awarded exact `+200` coins strictly to the winner once per `matchId` (including Practice vs Bot wins).
-- Kept 3D Mode ON by default with topological 3D depth sorting (`topoSort3D`) and a clean 2D toggle fallback.
+- Quick taps (`< 8px`) on the canvas still jump cleanly while drags (`>= 8px`) or right-click drags smoothly orbit the camera so existing tap-to-jump play never breaks.
+- Movement arrows automatically switch between `▼`/`▲` (behind view) and `◀`/`▶` (side view) based on `camYaw`.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D (`arcade-extra-games-a.js?v=19`, `games.html`, `sw.js` `cube4fun-app-v42`) with a full 360° Roblox-style spherical orbit camera (drag/right-drag to look around & tilt up/down, mouse wheel or `I`/`O` zoom, `Q`/`E` rotate, clickable `🎥 Reset Cam` pill, 6-face backface-culled & near-plane clipped 3D prisms + Rubik's Cube avatar with front eyes) and centered player framing slightly below middle (`57.7%` Y instead of `87%` bottom); verified default framing, live drag, zoom, reset & 3 screenshots in Chrome (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded multiplayer ⚔️ Battle... (`arcade-extra-games-n.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v41`) into a full 3D tactical cover-shooter with opposite Blue/Red sides (`x=92` vs `x=688`), 7 solid 3D cover walls with exact `topoSort3D` & continuous `raySegmentWallHit` wall blocking + `"🛡️ HIDDEN IN COVER"` indicator, 3D soldiers holding 3D rifles with recoil/muzzle flash/laser sight, overhead + dual top fighting-game Health Bars (`100 HP`, `20` dmg/shot), single-knockout victory awarding exact `+200 💰` coins strictly to the winner, and cross-device Rematch sync; verified live across 2 isolated Chrome contexts + 4 screenshots (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; built multiplayer Game #187 ⚔️ Battle... (`arcade-extra-games-n.js?v=1` — Host, custom code, Set Code, Join, YES/NO request approval, live 3D/2D arena over Firestore REST + BroadcastChannel), built 6 distinct new 3D games (`arcade-extra-games-m.js?v=1`: Train Roof Chase, Floor Is Lava Room, Castle Catapult, UFO Tractor Beam, Pirate Sea Battle, Alpine Downhill), added clean 3D Mode to 5 existing games (`slither`, `soccer`, `hockey`, `bowling`, `pong` -> 22 total 3D-Mode games), added Easy/Normal/Hard distances to Cover Run (`arcade-extra-games-l.js?v=2`), set exact 100/50/25 coin rewards for Red Light 1st/2nd/3rd place (`arcade-extra-games-a.js?v=18`), fixed Universal Big Screen fit across all games (`games.html`), synced 187-game metadata/cloud keys/`sw.js` (`cube4fun-app-v40`), verified all features & 2-context live cloud multiplayer in Chrome (`0` errors, `0` warnings), built HTML review page, and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D Mode to authentic Roblox third-person chase-cam (`arcade-extra-games-a.js?v=17`), added 1st/2nd/3rd Place Podium (live leaders pill + round-clear Top 3 podium banner + Game Over podium) to Red Light Green Light (`arcade-extra-games-a.js`), fixed CubeCraft 3D Big Screen full-fit layout & WebGL viewport re-render (`games.html`, `arcade-extra-games-k.js?v=9`), built brand-new Game #180 🎯 Cover Run (`arcade-extra-games-l.js?v=1`, Sniper NPC in the very back, 3D Cars & Walls physically blocking shots, far Finish Line to cross & win, wired `games.html`/`arcade-accounts.js`/`theme.js`/`manifest.webmanifest`/`sw.js` `cube4fun-app-v39`), saved YubiKey-ignore preference in `GEMINI.md`, verified all 4 live in Chrome with screenshots (`0` errors, `0` warnings), built HTML review page, and pushed to `origin/main`.
