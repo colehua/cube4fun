@@ -986,6 +986,8 @@
         const keys = Object.create(null);
         let lookDrag = { active: false, id: null, lx: 0, ly: 0, moved: false };
         let moveJoy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
+        let dpadInput = { fwd: 0, str: 0 };
+        let tapPending = null; // { id, pt, hit, holdTime, armedMine }
 
         // Web Audio SFX (including sizzling fuse & booming TNT explosion!)
         let localAc = null;
@@ -1080,10 +1082,12 @@
             popups.push({ x: W / 2 + (Math.random() - 0.5) * 90, y: H / 2 - 42, text, color: color || '#fde047', life: 1.2 });
         }
 
-        function spawnBreakParticles(color, count = 10) {
+        function spawnBreakParticles(color, count = 10, originX, originY) {
+            const ox = originX !== undefined ? originX : W / 2;
+            const oy = originY !== undefined ? originY : H / 2;
             for (let i = 0; i < count; i++) {
                 const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 150;
-                breakParts.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 45, s: 4 + Math.random() * 5, color: color || '#cbd5e1', life: 0.45 });
+                breakParts.push({ x: ox, y: oy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 45, s: 4 + Math.random() * 5, color: color || '#cbd5e1', life: 0.45 });
             }
         }
 
@@ -1741,17 +1745,18 @@
             stepProgressiveMining(0.24);
         }
 
-        function placeOrUseAction() {
-            if (!active || paused) return;
-            // 1. Right-clicking placed TNT ignites it!
-            if (targetHit && targetHit.hit.id === 22) {
-                igniteTNT(targetHit.hit.x, targetHit.hit.y, targetHit.hit.z);
-                return;
+        function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
+            if (!active || paused) return false;
+            const hit = hitOverride || targetHit;
+            // 1. Tapping / Right-clicking placed TNT ignites it!
+            if (hit && hit.hit.id === 22) {
+                igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z);
+                return true;
             }
-            // 2. Right-clicking a Crafting Table opens Crafting!
-            if (targetHit && targetHit.hit.id === 17) {
+            // 2. Tapping / Right-clicking a Crafting Table opens Crafting!
+            if (hit && hit.hit.id === 17) {
                 openCraftDialog();
-                return;
+                return true;
             }
             // 3. Eating an Apple restores +2 Hearts up to MAX_HEARTS (7)!
             const heldK = getHeldItemKey();
@@ -1763,27 +1768,35 @@
                     addPopup(`🍎 ATE APPLE! ❤️ ${hearts}/${MAX_HEARTS}`, '#4ade80');
                     syncHUD();
                 }
-                return;
+                return true;
             }
-            // 4. Place Block!
-            if (!targetHit || !heldIt || !heldIt.blockId) {
-                if (!heldIt) addPopup('✋ Backpack empty — hold Mine on trees or grass first!', '#94a3b8');
-                else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a tool — pick a block to place!`, '#94a3b8');
-                return;
+            // 4. Place Block right where you tapped / aimed!
+            if (!hit || !heldIt || !heldIt.blockId) {
+                if (showHints) {
+                    if (!heldIt) addPopup('✋ Backpack empty — hold Mine on trees or grass first!', '#94a3b8');
+                    else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a tool — pick a block to place!`, '#94a3b8');
+                    else addPopup('🧱 Tap or aim at a nearby block to place!', '#94a3b8');
+                }
+                return false;
             }
-            const { x, y, z } = targetHit.prev;
-            if (y <= 0 || y >= CH - 1) return;
+            const { x, y, z } = hit.prev;
+            if (y <= 0 || y >= CH - 1) return false;
             if (Math.abs((x + 0.5) - player.x) < 0.76 && Math.abs((z + 0.5) - player.z) < 0.76 &&
                 (y + 1 > player.y + 0.04) && (y < player.y + 1.72)) {
-                return;
+                addPopup('🧱 Step back a bit to place here!', '#facc15');
+                return false;
             }
-            if (!consumeItem(heldK, 1)) return;
+            if (!consumeItem(heldK, 1)) return false;
             handSwing = 1.0;
             world.set(x, y, z, heldIt.blockId);
             blocksPlaced++;
             playCraftSfx('place');
+            const def = BLOCKS[heldIt.blockId];
+            if (screenPt) spawnBreakParticles(def ? def.color : '#86efac', 7, screenPt.x, screenPt.y);
+            else spawnBreakParticles(def ? def.color : '#86efac', 6);
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
             syncHUD();
+            return true;
         }
 
         // ---------------------------------------------------------------------
@@ -1996,6 +2009,10 @@
             if (keys.KeyS || keys.ArrowDown) fwd -= 1;
             if (keys.KeyD || keys.ArrowRight) str += 1;
             if (keys.KeyA || keys.ArrowLeft) str -= 1;
+            if (Math.abs(dpadInput.fwd) > 0.01 || Math.abs(dpadInput.str) > 0.01) {
+                fwd += dpadInput.fwd;
+                str += dpadInput.str;
+            }
             if (moveJoy.active) { fwd = -moveJoy.dy; str = moveJoy.dx; }
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
@@ -2070,6 +2087,23 @@
             }
 
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            // Smooth Tap-to-Place vs Hold-to-Mine promotion: holding >= 0.28s on a block while holding a block switches cleanly to mining!
+            if (tapPending && !tapPending.armedMine) {
+                tapPending.holdTime += dt;
+                if (tapPending.holdTime >= 0.28) {
+                    tapPending.armedMine = true;
+                    const holdRay = screenRayDir(tapPending.pt.x, tapPending.pt.y);
+                    const holdHit = raycastVoxel(world, player.x, eyeY, player.z, holdRay.x, holdRay.y, holdRay.z, 7.5);
+                    if (holdHit) {
+                        targetHit = holdHit;
+                        mineAimPt = tapPending.pt;
+                        mineBtnHeld = true;
+                        handSwing = 1.0;
+                        playCraftSfx('hit');
+                        stepProgressiveMining(0.24);
+                    }
+                }
+            }
             const activeRay = (mineBtnHeld && mineAimPt && document.pointerLockElement !== glCanvas)
                 ? screenRayDir(mineAimPt.x, mineAimPt.y)
                 : lookDir();
@@ -2579,14 +2613,18 @@
                         txt = `${def.icon} ${def.name}  •  🔒 Unbreakable!`;
                         warn = true;
                     } else if (def.id === 22) {
-                        txt = `${def.icon} ${def.name}  •  R-Click IGNITE BOOM! / Hold L-Click Pick Up`;
+                        txt = `${def.icon} ${def.name}  •  Tap IGNITE BOOM! / Hold Mine`;
                     } else if (def.id === 17) {
-                        txt = `${def.icon} ${def.name}  •  R-Click Craft!`;
+                        txt = `${def.icon} ${def.name}  •  Tap to Craft!`;
                     } else if (mode === 'survival' && def.minTier > tool.tier) {
                         txt = `${def.icon} ${def.name} (${def.hardness})  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`;
                         warn = true;
                     } else {
-                        txt = `${def.icon} ${def.name} (${def.hardness})  •  Hold L-Click Mine`;
+                        const hk = getHeldItemKey();
+                        const hi = hk ? ITEMS[hk] : null;
+                        txt = (hi && hi.blockId)
+                            ? `${def.icon} ${def.name} (${def.hardness})  •  Tap Place / Hold Mine`
+                            : `${def.icon} ${def.name} (${def.hardness})  •  Hold / Tap Mine`;
                     }
                     hctx.save();
                     hctx.font = '800 12px Outfit, sans-serif';
@@ -2627,13 +2665,6 @@
                 hctx.lineWidth = 4; hctx.strokeStyle = 'rgba(2, 6, 23, 0.85)';
                 hctx.strokeText(pop.text, pop.x, pop.y); hctx.fillStyle = pop.color; hctx.fillText(pop.text, pop.x, pop.y); hctx.restore();
             }
-            if (moveJoy.active) {
-                hctx.save();
-                hctx.strokeStyle = 'rgba(255,255,255,0.55)'; hctx.fillStyle = 'rgba(15,23,42,0.35)'; hctx.lineWidth = 2.5;
-                hctx.beginPath(); hctx.arc(moveJoy.sx, moveJoy.sy, 44, 0, Math.PI * 2); hctx.fill(); hctx.stroke();
-                hctx.fillStyle = '#38bdf8'; hctx.beginPath(); hctx.arc(moveJoy.cx, moveJoy.cy, 18, 0, Math.PI * 2); hctx.fill();
-                hctx.restore();
-            }
             if (paused) H_API.drawOverlay(hctx, W, H, '⏸️ PAUSED', 'Press P or Pause to keep exploring CubeCraft 3D!', '#38bdf8');
         }
 
@@ -2658,18 +2689,29 @@
             if (pBtn) pBtn.textContent = '⏸️ Pause';
         }
 
+        function clearDpadVisuals() {
+            dpadInput.fwd = 0;
+            dpadInput.str = 0;
+            const dpad = document.getElementById('cc-dpad');
+            if (dpad) {
+                dpad.querySelectorAll('.cc-dpad-btn').forEach((b) => { b.dataset.pressed = 'false'; });
+            }
+        }
+
         function togglePause() {
             if (!active) return;
             paused = !paused;
-            mineBtnHeld = false; jumpBtnHeld = false;
+            mineBtnHeld = false; jumpBtnHeld = false; tapPending = null;
+            clearDpadVisuals();
             if (paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
             const pBtn = document.getElementById('btn-cubecraft-pause');
             if (pBtn) pBtn.textContent = paused ? '▶ Resume' : '⏸️ Pause';
         }
 
         function stop() {
-            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false;
+            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; tapPending = null;
             moveJoy.active = false; lookDrag.active = false;
+            clearDpadVisuals();
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
         }
 
@@ -2722,9 +2764,13 @@
                     }
                 }
             },
-            place: placeOrUseAction,
+            place: () => placeOrUseAction(null, true, null),
             jump: requestJump,
             setJumpHold(on) { jumpBtnHeld = Boolean(on); if (on) requestJump(); },
+            setMoveDir(fwd, str) {
+                dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
+                dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
+            },
             openCraft: openCraftDialog,
             craftRecipe,
             equipCreativeBlock,
@@ -2801,55 +2847,143 @@
         }, { passive: false });
         glCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
+        // Persistent Always-Visible 4-Way Movement D-Pad (#cc-dpad — NEVER disappears when untouched!)
+        const dpadEl = document.getElementById('cc-dpad');
+        if (dpadEl) {
+            let dpadPtrId = null;
+            const dpadBtns = {
+                fwd: dpadEl.querySelector('[data-dir="fwd"]'),
+                back: dpadEl.querySelector('[data-dir="back"]'),
+                left: dpadEl.querySelector('[data-dir="left"]'),
+                right: dpadEl.querySelector('[data-dir="right"]')
+            };
+            const applyDpadVector = (fwdVal, strVal) => {
+                dpadInput.fwd = fwdVal;
+                dpadInput.str = strVal;
+                if (dpadBtns.fwd) dpadBtns.fwd.dataset.pressed = fwdVal > 0.25 ? 'true' : 'false';
+                if (dpadBtns.back) dpadBtns.back.dataset.pressed = fwdVal < -0.25 ? 'true' : 'false';
+                if (dpadBtns.left) dpadBtns.left.dataset.pressed = strVal < -0.25 ? 'true' : 'false';
+                if (dpadBtns.right) dpadBtns.right.dataset.pressed = strVal > 0.25 ? 'true' : 'false';
+            };
+            const updateDpadFromEvent = (e, useDirectBtn) => {
+                if (useDirectBtn) {
+                    const btn = e.target && e.target.closest ? e.target.closest('[data-dir]') : null;
+                    if (btn) {
+                        const d = btn.dataset.dir;
+                        if (d === 'fwd') { applyDpadVector(1, 0); return; }
+                        if (d === 'back') { applyDpadVector(-1, 0); return; }
+                        if (d === 'left') { applyDpadVector(0, -1); return; }
+                        if (d === 'right') { applyDpadVector(0, 1); return; }
+                    }
+                }
+                const r = dpadEl.getBoundingClientRect();
+                const cx = r.left + r.width * 0.5;
+                const cy = r.top + r.height * 0.5;
+                const dx = e.clientX - cx;
+                const dy = e.clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist < 10) {
+                    applyDpadVector(0, 0);
+                    return;
+                }
+                // Snap cleanly to cardinal or diagonal movement as thumb slides across the D-pad
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const fwdVal = Math.abs(ny) >= 0.35 ? (ny < 0 ? 1 : -1) : 0;
+                const strVal = Math.abs(nx) >= 0.35 ? (nx > 0 ? 1 : -1) : 0;
+                applyDpadVector(fwdVal, strVal);
+            };
+            dpadEl.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!active) start();
+                if (paused) return;
+                dpadPtrId = e.pointerId;
+                try { dpadEl.setPointerCapture(e.pointerId); } catch (_) {}
+                updateDpadFromEvent(e, true);
+            });
+            dpadEl.addEventListener('pointermove', (e) => {
+                if (dpadPtrId === null || e.pointerId !== dpadPtrId) return;
+                e.preventDefault();
+                e.stopPropagation();
+                updateDpadFromEvent(e, false);
+            });
+            const releaseDpad = (e) => {
+                if (dpadPtrId !== null && e.pointerId !== undefined && e.pointerId !== dpadPtrId) return;
+                dpadPtrId = null;
+                applyDpadVector(0, 0);
+            };
+            dpadEl.addEventListener('pointerup', releaseDpad);
+            dpadEl.addEventListener('pointercancel', releaseDpad);
+            dpadEl.addEventListener('lostpointercapture', releaseDpad);
+            dpadEl.addEventListener('click', (e) => { e.stopPropagation(); });
+        }
+
         glCanvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
             const pt = H_API.getCanvasPoint(glCanvas, e);
-            if (e.button === 2) { placeOrUseAction(); return; }
-
             const locked = document.pointerLockElement === glCanvas;
             const ray = locked ? lookDir() : screenRayDir(pt.x, pt.y);
+            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+
+            if (e.button === 2) {
+                const rcHit = locked ? targetHit : raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
+                placeOrUseAction(rcHit || targetHit, true, locked ? null : pt);
+                return;
+            }
 
             // 1) Pressing/clicking ANY animal or zombie directly hits it immediately (works on Touch AND Mouse!)
             if (attackMobByRay(ray)) {
                 lookDrag = { active: !locked, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
                 mineBtnHeld = false;
                 mineAimPt = null;
+                tapPending = null;
                 if (!locked) { try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {} }
                 return;
             }
 
-            // 2) On Touch: bottom-left corner acts as the virtual movement joystick (unless tapping a nearby animal above!)
-            if (e.pointerType === 'touch' && pt.x < W * 0.24 && pt.y > H * 0.56 && !moveJoy.active) {
-                moveJoy = { active: true, id: e.pointerId, sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y, dx: 0, dy: 0 };
-                try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-                return;
-            }
-
-            // 3) Start reliable hold-to-mine (AND instant tap-chip!) on BOTH Touch AND Mouse — aims at the exact block you press!
-            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
-            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            // 2) Raycast the exact tapped/clicked 3D block face
             const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
-            if (ptrHit) {
-                targetHit = ptrHit;
-                mineAimPt = locked ? null : { x: pt.x, y: pt.y };
-                mineBtnHeld = true;
-                handSwing = 1.0;
-                playCraftSfx('hit');
-                stepProgressiveMining(0.18); // Immediate visible crack chip on press (works for rapid tapping & holding!)
-            } else {
-                const centerRay = lookDir();
-                const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            const canTapPlaceOrUse = !locked && Boolean(
+                (ptrHit && (ptrHit.hit.id === 22 || ptrHit.hit.id === 17))
+                || (heldIt && heldIt.blockId && ptrHit)
+                || (heldIt && heldIt.food && mode === 'survival' && hearts < MAX_HEARTS)
+            );
+
+            if (canTapPlaceOrUse) {
+                // Tap-to-Place / Ignite TNT / Open Crafting Table / Eat Apple!
+                // Quick tap (< 0.28s) places right where you tapped; holding (>= 0.28s) transitions smoothly into Hold-to-Mine!
+                tapPending = { id: e.pointerId, pt, hit: ptrHit, holdTime: 0, armedMine: false };
+                mineBtnHeld = false;
                 mineAimPt = null;
-                if (centerHit) {
-                    targetHit = centerHit;
+            } else {
+                // Bare hand / pickaxe / axe / shovel (or Pointer-Lock mode): immediate chip + Hold-to-Mine!
+                tapPending = null;
+                if (ptrHit) {
+                    targetHit = ptrHit;
+                    mineAimPt = locked ? null : { x: pt.x, y: pt.y };
                     mineBtnHeld = true;
                     handSwing = 1.0;
                     playCraftSfx('hit');
                     stepProgressiveMining(0.18);
                 } else {
-                    mineBtnHeld = false;
+                    const centerRay = lookDir();
+                    const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
+                    mineAimPt = null;
+                    if (centerHit) {
+                        targetHit = centerHit;
+                        mineBtnHeld = true;
+                        handSwing = 1.0;
+                        playCraftSfx('hit');
+                        stepProgressiveMining(0.18);
+                    } else {
+                        mineBtnHeld = false;
+                    }
                 }
             }
 
@@ -2866,25 +3000,16 @@
                 player.pitch = Math.max(-1.42, Math.min(1.42, player.pitch - e.movementY * 0.0032));
                 return;
             }
-            if (moveJoy.active && e.pointerId === moveJoy.id) {
-                const pt = H_API.getCanvasPoint(glCanvas, e);
-                const dx = pt.x - moveJoy.sx, dy = pt.y - moveJoy.sy, d = Math.hypot(dx, dy);
-                if (d > 6) {
-                    const cl = Math.min(d, 44);
-                    moveJoy.cx = moveJoy.sx + (dx / d) * cl; moveJoy.cy = moveJoy.sy + (dy / d) * cl;
-                    moveJoy.dx = dx / d; moveJoy.dy = dy / d;
-                }
-                return;
-            }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 const totalDist = Math.hypot(e.clientX - lookDrag.startX, e.clientY - lookDrag.startY);
-                const dragThreshold = mineBtnHeld ? 30 : 14;
-                // Ignore hand/trackpad/finger tremor (<= 30px while mining) so holding to mine NEVER gets interrupted!
+                const dragThreshold = mineBtnHeld ? 30 : 16;
+                // Ignore small finger/trackpad tremor so tapping to place or holding to mine never gets canceled!
                 if (!lookDrag.moved) {
                     if (totalDist <= dragThreshold) return;
                     lookDrag.moved = true;
                     mineBtnHeld = false;
                     mineAimPt = null;
+                    tapPending = null;
                     lookDrag.lx = e.clientX;
                     lookDrag.ly = e.clientY;
                     return;
@@ -2898,6 +3023,18 @@
 
         const endPtr = (e) => {
             if (moveJoy.active && e.pointerId === moveJoy.id) { moveJoy.active = false; moveJoy.dx = 0; moveJoy.dy = 0; }
+            const isCancel = e.type === 'pointercancel';
+            if (tapPending && e.pointerId === tapPending.id) {
+                const tp = tapPending;
+                tapPending = null;
+                if (!isCancel && !tp.armedMine && (!lookDrag.active || !lookDrag.moved)) {
+                    const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
+                    const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+                    const tapRay = screenRayDir(tp.pt.x, tp.pt.y);
+                    const freshHit = raycastVoxel(world, player.x, eyeY, player.z, tapRay.x, tapRay.y, tapRay.z, 7.5);
+                    placeOrUseAction(freshHit || tp.hit, false, tp.pt);
+                }
+            }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 lookDrag.active = false;
                 mineBtnHeld = false;
@@ -2909,12 +3046,6 @@
         };
         window.addEventListener('pointerup', endPtr);
         window.addEventListener('pointercancel', endPtr);
-
-        glCanvas.addEventListener('dblclick', () => {
-            if (active && !paused && glCanvas.requestPointerLock) {
-                try { glCanvas.requestPointerLock(); } catch (_) {}
-            }
-        });
 
         // Main loop
         let lastTs = performance.now();
@@ -2998,6 +3129,7 @@
                 primedTntCount: primedTnts.length,
                 miningProgress: Number(miningProgress.toFixed(2)),
                 mineBtnHeld,
+                dpadInput: { fwd: dpadInput.fwd, str: dpadInput.str },
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
                 heldItem: getHeldItemKey(),
                 inv: Object.assign({}, inv),
