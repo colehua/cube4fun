@@ -4124,6 +4124,24 @@
             background: rgba(250, 204, 21, 0.14);
             border: 2px solid #facc15;
         }
+        .battle-req-player {
+            display: inline-block;
+            padding: 1px 8px;
+            border-radius: 8px;
+            background: rgba(56, 189, 248, 0.22);
+            border: 1px solid rgba(125, 211, 252, 0.7);
+            color: #fde047;
+            font-weight: 900;
+        }
+        .battle-input-stack {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .battle-input-stack .battle-input-name {
+            margin-bottom: 0;
+        }
         .battle-error {
             margin: 8px 0 0;
             padding: 7px 12px;
@@ -11254,7 +11272,7 @@
                                         <div id="battle-view-home">
                                             <p>3D 2-Player Gun Battle! Spawn on opposite sides, hide behind 3D walls, shoot with guns, and win <strong>+200 💰</strong>!</p>
                                             <label for="battle-name-input" class="cc-sr-only">Your player name</label>
-                                            <input id="battle-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. Cole)" maxlength="14" autocomplete="off">
+                                            <input id="battle-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
                                             <div class="battle-btn-row">
                                                 <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host</button>
                                                 <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join</button>
@@ -11276,9 +11294,10 @@
                                         <div id="battle-view-host-wait" hidden>
                                             <p>Room is live! Give this code to the other player:</p>
                                             <div id="battle-active-code-display" class="battle-code-badge">----</div>
-                                            <p style="font-size:0.84rem; color:#94a3b8;">Waiting for a player to type your code and request to join...</p>
+                                            <p id="battle-host-wait-hint" style="font-size:0.84rem; color:#94a3b8;">Waiting for a player to type your code and request to join...</p>
                                             <div id="battle-request-card" class="battle-request-card" hidden>
-                                                <p id="battle-request-text" style="color:#fef9c3; font-weight:900; margin-bottom:10px;">🔔 A player wants to join!</p>
+                                                <p id="battle-request-text" style="color:#fef9c3; font-weight:900; font-size:1.05rem; margin-bottom:4px;">🔔 A player has sent a request</p>
+                                                <p id="battle-request-sub" style="color:#cbd5e1; font-size:0.86rem; margin-bottom:10px;">Allow them to join?</p>
                                                 <div class="battle-btn-row">
                                                     <button id="btn-battle-yes" type="button" class="battle-btn battle-btn-yes" onclick="BattleActions.acceptJoin()">✅ YES</button>
                                                     <button id="btn-battle-no" type="button" class="battle-btn battle-btn-no" onclick="BattleActions.declineJoin()">❌ NO</button>
@@ -11289,9 +11308,13 @@
                                             </div>
                                         </div>
                                         <div id="battle-view-join-setup" hidden>
-                                            <p>Type the exact code the Host set, then press <strong>Join</strong>!</p>
-                                            <label for="battle-join-code-input" class="cc-sr-only">Enter host room code</label>
-                                            <input id="battle-join-code-input" type="text" class="battle-input" placeholder="TYPE CODE..." maxlength="12" autocomplete="off">
+                                            <p>Enter your name and the Host's exact code, then press <strong>Join</strong>!</p>
+                                            <div class="battle-input-stack">
+                                                <label for="battle-join-name-input" class="cc-sr-only">Your player name</label>
+                                                <input id="battle-join-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
+                                                <label for="battle-join-code-input" class="cc-sr-only">Enter host room code</label>
+                                                <input id="battle-join-code-input" type="text" class="battle-input" placeholder="TYPE CODE..." maxlength="12" autocomplete="off">
+                                            </div>
                                             <div class="battle-btn-row">
                                                 <button id="btn-battle-join-submit" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.sendJoinRequest()">🚀 Join</button>
                                                 <button type="button" class="battle-btn" style="min-inline-size:84px;" onclick="BattleActions.openHome()">← Back</button>
@@ -37941,7 +37964,7 @@
     <script src="arcade-extra-games-k.js?v=9"></script>
     <script src="arcade-extra-games-l.js?v=2"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
-    <script src="arcade-extra-games-n.js?v=2"></script>
+    <script src="arcade-extra-games-n.js?v=3"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

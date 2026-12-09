@@ -26,6 +26,8 @@
         const BEST_KEY = 'cube_battle_best';
         const ROOM_COLLECTION = 'battle_rooms';
         const LOCAL_PREFIX = 'cube_battle_room_v2_';
+        const CUSTOM_NAME_KEY = 'cube_battle_player_name_v1';
+        const MAX_NAME_LEN = 20;
         const FIREBASE_PROJECT = (global.CUBE_FIREBASE_CONFIG && global.CUBE_FIREBASE_CONFIG.projectId) || 'cube4fun-eefe2';
 
         // Arena geometry (clean top HUD clearance y = 0..56)
@@ -69,8 +71,12 @@
         let roomCode = '';
         let myName = 'Player';
         let opponentName = 'Rival';
+        let userEditedName = false;
+        let lastAutoFilledName = '';
+        let lastTrackedAccountKey = '';
         let pendingReq = null; // { id, name, ts }
         let reqHandledId = '';
+        let guestReqSeq = 0;
         let activeGuestReqId = '';
         let lastLobbyError = '';
         let wins = readBestScore(BEST_KEY);
@@ -112,14 +118,90 @@
         // ---------------------------------------------------------------------
         // Helpers & Networking (Firestore REST updateMask + BroadcastChannel)
         // ---------------------------------------------------------------------
-        function defaultPlayerName(fallback) {
+        function cleanPlayerName(raw) {
+            return String(raw || '').trim().replace(/\s+/g, ' ').slice(0, MAX_NAME_LEN);
+        }
+
+        function isGenericPlayerName(name) {
+            const low = cleanPlayerName(name).toLowerCase();
+            return !low || low === 'player' || low === 'player 1' || low === 'player 2' || low === 'host' || low === 'guest' || low === 'rival';
+        }
+
+        function getSignedInAccountKey() {
+            try {
+                if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccountKey === 'function') {
+                    return String(global.CubeAccounts.getActiveAccountKey() || '');
+                }
+            } catch (_) {}
+            return '';
+        }
+
+        function getSignedInAccountName() {
             try {
                 if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccount === 'function') {
                     const acc = global.CubeAccounts.getActiveAccount();
-                    if (acc && acc.name) return String(acc.name).slice(0, 14);
+                    if (acc && acc.name) return cleanPlayerName(acc.name);
                 }
             } catch (_) {}
-            return fallback;
+            return '';
+        }
+
+        function readSavedCustomName() {
+            try { return cleanPlayerName(localStorage.getItem(CUSTOM_NAME_KEY) || ''); } catch (_) { return ''; }
+        }
+
+        function saveCustomNameIfGuest(name) {
+            if (getSignedInAccountName()) return;
+            const clean = cleanPlayerName(name);
+            if (!clean || isGenericPlayerName(clean)) return;
+            try { localStorage.setItem(CUSTOM_NAME_KEY, clean); } catch (_) {}
+        }
+
+        function getNameInputs() {
+            return [
+                document.getElementById('battle-name-input'),
+                document.getElementById('battle-join-name-input')
+            ].filter(Boolean);
+        }
+
+        function syncBothNameInputs(val, sourceEl) {
+            for (const inp of getNameInputs()) {
+                if (inp !== sourceEl) inp.value = val;
+            }
+        }
+
+        function syncNameInputsFromAccount(force = false) {
+            const accKey = getSignedInAccountKey();
+            const accName = getSignedInAccountName();
+            if (accKey !== lastTrackedAccountKey) {
+                lastTrackedAccountKey = accKey;
+                userEditedName = false;
+                force = true;
+            }
+            const preferred = accName || readSavedCustomName();
+            for (const inp of getNameInputs()) {
+                const cur = cleanPlayerName(inp.value);
+                const isStaleAuto = !cur || cur === lastAutoFilledName || (accName && isGenericPlayerName(cur));
+                if (force || !userEditedName || isStaleAuto) {
+                    inp.value = preferred;
+                }
+            }
+            lastAutoFilledName = preferred;
+            myName = preferred || 'Player';
+        }
+
+        function resolvePlayerName(preferredEl, fallback = '') {
+            const accName = getSignedInAccountName();
+            const candidates = [
+                preferredEl ? cleanPlayerName(preferredEl.value) : '',
+                ...getNameInputs().map(inp => cleanPlayerName(inp.value))
+            ];
+            for (const val of candidates) {
+                if (!val) continue;
+                if (!userEditedName && accName && isGenericPlayerName(val)) continue;
+                return val;
+            }
+            return accName || readSavedCustomName() || fallback;
         }
 
         function sanitizeCode(raw) {
@@ -375,17 +457,29 @@
 
             const reqCard = document.getElementById('battle-request-card');
             const reqText = document.getElementById('battle-request-text');
+            const reqSub = document.getElementById('battle-request-sub');
+            const waitHint = document.getElementById('battle-host-wait-hint');
             if (reqCard) {
                 const hasReq = uiView === 'host_waiting' && Boolean(pendingReq);
                 reqCard.hidden = !hasReq;
+                if (waitHint) waitHint.hidden = hasReq;
                 if (hasReq && reqText) {
-                    reqText.textContent = `🔔 ${pendingReq.name} wants to join Room "${roomCode}"! Allow them in?`;
+                    const senderName = cleanPlayerName(pendingReq.name) || 'Player 2';
+                    reqText.replaceChildren();
+                    reqText.append('🔔 ');
+                    const nameBadge = document.createElement('span');
+                    nameBadge.className = 'battle-req-player';
+                    nameBadge.textContent = `"${senderName}"`;
+                    reqText.append(nameBadge, ' has sent a request');
+                    if (reqSub) {
+                        reqSub.textContent = `Allow ${senderName} to join Room "${roomCode}"?`;
+                    }
                 }
             }
 
             const joinWaitMsg = document.getElementById('battle-join-wait-msg');
             if (joinWaitMsg && uiView === 'join_waiting') {
-                joinWaitMsg.textContent = lastLobbyError || `⏳ Request sent to Host for Room "${roomCode}"! Waiting for Host to press YES or NO...`;
+                joinWaitMsg.textContent = lastLobbyError || `⏳ "${myName}" has sent a request to join Room "${roomCode}"! Waiting for Host to press YES or NO...`;
             }
             updateHud();
         }
@@ -530,10 +624,14 @@
             // 1) Host waiting for a Join Request!
             if (role === 'host' && uiView === 'host_waiting') {
                 if (g && g.req && g.req.id && g.req.id !== reqHandledId) {
-                    if (!pendingReq || pendingReq.id !== g.req.id) {
-                        pendingReq = { id: g.req.id, name: String(g.req.name || 'Player 2').slice(0, 14), ts: g.req.ts || Date.now() };
+                    const incomingName = cleanPlayerName(g.req.name) || 'Player 2';
+                    if (!pendingReq || pendingReq.id !== g.req.id || pendingReq.name !== incomingName) {
+                        pendingReq = { id: g.req.id, name: incomingName, ts: g.req.ts || Date.now() };
                         safeSfx('upgrade');
-                        setElText('battle-status', `🔔 ${pendingReq.name} wants to join Room ${roomCode}! Press YES or NO!`);
+                        setElText('battle-status', `🔔 "${pendingReq.name}" has sent a request to join Room "${roomCode}"! Press YES or NO!`);
+                        if (typeof global.showToast === 'function') {
+                            try { global.showToast(`"${pendingReq.name}" has sent a request to join Battle...!`, '🔔'); } catch (_) {}
+                        }
                         syncLobbyUI();
                     }
                 }
@@ -655,16 +753,17 @@
                 role = 'none'; roomCode = ''; pendingReq = null; reqHandledId = ''; lastLobbyError = '';
                 matchWinner = ''; matchWinnerRole = '';
                 uiView = 'home';
-                const nameInp = document.getElementById('battle-name-input');
-                if (nameInp && !nameInp.value.trim()) nameInp.value = defaultPlayerName('Player');
+                syncNameInputsFromAccount(false);
                 setElText('battle-status', '⚔️ Battle... 3D Multiplayer! Press HOST to create a room code or JOIN to enter a friend\'s code!');
                 syncLobbyUI();
                 draw();
             },
             openHostSetup() {
                 safeAudio();
+                syncNameInputsFromAccount(false);
                 const nameInp = document.getElementById('battle-name-input');
-                myName = (nameInp && nameInp.value.trim()) ? nameInp.value.trim().slice(0, 14) : defaultPlayerName('Host');
+                myName = resolvePlayerName(nameInp, 'Host');
+                if (!isGenericPlayerName(myName)) saveCustomNameIfGuest(myName);
                 role = 'host'; lastLobbyError = ''; pendingReq = null; reqHandledId = '';
                 uiView = 'host_setup';
                 syncLobbyUI();
@@ -680,6 +779,9 @@
             },
             async setHostCode() {
                 safeAudio();
+                const nameInp = document.getElementById('battle-name-input');
+                myName = resolvePlayerName(nameInp, 'Host');
+                if (!isGenericPlayerName(myName)) saveCustomNameIfGuest(myName);
                 const codeInp = document.getElementById('battle-host-code-input');
                 const clean = sanitizeCode(codeInp ? codeInp.value : '');
                 if (clean.length < 2) {
@@ -712,21 +814,39 @@
             },
             openJoinSetup() {
                 safeAudio();
-                const nameInp = document.getElementById('battle-name-input');
-                myName = (nameInp && nameInp.value.trim()) ? nameInp.value.trim().slice(0, 14) : defaultPlayerName('Player 2');
+                syncNameInputsFromAccount(false);
+                const homeNameInp = document.getElementById('battle-name-input');
+                const joinNameInp = document.getElementById('battle-join-name-input');
+                const resolved = resolvePlayerName(homeNameInp, '');
+                if (joinNameInp) joinNameInp.value = resolved;
+                myName = resolved || 'Player 2';
                 role = 'guest'; lastLobbyError = '';
                 uiView = 'join_setup';
                 syncLobbyUI();
                 const codeInp = document.getElementById('battle-join-code-input');
-                if (codeInp) codeInp.focus();
+                if (!resolved && joinNameInp) joinNameInp.focus();
+                else if (codeInp) codeInp.focus();
             },
             async sendJoinRequest() {
                 safeAudio();
+                const joinNameInp = document.getElementById('battle-join-name-input');
+                const resolvedName = resolvePlayerName(joinNameInp, '');
+                if (!resolvedName) {
+                    lastLobbyError = '⚠️ Please type your player name first so the Host knows who sent the request!';
+                    syncLobbyUI();
+                    if (joinNameInp) joinNameInp.focus();
+                    return;
+                }
+                myName = resolvedName;
+                syncBothNameInputs(myName, null);
+                saveCustomNameIfGuest(myName);
+
                 const codeInp = document.getElementById('battle-join-code-input');
                 const clean = sanitizeCode(codeInp ? codeInp.value : '');
                 if (clean.length < 2) {
                     lastLobbyError = '⚠️ Please type the Host\'s room code first!';
                     syncLobbyUI();
+                    if (codeInp) codeInp.focus();
                     return;
                 }
                 roomCode = clean;
@@ -740,7 +860,7 @@
                     return;
                 }
                 uiView = 'join_waiting';
-                activeGuestReqId = myClientId + '_' + Date.now().toString(36);
+                activeGuestReqId = myClientId + '_' + (++guestReqSeq) + '_' + Date.now().toString(36);
                 syncLobbyUI();
                 await writeCloudField(roomCode, 'guestJson', {
                     ts: Date.now(),
@@ -749,7 +869,7 @@
                     x: SPAWN_P2.x, y: SPAWN_P2.y, ang: Math.PI, recentShots: []
                 });
                 safeSfx('score');
-                setElText('battle-status', `⏳ Join request sent to Host for Room "${roomCode}"! Waiting for Host to press YES or NO...`);
+                setElText('battle-status', `⏳ "${myName}" has sent a request to join Room "${roomCode}"! Waiting for Host to press YES or NO...`);
                 startPolling(400);
             },
             async acceptJoin() {
@@ -779,13 +899,15 @@
                     reqIdHandled: req.id
                 });
                 safeSfx('bonk');
-                setElText('battle-status', `❌ Declined ${req.name}. Still waiting in Room "${roomCode}" for another player...`);
+                setElText('battle-status', `❌ Declined "${req.name}". Still waiting in Room "${roomCode}" for another player...`);
                 syncLobbyUI();
             },
             startSoloBot() {
                 safeAudio();
+                syncNameInputsFromAccount(false);
                 const nameInp = document.getElementById('battle-name-input');
-                myName = (nameInp && nameInp.value.trim()) ? nameInp.value.trim().slice(0, 14) : defaultPlayerName('Player');
+                myName = resolvePlayerName(nameInp, 'Player');
+                if (!isGenericPlayerName(myName)) saveCustomNameIfGuest(myName);
                 roomCode = 'BOT';
                 beginBattleArena('bot', 'CyberBot');
             },
@@ -1758,6 +1880,36 @@
         };
         canvas.addEventListener('pointerup', endBattlePtr);
         canvas.addEventListener('pointercancel', endBattlePtr);
+
+        // Keep Home & Join name inputs synced, support Enter keys, and auto-sync signed-in account name
+        const homeNameInp = document.getElementById('battle-name-input');
+        const joinNameInp = document.getElementById('battle-join-name-input');
+        const onNameEdited = (e) => {
+            const val = e.target.value;
+            userEditedName = true;
+            syncBothNameInputs(val, e.target);
+            const clean = cleanPlayerName(val);
+            if (clean) {
+                myName = clean;
+                saveCustomNameIfGuest(clean);
+            }
+        };
+        if (homeNameInp) homeNameInp.addEventListener('input', onNameEdited);
+        if (joinNameInp) {
+            joinNameInp.addEventListener('input', onNameEdited);
+            joinNameInp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const codeInp = document.getElementById('battle-join-code-input');
+                    if (codeInp) codeInp.focus();
+                }
+            });
+        }
+
+        if (global.CubeAccounts && typeof global.CubeAccounts.onChange === 'function') {
+            global.CubeAccounts.onChange(() => {
+                syncNameInputsFromAccount(false);
+            });
+        }
 
         // Allow pressing Enter inside the room code inputs
         const hostInp = document.getElementById('battle-host-code-input');

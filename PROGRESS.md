@@ -1,43 +1,39 @@
 # Summary
 - What changed:
-  - **Roblox-Style 360° Orbit Camera & Centered Player Framing in Cube Obby 3D** ([arcade-extra-games-a.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/arcade-extra-games-a.js), [games.html](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/games.html), [sw.js](file:///C:/Users/S/OneDrive/repos/how-to-solve-rubiks-cube/cube4fun/sw.js)):
-    - **Centered Cube Position**: Replaced the old fixed forward camera (which placed the Cube down at `87%` Y near the bottom) with a spherical 3D orbit camera targeting the Cube at `screenCy = H * 0.555`, placing the player's 3D Rubik's Cube right near the middle, slightly down (`57.7%` Y / `254px` of `440px`).
-    - **Full 360° Roblox Camera Controls**: Drag anywhere on `#canvas-obby` (touch finger, left-drag, or right-drag) to smoothly orbit 360° horizontally (`camYaw`) and tilt up/down (`camPitch`), use Mouse Wheel or `I`/`O` to zoom (`camDist` `150..390`), use `Q`/`E` (or `,`/`.`) to rotate left/right, and press `C` or click the top-right `🎥 Reset Cam` pill to reset the view. Quick taps (`< 8px`) still jump cleanly without accidental drags.
-    - **Full 6-Face 3D Rendering & Near-Plane Clipping**: Upgraded platforms, bounce pads, kill-bricks, checkpoints, lava grid, sky/clouds, and the 6-face Rubik's Cube avatar (complete with cute front eyes when you orbit around the front!) with exact backface culling, near-plane quad clipping, and camera-space depth sorting.
-    - Bumped `arcade-extra-games-a.js?v=19` and updated `#panel-obby` controls hint in `games.html`; bumped `sw.js` cache to `cube4fun-app-v42`.
-- Verified (and how):
-  - **Syntax Checks**: `node --check` passed on `arcade-extra-games-a.js` and `sw.js`.
-  - **Live Chrome DevTools QA (`http://127.0.0.1:8116/games.html`, isolated `obby-orbit-qa`, `0` console errors & `0` warnings)**:
-    - Verified default player cube position: `playerScreenX: 360`, `playerScreenY: 254` (`57.7%` of `440px` — middle, down a tiny bit).
-    - Verified real pointer drag rotated `camYaw` (`0.16 -> 1.439`) and `camPitch` (`0.30 -> 0.552`) cleanly while keeping the Cube locked at `57.4%` Y.
-    - Verified Mouse Wheel zoom (`210 -> 232`) and clicking the top-right `🎥 Reset Cam` pill restored default view (`camYaw: 0.16, camPitch: 0.30, camDist: 250`).
-    - Visually inspected 3 live screenshots (Default Behind View, 82° Side Orbit View, and Front Orbit View showing the Rubik's Cube's front eyes).
-  - **BC Rankings Check**: Checked earlier this session against `speedcubingcanada.org` (`0` changes; `bc-rankings.html` untouched).
-- Not verified:
-  - Physical iPhone multi-touch drag + movement simultaneous feel.
+  - **Show Requester Player Name in `⚔️ Battle...` Join Requests** ([arcade-extra-games-n.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)):
+    - **Exact Request Banner & Toast**: Updated the Host join request card (`#battle-request-text` + `#battle-request-sub`), top status bar (`#battle-status`), and arcade toast to clearly announce the player's name, e.g., `🔔 "coleh" has sent a request` (highlighted via `.battle-req-player` using safe DOM `textContent` nodes) and `Allow coleh to join Room "<CODE>"?`.
+    - **Fixed Stale `"Player"` Name Bug & Live Account Sync**: Stopped hard-filling `"Player"` into `#battle-name-input` on boot, subscribed to `CubeAccounts.onChange` so signing in, switching accounts, or signing out updates Battle name inputs live, raised name limit from `14` to `20` characters to match `arcade-accounts.js`, and added a monotonic `guestReqSeq` counter to prevent duplicate same-millisecond request IDs.
+    - **Synced Join-Screen Name Input**: Added `#battle-join-name-input` on `#battle-view-join-setup` (auto-filled from the signed-in account or saved guest nickname and synced with `#battle-name-input`), prompting unsigned guests to enter their name before sending a join request so Hosts never receive anonymous `"Player"` requests.
+    - Bumped `arcade-extra-games-n.js?v=3` in `games.html` and `CACHE_NAME` to `cube4fun-app-v43` in `sw.js`.
+- How verified:
+  - **Syntax & Static Checks**: `node --check` passed on `arcade-extra-games-n.js` and `sw.js`; parsed inline scripts in `games.html` and verified all 19 Battle DOM IDs exist (`0` errors).
+  - **2-Client End-to-End Node Simulation (`6/6` suites passed)**: Verified post-boot `CubeAccounts` sign-in (`"coleh"`) auto-fills and displays `🔔 "coleh" has sent a request` on Host card/status/toast, YES match start, sign-out cleanup + unsigned guest name validation (`"alex99"`), NO decline + 20-char name preservation, XSS-safe literal text rendering, and cross-device Firestore REST polling without `BroadcastChannel`.
+  - **BC Rankings Check**: Queried all 18 events on `speedcubingcanada.org` (`0` errors, `0` changes; `bc-rankings.html` untouched).
+- What to review: [arcade-extra-games-n.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Upgrade Cube Obby 3D Mode so players can orbit, tilt, and zoom the 3D camera around their Cube like Roblox, frame the Cube slightly below center instead of at the bottom, verify live in Chrome with screenshots, and push to `origin/main`.
+Display the requesting player's name (e.g., `"coleh" has sent a request`) when someone sends a join request in `⚔️ Battle...`, fix account-name sync so real player names are always sent, verify cleanly, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Replace Cube Obby 3D fixed camera with full 360° spherical Roblox orbit camera & near-plane clipped 6-face 3D renderer (`arcade-extra-games-a.js`)
-- [x] Position player's 3D Cube near center screen, slightly down (`~57.7%` Y instead of `87%` bottom)
-- [x] Add drag-to-look, right-drag, mouse wheel zoom, `Q`/`E`/`I`/`O`/`C` keys, and clickable `🎥 Reset Cam` pill (`arcade-extra-games-a.js`, `games.html`, `sw.js`)
-- [x] Verify default framing, live pointer drag, 360° orbit views, wheel zoom, and Reset Cam in Chrome (`0` errors)
+- [x] Check live Cole Hua BC rankings (`18/18` events, `0` changes; `bc-rankings.html` untouched)
+- [x] Fix Battle player-name resolution & `CubeAccounts.onChange` live sync, add `#battle-join-name-input`, and raise max length to `20` (`arcade-extra-games-n.js`, `games.html`)
+- [x] Update Host join request card, status bar, toast, and Guest wait banner to display `"<name>" has sent a request` safely via DOM `textContent` (`arcade-extra-games-n.js`, `games.html`)
+- [x] Bump cache versions (`arcade-extra-games-n.js?v=3`, `sw.js` `cube4fun-app-v43`) and pass all syntax + `6/6` 2-client join-request verification suites
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Quick taps (`< 8px`) on the canvas still jump cleanly while drags (`>= 8px`) or right-click drags smoothly orbit the camera so existing tap-to-jump play never breaks.
-- Movement arrows automatically switch between `▼`/`▲` (behind view) and `◀`/`▶` (side view) based on `camYaw`.
+- Unsigned guests who leave the name field blank when clicking Join are prompted to enter a player name first so the Host always sees a real name instead of `"Player"`.
+- Signed-in Cube4Fun players automatically send their account name (e.g., `"coleh"`) with zero extra typing, while still allowing an optional custom override in the name input.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-09: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=3`, `games.html`, `sw.js` `cube4fun-app-v43`) to display the requester's player name (`🔔 "<name>" has sent a request`, e.g. `"coleh" has sent a request`) on the Host approval card, status bar, and toast, fixed stale `"Player"` prefill with live `CubeAccounts.onChange` sync + `20`-char limit + synced `#battle-join-name-input` + monotonic `guestReqSeq`, verified via syntax checks + `6/6` 2-client end-to-end suites (`0` errors), and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D (`arcade-extra-games-a.js?v=19`, `games.html`, `sw.js` `cube4fun-app-v42`) with a full 360° Roblox-style spherical orbit camera (drag/right-drag to look around & tilt up/down, mouse wheel or `I`/`O` zoom, `Q`/`E` rotate, clickable `🎥 Reset Cam` pill, 6-face backface-culled & near-plane clipped 3D prisms + Rubik's Cube avatar with front eyes) and centered player framing slightly below middle (`57.7%` Y instead of `87%` bottom); verified default framing, live drag, zoom, reset & 3 screenshots in Chrome (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded multiplayer ⚔️ Battle... (`arcade-extra-games-n.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v41`) into a full 3D tactical cover-shooter with opposite Blue/Red sides (`x=92` vs `x=688`), 7 solid 3D cover walls with exact `topoSort3D` & continuous `raySegmentWallHit` wall blocking + `"🛡️ HIDDEN IN COVER"` indicator, 3D soldiers holding 3D rifles with recoil/muzzle flash/laser sight, overhead + dual top fighting-game Health Bars (`100 HP`, `20` dmg/shot), single-knockout victory awarding exact `+200 💰` coins strictly to the winner, and cross-device Rematch sync; verified live across 2 isolated Chrome contexts + 4 screenshots (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; built multiplayer Game #187 ⚔️ Battle... (`arcade-extra-games-n.js?v=1` — Host, custom code, Set Code, Join, YES/NO request approval, live 3D/2D arena over Firestore REST + BroadcastChannel), built 6 distinct new 3D games (`arcade-extra-games-m.js?v=1`: Train Roof Chase, Floor Is Lava Room, Castle Catapult, UFO Tractor Beam, Pirate Sea Battle, Alpine Downhill), added clean 3D Mode to 5 existing games (`slither`, `soccer`, `hockey`, `bowling`, `pong` -> 22 total 3D-Mode games), added Easy/Normal/Hard distances to Cover Run (`arcade-extra-games-l.js?v=2`), set exact 100/50/25 coin rewards for Red Light 1st/2nd/3rd place (`arcade-extra-games-a.js?v=18`), fixed Universal Big Screen fit across all games (`games.html`), synced 187-game metadata/cloud keys/`sw.js` (`cube4fun-app-v40`), verified all features & 2-context live cloud multiplayer in Chrome (`0` errors, `0` warnings), built HTML review page, and pushed to `origin/main`.
