@@ -1,38 +1,36 @@
 # Summary
 - What changed:
-  - **Show Requester Player Name in `⚔️ Battle...` Join Requests** ([arcade-extra-games-n.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js)):
-    - **Exact Request Banner & Toast**: Updated the Host join request card (`#battle-request-text` + `#battle-request-sub`), top status bar (`#battle-status`), and arcade toast to clearly announce the player's name, e.g., `🔔 "coleh" has sent a request` (highlighted via `.battle-req-player` using safe DOM `textContent` nodes) and `Allow coleh to join Room "<CODE>"?`.
-    - **Fixed Stale `"Player"` Name Bug & Live Account Sync**: Stopped hard-filling `"Player"` into `#battle-name-input` on boot, subscribed to `CubeAccounts.onChange` so signing in, switching accounts, or signing out updates Battle name inputs live, raised name limit from `14` to `20` characters to match `arcade-accounts.js`, and added a monotonic `guestReqSeq` counter to prevent duplicate same-millisecond request IDs.
-    - **Synced Join-Screen Name Input**: Added `#battle-join-name-input` on `#battle-view-join-setup` (auto-filled from the signed-in account or saved guest nickname and synced with `#battle-name-input`), prompting unsigned guests to enter their name before sending a join request so Hosts never receive anonymous `"Player"` requests.
-    - Bumped `arcade-extra-games-n.js?v=3` in `games.html` and `CACHE_NAME` to `cube4fun-app-v43` in `sw.js`.
+  - **Added Chromebook Linux (Crostini) Full Bootstrap Script & Cross-Device Docs** ([setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md)):
+    - Added idempotent one-shot bootstrap script `setup-chromebook.sh` to reinstall all Chromebook Linux dev dependencies (`git`, `git-lfs`, `nodejs`, `python3`, `gh` via GitHub's official APT repo, `agy` + deduplicated `PATH` + `/usr/local/bin/agy` symlink, git identity, GitHub auth, `colehua/cube4fun` clone/sync + LFS pull, and the built-in ChromeOS Terminal launcher shortcut `agy.desktop` via `/usr/bin/garcon-terminal-handler`).
+    - Documented **Chromebook Linux (Crostini)** (`/home/cole/cube4fun`) in `SYNC.md` alongside Google Cloud Shell and Windows PC.
 - How verified:
-  - **Syntax & Static Checks**: `node --check` passed on `arcade-extra-games-n.js` and `sw.js`; parsed inline scripts in `games.html` and verified all 19 Battle DOM IDs exist (`0` errors).
-  - **2-Client End-to-End Node Simulation (`6/6` suites passed)**: Verified post-boot `CubeAccounts` sign-in (`"coleh"`) auto-fills and displays `🔔 "coleh" has sent a request` on Host card/status/toast, YES match start, sign-out cleanup + unsigned guest name validation (`"alex99"`), NO decline + 20-char name preservation, XSS-safe literal text rendering, and cross-device Firestore REST polling without `BroadcastChannel`.
-  - **BC Rankings Check**: Queried all 18 events on `speedcubingcanada.org` (`0` errors, `0` changes; `bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-n.js](file:///home/huazicheng/repos/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/huazicheng/repos/cube4fun/games.html), [sw.js](file:///home/huazicheng/repos/cube4fun/sw.js), [PROGRESS.md](file:///home/huazicheng/repos/cube4fun/PROGRESS.md).
+  - `bash -n setup-chromebook.sh` syntax check passed (`0` errors).
+  - Verified `/home/cole/cube4fun/sync.sh check` (Git author, Git remote, `gh 2.106.1`, `git-lfs 3.6.1`, `python3 3.13.5`, `node v20.19.2`), `desktop-file-validate ~/.local/share/applications/agy.desktop`, and `git push origin main`.
+- What to review: [setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Display the requesting player's name (e.g., `"coleh" has sent a request`) when someone sends a join request in `⚔️ Battle...`, fix account-name sync so real player names are always sent, verify cleanly, and push to `origin/main`.
+Set up Chromebook Linux (Crostini) for seamless cross-device `cube4fun` development with `agy`, `gh`, `git`, `git-lfs`, and `nodejs`, create a reusable reinstall bootstrap script (`setup-chromebook.sh`), document Chromebook Linux in `SYNC.md`, verify cleanly, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Check live Cole Hua BC rankings (`18/18` events, `0` changes; `bc-rankings.html` untouched)
-- [x] Fix Battle player-name resolution & `CubeAccounts.onChange` live sync, add `#battle-join-name-input`, and raise max length to `20` (`arcade-extra-games-n.js`, `games.html`)
-- [x] Update Host join request card, status bar, toast, and Guest wait banner to display `"<name>" has sent a request` safely via DOM `textContent` (`arcade-extra-games-n.js`, `games.html`)
-- [x] Bump cache versions (`arcade-extra-games-n.js?v=3`, `sw.js` `cube4fun-app-v43`) and pass all syntax + `6/6` 2-client join-request verification suites
-- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Install `gh` (official GitHub APT repo), `git`, `git-lfs`, and `nodejs` on Chromebook Linux
+- [x] Configure `git` author identity (`simonhua <simon.hua@ubc.ca>`), Git LFS, and clone `colehua/cube4fun` to `/home/cole/cube4fun`
+- [x] Create built-in ChromeOS Terminal launcher shortcut (`~/.local/share/applications/agy.desktop` via `/usr/bin/garcon-terminal-handler`)
+- [x] Add reusable `setup-chromebook.sh` bootstrap script and Chromebook Linux section in `SYNC.md`
+- [x] Verify `setup-chromebook.sh`, `sync.sh check`, update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Unsigned guests who leave the name field blank when clicking Join are prompted to enter a player name first so the Host always sees a real name instead of `"Player"`.
-- Signed-in Cube4Fun players automatically send their account name (e.g., `"coleh"`) with zero extra typing, while still allowing an optional custom override in the name input.
+- Chromebook Linux uses Debian (Crostini) with passwordless `sudo` and `/usr/bin/garcon-terminal-handler` for the built-in ChromeOS Terminal window.
+- `AGY_START_DIR` defaults to `$HOME` and can be overridden (`AGY_START_DIR="$HOME/cube4fun" ./setup-chromebook.sh`) to launch `agy` directly inside the repo.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-09: Set up Chromebook Linux (Crostini) environment (`gh 2.106.1`, `git 2.47.3`, `git-lfs 3.6.1`, `nodejs 20.19.2`, `agy` PATH + built-in Terminal `agy.desktop`), added idempotent `setup-chromebook.sh` bootstrap script and Chromebook section in `SYNC.md`, verified via `bash -n` and `sync.sh check`, and pushed to `origin/main`.
 - 2026-12-09: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=3`, `games.html`, `sw.js` `cube4fun-app-v43`) to display the requester's player name (`🔔 "<name>" has sent a request`, e.g. `"coleh" has sent a request`) on the Host approval card, status bar, and toast, fixed stale `"Player"` prefill with live `CubeAccounts.onChange` sync + `20`-char limit + synced `#battle-join-name-input` + monotonic `guestReqSeq`, verified via syntax checks + `6/6` 2-client end-to-end suites (`0` errors), and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D (`arcade-extra-games-a.js?v=19`, `games.html`, `sw.js` `cube4fun-app-v42`) with a full 360° Roblox-style spherical orbit camera (drag/right-drag to look around & tilt up/down, mouse wheel or `I`/`O` zoom, `Q`/`E` rotate, clickable `🎥 Reset Cam` pill, 6-face backface-culled & near-plane clipped 3D prisms + Rubik's Cube avatar with front eyes) and centered player framing slightly below middle (`57.7%` Y instead of `87%` bottom); verified default framing, live drag, zoom, reset & 3 screenshots in Chrome (`0` errors, `0` warnings) and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded multiplayer ⚔️ Battle... (`arcade-extra-games-n.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v41`) into a full 3D tactical cover-shooter with opposite Blue/Red sides (`x=92` vs `x=688`), 7 solid 3D cover walls with exact `topoSort3D` & continuous `raySegmentWallHit` wall blocking + `"🛡️ HIDDEN IN COVER"` indicator, 3D soldiers holding 3D rifles with recoil/muzzle flash/laser sight, overhead + dual top fighting-game Health Bars (`100 HP`, `20` dmg/shot), single-knockout victory awarding exact `+200 💰` coins strictly to the winner, and cross-device Rematch sync; verified live across 2 isolated Chrome contexts + 4 screenshots (`0` errors, `0` warnings) and pushed to `origin/main`.

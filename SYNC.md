@@ -10,6 +10,7 @@ This document defines how to work on **Cube4Fun** across different environments 
 | :--- | :--- | :--- |
 | **Google Cloud Shell** | `/home/huazicheng/repos/cube4fun` | `cloudshell workspace ~/repos/cube4fun` |
 | **Windows PC** | `C:\Users\S\OneDrive\repos\how-to-solve-rubiks-cube\cube4fun` | Open folder in IDE |
+| **Chromebook Linux (Crostini)** | `/home/cole/cube4fun` | `cd ~/cube4fun && agy` |
 
 ---
 
@@ -61,3 +62,8 @@ When done, verify the work, update PROGRESS.md, and run `git add . && git commit
 - `.\sync.ps1 pull` — Pulls latest code from `origin main`.
 - `.\sync.ps1 push "commit message"` — Stages, commits, and pushes.
 - `.\sync.ps1 serve` — Starts web server on port 8080.
+
+### Chromebook Linux (Crostini)
+- `./sync.sh check` — Verifies Git identity, GitHub CLI, Git LFS, Python, and Node.js.
+- `./setup-chromebook.sh` — Full idempotent bootstrap/reinstall script (`gh`, `git`, `git-lfs`, `nodejs`, `agy`, `PATH`, repo clone/sync, and ChromeOS built-in Terminal launcher shortcut).
+- Open `cd ~/cube4fun && agy` and state what changes or features you want; `GEMINI.md` and `AGENTS.md` automatically handle pull, `PROGRESS.md`, verification, commit, and push.
