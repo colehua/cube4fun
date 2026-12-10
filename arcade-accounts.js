@@ -232,6 +232,7 @@
         cube_pirateship_best: '0',
         cube_snowboard_best: '0',
         cube_battle_best: '0',
+        cube_logbalance_best: '0',
         cube_mega200_bests: '{}',
         cube_gm2_orbit_best: '0',
         cube_gm2_prism_best: '0',
@@ -657,6 +658,7 @@
     const MAX_AVATAR_PHOTO_CHARS = 90000;
     const MAX_FACE_SIGNATURE_CHARS = 4096;
     const FACE_MATCH_THRESHOLD = 0.62;
+    const FACE_IDENTIFY_MARGIN = 0.04;
 
     function sanitizeAvatarPhoto(raw) {
         if (typeof raw !== 'string') return '';
@@ -1043,6 +1045,150 @@
             return { ok: false, matched: false, score: 0, percent: 0, error: candRes.error };
         }
         return compareFaceSignatures(refSig, candRes.signature);
+    }
+
+    async function resolveCandidateSignature(cand) {
+        if (!cand) return '';
+        let sig = sanitizeFaceSignature(cand.faceSignature || cand._resolvedFaceSignature);
+        if (!sig && cand.facePhoto) {
+            const derived = await extractFaceSignatureFromDataUrl(cand.facePhoto);
+            if (derived.ok) sig = derived.signature;
+        }
+        if (sig) cand._resolvedFaceSignature = sig;
+        return sig;
+    }
+
+    function matchFaceAgainstCandidates(liveSignature, candidates) {
+        const cleanLive = sanitizeFaceSignature(liveSignature);
+        if (!cleanLive) {
+            return { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, account: null, error: 'Could not read face clearly — center your face in the oval!' };
+        }
+        const list = Array.isArray(candidates) ? candidates : [];
+        if (list.length === 0) {
+            return { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, account: null, error: 'No accounts with Face ID saved yet.' };
+        }
+        const scored = [];
+        for (let i = 0; i < list.length; i++) {
+            const cand = list[i];
+            const refSig = sanitizeFaceSignature(cand && (cand._resolvedFaceSignature || cand.faceSignature));
+            if (!refSig) continue;
+            const cmp = compareFaceSignatures(refSig, cleanLive);
+            if (cmp.ok) {
+                scored.push({ candidate: cand, score: cmp.score, percent: cmp.percent });
+            }
+        }
+        if (scored.length === 0) {
+            return { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, account: null, error: 'No valid Face ID signatures found.' };
+        }
+        scored.sort(function (a, b) { return b.score - a.score; });
+        const best = scored[0];
+        const second = scored.length > 1 ? scored[1] : null;
+        const meetsThreshold = best.score >= FACE_MATCH_THRESHOLD;
+        const ambiguous = !!(meetsThreshold && second && second.score >= FACE_MATCH_THRESHOLD && (best.score - second.score) < FACE_IDENTIFY_MARGIN);
+        const matched = meetsThreshold && !ambiguous;
+        return {
+            ok: true,
+            matched: matched,
+            ambiguous: ambiguous,
+            score: best.score,
+            percent: best.percent,
+            threshold: FACE_MATCH_THRESHOLD,
+            account: matched ? best.candidate : null,
+            bestCandidate: best.candidate,
+            error: ambiguous ? 'Multiple faces look close — hold steady in brighter light or type your account name!' : ''
+        };
+    }
+
+    async function identifyLiveVideoFace(videoEl, candidates, mirror) {
+        if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'Camera is warming up...' };
+        }
+        const list = Array.isArray(candidates) ? candidates : [];
+        const ready = [];
+        for (let i = 0; i < list.length; i++) {
+            const sig = await resolveCandidateSignature(list[i]);
+            if (sig) ready.push(list[i]);
+        }
+        if (ready.length === 0) {
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
+        }
+        const liveRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false);
+        if (!liveRes.ok) {
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: liveRes.error };
+        }
+        return matchFaceAgainstCandidates(liveRes.signature, ready);
+    }
+
+    async function identifyImageFileFace(file, candidates) {
+        const list = Array.isArray(candidates) ? candidates : [];
+        const ready = [];
+        for (let i = 0; i < list.length; i++) {
+            const sig = await resolveCandidateSignature(list[i]);
+            if (sig) ready.push(list[i]);
+        }
+        if (ready.length === 0) {
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
+        }
+        const candRes = await processImageFileToFaceEnrollment(file);
+        if (!candRes.ok) {
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: candRes.error };
+        }
+        return matchFaceAgainstCandidates(candRes.signature, ready);
+    }
+
+    async function listFaceEnrolledAccountsAsync(optionalName, options) {
+        const opts = options || {};
+        const cleanName = normalizeDisplayName(optionalName);
+        const key = cleanName ? cleanName.toLowerCase() : '';
+        const byId = Object.create(null);
+
+        function addCandidate(acc) {
+            if (!acc || !accountHasFaceScan(acc)) return;
+            const k = String(acc.id || acc.name || '').toLowerCase();
+            if (!k) return;
+            const existing = byId[k];
+            const incomingTs = Number(acc.faceUpdatedAt || acc.lastPlayedAt || 0) || 0;
+            const existingTs = existing ? (Number(existing.faceUpdatedAt || existing.lastPlayedAt || 0) || 0) : -1;
+            if (!existing || incomingTs >= existingTs) {
+                byId[k] = {
+                    id: k,
+                    name: acc.name || k,
+                    avatar: acc.avatar || AVATARS[0],
+                    avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
+                    facePhoto: sanitizeAvatarPhoto(acc.facePhoto),
+                    faceSignature: sanitizeFaceSignature(acc.faceSignature),
+                    faceUpdatedAt: incomingTs,
+                    lastPlayedAt: Number(acc.lastPlayedAt || 0) || 0
+                };
+            }
+        }
+
+        const localMap = readAccountsMap();
+        if (key && key !== 'guest') {
+            if (localMap[key]) addCandidate(localMap[key]);
+            if (isCloudSupported()) {
+                const fetched = await fetchCloudAccount(key);
+                if (fetched.ok && fetched.found && fetched.account) {
+                    addCandidate(fetched.account);
+                }
+            }
+        } else {
+            const localKeys = Object.keys(localMap);
+            for (let i = 0; i < localKeys.length; i++) {
+                addCandidate(localMap[localKeys[i]]);
+            }
+            if (isCloudSupported()) {
+                const dirRes = await listCloudAccounts({ force: !!opts.force });
+                const cloudList = dirRes.accounts || [];
+                for (let i = 0; i < cloudList.length; i++) {
+                    addCandidate(cloudList[i]);
+                }
+            }
+        }
+
+        const out = Object.keys(byId).map(function (k) { return byId[k]; });
+        out.sort(function (a, b) { return (b.lastPlayedAt || 0) - (a.lastPlayedAt || 0); });
+        return { ok: true, accounts: out };
     }
 
     function cropDrawToAvatarDataUrl(source, srcW, srcH, size, mirror) {
@@ -2682,56 +2828,59 @@
             return { ok: true, account: target, alreadyActive: true };
         }
 
-        if (accountHasPassword(target)) {
-            if (!String(rawPassword || '')) {
+        const isDirectFaceSignIn = !!(opts.faceDirectVerified && accountHasFaceScan(target));
+        if (!isDirectFaceSignIn) {
+            if (accountHasPassword(target)) {
+                if (!String(rawPassword || '')) {
+                    return {
+                        ok: false,
+                        needsPassword: true,
+                        accountName: target.name,
+                        passwordHint: target.passwordHint || '',
+                        error: 'Enter the password for "' + target.name + '" to sign in!'
+                    };
+                }
+                if (!verifyAccountPassword(target, rawPassword)) {
+                    return {
+                        ok: false,
+                        wrongPassword: true,
+                        accountName: target.name,
+                        passwordHint: target.passwordHint || '',
+                        error: 'Wrong password for "' + target.name + '"! Try again.'
+                    };
+                }
+            } else if (opts.setNewPassword) {
+                const pwCheck = validateNewPassword(opts.setNewPassword);
+                if (!pwCheck.ok) return pwCheck;
+                const salt = generatePasswordSalt();
+                target.passwordSalt = salt;
+                target.passwordHash = hashPassword(pwCheck.password, salt);
+                target.passwordHint = sanitizePasswordHint(opts.passwordHint);
+                target.hasPassword = true;
+                target.passwordUpdatedAt = Date.now();
+            } else {
                 return {
                     ok: false,
-                    needsPassword: true,
+                    needsPasswordSetup: true,
                     accountName: target.name,
-                    passwordHint: target.passwordHint || '',
-                    error: 'Enter the password for "' + target.name + '" to sign in!'
+                    avatar: target.avatar || AVATARS[0],
+                    avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
+                    error: '"' + target.name + '" was created before passwords! Set a password now to protect your account and sign in.'
                 };
             }
-            if (!verifyAccountPassword(target, rawPassword)) {
-                return {
-                    ok: false,
-                    wrongPassword: true,
-                    accountName: target.name,
-                    passwordHint: target.passwordHint || '',
-                    error: 'Wrong password for "' + target.name + '"! Try again.'
-                };
-            }
-        } else if (opts.setNewPassword) {
-            const pwCheck = validateNewPassword(opts.setNewPassword);
-            if (!pwCheck.ok) return pwCheck;
-            const salt = generatePasswordSalt();
-            target.passwordSalt = salt;
-            target.passwordHash = hashPassword(pwCheck.password, salt);
-            target.passwordHint = sanitizePasswordHint(opts.passwordHint);
-            target.hasPassword = true;
-            target.passwordUpdatedAt = Date.now();
-        } else {
-            return {
-                ok: false,
-                needsPasswordSetup: true,
-                accountName: target.name,
-                avatar: target.avatar || AVATARS[0],
-                avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
-                error: '"' + target.name + '" was created before passwords! Set a password now to protect your account and sign in.'
-            };
-        }
 
-        if (accountHasFaceScan(target) && !opts.faceVerified) {
-            return {
-                ok: false,
-                needsFaceScan: true,
-                accountName: target.name,
-                avatar: target.avatar || AVATARS[0],
-                avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
-                facePhoto: sanitizeAvatarPhoto(target.facePhoto),
-                faceSignature: sanitizeFaceSignature(target.faceSignature),
-                error: '🤳 Scan your face to finish signing in to "' + target.name + '"!'
-            };
+            if (accountHasFaceScan(target) && !opts.faceVerified) {
+                return {
+                    ok: false,
+                    needsFaceScan: true,
+                    accountName: target.name,
+                    avatar: target.avatar || AVATARS[0],
+                    avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
+                    facePhoto: sanitizeAvatarPhoto(target.facePhoto),
+                    faceSignature: sanitizeFaceSignature(target.faceSignature),
+                    error: '🤳 Scan your face to finish signing in to "' + target.name + '"!'
+                };
+            }
         }
 
         if (currentKey && currentKey !== key) {
@@ -2833,10 +2982,11 @@
             needsCloudUpload = !!cloudRes.ok;
         }
 
-        // Verify password against authoritative merged account (cloud credentials always win if present)
+        // Verify password or direct Face ID against authoritative merged account (cloud credentials always win if present)
         const alreadyActive = (currentKey === key);
         let passwordJustSet = false;
-        if (!alreadyActive || opts.forceVerify) {
+        const isDirectFaceSignIn = !!(opts.faceDirectVerified && accountHasFaceScan(chosen));
+        if ((!alreadyActive || opts.forceVerify) && !isDirectFaceSignIn) {
             if (accountHasPassword(chosen)) {
                 if (!String(rawPassword || '')) {
                     return {
@@ -3760,8 +3910,12 @@
         captureVideoToFaceEnrollment: captureVideoToFaceEnrollment,
         processImageFileToFaceEnrollment: processImageFileToFaceEnrollment,
         compareFaceSignatures: compareFaceSignatures,
+        matchFaceAgainstCandidates: matchFaceAgainstCandidates,
         verifyLiveVideoFace: verifyLiveVideoFace,
         verifyImageFileFace: verifyImageFileFace,
+        identifyLiveVideoFace: identifyLiveVideoFace,
+        identifyImageFileFace: identifyImageFileFace,
+        listFaceEnrolledAccountsAsync: listFaceEnrolledAccountsAsync,
         sanitizeFaceSignature: sanitizeFaceSignature,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,

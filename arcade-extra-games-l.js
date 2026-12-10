@@ -28,9 +28,9 @@
         const ROAD_HALF = 250; // Playable street width = 500 (-250 .. +250)
 
         const COVER_DIFFS = {
-            easy:   { id: 'easy',   label: 'Easy',   icon: '🐢', finishBase: 680,  finishStep: 140, sniperSpd: 44, reloadBase: 2.15, aimBase: 0.90, burstBase: 2, bulletSpd: 620, coinMult: 1.0 },
-            normal: { id: 'normal', label: 'Normal', icon: '🏃', finishBase: 1650, finishStep: 300, sniperSpd: 62, reloadBase: 1.80, aimBase: 0.76, burstBase: 3, bulletSpd: 770, coinMult: 1.5 },
-            hard:   { id: 'hard',   label: 'Hard',   icon: '🔥', finishBase: 3200, finishStep: 520, sniperSpd: 88, reloadBase: 1.32, aimBase: 0.56, burstBase: 5, bulletSpd: 940, coinMult: 2.5 }
+            easy:   { id: 'easy',   label: 'Easy',   icon: '🐢', finishBase: 680,  finishStep: 140, sniperSpd: 64,  reloadBase: 1.48, aimBase: 0.62, burstBase: 3, shotCd: 0.16,  bulletSpd: 880,  leadFactor: 0.45, spreadCount: 1, spreadRad: 0,     jitter: 4, coinMult: 1.0 },
+            normal: { id: 'normal', label: 'Normal', icon: '🏃', finishBase: 1650, finishStep: 300, sniperSpd: 92,  reloadBase: 1.15, aimBase: 0.46, burstBase: 5, shotCd: 0.12,  bulletSpd: 1140, leadFactor: 0.76, spreadCount: 3, spreadRad: 0.062, jitter: 2, coinMult: 1.5 },
+            hard:   { id: 'hard',   label: 'Hard',   icon: '🔥', finishBase: 3200, finishStep: 520, sniperSpd: 126, reloadBase: 0.84, aimBase: 0.34, burstBase: 7, shotCd: 0.095, bulletSpd: 1380, leadFactor: 0.94, spreadCount: 3, spreadRad: 0.052, jitter: 1, coinMult: 2.5 }
         };
         let difficulty = 'normal';
         try {
@@ -55,7 +55,7 @@
         let finishZ = 1650, sniperZ = 1735;
         let levelWon = false, animT = 0, roundTime = 0, shotsBlocked = 0;
         let player = { x: 0, z: 26, vx: 0, vz: 0, r: 16, hp: 3, maxHp: 3, invuln: 0, dashCd: 0, dashTimer: 0 };
-        let sniper = { x: 0, vx: 65, state: 'AIM', timer: 1.0, burstLeft: 0, shotCd: 0, aimX: 0, aimZ: 26, muzzleFlash: 0 };
+        let sniper = { x: 0, vx: 92, state: 'AIM', timer: 1.0, burstLeft: 0, burstFired: 0, shotCd: 0, aimX: 0, aimZ: 26, muzzleFlash: 0 };
         let covers = []; // { kind: 'car'|'wall', x, z, w, d, h, style, hitFlash, hitsBlocked }
         let bullets = []; // { x, z, vx, vz, life }
         let sparks = []; // { x, y3, z, vx, vy, vz, col, life, s }
@@ -116,6 +116,15 @@
             };
         }
 
+        // Closest point parameter & distance from point (px,pz) to segment (x0,z0)->(x1,z1)
+        function closestPointOnSegment(px, pz, x0, z0, x1, z1) {
+            const dx = x1 - x0, dz = z1 - z0;
+            const lenSq = dx * dx + dz * dz;
+            const t = lenSq > 1e-8 ? Math.max(0, Math.min(1, ((px - x0) * dx + (pz - z0) * dz) / lenSq)) : 0;
+            const cx = x0 + dx * t, cz = z0 + dz * t;
+            return { t, dist: Math.hypot(px - cx, pz - cz) };
+        }
+
         function spawnSparks(wx, wy, wz, col, count = 8) {
             for (let i = 0; i < count; i++) {
                 const a = Math.random() * Math.PI * 2;
@@ -141,10 +150,11 @@
             player = { x: 0, z: 24, vx: 0, vz: 0, r: 16, hp: 3, maxHp: 3, invuln: 0.6, dashCd: 0, dashTimer: 0 };
             sniper = {
                 x: 0,
-                vx: dCfg.sniperSpd + Math.min(55, (lv - 1) * 10),
-                state: 'RELOAD', // Give player safe opening to reach the first car/wall!
-                timer: difficulty === 'easy' ? 1.65 : (difficulty === 'hard' ? 1.1 : 1.35),
+                vx: dCfg.sniperSpd + Math.min(70, (lv - 1) * 14),
+                state: 'RELOAD', // Brief safe opening to reach the starter car/wall!
+                timer: difficulty === 'easy' ? 1.25 : (difficulty === 'hard' ? 0.80 : 1.00),
                 burstLeft: 0,
+                burstFired: 0,
                 shotCd: 0,
                 aimX: 0,
                 aimZ: 24,
@@ -307,51 +317,63 @@
             if (sniper.x > ROAD_HALF - 55) { sniper.x = ROAD_HALF - 55; sniper.vx = -Math.abs(sniper.vx); }
             if (sniper.x < -ROAD_HALF + 55) { sniper.x = -ROAD_HALF + 55; sniper.vx = Math.abs(sniper.vx); }
 
-            // Smooth sniper aim tracking
-            sniper.aimX += (player.x - sniper.aimX) * Math.min(1, dt * 7.5);
-            sniper.aimZ += (player.z - sniper.aimZ) * Math.min(1, dt * 7.5);
-
+            // Fast sniper aim tracking (leads moving players!)
             const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
+            const curBulletSpd = dCfg.bulletSpd + Math.min(340, (level - 1) * 55);
+            const approxDist = Math.hypot(player.x - sniper.x, player.z - sniperZ);
+            const tLead = Math.min(1.5, approxDist / Math.max(300, curBulletSpd));
+            const targetLeadX = Math.max(-ROAD_HALF + 16, Math.min(ROAD_HALF - 16, player.x + player.vx * tLead * dCfg.leadFactor));
+            const targetLeadZ = Math.max(12, Math.min(finishZ, player.z + player.vz * tLead * dCfg.leadFactor * 0.55));
+            sniper.aimX += (targetLeadX - sniper.aimX) * Math.min(1, dt * 12.5);
+            sniper.aimZ += (targetLeadZ - sniper.aimZ) * Math.min(1, dt * 12.5);
+
             sniper.timer -= dt;
             if (sniper.state === 'RELOAD') {
                 if (sniper.timer <= 0) {
                     sniper.state = 'AIM';
-                    sniper.timer = Math.max(0.42, dCfg.aimBase - (level - 1) * 0.04);
+                    sniper.timer = Math.max(0.24, dCfg.aimBase - (level - 1) * 0.035);
                     safeSfx('warning');
                 }
             } else if (sniper.state === 'AIM') {
                 if (sniper.timer <= 0) {
                     sniper.state = 'FIRE';
-                    sniper.burstLeft = Math.min(7, dCfg.burstBase + Math.floor((level - 1) / 2));
+                    sniper.burstLeft = Math.min(9, dCfg.burstBase + Math.floor((level - 1) / 2));
+                    sniper.burstFired = 0;
                     sniper.shotCd = 0;
                 }
             } else if (sniper.state === 'FIRE') {
                 sniper.shotCd -= dt;
                 if (sniper.shotCd <= 0 && sniper.burstLeft > 0) {
                     sniper.burstLeft--;
-                    sniper.shotCd = Math.max(0.14, (difficulty === 'hard' ? 0.18 : 0.24) - (level - 1) * 0.012);
-                    sniper.muzzleFlash = 0.10;
-                    // Fire fast bullet straight from Sniper NPC toward player!
-                    const bdx = player.x - sniper.x + (Math.random() - 0.5) * 18;
-                    const bdz = player.z - sniperZ;
-                    const bLen = Math.hypot(bdx, bdz) || 1;
-                    const bSpd = dCfg.bulletSpd + Math.min(220, (level - 1) * 40);
-                    bullets.push({
-                        x: sniper.x,
-                        z: sniperZ - 14,
-                        vx: (bdx / bLen) * bSpd,
-                        vz: (bdz / bLen) * bSpd,
-                        life: 5.5
-                    });
+                    sniper.burstFired++;
+                    sniper.shotCd = Math.max(0.08, dCfg.shotCd - (level - 1) * 0.008);
+                    sniper.muzzleFlash = 0.11;
+                    // Predictive lead-aimed high-velocity sniper shot (hard to dodge outside cover!)
+                    const jitter = (Math.random() - 0.5) * 2 * (dCfg.jitter || 2);
+                    const bdx = targetLeadX - sniper.x + jitter;
+                    const bdz = targetLeadZ - sniperZ;
+                    const baseAngle = Math.atan2(bdz, bdx);
+                    const useFan = dCfg.spreadCount >= 3 && (sniper.burstFired % 2 === 0 || sniper.burstLeft === 0);
+                    const offsets = useFan ? [-dCfg.spreadRad, 0, dCfg.spreadRad] : [0];
+                    for (const off of offsets) {
+                        const ang = baseAngle + off;
+                        bullets.push({
+                            x: sniper.x,
+                            z: sniperZ - 14,
+                            vx: Math.cos(ang) * curBulletSpd,
+                            vz: Math.sin(ang) * curBulletSpd,
+                            life: 5.5
+                        });
+                    }
                     safeSfx('laser');
                 }
-                if (sniper.burstLeft <= 0 && sniper.shotCd <= -0.1) {
+                if (sniper.burstLeft <= 0 && sniper.shotCd <= -0.06) {
                     sniper.state = 'RELOAD';
-                    sniper.timer = Math.max(1.05, dCfg.reloadBase - (level - 1) * 0.07);
+                    sniper.timer = Math.max(0.62, dCfg.reloadBase - (level - 1) * 0.06);
                 }
             }
 
-            // Sub-stepped bullet physics so Cars & Walls PHYSICALLY BLOCK 100% of bullets!
+            // Swept bullet physics: Cars & Walls PHYSICALLY BLOCK 100% of bullets & fast rounds never tunnel through the player!
             for (let i = bullets.length - 1; i >= 0; i--) {
                 const b = bullets[i];
                 b.life -= dt;
@@ -362,7 +384,11 @@
                 const prevX = b.x, prevZ = b.z;
                 const nextX = b.x + b.vx * dt, nextZ = b.z + b.vz * dt;
                 const hitCov = raycastCovers(prevX, prevZ, nextX, nextZ);
-                if (hitCov.blocked) {
+                const segHit = closestPointOnSegment(player.x, player.z, prevX, prevZ, nextX, nextZ);
+                const hitRadius = player.r + 9;
+                const playerHitBeforeCover = (player.invuln <= 0 && segHit.dist < hitRadius && (!hitCov.blocked || segHit.t < hitCov.t));
+
+                if (hitCov.blocked && !playerHitBeforeCover) {
                     const cov = hitCov.cover;
                     cov.hitFlash = 0.22;
                     cov.hitsBlocked++;
@@ -379,11 +405,11 @@
                 b.x = nextX;
                 b.z = nextZ;
 
-                // Player hit check!
-                if (player.invuln <= 0 && Math.hypot(b.x - player.x, b.z - player.z) < player.r + 7) {
+                // Player hit check (swept segment so fast bullets never skip past!)
+                if (playerHitBeforeCover) {
                     bullets.splice(i, 1);
                     player.hp--;
-                    player.invuln = 1.25;
+                    player.invuln = 0.85;
                     const pushed = resolvePlayerCoverCollisions(player.x, player.z - 28);
                     player.x = pushed.x; player.z = pushed.z;
                     spawnSparks(player.x, 26, player.z, '#ef4444', 12);
@@ -918,17 +944,27 @@
         global.togglePauseCoverRun = togglePauseCoverRun;
         if (global.Cube3D) global.Cube3D.mountToggle('coverrun', () => { if (!active) renderIdle(); else draw(); });
 
-        global.__getCoverRunState = () => ({
-            active, difficulty, level, levelWon, score, best,
-            finishZ, sniperZ, shotsBlocked, inCoverNow,
-            carCount: covers.filter(c => c.kind === 'car').length,
-            wallCount: covers.filter(c => c.kind === 'wall').length,
-            bulletCount: bullets.length,
-            sniper: { x: Math.round(sniper.x), state: sniper.state, timer: Number(sniper.timer.toFixed(2)) },
-            player: { x: Math.round(player.x), z: Math.round(player.z), hp: player.hp },
-            _testTeleport(x, z) { player.x = x; player.z = z; },
-            _testForceSniperFire() { sniper.state = 'FIRE'; sniper.burstLeft = 3; sniper.shotCd = 0; }
-        });
+        global.__getCoverRunState = () => {
+            const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
+            return {
+                active, difficulty, level, levelWon, score, best,
+                finishZ, sniperZ, shotsBlocked, inCoverNow,
+                bulletSpeed: dCfg.bulletSpd + Math.min(340, (level - 1) * 55),
+                leadFactor: dCfg.leadFactor,
+                spreadCount: dCfg.spreadCount,
+                carCount: covers.filter(c => c.kind === 'car').length,
+                wallCount: covers.filter(c => c.kind === 'wall').length,
+                covers: covers.slice(0, 6).map(c => ({ kind: c.kind, x: c.x, z: c.z, w: c.w, d: c.d })),
+                bulletCount: bullets.length,
+                bullets: bullets.slice(0, 8).map(b => ({ x: Math.round(b.x), z: Math.round(b.z), vx: Math.round(b.vx), vz: Math.round(b.vz) })),
+                sniper: { x: Math.round(sniper.x), state: sniper.state, timer: Number(sniper.timer.toFixed(2)), burstLeft: sniper.burstLeft },
+                player: { x: Math.round(player.x), z: Math.round(player.z), vx: Math.round(player.vx), hp: player.hp, invuln: Number(player.invuln.toFixed(2)) },
+                _testTeleport(x, z) { player.x = x; player.z = z; player.invuln = 0; },
+                _testSetKeys(map) { Object.keys(keys).forEach(k => { keys[k] = false; }); Object.assign(keys, map || {}); },
+                _testForceSniperFire(burst) { sniper.state = 'FIRE'; sniper.burstLeft = burst || dCfg.burstBase; sniper.burstFired = 0; sniper.shotCd = 0; },
+                _testStep(dt) { update(dt); draw(); }
+            };
+        };
 
         registerGame('coverrun', {
             start: () => startCoverRun(false),

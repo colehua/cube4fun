@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync6"></script>
+    <script src="arcade-accounts.js?v=sync7"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -921,6 +921,70 @@
         .vault-acct-card.active {
             border-color: #4ade80;
         }
+        .vault-camera-ring.matched {
+            border-color: #22c55e !important;
+            box-shadow: 0 0 30px rgba(34, 197, 94, 0.82);
+        }
+        .vault-camera-ring.failed {
+            border-color: #ef4444 !important;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+        }
+        .vault-face-check-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.90) 0%, rgba(21, 128, 61, 0.96) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.45);
+            transition: opacity 0.2s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 6;
+        }
+        .vault-camera-ring.matched .vault-face-check-overlay {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .vault-face-check-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: 4px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.55);
+        }
+        .vault-face-check-svg {
+            width: 46px;
+            height: 46px;
+            display: block;
+        }
+        .vault-face-check-svg path {
+            stroke-dasharray: 56;
+            stroke-dashoffset: 56;
+            transition: stroke-dashoffset 0.36s ease 0.08s;
+        }
+        .vault-camera-ring.matched .vault-face-check-svg path {
+            stroke-dashoffset: 0;
+        }
+        .vault-face-check-label {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            max-width: 150px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 6px;
+        }
 
         :where(a:any-link, button, input):focus-visible {
             outline: 3px solid var(--neon-cyan);
@@ -1148,18 +1212,18 @@
                 <form class="vault-acct-box" onsubmit="submitVaultSignIn(event)">
                     <label for="vault-signin-input" style="font-family:'DynaPuff',cursive; font-size:0.92rem;">🔍 Search your account across EVERY device (Cloud Database ☁️):</label>
                     <div class="vault-acct-row">
-                        <input id="vault-signin-input" name="username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search or type account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleVaultSearchInput(this.value)" required>
+                        <input id="vault-signin-input" name="username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search or type account name (optional for Face Scan)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleVaultSearchInput(this.value)">
                     </div>
-                    <label for="vault-signin-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Account Password:</label>
+                    <label for="vault-signin-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Account Password (or leave blank &amp; press Sign In for 🤳 Face Scanner):</label>
                     <div class="vault-acct-row">
                         <div class="vault-pw-wrap">
-                            <input id="vault-signin-password" name="current_password" type="password" class="vault-acct-input" maxlength="64" placeholder="Enter your password..." autocomplete="current-password" enterkeyhint="go">
+                            <input id="vault-signin-password" name="current_password" type="password" class="vault-acct-input" maxlength="64" placeholder="Enter password or press Sign In to scan face..." autocomplete="current-password" enterkeyhint="go">
                             <button type="button" class="vault-pw-eye" onclick="toggleVaultPwVis('vault-signin-password', this)" aria-label="Show password" aria-pressed="false">👁️</button>
                         </div>
-                        <button id="vault-signin-submit" type="submit" class="vault-btn">🔑 Sign In</button>
+                        <button id="vault-signin-submit" type="submit" class="vault-btn">🤳 Sign In</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">
-                        <span style="font-size:0.78rem; color:#94a3b8;">Accounts with a Face Picture require a quick Face Scan!</span>
+                        <span style="font-size:0.78rem; color:#94a3b8;">Press Sign In to open the 🤳 Face Scanner — ✅ signs you into your own account!</span>
                         <button type="button" class="cmd-chip" onclick="openVaultChangePasswordFromSignIn()">🔑 Change Password</button>
                     </div>
                     <div id="vault-signin-hint" style="font-size:0.8rem; color:#fde68a; display:none;"></div>
@@ -1170,12 +1234,20 @@
                     <div id="vault-face-scan-ring" class="vault-camera-ring" style="position:relative; border-color:#38bdf8;">
                         <video id="vault-face-scan-video" autoplay playsinline muted></video>
                         <div style="position:absolute; inset:14px 26px; border-radius:50%; border:2.5px dashed rgba(125,211,252,0.92); pointer-events:none;"></div>
+                        <div id="vault-face-check-overlay" class="vault-face-check-overlay" aria-hidden="true">
+                            <div class="vault-face-check-circle">
+                                <svg viewBox="0 0 52 52" class="vault-face-check-svg" aria-hidden="true">
+                                    <path d="M13 27 L22 36 L39 17" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <div id="vault-face-check-name" class="vault-face-check-label">✅ VERIFIED!</div>
+                        </div>
                     </div>
                     <div id="vault-face-scan-status" style="font-size:0.84rem; font-weight:800; color:#7dd3fc; text-align:center;">Starting camera for Face Scan...</div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
                         <button type="button" class="vault-btn gold" onclick="runVaultFaceScanCheck(true)">🤳 Scan Face Now</button>
                         <button type="button" class="cmd-chip" onclick="openVaultFaceVerifyPicker()">🖼️ Verify with Photo</button>
-                        <button type="button" class="cmd-chip" onclick="cancelVaultFaceScan()">✖ Cancel</button>
+                        <button type="button" class="cmd-chip" onclick="cancelVaultFaceScan(true)">🔑 Use Password</button>
                     </div>
                 </div>
                 <form id="vault-legacy-pw-box" class="vault-legacy-box" onsubmit="submitVaultLegacyPw(event)">
@@ -2470,6 +2542,8 @@
             await applyVaultPhoto(res.dataUrl);
         }
 
+        let vaultFaceDismissedByUser = false;
+
         function stopVaultFaceStream() {
             if (vaultFaceTimer) { clearInterval(vaultFaceTimer); vaultFaceTimer = null; }
             if (vaultFaceStream) { try { vaultFaceStream.getTracks().forEach(t => t.stop()); } catch (e) {} vaultFaceStream = null; }
@@ -2478,19 +2552,67 @@
             vaultFaceBusy = false;
         }
 
-        function cancelVaultFaceScan() {
-            stopVaultFaceStream();
-            vaultPendingFace = null;
-            const box = document.getElementById('vault-face-scan-box');
-            if (box) box.style.display = 'none';
+        function resetVaultFaceCheckOverlay() {
+            const ring = document.getElementById('vault-face-scan-ring');
+            const chk = document.getElementById('vault-face-check-overlay');
+            const chkName = document.getElementById('vault-face-check-name');
+            if (ring) ring.classList.remove('matched', 'failed');
+            if (chk) {
+                chk.setAttribute('aria-hidden', 'true');
+                chk.removeAttribute('data-face-verified-check');
+            }
+            if (chkName) chkName.textContent = '✅ VERIFIED!';
         }
 
-        async function finishVaultFaceSignIn(percent) {
-            if (!vaultPendingFace || typeof CubeAccounts === 'undefined') return;
-            const { name, password } = vaultPendingFace;
+        function cancelVaultFaceScan(userRequested) {
+            if (userRequested) vaultFaceDismissedByUser = true;
             stopVaultFaceStream();
-            const res = await CubeAccounts.signInByNameAsync(name, password, { faceVerified: true });
-            cancelVaultFaceScan();
+            vaultPendingFace = null;
+            resetVaultFaceCheckOverlay();
+            const box = document.getElementById('vault-face-scan-box');
+            if (box) box.style.display = 'none';
+            if (userRequested) {
+                const inp = document.getElementById('vault-signin-input');
+                const pw = document.getElementById('vault-signin-password');
+                if (inp && inp.value.trim() && pw) pw.focus();
+                else if (inp) inp.focus();
+            }
+        }
+
+        async function finishVaultFaceSignIn(percent, matchedAccount) {
+            if (!vaultPendingFace || vaultPendingFace.completing || typeof CubeAccounts === 'undefined') return;
+            vaultPendingFace.completing = true;
+            const targetAcc = matchedAccount || null;
+            const name = (targetAcc && targetAcc.name) ? targetAcc.name : vaultPendingFace.name;
+            const password = vaultPendingFace.password || '';
+            const isDirect = !!(vaultPendingFace.mode === 'identify' || !password);
+            if (!name) {
+                vaultPendingFace.completing = false;
+                return;
+            }
+            stopVaultFaceStream();
+            const ring = document.getElementById('vault-face-scan-ring');
+            const chk = document.getElementById('vault-face-check-overlay');
+            const chkName = document.getElementById('vault-face-check-name');
+            const st = document.getElementById('vault-face-scan-status');
+            const ttl = document.getElementById('vault-face-scan-title');
+            if (ring) { ring.classList.remove('failed'); ring.classList.add('matched'); }
+            if (chk) {
+                chk.setAttribute('aria-hidden', 'false');
+                chk.setAttribute('data-face-verified-check', 'true');
+            }
+            if (chkName) chkName.textContent = `✅ ${name}`;
+            if (ttl) ttl.textContent = `✅ Welcome back, ${name}!`;
+            if (st) { st.style.color = '#4ade80'; st.textContent = `✅ FACE VERIFIED (${percent || 90}%)! Entering ${name}'s account...`; }
+            playSpaceTone(523, 1046, 0.22, 'sine', 0.18);
+
+            const holdMs = (typeof window.__FACE_CHECKMARK_HOLD_MS === 'number') ? window.__FACE_CHECKMARK_HOLD_MS : 900;
+            if (holdMs > 0) await new Promise(resolve => setTimeout(resolve, holdMs));
+            if (!vaultPendingFace) return;
+
+            const signOpts = isDirect ? { faceVerified: true, faceDirectVerified: true } : { faceVerified: true };
+            const res = await CubeAccounts.signInByNameAsync(name, password, signOpts);
+            cancelVaultFaceScan(false);
             if (!res.ok) { setVaultAcctMsg('vault-signin-msg', res.error, 'error'); return; }
             const inp = document.getElementById('vault-signin-input');
             const pwInp = document.getElementById('vault-signin-password');
@@ -2498,51 +2620,70 @@
             if (pwInp) pwInp.value = '';
             vaultSearchQuery = '';
             refreshVaultForActiveAccount();
-            playSpaceTone(440, 880, 0.2, 'sine', 0.16);
-            showVaultToast(`🤳 Face Verified (${percent || 85}%)! Signed in as ${res.account.avatar} ${res.account.name}!`);
+            showVaultToast(`✅ Face Verified (${percent || 90}%)! Signed in as ${res.account.avatar} ${res.account.name}!`);
             closeVaultAccountModal();
         }
 
         async function runVaultFaceScanCheck(isManual) {
-            if (!vaultPendingFace || vaultFaceBusy || typeof CubeAccounts === 'undefined') return;
+            if (!vaultPendingFace || vaultPendingFace.completing || vaultFaceBusy || typeof CubeAccounts === 'undefined') return;
             const v = document.getElementById('vault-face-scan-video');
+            const ring = document.getElementById('vault-face-scan-ring');
             const st = document.getElementById('vault-face-scan-status');
+            if (vaultPendingFace.mode === 'identify' && (!vaultPendingFace.candidates || vaultPendingFace.candidates.length === 0)) {
+                if (st) { st.style.color = '#fde047'; st.textContent = 'No Face Picture saved yet — tap "🔑 Use Password" or add a Face Picture first!'; }
+                return;
+            }
             if (!v || !v.videoWidth) {
                 if (isManual && st) st.textContent = 'Camera unavailable — tap "🖼️ Verify with Photo"!';
                 return;
             }
             vaultFaceBusy = true;
             try {
-                const res = await CubeAccounts.verifyLiveVideoFace(v, vaultPendingFace.faceSignature, vaultPendingFace.facePhoto, true);
-                if (!vaultPendingFace) return;
+                const res = (vaultPendingFace.mode === 'identify' && typeof CubeAccounts.identifyLiveVideoFace === 'function')
+                    ? await CubeAccounts.identifyLiveVideoFace(v, vaultPendingFace.candidates, true)
+                    : await CubeAccounts.verifyLiveVideoFace(v, vaultPendingFace.faceSignature, vaultPendingFace.facePhoto, true);
+                if (!vaultPendingFace || vaultPendingFace.completing) return;
                 if (!res.ok) {
                     vaultPendingFace.streak = 0;
-                    if (st) st.textContent = `⚠️ ${res.error}`;
+                    vaultPendingFace.lastMatchedId = '';
+                    if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                    if (st) { st.style.color = '#fda4af'; st.textContent = `⚠️ ${res.error}`; }
                     return;
                 }
                 if (res.matched) {
-                    vaultPendingFace.streak = (vaultPendingFace.streak || 0) + 1;
-                    if (isManual || vaultPendingFace.streak >= 2) await finishVaultFaceSignIn(res.percent);
-                    else if (st) st.textContent = `🤳 Face matched (${res.percent}%) — hold still...`;
+                    const matchedAcc = res.account || null;
+                    const matchedId = matchedAcc ? matchedAcc.id : String(vaultPendingFace.name || '').toLowerCase();
+                    if (vaultPendingFace.lastMatchedId === matchedId) vaultPendingFace.streak = (vaultPendingFace.streak || 0) + 1;
+                    else { vaultPendingFace.lastMatchedId = matchedId; vaultPendingFace.streak = 1; }
+                    if (ring) ring.classList.remove('failed');
+                    if (isManual || res.score >= 0.68 || vaultPendingFace.streak >= 2) await finishVaultFaceSignIn(res.percent, matchedAcc);
+                    else if (st) { st.style.color = '#4ade80'; st.textContent = `🤳 Recognizing ${matchedAcc ? matchedAcc.name : vaultPendingFace.name} (${res.percent}%) — hold still...`; }
                 } else {
                     vaultPendingFace.streak = 0;
-                    if (st) st.textContent = isManual ? `❌ Face did not match (${res.percent}%). Try again!` : `Scanning... (${res.percent}% match)`;
+                    vaultPendingFace.lastMatchedId = '';
+                    if (ring) { ring.classList.remove('matched'); ring.classList.toggle('failed', !!(isManual || res.ambiguous)); }
+                    if (st) {
+                        st.style.color = (isManual || res.ambiguous) ? '#fda4af' : '#7dd3fc';
+                        st.textContent = res.ambiguous
+                            ? `⚠️ ${res.error}`
+                            : (isManual ? `❌ Face did not match (${res.percent}%). Try again!` : `Scanning... (${res.percent}% match)`);
+                    }
                 }
             } finally {
                 vaultFaceBusy = false;
             }
         }
 
-        async function openVaultFaceScanSignIn(name, password, facePhoto, faceSignature) {
-            stopVaultCamera();
-            vaultPendingFace = { name, password, facePhoto, faceSignature, streak: 0 };
-            const box = document.getElementById('vault-face-scan-box');
-            const ttl = document.getElementById('vault-face-scan-title');
+        async function startVaultFaceCamera() {
+            stopVaultFaceStream();
+            resetVaultFaceCheckOverlay();
             const st = document.getElementById('vault-face-scan-status');
-            if (ttl) ttl.textContent = `🤳 Scan Your Face to Sign In as "${name}"`;
-            if (box) box.style.display = 'flex';
+            if (vaultPendingFace && vaultPendingFace.mode === 'identify' && (!vaultPendingFace.candidates || vaultPendingFace.candidates.length === 0)) {
+                if (st) { st.style.color = '#fde047'; st.textContent = 'No account has a Face Picture saved yet — tap "🔑 Use Password" or make an account with a Face Picture!'; }
+                return;
+            }
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-                if (st) st.textContent = 'Live camera unavailable — tap "🖼️ Verify with Photo"!';
+                if (st) { st.style.color = '#fde047'; st.textContent = 'Live camera unavailable — tap "🖼️ Verify with Photo"!'; }
                 return;
             }
             try {
@@ -2551,11 +2692,64 @@
                 vaultFaceStream = stream;
                 const v = document.getElementById('vault-face-scan-video');
                 if (v) { v.srcObject = stream; await v.play().catch(() => {}); }
-                if (st) st.textContent = '🤳 Scanning live... center your face inside the oval!';
+                if (st) {
+                    st.style.color = '#7dd3fc';
+                    st.textContent = vaultPendingFace.mode === 'identify'
+                        ? '🤳 Scanning your face to unlock your account...'
+                        : '🤳 Scanning live... center your face inside the oval!';
+                }
                 vaultFaceTimer = setInterval(() => runVaultFaceScanCheck(false), 360);
             } catch (err) {
-                if (st) st.textContent = 'Camera blocked — tap "🖼️ Verify with Photo"!';
+                if (st) { st.style.color = '#fde047'; st.textContent = 'Camera blocked — tap "🖼️ Verify with Photo"!'; }
             }
+        }
+
+        async function openVaultFaceScanSignIn(name, password, facePhoto, faceSignature) {
+            stopVaultCamera();
+            vaultFaceDismissedByUser = false;
+            vaultPendingFace = { mode: 'verify', name, password, facePhoto, faceSignature, streak: 0, lastMatchedId: '', completing: false };
+            const box = document.getElementById('vault-face-scan-box');
+            const ttl = document.getElementById('vault-face-scan-title');
+            if (ttl) ttl.textContent = `🤳 Scan Your Face to Sign In as "${name}"`;
+            if (box) box.style.display = 'flex';
+            await startVaultFaceCamera();
+        }
+
+        async function openVaultDirectFaceScannerSignIn(optionalName, options) {
+            const opts = options || {};
+            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.listFaceEnrolledAccountsAsync !== 'function') return { ok: false, count: 0 };
+            stopVaultCamera();
+            const cleanName = String(optionalName || '').trim();
+            const listRes = await CubeAccounts.listFaceEnrolledAccountsAsync(cleanName);
+            const candidates = (listRes && Array.isArray(listRes.accounts)) ? listRes.accounts : [];
+            if (opts.autoOpened) {
+                const modal = document.getElementById('vault-account-modal');
+                const inp = document.getElementById('vault-signin-input');
+                const pw = document.getElementById('vault-signin-password');
+                if (!modal || !modal.classList.contains('open') || vaultFaceDismissedByUser) return { ok: false, count: candidates.length };
+                if ((inp && inp.value.trim()) || (pw && pw.value)) return { ok: false, count: candidates.length };
+                if (candidates.length === 0) return { ok: false, count: 0 };
+            }
+            if (cleanName && candidates.length === 0 && !opts.forceOpenEmpty) return { ok: false, count: 0 };
+            vaultFaceDismissedByUser = false;
+            const single = candidates.length === 1 ? candidates[0] : null;
+            vaultPendingFace = {
+                mode: 'identify',
+                name: single ? single.name : cleanName,
+                password: '',
+                facePhoto: single ? single.facePhoto : '',
+                faceSignature: single ? single.faceSignature : '',
+                candidates: candidates,
+                streak: 0,
+                lastMatchedId: '',
+                completing: false
+            };
+            const box = document.getElementById('vault-face-scan-box');
+            const ttl = document.getElementById('vault-face-scan-title');
+            if (ttl) ttl.textContent = cleanName ? `🤳 Scan Your Face to Unlock "${single ? single.name : cleanName}"` : '🤳 Face Scanner Sign In';
+            if (box) box.style.display = 'flex';
+            await startVaultFaceCamera();
+            return { ok: true, count: candidates.length };
         }
 
         function openVaultFaceVerifyPicker() {
@@ -2564,12 +2758,22 @@
         }
 
         async function handleVaultFaceVerifyPicked(inp) {
-            if (!vaultPendingFace || !inp || !inp.files || !inp.files[0] || typeof CubeAccounts === 'undefined') return;
+            if (!vaultPendingFace || vaultPendingFace.completing || !inp || !inp.files || !inp.files[0] || typeof CubeAccounts === 'undefined') return;
             const st = document.getElementById('vault-face-scan-status');
-            const res = await CubeAccounts.verifyImageFileFace(inp.files[0], vaultPendingFace.faceSignature, vaultPendingFace.facePhoto);
-            if (!res.ok) { if (st) st.textContent = `❌ ${res.error}`; return; }
-            if (res.matched) await finishVaultFaceSignIn(res.percent);
-            else if (st) st.textContent = `❌ Face did not match (${res.percent}%). Try another clear face photo!`;
+            const ring = document.getElementById('vault-face-scan-ring');
+            const res = (vaultPendingFace.mode === 'identify' && typeof CubeAccounts.identifyImageFileFace === 'function')
+                ? await CubeAccounts.identifyImageFileFace(inp.files[0], vaultPendingFace.candidates)
+                : await CubeAccounts.verifyImageFileFace(inp.files[0], vaultPendingFace.faceSignature, vaultPendingFace.facePhoto);
+            if (!res.ok) {
+                if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                if (st) { st.style.color = '#fda4af'; st.textContent = `❌ ${res.error}`; }
+                return;
+            }
+            if (res.matched) await finishVaultFaceSignIn(res.percent, res.account || null);
+            else {
+                if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                if (st) { st.style.color = '#fda4af'; st.textContent = res.ambiguous ? `⚠️ ${res.error}` : `❌ Face did not match (${res.percent}%). Try another clear face photo!`; }
+            }
         }
 
         function updateVaultAccountUI() {
@@ -2803,11 +3007,17 @@
 
         function openVaultAccountModal(defaultTab) {
             if (ninjaActive && !ninjaPaused) togglePauseCubeNinja();
+            vaultFaceDismissedByUser = false;
             const modal = document.getElementById('vault-account-modal');
             if (modal) modal.classList.add('open');
             const inp = document.getElementById('vault-signin-input');
             vaultSearchQuery = inp ? String(inp.value || '').trim() : '';
-            switchVaultAccountTab(defaultTab || 'signin');
+            const targetTab = defaultTab || 'signin';
+            switchVaultAccountTab(targetTab);
+            const isGuestNow = typeof CubeAccounts !== 'undefined' && !CubeAccounts.getActiveAccount();
+            if (targetTab === 'signin' && isGuestNow) {
+                openVaultDirectFaceScannerSignIn('', { autoOpened: true });
+            }
             if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
                 CubeAccounts.syncActiveNow().then(() => refreshVaultCloudSearch(true)).catch(() => refreshVaultCloudSearch(true));
             } else {
@@ -2929,6 +3139,11 @@
                     hnt.style.display = 'none';
                 }
             }
+            if (preview && preview.hasFaceScan) {
+                setVaultAcctMsg('vault-signin-msg', `🤳 Opening Face Scanner for "${name}" — look at the camera to unlock!`, '');
+                openVaultDirectFaceScannerSignIn(name);
+                return;
+            }
             setVaultAcctMsg('vault-signin-msg', `🔒 Enter the password for "${name}" and click Sign In!`, '');
             if (pw) { pw.value = ''; pw.focus(); }
         }
@@ -2940,14 +3155,37 @@
             const pwInp = document.getElementById('vault-signin-password');
             const hntEl = document.getElementById('vault-signin-hint');
             const submitBtn = document.getElementById('vault-signin-submit');
-            const typed = inp ? inp.value : '';
+            const typed = String(inp ? inp.value : '').trim();
             const typedPw = pwInp ? pwInp.value : '';
-            if (!String(typed || '').trim()) {
-                playSpaceTone(180, 90, 0.16, 'sawtooth', 0.12);
-                setVaultAcctMsg('vault-signin-msg', 'Please type your account name to sign in!', 'error');
-                if (inp) inp.focus();
-                return;
+
+            if (!typedPw) {
+                vaultAuthBusy = true;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.setAttribute('aria-busy', 'true');
+                    submitBtn.textContent = '🤳 Opening Scanner...';
+                }
+                try {
+                    if (!typed) {
+                        setVaultAcctMsg('vault-signin-msg', '🤳 Scanning your face to sign into your account...', '');
+                        await openVaultDirectFaceScannerSignIn('', { forceOpenEmpty: true });
+                        return;
+                    }
+                    const faceOpen = await openVaultDirectFaceScannerSignIn(typed);
+                    if (faceOpen && faceOpen.ok) {
+                        setVaultAcctMsg('vault-signin-msg', `🤳 Scan your face to unlock "${typed}"!`, '');
+                        return;
+                    }
+                } finally {
+                    vaultAuthBusy = false;
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.removeAttribute('aria-busy');
+                        submitBtn.textContent = '🤳 Sign In';
+                    }
+                }
             }
+
             vaultAuthBusy = true;
             if (submitBtn) {
                 submitBtn.disabled = true;
@@ -2972,7 +3210,7 @@
                         return;
                     }
                     cancelVaultLegacyPw();
-                    cancelVaultFaceScan();
+                    cancelVaultFaceScan(false);
                     if (hntEl) {
                         if (res.passwordHint) { hntEl.textContent = `💡 Hint: ${res.passwordHint}`; hntEl.style.display = 'block'; }
                         else { hntEl.style.display = 'none'; }
@@ -2997,7 +3235,7 @@
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.removeAttribute('aria-busy');
-                    submitBtn.textContent = '🔑 Sign In';
+                    submitBtn.textContent = '🤳 Sign In';
                 }
             }
         }

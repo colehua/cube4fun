@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 187 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 188 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="187 unique Rubik's Cube arcade games (including CubeCraft 3D, 9 3D-Mode games, Smash Fest, Maze Escape & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="188 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync6"></script>
+    <script src="arcade-accounts.js?v=sync7"></script>
     <script src="arcade-3d-fx.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
@@ -5110,7 +5110,67 @@
         }
         .face-scan-ring.matched {
             border-color: #22c55e;
-            box-shadow: 0 0 28px rgba(34, 197, 94, 0.72);
+            box-shadow: 0 0 32px rgba(34, 197, 94, 0.82);
+        }
+        .face-scan-ring.matched .face-scan-beam,
+        .face-scan-ring.matched .face-scan-oval {
+            opacity: 0;
+        }
+        .face-scan-check-overlay {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(34, 197, 94, 0.90) 0%, rgba(21, 128, 61, 0.96) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0.45);
+            transition: opacity 0.2s ease, transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+            z-index: 6;
+        }
+        .face-scan-ring.matched .face-scan-check-overlay {
+            opacity: 1;
+            transform: scale(1);
+        }
+        .face-scan-check-circle {
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.18);
+            border: 4px solid #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 28px rgba(255, 255, 255, 0.55);
+        }
+        .face-scan-check-svg {
+            width: 54px;
+            height: 54px;
+            display: block;
+        }
+        .face-scan-check-svg path {
+            stroke-dasharray: 56;
+            stroke-dashoffset: 56;
+            transition: stroke-dashoffset 0.36s ease 0.08s;
+        }
+        .face-scan-ring.matched .face-scan-check-svg path {
+            stroke-dashoffset: 0;
+        }
+        .face-scan-check-label {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.96em;
+            font-weight: 900;
+            color: #ffffff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+            max-width: 170px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 8px;
         }
         .face-scan-ring.failed {
             border-color: #ef4444;
@@ -7189,6 +7249,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battle')">
                     ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('logbalance')">
+                    🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('coverrun')">
                     🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span>
                 </button>
@@ -7572,13 +7635,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 187 unique games by category">☰ All (187)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 188 unique games by category">☰ All (188)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 187 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 187 unique games (Battle..., CubeCraft, Cover Run, Train Chase, UFO, Pirate)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 188 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 188 unique games (Log Balance, Battle..., CubeCraft, Cover Run, 2P)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -7589,7 +7652,8 @@
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p host join set code yes no arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p two player only coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="trainescape train roof chase boxcar parkour jump duck bridge barrel 3d" onclick="pickGameFromDialog('trainescape')"><span>🚂 Train Roof Chase 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="floorislava floor is lava room sofa table furniture keys escape 3d" onclick="pickGameFromDialog('floorislava')"><span>🌋 Floor Is Lava Room 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span></button>
@@ -11737,6 +11801,50 @@
                 </div>
             </div>
 
+            <div id="panel-logbalance" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="logbalance-score">0</span></span>
+                        <span>GOAL: <span id="logbalance-stat2">Lv.1 (6kg)</span></span>
+                        <span>WEIGHT: <span id="logbalance-stat3">🔵0kg ⚖️ 🔴0kg</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="logbalance-best">0</span></span>
+                    </div>
+                </div>
+                <div id="logbalance-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🪵 Strictly 2 Players! Place Minecraft blocks of EQUAL weight on both sides of the log — or the log tips into lava &amp; you BOTH die!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">MINECRAFT 2P ONLY • LOG BALANCE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-logbalance-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('logbalance')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-logbalance-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('logbalance')" title="Start / Restart 🪵 Log Balance (2P Only)">
+                                    <span class="plus-symbol">▶</span> START 2P
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-logbalance" class="arcade-canvas" width="780" height="480" title="🪵 Log Balance — Strictly 2 Players Only!"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🔵 <strong>P1 (Left):</strong> A/D Move • W/S or 1–6 Pick Block • <strong>Space/F</strong> Place • X Mine &nbsp;|&nbsp; 🔴 <strong>P2 (Right):</strong> ⬅️/➡️ Move • ⬆️/⬇️ Pick Block • <strong>Enter//</strong> Place • Backspace Mine &nbsp;|&nbsp; 📱 Or tap left/right hotbars &amp; log!
+                </div>
+            </div>
+
             <div id="panel-trainescape" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">🚂 Train Roof Chase <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW 3D!</span></h2>
@@ -15236,18 +15344,18 @@
                 <form id="account-signin-form" class="account-form-box" onsubmit="submitAccountSignIn(event)">
                     <label for="account-signin-input" class="account-form-label">🔍 Search your account across EVERY device (Cloud Database ☁️):</label>
                     <div class="account-input-row">
-                        <input id="account-signin-input" name="username" type="search" class="account-input" maxlength="20" placeholder="Search or type account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleAccountSearchInput(this.value)" required>
+                        <input id="account-signin-input" name="username" type="search" class="account-input" maxlength="20" placeholder="Search or type account name (optional for Face Scan)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleAccountSearchInput(this.value)">
                     </div>
-                    <label for="account-signin-password" class="account-form-label" style="font-size: 0.86em;">🔒 Account Password:</label>
+                    <label for="account-signin-password" class="account-form-label" style="font-size: 0.86em;">🔒 Account Password (or leave blank &amp; press Sign In for 🤳 Face Scanner):</label>
                     <div class="account-input-row">
                         <div class="pw-input-wrap">
-                            <input id="account-signin-password" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Enter your password..." autocomplete="current-password" enterkeyhint="go">
+                            <input id="account-signin-password" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Enter password or press Sign In to scan face..." autocomplete="current-password" enterkeyhint="go">
                             <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-signin-password', this)" aria-label="Show password" aria-pressed="false" title="Show or hide password">👁️</button>
                         </div>
-                        <button id="account-signin-submit" type="submit" class="account-submit-btn">🔑 Sign In</button>
+                        <button id="account-signin-submit" type="submit" class="account-submit-btn">🤳 Sign In</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top: 2px;">
-                        <span style="font-size: 0.78em; color: #94a3b8;">Accounts with a Face Picture also require a quick Face Scan!</span>
+                        <span style="font-size: 0.78em; color: #94a3b8;">Press Sign In to open the 🤳 Face Scanner — a green ✅ check mark signs you straight into your account!</span>
                         <button id="btn-signin-change-password" type="button" class="account-mini-btn" onclick="openChangePasswordFromSignIn()" title="Change an account password">🔑 Change Password</button>
                     </div>
                     <div id="account-signin-hint" style="font-size: 0.8em; color: #fde68a; display: none;"></div>
@@ -15257,16 +15365,24 @@
                 <!-- LIVE FACE SCAN SIGN-IN VERIFICATION GATE -->
                 <div id="account-face-scan-box" class="face-scan-box" aria-live="polite">
                     <div class="face-scan-header">
-                        <div id="account-face-scan-ref" class="face-scan-ref-thumb">🧑</div>
+                        <div id="account-face-scan-ref" class="face-scan-ref-thumb">🤳</div>
                         <div style="text-align:left;">
                             <div id="account-face-scan-title" style="font-family:'DynaPuff',cursive; color:#fde047; font-size:0.98em;">🤳 Scan Your Face to Sign In</div>
-                            <div style="font-size:0.8em; color:#bae6fd;">Center your face inside the dashed oval — auto-scans live!</div>
+                            <div id="account-face-scan-subtitle" style="font-size:0.8em; color:#bae6fd;">Look into the oval — when your face matches, ✅ signs you straight into your account!</div>
                         </div>
                     </div>
                     <div id="account-face-scan-ring" class="face-scan-ring">
                         <video id="account-face-scan-video" autoplay playsinline muted></video>
                         <div class="face-scan-oval" aria-hidden="true"></div>
                         <div class="face-scan-beam" aria-hidden="true"></div>
+                        <div id="account-face-check-overlay" class="face-scan-check-overlay" aria-hidden="true">
+                            <div class="face-scan-check-circle">
+                                <svg viewBox="0 0 52 52" class="face-scan-check-svg" aria-hidden="true">
+                                    <path d="M13 27 L22 36 L39 17" fill="none" stroke="#ffffff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+                                </svg>
+                            </div>
+                            <div id="account-face-check-name" class="face-scan-check-label">✅ VERIFIED!</div>
+                        </div>
                     </div>
                     <div class="face-match-meter" aria-hidden="true">
                         <div id="account-face-match-bar" class="face-match-bar"></div>
@@ -15276,7 +15392,7 @@
                         <button id="btn-face-scan-now" type="button" class="avatar-photo-btn camera" onclick="runFaceScanCheckNow(true)">🤳 Scan Face Now</button>
                         <button type="button" class="avatar-photo-btn" onclick="flipFaceScanCamera()">🔄 Flip Camera</button>
                         <button type="button" class="avatar-photo-btn" onclick="openFaceVerifyPhotoPicker()">🖼️ Verify with Photo</button>
-                        <button type="button" class="avatar-photo-btn subtle" onclick="cancelFaceScanSignIn()">✖ Cancel</button>
+                        <button type="button" class="avatar-photo-btn subtle" onclick="cancelFaceScanSignIn(true)">🔑 Use Password</button>
                     </div>
                 </div>
 
@@ -16106,6 +16222,7 @@
             { id: 'gm2_lumina', label: '✨ GM2: Lumina Match' },
             { id: 'cubecraft', label: '⛏️ CubeCraft 3D' },
             { id: 'battle', label: '⚔️ Battle...' },
+            { id: 'logbalance', label: '🪵 Log Balance (2P)' },
             { id: 'coverrun', label: '🎯 Cover Run' },
             { id: 'trainescape', label: '🚂 Train Roof Chase' },
             { id: 'floorislava', label: '🌋 Floor Is Lava' },
@@ -17061,6 +17178,8 @@
             await applyProcessedAvatarPhoto(res.dataUrl);
         }
 
+        let faceScanDismissedByUser = false;
+
         // LIVE FACE SCAN SIGN-IN VERIFIER
         function stopFaceScanStream() {
             if (faceScanTimer) {
@@ -17076,31 +17195,99 @@
             faceScanChecking = false;
         }
 
-        function cancelFaceScanSignIn() {
-            stopFaceScanStream();
-            pendingFaceSignIn = null;
-            const box = document.getElementById('account-face-scan-box');
-            if (box) box.classList.remove('open');
+        function resetFaceCheckOverlayUI() {
+            const ring = document.getElementById('account-face-scan-ring');
+            const chk = document.getElementById('account-face-check-overlay');
+            const chkName = document.getElementById('account-face-check-name');
+            if (ring) ring.classList.remove('matched', 'failed');
+            if (chk) {
+                chk.setAttribute('aria-hidden', 'true');
+                chk.removeAttribute('data-face-verified-check');
+            }
+            if (chkName) chkName.textContent = '✅ VERIFIED!';
         }
 
-        async function completeVerifiedFaceSignIn(percent) {
-            if (!pendingFaceSignIn || typeof CubeAccounts === 'undefined') return;
-            const { name, password } = pendingFaceSignIn;
+        function cancelFaceScanSignIn(userRequested) {
+            if (userRequested) faceScanDismissedByUser = true;
             stopFaceScanStream();
+            pendingFaceSignIn = null;
+            resetFaceCheckOverlayUI();
+            const box = document.getElementById('account-face-scan-box');
+            if (box) box.classList.remove('open');
+            if (userRequested) {
+                const inp = document.getElementById('account-signin-input');
+                const pw = document.getElementById('account-signin-password');
+                if (inp && inp.value.trim() && pw) pw.focus();
+                else if (inp) inp.focus();
+            }
+        }
+
+        function updateFaceScanRefVisual(accountInfo) {
+            const refEl = document.getElementById('account-face-scan-ref');
+            if (!refEl) return;
+            refEl.replaceChildren();
+            if (accountInfo && accountInfo.facePhoto) {
+                const img = document.createElement('img');
+                img.src = accountInfo.facePhoto;
+                img.alt = `${accountInfo.name || 'Player'}'s enrolled face`;
+                refEl.appendChild(img);
+            } else if (accountInfo && accountInfo.avatarPhoto) {
+                const img = document.createElement('img');
+                img.src = accountInfo.avatarPhoto;
+                img.alt = `${accountInfo.name || 'Player'}'s avatar`;
+                refEl.appendChild(img);
+            } else {
+                refEl.textContent = (accountInfo && accountInfo.avatar) ? accountInfo.avatar : '🤳';
+            }
+        }
+
+        async function completeVerifiedFaceSignIn(percent, matchedAccount) {
+            if (!pendingFaceSignIn || pendingFaceSignIn.completing || typeof CubeAccounts === 'undefined') return;
+            pendingFaceSignIn.completing = true;
+            const targetAcc = matchedAccount || null;
+            const name = (targetAcc && targetAcc.name) ? targetAcc.name : pendingFaceSignIn.name;
+            const password = pendingFaceSignIn.password || '';
+            const isDirect = !!(pendingFaceSignIn.mode === 'identify' || !password);
+            if (!name) {
+                pendingFaceSignIn.completing = false;
+                return;
+            }
+            stopFaceScanStream();
+            updateFaceScanRefVisual(targetAcc || pendingFaceSignIn);
             const ring = document.getElementById('account-face-scan-ring');
+            const chk = document.getElementById('account-face-check-overlay');
+            const chkName = document.getElementById('account-face-check-name');
             const bar = document.getElementById('account-face-match-bar');
             const statusEl = document.getElementById('account-face-scan-status');
+            const titleEl = document.getElementById('account-face-scan-title');
             if (ring) { ring.classList.remove('failed'); ring.classList.add('matched'); }
-            if (bar) bar.style.width = `${Math.min(100, Math.max(percent || 85, 80))}%`;
+            if (chk) {
+                chk.setAttribute('aria-hidden', 'false');
+                chk.setAttribute('data-face-verified-check', 'true');
+            }
+            if (chkName) chkName.textContent = `✅ ${name}`;
+            if (titleEl) titleEl.textContent = `✅ Welcome back, ${name}!`;
+            if (bar) bar.style.width = `${Math.min(100, Math.max(percent || 90, 88))}%`;
             if (statusEl) {
                 statusEl.style.color = '#4ade80';
-                statusEl.textContent = `✅ FACE MATCHED (${percent || 85}%)! Signing in as ${name}...`;
+                statusEl.textContent = `✅ FACE VERIFIED (${percent || 90}%)! Entering ${name}'s account...`;
             }
             playSfx('fanfare');
+            if (typeof triggerConfetti === 'function') triggerConfetti(26);
+
+            const holdMs = (typeof window.__FACE_CHECKMARK_HOLD_MS === 'number') ? window.__FACE_CHECKMARK_HOLD_MS : 900;
+            if (holdMs > 0) {
+                await new Promise(resolve => setTimeout(resolve, holdMs));
+            }
+            if (!pendingFaceSignIn) return;
+
+            const signOpts = isDirect
+                ? { faceVerified: true, faceDirectVerified: true }
+                : { faceVerified: true };
             const res = (typeof CubeAccounts.signInByNameAsync === 'function')
-                ? await CubeAccounts.signInByNameAsync(name, password, { faceVerified: true })
-                : CubeAccounts.signInByName(name, password, { faceVerified: true });
-            cancelFaceScanSignIn();
+                ? await CubeAccounts.signInByNameAsync(name, password, signOpts)
+                : CubeAccounts.signInByName(name, password, signOpts);
+            cancelFaceScanSignIn(false);
             if (!res.ok) {
                 setAccountMsg('account-signin-msg', res.error || 'Could not finish sign in.', 'error');
                 return;
@@ -17113,18 +17300,24 @@
             if (pwInput) pwInput.value = '';
             accountSearchQuery = '';
             refreshArcadeForActiveAccount();
-            if (typeof triggerConfetti === 'function') triggerConfetti(22);
             const label = res.account ? `${res.account.avatar} ${res.account.name}` : name;
-            showToast(`🤳 Face Verified! Signed in as ${label}!`, '🤳');
+            showToast(`✅ Face Verified! Signed in as ${label}!`, '✅');
             closeAccountModal();
         }
 
         async function runFaceScanCheckNow(isManual) {
-            if (!pendingFaceSignIn || faceScanChecking || typeof CubeAccounts === 'undefined') return;
+            if (!pendingFaceSignIn || pendingFaceSignIn.completing || faceScanChecking || typeof CubeAccounts === 'undefined') return;
             const video = document.getElementById('account-face-scan-video');
             const ring = document.getElementById('account-face-scan-ring');
             const bar = document.getElementById('account-face-match-bar');
             const statusEl = document.getElementById('account-face-scan-status');
+            if (pendingFaceSignIn.mode === 'identify' && (!pendingFaceSignIn.candidates || pendingFaceSignIn.candidates.length === 0)) {
+                if (statusEl) {
+                    statusEl.style.color = '#fde047';
+                    statusEl.textContent = 'No Face Picture saved on any account yet — tap "🔑 Use Password" or make an account with a Face Picture!';
+                }
+                return;
+            }
             if (!video || !video.videoWidth) {
                 if (isManual && statusEl) {
                     statusEl.style.color = '#fde047';
@@ -17134,15 +17327,18 @@
             }
             faceScanChecking = true;
             try {
-                const res = await CubeAccounts.verifyLiveVideoFace(
-                    video,
-                    pendingFaceSignIn.faceSignature,
-                    pendingFaceSignIn.facePhoto,
-                    faceScanFacingMode !== 'environment'
-                );
-                if (!pendingFaceSignIn) return;
+                const res = (pendingFaceSignIn.mode === 'identify' && typeof CubeAccounts.identifyLiveVideoFace === 'function')
+                    ? await CubeAccounts.identifyLiveVideoFace(video, pendingFaceSignIn.candidates, faceScanFacingMode !== 'environment')
+                    : await CubeAccounts.verifyLiveVideoFace(
+                        video,
+                        pendingFaceSignIn.faceSignature,
+                        pendingFaceSignIn.facePhoto,
+                        faceScanFacingMode !== 'environment'
+                    );
+                if (!pendingFaceSignIn || pendingFaceSignIn.completing) return;
                 if (!res.ok) {
                     pendingFaceSignIn.streak = 0;
+                    pendingFaceSignIn.lastMatchedId = '';
                     if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
                     if (bar) bar.style.width = '10%';
                     if (statusEl) { statusEl.style.color = '#fda4af'; statusEl.textContent = `⚠️ ${res.error}`; }
@@ -17150,22 +17346,35 @@
                 }
                 if (bar) bar.style.width = `${Math.min(100, Math.max(6, res.percent))}%`;
                 if (res.matched) {
-                    pendingFaceSignIn.streak = (pendingFaceSignIn.streak || 0) + 1;
-                    if (ring) { ring.classList.remove('failed'); ring.classList.add('matched'); }
-                    if (isManual || pendingFaceSignIn.streak >= 2) {
-                        await completeVerifiedFaceSignIn(res.percent);
+                    const matchedAcc = res.account || null;
+                    const matchedId = matchedAcc ? matchedAcc.id : String(pendingFaceSignIn.name || '').toLowerCase();
+                    if (pendingFaceSignIn.lastMatchedId === matchedId) {
+                        pendingFaceSignIn.streak = (pendingFaceSignIn.streak || 0) + 1;
+                    } else {
+                        pendingFaceSignIn.lastMatchedId = matchedId;
+                        pendingFaceSignIn.streak = 1;
+                    }
+                    if (ring) ring.classList.remove('failed');
+                    if (isManual || res.score >= 0.68 || pendingFaceSignIn.streak >= 2) {
+                        await completeVerifiedFaceSignIn(res.percent, matchedAcc);
                     } else if (statusEl) {
+                        const who = matchedAcc ? matchedAcc.name : pendingFaceSignIn.name;
                         statusEl.style.color = '#4ade80';
-                        statusEl.textContent = `🤳 Face recognized (${res.percent}%) — hold still...`;
+                        statusEl.textContent = `🤳 Recognizing ${who} (${res.percent}%) — hold still...`;
                     }
                 } else {
                     pendingFaceSignIn.streak = 0;
-                    if (ring) { ring.classList.remove('matched'); ring.classList.toggle('failed', isManual); }
+                    pendingFaceSignIn.lastMatchedId = '';
+                    if (ring) { ring.classList.remove('matched'); ring.classList.toggle('failed', !!(isManual || res.ambiguous)); }
                     if (statusEl) {
-                        statusEl.style.color = isManual ? '#fda4af' : '#7dd3fc';
-                        statusEl.textContent = isManual
-                            ? `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Center your face and try again!`
-                            : `Scanning face... (${res.percent}% match — align face in oval)`;
+                        statusEl.style.color = (isManual || res.ambiguous) ? '#fda4af' : '#7dd3fc';
+                        if (res.ambiguous) {
+                            statusEl.textContent = `⚠️ ${res.error}`;
+                        } else {
+                            statusEl.textContent = isManual
+                                ? `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Center your face and try again!`
+                                : `Scanning face... (${res.percent}% match — align face in oval)`;
+                        }
                     }
                     if (isManual) playSfx('bonk');
                 }
@@ -17176,11 +17385,17 @@
 
         async function startFaceScanCamera() {
             stopFaceScanStream();
+            resetFaceCheckOverlayUI();
             const statusEl = document.getElementById('account-face-scan-status');
-            const ring = document.getElementById('account-face-scan-ring');
             const bar = document.getElementById('account-face-match-bar');
-            if (ring) { ring.classList.remove('matched', 'failed'); }
             if (bar) bar.style.width = '0%';
+            if (pendingFaceSignIn && pendingFaceSignIn.mode === 'identify' && (!pendingFaceSignIn.candidates || pendingFaceSignIn.candidates.length === 0)) {
+                if (statusEl) {
+                    statusEl.style.color = '#fde047';
+                    statusEl.textContent = 'No account has a Face Picture saved yet! Sign in with password or Make Account & add your Face Picture.';
+                }
+                return;
+            }
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
                 if (statusEl) {
                     statusEl.style.color = '#fde047';
@@ -17206,7 +17421,9 @@
                 }
                 if (statusEl) {
                     statusEl.style.color = '#7dd3fc';
-                    statusEl.textContent = '🤳 Scanning live... center your face inside the oval!';
+                    statusEl.textContent = pendingFaceSignIn.mode === 'identify'
+                        ? '🤳 Scanning your face to unlock your account...'
+                        : `🤳 Scanning live for "${pendingFaceSignIn.name}" — center your face inside the oval!`;
                 }
                 faceScanTimer = setInterval(() => { runFaceScanCheckNow(false); }, 360);
             } catch (err) {
@@ -17231,16 +17448,18 @@
         }
 
         async function handleFaceVerifyFilePicked(inputEl) {
-            if (!pendingFaceSignIn || !inputEl || !inputEl.files || !inputEl.files[0] || typeof CubeAccounts === 'undefined') return;
+            if (!pendingFaceSignIn || pendingFaceSignIn.completing || !inputEl || !inputEl.files || !inputEl.files[0] || typeof CubeAccounts === 'undefined') return;
             const statusEl = document.getElementById('account-face-scan-status');
             const ring = document.getElementById('account-face-scan-ring');
             const bar = document.getElementById('account-face-match-bar');
             if (statusEl) { statusEl.style.color = '#7dd3fc'; statusEl.textContent = '⏳ Comparing face photo...'; }
-            const res = await CubeAccounts.verifyImageFileFace(
-                inputEl.files[0],
-                pendingFaceSignIn.faceSignature,
-                pendingFaceSignIn.facePhoto
-            );
+            const res = (pendingFaceSignIn.mode === 'identify' && typeof CubeAccounts.identifyImageFileFace === 'function')
+                ? await CubeAccounts.identifyImageFileFace(inputEl.files[0], pendingFaceSignIn.candidates)
+                : await CubeAccounts.verifyImageFileFace(
+                    inputEl.files[0],
+                    pendingFaceSignIn.faceSignature,
+                    pendingFaceSignIn.facePhoto
+                );
             if (!res.ok) {
                 playSfx('bonk');
                 if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
@@ -17249,13 +17468,15 @@
             }
             if (bar) bar.style.width = `${Math.min(100, Math.max(8, res.percent))}%`;
             if (res.matched) {
-                await completeVerifiedFaceSignIn(res.percent);
+                await completeVerifiedFaceSignIn(res.percent, res.account || null);
             } else {
                 playSfx('bonk');
                 if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
                 if (statusEl) {
                     statusEl.style.color = '#fda4af';
-                    statusEl.textContent = `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Try another clear photo of your face!`;
+                    statusEl.textContent = res.ambiguous
+                        ? `⚠️ ${res.error}`
+                        : `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Try another clear photo of your face!`;
                 }
             }
         }
@@ -17263,24 +17484,71 @@
         function openFaceScanSignIn(name, password, facePhoto, faceSignature) {
             stopCameraStream();
             cancelLegacyPasswordSetup();
-            pendingFaceSignIn = { name, password, facePhoto, faceSignature, streak: 0 };
+            faceScanDismissedByUser = false;
+            pendingFaceSignIn = { mode: 'verify', name, password, facePhoto, faceSignature, streak: 0, lastMatchedId: '', completing: false };
             const box = document.getElementById('account-face-scan-box');
             const titleEl = document.getElementById('account-face-scan-title');
-            const refEl = document.getElementById('account-face-scan-ref');
+            const subEl = document.getElementById('account-face-scan-subtitle');
             if (titleEl) titleEl.textContent = `🤳 Scan Your Face to Sign In as "${name}"`;
-            if (refEl) {
-                refEl.replaceChildren();
-                if (facePhoto) {
-                    const img = document.createElement('img');
-                    img.src = facePhoto;
-                    img.alt = `${name}'s enrolled face`;
-                    refEl.appendChild(img);
-                } else {
-                    refEl.textContent = '🧑';
-                }
-            }
+            if (subEl) subEl.textContent = 'When your face matches, a green ✅ check mark pops up and signs you in!';
+            updateFaceScanRefVisual({ name, facePhoto });
             if (box) box.classList.add('open');
             startFaceScanCamera();
+        }
+
+        async function openDirectFaceScannerSignIn(optionalName, options) {
+            const opts = options || {};
+            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.listFaceEnrolledAccountsAsync !== 'function') return { ok: false, count: 0 };
+            stopCameraStream();
+            cancelLegacyPasswordSetup();
+            const cleanName = String(optionalName || '').trim();
+            const listRes = await CubeAccounts.listFaceEnrolledAccountsAsync(cleanName);
+            const candidates = (listRes && Array.isArray(listRes.accounts)) ? listRes.accounts : [];
+            if (opts.autoOpened) {
+                const modal = document.getElementById('account-modal');
+                const inp = document.getElementById('account-signin-input');
+                const pw = document.getElementById('account-signin-password');
+                if (!modal || !modal.classList.contains('open') || activeAccountTab !== 'signin' || faceScanDismissedByUser) {
+                    return { ok: false, count: candidates.length };
+                }
+                if ((inp && inp.value.trim()) || (pw && pw.value)) {
+                    return { ok: false, count: candidates.length };
+                }
+                if (candidates.length === 0) return { ok: false, count: 0 };
+            }
+            if (cleanName && candidates.length === 0 && !opts.forceOpenEmpty) {
+                return { ok: false, count: 0 };
+            }
+            faceScanDismissedByUser = false;
+            const single = candidates.length === 1 ? candidates[0] : null;
+            pendingFaceSignIn = {
+                mode: 'identify',
+                name: single ? single.name : cleanName,
+                password: '',
+                facePhoto: single ? single.facePhoto : '',
+                faceSignature: single ? single.faceSignature : '',
+                candidates: candidates,
+                streak: 0,
+                lastMatchedId: '',
+                completing: false
+            };
+            const box = document.getElementById('account-face-scan-box');
+            const titleEl = document.getElementById('account-face-scan-title');
+            const subEl = document.getElementById('account-face-scan-subtitle');
+            if (titleEl) {
+                titleEl.textContent = cleanName
+                    ? `🤳 Scan Your Face to Unlock "${single ? single.name : cleanName}"`
+                    : (candidates.length > 0 ? '🤳 Face Scanner Sign In' : '🤳 Face Scanner Sign In');
+            }
+            if (subEl) {
+                subEl.textContent = candidates.length > 0
+                    ? `Look straight at the camera — a green ✅ check mark signs you straight into your own account!`
+                    : 'Save a Face Picture on your account first, or tap "🔑 Use Password" below.';
+            }
+            updateFaceScanRefVisual(single || null);
+            if (box) box.classList.add('open');
+            await startFaceScanCamera();
+            return { ok: true, count: candidates.length };
         }
 
         function togglePasswordVisibility(inputId, btn) {
@@ -17733,7 +18001,7 @@
                     const switchBtn = document.createElement('button');
                     switchBtn.type = 'button';
                     switchBtn.className = 'account-mini-btn';
-                    switchBtn.textContent = acc.hasPassword ? '🔑 Unlock' : '🔒 Set Password';
+                    switchBtn.textContent = acc.hasFaceScan ? '🤳 Face Unlock' : (acc.hasPassword ? '🔑 Unlock' : '🔒 Set Password');
                     switchBtn.addEventListener('click', () => selectAccountForSignIn(acc.name, acc));
                     actions.appendChild(switchBtn);
                 }
@@ -17779,13 +18047,19 @@
             getAudioContext();
             if (typeof pauseAllActiveGames === 'function') pauseAllActiveGames(null);
             playSfx('pause');
+            faceScanDismissedByUser = false;
             const shopModal = document.getElementById('upgrade-shop-modal');
             if (shopModal) shopModal.classList.remove('open');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.add('open');
             const signInput = document.getElementById('account-signin-input');
             accountSearchQuery = signInput ? String(signInput.value || '').trim() : '';
-            switchAccountTab(defaultTab || 'signin');
+            const targetTab = defaultTab || 'signin';
+            switchAccountTab(targetTab);
+            const isGuestNow = typeof CubeAccounts !== 'undefined' && !CubeAccounts.getActiveAccount();
+            if (targetTab === 'signin' && isGuestNow) {
+                openDirectFaceScannerSignIn('', { autoOpened: true });
+            }
             if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.syncActiveNow === 'function') {
                 CubeAccounts.syncActiveNow().then(() => refreshCloudAccountSearch(true)).catch(() => refreshCloudAccountSearch(true));
             } else {
@@ -17999,6 +18273,11 @@
                     hintEl.style.display = 'none';
                 }
             }
+            if (preview && preview.hasFaceScan) {
+                setAccountMsg('account-signin-msg', `🤳 Opening Face Scanner for "${name}" — look at the camera to unlock!`, '');
+                openDirectFaceScannerSignIn(name);
+                return;
+            }
             setAccountMsg('account-signin-msg', `🔒 Enter the password for "${name}" and click Sign In!`, '');
             if (pwInput) {
                 pwInput.value = '';
@@ -18013,13 +18292,38 @@
             const pwInput = document.getElementById('account-signin-password');
             const hintEl = document.getElementById('account-signin-hint');
             const submitBtn = document.getElementById('account-signin-submit');
-            const typed = input ? input.value : '';
+            const typed = String(input ? input.value : '').trim();
             const typedPw = pwInput ? pwInput.value : '';
-            if (!String(typed || '').trim()) {
-                playSfx('bonk');
-                setAccountMsg('account-signin-msg', 'Please type your account name to sign in!', 'error');
-                if (input) input.focus();
-                return;
+
+            // Pressing Sign In without a password immediately opens the live Face Scanner!
+            if (!typedPw) {
+                accountAuthBusy = true;
+                if (submitBtn) {
+                    submitBtn.disabled = true;
+                    submitBtn.setAttribute('aria-busy', 'true');
+                    submitBtn.textContent = '🤳 Opening Scanner...';
+                }
+                try {
+                    if (!typed) {
+                        playSfx('coin');
+                        setAccountMsg('account-signin-msg', '🤳 Scanning your face to sign into your account...', '');
+                        await openDirectFaceScannerSignIn('', { forceOpenEmpty: true });
+                        return;
+                    }
+                    const faceOpen = await openDirectFaceScannerSignIn(typed);
+                    if (faceOpen && faceOpen.ok) {
+                        playSfx('coin');
+                        setAccountMsg('account-signin-msg', `🤳 Scan your face to unlock "${typed}"!`, '');
+                        return;
+                    }
+                } finally {
+                    accountAuthBusy = false;
+                    if (submitBtn) {
+                        submitBtn.disabled = false;
+                        submitBtn.removeAttribute('aria-busy');
+                        submitBtn.textContent = '🤳 Sign In';
+                    }
+                }
             }
 
             accountAuthBusy = true;
@@ -18048,7 +18352,7 @@
                         return;
                     }
                     cancelLegacyPasswordSetup();
-                    cancelFaceScanSignIn();
+                    cancelFaceScanSignIn(false);
                     if (hintEl) {
                         if (res.passwordHint) {
                             hintEl.textContent = `💡 Password Hint: ${res.passwordHint}`;
@@ -18077,7 +18381,7 @@
                 if (submitBtn) {
                     submitBtn.disabled = false;
                     submitBtn.removeAttribute('aria-busy');
-                    submitBtn.textContent = '🔑 Sign In';
+                    submitBtn.textContent = '🤳 Sign In';
                 }
             }
         }
@@ -39016,9 +39320,10 @@
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=9"></script>
-    <script src="arcade-extra-games-l.js?v=2"></script>
+    <script src="arcade-extra-games-l.js?v=3"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=5"></script>
+    <script src="arcade-extra-games-o.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>
