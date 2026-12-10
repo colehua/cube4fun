@@ -3506,21 +3506,31 @@
         canvas.style.touchAction = 'none';
         const W = canvas.width, H = canvas.height, BEST_KEY = 'cube_' + ID + '_best';
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), round = 1, kos = 0, ringR = 195, shake = 0;
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, kos = 0, p1Wins = 0, p2Wins = 0, ringR = 195, shake = 0;
         let p = { x: W / 2 - 75, y: H / 2, vx: 0, vy: 0, r: 24, slamT: 0, slamCd: 0 };
         let foes = [], pops = [];
         const keys = {};
-        let ptr = { down: false, x: W / 2, y: H / 2 };
+        let ptr = { down: false, id: null, x: W / 2, y: H / 2 };
+        let ptr2 = { down: false, id: null, x: W / 2, y: H / 2 };
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud() {
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', 'Rd ' + round);
-            setElText(ID + '-stat3', kos + ' KOs');
+            setElText(ID + '-stat2', is2P() ? `P1 ${p1Wins}-${p2Wins} P2` : ('Rd ' + round));
+            setElText(ID + '-stat3', is2P() ? 'First to 3' : (kos + ' KOs'));
             setElText(ID + '-best', best);
         }
         function spawnRound(r) {
-            ringR = 195; p.x = W / 2 - 70; p.y = H / 2; p.vx = 0; p.vy = 0;
+            ringR = 195; p.x = W / 2 - 70; p.y = H / 2; p.vx = 0; p.vy = 0; p.slamT = 0; p.slamCd = 0;
             foes = [];
+            if (is2P()) {
+                foes.push({
+                    x: W / 2 + 70, y: H / 2, vx: 0, vy: 0, r: 24, mass: 1.0, boss: false,
+                    col: '#dc2626', slamT: 0, slamCd: 0, isP2: true
+                });
+                updateHud();
+                return;
+            }
             const cnt = Math.min(5, 1 + Math.floor((r + 1) / 2));
             for (let i = 0; i < cnt; i++) {
                 const isBoss = i === 0 && r % 3 === 0;
@@ -3528,7 +3538,7 @@
                 foes.push({
                     x: W / 2 + Math.cos(a) * 85, y: H / 2 + Math.sin(a) * 85,
                     vx: 0, vy: 0, r: isBoss ? 32 : 23, mass: isBoss ? 1.55 : 1.0, boss: isBoss,
-                    col: isBoss ? '#9333ea' : '#dc2626'
+                    col: isBoss ? '#9333ea' : '#dc2626', slamT: 0, slamCd: 0, isP2: false
                 });
             }
             updateHud();
@@ -3537,9 +3547,14 @@
             if (!active || paused || p.slamCd > 0) return;
             p.slamT = 0.24; p.slamCd = 0.72; playTone(260, 0.12, 'sawtooth', 0.16);
         }
+        function doSlamP2() {
+            const p2 = foes[0];
+            if (!active || paused || !p2 || !p2.isP2 || p2.slamCd > 0) return;
+            p2.slamT = 0.24; p2.slamCd = 0.72; playTone(220, 0.12, 'sawtooth', 0.16);
+        }
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
-            active = true; paused = false; score = 0; round = 1; kos = 0; shake = 0; pops = [];
+            active = true; paused = false; score = 0; round = 1; kos = 0; p1Wins = 0; p2Wins = 0; shake = 0; pops = [];
             spawnRound(1);
             const pBtn = document.getElementById('btn-' + ID + '-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -3559,15 +3574,23 @@
             }
         }
         function update(dt) {
+            const twoP = is2P();
             if (shake > 0) shake -= dt;
             if (p.slamT > 0) p.slamT -= dt;
             if (p.slamCd > 0) p.slamCd -= dt;
             ringR = Math.max(108, ringR - 4.2 * dt);
             let mx = 0, my = 0;
-            if (keys.ArrowLeft || keys.KeyA) mx -= 1;
-            if (keys.ArrowRight || keys.KeyD) mx += 1;
-            if (keys.ArrowUp || keys.KeyW) my -= 1;
-            if (keys.ArrowDown || keys.KeyS) my += 1;
+            if (twoP) {
+                if (keys.KeyA) mx -= 1;
+                if (keys.KeyD) mx += 1;
+                if (keys.KeyW) my -= 1;
+                if (keys.KeyS) my += 1;
+            } else {
+                if (keys.ArrowLeft || keys.KeyA) mx -= 1;
+                if (keys.ArrowRight || keys.KeyD) mx += 1;
+                if (keys.ArrowUp || keys.KeyW) my -= 1;
+                if (keys.ArrowDown || keys.KeyS) my += 1;
+            }
             if (ptr.down && !mx && !my) { const dx = ptr.x - p.x, dy = ptr.y - p.y, d = Math.hypot(dx, dy); if (d > 10) { mx = dx / d; my = dy / d; } }
             else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; }
             const acc = p.slamT > 0 ? 1550 : 760;
@@ -3576,24 +3599,74 @@
             p.x += p.vx * dt; p.y += p.vy * dt;
 
             if (Math.hypot(p.x - W / 2, p.y - H / 2) > ringR + 10) {
+                if (twoP) {
+                    p2Wins++;
+                    safeSfx('explosion');
+                    pops.push({ x: p.x, y: p.y - 16, txt: `💥 P2 RING-OUT! (${p1Wins}-${p2Wins})`, col: '#fb7185', life: 1.2 });
+                    updateHud();
+                    if (p2Wins >= 3) {
+                        active = false;
+                        safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
+                        safeSfx('fanfare'); safeConfetti(28);
+                        draw('🏆 PLAYER 2 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#fb7185');
+                        return;
+                    }
+                    spawnRound(++round);
+                    return;
+                }
                 active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
                 safeSfx('gameover'); draw('🤼 PUSHED OUT OF DOJO!', `Round ${round} • KOs: ${kos} • Score: ${score} • Tap to Retry!`, '#f87171');
                 return;
             }
             for (let i = foes.length - 1; i >= 0; i--) {
-                const f = foes[i], dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy) || 1;
-                f.vx = (f.vx + (dx / d) * (360 + round * 22) * dt) * Math.pow(0.92, dt * 60);
-                f.vy = (f.vy + (dy / d) * (360 + round * 22) * dt) * Math.pow(0.92, dt * 60);
-                f.x += f.vx * dt; f.y += f.vy * dt;
+                const f = foes[i];
+                if (f.slamT > 0) f.slamT -= dt;
+                if (f.slamCd > 0) f.slamCd -= dt;
+                if (twoP && f.isP2) {
+                    let m2x = 0, m2y = 0;
+                    if (keys.ArrowLeft) m2x -= 1;
+                    if (keys.ArrowRight) m2x += 1;
+                    if (keys.ArrowUp) m2y -= 1;
+                    if (keys.ArrowDown) m2y += 1;
+                    if (ptr2.down && !m2x && !m2y) { const ddx = ptr2.x - f.x, ddy = ptr2.y - f.y, dd = Math.hypot(ddx, ddy); if (dd > 10) { m2x = ddx / dd; m2y = ddy / dd; } }
+                    else if (m2x || m2y) { const ll = Math.hypot(m2x, m2y); m2x /= ll; m2y /= ll; }
+                    const acc2 = f.slamT > 0 ? 1550 : 760;
+                    f.vx = (f.vx + m2x * acc2 * dt) * Math.pow(0.91, dt * 60);
+                    f.vy = (f.vy + m2y * acc2 * dt) * Math.pow(0.91, dt * 60);
+                    f.x += f.vx * dt; f.y += f.vy * dt;
+                } else {
+                    const dxA = p.x - f.x, dyA = p.y - f.y, dA = Math.hypot(dxA, dyA) || 1;
+                    f.vx = (f.vx + (dxA / dA) * (360 + round * 22) * dt) * Math.pow(0.92, dt * 60);
+                    f.vy = (f.vy + (dyA / dA) * (360 + round * 22) * dt) * Math.pow(0.92, dt * 60);
+                    f.x += f.vx * dt; f.y += f.vy * dt;
+                }
+                const dx = p.x - f.x, dy = p.y - f.y, d = Math.hypot(dx, dy) || 1;
                 if (d < p.r + f.r) {
                     const nx = dx / d, ny = dy / d, ov = (p.r + f.r - d) / 2;
                     p.x += nx * ov; p.y += ny * ov; f.x -= nx * ov; f.y -= ny * ov;
                     const pushF = (p.slamT > 0 ? 580 : 300) / f.mass;
+                    const pushP = twoP ? (f.slamT > 0 ? 580 : 300) : (190 * f.mass);
                     f.vx -= nx * pushF; f.vy -= ny * pushF;
-                    p.vx += nx * 190 * f.mass; p.vy += ny * 190 * f.mass;
+                    p.vx += nx * pushP; p.vy += ny * pushP;
                     shake = 0.16; playTone(200, 0.08, 'triangle', 0.16);
                 }
                 if (Math.hypot(f.x - W / 2, f.y - H / 2) > ringR + 10) {
+                    if (twoP && f.isP2) {
+                        p1Wins++; score += 150;
+                        safeSfx('explosion');
+                        pops.push({ x: f.x, y: f.y - 16, txt: `💥 P1 RING-OUT! (${p1Wins}-${p2Wins})`, col: '#38bdf8', life: 1.2 });
+                        if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
+                        updateHud();
+                        if (p1Wins >= 3) {
+                            active = false;
+                            safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
+                            safeSfx('fanfare'); safeConfetti(28);
+                            draw('🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#38bdf8');
+                            return;
+                        }
+                        spawnRound(++round);
+                        return;
+                    }
                     kos++; const pts = f.boss ? 280 : 120; score += pts;
                     safeSfx('explosion'); safeCoins(f.boss ? 12 : 5, 'Sumo Ring-Out!', ID);
                     pops.push({ x: f.x, y: f.y - 16, txt: `💥 RING-OUT +${pts}!`, col: '#fde047', life: 1.0 });
@@ -3602,19 +3675,28 @@
                     updateHud();
                 }
             }
-            if (foes.length === 0) { round++; score += 100; safeCoins(8, 'Sumo Round Win!', ID, false); spawnRound(round); }
+            if (!twoP && foes.length === 0) { round++; score += 100; safeCoins(8, 'Sumo Round Win!', ID, false); spawnRound(round); }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const twoP = is2P();
             ctx.save();
             if (shake > 0) ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
             ctx.fillStyle = '#1e1b4b'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#d97706'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 10;
             ctx.beginPath(); ctx.arc(W / 2, H / 2, ringR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             for (const f of foes) {
-                drawMiniCubie(ctx, f.x, f.y, f.r * 2, { body: f.col, stickers: ['#fde047', '#ef4444', '#f97316', '#0f172a'] });
+                drawMiniCubie(ctx, f.x, f.y, f.r * 2, { body: f.slamT > 0 ? '#fde047' : f.col, stickers: ['#fde047', '#ef4444', '#f97316', '#0f172a'] });
+                if (twoP && f.isP2) {
+                    ctx.fillStyle = '#fda4af'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('P2 (Arrows+Enter)', f.x, f.y - 30);
+                }
             }
             drawMiniCubie(ctx, p.x, p.y, p.r * 2, { body: p.slamT > 0 ? '#fde047' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
+            if (twoP) {
+                ctx.fillStyle = '#7dd3fc'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('P1 (WASD+Space)', p.x, p.y - 30);
+            }
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();
@@ -3625,18 +3707,48 @@
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
             update(dt); if (active) { draw(); raf = requestAnimationFrame(loop); }
         }
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!active) { startGame(); return; } ptr.down = true; const pt = getCanvasPoint(canvas, e); ptr.x = pt.x; ptr.y = pt.y; doSlam(); });
-        canvas.addEventListener('pointermove', (e) => { if (!ptr.down) return; const pt = getCanvasPoint(canvas, e); ptr.x = pt.x; ptr.y = pt.y; });
-        window.addEventListener('pointerup', () => { ptr.down = false; });
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startGame(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            if (is2P() && pt.x >= W / 2) {
+                ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y; doSlamP2();
+            } else {
+                ptr.down = true; ptr.id = e.pointerId; ptr.x = pt.x; ptr.y = pt.y; doSlam();
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            const pt = getCanvasPoint(canvas, e);
+            if (ptr.down && e.pointerId === ptr.id) { ptr.x = pt.x; ptr.y = pt.y; }
+            if (ptr2.down && e.pointerId === ptr2.id) { ptr2.x = pt.x; ptr2.y = pt.y; }
+        });
+        window.addEventListener('pointerup', (e) => {
+            if (e.pointerId === ptr.id) { ptr.down = false; ptr.id = null; }
+            if (e.pointerId === ptr2.id) { ptr2.down = false; ptr2.id = null; }
+        });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             keys[e.code] = true;
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
-            if (e.code === 'Space') { e.preventDefault(); if (!active) startGame(); else doSlam(); }
+            if (e.code === 'Space' || (is2P() && e.code === 'KeyF')) { e.preventDefault(); if (!active) startGame(); else doSlam(); }
+            if (is2P() && (e.code === 'Enter' || e.code === 'Slash')) { e.preventDefault(); if (!active) startGame(); else doSlamP2(); }
             if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-        function renderIdle() { draw('🤼 CUBE SUMO RING', 'Power-Slam rival Sumo Cubes out of the shrinking dojo ring!', '#fbbf24'); }
+        function renderIdle() {
+            draw(
+                is2P() ? '🤼 SUMO RING — 2 PLAYERS!' : '🤼 CUBE SUMO RING',
+                is2P() ? 'P1: WASD + Space Slam vs P2: Arrows + Enter Slam • First to 3 Ring-Outs!' : 'Power-Slam rival Sumo Cubes out of the shrinking dojo ring!',
+                '#fbbf24'
+            );
+        }
+        if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
+            setElText(ID + '-status', is2P()
+                ? '👥 2P SUMO DUEL! P1: WASD + Space Slam vs P2: Arrows + Enter Slam — First to 3 KOs!'
+                : '🤼 Power-Slam rival Sumo Cubes out of the shrinking dojo ring!');
+            if (!active) renderIdle(); else { spawnRound(1); updateHud(); draw(); }
+        });
+        global.__getSumoState = () => ({ active, is2P: is2P(), p1X: p.x, p1Y: p.y, p2X: foes[0] ? foes[0].x : 0, p2Y: foes[0] ? foes[0].y : 0, p1Wins, p2Wins, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start: startGame, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },

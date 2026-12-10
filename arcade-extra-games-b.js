@@ -41,12 +41,15 @@
         let ai = { x: W - 110, y: H / 2, vx: 0, vy: 0, r: 24 };
         let puck = { x: W / 2, y: H / 2, vx: 0, vy: 0, r: 15 };
         let sparks = [], banner = { text: '', life: 0 };
-        let ptrTarget = null, keys = { up: false, down: false, left: false, right: false };
+        let ptrTarget = null, ptr2Target = null, p1PtrId = null, p2PtrId = null;
+        let keys = { up: false, down: false, left: false, right: false };
+        let keys2 = { up: false, down: false, left: false, right: false };
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('hockey'));
 
         function updateHud() {
             setElText('hockey-score', score);
             setElText('hockey-match', `${myG} - ${aiG}`);
-            setElText('hockey-round', round);
+            setElText('hockey-round', is2P() ? '2P' : round);
             setElText('hockey-best', best);
         }
 
@@ -73,8 +76,8 @@
             pauseOthers('hockey');
             active = true; paused = false;
             score = 0; round = 1; myG = 0; aiG = 0;
-            sparks = []; ptrTarget = null;
-            banner = { text: '🏒 FIRST TO 7 GOALS WINS!', life: 1.6 };
+            sparks = []; ptrTarget = null; ptr2Target = null; p1PtrId = null; p2PtrId = null;
+            banner = { text: is2P() ? '👥 2P AIR HOCKEY! FIRST TO 7!' : '🏒 FIRST TO 7 GOALS WINS!', life: 1.6 };
             resetFaceoff(false);
             const pBtn = document.getElementById('btn-hockey-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -125,6 +128,7 @@
         }
 
         function update(dt) {
+            const twoP = is2P();
             const step = dt * 60;
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
 
@@ -143,14 +147,28 @@
             me.vx = (me.x - prevMx) / Math.max(0.2, step);
             me.vy = (me.y - prevMy) / Math.max(0.2, step);
 
-            // Smart fair AI mallet
+            // Player 2 (2P) or Smart fair AI mallet (1P)
             const prevAx = ai.x, prevAy = ai.y;
-            const aiSpd = Math.min(7.5, 4.1 + round * 0.65);
-            const tx = puck.x > W * 0.46 ? Math.min(W - 44, Math.max(W / 2 + ai.r + 6, puck.x + 14)) : W - 92;
-            const ty = Math.max(44, Math.min(H - 44, puck.y));
-            const adx = tx - ai.x, ady = ty - ai.y, ad = Math.hypot(adx, ady) || 1;
-            ai.x += (adx / ad) * Math.min(aiSpd, ad * 0.22) * step;
-            ai.y += (ady / ad) * Math.min(aiSpd, ad * 0.22) * step;
+            if (twoP) {
+                if (ptr2Target) {
+                    const tx2 = Math.max(W / 2 + ai.r + 4, Math.min(W - 36, ptr2Target.x));
+                    const ty2 = Math.max(36, Math.min(H - 36, ptr2Target.y));
+                    ai.x += (tx2 - ai.x) * Math.min(1, 0.42 * step);
+                    ai.y += (ty2 - ai.y) * Math.min(1, 0.42 * step);
+                } else {
+                    const k2x = (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0);
+                    const k2y = (keys2.down ? 1 : 0) - (keys2.up ? 1 : 0);
+                    ai.x = Math.max(W / 2 + ai.r + 4, Math.min(W - 36, ai.x + k2x * 7.2 * step));
+                    ai.y = Math.max(36, Math.min(H - 36, ai.y + k2y * 7.2 * step));
+                }
+            } else {
+                const aiSpd = Math.min(7.5, 4.1 + round * 0.65);
+                const tx = puck.x > W * 0.46 ? Math.min(W - 44, Math.max(W / 2 + ai.r + 6, puck.x + 14)) : W - 92;
+                const ty = Math.max(44, Math.min(H - 44, puck.y));
+                const adx = tx - ai.x, ady = ty - ai.y, ad = Math.hypot(adx, ady) || 1;
+                ai.x += (adx / ad) * Math.min(aiSpd, ad * 0.22) * step;
+                ai.y += (ady / ad) * Math.min(aiSpd, ad * 0.22) * step;
+            }
             ai.vx = (ai.x - prevAx) / Math.max(0.2, step);
             ai.vy = (ai.y - prevAy) / Math.max(0.2, step);
 
@@ -168,19 +186,26 @@
                 if (puck.x < 18 + puck.r) {
                     if (inGoal) {
                         aiG++;
-                        safeSfx('bonk');
+                        safeSfx(twoP ? 'fanfare' : 'bonk');
                         spawnSparks(22, puck.y, '#ef4444', 18);
-                        banner = { text: '😬 AI GOAL!', life: 1.3 };
+                        banner = { text: twoP ? '🔴 PLAYER 2 GOAL!!' : '😬 AI GOAL!', life: 1.3 };
                         resetFaceoff(false);
                         if (aiG >= 7) {
                             active = false;
                             if (raf) cancelAnimationFrame(raf);
                             best = saveBestScore(BEST_KEY, score, 'hockey-best');
-                            const b = Math.floor(score / 45);
-                            if (b > 0) safeCoins(b, 'Cube Air Hockey!', 'hockey', false);
-                            safeSfx('crash');
-                            updateHud();
-                            draw('🏒 MATCH OVER!', `Reached Rink Round ${round} • Score: ${score}`, '#f87171');
+                            if (twoP) {
+                                safeCoins(12, '2P Air Hockey Champion!', 'hockey', false);
+                                safeConfetti(28);
+                                updateHud();
+                                draw('🏆 PLAYER 2 WINS!', `Final Score ${myG} - ${aiG} • Tap or START for rematch!`, '#fb7185');
+                            } else {
+                                const b = Math.floor(score / 45);
+                                if (b > 0) safeCoins(b, 'Cube Air Hockey!', 'hockey', false);
+                                safeSfx('crash');
+                                updateHud();
+                                draw('🏒 MATCH OVER!', `Reached Rink Round ${round} • Score: ${score}`, '#f87171');
+                            }
                             return;
                         }
                         break;
@@ -194,9 +219,20 @@
                         const g = safeCoins(3, 'Air Hockey Goal!', 'hockey', true);
                         safeSfx('fanfare');
                         spawnSparks(W - 22, puck.y, '#4ade80', 18);
-                        banner = { text: `🚨 GOAL!! +75 (+${g || 3}💰)`, life: 1.4 };
+                        banner = { text: twoP ? '🔵 PLAYER 1 GOAL!!' : `🚨 GOAL!! +75 (+${g || 3}💰)`, life: 1.4 };
                         resetFaceoff(true);
                         if (myG >= 7) {
+                            if (twoP) {
+                                active = false;
+                                if (raf) cancelAnimationFrame(raf);
+                                score += 200;
+                                if (score > best) best = saveBestScore(BEST_KEY, score, 'hockey-best');
+                                safeCoins(12, '2P Air Hockey Champion!', 'hockey', false);
+                                safeConfetti(28);
+                                updateHud();
+                                draw('🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • Tap or START for rematch!`, '#38bdf8');
+                                return;
+                            }
                             round++; myG = 0; aiG = 0; score += 200;
                             safeCoins(12, `Air Hockey Round ${round - 1} Champion!`, 'hockey', false);
                             safeConfetti(24);
@@ -235,23 +271,18 @@
 
             if (use3D) {
                 const cam = getHockeyCam();
-                // Raised 3D Glowing Neon Air Hockey Table Slab
                 C3.drawBox(ctx, cam, 12, 12, W - 12, H - 12, -24, 0, '#0f172a', {
                     top: '#0b1833', front: '#060c1a', side: '#091224', stroke: '#38bdf8', lw: 2
                 });
-                // Raised 3D Top & Bottom Side Bumpers
                 C3.drawBox(ctx, cam, 10, 8, W - 10, 20, 0, 14, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
-                // Center red/pink neon line & center faceoff ring
                 const mT = cam.project(W / 2, 20, 0.5), mB = cam.project(W / 2, H - 20, 0.5);
                 ctx.strokeStyle = 'rgba(244, 114, 182, 0.58)'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(mT.x, mT.y); ctx.lineTo(mB.x, mB.y); ctx.stroke();
                 const mc = cam.project(W / 2, H / 2, 0.5);
                 ctx.beginPath(); ctx.ellipse(mc.x, mc.y, 66 * mc.sx, 66 * mc.sy, 0, 0, Math.PI * 2); ctx.stroke();
-                // Glowing recessed Goal Slots
                 C3.drawBox(ctx, cam, 4, GOAL_TOP, 18, GOAL_BOT, 0, 8, '#00f0ff', { top: 'rgba(0,240,255,0.55)', stroke: '#7dd3fc' });
                 C3.drawBox(ctx, cam, W - 18, GOAL_TOP, W - 4, GOAL_BOT, 0, 8, '#f43f5e', { top: 'rgba(244,63,94,0.55)', stroke: '#fda4af' });
 
-                // Depth-sort 3D Mallets & 3D Cube Puck by world Y!
                 const items = [
                     { kind: 'mallet', y: me.y, m: me, col: '#0284c7', top: '#38bdf8' },
                     { kind: 'mallet', y: ai.y, m: ai, col: '#dc2626', top: '#fb7185' },
@@ -267,7 +298,6 @@
                         C3.drawCylinder3D(ctx, cam, puck.x, puck.y, puck.r, 0, 9, '#fde047', '#ca8a04', '#ffffff');
                     }
                 }
-                // Front bottom neon rail drawn in front of table!
                 C3.drawBox(ctx, cam, 10, H - 20, W - 10, H - 8, 0, 12, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
                 for (const sp of sparks) {
                     const p = cam.project(sp.x, sp.y, 10);
@@ -295,6 +325,11 @@
                     ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
                 }
             }
+            if (is2P()) {
+                ctx.font = '900 13px Outfit, sans-serif';
+                ctx.textAlign = 'left'; ctx.fillStyle = '#7dd3fc'; ctx.fillText('🔵 P1 (WASD / Left)', 24, 34);
+                ctx.textAlign = 'right'; ctx.fillStyle = '#fda4af'; ctx.fillText('🔴 P2 (Arrows / Right)', W - 24, 34);
+            }
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.88)';
                 ctx.beginPath(); ctx.roundRect(W / 2 - 175, 22, 350, 38, 12); ctx.fill();
@@ -316,7 +351,11 @@
 
         function renderIdle() {
             resetFaceoff(false); updateHud();
-            draw('🏒 CUBE AIR HOCKEY!', 'Slide your finger/mouse on the left side to smash the puck • First to 7!', '#00f0ff');
+            draw(
+                is2P() ? '🏒 AIR HOCKEY — 2 PLAYERS!' : '🏒 CUBE AIR HOCKEY!',
+                is2P() ? 'P1: WASD or Left Touch • P2: Arrows or Right Touch • First to 7!' : 'Slide your finger/mouse on the left side to smash the puck • First to 7!',
+                '#00f0ff'
+            );
         }
 
         const mapHockeyPt = (e) => {
@@ -327,30 +366,72 @@
             e.preventDefault();
             if (!active) { startHockeyGame(); return; }
             if (paused) { togglePauseHockey(); return; }
-            ptrTarget = mapHockeyPt(e);
+            const pt = mapHockeyPt(e);
+            if (is2P() && pt.x >= W / 2) {
+                p2PtrId = e.pointerId;
+                ptr2Target = pt;
+            } else {
+                p1PtrId = e.pointerId;
+                ptrTarget = pt;
+            }
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            ptrTarget = mapHockeyPt(e);
+            const pt = mapHockeyPt(e);
+            if (is2P()) {
+                if (e.pointerId === p2PtrId) ptr2Target = pt;
+                else if (e.pointerId === p1PtrId) ptrTarget = pt;
+            } else {
+                ptrTarget = pt;
+            }
         });
-        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        const endHockeyPtr = (e) => {
+            if (e.pointerId === p1PtrId) { p1PtrId = null; ptrTarget = null; }
+            if (e.pointerId === p2PtrId) { p2PtrId = null; ptr2Target = null; }
+        };
+        canvas.addEventListener('pointerup', endHockeyPtr);
+        canvas.addEventListener('pointercancel', endHockeyPtr);
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('hockey') || isTypingTarget(e)) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; ptrTarget = null; }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; ptrTarget = null; }
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.up = true; ptrTarget = null; }
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); keys.down = true; ptrTarget = null; }
+            const k = e.key.toLowerCase();
+            if (is2P()) {
+                if (k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+                if (k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+                if (k === 'w') { e.preventDefault(); keys.up = true; ptrTarget = null; }
+                if (k === 's') { e.preventDefault(); keys.down = true; ptrTarget = null; }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); keys2.left = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight') { e.preventDefault(); keys2.right = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp') { e.preventDefault(); keys2.up = true; ptr2Target = null; }
+                if (e.key === 'ArrowDown') { e.preventDefault(); keys2.down = true; ptr2Target = null; }
+                return;
+            }
+            if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys.up = true; ptrTarget = null; }
+            if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); keys.down = true; ptrTarget = null; }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
-            if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') keys.down = false;
+            const k = e.key.toLowerCase();
+            if (k === 'a') keys.left = false;
+            if (k === 'd') keys.right = false;
+            if (k === 'w') keys.up = false;
+            if (k === 's') keys.down = false;
+            if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
+            if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
+            if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
+            if (e.key === 'ArrowDown') { keys.down = false; keys2.down = false; }
         });
 
         global.startHockeyGame = startHockeyGame;
         global.togglePauseHockey = togglePauseHockey;
         if (global.Cube3D) global.Cube3D.mountToggle('hockey', () => { if (!active) renderIdle(); else draw(); });
+        if (global.Cube2P) global.Cube2P.mountToggle('hockey', () => {
+            setElText('hockey-status', is2P()
+                ? '👥 2P AIR HOCKEY! P1: WASD (or Left side) vs P2: Arrows (or Right side) • First to 7!'
+                : '🏒 Slide your mallet on the left side to blast the Cube Puck — first to 7 goals!');
+            if (!active) renderIdle(); else { updateHud(); draw(); }
+        });
+        global.__getHockeyState = () => ({ active, is2P: is2P(), p1X: me.x, p1Y: me.y, p2X: ai.x, p2Y: ai.y, myG, aiG, _testStep(dt) { update(dt); draw(); } });
         registerGame('hockey', {
             start: startHockeyGame,
             togglePause: togglePauseHockey,

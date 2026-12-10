@@ -1737,12 +1737,15 @@
         let me = { x: 160, y: SAND_Y - 22, vx: 0, vy: 0, r: 24, onGround: true };
         let ai = { x: W - 160, y: SAND_Y - 22, vx: 0, vy: 0, r: 24, onGround: true };
         let ball = { x: 160, y: 150, vx: 0, vy: 0, r: 17 };
-        let ptrTarget = null, keys = { l: false, r: false, u: false }, banner = { text: '', life: 0 };
+        let ptrTarget = null, ptr2Target = null, p1PtrId = null, p2PtrId = null;
+        let keys = { l: false, r: false, u: false }, keys2 = { l: false, r: false, u: false };
+        let banner = { text: '', life: 0 };
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('volleyball'));
 
         function updateHud() {
             setElText('volleyball-score', score);
             setElText('volleyball-match', `${myPts} - ${aiPts}`);
-            setElText('volleyball-set', setNum);
+            setElText('volleyball-set', is2P() ? '2P' : setNum);
             setElText('volleyball-best', best);
         }
 
@@ -1757,8 +1760,9 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('volleyball');
             active = true; paused = false;
-            score = 0; myPts = 0; aiPts = 0; setNum = 1; ptrTarget = null;
-            banner = { text: '🏐 FIRST TO 7 POINTS WINS THE SET!', life: 1.7 };
+            score = 0; myPts = 0; aiPts = 0; setNum = 1;
+            ptrTarget = null; ptr2Target = null; p1PtrId = null; p2PtrId = null;
+            banner = { text: is2P() ? '👥 2P VOLLEYBALL! FIRST TO 7!' : '🏐 FIRST TO 7 POINTS WINS THE SET!', life: 1.7 };
             resetServe(true);
             const pBtn = document.getElementById('btn-volleyball-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -1804,18 +1808,26 @@
         }
 
         function update(dt) {
+            const twoP = is2P();
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
             let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
             if (dx === 0 && ptrTarget) { const df = ptrTarget.x - me.x; if (Math.abs(df) > 12) dx = Math.sign(df); }
             me.vx = dx * 310;
             if (keys.u && me.onGround) { me.vy = -560; me.onGround = false; safeSfx('jump'); }
 
-            // AI Beach Blocker
-            const aiTarget = ball.x > NET_X - 20 ? ball.x + 12 : W - 155;
-            const ad = aiTarget - ai.x;
-            ai.vx = Math.max(-280, Math.min(280, ad * 4.5));
-            if (ai.onGround && ball.x > NET_X && Math.abs(ball.x - ai.x) < 55 && ball.y < SAND_Y - 75 && ball.y > SAND_Y - 190) {
-                ai.vy = -530; ai.onGround = false;
+            // Player 2 (2P) or AI Beach Blocker (1P)
+            if (twoP) {
+                let dx2 = (keys2.r ? 1 : 0) - (keys2.l ? 1 : 0);
+                if (dx2 === 0 && ptr2Target) { const df2 = ptr2Target.x - ai.x; if (Math.abs(df2) > 12) dx2 = Math.sign(df2); }
+                ai.vx = dx2 * 310;
+                if (keys2.u && ai.onGround) { ai.vy = -560; ai.onGround = false; safeSfx('jump'); }
+            } else {
+                const aiTarget = ball.x > NET_X - 20 ? ball.x + 12 : W - 155;
+                const ad = aiTarget - ai.x;
+                ai.vx = Math.max(-280, Math.min(280, ad * 4.5));
+                if (ai.onGround && ball.x > NET_X && Math.abs(ball.x - ai.x) < 55 && ball.y < SAND_Y - 75 && ball.y > SAND_Y - 190) {
+                    ai.vy = -530; ai.onGround = false;
+                }
             }
 
             bounceActor(me, true, dt);
@@ -1840,9 +1852,20 @@
                     myPts++; score += 80;
                     safeCoins(3, 'Volleyball Spike Point!', 'volleyball', true);
                     safeSfx('score');
-                    banner = { text: '🏐 SPIKE POINT!! +80', life: 1.3 };
+                    banner = { text: twoP ? '🔵 PLAYER 1 POINT!!' : '🏐 SPIKE POINT!! +80', life: 1.3 };
                     resetServe(true);
                     if (myPts >= 7) {
+                        if (twoP) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            score += 220;
+                            if (score > best) best = saveBestScore(BEST_KEY, score, 'volleyball-best');
+                            safeCoins(12, '2P Beach Volleyball Champion!', 'volleyball', false);
+                            safeSfx('fanfare'); safeConfetti(28);
+                            updateHud();
+                            draw('🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • Tap or START for rematch!`, '#38bdf8');
+                            return;
+                        }
                         setNum++; myPts = 0; aiPts = 0; score += 220;
                         safeCoins(12, `Beach Volleyball Set ${setNum - 1} Trophy!`, 'volleyball', false);
                         safeSfx('fanfare'); safeConfetti(26);
@@ -1850,18 +1873,25 @@
                     }
                 } else {
                     aiPts++;
-                    safeSfx('bonk');
-                    banner = { text: '😬 AI POINT!', life: 1.2 };
+                    safeSfx(twoP ? 'score' : 'bonk');
+                    banner = { text: twoP ? '🔴 PLAYER 2 POINT!!' : '😬 AI POINT!', life: 1.2 };
                     resetServe(false);
                     if (aiPts >= 7) {
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         best = saveBestScore(BEST_KEY, score, 'volleyball-best');
-                        const bon = Math.floor(score / 45);
-                        if (bon > 0) safeCoins(bon, 'Cube Volleyball!', 'volleyball', false);
-                        safeSfx('crash');
-                        updateHud();
-                        draw('🏐 MATCH OVER!', `Reached Set ${setNum} • Score: ${score}`, '#f87171');
+                        if (twoP) {
+                            safeCoins(12, '2P Beach Volleyball Champion!', 'volleyball', false);
+                            safeSfx('fanfare'); safeConfetti(28);
+                            updateHud();
+                            draw('🏆 PLAYER 2 WINS!', `Final Set ${myPts} - ${aiPts} • Tap or START for rematch!`, '#fb7185');
+                        } else {
+                            const bon = Math.floor(score / 45);
+                            if (bon > 0) safeCoins(bon, 'Cube Volleyball!', 'volleyball', false);
+                            safeSfx('crash');
+                            updateHud();
+                            draw('🏐 MATCH OVER!', `Reached Set ${setNum} • Score: ${score}`, '#f87171');
+                        }
                         return;
                     }
                 }
@@ -1874,19 +1904,21 @@
             const sky = ctx.createLinearGradient(0, 0, 0, SAND_Y);
             sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.7, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, SAND_Y);
-            // Sun & ocean horizon
             ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W - 95, 72, 34, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = '#0369a1'; ctx.fillRect(0, SAND_Y - 38, W, 38);
-            // Golden beach sand
             ctx.fillStyle = '#fcd34d'; ctx.fillRect(0, SAND_Y, W, H - SAND_Y);
-            // High Center Net
             ctx.fillStyle = '#ffffff'; ctx.fillRect(NET_X - 5, NET_TOP, 10, SAND_Y - NET_TOP);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(NET_X - 7, NET_TOP, 14, 14);
 
             drawMiniCubie(ctx, me.x, me.y, me.r * 1.9, { stickers: ['#38bdf8', '#fde047', '#22c55e', '#ffffff'], lookX: 2.5 });
             drawMiniCubie(ctx, ai.x, ai.y, ai.r * 1.9, { stickers: ['#f43f5e', '#f97316', '#fde047', '#ec4899'], lookX: -2.5 });
 
-            // Striped Beach Volleyball
+            if (is2P()) {
+                ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillStyle = '#0f172a'; ctx.fillText('P1 (A/D+W)', me.x, me.y - 30);
+                ctx.fillText('P2 (⬅️/➡️+⬆️)', ai.x, ai.y - 30);
+            }
+
             ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r * 0.55, 0, Math.PI); ctx.fill();
@@ -1911,7 +1943,11 @@
 
         function renderIdle() {
             resetServe(true); updateHud();
-            draw('🏐 CUBE BEACH VOLLEYBALL!', 'Drag or A/D to move • W/↑/Space/Tap upper sky to JUMP & SPIKE over the net!', '#facc15');
+            draw(
+                is2P() ? '🏐 VOLLEYBALL — 2 PLAYERS!' : '🏐 CUBE BEACH VOLLEYBALL!',
+                is2P() ? 'P1: A/D + W/Space (Left Touch) • P2: ⬅️/➡️ + ⬆️/Enter (Right Touch) • First to 7!' : 'Drag or A/D to move • W/↑/Space/Tap upper sky to JUMP & SPIKE over the net!',
+                '#facc15'
+            );
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -1919,25 +1955,65 @@
             if (!active) { startVolleyballGame(); return; }
             if (paused) { togglePauseVolleyball(); return; }
             const pt = getCanvasPoint(canvas, e);
-            ptrTarget = pt;
-            if (pt.y < SAND_Y - 95 && me.onGround) { me.vy = -560; me.onGround = false; safeSfx('jump'); }
+            if (is2P() && pt.x >= NET_X) {
+                p2PtrId = e.pointerId; ptr2Target = pt;
+                if (pt.y < SAND_Y - 95 && ai.onGround) { ai.vy = -560; ai.onGround = false; safeSfx('jump'); }
+            } else {
+                p1PtrId = e.pointerId; ptrTarget = pt;
+                if (pt.y < SAND_Y - 95 && me.onGround) { me.vy = -560; me.onGround = false; safeSfx('jump'); }
+            }
         });
-        canvas.addEventListener('pointermove', (e) => { if (active && !paused && (e.buttons > 0 || e.pointerType === 'touch')) ptrTarget = getCanvasPoint(canvas, e); });
-        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused || !(e.buttons > 0 || e.pointerType === 'touch')) return;
+            const pt = getCanvasPoint(canvas, e);
+            if (is2P()) {
+                if (e.pointerId === p2PtrId) ptr2Target = pt;
+                else if (e.pointerId === p1PtrId) ptrTarget = pt;
+            } else {
+                ptrTarget = pt;
+            }
+        });
+        const endVolleyPtr = (e) => {
+            if (e.pointerId === p1PtrId) { p1PtrId = null; ptrTarget = null; }
+            if (e.pointerId === p2PtrId) { p2PtrId = null; ptr2Target = null; }
+        };
+        canvas.addEventListener('pointerup', endVolleyPtr);
+        canvas.addEventListener('pointercancel', endVolleyPtr);
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('volleyball') || isTypingTarget(e)) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.l = true; ptrTarget = null; }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.r = true; ptrTarget = null; }
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') { e.preventDefault(); if (!active) startVolleyballGame(); else keys.u = true; }
+            const k = e.key.toLowerCase();
+            if (is2P()) {
+                if (k === 'a') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+                if (k === 'd') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+                if (k === 'w' || e.key === ' ') { e.preventDefault(); if (!active) startVolleyballGame(); else keys.u = true; }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); keys2.l = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight') { e.preventDefault(); keys2.r = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp' || e.key === 'Enter') { e.preventDefault(); if (!active) startVolleyballGame(); else keys2.u = true; }
+                return;
+            }
+            if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || k === 'w' || e.key === ' ') { e.preventDefault(); if (!active) startVolleyballGame(); else keys.u = true; }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.l = false;
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.r = false;
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W' || e.key === ' ') keys.u = false;
+            const k = e.key.toLowerCase();
+            if (k === 'a') keys.l = false;
+            if (k === 'd') keys.r = false;
+            if (k === 'w' || e.key === ' ') keys.u = false;
+            if (e.key === 'ArrowLeft') { keys.l = false; keys2.l = false; }
+            if (e.key === 'ArrowRight') { keys.r = false; keys2.r = false; }
+            if (e.key === 'ArrowUp' || e.key === 'Enter') { keys.u = false; keys2.u = false; }
         });
 
         global.startVolleyballGame = startVolleyballGame;
         global.togglePauseVolleyball = togglePauseVolleyball;
+        if (global.Cube2P) global.Cube2P.mountToggle('volleyball', () => {
+            setElText('volleyball-status', is2P()
+                ? '👥 2P VOLLEYBALL! P1: A/D + W/Space vs P2: ⬅️/➡️ + ⬆️/Enter — First to 7!'
+                : '🏐 Beach Volleyball! Jump & spike over the net — first to 7 wins the set!');
+            if (!active) renderIdle(); else { updateHud(); draw(); }
+        });
+        global.__getVolleyballState = () => ({ active, is2P: is2P(), p1X: me.x, p2X: ai.x, myPts, aiPts, _testStep(dt) { update(dt); draw(); } });
         registerGame('volleyball', {
             start: startVolleyballGame, togglePause: togglePauseVolleyball,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },

@@ -378,6 +378,143 @@
         }
     }
 
+    // =========================================================================
+    // 👥 CUBE2P — SHARED 1-CLICK LOCAL 2-PLAYER MODE TOGGLE (localStorage)
+    // Defaults to 1P vs CPU (OFF); 1 click toggles "👥 2P: ON" on head-to-head
+    // arcade games with keyboard (WASD vs Arrows) & split-screen touch support!
+    // =========================================================================
+    const PREF_2P_PREFIX = 'cube_2p_mode_';
+    const state2P = Object.create(null);
+    const listeners2P = Object.create(null);
+
+    function is2PEnabled(gameId) {
+        if (gameId in state2P) return state2P[gameId];
+        let val = false; // 1P vs CPU by default; 1 click enables Local 2P!
+        try {
+            const raw = localStorage.getItem(PREF_2P_PREFIX + gameId);
+            if (raw === '1' || raw === 'true') val = true;
+            else if (raw === '0' || raw === 'false') val = false;
+        } catch (_) {}
+        state2P[gameId] = val;
+        return val;
+    }
+
+    function set2PEnabled(gameId, on) {
+        const val = Boolean(on);
+        state2P[gameId] = val;
+        try { localStorage.setItem(PREF_2P_PREFIX + gameId, val ? '1' : '0'); } catch (_) {}
+        sync2PToggleBtn(gameId);
+        const cbs = listeners2P[gameId];
+        if (cbs) for (const cb of cbs) { try { cb(val); } catch (_) {} }
+        if (global.CubePlatform && global.CubePlatform.haptic) {
+            try { global.CubePlatform.haptic('light'); } catch (_) {}
+        }
+        return val;
+    }
+
+    function toggle2P(gameId) {
+        return set2PEnabled(gameId, !is2PEnabled(gameId));
+    }
+
+    function sync2PToggleBtn(gameId) {
+        if (typeof document === 'undefined') return;
+        const btn = document.getElementById('btn-2p-' + gameId);
+        if (!btn) return;
+        const on = is2PEnabled(gameId);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.textContent = on ? '👥 2P: ON' : '👤 1P vs CPU';
+        btn.classList.toggle('is-2p-on', on);
+        btn.title = on ? 'Switch back to 1-Player vs CPU' : 'Turn on 2-Player Local Versus Mode!';
+    }
+
+    function ensure2PStyles() {
+        if (typeof document === 'undefined' || document.getElementById('cube-2p-toggle-css')) return;
+        const st = document.createElement('style');
+        st.id = 'cube-2p-toggle-css';
+        st.textContent = `
+            .btn-2p-toggle {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                padding: 5px 11px;
+                border-radius: 999px;
+                border: 1.5px solid rgba(148, 163, 184, 0.55);
+                background: rgba(15, 23, 42, 0.85);
+                color: #cbd5e1;
+                font-family: 'DynaPuff', 'Outfit', sans-serif;
+                font-size: 0.78rem;
+                font-weight: 800;
+                letter-spacing: 0.02em;
+                cursor: pointer;
+                white-space: nowrap;
+                transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.18s ease;
+                user-select: none;
+                -webkit-user-select: none;
+                touch-action: manipulation;
+            }
+            .btn-2p-toggle.is-2p-on {
+                border-color: #4ade80;
+                background: linear-gradient(135deg, #16a34a, #0284c7);
+                color: #ffffff;
+                box-shadow: 0 0 12px rgba(74, 222, 128, 0.5);
+            }
+            .btn-2p-toggle:hover { transform: translateY(-1px); }
+            .btn-2p-toggle:active { transform: scale(0.95); }
+            .btn-2p-toggle:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
+        `;
+        document.head.appendChild(st);
+    }
+
+    function mount2PToggle(gameId, onChange) {
+        if (onChange) {
+            if (!listeners2P[gameId]) listeners2P[gameId] = [];
+            listeners2P[gameId].push(onChange);
+        }
+        if (typeof document === 'undefined') return null;
+        ensure2PStyles();
+        const existing = document.getElementById('btn-2p-' + gameId);
+        if (existing) { sync2PToggleBtn(gameId); return existing; }
+
+        const panel = document.getElementById('panel-' + gameId);
+        if (!panel) return null;
+        const host = panel.querySelector('.switch-bezel-center')
+            || panel.querySelector('.hopper-direct-toolbar-group')
+            || panel.querySelector('.sa-deck-controls')
+            || panel.querySelector('.switch-screen-bar')
+            || panel.querySelector('.sa-deck-header')
+            || panel.querySelector('.arcade-bezel-actions')
+            || panel.querySelector('.switch-bezel-actions')
+            || panel.querySelector('.fs-header-actions');
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'btn-2p-' + gameId;
+        btn.className = 'btn-2p-toggle';
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggle2P(gameId);
+        });
+
+        if (host) {
+            const firstBtn = host.querySelector('button');
+            if (firstBtn) host.insertBefore(btn, firstBtn);
+            else host.appendChild(btn);
+        } else {
+            const wrap = panel.querySelector('.fs-canvas-fit') || panel.querySelector('canvas');
+            if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(btn, wrap);
+        }
+        sync2PToggleBtn(gameId);
+        return btn;
+    }
+
+    global.Cube2P = {
+        isEnabled: is2PEnabled,
+        setEnabled: set2PEnabled,
+        toggle: toggle2P,
+        mountToggle: mount2PToggle,
+        syncToggleBtn: sync2PToggleBtn
+    };
+
     global.Cube3D = {
         isEnabled,
         setEnabled,

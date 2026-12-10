@@ -2837,16 +2837,19 @@
         let score = 0, best = readBestScore(BEST_KEY);
         let tier = 1, myPts = 0, aiPts = 0, rally = 0;
         let me = { x: W / 2, y: CB - 46, swingT: 0, charge: 0, charging: false };
-        let ai = { x: W / 2, y: CT + 46, swingT: 0 };
+        let ai = { x: W / 2, y: CT + 46, swingT: 0, charge: 0, charging: false };
         let ball = null;
         let servePause = 0, server = 'me', shake = 0, netRipple = 0;
         let particles = [], popups = [];
-        let ptrPos = null, keys = { up: false, down: false, left: false, right: false };
+        let ptrPos = null, ptr2Pos = null, p1PtrId = null, p2PtrId = null;
+        let keys = { up: false, down: false, left: false, right: false };
+        let keys2 = { up: false, down: false, left: false, right: false };
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud(msg) {
             setElText(ID + '-score', score);
             setElText(ID + '-stat2', `${myPts} - ${aiPts}`);
-            setElText(ID + '-stat3', `Tier ${tier}: ${TIER_NAMES[(tier - 1) % TIER_NAMES.length]}`);
+            setElText(ID + '-stat3', is2P() ? '2P Versus' : `Tier ${tier}: ${TIER_NAMES[(tier - 1) % TIER_NAMES.length]}`);
             setElText(ID + '-best', best);
             if (msg !== undefined) setElText(ID + '-status', msg);
         }
@@ -2855,7 +2858,7 @@
             server = whoServes;
             rally = 0;
             me.x = W / 2; me.y = CB - 46; me.charge = 0; me.charging = false; me.swingT = 0;
-            ai.x = W / 2; ai.y = CT + 46; ai.swingT = 0;
+            ai.x = W / 2; ai.y = CT + 46; ai.charge = 0; ai.charging = false; ai.swingT = 0;
             ball = {
                 x: W / 2,
                 y: whoServes === 'me' ? CB - 84 : CT + 84,
@@ -2873,6 +2876,7 @@
         }
 
         function scorePoint(winner, reason) {
+            const twoP = is2P();
             if (winner === 'me') {
                 myPts++;
                 const pts = 120 + rally * 25 + tier * 40;
@@ -2880,15 +2884,23 @@
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
                 playTone(680, 0.12, 'triangle', 0.14);
                 burstParticles(particles, ball.x, ball.y, '#4ade80', 18, 220, 0.55);
-                popups.push({ x: W / 2, y: H / 2 - 20, text: `🎾 ${reason} +${pts}!`, color: '#4ade80', size: 22, life: 1.0, maxLife: 1.0 });
+                popups.push({ x: W / 2, y: H / 2 - 20, text: twoP ? `🔵 P1 POINT (${reason})` : `🎾 ${reason} +${pts}!`, color: '#4ade80', size: 22, life: 1.0, maxLife: 1.0 });
             } else {
                 aiPts++;
-                playSweep(260, 110, 0.2, 'sawtooth', 0.11);
-                popups.push({ x: W / 2, y: H / 2 + 20, text: `AI POINT (${reason})`, color: '#f87171', size: 20, life: 0.95, maxLife: 0.95 });
+                playSweep(twoP ? 560 : 260, twoP ? 720 : 110, 0.2, twoP ? 'triangle' : 'sawtooth', 0.11);
+                popups.push({ x: W / 2, y: H / 2 + 20, text: twoP ? `🔴 P2 POINT (${reason})` : `AI POINT (${reason})`, color: '#f87171', size: 20, life: 0.95, maxLife: 0.95 });
             }
             updateHud();
 
             if (myPts >= 7) {
+                if (twoP) {
+                    active = false;
+                    safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
+                    safeConfetti(30); safeSfx('fanfare');
+                    updateHud(`🏆 PLAYER 1 WINS ${myPts}-${aiPts}! Tap for Rematch!`);
+                    draw('🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • Tap or Space for Rematch!`, '#38bdf8');
+                    return;
+                }
                 const matchBonus = 450 + tier * 200;
                 score += matchBonus;
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
@@ -2906,11 +2918,18 @@
             if (aiPts >= 7) {
                 active = false;
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
-                const coins = Math.min(40, Math.floor(score / 320));
-                if (coins > 0) safeCoins(coins, `🎾 Grand Slam Tennis (Tier ${tier})`, ID, true);
-                safeSfx('gameover');
-                updateHud(`🎾 Match Over at Tier ${tier}! Final Score: ${score}`);
-                draw('🎾 MATCH OVER!', `Score: ${score} • Reached Tier ${tier} • Tap for Rematch!`, '#facc15');
+                if (twoP) {
+                    safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
+                    safeConfetti(30); safeSfx('fanfare');
+                    updateHud(`🏆 PLAYER 2 WINS ${aiPts}-${myPts}! Tap for Rematch!`);
+                    draw('🏆 PLAYER 2 WINS!', `Final Score ${myPts} - ${aiPts} • Tap or Space for Rematch!`, '#fb7185');
+                } else {
+                    const coins = Math.min(40, Math.floor(score / 320));
+                    if (coins > 0) safeCoins(coins, `🎾 Grand Slam Tennis (Tier ${tier})`, ID, true);
+                    safeSfx('gameover');
+                    updateHud(`🎾 Match Over at Tier ${tier}! Final Score: ${score}`);
+                    draw('🎾 MATCH OVER!', `Score: ${score} • Reached Tier ${tier} • Tap for Rematch!`, '#facc15');
+                }
                 return;
             }
 
@@ -2947,17 +2966,48 @@
             }
         }
 
+        function swingRacketP2(powerBonus) {
+            if (!active || paused || !ball || servePause > 0) return;
+            ai.swingT = 0.22;
+            const d = Math.hypot(ball.x - ai.x, ball.y - ai.y);
+            if (d < 68 && ball.y < NET_Y - 6 && ball.lastHitter !== 'ai') {
+                const isSmash = powerBonus > 0.35;
+                const aimOff = clamp((ball.x - ai.x) / 36, -1.25, 1.25);
+                const kAim = ((keys2.right ? 1 : 0) - (keys2.left ? 1 : 0)) * 0.55;
+                const spd = 390 + powerBonus * 210 + Math.min(110, rally * 12);
+                ball.vx = (aimOff + kAim) * 245;
+                ball.vy = spd;
+                ball.vz = isSmash ? 115 : 155;
+                ball.spin = clamp((aimOff + kAim) * 190, -240, 240);
+                ball.smash = isSmash;
+                ball.bounces = 0;
+                ball.lastHitter = 'ai';
+                rally++;
+                shake = isSmash ? 8 : 3;
+                playTone(isSmash ? 520 : 340, 0.09, isSmash ? 'square' : 'triangle', 0.13);
+                burstParticles(particles, ball.x, ball.y, isSmash ? '#fde047' : '#f43f5e', isSmash ? 18 : 8, 220, 0.4);
+                if (isSmash) {
+                    popups.push({ x: ai.x, y: ai.y + 34, text: '⚡ P2 SMASH!', color: '#fde047', size: 18, life: 0.7, maxLife: 0.7 });
+                }
+                updateHud();
+            } else {
+                playSweep(300, 170, 0.08, 'sine', 0.06);
+            }
+        }
+
         function start() {
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
             score = 0; tier = 1; myPts = 0; aiPts = 0; rally = 0;
-            shake = 0; netRipple = 0; ptrPos = null;
+            shake = 0; netRipple = 0; ptrPos = null; ptr2Pos = null; p1PtrId = null; p2PtrId = null;
             particles = []; popups = [];
             syncPauseBtn(ID, false);
             resetRally('me');
-            updateHud('🎾 Move with Mouse/WASD • Hold & Release Space/Click for charged ⚡ Topspin Smashes!');
+            updateHud(is2P()
+                ? '👥 2P TENNIS! P1 (Bottom): WASD + Space • P2 (Top): Arrows + Enter • First to 7!'
+                : '🎾 Move with Mouse/WASD • Hold & Release Space/Click for charged ⚡ Topspin Smashes!');
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -2979,14 +3029,16 @@
         }
 
         function update(dt) {
+            const twoP = is2P();
             if (shake > 0) shake = Math.max(0, shake - dt * 28);
             if (netRipple > 0) netRipple = Math.max(0, netRipple - dt * 3);
             if (me.swingT > 0) me.swingT = Math.max(0, me.swingT - dt);
             if (ai.swingT > 0) ai.swingT = Math.max(0, ai.swingT - dt);
 
             if (me.charging) me.charge = Math.min(1, me.charge + dt * 1.65);
+            if (twoP && ai.charging) ai.charge = Math.min(1, ai.charge + dt * 1.65);
 
-            // Player movement
+            // Player 1 movement (Bottom half)
             if (ptrPos) {
                 const tx = clamp(ptrPos.x, CL + 18, CR - 18);
                 const ty = clamp(ptrPos.y, NET_Y + 34, CB - 12);
@@ -2999,20 +3051,37 @@
                 me.y = clamp(me.y + ky * 290 * dt, NET_Y + 34, CB - 12);
             }
 
+            // Player 2 movement (Top half) in 2P mode!
+            if (twoP) {
+                if (ptr2Pos) {
+                    const tx2 = clamp(ptr2Pos.x, CL + 18, CR - 18);
+                    const ty2 = clamp(ptr2Pos.y, CT + 12, NET_Y - 34);
+                    ai.x += (tx2 - ai.x) * Math.min(1, dt * 12);
+                    ai.y += (ty2 - ai.y) * Math.min(1, dt * 12);
+                } else {
+                    const k2x = (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0);
+                    const k2y = (keys2.down ? 1 : 0) - (keys2.up ? 1 : 0);
+                    ai.x = clamp(ai.x + k2x * 340 * dt, CL + 18, CR - 18);
+                    ai.y = clamp(ai.y + k2y * 290 * dt, CT + 12, NET_Y - 34);
+                }
+            }
+
             if (servePause > 0) {
                 servePause -= dt;
                 return;
             }
             if (!ball) return;
 
-            // Smart Pro AI positioning
-            const aiSpeed = Math.min(350, 175 + tier * 34);
-            const aiTargetX = ball.vy < 0 ? clamp(ball.x + ball.vx * 0.14, CL + 22, CR - 22) : W / 2;
-            const aiTargetY = ball.vy < 0 ? clamp(ball.y - 26, CT + 14, NET_Y - 40) : CT + 52;
-            const adx = aiTargetX - ai.x, ady = aiTargetY - ai.y;
-            const ad = Math.hypot(adx, ady) || 1;
-            ai.x += (adx / ad) * Math.min(ad, aiSpeed * dt);
-            ai.y += (ady / ad) * Math.min(ad, aiSpeed * 0.72 * dt);
+            // Smart Pro AI positioning (1P only)
+            if (!twoP) {
+                const aiSpeed = Math.min(350, 175 + tier * 34);
+                const aiTargetX = ball.vy < 0 ? clamp(ball.x + ball.vx * 0.14, CL + 22, CR - 22) : W / 2;
+                const aiTargetY = ball.vy < 0 ? clamp(ball.y - 26, CT + 14, NET_Y - 40) : CT + 52;
+                const adx = aiTargetX - ai.x, ady = aiTargetY - ai.y;
+                const ad = Math.hypot(adx, ady) || 1;
+                ai.x += (adx / ad) * Math.min(ad, aiSpeed * dt);
+                ai.y += (ady / ad) * Math.min(ad, aiSpeed * 0.72 * dt);
+            }
 
             // Ball physics
             const prevY = ball.y;
@@ -3022,7 +3091,6 @@
             ball.vz -= (ball.smash ? 520 : 390) * dt;
             ball.z += ball.vz * dt;
 
-            // Net crossing ripple
             if ((prevY < NET_Y && ball.y >= NET_Y) || (prevY > NET_Y && ball.y <= NET_Y)) {
                 netRipple = 1;
             }
@@ -3046,14 +3114,19 @@
                 }
             }
 
-            // Auto gentle return if ball runs directly into player racket while not swinging
+            // Auto gentle return on direct racket contact for P1
             if (ball.lastHitter !== 'me' && ball.y > NET_Y + 8 && Math.hypot(ball.x - me.x, ball.y - me.y) < 34) {
                 swingRacket(me.charging ? me.charge : 0.15);
                 me.charge = 0; me.charging = false;
             }
 
-            // AI return check
-            if (ball.lastHitter !== 'ai' && ball.y < NET_Y - 8 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 42) {
+            // P2 auto gentle return (2P) or AI return check (1P)
+            if (twoP) {
+                if (ball.lastHitter !== 'ai' && ball.y < NET_Y - 8 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 34) {
+                    swingRacketP2(ai.charging ? ai.charge : 0.15);
+                    ai.charge = 0; ai.charging = false;
+                }
+            } else if (ball.lastHitter !== 'ai' && ball.y < NET_Y - 8 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 42) {
                 ai.swingT = 0.22;
                 const aimX = rand(CL + 44, CR - 44);
                 const spd = 300 + tier * 36 + Math.min(90, rally * 10);
@@ -3070,9 +3143,8 @@
                 burstParticles(particles, ball.x, ball.y, '#f43f5e', 7, 150, 0.3);
             }
 
-            // Past baseline without being returned
             if (ball.y < -25) { scorePoint(ball.bounces >= 1 ? 'me' : 'ai', ball.bounces >= 1 ? 'ACE WINNER!' : 'LONG OUT!'); return; }
-            if (ball.y > H + 25) { scorePoint(ball.bounces >= 1 ? 'ai' : 'me', ball.bounces >= 1 ? 'AI WINNER' : 'AI OUT!'); return; }
+            if (ball.y > H + 25) { scorePoint(ball.bounces >= 1 ? 'ai' : 'me', ball.bounces >= 1 ? (twoP ? 'P2 WINNER!' : 'AI WINNER') : (twoP ? 'P2 OUT!' : 'AI OUT!')); return; }
 
             ball.trail.push({ x: ball.x, y: ball.y - ball.z * 0.55, smash: ball.smash });
             if (ball.trail.length > 14) ball.trail.shift();
@@ -3234,35 +3306,69 @@
 
         function renderIdle() {
             resetRally('me');
-            updateHud('🎾 Move Cubie Pro (Mouse/WASD) • Hold & release Space/Click for charged ⚡ Topspin Smashes!');
-            draw('🎾 GRAND SLAM TENNIS', 'Move with Mouse/WASD • Tap/Hold Click or Space for Topspin Smashes! First to 7!', '#bef264');
+            updateHud(is2P()
+                ? '👥 2P TENNIS! P1 (Bottom): WASD + Space • P2 (Top): Arrows + Enter • First to 7!'
+                : '🎾 Move Cubie Pro (Mouse/WASD) • Hold & release Space/Click for charged ⚡ Topspin Smashes!');
+            draw(
+                is2P() ? '🎾 GRAND SLAM TENNIS — 2P!' : '🎾 GRAND SLAM TENNIS',
+                is2P() ? 'P1 (Bottom): WASD+Space • P2 (Top): Arrows+Enter (or split touch) • First to 7!' : 'Move with Mouse/WASD • Tap/Hold Click or Space for Topspin Smashes! First to 7!',
+                '#bef264'
+            );
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
-            ptrPos = getCanvasPoint(canvas, e);
-            me.charging = true;
-            me.charge = 0.25;
+            const pt = getCanvasPoint(canvas, e);
+            if (is2P() && pt.y < NET_Y) {
+                p2PtrId = e.pointerId; ptr2Pos = pt;
+                ai.charging = true; ai.charge = 0.25;
+            } else {
+                p1PtrId = e.pointerId; ptrPos = pt;
+                me.charging = true; me.charge = 0.25;
+            }
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            ptrPos = getCanvasPoint(canvas, e);
-        });
-        canvas.addEventListener('pointerup', () => {
-            if (!active || paused) return;
-            if (me.charging) {
-                swingRacket(me.charge);
-                me.charging = false;
-                me.charge = 0;
+            const pt = getCanvasPoint(canvas, e);
+            if (is2P()) {
+                if (e.pointerId === p2PtrId) ptr2Pos = pt;
+                else if (e.pointerId === p1PtrId) ptrPos = pt;
+            } else {
+                ptrPos = pt;
             }
         });
+        const endTennisPtr = (e) => {
+            if (!active || paused) return;
+            if (e.pointerId === p2PtrId) {
+                if (ai.charging) { swingRacketP2(ai.charge); ai.charging = false; ai.charge = 0; }
+                p2PtrId = null; ptr2Pos = null;
+            } else if (e.pointerId === p1PtrId || !is2P()) {
+                if (me.charging) { swingRacket(me.charge); me.charging = false; me.charge = 0; }
+                p1PtrId = null;
+            }
+        };
+        canvas.addEventListener('pointerup', endTennisPtr);
+        canvas.addEventListener('pointercancel', endTennisPtr);
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
-            if (!active && e.key === ' ') { start(); return; }
+            if (!active && (e.key === ' ' || (is2P() && e.key === 'Enter'))) { start(); return; }
             const k = e.key.toLowerCase();
+            if (is2P()) {
+                if (k === 'w') { keys.up = true; ptrPos = null; }
+                if (k === 's') { keys.down = true; ptrPos = null; }
+                if (k === 'a') { keys.left = true; ptrPos = null; }
+                if (k === 'd') { keys.right = true; ptrPos = null; }
+                if ((e.key === ' ' || k === 'f') && active && !paused && !me.charging) { me.charging = true; me.charge = 0.22; }
+                if (e.key === 'ArrowUp') { keys2.up = true; ptr2Pos = null; }
+                if (e.key === 'ArrowDown') { keys2.down = true; ptr2Pos = null; }
+                if (e.key === 'ArrowLeft') { keys2.left = true; ptr2Pos = null; }
+                if (e.key === 'ArrowRight') { keys2.right = true; ptr2Pos = null; }
+                if ((e.key === 'Enter' || e.key === '/') && active && !paused && !ai.charging) { e.preventDefault(); ai.charging = true; ai.charge = 0.22; }
+                return;
+            }
             if (k === 'w' || e.key === 'ArrowUp') { keys.up = true; ptrPos = null; }
             if (k === 's' || e.key === 'ArrowDown') { keys.down = true; ptrPos = null; }
             if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; ptrPos = null; }
@@ -3271,20 +3377,29 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'w' || e.key === 'ArrowUp') keys.up = false;
-            if (k === 's' || e.key === 'ArrowDown') keys.down = false;
-            if (k === 'a' || e.key === 'ArrowLeft') keys.left = false;
-            if (k === 'd' || e.key === 'ArrowRight') keys.right = false;
-            if (e.key === ' ' && me.charging) {
+            if (k === 'w') keys.up = false;
+            if (k === 's') keys.down = false;
+            if (k === 'a') keys.left = false;
+            if (k === 'd') keys.right = false;
+            if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
+            if (e.key === 'ArrowDown') { keys.down = false; keys2.down = false; }
+            if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
+            if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
+            if ((e.key === ' ' || k === 'f') && me.charging) {
                 swingRacket(me.charge);
-                me.charging = false;
-                me.charge = 0;
+                me.charging = false; me.charge = 0;
+            }
+            if ((e.key === 'Enter' || e.key === '/') && ai.charging) {
+                swingRacketP2(ai.charge);
+                ai.charging = false; ai.charge = 0;
             }
         });
 
         bindPackButtons(ID, start, togglePause);
         global.startTennisGame = start;
         global.togglePauseTennis = togglePause;
+        if (global.Cube2P) global.Cube2P.mountToggle(ID, () => { if (!active) renderIdle(); else { updateHud(); draw(); } });
+        global.__getTennisState = () => ({ active, is2P: is2P(), p1X: me.x, p1Y: me.y, p2X: ai.x, p2Y: ai.y, myPts, aiPts, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
@@ -4761,28 +4876,31 @@
         canvas.style.touchAction = 'none';
         const W = canvas.width, H = canvas.height, BEST_KEY = 'cube_' + ID + '_best';
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), round = 1, catchT = 0;
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, catchT = 0, catchT2 = 0;
         let allies = [], foes = [], balls = [], pops = [];
         const keys = {};
-        let ptr = { down: false, x: 160, y: H / 2 };
+        let ptr = { down: false, id: null, x: 160, y: H / 2 };
+        let ptr2 = { down: false, id: null, x: W - 160, y: H / 2 };
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud() {
             const al = allies.filter(a => a.alive).length, fo = foes.filter(f => f.alive).length;
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', 'Rd ' + round);
+            setElText(ID + '-stat2', is2P() ? '2P Arena' : ('Rd ' + round));
             setElText(ID + '-stat3', `🔵${al} vs 🔴${fo}`);
             setElText(ID + '-best', best);
         }
         function setupRound() {
+            const twoP = is2P();
             allies = [
                 { x: 150, y: H / 2, alive: true, player: true, hasBall: true },
                 { x: 110, y: 130, alive: true, player: false, hasBall: false, cd: 1.8 },
                 { x: 110, y: H - 130, alive: true, player: false, hasBall: false, cd: 2.2 }
             ];
             foes = [
-                { x: W - 150, y: 120, alive: true, hasBall: true, cd: 1.2 + Math.random(), dir: 1 },
-                { x: W - 130, y: H / 2, alive: true, hasBall: false, cd: 1.6 + Math.random(), dir: -1 },
-                { x: W - 150, y: H - 120, alive: true, hasBall: true, cd: 1.4 + Math.random(), dir: 1 }
+                { x: W - 110, y: 130, alive: true, player2: false, hasBall: !twoP, cd: 1.5 + Math.random(), dir: 1 },
+                { x: W - 150, y: H / 2, alive: true, player2: twoP, hasBall: twoP, cd: 1.6 + Math.random(), dir: -1 },
+                { x: W - 110, y: H - 130, alive: true, player2: false, hasBall: !twoP, cd: 1.7 + Math.random(), dir: 1 }
             ];
             balls = [{ x: W / 2, y: H / 2, vx: 0, vy: 0, owner: 'free' }];
             updateHud();
@@ -4792,7 +4910,7 @@
             const p = allies[0];
             if (!p || !p.alive) return;
             if (p.hasBall) {
-                const target = foes.find(f => f.alive);
+                const target = (is2P() && foes[1] && foes[1].alive) ? foes[1] : foes.find(f => f.alive);
                 const tx = target ? target.x : W - 60, ty = target ? target.y : H / 2;
                 const a = Math.atan2(ty - p.y, tx - p.x);
                 balls.push({ x: p.x + 22, y: p.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, owner: 'player', curve: (Math.random() - 0.5) * 90 });
@@ -4801,9 +4919,23 @@
                 catchT = 0.28; playTone(620, 0.06, 'sine', 0.1);
             }
         }
+        function throwOrCatchP2() {
+            if (!active || paused) return;
+            const p2 = foes[1];
+            if (!p2 || !p2.alive || !p2.player2) return;
+            if (p2.hasBall) {
+                const target = (allies[0] && allies[0].alive) ? allies[0] : allies.find(a => a.alive);
+                const tx = target ? target.x : 60, ty = target ? target.y : H / 2;
+                const a = Math.atan2(ty - p2.y, tx - p2.x);
+                balls.push({ x: p2.x - 22, y: p2.y, vx: Math.cos(a) * 520, vy: Math.sin(a) * 520, owner: 'ai', curve: (Math.random() - 0.5) * 90 });
+                p2.hasBall = false; playTone(410, 0.1, 'sawtooth', 0.14);
+            } else {
+                catchT2 = 0.28; playTone(580, 0.06, 'sine', 0.1);
+            }
+        }
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
-            active = true; paused = false; score = 0; round = 1; catchT = 0; pops = []; setupRound();
+            active = true; paused = false; score = 0; round = 1; catchT = 0; catchT2 = 0; pops = []; setupRound();
             const pBtn = document.getElementById('btn-' + ID + '-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             safeSfx('fanfare'); lastTs = performance.now(); raf = requestAnimationFrame(loop);
@@ -4822,19 +4954,43 @@
             }
         }
         function update(dt) {
+            const twoP = is2P();
             if (catchT > 0) catchT -= dt;
+            if (catchT2 > 0) catchT2 -= dt;
             const p = allies[0];
             let mx = 0, my = 0;
-            if (keys.ArrowLeft || keys.KeyA) mx -= 1;
-            if (keys.ArrowRight || keys.KeyD) mx += 1;
-            if (keys.ArrowUp || keys.KeyW) my -= 1;
-            if (keys.ArrowDown || keys.KeyS) my += 1;
+            if (twoP) {
+                if (keys.KeyA) mx -= 1;
+                if (keys.KeyD) mx += 1;
+                if (keys.KeyW) my -= 1;
+                if (keys.KeyS) my += 1;
+            } else {
+                if (keys.ArrowLeft || keys.KeyA) mx -= 1;
+                if (keys.ArrowRight || keys.KeyD) mx += 1;
+                if (keys.ArrowUp || keys.KeyW) my -= 1;
+                if (keys.ArrowDown || keys.KeyS) my += 1;
+            }
             if (ptr.down && !mx && !my) {
                 p.x += (Math.min(W / 2 - 26, Math.max(36, ptr.x)) - p.x) * Math.min(1, dt * 10);
                 p.y += (Math.min(H - 36, Math.max(36, ptr.y)) - p.y) * Math.min(1, dt * 10);
             } else {
                 p.x = Math.max(36, Math.min(W / 2 - 26, p.x + mx * 290 * dt));
                 p.y = Math.max(36, Math.min(H - 36, p.y + my * 290 * dt));
+            }
+            const p2 = foes[1];
+            if (twoP && p2 && p2.player2 && p2.alive) {
+                let m2x = 0, m2y = 0;
+                if (keys.ArrowLeft) m2x -= 1;
+                if (keys.ArrowRight) m2x += 1;
+                if (keys.ArrowUp) m2y -= 1;
+                if (keys.ArrowDown) m2y += 1;
+                if (ptr2.down && !m2x && !m2y) {
+                    p2.x += (Math.min(W - 36, Math.max(W / 2 + 26, ptr2.x)) - p2.x) * Math.min(1, dt * 10);
+                    p2.y += (Math.min(H - 36, Math.max(36, ptr2.y)) - p2.y) * Math.min(1, dt * 10);
+                } else {
+                    p2.x = Math.max(W / 2 + 26, Math.min(W - 36, p2.x + m2x * 290 * dt));
+                    p2.y = Math.max(36, Math.min(H - 36, p2.y + m2y * 290 * dt));
+                }
             }
             for (const a of allies) {
                 if (a.player || !a.alive) continue;
@@ -4853,7 +5009,7 @@
                 }
             }
             for (const f of foes) {
-                if (!f.alive) continue;
+                if (!f.alive || (twoP && f.player2)) continue;
                 f.y += f.dir * (110 + round * 14) * dt;
                 if (f.y < 52 || f.y > H - 52) f.dir *= -1;
                 if (f.hasBall) {
@@ -4881,11 +5037,24 @@
                 if (b.owner === 'player') {
                     for (const f of foes) {
                         if (f.alive && Math.hypot(b.x - f.x, b.y - f.y) < 26) {
+                            if (twoP && f.player2 && catchT2 > 0) {
+                                f.hasBall = true; balls.splice(i, 1);
+                                const fallen = foes.find(ff => !ff.alive); if (fallen) fallen.alive = true;
+                                safeSfx('fanfare');
+                                pops.push({ x: f.x, y: f.y - 24, txt: '🙌 P2 PRO CATCH!', col: '#4ade80', life: 1.0 });
+                                updateHud(); break;
+                            }
                             f.alive = false; score += 120; b.owner = 'free'; b.vx *= -0.25;
                             safeSfx('explosion'); safeCoins(5, 'Dodgeball KO!', ID);
                             pops.push({ x: f.x, y: f.y - 20, txt: '💥 KNOCKOUT +120!', col: '#fde047', life: 0.9 });
                             if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
-                            updateHud(); break;
+                            updateHud();
+                            if (twoP && f.player2) {
+                                active = false; safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
+                                draw('🏆 PLAYER 1 WINS!', 'Blue Captain knocked out Red Captain! Tap for Rematch!', '#38bdf8');
+                                return;
+                            }
+                            break;
                         }
                     }
                 } else if (b.owner === 'ai') {
@@ -4898,7 +5067,12 @@
                             updateHud(); continue;
                         } else {
                             p.alive = false; active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
-                            safeSfx('gameover'); draw('🔴 HIT BY DODGEBALL!', `Round ${round} • Score: ${score} • Tap to Retry!`, '#f87171');
+                            if (twoP) {
+                                safeSfx('fanfare'); safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
+                                draw('🏆 PLAYER 2 WINS!', 'Red Captain knocked out Blue Captain! Tap for Rematch!', '#fb7185');
+                            } else {
+                                safeSfx('gameover'); draw('🔴 HIT BY DODGEBALL!', `Round ${round} • Score: ${score} • Tap to Retry!`, '#f87171');
+                            }
                             return;
                         }
                     }
@@ -4912,7 +5086,7 @@
             if (balls.length + allies.filter(a => a.hasBall).length + foes.filter(f => f.hasBall).length < 3) {
                 balls.push({ x: W / 2, y: 80 + Math.random() * (H - 160), vx: 0, vy: 0, owner: 'free' });
             }
-            if (foes.every(f => !f.alive)) {
+            if (!twoP && foes.every(f => !f.alive)) {
                 round++; score += 200; safeCoins(12, `Dodgeball Round ${round - 1} Win!`, ID, false); safeConfetti(28);
                 if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
                 setupRound();
@@ -4920,6 +5094,7 @@
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
+            const twoP = is2P();
             ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#0f172a'; ctx.fillRect(18, 18, W - 36, H - 36);
             ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
@@ -4928,13 +5103,16 @@
                 if (!a.alive) continue;
                 drawMiniCubie(ctx, a.x, a.y, a.player ? 38 : 30, { body: a.player ? '#0284c7' : '#38bdf8', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
                 if (a.hasBall) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(a.x + 18, a.y, 9, 0, Math.PI * 2); ctx.fill(); }
+                if (twoP && a.player) { ctx.fillStyle = '#7dd3fc'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P1', a.x, a.y - 25); }
             }
             if (catchT > 0 && allies[0]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(allies[0].x, allies[0].y, 32, 0, Math.PI * 2); ctx.stroke(); }
             for (const f of foes) {
                 if (!f.alive) continue;
-                drawMiniCubie(ctx, f.x, f.y, 34, { body: '#dc2626', stickers: ['#ef4444', '#f97316', '#fde047', '#0f172a'] });
+                drawMiniCubie(ctx, f.x, f.y, (twoP && f.player2) ? 38 : 34, { body: '#dc2626', stickers: ['#ef4444', '#f97316', '#fde047', '#0f172a'] });
                 if (f.hasBall) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(f.x - 18, f.y, 9, 0, Math.PI * 2); ctx.fill(); }
+                if (twoP && f.player2) { ctx.fillStyle = '#fda4af'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P2', f.x, f.y - 25); }
             }
+            if (catchT2 > 0 && foes[1]) { ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(foes[1].x, foes[1].y, 32, 0, Math.PI * 2); ctx.stroke(); }
             for (const b of balls) {
                 ctx.fillStyle = b.owner === 'free' ? '#fde047' : (b.owner === 'player' ? '#38bdf8' : '#ef4444');
                 ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill();
@@ -4948,18 +5126,48 @@
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
             update(dt); if (active) { draw(); raf = requestAnimationFrame(loop); }
         }
-        canvas.addEventListener('pointerdown', (e) => { e.preventDefault(); if (!active) { startGame(); return; } ptr.down = true; const pt = getCanvasPoint(canvas, e); ptr.x = pt.x; ptr.y = pt.y; throwOrCatch(); });
-        canvas.addEventListener('pointermove', (e) => { if (!ptr.down) return; const pt = getCanvasPoint(canvas, e); ptr.x = pt.x; ptr.y = pt.y; });
-        window.addEventListener('pointerup', () => { ptr.down = false; });
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            if (!active) { startGame(); return; }
+            const pt = getCanvasPoint(canvas, e);
+            if (is2P() && pt.x >= W / 2) {
+                ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y; throwOrCatchP2();
+            } else {
+                ptr.down = true; ptr.id = e.pointerId; ptr.x = pt.x; ptr.y = pt.y; throwOrCatch();
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            const pt = getCanvasPoint(canvas, e);
+            if (ptr.down && e.pointerId === ptr.id) { ptr.x = pt.x; ptr.y = pt.y; }
+            if (ptr2.down && e.pointerId === ptr2.id) { ptr2.x = pt.x; ptr2.y = pt.y; }
+        });
+        window.addEventListener('pointerup', (e) => {
+            if (e.pointerId === ptr.id) { ptr.down = false; ptr.id = null; }
+            if (e.pointerId === ptr2.id) { ptr2.down = false; ptr2.id = null; }
+        });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             keys[e.code] = true;
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
-            if (e.code === 'Space') { e.preventDefault(); if (!active) startGame(); else throwOrCatch(); }
+            if (e.code === 'Space' || (is2P() && e.code === 'KeyF')) { e.preventDefault(); if (!active) startGame(); else throwOrCatch(); }
+            if (is2P() && (e.code === 'Enter' || e.code === 'Slash')) { e.preventDefault(); if (!active) startGame(); else throwOrCatchP2(); }
             if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
-        function renderIdle() { draw('🔴 HYPER DODGEBALL', '3v3 Dodgeball — Throw fastballs or time a Catch to revive!', '#f43f5e'); }
+        function renderIdle() {
+            draw(
+                is2P() ? '🔴 HYPER DODGEBALL — 2P!' : '🔴 HYPER DODGEBALL',
+                is2P() ? 'P1 (Blue): WASD + Space vs P2 (Red): Arrows + Enter — Throw or Catch!' : '3v3 Dodgeball — Throw fastballs or time a Catch to revive!',
+                '#f43f5e'
+            );
+        }
+        if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
+            setElText(ID + '-status', is2P()
+                ? '👥 2P DODGEBALL! P1: WASD + Space Throw/Catch vs P2: Arrows + Enter Throw/Catch!'
+                : '🔴 3v3 Dodgeball — Throw fastballs or time a Catch to revive!');
+            if (!active) renderIdle(); else { setupRound(); draw(); }
+        });
+        global.__getDodgeballState = () => ({ active, is2P: is2P(), p1X: allies[0] ? allies[0].x : 0, p1Y: allies[0] ? allies[0].y : 0, p2X: foes[1] ? foes[1].x : 0, p2Y: foes[1] ? foes[1].y : 0, ballsCount: balls.length, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start: startGame, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },

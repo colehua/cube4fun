@@ -2784,8 +2784,8 @@
 
     // =========================================================================
     // GAME 32: 🚦 RED LIGHT, GREEN LIGHT (LONG 100m SQUID ARENA RACE!)
-    // Hold to Sprint on GREEN, FREEZE immediately on RED! Long scrolling track
-    // to reach the Giant Doll — stopped NPCs are NEVER zapped!
+    // Solo vs 10 NPCs + Real People Multiplayer Mode (2P / 3P / 4P with Room
+    // Code, Live Joined Players List, and Automatic Start when Full!)
     // =========================================================================
     (function initRedlightGame() {
         const canvas = document.getElementById('canvas-redlight');
@@ -2800,6 +2800,58 @@
         const DOLL_WORLD_X = FINISH_X + 76;
         const PLAYER_Y = 256;
 
+        // Multiplayer constants (same collision-free per-slot architecture as Battle!)
+        const RL_FS_BASE = 'https://firestore.googleapis.com/v1/projects/cube4fun-leaderboard/databases/(default)/documents/redlight_rooms';
+        const RL_BC_NAME = 'cube4fun_redlight_v1';
+        const RL_SLOT_FIELDS = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
+        const RL_TEAMS = [
+            { slot: 0, field: 'hostJson', label: 'Blue',   col: '#38bdf8', dark: '#0369a1', body: '#0c4a6e', num: '001', emoji: '🔵' },
+            { slot: 1, field: 'p2Json',   label: 'Red',    col: '#f87171', dark: '#b91c1c', body: '#7f1d1d', num: '002', emoji: '🔴' },
+            { slot: 2, field: 'p3Json',   label: 'Green',  col: '#4ade80', dark: '#15803d', body: '#14532d', num: '003', emoji: '🟢' },
+            { slot: 3, field: 'p4Json',   label: 'Purple', col: '#c084fc', dark: '#7e22ce', body: '#581c87', num: '004', emoji: '🟣' }
+        ];
+
+        function getMpLaneY(slot, count) {
+            if (count <= 2) return slot === 0 ? 196 : 312;
+            if (count === 3) return [164, 256, 348][slot] || 256;
+            return [144, 218, 292, 366][slot] || 256;
+        }
+
+        function escHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+        }
+
+        function cleanCode(raw) {
+            return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+        }
+
+        function cleanName(raw, fallback) {
+            const t = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 14);
+            return t || fallback || 'Racer';
+        }
+
+        function randomRoomCode() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let out = '';
+            for (let i = 0; i < 5; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        function getAccountDefaultName() {
+            try {
+                if (global.CubeAccount && typeof global.CubeAccount.getCurrentUser === 'function') {
+                    const u = global.CubeAccount.getCurrentUser();
+                    if (u && u.username) return cleanName(u.username, 'Racer');
+                }
+            } catch (_) {}
+            try {
+                const saved = localStorage.getItem('cube_rl_name');
+                if (saved) return cleanName(saved, 'Racer');
+            } catch (_) {}
+            return 'Racer';
+        }
+
+        // Solo + shared race state
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), round = 1, lives = 3, timeLeft = 62;
         let light = 'GREEN', lightTimer = 2.8, zapFlash = 0, animT = 0;
@@ -2815,7 +2867,811 @@
         let lastClearedRound = 1;
         let lastAwardedCoins = 0;
 
+        // Real People Multiplayer state (2P / 3P / 4P)
+        const mpClientId = 'rl_' + Math.random().toString(36).slice(2, 10) + '_' + Date.now().toString(36);
+        let mpMode = false;
+        let mpLobbyOpen = false;
+        let mpRole = null; // 'host' | 'join' | null
+        let mpRoomCode = '';
+        let mpTargetPlayers = 2; // 2, 3, or 4
+        let mpRoomStatus = 'idle'; // 'idle' | 'waiting' | 'playing'
+        let mpMyName = 'Racer';
+        let mpMySlot = 0;
+        let mpRoster = []; // [{ id, name, slot }]
+        let mpMatchId = '';
+        let mpLastAwardedMatchId = '';
+        let mpLightSeq = 0;
+        let mpRacers = []; // [{ slot, id, name, col, dark, body, num, emoji, y, x, targetX, vx, moving, lives, alive, finished, finishTime, zapFlash, zapSeq, phase, isMe }]
+        let mpRaceDone = false;
+        let mpFinalPodium = null;
+        let mpLastAwardedCoins = 0;
+        let mpBc = null;
+        let mpPollTimer = null;
+        let mpPollBusy = false;
+        let mpLastBcSyncAt = 0;
+        let mpLastFsSyncAt = 0;
+        let mpCloudWriteQueue = Promise.resolve();
+        let mpJoinPendingSlot = -1;
+        let mpLastJoinReqAt = 0;
+
+        // Interactive canvas hit boxes on MP end-of-race podium overlay
+        const MP_BTN_REMATCH = { x: W * 0.5 - 165, y: 368, w: 155, h: 40 };
+        const MP_BTN_LOBBY = { x: W * 0.5 + 10, y: 368, w: 155, h: 40 };
+
+        function mpGetMyRacer() {
+            return mpRacers.find(r => r.slot === mpMySlot) || mpRacers[0] || null;
+        }
+
+        function mpGetFieldStr(doc, field) {
+            return doc && doc.fields && doc.fields[field] && typeof doc.fields[field].stringValue === 'string'
+                ? doc.fields[field].stringValue : '';
+        }
+
+        function mpParseJson(raw) {
+            if (!raw || typeof raw !== 'string') return null;
+            try { return JSON.parse(raw); } catch (_) { return null; }
+        }
+
+        function mpFsUrl(code) {
+            return `${RL_FS_BASE}/ROOM_${encodeURIComponent(code)}`;
+        }
+
+        function mpCloudWriteFields(code, fieldObj) {
+            if (!code || typeof fetch !== 'function') return Promise.resolve(false);
+            const keys = Object.keys(fieldObj);
+            if (!keys.length) return Promise.resolve(false);
+            const fields = {};
+            const maskParams = [];
+            for (const k of keys) {
+                fields[k] = { stringValue: String(fieldObj[k] == null ? '' : fieldObj[k]) };
+                maskParams.push('updateMask.fieldPaths=' + encodeURIComponent(k));
+            }
+            const url = `${mpFsUrl(code)}?${maskParams.join('&')}`;
+            mpCloudWriteQueue = mpCloudWriteQueue.then(() =>
+                fetch(url, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ fields })
+                }).then(r => r.ok).catch(() => false)
+            );
+            return mpCloudWriteQueue;
+        }
+
+        function mpCloudRead(code) {
+            if (!code || typeof fetch !== 'function') return Promise.resolve(null);
+            return fetch(mpFsUrl(code), { cache: 'no-store' })
+                .then(r => r.ok ? r.json() : null)
+                .catch(() => null);
+        }
+
+        function mpEnsureBc() {
+            if (mpBc) return mpBc;
+            if (typeof BroadcastChannel !== 'function') return null;
+            try {
+                mpBc = new BroadcastChannel(RL_BC_NAME);
+                mpBc.onmessage = (ev) => mpHandleBcMessage(ev && ev.data);
+            } catch (_) { mpBc = null; }
+            return mpBc;
+        }
+
+        function mpSendBc(payload) {
+            const ch = mpEnsureBc();
+            if (!ch || !mpRoomCode) return;
+            try {
+                ch.postMessage(Object.assign({ code: mpRoomCode, from: mpClientId, ts: Date.now() }, payload));
+            } catch (_) {}
+        }
+
+        function mpShowOverlay(show) {
+            mpLobbyOpen = Boolean(show);
+            const ov = document.getElementById('redlight-lobby-overlay');
+            if (ov) ov.classList.toggle('hidden', !mpLobbyOpen);
+        }
+
+        function mpShowView(viewId) {
+            const ids = ['rl-view-home', 'rl-view-host-setup', 'rl-view-host-wait', 'rl-view-join-setup', 'rl-view-join-wait'];
+            for (const id of ids) {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle('hidden', id !== viewId);
+            }
+        }
+
+        function mpSetMsg(id, text, color) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = text || '';
+            if (color) el.style.color = color;
+        }
+
+        function mpUpdatePlayerCountUI() {
+            [2, 3, 4].forEach((n) => {
+                const btn = document.getElementById('btn-rl-players-' + n);
+                if (btn) btn.classList.toggle('active', mpTargetPlayers === n);
+            });
+            const desc = document.getElementById('rl-players-desc');
+            if (desc) {
+                desc.textContent = `${mpTargetPlayers}-Player 100m Race • Auto-starts as soon as ${mpTargetPlayers}/${mpTargetPlayers} players join!`;
+            }
+        }
+
+        function mpRenderRosterLists() {
+            const countText = `${mpRoster.length} / ${mpTargetPlayers}`;
+            setElText('rl-host-roster-count', countText);
+            setElText('rl-join-roster-count', countText);
+            const modeText = `${mpTargetPlayers} PLAYERS • AUTO-START`;
+            setElText('rl-host-mode-pill', modeText);
+            setElText('rl-join-mode-pill', modeText);
+
+            const startNowBtn = document.getElementById('btn-rl-host-start-now');
+            if (startNowBtn) {
+                startNowBtn.classList.toggle('hidden', !(mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= 2));
+            }
+
+            const renderInto = (elId, allowKick) => {
+                const box = document.getElementById(elId);
+                if (!box) return;
+                let html = '';
+                for (let s = 0; s < mpTargetPlayers; s++) {
+                    const team = RL_TEAMS[s] || RL_TEAMS[0];
+                    const member = mpRoster.find(m => m.slot === s);
+                    if (member) {
+                        const isMe = member.id === mpClientId;
+                        const tag = s === 0 ? '👑 Host' : (isMe ? 'You' : 'Ready');
+                        const kickBtn = (allowKick && s > 0)
+                            ? `<button type="button" class="battle-roster-kick" onclick="RedlightMulti.kickSlot(${s})">✖</button>`
+                            : `<span style="color:${team.col};font-size:0.78rem;">${tag}</span>`;
+                        html += `<div class="battle-roster-row filled" style="border-color:${team.col};">` +
+                            `<span class="battle-roster-left"><span>${team.emoji}</span><span>${escHtml(member.name)}${isMe ? ' (You)' : ''}</span></span>` +
+                            kickBtn +
+                            `</div>`;
+                    } else {
+                        html += `<div class="battle-roster-row">` +
+                            `<span class="battle-roster-left"><span>${team.emoji}</span><span>Waiting for Player ${s + 1}...</span></span>` +
+                            `<span style="font-size:0.75rem;opacity:0.75;">Empty</span>` +
+                            `</div>`;
+                    }
+                }
+                box.innerHTML = html;
+            };
+            renderInto('rl-joined-list', mpRole === 'host');
+            renderInto('rl-join-roster-list', false);
+
+            if (mpRoomStatus === 'waiting') {
+                const need = Math.max(0, mpTargetPlayers - mpRoster.length);
+                const msg = need > 0
+                    ? `Race auto-starts when ${need} more ${need === 1 ? 'player joins' : 'players join'}!`
+                    : `All ${mpTargetPlayers} racers joined! Starting race now...`;
+                mpSetMsg('rl-host-wait-msg', msg, '#38bdf8');
+                mpSetMsg('rl-join-wait-msg', msg, '#38bdf8');
+            }
+        }
+
+        function mpBuildHostSnapshot(extra) {
+            const myR = mpGetMyRacer();
+            return Object.assign({
+                code: mpRoomCode,
+                hostId: mpClientId,
+                targetPlayers: mpTargetPlayers,
+                status: mpRoomStatus,
+                roster: mpRoster.map(m => ({ id: m.id, name: m.name, slot: m.slot })),
+                matchId: mpMatchId,
+                light,
+                lightSeq: mpLightSeq,
+                graceMove: Number(graceMove.toFixed(3)),
+                timeLeft: Number(timeLeft.toFixed(2)),
+                roundElapsed: Number(roundElapsed.toFixed(2)),
+                raceDone: mpRaceDone,
+                finalPodium: mpFinalPodium,
+                racer: myR ? {
+                    id: myR.id, slot: 0, name: myR.name, matchId: mpMatchId,
+                    x: Math.round(myR.x), vx: Math.round(myR.vx), moving: myR.moving,
+                    lives: myR.lives, alive: myR.alive, finished: myR.finished,
+                    finishTime: myR.finishTime, zapSeq: myR.zapSeq
+                } : null,
+                ts: Date.now()
+            }, extra || {});
+        }
+
+        function mpBuildGuestSnapshot() {
+            const myR = mpGetMyRacer();
+            return {
+                code: mpRoomCode,
+                id: mpClientId,
+                name: mpMyName,
+                slot: mpMySlot,
+                matchId: mpMatchId,
+                racer: myR ? {
+                    id: myR.id, slot: mpMySlot, name: myR.name, matchId: mpMatchId,
+                    x: Math.round(myR.x), vx: Math.round(myR.vx), moving: myR.moving,
+                    lives: myR.lives, alive: myR.alive, finished: myR.finished,
+                    finishTime: myR.finishTime, zapSeq: myR.zapSeq
+                } : null,
+                ts: Date.now()
+            };
+        }
+
+        function mpSyncHostNow(extra) {
+            if (mpRole !== 'host' || !mpRoomCode) return;
+            const snap = mpBuildHostSnapshot(extra);
+            mpSendBc({ type: 'host_sync', snap });
+            mpCloudWriteFields(mpRoomCode, { hostJson: JSON.stringify(snap) });
+        }
+
+        function mpSyncGuestNow() {
+            if (mpRole !== 'join' || !mpRoomCode || mpMySlot < 1 || mpMySlot > 3) return;
+            const snap = mpBuildGuestSnapshot();
+            mpSendBc({ type: 'racer_sync', snap });
+            const field = RL_SLOT_FIELDS[mpMySlot];
+            if (field) mpCloudWriteFields(mpRoomCode, { [field]: JSON.stringify(snap) });
+        }
+
+        function mpSetupRacersFromRoster(rosterList) {
+            const sorted = (rosterList || []).slice().sort((a, b) => a.slot - b.slot);
+            const count = Math.max(2, sorted.length);
+            mpRacers = sorted.map((m, idx) => {
+                const team = RL_TEAMS[m.slot] || RL_TEAMS[idx % RL_TEAMS.length];
+                return {
+                    slot: m.slot,
+                    id: m.id,
+                    name: cleanName(m.name, `Player ${m.slot + 1}`),
+                    col: team.col,
+                    dark: team.dark,
+                    body: team.body,
+                    num: team.num,
+                    emoji: team.emoji,
+                    y: getMpLaneY(m.slot, count),
+                    x: START_X,
+                    targetX: START_X,
+                    vx: 0,
+                    moving: false,
+                    lives: 3,
+                    alive: true,
+                    finished: false,
+                    finishTime: null,
+                    zapFlash: 0,
+                    zapSeq: 0,
+                    phase: m.slot * 1.4,
+                    isMe: m.id === mpClientId
+                };
+            });
+            const me = mpGetMyRacer();
+            if (me) mpMySlot = me.slot;
+            // Track coins lined up along MY lane!
+            coins = [];
+            const myLaneY = me ? me.y : PLAYER_Y;
+            const coinCount = 16;
+            for (let i = 0; i < coinCount; i++) {
+                coins.push({
+                    x: START_X + 140 + i * Math.floor((COURSE_LEN - 220) / coinCount),
+                    y: myLaneY,
+                    got: false
+                });
+            }
+        }
+
+        function mpLaunchRace(matchId, rosterList) {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('redlight');
+            mpMode = true;
+            mpRoomStatus = 'playing';
+            mpMatchId = matchId;
+            mpRaceDone = false;
+            mpFinalPodium = null;
+            mpLastAwardedCoins = 0;
+            mpRoster = (rosterList || mpRoster).map(m => ({ id: m.id, name: m.name, slot: m.slot }));
+            mpSetupRacersFromRoster(mpRoster);
+
+            active = true;
+            paused = false;
+            holding = false;
+            playerX = START_X;
+            playerSpeed = 0;
+            camX = 0;
+            lives = 3;
+            timeLeft = 65;
+            roundElapsed = 0;
+            light = 'GREEN';
+            lightTimer = 2.9;
+            graceMove = 0;
+            zapFlash = 0;
+            zapBeams = [];
+            popups = [];
+            podiumBannerTimer = 0;
+            lastPodium = null;
+            finishOrder = [];
+            rivals = []; // Real people race has NO fake NPCs!
+
+            mpShowOverlay(false);
+            const pBtn = document.getElementById('btn-redlight-pause');
+            if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            setElText('redlight-status', `🏁 ${mpRoster.length}P REAL PEOPLE RACE (${mpRoomCode}) — HOLD to run on 🟢 GREEN, FREEZE on 🔴 RED!`);
+            updateHud();
+            safeSfx('fanfare');
+            lastTs = performance.now();
+            mpLastBcSyncAt = 0;
+            mpLastFsSyncAt = 0;
+            raf = requestAnimationFrame(loop);
+        }
+
+        function mpHostStartMatch() {
+            if (mpRole !== 'host' || mpRoster.length < 2) return;
+            const newMatchId = 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+            mpLightSeq = 1;
+            mpLaunchRace(newMatchId, mpRoster);
+            mpSyncHostNow({ status: 'playing', matchId: newMatchId });
+        }
+
+        function mpHostAcceptJoiner(joinerId, joinerName) {
+            if (mpRole !== 'host' || mpRoomStatus !== 'waiting') return false;
+            if (!joinerId || joinerId === mpClientId) return false;
+            const existing = mpRoster.find(m => m.id === joinerId);
+            if (existing) {
+                existing.name = cleanName(joinerName, existing.name);
+                mpRenderRosterLists();
+                mpSyncHostNow();
+                return true;
+            }
+            if (mpRoster.length >= mpTargetPlayers) {
+                mpSendBc({ type: 'room_full', targetId: joinerId });
+                return false;
+            }
+            // Pick lowest unused slot 1..(mpTargetPlayers-1)
+            let freeSlot = -1;
+            for (let s = 1; s < mpTargetPlayers; s++) {
+                if (!mpRoster.some(m => m.slot === s)) { freeSlot = s; break; }
+            }
+            if (freeSlot < 1) return false;
+            mpRoster.push({ id: joinerId, name: cleanName(joinerName, `Player ${freeSlot + 1}`), slot: freeSlot });
+            mpRoster.sort((a, b) => a.slot - b.slot);
+            safeSfx('score');
+            mpRenderRosterLists();
+            // AUTO-START the moment everyone joins!
+            if (mpRoster.length >= mpTargetPlayers) {
+                mpHostStartMatch();
+            } else {
+                mpSyncHostNow();
+            }
+            return true;
+        }
+
+        function mpApplyRemoteRacer(rData) {
+            if (!rData || rData.id === mpClientId) return;
+            if (rData.matchId && mpMatchId && rData.matchId !== mpMatchId) return;
+            const target = mpRacers.find(r => r.slot === rData.slot || r.id === rData.id);
+            if (!target || target.isMe) return;
+            if (typeof rData.x === 'number') target.targetX = Math.max(START_X, Math.min(FINISH_X + 20, rData.x));
+            if (typeof rData.vx === 'number') target.vx = rData.vx;
+            target.moving = Boolean(rData.moving);
+            if (typeof rData.lives === 'number') target.lives = rData.lives;
+            if (typeof rData.alive === 'boolean') target.alive = rData.alive;
+            if (rData.finished && !target.finished) {
+                target.finished = true;
+                target.finishTime = typeof rData.finishTime === 'number' ? rData.finishTime : roundElapsed;
+                popups.push({ x: FINISH_X - 30, y: target.y - 18, text: `🏁 ${target.name} FINISHED!`, color: target.col, life: 56 });
+            }
+            if (typeof rData.zapSeq === 'number' && rData.zapSeq > target.zapSeq) {
+                target.zapSeq = rData.zapSeq;
+                target.zapFlash = 0.55;
+                zapBeams.push({ tx: target.x, ty: target.y, life: 0.48 });
+                popups.push({ x: target.x, y: target.y - 20, text: `⚡ ${target.name} MOVED!`, color: '#fca5a5', life: 45 });
+            }
+        }
+
+        function mpComputeLivePodium() {
+            const list = mpRacers.map((r) => ({
+                slot: r.slot,
+                id: r.id,
+                name: r.isMe ? `${r.name} (YOU)` : r.name,
+                rawName: r.name,
+                isPlayer: r.isMe,
+                col: r.col,
+                emoji: r.emoji,
+                finished: r.finished,
+                alive: r.alive,
+                time: r.finishTime,
+                x: r.x,
+                meters: `${Math.max(0, Math.min(100, Math.round(((r.x - START_X) / COURSE_LEN) * 100)))}m`
+            }));
+            list.sort((a, b) => {
+                if (a.finished && !b.finished) return -1;
+                if (!a.finished && b.finished) return 1;
+                if (a.finished && b.finished) return (a.time || 999) - (b.time || 999);
+                if (a.alive && !b.alive) return -1;
+                if (!a.alive && b.alive) return 1;
+                return b.x - a.x;
+            });
+            const pIdx = list.findIndex(e => e.isPlayer);
+            return {
+                all: list,
+                top3: list.slice(0, 3),
+                playerPlace: pIdx >= 0 ? pIdx + 1 : null
+            };
+        }
+
+        function mpFinishRace(podiumList) {
+            if (mpRaceDone && mpLastAwardedMatchId === mpMatchId) return;
+            mpRaceDone = true;
+            holding = false;
+            mpFinalPodium = podiumList || mpComputeLivePodium().all;
+            const myPlace = mpFinalPodium.findIndex(e => e.id === mpClientId) + 1;
+            const myEntry = mpFinalPodium.find(e => e.id === mpClientId);
+            if (mpLastAwardedMatchId !== mpMatchId) {
+                mpLastAwardedMatchId = mpMatchId;
+                const coinTable = [100, 50, 25, 10];
+                const rawCoins = coinTable[Math.max(0, Math.min(3, (myPlace || 4) - 1))];
+                const earned = (myEntry && !myEntry.finished && !myEntry.alive) ? Math.min(25, rawCoins) : rawCoins;
+                mpLastAwardedCoins = earned;
+                score += (myPlace === 1 ? 300 : (myPlace === 2 ? 200 : (myPlace === 3 ? 120 : 60)));
+                if (score > best) best = saveBestScore(BEST_KEY, score, 'redlight-best');
+                const placeLabel = myPlace === 1 ? '🥇 1ST PLACE!' : (myPlace === 2 ? '🥈 2ND PLACE!' : (myPlace === 3 ? '🥉 3RD PLACE!' : '4TH PLACE'));
+                const g = safeCoins(earned, `Red Light ${mpRoster.length}P ${placeLabel}`, 'redlight', false);
+                if (myPlace === 1) { safeSfx('fanfare'); safeConfetti(48); }
+                else if (myEntry && myEntry.finished) { safeSfx('fanfare'); safeConfetti(22); }
+                else { safeSfx('crash'); }
+                const winner = mpFinalPodium[0];
+                setElText('redlight-status', `🏆 ${mpRoster.length}P RACE OVER! Winner: ${winner ? winner.rawName || winner.name : '—'} • You placed #${myPlace || '-'} (+${g || earned} 💰)!`);
+                updateHud();
+            }
+            if (mpRole === 'host') {
+                mpSyncHostNow({ raceDone: true, finalPodium: mpFinalPodium });
+            }
+        }
+
+        function mpApplyHostSnap(snap) {
+            if (!snap || mpRole !== 'join') return;
+            if (snap.status === 'closed') {
+                mpLeaveRoom(false);
+                mpShowOverlay(true);
+                mpShowView('rl-view-join-setup');
+                mpSetMsg('rl-join-setup-msg', 'Host closed the room.', '#f87171');
+                return;
+            }
+            if (typeof snap.targetPlayers === 'number') mpTargetPlayers = snap.targetPlayers;
+            if (Array.isArray(snap.roster)) {
+                mpRoster = snap.roster.map(m => ({ id: m.id, name: m.name, slot: m.slot }));
+                const me = mpRoster.find(m => m.id === mpClientId);
+                if (me) {
+                    mpMySlot = me.slot;
+                    mpJoinPendingSlot = me.slot;
+                } else if (mpMySlot > 0 && snap.status === 'waiting') {
+                    // Was kicked by host!
+                    mpLeaveRoom(false);
+                    mpShowOverlay(true);
+                    mpShowView('rl-view-join-setup');
+                    mpSetMsg('rl-join-setup-msg', 'You were removed from the room by Host.', '#f87171');
+                    return;
+                }
+                if (mpRoomStatus === 'waiting') mpRenderRosterLists();
+            }
+
+            if (snap.status === 'playing' && snap.matchId && snap.matchId !== mpMatchId) {
+                if (mpRoster.some(m => m.id === mpClientId)) {
+                    mpLightSeq = snap.lightSeq || 1;
+                    mpLaunchRace(snap.matchId, mpRoster);
+                    mpSyncGuestNow();
+                } else {
+                    mpSetMsg('rl-join-wait-msg', 'Race already started without your slot — try another code.', '#f87171');
+                }
+                return;
+            }
+
+            if (mpMode && mpRoomStatus === 'playing' && snap.matchId === mpMatchId) {
+                if (typeof snap.lightSeq === 'number' && snap.lightSeq > mpLightSeq) {
+                    mpLightSeq = snap.lightSeq;
+                    if (snap.light === 'YELLOW') safeSfx('warning');
+                    else if (snap.light === 'RED') safeSfx('laser');
+                    else if (snap.light === 'GREEN') safeSfx('score');
+                }
+                if (snap.light) light = snap.light;
+                if (typeof snap.graceMove === 'number') graceMove = snap.graceMove;
+                if (typeof snap.timeLeft === 'number') timeLeft = snap.timeLeft;
+                if (typeof snap.roundElapsed === 'number') roundElapsed = snap.roundElapsed;
+                if (snap.racer) mpApplyRemoteRacer(snap.racer);
+                if (snap.raceDone && !mpRaceDone) {
+                    mpFinishRace(snap.finalPodium || null);
+                }
+            }
+        }
+
+        function mpHandleBcMessage(msg) {
+            if (!msg || !mpRoomCode || msg.code !== mpRoomCode || msg.from === mpClientId) return;
+            if (msg.type === 'join_req' && mpRole === 'host' && mpRoomStatus === 'waiting') {
+                mpHostAcceptJoiner(msg.from, msg.name);
+            } else if (msg.type === 'host_sync' && mpRole === 'join') {
+                mpApplyHostSnap(msg.snap);
+            } else if (msg.type === 'racer_sync' && mpMode && mpRoomStatus === 'playing') {
+                if (msg.snap && msg.snap.racer) mpApplyRemoteRacer(msg.snap.racer);
+            } else if (msg.type === 'room_full' && msg.targetId === mpClientId && mpRole === 'join') {
+                mpLeaveRoom(false);
+                mpShowOverlay(true);
+                mpShowView('rl-view-join-setup');
+                mpSetMsg('rl-join-setup-msg', 'That race room is already full!', '#f87171');
+            }
+        }
+
+        function mpStartPolling() {
+            mpStopPolling();
+            const tick = () => {
+                if (!mpRoomCode || !mpRole) return;
+                const interval = (mpRoomStatus === 'playing') ? 260 : 950;
+                mpPollTimer = setTimeout(async () => {
+                    if (!mpRoomCode || !mpRole) return;
+                    if (!mpPollBusy) {
+                        mpPollBusy = true;
+                        try {
+                            // Joiner periodically re-broadcasts join_req on BC until accepted
+                            if (mpRole === 'join' && mpRoomStatus === 'waiting' && !mpRoster.some(m => m.id === mpClientId)) {
+                                if (Date.now() - mpLastJoinReqAt > 900) {
+                                    mpLastJoinReqAt = Date.now();
+                                    mpSendBc({ type: 'join_req', name: mpMyName });
+                                }
+                            }
+                            const doc = await mpCloudRead(mpRoomCode);
+                            if (doc && mpRoomCode) {
+                                const hostSnap = mpParseJson(mpGetFieldStr(doc, 'hostJson'));
+                                if (mpRole === 'join' && hostSnap) {
+                                    // If not yet in roster and room is waiting with free slot, write join claim to an open slot
+                                    if (mpRoomStatus === 'waiting' && hostSnap.status === 'waiting' && Array.isArray(hostSnap.roster) && !hostSnap.roster.some(m => m.id === mpClientId)) {
+                                        const tgt = hostSnap.targetPlayers || 2;
+                                        if (hostSnap.roster.length >= tgt) {
+                                            mpSetMsg('rl-join-wait-msg', `Room is full (${hostSnap.roster.length}/${tgt}).`, '#f87171');
+                                        } else {
+                                            let claimSlot = mpJoinPendingSlot;
+                                            const slotBusy = (s) => {
+                                                if (hostSnap.roster.some(m => m.slot === s)) return true;
+                                                const cur = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
+                                                return Boolean(cur && cur.joinClaim && cur.joinClaim.id && cur.joinClaim.id !== mpClientId && (Date.now() - (cur.joinClaim.ts || 0)) < 15000);
+                                            };
+                                            if (claimSlot < 1 || claimSlot >= tgt || slotBusy(claimSlot)) {
+                                                claimSlot = -1;
+                                                for (let s = 1; s < tgt; s++) {
+                                                    if (!slotBusy(s)) { claimSlot = s; break; }
+                                                }
+                                            }
+                                            if (claimSlot >= 1) {
+                                                mpJoinPendingSlot = claimSlot;
+                                                const fName = RL_SLOT_FIELDS[claimSlot];
+                                                mpCloudWriteFields(mpRoomCode, {
+                                                    [fName]: JSON.stringify({ joinClaim: { id: mpClientId, name: mpMyName, code: mpRoomCode, ts: Date.now() } })
+                                                });
+                                            }
+                                        }
+                                    }
+                                    mpApplyHostSnap(hostSnap);
+                                }
+                                // Read all guest slots (for Host joining + all players during race)
+                                for (let s = 1; s < RL_SLOT_FIELDS.length; s++) {
+                                    const gSnap = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
+                                    if (!gSnap) continue;
+                                    if (mpRole === 'host' && mpRoomStatus === 'waiting' && gSnap.joinClaim && gSnap.joinClaim.code === mpRoomCode) {
+                                        mpHostAcceptJoiner(gSnap.joinClaim.id, gSnap.joinClaim.name);
+                                    }
+                                    if (mpMode && mpRoomStatus === 'playing' && gSnap.racer) {
+                                        mpApplyRemoteRacer(gSnap.racer);
+                                    }
+                                }
+                            }
+                        } catch (_) {}
+                        mpPollBusy = false;
+                    }
+                    tick();
+                }, interval);
+            };
+            tick();
+        }
+
+        function mpStopPolling() {
+            if (mpPollTimer) { clearTimeout(mpPollTimer); mpPollTimer = null; }
+            mpPollBusy = false;
+        }
+
+        function mpLeaveRoom(notifyClose = true) {
+            const wasHost = mpRole === 'host';
+            const oldCode = mpRoomCode;
+            mpStopPolling();
+            if (notifyClose && wasHost && oldCode) {
+                const closedSnap = { code: oldCode, status: 'closed', ts: Date.now() };
+                mpSendBc({ type: 'host_sync', snap: closedSnap });
+                mpCloudWriteFields(oldCode, { hostJson: JSON.stringify(closedSnap) });
+            }
+            if (mpBc) { try { mpBc.close(); } catch (_) {} mpBc = null; }
+            mpMode = false;
+            mpRole = null;
+            mpRoomCode = '';
+            mpRoomStatus = 'idle';
+            mpRoster = [];
+            mpRacers = [];
+            mpMatchId = '';
+            mpRaceDone = false;
+            mpFinalPodium = null;
+            mpMySlot = 0;
+            mpJoinPendingSlot = -1;
+            active = false;
+            paused = false;
+            holding = false;
+            if (raf) { cancelAnimationFrame(raf); raf = null; }
+        }
+
+        // Public RedlightMulti lobby API wired to HTML buttons
+        const RedlightMulti = {
+            openHome() {
+                safeAudio();
+                if (mpRoomCode) mpLeaveRoom(true);
+                else {
+                    active = false; paused = false; holding = false;
+                    if (raf) { cancelAnimationFrame(raf); raf = null; }
+                }
+                const defName = getAccountDefaultName();
+                const inp = document.getElementById('rl-name-input');
+                if (inp && !inp.value.trim()) inp.value = defName;
+                const jInp = document.getElementById('rl-join-name-input');
+                if (jInp && !jInp.value.trim()) jInp.value = defName;
+                mpShowOverlay(true);
+                mpShowView('rl-view-home');
+            },
+            closeAndSolo() {
+                mpLeaveRoom(true);
+                mpShowOverlay(false);
+                startRedlightGame();
+            },
+            setPlayerCount(n) {
+                mpTargetPlayers = (n === 3 || n === 4) ? n : 2;
+                mpUpdatePlayerCountUI();
+            },
+            openHostSetup() {
+                const inp = document.getElementById('rl-name-input');
+                mpMyName = cleanName(inp ? inp.value : '', getAccountDefaultName());
+                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
+                const codeInp = document.getElementById('rl-host-code-input');
+                if (codeInp && !codeInp.value.trim()) codeInp.value = randomRoomCode();
+                mpUpdatePlayerCountUI();
+                mpSetMsg('rl-host-setup-msg', '');
+                mpShowOverlay(true);
+                mpShowView('rl-view-host-setup');
+            },
+            randomCode() {
+                const codeInp = document.getElementById('rl-host-code-input');
+                if (codeInp) codeInp.value = randomRoomCode();
+            },
+            confirmHostCode() {
+                const codeInp = document.getElementById('rl-host-code-input');
+                const code = cleanCode(codeInp ? codeInp.value : '');
+                if (code.length < 2) {
+                    mpSetMsg('rl-host-setup-msg', 'Enter a room code (2–10 letters/numbers).', '#f87171');
+                    return;
+                }
+                if (codeInp) codeInp.value = code;
+                const nameInp = document.getElementById('rl-name-input');
+                mpMyName = cleanName(nameInp ? nameInp.value : mpMyName, getAccountDefaultName());
+                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
+
+                mpLeaveRoom(false);
+                mpRole = 'host';
+                mpRoomCode = code;
+                mpRoomStatus = 'waiting';
+                mpMySlot = 0;
+                mpMatchId = '';
+                mpRoster = [{ id: mpClientId, name: mpMyName, slot: 0 }];
+
+                setElText('rl-active-code-display', code);
+                mpShowOverlay(true);
+                mpShowView('rl-view-host-wait');
+                mpRenderRosterLists();
+                mpEnsureBc();
+
+                // Initialize room cleanly (clearing stale p2/p3/p4 fields for reused codes)
+                const initSnap = mpBuildHostSnapshot({ status: 'waiting' });
+                mpSendBc({ type: 'host_sync', snap: initSnap });
+                mpCloudWriteFields(code, {
+                    hostJson: JSON.stringify(initSnap),
+                    p2Json: '',
+                    p3Json: '',
+                    p4Json: ''
+                });
+                mpStartPolling();
+                safeSfx('score');
+            },
+            kickSlot(slot) {
+                if (mpRole !== 'host' || mpRoomStatus !== 'waiting' || slot < 1) return;
+                mpRoster = mpRoster.filter(m => m.slot !== slot);
+                mpRenderRosterLists();
+                const fName = RL_SLOT_FIELDS[slot];
+                if (fName) mpCloudWriteFields(mpRoomCode, { [fName]: '' });
+                mpSyncHostNow();
+            },
+            hostStartNow() {
+                if (mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= 2) {
+                    mpHostStartMatch();
+                }
+            },
+            openJoinSetup() {
+                if (mpRoomCode) mpLeaveRoom(false);
+                const mainName = document.getElementById('rl-name-input');
+                const jName = document.getElementById('rl-join-name-input');
+                if (jName && !jName.value.trim()) {
+                    jName.value = cleanName(mainName ? mainName.value : '', getAccountDefaultName());
+                }
+                mpSetMsg('rl-join-setup-msg', '');
+                mpShowOverlay(true);
+                mpShowView('rl-view-join-setup');
+            },
+            submitJoinCode() {
+                const jName = document.getElementById('rl-join-name-input');
+                const jCode = document.getElementById('rl-join-code-input');
+                const code = cleanCode(jCode ? jCode.value : '');
+                if (code.length < 2) {
+                    mpSetMsg('rl-join-setup-msg', 'Enter the host\'s room code.', '#f87171');
+                    return;
+                }
+                if (jCode) jCode.value = code;
+                mpMyName = cleanName(jName ? jName.value : '', getAccountDefaultName());
+                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
+
+                mpLeaveRoom(false);
+                mpRole = 'join';
+                mpRoomCode = code;
+                mpRoomStatus = 'waiting';
+                mpMySlot = 0;
+                mpJoinPendingSlot = -1;
+                mpRoster = [];
+
+                setElText('rl-join-code-display', code);
+                mpShowOverlay(true);
+                mpShowView('rl-view-join-wait');
+                mpRenderRosterLists();
+                mpSetMsg('rl-join-wait-msg', `Joining room ${code}...`, '#38bdf8');
+                mpEnsureBc();
+                mpLastJoinReqAt = Date.now();
+                mpSendBc({ type: 'join_req', name: mpMyName });
+                // Immediately check Firestore so cross-device joins connect fast!
+                mpCloudRead(code).then((doc) => {
+                    if (!doc || mpRoomCode !== code || mpRole !== 'join') return;
+                    const hostSnap = mpParseJson(mpGetFieldStr(doc, 'hostJson'));
+                    if (!hostSnap || hostSnap.status === 'closed') {
+                        mpSetMsg('rl-join-wait-msg', `Room ${code} not found yet — waiting for Host...`, '#fde047');
+                        return;
+                    }
+                    if (hostSnap.status === 'waiting' && Array.isArray(hostSnap.roster)) {
+                        const tgt = hostSnap.targetPlayers || 2;
+                        mpTargetPlayers = tgt;
+                        if (hostSnap.roster.length >= tgt && !hostSnap.roster.some(m => m.id === mpClientId)) {
+                            mpSetMsg('rl-join-wait-msg', `Room ${code} is already full (${hostSnap.roster.length}/${tgt}).`, '#f87171');
+                            return;
+                        }
+                        let freeSlot = -1;
+                        for (let s = 1; s < tgt; s++) {
+                            if (hostSnap.roster.some(m => m.slot === s)) continue;
+                            const cur = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
+                            if (cur && cur.joinClaim && cur.joinClaim.id && cur.joinClaim.id !== mpClientId && (Date.now() - (cur.joinClaim.ts || 0)) < 15000) continue;
+                            freeSlot = s; break;
+                        }
+                        if (freeSlot >= 1) {
+                            mpJoinPendingSlot = freeSlot;
+                            mpCloudWriteFields(code, {
+                                [RL_SLOT_FIELDS[freeSlot]]: JSON.stringify({ joinClaim: { id: mpClientId, name: mpMyName, code, ts: Date.now() } })
+                            });
+                        }
+                    }
+                    mpApplyHostSnap(hostSnap);
+                });
+                mpStartPolling();
+            },
+            leaveRoom() {
+                mpLeaveRoom(true);
+                mpShowOverlay(true);
+                mpShowView('rl-view-home');
+            },
+            rematch() {
+                if (mpMode && mpRole === 'host' && mpRaceDone) {
+                    mpHostStartMatch();
+                }
+            }
+        };
+        global.RedlightMulti = RedlightMulti;
+
         function computeTop3Podium(includePlayerNow = false) {
+            if (mpMode) return mpComputeLivePodium();
             const list = finishOrder.map(e => Object.assign({}, e));
             if (includePlayerNow && !list.some(e => e.isPlayer)) {
                 list.push({ name: 'YOU #456', isPlayer: true, time: roundElapsed, col: '#facc15', finished: true });
@@ -2843,15 +3699,16 @@
         function formatPodiumLine(pod) {
             const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd'];
             return pod.top3.map((e, i) => {
-                const stat = e.finished && e.time !== undefined ? `${e.time.toFixed(1)}s` : (e.meters || '');
+                const stat = e.finished && e.time !== undefined && e.time !== null ? `${e.time.toFixed(1)}s` : (e.meters || '');
                 return `${medals[i]}: ${e.name}${stat ? ` (${stat})` : ''}`;
             }).join('  •  ');
         }
 
         function updateHud() {
             setElText('redlight-score', score);
-            setElText('redlight-round', round);
-            setElText('redlight-lives', lives > 0 ? '❤️'.repeat(lives) : '💀');
+            setElText('redlight-round', mpMode ? `${mpRoster.length}P` : round);
+            const curLives = mpMode ? (mpGetMyRacer() ? mpGetMyRacer().lives : lives) : lives;
+            setElText('redlight-lives', curLives > 0 ? '❤️'.repeat(curLives) : '💀');
             setElText('redlight-best', best);
         }
 
@@ -2899,6 +3756,8 @@
 
         function startRedlightGame() {
             safeAudio();
+            if (mpRoomCode || mpMode) mpLeaveRoom(true);
+            mpShowOverlay(false);
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('redlight');
             active = true; paused = false;
@@ -2910,6 +3769,7 @@
             setupRound();
             const pBtn = document.getElementById('btn-redlight-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+            setElText('redlight-status', '🟢 Solo 100m Squid Arena! HOLD to sprint toward the Giant Doll • 🔴 FREEZE on RED LIGHT!');
             updateHud();
             safeSfx('fanfare');
             lastTs = performance.now();
@@ -2918,6 +3778,10 @@
 
         function togglePauseRedlight() {
             if (!active) return;
+            if (mpMode) {
+                setElText('redlight-status', '👥 Real People Race stays live so all players stay in sync!');
+                return;
+            }
             paused = !paused;
             const pBtn = document.getElementById('btn-redlight-pause');
             if (paused) {
@@ -2948,7 +3812,174 @@
             draw('🔴 ELIMINATED!', `${msg} • Score: ${score} | ${podLine}`, '#f87171');
         }
 
+        function updateMp(dt) {
+            animT += dt;
+            if (zapFlash > 0) zapFlash = Math.max(0, zapFlash - dt);
+            for (let i = zapBeams.length - 1; i >= 0; i--) {
+                zapBeams[i].life -= dt;
+                if (zapBeams[i].life <= 0) zapBeams.splice(i, 1);
+            }
+            for (let i = popups.length - 1; i >= 0; i--) {
+                popups[i].y -= 0.7 * dt * 60; popups[i].life -= dt * 60;
+                if (popups[i].life <= 0) popups.splice(i, 1);
+            }
+            for (const r of mpRacers) {
+                if (r.zapFlash > 0) r.zapFlash = Math.max(0, r.zapFlash - dt);
+                if (!r.isMe) {
+                    r.x += (r.targetX - r.x) * Math.min(1, dt * 15);
+                }
+            }
+
+            if (mpRaceDone) return;
+
+            let immediateSync = false;
+
+            // Host drives the shared Giant Doll traffic light & race timer!
+            if (mpRole === 'host') {
+                roundElapsed += dt;
+                timeLeft -= dt;
+                lightTimer -= dt;
+                if (lightTimer <= 0) {
+                    if (light === 'GREEN') {
+                        light = 'YELLOW';
+                        lightTimer = 0.65;
+                        mpLightSeq++;
+                        safeSfx('warning');
+                        immediateSync = true;
+                    } else if (light === 'YELLOW') {
+                        light = 'RED';
+                        lightTimer = 1.85 + Math.random() * 0.9;
+                        graceMove = 0.24;
+                        mpLightSeq++;
+                        safeSfx('laser');
+                        immediateSync = true;
+                    } else {
+                        light = 'GREEN';
+                        lightTimer = 2.0 + Math.random() * 1.45;
+                        mpLightSeq++;
+                        safeSfx('score');
+                        immediateSync = true;
+                    }
+                }
+                if (light === 'RED' && graceMove > 0) graceMove = Math.max(0, graceMove - dt);
+            } else {
+                // Joiner smoothly advances local timers between host packets
+                roundElapsed += dt;
+                timeLeft = Math.max(0, timeLeft - dt);
+                if (light === 'RED' && graceMove > 0) graceMove = Math.max(0, graceMove - dt);
+            }
+
+            // Local player movement & fair client-side RED LIGHT check!
+            const me = mpGetMyRacer();
+            if (me && me.alive && !me.finished) {
+                if (holding) {
+                    const topSpd = 158;
+                    me.vx = Math.min(topSpd, me.vx + 640 * dt);
+                    me.x += me.vx * dt;
+                    me.moving = me.vx > 14;
+                    if (light === 'RED' && graceMove <= 0 && me.zapFlash <= 0) {
+                        me.lives--;
+                        lives = me.lives;
+                        me.zapFlash = 0.65;
+                        zapFlash = 0.65;
+                        me.zapSeq++;
+                        me.x = Math.max(START_X, me.x - 80);
+                        me.vx = 0;
+                        me.moving = false;
+                        holding = false;
+                        zapBeams.push({ tx: me.x, ty: me.y, life: 0.48 });
+                        safeSfx('explosion');
+                        popups.push({ x: me.x, y: me.y - 30, text: '⚡ CAUGHT MOVING! -1 ❤️', color: '#f87171', life: 52 });
+                        if (me.lives <= 0) {
+                            me.alive = false;
+                            popups.push({ x: me.x, y: me.y - 48, text: '💀 ELIMINATED! SPECTATING...', color: '#fca5a5', life: 66 });
+                        }
+                        immediateSync = true;
+                        updateHud();
+                    }
+                } else {
+                    me.vx = Math.max(0, me.vx - 1250 * dt);
+                    me.moving = me.vx > 14;
+                }
+                me.targetX = me.x;
+                playerX = me.x;
+                playerSpeed = me.vx;
+                lives = me.lives;
+
+                // Collect track coins along my lane
+                for (const c of coins) {
+                    if (!c.got && Math.abs(me.x - c.x) < 24) {
+                        c.got = true;
+                        score += 15;
+                        const g = safeCoins(1, 'Track Coin!', 'redlight', true);
+                        popups.push({ x: c.x, y: me.y - 24, text: `+${g || 1} 💰`, color: '#fde047', life: 34 });
+                    }
+                }
+
+                // Crossed Finish Line!
+                if (me.x >= FINISH_X) {
+                    me.x = FINISH_X + 12;
+                    me.targetX = me.x;
+                    me.vx = 0;
+                    me.moving = false;
+                    me.finished = true;
+                    me.finishTime = Number(Math.max(0.1, roundElapsed).toFixed(2));
+                    holding = false;
+                    safeSfx('fanfare');
+                    popups.push({ x: FINISH_X - 36, y: me.y - 36, text: `🏁 FINISHED (${me.finishTime.toFixed(1)}s)!`, color: '#4ade80', life: 70 });
+                    immediateSync = true;
+                }
+            } else if (me) {
+                me.vx = 0;
+                me.moving = false;
+                playerX = me.x;
+            }
+
+            // Camera tracks me (or lead alive racer if I'm eliminated)
+            let focusX = me ? me.x : START_X;
+            if (me && !me.alive) {
+                const leadAlive = mpRacers.filter(r => r.alive).sort((a, b) => b.x - a.x)[0];
+                if (leadAlive) focusX = leadAlive.x;
+            }
+            const targetCam = Math.max(0, Math.min(DOLL_WORLD_X - W + 76, focusX - 185));
+            camX += (targetCam - camX) * Math.min(1, dt * 8.5);
+
+            // Host checks if race is complete (everyone finished/eliminated OR timer hit 0)
+            if (mpRole === 'host') {
+                const allDone = mpRacers.length > 0 && mpRacers.every(r => r.finished || !r.alive);
+                if (allDone || timeLeft <= 0) {
+                    timeLeft = Math.max(0, timeLeft);
+                    mpFinishRace(mpComputeLivePodium().all);
+                    return;
+                }
+            }
+
+            // Broadcast + Firestore cadence
+            const now = Date.now();
+            if (immediateSync) {
+                mpLastBcSyncAt = now;
+                mpLastFsSyncAt = now;
+                if (mpRole === 'host') mpSyncHostNow();
+                else mpSyncGuestNow();
+            } else {
+                if (now - mpLastBcSyncAt >= 65) {
+                    mpLastBcSyncAt = now;
+                    if (mpRole === 'host') mpSendBc({ type: 'host_sync', snap: mpBuildHostSnapshot() });
+                    else mpSendBc({ type: 'racer_sync', snap: mpBuildGuestSnapshot() });
+                }
+                if (now - mpLastFsSyncAt >= 260) {
+                    mpLastFsSyncAt = now;
+                    if (mpRole === 'host') mpCloudWriteFields(mpRoomCode, { hostJson: JSON.stringify(mpBuildHostSnapshot()) });
+                    else if (mpMySlot >= 1 && mpMySlot <= 3) {
+                        mpCloudWriteFields(mpRoomCode, { [RL_SLOT_FIELDS[mpMySlot]]: JSON.stringify(mpBuildGuestSnapshot()) });
+                    }
+                }
+            }
+            updateHud();
+        }
+
         function update(dt) {
+            if (mpMode) { updateMp(dt); return; }
             animT += dt;
             roundElapsed += dt;
             if (podiumBannerTimer > 0) podiumBannerTimer = Math.max(0, podiumBannerTimer - dt);
@@ -3162,9 +4193,101 @@
             ctx.restore();
         }
 
+        function drawMpPodiumOverlay() {
+            if (!mpFinalPodium || !mpFinalPodium.length) return;
+            ctx.save();
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+            ctx.fillRect(0, 82, W, H - 82);
+
+            const bx = 46, by = 104, bw = W - 92, bh = 316;
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 18); ctx.fill(); ctx.stroke();
+
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 22px DynaPuff, Outfit, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(`🏆 ${mpRoster.length}-PLAYER RACE PODIUM (ROOM ${mpRoomCode})`, W * 0.5, by + 34);
+
+            const myPlace = mpFinalPodium.findIndex(e => e.id === mpClientId) + 1;
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = '800 13px Outfit, sans-serif';
+            ctx.fillText(`You finished #${myPlace || '-'} and earned +${mpLastAwardedCoins} 💰!`, W * 0.5, by + 56);
+
+            const medals = ['🥇 1ST', '🥈 2ND', '🥉 3RD', '4TH'];
+            const coinTags = ['+100💰', '+50💰', '+25💰', '+10💰'];
+            const n = mpFinalPodium.length;
+            const gap = 10;
+            const cardW = Math.floor((bw - 28 - gap * (n - 1)) / n);
+            const cardY = by + 74;
+            const cardH = 166;
+
+            mpFinalPodium.forEach((entry, i) => {
+                const cx = bx + 14 + i * (cardW + gap);
+                const isMe = entry.id === mpClientId;
+                ctx.fillStyle = isMe ? 'rgba(56, 189, 248, 0.20)' : 'rgba(30, 41, 59, 0.85)';
+                ctx.strokeStyle = isMe ? '#facc15' : (entry.col || '#475569');
+                ctx.lineWidth = isMe ? 2.6 : 1.8;
+                ctx.beginPath(); ctx.roundRect(cx, cardY, cardW, cardH, 12); ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = i === 0 ? '#fde047' : (i === 1 ? '#e2e8f0' : (i === 2 ? '#fdba74' : '#94a3b8'));
+                ctx.font = '900 15px DynaPuff, Outfit, sans-serif';
+                ctx.fillText(medals[i] || `#${i + 1}`, cx + cardW / 2, cardY + 26);
+
+                // Mini player cubie icon
+                drawMiniCubie(ctx, cx + cardW / 2, cardY + 62, 30, {
+                    body: '#0f172a',
+                    stickers: [entry.col || '#38bdf8', '#ffffff', entry.col || '#38bdf8', '#facc15'],
+                    face: true
+                });
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 13px DynaPuff, Outfit, sans-serif';
+                const disp = (entry.rawName || entry.name || 'Racer').slice(0, 12);
+                ctx.fillText(disp, cx + cardW / 2, cardY + 104);
+
+                ctx.fillStyle = entry.finished ? '#4ade80' : (entry.alive ? '#fde047' : '#f87171');
+                ctx.font = '800 12px Outfit, sans-serif';
+                const stat = entry.finished && entry.time != null
+                    ? `🏁 ${Number(entry.time).toFixed(1)}s`
+                    : (entry.alive ? `📏 ${entry.meters}` : `💀 ${entry.meters}`);
+                ctx.fillText(stat, cx + cardW / 2, cardY + 126);
+
+                ctx.fillStyle = '#fde047';
+                ctx.font = '800 12px Outfit, sans-serif';
+                ctx.fillText(coinTags[i] || '+10💰', cx + cardW / 2, cardY + 148);
+            });
+
+            // Interactive Rematch & Lobby buttons
+            const b1 = MP_BTN_REMATCH;
+            ctx.fillStyle = mpRole === 'host' ? '#16a34a' : '#334155';
+            ctx.strokeStyle = mpRole === 'host' ? '#86efac' : '#64748b';
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(b1.x, b1.y, b1.w, b1.h, 12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 13px DynaPuff, Outfit, sans-serif';
+            ctx.fillText(mpRole === 'host' ? '🔄 REMATCH' : '⏳ WAIT FOR HOST', b1.x + b1.w / 2, b1.y + 25);
+
+            const b2 = MP_BTN_LOBBY;
+            ctx.fillStyle = '#0284c7';
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.beginPath(); ctx.roundRect(b2.x, b2.y, b2.w, b2.h, 12); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('🏠 LOBBY', b2.x + b2.w / 2, b2.y + 25);
+            ctx.restore();
+        }
+
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('redlight'));
+            const meMp = mpMode ? mpGetMyRacer() : null;
+            const focusLaneY = mpMode ? (meMp ? meMp.y : PLAYER_Y) : PLAYER_Y;
+            let focusWorldX = mpMode ? (meMp ? meMp.x : START_X) : playerX;
+            if (mpMode && meMp && !meMp.alive) {
+                const lead = mpRacers.filter(r => r.alive).sort((a, b) => b.x - a.x)[0];
+                if (lead) focusWorldX = lead.x;
+            }
 
             if (use3D) {
                 // =============================================================
@@ -3172,8 +4295,8 @@
                 // =============================================================
                 const horY = 178;
                 const cam = C3.makeForwardCam(W, H, { focal: 420, horizonY: horY, camH: 118, camX: 0, centerX: W * 0.5 });
-                const laneTo3DX = (worldY) => (worldY - PLAYER_Y) * 1.95;
-                const worldTo3DZ = (worldX) => (worldX - playerX) * 0.92 + 170;
+                const laneTo3DX = (worldY) => (worldY - focusLaneY) * 1.95;
+                const worldTo3DZ = (worldX) => (worldX - focusWorldX) * 0.92 + 170;
 
                 // Sunny painted sky backdrop
                 const sky = ctx.createLinearGradient(0, 82, 0, horY);
@@ -3202,7 +4325,6 @@
                     if (z < 24 || z > 2400) continue;
                     const pL = cam.project(-360, 0, z), pR = cam.project(360, 0, z);
                     if (m === 0) {
-                        // Bold checkered Finish Line!
                         const z2 = z + 26;
                         const pL2 = cam.project(-360, 0, z2), pR2 = cam.project(360, 0, z2);
                         const segs = 14;
@@ -3231,7 +4353,6 @@
                 const dollFoot = cam.project(0, 0, dollZ);
                 const treeFoot = cam.project(0, 0, dollZ + 32);
                 const treeSc = Math.max(0.28, Math.min(2.6, treeFoot.s));
-                // Big tree behind Doll
                 ctx.fillStyle = '#78350f';
                 ctx.fillRect(treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc);
                 ctx.fillStyle = '#15803d';
@@ -3239,15 +4360,12 @@
                 ctx.fillStyle = '#22c55e';
                 ctx.beginPath(); ctx.arc(treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 0, Math.PI * 2); ctx.fill();
 
-                // Giant 3D Doll scaled smoothly by distance!
                 const dSc = Math.max(0.45, Math.min(2.8, dollFoot.s * 1.45));
                 const dollEyesY = dollFoot.y - 115 * dSc;
-                // Ground shadow under Doll
                 ctx.fillStyle = 'rgba(120, 53, 15, 0.32)';
                 ctx.beginPath(); ctx.ellipse(dollFoot.x, dollFoot.y, 44 * dSc, 12 * dSc, 0, 0, Math.PI * 2); ctx.fill();
                 drawDoll(dollFoot.x, dollFoot.y - 78 * dSc, 118 * dSc, light === 'RED', light === 'YELLOW');
 
-                // Red 3D laser scanner cone on RED LIGHT!
                 if (light === 'RED') {
                     ctx.save();
                     const coneG = ctx.createLinearGradient(0, dollEyesY, 0, H);
@@ -3263,19 +4381,27 @@
                     ctx.restore();
                 }
 
-                // Collect & painter-sort ALL 3D objects (Coins, NPCs, Player) from farthest Z -> closest Z!
+                // Collect & painter-sort ALL 3D objects from farthest Z -> closest Z!
                 const drawList = [];
                 for (const c of coins) {
                     if (c.got) continue;
                     const z = worldTo3DZ(c.x);
                     if (z > 28 && z < 1600) drawList.push({ kind: 'coin', z, x3: laneTo3DX(c.y), c });
                 }
-                for (const r of rivals) {
-                    if (!r.alive) continue;
-                    const z = worldTo3DZ(r.x);
-                    if (z > 28 && z < 2000) drawList.push({ kind: 'npc', z, x3: laneTo3DX(r.y), r });
+                if (mpMode) {
+                    for (const mr of mpRacers) {
+                        if (!mr.alive) continue;
+                        const z = worldTo3DZ(mr.x);
+                        if (z > 24 && z < 2200) drawList.push({ kind: 'mp', z, x3: laneTo3DX(mr.y), mr });
+                    }
+                } else {
+                    for (const r of rivals) {
+                        if (!r.alive) continue;
+                        const z = worldTo3DZ(r.x);
+                        if (z > 28 && z < 2000) drawList.push({ kind: 'npc', z, x3: laneTo3DX(r.y), r });
+                    }
+                    drawList.push({ kind: 'player', z: worldTo3DZ(playerX), x3: 0 });
                 }
-                drawList.push({ kind: 'player', z: worldTo3DZ(playerX), x3: 0 });
                 drawList.sort((a, b) => b.z - a.z);
 
                 for (const it of drawList) {
@@ -3288,6 +4414,31 @@
                         ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad, rad * 0.35, 0, 0, Math.PI * 2); ctx.fill();
                         ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(1.2, 2.5 * cp.s);
                         ctx.beginPath(); ctx.arc(cp.x, cp.y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    } else if (it.kind === 'mp') {
+                        const mr = it.mr;
+                        const bob = mr.moving ? Math.abs(Math.sin(animT * 17 + mr.phase)) * 14 : 0;
+                        const fp = cam.project(it.x3, 0, it.z);
+                        const bp = cam.project(it.x3, 34 + bob, it.z);
+                        const sz = Math.max(14, (mr.isMe ? 58 : 50) * bp.s);
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+                        ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, mr.body, {
+                            top: mr.col, side: mr.dark, front: mr.body
+                        });
+                        drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                            body: mr.body,
+                            stickers: [mr.col, '#ffffff', mr.col, '#facc15'],
+                            stroke: mr.moving ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                            face: false
+                        });
+                        const tagText = mr.isMe ? `YOU • ${mr.name}` : mr.name;
+                        const tw = Math.max(58, tagText.length * 7.2 + 16);
+                        ctx.fillStyle = mr.dark;
+                        ctx.strokeStyle = mr.isMe ? '#facc15' : mr.col;
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath(); ctx.roundRect(bp.x - tw * 0.5, bp.y + sz * 0.56, tw, 18, 8); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.font = '900 10.5px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(tagText, bp.x, bp.y + sz * 0.56 + 12.5);
                     } else if (it.kind === 'npc') {
                         const r = it.r;
                         const bob = r.moving ? Math.abs(Math.sin(animT * 14 + r.phase)) * 12 : 0;
@@ -3296,7 +4447,6 @@
                         const sz = Math.max(9, 44 * bp.s);
                         ctx.fillStyle = 'rgba(120, 53, 15, 0.34)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.52, sz * 0.18, 0, 0, Math.PI * 2); ctx.fill();
-                        // 3D depth box behind NPC Rubik head!
                         C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.18, '#065f46', {
                             top: r.col, side: '#064e3b', front: '#065f46'
                         });
@@ -3311,7 +4461,6 @@
                             ctx.fillText(`#${r.num}`, bp.x, bp.y - sz * 0.72);
                         }
                     } else {
-                        // Player #456 in foreground 3D!
                         const pBob = (holding && playerSpeed > 15) ? Math.abs(Math.sin(animT * 18)) * 14 : 0;
                         const fp = cam.project(0, 0, it.z);
                         const bp = cam.project(0, 34 + pBob, it.z);
@@ -3343,7 +4492,7 @@
                     ctx.restore();
                 }
                 if (zapFlash > 0) {
-                    const pp = cam.project(0, 34, worldTo3DZ(playerX));
+                    const pp = cam.project(0, 34, worldTo3DZ(focusWorldX));
                     ctx.save();
                     ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 7;
                     ctx.beginPath(); ctx.moveTo(dollFoot.x, dollEyesY); ctx.lineTo(pp.x, pp.y); ctx.stroke();
@@ -3362,170 +4511,202 @@
                     ctx.fillText(pp.text, pr.x, Math.max(106, Math.min(H - 18, pr.y)));
                 }
             } else {
-            // Sandy sunlit Squid Courtyard floor
-            ctx.fillStyle = '#fde68a';
-            ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#fef3c7';
-            for (let y = 94; y < H - 16; y += 32) {
-                ctx.fillRect(0, y, W, 14);
-            }
-
-            // Courtyard painted wall strip along top of sand
-            ctx.fillStyle = '#bae6fd';
-            ctx.fillRect(0, 82, W, 16);
-            ctx.fillStyle = '#15803d';
-            ctx.fillRect(0, 94, W, 6);
-
-            // World-space scrolling layer
-            ctx.save();
-            ctx.translate(-camX, 0);
-
-            // Distance markers every 10 meters (220px = 10m from 100m down to 0m!)
-            ctx.font = '900 13px Outfit, sans-serif';
-            ctx.textAlign = 'center';
-            for (let m = 0; m <= 100; m += 10) {
-                const wx = FINISH_X - (m / 100) * COURSE_LEN;
-                if (wx < camX - 40 || wx > camX + W + 40) continue;
-                ctx.strokeStyle = m === 0 ? '#ef4444' : 'rgba(146, 64, 14, 0.28)';
-                ctx.lineWidth = m === 0 ? 4 : 2;
-                ctx.setLineDash(m === 0 ? [] : [8, 8]);
-                ctx.beginPath(); ctx.moveTo(wx, 100); ctx.lineTo(wx, H); ctx.stroke();
-                ctx.setLineDash([]);
-                if (m > 0 && m < 100) {
-                    ctx.fillStyle = 'rgba(146, 64, 14, 0.72)';
-                    ctx.fillText(`${m}m`, wx, 114);
-                    ctx.fillText(`${m}m`, wx, H - 10);
+                // Sandy sunlit Squid Courtyard floor (2D)
+                ctx.fillStyle = '#fde68a';
+                ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#fef3c7';
+                for (let y = 94; y < H - 16; y += 32) {
+                    ctx.fillRect(0, y, W, 14);
                 }
-            }
 
-            // Start line & Finish line
-            ctx.fillStyle = '#ffffff';
-            ctx.fillRect(START_X - 4, 100, 8, H - 100);
-            for (let y = 100; y < H; y += 18) {
-                ctx.fillStyle = (((y - 100) / 18) % 2 === 0) ? '#ef4444' : '#ffffff';
-                ctx.fillRect(FINISH_X, y, 16, 18);
-            }
+                ctx.fillStyle = '#bae6fd';
+                ctx.fillRect(0, 82, W, 16);
+                ctx.fillStyle = '#15803d';
+                ctx.fillRect(0, 94, W, 6);
 
-            // Giant Doll ("the dude") at the end of the 100m arena!
-            drawDoll(DOLL_WORLD_X, PLAYER_Y, 74, light === 'RED', light === 'YELLOW');
+                ctx.save();
+                ctx.translate(-camX, 0);
 
-            // Red laser scanner cone from the Giant Doll across the whole courtyard
-            if (light === 'RED') {
-                ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
-                ctx.beginPath();
-                ctx.moveTo(DOLL_WORLD_X - 24, PLAYER_Y - 12);
-                ctx.lineTo(camX - 20, 100);
-                ctx.lineTo(camX - 20, H);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            // Track coins
-            for (const c of coins) {
-                if (c.got || c.x < camX - 20 || c.x > camX + W + 20) continue;
-                ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('$', c.x, c.y + 4);
-            }
-
-            // Fake NPC rivals (alive runners in numbered green tracksuits!)
-            for (const r of rivals) {
-                if (!r.alive || r.x < camX - 40 || r.x > camX + W + 40) continue;
-                const bob = r.moving ? Math.sin(animT * 14 + r.phase) * 3 : 0;
-                drawMiniCubie(ctx, r.x, r.y + bob, 24, {
-                    body: '#065f46',
-                    stickers: [r.col, '#ffffff', '#10b981', '#064e3b'],
-                    stroke: (!r.moving && light === 'RED') ? '#38bdf8' : '#0f172a',
-                    lookX: r.moving ? 2 : 0
-                });
-                ctx.fillStyle = '#0f172a';
-                ctx.font = '800 9px Outfit, sans-serif';
+                // Distance markers every 10 meters
+                ctx.font = '900 13px Outfit, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(r.num, r.x, r.y + 21);
-            }
+                for (let m = 0; m <= 100; m += 10) {
+                    const wx = FINISH_X - (m / 100) * COURSE_LEN;
+                    if (wx < camX - 40 || wx > camX + W + 40) continue;
+                    ctx.strokeStyle = m === 0 ? '#ef4444' : 'rgba(146, 64, 14, 0.28)';
+                    ctx.lineWidth = m === 0 ? 4 : 2;
+                    ctx.setLineDash(m === 0 ? [] : [8, 8]);
+                    ctx.beginPath(); ctx.moveTo(wx, 100); ctx.lineTo(wx, H); ctx.stroke();
+                    ctx.setLineDash([]);
+                    if (m > 0 && m < 100) {
+                        ctx.fillStyle = 'rgba(146, 64, 14, 0.72)';
+                        ctx.fillText(`${m}m`, wx, 114);
+                        ctx.fillText(`${m}m`, wx, H - 10);
+                    }
+                }
 
-            // Player Cubie (#456)
-            const pBob = (holding && playerSpeed > 15) ? Math.sin(animT * 18) * 3.5 : 0;
-            drawMiniCubie(ctx, playerX, PLAYER_Y + pBob, 34, {
-                stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
-                lookX: holding ? 2.6 : 0
-            });
-            ctx.fillStyle = '#0f172a';
-            ctx.font = '900 11px Outfit, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('YOU #456', playerX, PLAYER_Y + 28);
+                // Start line & Finish line
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(START_X - 4, 100, 8, H - 100);
+                for (let y = 100; y < H; y += 18) {
+                    ctx.fillStyle = (((y - 100) / 18) % 2 === 0) ? '#ef4444' : '#ffffff';
+                    ctx.fillRect(FINISH_X, y, 16, 18);
+                }
 
-            // Zap laser beams (player or moving NPC only!)
-            for (const zb of zapBeams) {
-                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
-                ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(zb.tx, zb.ty); ctx.stroke();
-            }
-            if (zapFlash > 0) {
-                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5.5;
-                ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(playerX, PLAYER_Y); ctx.stroke();
-            }
+                // Giant Doll at the end of the 100m arena!
+                drawDoll(DOLL_WORLD_X, PLAYER_Y, 74, light === 'RED', light === 'YELLOW');
 
-            // World-space popups
-            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
-            for (const pp of popups) {
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
-                ctx.strokeText(pp.text, pp.x, pp.y);
-                ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
-            }
-            ctx.restore();
+                if (light === 'RED') {
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
+                    ctx.beginPath();
+                    ctx.moveTo(DOLL_WORLD_X - 24, PLAYER_Y - 12);
+                    ctx.lineTo(camX - 20, 100);
+                    ctx.lineTo(camX - 20, H);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                // Track coins
+                for (const c of coins) {
+                    if (c.got || c.x < camX - 20 || c.x > camX + W + 20) continue;
+                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(c.x, c.y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#78350f'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('$', c.x, c.y + 4);
+                }
+
+                if (mpMode) {
+                    // Draw all 2/3/4 Real People Racers!
+                    for (const mr of mpRacers) {
+                        if (!mr.alive || mr.x < camX - 50 || mr.x > camX + W + 50) continue;
+                        const bob = mr.moving ? Math.sin(animT * 18 + mr.phase) * 3.5 : 0;
+                        drawMiniCubie(ctx, mr.x, mr.y + bob, mr.isMe ? 34 : 30, {
+                            body: mr.body,
+                            stickers: [mr.col, '#ffffff', mr.col, '#facc15'],
+                            stroke: mr.moving ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                            lookX: mr.moving ? 2.6 : 0
+                        });
+                        const label = mr.isMe ? `YOU (${mr.name})` : mr.name;
+                        ctx.font = '900 10.5px Outfit, sans-serif';
+                        const lw = Math.max(46, ctx.measureText(label).width + 12);
+                        ctx.fillStyle = mr.dark;
+                        ctx.strokeStyle = mr.isMe ? '#facc15' : mr.col;
+                        ctx.lineWidth = 1.5;
+                        ctx.beginPath(); ctx.roundRect(mr.x - lw * 0.5, mr.y + 18, lw, 16, 7); ctx.fill(); ctx.stroke();
+                        ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+                        ctx.fillText(label, mr.x, mr.y + 29.5);
+                    }
+                } else {
+                    // Fake NPC rivals
+                    for (const r of rivals) {
+                        if (!r.alive || r.x < camX - 40 || r.x > camX + W + 40) continue;
+                        const bob = r.moving ? Math.sin(animT * 14 + r.phase) * 3 : 0;
+                        drawMiniCubie(ctx, r.x, r.y + bob, 24, {
+                            body: '#065f46',
+                            stickers: [r.col, '#ffffff', '#10b981', '#064e3b'],
+                            stroke: (!r.moving && light === 'RED') ? '#38bdf8' : '#0f172a',
+                            lookX: r.moving ? 2 : 0
+                        });
+                        ctx.fillStyle = '#0f172a';
+                        ctx.font = '800 9px Outfit, sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.fillText(r.num, r.x, r.y + 21);
+                    }
+
+                    // Player Cubie (#456)
+                    const pBob = (holding && playerSpeed > 15) ? Math.sin(animT * 18) * 3.5 : 0;
+                    drawMiniCubie(ctx, playerX, PLAYER_Y + pBob, 34, {
+                        stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                        lookX: holding ? 2.6 : 0
+                    });
+                    ctx.fillStyle = '#0f172a';
+                    ctx.font = '900 11px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('YOU #456', playerX, PLAYER_Y + 28);
+                }
+
+                // Zap laser beams
+                for (const zb of zapBeams) {
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(zb.tx, zb.ty); ctx.stroke();
+                }
+                if (zapFlash > 0 && !mpMode) {
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5.5;
+                    ctx.beginPath(); ctx.moveTo(Math.min(DOLL_WORLD_X - 20, camX + W - 20), PLAYER_Y - 12); ctx.lineTo(playerX, PLAYER_Y); ctx.stroke();
+                }
+
+                // World-space popups
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const pp of popups) {
+                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4;
+                    ctx.strokeText(pp.text, pp.x, pp.y);
+                    ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
+                }
+                ctx.restore();
             }
 
             // Top HUD Banner
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(0, 0, W, 82);
 
-            // Light Status Pill
             const lightCol = light === 'GREEN' ? '#22c55e' : (light === 'YELLOW' ? '#facc15' : '#ef4444');
             ctx.fillStyle = lightCol;
             ctx.beginPath(); ctx.roundRect(14, 10, 290, 42, 12); ctx.fill();
             ctx.fillStyle = '#0f172a'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(light === 'GREEN' ? '🟢 GREEN LIGHT! RUN!' : (light === 'YELLOW' ? '🟡 DOLL TURNING...' : '🔴 RED LIGHT! FREEZE!'), 159, 37);
 
-            // Distance & Timer
-            const metersLeft = Math.max(0, Math.ceil(((FINISH_X - playerX) / COURSE_LEN) * 100));
-            const aliveNpcs = rivals.filter(r => r.alive).length;
+            const metersLeft = Math.max(0, Math.ceil(((FINISH_X - focusWorldX) / COURSE_LEN) * 100));
             ctx.fillStyle = '#38bdf8'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`📏 ${metersLeft}m to Doll`, 318, 28);
             ctx.fillStyle = '#94a3b8'; ctx.font = '800 12px Outfit, sans-serif';
-            ctx.fillText(`👥 ${aliveNpcs}/${rivals.length} NPCs Alive`, 318, 46);
+            if (mpMode) {
+                const aliveReal = mpRacers.filter(r => r.alive).length;
+                ctx.fillText(`👥 ${aliveReal}/${mpRacers.length} Real Racers • ${mpRoomCode}`, 318, 46);
+            } else {
+                const aliveNpcs = rivals.filter(r => r.alive).length;
+                ctx.fillText(`👥 ${aliveNpcs}/${rivals.length} NPCs Alive`, 318, 46);
+            }
 
             ctx.fillStyle = timeLeft < 10 ? '#f87171' : '#fde047';
             ctx.font = '900 20px Outfit, sans-serif'; ctx.textAlign = 'right';
             ctx.fillText(`⏱️ ${Math.max(0, timeLeft).toFixed(1)}s`, W - 74, 38);
 
-            // Mini live Doll-Cam in top-right so you see the Doll turn even from 100m away!
+            // Mini live Doll-Cam in top-right
             ctx.fillStyle = light === 'RED' ? 'rgba(239,68,68,0.28)' : 'rgba(30,41,59,0.9)';
             ctx.strokeStyle = lightCol; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.roundRect(W - 64, 8, 52, 66, 10); ctx.fill(); ctx.stroke();
             drawDoll(W - 38, 43, 34, light === 'RED', light === 'YELLOW');
 
-            // Full-Course Minimap Progress Bar at bottom of HUD banner (y=58..74)
+            // Full-Course Minimap Progress Bar
             const mapX = 16, mapW = W - 92, mapY = 64;
             ctx.fillStyle = '#1e293b';
             ctx.beginPath(); ctx.roundRect(mapX, mapY - 5, mapW, 10, 5); ctx.fill();
-            const pRatio = Math.max(0, Math.min(1, (playerX - START_X) / COURSE_LEN));
+            const pRatio = Math.max(0, Math.min(1, (focusWorldX - START_X) / COURSE_LEN));
             ctx.fillStyle = '#22c55e';
             ctx.beginPath(); ctx.roundRect(mapX, mapY - 5, Math.max(8, mapW * pRatio), 10, 5); ctx.fill();
-            // NPC dots on minimap
-            for (const r of rivals) {
-                if (!r.alive) continue;
-                const rr = Math.max(0, Math.min(1, (r.x - START_X) / COURSE_LEN));
-                ctx.fillStyle = '#cbd5e1';
-                ctx.beginPath(); ctx.arc(mapX + rr * mapW, mapY, 3, 0, Math.PI * 2); ctx.fill();
+            if (mpMode) {
+                for (const mr of mpRacers) {
+                    if (!mr.alive) continue;
+                    const rr = Math.max(0, Math.min(1, (mr.x - START_X) / COURSE_LEN));
+                    ctx.fillStyle = mr.col;
+                    ctx.strokeStyle = mr.isMe ? '#facc15' : '#0f172a';
+                    ctx.lineWidth = mr.isMe ? 2 : 1.2;
+                    ctx.beginPath(); ctx.arc(mapX + rr * mapW, mapY, mr.isMe ? 5.8 : 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                }
+            } else {
+                for (const r of rivals) {
+                    if (!r.alive) continue;
+                    const rr = Math.max(0, Math.min(1, (r.x - START_X) / COURSE_LEN));
+                    ctx.fillStyle = '#cbd5e1';
+                    ctx.beginPath(); ctx.arc(mapX + rr * mapW, mapY, 3, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.arc(mapX + pRatio * mapW, mapY, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
-            // Player marker on minimap
-            ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-            ctx.beginPath(); ctx.arc(mapX + pRatio * mapW, mapY, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
             // Live 1st / 2nd / 3rd Place Leaders Pill right under HUD bar!
             const livePod = computeTop3Podium(false);
-            if (livePod.top3.length > 0 && !overlayTitle) {
+            if (livePod.top3.length > 0 && !overlayTitle && !mpRaceDone) {
                 const medals = ['🥇', '🥈', '🥉'];
                 const liveText = livePod.top3.map((e, i) => `${medals[i]} ${e.name}${e.finished ? ' ✓' : ''}`).join('   ');
                 ctx.save();
@@ -3540,8 +4721,23 @@
                 ctx.restore();
             }
 
-            // Celebratory 1st / 2nd / 3rd Place Podium Banner after clearing a round!
-            if (podiumBannerTimer > 0 && lastPodium && lastPodium.top3.length > 0 && !overlayTitle) {
+            // Finished/Spectator status ribbon in MP while waiting for others
+            if (mpMode && !mpRaceDone && meMp && (meMp.finished || !meMp.alive)) {
+                ctx.save();
+                const bannerText = meMp.finished
+                    ? `🏁 YOU FINISHED IN ${meMp.finishTime.toFixed(1)}s! Waiting for other racers...`
+                    : '💀 ELIMINATED! Spectating remaining racers...';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                ctx.strokeStyle = meMp.finished ? '#4ade80' : '#f87171';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(W * 0.5 - 220, H - 52, 440, 36, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 13px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(bannerText, W * 0.5, H - 29);
+                ctx.restore();
+            }
+
+            // Celebratory Solo 1st / 2nd / 3rd Place Podium Banner after clearing a round!
+            if (!mpMode && podiumBannerTimer > 0 && lastPodium && lastPodium.top3.length > 0 && !overlayTitle) {
                 ctx.save();
                 const bx = W * 0.5 - 230, by = 122, bw = 460, bh = 112;
                 ctx.globalAlpha = Math.min(1, podiumBannerTimer * 1.6);
@@ -3575,7 +4771,11 @@
                 ctx.restore();
             }
 
-            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+            if (mpMode && mpRaceDone) {
+                drawMpPodiumOverlay();
+            } else if (overlayTitle) {
+                drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+            }
         }
 
         function loop(ts) {
@@ -3589,13 +4789,24 @@
         }
 
         function renderIdle() {
+            if (mpMode || mpLobbyOpen) return;
             setupRound();
             updateHud();
-            draw('🚦 RED LIGHT, GREEN LIGHT (100m)!', 'HOLD screen or Space to RUN across the long 100m arena • FREEZE on 🔴 RED!', '#4ade80');
+            draw('🚦 RED LIGHT, GREEN LIGHT (100m)!', 'HOLD screen or Space to RUN • Tap 👥 Real People above to race 2P, 3P, or 4P!', '#4ade80');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
+            if (mpLobbyOpen) return;
+            if (mpMode && mpRaceDone) {
+                const rect = canvas.getBoundingClientRect();
+                const sx = (e.clientX - rect.left) * (W / Math.max(1, rect.width));
+                const sy = (e.clientY - rect.top) * (H / Math.max(1, rect.height));
+                const hit = (b) => sx >= b.x && sx <= b.x + b.w && sy >= b.y && sy <= b.y + b.h;
+                if (hit(MP_BTN_REMATCH) && mpRole === 'host') { RedlightMulti.rematch(); return; }
+                if (hit(MP_BTN_LOBBY)) { RedlightMulti.leaveRoom(); return; }
+                return;
+            }
             if (!active) { startRedlightGame(); return; }
             if (paused) { togglePauseRedlight(); return; }
             holding = true;
@@ -3604,9 +4815,10 @@
         canvas.addEventListener('pointercancel', () => { holding = false; });
         canvas.addEventListener('pointerleave', () => { holding = false; });
         window.addEventListener('keydown', (e) => {
-            if (!isPanelActive('redlight') || isTypingTarget(e)) return;
+            if (!isPanelActive('redlight') || isTypingTarget(e) || mpLobbyOpen) return;
             if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
                 e.preventDefault();
+                if (mpMode && mpRaceDone) return;
                 if (!active) startRedlightGame();
                 else holding = true;
             }
@@ -3617,7 +4829,7 @@
 
         global.startRedlightGame = startRedlightGame;
         global.togglePauseRedlight = togglePauseRedlight;
-        if (global.Cube3D) global.Cube3D.mountToggle('redlight', () => { if (!active) renderIdle(); else draw(); });
+        if (global.Cube3D) global.Cube3D.mountToggle('redlight', () => { if (!active && !mpMode) renderIdle(); else draw(); });
         global.__getRedlightState = () => ({
             active, courseLen: COURSE_LEN, finishX: FINISH_X, playerX, light, timeLeft,
             aliveRivals: rivals.filter(r => r.alive).length,
@@ -3627,13 +4839,33 @@
             podium: computeTop3Podium(false),
             lastPodium,
             lastAwardedCoins,
+            mpMode, mpRole, mpRoomCode, mpTargetPlayers, mpRoomStatus, mpMatchId, mpMySlot,
+            mpRoster: mpRoster.map(m => Object.assign({}, m)),
+            mpRacers: mpRacers.map(r => ({
+                slot: r.slot, id: r.id, name: r.name, x: Math.round(r.x),
+                lives: r.lives, alive: r.alive, finished: r.finished, finishTime: r.finishTime, isMe: r.isMe
+            })),
+            mpRaceDone, mpFinalPodium, mpLastAwardedCoins,
             _testFinishAt(px) { playerX = px; },
+            _testStep(dt) { update(dt); draw(); },
+            _testHold(on) { holding = Boolean(on); },
+            _testSetLight(l, gr) { light = l; graceMove = gr !== undefined ? gr : 0; },
+            _testSetMyX(px) {
+                const me = mpGetMyRacer();
+                if (me) { me.x = px; me.targetX = px; }
+                playerX = px;
+            },
             rivals: rivals.map(r => ({ num: r.num, x: Math.round(r.x), vx: Math.round(r.vx), moving: r.moving, alive: r.alive, finished: r.finished }))
         });
         registerGame('redlight', {
             start: startRedlightGame,
             togglePause: togglePauseRedlight,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            stop() {
+                if (mpRoomCode) mpLeaveRoom(true);
+                mpShowOverlay(false);
+                active = false; paused = false; holding = false;
+                if (raf) { cancelAnimationFrame(raf); raf = null; }
+            },
             isActive: () => active,
             isPaused: () => paused,
             renderIdle,
@@ -5396,15 +6628,18 @@
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), round = 1, myGoals = 0, aiGoals = 0;
         let me = { x: 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
-        let ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0 };
+        let ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
         let ball = { x: W / 2, y: 150, vx: 0, vy: 0, r: 15, fire: 0, spin: 0 };
-        let ptrTarget = null, keys = { up: false, down: false, left: false, right: false };
+        let ptrTarget = null, ptr2Target = null, p1PtrId = null, p2PtrId = null;
+        let keys = { up: false, down: false, left: false, right: false };
+        let keys2 = { up: false, down: false, left: false, right: false };
         let banner = { text: '', life: 0 }, sparks = [];
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('soccer'));
 
         function updateHud() {
             setElText('soccer-score', score);
             setElText('soccer-match', `${myGoals} - ${aiGoals}`);
-            setElText('soccer-round', round);
+            setElText('soccer-round', is2P() ? '2P' : round);
             setElText('soccer-best', best);
         }
 
@@ -5419,7 +6654,7 @@
 
         function resetKickoff(serveRight = true) {
             me = { x: 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
-            ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0 };
+            ai = { x: W - 175, y: GROUND_Y - 22, vx: 0, vy: 0, r: 22, onGround: true, kickCd: 0, kickAnim: 0 };
             ball = { x: W / 2, y: 120, vx: serveRight ? 75 : -75, vy: -80, r: 15, fire: 0, spin: 0 };
         }
 
@@ -5447,14 +6682,31 @@
             }
         }
 
+        function powerKickP2() {
+            if (!active || paused || ai.kickCd > 0) return;
+            ai.kickCd = 0.42;
+            ai.kickAnim = 0.22;
+            const dx = ball.x - ai.x, dy = ball.y - ai.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 84) {
+                ball.vx = -(520 + Math.max(0, -ai.vx * 0.4));
+                ball.vy = -340 + (dy < -10 ? -90 : 20);
+                ball.fire = 0.9;
+                spawnSparks(ball.x, ball.y, '#f43f5e', 14);
+                safeSfx('turbo');
+            } else {
+                safeSfx('slice');
+            }
+        }
+
         function startSoccerGame() {
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('soccer');
             active = true; paused = false;
             score = 0; round = 1; myGoals = 0; aiGoals = 0;
-            ptrTarget = null; sparks = [];
-            banner = { text: '⚽ HEAD SOCCER CUP! FIRST TO 5!', life: 1.7 };
+            ptrTarget = null; ptr2Target = null; p1PtrId = null; p2PtrId = null; sparks = [];
+            banner = { text: is2P() ? '👥 2P HEAD SOCCER! FIRST TO 5!' : '⚽ HEAD SOCCER CUP! FIRST TO 5!', life: 1.7 };
             resetKickoff(true);
             const pBtn = document.getElementById('btn-soccer-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
@@ -5501,7 +6753,7 @@
                 const nx = dx / d, ny = dy / d;
                 ball.x = p.x + nx * (minD + 1);
                 ball.y = p.y + ny * (minD + 1);
-                const power = isMe ? 330 : (290 + round * 18);
+                const power = (isMe || is2P()) ? 330 : (290 + round * 18);
                 ball.vx = nx * power + p.vx * 0.65;
                 ball.vy = Math.min(-180, ny * power + p.vy * 0.55 - 120);
                 ball.spin = ball.vx * 0.015;
@@ -5511,13 +6763,15 @@
         }
 
         function update(dt) {
+            const twoP = is2P();
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
             if (me.kickCd > 0) me.kickCd = Math.max(0, me.kickCd - dt);
             if (me.kickAnim > 0) me.kickAnim = Math.max(0, me.kickAnim - dt);
             if (ai.kickCd > 0) ai.kickCd = Math.max(0, ai.kickCd - dt);
+            if (ai.kickAnim > 0) ai.kickAnim = Math.max(0, ai.kickAnim - dt);
             if (ball.fire > 0) ball.fire = Math.max(0, ball.fire - dt);
 
-            // Player horizontal + jump controls
+            // Player 1 horizontal + jump controls
             let dirX = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
             if (dirX === 0 && ptrTarget) {
                 const diff = ptrTarget.x - me.x;
@@ -5527,19 +6781,30 @@
             if (keys.up) doJump(me);
             stepActor(me, dt);
 
-            // AI Side-View Header / Goalkeeper
-            const aiSpd = Math.min(310, 175 + round * 24);
-            const desiredX = ball.x > W * 0.36 ? Math.min(W - GOAL_W - 28, ball.x + 26) : W - 155;
-            const adiff = desiredX - ai.x;
-            ai.vx += (Math.max(-aiSpd, Math.min(aiSpd, adiff * 4.2)) - ai.vx) * Math.min(1, dt * 10);
-            if (ai.onGround && Math.abs(ball.x - ai.x) < 75 && ball.y < GROUND_Y - 68 && ball.y > GROUND_Y - 195) {
-                doJump(ai);
-            }
-            if (ai.kickCd <= 0 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 58 && ball.x < ai.x + 12) {
-                ai.kickCd = 0.78;
-                ball.vx = -(370 + round * 22);
-                ball.vy = -265;
-                safeSfx('jump');
+            // Player 2 (2P) or AI Side-View Header / Goalkeeper (1P)
+            if (twoP) {
+                let dir2X = (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0);
+                if (dir2X === 0 && ptr2Target) {
+                    const diff2 = ptr2Target.x - ai.x;
+                    if (Math.abs(diff2) > 14) dir2X = Math.sign(diff2);
+                }
+                ai.vx += (dir2X * 320 - ai.vx) * Math.min(1, dt * 14);
+                if (keys2.up) doJump(ai);
+            } else {
+                const aiSpd = Math.min(310, 175 + round * 24);
+                const desiredX = ball.x > W * 0.36 ? Math.min(W - GOAL_W - 28, ball.x + 26) : W - 155;
+                const adiff = desiredX - ai.x;
+                ai.vx += (Math.max(-aiSpd, Math.min(aiSpd, adiff * 4.2)) - ai.vx) * Math.min(1, dt * 10);
+                if (ai.onGround && Math.abs(ball.x - ai.x) < 75 && ball.y < GROUND_Y - 68 && ball.y > GROUND_Y - 195) {
+                    doJump(ai);
+                }
+                if (ai.kickCd <= 0 && Math.hypot(ball.x - ai.x, ball.y - ai.y) < 58 && ball.x < ai.x + 12) {
+                    ai.kickCd = 0.78;
+                    ai.kickAnim = 0.2;
+                    ball.vx = -(370 + round * 22);
+                    ball.vy = -265;
+                    safeSfx('jump');
+                }
             }
             stepActor(ai, dt);
 
@@ -5581,19 +6846,26 @@
             if (ball.x < GOAL_W - 6) {
                 if (inGoal) {
                     aiGoals++;
-                    safeSfx('bonk');
+                    safeSfx(twoP ? 'fanfare' : 'bonk');
                     spawnSparks(GOAL_W, ball.y, '#ef4444', 18);
-                    banner = { text: '😬 AI HEADER GOAL!', life: 1.4 };
+                    banner = { text: twoP ? '🔴 PLAYER 2 GOAL!!' : '😬 AI HEADER GOAL!', life: 1.4 };
                     resetKickoff(false);
                     if (aiGoals >= 5) {
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
                         best = saveBestScore(BEST_KEY, score, 'soccer-best');
-                        const b = Math.floor(score / 45);
-                        if (b > 0) safeCoins(b, 'Cube Head Soccer!', 'soccer', false);
-                        safeSfx('crash');
-                        updateHud();
-                        draw('⚽ FULL TIME!', `Reached Cup Round ${round} • Score: ${score}`, '#f87171');
+                        if (twoP) {
+                            safeCoins(12, '2P Head Soccer Champion!', 'soccer', false);
+                            safeConfetti(28);
+                            updateHud();
+                            draw('🏆 PLAYER 2 WINS!', `Final Score ${myGoals} - ${aiGoals} • Tap or START for rematch!`, '#fb7185');
+                        } else {
+                            const b = Math.floor(score / 45);
+                            if (b > 0) safeCoins(b, 'Cube Head Soccer!', 'soccer', false);
+                            safeSfx('crash');
+                            updateHud();
+                            draw('⚽ FULL TIME!', `Reached Cup Round ${round} • Score: ${score}`, '#f87171');
+                        }
                         return;
                     }
                 } else {
@@ -5606,9 +6878,25 @@
                     const g = safeCoins(3, 'Header Goal!!', 'soccer', true);
                     safeSfx('fanfare');
                     spawnSparks(W - GOAL_W, ball.y, '#4ade80', 22);
-                    banner = { text: ball.fire > 0 ? `🔥 SUPER VOLLEY GOAL!! +110 (+${g || 3}💰)` : `⚽ GOAL!! +85 (+${g || 3}💰)`, life: 1.5 };
+                    banner = {
+                        text: twoP
+                            ? (ball.fire > 0 ? '🔥 P1 SUPER VOLLEY GOAL!!' : '🔵 PLAYER 1 GOAL!!')
+                            : (ball.fire > 0 ? `🔥 SUPER VOLLEY GOAL!! +110 (+${g || 3}💰)` : `⚽ GOAL!! +85 (+${g || 3}💰)`),
+                        life: 1.5
+                    };
                     resetKickoff(true);
                     if (myGoals >= 5) {
+                        if (twoP) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            score += 220;
+                            if (score > best) best = saveBestScore(BEST_KEY, score, 'soccer-best');
+                            safeCoins(12, '2P Head Soccer Champion!', 'soccer', false);
+                            safeConfetti(28);
+                            updateHud();
+                            draw('🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • Tap or START for rematch!`, '#38bdf8');
+                            return;
+                        }
                         round++; myGoals = 0; aiGoals = 0; score += 220;
                         safeCoins(12, `Head Soccer Round ${round - 1} Trophy!`, 'soccer', false);
                         safeConfetti(24);
@@ -5631,6 +6919,7 @@
         function draw(overlayTitle = '', overlaySub = '', accent = '#4ade80') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('soccer'));
+            const twoP = is2P();
 
             // Night stadium sky + floodlight glow
             const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
@@ -5662,7 +6951,6 @@
                     const bx1 = (x1 - W * 0.5) * 1.18 + W * 0.5;
                     if (i % 2 === 0) C3.drawQuad(ctx, [{ x: x0, y: pitchTop }, { x: x1, y: pitchTop }, { x: bx1, y: H }, { x: bx0, y: H }], '#15803d', null);
                 }
-                // Perspective midfield line & center circle
                 ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(0, pitchTop); ctx.lineTo(W, pitchTop); ctx.moveTo(W / 2, pitchTop); ctx.lineTo(W / 2, H); ctx.stroke();
                 ctx.beginPath(); ctx.ellipse(W / 2, GROUND_Y + 6, 62, 16, 0, 0, Math.PI * 2); ctx.stroke();
@@ -5672,7 +6960,7 @@
                 ctx.fillStyle = 'rgba(255,255,255,0.6)'; ctx.fillRect(W / 2 - 2, GROUND_Y, 4, H - GROUND_Y);
             }
 
-            // Side-view Goals (3D Extruded Stadium Goal Cages in 3D Mode!)
+            // Side-view Goals
             const drawGoal = (gx, isLeft) => {
                 if (use3D) {
                     const dx = isLeft ? 16 : -16, dy = 14;
@@ -5699,15 +6987,15 @@
             drawGoal(0, true);
             drawGoal(W - GOAL_W, false);
 
-            // Players (3D Extruded Big-Head Rubik's Strikers in 3D Mode!)
+            // Players
             const drawStriker = (p, isMe) => {
                 const airScale = Math.max(0.45, 1 - (GROUND_Y - p.y) / 260);
                 ctx.fillStyle = 'rgba(0,0,0,0.34)';
                 ctx.beginPath(); ctx.ellipse(p.x + (use3D ? 5 : 0), GROUND_Y + 4, 22 * airScale, 6 * airScale, 0, 0, Math.PI * 2); ctx.fill();
-                const bootKick = (isMe && me.kickAnim > 0) ? 14 : 0;
+                const bootKick = p.kickAnim > 0 ? (isMe ? 14 : -14) : 0;
                 ctx.fillStyle = isMe ? '#38bdf8' : '#ef4444';
                 ctx.beginPath();
-                ctx.roundRect(p.x + (isMe ? -4 + bootKick : -18), p.y + p.r - 6, 22, 10, 5);
+                ctx.roundRect(p.x + (isMe ? -4 + bootKick : -18 + bootKick), p.y + p.r - 6, 22, 10, 5);
                 ctx.fill();
                 const sz = p.r * 1.95;
                 if (use3D) {
@@ -5717,14 +7005,20 @@
                 }
                 drawMiniCubie(ctx, p.x, p.y - 4, sz, {
                     stickers: isMe ? ['#38bdf8', '#facc15', '#22c55e', '#ffffff'] : ['#ef4444', '#f97316', '#fde047', '#dc2626'],
-                    stroke: (isMe && me.kickAnim > 0) ? '#fde047' : '#0f172a',
+                    stroke: p.kickAnim > 0 ? '#fde047' : '#0f172a',
                     lookX: isMe ? 2.5 : -2.5
                 });
+                if (twoP) {
+                    ctx.fillStyle = isMe ? '#38bdf8' : '#fb7185';
+                    ctx.font = '900 11px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(isMe ? 'P1' : 'P2', p.x, p.y - 32);
+                }
             };
             drawStriker(me, true);
             drawStriker(ai, false);
 
-            // Soccer Ball (Glossy 3D shaded sphere + dynamic turf shadow in 3D Mode!)
+            // Soccer Ball
             if (use3D) {
                 const bScale = Math.max(0.35, 1 - (GROUND_Y - ball.y) / 320);
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
@@ -5750,14 +7044,28 @@
                 ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);
             }
 
-            // Touch Action Pads on bottom corners (visible & clickable on mobile & desktop!)
-            ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(W - 188, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
-            ctx.beginPath(); ctx.roundRect(W - 96, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('⬆️ JUMP', W - 146, H - 22);
-            ctx.fillStyle = '#fde047';
-            ctx.fillText('⚡ KICK', W - 54, H - 22);
+            // Touch Action Pads
+            if (twoP) {
+                ctx.fillStyle = 'rgba(15,23,42,0.78)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(12, H - 44, 78, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(96, H - 44, 78, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#fb7185';
+                ctx.beginPath(); ctx.roundRect(W - 174, H - 44, 78, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(W - 90, H - 44, 78, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillStyle = '#7dd3fc'; ctx.fillText('P1 ⬆️', 51, H - 22);
+                ctx.fillStyle = '#fde047'; ctx.fillText('P1 ⚡', 135, H - 22);
+                ctx.fillStyle = '#fda4af'; ctx.fillText('P2 ⬆️', W - 135, H - 22);
+                ctx.fillStyle = '#fde047'; ctx.fillText('P2 ⚡', W - 51, H - 22);
+            } else {
+                ctx.fillStyle = 'rgba(15,23,42,0.72)'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(W - 188, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.roundRect(W - 96, H - 44, 84, 34, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('⬆️ JUMP', W - 146, H - 22);
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('⚡ KICK', W - 54, H - 22);
+            }
 
             if (banner.life > 0) {
                 ctx.fillStyle = 'rgba(15,23,42,0.88)';
@@ -5781,7 +7089,11 @@
 
         function renderIdle() {
             resetKickoff(true); updateHud();
-            draw('⚽ CUBE HEAD SOCCER CUP!', 'A/D or Slide to Move • W/↑/⬆️ JUMP for Headers • Space/⚡ KICK for Fire Volley!', '#4ade80');
+            draw(
+                is2P() ? '⚽ HEAD SOCCER — 2 PLAYERS!' : '⚽ CUBE HEAD SOCCER CUP!',
+                is2P() ? 'P1: A/D + W Jump + Space Kick • P2: ⬅️/➡️ + ⬆️ Jump + Enter Kick!' : 'A/D or Slide to Move • W/↑/⬆️ JUMP for Headers • Space/⚡ KICK for Fire Volley!',
+                '#4ade80'
+            );
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -5789,32 +7101,84 @@
             if (!active) { startSoccerGame(); return; }
             if (paused) { togglePauseSoccer(); return; }
             const pt = getCanvasPoint(canvas, e);
+            if (is2P()) {
+                if (pt.y > H - 54) {
+                    if (pt.x < 94) { doJump(me); return; }
+                    if (pt.x < 180) { powerKick(); return; }
+                    if (pt.x > W - 180 && pt.x < W - 94) { doJump(ai); return; }
+                    if (pt.x >= W - 94) { powerKickP2(); return; }
+                }
+                if (pt.x < W / 2) {
+                    p1PtrId = e.pointerId; ptrTarget = pt;
+                    if (pt.y < GROUND_Y - 120) doJump(me);
+                } else {
+                    p2PtrId = e.pointerId; ptr2Target = pt;
+                    if (pt.y < GROUND_Y - 120) doJump(ai);
+                }
+                return;
+            }
             if (pt.y > H - 54 && pt.x > W - 196 && pt.x < W - 100) { doJump(me); return; }
             if (pt.y > H - 54 && pt.x >= W - 100) { powerKick(); return; }
-            ptrTarget = pt;
+            p1PtrId = e.pointerId; ptrTarget = pt;
             if (pt.y < GROUND_Y - 120) doJump(me);
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            if (e.buttons > 0 || e.pointerType === 'touch') ptrTarget = getCanvasPoint(canvas, e);
+            if (e.buttons > 0 || e.pointerType === 'touch') {
+                const pt = getCanvasPoint(canvas, e);
+                if (is2P()) {
+                    if (e.pointerId === p2PtrId) ptr2Target = pt;
+                    else if (e.pointerId === p1PtrId) ptrTarget = pt;
+                } else {
+                    ptrTarget = pt;
+                }
+            }
         });
-        canvas.addEventListener('pointerup', () => { ptrTarget = null; });
+        const endSoccerPtr = (e) => {
+            if (e.pointerId === p1PtrId) { p1PtrId = null; ptrTarget = null; }
+            if (e.pointerId === p2PtrId) { p2PtrId = null; ptr2Target = null; }
+        };
+        canvas.addEventListener('pointerup', endSoccerPtr);
+        canvas.addEventListener('pointercancel', endSoccerPtr);
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('soccer') || isTypingTarget(e)) return;
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); keys.left = true; ptrTarget = null; }
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); keys.right = true; ptrTarget = null; }
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); keys.up = true; doJump(me); }
+            const k = e.key.toLowerCase();
+            if (is2P()) {
+                if (k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+                if (k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+                if (k === 'w') { e.preventDefault(); keys.up = true; doJump(me); }
+                if (e.key === ' ' || k === 'f') { e.preventDefault(); if (!active) startSoccerGame(); else powerKick(); }
+                if (e.key === 'ArrowLeft') { e.preventDefault(); keys2.left = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight') { e.preventDefault(); keys2.right = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp') { e.preventDefault(); keys2.up = true; doJump(ai); }
+                if (e.key === 'Enter' || e.key === '/' || e.key === 'ArrowDown') { e.preventDefault(); if (!active) startSoccerGame(); else powerKickP2(); }
+                return;
+            }
+            if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+            if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+            if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys.up = true; doJump(me); }
             if (e.key === ' ') { e.preventDefault(); if (!active) startSoccerGame(); else powerKick(); }
         });
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
-            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
-            if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') keys.up = false;
+            const k = e.key.toLowerCase();
+            if (k === 'a') keys.left = false;
+            if (k === 'd') keys.right = false;
+            if (k === 'w') keys.up = false;
+            if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
+            if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
+            if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
         });
 
         global.startSoccerGame = startSoccerGame;
         global.togglePauseSoccer = togglePauseSoccer;
         if (global.Cube3D) global.Cube3D.mountToggle('soccer', () => { if (!active) renderIdle(); else draw(); });
+        if (global.Cube2P) global.Cube2P.mountToggle('soccer', () => {
+            setElText('soccer-status', is2P()
+                ? '👥 2P SOCCER! P1: A/D + W Jump + Space Kick • P2: ⬅️/➡️ + ⬆️ Jump + Enter Kick!'
+                : '⚽ Head Soccer Cup! Jump for headers & blast flaming power kicks — first to 5 goals!');
+            if (!active) renderIdle(); else { updateHud(); draw(); }
+        });
+        global.__getSoccerState = () => ({ active, is2P: is2P(), p1X: me.x, p2X: ai.x, p1Y: me.y, p2Y: ai.y, myGoals, aiGoals, _testStep(dt) { update(dt); draw(); } });
         registerGame('soccer', {
             start: startSoccerGame,
             togglePause: togglePauseSoccer,

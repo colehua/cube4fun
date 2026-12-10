@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync6"></script>
-    <script src="arcade-3d-fx.js?v=1"></script>
+    <script src="arcade-3d-fx.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -4198,6 +4198,93 @@
             color: #bae6fd;
             min-height: 18px;
         }
+        .battle-roster-box {
+            margin: 8px auto 6px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(2, 6, 23, 0.72);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            text-align: left;
+            max-width: 380px;
+        }
+        .battle-roster-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            color: #fde047;
+            margin-bottom: 7px;
+        }
+        .battle-roster-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .battle-roster-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(30, 41, 59, 0.65);
+            border: 1px dashed rgba(148, 163, 184, 0.35);
+            color: #94a3b8;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+        .battle-roster-row.filled {
+            background: rgba(15, 23, 42, 0.92);
+            border-style: solid;
+            border-color: rgba(56, 189, 248, 0.6);
+            color: #f8fafc;
+        }
+        .battle-roster-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+        .battle-roster-kick {
+            border: 1px solid rgba(248, 113, 113, 0.6);
+            background: rgba(220, 38, 38, 0.25);
+            color: #fecaca;
+            border-radius: 7px;
+            padding: 2px 7px;
+            font-size: 0.74rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .battle-mode-pill.players-pill.active {
+            background: linear-gradient(135deg, #2563eb, #0891b2);
+            border-color: #fde047;
+        }
+        .redlight-stage-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 720px;
+            aspect-ratio: 720 / 440;
+            margin: 0 auto;
+            overflow: hidden;
+            border-radius: 10px;
+            background: #0f172a;
+        }
+        .redlight-stage-wrap > canvas {
+            position: absolute;
+            inset: 0;
+            width: 100% !important;
+            height: 100% !important;
+            display: block;
+            touch-action: none;
+        }
+        body.switch-fullscreen-mode #panel-redlight .redlight-stage-wrap {
+            width: min(100cqw, calc(100cqh * 1.6363636)) !important;
+            height: min(100cqh, calc(100cqw / 1.6363636)) !important;
+            max-width: 100% !important;
+            max-height: 100% !important;
+        }
 
         /* Maze Escape Accessible Easy / Medium / Hard Selector */
         .maze-diff-bar {
@@ -7100,7 +7187,7 @@
                     ⛏️ CubeCraft 3D <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battle')">
-                    ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P!</span>
+                    ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('coverrun')">
                     🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span>
@@ -7136,13 +7223,13 @@
                     🐍 Cube Slither <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('redlight')">
-                    🚦 Red Light Green Light <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    🚦 Red Light Green Light <span class="badge-best" style="background: linear-gradient(135deg, #0ea5e9, #22c55e);">2P–4P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('dalgona')">
                     🍯 Dalgona Cookie <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('tugwar')">
-                    🪢 Squid Tug of War <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    🪢 Squid Tug of War <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('marbles')">
                     🔮 Squid Marbles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -7184,7 +7271,7 @@
                     👻 Cube Pac-Maze <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('volleyball')">
-                    🏐 Beach Volleyball <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    🏐 Beach Volleyball <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('plinko')">
                     🎯 Cube Plinko <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="10:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -7205,10 +7292,10 @@
                     🏰 Tower Defense <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('soccer')">
-                    ⚽ Cube Soccer <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    ⚽ Cube Soccer <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('hockey')">
-                    🏒 Air Hockey <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    🏒 Air Hockey <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pinball')">
                     🎰 Cube Pinball <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -7265,7 +7352,7 @@
                     ☄️ Meteor Dodge <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pong')">
-                    🏓 Cube Pong <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
+                    🏓 Cube Pong <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('catch')">
                     🧺 Cube Catcher <span class="badge-best badge-new-auto" data-added-date="2026-11-29" data-added-time="13:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -7331,7 +7418,7 @@
                     🔦 Laser Quest <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sumo')">
-                    🤼 Sumo Ring <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🤼 Sumo Ring <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('whip')">
                     🕸️ Web Swing <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
@@ -7352,7 +7439,7 @@
                     🏄 Wave Surfer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('tennis')">
-                    🎾 Pro Tennis <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎾 Pro Tennis <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bmx')">
                     🚲 BMX Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
@@ -7370,7 +7457,7 @@
                     🥌 Ice Curling <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('dodgeball')">
-                    🔴 Dodgeball <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔴 Dodgeball <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mech')">
                     🤖 Kaiju Mech <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
@@ -7412,13 +7499,13 @@
                     🚩 Minesweeper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('connect4')">
-                    🔴 Connect 4 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔴 Connect 4 <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battleship')">
                     ⚓ Battleship <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('checkers')">
-                    ♟️ Checkers <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ♟️ Checkers <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('memory')">
                     🗺️ Treasure Raid <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
@@ -8872,12 +8959,12 @@
                         </div>
                         <div class="switch-abxy-cluster">
                             <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-x" onclick="nudgePongPaddle(-48)" title="Paddle Up">
+                                <button type="button" class="abxy-btn btn-x" onclick="nudgePongRightPaddle(-48)" title="Paddle Up (P2 in 2P mode)">
                                     <span class="btn-letter">▲</span><span class="btn-sub">UP</span>
                                 </button>
                             </div>
                             <div class="abxy-row">
-                                <button type="button" class="abxy-btn btn-b" onclick="nudgePongPaddle(48)" title="Paddle Down">
+                                <button type="button" class="abxy-btn btn-b" onclick="nudgePongRightPaddle(48)" title="Paddle Down (P2 in 2P mode)">
                                     <span class="btn-letter">▼</span><span class="btn-sub">DOWN</span>
                                 </button>
                             </div>
@@ -9792,7 +9879,7 @@
             <!-- ============================================== -->
             <div id="panel-redlight" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚦 Red Light, Green Light <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
+                    <h2 class="game-title-text">🚦 Red Light, Green Light <span class="badge-best" style="background:linear-gradient(135deg,#0ea5e9,#22c55e);">2P–4P!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="redlight-score">0</span></span>
                         <span>ROUND: <span id="redlight-round">1</span></span>
@@ -9801,7 +9888,7 @@
                     </div>
                 </div>
                 <div id="redlight-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🟢 Long 100m Squid Arena! HOLD to sprint toward the Giant Doll • 🔴 FREEZE on RED LIGHT!
+                    🟢 Long 100m Squid Arena! Play Solo vs NPCs OR tap 👥 Real People to race 2P, 3P, or 4P with a room code!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -9811,8 +9898,9 @@
                                 <span class="switch-bezel-label">SURVIVAL RACE • RED LIGHT GREEN LIGHT</span>
                             </div>
                             <div class="switch-bezel-center">
+                                <button id="btn-redlight-multi" type="button" class="deck-pause-btn" onclick="RedlightMulti.openHome()" title="Real People Multiplayer Race (2P, 3P, or 4P)" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;">👥 Real People</button>
                                 <button id="btn-redlight-pause" type="button" class="deck-pause-btn" onclick="togglePauseRedlight()" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart Red Light Green Light">
+                                <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart Solo Red Light Green Light">
                                     <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
@@ -9824,11 +9912,110 @@
                                 </button>
                             </div>
                         </div>
-                        <canvas id="canvas-redlight" class="arcade-canvas" width="720" height="440" title="Hold screen (or Space/Right/D) on GREEN LIGHT and release before RED LIGHT!"></canvas>
+                        <div class="fs-canvas-fit">
+                            <div class="redlight-stage-wrap">
+                                <canvas id="canvas-redlight" class="arcade-canvas" width="720" height="440" title="Hold screen (or Space/Right/D) on GREEN LIGHT and release before RED LIGHT!"></canvas>
+                                <div id="redlight-lobby-overlay" class="battle-lobby-overlay hidden">
+                                    <div class="battle-card">
+                                        <!-- VIEW 1: HOME -->
+                                        <div id="rl-view-home">
+                                            <h3>🚦 REAL PEOPLE RACE (2P–4P)</h3>
+                                            <p>Race 2, 3, or 4 real people across the 100m courtyard under the SAME Giant Doll! Set a code, watch everyone join, and auto-start!</p>
+                                            <div class="battle-field-row">
+                                                <input id="rl-name-input" class="battle-input" type="text" maxlength="14" placeholder="Your Name" autocomplete="off" />
+                                            </div>
+                                            <div class="battle-btn-grid">
+                                                <button type="button" class="battle-btn host" onclick="RedlightMulti.openHostSetup()">👑 Host Race (2P–4P)</button>
+                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.openJoinSetup()">🤝 Join Race</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.closeAndSolo()">🤖 Play Solo vs NPCs</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- VIEW 2: HOST SETUP -->
+                                        <div id="rl-view-host-setup" class="hidden">
+                                            <h3>👑 HOST REAL PEOPLE RACE</h3>
+                                            <p>Pick 2, 3, or 4 players and set your room code. The race starts automatically when everyone joins!</p>
+                                            <div class="battle-mode-picker">
+                                                <div class="battle-mode-pills">
+                                                    <button id="btn-rl-players-2" type="button" class="battle-mode-pill players-pill active" onclick="RedlightMulti.setPlayerCount(2)">👥 2 Players</button>
+                                                    <button id="btn-rl-players-3" type="button" class="battle-mode-pill players-pill" onclick="RedlightMulti.setPlayerCount(3)">👥 3 Players</button>
+                                                    <button id="btn-rl-players-4" type="button" class="battle-mode-pill players-pill" onclick="RedlightMulti.setPlayerCount(4)">👥 4 Players</button>
+                                                </div>
+                                                <div id="rl-players-desc" class="battle-mode-desc">2-Player 100m Race • Auto-starts as soon as 2/2 players join!</div>
+                                            </div>
+                                            <div class="battle-field-row">
+                                                <input id="rl-host-code-input" class="battle-input battle-code-input" type="text" maxlength="10" placeholder="ROOM CODE" autocomplete="off" />
+                                            </div>
+                                            <div class="battle-btn-grid">
+                                                <button type="button" class="battle-btn host" onclick="RedlightMulti.confirmHostCode()">✅ Set Code &amp; Open Room</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.randomCode()">🎲 Random</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.openHome()">← Back</button>
+                                            </div>
+                                            <div id="rl-host-setup-msg" class="battle-status-line"></div>
+                                        </div>
+
+                                        <!-- VIEW 3: HOST WAITING ROOM -->
+                                        <div id="rl-view-host-wait" class="hidden">
+                                            <h3>📡 RACE ROOM OPEN</h3>
+                                            <p>Share this code with your friends — race auto-starts when full!</p>
+                                            <div id="rl-active-code-display" class="battle-code-badge">RACE1</div>
+                                            <div id="rl-host-mode-pill" class="battle-status-line" style="margin-top:0;color:#fde047;">2 PLAYERS • AUTO-START</div>
+                                            <div class="battle-roster-box">
+                                                <div class="battle-roster-head">
+                                                    <span>🏃 JOINED RACERS</span>
+                                                    <span id="rl-host-roster-count">1 / 2</span>
+                                                </div>
+                                                <div id="rl-joined-list" class="battle-roster-list"></div>
+                                            </div>
+                                            <div id="rl-host-wait-msg" class="battle-status-line">Waiting for racers to join...</div>
+                                            <div class="battle-btn-grid" style="margin-top: 8px;">
+                                                <button id="btn-rl-host-start-now" type="button" class="battle-btn host hidden" onclick="RedlightMulti.hostStartNow()">🚀 Start Now</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.leaveRoom()">✖ Cancel Room</button>
+                                            </div>
+                                        </div>
+
+                                        <!-- VIEW 4: JOIN SETUP -->
+                                        <div id="rl-view-join-setup" class="hidden">
+                                            <h3>🤝 JOIN REAL PEOPLE RACE</h3>
+                                            <p>Enter your name and the host's room code to join the race!</p>
+                                            <div class="battle-field-row">
+                                                <input id="rl-join-name-input" class="battle-input" type="text" maxlength="14" placeholder="Your Name" autocomplete="off" />
+                                                <input id="rl-join-code-input" class="battle-input battle-code-input" type="text" maxlength="10" placeholder="ROOM CODE" autocomplete="off" />
+                                            </div>
+                                            <div class="battle-btn-grid">
+                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.submitJoinCode()">🚀 Join Race</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.openHome()">← Back</button>
+                                            </div>
+                                            <div id="rl-join-setup-msg" class="battle-status-line"></div>
+                                        </div>
+
+                                        <!-- VIEW 5: JOIN WAITING ROOM -->
+                                        <div id="rl-view-join-wait" class="hidden">
+                                            <h3>⏳ JOINED RACE LOBBY</h3>
+                                            <p>Waiting for remaining players — the race will auto-start when full!</p>
+                                            <div id="rl-join-code-display" class="battle-code-badge">RACE1</div>
+                                            <div id="rl-join-mode-pill" class="battle-status-line" style="margin-top:0;color:#fde047;">2 PLAYERS • AUTO-START</div>
+                                            <div class="battle-roster-box">
+                                                <div class="battle-roster-head">
+                                                    <span>🏃 JOINED RACERS</span>
+                                                    <span id="rl-join-roster-count">1 / 2</span>
+                                                </div>
+                                                <div id="rl-join-roster-list" class="battle-roster-list"></div>
+                                            </div>
+                                            <div id="rl-join-wait-msg" class="battle-status-line">Connecting to host...</div>
+                                            <div class="battle-btn-grid" style="margin-top: 8px;">
+                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.openJoinSetup()">Try Another Code</button>
+                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.leaveRoom()">← Leave</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🖐️ Hold screen/mouse (or Space / D / ➡️) to sprint • 🟡 Yellow = Stop Soon • 🏁 Cross the finish line for +10 💰 &amp; next faster round!
+                    🖐️ Hold screen/mouse (or Space / D / ➡️) to sprint • 🟡 Yellow = Stop Soon • 👥 Tap <strong>Real People</strong> to race 2P, 3P, or 4P online with a room code!
                 </div>
             </div>
 
@@ -11458,12 +11645,12 @@
                                     <div class="battle-card">
                                         <h3>⚔️ Battle...</h3>
                                         <div id="battle-view-home">
-                                            <p>3D Cover-Shooter! Takes <strong>7 shots</strong> to KO • Hide behind 3D walls, grab arena bullets in Hard/Insane, and win <strong>+200 💰</strong>!</p>
+                                            <p>3D 2P–4P Cover-Shooter! <strong>7 shots</strong> to KO • Set a code, watch players join the list, and auto-start when full • Win <strong>+200 💰</strong>!</p>
                                             <label for="battle-name-input" class="cc-sr-only">Your player name</label>
                                             <input id="battle-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
                                             <div class="battle-btn-row">
-                                                <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host 2P</button>
-                                                <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join 2P</button>
+                                                <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host (2P–4P)</button>
+                                                <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join (2P–4P)</button>
                                             </div>
                                             <div class="battle-mode-section">
                                                 <div class="battle-mode-label">🤖 Robot Mode (Practice vs Robot):</div>
@@ -11476,15 +11663,20 @@
                                             </div>
                                         </div>
                                         <div id="battle-view-host-setup" hidden>
-                                            <p>Step 1: Pick a Game Mode &amp; room code, then press <strong>Set Code</strong>!</p>
-                                            <div class="battle-mode-row" role="radiogroup" aria-label="Battle game mode" style="margin-bottom: 8px;">
+                                            <p>Pick <strong>Players (2P / 3P / 4P)</strong>, Mode &amp; code — match starts automatically when full!</p>
+                                            <div class="battle-mode-row" role="radiogroup" aria-label="Battle player count" style="margin-bottom: 6px;">
+                                                <button id="btn-battle-players-2" type="button" class="battle-mode-pill players-pill active" aria-pressed="true" onclick="BattleActions.selectPlayerCount(2)">👥 2 Players</button>
+                                                <button id="btn-battle-players-3" type="button" class="battle-mode-pill players-pill" aria-pressed="false" onclick="BattleActions.selectPlayerCount(3)">👥 3 Players</button>
+                                                <button id="btn-battle-players-4" type="button" class="battle-mode-pill players-pill" aria-pressed="false" onclick="BattleActions.selectPlayerCount(4)">👥 4 Players</button>
+                                            </div>
+                                            <div class="battle-mode-row" role="radiogroup" aria-label="Battle game mode" style="margin-bottom: 6px;">
                                                 <button id="btn-battle-mode-normal" type="button" class="battle-mode-pill mode-normal active" aria-pressed="true" onclick="BattleActions.selectHostMode('normal')">⚔️ Normal</button>
                                                 <button id="btn-battle-mode-hard" type="button" class="battle-mode-pill mode-hard" aria-pressed="false" onclick="BattleActions.selectHostMode('hard')">🔥 Hard</button>
                                                 <button id="btn-battle-mode-insane" type="button" class="battle-mode-pill mode-insane" aria-pressed="false" onclick="BattleActions.selectHostMode('insane')">💀 Insane</button>
                                             </div>
-                                            <p id="battle-host-mode-desc" class="battle-mode-desc">⚔️ Normal: 7 shots to KO, unlimited ammo, fair equal Host vs Joiner!</p>
+                                            <p id="battle-host-mode-desc" class="battle-mode-desc">⚔️ Normal: 7 shots to KO, unlimited ammo, fair equal players!</p>
                                             <label for="battle-host-code-input" class="cc-sr-only">Set room code</label>
-                                            <input id="battle-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off" style="margin-top: 6px;">
+                                            <input id="battle-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off" style="margin-top: 4px;">
                                             <div class="battle-btn-row">
                                                 <button id="btn-battle-set-code" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.setHostCode()">✅ Set Code</button>
                                                 <button type="button" class="battle-btn" style="min-inline-size:96px;" onclick="BattleActions.randomHostCode()">🎲 Random</button>
@@ -11492,18 +11684,17 @@
                                             </div>
                                         </div>
                                         <div id="battle-view-host-wait" hidden>
-                                            <p id="battle-host-wait-mode-label">Room is live! Give this code to the other player:</p>
+                                            <p id="battle-host-wait-mode-label">Room is live! Give this code to the other players:</p>
                                             <div id="battle-active-code-display" class="battle-code-badge">----</div>
-                                            <p id="battle-host-wait-hint" style="font-size:0.84rem; color:#94a3b8;">Waiting for a player to type your code and request to join...</p>
-                                            <div id="battle-request-card" class="battle-request-card" hidden>
-                                                <p id="battle-request-text" style="color:#fef9c3; font-weight:900; font-size:1.05rem; margin-bottom:4px;">🔔 A player has sent a request</p>
-                                                <p id="battle-request-sub" style="color:#cbd5e1; font-size:0.86rem; margin-bottom:10px;">Allow them to join?</p>
-                                                <div class="battle-btn-row">
-                                                    <button id="btn-battle-yes" type="button" class="battle-btn battle-btn-yes" onclick="BattleActions.acceptJoin()">✅ YES</button>
-                                                    <button id="btn-battle-no" type="button" class="battle-btn battle-btn-no" onclick="BattleActions.declineJoin()">❌ NO</button>
+                                            <div class="battle-roster-box">
+                                                <div class="battle-roster-head">
+                                                    <span>👥 Joined Players</span>
+                                                    <span id="battle-host-roster-count">1 / 2 • Auto-starts when full!</span>
                                                 </div>
+                                                <div id="battle-joined-list" class="battle-roster-list"></div>
                                             </div>
                                             <div class="battle-btn-row">
+                                                <button id="btn-battle-host-start-now" type="button" class="battle-btn battle-btn-yes" style="min-block-size:38px; font-size:0.85rem;" hidden onclick="BattleActions.forceStartNow()">🚀 Start Now</button>
                                                 <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="BattleActions.openHome()">Cancel Room</button>
                                             </div>
                                         </div>
@@ -11521,10 +11712,17 @@
                                             </div>
                                         </div>
                                         <div id="battle-view-join-wait" hidden>
-                                            <p id="battle-join-wait-msg" style="color:#bae6fd; font-weight:800;">⏳ Request sent! Waiting for Host to press YES or NO...</p>
+                                            <p id="battle-join-wait-msg" style="color:#bae6fd; font-weight:800;">✅ Joined room! Waiting for remaining players — auto-starts when full!</p>
+                                            <div class="battle-roster-box">
+                                                <div class="battle-roster-head">
+                                                    <span>👥 Players In Room</span>
+                                                    <span id="battle-join-roster-count">Waiting...</span>
+                                                </div>
+                                                <div id="battle-join-roster-list" class="battle-roster-list"></div>
+                                            </div>
                                             <div class="battle-btn-row">
-                                                <button type="button" class="battle-btn" onclick="BattleActions.openJoinSetup()">Try Another Code</button>
-                                                <button type="button" class="battle-btn" onclick="BattleActions.openHome()">← Back</button>
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="BattleActions.openJoinSetup()">Try Another Code</button>
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="BattleActions.openHome()">← Leave</button>
                                             </div>
                                         </div>
                                         <div id="battle-lobby-error" class="battle-error" hidden></div>
@@ -26837,8 +27035,11 @@
 
             // Pong, Catcher, and Hopper Keyboard Controls
             if (activePanel.id === 'panel-pong') {
-                if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') { e.preventDefault(); nudgePongPaddle(-38); return; }
-                if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') { e.preventDefault(); nudgePongPaddle(38); return; }
+                const twoP = Boolean(window.Cube2P && window.Cube2P.isEnabled('pong'));
+                if (e.key === 'w' || e.key === 'W') { e.preventDefault(); pongKeys.p1Up = true; if (!e.repeat) nudgePongPaddle(-14); return; }
+                if (e.key === 's' || e.key === 'S') { e.preventDefault(); pongKeys.p1Down = true; if (!e.repeat) nudgePongPaddle(14); return; }
+                if (e.key === 'ArrowUp') { e.preventDefault(); if (twoP) { pongKeys.p2Up = true; if (!e.repeat) nudgePongP2Paddle(-14); } else { pongKeys.p1Up = true; if (!e.repeat) nudgePongPaddle(-14); } return; }
+                if (e.key === 'ArrowDown') { e.preventDefault(); if (twoP) { pongKeys.p2Down = true; if (!e.repeat) nudgePongP2Paddle(14); } else { pongKeys.p1Down = true; if (!e.repeat) nudgePongPaddle(14); } return; }
                 if (e.code === 'Space' && !pongActive) { e.preventDefault(); startPongGame(); return; }
             }
             if (activePanel.id === 'panel-catch') {
@@ -26950,9 +27151,28 @@
             if (rEl) rEl.textContent = '0';
         }
 
+        const pongKeys = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'w' || e.key === 'W') pongKeys.p1Up = false;
+            if (e.key === 's' || e.key === 'S') pongKeys.p1Down = false;
+            if (e.key === 'ArrowUp') { pongKeys.p2Up = false; pongKeys.p1Up = false; }
+            if (e.key === 'ArrowDown') { pongKeys.p2Down = false; pongKeys.p1Down = false; }
+        });
+        window.addEventListener('blur', () => { pongKeys.p1Up = pongKeys.p1Down = pongKeys.p2Up = pongKeys.p2Down = false; });
+
+        function isPong2P() { return Boolean(window.Cube2P && window.Cube2P.isEnabled('pong')); }
+
         function nudgePongPaddle(dy) {
             if (!pongActive || pongPaused) return;
             pongPlayerY = Math.max(8, Math.min(400 - PONG_PADDLE_H - 8, pongPlayerY + dy));
+        }
+        function nudgePongP2Paddle(dy) {
+            if (!pongActive || pongPaused) return;
+            pongAiY = Math.max(8, Math.min(400 - PONG_PADDLE_H - 8, pongAiY + dy));
+        }
+        function nudgePongRightPaddle(dy) {
+            if (isPong2P()) nudgePongP2Paddle(dy);
+            else nudgePongPaddle(dy);
         }
 
         function updatePongHud() {
@@ -27075,11 +27295,21 @@
         }
 
         if (window.Cube3D) window.Cube3D.mountToggle('pong', () => { if (!pongActive) renderPongIdle(); else drawPongScene(); });
+        if (window.Cube2P) window.Cube2P.mountToggle('pong', () => {
+            const st = document.getElementById('pong-status');
+            if (st) st.textContent = isPong2P()
+                ? '👥 2P MODE! P1: W/S (or Left side) • P2: ⬆️/⬇️ (or Right side) • First to 7 wins!'
+                : '🖐️ Drag your hand up/down on the screen (or use Joy-Cons / W & S) — first to 7 goals wins +30 💰!';
+            if (!pongActive) renderPongIdle(); else drawPongScene();
+        });
         function renderPongIdle() {
             pongPlayerY = 152;
             pongAiY = 152;
             pongBall = { x: 320, y: 200, vx: 0, vy: 0, r: 12, trail: [] };
-            drawPongScene('🏓 CUBE PONG ARENA', '🖐️ Slide your hand up & down • First to 7 wins +30 💰!');
+            drawPongScene(
+                isPong2P() ? '🏓 CUBE PONG — 2 PLAYERS!' : '🏓 CUBE PONG ARENA',
+                isPong2P() ? 'P1: W/S (Left) • P2: ⬆️/⬇️ (Right) • First to 7 wins!' : '🖐️ Slide your hand up & down • First to 7 wins +30 💰!'
+            );
         }
 
         function startPongGame() {
@@ -27091,13 +27321,16 @@
             pongAiScore = 0;
             pongPlayerY = 152;
             pongAiY = 152;
+            pongKeys.p1Up = pongKeys.p1Down = pongKeys.p2Up = pongKeys.p2Down = false;
             pongPopups = [];
             resetPongBall(false);
             updatePongHud();
             const pBtn = document.getElementById('btn-pong-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.innerHTML = '<span style="font-weight:900; font-size:13px; line-height:1;">−</span> ⏸️'; }
             const st = document.getElementById('pong-status');
-            if (st) st.textContent = '🏓 Match live! Slide your hand up/down to smash the Cube Ball past Robo-Cuber!';
+            if (st) st.textContent = isPong2P()
+                ? '👥 2P MATCH LIVE! P1: W/S (Left touch) vs P2: ⬆️/⬇️ (Right touch) — First to 7!'
+                : '🏓 Match live! Slide your hand up/down to smash the Cube Ball past Robo-Cuber!';
             pongLastTime = performance.now();
             playSfx('jump');
             pongLoop();
@@ -27143,14 +27376,26 @@
                 playSfx('jump');
             }
 
-            // Fair, beatable Robo-Cuber AI
-            const aiTarget = pongBall.vx > 0 ? (pongBall.y - PONG_PADDLE_H / 2) : (h / 2 - PONG_PADDLE_H / 2);
-            const aiMaxMove = 3.55 * dt;
-            const aiDiff = aiTarget - pongAiY;
-            pongAiY += Math.max(-aiMaxMove, Math.min(aiMaxMove, aiDiff * 0.14));
-            pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+            // Smooth keyboard movement for P1 (and P2 in 2P mode!)
+            const twoP = isPong2P();
+            if (pongKeys.p1Up) pongPlayerY -= 6.8 * dt;
+            if (pongKeys.p1Down) pongPlayerY += 6.8 * dt;
+            pongPlayerY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongPlayerY));
 
-            // Player paddle hit (generous vertical padding)
+            if (twoP) {
+                if (pongKeys.p2Up) pongAiY -= 6.8 * dt;
+                if (pongKeys.p2Down) pongAiY += 6.8 * dt;
+                pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+            } else {
+                // Fair, beatable Robo-Cuber AI
+                const aiTarget = pongBall.vx > 0 ? (pongBall.y - PONG_PADDLE_H / 2) : (h / 2 - PONG_PADDLE_H / 2);
+                const aiMaxMove = 3.55 * dt;
+                const aiDiff = aiTarget - pongAiY;
+                pongAiY += Math.max(-aiMaxMove, Math.min(aiMaxMove, aiDiff * 0.14));
+                pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+            }
+
+            // Player 1 paddle hit (generous vertical padding)
             if (pongBall.vx < 0 && pongBall.x - pongBall.r <= 24 + PONG_PADDLE_W && pongBall.x + pongBall.r >= 20 &&
                 pongBall.y >= pongPlayerY - 10 && pongBall.y <= pongPlayerY + PONG_PADDLE_H + 10) {
                 const rel = Math.max(-1, Math.min(1, ((pongBall.y - (pongPlayerY + PONG_PADDLE_H / 2)) / (PONG_PADDLE_H / 2))));
@@ -27169,46 +27414,65 @@
                 playSfx('slice');
             }
 
-            // AI paddle hit
+            // Player 2 / AI paddle hit (symmetric in 2P mode!)
             const aiX = w - 24 - PONG_PADDLE_W;
+            const p2Pad = twoP ? 10 : 6;
             if (pongBall.vx > 0 && pongBall.x + pongBall.r >= aiX && pongBall.x - pongBall.r <= aiX + PONG_PADDLE_W + 4 &&
-                pongBall.y >= pongAiY - 6 && pongBall.y <= pongAiY + PONG_PADDLE_H + 6) {
+                pongBall.y >= pongAiY - p2Pad && pongBall.y <= pongAiY + PONG_PADDLE_H + p2Pad) {
                 const rel = Math.max(-1, Math.min(1, ((pongBall.y - (pongAiY + PONG_PADDLE_H / 2)) / (PONG_PADDLE_H / 2))));
-                const nextSpd = Math.min(8.8, Math.hypot(pongBall.vx, pongBall.vy) + 0.25);
-                const bounceAng = rel * 0.72;
+                const nextSpd = Math.min(twoP ? 9.2 : 8.8, Math.hypot(pongBall.vx, pongBall.vy) + (twoP ? 0.35 : 0.25));
+                const bounceAng = rel * (twoP ? 0.78 : 0.72);
                 pongBall.vx = -Math.cos(bounceAng) * nextSpd;
                 pongBall.vy = Math.sin(bounceAng) * nextSpd;
                 pongBall.x = aiX - pongBall.r - 1;
+                if (twoP) {
+                    pongRally++;
+                    if (pongRally > pongBest) {
+                        pongBest = pongRally;
+                        localStorage.setItem('cube_pong_best', String(pongBest));
+                        if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress();
+                    }
+                    updatePongHud();
+                }
                 playSfx('jump');
             }
 
             // Goals
             if (pongBall.x > w + 14) {
                 pongPlayerScore++;
-                addArcadeCoins(3, 'Pong Goal!');
-                pongPopups.push({ x: w / 2, y: 120, text: '⚡ GOAL! +3 💰', color: '#4ade80', life: 44 });
+                addArcadeCoins(3, twoP ? 'P1 Pong Goal!' : 'Pong Goal!');
+                pongPopups.push({ x: w / 2, y: 120, text: twoP ? '🔵 P1 SCORES!' : '⚡ GOAL! +3 💰', color: '#4ade80', life: 44 });
                 playSfx('coins');
                 updatePongHud();
                 if (pongPlayerScore >= 7) {
                     pongActive = false;
-                    addArcadeCoins(30, 'Cube Pong Champion!');
+                    addArcadeCoins(30, twoP ? 'Cube Pong 2P Champion!' : 'Cube Pong Champion!');
                     if (typeof triggerConfetti === 'function') triggerConfetti(28);
                     const st = document.getElementById('pong-status');
-                    if (st) st.textContent = `🏆 YOU BEAT ROBO-CUBER ${pongPlayerScore}-${pongAiScore}! +30 💰 CHAMPION BONUS!`;
-                    drawPongScene('🏆 YOU WIN! +30 💰', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START to play again!`);
+                    if (st) st.textContent = twoP
+                        ? `🏆 PLAYER 1 WINS ${pongPlayerScore}-${pongAiScore}! +30 💰!`
+                        : `🏆 YOU BEAT ROBO-CUBER ${pongPlayerScore}-${pongAiScore}! +30 💰 CHAMPION BONUS!`;
+                    drawPongScene(twoP ? '🏆 PLAYER 1 WINS!' : '🏆 YOU WIN! +30 💰', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START to play again!`);
                     return;
                 }
                 resetPongBall(false);
             } else if (pongBall.x < -14) {
                 pongAiScore++;
-                pongPopups.push({ x: w / 2, y: 120, text: '🤖 ROBO SCORES!', color: '#fb7185', life: 40 });
-                playSfx('bonk');
+                if (twoP) addArcadeCoins(3, 'P2 Pong Goal!');
+                pongPopups.push({ x: w / 2, y: 120, text: twoP ? '🔴 P2 SCORES!' : '🤖 ROBO SCORES!', color: '#fb7185', life: 40 });
+                playSfx(twoP ? 'coins' : 'bonk');
                 updatePongHud();
                 if (pongAiScore >= 7) {
                     pongActive = false;
+                    if (twoP) {
+                        addArcadeCoins(30, 'Cube Pong 2P Champion!');
+                        if (typeof triggerConfetti === 'function') triggerConfetti(28);
+                    }
                     const st = document.getElementById('pong-status');
-                    if (st) st.textContent = `🤖 Robo-Cuber won ${pongAiScore}-${pongPlayerScore}! Tap screen or START for a rematch!`;
-                    drawPongScene('🤖 ROBO-CUBER WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START for rematch!`);
+                    if (st) st.textContent = twoP
+                        ? `🏆 PLAYER 2 WINS ${pongAiScore}-${pongPlayerScore}! +30 💰!`
+                        : `🤖 Robo-Cuber won ${pongAiScore}-${pongPlayerScore}! Tap screen or START for a rematch!`;
+                    drawPongScene(twoP ? '🏆 PLAYER 2 WINS!' : '🤖 ROBO-CUBER WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Tap or press START for rematch!`);
                     return;
                 }
                 resetPongBall(true);
@@ -27225,29 +27489,48 @@
         }
 
         if (pongCanvas) {
-            let pongPtrId = null, pongRect = null;
-            window.addEventListener('blur', () => { pongPtrId = null; pongRect = null; });
-            const movePongToClientY = (clientY) => {
+            let pongP1PtrId = null, pongP2PtrId = null, pongRect = null;
+            window.addEventListener('blur', () => { pongP1PtrId = null; pongP2PtrId = null; pongRect = null; });
+            const movePongSide = (side, clientY) => {
                 const rect = pongRect || (pongRect = pongCanvas.getBoundingClientRect());
                 const py = ((clientY - rect.top) / (rect.height || 1)) * pongCanvas.height;
-                pongPlayerY = Math.max(8, Math.min(pongCanvas.height - PONG_PADDLE_H - 8, py - PONG_PADDLE_H / 2));
+                const clamped = Math.max(8, Math.min(pongCanvas.height - PONG_PADDLE_H - 8, py - PONG_PADDLE_H / 2));
+                if (side === 2) pongAiY = clamped;
+                else pongPlayerY = clamped;
             };
             pongCanvas.addEventListener('pointerdown', (e) => {
                 pongRect = pongCanvas.getBoundingClientRect();
                 if (!pongActive) { startPongGame(); return; }
                 if (pongPaused) { togglePausePong(); return; }
-                pongPtrId = e.pointerId;
-                try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-                movePongToClientY(e.clientY);
+                const relX = (e.clientX - pongRect.left) / (pongRect.width || 1);
+                if (isPong2P() && relX >= 0.5) {
+                    pongP2PtrId = e.pointerId;
+                    try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    movePongSide(2, e.clientY);
+                } else {
+                    pongP1PtrId = e.pointerId;
+                    try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    movePongSide(1, e.clientY);
+                }
             });
             pongCanvas.addEventListener('pointermove', (e) => {
-                if (pongPtrId === null || e.pointerId !== pongPtrId || !pongActive || pongPaused) return;
-                movePongToClientY(e.clientY);
+                if (!pongActive || pongPaused) return;
+                if (pongP1PtrId !== null && e.pointerId === pongP1PtrId) movePongSide(1, e.clientY);
+                if (pongP2PtrId !== null && e.pointerId === pongP2PtrId) movePongSide(2, e.clientY);
             });
-            const endPongPtr = (e) => { if (e.pointerId === pongPtrId) { pongPtrId = null; pongRect = null; } };
+            const endPongPtr = (e) => {
+                if (e.pointerId === pongP1PtrId) pongP1PtrId = null;
+                if (e.pointerId === pongP2PtrId) pongP2PtrId = null;
+                if (pongP1PtrId === null && pongP2PtrId === null) pongRect = null;
+            };
             pongCanvas.addEventListener('pointerup', endPongPtr);
             pongCanvas.addEventListener('pointercancel', endPongPtr);
         }
+        window.__getPongState = () => ({
+            active: pongActive, is2P: isPong2P(),
+            p1Y: pongPlayerY, p2Y: pongAiY,
+            p1Score: pongPlayerScore, p2Score: pongAiScore
+        });
 
         // ==========================================
         // 15.2 GAME 14: CUBE CATCHER (SKY-FALL BASKET)
@@ -38722,20 +39005,20 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=19"></script>
-    <script src="arcade-extra-games-b.js?v=15"></script>
-    <script src="arcade-extra-games-c.js?v=15"></script>
-    <script src="arcade-extra-games-d.js?v=14"></script>
-    <script src="arcade-extra-games-e.js?v=14"></script>
-    <script src="arcade-extra-games-f.js?v=14"></script>
+    <script src="arcade-extra-games-a.js?v=20"></script>
+    <script src="arcade-extra-games-b.js?v=16"></script>
+    <script src="arcade-extra-games-c.js?v=16"></script>
+    <script src="arcade-extra-games-d.js?v=15"></script>
+    <script src="arcade-extra-games-e.js?v=15"></script>
+    <script src="arcade-extra-games-f.js?v=15"></script>
     <script src="arcade-extra-games-g.js?v=14"></script>
-    <script src="arcade-extra-games-h.js?v=14"></script>
+    <script src="arcade-extra-games-h.js?v=15"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=9"></script>
     <script src="arcade-extra-games-l.js?v=2"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
-    <script src="arcade-extra-games-n.js?v=4"></script>
+    <script src="arcade-extra-games-n.js?v=5"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

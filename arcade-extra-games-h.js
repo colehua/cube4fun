@@ -777,15 +777,16 @@
         const ORDER = [3, 2, 4, 1, 5, 0, 6];
 
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), level = 1, streak = 0;
+        let score = 0, best = readBestScore(BEST_KEY), level = 1, streak = 0, p1Wins = 0, p2Wins = 0;
         let board = [], turn = 1, hoverCol = 3, moves = 0;
         let falling = null, aiDelay = 0, winLine = null, roundPhase = 'play', roundTimer = 0;
         const fx = createFX();
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud(msg) {
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', `AI Lv.${level}`);
-            setElText(ID + '-stat3', `🔥${streak}`);
+            setElText(ID + '-stat2', is2P() ? `P1 ${p1Wins}-${p2Wins} P2` : `AI Lv.${level}`);
+            setElText(ID + '-stat3', is2P() ? (turn === 1 ? '🔵 P1 Turn' : '🔴 P2 Turn') : `🔥${streak}`);
             setElText(ID + '-best', best);
             if (msg !== undefined) setElText(ID + '-status', msg);
         }
@@ -800,7 +801,9 @@
             winLine = null;
             roundPhase = 'play';
             roundTimer = 0;
-            updateHud(`AI Level ${level} — Drop your Cyan disc (Click or press 1–7)!`);
+            updateHud(is2P()
+                ? '👥 2P Connect 4 — 🔵 Player 1 (Cyan) goes first! Click a column or press 1–7!'
+                : `AI Level ${level} — Drop your Cyan disc (Click or press 1–7)!`);
         }
 
         function getDropRow(b, c) {
@@ -961,6 +964,20 @@
             const win = findWin(board, player);
             if (win) {
                 winLine = win;
+                if (is2P()) {
+                    if (player === 1) p1Wins++; else p2Wins++;
+                    score += 200;
+                    best = saveBestScore(BEST_KEY, score, ID + '-best');
+                    safeCoins(10, `2P Connect 4 P${player} Win!`, ID, true);
+                    safeConfetti(28);
+                    safeSfx('fanfare');
+                    playChord([523, 659, 784, 1046], 0.24);
+                    fx.popup(BX + (COLS * CELL) / 2, BY + 40, player === 1 ? '🔵 P1 CONNECT 4!' : '🔴 P2 CONNECT 4!', player === 1 ? '#22d3ee' : '#fb7185', 24);
+                    roundPhase = 'win';
+                    roundTimer = 2.1;
+                    updateHud(`🏆 PLAYER ${player} (${player === 1 ? 'CYAN' : 'RED'}) WINS! Score: P1 ${p1Wins} - ${p2Wins} P2!`);
+                    return;
+                }
                 if (player === 1) {
                     streak++;
                     const quickBonus = Math.max(40, (24 - moves) * 14);
@@ -995,12 +1012,14 @@
                 fx.popup(BX + (COLS * CELL) / 2, BY + 40, 'DRAW! +80', '#38bdf8', 22);
                 roundPhase = 'draw';
                 roundTimer = 1.6;
-                updateHud('🤝 Board full — Draw! Rematching same AI level!');
+                updateHud(is2P() ? '🤝 Board full — Draw! Click or wait for rematch!' : '🤝 Board full — Draw! Rematching same AI level!');
                 return;
             }
 
             turn = player === 1 ? 2 : 1;
-            if (turn === 2) {
+            if (is2P()) {
+                updateHud(turn === 1 ? '🔵 Player 1 (Cyan) turn — drop a disc!' : '🔴 Player 2 (Red) turn — drop a disc!');
+            } else if (turn === 2) {
                 aiDelay = 0.34;
                 updateHud('🤖 AI is analyzing columns...');
             } else {
@@ -1013,7 +1032,7 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0; level = 1; streak = 0;
+            score = 0; level = 1; streak = 0; p1Wins = 0; p2Wins = 0;
             fx.clear();
             resetBoard();
             setPauseBtn(ID, false);
@@ -1052,7 +1071,7 @@
                         finishDrop();
                     }
                 }
-            } else if (roundPhase === 'play' && turn === 2) {
+            } else if (!is2P() && roundPhase === 'play' && turn === 2) {
                 aiDelay -= dt;
                 if (aiDelay <= 0) {
                     const col = chooseAiCol();
@@ -1061,7 +1080,7 @@
             } else if (roundPhase === 'win') {
                 roundTimer -= dt;
                 if (roundTimer <= 0) {
-                    level++;
+                    if (!is2P()) level++;
                     resetBoard();
                 }
             } else if (roundPhase === 'draw') {
@@ -1111,13 +1130,14 @@
             const bw = COLS * CELL, bh = ROWS * CELL;
             const tNow = performance.now() / 1000;
 
-            // Column hover glow beam + preview disc
-            if (active && !paused && roundPhase === 'play' && turn === 1 && !falling) {
+            // Column hover glow beam + preview disc (supports P1 Cyan & P2 Red in 2P!)
+            const twoP = is2P();
+            if (active && !paused && roundPhase === 'play' && (turn === 1 || twoP) && !falling) {
                 const colX = BX + hoverCol * CELL;
-                ctx.fillStyle = 'rgba(34, 211, 238, 0.11)';
+                ctx.fillStyle = turn === 1 ? 'rgba(34, 211, 238, 0.11)' : 'rgba(244, 63, 94, 0.13)';
                 rRect(ctx, colX + 3, BY - 52, CELL - 6, bh + 54, 10);
                 ctx.fill();
-                drawDisc(colX + CELL / 2, BY - 32 + Math.sin(tNow * 6) * 4, 22, 1);
+                drawDisc(colX + CELL / 2, BY - 32 + Math.sin(tNow * 6) * 4, 22, turn);
             }
 
             // Column numbers
@@ -1197,9 +1217,9 @@
 
             // Turn badge
             const myTurn = turn === 1 && roundPhase === 'play';
-            drawPillBtn(ctx, { x: 530, y: 90, w: 158, h: 46 }, myTurn ? '🔵 YOUR TURN' : '🔴 AI TURN', {
-                bg: myTurn ? 'rgba(6,182,212,0.22)' : 'rgba(244,63,94,0.22)',
-                stroke: myTurn ? '#22d3ee' : '#f43f5e',
+            drawPillBtn(ctx, { x: 530, y: 90, w: 158, h: 46 }, twoP ? (turn === 1 ? '🔵 P1 TURN' : '🔴 P2 TURN') : (myTurn ? '🔵 YOUR TURN' : '🔴 AI TURN'), {
+                bg: turn === 1 ? 'rgba(6,182,212,0.22)' : 'rgba(244,63,94,0.22)',
+                stroke: turn === 1 ? '#22d3ee' : '#f43f5e',
                 glow: 8,
                 font: '900 14px Outfit, sans-serif'
             });
@@ -1209,30 +1229,30 @@
             rRect(ctx, 530, 156, 158, 72, 12);
             ctx.fill();
             ctx.fillStyle = '#fde047';
-            ctx.font = '900 26px Outfit, sans-serif';
-            ctx.fillText(`AI LV. ${level}`, 609, 186);
+            ctx.font = '900 24px Outfit, sans-serif';
+            ctx.fillText(twoP ? `P1 ${p1Wins} - ${p2Wins} P2` : `AI LV. ${level}`, 609, 186);
             ctx.fillStyle = '#94a3b8';
             ctx.font = '700 11px Outfit, sans-serif';
-            ctx.fillText(level >= 3 ? 'MINIMAX PRO AI' : 'TACTICAL AI', 609, 212);
+            ctx.fillText(twoP ? 'LOCAL 2-PLAYER MODE' : (level >= 3 ? 'MINIMAX PRO AI' : 'TACTICAL AI'), 609, 212);
 
             ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
             rRect(ctx, 530, 242, 158, 72, 12);
             ctx.fill();
             ctx.fillStyle = '#fb923c';
-            ctx.font = '900 26px Outfit, sans-serif';
-            ctx.fillText(`🔥 ${streak} STREAK`, 609, 272);
+            ctx.font = '900 24px Outfit, sans-serif';
+            ctx.fillText(twoP ? 'PASS & PLAY' : `🔥 ${streak} STREAK`, 609, 272);
             ctx.fillStyle = '#94a3b8';
             ctx.font = '700 11px Outfit, sans-serif';
-            ctx.fillText(`+${streak * 70} STREAK BONUS`, 609, 298);
+            ctx.fillText(twoP ? 'A/D+Space • Arrows+Enter' : `+${streak * 70} STREAK BONUS`, 609, 298);
 
             // Legend
             drawDisc(554, 352, 12, 1);
             ctx.textAlign = 'left';
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '700 13px Outfit, sans-serif';
-            ctx.fillText('YOU (Cyan)', 576, 356);
+            ctx.fillText(twoP ? 'P1 (Cyan)' : 'YOU (Cyan)', 576, 356);
             drawDisc(554, 386, 12, 2);
-            ctx.fillText('CPU (Red)', 576, 390);
+            ctx.fillText(twoP ? 'P2 (Red)' : 'CPU (Red)', 576, 390);
             ctx.textAlign = 'center';
             ctx.fillStyle = '#64748b';
             ctx.font = '700 11px Outfit, sans-serif';
@@ -1255,13 +1275,19 @@
 
         function renderIdle() {
             resetBoard();
-            draw('🔴 CUBE CONNECT 4!', 'Drop Cyan discs against Minimax AI • Click a column or press 1–7!', '#22d3ee');
+            draw(
+                is2P() ? '🔴 CUBE CONNECT 4 — 2P!' : '🔴 CUBE CONNECT 4!',
+                is2P() ? '2-Player Pass & Play! Cyan (P1) vs Red (P2) • Click a column or press 1–7!' : 'Drop Cyan discs against Minimax AI • Click a column or press 1–7!',
+                '#22d3ee'
+            );
         }
 
         function tryPlayerDrop(col) {
-            if (!active || paused || roundPhase !== 'play' || turn !== 1 || falling) return;
+            if (!active || paused || roundPhase !== 'play' || falling) return;
+            if (!is2P() && turn !== 1) return;
             if (col < 0 || col >= COLS) return;
-            if (!startDrop(col, 1)) {
+            const activePlayer = is2P() ? turn : 1;
+            if (!startDrop(col, activePlayer)) {
                 playTone(160, 0.1, 'sawtooth', 0.08);
                 fx.shake(4);
             }
@@ -1278,7 +1304,7 @@
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
-            if (roundPhase === 'win') { level++; resetBoard(); return; }
+            if (roundPhase === 'win') { if (!is2P()) level++; resetBoard(); return; }
             if (roundPhase === 'draw') { resetBoard(); return; }
             const pt = getCanvasPoint(canvas, e);
             const c = Math.floor((pt.x - BX) / CELL);
@@ -1308,6 +1334,10 @@
             }
         });
 
+        if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
+            if (!active) renderIdle(); else { resetBoard(); draw(); }
+        });
+        global.__getConnect4State = () => ({ active, is2P: is2P(), turn, moves, p1Wins, p2Wins, roundPhase, board: board.map(r => r.slice()), _testDrop(c) { tryPlayerDrop(c); }, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); setPauseBtn(ID, false); },
@@ -1988,14 +2018,15 @@
         const BEST_KEY = 'cube_checkers_best';
         const N = 8, CELL = 52, OX = 42, OY = 32;
 
-        // Board values: 0=empty, 1=Player Man, 2=Player King, -1=AI Man, -2=AI King
+        // Board values: 0=empty, 1=Player Man, 2=Player King, -1=AI/P2 Man, -2=AI/P2 King
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), tier = 1;
-        let board = [], turn = 1; // 1=Player, -1=AI
+        let score = 0, best = readBestScore(BEST_KEY), tier = 1, p1Wins = 0, p2Wins = 0;
+        let board = [], turn = 1; // 1=Player 1 (Cyan), -1=AI or Player 2 (Red)
         let selected = null, validMoves = [], chainPiece = null, chainCount = 0;
         let anim = null, aiDelay = 0, phase = 'play', phaseTimer = 0;
         let curR = 5, curC = 0;
         const fx = createFX();
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function isOwner(val, player) {
             return player === 1 ? val > 0 : val < 0;
@@ -2018,7 +2049,7 @@
         function updateHud(msg) {
             const cnt = countPieces(board);
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', `Tier ${tier}`);
+            setElText(ID + '-stat2', is2P() ? `P1 ${p1Wins}-${p2Wins} P2` : `Tier ${tier}`);
             setElText(ID + '-stat3', `🔵${cnt.p} vs 🔴${cnt.a}`);
             setElText(ID + '-best', best);
             if (msg !== undefined) setElText(ID + '-status', msg);
@@ -2180,7 +2211,9 @@
             aiDelay = 0;
             phase = 'play';
             phaseTimer = 0;
-            updateHud(`Tier ${tier}: Click a Cyan checker to move (Forced captures active!)`);
+            updateHud(is2P()
+                ? '👥 2P Checkers! 🔵 Player 1 (Cyan) moves first — Forced jumps & Kings active!'
+                : `Tier ${tier}: Click a Cyan checker to move (Forced captures active!)`);
         }
 
         function executeMove(m, remainingAiSteps = null) {
@@ -2237,21 +2270,21 @@
                 }
             }
 
-            // Continue AI multi-jump sequence if scheduled
-            if (player === -1 && remainingAiSteps && remainingAiSteps.length > 0) {
+            // Continue AI multi-jump sequence if scheduled (1P only)
+            if (!is2P() && player === -1 && remainingAiSteps && remainingAiSteps.length > 0) {
                 const nextM = remainingAiSteps.shift();
                 executeMove(nextM, remainingAiSteps);
                 return;
             }
 
-            // Check player multi-jump continuation
-            if (player === 1 && m.capR >= 0 && !crowned) {
+            // Check human multi-jump continuation (P1 in 1P, BOTH P1 & P2 in 2P!)
+            if ((player === 1 || is2P()) && m.capR >= 0 && !crowned) {
                 const more = getPieceJumps(board, m.tr, m.tc);
                 if (more.length) {
                     chainPiece = { r: m.tr, c: m.tc };
                     selected = { r: m.tr, c: m.tc };
                     validMoves = more;
-                    updateHud('⚡ MULTI-JUMP! Keep jumping with your glowing piece!');
+                    updateHud(`⚡ ${player === 1 ? '🔵 P1' : '🔴 P2'} MULTI-JUMP! Keep jumping with your glowing piece!`);
                     return;
                 }
             }
@@ -2266,6 +2299,21 @@
             // Check victory / defeat (no pieces or no legal moves for next player)
             const nextMoves = getAllMoves(board, turn);
             if (!nextMoves.length) {
+                if (is2P()) {
+                    const winnerP = turn === -1 ? 1 : 2;
+                    if (winnerP === 1) p1Wins++; else p2Wins++;
+                    score += 350;
+                    best = saveBestScore(BEST_KEY, score, ID + '-best');
+                    safeCoins(15, `2P Checkers P${winnerP} Victory!`, ID, true);
+                    safeConfetti(30);
+                    safeSfx('fanfare');
+                    playChord([523, 659, 784, 1046], 0.28);
+                    fx.popup(OX + (N * CELL) / 2, OY + (N * CELL) / 2, `🏆 PLAYER ${winnerP} WINS!`, winnerP === 1 ? '#22d3ee' : '#fb7185', 22);
+                    phase = 'win';
+                    phaseTimer = 2.2;
+                    updateHud(`👑 PLAYER ${winnerP} (${winnerP === 1 ? 'CYAN' : 'RED'}) WINS! (${p1Wins}-${p2Wins}) Tap for Rematch!`);
+                    return;
+                }
                 if (turn === -1) {
                     const cnt = countPieces(board);
                     const winBonus = 380 + tier * 150 + cnt.p * 35;
@@ -2290,7 +2338,11 @@
                 return;
             }
 
-            if (turn === -1) {
+            if (is2P()) {
+                const forced = nextMoves[0].capR >= 0;
+                const who = turn === 1 ? '🔵 Player 1 (Cyan)' : '🔴 Player 2 (Red)';
+                updateHud(forced ? `⚡ ${who} FORCED JUMP! Capture an enemy piece!` : `${who} turn — select a checker!`);
+            } else if (turn === -1) {
                 aiDelay = 0.36;
                 updateHud('🤖 Red AI is planning its move...');
             } else {
@@ -2304,7 +2356,7 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0;
+            score = 0; p1Wins = 0; p2Wins = 0;
             fx.clear();
             setupBoard(1);
             setPauseBtn(ID, false);
@@ -2333,7 +2385,7 @@
             if (anim) {
                 anim.t += dt / anim.dur;
                 if (anim.t >= 1) finishAnim();
-            } else if (phase === 'play' && turn === -1) {
+            } else if (!is2P() && phase === 'play' && turn === -1) {
                 aiDelay -= dt;
                 if (aiDelay <= 0) {
                     const depth = tier === 1 ? 2 : 3;
@@ -2346,7 +2398,7 @@
                 }
             } else if (phase === 'win') {
                 phaseTimer -= dt;
-                if (phaseTimer <= 0) setupBoard(tier + 1);
+                if (phaseTimer <= 0) setupBoard(is2P() ? 1 : tier + 1);
             } else if (phase === 'lose') {
                 phaseTimer -= dt;
                 if (phaseTimer <= 0) {
@@ -2415,7 +2467,8 @@
             ctx.fill();
             ctx.stroke();
 
-            const allPlayerMoves = (active && turn === 1 && !anim && phase === 'play') ? getAllMoves(board, 1, chainPiece) : [];
+            const twoP = is2P();
+            const allPlayerMoves = (active && (turn === 1 || twoP) && !anim && phase === 'play') ? getAllMoves(board, turn, chainPiece) : [];
             const forcedJump = allPlayerMoves.length > 0 && allPlayerMoves[0].capR >= 0;
 
             // Squares
@@ -2489,7 +2542,7 @@
             ctx.fillText('TURBO CHECKERS', 591, 66);
 
             const cnt = countPieces(board);
-            drawPillBtn(ctx, { x: 502, y: 88, w: 178, h: 46 }, turn === 1 ? '🔵 YOUR MOVE' : '🔴 AI THINKING', {
+            drawPillBtn(ctx, { x: 502, y: 88, w: 178, h: 46 }, twoP ? (turn === 1 ? '🔵 P1 CYAN MOVE' : '🔴 P2 RED MOVE') : (turn === 1 ? '🔵 YOUR MOVE' : '🔴 AI THINKING'), {
                 bg: turn === 1 ? 'rgba(6,182,212,0.22)' : 'rgba(244,63,94,0.22)',
                 stroke: turn === 1 ? '#22d3ee' : '#f43f5e',
                 glow: 8,
@@ -2514,7 +2567,7 @@
             ctx.fillText(`🔵 ${cnt.p}   vs   🔴 ${cnt.a}`, 591, 232);
             ctx.fillStyle = '#94a3b8';
             ctx.font = '700 11px Outfit, sans-serif';
-            ctx.fillText(`TIER ${tier} TOURNAMENT`, 591, 264);
+            ctx.fillText(twoP ? `2P SCORE: P1 ${p1Wins} - ${p2Wins} P2` : `TIER ${tier} TOURNAMENT`, 591, 264);
 
             ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
             rRect(ctx, 502, 300, 178, 126, 12);
@@ -2545,11 +2598,16 @@
 
         function renderIdle() {
             setupBoard(1);
-            draw('♟️ TURBO CHECKERS!', 'Tap Cyan pieces -> glowing dots • Multi-jump chains & 👑 King promotions!', '#22d3ee');
+            draw(
+                is2P() ? '♟️ TURBO CHECKERS — 2P!' : '♟️ TURBO CHECKERS!',
+                is2P() ? '2-Player Pass & Play! Cyan (P1) vs Red (P2) • Multi-jump chains & 👑 Kings!' : 'Tap Cyan pieces -> glowing dots • Multi-jump chains & 👑 King promotions!',
+                '#22d3ee'
+            );
         }
 
         function handleBoardClick(r, c) {
-            if (!active || paused || phase !== 'play' || turn !== 1 || anim) return;
+            if (!active || paused || phase !== 'play' || anim) return;
+            if (!is2P() && turn !== 1) return;
             if (r < 0 || r >= N || c < 0 || c >= N) return;
             curR = r; curC = c;
             const chosenMove = validMoves.find((m) => m.tr === r && m.tc === c);
@@ -2558,15 +2616,16 @@
                 return;
             }
             if (chainPiece) return; // Must finish active multi-jump chain!
-            const allMoves = getAllMoves(board, 1);
+            const activePlayer = is2P() ? turn : 1;
+            const allMoves = getAllMoves(board, activePlayer);
             const pieceMoves = allMoves.filter((m) => m.fr === r && m.fc === c);
             if (pieceMoves.length) {
                 selected = { r, c };
                 validMoves = pieceMoves;
-                playTone(540, 0.06, 'sine', 0.08);
-            } else if (board[r][c] > 0 && allMoves.length && allMoves[0].capR >= 0) {
+                playTone(activePlayer === 1 ? 540 : 420, 0.06, 'sine', 0.08);
+            } else if (isOwner(board[r][c], activePlayer) && allMoves.length && allMoves[0].capR >= 0) {
                 playTone(170, 0.1, 'sawtooth', 0.08);
-                updateHud('⚡ You have a FORCED JUMP! Click a gold-ringed Cyan piece!');
+                updateHud(`⚡ ${activePlayer === 1 ? '🔵 P1' : '🔴 P2'} has a FORCED JUMP! Click a gold-ringed piece!`);
             }
         }
 
@@ -2574,7 +2633,7 @@
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
-            if (phase === 'win') { setupBoard(tier + 1); return; }
+            if (phase === 'win') { setupBoard(is2P() ? 1 : tier + 1); return; }
             const pt = getCanvasPoint(canvas, e);
             const c = Math.floor((pt.x - OX) / CELL);
             const r = Math.floor((pt.y - OY) / CELL);
@@ -2591,6 +2650,11 @@
             else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); curC = (curC + 1) % N; }
             else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); handleBoardClick(curR, curC); }
         });
+
+        if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
+            if (!active) renderIdle(); else { setupBoard(1); draw(); }
+        });
+        global.__getCheckersState = () => ({ active, is2P: is2P(), turn, p1Wins, p2Wins, phase, selected, validMovesCount: validMoves.length, _testClick(r, c) { handleBoardClick(r, c); }, _testStep(dt) { update(dt); draw(); } });
 
         registerGame(ID, {
             start, togglePause,

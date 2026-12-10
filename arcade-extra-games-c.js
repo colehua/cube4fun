@@ -380,15 +380,16 @@
         const BEST_KEY = 'cube_tugwar_best';
 
         let active = false, paused = false, raf = null, lastTs = 0;
-        let score = 0, best = readBestScore(BEST_KEY), round = 1, wins = 0;
-        let ropePos = 0; // -100 (YOU WIN) .. +100 (RIVALS WIN)
-        let pullVel = 0, surgeMeter = 0, surgeActive = 0, shakeT = 0, animT = 0;
+        let score = 0, best = readBestScore(BEST_KEY), round = 1, wins = 0, p2Wins = 0;
+        let ropePos = 0; // -100 (P1 WIN) .. +100 (P2 / RIVALS WIN)
+        let pullVel = 0, surgeMeter = 0, surgeActive = 0, p2SurgeMeter = 0, p2SurgeActive = 0, shakeT = 0, animT = 0;
         let popups = [];
+        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('tugwar'));
 
         function updateHud() {
             setElText('tugwar-score', score);
-            setElText('tugwar-round', round);
-            setElText('tugwar-wins', wins);
+            setElText('tugwar-round', is2P() ? '2P' : round);
+            setElText('tugwar-wins', is2P() ? `${wins}-${p2Wins}` : wins);
             setElText('tugwar-best', best);
         }
 
@@ -401,13 +402,31 @@
             safeSfx('brick');
         }
 
+        function doPullP2() {
+            if (!active || paused) return;
+            const boost = p2SurgeActive > 0 ? 2.4 : 1.0;
+            pullVel += 26 * boost;
+            p2SurgeMeter = Math.min(100, p2SurgeMeter + 7.5);
+            shakeT = 0.08;
+            safeSfx('brick');
+        }
+
         function triggerSurge() {
             if (!active || paused || surgeMeter < 100) return;
             surgeMeter = 0;
             surgeActive = 2.4;
             pullVel -= 65;
             safeSfx('turbo');
-            popups.push({ x: W / 2, y: 155, text: '⚡ LEAN-BACK SURGE! 2.4x PULL!', color: '#fde047', life: 52 });
+            popups.push({ x: W * 0.32, y: 155, text: is2P() ? '⚡ P1 SURGE! 2.4x!' : '⚡ LEAN-BACK SURGE! 2.4x PULL!', color: '#4ade80', life: 52 });
+        }
+
+        function triggerSurgeP2() {
+            if (!active || paused || p2SurgeMeter < 100) return;
+            p2SurgeMeter = 0;
+            p2SurgeActive = 2.4;
+            pullVel += 65;
+            safeSfx('turbo');
+            popups.push({ x: W * 0.68, y: 155, text: '⚡ P2 SURGE! 2.4x!', color: '#fb7185', life: 52 });
         }
 
         function startTugwarGame() {
@@ -415,8 +434,8 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('tugwar');
             active = true; paused = false;
-            score = 0; round = 1; wins = 0;
-            ropePos = 0; pullVel = 0; surgeMeter = 25; surgeActive = 0; popups = [];
+            score = 0; round = 1; wins = 0; p2Wins = 0;
+            ropePos = 0; pullVel = 0; surgeMeter = 25; surgeActive = 0; p2SurgeMeter = 25; p2SurgeActive = 0; popups = [];
             const pBtn = document.getElementById('btn-tugwar-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud();
@@ -443,14 +462,18 @@
         }
 
         function update(dt) {
+            const twoP = is2P();
             animT += dt;
             if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
             if (surgeActive > 0) surgeActive = Math.max(0, surgeActive - dt);
+            if (p2SurgeActive > 0) p2SurgeActive = Math.max(0, p2SurgeActive - dt);
 
-            // Rival team pulls in rhythmic waves
-            const rivalWave = 1 + 0.35 * Math.sin(animT * (2.6 + round * 0.3));
-            const rivalForce = (46 + round * 11) * rivalWave;
-            pullVel += rivalForce * dt;
+            if (!twoP) {
+                // Rival team pulls in rhythmic waves (1P vs CPU)
+                const rivalWave = 1 + 0.35 * Math.sin(animT * (2.6 + round * 0.3));
+                const rivalForce = (46 + round * 11) * rivalWave;
+                pullVel += rivalForce * dt;
+            }
             pullVel *= Math.pow(0.92, dt * 60);
             ropePos += pullVel * dt;
 
@@ -458,9 +481,17 @@
                 wins++;
                 const pts = 180 + round * 40;
                 score += pts;
-                const g = safeCoins(10, `Tug of War Round ${round} Win!`, 'tugwar', false);
+                const g = safeCoins(10, twoP ? '2P Tug of War P1 Win!' : `Tug of War Round ${round} Win!`, 'tugwar', false);
                 safeSfx('fanfare');
                 safeConfetti(26);
+                if (twoP) {
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    if (score > best) best = saveBestScore(BEST_KEY, score, 'tugwar-best');
+                    updateHud();
+                    draw('🏆 PLAYER 1 WINS!', `Green Team yanked Red Team off! (${wins}-${p2Wins}) • Tap for rematch!`, '#4ade80');
+                    return;
+                }
                 popups.push({ x: W / 2, y: 120, text: `🏆 TEAM VICTORY! +${pts} (+${g || 10}💰)`, color: '#4ade80', life: 60 });
                 round++;
                 ropePos = 0; pullVel = 0; surgeMeter = 25; surgeActive = 0;
@@ -468,11 +499,20 @@
                 active = false;
                 if (raf) cancelAnimationFrame(raf);
                 best = saveBestScore(BEST_KEY, score, 'tugwar-best');
-                const b = Math.floor(score / 45);
-                if (b > 0) safeCoins(b, 'Squid Tug of War!', 'tugwar', false);
-                safeSfx('crash');
-                updateHud();
-                draw('🪢 PULLED OVER THE LEDGE!', `Won ${wins} matches • Score: ${score}`, '#f87171');
+                if (twoP) {
+                    p2Wins++;
+                    safeCoins(10, '2P Tug of War P2 Win!', 'tugwar', false);
+                    safeSfx('fanfare');
+                    safeConfetti(26);
+                    updateHud();
+                    draw('🏆 PLAYER 2 WINS!', `Red Team yanked Green Team off! (${wins}-${p2Wins}) • Tap for rematch!`, '#fb7185');
+                } else {
+                    const b = Math.floor(score / 45);
+                    if (b > 0) safeCoins(b, 'Squid Tug of War!', 'tugwar', false);
+                    safeSfx('crash');
+                    updateHud();
+                    draw('🪢 PULLED OVER THE LEDGE!', `Won ${wins} matches • Score: ${score}`, '#f87171');
+                }
                 return;
             }
 
@@ -485,34 +525,29 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
+            const twoP = is2P();
             ctx.save();
             if (shakeT > 0) ctx.translate((Math.random() - 0.5) * 6, (Math.random() - 0.5) * 4);
-            // Dramatic sky-high tower arena
             const sky = ctx.createLinearGradient(0, 0, 0, H);
             sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.65, '#1e293b'); sky.addColorStop(1, '#020617');
             ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
-            // Chasm Abyss in center
             ctx.fillStyle = 'rgba(239, 68, 68, 0.14)';
             ctx.fillRect(W / 2 - 72, 240, 144, H - 240);
 
-            // Left & Right Concrete Sky Platforms
             ctx.fillStyle = '#475569'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
             ctx.fillRect(0, 278, W / 2 - 72, H - 278); ctx.strokeRect(0, 278, W / 2 - 72, H - 278);
             ctx.fillRect(W / 2 + 72, 278, W / 2 - 72, H - 278); ctx.strokeRect(W / 2 + 72, 278, W / 2 - 72, H - 278);
 
-            // Rope & Center Flag
             const offset = ropePos * 1.15;
             const ropeY = 248;
-            ctx.strokeStyle = surgeActive > 0 ? '#fde047' : '#d97706'; ctx.lineWidth = 9;
+            ctx.strokeStyle = (surgeActive > 0 || p2SurgeActive > 0) ? '#fde047' : '#d97706'; ctx.lineWidth = 9;
             ctx.beginPath(); ctx.moveTo(40 + offset * 0.4, ropeY); ctx.lineTo(W - 40 + offset * 0.4, ropeY); ctx.stroke();
 
-            // Center Danger Flag
             const flagX = W / 2 + offset;
             ctx.fillStyle = '#ef4444';
             ctx.beginPath(); ctx.moveTo(flagX, ropeY + 4); ctx.lineTo(flagX - 12, ropeY + 34); ctx.lineTo(flagX + 12, ropeY + 34); ctx.closePath(); ctx.fill();
 
-            // Your 5 Cubie Teammates (Green Tracksuits leaning left!)
             const lean = surgeActive > 0 ? -0.35 : -0.14;
             for (let i = 0; i < 5; i++) {
                 const px = 76 + i * 44 + offset * 0.48;
@@ -521,12 +556,12 @@
                     stroke: surgeActive > 0 ? '#fde047' : '#4ade80', rot: lean, lookX: -2
                 });
             }
-            // Rival 5 Cubies (Red/Pink Guard Suits pulling right!)
+            const lean2 = p2SurgeActive > 0 ? 0.35 : 0.16;
             for (let i = 0; i < 5; i++) {
                 const px = W - 76 - i * 44 + offset * 0.48;
                 drawMiniCubie(ctx, px, 252, 30, {
                     body: '#881337', stickers: ['#f43f5e', '#fb7185', '#0f172a', '#e11d48'],
-                    stroke: '#f87171', rot: 0.16, lookX: 2
+                    stroke: p2SurgeActive > 0 ? '#fde047' : '#f87171', rot: lean2, lookX: 2
                 });
             }
 
@@ -535,20 +570,44 @@
             const norm = Math.max(0, Math.min(1, (100 - ropePos) / 200));
             ctx.fillStyle = '#22c55e'; ctx.beginPath(); ctx.roundRect(80, 24, (W - 160) * norm, 24, 12); ctx.fill();
             ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(`⬅️ YOUR TEAM (Round ${round})  |  RIVALS ➡️`, W / 2, 41);
+            ctx.fillText(twoP ? '⬅️ PLAYER 1 (A / Space)   |   PLAYER 2 (L / ➡️ / Enter) ➡️' : `⬅️ YOUR TEAM (Round ${round})  |  RIVALS ➡️`, W / 2, 41);
 
-            // Bottom Interactive Tap & Surge Buttons
-            ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.roundRect(42, H - 84, 340, 62, 16); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.font = '900 22px DynaPuff, sans-serif';
-            ctx.fillText('💪 TAP / SPACE TO PULL!', 212, H - 46);
+            if (twoP) {
+                // Split 2P Bottom Controls: Left = P1 Pull + Surge, Right = P2 Pull + Surge
+                ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(18, H - 86, 206, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 16px DynaPuff, sans-serif';
+                ctx.fillText('💪 P1 PULL (A/Space)', 121, H - 49);
 
-            const ready = surgeMeter >= 100;
-            ctx.fillStyle = ready ? '#eab308' : '#334155';
-            ctx.strokeStyle = ready ? '#fef08a' : '#64748b'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.roundRect(402, H - 84, 276, 62, 16); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = ready ? '#0f172a' : '#cbd5e1'; ctx.font = '900 18px DynaPuff, sans-serif';
-            ctx.fillText(surgeActive > 0 ? `⚡ SURGING ${surgeActive.toFixed(1)}s!` : (ready ? '⚡ LEAN-BACK SURGE! (E)' : `⚡ SURGE: ${Math.floor(surgeMeter)}%`), 540, H - 47);
+                const p1Ready = surgeMeter >= 100;
+                ctx.fillStyle = p1Ready ? '#eab308' : '#334155'; ctx.strokeStyle = p1Ready ? '#fef08a' : '#64748b';
+                ctx.beginPath(); ctx.roundRect(232, H - 86, 118, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = p1Ready ? '#0f172a' : '#cbd5e1'; ctx.font = '900 13px DynaPuff, sans-serif';
+                ctx.fillText(surgeActive > 0 ? '⚡ SURGING!' : (p1Ready ? '⚡ P1 (E)' : `⚡ ${Math.floor(surgeMeter)}%`), 291, H - 50);
+
+                const p2Ready = p2SurgeMeter >= 100;
+                ctx.fillStyle = p2Ready ? '#eab308' : '#334155'; ctx.strokeStyle = p2Ready ? '#fef08a' : '#64748b';
+                ctx.beginPath(); ctx.roundRect(370, H - 86, 118, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = p2Ready ? '#0f172a' : '#cbd5e1'; ctx.font = '900 13px DynaPuff, sans-serif';
+                ctx.fillText(p2SurgeActive > 0 ? '⚡ SURGING!' : (p2Ready ? '⚡ P2 (/)' : `⚡ ${Math.floor(p2SurgeMeter)}%`), 429, H - 50);
+
+                ctx.fillStyle = '#dc2626'; ctx.strokeStyle = '#fda4af';
+                ctx.beginPath(); ctx.roundRect(496, H - 86, 206, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 16px DynaPuff, sans-serif';
+                ctx.fillText('💪 P2 PULL (L/➡️)', 599, H - 49);
+            } else {
+                ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(42, H - 84, 340, 62, 16); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 22px DynaPuff, sans-serif';
+                ctx.fillText('💪 TAP / SPACE TO PULL!', 212, H - 46);
+
+                const ready = surgeMeter >= 100;
+                ctx.fillStyle = ready ? '#eab308' : '#334155';
+                ctx.strokeStyle = ready ? '#fef08a' : '#64748b'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(402, H - 84, 276, 62, 16); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = ready ? '#0f172a' : '#cbd5e1'; ctx.font = '900 18px DynaPuff, sans-serif';
+                ctx.fillText(surgeActive > 0 ? `⚡ SURGING ${surgeActive.toFixed(1)}s!` : (ready ? '⚡ LEAN-BACK SURGE! (E)' : `⚡ SURGE: ${Math.floor(surgeMeter)}%`), 540, H - 47);
+            }
 
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) {
@@ -570,8 +629,12 @@
         }
 
         function renderIdle() {
-            ropePos = 0; surgeMeter = 25; updateHud();
-            draw('🪢 SQUID TUG OF WAR!', 'Tap fast or mash SPACE to pull • Trigger ⚡ LEAN-BACK SURGE (E/Shift) at 100%!', '#f97316');
+            ropePos = 0; surgeMeter = 25; p2SurgeMeter = 25; updateHud();
+            draw(
+                is2P() ? '🪢 TUG OF WAR — 2 PLAYERS!' : '🪢 SQUID TUG OF WAR!',
+                is2P() ? 'P1: Mash A/Space (Surge: E) vs P2: Mash L/➡️/Enter (Surge: /) • Or tap left/right!' : 'Tap fast or mash SPACE to pull • Trigger ⚡ LEAN-BACK SURGE (E/Shift) at 100%!',
+                '#f97316'
+            );
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -579,21 +642,49 @@
             if (!active) { startTugwarGame(); return; }
             if (paused) { togglePauseTugwar(); return; }
             const pt = getCanvasPoint(canvas, e);
+            if (is2P()) {
+                if (pt.y >= H - 90 && pt.x >= 230 && pt.x <= 352 && surgeMeter >= 100) { triggerSurge(); return; }
+                if (pt.y >= H - 90 && pt.x >= 368 && pt.x <= 490 && p2SurgeMeter >= 100) { triggerSurgeP2(); return; }
+                if (pt.x < W / 2) doPull(); else doPullP2();
+                return;
+            }
             if (pt.x >= 400 && pt.y >= H - 90 && surgeMeter >= 100) { triggerSurge(); return; }
             doPull();
         });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('tugwar') || isTypingTarget(e)) return;
-            if (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+            const k = e.key.toLowerCase();
+            if (is2P()) {
+                if (e.key === ' ' || k === 'a' || k === 'w') {
+                    e.preventDefault();
+                    if (!active) startTugwarGame(); else if (!e.repeat) doPull();
+                } else if (k === 'e' || k === 'q') {
+                    e.preventDefault(); triggerSurge();
+                } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp' || k === 'l' || e.key === 'Enter') {
+                    e.preventDefault();
+                    if (!active) startTugwarGame(); else if (!e.repeat) doPullP2();
+                } else if (e.key === '/' || e.code === 'ShiftRight') {
+                    e.preventDefault(); triggerSurgeP2();
+                }
+                return;
+            }
+            if (e.key === ' ' || e.key === 'ArrowLeft' || k === 'a') {
                 e.preventDefault();
                 if (!active) startTugwarGame(); else if (!e.repeat) doPull();
-            } else if (e.key === 'e' || e.key === 'E' || e.key === 'Shift') {
+            } else if (k === 'e' || e.key === 'Shift') {
                 e.preventDefault(); triggerSurge();
             }
         });
 
         global.startTugwarGame = startTugwarGame;
         global.togglePauseTugwar = togglePauseTugwar;
+        if (global.Cube2P) global.Cube2P.mountToggle('tugwar', () => {
+            setElText('tugwar-status', is2P()
+                ? '👥 2P TUG OF WAR! P1: A/Space (Left) vs P2: L/➡️/Enter (Right) • Surge: E vs /!'
+                : '🪢 Rapidly tap/Space to pull the rope! Hit ⚡ LEAN-BACK SURGE (E) at 100%!');
+            if (!active) renderIdle(); else { updateHud(); draw(); }
+        });
+        global.__getTugwarState = () => ({ active, is2P: is2P(), ropePos, pullVel, wins, p2Wins, _testStep(dt) { update(dt); draw(); } });
         registerGame('tugwar', {
             start: startTugwarGame, togglePause: togglePauseTugwar,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
