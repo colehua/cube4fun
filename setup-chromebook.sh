@@ -8,8 +8,35 @@
 #   - Git identity (simonhua) & Git LFS setup
 #   - GitHub auth + clone/sync of colehua/cube4fun into ~/cube4fun
 #   - ChromeOS Launcher shortcut (agy.desktop) using built-in ChromeOS Terminal
+#   - Default Option 2 verification: zero Linux Chrome; runs ./sync.sh verify
+#     and previews in Chromebook's built-in Chrome via /usr/bin/garcon-url-handler
+#   - Optional Option 1 (--with-chrome-mcp): installs npm + headless Linux
+#     chromium in Crostini and registers chrome-devtools-mcp in agy
+#
+# Usage:
+#   ./setup-chromebook.sh                    # Default (Option 2: built-in Chrome)
+#   ./setup-chromebook.sh --with-chrome-mcp  # Optional (Option 1: headless Chrome DevTools MCP)
 # =============================================================================
 set -euo pipefail
+
+WITH_CHROME_MCP="${WITH_CHROME_MCP:-0}"
+for arg in "$@"; do
+  case "$arg" in
+    --with-chrome-mcp)
+      WITH_CHROME_MCP=1
+      ;;
+    -h|--help)
+      echo "Usage: $0 [--with-chrome-mcp]"
+      echo "  (default)          Zero Linux Chrome; verifies via ./sync.sh verify + built-in Chromebook Chrome preview."
+      echo "  --with-chrome-mcp  Also installs npm + headless chromium in Crostini and registers chrome-devtools-mcp in agy."
+      exit 0
+      ;;
+    *)
+      echo "Unknown option: $arg (use --help)" >&2
+      exit 1
+      ;;
+  esac
+done
 
 GIT_NAME="${GIT_NAME:-simonhua}"
 GIT_EMAIL="${GIT_EMAIL:-simon.hua@ubc.ca}"
@@ -202,13 +229,27 @@ if [ -d /usr/share/applications ]; then
   sudo touch /usr/share/applications/.garcon_trigger || true
 fi
 
+if [ "$WITH_CHROME_MCP" = "1" ]; then
+  echo "==> [Optional] Installing npm + headless Chromium & registering chrome-devtools-mcp in agy..."
+  sudo apt-get install -y npm chromium
+  CHROMIUM_BIN="$(command -v chromium || command -v chromium-browser || echo /usr/bin/chromium)"
+  agy mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless "--executablePath=${CHROMIUM_BIN}" --chromeArg=--no-sandbox
+  echo "✅ Registered chrome-devtools MCP server (headless ${CHROMIUM_BIN})."
+fi
+
 echo ""
 echo "=== Verification ==="
 "$REPO_DIR/sync.sh" check
+"$REPO_DIR/sync.sh" verify
 echo "agy: $(agy --version)"
+agy mcp list || true
 echo ""
 echo "✅ Chromebook Linux setup complete!"
 echo "Next steps:"
 echo "  1. Open ChromeOS Launcher -> Linux apps -> right-click 'Antigravity CLI' -> Pin to shelf."
 echo "  2. Start working in cube4fun:  cd $REPO_DIR && agy"
-echo "  3. Inside agy, run /config if you want Tool Permission = Always Proceed (or launch with agy --dangerously-skip-permissions)."
+echo "  3. Inside agy, run /config -> Tool Permission -> Always Proceed (or launch with agy --dangerously-skip-permissions)."
+echo "  4. Option 2 (default, built-in Chromebook Chrome): ./sync.sh preview games.html"
+if [ "$WITH_CHROME_MCP" != "1" ]; then
+  echo "  5. Optional Option 1 (full headless Chrome DevTools MCP): ./setup-chromebook.sh --with-chrome-mcp"
+fi

@@ -1,40 +1,38 @@
 # Summary
 - What changed:
-  - **🤖 Fully Automated Chromebook Option-2 Verification & Built-In Chrome Preview** ([verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sync.sh](file:///home/cole/cube4fun/sync.sh), [GEMINI.md](file:///home/cole/cube4fun/GEMINI.md), [AGENTS.md](file:///home/cole/cube4fun/AGENTS.md), [CLAUDE.md](file:///home/cole/cube4fun/CLAUDE.md), [AGENT.md](file:///home/cole/cube4fun/AGENT.md), [SYNC.md](file:///home/cole/cube4fun/SYNC.md)):
-    - Created zero-dependency Node verification suite [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs) checking all `28` `.js` files, all `23` `.html` files (`24` inline scripts, `2` JSON islands, `0` missing local assets, `0` root-relative paths), `manifest.webmanifest`, `capacitor.config.json`, `sw.js` (`53` precached URLs), headless VM smoke tests (`CubeAccounts` Face ID, `Log Balance #188`, `Cover Run #180` + `Cube3D`), and optional `--http-check=URL` live HTTP `200 OK` verification.
-    - Extended [sync.sh](file:///home/cole/cube4fun/sync.sh) with `verify`, `preview [page] [port]`, `open-chrome [page] [port]`, `stop-serve [port]`, `--bind 0.0.0.0` on `serve`, and ChromeOS `/usr/bin/garcon-url-handler` detection in `check`.
-    - Updated Step 3 (`Verify`) in [GEMINI.md](file:///home/cole/cube4fun/GEMINI.md), [AGENTS.md](file:///home/cole/cube4fun/AGENTS.md), [CLAUDE.md](file:///home/cole/cube4fun/CLAUDE.md), [AGENT.md](file:///home/cole/cube4fun/AGENT.md), and [SYNC.md](file:///home/cole/cube4fun/SYNC.md) so Crostini sessions automatically run `./sync.sh verify`, serve on `http://localhost:8080`, verify HTTP `200 OK`, and open the changed page in the Chromebook's built-in Chrome browser via `/usr/bin/garcon-url-handler` after every code edit (without installing Linux Chrome).
-  - **🔒 Global `agy` Permission Setting Boundary:**
-    - Did not modify `~/.gemini/antigravity-cli/settings.json` or host launcher scripts because Antigravity enforces a hardcoded system protection boundary blocking agents from editing `~/.gemini/antigravity-cli/settings.json` to self-grant `--dangerously-skip-permissions`. Provided the user the exact manual `/config` and CLI steps.
+  - **🔁 Reproducible Chromebook / Crostini Setup & Testing Guide** ([setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md)):
+    - Updated [setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh) to validate Option-2 verification automatically (`./sync.sh check` + `./sync.sh verify`, zero Linux Chrome by default) and added an opt-in `--with-chrome-mcp` flag that installs `npm` + headless `chromium` and registers `chrome-devtools-mcp` in `agy` using the verified `agy mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless --executablePath=... --chromeArg=--no-sandbox` syntax.
+    - Added Section 4 (**Chromebook Browser Testing & Recreating Crostini**) to [SYNC.md](file:///home/cole/cube4fun/SYNC.md) with the 1-line fresh-Chromebook bootstrap command, Option 2 (default built-in Chrome automation), Option 1 (optional headless Chrome DevTools MCP), and global `agy` `/config` → Always Proceed instructions.
 - How verified:
-  - Ran `bash -n sync.sh`, `node --check verify-site.mjs`, and `./sync.sh check` (`0` errors; detected `Node.js v20.19.2`, `Python 3.13.5`, and `/usr/bin/garcon-url-handler`).
-  - Started `./sync.sh serve 8080` as a live daemon (`0.0.0.0:8080`), passed `./sync.sh verify http://127.0.0.1:8080/games.html` (`7 passed, 0 failed`, `200 OK` on `2,245,872` bytes), and opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler` (server access log confirmed HTTP `200` fetches for `games.html`, `arcade-extra-games-o.js`, `arcade-extra-games-n.js`, `manifest.webmanifest`, and icons).
+  - Verified exact `agy mcp add` syntax via `agy mcp add --help`.
+  - Ran `bash -n setup-chromebook.sh` and `./setup-chromebook.sh --help` (`0` errors).
+  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`7 passed, 0 failed`, `200 OK` on `2,245,872` bytes) and opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sync.sh](file:///home/cole/cube4fun/sync.sh), [GEMINI.md](file:///home/cole/cube4fun/GEMINI.md), [AGENTS.md](file:///home/cole/cube4fun/AGENTS.md), [SYNC.md](file:///home/cole/cube4fun/SYNC.md), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md).
-- Blockers: Antigravity blocks agents from editing `~/.gemini/antigravity-cli/settings.json` (hardcoded protection boundary); user must enable global Always Proceed manually via `/config` or launch with `agy --dangerously-skip-permissions`.
+- What to review: [setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md).
+- Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Fully automate Chromebook Option-2 verification (`verify-site.mjs` + local HTTP server on port `8080` + automatic built-in Chrome preview via `/usr/bin/garcon-url-handler`) across `sync.sh` and repo agent guidelines, verify end-to-end with live Chromebook Chrome load, report the `~/.gemini/antigravity-cli/settings.json` permission boundary clearly, and push to `origin/main`.
+Persist both Chromebook browser-testing workflows (Option 2 built-in Chrome default and optional Option 1 `--with-chrome-mcp` headless Chrome DevTools MCP) plus global `agy` `/config` setup into `setup-chromebook.sh` and `SYNC.md` so recreating Crostini or configuring another Chromebook works cleanly in one command, verify everything, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Check live Cole Hua BC rankings (`bc-rankings.html` unchanged)
-- [x] Create zero-dependency automated verification suite (`verify-site.mjs`)
-- [x] Add `verify`, `preview`, `open-chrome`, and `stop-serve` commands to `sync.sh`
-- [x] Update `GEMINI.md`, `AGENTS.md`, `CLAUDE.md`, `AGENT.md`, and `SYNC.md` for automatic Crostini verify + built-in Chrome preview
-- [x] Run live end-to-end verification (`7 passed, 0 failed`) and confirm built-in Chromebook Chrome fetched `http://localhost:8080/games.html` (`200 OK`)
+- [x] Check live Cole Hua BC rankings (`bc-rankings.html` unchanged) and verify `agy mcp add --help`
+- [x] Update `setup-chromebook.sh` with `--with-chrome-mcp` opt-in flag and automatic `./sync.sh verify`
+- [x] Document Option 2, Option 1 (`chrome-devtools-mcp`), fresh Crostini bootstrap, and `/config` steps in `SYNC.md`
+- [x] Run `bash -n`, `--help`, `./sync.sh verify http://127.0.0.1:8080/games.html`, and built-in Chrome preview
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- On Chromebook Crostini, keeping the preview HTTP server running on `0.0.0.0:8080` as a daemon (`IsDaemon: true`) lets ChromeOS `chunnel` serve `http://localhost:8080` directly to the built-in Chromebook Chrome tab opened by `/usr/bin/garcon-url-handler`.
-- Agents never modify `~/.gemini/antigravity-cli/settings.json` or bypass permission checks; users toggle global `Always Proceed` directly via `/config`.
+- Default `./setup-chromebook.sh` installs zero Linux Chrome and uses Option 2 (`./sync.sh verify` + built-in Chromebook Chrome preview via `/usr/bin/garcon-url-handler`).
+- Passing `--with-chrome-mcp` is strictly opt-in for Chromebooks where the user wants full headless `chrome-devtools-mcp`.
 
-Blockers (what I need to do): None (user must run `/config` manually for global `agy` permission mode).
+Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; updated `setup-chromebook.sh` (automatic `./sync.sh verify` for default Option 2 + opt-in `--with-chrome-mcp` flag for headless Chromium + `agy mcp add chrome-devtools`) and added Section 4 (**Chromebook Browser Testing & Recreating Crostini**) to `SYNC.md`; verified `bash -n`, `--help`, `./sync.sh verify http://127.0.0.1:8080/games.html` (`7 passed, 0 failed`), and built-in Chrome preview, then pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; automated Chromebook Option-2 verification and built-in Chrome preview via `verify-site.mjs` (`28` JS + `23` HTML + asset/portability/PWA + headless VM smoke tests + live HTTP `200 OK` check), `sync.sh` (`verify`, `preview`, `open-chrome`, `stop-serve`, `--bind 0.0.0.0`), and updated `GEMINI.md`/`AGENTS.md`/`CLAUDE.md`/`AGENT.md`/`SYNC.md`; verified live (`7 passed, 0 failed`) with built-in Chromebook Chrome fetching `http://localhost:8080/games.html` (`200 OK`); reported `~/.gemini/antigravity-cli/settings.json` protection boundary for manual `/config` setup; pushed to `origin/main`.
 - 2026-12-09: BC rankings checked: no changes; added strictly 2-player-only Minecraft Game #188 🪵 Log Balance (`arcade-extra-games-o.js`, `games.html`, `arcade-accounts.js`, `theme.js`, `manifest.webmanifest`, `sw.js` `cube4fun-app-v46`); upgraded Sign In (`arcade-accounts.js?v=sync7`, `games.html`, `rocket-vault.html`, `game-mode2.html`) to open the live Face Scanner directly, identify enrolled accounts, show an animated green ✅ check mark, and enter the matched account automatically; upgraded Cover Run (`arcade-extra-games-l.js?v=3`) with faster `880/1140/1380 px/s` sniper bullets, predictive lead aiming, 3-round flanking bursts, shorter aim/reload windows, and swept collision while keeping 100% cover blocking; verified all syntax and automated test suites (`0` errors) and pushed to `origin/main`.
 - 2026-12-09: BC rankings checked: no changes; upgraded Battle... (`arcade-extra-games-n.js?v=5`) with 2P/3P/4P room codes, live joined-players list, and automatic start when full; added 2P/3P/4P Real People multiplayer race mode to Red Light, Green Light (`arcade-extra-games-a.js?v=20`, `games.html`) with room codes, live joined list, auto-start, shared Giant Doll traffic light, 3D/2D racing, `100/50/25/10` podium coins, and Rematch; added shared `Cube2P` toggle (`arcade-3d-fx.js?v=2`) and local 2-player controls across 10 games (`pong`, `soccer`, `hockey`, `tugwar`, `volleyball`, `sumo`, `tennis`, `dodgeball`, `connect4`, `checkers`), updated `2P–4P!`/`2P!` badges & `sw.js` (`cube4fun-app-v45`), verified all suites with `0` errors, and pushed to `origin/main`.

@@ -68,5 +68,42 @@ When done, verify the work, update PROGRESS.md, and run `git add . && git commit
 - `./sync.sh verify` — Runs `node verify-site.mjs` (zero-dependency full JS/HTML syntax, asset-link, mobile portability, PWA, and headless VM smoke tests — no Linux Chrome required).
 - `./sync.sh preview [page] [port]` — Automatically starts/reuses the local HTTP server on `http://localhost:8080`, verifies HTTP `200 OK` + full `verify-site.mjs` suite, and opens `http://localhost:8080/<page>` (default `games.html`) in the Chromebook's built-in Chrome browser via `garcon-url-handler`.
 - `./sync.sh stop-serve [port]` — Stops the background preview HTTP server.
-- `./setup-chromebook.sh` — Full idempotent bootstrap/reinstall script (`gh`, `git`, `git-lfs`, `nodejs`, `agy`, `PATH`, repo clone/sync, and ChromeOS built-in Terminal launcher shortcut).
+- `./setup-chromebook.sh` — Full idempotent bootstrap/reinstall script (`gh`, `git`, `git-lfs`, `nodejs`, `agy`, `PATH`, repo clone/sync, ChromeOS built-in Terminal launcher shortcut, and Option-2 verification).
 - Open `cd ~/cube4fun && agy` and state what changes or features you want; `GEMINI.md` and `AGENTS.md` automatically handle pull, `verify-site.mjs` + built-in Chromebook Chrome preview, `PROGRESS.md`, commit, and push.
+
+---
+
+## 4. Chromebook Browser Testing & Recreating Crostini
+
+When setting up a **new Chromebook** or **recreating Linux (Crostini)**, run:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/colehua/cube4fun/main/setup-chromebook.sh | bash
+```
+
+Then choose your preferred Chromebook testing mode and global `agy` permission setting:
+
+### Option 2 (Default — Built-In Chromebook Chrome, Zero Linux Chrome)
+- **Why this is the default:** In standard (Verified Mode) ChromeOS, Crostini cannot connect Chrome DevTools Protocol (CDP) to the Chromebook's built-in Chrome browser (`127.0.0.1:9222` stays isolated on the ChromeOS host, and `chunnel` only tunnels Host → Crostini).
+- **What is automated automatically:** After every edit, `agy` runs `./sync.sh verify` (`node verify-site.mjs`), serves the site on `http://localhost:8080`, verifies HTTP `200 OK`, and opens `http://localhost:8080/<changed-page>` in the Chromebook's **built-in Chrome browser** via `/usr/bin/garcon-url-handler`.
+- **Manual 1-command test:** `./sync.sh preview games.html`
+
+### Option 1 (Optional — Full Chrome DevTools MCP via Headless Linux Chromium)
+- If you want full `chrome-devtools-mcp` automation (live console logs, DOM clicks, screenshots) on a Chromebook, pass `--with-chrome-mcp`:
+
+```bash
+cd ~/cube4fun && ./setup-chromebook.sh --with-chrome-mcp
+```
+
+- Or configure it manually inside Crostini:
+
+```bash
+sudo apt-get update && sudo apt-get install -y npm chromium
+agy mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless --executablePath=/usr/bin/chromium --chromeArg=--no-sandbox
+```
+
+- Restart `agy` and confirm with `agy mcp list`. Headless Chromium runs invisibly in Crostini without opening a second Linux browser window.
+
+### Global `agy` Tool Permission Setting
+- Inside `agy`, run `/config` → **Tool Permission** → **Always Proceed** (saved globally in `~/.gemini/antigravity-cli/settings.json`).
+- Or launch any single session with `agy --dangerously-skip-permissions`.
