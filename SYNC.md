@@ -64,6 +64,9 @@ When done, verify the work, update PROGRESS.md, and run `git add . && git commit
 - `.\sync.ps1 serve` — Starts web server on port 8080.
 
 ### Chromebook Linux (Crostini)
-- `./sync.sh check` — Verifies Git identity, GitHub CLI, Git LFS, Python, and Node.js.
+- `./sync.sh check` — Verifies Git identity, GitHub CLI, Git LFS, Python, Node.js, and ChromeOS `garcon-url-handler`.
+- `./sync.sh verify` — Runs `node verify-site.mjs` (zero-dependency full JS/HTML syntax, asset-link, mobile portability, PWA, and headless VM smoke tests — no Linux Chrome required).
+- `./sync.sh preview [page] [port]` — Automatically starts/reuses the local HTTP server on `http://localhost:8080`, verifies HTTP `200 OK` + full `verify-site.mjs` suite, and opens `http://localhost:8080/<page>` (default `games.html`) in the Chromebook's built-in Chrome browser via `garcon-url-handler`.
+- `./sync.sh stop-serve [port]` — Stops the background preview HTTP server.
 - `./setup-chromebook.sh` — Full idempotent bootstrap/reinstall script (`gh`, `git`, `git-lfs`, `nodejs`, `agy`, `PATH`, repo clone/sync, and ChromeOS built-in Terminal launcher shortcut).
-- Open `cd ~/cube4fun && agy` and state what changes or features you want; `GEMINI.md` and `AGENTS.md` automatically handle pull, `PROGRESS.md`, verification, commit, and push.
+- Open `cd ~/cube4fun && agy` and state what changes or features you want; `GEMINI.md` and `AGENTS.md` automatically handle pull, `verify-site.mjs` + built-in Chromebook Chrome preview, `PROGRESS.md`, commit, and push.

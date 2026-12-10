@@ -28,6 +28,7 @@ On every user task prompt, execute these steps unconditionally:
      - **If no ranking changed:** leave `bc-rankings.html` completely untouched (do not modify timestamps or HTML) and note "BC rankings checked: no changes" in `PROGRESS.md` log.
 3. **Verify:**
    - Prove the change works (syntax checks, local web preview, or browser tests).
+   - **Chromebook Linux (Crostini) Automatic Verification & Built-In Chrome Preview:** When running in Crostini (where `/usr/bin/garcon-url-handler` is available and Linux Chrome is not used), automatically run `./sync.sh verify` (`node verify-site.mjs`), ensure `./sync.sh serve 8080` is running as a daemon (`IsDaemon: true`) if `http://127.0.0.1:8080` is not already serving, verify HTTP `200 OK` via `./sync.sh verify http://127.0.0.1:8080/<changed-page>`, and open `http://localhost:8080/<changed-page>` (default `games.html`) in the Chromebook's built-in Chrome browser via `/usr/bin/garcon-url-handler`.
 4. **Post-Sync:**
    - Update `PROGRESS.md` (Summary, How Verified, Status, Tasks, and Log).
    - Run `git add .`.

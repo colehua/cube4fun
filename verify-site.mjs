@@ -1,0 +1,374 @@
+#!/usr/bin/env node
+// =============================================================================
+// Cube4Fun Zero-Dependency Automated Site Verification Suite (Node 20+)
+// Runs full JS/HTML syntax checks, asset/link integrity, mobile portability
+// guardrails, JSON/PWA checks, and headless VM smoke tests for core arcade
+// engines — works on Chromebook Crostini without installing Linux Chrome.
+// Usage:
+//   node verify-site.mjs
+//   node verify-site.mjs --http-check=http://127.0.0.1:8080/games.html
+// =============================================================================
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const args = process.argv.slice(2);
+const httpCheckArg = args.find((a) => a.startsWith('--http-check='));
+const httpCheckUrl = httpCheckArg ? httpCheckArg.slice('--http-check='.length) : '';
+
+let passed = 0;
+let failed = 0;
+
+function pass(msg) {
+    passed++;
+    console.log(`  [PASS] ${msg}`);
+}
+
+function fail(msg, err) {
+    failed++;
+    console.error(`  [FAIL] ${msg}${err ? `: ${err.message || err}` : ''}`);
+}
+
+function createMockCtx() {
+    const grad = { addColorStop() {} };
+    return new Proxy({
+        canvas: { width: 780, height: 480 },
+        fillStyle: '#000', strokeStyle: '#000', lineWidth: 1,
+        font: '12px sans-serif', textAlign: 'left', textBaseline: 'alphabetic',
+        globalAlpha: 1, shadowColor: 'transparent', shadowBlur: 0,
+        lineCap: 'butt', lineJoin: 'miter',
+        createLinearGradient: () => grad,
+        createRadialGradient: () => grad,
+        measureText: (t) => ({ width: String(t || '').length * 7 }),
+        getImageData: () => ({ data: new Uint8ClampedArray(48 * 48 * 4) }),
+        setLineDash() {},
+        getLineDash: () => []
+    }, {
+        get(target, prop) {
+            if (prop in target) return target[prop];
+            return () => {};
+        }
+    });
+}
+
+function makeClassList(initial = []) {
+    const set = new Set(initial);
+    return {
+        add(...cls) { cls.forEach((c) => set.add(c)); },
+        remove(...cls) { cls.forEach((c) => set.delete(c)); },
+        contains: (c) => set.has(c),
+        toggle(c, force) {
+            if (force === undefined) {
+                if (set.has(c)) { set.delete(c); return false; }
+                set.add(c); return true;
+            }
+            if (force) set.add(c); else set.delete(c);
+            return !!force;
+        }
+    };
+}
+
+function makeEl(id, tag = 'div') {
+    const attrs = new Map();
+    const listeners = {};
+    const children = [];
+    return {
+        id,
+        tagName: tag.toUpperCase(),
+        style: {},
+        classList: makeClassList(),
+        textContent: '',
+        innerHTML: '',
+        value: '',
+        checked: false,
+        disabled: false,
+        width: tag === 'canvas' ? 780 : 0,
+        height: tag === 'canvas' ? 480 : 0,
+        children,
+        getContext: () => createMockCtx(),
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 780, height: 480 }),
+        setPointerCapture() {},
+        focus() {},
+        click() {},
+        appendChild(child) { children.push(child); return child; },
+        replaceChildren(...nodes) { children.length = 0; children.push(...nodes); },
+        setAttribute(k, v) { attrs.set(k, String(v)); },
+        getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+        removeAttribute(k) { attrs.delete(k); },
+        addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); }
+    };
+}
+
+function makeBaseSandbox(panelId) {
+    const els = new Map();
+    const getEl = (id) => {
+        if (!els.has(id)) els.set(id, makeEl(id, id.startsWith('canvas-') ? 'canvas' : 'div'));
+        return els.get(id);
+    };
+    if (panelId) getEl(`panel-${panelId}`).classList.add('active');
+    const store = new Map();
+    const sandbox = {
+        console, Math, Date, Number, String, Array, Object, Boolean, JSON, Set, Map,
+        Uint8Array, Uint8ClampedArray, Float32Array, Promise,
+        setTimeout, clearTimeout, setInterval, clearInterval,
+        performance: { now: () => 1000 },
+        requestAnimationFrame: () => 1,
+        cancelAnimationFrame: () => {},
+        localStorage: {
+            getItem: (k) => (store.has(k) ? store.get(k) : null),
+            setItem: (k, v) => store.set(k, String(v)),
+            removeItem: (k) => store.delete(k)
+        },
+        sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+        document: {
+            readyState: 'complete',
+            head: { appendChild() {} },
+            body: { appendChild() {} },
+            getElementById: getEl,
+            querySelector: () => null,
+            createElement: (t) => makeEl('tmp', t),
+            addEventListener() {}
+        },
+        addEventListener() {},
+        ExtraArcadeGames: {
+            pauseAll() {},
+            helpers: {
+                safeAudio() {},
+                safeSfx() {},
+                safeCoins: (a) => a,
+                safeConfetti() {},
+                readBestScore: () => 0,
+                saveBestScore: (_k, s) => s,
+                setElText(id, txt) { getEl(id).textContent = String(txt); },
+                isPanelActive: (id) => id === panelId,
+                isTypingTarget: () => false,
+                getCanvasPoint: (_c, e) => ({ x: e?.x || 0, y: e?.y || 0 }),
+                drawOverlay() {},
+                drawMiniCubie() {},
+                registerGame() {}
+            }
+        }
+    };
+    sandbox.window = sandbox;
+    sandbox.globalThis = sandbox;
+    vm.createContext(sandbox);
+    return { sandbox, getEl };
+}
+
+console.log('=== Cube4Fun Automated Site Verification ===');
+
+const entries = fs.readdirSync(ROOT);
+const jsFiles = entries.filter((f) => f.endsWith('.js')).sort();
+const htmlFiles = entries.filter((f) => f.endsWith('.html')).sort();
+
+// 1. Parse all top-level JS files
+console.log(`\n[1/5] Checking ${jsFiles.length} JavaScript files...`);
+let jsErrs = 0;
+for (const file of jsFiles) {
+    try {
+        const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
+        new vm.Script(src, { filename: file });
+    } catch (err) {
+        jsErrs++;
+        fail(`JS syntax error in ${file}`, err);
+    }
+}
+if (jsErrs === 0) pass(`All ${jsFiles.length} .js files parsed with 0 syntax errors`);
+
+// 2. Parse all HTML inline scripts, JSON islands, local asset refs, & relative-path rules
+console.log(`\n[2/5] Checking ${htmlFiles.length} HTML files (inline scripts + portability + local assets)...`);
+let totalInlineScripts = 0;
+let totalJsonIslands = 0;
+let htmlIssues = 0;
+for (const file of htmlFiles) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+
+    // Relative-path guardrail (exclude protocol-relative // and external URLs)
+    const rootRel = html.match(/(?:src|href)=["']\/(?!\/)/g);
+    if (rootRel) {
+        htmlIssues++;
+        fail(`${file} has root-relative paths (${rootRel.slice(0, 3).join(', ')})`);
+    }
+
+    // Inline <script> syntax + JSON islands
+    const scriptRe = /<script([^>]*)>([\s\S]*?)<\/script>/gi;
+    let m;
+    let idx = 0;
+    while ((m = scriptRe.exec(html)) !== null) {
+        const openTag = m[1] || '';
+        const body = m[2].trim();
+        const srcMatch = openTag.match(/\bsrc=["']([^"']+)["']/i);
+        if (srcMatch) {
+            const ref = srcMatch[1];
+            if (!/^(https?:|data:|blob:|\/\/)/i.test(ref)) {
+                const clean = ref.split('?')[0].split('#')[0];
+                if (clean && !fs.existsSync(path.join(ROOT, clean))) {
+                    htmlIssues++;
+                    fail(`${file} references missing script: ${ref}`);
+                }
+            }
+            continue;
+        }
+        if (!body) continue;
+        if (/type=["']application\/(json|ld\+json)["']/i.test(openTag)) {
+            try {
+                JSON.parse(body);
+                totalJsonIslands++;
+            } catch (err) {
+                htmlIssues++;
+                fail(`${file} has invalid JSON script island #${idx}`, err);
+            }
+        } else {
+            try {
+                new vm.Script(body, { filename: `${file}#script${idx}` });
+                totalInlineScripts++;
+            } catch (err) {
+                htmlIssues++;
+                fail(`${file} inline script #${idx} syntax error`, err);
+            }
+        }
+        idx++;
+    }
+
+    // Local stylesheet links
+    const cssRe = /<link[^>]+rel=["']stylesheet["'][^>]*href=["']([^"']+)["']/gi;
+    while ((m = cssRe.exec(html)) !== null) {
+        const ref = m[1];
+        if (!/^(https?:|data:|\/\/)/i.test(ref)) {
+            const clean = ref.split('?')[0].split('#')[0];
+            if (clean && !fs.existsSync(path.join(ROOT, clean))) {
+                htmlIssues++;
+                fail(`${file} references missing stylesheet: ${ref}`);
+            }
+        }
+    }
+}
+if (htmlIssues === 0) {
+    pass(`All ${htmlFiles.length} .html files passed (${totalInlineScripts} inline scripts, ${totalJsonIslands} JSON islands, 0 missing assets, 0 root-relative paths)`);
+}
+
+// 3. Config & Service Worker integrity
+console.log('\n[3/5] Checking JSON configs & sw.js precache manifest...');
+try {
+    const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+    assert.ok(manifest.name && Array.isArray(manifest.icons), 'manifest.webmanifest missing required fields');
+    if (fs.existsSync(path.join(ROOT, 'capacitor.config.json'))) {
+        const cap = JSON.parse(fs.readFileSync(path.join(ROOT, 'capacitor.config.json'), 'utf8'));
+        assert.ok(cap.appId && cap.webDir, 'capacitor.config.json missing appId/webDir');
+    }
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const urlBlock = swSrc.match(/const\s+APP_SHELL_URLS\s*=\s*\[([\s\S]*?)\];/);
+    assert.ok(urlBlock, 'sw.js missing APP_SHELL_URLS');
+    const swUrls = [...urlBlock[1].matchAll(/['"]([^'"]+)['"]/g)].map((x) => x[1]);
+    const missingSw = swUrls.filter((u) => u !== './' && !fs.existsSync(path.join(ROOT, u.replace(/^\.\//, ''))));
+    assert.equal(missingSw.length, 0, `sw.js precache lists missing files: ${missingSw.join(', ')}`);
+    pass(`manifest.webmanifest, capacitor.config.json, and sw.js (${swUrls.length} precached URLs) verified`);
+} catch (err) {
+    fail('Config / Service Worker check', err);
+}
+
+// 4. Headless VM behavioral smoke tests (Accounts + 3D/2P + Log Balance + Cover Run)
+console.log('\n[4/5] Running headless VM behavioral smoke tests...');
+try {
+    // 4a. CubeAccounts + Face ID identification + password security
+    const { sandbox } = makeBaseSandbox(null);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8'), sandbox, { filename: 'arcade-accounts.js' });
+    const CA = sandbox.CubeAccounts;
+    assert.ok(CA && typeof CA.matchFaceAgainstCandidates === 'function', 'CubeAccounts missing Face ID API');
+
+    const makeFace = (invert) => {
+        const N = 48;
+        const buf = new Uint8ClampedArray(N * N * 4);
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+                const i = (y * N + x) * 4;
+                const eye = Math.hypot(x - 16, y - 18) < 4 || Math.hypot(x - 32, y - 18) < 4;
+                const band = invert ? ((Math.floor(x / 6) + Math.floor(y / 10)) % 2 === 0) : (y < 12 || eye);
+                buf[i] = band ? 35 : 225;
+                buf[i + 1] = band ? (invert ? 210 : 30) : 180;
+                buf[i + 2] = band ? (invert ? 230 : 35) : 145;
+                buf[i + 3] = 255;
+            }
+        }
+        return CA.extractFaceSignatureFromRGBA(buf, N);
+    };
+    const f1 = makeFace(false);
+    const f2 = makeFace(true);
+    assert.ok(f1.ok && f2.ok, 'Face signature extraction failed');
+    const photo = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+    assert.ok(CA.createAccount('Cole', '😎', { password: 'testpassword', facePhoto: photo, faceSignature: f1.signature, faceScanRequired: true }).ok);
+    assert.ok(CA.createAccount('Sam', '🧊', { password: 'sampassword', faceScanRequired: false }).ok);
+    CA.signOutToGuest();
+    const enrolled = await CA.listFaceEnrolledAccountsAsync('');
+    assert.equal(enrolled.accounts.length, 1);
+    assert.equal(CA.matchFaceAgainstCandidates(f1.signature, enrolled.accounts).account?.name, 'Cole');
+    assert.equal(CA.matchFaceAgainstCandidates(f2.signature, enrolled.accounts).matched, false);
+    assert.equal((await CA.signInByNameAsync('Sam', '', { faceVerified: true, faceDirectVerified: true })).ok, false);
+    assert.equal((await CA.signInByNameAsync('Cole', '', { faceVerified: true, faceDirectVerified: true })).ok, true);
+    pass('CubeAccounts: Face ID identify, stranger reject, direct Face sign-in, and password guard verified');
+} catch (err) {
+    fail('CubeAccounts VM smoke test', err);
+}
+
+try {
+    // 4b. Log Balance (Game #188) strictly 2P-only physics & death
+    const { sandbox } = makeBaseSandbox('logbalance');
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-o.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-o.js' });
+    sandbox.startLogBalanceGame();
+    let st = sandbox.__getLogBalanceState();
+    assert.equal(st.twoPlayerOnly, true);
+    assert.equal(st._testPlace(1, 2, 3), true);
+    assert.equal(st._testPlace(2, 7, 3), true);
+    for (let i = 0; i < 65; i++) st._testStep(1 / 60);
+    st = sandbox.__getLogBalanceState();
+    assert.equal(st.level, 2, 'Equal weight 6kg=6kg must clear Level 1');
+    st._testPlace(1, 0, 5);
+    st._testPlace(1, 0, 5);
+    for (let i = 0; i < 240 && !sandbox.__getLogBalanceState().gameOver; i++) st._testStep(1 / 60);
+    assert.equal(sandbox.__getLogBalanceState().gameOver, true, 'Unequal weight must tip log & kill players');
+    pass('Log Balance (#188): 2P-only flag, equal-weight level clear, unequal-weight lava death verified');
+} catch (err) {
+    fail('Log Balance VM smoke test', err);
+}
+
+try {
+    // 4c. Cover Run (#180) + real Cube3D engine
+    const { sandbox } = makeBaseSandbox('coverrun');
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-l.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-l.js' });
+    sandbox.setCoverRunDifficulty('hard');
+    sandbox.startCoverRunGame();
+    let st = sandbox.__getCoverRunState();
+    assert.ok(st.bulletSpeed >= 1300 && st.leadFactor >= 0.9, 'Hard sniper speed/lead tuning missing');
+    st._testTeleport(-12, 65);
+    st._testForceSniperFire(5);
+    for (let i = 0; i < 120; i++) st._testStep(1 / 60);
+    st = sandbox.__getCoverRunState();
+    assert.equal(st.player.hp, 3, 'Car cover must block sniper bullets');
+    assert.ok(st.shotsBlocked >= 1, 'Expected blocked shots behind car');
+    pass(`Cover Run (#180) + Cube3D: Hard sniper (${st.bulletSpeed} px/s), lead aim, and cover blocking (${st.shotsBlocked} blocked) verified`);
+} catch (err) {
+    fail('Cover Run VM smoke test', err);
+}
+
+// 5. Optional live HTTP server check (used by ./sync.sh preview)
+if (httpCheckUrl) {
+    console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);
+    try {
+        const res = await fetch(httpCheckUrl);
+        assert.equal(res.status, 200, `Expected HTTP 200, got ${res.status}`);
+        const body = await res.text();
+        assert.ok(body.includes('<!DOCTYPE html>') || body.includes('<html'), 'Response does not look like HTML');
+        pass(`Live HTTP preview responded 200 OK (${body.length.toLocaleString()} bytes)`);
+    } catch (err) {
+        fail(`Live HTTP preview check (${httpCheckUrl})`, err);
+    }
+} else {
+    console.log('\n[5/5] Skipping live HTTP check (pass --http-check=URL or run ./sync.sh preview)');
+}
+
+console.log(`\nSummary: ${passed} passed, ${failed} failed.`);
+process.exit(failed === 0 ? 0 : 1);
