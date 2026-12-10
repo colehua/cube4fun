@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync5"></script>
+    <script src="arcade-accounts.js?v=sync6"></script>
     <script src="arcade-3d-fx.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
@@ -4152,6 +4152,52 @@
             font-size: 0.86rem;
             font-weight: 700;
         }
+        .battle-mode-section {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed rgba(148, 163, 184, 0.35);
+        }
+        .battle-mode-label {
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+        .battle-mode-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 7px;
+        }
+        .battle-mode-pill {
+            min-block-size: 36px;
+            padding: 6px 12px;
+            border-radius: 11px;
+            border: 2px solid rgba(148, 163, 184, 0.45);
+            background: rgba(30, 41, 59, 0.92);
+            color: #e2e8f0;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.1s ease, filter 0.14s ease, border-color 0.14s ease;
+        }
+        .battle-mode-pill:hover { filter: brightness(1.15); transform: translateY(-1px); }
+        .battle-mode-pill.active {
+            border-color: #fde047;
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+            color: #ffffff;
+        }
+        .battle-mode-pill.mode-normal.active, .battle-mode-pill.bot-easy { background: linear-gradient(135deg, #15803d, #0f766e); border-color: #4ade80; }
+        .battle-mode-pill.mode-hard.active, .battle-mode-pill.bot-hard { background: linear-gradient(135deg, #c2410c, #dc2626); border-color: #fdba74; }
+        .battle-mode-pill.mode-insane.active, .battle-mode-pill.bot-insane { background: linear-gradient(135deg, #7e22ce, #be123c); border-color: #f0abfc; }
+        .battle-mode-pill.bot-medium { background: linear-gradient(135deg, #b45309, #ea580c); border-color: #fde047; }
+        .battle-mode-desc {
+            margin: 6px 0 0;
+            font-size: 0.78rem;
+            color: #bae6fd;
+            min-height: 18px;
+        }
 
         /* Maze Escape Accessible Easy / Medium / Hard Selector */
         .maze-diff-bar {
@@ -4911,6 +4957,148 @@
             flex-wrap: wrap;
             justify-content: center;
             gap: 8px;
+        }
+        .camera-oval-guide {
+            position: absolute;
+            inset: 14px 26px;
+            border-radius: 50%;
+            border: 2.5px dashed rgba(56, 189, 248, 0.92);
+            box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.34);
+            pointer-events: none;
+            display: none;
+        }
+        .camera-studio-box.face-mode .camera-oval-guide {
+            display: block;
+        }
+        .face-scan-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(180deg, rgba(8, 47, 73, 0.92), rgba(2, 6, 23, 0.96));
+            border: 2px solid #38bdf8;
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 0 28px rgba(56, 189, 248, 0.32);
+        }
+        .face-scan-box.open {
+            display: flex;
+        }
+        .face-scan-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .face-scan-ref-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #38bdf8;
+            overflow: hidden;
+            background: #0f172a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4em;
+            flex-shrink: 0;
+        }
+        .face-scan-ref-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .face-scan-ring {
+            position: relative;
+            width: 214px;
+            height: 214px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3.5px solid #38bdf8;
+            background: #000000;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.45);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .face-scan-ring.matched {
+            border-color: #22c55e;
+            box-shadow: 0 0 28px rgba(34, 197, 94, 0.72);
+        }
+        .face-scan-ring.failed {
+            border-color: #ef4444;
+            box-shadow: 0 0 24px rgba(239, 68, 68, 0.6);
+        }
+        .face-scan-ring video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transform: scaleX(-1);
+        }
+        .face-scan-ring video.unmirrored {
+            transform: none;
+        }
+        .face-scan-oval {
+            position: absolute;
+            inset: 14px 28px;
+            border-radius: 50%;
+            border: 2.5px dashed rgba(125, 211, 252, 0.9);
+            pointer-events: none;
+        }
+        .face-scan-beam {
+            position: absolute;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #e0f2fe, #38bdf8, transparent);
+            box-shadow: 0 0 12px #38bdf8;
+            pointer-events: none;
+            animation: faceScanSweep 2.1s ease-in-out infinite;
+        }
+        @keyframes faceScanSweep {
+            0%, 100% { top: 14%; opacity: 0.75; }
+            50% { top: 82%; opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .face-scan-beam { animation: none; top: 50%; }
+        }
+        .face-match-meter {
+            width: 100%;
+            max-width: 280px;
+            height: 10px;
+            border-radius: 999px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            overflow: hidden;
+        }
+        .face-match-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #38bdf8, #22c55e);
+            transition: width 0.18s ease;
+        }
+        .acct-lock-pill.face {
+            background: rgba(14, 165, 233, 0.22);
+            border: 1px solid rgba(56, 189, 248, 0.65);
+            color: #7dd3fc;
+        }
+        .face-id-badge-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            font-size: 0.78em;
+            font-weight: 800;
+            background: rgba(16, 185, 129, 0.18);
+            border: 1px solid rgba(52, 211, 153, 0.6);
+            color: #6ee7b7;
+        }
+        .face-id-badge-pill.off {
+            background: rgba(100, 116, 139, 0.2);
+            border-color: rgba(148, 163, 184, 0.45);
+            color: #cbd5e1;
         }
 
         /* CUBETUBE WIDESCREEN CARTOON THEATER (DEDICATED NON-SWITCH PLAYER) */
@@ -11235,9 +11423,9 @@
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
                     <h2 class="game-title-text">⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">MULTIPLAYER 3D!</span></h2>
                     <div class="game-score-display">
-                        <span>YOUR HP: <span id="battle-score">100 / 100</span></span>
-                        <span>ROLE: <span id="battle-stat2">LOBBY</span></span>
-                        <span>ENEMY HP: <span id="battle-stat3">100 / 100</span></span>
+                        <span>YOUR HP: <span id="battle-score">7 / 7</span></span>
+                        <span>MODE: <span id="battle-stat2">LOBBY</span></span>
+                        <span>ENEMY HP: <span id="battle-stat3">7 / 7</span></span>
                         <span class="record-pill">🏆 WINS: <span id="battle-best">0</span></span>
                     </div>
                 </div>
@@ -11270,21 +11458,33 @@
                                     <div class="battle-card">
                                         <h3>⚔️ Battle...</h3>
                                         <div id="battle-view-home">
-                                            <p>3D 2-Player Gun Battle! Spawn on opposite sides, hide behind 3D walls, shoot with guns, and win <strong>+200 💰</strong>!</p>
+                                            <p>3D Cover-Shooter! Takes <strong>7 shots</strong> to KO • Hide behind 3D walls, grab arena bullets in Hard/Insane, and win <strong>+200 💰</strong>!</p>
                                             <label for="battle-name-input" class="cc-sr-only">Your player name</label>
                                             <input id="battle-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
                                             <div class="battle-btn-row">
-                                                <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host</button>
-                                                <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join</button>
+                                                <button id="btn-battle-host" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.openHostSetup()">👑 Host 2P</button>
+                                                <button id="btn-battle-join" type="button" class="battle-btn battle-btn-join" onclick="BattleActions.openJoinSetup()">🤝 Join 2P</button>
                                             </div>
-                                            <div class="battle-btn-row" style="margin-top: 12px;">
-                                                <button id="btn-battle-bot" type="button" class="battle-btn" style="min-block-size:38px; padding:7px 14px; font-size:0.84rem;" onclick="BattleActions.startSoloBot()">🤖 Practice vs Bot</button>
+                                            <div class="battle-mode-section">
+                                                <div class="battle-mode-label">🤖 Robot Mode (Practice vs Robot):</div>
+                                                <div class="battle-mode-row">
+                                                    <button id="btn-battle-bot-easy" type="button" class="battle-mode-pill bot-easy" onclick="BattleActions.startSoloBot('easy')">🟢 Easy</button>
+                                                    <button id="btn-battle-bot-medium" type="button" class="battle-mode-pill bot-medium" onclick="BattleActions.startSoloBot('medium')">🟠 Medium</button>
+                                                    <button id="btn-battle-bot-hard" type="button" class="battle-mode-pill bot-hard" onclick="BattleActions.startSoloBot('hard')">🔴 Hard</button>
+                                                    <button id="btn-battle-bot-insane" type="button" class="battle-mode-pill bot-insane" onclick="BattleActions.startSoloBot('insane')">💀 Insane</button>
+                                                </div>
                                             </div>
                                         </div>
                                         <div id="battle-view-host-setup" hidden>
-                                            <p>Step 1: Type a secret room code, then press <strong>Set Code</strong>!</p>
+                                            <p>Step 1: Pick a Game Mode &amp; room code, then press <strong>Set Code</strong>!</p>
+                                            <div class="battle-mode-row" role="radiogroup" aria-label="Battle game mode" style="margin-bottom: 8px;">
+                                                <button id="btn-battle-mode-normal" type="button" class="battle-mode-pill mode-normal active" aria-pressed="true" onclick="BattleActions.selectHostMode('normal')">⚔️ Normal</button>
+                                                <button id="btn-battle-mode-hard" type="button" class="battle-mode-pill mode-hard" aria-pressed="false" onclick="BattleActions.selectHostMode('hard')">🔥 Hard</button>
+                                                <button id="btn-battle-mode-insane" type="button" class="battle-mode-pill mode-insane" aria-pressed="false" onclick="BattleActions.selectHostMode('insane')">💀 Insane</button>
+                                            </div>
+                                            <p id="battle-host-mode-desc" class="battle-mode-desc">⚔️ Normal: 7 shots to KO, unlimited ammo, fair equal Host vs Joiner!</p>
                                             <label for="battle-host-code-input" class="cc-sr-only">Set room code</label>
-                                            <input id="battle-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off">
+                                            <input id="battle-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off" style="margin-top: 6px;">
                                             <div class="battle-btn-row">
                                                 <button id="btn-battle-set-code" type="button" class="battle-btn battle-btn-host" onclick="BattleActions.setHostCode()">✅ Set Code</button>
                                                 <button type="button" class="battle-btn" style="min-inline-size:96px;" onclick="BattleActions.randomHostCode()">🎲 Random</button>
@@ -11292,7 +11492,7 @@
                                             </div>
                                         </div>
                                         <div id="battle-view-host-wait" hidden>
-                                            <p>Room is live! Give this code to the other player:</p>
+                                            <p id="battle-host-wait-mode-label">Room is live! Give this code to the other player:</p>
                                             <div id="battle-active-code-display" class="battle-code-badge">----</div>
                                             <p id="battle-host-wait-hint" style="font-size:0.84rem; color:#94a3b8;">Waiting for a player to type your code and request to join...</p>
                                             <div id="battle-request-card" class="battle-request-card" hidden>
@@ -11335,7 +11535,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    ⚔️ <strong>Host</strong> sets a code &amp; presses <strong>YES / NO</strong> • Opposite Sides &amp; 3D Cover Walls • <strong>WASD / Arrows / D-Pad</strong> Move • <strong>Mouse / Space / 🔫 SHOOT</strong> Fire Gun • Kill opponent to win <strong>+200 💰</strong>!
+                    ⚔️ <strong>7 Shots to KO</strong> • <strong>Hard Mode:</strong> 5 start shots + 5 scattered arena bullets • <strong>Insane Mode:</strong> Hard + Big Robot Boss (kill Boss FIRST!) • <strong>Robot Mode:</strong> Easy / Medium (roams whole arena &amp; stronger) / Hard / Insane • <strong>WASD / Arrows / D-Pad</strong> Move • <strong>Mouse / Space / 🔫 SHOOT</strong> Fire!
                 </div>
             </div>
 
@@ -14740,14 +14940,18 @@
                 <span class="acct-current-wrap">Currently Playing: <span id="account-current-label" class="acct-current-name">👤 Guest</span></span>
                 <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                     <button id="btn-change-active-photo" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePhotoStudio()" title="Pick a photo from your Photos or take a selfie for your account">📷 Photo</button>
-                    <button id="btn-change-active-password" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePasswordStudio()" title="Set or change your account password">🔒 Password</button>
+                    <button id="btn-manage-active-face" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActiveFaceStudio()" title="Put a picture of your face & require Face Scan to sign in">🧑 Face Picture</button>
+                    <button id="btn-change-active-password" type="button" class="account-mini-btn" style="display: none;" onclick="toggleActivePasswordStudio()" title="Change your account password">🔑 Change Password</button>
                     <span id="account-count-label" style="color: #94a3b8; font-size: 0.86em;">☁️ Cloud Database Ready • 0 accounts</span>
                 </div>
             </div>
 
-            <!-- INLINE SET / CHANGE PASSWORD PANEL FOR ACTIVE ACCOUNT -->
+            <!-- INLINE SET / CHANGE PASSWORD PANEL (WORKS SIGNED IN OR FROM SIGN IN TAB) -->
             <form id="account-edit-password-panel" class="avatar-photo-studio" style="display: none;" onsubmit="submitActivePasswordUpdate(event)">
-                <div id="account-edit-pw-heading" class="account-form-label" style="font-size: 0.88em;">🔒 Set or Change Your Account Password (syncs to cloud database ☁️):</div>
+                <div id="account-edit-pw-heading" class="account-form-label" style="font-size: 0.88em;">🔑 Change Account Password (syncs to cloud database ☁️):</div>
+                <div id="account-edit-pw-user-row" class="account-input-row" style="display: none;">
+                    <input id="account-edit-pw-username" name="account_name" type="text" class="account-input" maxlength="20" placeholder="Account name (e.g. Cole)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next">
+                </div>
                 <div id="account-edit-pw-current-row" class="account-input-row">
                     <div class="pw-input-wrap">
                         <input id="account-edit-pw-current" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Current password..." autocomplete="current-password" enterkeyhint="next">
@@ -14762,23 +14966,48 @@
                 </div>
                 <div class="account-input-row">
                     <input id="account-edit-pw-hint" name="password_hint" type="text" class="account-input" maxlength="40" placeholder="Optional password hint (e.g. my fav cube)..." autocomplete="off" enterkeyhint="done">
-                    <button id="account-edit-pw-submit" type="submit" class="account-submit-btn create">💾 Save Password</button>
+                    <button id="account-edit-pw-submit" type="submit" class="account-submit-btn create">💾 Save New Password</button>
+                    <button type="button" class="account-mini-btn" onclick="closePasswordStudio()">Cancel</button>
                 </div>
                 <div id="account-edit-pw-msg" class="account-msg" role="status" aria-live="polite"></div>
             </form>
 
-            <!-- HIDDEN FILE INPUTS (SHARED FOR PICK FROM PHOTOS & CAMERA FALLBACK) -->
+            <!-- INLINE FACE PICTURE & FACE SCAN LOCK STUDIO FOR ACTIVE ACCOUNT -->
+            <div id="account-edit-face-panel" class="avatar-photo-studio" style="display: none;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                    <div class="account-form-label" style="font-size: 0.9em; margin: 0;">🤳 Your Face Picture (Scan Face to Sign In ☁️):</div>
+                    <span id="account-active-face-badge" class="face-id-badge-pill off">No Face Saved</span>
+                </div>
+                <div class="avatar-photo-preview-row">
+                    <div id="account-edit-face-preview" class="avatar-photo-preview-circle">🧑</div>
+                    <div class="avatar-photo-actions">
+                        <button type="button" class="avatar-photo-btn camera" onclick="openCameraStudio('face-active')">📸 Take Face Picture</button>
+                        <button type="button" class="avatar-photo-btn" onclick="openFaceFilePicker('face-active')">🖼️ Upload Face Picture</button>
+                        <button id="btn-clear-active-face" type="button" class="avatar-photo-btn subtle" onclick="clearFacePhoto('active')" style="display: none;">🗑️ Remove Face</button>
+                    </div>
+                </div>
+                <label class="account-checkbox-row" style="margin-top: 2px;">
+                    <input id="chk-active-face-required" type="checkbox" onchange="toggleActiveFaceScanRequired(this.checked)">
+                    <span>🔒 Require live Face Scan every time someone signs in to this account</span>
+                </label>
+                <div id="account-edit-face-msg" class="account-msg" role="status" aria-live="polite"></div>
+            </div>
+
+            <!-- HIDDEN FILE INPUTS (SHARED FOR AVATAR PHOTO, FACE ENROLLMENT & FACE VERIFY FALLBACK) -->
             <input id="account-photo-file-input" type="file" accept="image/*" hidden onchange="handleAvatarFilePicked(this)">
             <input id="account-photo-capture-input" type="file" accept="image/*" capture="user" hidden onchange="handleAvatarFilePicked(this)">
+            <input id="account-face-file-input" type="file" accept="image/*" hidden onchange="handleFaceFilePicked(this)">
+            <input id="account-face-verify-input" type="file" accept="image/*" capture="user" hidden onchange="handleFaceVerifyFilePicked(this)">
 
-            <!-- LIVE WEBSITE CAMERA VIEWFINDER (SHARED FOR NEW & EXISTING ACCOUNTS) -->
+            <!-- LIVE WEBSITE CAMERA VIEWFINDER (SHARED FOR AVATARS & FACE ENROLLMENT) -->
             <div id="account-camera-box" class="camera-studio-box" aria-live="polite">
-                <div class="account-form-label" style="font-size: 0.88em;">📸 Smile or hold up your cube!</div>
+                <div id="account-camera-prompt" class="account-form-label" style="font-size: 0.88em;">📸 Smile or hold up your cube!</div>
                 <div class="camera-viewfinder">
                     <video id="account-camera-video" autoplay playsinline muted></video>
+                    <div class="camera-oval-guide" aria-hidden="true"></div>
                 </div>
                 <div class="camera-controls-row">
-                    <button type="button" class="avatar-photo-btn camera" onclick="snapCameraPhoto()">📸 Snap Photo</button>
+                    <button id="btn-camera-snap-action" type="button" class="avatar-photo-btn camera" onclick="snapCameraPhoto()">📸 Snap Photo</button>
                     <button type="button" class="avatar-photo-btn" onclick="flipCameraFacing()">🔄 Flip Camera</button>
                     <button type="button" class="avatar-photo-btn subtle" onclick="stopCameraStream()">✖ Cancel</button>
                 </div>
@@ -14819,9 +15048,39 @@
                         </div>
                         <button id="account-signin-submit" type="submit" class="account-submit-btn">🔑 Sign In</button>
                     </div>
+                    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top: 2px;">
+                        <span style="font-size: 0.78em; color: #94a3b8;">Accounts with a Face Picture also require a quick Face Scan!</span>
+                        <button id="btn-signin-change-password" type="button" class="account-mini-btn" onclick="openChangePasswordFromSignIn()" title="Change an account password">🔑 Change Password</button>
+                    </div>
                     <div id="account-signin-hint" style="font-size: 0.8em; color: #fde68a; display: none;"></div>
                     <div id="account-signin-msg" class="account-msg" role="status" aria-live="polite"></div>
                 </form>
+
+                <!-- LIVE FACE SCAN SIGN-IN VERIFICATION GATE -->
+                <div id="account-face-scan-box" class="face-scan-box" aria-live="polite">
+                    <div class="face-scan-header">
+                        <div id="account-face-scan-ref" class="face-scan-ref-thumb">🧑</div>
+                        <div style="text-align:left;">
+                            <div id="account-face-scan-title" style="font-family:'DynaPuff',cursive; color:#fde047; font-size:0.98em;">🤳 Scan Your Face to Sign In</div>
+                            <div style="font-size:0.8em; color:#bae6fd;">Center your face inside the dashed oval — auto-scans live!</div>
+                        </div>
+                    </div>
+                    <div id="account-face-scan-ring" class="face-scan-ring">
+                        <video id="account-face-scan-video" autoplay playsinline muted></video>
+                        <div class="face-scan-oval" aria-hidden="true"></div>
+                        <div class="face-scan-beam" aria-hidden="true"></div>
+                    </div>
+                    <div class="face-match-meter" aria-hidden="true">
+                        <div id="account-face-match-bar" class="face-match-bar"></div>
+                    </div>
+                    <div id="account-face-scan-status" style="font-size:0.86em; font-weight:800; color:#7dd3fc; text-align:center;">Starting camera for Face Scan...</div>
+                    <div class="camera-controls-row">
+                        <button id="btn-face-scan-now" type="button" class="avatar-photo-btn camera" onclick="runFaceScanCheckNow(true)">🤳 Scan Face Now</button>
+                        <button type="button" class="avatar-photo-btn" onclick="flipFaceScanCamera()">🔄 Flip Camera</button>
+                        <button type="button" class="avatar-photo-btn" onclick="openFaceVerifyPhotoPicker()">🖼️ Verify with Photo</button>
+                        <button type="button" class="avatar-photo-btn subtle" onclick="cancelFaceScanSignIn()">✖ Cancel</button>
+                    </div>
+                </div>
 
                 <!-- SEAMLESS ONE-TIME PASSWORD SETUP FOR LEGACY ACCOUNTS MADE BEFORE PASSWORDS -->
                 <form id="account-legacy-pw-box" class="account-legacy-box" onsubmit="submitLegacyPasswordSetup(event)">
@@ -14880,6 +15139,23 @@
                             </div>
                         </div>
                         <div id="account-avatar-picker" class="avatar-picker"></div>
+                    </div>
+
+                    <div class="account-form-label" style="font-size: 0.88em;">🤳 Put a Picture of Your Face (Face Scan Sign-In):</div>
+                    <div class="avatar-photo-studio" id="account-create-face-studio">
+                        <div class="avatar-photo-preview-row">
+                            <div id="account-create-face-preview" class="avatar-photo-preview-circle">🧑</div>
+                            <div class="avatar-photo-actions">
+                                <button type="button" class="avatar-photo-btn camera" onclick="openCameraStudio('face-create')">📸 Take Face Picture</button>
+                                <button type="button" class="avatar-photo-btn" onclick="openFaceFilePicker('face-create')">🖼️ Upload Face Picture</button>
+                                <button id="btn-clear-create-face" type="button" class="avatar-photo-btn subtle" onclick="clearFacePhoto('create')" style="display: none;">✖ Remove Face</button>
+                            </div>
+                        </div>
+                        <label class="account-checkbox-row" style="margin-top: 2px;">
+                            <input id="account-create-face-required" type="checkbox" checked>
+                            <span>🔒 Require Face Scan to sign in to this account</span>
+                        </label>
+                        <div style="font-size: 0.78em; color: #94a3b8;">When you put a picture of your face here, you scan your face to sign in on any device!</div>
                     </div>
 
                     <label id="account-import-guest-row" class="account-checkbox-row">
@@ -16186,9 +16462,17 @@
         }
 
         let selectedCreateAvatarPhoto = '';
-        let currentPhotoTarget = 'create'; // 'create' | 'active'
+        let selectedCreateFacePhoto = '';
+        let selectedCreateFaceSignature = '';
+        let currentPhotoTarget = 'create'; // 'create' | 'active' | 'face-create' | 'face-active'
         let activeCameraStream = null;
         let cameraFacingMode = 'user';
+        let passwordStudioTargetName = ''; // empty = active account, non-empty = named account from Sign In
+        let pendingFaceSignIn = null; // { name, password, facePhoto, faceSignature, streak }
+        let faceScanStream = null;
+        let faceScanTimer = null;
+        let faceScanFacingMode = 'user';
+        let faceScanChecking = false;
 
         function buildAvatarMediaNode(acc, className) {
             const photo = acc && acc.avatarPhoto && typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.sanitizeAvatarPhoto === 'function'
@@ -16266,15 +16550,151 @@
                     editEmojiPicker.appendChild(btn);
                 });
             }
+
+            // Render Face Picture previews (Make Account + Active Account)
+            const createFacePrev = document.getElementById('account-create-face-preview');
+            const clearCreateFaceBtn = document.getElementById('btn-clear-create-face');
+            if (createFacePrev) {
+                createFacePrev.replaceChildren();
+                if (selectedCreateFacePhoto) {
+                    const img = document.createElement('img');
+                    img.src = selectedCreateFacePhoto;
+                    img.alt = 'Selected face picture preview';
+                    createFacePrev.appendChild(img);
+                } else {
+                    createFacePrev.textContent = '🧑';
+                }
+            }
+            if (clearCreateFaceBtn) clearCreateFaceBtn.style.display = selectedCreateFacePhoto ? 'inline-flex' : 'none';
+
+            const activeFacePrev = document.getElementById('account-edit-face-preview');
+            const clearActiveFaceBtn = document.getElementById('btn-clear-active-face');
+            const activeFaceBadge = document.getElementById('account-active-face-badge');
+            const activeFaceChk = document.getElementById('chk-active-face-required');
+            if (activeFacePrev && active) {
+                activeFacePrev.replaceChildren();
+                if (active.facePhoto) {
+                    const img = document.createElement('img');
+                    img.src = active.facePhoto;
+                    img.alt = `${active.name}'s saved face picture`;
+                    activeFacePrev.appendChild(img);
+                } else {
+                    activeFacePrev.textContent = '🧑';
+                }
+            }
+            const hasFace = !!(active && active.facePhoto);
+            const faceReq = !!(active && CubeAccounts && CubeAccounts.accountHasFaceScan && CubeAccounts.accountHasFaceScan(active));
+            if (clearActiveFaceBtn) clearActiveFaceBtn.style.display = hasFace ? 'inline-flex' : 'none';
+            if (activeFaceChk) {
+                activeFaceChk.checked = faceReq;
+                activeFaceChk.disabled = !hasFace;
+            }
+            if (activeFaceBadge) {
+                activeFaceBadge.textContent = faceReq ? '🤳 Face Scan ON' : (hasFace ? 'Face Saved (Scan OFF)' : 'No Face Saved');
+                activeFaceBadge.className = 'face-id-badge-pill' + (faceReq ? '' : ' off');
+            }
         }
 
         function toggleActivePhotoStudio() {
             const panel = document.getElementById('account-edit-avatar-panel');
+            const pwPanel = document.getElementById('account-edit-password-panel');
+            const facePanel = document.getElementById('account-edit-face-panel');
             if (!panel) return;
             const open = panel.style.display !== 'flex';
+            if (pwPanel) pwPanel.style.display = 'none';
+            if (facePanel) facePanel.style.display = 'none';
             panel.style.display = open ? 'flex' : 'none';
             if (!open) stopCameraStream();
             renderAvatarPreviews();
+        }
+
+        function toggleActiveFaceStudio() {
+            const panel = document.getElementById('account-edit-face-panel');
+            const pwPanel = document.getElementById('account-edit-password-panel');
+            const photoPanel = document.getElementById('account-edit-avatar-panel');
+            if (!panel) return;
+            const open = panel.style.display !== 'flex';
+            if (pwPanel) pwPanel.style.display = 'none';
+            if (photoPanel) photoPanel.style.display = 'none';
+            panel.style.display = open ? 'flex' : 'none';
+            if (!open) stopCameraStream();
+            setAccountMsg('account-edit-face-msg', '', '');
+            renderAvatarPreviews();
+        }
+
+        function openFaceFilePicker(target) {
+            currentPhotoTarget = target || 'face-create';
+            stopCameraStream();
+            const fileInput = document.getElementById('account-face-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+                fileInput.click();
+            }
+        }
+
+        async function applyEnrolledFace(dataUrl, signature) {
+            if (currentPhotoTarget === 'face-active') {
+                const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+                if (!active) return;
+                setAccountMsg('account-edit-face-msg', '☁️ Saving your Face Picture & Face Scan lock to cloud...', '');
+                const res = await CubeAccounts.updateActiveFaceIdAsync(dataUrl, signature, true);
+                if (res && res.ok) {
+                    renderAccountModal();
+                    setAccountMsg('account-edit-face-msg', res.cloudSynced ? '✅ Face Picture saved! Face Scan is now REQUIRED to sign in!' : '✅ Face Picture saved on this device! Face Scan is now ON!', 'success');
+                    playSfx('fanfare');
+                    showToast('Face Picture saved! Face Scan Sign-In is ON!', '🤳');
+                } else {
+                    setAccountMsg('account-edit-face-msg', (res && res.error) || 'Could not save face picture.', 'error');
+                }
+            } else {
+                selectedCreateFacePhoto = dataUrl;
+                selectedCreateFaceSignature = signature;
+                const reqChk = document.getElementById('account-create-face-required');
+                if (reqChk) reqChk.checked = true;
+                renderAvatarPreviews();
+                setAccountMsg('account-create-msg', '✅ Face Picture ready! You will scan your face to sign in after creating the account.', 'success');
+                playSfx('coin');
+            }
+        }
+
+        async function handleFaceFilePicked(inputEl) {
+            if (!inputEl || !inputEl.files || !inputEl.files[0] || typeof CubeAccounts === 'undefined') return;
+            const file = inputEl.files[0];
+            const msgId = currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg';
+            setAccountMsg(msgId, '⏳ Scanning your Face Picture...', '');
+            const res = await CubeAccounts.processImageFileToFaceEnrollment(file);
+            if (!res.ok) {
+                playSfx('bonk');
+                setAccountMsg(msgId, res.error, 'error');
+                return;
+            }
+            await applyEnrolledFace(res.dataUrl, res.signature);
+        }
+
+        async function clearFacePhoto(target) {
+            if (target === 'active') {
+                if (typeof CubeAccounts === 'undefined' || !CubeAccounts.getActiveAccount()) return;
+                setAccountMsg('account-edit-face-msg', '⏳ Removing Face Picture...', '');
+                const res = await CubeAccounts.updateActiveFaceIdAsync(null, null, false);
+                if (res && res.ok) {
+                    renderAccountModal();
+                    setAccountMsg('account-edit-face-msg', 'Face Picture removed — Face Scan Sign-In turned OFF.', 'success');
+                }
+            } else {
+                selectedCreateFacePhoto = '';
+                selectedCreateFaceSignature = '';
+                renderAvatarPreviews();
+                setAccountMsg('account-create-msg', '', '');
+            }
+        }
+
+        async function toggleActiveFaceScanRequired(checked) {
+            if (typeof CubeAccounts === 'undefined' || !CubeAccounts.getActiveAccount()) return;
+            const res = await CubeAccounts.updateActiveFaceIdAsync(undefined, undefined, !!checked);
+            if (res && res.ok) {
+                renderAccountModal();
+                setAccountMsg('account-edit-face-msg', checked ? '✅ Face Scan Sign-In is ON!' : 'Face Scan Sign-In paused (Face Picture kept).', 'success');
+            }
         }
 
         function openPhotoPicker(target) {
@@ -16347,14 +16767,25 @@
             const video = document.getElementById('account-camera-video');
             if (video) video.srcObject = null;
             const box = document.getElementById('account-camera-box');
-            if (box) box.classList.remove('open');
+            if (box) {
+                box.classList.remove('open');
+                box.classList.remove('face-mode');
+            }
         }
 
         async function openCameraStudio(target) {
             currentPhotoTarget = target || 'create';
+            const isFaceMode = currentPhotoTarget === 'face-create' || currentPhotoTarget === 'face-active';
             stopCameraStream();
-            const msgId = currentPhotoTarget === 'active' ? 'account-edit-photo-msg' : 'account-create-msg';
+            stopFaceScanStream();
+            const msgId = currentPhotoTarget === 'active'
+                ? 'account-edit-photo-msg'
+                : (currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg');
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                if (isFaceMode) {
+                    openFaceFilePicker(currentPhotoTarget);
+                    return;
+                }
                 const cap = document.getElementById('account-photo-capture-input');
                 if (cap) {
                     cap.value = '';
@@ -16366,21 +16797,32 @@
             }
             try {
                 const stream = await navigator.mediaDevices.getUserMedia({
-                    video: { facingMode: { ideal: cameraFacingMode }, width: { ideal: 480 }, height: { ideal: 480 } },
+                    video: { facingMode: { ideal: isFaceMode ? 'user' : cameraFacingMode }, width: { ideal: 480 }, height: { ideal: 480 } },
                     audio: false
                 });
                 activeCameraStream = stream;
                 const video = document.getElementById('account-camera-video');
                 const box = document.getElementById('account-camera-box');
+                const promptEl = document.getElementById('account-camera-prompt');
+                const snapBtn = document.getElementById('btn-camera-snap-action');
                 if (video) {
                     video.srcObject = stream;
-                    video.classList.toggle('unmirrored', cameraFacingMode === 'environment');
+                    video.classList.toggle('unmirrored', !isFaceMode && cameraFacingMode === 'environment');
                     await video.play().catch(() => {});
                 }
-                if (box) box.classList.add('open');
+                if (promptEl) promptEl.textContent = isFaceMode ? '🤳 Center your face inside the dashed oval & tap Save Face!' : '📸 Smile or hold up your cube!';
+                if (snapBtn) snapBtn.textContent = isFaceMode ? '🤳 Save Face Picture' : '📸 Snap Photo';
+                if (box) {
+                    box.classList.toggle('face-mode', isFaceMode);
+                    box.classList.add('open');
+                }
                 setAccountMsg(msgId, '', '');
             } catch (err) {
-                setAccountMsg(msgId, 'Could not open live camera — opening device camera/photo picker instead...', '');
+                setAccountMsg(msgId, 'Could not open live camera — opening photo picker instead...', '');
+                if (isFaceMode) {
+                    openFaceFilePicker(currentPhotoTarget);
+                    return;
+                }
                 const cap = document.getElementById('account-photo-capture-input');
                 if (cap) {
                     cap.value = '';
@@ -16397,14 +16839,250 @@
         async function snapCameraPhoto() {
             const video = document.getElementById('account-camera-video');
             if (!video || typeof CubeAccounts === 'undefined') return;
+            const isFaceMode = currentPhotoTarget === 'face-create' || currentPhotoTarget === 'face-active';
+            const msgId = currentPhotoTarget === 'active'
+                ? 'account-edit-photo-msg'
+                : (currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg');
+            if (isFaceMode) {
+                const res = CubeAccounts.captureVideoToFaceEnrollment(video, cameraFacingMode !== 'environment');
+                if (!res.ok) {
+                    playSfx('bonk');
+                    setAccountMsg(msgId, res.error, 'error');
+                    return;
+                }
+                stopCameraStream();
+                await applyEnrolledFace(res.dataUrl, res.signature);
+                return;
+            }
             const res = CubeAccounts.captureVideoToAvatar(video, 128, cameraFacingMode !== 'environment');
             if (!res.ok) {
-                const msgId = currentPhotoTarget === 'active' ? 'account-edit-photo-msg' : 'account-create-msg';
                 setAccountMsg(msgId, res.error, 'error');
                 return;
             }
             stopCameraStream();
             await applyProcessedAvatarPhoto(res.dataUrl);
+        }
+
+        // LIVE FACE SCAN SIGN-IN VERIFIER
+        function stopFaceScanStream() {
+            if (faceScanTimer) {
+                clearInterval(faceScanTimer);
+                faceScanTimer = null;
+            }
+            if (faceScanStream) {
+                try { faceScanStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                faceScanStream = null;
+            }
+            const video = document.getElementById('account-face-scan-video');
+            if (video) video.srcObject = null;
+            faceScanChecking = false;
+        }
+
+        function cancelFaceScanSignIn() {
+            stopFaceScanStream();
+            pendingFaceSignIn = null;
+            const box = document.getElementById('account-face-scan-box');
+            if (box) box.classList.remove('open');
+        }
+
+        async function completeVerifiedFaceSignIn(percent) {
+            if (!pendingFaceSignIn || typeof CubeAccounts === 'undefined') return;
+            const { name, password } = pendingFaceSignIn;
+            stopFaceScanStream();
+            const ring = document.getElementById('account-face-scan-ring');
+            const bar = document.getElementById('account-face-match-bar');
+            const statusEl = document.getElementById('account-face-scan-status');
+            if (ring) { ring.classList.remove('failed'); ring.classList.add('matched'); }
+            if (bar) bar.style.width = `${Math.min(100, Math.max(percent || 85, 80))}%`;
+            if (statusEl) {
+                statusEl.style.color = '#4ade80';
+                statusEl.textContent = `✅ FACE MATCHED (${percent || 85}%)! Signing in as ${name}...`;
+            }
+            playSfx('fanfare');
+            const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                ? await CubeAccounts.signInByNameAsync(name, password, { faceVerified: true })
+                : CubeAccounts.signInByName(name, password, { faceVerified: true });
+            cancelFaceScanSignIn();
+            if (!res.ok) {
+                setAccountMsg('account-signin-msg', res.error || 'Could not finish sign in.', 'error');
+                return;
+            }
+            const input = document.getElementById('account-signin-input');
+            const pwInput = document.getElementById('account-signin-password');
+            const hintEl = document.getElementById('account-signin-hint');
+            if (hintEl) hintEl.style.display = 'none';
+            if (input) input.value = '';
+            if (pwInput) pwInput.value = '';
+            accountSearchQuery = '';
+            refreshArcadeForActiveAccount();
+            if (typeof triggerConfetti === 'function') triggerConfetti(22);
+            const label = res.account ? `${res.account.avatar} ${res.account.name}` : name;
+            showToast(`🤳 Face Verified! Signed in as ${label}!`, '🤳');
+            closeAccountModal();
+        }
+
+        async function runFaceScanCheckNow(isManual) {
+            if (!pendingFaceSignIn || faceScanChecking || typeof CubeAccounts === 'undefined') return;
+            const video = document.getElementById('account-face-scan-video');
+            const ring = document.getElementById('account-face-scan-ring');
+            const bar = document.getElementById('account-face-match-bar');
+            const statusEl = document.getElementById('account-face-scan-status');
+            if (!video || !video.videoWidth) {
+                if (isManual && statusEl) {
+                    statusEl.style.color = '#fde047';
+                    statusEl.textContent = 'Camera not ready — wait 1 second or tap "🖼️ Verify with Photo"!';
+                }
+                return;
+            }
+            faceScanChecking = true;
+            try {
+                const res = await CubeAccounts.verifyLiveVideoFace(
+                    video,
+                    pendingFaceSignIn.faceSignature,
+                    pendingFaceSignIn.facePhoto,
+                    faceScanFacingMode !== 'environment'
+                );
+                if (!pendingFaceSignIn) return;
+                if (!res.ok) {
+                    pendingFaceSignIn.streak = 0;
+                    if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                    if (bar) bar.style.width = '10%';
+                    if (statusEl) { statusEl.style.color = '#fda4af'; statusEl.textContent = `⚠️ ${res.error}`; }
+                    return;
+                }
+                if (bar) bar.style.width = `${Math.min(100, Math.max(6, res.percent))}%`;
+                if (res.matched) {
+                    pendingFaceSignIn.streak = (pendingFaceSignIn.streak || 0) + 1;
+                    if (ring) { ring.classList.remove('failed'); ring.classList.add('matched'); }
+                    if (isManual || pendingFaceSignIn.streak >= 2) {
+                        await completeVerifiedFaceSignIn(res.percent);
+                    } else if (statusEl) {
+                        statusEl.style.color = '#4ade80';
+                        statusEl.textContent = `🤳 Face recognized (${res.percent}%) — hold still...`;
+                    }
+                } else {
+                    pendingFaceSignIn.streak = 0;
+                    if (ring) { ring.classList.remove('matched'); ring.classList.toggle('failed', isManual); }
+                    if (statusEl) {
+                        statusEl.style.color = isManual ? '#fda4af' : '#7dd3fc';
+                        statusEl.textContent = isManual
+                            ? `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Center your face and try again!`
+                            : `Scanning face... (${res.percent}% match — align face in oval)`;
+                    }
+                    if (isManual) playSfx('bonk');
+                }
+            } finally {
+                faceScanChecking = false;
+            }
+        }
+
+        async function startFaceScanCamera() {
+            stopFaceScanStream();
+            const statusEl = document.getElementById('account-face-scan-status');
+            const ring = document.getElementById('account-face-scan-ring');
+            const bar = document.getElementById('account-face-match-bar');
+            if (ring) { ring.classList.remove('matched', 'failed'); }
+            if (bar) bar.style.width = '0%';
+            if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+                if (statusEl) {
+                    statusEl.style.color = '#fde047';
+                    statusEl.textContent = 'Live camera unavailable here — tap "🖼️ Verify with Photo" to scan your face!';
+                }
+                return;
+            }
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: faceScanFacingMode }, width: { ideal: 480 }, height: { ideal: 480 } },
+                    audio: false
+                });
+                if (!pendingFaceSignIn) {
+                    stream.getTracks().forEach(t => t.stop());
+                    return;
+                }
+                faceScanStream = stream;
+                const video = document.getElementById('account-face-scan-video');
+                if (video) {
+                    video.srcObject = stream;
+                    video.classList.toggle('unmirrored', faceScanFacingMode === 'environment');
+                    await video.play().catch(() => {});
+                }
+                if (statusEl) {
+                    statusEl.style.color = '#7dd3fc';
+                    statusEl.textContent = '🤳 Scanning live... center your face inside the oval!';
+                }
+                faceScanTimer = setInterval(() => { runFaceScanCheckNow(false); }, 360);
+            } catch (err) {
+                if (statusEl) {
+                    statusEl.style.color = '#fde047';
+                    statusEl.textContent = 'Camera blocked or unavailable — tap "🖼️ Verify with Photo" to scan your face!';
+                }
+            }
+        }
+
+        function flipFaceScanCamera() {
+            faceScanFacingMode = (faceScanFacingMode === 'user') ? 'environment' : 'user';
+            startFaceScanCamera();
+        }
+
+        function openFaceVerifyPhotoPicker() {
+            const inp = document.getElementById('account-face-verify-input');
+            if (inp) {
+                inp.value = '';
+                inp.click();
+            }
+        }
+
+        async function handleFaceVerifyFilePicked(inputEl) {
+            if (!pendingFaceSignIn || !inputEl || !inputEl.files || !inputEl.files[0] || typeof CubeAccounts === 'undefined') return;
+            const statusEl = document.getElementById('account-face-scan-status');
+            const ring = document.getElementById('account-face-scan-ring');
+            const bar = document.getElementById('account-face-match-bar');
+            if (statusEl) { statusEl.style.color = '#7dd3fc'; statusEl.textContent = '⏳ Comparing face photo...'; }
+            const res = await CubeAccounts.verifyImageFileFace(
+                inputEl.files[0],
+                pendingFaceSignIn.faceSignature,
+                pendingFaceSignIn.facePhoto
+            );
+            if (!res.ok) {
+                playSfx('bonk');
+                if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                if (statusEl) { statusEl.style.color = '#fda4af'; statusEl.textContent = `❌ ${res.error}`; }
+                return;
+            }
+            if (bar) bar.style.width = `${Math.min(100, Math.max(8, res.percent))}%`;
+            if (res.matched) {
+                await completeVerifiedFaceSignIn(res.percent);
+            } else {
+                playSfx('bonk');
+                if (ring) { ring.classList.remove('matched'); ring.classList.add('failed'); }
+                if (statusEl) {
+                    statusEl.style.color = '#fda4af';
+                    statusEl.textContent = `❌ Face did not match (${res.percent}% — need ${Math.round(res.threshold * 100)}%). Try another clear photo of your face!`;
+                }
+            }
+        }
+
+        function openFaceScanSignIn(name, password, facePhoto, faceSignature) {
+            stopCameraStream();
+            cancelLegacyPasswordSetup();
+            pendingFaceSignIn = { name, password, facePhoto, faceSignature, streak: 0 };
+            const box = document.getElementById('account-face-scan-box');
+            const titleEl = document.getElementById('account-face-scan-title');
+            const refEl = document.getElementById('account-face-scan-ref');
+            if (titleEl) titleEl.textContent = `🤳 Scan Your Face to Sign In as "${name}"`;
+            if (refEl) {
+                refEl.replaceChildren();
+                if (facePhoto) {
+                    const img = document.createElement('img');
+                    img.src = facePhoto;
+                    img.alt = `${name}'s enrolled face`;
+                    refEl.appendChild(img);
+                } else {
+                    refEl.textContent = '🧑';
+                }
+            }
+            if (box) box.classList.add('open');
+            startFaceScanCamera();
         }
 
         function togglePasswordVisibility(inputId, btn) {
@@ -16482,28 +17160,78 @@
             }
         }
 
-        function toggleActivePasswordStudio() {
+        function closePasswordStudio() {
+            passwordStudioTargetName = '';
+            const panel = document.getElementById('account-edit-password-panel');
+            if (panel) panel.style.display = 'none';
+        }
+
+        function openChangePasswordFromSignIn() {
+            const signInp = document.getElementById('account-signin-input');
+            const typedName = signInp ? String(signInp.value || '').trim() : '';
+            const active = (typeof CubeAccounts !== 'undefined') ? CubeAccounts.getActiveAccount() : null;
+            if (!typedName && active) {
+                toggleActivePasswordStudio(true);
+                return;
+            }
+            passwordStudioTargetName = typedName || '__named__';
             const panel = document.getElementById('account-edit-password-panel');
             const photoPanel = document.getElementById('account-edit-avatar-panel');
+            const facePanel = document.getElementById('account-edit-face-panel');
             if (!panel) return;
-            const opening = panel.style.display === 'none' || !panel.style.display;
             if (photoPanel) photoPanel.style.display = 'none';
+            if (facePanel) facePanel.style.display = 'none';
+            panel.style.display = 'flex';
+            const userRow = document.getElementById('account-edit-pw-user-row');
+            const userInp = document.getElementById('account-edit-pw-username');
+            const curRow = document.getElementById('account-edit-pw-current-row');
+            const curInp = document.getElementById('account-edit-pw-current');
+            const newInp = document.getElementById('account-edit-pw-new');
+            const hintInp = document.getElementById('account-edit-pw-hint');
+            const heading = document.getElementById('account-edit-pw-heading');
+            if (userRow) userRow.style.display = 'flex';
+            if (userInp) { userInp.value = typedName; userInp.required = true; }
+            if (curRow) curRow.style.display = 'flex';
+            if (curInp) { curInp.value = ''; curInp.required = true; }
+            if (newInp) newInp.value = '';
+            if (hintInp) hintInp.value = '';
+            if (heading) heading.textContent = typedName
+                ? `🔑 Change Password for "${typedName}" (syncs to cloud ☁️):`
+                : '🔑 Change Account Password (syncs to cloud ☁️):';
+            setAccountMsg('account-edit-pw-msg', '', '');
+            if (typedName && curInp) curInp.focus();
+            else if (userInp) userInp.focus();
+        }
+
+        function toggleActivePasswordStudio(forceOpen) {
+            const panel = document.getElementById('account-edit-password-panel');
+            const photoPanel = document.getElementById('account-edit-avatar-panel');
+            const facePanel = document.getElementById('account-edit-face-panel');
+            if (!panel) return;
+            const opening = forceOpen === true ? true : (panel.style.display === 'none' || !panel.style.display || !!passwordStudioTargetName);
+            passwordStudioTargetName = '';
+            if (photoPanel) photoPanel.style.display = 'none';
+            if (facePanel) facePanel.style.display = 'none';
             panel.style.display = opening ? 'flex' : 'none';
             if (opening && typeof CubeAccounts !== 'undefined') {
                 const active = CubeAccounts.getActiveAccount();
                 const hasPw = !!(active && CubeAccounts.accountHasPassword && CubeAccounts.accountHasPassword(active));
+                const userRow = document.getElementById('account-edit-pw-user-row');
+                const userInp = document.getElementById('account-edit-pw-username');
                 const curRow = document.getElementById('account-edit-pw-current-row');
                 const curInp = document.getElementById('account-edit-pw-current');
                 const newInp = document.getElementById('account-edit-pw-new');
                 const hintInp = document.getElementById('account-edit-pw-hint');
                 const heading = document.getElementById('account-edit-pw-heading');
+                if (userRow) userRow.style.display = 'none';
+                if (userInp) { userInp.value = ''; userInp.required = false; }
                 if (curRow) curRow.style.display = hasPw ? 'flex' : 'none';
                 if (curInp) { curInp.value = ''; curInp.required = hasPw; }
                 if (newInp) newInp.value = '';
                 if (hintInp) hintInp.value = (active && active.passwordHint) ? active.passwordHint : '';
                 if (heading) heading.textContent = hasPw
-                    ? `🔒 Change Password for "${active.name}" (syncs to cloud ☁️):`
-                    : `🔒 Set a Password for "${active.name}" (syncs to cloud ☁️):`;
+                    ? `🔑 Change Password for "${active.name}" (syncs to cloud ☁️):`
+                    : `🔑 Set a Password for "${active.name}" (syncs to cloud ☁️):`;
                 setAccountMsg('account-edit-pw-msg', '', '');
                 const target = hasPw ? curInp : newInp;
                 if (target) target.focus();
@@ -16512,20 +17240,32 @@
 
         async function submitActivePasswordUpdate(e) {
             if (e && e.preventDefault) e.preventDefault();
-            if (typeof CubeAccounts === 'undefined' || typeof CubeAccounts.updateActivePasswordAsync !== 'function' || accountAuthBusy) return;
+            if (typeof CubeAccounts === 'undefined' || accountAuthBusy) return;
+            const userInp = document.getElementById('account-edit-pw-username');
             const curInp = document.getElementById('account-edit-pw-current');
             const newInp = document.getElementById('account-edit-pw-new');
             const hintInp = document.getElementById('account-edit-pw-hint');
             const btn = document.getElementById('account-edit-pw-submit');
             accountAuthBusy = true;
             if (btn) { btn.disabled = true; btn.textContent = '⏳ Saving...'; }
-            setAccountMsg('account-edit-pw-msg', '☁️ Saving password to cloud database...', '');
+            setAccountMsg('account-edit-pw-msg', '☁️ Saving new password to cloud database...', '');
             try {
-                const res = await CubeAccounts.updateActivePasswordAsync(
-                    curInp ? curInp.value : '',
-                    newInp ? newInp.value : '',
-                    hintInp ? hintInp.value : ''
-                );
+                let res;
+                if (passwordStudioTargetName && typeof CubeAccounts.changePasswordByNameAsync === 'function') {
+                    const targetName = userInp ? userInp.value : '';
+                    res = await CubeAccounts.changePasswordByNameAsync(
+                        targetName,
+                        curInp ? curInp.value : '',
+                        newInp ? newInp.value : '',
+                        hintInp ? hintInp.value : ''
+                    );
+                } else {
+                    res = await CubeAccounts.updateActivePasswordAsync(
+                        curInp ? curInp.value : '',
+                        newInp ? newInp.value : '',
+                        hintInp ? hintInp.value : ''
+                    );
+                }
                 if (!res.ok) {
                     playSfx('bonk');
                     setAccountMsg('account-edit-pw-msg', res.error, 'error');
@@ -16534,11 +17274,12 @@
                 if (curInp) curInp.value = '';
                 if (newInp) newInp.value = '';
                 playSfx('fanfare');
-                setAccountMsg('account-edit-pw-msg', res.cloudSynced ? '✅ Password updated & synced across all devices!' : '✅ Password updated on this device!', 'ok');
+                setAccountMsg('account-edit-pw-msg', res.cloudSynced ? '✅ Password changed & synced across all devices!' : '✅ Password changed on this device!', 'success');
+                showToast('Password changed!', '🔑');
                 renderAccountModal();
             } finally {
                 accountAuthBusy = false;
-                if (btn) { btn.disabled = false; btn.textContent = '💾 Save Password'; }
+                if (btn) { btn.disabled = false; btn.textContent = '💾 Save New Password'; }
             }
         }
 
@@ -16550,8 +17291,10 @@
             const signoutRow = document.getElementById('account-signout-row');
             const importRow = document.getElementById('account-import-guest-row');
             const changePhotoBtn = document.getElementById('btn-change-active-photo');
+            const manageFaceBtn = document.getElementById('btn-manage-active-face');
             const changePwBtn = document.getElementById('btn-change-active-password');
             const editPanel = document.getElementById('account-edit-avatar-panel');
+            const editFacePanel = document.getElementById('account-edit-face-panel');
             const editPwPanel = document.getElementById('account-edit-password-panel');
 
             if (active) {
@@ -16564,10 +17307,15 @@
                 if (signoutRow) signoutRow.style.display = 'flex';
                 if (importRow) importRow.style.display = 'none';
                 if (changePhotoBtn) changePhotoBtn.style.display = 'inline-flex';
+                if (manageFaceBtn) {
+                    const hasFaceScan = !!(CubeAccounts.accountHasFaceScan && CubeAccounts.accountHasFaceScan(active));
+                    manageFaceBtn.style.display = 'inline-flex';
+                    manageFaceBtn.textContent = hasFaceScan ? '🤳 Face ID ON' : '🧑 Face Picture';
+                }
                 if (changePwBtn) {
                     const hasPw = !!(CubeAccounts.accountHasPassword && CubeAccounts.accountHasPassword(active));
                     changePwBtn.style.display = 'inline-flex';
-                    changePwBtn.textContent = hasPw ? '🔒 Password' : '🔓 Set Password';
+                    changePwBtn.textContent = hasPw ? '🔑 Change Password' : '🔓 Set Password';
                 }
             } else {
                 if (navBtn) {
@@ -16579,9 +17327,11 @@
                 if (signoutRow) signoutRow.style.display = 'none';
                 if (importRow) importRow.style.display = 'flex';
                 if (changePhotoBtn) changePhotoBtn.style.display = 'none';
+                if (manageFaceBtn) manageFaceBtn.style.display = 'none';
                 if (changePwBtn) changePwBtn.style.display = 'none';
                 if (editPanel) editPanel.style.display = 'none';
-                if (editPwPanel) editPwPanel.style.display = 'none';
+                if (editFacePanel) editFacePanel.style.display = 'none';
+                if (editPwPanel && !passwordStudioTargetName) editPwPanel.style.display = 'none';
             }
             if (typeof syncCinemaComposerIdentity === 'function') syncCinemaComposerIdentity();
         }
@@ -16758,6 +17508,12 @@
                 lockPill.className = 'acct-lock-pill ' + (acc.hasPassword ? 'locked' : 'legacy');
                 lockPill.textContent = acc.hasPassword ? '🔒 Protected' : '🔓 Set Password';
                 nameEl.appendChild(lockPill);
+                if (acc.hasFaceScan) {
+                    const facePill = document.createElement('span');
+                    facePill.className = 'acct-lock-pill face';
+                    facePill.textContent = '🤳 Face ID';
+                    nameEl.appendChild(facePill);
+                }
                 const metaEl = document.createElement('div');
                 metaEl.className = 'account-card-meta';
                 metaEl.textContent = `💰 ${acc.coins} Coins • ⭐ ${acc.xp} XP • 🏆 Runner ${acc.runnerBest}m`;
@@ -16804,6 +17560,7 @@
         function switchAccountTab(tab) {
             activeAccountTab = tab;
             stopCameraStream();
+            cancelFaceScanSignIn();
             cancelLegacyPasswordSetup();
             ['signin', 'create'].forEach(t => {
                 const btn = document.getElementById(`account-tab-${t}`);
@@ -16840,6 +17597,7 @@
 
         function closeAccountModal() {
             stopCameraStream();
+            cancelFaceScanSignIn();
             playSfx('resume');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.remove('open');
@@ -17079,6 +17837,12 @@
                     ? await CubeAccounts.signInByNameAsync(typed, typedPw)
                     : CubeAccounts.signInByName(typed, typedPw);
                 if (!res.ok) {
+                    if (res.needsFaceScan) {
+                        playSfx('coin');
+                        setAccountMsg('account-signin-msg', res.error, '');
+                        openFaceScanSignIn(res.accountName || typed, typedPw, res.facePhoto, res.faceSignature);
+                        return;
+                    }
                     playSfx('bonk');
                     if (res.needsPasswordSetup) {
                         setAccountMsg('account-signin-msg', res.error, '');
@@ -17086,6 +17850,7 @@
                         return;
                     }
                     cancelLegacyPasswordSetup();
+                    cancelFaceScanSignIn();
                     if (hintEl) {
                         if (res.passwordHint) {
                             hintEl.textContent = `💡 Password Hint: ${res.passwordHint}`;
@@ -17152,11 +17917,15 @@
             setAccountMsg('account-create-msg', '☁️ Saving your password-protected account to the cloud database...', '');
 
             try {
+                const faceReqChk = document.getElementById('account-create-face-required');
                 const createOpts = {
                     password: typedPw,
                     passwordHint: typedHint,
                     importGuest: !!(importChk && importChk.checked),
-                    avatarPhoto: selectedCreateAvatarPhoto
+                    avatarPhoto: selectedCreateAvatarPhoto,
+                    facePhoto: selectedCreateFacePhoto,
+                    faceSignature: selectedCreateFaceSignature,
+                    faceScanRequired: !!(selectedCreateFacePhoto && (!faceReqChk || faceReqChk.checked))
                 };
                 const res = (typeof CubeAccounts.createAccountAsync === 'function')
                     ? await CubeAccounts.createAccountAsync(typed, selectedAccountAvatar, createOpts)
@@ -17172,6 +17941,8 @@
                 if (hintInput) hintInput.value = '';
                 if (importChk) importChk.checked = false;
                 selectedCreateAvatarPhoto = '';
+                selectedCreateFacePhoto = '';
+                selectedCreateFaceSignature = '';
                 refreshArcadeForActiveAccount();
                 playSfx('fanfare');
                 if (typeof triggerConfetti === 'function') triggerConfetti(24);
@@ -17217,7 +17988,7 @@
 
         if (typeof CubeAccounts !== 'undefined' && typeof CubeAccounts.onChange === 'function') {
             CubeAccounts.onChange((acc, reason) => {
-                if (reason === 'cloud-sync' || reason === 'storage-sync' || reason === 'avatar') {
+                if (reason === 'cloud-sync' || reason === 'storage-sync' || reason === 'avatar' || reason === 'face-id' || reason === 'password') {
                     refreshArcadeForActiveAccount({ stopLoops: false });
                 }
             });
@@ -37964,7 +38735,7 @@
     <script src="arcade-extra-games-k.js?v=9"></script>
     <script src="arcade-extra-games-l.js?v=2"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
-    <script src="arcade-extra-games-n.js?v=3"></script>
+    <script src="arcade-extra-games-n.js?v=4"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

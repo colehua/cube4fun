@@ -1,35 +1,46 @@
 # Summary
 - What changed:
-  - **Added Chromebook Linux (Crostini) Full Bootstrap Script & Cross-Device Docs** ([setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md)):
-    - Added idempotent one-shot bootstrap script `setup-chromebook.sh` to reinstall all Chromebook Linux dev dependencies (`git`, `git-lfs`, `nodejs`, `python3`, `gh` via GitHub's official APT repo, `agy` + deduplicated `PATH` + `/usr/local/bin/agy` symlink, git identity, GitHub auth, `colehua/cube4fun` clone/sync + LFS pull, and the built-in ChromeOS Terminal launcher shortcut `agy.desktop` via `/usr/bin/garcon-terminal-handler`).
-    - Documented **Chromebook Linux (Crostini)** (`/home/cole/cube4fun`) in `SYNC.md` alongside Google Cloud Shell and Windows PC.
+  - **⚔️ Battle... 7-Shot KO, Host/Joiner Fairness, Hard & Insane Boss Modes, and Robot Difficulties** ([arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js) `cube4fun-app-v44`):
+    - Changed player HP to exact **7 shots to kill** (`MAX_HP = 7`, `BULLET_DMG = 1`) with 7-segment top and overhead HP bars.
+    - Fixed Host being stronger than Joiner (`guest`): gave both Host and Guest symmetric 60 FPS shooter-side hit detection, non-overlapping per-field Firestore PATCH queues, smooth 60 FPS velocity-extrapolated remote tracking (`1 - exp(-22*dt)`), phase-scoped ammo math (`baseAmmo + pickupsEarned - shotsFired`), symmetric Boss-bolt dodge detection, and full sequence counter resets on every rematch.
+    - Added **🔥 Hard Mode** (2P & Robot Mode): each player starts with only **5 shots** (7 shots to KO) while **5 golden bullets** scatter symmetrically around the arena so players race to steal them first (with anti-deadlock fresh 5-bullet drop if all pickups are gone and both hit 0 ammo).
+    - Added **💀 Insane Mode** (2P & Robot Mode): includes all Hard Mode rules plus a **Big Robot Boss** (`10 HP`, twin plasma cannons shooting alternating & dual-target salvos at both players); PvP stays locked (`🛡️ KILL BOSS FIRST!`) until the Boss is destroyed, then Phase 2 unlocks PvP with 5 shots each and 5 fresh scattered bullets.
+    - Added **Robot Mode difficulties**: **🟢 Easy** (stays on Red side), **🟠 Medium** (steps out from its side across the entire arena, faster, smarter flanking, bullet-dodging, faster fire rate & lead aim), **🔴 Hard** (same 5-shot + 5-scattered-bullets race as 2P Hard with active bullet-stealing AI), and **💀 Insane** (Bot fights Boss first, then fights player).
+  - **Account Change Password Button + Face Picture + Face Scan Sign-In** ([arcade-accounts.js](file:///home/cole/cube4fun/arcade-accounts.js), [games.html](file:///home/cole/cube4fun/games.html), [rocket-vault.html](file:///home/cole/cube4fun/rocket-vault.html), [game-mode2.html](file:///home/cole/cube4fun/game-mode2.html)):
+    - Added prominent **🔑 Change Password** buttons both for the active signed-in account and directly on the Sign In tab (`changePasswordByNameAsync` + `updateActivePasswordAsync`) across `games.html` and `rocket-vault.html`.
+    - Added **🧑 Face Picture** enrollment (live oval-guide webcam capture or photo upload) during Make Account and on the active account (`updateActiveFaceIdAsync`), cloud-synced via Firestore (`facePhoto`, `faceSignature`, `faceScanRequired`, `faceUpdatedAt`).
+    - Added **🤳 Face Scan Sign-In** gate (`needsFaceScan` in `signInByName` / `signInByNameAsync`): accounts with Face Scan enabled must pass live webcam face-signature verification (normalized luminance + edge-orientation + chromaticity correlation with mirror support, plus photo-verify fallback if camera is unavailable) before signing in.
 - How verified:
-  - `bash -n setup-chromebook.sh` syntax check passed (`0` errors).
-  - Verified `/home/cole/cube4fun/sync.sh check` (Git author, Git remote, `gh 2.106.1`, `git-lfs 3.6.1`, `python3 3.13.5`, `node v20.19.2`), `desktop-file-validate ~/.local/share/applications/agy.desktop`, and `git push origin main`.
-- What to review: [setup-chromebook.sh](file:///home/cole/cube4fun/setup-chromebook.sh), [SYNC.md](file:///home/cole/cube4fun/SYNC.md), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md).
+  - `node --check` passed on `arcade-accounts.js`, `arcade-extra-games-n.js`, `sw.js`, and inline `<script>` syntax + zero root-relative path audit passed across `games.html`, `rocket-vault.html`, and `game-mode2.html`.
+  - End-to-end automated Node verification suite (`verify_all.mjs`, `0` errors): proved face matcher (`same+lighting=97%`, `mirrored=96%`, `differentFace=24%`, `stripes=5%`, blank rejected), Change Password (signed in + signed out), Face Scan Sign-In lock/unlock, 2-client Host vs Guest fairness (Guest kills Host in exact 7 shots + Rematch seq reset), cross-device Firestore-only sync, Hard Mode (5 shots + 5 scattered bullets + steal + anti-deadlock drop), Insane Mode (Boss-first PvP lock + Boss shoots both + Phase 2 unlock), Robot Mode (Easy stays Red `minX=617`, Medium crosses midline `minX=245`, Hard steals bullets, Insane Boss active), and 60-frame 3D (`37,179` draw calls) + 2D (`12,119` draw calls) Insane render passes.
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
+- What to review: [arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [arcade-accounts.js](file:///home/cole/cube4fun/arcade-accounts.js), [games.html](file:///home/cole/cube4fun/games.html), [rocket-vault.html](file:///home/cole/cube4fun/rocket-vault.html), [game-mode2.html](file:///home/cole/cube4fun/game-mode2.html), [sw.js](file:///home/cole/cube4fun/sw.js), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Set up Chromebook Linux (Crostini) for seamless cross-device `cube4fun` development with `agy`, `gh`, `git`, `git-lfs`, and `nodejs`, create a reusable reinstall bootstrap script (`setup-chromebook.sh`), document Chromebook Linux in `SYNC.md`, verify cleanly, and push to `origin/main`.
+Update Battle... to 7 shots to kill, fix Host-vs-Joiner fairness, add Hard Mode (5 shots + 5 scattered bullets), Insane Mode (Hard + Big Robot Boss kill-first phase), and Robot Mode Easy/Medium/Hard/Insane difficulties; add Change Password button, Face Picture enrollment, and required Face Scan Sign-In across accounts; verify all features cleanly and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Install `gh` (official GitHub APT repo), `git`, `git-lfs`, and `nodejs` on Chromebook Linux
-- [x] Configure `git` author identity (`simonhua <simon.hua@ubc.ca>`), Git LFS, and clone `colehua/cube4fun` to `/home/cole/cube4fun`
-- [x] Create built-in ChromeOS Terminal launcher shortcut (`~/.local/share/applications/agy.desktop` via `/usr/bin/garcon-terminal-handler`)
-- [x] Add reusable `setup-chromebook.sh` bootstrap script and Chromebook Linux section in `SYNC.md`
-- [x] Verify `setup-chromebook.sh`, `sync.sh check`, update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Check live Cole Hua BC rankings (`bc-rankings.html` unchanged)
+- [x] Add `changePasswordByNameAsync`, Face Picture enrollment, pure-JS biometric face signature & matcher, and `needsFaceScan` sign-in gate in `arcade-accounts.js`
+- [x] Wire Change Password button, Face Picture studio, and live Face Scan Sign-In UI into `games.html` and `rocket-vault.html` (and bump script query across `game-mode2.html`)
+- [x] Upgrade Battle... (`arcade-extra-games-n.js`, `games.html`) with 7-shot KO, 100% symmetric Host/Joiner fairness, Hard Mode, Insane Big Robot Boss Mode, and Robot Mode Easy/Medium/Hard/Insane difficulties
+- [x] Verify all account, Face Scan, and Battle... features via syntax checks, 2-client & Firestore-only tests, and 3D/2D render passes (`0` errors)
+- [x] Bump `sw.js` (`cube4fun-app-v44`), update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Chromebook Linux uses Debian (Crostini) with passwordless `sudo` and `/usr/bin/garcon-terminal-handler` for the built-in ChromeOS Terminal window.
-- `AGY_START_DIR` defaults to `$REPO_DIR` (`$HOME/cube4fun`) so clicking the Antigravity CLI shortcut opens directly in `cube4fun`.
+- `MAX_HP = 7` and `BULLET_DMG = 1` make the exact 7-shot KO immediately readable on 7-segment health bars; `WIN_COINS` stays `200`.
+- In Hard and Insane modes, a fresh 5-bullet scatter drops only if all 5 pickups are taken and both players hit `0` ammo with `0` shots in flight, preventing soft-locks while keeping the 5-bullet race intact.
+- Face Scan verification runs 100% locally in-browser (`luminance + HOG + chromaticity` Pearson match with horizontal mirror invariance) with a photo-upload verification fallback when a webcam is unavailable.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-09: BC rankings checked: no changes; upgraded ⚔️ Battle... (`arcade-extra-games-n.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v44`) to 7-shot KO (`MAX_HP=7`), fixed Host vs Joiner fairness (symmetric 60 FPS shooter-side hit detection, ordered Firestore PATCH queue, velocity-extrapolated tracking, rematch seq reset), added Hard Mode (5 starting shots + 5 scattered arena bullets) & Insane Mode (Hard + Big Robot Boss shooting both players with Boss-first PvP lock), added Robot Mode Medium (roams full arena & stronger), Hard (same as 2P Hard), and Insane; added prominent Change Password button, Face Picture enrollment, and live Face Scan Sign-In verification (`arcade-accounts.js?v=sync6`, `games.html`, `rocket-vault.html`, `game-mode2.html`); verified all suites + 3D/2D render passes (`0` errors) and pushed to `origin/main`.
 - 2026-12-09: Updated Chromebook `agy` shortcut (`~/.local/bin/agy-launcher`, `~/.local/share/applications/agy.desktop`) and `setup-chromebook.sh` (`AGY_START_DIR="$REPO_DIR"`) to launch directly inside `/home/cole/cube4fun`, verified syntax/validation, and pushed to `origin/main`.
 - 2026-12-09: Set up Chromebook Linux (Crostini) environment (`gh 2.106.1`, `git 2.47.3`, `git-lfs 3.6.1`, `nodejs 20.19.2`, `agy` PATH + built-in Terminal `agy.desktop`), added idempotent `setup-chromebook.sh` bootstrap script and Chromebook section in `SYNC.md`, verified via `bash -n` and `sync.sh check`, and pushed to `origin/main`.
 - 2026-12-09: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=3`, `games.html`, `sw.js` `cube4fun-app-v43`) to display the requester's player name (`🔔 "<name>" has sent a request`, e.g. `"coleh" has sent a request`) on the Host approval card, status bar, and toast, fixed stale `"Player"` prefill with live `CubeAccounts.onChange` sync + `20`-char limit + synced `#battle-join-name-input` + monotonic `guestReqSeq`, verified via syntax checks + `6/6` 2-client end-to-end suites (`0` errors), and pushed to `origin/main`.

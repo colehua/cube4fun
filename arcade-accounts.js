@@ -655,6 +655,8 @@
     }
 
     const MAX_AVATAR_PHOTO_CHARS = 90000;
+    const MAX_FACE_SIGNATURE_CHARS = 4096;
+    const FACE_MATCH_THRESHOLD = 0.62;
 
     function sanitizeAvatarPhoto(raw) {
         if (typeof raw !== 'string') return '';
@@ -662,6 +664,385 @@
         if (!trimmed || trimmed.length > MAX_AVATAR_PHOTO_CHARS) return '';
         if (!/^data:image\/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(trimmed)) return '';
         return trimmed;
+    }
+
+    function sanitizeFaceSignature(raw) {
+        if (!raw) return '';
+        let obj = raw;
+        if (typeof raw === 'string') {
+            const trimmed = raw.trim();
+            if (!trimmed || trimmed.length > MAX_FACE_SIGNATURE_CHARS) return '';
+            try { obj = JSON.parse(trimmed); } catch (e) { return ''; }
+        }
+        if (!obj || typeof obj !== 'object' || obj.v !== 1) return '';
+        if (!Array.isArray(obj.lum) || obj.lum.length !== 64) return '';
+        if (!Array.isArray(obj.hog) || obj.hog.length !== 64) return '';
+        if (!Array.isArray(obj.chr) || obj.chr.length !== 32) return '';
+        const clean = {
+            v: 1,
+            lum: obj.lum.map(function (n) { return Math.max(-400, Math.min(400, Math.round(Number(n) || 0))); }),
+            hog: obj.hog.map(function (n) { return Math.max(0, Math.min(1000, Math.round(Number(n) || 0))); }),
+            chr: obj.chr.map(function (n) { return Math.max(-400, Math.min(400, Math.round(Number(n) || 0))); }),
+            std: Math.max(0, Math.min(255, Math.round(Number(obj.std) || 0))),
+            skin: Math.max(0, Math.min(100, Math.round(Number(obj.skin) || 0)))
+        };
+        const out = JSON.stringify(clean);
+        return out.length <= MAX_FACE_SIGNATURE_CHARS ? out : '';
+    }
+
+    function accountHasFaceScan(acc) {
+        if (!acc || !acc.faceScanRequired) return false;
+        return !!(sanitizeAvatarPhoto(acc.facePhoto) || sanitizeFaceSignature(acc.faceSignature));
+    }
+
+    function extractFaceSignatureFromRGBA(rgba, size) {
+        const N = size || 48;
+        if (!rgba || rgba.length < N * N * 4) {
+            return { ok: false, error: 'Could not read face pixels.' };
+        }
+        const rawLum = new Float32Array(N * N);
+        const rawCb = new Float32Array(N * N);
+        const rawCr = new Float32Array(N * N);
+        const mask = new Uint8Array(N * N);
+        const cx = (N - 1) * 0.5;
+        const cy = (N - 1) * 0.5;
+        const rx = N * 0.44;
+        const ry = N * 0.47;
+
+        let count = 0;
+        let sumY = 0;
+        let skinCount = 0;
+
+        for (let y = 0; y < N; y++) {
+            const dy = (y - cy) / ry;
+            for (let x = 0; x < N; x++) {
+                const dx = (x - cx) / rx;
+                const idx = y * N + x;
+                const p = idx * 4;
+                const r = rgba[p];
+                const g = rgba[p + 1];
+                const b = rgba[p + 2];
+                const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+                const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+                const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                rawLum[idx] = lum;
+                rawCb[idx] = cb;
+                rawCr[idx] = cr;
+                if (dx * dx + dy * dy <= 1.0) {
+                    mask[idx] = 1;
+                    sumY += lum;
+                    count++;
+                    if (cb >= 72 && cb <= 135 && cr >= 128 && cr <= 180) {
+                        skinCount++;
+                    }
+                }
+            }
+        }
+        if (count < 100) return { ok: false, error: 'Face frame is too small.' };
+        const meanY = sumY / count;
+        let varY = 0;
+        for (let i = 0; i < N * N; i++) {
+            if (mask[i]) {
+                const d = rawLum[i] - meanY;
+                varY += d * d;
+            }
+        }
+        const stdY = Math.sqrt(varY / count);
+        if (stdY < 10) {
+            return { ok: false, error: 'No face visible — uncover the camera and face the light!' };
+        }
+
+        // Light 3x3 box blur for shift tolerance
+        const smooth = new Float32Array(N * N);
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+                let s = 0, c = 0;
+                for (let oy = -1; oy <= 1; oy++) {
+                    const yy = y + oy;
+                    if (yy < 0 || yy >= N) continue;
+                    for (let ox = -1; ox <= 1; ox++) {
+                        const xx = x + ox;
+                        if (xx < 0 || xx >= N) continue;
+                        s += rawLum[yy * N + xx];
+                        c++;
+                    }
+                }
+                smooth[y * N + x] = s / (c || 1);
+            }
+        }
+
+        // 1) 8x8 illumination-normalized luminance grid (64 dims)
+        const lumGrid = new Array(64).fill(0);
+        const cell8 = N / 8;
+        for (let gy = 0; gy < 8; gy++) {
+            for (let gx = 0; gx < 8; gx++) {
+                let s = 0, c = 0;
+                const y0 = Math.floor(gy * cell8), y1 = Math.floor((gy + 1) * cell8);
+                const x0 = Math.floor(gx * cell8), x1 = Math.floor((gx + 1) * cell8);
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        s += (smooth[y * N + x] - meanY) / stdY;
+                        c++;
+                    }
+                }
+                lumGrid[gy * 8 + gx] = Math.max(-400, Math.min(400, Math.round((s / (c || 1)) * 100)));
+            }
+        }
+
+        // 2) 4x4 x 4-bin edge orientation histogram (64 dims) + gradient energy check
+        const hog = new Float32Array(64);
+        const cell4 = N / 4;
+        let gradEnergy = 0;
+        let gradCount = 0;
+        for (let y = 1; y < N - 1; y++) {
+            const cy4 = Math.min(3, Math.floor(y / cell4));
+            for (let x = 1; x < N - 1; x++) {
+                const idx = y * N + x;
+                if (!mask[idx]) continue;
+                const gxVal = smooth[idx + 1] - smooth[idx - 1];
+                const gyVal = smooth[idx + N] - smooth[idx - N];
+                const mag = Math.hypot(gxVal, gyVal);
+                gradEnergy += mag;
+                gradCount++;
+                let ang = Math.atan2(gyVal, gxVal);
+                if (ang < 0) ang += Math.PI;
+                const bin = Math.min(3, Math.floor((ang / Math.PI) * 4));
+                const cx4 = Math.min(3, Math.floor(x / cell4));
+                hog[(cy4 * 4 + cx4) * 4 + bin] += mag;
+            }
+        }
+        const avgGrad = gradEnergy / (gradCount || 1);
+        if (avgGrad < 2.2) {
+            return { ok: false, error: 'Face looks blurry or blank — center your face clearly inside the oval!' };
+        }
+        let hogNorm = 0;
+        for (let i = 0; i < 64; i++) hogNorm += hog[i] * hog[i];
+        hogNorm = Math.sqrt(hogNorm) || 1;
+        const hogOut = new Array(64);
+        for (let i = 0; i < 64; i++) {
+            hogOut[i] = Math.max(0, Math.min(1000, Math.round((hog[i] / hogNorm) * 1000)));
+        }
+
+        // 3) 4x4 zero-mean chromaticity grid (Cb, Cr -> 32 dims)
+        let meanCb = 0, meanCr = 0;
+        for (let i = 0; i < N * N; i++) {
+            if (mask[i]) { meanCb += rawCb[i]; meanCr += rawCr[i]; }
+        }
+        meanCb /= count;
+        meanCr /= count;
+        const chrOut = new Array(32).fill(0);
+        for (let gy = 0; gy < 4; gy++) {
+            for (let gx = 0; gx < 4; gx++) {
+                let sCb = 0, sCr = 0, c = 0;
+                const y0 = Math.floor(gy * cell4), y1 = Math.floor((gy + 1) * cell4);
+                const x0 = Math.floor(gx * cell4), x1 = Math.floor((gx + 1) * cell4);
+                for (let y = y0; y < y1; y++) {
+                    for (let x = x0; x < x1; x++) {
+                        const idx = y * N + x;
+                        sCb += (rawCb[idx] - meanCb);
+                        sCr += (rawCr[idx] - meanCr);
+                        c++;
+                    }
+                }
+                const outIdx = (gy * 4 + gx) * 2;
+                chrOut[outIdx] = Math.max(-400, Math.min(400, Math.round((sCb / (c || 1)) * 10)));
+                chrOut[outIdx + 1] = Math.max(-400, Math.min(400, Math.round((sCr / (c || 1)) * 10)));
+            }
+        }
+
+        const sigObj = {
+            v: 1,
+            lum: lumGrid,
+            hog: hogOut,
+            chr: chrOut,
+            std: Math.round(stdY),
+            skin: Math.round((skinCount / count) * 100)
+        };
+        return { ok: true, signature: JSON.stringify(sigObj), data: sigObj };
+    }
+
+    function extractFaceSignatureFromSource(source, srcW, srcH, mirror) {
+        if (!source || !srcW || !srcH) {
+            return { ok: false, error: 'Camera or image not ready yet.' };
+        }
+        const N = 48;
+        const canvas = document.createElement('canvas');
+        canvas.width = N;
+        canvas.height = N;
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        if (!ctx) return { ok: false, error: 'Canvas not available on this browser.' };
+        const side = Math.min(srcW, srcH);
+        const sqX = Math.max(0, (srcW - side) * 0.5);
+        const sqY = Math.max(0, (srcH - side) * 0.5);
+        // Focus on the central face oval crop inside the square frame
+        const cropX = sqX + side * 0.14;
+        const cropY = sqY + side * 0.08;
+        const cropW = side * 0.72;
+        const cropH = side * 0.82;
+        ctx.imageSmoothingEnabled = true;
+        if (mirror) {
+            ctx.save();
+            ctx.translate(N, 0);
+            ctx.scale(-1, 1);
+            ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, N, N);
+            ctx.restore();
+        } else {
+            ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, N, N);
+        }
+        const imgData = ctx.getImageData(0, 0, N, N);
+        return extractFaceSignatureFromRGBA(imgData.data, N);
+    }
+
+    function extractFaceSignatureFromCanvas(canvasEl) {
+        if (!canvasEl || !canvasEl.width || !canvasEl.height) {
+            return { ok: false, error: 'Invalid face canvas.' };
+        }
+        return extractFaceSignatureFromSource(canvasEl, canvasEl.width, canvasEl.height, false);
+    }
+
+    function extractFaceSignatureFromDataUrl(dataUrl) {
+        const clean = sanitizeAvatarPhoto(dataUrl);
+        if (!clean) return Promise.resolve({ ok: false, error: 'No valid face photo saved.' });
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.onerror = function () { resolve({ ok: false, error: 'Could not decode saved face photo.' }); };
+            img.onload = function () {
+                resolve(extractFaceSignatureFromSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false));
+            };
+            img.src = clean;
+        });
+    }
+
+    function pearsonCorr(a, b) {
+        const n = Math.min(a.length, b.length);
+        if (!n) return 0;
+        let ma = 0, mb = 0;
+        for (let i = 0; i < n; i++) { ma += a[i]; mb += b[i]; }
+        ma /= n; mb /= n;
+        let num = 0, da = 0, db = 0;
+        for (let i = 0; i < n; i++) {
+            const xa = a[i] - ma;
+            const xb = b[i] - mb;
+            num += xa * xb;
+            da += xa * xa;
+            db += xb * xb;
+        }
+        const den = Math.sqrt(da * db);
+        return den > 1e-6 ? (num / den) : 0;
+    }
+
+    function mirrorFaceSignatureObj(sig) {
+        const lum = new Array(64);
+        for (let y = 0; y < 8; y++) {
+            for (let x = 0; x < 8; x++) {
+                lum[y * 8 + x] = sig.lum[y * 8 + (7 - x)];
+            }
+        }
+        const hog = new Array(64);
+        const binMap = [0, 3, 2, 1];
+        for (let y = 0; y < 4; y++) {
+            for (let x = 0; x < 4; x++) {
+                const dstBase = (y * 4 + x) * 4;
+                const srcBase = (y * 4 + (3 - x)) * 4;
+                for (let b = 0; b < 4; b++) {
+                    hog[dstBase + b] = sig.hog[srcBase + binMap[b]];
+                }
+            }
+        }
+        const chr = new Array(32);
+        for (let y = 0; y < 4; y++) {
+            for (let x = 0; x < 4; x++) {
+                const dstBase = (y * 4 + x) * 2;
+                const srcBase = (y * 4 + (3 - x)) * 2;
+                chr[dstBase] = sig.chr[srcBase];
+                chr[dstBase + 1] = sig.chr[srcBase + 1];
+            }
+        }
+        return { v: 1, lum: lum, hog: hog, chr: chr, std: sig.std, skin: sig.skin };
+    }
+
+    function scoreFacePair(a, b) {
+        const clamp01 = function (v) { return Math.max(0, Math.min(1, v)); };
+        const rLum = clamp01(pearsonCorr(a.lum, b.lum));
+        const rHog = clamp01(pearsonCorr(a.hog, b.hog));
+        const rChr = clamp01(pearsonCorr(a.chr, b.chr));
+        return 0.45 * rLum + 0.35 * rHog + 0.20 * rChr;
+    }
+
+    function compareFaceSignatures(sigAInput, sigBInput) {
+        const cleanA = sanitizeFaceSignature(sigAInput);
+        const cleanB = sanitizeFaceSignature(sigBInput);
+        if (!cleanA || !cleanB) {
+            return { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, error: 'Face data missing or invalid.' };
+        }
+        const a = JSON.parse(cleanA);
+        const b = JSON.parse(cleanB);
+        const directScore = scoreFacePair(a, b);
+        const mirrorScore = scoreFacePair(a, mirrorFaceSignatureObj(b));
+        const best = Math.max(directScore, mirrorScore);
+        const percent = Math.round(best * 100);
+        return {
+            ok: true,
+            matched: best >= FACE_MATCH_THRESHOLD,
+            score: best,
+            percent: percent,
+            threshold: FACE_MATCH_THRESHOLD
+        };
+    }
+
+    function captureVideoToFaceEnrollment(videoEl, mirror) {
+        if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+            return { ok: false, error: 'Camera is still warming up — wait a moment and try again!' };
+        }
+        const shouldMirror = mirror !== false;
+        const sigRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror);
+        if (!sigRes.ok) return sigRes;
+        const photoRes = cropDrawToAvatarDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight, 128, shouldMirror);
+        if (!photoRes.ok) return photoRes;
+        return { ok: true, dataUrl: photoRes.dataUrl, signature: sigRes.signature };
+    }
+
+    async function processImageFileToFaceEnrollment(file) {
+        const photoRes = await processImageFileToAvatar(file, 128);
+        if (!photoRes.ok) return photoRes;
+        const sigRes = await extractFaceSignatureFromDataUrl(photoRes.dataUrl);
+        if (!sigRes.ok) return sigRes;
+        return { ok: true, dataUrl: photoRes.dataUrl, signature: sigRes.signature };
+    }
+
+    async function verifyLiveVideoFace(videoEl, targetFaceSignature, targetFacePhoto, mirror) {
+        if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
+            return { ok: false, matched: false, score: 0, percent: 0, error: 'Camera is warming up...' };
+        }
+        let refSig = sanitizeFaceSignature(targetFaceSignature);
+        if (!refSig && targetFacePhoto) {
+            const derived = await extractFaceSignatureFromDataUrl(targetFacePhoto);
+            if (derived.ok) refSig = derived.signature;
+        }
+        if (!refSig) {
+            return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
+        }
+        const liveRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false);
+        if (!liveRes.ok) {
+            return { ok: false, matched: false, score: 0, percent: 0, error: liveRes.error };
+        }
+        return compareFaceSignatures(refSig, liveRes.signature);
+    }
+
+    async function verifyImageFileFace(file, targetFaceSignature, targetFacePhoto) {
+        let refSig = sanitizeFaceSignature(targetFaceSignature);
+        if (!refSig && targetFacePhoto) {
+            const derived = await extractFaceSignatureFromDataUrl(targetFacePhoto);
+            if (derived.ok) refSig = derived.signature;
+        }
+        if (!refSig) {
+            return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
+        }
+        const candRes = await processImageFileToFaceEnrollment(file);
+        if (!candRes.ok) {
+            return { ok: false, matched: false, score: 0, percent: 0, error: candRes.error };
+        }
+        return compareFaceSignatures(refSig, candRes.signature);
     }
 
     function cropDrawToAvatarDataUrl(source, srcW, srcH, size, mirror) {
@@ -848,7 +1229,11 @@
         const createdAt = Math.floor(Number(account.createdAt) || now);
         const lastPlayedAt = Math.floor(Number(account.lastPlayedAt) || now);
         const passwordUpdatedAt = Math.floor(Number(account.passwordUpdatedAt) || 0);
+        const faceUpdatedAt = Math.floor(Number(account.faceUpdatedAt) || 0);
         const photo = sanitizeAvatarPhoto(account.avatarPhoto);
+        const facePhoto = sanitizeAvatarPhoto(account.facePhoto);
+        const faceSignature = sanitizeFaceSignature(account.faceSignature);
+        const faceScanRequired = !!(account.faceScanRequired && (facePhoto || faceSignature));
         const pwHash = String(account.passwordHash || '');
         const pwSalt = String(account.passwordSalt || '');
         const pwHint = sanitizePasswordHint(account.passwordHint);
@@ -872,6 +1257,10 @@
                 name: { stringValue: String(account.name || '') },
                 avatar: { stringValue: String(account.avatar || AVATARS[0]) },
                 avatarPhoto: { stringValue: photo },
+                facePhoto: { stringValue: facePhoto },
+                faceSignature: { stringValue: faceSignature },
+                faceScanRequired: { booleanValue: faceScanRequired },
+                faceUpdatedAt: { integerValue: String(faceUpdatedAt) },
                 passwordHash: { stringValue: pwHash },
                 passwordSalt: { stringValue: pwSalt },
                 passwordHint: { stringValue: pwHint },
@@ -894,6 +1283,10 @@
         const rawAvatar = (f.avatar && f.avatar.stringValue) ? String(f.avatar.stringValue) : AVATARS[0];
         const avatar = AVATARS.includes(rawAvatar) ? rawAvatar : AVATARS[0];
         const avatarPhoto = (f.avatarPhoto && f.avatarPhoto.stringValue) ? sanitizeAvatarPhoto(f.avatarPhoto.stringValue) : '';
+        const facePhoto = (f.facePhoto && f.facePhoto.stringValue) ? sanitizeAvatarPhoto(f.facePhoto.stringValue) : '';
+        const faceSignature = (f.faceSignature && f.faceSignature.stringValue) ? sanitizeFaceSignature(f.faceSignature.stringValue) : '';
+        const faceScanRequired = !!(f.faceScanRequired && f.faceScanRequired.booleanValue && (facePhoto || faceSignature));
+        const faceUpdatedAt = Number((f.faceUpdatedAt && (f.faceUpdatedAt.integerValue || f.faceUpdatedAt.doubleValue)) || 0) || 0;
         const passwordHash = (f.passwordHash && f.passwordHash.stringValue) ? String(f.passwordHash.stringValue) : '';
         const passwordSalt = (f.passwordSalt && f.passwordSalt.stringValue) ? String(f.passwordSalt.stringValue) : '';
         const passwordHint = (f.passwordHint && f.passwordHint.stringValue) ? sanitizePasswordHint(f.passwordHint.stringValue) : '';
@@ -925,6 +1318,10 @@
             name: name,
             avatar: avatar,
             avatarPhoto: avatarPhoto,
+            facePhoto: facePhoto,
+            faceSignature: faceSignature,
+            faceScanRequired: faceScanRequired,
+            faceUpdatedAt: faceUpdatedAt,
             passwordHash: passwordHash,
             passwordSalt: passwordSalt,
             passwordHint: passwordHint,
@@ -948,22 +1345,22 @@
     function mergeCredentials(winnerAcc, otherAcc) {
         if (!winnerAcc) return otherAcc;
         if (!otherAcc) return winnerAcc;
+        let merged = winnerAcc;
         const wHas = accountHasPassword(winnerAcc);
         const oHas = accountHasPassword(otherAcc);
         if (!wHas && oHas) {
-            return Object.assign({}, winnerAcc, {
+            merged = Object.assign({}, merged, {
                 passwordHash: otherAcc.passwordHash,
                 passwordSalt: otherAcc.passwordSalt,
                 passwordHint: otherAcc.passwordHint || '',
                 hasPassword: true,
                 passwordUpdatedAt: Number(otherAcc.passwordUpdatedAt) || Date.now()
             });
-        }
-        if (wHas && oHas) {
+        } else if (wHas && oHas) {
             const wTs = Number(winnerAcc.passwordUpdatedAt) || 0;
             const oTs = Number(otherAcc.passwordUpdatedAt) || 0;
             if (oTs > wTs) {
-                return Object.assign({}, winnerAcc, {
+                merged = Object.assign({}, merged, {
                     passwordHash: otherAcc.passwordHash,
                     passwordSalt: otherAcc.passwordSalt,
                     passwordHint: otherAcc.passwordHint || '',
@@ -972,7 +1369,19 @@
                 });
             }
         }
-        return winnerAcc;
+        const wFaceTs = Number(winnerAcc.faceUpdatedAt) || 0;
+        const oFaceTs = Number(otherAcc.faceUpdatedAt) || 0;
+        const wHasFace = !!(sanitizeAvatarPhoto(winnerAcc.facePhoto) || sanitizeFaceSignature(winnerAcc.faceSignature));
+        const oHasFace = !!(sanitizeAvatarPhoto(otherAcc.facePhoto) || sanitizeFaceSignature(otherAcc.faceSignature));
+        if ((oFaceTs > wFaceTs) || (!wHasFace && oHasFace && wFaceTs === 0)) {
+            merged = Object.assign({}, merged, {
+                facePhoto: sanitizeAvatarPhoto(otherAcc.facePhoto),
+                faceSignature: sanitizeFaceSignature(otherAcc.faceSignature),
+                faceScanRequired: !!(otherAcc.faceScanRequired && oHasFace),
+                faceUpdatedAt: oFaceTs
+            });
+        }
+        return merged;
     }
 
     async function fetchCloudAccount(key) {
@@ -2130,6 +2539,9 @@
 
         const chosenAvatar = AVATARS.includes(avatar) ? avatar : AVATARS[0];
         const chosenPhoto = sanitizeAvatarPhoto(opts.avatarPhoto);
+        const chosenFacePhoto = sanitizeAvatarPhoto(opts.facePhoto);
+        const chosenFaceSig = sanitizeFaceSignature(opts.faceSignature);
+        const faceRequired = !!(chosenFacePhoto || chosenFaceSig) && opts.faceScanRequired !== false;
         const initialData = (wasGuest && opts.importGuest)
             ? snapshotCurrentStorage()
             : createFreshProfileData();
@@ -2144,6 +2556,10 @@
             name: cleanName,
             avatar: chosenAvatar,
             avatarPhoto: chosenPhoto,
+            facePhoto: chosenFacePhoto,
+            faceSignature: chosenFaceSig,
+            faceScanRequired: faceRequired,
+            faceUpdatedAt: (chosenFacePhoto || chosenFaceSig) ? now : 0,
             passwordSalt: salt,
             passwordHash: pwHash,
             passwordHint: pwHint,
@@ -2305,6 +2721,19 @@
             };
         }
 
+        if (accountHasFaceScan(target) && !opts.faceVerified) {
+            return {
+                ok: false,
+                needsFaceScan: true,
+                accountName: target.name,
+                avatar: target.avatar || AVATARS[0],
+                avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
+                facePhoto: sanitizeAvatarPhoto(target.facePhoto),
+                faceSignature: sanitizeFaceSignature(target.faceSignature),
+                error: '🤳 Scan your face to finish signing in to "' + target.name + '"!'
+            };
+        }
+
         if (currentKey && currentKey !== key) {
             saveActiveProgress({ immediate: true, excludeSelfSession: true });
             leaveAccountSession(currentKey);
@@ -2391,7 +2820,9 @@
                 !snapshotsEqual(chosen.data, cloudAcc.data) ||
                 sanitizeAvatarPhoto(chosen.avatarPhoto) !== sanitizeAvatarPhoto(cloudAcc.avatarPhoto) ||
                 chosen.avatar !== cloudAcc.avatar ||
-                accountHasPassword(chosen) !== accountHasPassword(cloudAcc)
+                accountHasPassword(chosen) !== accountHasPassword(cloudAcc) ||
+                sanitizeAvatarPhoto(chosen.facePhoto) !== sanitizeAvatarPhoto(cloudAcc.facePhoto) ||
+                accountHasFaceScan(chosen) !== accountHasFaceScan(cloudAcc)
             );
         } else if (cloudAcc) {
             chosen = cloudAcc;
@@ -2448,6 +2879,19 @@
                     avatar: chosen.avatar || AVATARS[0],
                     avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
                     error: '"' + chosen.name + '" does not have a password yet! Set a password below to protect your account and sign in.'
+                };
+            }
+
+            if (accountHasFaceScan(chosen) && !opts.faceVerified) {
+                return {
+                    ok: false,
+                    needsFaceScan: true,
+                    accountName: chosen.name,
+                    avatar: chosen.avatar || AVATARS[0],
+                    avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
+                    facePhoto: sanitizeAvatarPhoto(chosen.facePhoto),
+                    faceSignature: sanitizeFaceSignature(chosen.faceSignature),
+                    error: '🤳 Scan your face to finish signing in to "' + chosen.name + '"!'
                 };
             }
         }
@@ -2565,6 +3009,104 @@
         };
     }
 
+    async function changePasswordByNameAsync(rawName, currentPassword, newPassword, newHint) {
+        const cleanName = normalizeDisplayName(rawName);
+        if (!cleanName) {
+            return { ok: false, error: 'Type your account name first!' };
+        }
+        const key = cleanName.toLowerCase();
+        if (key === 'guest') {
+            return { ok: false, error: 'Guest does not have a password. Sign in or pick an account!' };
+        }
+        if (getActiveAccountKey() === key) {
+            return updateActivePasswordAsync(currentPassword, newPassword, newHint);
+        }
+        const localMap = readAccountsMap();
+        const localAcc = localMap[key] || null;
+        const cloudRes = await fetchCloudAccount(key);
+        const cloudAcc = (cloudRes.ok && cloudRes.found) ? cloudRes.account : null;
+        if (!localAcc && !cloudAcc) {
+            return { ok: false, error: 'No account named "' + cleanName + '" was found.' };
+        }
+        const authoritative = (localAcc && cloudAcc)
+            ? mergeCredentials(pickPreferredAccount(localAcc, cloudAcc).account, cloudAcc)
+            : (cloudAcc || localAcc);
+
+        if (accountHasPassword(authoritative)) {
+            if (!String(currentPassword || '')) {
+                return { ok: false, error: 'Enter your current password for "' + authoritative.name + '" first.' };
+            }
+            if (!verifyAccountPassword(authoritative, currentPassword)) {
+                return { ok: false, error: 'Current password is wrong for "' + authoritative.name + '"! Try again.' };
+            }
+        }
+        const pwCheck = validateNewPassword(newPassword);
+        if (!pwCheck.ok) return pwCheck;
+
+        const now = Date.now();
+        const salt = generatePasswordSalt();
+        const updated = Object.assign({}, authoritative, {
+            id: key,
+            passwordSalt: salt,
+            passwordHash: hashPassword(pwCheck.password, salt),
+            passwordHint: sanitizePasswordHint(newHint !== undefined ? newHint : authoritative.passwordHint),
+            hasPassword: true,
+            passwordUpdatedAt: now,
+            lastPlayedAt: now
+        });
+
+        const freshMap = readAccountsMap();
+        freshMap[key] = updated;
+        writeAccountsMap(freshMap);
+
+        const pushRes = await pushCloudAccount(updated);
+        return {
+            ok: true,
+            account: updated,
+            cloudSynced: !!pushRes.ok
+        };
+    }
+
+    async function updateActiveFaceIdAsync(facePhoto, faceSignature, faceScanRequired) {
+        const key = getActiveAccountKey();
+        if (!key) {
+            return { ok: false, error: 'Sign in to an account first to set up your Face Picture!' };
+        }
+        saveActiveProgress();
+        const map = readAccountsMap();
+        const acc = map[key];
+        if (!acc) return { ok: false, error: 'Active account not found.' };
+
+        const cleanPhoto = facePhoto === null ? '' : (facePhoto !== undefined ? sanitizeAvatarPhoto(facePhoto) : sanitizeAvatarPhoto(acc.facePhoto));
+        let cleanSig = faceSignature === null ? '' : (faceSignature !== undefined ? sanitizeFaceSignature(faceSignature) : sanitizeFaceSignature(acc.faceSignature));
+        if (cleanPhoto && !cleanSig) {
+            const derived = await extractFaceSignatureFromDataUrl(cleanPhoto);
+            if (derived.ok) cleanSig = derived.signature;
+        }
+        const hasFace = !!(cleanPhoto || cleanSig);
+        const reqScan = hasFace ? (faceScanRequired !== undefined ? !!faceScanRequired : true) : false;
+
+        const now = Date.now();
+        const updated = Object.assign({}, acc, {
+            facePhoto: cleanPhoto,
+            faceSignature: cleanSig,
+            faceScanRequired: reqScan,
+            faceUpdatedAt: now,
+            lastPlayedAt: now
+        });
+        const freshMap = readAccountsMap();
+        freshMap[key] = updated;
+        writeAccountsMap(freshMap);
+        notifyChange(updated, 'face-id');
+        const pushRes = await pushCloudAccount(updated);
+        if (pushRes.ok) updated.cloudSynced = true;
+        return {
+            ok: true,
+            account: updated,
+            cloudSynced: !!pushRes.ok
+        };
+    }
+
     function signOutToGuest() {
         const currentKey = getActiveAccountKey();
         if (!currentKey) {
@@ -2650,7 +3192,9 @@
                 refreshedLocal.avatar !== mergedAcc.avatar ||
                 localPhoto !== cloudPhoto ||
                 refreshedLocal.name !== mergedAcc.name ||
-                accountHasPassword(refreshedLocal) !== accountHasPassword(mergedAcc);
+                accountHasPassword(refreshedLocal) !== accountHasPassword(mergedAcc) ||
+                sanitizeAvatarPhoto(refreshedLocal.facePhoto) !== sanitizeAvatarPhoto(mergedAcc.facePhoto) ||
+                accountHasFaceScan(refreshedLocal) !== accountHasFaceScan(mergedAcc);
             const nextMap = readAccountsMap();
             nextMap[normKey] = Object.assign({}, mergedAcc, {
                 id: normKey,
@@ -2684,11 +3228,15 @@
             mergedAcc.avatar !== cloudAcc.avatar ||
             sanitizeAvatarPhoto(mergedAcc.avatarPhoto) !== cloudPhoto ||
             mergedAcc.name !== cloudAcc.name ||
-            mergedAcc.passwordHash !== cloudAcc.passwordHash;
+            mergedAcc.passwordHash !== cloudAcc.passwordHash ||
+            sanitizeAvatarPhoto(mergedAcc.facePhoto) !== sanitizeAvatarPhoto(cloudAcc.facePhoto) ||
+            accountHasFaceScan(mergedAcc) !== accountHasFaceScan(cloudAcc);
         const metadataChanged = mergedAcc.avatar !== cloudAcc.avatar ||
             sanitizeAvatarPhoto(mergedAcc.avatarPhoto) !== cloudPhoto ||
             mergedAcc.name !== cloudAcc.name ||
             mergedAcc.passwordHash !== cloudAcc.passwordHash ||
+            sanitizeAvatarPhoto(mergedAcc.facePhoto) !== sanitizeAvatarPhoto(cloudAcc.facePhoto) ||
+            accountHasFaceScan(mergedAcc) !== accountHasFaceScan(cloudAcc) ||
             !refreshedLocal.cloudSynced;
 
         const nextMap = readAccountsMap();
@@ -2869,6 +3417,8 @@
             name: acc.name || acc.id,
             avatar: acc.avatar || '😎',
             avatarPhoto: sanitizeAvatarPhoto(acc.avatarPhoto),
+            facePhoto: sanitizeAvatarPhoto(acc.facePhoto),
+            hasFaceScan: accountHasFaceScan(acc),
             hasPassword: accountHasPassword(acc),
             passwordHint: sanitizePasswordHint(acc.passwordHint),
             isActive: !!isActive,
@@ -2964,11 +3514,15 @@
                 existing.isCloud = true;
                 existing.cloudSynced = true;
                 existing.hasPassword = existing.hasPassword || cSum.hasPassword;
+                existing.hasFaceScan = existing.hasFaceScan || cSum.hasFaceScan;
+                if (!existing.facePhoto && cSum.facePhoto) existing.facePhoto = cSum.facePhoto;
                 if (!existing.passwordHint && cSum.passwordHint) existing.passwordHint = cSum.passwordHint;
                 if (!existing.avatarPhoto && cSum.avatarPhoto) existing.avatarPhoto = cSum.avatarPhoto;
             } else if (cSum.lastPlayedAt >= existing.lastPlayedAt) {
                 cSum.isLocal = true;
                 cSum.hasPassword = cSum.hasPassword || existing.hasPassword;
+                cSum.hasFaceScan = cSum.hasFaceScan || existing.hasFaceScan;
+                if (!cSum.facePhoto && existing.facePhoto) cSum.facePhoto = existing.facePhoto;
                 if (!cSum.passwordHint && existing.passwordHint) cSum.passwordHint = existing.passwordHint;
                 if (!cSum.avatarPhoto && existing.avatarPhoto) cSum.avatarPhoto = existing.avatarPhoto;
                 byId[k] = cSum;
@@ -2976,6 +3530,8 @@
                 existing.isCloud = true;
                 existing.cloudSynced = true;
                 existing.hasPassword = existing.hasPassword || cSum.hasPassword;
+                existing.hasFaceScan = existing.hasFaceScan || cSum.hasFaceScan;
+                if (!existing.facePhoto && cSum.facePhoto) existing.facePhoto = cSum.facePhoto;
                 if (!existing.passwordHint && cSum.passwordHint) existing.passwordHint = cSum.passwordHint;
             }
         }
@@ -3188,12 +3744,25 @@
         getActiveAccount: getActiveAccount,
         getActiveAccountKey: getActiveAccountKey,
         accountHasPassword: accountHasPassword,
+        accountHasFaceScan: accountHasFaceScan,
+        FACE_MATCH_THRESHOLD: FACE_MATCH_THRESHOLD,
         saveActiveProgress: saveActiveProgress,
         createAccount: createAccount,
         createAccountAsync: createAccountAsync,
         signInByName: signInByName,
         signInByNameAsync: signInByNameAsync,
         updateActivePasswordAsync: updateActivePasswordAsync,
+        changePasswordByNameAsync: changePasswordByNameAsync,
+        updateActiveFaceIdAsync: updateActiveFaceIdAsync,
+        extractFaceSignatureFromRGBA: extractFaceSignatureFromRGBA,
+        extractFaceSignatureFromCanvas: extractFaceSignatureFromCanvas,
+        extractFaceSignatureFromDataUrl: extractFaceSignatureFromDataUrl,
+        captureVideoToFaceEnrollment: captureVideoToFaceEnrollment,
+        processImageFileToFaceEnrollment: processImageFileToFaceEnrollment,
+        compareFaceSignatures: compareFaceSignatures,
+        verifyLiveVideoFace: verifyLiveVideoFace,
+        verifyImageFileFace: verifyImageFileFace,
+        sanitizeFaceSignature: sanitizeFaceSignature,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,
         updateActiveAvatar: updateActiveAvatar,
