@@ -15,7 +15,7 @@ GIT_NAME="${GIT_NAME:-simonhua}"
 GIT_EMAIL="${GIT_EMAIL:-simon.hua@ubc.ca}"
 REPO_SLUG="${REPO_SLUG:-colehua/cube4fun}"
 REPO_DIR="${REPO_DIR:-$HOME/cube4fun}"
-AGY_START_DIR="${AGY_START_DIR:-$HOME}"
+AGY_START_DIR="${AGY_START_DIR:-$REPO_DIR}"
 
 echo "==> [1/7] Installing base packages (git, git-lfs, nodejs, python3, curl, wget)..."
 sudo apt-get update

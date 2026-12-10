@@ -24,12 +24,13 @@ Tasks:
 
 Assumptions:
 - Chromebook Linux uses Debian (Crostini) with passwordless `sudo` and `/usr/bin/garcon-terminal-handler` for the built-in ChromeOS Terminal window.
-- `AGY_START_DIR` defaults to `$HOME` and can be overridden (`AGY_START_DIR="$HOME/cube4fun" ./setup-chromebook.sh`) to launch `agy` directly inside the repo.
+- `AGY_START_DIR` defaults to `$REPO_DIR` (`$HOME/cube4fun`) so clicking the Antigravity CLI shortcut opens directly in `cube4fun`.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-09: Updated Chromebook `agy` shortcut (`~/.local/bin/agy-launcher`, `~/.local/share/applications/agy.desktop`) and `setup-chromebook.sh` (`AGY_START_DIR="$REPO_DIR"`) to launch directly inside `/home/cole/cube4fun`, verified syntax/validation, and pushed to `origin/main`.
 - 2026-12-09: Set up Chromebook Linux (Crostini) environment (`gh 2.106.1`, `git 2.47.3`, `git-lfs 3.6.1`, `nodejs 20.19.2`, `agy` PATH + built-in Terminal `agy.desktop`), added idempotent `setup-chromebook.sh` bootstrap script and Chromebook section in `SYNC.md`, verified via `bash -n` and `sync.sh check`, and pushed to `origin/main`.
 - 2026-12-09: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=3`, `games.html`, `sw.js` `cube4fun-app-v43`) to display the requester's player name (`🔔 "<name>" has sent a request`, e.g. `"coleh" has sent a request`) on the Host approval card, status bar, and toast, fixed stale `"Player"` prefill with live `CubeAccounts.onChange` sync + `20`-char limit + synced `#battle-join-name-input` + monotonic `guestReqSeq`, verified via syntax checks + `6/6` 2-client end-to-end suites (`0` errors), and pushed to `origin/main`.
 - 2026-12-07: BC rankings checked: no changes; upgraded Cube Obby 3D (`arcade-extra-games-a.js?v=19`, `games.html`, `sw.js` `cube4fun-app-v42`) with a full 360° Roblox-style spherical orbit camera (drag/right-drag to look around & tilt up/down, mouse wheel or `I`/`O` zoom, `Q`/`E` rotate, clickable `🎥 Reset Cam` pill, 6-face backface-culled & near-plane clipped 3D prisms + Rubik's Cube avatar with front eyes) and centered player framing slightly below middle (`57.7%` Y instead of `87%` bottom); verified default framing, live drag, zoom, reset & 3 screenshots in Chrome (`0` errors, `0` warnings) and pushed to `origin/main`.
