@@ -42,7 +42,7 @@
         const FALL_ANGLE = 0.47;
         const LAVA_Y = H - 64;
         const COUNTDOWN_SECS = 6.0;
-        const RIDDLE_COUNTDOWN_SECS = 13.0;
+        const RIDDLE_COUNTDOWN_SECS = 8.0;
 
         // Interactive canvas buttons (Bot Mode early lock-in + End-screen Rematch & Lobby)
         const PLACE_NOW_BTN = { x: PIVOT_X - 96, y: 98, w: 192, h: 26 };
@@ -231,39 +231,22 @@
             p2.sel = botPlannedIdx;
             const blk = BLOCKS[botPlannedIdx];
 
-            if (avail.length === 1) {
-                botClueKind = 'tell';
-                botHintText = `Only 1 block left — finish the set with ${blk.name} (${blk.kg}kg)!`;
-                return;
-            }
-
-            // BOTH riddles AND only sometimes telling you directly!
-            const roll = Math.random();
             if (botDiff === 'easy') {
-                if (roll < 0.65) {
-                    botClueKind = 'riddle';
-                    botHintText = pickFreshRiddle(BLOCK_RIDDLES[blk.id], 'e_' + blk.id);
-                } else if (roll < 0.90) {
-                    botClueKind = 'tell';
-                    botHintText = `Psst! I'm placing ${blk.name} (${blk.kg}kg)!`;
-                } else {
-                    botClueKind = 'secret';
-                    botHintText = pickFreshRiddle(SECRET_LINES, 'sec');
-                }
+                // Easy Bot ALWAYS tells you directly what block to place (6s timer)!
+                botClueKind = 'tell';
+                botHintText = avail.length === 1
+                    ? `Only 1 block left — place ${blk.name} (${blk.kg}kg)!`
+                    : `Place ${blk.name} (${blk.kg}kg) to match me!`;
             } else if (botDiff === 'medium') {
-                if (roll < 0.65) {
-                    botClueKind = 'riddle';
-                    botHintText = pickFreshRiddle(BLOCK_RIDDLES[blk.id], 'm_' + blk.id);
-                } else if (roll < 0.75) {
-                    botClueKind = 'tell';
-                    botHintText = `Lucky slip! Let's place ${blk.name} (${blk.kg}kg)!`;
-                } else {
-                    botClueKind = 'secret';
-                    botHintText = pickFreshRiddle(SECRET_LINES, 'sec');
-                }
+                // Medium Bot gives Minecraft riddles (8s countdown)!
+                botClueKind = 'riddle';
+                botHintText = pickFreshRiddle(BLOCK_RIDDLES[blk.id], 'm_' + blk.id);
             } else {
-                // Hard Bot: 50% tricky short riddle, 50% total silence — NEVER tells directly!
-                if (roll < 0.50) {
+                // Hard Bot: 50% tricky short riddle (8s), 50% silent secret turn (6s)!
+                if (avail.length === 1) {
+                    botClueKind = 'tell';
+                    botHintText = `Only 1 block left — finish the set with ${blk.name} (${blk.kg}kg)!`;
+                } else if (Math.random() < 0.50) {
                     botClueKind = 'riddle';
                     botHintText = pickFreshRiddle(HARD_RIDDLES[blk.id], 'h_' + blk.id);
                 } else {
@@ -285,8 +268,8 @@
                 botHintText = '';
                 botClueKind = 'secret';
             }
-            // Riddle turns get a full 13-second countdown so players have time to solve it!
-            // Normal / Tell / Secret / 2P turns use the crisp 6-second countdown!
+            // Riddle turns get an 8-second countdown so players have time to solve it!
+            // Easy / Tell / Secret / 2P turns use the crisp 6-second countdown!
             const isRiddleTurn = (playMode === 'bot' && botClueKind === 'riddle');
             roundCountdownMax = isRiddleTurn ? RIDDLE_COUNTDOWN_SECS : COUNTDOWN_SECS;
             countdown = roundCountdownMax;
@@ -302,7 +285,7 @@
                 : (playMode === 'bot' ? `🤖 ${botDiff.toUpperCase()} BOT` : '🖥️ 2P');
             setElText('logbalance-stat2', `${modeTag} • Set ${setNum} (${5 - leftLeft}/5)${streak >= 2 ? ` 🔥x${streak}` : ''}`);
             setElText('logbalance-stat3', phase === 'pick'
-                ? `${roundCountdownMax >= 13 ? '🧩' : '⏱️'} ${Math.max(0, Math.ceil(countdown))}s • 🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`
+                ? `${roundCountdownMax >= RIDDLE_COUNTDOWN_SECS ? '🧩' : '⏱️'} ${Math.max(0, Math.ceil(countdown))}s • 🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`
                 : `🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`);
             setElText('logbalance-best', best);
         }
@@ -369,7 +352,12 @@
             const pBtn = document.getElementById('btn-logbalance-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             if (playMode === 'bot') {
-                setElText('logbalance-status', `🤖 BOT MODE (${botDiff.toUpperCase()})! 🧩 Riddles give 13s • Normal/Secret turns give 6s • Match weight or DIE!`);
+                const botMsg = botDiff === 'easy'
+                    ? '🟢 EASY BOT! Bot tells you what to place • ⏱️ 6s countdown — match weight or DIE!'
+                    : (botDiff === 'medium'
+                        ? '🟠 MEDIUM BOT! Solve the Minecraft riddle • 🧩 8s countdown — match weight or DIE!'
+                        : '🔴 HARD BOT! 🧩 Tricky Riddles (8s) & 🤫 Secret Turns (6s) — match weight or DIE!');
+                setElText('logbalance-status', botMsg);
             } else if (playMode === 'online2p') {
                 setElText('logbalance-status', onlineRole === 'host'
                     ? `🌐 ONLINE 2P (${onlineCode}) • You are 🔵 P1 vs ${onlinePeerName} (🔴 P2) — Pick 1 of 5 blocks in 6s! Auto-places at 0!`
@@ -895,8 +883,8 @@
                 const bw = 344, bh = 56, bx = W - bw - 14, by = 100;
                 const borderCol = botClueKind === 'tell' ? '#4ade80' : (botClueKind === 'secret' ? '#fb7185' : '#fde047');
                 const badgeText = botClueKind === 'tell'
-                    ? '💬 BOT TELL (RARE! • 6s)'
-                    : (botClueKind === 'secret' ? '🤫 SECRET TURN • 6s' : '🧩 BOT RIDDLE • 13s TIMER');
+                    ? '💬 BOT TELL • 6s'
+                    : (botClueKind === 'secret' ? '🤫 SECRET TURN • 6s' : '🧩 BOT RIDDLE • 8s TIMER');
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                 ctx.strokeStyle = borderCol; ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.fill(); ctx.stroke();
@@ -1004,7 +992,7 @@
             ctx.fillStyle = '#ffffff'; ctx.font = '900 20px DynaPuff, Outfit, sans-serif';
             ctx.fillText(`${rightKg} kg`, W - 99, 48);
 
-            // Center Dynamic Countdown Panel (13s for Riddles, 6s for Normal/Tell/Secret/2P!)
+            // Center Dynamic Countdown Panel (8s for Riddles, 6s for Easy/Tell/Secret/2P!)
             const isRiddleTimer = (roundCountdownMax >= RIDDLE_COUNTDOWN_SECS);
             const urgent = phase === 'pick' && countdown <= 3.0;
             const pulseGlow = urgent ? (0.5 + 0.5 * Math.sin(animT * 14)) : 0;
@@ -1025,7 +1013,7 @@
                 ctx.fillText(isRiddleTimer ? `🧩 SOLVE RIDDLE: ${secDisp}s` : `⏱️ PICK A BLOCK: ${secDisp}s`, PIVOT_X, 30);
             }
 
-            // Shrinking countdown progress bar (13s for riddle, 6s for normal!)
+            // Shrinking countdown progress bar (8s for riddle, 6s for normal!)
             const barW = W - 432, barX = PIVOT_X - barW * 0.5, barY = 41;
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.roundRect(barX, barY, barW, 11, 6); ctx.fill();
@@ -1039,7 +1027,7 @@
                 ctx.beginPath(); ctx.roundRect(PIVOT_X - 166, 72, 332, 22, 10); ctx.fill();
                 ctx.fillStyle = isRiddleTimer ? '#fef08a' : '#e2e8f0';
                 ctx.font = '800 11px Outfit, sans-serif';
-                const timerLbl = isRiddleTimer ? '🧩 13s Riddle Timer!' : '⏱️ 6s Pick Timer!';
+                const timerLbl = isRiddleTimer ? '🧩 8s Riddle Timer!' : '⏱️ 6s Pick Timer!';
                 ctx.fillText(`Set ${setNum} • Block ${Math.min(5, roundInSet + 1)}/5 • ${timerLbl}${streak >= 2 ? ` • 🔥x${streak}` : ''}`, PIVOT_X, 87);
 
                 if (playMode === 'bot' && phase === 'pick') {
@@ -1232,15 +1220,15 @@
         if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
             global.CubeJoin.registerOnline2P('logbalance', {
                 title: '🪵 Log Balance',
-                desc: 'Each player gets the same 5 blocks (1 of each). Pick in 6s (or 13s for Bot riddles!) — auto-places at 0s! Same weight or DIE & FAIL!',
+                desc: 'Each player gets the same 5 blocks (1 of each). Easy Bot tells you (6s) • Medium Bot gives riddles (8s) • 2P (6s) — match weight or DIE!',
                 allowSolo: false,
                 allowLocal2P: true,
                 embedInStage: true,
                 botLabel: '🤖 Bot Mode (Play vs Bot Alex):',
                 botModes: [
-                    { id: 'easy',   label: '🟢 Easy Bot',   cls: 'bot-easy' },
-                    { id: 'medium', label: '🟠 Medium Bot', cls: 'bot-medium' },
-                    { id: 'hard',   label: '🔴 Hard Bot',   cls: 'bot-hard' }
+                    { id: 'easy',   label: '🟢 Easy Bot (Tells)',        cls: 'bot-easy' },
+                    { id: 'medium', label: '🟠 Medium Bot (Riddles 8s)', cls: 'bot-medium' },
+                    { id: 'hard',   label: '🔴 Hard Bot (Tricky/Secret)', cls: 'bot-hard' }
                 ],
                 onBotMode(diff) {
                     startLogBalanceBot(diff);

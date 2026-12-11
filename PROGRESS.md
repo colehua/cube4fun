@@ -1,46 +1,40 @@
 # Summary
 - What changed:
-  - **🪵 Log Balance Full Upgrade + 13-Second Riddle Countdown** ([arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html)):
-    - Added **`RIDDLE_COUNTDOWN_SECS = 13.0`** so every Bot Mode **riddle turn** gives **13 seconds** (`🧩 SOLVE RIDDLE: 13s` + `🧩 BOT RIDDLE • 13s TIMER` badge), while direct tells, secret turns, final obvious 1/5 block turns, and 2P rounds keep the fast **6-second countdown** (`COUNTDOWN_SECS = 6.0`).
-    - Expanded the Minecraft riddle bank to **40 riddles** (`5` per block in `BLOCK_RIDDLES` + `3` per block in `HARD_RIDDLES`).
-    - Added **🔥 Fire Streak Combos** (`+25%` score per consecutive match up to `3x`, plus bonus coins at `streak >= 3` and full 5-block set clears).
-    - Upgraded ravine visuals & game feel: flickering Minecraft torches on both ledges, rising/popping lava bubbles, springy log slam bounce, urgent `3-2-1` countdown pulse, optional **`⚡ PLACE NOW (SPACE)`** early-place button in Bot Mode, and clickable **`🔄 PLAY AGAIN`** + **`🏠 LOBBY`** buttons on the Game Over card.
-  - **🌐 Unified Multiplayer Lobby & Game Polish** ([arcade-multiplayer.js](file:///home/cole/cube4fun/arcade-multiplayer.js), [arcade-extra-games-a.js](file:///home/cole/cube4fun/arcade-extra-games-a.js), [arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js)):
-    - Added a 1-click **`📋 Copy`** button (`#btn-cj-copy-code` with `✅ Copied!` feedback), pulsing **`🟢` live sync indicator** dots in waiting rooms & the live scoreboard bar, auto-uppercase code inputs, and `Escape` to close the Home overlay in `CubeJoin`.
-    - Added click-to-copy room codes, auto-uppercase inputs, and `Escape` close on Red Light's lobby while preserving Red Light NPC Mode (`10` NPCs).
-    - Kept `⚔️ Battle...`'s UI and joining flow unchanged (only added silent click-to-copy on `#battle-active-code-display`).
-  - **Cache & Test Updates** ([games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
-    - Bumped query strings (`arcade-multiplayer.js?v=3`, `arcade-extra-games-a.js?v=22`, `arcade-extra-games-n.js?v=7`, `arcade-extra-games-o.js?v=5`) and `CACHE_NAME` to `cube4fun-app-v50`.
-    - Extended `verify-site.mjs` to assert `13s` countdown on riddle turns (still picking at `7s`, auto-places at `13s`), `6s` countdown on tell/secret/2P turns, and streak increments.
+  - **🪵 Log Balance Bot Difficulties & 8-Second Riddle Timer** ([arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
+    - Changed `RIDDLE_COUNTDOWN_SECS` from `13.0` to **`8.0`** so every riddle turn gives an **8-second countdown** (`🧩 SOLVE RIDDLE: 8s`, `🧩 BOT RIDDLE • 8s TIMER`), while direct tells, secret turns, and 2P rounds use the **6-second countdown**.
+    - Set **🟢 Easy Bot (`Easy Bot (Tells)`)** to always tell you directly which block to place (`botClueKind = 'tell'`, `6s` timer).
+    - Set **🟠 Medium Bot (`Medium Bot (Riddles 8s)`)** to always give Minecraft riddles (`botClueKind = 'riddle'`, `8s` timer).
+    - Kept **🔴 Hard Bot (`Hard Bot (Tricky/Secret)`)** at 50% short tricky riddles (`8s`) and 50% silent secret turns (`6s`).
+    - Updated HUD badges, lobby mode button labels, [games.html](file:///home/cole/cube4fun/games.html) (`arcade-extra-games-o.js?v=6`), [sw.js](file:///home/cole/cube4fun/sw.js) (`cube4fun-app-v51`), and [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
 - How verified:
-  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW precached URLs, all VM smoke tests including Log Balance `13s` riddle vs `6s` normal timing, and HTTP `200 OK` on `2,252,316` bytes).
-  - Ran a 180-trial Easy/Medium/Hard integrated VM suite confirming `13s` on every riddle, `6s` on every tell/secret/final-block turn, `10s` still-picking check, `Space` early lock-in, `5`-streak Set 1 clear (`2025` pts) + Set 2 bag refill, Red Light 10-NPC mode, and `CubeJoin` `Escape` close (`0` errors).
+  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, Log Balance Easy `6s` tell + Medium `8s` riddle timing tests, and HTTP `200 OK` on `2,252,330` bytes).
+  - Ran a 180-trial Easy/Medium/Hard check (`EASY: 60/60 tell [6s]`, `MEDIUM: 60/60 riddle [8s]`, `HARD: 30 riddle [8s] / 30 secret [6s]`).
   - Opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [arcade-multiplayer.js](file:///home/cole/cube4fun/arcade-multiplayer.js), [arcade-extra-games-a.js](file:///home/cole/cube4fun/arcade-extra-games-a.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
+- What to review: [arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Upgrade Log Balance (13-second countdown on Bot riddles, 6-second countdown on normal/tell/secret/2P turns, 40 riddles, fire streak combos, ravine torches/lava bubbles/slam bounce, Bot early-place button, interactive Game Over buttons) plus unified multiplayer lobby & Red Light polish without altering Battle...'s flow, verify all checks and Chrome preview, and push to `origin/main`.
+Update Log Balance Bot Mode so Easy always tells you what to place (6s), Medium gives Minecraft riddles with an 8-second countdown (instead of 13s), and Hard keeps tricky riddles (8s) + secret turns (6s), verify all suites and Chrome preview, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Pre-sync `git pull origin main` and read `PROGRESS.md`
-- [x] Upgrade `🪵 Log Balance` (`arcade-extra-games-o.js`) with `13s` riddle timer, 40-riddle bank, fire streak combos, ravine visuals, Bot `PLACE NOW` (`Space`), and interactive Game Over buttons
-- [x] Upgrade `arcade-multiplayer.js`, Red Light (`arcade-extra-games-a.js`), and silent copy-badge on `Battle...` (`arcade-extra-games-n.js`) without changing `Battle...`'s UI/flow
-- [x] Update `games.html`, `sw.js` (`cube4fun-app-v50`), and `verify-site.mjs` (`13s` riddle / `6s` normal assertions)
-- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html`, integrated VM checks, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and built-in Chrome preview
+- [x] Update `arcade-extra-games-o.js`: Easy = 100% direct tells (`6s`), Medium = 100% riddles (`8s`), Hard = 50% tricky riddles (`8s`) / 50% secret (`6s`), `RIDDLE_COUNTDOWN_SECS = 8.0`
+- [x] Update `games.html` (`arcade-extra-games-o.js?v=6`), `sw.js` (`cube4fun-app-v51`), and `verify-site.mjs`
+- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html`, 180-trial Easy/Medium/Hard check, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- In Bot Mode, only `riddle` turns expand to `13s` so players have plenty of time to solve the clue; rare direct tells, secret no-hint turns, obvious last-block turns (`1/5` remaining), and 2P rounds stay at `6s` for snappy pacing, and Bot Mode offers an optional `⚡ PLACE NOW (SPACE)` button once solved.
+- Hard Bot keeps its mix of tricky short riddles (now using the same 8s riddle countdown) and silent 6s secret turns so Easy -> Medium -> Hard forms a clear difficulty ladder.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; updated `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=6`, `games.html`, `sw.js` `cube4fun-app-v51`, `verify-site.mjs`): Easy Bot always tells you what to place (`6s`), Medium Bot gives Minecraft riddles with an **8-second countdown** (`RIDDLE_COUNTDOWN_SECS = 8.0`, down from `13s`), and Hard Bot mixes tricky riddles (`8s`) + secret turns (`6s`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 180-trial Easy/Medium/Hard check, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded everything across `🪵 Log Balance` (`arcade-extra-games-o.js?v=5`: **13-second countdown on Bot riddle turns** vs `6s` on tell/secret/2P turns, 40-riddle bank, 🔥 streak combo multiplier & coin bonuses, flickering torches/popping lava bubbles/log slam bounce, `⚡ PLACE NOW (SPACE)` in Bot Mode, clickable Play Again/Lobby end buttons), `arcade-multiplayer.js?v=3` (`📋 Copy` code button, `🟢` live sync pulse dots, auto-uppercase code inputs, `Escape` close), Red Light (`arcade-extra-games-a.js?v=22`: click-to-copy, auto-uppercase, `Escape`, 10-NPC mode intact), silent click-to-copy on `Battle...` badge (`arcade-extra-games-n.js?v=7`, UI/flow untouched), `games.html`, `verify-site.mjs`, and `sw.js` (`cube4fun-app-v50`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 180-trial integrated VM checks, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v49`) with Minecraft riddles for all 5 block types + only-sometimes direct tells + silent secret turns across Easy/Medium/Hard (`🧩 BOT RIDDLE`, `💬 BOT TELL`, `🤫 SECRET TURN` 2-line speech bubble); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 360-round Easy/Medium/Hard distribution check, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; rebuilt `🪵 Log Balance` (`arcade-extra-games-o.js?v=3`, `arcade-multiplayer.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v48`) with embedded `Battle...`-style Host/Join 2P lobby, 5 shared Minecraft block types (1 of each: Wool 1kg, Planks 2kg, Cobble 4kg, Iron 6kg, Obsidian 10kg), 6-second pick countdown with automatic placement at `0s` & instant lava death/fail on mismatched weight, and Bot Mode (`Easy`/`Medium`/`Hard`); preserved Red Light NPC Mode (`▶ NPC MODE` / 10 NPCs) and restored `Battle...` original `🏠 Lobby` button; verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), full 5-block/Bot/Online-2P/Red-Light-NPC checks, and built-in Chrome preview; pushed to `origin/main`.
