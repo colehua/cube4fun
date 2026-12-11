@@ -792,19 +792,47 @@ try {
     const cgAfterRun = covGuest.__getCoverRunState();
     assert.equal(cgAfterRun.player.z, chAfterRun.player.z, 'Guest Runner position must sync from Host');
 
-    // Shooter aims at the runner and fires -> Host sniper responds
-    const sSt = shooterSb.__getCoverRunState();
+    // Shooter: ONE bullet per shot, 5-round magazine, then MANUAL reload.
     shooterSb.__getCoverRunState()._testSetAim(chAfterRun.player.x, chAfterRun.player.z);
+    for (let c = 0; c < 6; c++) shooterSb.__getCoverRunState()._testFire();
+    if (shooterSb === covGuest) {
+        covGuest.CubeJoin.pushNow('coverrun');
+        await covHost.CubeJoin._pollNow();
+    }
+    for (let i = 0; i < 220; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    const chAfterShot = covHost.__getCoverRunState();
+    assert.equal(chAfterShot.magSize, 5, 'Shooter magazine must be 5');
+    assert.equal(chAfterShot.shotsFiredTotal, 5, `Exactly 5 bullets from 6 clicks (6th denied, empty mag), got ${chAfterShot.shotsFiredTotal}`);
+    assert.equal(chAfterShot.ammo, 0, 'Magazine must be empty after 5 shots');
+    assert.equal(chAfterShot.reloading, false, 'Empty magazine must NOT auto-reload — manual reload required');
+    // More clicks while empty still fire nothing
     shooterSb.__getCoverRunState()._testFire();
     if (shooterSb === covGuest) {
         covGuest.CubeJoin.pushNow('coverrun');
         await covHost.CubeJoin._pollNow();
     }
-    for (let i = 0; i < 150; i++) covHost.__getCoverRunState()._testStep(1 / 60);
-    const chAfterShot = covHost.__getCoverRunState();
-    const fireEvidence = chAfterShot.sniper.state === 'FIRE' || chAfterShot.bulletCount > 0 || chAfterShot.shotsBlocked > 0 || chAfterShot.player.hp < cgAfterRun.player.hp;
-    assert.ok(fireEvidence, `Shooter fire command must reach Host sniper (state=${chAfterShot.sniper.state} bullets=${chAfterShot.bulletCount} blocked=${chAfterShot.shotsBlocked} hp=${chAfterShot.player.hp})`);
-    pass('Cover Run invites: random Shooter/Runner roles, seeded identical covers, runner movement + shooter fire sync verified');
+    for (let i = 0; i < 60; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    assert.equal(covHost.__getCoverRunState().shotsFiredTotal, 5, 'Clicking with an empty magazine must not fire');
+    // Manual reload (button/R) refills, then single shots work again
+    shooterSb.__getCoverRunState()._testReload();
+    if (shooterSb === covGuest) {
+        covGuest.CubeJoin.pushNow('coverrun');
+        await covHost.CubeJoin._pollNow();
+    }
+    for (let i = 0; i < 130; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    const chReloaded = covHost.__getCoverRunState();
+    assert.equal(chReloaded.ammo, 5, `Manual reload must refill to 5 (got ${chReloaded.ammo})`);
+    assert.equal(chReloaded.reloading, false, 'Reload must finish');
+    shooterSb.__getCoverRunState()._testFire();
+    if (shooterSb === covGuest) {
+        covGuest.CubeJoin.pushNow('coverrun');
+        await covHost.CubeJoin._pollNow();
+    }
+    for (let i = 0; i < 40; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    const chFinal = covHost.__getCoverRunState();
+    assert.equal(chFinal.shotsFiredTotal, 6, 'One click after reload must fire exactly one bullet');
+    assert.equal(chFinal.ammo, 4, 'Ammo must drop by exactly one per shot');
+    pass('Cover Run invites: random Shooter/Runner roles, seeded identical covers, runner movement + shooter 1-bullet/5-round magazine + manual reload sync verified');
 } catch (err) {
     fail('Cover Run online random-roles test', err);
 }

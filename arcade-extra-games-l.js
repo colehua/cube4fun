@@ -52,6 +52,8 @@
         // Permanent always-visible on-canvas D-Pad & Dash button coordinates
         const DPAD_CX = 82, DPAD_CY = H - 82, DPAD_R = 54;
         const DASH_BTN = { x: W - 74, y: H - 64, r: 44 };
+        const RELOAD_BTN = { x: W - 74, y: H - 158, r: 34 };
+        const SHOOTER_MAG = 5; // human Shooter: one bullet per shot, reload after 5
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let level = 1, score = 0, best = readBestScore(BEST_KEY);
@@ -82,9 +84,10 @@
         // Online 2P state (random Shooter / Runner roles, host-authoritative)
         let online = { active: false, role: 'none', mySlot: 0, shooterSlot: -1, peerName: '', matchId: '', code: '' };
         let remoteRunnerInput = { mx: 0, mz: 0, dashSeq: 0 };
-        let remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0 };
-        let hostSeenDashSeq = 0, hostSeenFireSeq = 0;
-        let localDashSeq = 0, localFireSeq = 0;
+        let remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0, reloadSeq: 0 };
+        let hostSeenDashSeq = 0, hostSeenFireSeq = 0, hostSeenReloadSeq = 0;
+        let localDashSeq = 0, localFireSeq = 0, localReloadSeq = 0;
+        let shooterAmmo = SHOOTER_MAG, shooterReloading = false, pendingShots = 0, shotsFiredTotal = 0;
         let shooterAim = { x: 0, z: 24 };
         let onlineGameOver = false, lastClearedLevel = 0;
         let guestLevelSeedSeen = 0, guestLevelSeen = 0, guestDifficultySeen = '', guestAwardedLevel = 0, guestEndShownLevel = 0, guestDeathShownLevel = 0;
@@ -200,6 +203,12 @@
             sparks = [];
             popups = [];
             covers = [];
+            shooterAmmo = SHOOTER_MAG;
+            shooterReloading = false;
+            pendingShots = 0;
+            shotsFiredTotal = 0;
+            hostSeenFireSeq = 0;
+            hostSeenReloadSeq = 0;
 
             // Guaranteed starter cover right ahead so the player immediately sees Cars & Walls blocking bullets!
             covers.push({
@@ -280,7 +289,7 @@
             if (keys.KeyD || keys.ArrowRight) moveX += 1;
             if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
             if (dpadPtr.id !== null) moveX += dpadPtr.dx;
-            return { aimX: shooterAim.x, aimZ: shooterAim.z, fireSeq: localFireSeq, moveX };
+            return { aimX: shooterAim.x, aimZ: shooterAim.z, fireSeq: localFireSeq, moveX, reloadSeq: localReloadSeq };
         }
 
         function startCoverRun(keepLevel = false) {
@@ -434,19 +443,49 @@
 
             sniper.timer -= dt;
             if (sniper.state === 'RELOAD') {
-                if (sniper.timer <= 0) {
+                if (online.active) {
+                    // Consume clicks during a MANUAL reload so they cannot
+                    // buffer-fire afterwards (intro RELOAD keeps them queued)
+                    if (shooterReloading) {
+                        const sInR = amITheShooter() ? localShooterInput() : remoteShooterInput;
+                        hostSeenFireSeq = Number(sInR.fireSeq) || 0;
+                        hostSeenReloadSeq = Number(sInR.reloadSeq) || 0;
+                    }
+                    if (sniper.timer <= 0) {
+                        if (shooterReloading) { shooterAmmo = SHOOTER_MAG; shooterReloading = false; }
+                        sniper.state = 'AIM';
+                        sniper.timer = Math.max(0.24, dCfg.aimBase - (level - 1) * 0.035);
+                        safeSfx('warning');
+                    }
+                } else if (sniper.timer <= 0) {
                     sniper.state = 'AIM';
                     sniper.timer = Math.max(0.24, dCfg.aimBase - (level - 1) * 0.035);
                     safeSfx('warning');
                 }
             } else if (sniper.state === 'AIM') {
                 if (online.active) {
+                    // Human Shooter: ONE bullet per shot, SHOOTER_MAG per magazine.
+                    // Rapid clicks queue as pending shots (fired at shotCd pace);
+                    // at 0 ammo the Shooter must press RELOAD (button or R key).
                     const sIn = amITheShooter() ? localShooterInput() : remoteShooterInput;
                     const fs = Number(sIn.fireSeq) || 0;
                     if (fs !== hostSeenFireSeq) {
+                        pendingShots += Math.max(0, fs - hostSeenFireSeq);
                         hostSeenFireSeq = fs;
+                    }
+                    const rs = Number(sIn.reloadSeq) || 0;
+                    if (rs !== hostSeenReloadSeq) {
+                        hostSeenReloadSeq = rs;
+                        if (shooterAmmo < SHOOTER_MAG && !shooterReloading) {
+                            shooterReloading = true;
+                            pendingShots = 0;
+                            sniper.state = 'RELOAD';
+                            sniper.timer = Math.max(0.7, dCfg.reloadBase - (level - 1) * 0.06);
+                        }
+                    }
+                    if (sniper.state === 'AIM' && pendingShots > 0 && shooterAmmo > 0 && !shooterReloading) {
                         sniper.state = 'FIRE';
-                        sniper.burstLeft = Math.min(9, dCfg.burstBase + Math.floor((level - 1) / 2));
+                        sniper.burstLeft = Math.min(9, pendingShots);
                         sniper.burstFired = 0;
                         sniper.shotCd = 0;
                     }
@@ -459,8 +498,20 @@
             } else if (sniper.state === 'FIRE') {
                 sniper.shotCd -= dt;
                 if (sniper.shotCd <= 0 && sniper.burstLeft > 0) {
+                    if (online.active) {
+                        if (shooterAmmo <= 0) {
+                            // Magazine empty mid-queue: stop firing until manual reload
+                            sniper.burstLeft = 0;
+                            pendingShots = 0;
+                        } else {
+                            shooterAmmo--;
+                            pendingShots = Math.max(0, pendingShots - 1);
+                        }
+                    }
+                    if (sniper.burstLeft > 0 && (!online.active || shooterAmmo >= 0)) {
                     sniper.burstLeft--;
                     sniper.burstFired++;
+                    shotsFiredTotal++;
                     sniper.shotCd = Math.max(0.08, dCfg.shotCd - (level - 1) * 0.008);
                     sniper.muzzleFlash = 0.11;
                     // Predictive lead-aimed high-velocity sniper shot (hard to dodge outside cover!)
@@ -468,7 +519,7 @@
                     const bdx = fireAimX - sniper.x + jitter;
                     const bdz = fireAimZ - sniperZ;
                     const baseAngle = Math.atan2(bdz, bdx);
-                    const useFan = dCfg.spreadCount >= 3 && (sniper.burstFired % 2 === 0 || sniper.burstLeft === 0);
+                    const useFan = !online.active && dCfg.spreadCount >= 3 && (sniper.burstFired % 2 === 0 || sniper.burstLeft === 0);
                     const offsets = useFan ? [-dCfg.spreadRad, 0, dCfg.spreadRad] : [0];
                     for (const off of offsets) {
                         const ang = baseAngle + off;
@@ -481,10 +532,17 @@
                         });
                     }
                     safeSfx('laser');
+                    }
                 }
                 if (sniper.burstLeft <= 0 && sniper.shotCd <= -0.06) {
-                    sniper.state = 'RELOAD';
-                    sniper.timer = Math.max(0.62, dCfg.reloadBase - (level - 1) * 0.06);
+                    if (online.active) {
+                        // Human Shooter returns to AIM; refilling is manual (RELOAD button / R)
+                        sniper.state = 'AIM';
+                        sniper.timer = 0.24;
+                    } else {
+                        sniper.state = 'RELOAD';
+                        sniper.timer = Math.max(0.62, dCfg.reloadBase - (level - 1) * 0.06);
+                    }
                 }
             }
 
@@ -970,8 +1028,13 @@
             ctx.save();
             ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
             ctx.fillRect(0, 0, W, 52);
-            const stCol = sniper.state === 'RELOAD' ? '#22c55e' : (sniper.state === 'AIM' ? '#f59e0b' : '#ef4444');
-            const stTxt = sniper.state === 'RELOAD' ? '🟢 SNIPER RELOADING — RUN!' : (sniper.state === 'AIM' ? '🟡 SNIPER AIMING — TAKE COVER!' : '🔴 SNIPER FIRING! STAY BEHIND CARS/WALLS!');
+            let stCol = sniper.state === 'RELOAD' ? '#22c55e' : (sniper.state === 'AIM' ? '#f59e0b' : '#ef4444');
+            let stTxt = sniper.state === 'RELOAD' ? '🟢 SNIPER RELOADING — RUN!' : (sniper.state === 'AIM' ? '🟡 SNIPER AIMING — TAKE COVER!' : '🔴 SNIPER FIRING! STAY BEHIND CARS/WALLS!');
+            if (online.active && amITheShooter()) {
+                if (shooterReloading) { stCol = '#38bdf8'; stTxt = '🔄 RELOADING…'; }
+                else if (shooterAmmo <= 0) { stCol = '#f59e0b'; stTxt = '🔫 EMPTY! Press 🔄 RELOAD (or R key)!'; }
+                else { stCol = '#ef4444'; stTxt = `🎯 SHOOTER • 🔫 ${shooterAmmo}/${SHOOTER_MAG} — click = 1 bullet!`; }
+            }
             ctx.fillStyle = stCol;
             ctx.beginPath(); ctx.roundRect(12, 8, 330, 34, 10); ctx.fill();
             ctx.fillStyle = '#0f172a'; ctx.font = '900 13px DynaPuff, Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -1020,6 +1083,22 @@
             ctx.fillText(amITheShooter() ? '🎯 FIRE' : (dashReady ? '⚡ DASH' : `${player.dashCd.toFixed(1)}s`), DASH_BTN.x, DASH_BTN.y);
             ctx.restore();
 
+            // Shooter RELOAD button (manual reload after every 5 shots)
+            if (online.active && amITheShooter()) {
+                const needsReload = shooterAmmo <= 0 && !shooterReloading;
+                ctx.save();
+                ctx.fillStyle = shooterReloading ? 'rgba(56, 189, 248, 0.85)' : (needsReload ? 'rgba(245, 158, 11, 0.95)' : 'rgba(30, 41, 59, 0.85)');
+                ctx.strokeStyle = needsReload ? '#fbbf24' : '#94a3b8';
+                ctx.lineWidth = needsReload ? 3.5 : 2.5;
+                ctx.beginPath(); ctx.arc(RELOAD_BTN.x, RELOAD_BTN.y, RELOAD_BTN.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = '900 15px DynaPuff, sans-serif';
+                ctx.fillText(shooterReloading ? '⏳' : '🔄', RELOAD_BTN.x, RELOAD_BTN.y - 9);
+                ctx.font = '900 11px DynaPuff, sans-serif';
+                ctx.fillText(shooterReloading ? 'RELOADING' : `RELOAD ${shooterAmmo}/${SHOOTER_MAG}`, RELOAD_BTN.x, RELOAD_BTN.y + 10);
+                ctx.restore();
+            }
+
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -1045,6 +1124,11 @@
             if (paused) { togglePauseCoverRun(); return; }
             const pt = getCanvasPoint(canvas, e);
             if (amITheShooter()) {
+                if (Math.hypot(pt.x - RELOAD_BTN.x, pt.y - RELOAD_BTN.y) <= RELOAD_BTN.r + 10) {
+                    localReloadSeq++;
+                    safeSfx('warning');
+                    return;
+                }
                 shooterAim = screenToWorldAim(pt);
                 localFireSeq++;
                 return;
@@ -1091,6 +1175,7 @@
             if (e.code === 'KeyP') { togglePauseCoverRun(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { startCoverRun(levelWon); return; }
             if (e.code === 'Space' && !e.repeat && amITheShooter()) { localFireSeq++; keys[e.code] = true; return; }
+            if (e.code === 'KeyR' && !e.repeat && amITheShooter()) { localReloadSeq++; keys[e.code] = true; return; }
             if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) triggerDash();
             keys[e.code] = true;
         });
@@ -1141,6 +1226,7 @@
                     aimX: Math.round(sniper.aimX), aimZ: Math.round(sniper.aimZ),
                     muzzleFlash: Number(sniper.muzzleFlash.toFixed(2))
                 },
+                ammo: shooterAmmo, reloading: Boolean(shooterReloading),
                 bullets: bullets.map(b => ({
                     x: Math.round(b.x), z: Math.round(b.z),
                     vx: Math.round(b.vx), vz: Math.round(b.vz),
@@ -1202,6 +1288,8 @@
                 vx: Number(b.vx) || 0, vz: Number(b.vz) || 0,
                 life: Number(b.life) || 1
             })) : [];
+            if (typeof st.ammo === 'number') shooterAmmo = Math.max(0, Math.min(SHOOTER_MAG, st.ammo));
+            shooterReloading = Boolean(st.reloading);
             if (typeof st.score === 'number') score = st.score;
             if (typeof st.shotsBlocked === 'number') shotsBlocked = st.shotsBlocked;
             inCoverNow = Boolean(st.inCoverNow);
@@ -1209,7 +1297,7 @@
             if (roleJustDealt) {
                 const shooterIsMe = amITheShooter();
                 setElText('coverrun-status', shooterIsMe
-                    ? `🎲 RANDOM ROLES: YOU are 🎯 SHOOTER! Aim with mouse/touch, click FIRE — stop ${online.peerName} crossing!`
+                    ? `🎲 RANDOM ROLES: YOU are 🎯 SHOOTER! Aim + click FIRE (1 bullet each, 5 per mag) — press 🔄 RELOAD when empty! Stop ${online.peerName} crossing!`
                     : `🎲 RANDOM ROLES: ${online.peerName} is 🎯 SHOOTER — you are 🏃 RUNNER! Cross the far line!`);
             }
             updateHud();
@@ -1257,7 +1345,7 @@
             const sIn = localShooterInput();
             return {
                 mx: axes.mx, mz: axes.mz, dashSeq: localDashSeq,
-                aimX: sIn.aimX, aimZ: sIn.aimZ, fireSeq: sIn.fireSeq, moveX: sIn.moveX
+                aimX: sIn.aimX, aimZ: sIn.aimZ, fireSeq: sIn.fireSeq, moveX: sIn.moveX, reloadSeq: sIn.reloadSeq
             };
         }
 
@@ -1269,7 +1357,8 @@
             };
             remoteShooterInput = {
                 aimX: Number(inp.aimX) || 0, aimZ: Number(inp.aimZ) || 24,
-                fireSeq: Number(inp.fireSeq) || 0, moveX: Number(inp.moveX) || 0
+                fireSeq: Number(inp.fireSeq) || 0, moveX: Number(inp.moveX) || 0,
+                reloadSeq: Number(inp.reloadSeq) || 0
             };
         }
 
@@ -1284,9 +1373,10 @@
                 code: (ctxInfo && ctxInfo.code) || ''
             };
             remoteRunnerInput = { mx: 0, mz: 0, dashSeq: 0 };
-            remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0 };
-            hostSeenDashSeq = 0; hostSeenFireSeq = 0;
-            localDashSeq = 0; localFireSeq = 0;
+            remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0, reloadSeq: 0 };
+            hostSeenDashSeq = 0; hostSeenFireSeq = 0; hostSeenReloadSeq = 0;
+            localDashSeq = 0; localFireSeq = 0; localReloadSeq = 0;
+            shooterAmmo = SHOOTER_MAG; shooterReloading = false; pendingShots = 0;
             shooterAim = { x: 0, z: 24 };
             onlineGameOver = false; lastClearedLevel = 0;
             guestLevelSeedSeen = 0; guestLevelSeen = 0; guestDifficultySeen = ''; guestAwardedLevel = 0; guestEndShownLevel = 0; guestDeathShownLevel = 0;
@@ -1365,8 +1455,10 @@
                 onlineRole: online.role, mySlot: online.mySlot, shooterSlot: online.shooterSlot,
                 isShooter: amITheShooter(), isRunner: amITheRunner(),
                 levelSeed, gameOver: Boolean(onlineGameOver), clearedLevel: lastClearedLevel,
+                ammo: shooterAmmo, reloading: Boolean(shooterReloading), shotsFiredTotal, magSize: SHOOTER_MAG,
                 _testSetAim(x, z) { shooterAim = { x, z }; },
                 _testFire() { localFireSeq++; },
+                _testReload() { localReloadSeq++; },
                 _testTeleport(x, z) { player.x = x; player.z = z; player.invuln = 0; },
                 _testSetKeys(map) { Object.keys(keys).forEach(k => { keys[k] = false; }); Object.assign(keys, map || {}); },
                 _testForceSniperFire(burst) { sniper.state = 'FIRE'; sniper.burstLeft = burst || dCfg.burstBase; sniper.burstFired = 0; sniper.shotCd = 0; },
