@@ -1,39 +1,38 @@
 # Summary
 - What changed:
-  - **🪵 Log Balance Bot Difficulties & 8-Second Riddle Timer** ([arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
-    - Changed `RIDDLE_COUNTDOWN_SECS` from `13.0` to **`8.0`** so every riddle turn gives an **8-second countdown** (`🧩 SOLVE RIDDLE: 8s`, `🧩 BOT RIDDLE • 8s TIMER`), while direct tells, secret turns, and 2P rounds use the **6-second countdown**.
-    - Set **🟢 Easy Bot (`Easy Bot (Tells)`)** to always tell you directly which block to place (`botClueKind = 'tell'`, `6s` timer).
-    - Set **🟠 Medium Bot (`Medium Bot (Riddles 8s)`)** to always give Minecraft riddles (`botClueKind = 'riddle'`, `8s` timer).
-    - Kept **🔴 Hard Bot (`Hard Bot (Tricky/Secret)`)** at 50% short tricky riddles (`8s`) and 50% silent secret turns (`6s`).
-    - Updated HUD badges, lobby mode button labels, [games.html](file:///home/cole/cube4fun/games.html) (`arcade-extra-games-o.js?v=6`), [sw.js](file:///home/cole/cube4fun/sw.js) (`cube4fun-app-v51`), and [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
+  - **⛏️ CubeCraft 3D Creative Double-Click Jump to Fly** ([arcade-extra-games-k.js](file:///home/cole/cube4fun/arcade-extra-games-k.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
+    - Wired double-click / double-tap detection (`DOUBLE_JUMP_MS = 380` ms) directly into `CubeCraftActions.setJumpHold(true)` and `CubeCraftActions.jump()` (with single-click `pointerdown` + `click` deduplication) so double-clicking `#btn-cc-overlay-jump` (`⬆️ JUMP`) or `#btn-cc-jump` in Creative Mode toggles **Fly Mode** ON/OFF (and double-tapping `Space` uses the same `380ms` window without triple-tap bounce).
+    - Added instant smooth takeoff lift (`+0.35` blocks when grounded) + `🕊️ FLY ON!` / `🥾 FLY OFF` popups, glowing **`🕊️ FLY UP`** button styling (`.cc-overlay-jump.is-flying`), and a contextual **`⬇️ DOWN`** button (`#btn-cc-overlay-down`, hidden unless flying) wired to `CubeCraftActions.setFlyDownHold(...)` so touch/mouse players can fly up and down effortlessly.
+    - Bumped `arcade-extra-games-k.js?v=10` in [games.html](file:///home/cole/cube4fun/games.html), `CACHE_NAME` to `cube4fun-app-v52` in [sw.js](file:///home/cole/cube4fun/sw.js), and added automated CubeCraft Creative double-click Jump -> Fly test (`4e`) in [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
 - How verified:
-  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, Log Balance Easy `6s` tell + Medium `8s` riddle timing tests, and HTTP `200 OK` on `2,252,330` bytes).
-  - Ran a 180-trial Easy/Medium/Hard check (`EASY: 60/60 tell [6s]`, `MEDIUM: 60/60 riddle [8s]`, `HARD: 30 riddle [8s] / 30 secret [6s]`).
+  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, new CubeCraft Creative double-click Jump Fly ON/OFF + single-click guard + Survival guard test, and HTTP `200 OK` on `2,254,156` bytes).
+  - Ran a real-loop physics & UI test confirming double-click-and-hold rises (`y: 47 -> 54.9`), `⬇️ DOWN` descends (`54.9 -> 51.19`), button label switches `⬆️ JUMP <-> 🕊️ FLY UP`, and `#btn-cc-overlay-down` hides when Fly is OFF.
   - Opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
+- What to review: [arcade-extra-games-k.js](file:///home/cole/cube4fun/arcade-extra-games-k.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Update Log Balance Bot Mode so Easy always tells you what to place (6s), Medium gives Minecraft riddles with an 8-second countdown (instead of 13s), and Hard keeps tricky riddles (8s) + secret turns (6s), verify all suites and Chrome preview, and push to `origin/main`.
+Make double-clicking the Jump button in CubeCraft 3D Creative Mode toggle Fly Mode ON/OFF cleanly (mouse, touch, and keyboard) without breaking single-click jumps or Survival mode, verify all checks and Chrome preview, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
 - [x] Pre-sync `git pull origin main` and read `PROGRESS.md`
-- [x] Update `arcade-extra-games-o.js`: Easy = 100% direct tells (`6s`), Medium = 100% riddles (`8s`), Hard = 50% tricky riddles (`8s`) / 50% secret (`6s`), `RIDDLE_COUNTDOWN_SECS = 8.0`
-- [x] Update `games.html` (`arcade-extra-games-o.js?v=6`), `sw.js` (`cube4fun-app-v51`), and `verify-site.mjs`
-- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html`, 180-trial Easy/Medium/Hard check, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
+- [x] Add `380ms` Creative double-click Jump -> Fly toggle with `pointerdown`/`click` deduplication, takeoff lift, `🕊️ FLY UP` state, and contextual `⬇️ DOWN` button in `arcade-extra-games-k.js` & `games.html`
+- [x] Bump `games.html` (`arcade-extra-games-k.js?v=10`), `sw.js` (`cube4fun-app-v52`), and add CubeCraft double-click Jump test (`4e`) to `verify-site.mjs`
+- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), real-loop fly physics check, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Hard Bot keeps its mix of tricky short riddles (now using the same 8s riddle countdown) and silent 6s secret turns so Easy -> Medium -> Hard forms a clear difficulty ladder.
+- Double-clicking Jump again while flying in Creative Mode turns Fly Mode OFF (matching real Minecraft Creative controls), and an auto-hidden `⬇️ DOWN` button appears while flying so mouse/touch players can descend without Shift.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; enabled double-click Jump button to Fly ON/OFF in CubeCraft 3D Creative Mode (`arcade-extra-games-k.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v52`, `verify-site.mjs`: `380ms` double-click window across `#btn-cc-overlay-jump`, `#btn-cc-jump`, and `Space` with `pointerdown`/`click` dedup, smooth `+0.35` takeoff lift, glowing `🕊️ FLY UP` state, and contextual `⬇️ DOWN` button while flying); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), real-loop fly rise/descend physics (`y: 47 -> 54.9 -> 51.19`), and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; updated `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=6`, `games.html`, `sw.js` `cube4fun-app-v51`, `verify-site.mjs`): Easy Bot always tells you what to place (`6s`), Medium Bot gives Minecraft riddles with an **8-second countdown** (`RIDDLE_COUNTDOWN_SECS = 8.0`, down from `13s`), and Hard Bot mixes tricky riddles (`8s`) + secret turns (`6s`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 180-trial Easy/Medium/Hard check, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded everything across `🪵 Log Balance` (`arcade-extra-games-o.js?v=5`: **13-second countdown on Bot riddle turns** vs `6s` on tell/secret/2P turns, 40-riddle bank, 🔥 streak combo multiplier & coin bonuses, flickering torches/popping lava bubbles/log slam bounce, `⚡ PLACE NOW (SPACE)` in Bot Mode, clickable Play Again/Lobby end buttons), `arcade-multiplayer.js?v=3` (`📋 Copy` code button, `🟢` live sync pulse dots, auto-uppercase code inputs, `Escape` close), Red Light (`arcade-extra-games-a.js?v=22`: click-to-copy, auto-uppercase, `Escape`, 10-NPC mode intact), silent click-to-copy on `Battle...` badge (`arcade-extra-games-n.js?v=7`, UI/flow untouched), `games.html`, `verify-site.mjs`, and `sw.js` (`cube4fun-app-v50`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 180-trial integrated VM checks, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v49`) with Minecraft riddles for all 5 block types + only-sometimes direct tells + silent secret turns across Easy/Medium/Hard (`🧩 BOT RIDDLE`, `💬 BOT TELL`, `🤫 SECRET TURN` 2-line speech bubble); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 360-round Easy/Medium/Hard distribution check, and built-in Chrome preview; pushed to `origin/main`.

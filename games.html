@@ -3555,6 +3555,35 @@
         }
         .cc-overlay-jump:active { transform: scale(0.95); }
         .cc-overlay-jump:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-overlay-jump.is-flying {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.94), rgba(6, 182, 212, 0.94));
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.78);
+        }
+        .cc-overlay-down {
+            position: absolute;
+            right: max(14px, env(safe-area-inset-right, 0px));
+            bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 56px);
+            z-index: 5;
+            min-inline-size: 96px;
+            min-block-size: 40px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            border: 2px solid rgba(148, 163, 184, 0.9);
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9), rgba(51, 65, 85, 0.9));
+            color: #f8fafc;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 900;
+            box-shadow: 0 4px 16px rgba(2, 6, 23, 0.5);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: none;
+        }
+        .cc-overlay-down[hidden] { display: none !important; }
+        .cc-overlay-down:active { transform: scale(0.95); }
         .cc-overlay-mine {
             position: absolute;
             right: calc(max(14px, env(safe-area-inset-right, 0px)) + 108px);
@@ -11505,7 +11534,7 @@
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Crafting and World Options">
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Open Crafting Table / Creative Block Search (E)">⚒️ Craft (E)</button>
-                        <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-tap Space)">🕊️ Fly</button>
+                        <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Zombies only come out at Night!)">🌙 Night</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
@@ -11547,7 +11576,8 @@
                                     <button id="btn-cc-back" type="button" class="cc-dpad-btn cc-dpad-down" data-dir="back" data-pressed="false" aria-label="Move backward" title="Backward (S)"><span aria-hidden="true">▼</span></button>
                                 </div>
                                 <button id="btn-cc-overlay-mine" type="button" class="cc-overlay-mine" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setMineHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="event.stopPropagation();" title="Hold or Tap to Mine (Hold Block / M)">⛏️ MINE</button>
-                                <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space)">⬆️ JUMP</button>
+                                <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
+                                <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
                             </div>
                         </div>
                     </div>
@@ -39411,7 +39441,7 @@
     <script src="arcade-extra-games-h.js?v=16"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=9"></script>
+    <script src="arcade-extra-games-k.js?v=10"></script>
     <script src="arcade-extra-games-l.js?v=3"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=7"></script>

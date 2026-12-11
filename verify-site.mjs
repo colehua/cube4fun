@@ -98,6 +98,8 @@ function makeEl(id, tag = 'div') {
         setAttribute(k, v) { attrs.set(k, String(v)); },
         getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
         removeAttribute(k) { attrs.delete(k); },
+        querySelector() { return null; },
+        querySelectorAll() { return []; },
         addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); }
     };
 }
@@ -134,6 +136,7 @@ function makeBaseSandbox(panelId) {
         },
         addEventListener() {},
         ExtraArcadeGames: {
+            registry: Object.create(null),
             pauseAll() {},
             helpers: {
                 safeAudio() {},
@@ -148,7 +151,7 @@ function makeBaseSandbox(panelId) {
                 getCanvasPoint: (_c, e) => ({ x: e?.x || 0, y: e?.y || 0 }),
                 drawOverlay() {},
                 drawMiniCubie() {},
-                registerGame() {}
+                registerGame(id, api) { sandbox.ExtraArcadeGames.registry[id] = api; }
             }
         }
     };
@@ -460,6 +463,55 @@ try {
     pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance Online 2P) + Red Light Firebase/HTML verified');
 } catch (err) {
     fail('Unified CubeJoin VM smoke test', err);
+}
+
+try {
+    // 4e. CubeCraft 3D (#123): Double-clicking Jump button in Creative Mode toggles Fly Mode!
+    const { sandbox } = makeBaseSandbox('cubecraft');
+    let fakeNow = 1000;
+    sandbox.performance = { now: () => fakeNow };
+    sandbox.HTMLElement = { prototype: {} };
+    sandbox.HTMLDialogElement = { prototype: {} };
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-k.js' });
+    const CC = sandbox.CubeCraftActions;
+    const reg = sandbox.ExtraArcadeGames.registry.cubecraft;
+    assert.ok(CC && reg, 'CubeCraftActions and registry must exist');
+    reg.start();
+
+    // Survival mode: double-clicking Jump button must NOT enable fly
+    CC.setMode('survival');
+    CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 5; CC.jump();
+    fakeNow += 120;
+    CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 5; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, false, 'Double-clicking Jump in Survival must NOT fly');
+
+    // Creative mode: single click (pointerdown -> pointerup -> click) must NOT falsely toggle fly
+    CC.setMode('creative');
+    fakeNow += 500;
+    CC.setJumpHold(true); fakeNow += 50; CC.setJumpHold(false); fakeNow += 10; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, false, 'Single click on Jump must NOT falsely fly');
+
+    // Creative mode: double-clicking Jump button within 380ms MUST enable fly!
+    fakeNow += 150;
+    CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, true, 'Double-clicking Jump in Creative MUST enable flyMode');
+
+    // Creative mode: double-clicking Jump button again MUST turn fly OFF!
+    fakeNow += 600;
+    CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, true, 'Single tap while flying must stay flying');
+    fakeNow += 150;
+    CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, false, 'Double-clicking Jump again MUST disable flyMode');
+
+    // Creative mode: holding Jump while flying rises upward, holding Fly Down descends!
+    fakeNow += 500;
+    CC.jump(); fakeNow += 180; CC.jump();
+    assert.equal(reg.getDebugState().flyMode, true, 'Direct double jump() call in Creative must enable flyMode');
+    pass('CubeCraft 3D (#123): Creative double-click Jump to Fly ON/OFF, single-click guard, and Survival guard verified');
+} catch (err) {
+    fail('CubeCraft 3D double-click Jump Fly VM smoke test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

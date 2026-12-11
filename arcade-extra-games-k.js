@@ -938,10 +938,12 @@
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
         let hearts = MAX_HEARTS, hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
+        const DOUBLE_JUMP_MS = 380;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
+        let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0;
 
-        // Rock-solid Jump, Direct-Pointer Mining & Animal Hit state
-        let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, mineBtnHeld = false;
+        // Rock-solid Jump, Creative Double-Click Fly, Direct-Pointer Mining & Animal Hit state
+        let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, flyDownBtnHeld = false, mineBtnHeld = false;
         let mineAimPt = null, hoveredMob = null;
         let miningTargetKey = '', miningTargetBlock = null, miningProgress = 0, miningDecayGrace = 0;
 
@@ -1147,6 +1149,22 @@
             if (craftToolBtn) craftToolBtn.textContent = mode === 'creative' ? '🔍 Blocks (E)' : '⚒️ Craft (E)';
             const craftActBtn = document.getElementById('btn-cc-craft');
             if (craftActBtn) craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '⚒️ CRAFT (E)';
+            const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
+            if (ovJumpBtn) {
+                const flyingNow = mode === 'creative' && flyMode;
+                ovJumpBtn.classList.toggle('is-flying', flyingNow);
+                ovJumpBtn.textContent = flyingNow ? '🕊️ FLY UP' : '⬆️ JUMP';
+                ovJumpBtn.title = flyingNow
+                    ? 'Hold to Fly Up • Double-click to Stop Flying'
+                    : (mode === 'creative' ? 'Jump (Space) • Double-click to Fly in Creative!' : 'Jump (Space)');
+            }
+            const ovDownBtn = document.getElementById('btn-cc-overlay-down');
+            if (ovDownBtn) ovDownBtn.hidden = !(mode === 'creative' && flyMode);
+            const actJumpBtn = document.getElementById('btn-cc-jump');
+            if (actJumpBtn) {
+                const flyingNow = mode === 'creative' && flyMode;
+                actJumpBtn.textContent = flyingNow ? '🕊️ FLY UP (2× Stop)' : (mode === 'creative' ? '⬆️ JUMP (2× Fly)' : '⬆️ JUMP (Space)');
+            }
             const diffSel = document.getElementById('cc-difficulty-select');
             if (diffSel && diffSel.value !== diff.id) diffSel.value = diff.id;
 
@@ -2057,7 +2075,7 @@
             if (flyMode) {
                 let fy = 0;
                 if (holdingJump) fy += 7.5;
-                if (keys.ShiftLeft || keys.ShiftRight || keys.KeyC) fy -= 7.5;
+                if (keys.ShiftLeft || keys.ShiftRight || keys.KeyC || flyDownBtnHeld) fy -= 7.5;
                 player.vy = fy;
             } else if (inWater) {
                 player.vy = Math.max(-2.4, player.vy - 9 * dt);
@@ -2714,10 +2732,22 @@
             }
         }
 
+        function triggerCreativeDoubleJump(now) {
+            if (mode !== 'creative') return false;
+            if (lastJumpBtnTap > 0 && (now - lastJumpBtnTap) <= DOUBLE_JUMP_MS) {
+                lastJumpBtnTap = 0;
+                global.CubeCraftActions.toggleFly();
+                return true;
+            }
+            lastJumpBtnTap = now;
+            return false;
+        }
+
         function togglePause() {
             if (!active) return;
             paused = !paused;
-            mineBtnHeld = false; jumpBtnHeld = false; tapPending = null;
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            lastJumpBtnTap = 0; lastSpaceTap = 0;
             clearDpadVisuals();
             if (paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
             const pBtn = document.getElementById('btn-cubecraft-pause');
@@ -2725,7 +2755,8 @@
         }
 
         function stop() {
-            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; tapPending = null;
+            active = false; paused = false; mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            lastJumpBtnTap = 0; lastSpaceTap = 0;
             moveJoy.active = false; lookDrag.active = false;
             clearDpadVisuals();
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
@@ -2734,12 +2765,13 @@
         global.CubeCraftActions = {
             setMode(m) {
                 mode = (m === 'creative') ? 'creative' : 'survival';
-                if (mode === 'survival') { flyMode = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
+                if (mode === 'survival') { flyMode = false; flyDownBtnHeld = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
+                lastJumpBtnTap = 0; lastSpaceTap = 0;
                 syncNightZombies(false);
                 syncHUD();
                 announceStatus(mode === 'survival'
                     ? '⚔️ Survival Mode: Mine blocks to collect them, press E to craft tools & TNT, survive 7 hearts against Night Zombies!'
-                    : '🎨 Creative Mode: Press E (or 🔍 Blocks) to search ANY block (TNT, Bedrock, Diamond...) + Fly Mode (F or 2× Space)!');
+                    : '🎨 Creative Mode: Double-click ⬆️ JUMP (or Space / F) to Fly • Press E to search ANY block!');
             },
             setDifficulty(d) {
                 if (!DIFFICULTIES[d]) return;
@@ -2753,8 +2785,22 @@
             },
             toggleFly() {
                 if (mode === 'survival') { announceStatus('🕊️ Switch to Creative Mode to enable Fly Mode!'); return; }
-                flyMode = !flyMode; player.vy = 0; syncHUD();
-                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold JUMP/Space to rise, Shift to descend!' : '🥾 Fly Mode OFF!');
+                flyMode = !flyMode;
+                flyDownBtnHeld = false;
+                player.vy = 0;
+                if (flyMode) {
+                    if (player.grounded && !playerCollides(player.x, player.y + 0.35, player.z)) {
+                        player.y += 0.35;
+                        player.grounded = false;
+                    }
+                    playCraftSfx('jump');
+                    if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('medium');
+                    addPopup('🕊️ FLY ON!', '#38bdf8');
+                } else {
+                    addPopup('🥾 FLY OFF', '#cbd5e1');
+                }
+                syncHUD();
+                announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
             toggleNight() {
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
@@ -2781,8 +2827,32 @@
                 }
             },
             place: () => placeOrUseAction(null, true, null),
-            jump: requestJump,
-            setJumpHold(on) { jumpBtnHeld = Boolean(on); if (on) requestJump(); },
+            jump() {
+                const now = performance.now();
+                // Skip duplicate click event that immediately follows pointerdown/pointerup on the Jump button
+                if ((lastJumpBtnDownAt > 0 && (now - lastJumpBtnDownAt) < 160) || (lastJumpBtnUpAt > 0 && (now - lastJumpBtnUpAt) < 160)) {
+                    return;
+                }
+                requestJump();
+                triggerCreativeDoubleJump(now);
+            },
+            setJumpHold(on) {
+                const want = Boolean(on);
+                const now = performance.now();
+                if (want) {
+                    const freshPress = !jumpBtnHeld;
+                    jumpBtnHeld = true;
+                    if (freshPress) {
+                        lastJumpBtnDownAt = now;
+                        requestJump();
+                        triggerCreativeDoubleJump(now);
+                    }
+                } else {
+                    if (jumpBtnHeld) lastJumpBtnUpAt = now;
+                    jumpBtnHeld = false;
+                }
+            },
+            setFlyDownHold(on) { flyDownBtnHeld = Boolean(on); },
             setMoveDir(fwd, str) {
                 dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
                 dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
@@ -2843,8 +2913,12 @@
                 requestJump();
                 if (mode === 'creative') {
                     const now = performance.now();
-                    if (now - lastSpaceTap < 280) global.CubeCraftActions.toggleFly();
-                    lastSpaceTap = now;
+                    if (lastSpaceTap > 0 && (now - lastSpaceTap) <= DOUBLE_JUMP_MS) {
+                        lastSpaceTap = 0;
+                        global.CubeCraftActions.toggleFly();
+                    } else {
+                        lastSpaceTap = now;
+                    }
                 }
             }
             if (e.code.startsWith('Digit')) {
