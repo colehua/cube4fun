@@ -3117,6 +3117,20 @@
         if (hostInp) hostInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') BattleActions.setHostCode(); });
         const joinInp = document.getElementById('battle-join-code-input');
         if (joinInp) joinInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') BattleActions.sendJoinRequest(); });
+        const activeCodeBadge = document.getElementById('battle-active-code-display');
+        if (activeCodeBadge) {
+            activeCodeBadge.style.cursor = 'pointer';
+            activeCodeBadge.title = 'Click to copy room code';
+            activeCodeBadge.addEventListener('click', () => {
+                if (!roomCode) return;
+                try {
+                    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(roomCode).catch(() => {});
+                    }
+                } catch (_) {}
+                if (typeof global.showToast === 'function') global.showToast(`Copied room code "${roomCode}"!`, '📋');
+            });
+        }
 
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('battle') || isTypingTarget(e)) return;

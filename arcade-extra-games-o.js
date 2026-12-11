@@ -42,6 +42,12 @@
         const FALL_ANGLE = 0.47;
         const LAVA_Y = H - 64;
         const COUNTDOWN_SECS = 6.0;
+        const RIDDLE_COUNTDOWN_SECS = 13.0;
+
+        // Interactive canvas buttons (Bot Mode early lock-in + End-screen Rematch & Lobby)
+        const PLACE_NOW_BTN = { x: PIVOT_X - 96, y: 98, w: 192, h: 26 };
+        const RETRY_BTN = { x: PIVOT_X - 154, y: H * 0.5 + 58, w: 146, h: 42 };
+        const LOBBY_BTN = { x: PIVOT_X + 10, y: H * 0.5 + 58, w: 144, h: 42 };
 
         // Exact 5 Minecraft block types — EACH player gets 1 block of every type!
         const BLOCKS = [
@@ -52,40 +58,50 @@
             { id: 'obsidian', name: 'Obsidian',   kg: 10, base: '#2e1065', hi: '#581c87', lo: '#170733', accent: '#7c3aed' }
         ];
 
-        // Fun Minecraft riddles per block (clear riddles for Easy/Medium, shorter tricky riddles for Hard!)
+        // 40 Fun Minecraft riddles across all 5 blocks (25 Easy/Medium + 15 Hard!)
         const BLOCK_RIDDLES = {
             wool: [
                 'Soft & fluffy from a sheep — the lightest block of all!',
                 'Shear a sheep and craft a cozy bed with this white block!',
-                'Light as a cloud and weighs only a single kilogram!'
+                'Light as a cloud and weighs only a single kilogram!',
+                'Dye me any color for banners & carpets — super light!',
+                'Soft fluffy cubes you collect in grassy plains with shears!'
             ],
             planks: [
                 'Chop down a forest tree and build a wooden cabin with me!',
                 'Craft sticks & crafting tables from this brown block!',
-                'Twice as heavy as fluff, chopped straight from an oak!'
+                'Twice as heavy as fluff, chopped straight from an oak!',
+                'First house most players ever build — warm & wooden!',
+                'Used to make doors, chests, boats & wooden fences!'
             ],
             cobble: [
                 'Mine underground stone — every furnace is built from me!',
                 'Cracked gray rock sitting right in the middle of the weights!',
-                'Water meets lava to make this bumpy gray stone!'
+                'Water meets lava to make this bumpy gray stone!',
+                'Upgrade from wooden tools using this trusty gray rock!',
+                'Caves are packed with it — stronger than wood, lighter than metal!'
             ],
             iron: [
                 'Smelt shiny ore to forge strong armor, swords & buckets!',
                 'Silver metal that builds minecart rails & village golems!',
-                'Heavier than gray stone, but lighter than dark purple rock!'
+                'Heavier than gray stone, but lighter than dark purple rock!',
+                'Craft shears, shields & anvils from this bright metal!',
+                'Found deep in caves as raw ore — smelts into silver ingots!'
             ],
             obsidian: [
                 'Dark purple rock needed to light a Nether Portal!',
                 'Needs a diamond pickaxe & weighs the MOST of all!',
-                'Even TNT cannot blast this heaviest purple-black block!'
+                'Even TNT cannot blast this heaviest purple-black block!',
+                'Water poured on lava source blocks creates this ultra-heavy rock!',
+                'Used to build Enchanting Tables & End Crystal pillars!'
             ]
         };
         const HARD_RIDDLES = {
-            wool:     ['Sheared from a friendly mob...', 'A bed needs three of these...'],
-            planks:   ['Born from a tree trunk...', 'Makes chests and doors...'],
-            cobble:   ['Built into a furnace...', 'Water + flowing lava...'],
-            iron:     ['Protects a village as a golem...', 'Forged into shiny buckets...'],
-            obsidian: ['Frame for a glowing portal...', 'Diamond pickaxe required...']
+            wool:     ['Sheared from a friendly mob...', 'A bed needs three of these...', 'Softest & lightest block...'],
+            planks:   ['Born from a tree trunk...', 'Makes chests and doors...', 'Forest cabin material...'],
+            cobble:   ['Built into a furnace...', 'Water + flowing lava...', 'Middle weight cave rock...'],
+            iron:     ['Protects a village as a golem...', 'Forged into shiny buckets...', 'Smelted into silver ingots...'],
+            obsidian: ['Frame for a glowing portal...', 'Diamond pickaxe required...', 'Blast-proof purple stone...']
         };
         const SECRET_LINES = [
             'No hint this time — trust your instincts!',
@@ -106,16 +122,18 @@
         let gameOver = false, falling = false, fallT = 0;
         let phase = 'pick'; // 'pick' | 'matched' | 'mismatch'
         let countdown = COUNTDOWN_SECS;
+        let roundCountdownMax = COUNTDOWN_SECS;
         let lastBeepSec = 6;
         let phaseTimer = 0;
         let revealSeq = 0;
         let lastReveal = null; // { b1, b2, matched }
 
         let score = 0, best = readBestScore(BEST_KEY);
-        let setNum = 1, roundInSet = 0, totalMatched = 0;
-        let tilt = 0, tiltVel = 0, logDropY = 0, logDropVy = 0;
+        let setNum = 1, roundInSet = 0, totalMatched = 0, streak = 0;
+        let tilt = 0, tiltVel = 0, logDropY = 0, logDropVy = 0, logBounce = 0;
         let leftKg = 0, rightKg = 0;
         let animT = 0, shakeT = 0;
+        let lavaBubbles = [];
 
         // Placed blocks on left (0..4) & right (0..4) of the log (each entry is a block index 0..4)
         let leftPlaced = [];
@@ -214,8 +232,8 @@
             const blk = BLOCKS[botPlannedIdx];
 
             if (avail.length === 1) {
-                botClueKind = 'riddle';
-                botHintText = 'Only 1 block left in the bag — finish the set!';
+                botClueKind = 'tell';
+                botHintText = `Only 1 block left — finish the set with ${blk.name} (${blk.kg}kg)!`;
                 return;
             }
 
@@ -257,14 +275,22 @@
 
         function startNextPickRound() {
             phase = 'pick';
-            countdown = COUNTDOWN_SECS;
-            lastBeepSec = 6;
             phaseTimer = 0;
             lastReveal = null;
             if (p1Bag[p1.sel] <= 0) p1.sel = firstAvailableIdx(p1Bag);
             if (p2Bag[p2.sel] <= 0) p2.sel = firstAvailableIdx(p2Bag);
-            if (playMode === 'bot') chooseBotMoveForRound();
-            else botHintText = '';
+            if (playMode === 'bot') {
+                chooseBotMoveForRound();
+            } else {
+                botHintText = '';
+                botClueKind = 'secret';
+            }
+            // Riddle turns get a full 13-second countdown so players have time to solve it!
+            // Normal / Tell / Secret / 2P turns use the crisp 6-second countdown!
+            const isRiddleTurn = (playMode === 'bot' && botClueKind === 'riddle');
+            roundCountdownMax = isRiddleTurn ? RIDDLE_COUNTDOWN_SECS : COUNTDOWN_SECS;
+            countdown = roundCountdownMax;
+            lastBeepSec = Math.ceil(roundCountdownMax);
             updateHud();
         }
 
@@ -274,9 +300,9 @@
             const modeTag = playMode === 'online2p'
                 ? `🌐 2P (${onlineCode || 'LIVE'})`
                 : (playMode === 'bot' ? `🤖 ${botDiff.toUpperCase()} BOT` : '🖥️ 2P');
-            setElText('logbalance-stat2', `${modeTag} • Set ${setNum} (${5 - leftLeft}/5)`);
+            setElText('logbalance-stat2', `${modeTag} • Set ${setNum} (${5 - leftLeft}/5)${streak >= 2 ? ` 🔥x${streak}` : ''}`);
             setElText('logbalance-stat3', phase === 'pick'
-                ? `⏱️ ${Math.max(0, Math.ceil(countdown))}s • 🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`
+                ? `${roundCountdownMax >= 13 ? '🧩' : '⏱️'} ${Math.max(0, Math.ceil(countdown))}s • 🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`
                 : `🔵${leftKg}kg ⚖️ 🔴${rightKg}kg`);
             setElText('logbalance-best', best);
         }
@@ -302,10 +328,12 @@
             setNum = 1;
             roundInSet = 0;
             totalMatched = 0;
+            streak = 0;
             tilt = 0;
             tiltVel = 0;
             logDropY = 0;
             logDropVy = 0;
+            logBounce = 0;
             leftKg = 0;
             rightKg = 0;
             shakeT = 0;
@@ -317,8 +345,12 @@
             sparks = [];
             popups = [];
             embers = [];
+            lavaBubbles = [];
             for (let i = 0; i < 16; i++) {
                 embers.push({ x: Math.random() * W, y: LAVA_Y + Math.random() * 50, vy: 20 + Math.random() * 35, s: 3 + Math.random() * 3 });
+            }
+            for (let i = 0; i < 7; i++) {
+                lavaBubbles.push({ x: 40 + Math.random() * (W - 80), r: 3 + Math.random() * 6, phase: Math.random() * Math.PI * 2, spd: 1.4 + Math.random() * 1.4 });
             }
             startNextPickRound();
         }
@@ -337,7 +369,7 @@
             const pBtn = document.getElementById('btn-logbalance-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             if (playMode === 'bot') {
-                setElText('logbalance-status', `🤖 BOT MODE (${botDiff.toUpperCase()})! Solve Bot Alex's riddles (or guess on secret turns!) in 6s — match weight or DIE!`);
+                setElText('logbalance-status', `🤖 BOT MODE (${botDiff.toUpperCase()})! 🧩 Riddles give 13s • Normal/Secret turns give 6s • Match weight or DIE!`);
             } else if (playMode === 'online2p') {
                 setElText('logbalance-status', onlineRole === 'host'
                     ? `🌐 ONLINE 2P (${onlineCode}) • You are 🔵 P1 vs ${onlinePeerName} (🔴 P2) — Pick 1 of 5 blocks in 6s! Auto-places at 0!`
@@ -464,22 +496,27 @@
                 phaseTimer = 1.55;
                 roundInSet++;
                 totalMatched++;
-                const gain = 150 + setNum * 50;
+                streak++;
+                logBounce = 1.0;
+                const streakMult = 1 + Math.min(2.0, (streak - 1) * 0.25);
+                const gain = Math.round((150 + setNum * 50) * streakMult);
                 score += gain;
-                const c = safeCoins(5, 'Log Balance Weight Match!', 'logbalance', true);
+                const coinGain = 5 + (streak >= 3 ? 2 : 0);
+                const c = safeCoins(coinGain, 'Log Balance Weight Match!', 'logbalance', true);
                 safeSfx('score');
                 spawnSparks(PIVOT_X, PIVOT_Y - 26, '#4ade80', 18);
+                const streakTag = streak >= 2 ? ` 🔥x${streak}` : '';
                 popups.push({
                     x: PIVOT_X, y: 126,
-                    text: `⚖️ SAME WEIGHT! ${blk1.kg}kg ${blk1.name} = ${blk2.kg}kg ${blk2.name}! +${gain} (+${c || 5}💰)`,
+                    text: `⚖️ SAME WEIGHT! ${blk1.kg}kg = ${blk2.kg}kg!${streakTag} +${gain} (+${c || coinGain}💰)`,
                     col: '#4ade80', life: 1.55
                 });
                 if (roundInSet >= BLOCKS.length) {
-                    const setBonus = 300 + setNum * 100;
+                    const setBonus = 300 + setNum * 100 + streak * 25;
                     score += setBonus;
-                    const g = safeCoins(20, `Log Balance Set ${setNum} Clear!`, 'logbalance', false);
+                    const g = safeCoins(20 + (streak >= 5 ? 5 : 0), `Log Balance Set ${setNum} Clear!`, 'logbalance', false);
                     safeSfx('fanfare');
-                    safeConfetti(36);
+                    safeConfetti(40);
                     popups.push({
                         x: PIVOT_X, y: 158,
                         text: `🏆 ALL 5 BLOCKS BALANCED! SET ${setNum} CLEAR! (+${g || 20}💰)`,
@@ -489,6 +526,7 @@
                 if (score > best) best = saveBestScore(BEST_KEY, score, 'logbalance-best');
             } else {
                 // NOT the same weight -> log tips sharply to heavier side, players fall & FAIL!
+                streak = 0;
                 phase = 'mismatch';
                 phaseTimer = 0.45;
                 const heavyDir = blk2.kg > blk1.kg ? 1 : -1;
@@ -529,8 +567,16 @@
         function update(dt) {
             animT += dt;
             if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+            if (logBounce > 0) logBounce = Math.max(0, logBounce - dt * 3.8);
             if (p1.placeAnim > 0) p1.placeAnim = Math.max(0, p1.placeAnim - dt);
             if (p2.placeAnim > 0) p2.placeAnim = Math.max(0, p2.placeAnim - dt);
+            for (const lb of lavaBubbles) {
+                lb.phase += lb.spd * dt;
+                if (lb.phase > Math.PI * 2) {
+                    lb.phase -= Math.PI * 2;
+                    lb.x = 40 + Math.random() * (W - 80);
+                }
+            }
 
             for (const c of clouds) {
                 c.x += c.spd * dt;
@@ -753,13 +799,26 @@
                 ctx.fillStyle = 'rgba(248, 250, 252, 0.84)';
             }
 
-            // Cliffs & Cobblestone Pivot Pillar
+            // Cliffs, Flickering Minecraft Torches & Cobblestone Pivot Pillar
             ctx.fillStyle = '#334155';
             ctx.fillRect(0, 188, 44, LAVA_Y - 188);
             ctx.fillRect(W - 44, 188, 44, LAVA_Y - 188);
             ctx.fillStyle = '#16a34a';
             ctx.fillRect(0, 180, 46, 12);
             ctx.fillRect(W - 46, 180, 46, 12);
+            // Glowing Minecraft Torches on left & right ravine ledges
+            const flicker = 0.85 + Math.sin(animT * 14) * 0.15;
+            for (const tx of [22, W - 22]) {
+                const tg = ctx.createRadialGradient(tx, 160, 2, tx, 160, 34 * flicker);
+                tg.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+                tg.addColorStop(0.5, 'rgba(249, 115, 22, 0.22)');
+                tg.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                ctx.fillStyle = tg;
+                ctx.beginPath(); ctx.arc(tx, 160, 34 * flicker, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#78350f'; ctx.fillRect(tx - 3, 162, 6, 18);
+                ctx.fillStyle = '#f97316'; ctx.fillRect(tx - 3.5, 156, 7, 7);
+                ctx.fillStyle = '#fef08a'; ctx.fillRect(tx - 2, 157, 4, 4);
+            }
             for (let py = PIVOT_Y + 12; py < LAVA_Y + 10; py += 26) {
                 drawMcBlock(PIVOT_X, py + 13, 26, BLOCKS[2], false);
             }
@@ -776,7 +835,8 @@
 
             // 2. Oak Log + Placed Blocks + Both Players + Selected Preview Crates!
             ctx.save();
-            ctx.translate(PIVOT_X, PIVOT_Y + logDropY);
+            const slamY = logBounce > 0 ? Math.sin(logBounce * Math.PI) * 5 : 0;
+            ctx.translate(PIVOT_X, PIVOT_Y + logDropY + slamY);
             ctx.rotate(tilt);
 
             const logTop = -LOG_THICK * 0.5;
@@ -834,7 +894,9 @@
                 ctx.save();
                 const bw = 344, bh = 56, bx = W - bw - 14, by = 100;
                 const borderCol = botClueKind === 'tell' ? '#4ade80' : (botClueKind === 'secret' ? '#fb7185' : '#fde047');
-                const badgeText = botClueKind === 'tell' ? '💬 BOT TELL (RARE!)' : (botClueKind === 'secret' ? '🤫 SECRET TURN' : '🧩 BOT RIDDLE');
+                const badgeText = botClueKind === 'tell'
+                    ? '💬 BOT TELL (RARE! • 6s)'
+                    : (botClueKind === 'secret' ? '🤫 SECRET TURN • 6s' : '🧩 BOT RIDDLE • 13s TIMER');
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
                 ctx.strokeStyle = borderCol; ctx.lineWidth = 2.2;
                 ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.fill(); ctx.stroke();
@@ -910,6 +972,14 @@
                 ctx.fillRect(lx, LAVA_Y + wave - 2, 22, 7);
             }
             for (const em of embers) { ctx.fillStyle = '#fef08a'; ctx.fillRect(em.x, em.y, em.s, em.s); }
+            for (const lb of lavaBubbles) {
+                const s = Math.sin(lb.phase);
+                if (s > 0) {
+                    ctx.fillStyle = 'rgba(254, 240, 138, 0.75)';
+                    ctx.strokeStyle = '#ea580c'; ctx.lineWidth = 1.5;
+                    ctx.beginPath(); ctx.arc(lb.x, LAVA_Y + 14 - s * 10, lb.r * (0.5 + s * 0.7), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                }
+            }
             for (const sp of sparks) { ctx.fillStyle = sp.col; ctx.fillRect(sp.x - sp.s * 0.5, sp.y - sp.s * 0.5, sp.s, sp.s); }
 
             // 4. Top HUD: Left Weight | Giant 6-Second Countdown | Right Weight
@@ -934,11 +1004,13 @@
             ctx.fillStyle = '#ffffff'; ctx.font = '900 20px DynaPuff, Outfit, sans-serif';
             ctx.fillText(`${rightKg} kg`, W - 99, 48);
 
-            // Center 6-Second Countdown Panel
-            const urgent = phase === 'pick' && countdown <= 2.2;
-            const boxCol = falling || phase === 'mismatch' ? '#ef4444' : (phase === 'matched' ? '#22c55e' : (urgent ? '#ef4444' : '#facc15'));
-            ctx.fillStyle = 'rgba(30, 41, 59, 0.94)';
-            ctx.strokeStyle = boxCol; ctx.lineWidth = 2.6;
+            // Center Dynamic Countdown Panel (13s for Riddles, 6s for Normal/Tell/Secret/2P!)
+            const isRiddleTimer = (roundCountdownMax >= RIDDLE_COUNTDOWN_SECS);
+            const urgent = phase === 'pick' && countdown <= 3.0;
+            const pulseGlow = urgent ? (0.5 + 0.5 * Math.sin(animT * 14)) : 0;
+            const boxCol = falling || phase === 'mismatch' ? '#ef4444' : (phase === 'matched' ? '#22c55e' : (urgent ? '#ef4444' : (isRiddleTimer ? '#fde047' : '#38bdf8')));
+            ctx.fillStyle = urgent ? `rgba(${45 + Math.round(pulseGlow * 55)}, 15, 25, 0.96)` : 'rgba(30, 41, 59, 0.94)';
+            ctx.strokeStyle = boxCol; ctx.lineWidth = urgent ? 3.2 : 2.6;
             ctx.beginPath(); ctx.roundRect(196, 8, W - 392, 52, 12); ctx.fill(); ctx.stroke();
 
             ctx.fillStyle = boxCol;
@@ -947,27 +1019,37 @@
             if (falling || phase === 'mismatch') {
                 ctx.fillText('❌ WRONG WEIGHT — FALLING!!', PIVOT_X, 30);
             } else if (phase === 'matched') {
-                ctx.fillText('⚖️ SAME WEIGHT! BALANCED!', PIVOT_X, 30);
+                ctx.fillText(streak >= 2 ? `⚖️ BALANCED! 🔥 STREAK x${streak}!` : '⚖️ SAME WEIGHT! BALANCED!', PIVOT_X, 30);
             } else {
                 const secDisp = Math.max(0, Math.ceil(countdown));
-                ctx.fillText(`⏱️ PICK A BLOCK: ${secDisp}s`, PIVOT_X, 30);
+                ctx.fillText(isRiddleTimer ? `🧩 SOLVE RIDDLE: ${secDisp}s` : `⏱️ PICK A BLOCK: ${secDisp}s`, PIVOT_X, 30);
             }
 
-            // Shrinking 6-second progress bar
+            // Shrinking countdown progress bar (13s for riddle, 6s for normal!)
             const barW = W - 432, barX = PIVOT_X - barW * 0.5, barY = 41;
             ctx.fillStyle = '#0f172a';
             ctx.beginPath(); ctx.roundRect(barX, barY, barW, 11, 6); ctx.fill();
-            const frac = phase === 'pick' ? Math.max(0, Math.min(1, countdown / COUNTDOWN_SECS)) : (phase === 'matched' ? 1 : 0);
+            const frac = phase === 'pick' ? Math.max(0, Math.min(1, countdown / Math.max(1, roundCountdownMax))) : (phase === 'matched' ? 1 : 0);
             ctx.fillStyle = boxCol;
             ctx.beginPath(); ctx.roundRect(barX, barY, barW * frac, 11, 6); ctx.fill();
 
-            // Sub-pill showing Round & Auto-Place Rule
+            // Sub-pill showing Round, Streak & Timer Rule + optional Bot Mode "PLACE NOW (Space)" button!
             if (active && !falling && !gameOver) {
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.78)';
-                ctx.beginPath(); ctx.roundRect(PIVOT_X - 155, 72, 310, 22, 10); ctx.fill();
-                ctx.fillStyle = '#e2e8f0';
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+                ctx.beginPath(); ctx.roundRect(PIVOT_X - 166, 72, 332, 22, 10); ctx.fill();
+                ctx.fillStyle = isRiddleTimer ? '#fef08a' : '#e2e8f0';
                 ctx.font = '800 11px Outfit, sans-serif';
-                ctx.fillText(`Set ${setNum} • Block ${Math.min(5, roundInSet + 1)}/5 • Auto-places at 0s (Same Weight or Die!)`, PIVOT_X, 87);
+                const timerLbl = isRiddleTimer ? '🧩 13s Riddle Timer!' : '⏱️ 6s Pick Timer!';
+                ctx.fillText(`Set ${setNum} • Block ${Math.min(5, roundInSet + 1)}/5 • ${timerLbl}${streak >= 2 ? ` • 🔥x${streak}` : ''}`, PIVOT_X, 87);
+
+                if (playMode === 'bot' && phase === 'pick') {
+                    ctx.fillStyle = 'rgba(22, 163, 74, 0.9)';
+                    ctx.strokeStyle = '#86efac'; ctx.lineWidth = 1.6;
+                    ctx.beginPath(); ctx.roundRect(PLACE_NOW_BTN.x, PLACE_NOW_BTN.y, PLACE_NOW_BTN.w, PLACE_NOW_BTN.h, 9); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '900 11.5px DynaPuff, Outfit, sans-serif';
+                    ctx.fillText('⚡ PLACE NOW (SPACE)', PIVOT_X, PLACE_NOW_BTN.y + 17);
+                }
             }
 
             // 5. Dual Bottom 5-Block Hotbars (Exact 5 types, 1 block in every type!)
@@ -1025,7 +1107,22 @@
             }
 
             ctx.restore();
-            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+            if (overlayTitle) {
+                drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+                if (gameOver) {
+                    ctx.save();
+                    ctx.fillStyle = '#16a34a'; ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(RETRY_BTN.x, RETRY_BTN.y, RETRY_BTN.w, RETRY_BTN.h, 11); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 14px DynaPuff, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText('🔄 PLAY AGAIN', RETRY_BTN.x + RETRY_BTN.w * 0.5, RETRY_BTN.y + RETRY_BTN.h * 0.5);
+
+                    ctx.fillStyle = '#334155'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(LOBBY_BTN.x, LOBBY_BTN.y, LOBBY_BTN.w, LOBBY_BTN.h, 11); ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText('🏠 LOBBY', LOBBY_BTN.x + LOBBY_BTN.w * 0.5, LOBBY_BTN.y + LOBBY_BTN.h * 0.5);
+                    ctx.restore();
+                }
+            }
         }
 
         function loop(ts) {
@@ -1054,16 +1151,27 @@
             }
         }
 
-        // Click / Touch directly on your 5-block hotbar to pick before the 6s timer ends!
+        // Click / Touch directly on your 5-block hotbar to pick before the timer ends!
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
+            const pt = getCanvasPoint(canvas, e);
             if (!active || gameOver) {
+                if (gameOver && pt.x >= LOBBY_BTN.x && pt.x <= LOBBY_BTN.x + LOBBY_BTN.w && pt.y >= LOBBY_BTN.y && pt.y <= LOBBY_BTN.y + LOBBY_BTN.h) {
+                    if (global.CubeJoin) global.CubeJoin.openLobby('logbalance');
+                    return;
+                }
                 if (playMode === 'online2p' && onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
                 startLogBalance(); return;
             }
             if (paused) { togglePauseLogBalance(); return; }
             if (phase !== 'pick') return;
-            const pt = getCanvasPoint(canvas, e);
+
+            // Optional early Place Now button in Bot Mode once player solved the riddle!
+            if (playMode === 'bot' && pt.x >= PLACE_NOW_BTN.x && pt.x <= PLACE_NOW_BTN.x + PLACE_NOW_BTN.w && pt.y >= PLACE_NOW_BTN.y && pt.y <= PLACE_NOW_BTN.y + PLACE_NOW_BTN.h) {
+                countdown = 0;
+                resolveAutoPlace();
+                return;
+            }
 
             if (pt.y >= HOTBAR_Y - 12) {
                 // P1 hotbar (Host, Bot mode, or Local 2P)
@@ -1100,6 +1208,9 @@
                 if (e.key >= '1' && e.key <= '5') { e.preventDefault(); selectBlock(1, parseInt(e.key, 10) - 1); }
                 else if (k === 'a' || k === 'w' || e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); cycleSelection(1, -1); }
                 else if (k === 'd' || k === 's' || e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); cycleSelection(1, 1); }
+                else if (playMode === 'bot' && (e.key === ' ' || e.key === 'Enter') && !e.repeat) {
+                    e.preventDefault(); countdown = 0; resolveAutoPlace();
+                }
                 return;
             }
             if (playMode === 'online2p' && onlineRole === 'guest') {
@@ -1121,7 +1232,7 @@
         if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
             global.CubeJoin.registerOnline2P('logbalance', {
                 title: '🪵 Log Balance',
-                desc: 'Each player gets the same 5 blocks (1 of each). Pick 1 block in 6 seconds — at 0s both auto-place! Same weight or DIE & FAIL!',
+                desc: 'Each player gets the same 5 blocks (1 of each). Pick in 6s (or 13s for Bot riddles!) — auto-places at 0s! Same weight or DIE & FAIL!',
                 allowSolo: false,
                 allowLocal2P: true,
                 embedInStage: true,
@@ -1161,7 +1272,8 @@
                     return {
                         phase,
                         cd: Number(countdown.toFixed(2)),
-                        setNum, roundInSet, totalMatched, score, leftKg, rightKg,
+                        cdMax: roundCountdownMax,
+                        setNum, roundInSet, totalMatched, streak, score, leftKg, rightKg,
                         tilt: Number(tilt.toFixed(4)),
                         leftPlaced: leftPlaced.slice(),
                         rightPlaced: rightPlaced.slice(),
@@ -1177,9 +1289,11 @@
                     if (!st || onlineRole !== 'guest') return;
                     if (typeof st.phase === 'string') phase = st.phase;
                     if (typeof st.cd === 'number') countdown = st.cd;
+                    if (typeof st.cdMax === 'number') roundCountdownMax = st.cdMax;
                     if (typeof st.setNum === 'number') setNum = st.setNum;
                     if (typeof st.roundInSet === 'number') roundInSet = st.roundInSet;
                     if (typeof st.totalMatched === 'number') totalMatched = st.totalMatched;
+                    if (typeof st.streak === 'number') streak = st.streak;
                     if (typeof st.score === 'number') {
                         score = st.score;
                         if (score > best) best = saveBestScore(BEST_KEY, score, 'logbalance-best');
@@ -1236,12 +1350,14 @@
         global.togglePauseLogBalance = togglePauseLogBalance;
         global.__getLogBalanceState = () => ({
             active, paused, gameOver, falling, tilt, tiltVel,
-            phase, countdown, countdownSecs: COUNTDOWN_SECS,
+            phase, countdown, roundCountdownMax,
+            countdownSecs: COUNTDOWN_SECS,
+            riddleCountdownSecs: RIDDLE_COUNTDOWN_SECS,
             playMode, botDiff, onlineRole,
             blockTypes: BLOCKS.length,
             p1Bag: p1Bag.slice(), p2Bag: p2Bag.slice(),
             leftKg, rightKg, balanced: leftKg === rightKg,
-            setNum, roundInSet, totalMatched, score,
+            setNum, roundInSet, totalMatched, streak, score,
             p1Sel: p1.sel, p2Sel: p2.sel,
             botPlannedIdx, botHintText, botClueKind,
             leftPlaced: leftPlaced.slice(), rightPlaced: rightPlaced.slice(),

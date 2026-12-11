@@ -389,6 +389,50 @@
             .cube-join-code-copy {
                 cursor: pointer;
             }
+            .cj-code-row {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                flex-wrap: wrap;
+                margin: 8px 0 10px;
+            }
+            .cj-code-row .battle-code-badge {
+                margin: 0;
+            }
+            .cj-copy-btn {
+                border: 1.5px solid rgba(56, 189, 248, 0.7);
+                background: rgba(15, 23, 42, 0.92);
+                color: #bae6fd;
+                border-radius: 10px;
+                padding: 8px 12px;
+                font-family: 'DynaPuff', 'Outfit', sans-serif;
+                font-size: 0.8rem;
+                font-weight: 800;
+                cursor: pointer;
+                transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+            }
+            .cj-copy-btn:hover { background: rgba(30, 64, 175, 0.55); color: #ffffff; transform: translateY(-1px); }
+            .cj-copy-btn.copied {
+                background: linear-gradient(135deg, #16a34a, #22c55e);
+                border-color: #bbf7d0;
+                color: #ffffff;
+            }
+            .cj-live-dot {
+                display: inline-block;
+                width: 8px;
+                height: 8px;
+                border-radius: 50%;
+                background: #4ade80;
+                box-shadow: 0 0 8px rgba(74, 222, 128, 0.9);
+                margin-right: 5px;
+                vertical-align: middle;
+                animation: cjLivePulse 1.4s ease-in-out infinite;
+            }
+            @keyframes cjLivePulse {
+                0%, 100% { opacity: 1; transform: scale(1); }
+                50% { opacity: 0.45; transform: scale(0.8); }
+            }
         `;
         document.head.appendChild(st);
     }
@@ -444,10 +488,13 @@
                 </div>
                 <div id="cj-view-host-wait" hidden>
                     <p id="cj-host-wait-label">Room is live! Give this code to the other players:</p>
-                    <div id="cj-active-code-display" class="battle-code-badge cube-join-code-copy" title="Click to copy code">----</div>
+                    <div class="cj-code-row">
+                        <div id="cj-active-code-display" class="battle-code-badge cube-join-code-copy" title="Click to copy code">----</div>
+                        <button id="btn-cj-copy-code" type="button" class="cj-copy-btn" title="Copy room code">📋 Copy</button>
+                    </div>
                     <div class="battle-roster-box">
                         <div class="battle-roster-head">
-                            <span>👥 Joined Players</span>
+                            <span><span class="cj-live-dot" aria-hidden="true"></span>👥 Joined Players</span>
                             <span id="cj-host-roster-count">1 / 2 • Auto-starts when full!</span>
                         </div>
                         <div id="cj-joined-list" class="battle-roster-list"></div>
@@ -474,7 +521,7 @@
                     <p id="cj-join-wait-msg" style="color:#bae6fd; font-weight:800;">✅ Joined room! Waiting for remaining players — auto-starts when full!</p>
                     <div class="battle-roster-box">
                         <div class="battle-roster-head">
-                            <span>👥 Players In Room</span>
+                            <span><span class="cj-live-dot" aria-hidden="true"></span>👥 Players In Room</span>
                             <span id="cj-join-roster-count">Waiting...</span>
                         </div>
                         <div id="cj-join-roster-list" class="battle-roster-list"></div>
@@ -504,6 +551,13 @@
         on('cj-join-name-input', 'keydown', (e) => {
             if (e.key === 'Enter') { const c = byId('cj-join-code-input'); if (c) c.focus(); }
         });
+        const autoUpperCode = (e) => {
+            if (!e || !e.target) return;
+            const cleaned = sanitizeCode(e.target.value);
+            if (e.target.value !== cleaned) e.target.value = cleaned;
+        };
+        on('cj-host-code-input', 'input', autoUpperCode);
+        on('cj-join-code-input', 'input', autoUpperCode);
         on('cj-host-code-input', 'keydown', (e) => { if (e.key === 'Enter') CubeJoin.setHostCode(); });
         on('cj-join-code-input', 'keydown', (e) => { if (e.key === 'Enter') CubeJoin.sendJoinRequest(); });
 
@@ -524,21 +578,40 @@
         on('btn-cj-try-other', 'click', () => CubeJoin.openJoinSetup());
         on('btn-cj-join-leave', 'click', () => CubeJoin.leaveRoom(true));
 
-        on('cj-active-code-display', 'click', () => {
+        const copyRoomCodeNow = () => {
             if (!S.roomCode) return;
             try {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
+                if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(S.roomCode).catch(() => {});
                 }
             } catch (_) {}
+            const copyBtn = byId('btn-cj-copy-code');
+            if (copyBtn) {
+                copyBtn.textContent = '✅ Copied!';
+                copyBtn.classList.add('copied');
+                setTimeout(() => {
+                    copyBtn.textContent = '📋 Copy';
+                    copyBtn.classList.remove('copied');
+                }, 1500);
+            }
+            safeSfx('click');
             showNotice(`Copied room code "${S.roomCode}"!`, '📋');
-        });
+        };
+        on('cj-active-code-display', 'click', copyRoomCodeNow);
+        on('btn-cj-copy-code', 'click', copyRoomCodeNow);
 
         ov.addEventListener('click', (e) => {
             if (e.target === ov && S.uiView === 'home' && S.role === 'none') {
                 CubeJoin.closeOverlayOnly();
             }
         });
+        if (typeof global.addEventListener === 'function') {
+            global.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && S.open && S.uiView === 'home' && S.role === 'none') {
+                    CubeJoin.closeOverlayOnly();
+                }
+            });
+        }
 
         return ov;
     }
@@ -553,13 +626,26 @@
         bar.className = 'cube-join-livebar';
         bar.hidden = true;
         bar.innerHTML = `
+            <span class="cj-live-dot" aria-hidden="true" title="Live sync active"></span>
             <span id="cj-livebar-game">🌐 ROOM</span>
-            <span id="cj-livebar-code" class="cube-join-livebar-code">----</span>
+            <span id="cj-livebar-code" class="cube-join-livebar-code" title="Click to copy code" style="cursor:pointer;">----</span>
             <span id="cj-livebar-players" class="cube-join-livebar-players"></span>
             <button id="btn-cj-live-rematch" type="button" class="cube-join-livebar-btn rematch">🔄 Rematch</button>
             <button id="btn-cj-live-leave" type="button" class="cube-join-livebar-btn leave">🚪 Leave</button>
         `;
         document.body.appendChild(bar);
+        const liveCodeEl = document.getElementById('cj-livebar-code');
+        if (liveCodeEl) {
+            liveCodeEl.addEventListener('click', () => {
+                if (!S.roomCode) return;
+                try {
+                    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(S.roomCode).catch(() => {});
+                    }
+                } catch (_) {}
+                showNotice(`Copied room code "${S.roomCode}"!`, '📋');
+            });
+        }
         const rmBtn = document.getElementById('btn-cj-live-rematch');
         if (rmBtn) rmBtn.addEventListener('click', () => CubeJoin.rematch());
         const lvBtn = document.getElementById('btn-cj-live-leave');

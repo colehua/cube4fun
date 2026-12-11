@@ -322,7 +322,9 @@ try {
     assert.equal(st.blockTypes, 5, 'Must have exactly 5 block types');
     assert.deepEqual(Array.from(st.p1Bag), [1, 1, 1, 1, 1], 'P1 must start with 1 block of each of the 5 types');
     assert.deepEqual(Array.from(st.p2Bag), [1, 1, 1, 1, 1], 'P2 must start with 1 block of each of the 5 types');
-    assert.equal(st.countdownSecs, 6, 'Countdown must be 6 seconds');
+    assert.equal(st.countdownSecs, 6, 'Normal countdown must be 6 seconds');
+    assert.equal(st.riddleCountdownSecs, 13, 'Riddle countdown must be 13 seconds');
+    assert.equal(st.roundCountdownMax, 6, '2P turn must use 6-second countdown');
 
     // Select same weight (Iron = idx 3, 6kg) and let 6s countdown finish -> auto-place & survive!
     assert.equal(st._testSelect(1, 3), true);
@@ -330,6 +332,7 @@ try {
     for (let i = 0; i < 370; i++) st._testStep(1 / 60); // > 6.0s
     st = sandbox.__getLogBalanceState();
     assert.equal(st.totalMatched, 1, 'Matching weight at 0s must succeed');
+    assert.equal(st.streak, 1, 'Matching must increment streak');
     assert.equal(st.p1Bag[3], 0, 'Used P1 block must be consumed (1 per type)');
     assert.equal(st.p2Bag[3], 0, 'Used P2 block must be consumed (1 per type)');
     assert.equal(st.gameOver, false, 'Equal weight must not die');
@@ -346,26 +349,36 @@ try {
     for (let i = 0; i < 520 && !sandbox.__getLogBalanceState().gameOver; i++) st._testStep(1 / 60);
     assert.equal(sandbox.__getLogBalanceState().gameOver, true, 'Unequal weight after 6s auto-place must tip log & fail');
 
-    // Verify Bot Mode uses riddles + only sometimes tells directly + secret turns
+    // Verify Bot Mode uses 13s countdown on riddles and 6s on tell/secret turns
     const seenKinds = new Set();
-    for (let k = 0; k < 40; k++) {
+    let testedRiddle13s = false;
+    for (let k = 0; k < 45; k++) {
         sandbox.startLogBalanceBot('easy');
         const bs = sandbox.__getLogBalanceState();
         seenKinds.add(bs.botClueKind);
         assert.ok(bs.botHintText.length > 0, 'Bot must display riddle, tell, or secret message');
         if (bs.botClueKind === 'riddle') {
+            assert.equal(bs.roundCountdownMax, 13, 'Riddle turn must use 13-second countdown');
+            assert.ok(bs.countdown > 12.5 && bs.countdown <= 13, 'Riddle turn must start at 13s');
             assert.ok(!bs.botHintText.includes('kg)'), 'Riddle must not spoil exact kg answer directly');
+            if (!testedRiddle13s) {
+                assert.equal(bs._testSelect(1, bs.botPlannedIdx), true);
+                // After 7.0s (past old 6s limit!), riddle turn must STILL be in pick phase!
+                for (let i = 0; i < 420; i++) bs._testStep(1 / 60);
+                assert.equal(sandbox.__getLogBalanceState().phase, 'pick', 'Riddle turn must NOT auto-place at 7s');
+                // Finish remaining ~6.2s -> auto-places at 13s & matches!
+                for (let i = 0; i < 380; i++) bs._testStep(1 / 60);
+                assert.equal(sandbox.__getLogBalanceState().totalMatched, 1, 'Riddle turn must auto-place & survive at 13s');
+                assert.equal(sandbox.__getLogBalanceState().streak, 1, 'Riddle solve must increment streak');
+                testedRiddle13s = true;
+            }
+        } else {
+            assert.equal(bs.roundCountdownMax, 6, 'Tell/secret turn must keep 6-second countdown');
         }
     }
-    assert.ok(seenKinds.has('riddle'), 'Easy Bot must produce riddles');
-    assert.ok(seenKinds.has('tell'), 'Easy Bot must occasionally tell directly');
-    sandbox.startLogBalanceBot('easy');
-    st = sandbox.__getLogBalanceState();
-    assert.equal(st.playMode, 'bot');
-    assert.equal(st._testSelect(1, st.botPlannedIdx), true);
-    for (let i = 0; i < 370; i++) st._testStep(1 / 60);
-    assert.equal(sandbox.__getLogBalanceState().totalMatched, 1, 'Matching Bot block must survive');
-    pass('Log Balance (#188): 5 blocks (1 each), 6s countdown auto-place, equal survive, mismatch fail, and Bot riddle/occasional-tell mode verified');
+    assert.ok(seenKinds.has('riddle') && testedRiddle13s, 'Easy Bot must produce & run 13s riddles');
+    assert.ok(seenKinds.has('tell'), 'Easy Bot must occasionally tell directly (6s)');
+    pass('Log Balance (#188): 5 blocks (1 each), 13s riddle / 6s normal auto-place countdown, streaks, equal survive, mismatch fail & Bot mode verified');
 } catch (err) {
     fail('Log Balance VM smoke test', err);
 }

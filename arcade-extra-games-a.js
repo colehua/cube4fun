@@ -3757,11 +3757,44 @@
         };
         global.RedlightMulti = RedlightMulti;
 
-        // Wire Enter key & account name sync identically to Battle...
+        // Wire Enter key, auto-uppercase codes, click-to-copy badge & account name sync identically to Battle...
+        const autoUpperRlCode = (e) => {
+            if (!e || !e.target) return;
+            const cleaned = mpCleanCode(e.target.value);
+            if (e.target.value !== cleaned) e.target.value = cleaned;
+        };
         const rlHostCodeInp = document.getElementById('rl-host-code-input');
-        if (rlHostCodeInp) rlHostCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.confirmHostCode(); });
+        if (rlHostCodeInp) {
+            rlHostCodeInp.addEventListener('input', autoUpperRlCode);
+            rlHostCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.confirmHostCode(); });
+        }
         const rlJoinCodeInp = document.getElementById('rl-join-code-input');
-        if (rlJoinCodeInp) rlJoinCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.submitJoinCode(); });
+        if (rlJoinCodeInp) {
+            rlJoinCodeInp.addEventListener('input', autoUpperRlCode);
+            rlJoinCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.submitJoinCode(); });
+        }
+        const rlActiveCodeEl = document.getElementById('rl-active-code-display');
+        if (rlActiveCodeEl) {
+            rlActiveCodeEl.style.cursor = 'pointer';
+            rlActiveCodeEl.title = 'Click to copy room code';
+            rlActiveCodeEl.addEventListener('click', () => {
+                if (!mpRoomCode) return;
+                try {
+                    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(mpRoomCode).catch(() => {});
+                    }
+                } catch (_) {}
+                if (typeof global.showToast === 'function') global.showToast(`Copied room code "${mpRoomCode}"!`, '📋');
+            });
+        }
+        if (typeof global.addEventListener === 'function') {
+            global.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && mpLobbyOpen && !mpRole) {
+                    const homeView = document.getElementById('rl-view-home');
+                    if (homeView && !homeView.hidden) mpShowOverlay(false);
+                }
+            });
+        }
         const rlNameInp = document.getElementById('rl-name-input');
         const rlJoinNameInp = document.getElementById('rl-join-name-input');
         const syncRlNames = (e) => {
