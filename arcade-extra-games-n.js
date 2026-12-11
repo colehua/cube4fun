@@ -94,16 +94,177 @@
             return 10;
         }
 
-        // 7 Symmetrical Solid 3D Tactical Cover Walls
-        const WALLS = [
-            { id: 'b_top', x: 214, y: 162, w: 30, h: 90, zH: 56, team: 'blue' },
-            { id: 'b_bot', x: 214, y: 350, w: 30, h: 90, zH: 56, team: 'blue' },
-            { id: 'c_mid', x: MID_X, y: MID_Y, w: 34, h: 94, zH: 62, team: 'mid' },
-            { id: 'c_top', x: MID_X, y: 118, w: 94, h: 24, zH: 46, team: 'mid' },
-            { id: 'c_bot', x: MID_X, y: 394, w: 94, h: 24, zH: 46, team: 'mid' },
-            { id: 'r_top', x: W - 214, y: 162, w: 30, h: 90, zH: 56, team: 'red' },
-            { id: 'r_bot', x: W - 214, y: 350, w: 30, h: 90, zH: 56, team: 'red' }
+        // 8 Symmetrical Tactical Cover-Wall Layouts — shifts to a fresh layout EVERY round!
+        const WALL_LAYOUTS = [
+            {
+                name: 'CLASSIC BUNKER',
+                walls: [
+                    { id: 'b_top', x: 214, y: 162, w: 30, h: 90, zH: 56, team: 'blue' },
+                    { id: 'b_bot', x: 214, y: 350, w: 30, h: 90, zH: 56, team: 'blue' },
+                    { id: 'c_mid', x: MID_X, y: MID_Y, w: 34, h: 94, zH: 62, team: 'mid' },
+                    { id: 'c_top', x: MID_X, y: 118, w: 94, h: 24, zH: 46, team: 'mid' },
+                    { id: 'c_bot', x: MID_X, y: 394, w: 94, h: 24, zH: 46, team: 'mid' },
+                    { id: 'r_top', x: W - 214, y: 162, w: 30, h: 90, zH: 56, team: 'red' },
+                    { id: 'r_bot', x: W - 214, y: 350, w: 30, h: 90, zH: 56, team: 'red' }
+                ]
+            },
+            {
+                name: 'FORTRESS CORRIDORS',
+                walls: [
+                    { id: 'b_top', x: 222, y: 152, w: 94, h: 26, zH: 52, team: 'blue' },
+                    { id: 'b_bot', x: 222, y: 360, w: 94, h: 26, zH: 52, team: 'blue' },
+                    { id: 'c_l',   x: 326, y: MID_Y, w: 26, h: 102, zH: 60, team: 'mid' },
+                    { id: 'c_r',   x: W - 326, y: MID_Y, w: 26, h: 102, zH: 60, team: 'mid' },
+                    { id: 'c_bot', x: MID_X, y: 386, w: 108, h: 24, zH: 48, team: 'mid' },
+                    { id: 'r_top', x: W - 222, y: 152, w: 94, h: 26, zH: 52, team: 'red' },
+                    { id: 'r_bot', x: W - 222, y: 360, w: 94, h: 26, zH: 52, team: 'red' }
+                ]
+            },
+            {
+                name: 'DIAMOND CITADEL',
+                walls: [
+                    { id: 'b_mid', x: 188, y: MID_Y, w: 28, h: 106, zH: 56, team: 'blue' },
+                    { id: 'b_top', x: 296, y: 156, w: 72, h: 26, zH: 50, team: 'blue' },
+                    { id: 'b_bot', x: 296, y: 356, w: 72, h: 26, zH: 50, team: 'blue' },
+                    { id: 'c_mid', x: MID_X, y: MID_Y, w: 48, h: 48, zH: 64, team: 'mid' },
+                    { id: 'r_top', x: W - 296, y: 156, w: 72, h: 26, zH: 50, team: 'red' },
+                    { id: 'r_bot', x: W - 296, y: 356, w: 72, h: 26, zH: 50, team: 'red' },
+                    { id: 'r_mid', x: W - 188, y: MID_Y, w: 28, h: 106, zH: 56, team: 'red' }
+                ]
+            },
+            {
+                name: 'SNIPER ALLEY',
+                walls: [
+                    { id: 'b_top', x: 196, y: 178, w: 28, h: 78, zH: 56, team: 'blue' },
+                    { id: 'b_bot', x: 274, y: 334, w: 28, h: 82, zH: 58, team: 'blue' },
+                    { id: 'c_top', x: MID_X, y: 108, w: 132, h: 24, zH: 48, team: 'mid' },
+                    { id: 'c_bot', x: MID_X, y: 396, w: 132, h: 24, zH: 48, team: 'mid' },
+                    { id: 'r_top', x: W - 196, y: 178, w: 28, h: 78, zH: 56, team: 'red' },
+                    { id: 'r_bot', x: W - 274, y: 334, w: 28, h: 82, zH: 58, team: 'red' }
+                ]
+            },
+            {
+                name: 'FOUR TOWERS',
+                walls: [
+                    { id: 'b_top', x: 244, y: 162, w: 54, h: 54, zH: 62, team: 'blue' },
+                    { id: 'b_bot', x: 244, y: 350, w: 54, h: 54, zH: 62, team: 'blue' },
+                    { id: 'b_mid', x: 178, y: MID_Y, w: 24, h: 66, zH: 48, team: 'blue' },
+                    { id: 'c_mid', x: MID_X, y: MID_Y, w: 112, h: 26, zH: 54, team: 'mid' },
+                    { id: 'r_mid', x: W - 178, y: MID_Y, w: 24, h: 66, zH: 48, team: 'red' },
+                    { id: 'r_top', x: W - 244, y: 162, w: 54, h: 54, zH: 62, team: 'red' },
+                    { id: 'r_bot', x: W - 244, y: 350, w: 54, h: 54, zH: 62, team: 'red' }
+                ]
+            },
+            {
+                name: 'CHECKERBOARD MAZE',
+                walls: [
+                    { id: 'b_top', x: 204, y: 150, w: 44, h: 48, zH: 56, team: 'blue' },
+                    { id: 'b_mid', x: 288, y: MID_Y, w: 34, h: 78, zH: 58, team: 'blue' },
+                    { id: 'b_bot', x: 204, y: 362, w: 44, h: 48, zH: 56, team: 'blue' },
+                    { id: 'c_top', x: MID_X, y: 112, w: 80, h: 24, zH: 46, team: 'mid' },
+                    { id: 'c_bot', x: MID_X, y: 388, w: 80, h: 24, zH: 46, team: 'mid' },
+                    { id: 'r_mid', x: W - 288, y: MID_Y, w: 34, h: 78, zH: 58, team: 'red' },
+                    { id: 'r_top', x: W - 204, y: 150, w: 44, h: 48, zH: 56, team: 'red' },
+                    { id: 'r_bot', x: W - 204, y: 362, w: 44, h: 48, zH: 56, team: 'red' }
+                ]
+            },
+            {
+                name: 'TWIN BRIDGES',
+                walls: [
+                    { id: 'b_top', x: 226, y: 204, w: 84, h: 24, zH: 52, team: 'blue' },
+                    { id: 'b_bot', x: 226, y: 308, w: 84, h: 24, zH: 52, team: 'blue' },
+                    { id: 'c_mid', x: MID_X, y: MID_Y, w: 32, h: 112, zH: 62, team: 'mid' },
+                    { id: 'c_top', x: MID_X, y: 106, w: 84, h: 22, zH: 46, team: 'mid' },
+                    { id: 'c_bot', x: MID_X, y: 400, w: 84, h: 22, zH: 46, team: 'mid' },
+                    { id: 'r_top', x: W - 226, y: 204, w: 84, h: 24, zH: 52, team: 'red' },
+                    { id: 'r_bot', x: W - 226, y: 308, w: 84, h: 24, zH: 52, team: 'red' }
+                ]
+            },
+            {
+                name: 'CROSSFIRE ARENA',
+                walls: [
+                    { id: 'b_mid', x: 192, y: MID_Y, w: 26, h: 90, zH: 56, team: 'blue' },
+                    { id: 'b_top', x: 286, y: 146, w: 30, h: 72, zH: 54, team: 'blue' },
+                    { id: 'b_bot', x: 286, y: 366, w: 30, h: 72, zH: 54, team: 'blue' },
+                    { id: 'c_mid', x: MID_X, y: MID_Y, w: 84, h: 28, zH: 60, team: 'mid' },
+                    { id: 'r_top', x: W - 286, y: 146, w: 30, h: 72, zH: 54, team: 'red' },
+                    { id: 'r_bot', x: W - 286, y: 366, w: 30, h: 72, zH: 54, team: 'red' },
+                    { id: 'r_mid', x: W - 192, y: MID_Y, w: 26, h: 90, zH: 56, team: 'red' }
+                ]
+            }
         ];
+
+        let currentWallLayoutIdx = -1;
+        let currentWallLayoutName = WALL_LAYOUTS[0].name;
+        let currentWallSeed = 1;
+        let WALLS = WALL_LAYOUTS[0].walls.map(w => Object.assign({}, w));
+
+        function hashMatchSeed(str) {
+            let h = 2166136261 >>> 0;
+            const s = String(str || 'battle');
+            for (let i = 0; i < s.length; i++) {
+                h ^= s.charCodeAt(i);
+                h = Math.imul(h, 16777619) >>> 0;
+            }
+            return (h % 999999) + 1;
+        }
+
+        function applyRoundWalls(layoutIdx, seedNum) {
+            const idx = ((Math.floor(Number(layoutIdx)) % WALL_LAYOUTS.length) + WALL_LAYOUTS.length) % WALL_LAYOUTS.length;
+            const seed = Math.max(1, Math.floor(Number(seedNum) || 1));
+            const tpl = WALL_LAYOUTS[idx];
+            currentWallLayoutIdx = idx;
+            currentWallLayoutName = tpl.name;
+            currentWallSeed = seed;
+
+            // Deterministic symmetrical micro-shift so every round's walls shift cleanly while staying 100% fair!
+            let rng = seed >>> 0;
+            const nextR = () => { rng = (Math.imul(rng, 1664525) + 1013904223) >>> 0; return (rng / 4294967296); };
+            const dxSide = Math.round((nextR() - 0.5) * 20);   // -10..+10 px
+            const dyTopBot = Math.round((nextR() - 0.5) * 16); // -8..+8 px
+            const dyMid = Math.round((nextR() - 0.5) * 18);    // -9..+9 px
+
+            const clampWall = (w) => {
+                const padX = w.w * 0.5 + 14;
+                const padY = w.h * 0.5 + 14;
+                w.x = Math.round(Math.max(ARENA.x0 + padX + 95, Math.min(ARENA.x1 - padX - 95, w.x)));
+                w.y = Math.round(Math.max(ARENA.y0 + padY + 14, Math.min(ARENA.y1 - padY - 14, w.y)));
+                return w;
+            };
+
+            WALLS = tpl.walls.map((orig) => {
+                const w = Object.assign({}, orig);
+                if (w.team === 'blue') {
+                    w.x += dxSide;
+                    w.y += (w.y < MID_Y - 10 ? dyTopBot : (w.y > MID_Y + 10 ? -dyTopBot : dyMid));
+                } else if (w.team === 'red') {
+                    // Exact mirror of blue side around MID_X!
+                    w.x -= dxSide;
+                    w.y += (w.y < MID_Y - 10 ? dyTopBot : (w.y > MID_Y + 10 ? -dyTopBot : dyMid));
+                } else if (w.team === 'mid') {
+                    if (Math.abs(w.x - MID_X) < 4) {
+                        w.y += (w.y < MID_Y - 10 ? dyTopBot : (w.y > MID_Y + 10 ? -dyTopBot : dyMid));
+                    } else {
+                        w.x += (w.x < MID_X ? dxSide : -dxSide);
+                        w.y += dyMid;
+                    }
+                }
+                return clampWall(w);
+            });
+        }
+
+        function pickNextRoundWallLayout() {
+            const total = WALL_LAYOUTS.length;
+            let nextIdx;
+            if (currentWallLayoutIdx < 0) {
+                nextIdx = Math.floor(Math.random() * total);
+            } else {
+                // Guarantee a DIFFERENT wall layout every single round!
+                nextIdx = (currentWallLayoutIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
+            }
+            const nextSeed = Math.floor(Math.random() * 999999) + 1;
+            return { idx: nextIdx, seed: nextSeed };
+        }
 
         const BOSS_WAYPOINTS = [
             { x: MID_X, y: 169 },
@@ -881,12 +1042,24 @@
         // ---------------------------------------------------------------------
         // Match Start, Phase Transitions, Packing & Multi-Slot Sync
         // ---------------------------------------------------------------------
-        function resetMatchArena(activeRoster, matchId, modeOverride, playerCountOverride) {
+        function resetMatchArena(activeRoster, matchId, modeOverride, playerCountOverride, wallLayoutOverride, wallSeedOverride) {
             if (modeOverride) gameMode = sanitizeGameMode(modeOverride);
             const rList = (Array.isArray(activeRoster) && activeRoster.length >= 2) ? activeRoster.slice(0, 4) : roster.slice(0, 4);
             const count = sanitizePlayerCount(playerCountOverride || rList.length || 2);
             targetPlayers = count;
             currentMatchId = matchId || ('m_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6));
+
+            // Shift arena walls to a brand-new layout EVERY round (synced identically across Host & Guests)!
+            if (typeof wallLayoutOverride === 'number' && !Number.isNaN(wallLayoutOverride)) {
+                applyRoundWalls(wallLayoutOverride, wallSeedOverride || hashMatchSeed(currentMatchId));
+            } else if (role === 'guest' && matchId) {
+                const hSeed = hashMatchSeed(currentMatchId);
+                applyRoundWalls(hSeed % WALL_LAYOUTS.length, hSeed);
+            } else {
+                const nextWalls = pickNextRoundWallLayout();
+                applyRoundWalls(nextWalls.idx, nextWalls.seed);
+            }
+
             phaseSeq = 1;
             lastSeenPhaseSeq = 1;
             pickupSeq = 0;
@@ -899,9 +1072,14 @@
             for (let s = 0; s < count; s++) {
                 const entry = rList.find(r => r.slot === s) || rList[s] || { slot: s, name: `Player ${s + 1}`, clientId: 'slot_' + s };
                 const sp = spawns[s] || spawns[0];
-                players.push(makeFighter(s, sp.x, sp.y, sp.ang, entry.name, entry.clientId));
+                const safeSp = resolveWallCollision(sp.x, sp.y, PLAYER_RAD + 2);
+                players.push(makeFighter(s, safeSp.x, safeSp.y, sp.ang, entry.name, entry.clientId));
             }
             boss = isInsaneMode() ? makeBoss(count) : null;
+            if (boss) {
+                const safeBoss = resolveWallCollision(boss.x, boss.y, BOSS_RAD + 2);
+                boss.x = safeBoss.x; boss.y = safeBoss.y;
+            }
             pickups = [];
             myBullets = [];
             remoteBulletsBySlot = [[], [], [], []];
@@ -922,18 +1100,18 @@
             hostEventSeq = 0; lastSeenHostEventSeq = 0; hostRecentEvents = [];
 
             remoteTargets = players.map(pl => ({ x: pl.x, y: pl.y, vx: 0, vy: 0, ang: pl.ang, receivedAt: performance.now(), valid: false }));
-            bossTarget = { x: MID_X, y: 169, ang: Math.PI * 0.5, receivedAt: performance.now(), valid: false };
+            bossTarget = { x: boss ? boss.x : MID_X, y: boss ? boss.y : 169, ang: Math.PI * 0.5, receivedAt: performance.now(), valid: false };
 
             if (isAmmoLimitedMode() && role !== 'guest') {
                 spawnScatteredBullets('');
             }
 
             if (gameMode === 'insane') {
-                startBanner = { text: `💀 ${count}P INSANE! KILL THE BIG BOSS FIRST • 5 SHOTS + 5 BULLETS!`, life: 3.0 };
+                startBanner = { text: `💀 ${count}P INSANE • 🗺️ ${currentWallLayoutName} • KILL BOSS FIRST!`, life: 3.0 };
             } else if (gameMode === 'hard') {
-                startBanner = { text: `🔥 ${count}P HARD MODE! ONLY 5 SHOTS • STEAL THE 5 ARENA BULLETS!`, life: 2.8 };
+                startBanner = { text: `🔥 ${count}P HARD • 🗺️ ${currentWallLayoutName} • 5 SHOTS + 5 BULLETS!`, life: 2.8 };
             } else {
-                startBanner = { text: `⚔️ ${count}P BATTLE! 7 SHOTS TO KO • LAST SURVIVOR WINS +${WIN_COINS} 💰!`, life: 2.5 };
+                startBanner = { text: `⚔️ ${count}P BATTLE • 🗺️ ${currentWallLayoutName} • 7 SHOTS TO KO!`, life: 2.6 };
             }
         }
 
@@ -951,7 +1129,7 @@
             if (role === 'host') writeCloudField(roomCode, 'hostJson', packHostState());
         }
 
-        function beginBattleArena(asRole, activeRoster, matchId, modeOverride, playerCountOverride) {
+        function beginBattleArena(asRole, activeRoster, matchId, modeOverride, playerCountOverride, wallLayoutOverride, wallSeedOverride) {
             role = asRole;
             roster = (Array.isArray(activeRoster) && activeRoster.length >= 2) ? activeRoster.map(r => Object.assign({}, r)) : roster;
             if (asRole === 'host' || asRole === 'bot') {
@@ -963,7 +1141,7 @@
             if (modeOverride) gameMode = sanitizeGameMode(modeOverride);
             uiView = 'playing';
             lastLobbyError = '';
-            resetMatchArena(roster, matchId, gameMode, playerCountOverride || roster.length);
+            resetMatchArena(roster, matchId, gameMode, playerCountOverride || roster.length, wallLayoutOverride, wallSeedOverride);
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('battle');
             if (Extra && typeof Extra.pauseAll === 'function') Extra.pauseAll('battle');
             active = true; paused = false;
@@ -971,7 +1149,7 @@
             syncLobbyUI();
             const modeTag = (MODE_META[gameMode] || MODE_META.normal).badge;
             const namesLine = players.map(p => `${TEAM_META[p.slot].emoji} ${p.name}`).join(' vs ');
-            setElText('battle-status', `${modeTag} (${players.length}P) • ${namesLine} • 7 shots to KO • Win +${WIN_COINS} 💰!`);
+            setElText('battle-status', `${modeTag} (${players.length}P • 🗺️ ${currentWallLayoutName}) • ${namesLine} • 7 shots to KO • Win +${WIN_COINS} 💰!`);
             safeSfx('fanfare');
             if (role === 'host' || role === 'guest') startPolling(105);
             else stopPolling();
@@ -1007,6 +1185,8 @@
                 gameMode: gameMode,
                 targetPlayers: players.length,
                 matchId: currentMatchId,
+                wallLayoutIdx: currentWallLayoutIdx,
+                wallSeed: currentWallSeed,
                 phaseSeq: phaseSeq,
                 hostId: myClientId,
                 hostName: myName,
@@ -1170,7 +1350,7 @@
                     const myEntry = Array.isArray(h.roster) ? h.roster.find(r => r.clientId === myClientId) : null;
                     if (myEntry) {
                         mySlot = myEntry.slot;
-                        beginBattleArena('guest', h.roster, h.matchId, h.gameMode || gameMode, h.targetPlayers || h.roster.length);
+                        beginBattleArena('guest', h.roster, h.matchId, h.gameMode || gameMode, h.targetPlayers || h.roster.length, h.wallLayoutIdx, h.wallSeed);
                         applyIncomingRoom(room);
                         return;
                     }
@@ -1274,8 +1454,11 @@
                     }
                 } else if (role === 'guest' && h) {
                     if (h.matchId && h.matchId !== currentMatchId && h.status === 'playing' && h.winnerSlot < 0) {
-                        beginBattleArena('guest', h.roster || roster, h.matchId, h.gameMode || gameMode, h.targetPlayers || players.length);
+                        beginBattleArena('guest', h.roster || roster, h.matchId, h.gameMode || gameMode, h.targetPlayers || players.length, h.wallLayoutIdx, h.wallSeed);
                         return;
+                    }
+                    if (typeof h.wallLayoutIdx === 'number' && (h.wallLayoutIdx !== currentWallLayoutIdx || (typeof h.wallSeed === 'number' && h.wallSeed !== currentWallSeed))) {
+                        applyRoundWalls(h.wallLayoutIdx, h.wallSeed || hashMatchSeed(currentMatchId));
                     }
                     if (h.gameMode) gameMode = sanitizeGameMode(h.gameMode);
 
@@ -1869,9 +2052,14 @@
                 let targetX = W - 135;
                 let targetY = MID_Y + Math.sin(animT * 1.45) * 145;
                 if (p2.hp <= 3 && Math.sin(animT * 2.2) > -0.1) {
-                    const shelter = p1.y < MID_Y ? WALLS[5] : WALLS[6];
-                    targetX = shelter.x + 38;
-                    targetY = shelter.y;
+                    const redWalls = WALLS.filter(w => w.x >= MID_X);
+                    const shelter = redWalls.length
+                        ? redWalls.reduce((bestW, w) => (!bestW || Math.abs(w.y - (p1.y < MID_Y ? 160 : 350)) < Math.abs(bestW.y - (p1.y < MID_Y ? 160 : 350)) ? w : bestW), null)
+                        : WALLS[0];
+                    if (shelter) {
+                        targetX = shelter.x + shelter.w * 0.5 + 24;
+                        targetY = shelter.y;
+                    }
                 } else if (blocked) {
                     targetX = W - 165;
                     targetY = p1.y < MID_Y ? 90 : (H - 72);
@@ -3151,6 +3339,10 @@
                 matchId: currentMatchId, matchWinner, matchWinnerSlot, matchWinnerRole, winCoins: WIN_COINS,
                 maxHp: MAX_HP, bulletDmg: BULLET_DMG,
                 wallCount: WALLS.length,
+                wallLayoutIdx: currentWallLayoutIdx,
+                wallLayoutName: currentWallLayoutName,
+                wallSeed: currentWallSeed,
+                walls: WALLS.map(w => ({ id: w.id, x: Math.round(w.x), y: Math.round(w.y), w: w.w, h: w.h })),
                 players: players.map(pl => ({
                     slot: pl.slot, name: pl.name, x: Math.round(pl.x), y: Math.round(pl.y),
                     hp: pl.hp, maxHp: pl.maxHp, ammo: isAmmoLimitedMode() ? pl.ammo : Infinity

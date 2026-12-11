@@ -1,42 +1,40 @@
 # Summary
 - What changed:
-  - **⛏️ CubeCraft 3D — Minecraft+ Edition** ([arcade-extra-games-k.js](file:///home/cole/cube4fun/arcade-extra-games-k.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
-    - **Smooth Minecraft Vertex Ambient Occlusion (AO)** inside `buildChunkMesh` for soft 3D corner shadows across blocks & caves at zero extra draw calls.
-    - **10 New Blocks & 38 Unique 16×16 Pixel-Art Textures (`32` total blocks):** `Gold Ore`, `Emerald Ore`, glowing underground `Lava` pools (`y = 3..5`), `Birch Log` trees, interactive `Red Bed` (sleep to Sunrise + set Home Spawn + full heal), `Furnace` (quick-cook Raw Steak -> Cooked Steak), `Oak Chest`, `Torch Lantern`, `Stone Bricks`, and magic `Warp Portal` (teleports to uncharted distant biomes or Home!).
-    - **Authentic Minecraft Survival Systems (`10` Hearts, `10` Hunger Drumsticks, XP Levels, Armor, Fall Damage, Lava Burns & Underwater Air Bubbles):** natural health regen when well-fed, XP bar + level-up chime & coins, `🛡️ Iron Armor (-40%)` & `🦺 Diamond Armor (-60%)`, `🍎/🥩/🍖/🍏 Golden Apple` food, `🏹 Hunter Bow` with 3D flying arrows, and **Critical Jump-Hits (`1.5× 💥 CRIT!`)**.
-    - **New 3D Mobs:** Night-time hissing/swelling **🧨 Creepers** & arrow-shooting **💀 Skeletons** alongside Zombies, plus friendly **🐺 Tameable Wolves** (feed Meat/Apple -> red collar bodyguard that follows you & fights Night hostiles!), all obeying strict safe-ground spawning (never on trees, leaves, cacti, water, or lava).
-    - **Better-Than-Minecraft HUD & Quality-of-Life:** Live top-right **Terrain & Mob Mini-Map Radar** (with Home/Bed beacon), **3D Isometric Textured Held Block** with walk bobbing & footsteps, dynamic **🌧️ Rain / ❄️ Snow Weather** (`#btn-cc-weather`), **`🏠 Home` Quick-Return** (`H` / `#btn-cc-home`), `31` crafting/smelting recipes, and full Creative `2× Jump` Fly + `⬇️ DOWN` controls intact.
-    - Bumped `arcade-extra-games-k.js?v=11` in [games.html](file:///home/cole/cube4fun/games.html) and `CACHE_NAME` to `cube4fun-app-v53` in [sw.js](file:///home/cole/cube4fun/sw.js).
+  - **⚔️ Battle... Dynamic Per-Round Arena Walls** ([arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
+    - Added **8 distinct, balanced symmetrical tactical cover-wall layouts** (`CLASSIC BUNKER`, `FORTRESS CORRIDORS`, `DIAMOND CITADEL`, `SNIPER ALLEY`, `FOUR TOWERS`, `CHECKERBOARD MAZE`, `TWIN BRIDGES`, `CROSSFIRE ARENA`) plus deterministic symmetrical per-round micro-shifts (`applyRoundWalls(layoutIdx, seed)`).
+    - Guaranteed **every single round / rematch** switches to a DIFFERENT wall layout (`pickNextRoundWallLayout()` never repeats the previous layout) and displays the active map name (`🗺️ <LAYOUT>`) in the round banner & status line.
+    - Synced `wallLayoutIdx` and `wallSeed` in `packHostState()` and `applyIncomingRoom()` so **Host and all 2P/3P/4P Guests** always fight on the exact same shifting walls on match start and every rematch.
+    - Hardened player spawns, Boss spawn, Easy Bot cover lookup, and Hard/Insane ammo pickups to stay 100% collision-free across all 8 layouts while keeping `Battle...`'s lobby UI and joining flow completely untouched.
+    - Bumped `arcade-extra-games-n.js?v=8` in [games.html](file:///home/cole/cube4fun/games.html), `CACHE_NAME` to `cube4fun-app-v54` in [sw.js](file:///home/cole/cube4fun/sw.js), and added automated Battle dynamic-walls + 2-client Host/Guest sync test (`4f`) in [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
 - How verified:
-  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, expanded CubeCraft Minecraft+ test checking `38/38` unique tiles, `32` blocks, AO mesh, `10` Hearts/Hunger, Night Zombies/Creepers/Skeletons, Wolves, Armor, Bow, Weather, Home Warp & Creative `2× Jump` Fly, plus HTTP `200 OK` on `2,254,622` bytes).
-  - Ran 5-seed worldgen + full WebGL/HUD runtime stress test confirming Gold (`13,595`), Emerald (`7,014`), Lava (`1,997`), Birch (`253`), Red Bed sleep/spawn, Warp Portal teleport, `goHome()` return, Diamond Armor (`8`), and 9-slot 3D held-block rendering (`0` errors).
+  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, new Battle test verifying 12 consecutive shifting rounds + 2-client Host/Guest identical start & rematch wall sync, and HTTP `200 OK` on `2,254,622` bytes).
+  - Ran a 35-round Insane layout sweep verifying all `8/8` wall layouts are reachable with `0` player/boss spawn overlaps.
   - Opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-k.js](file:///home/cole/cube4fun/arcade-extra-games-k.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
+- What to review: [arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Upgrade CubeCraft 3D into an authentic Minecraft+ voxel sandbox (Ambient Occlusion shadows, 32 blocks / 38 unique textures, 10 Hearts/Hunger/XP/Armor/Air/Fall/Lava, Creepers/Skeletons/Tameable Wolves, Beds/Furnaces/Chests/Bows/Portals, 3D held block, Mini-Map Radar, Weather, Home Warp, preserving Creative 2× Jump Fly and all safety invariants), verify all checks and Chrome preview, and push to `origin/main`.
+Make `⚔️ Battle...` change the arena wall positions every single round (Robot Mode and Online 2P/3P/4P start + rematch) with identical Host/Guest synchronization, zero spawn overlaps, and zero changes to `Battle...`'s lobby UI/flow; verify all suites and Chrome preview, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Pre-sync `git pull origin main` and audit CubeCraft 3D architecture
-- [x] Add 10 new blocks (`23..32`), 11 unique 16×16 textures (`38` total), 31 recipes, smooth vertex Ambient Occlusion, Gold/Emerald/Lava/Birch worldgen
-- [x] Add 10 Hearts, Hunger, XP Levels, Armor, Fall/Lava/Oxygen physics, Creepers, Skeletons, Tameable Wolves, Bows & 3D Arrows, Critical Jump-Hits, Beds, Furnaces, Warp Portals, Mini-Map Radar, 3D textured Held Block, Rain/Snow Weather & Home Warp
-- [x] Update `games.html` (`arcade-extra-games-k.js?v=11`), `sw.js` (`cube4fun-app-v53`), and expand `verify-site.mjs` test `4e`
-- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), 5-seed worldgen + runtime WebGL/HUD stress test, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
+- [x] Pre-sync `git pull origin main` and inspect `arcade-extra-games-n.js`
+- [x] Implement 8 symmetrical tactical wall layouts + deterministic per-round shifts (`WALL_LAYOUTS`, `applyRoundWalls`, `pickNextRoundWallLayout`) and Host/Guest `wallLayoutIdx` + `wallSeed` sync
+- [x] Update Easy Bot cover selection, spawn safety clamping, `games.html` (`arcade-extra-games-n.js?v=8`), `sw.js` (`cube4fun-app-v54`), and add test `4f` in `verify-site.mjs`
+- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`), 8/8 layout spawn-safety sweep, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- All existing block IDs `1..22` remain untouched for 100% save-world compatibility; all new blocks use IDs `23..32`.
-- Upgraded `MAX_HEARTS` to authentic Minecraft `10` Hearts while keeping gentle `0.5`/`1.0` damage plus Armor mitigation and Hunger natural regen so Survival stays exciting and fair.
+- Symmetrical left/right wall layouts with deterministic mirrored micro-shifts ensure 100% competitive fairness across Blue/Red/Green/Purple players while visibly changing wall placements every round.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v54`, `verify-site.mjs`) so arena wall positions change every single round across 8 distinct symmetrical layouts (`CLASSIC BUNKER`, `FORTRESS CORRIDORS`, `DIAMOND CITADEL`, `SNIPER ALLEY`, `FOUR TOWERS`, `CHECKERBOARD MAZE`, `TWIN BRIDGES`, `CROSSFIRE ARENA`) + deterministic per-round shifts, synced identically across Host & 2P/3P/4P Guests via `wallLayoutIdx` + `wallSeed` (lobby UI/flow untouched); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`), 8/8 layout spawn-overlap sweep, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded CubeCraft 3D into **Minecraft+ Edition** (`arcade-extra-games-k.js?v=11`, `games.html`, `sw.js` `cube4fun-app-v53`, `verify-site.mjs`): smooth 4-corner vertex Ambient Occlusion shadows, `32` blocks / `38` unique 16×16 textures (Gold Ore, Emerald Ore, underground Lava pools, Birch Trees, interactive Red Bed, Furnace, Chest, Torch Lantern, Stone Bricks, Warp Portal), `31` recipes, `10` Hearts + `10` Hunger + XP Levels + Iron/Diamond Armor + Fall/Lava/Oxygen physics, Night Creepers & arrow-shooting Skeletons, Tameable Wolves, Hunter Bow & 3D Arrows, Critical Jump-Hits, live Mini-Map Radar, 3D isometric textured held block with walk bobbing/footsteps, Rain/Snow Weather, and `🏠 Home` Warp (`H`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), 5-seed worldgen & WebGL/HUD stress test, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; enabled double-click Jump button to Fly ON/OFF in CubeCraft 3D Creative Mode (`arcade-extra-games-k.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v52`, `verify-site.mjs`: `380ms` double-click window across `#btn-cc-overlay-jump`, `#btn-cc-jump`, and `Space` with `pointerdown`/`click` dedup, smooth `+0.35` takeoff lift, glowing `🕊️ FLY UP` state, and contextual `⬇️ DOWN` button while flying); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), real-loop fly rise/descend physics (`y: 47 -> 54.9 -> 51.19`), and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; updated `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=6`, `games.html`, `sw.js` `cube4fun-app-v51`, `verify-site.mjs`): Easy Bot always tells you what to place (`6s`), Medium Bot gives Minecraft riddles with an **8-second countdown** (`RIDDLE_COUNTDOWN_SECS = 8.0`, down from `13s`), and Hard Bot mixes tricky riddles (`8s`) + secret turns (`6s`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 180-trial Easy/Medium/Hard check, and built-in Chrome preview; pushed to `origin/main`.

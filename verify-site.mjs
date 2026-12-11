@@ -545,6 +545,93 @@ try {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
 
+try {
+    // 4f. Battle... (#187): Shifting Arena Walls every round + identical Host/Guest sync on start & rematch!
+    const sharedBattleStore = new Map();
+    const makeBattleClient = () => {
+        const { sandbox } = makeBaseSandbox('battle');
+        sandbox.localStorage = {
+            getItem: (k) => (sharedBattleStore.has(k) ? sharedBattleStore.get(k) : null),
+            setItem: (k, v) => sharedBattleStore.set(k, String(v)),
+            removeItem: (k) => sharedBattleStore.delete(k)
+        };
+        sandbox.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+        sandbox.document.querySelectorAll = () => [];
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-n.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-n.js' });
+        return sandbox;
+    };
+
+    // Solo / Robot mode: walls MUST change layout & positions on EVERY rematch!
+    const soloSb = makeBattleClient();
+    let prevIdx = -1;
+    let prevSig = '';
+    const seenLayouts = new Set();
+    for (let r = 0; r < 12; r++) {
+        if (r === 0) soloSb.BattleActions.startSoloBot('insane');
+        else soloSb.BattleActions.rematch();
+        const st = soloSb.__getBattleState();
+        const sig = st.walls.map(w => `${w.x},${w.y},${w.w},${w.h}`).join('|');
+        if (r > 0) {
+            assert.notEqual(st.wallLayoutIdx, prevIdx, `Round ${r + 1} must change to a different wall layout`);
+            assert.notEqual(sig, prevSig, `Round ${r + 1} wall coordinates must change`);
+        }
+        assert.ok(st.walls.length >= 6, 'Arena must have at least 6 solid cover walls');
+        prevIdx = st.wallLayoutIdx;
+        prevSig = sig;
+        seenLayouts.add(st.wallLayoutName);
+    }
+    assert.ok(seenLayouts.size >= 4, `Expected multiple distinct wall layouts across 12 rounds (got ${seenLayouts.size})`);
+
+    // Online 2P Host + Guest: capture poll callback to verify exact same walls on start AND synchronized shift on Rematch!
+    const makeSyncedBattleClient = () => {
+        const sb = makeBattleClient();
+        let pollFn = null;
+        sb.setInterval = (fn) => { pollFn = fn; return 1; };
+        sb.clearInterval = () => { pollFn = null; };
+        sb._poll = async () => { if (pollFn) await pollFn(); };
+        return sb;
+    };
+    const hostSb = makeSyncedBattleClient();
+    const guestSb = makeSyncedBattleClient();
+    hostSb.BattleActions.openHostSetup();
+    hostSb.document.getElementById('battle-host-code-input').value = 'WALL88';
+    await hostSb.BattleActions.setHostCode();
+    guestSb.BattleActions.openJoinSetup();
+    guestSb.document.getElementById('battle-join-name-input').value = 'Alex';
+    guestSb.document.getElementById('battle-join-code-input').value = 'WALL88';
+    await guestSb.BattleActions.sendJoinRequest();
+
+    await hostSb._poll();
+    await guestSb._poll();
+    const hR1 = hostSb.__getBattleState();
+    const gR1 = guestSb.__getBattleState();
+    assert.equal(hR1.uiView, 'playing', 'Host must auto-start at 2/2');
+    assert.equal(gR1.uiView, 'playing', 'Guest must auto-start at 2/2');
+    assert.equal(gR1.wallLayoutIdx, hR1.wallLayoutIdx, 'Guest must match Host wallLayoutIdx on Round 1');
+    assert.equal(gR1.wallSeed, hR1.wallSeed, 'Guest must match Host wallSeed on Round 1');
+    const r1SigH = hR1.walls.map(w => `${w.x},${w.y},${w.w},${w.h}`).join('|');
+    const r1SigG = gR1.walls.map(w => `${w.x},${w.y},${w.w},${w.h}`).join('|');
+    assert.equal(r1SigG, r1SigH, 'Host and Guest wall positions must be 100% identical on Round 1');
+
+    // Host triggers Rematch -> BOTH Host & Guest shift together to a brand-new wall layout!
+    hostSb.BattleActions.rematch();
+    await guestSb._poll();
+    const hR2 = hostSb.__getBattleState();
+    const gR2 = guestSb.__getBattleState();
+    assert.notEqual(hR2.wallLayoutIdx, hR1.wallLayoutIdx, 'Rematch must change wall layout');
+    assert.equal(gR2.wallLayoutIdx, hR2.wallLayoutIdx, 'Guest must sync to new wallLayoutIdx on Rematch');
+    assert.equal(gR2.wallSeed, hR2.wallSeed, 'Guest must sync to new wallSeed on Rematch');
+    const r2SigH = hR2.walls.map(w => `${w.x},${w.y},${w.w},${w.h}`).join('|');
+    const r2SigG = gR2.walls.map(w => `${w.x},${w.y},${w.w},${w.h}`).join('|');
+    assert.equal(r2SigG, r2SigH, 'Host and Guest wall positions must be 100% identical on Round 2');
+    assert.notEqual(r2SigH, r1SigH, 'Round 2 walls must move to different positions than Round 1');
+
+    pass(`Battle... (#187): Dynamic shifting arena walls verified across 12 solo rounds (${seenLayouts.size} layouts) + 2-client Host/Guest start & rematch sync!`);
+} catch (err) {
+    fail('Battle... dynamic walls VM smoke test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);
