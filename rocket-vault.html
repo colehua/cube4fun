@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync7"></script>
+    <script src="arcade-accounts.js?v=sync8"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -2683,7 +2683,12 @@
                 return;
             }
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-                if (st) { st.style.color = '#fde047'; st.textContent = 'Live camera unavailable — tap "🖼️ Verify with Photo"!'; }
+                if (st) {
+                    st.style.color = '#fde047';
+                    st.textContent = (window.isSecureContext === false)
+                        ? 'Live camera needs a secure page (https:// or http://localhost) — tap "🖼️ Verify with Photo"!'
+                        : 'Live camera unavailable — tap "🖼️ Verify with Photo"!';
+                }
                 return;
             }
             try {
@@ -2700,7 +2705,17 @@
                 }
                 vaultFaceTimer = setInterval(() => runVaultFaceScanCheck(false), 360);
             } catch (err) {
-                if (st) { st.style.color = '#fde047'; st.textContent = 'Camera blocked — tap "🖼️ Verify with Photo"!'; }
+                if (st) {
+                    st.style.color = '#fde047';
+                    const errName = (err && err.name) || '';
+                    st.textContent = errName === 'NotAllowedError'
+                        ? 'Camera permission is blocked — allow camera access for this site, or tap "🖼️ Verify with Photo"!'
+                        : (errName === 'NotFoundError' || errName === 'OverconstrainedError')
+                            ? 'No camera found on this device — tap "🖼️ Verify with Photo"!'
+                            : errName === 'NotReadableError'
+                                ? 'Camera is busy in another app — close it, then tap "🤳 Scan Face Now"!'
+                                : 'Camera blocked — tap "🖼️ Verify with Photo"!';
+                }
             }
         }
 

@@ -311,6 +311,40 @@ try {
     assert.equal(CA.matchFaceAgainstCandidates(f2.signature, enrolled.accounts).matched, false);
     assert.equal((await CA.signInByNameAsync('Sam', '', { faceVerified: true, faceDirectVerified: true })).ok, false);
     assert.equal((await CA.signInByNameAsync('Cole', '', { faceVerified: true, faceDirectVerified: true })).ok, true);
+    // Regression: same face, different room background must still match (v2
+    // signatures ignore pixels outside the face oval; v1 sampled the room
+    // and dropped the same face to ~48%).
+    assert.ok(f1.signature.includes('"v":2'), 'New face signatures must be v2 (background-masked)');
+    const makeFaceWithBg = (bgR, bgG, bgB, legacy) => {
+        const N = 48;
+        const buf = new Uint8ClampedArray(N * N * 4);
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+                const i = (y * N + x) * 4;
+                const ex = (x - 23.5) / (N * 0.44), ey = (y - 23.5) / (N * 0.47);
+                if (ex * ex + ey * ey > 1) {
+                    buf[i] = bgR; buf[i + 1] = bgG; buf[i + 2] = bgB; buf[i + 3] = 255;
+                    continue;
+                }
+                const eye = Math.hypot(x - 16, y - 18) < 4 || Math.hypot(x - 32, y - 18) < 4;
+                const band = y < 12 || eye;
+                buf[i] = band ? 35 : 225;
+                buf[i + 1] = band ? 30 : 180;
+                buf[i + 2] = band ? 35 : 145;
+                buf[i + 3] = 255;
+            }
+        }
+        return CA.extractFaceSignatureFromRGBA(buf, N, legacy ? { legacy: true } : null);
+    };
+    const darkRoom = makeFaceWithBg(52, 48, 70);
+    const brightRoom = makeFaceWithBg(250, 246, 236);
+    assert.ok(darkRoom.ok && brightRoom.ok, 'Background-variant face extraction failed');
+    assert.equal(CA.compareFaceSignatures(f1.signature, darkRoom.signature).matched, true, 'Same face in a dark room must match');
+    assert.equal(CA.compareFaceSignatures(darkRoom.signature, brightRoom.signature).matched, true, 'Same face across different room backgrounds must match');
+    // Legacy v1 extraction (pre-upgrade enrollments without a photo) works.
+    const legacyF1 = makeFaceWithBg(52, 48, 70, true);
+    assert.ok(legacyF1.ok && legacyF1.signature.includes('"v":1'), 'Legacy v1 extraction broken');
+    assert.equal(CA.compareFaceSignatures(legacyF1.signature, makeFaceWithBg(52, 48, 70, true).signature).matched, true, 'Identical legacy v1 signatures must match');
     pass('CubeAccounts: Face ID identify, stranger reject, direct Face sign-in, and password guard verified');
 } catch (err) {
     fail('CubeAccounts VM smoke test', err);

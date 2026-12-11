@@ -114,7 +114,7 @@ agy mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless --ex
 
 When the `agy` (Antigravity CLI) usage limit hits mid-project, switch agents without restarting the task. The repository is the handoff state — no conversion is needed:
 
-- `PROGRESS.md` (repo root) is the single source of truth. Read its Summary, Status, Tasks, and newest Log lines first.
+- `PROGRESS.md` (repo root) is the single source of truth. Read its Summary, Status, Tasks, and newest Log lines first. Read this `SYNC.md` with it before resuming on a new device or agent.
 - `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, and `AGENT.md` (repo root) all carry the same 4-step auto-sync loop: `git pull origin main` → execute → verify (`./sync.sh verify` + Chromebook Chrome preview) → update `PROGRESS.md`, commit, push.
 - Returning to `agy` later: `cd ~/cube4fun && agy`, then state the next task. `agy` picks up exactly where the fallback agent stopped via `PROGRESS.md` and `git log`.
 
@@ -138,3 +138,10 @@ When the `agy` (Antigravity CLI) usage limit hits mid-project, switch agents wit
 ### Missing task text in a pasted prompt
 
 - If a pasted prompt contains only an agent startup banner (for example the Pi v1.9.0 banner above) and no feature/fix request after it, the receiving agent logs that assumption in `PROGRESS.md`, completes the handoff/verification work that is possible, and records the missing task text as the next step. Do not invent a random game feature.
+
+### Latest handoff note (2026-12-10, OpenCode while `agy` limit was hit)
+
+- Task: user reported face scanning did not work. Root cause proven with synthetic faces in Node: v1 face signatures sampled the room background outside the face oval, so the same face in a different room scored 48% (threshold 62%) and never signed in; anyone in the enrollment room scored up to 92%.
+- Fix in `arcade-accounts.js?v=sync8`: v2 signatures ignore pixels outside the face oval, live/photo verification retries 9 small crop offsets/zooms and keeps the best score, legacy v1 enrollments auto-upgrade by re-deriving from the saved face photo (legacy extraction kept only when no photo exists), and camera errors now name the cause (permission blocked, no camera, camera busy, or insecure page). Matching UI copies live in `games.html` and `rocket-vault.html`; `sw.js` is `cube4fun-app-v55`.
+- Camera rule for every agent: live camera/`getUserMedia` needs `https://` or `http://localhost` — never debug face scan over `file://` or a LAN `http://` address; use `./sync.sh preview games.html` (localhost) or the "Verify with Photo" fallback.
+- Verify with `./sync.sh verify` (see `verify-site.mjs` CubeAccounts smoke test: background-change regression + legacy v1 checks) and `./sync.sh preview games.html`. Full details are in the newest `PROGRESS.md` Log line. When `agy` returns, start from `PROGRESS.md` + `git log` — no face-scan work is outstanding.

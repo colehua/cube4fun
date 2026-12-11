@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync7"></script>
+    <script src="arcade-accounts.js?v=sync8"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -17122,6 +17122,9 @@
                 : (currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg');
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
                 if (isFaceMode) {
+                    setAccountMsg(msgId, (window.isSecureContext === false)
+                        ? 'Live camera needs a secure page (https:// or http://localhost) — pick a face photo instead!'
+                        : 'Live camera unavailable here — pick a face photo instead!', '');
                     openFaceFilePicker(currentPhotoTarget);
                     return;
                 }
@@ -17423,7 +17426,9 @@
             if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
                 if (statusEl) {
                     statusEl.style.color = '#fde047';
-                    statusEl.textContent = 'Live camera unavailable here — tap "🖼️ Verify with Photo" to scan your face!';
+                    statusEl.textContent = (window.isSecureContext === false)
+                        ? 'Live camera needs a secure page (https:// or http://localhost) — tap "🖼️ Verify with Photo" to scan your face!'
+                        : 'Live camera unavailable here — tap "🖼️ Verify with Photo" to scan your face!';
                 }
                 return;
             }
@@ -17453,7 +17458,14 @@
             } catch (err) {
                 if (statusEl) {
                     statusEl.style.color = '#fde047';
-                    statusEl.textContent = 'Camera blocked or unavailable — tap "🖼️ Verify with Photo" to scan your face!';
+                    const errName = (err && err.name) || '';
+                    statusEl.textContent = errName === 'NotAllowedError'
+                        ? 'Camera permission is blocked — allow camera access for this site, or tap "🖼️ Verify with Photo"!'
+                        : (errName === 'NotFoundError' || errName === 'OverconstrainedError')
+                            ? 'No camera found on this device — tap "🖼️ Verify with Photo" to scan your face!'
+                            : errName === 'NotReadableError'
+                                ? 'Camera is busy in another app — close it, then tap "🤳 Scan Face Now"!'
+                                : 'Camera blocked or unavailable — tap "🖼️ Verify with Photo" to scan your face!';
                 }
             }
         }

@@ -659,6 +659,15 @@
     const MAX_FACE_SIGNATURE_CHARS = 4096;
     const FACE_MATCH_THRESHOLD = 0.62;
     const FACE_IDENTIFY_MARGIN = 0.04;
+    // Live/photo verification retries the face crop at small offsets and zooms
+    // and keeps the best score, so sitting a little closer, farther, or
+    // off-center does not fail a scan that would pass perfectly framed.
+    const FACE_CROP_VARIANTS = [
+        {},
+        { dx: 0.07 }, { dx: -0.07 }, { dy: 0.07 }, { dy: -0.07 },
+        { zoom: 0.85 }, { zoom: 1.18 },
+        { dx: 0.07, dy: 0.06 }, { dx: -0.07, dy: -0.06 }
+    ];
 
     function sanitizeAvatarPhoto(raw) {
         if (typeof raw !== 'string') return '';
@@ -676,12 +685,12 @@
             if (!trimmed || trimmed.length > MAX_FACE_SIGNATURE_CHARS) return '';
             try { obj = JSON.parse(trimmed); } catch (e) { return ''; }
         }
-        if (!obj || typeof obj !== 'object' || obj.v !== 1) return '';
+        if (!obj || typeof obj !== 'object' || (obj.v !== 1 && obj.v !== 2)) return '';
         if (!Array.isArray(obj.lum) || obj.lum.length !== 64) return '';
         if (!Array.isArray(obj.hog) || obj.hog.length !== 64) return '';
         if (!Array.isArray(obj.chr) || obj.chr.length !== 32) return '';
         const clean = {
-            v: 1,
+            v: obj.v,
             lum: obj.lum.map(function (n) { return Math.max(-400, Math.min(400, Math.round(Number(n) || 0))); }),
             hog: obj.hog.map(function (n) { return Math.max(0, Math.min(1000, Math.round(Number(n) || 0))); }),
             chr: obj.chr.map(function (n) { return Math.max(-400, Math.min(400, Math.round(Number(n) || 0))); }),
@@ -697,7 +706,14 @@
         return !!(sanitizeAvatarPhoto(acc.facePhoto) || sanitizeFaceSignature(acc.faceSignature));
     }
 
-    function extractFaceSignatureFromRGBA(rgba, size) {
+    // v2 signatures only describe pixels inside the face oval. The v1
+    // luminance/chromaticity grids also sampled the room behind the head, so
+    // the same face in a different room scored as a stranger (and any face
+    // scored high in the enrollment room). opts.legacy === true reproduces
+    // the old v1 extraction so pre-upgrade signatures without a saved photo
+    // can still be compared.
+    function extractFaceSignatureFromRGBA(rgba, size, opts) {
+        const legacy = !!(opts && opts.legacy);
         const N = size || 48;
         if (!rgba || rgba.length < N * N * 4) {
             return { ok: false, error: 'Could not read face pixels.' };
@@ -773,7 +789,8 @@
             }
         }
 
-        // 1) 8x8 illumination-normalized luminance grid (64 dims)
+        // 1) 8x8 illumination-normalized luminance grid (64 dims).
+        // v2: only oval-masked pixels count; cells outside the oval stay 0.
         const lumGrid = new Array(64).fill(0);
         const cell8 = N / 8;
         for (let gy = 0; gy < 8; gy++) {
@@ -783,11 +800,13 @@
                 const x0 = Math.floor(gx * cell8), x1 = Math.floor((gx + 1) * cell8);
                 for (let y = y0; y < y1; y++) {
                     for (let x = x0; x < x1; x++) {
-                        s += (smooth[y * N + x] - meanY) / stdY;
+                        const idx = y * N + x;
+                        if (!legacy && !mask[idx]) continue;
+                        s += (smooth[idx] - meanY) / stdY;
                         c++;
                     }
                 }
-                lumGrid[gy * 8 + gx] = Math.max(-400, Math.min(400, Math.round((s / (c || 1)) * 100)));
+                lumGrid[gy * 8 + gx] = c ? Math.max(-400, Math.min(400, Math.round((s / c) * 100))) : 0;
             }
         }
 
@@ -841,19 +860,20 @@
                 for (let y = y0; y < y1; y++) {
                     for (let x = x0; x < x1; x++) {
                         const idx = y * N + x;
+                        if (!legacy && !mask[idx]) continue;
                         sCb += (rawCb[idx] - meanCb);
                         sCr += (rawCr[idx] - meanCr);
                         c++;
                     }
                 }
                 const outIdx = (gy * 4 + gx) * 2;
-                chrOut[outIdx] = Math.max(-400, Math.min(400, Math.round((sCb / (c || 1)) * 10)));
-                chrOut[outIdx + 1] = Math.max(-400, Math.min(400, Math.round((sCr / (c || 1)) * 10)));
+                chrOut[outIdx] = c ? Math.max(-400, Math.min(400, Math.round((sCb / c) * 10))) : 0;
+                chrOut[outIdx + 1] = c ? Math.max(-400, Math.min(400, Math.round((sCr / c) * 10))) : 0;
             }
         }
 
         const sigObj = {
-            v: 1,
+            v: legacy ? 1 : 2,
             lum: lumGrid,
             hog: hogOut,
             chr: chrOut,
@@ -863,7 +883,10 @@
         return { ok: true, signature: JSON.stringify(sigObj), data: sigObj };
     }
 
-    function extractFaceSignatureFromSource(source, srcW, srcH, mirror) {
+    // variant (optional): { dx, dy, zoom, legacy } offsets are fractions of
+    // the square side; zoom < 1 crops tighter, zoom > 1 wider. The default
+    // variant is the enrollment crop, so enroll/live stay directly comparable.
+    function extractFaceSignatureFromSource(source, srcW, srcH, mirror, variant) {
         if (!source || !srcW || !srcH) {
             return { ok: false, error: 'Camera or image not ready yet.' };
         }
@@ -877,10 +900,15 @@
         const sqX = Math.max(0, (srcW - side) * 0.5);
         const sqY = Math.max(0, (srcH - side) * 0.5);
         // Focus on the central face oval crop inside the square frame
-        const cropX = sqX + side * 0.14;
-        const cropY = sqY + side * 0.08;
-        const cropW = side * 0.72;
-        const cropH = side * 0.82;
+        let cropW = side * 0.72;
+        let cropH = side * 0.82;
+        const zoom = variant && variant.zoom ? variant.zoom : 1;
+        cropW *= zoom;
+        cropH *= zoom;
+        let cropX = sqX + side * 0.14 + (side * (0.72 - 0.72 * zoom)) / 2 + (variant && variant.dx ? variant.dx * side : 0);
+        let cropY = sqY + side * 0.08 + (side * (0.82 - 0.82 * zoom)) / 2 + (variant && variant.dy ? variant.dy * side : 0);
+        cropX = Math.max(0, Math.min(srcW - cropW, cropX));
+        cropY = Math.max(0, Math.min(srcH - cropH, cropY));
         ctx.imageSmoothingEnabled = true;
         if (mirror) {
             ctx.save();
@@ -892,7 +920,25 @@
             ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, N, N);
         }
         const imgData = ctx.getImageData(0, 0, N, N);
-        return extractFaceSignatureFromRGBA(imgData.data, N);
+        return extractFaceSignatureFromRGBA(imgData.data, N, variant && variant.legacy ? { legacy: true } : null);
+    }
+
+    function faceSignatureVersion(sig) {
+        const clean = sanitizeFaceSignature(sig);
+        if (!clean) return 0;
+        try { return JSON.parse(clean).v || 0; } catch (e) { return 0; }
+    }
+
+    // Extract every framing variant that extracts cleanly. Live checks run
+    // this once per tick and keep the best-scoring variant per account.
+    function extractFaceVariantSignatures(source, srcW, srcH, mirror, legacy) {
+        const out = [];
+        for (let i = 0; i < FACE_CROP_VARIANTS.length; i++) {
+            const variant = Object.assign({}, FACE_CROP_VARIANTS[i], { legacy: !!legacy });
+            const res = extractFaceSignatureFromSource(source, srcW, srcH, mirror, variant);
+            if (res.ok) out.push(res.signature);
+        }
+        return out;
     }
 
     function extractFaceSignatureFromCanvas(canvasEl) {
@@ -960,7 +1006,7 @@
                 chr[dstBase + 1] = sig.chr[srcBase + 1];
             }
         }
-        return { v: 1, lum: lum, hog: hog, chr: chr, std: sig.std, skin: sig.skin };
+        return { v: sig.v, lum: lum, hog: hog, chr: chr, std: sig.std, skin: sig.skin };
     }
 
     function scoreFacePair(a, b) {
@@ -1012,31 +1058,62 @@
         return { ok: true, dataUrl: photoRes.dataUrl, signature: sigRes.signature };
     }
 
+    // Reference signature for matching: a current (v2) stored signature wins;
+    // a legacy v1 signature is re-derived from the saved face photo so old
+    // enrollments upgrade automatically. Only when no photo exists does the
+    // legacy signature survive (matched with legacy live extraction).
+    async function resolveReferenceSignature(faceSignature, facePhoto) {
+        const stored = sanitizeFaceSignature(faceSignature);
+        if (faceSignatureVersion(stored) >= 2) return stored;
+        if (facePhoto) {
+            const derived = await extractFaceSignatureFromDataUrl(facePhoto);
+            if (derived.ok) return derived.signature;
+        }
+        return stored;
+    }
+
+    function bestFaceComparison(refSig, liveSignatures) {
+        let best = null;
+        const list = Array.isArray(liveSignatures) ? liveSignatures : [];
+        for (let i = 0; i < list.length; i++) {
+            const cmp = compareFaceSignatures(refSig, list[i]);
+            if (cmp.ok && (!best || cmp.score > best.score)) best = cmp;
+        }
+        return best || { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, error: 'Face data missing or invalid.' };
+    }
+
+    function extractFaceVariantSignaturesFromDataUrl(dataUrl, legacy) {
+        const clean = sanitizeAvatarPhoto(dataUrl);
+        if (!clean) return Promise.resolve([]);
+        return new Promise(function (resolve) {
+            const img = new Image();
+            img.onerror = function () { resolve([]); };
+            img.onload = function () {
+                resolve(extractFaceVariantSignatures(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false, legacy));
+            };
+            img.src = clean;
+        });
+    }
+
     async function verifyLiveVideoFace(videoEl, targetFaceSignature, targetFacePhoto, mirror) {
         if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'Camera is warming up...' };
         }
-        let refSig = sanitizeFaceSignature(targetFaceSignature);
-        if (!refSig && targetFacePhoto) {
-            const derived = await extractFaceSignatureFromDataUrl(targetFacePhoto);
-            if (derived.ok) refSig = derived.signature;
-        }
+        const refSig = await resolveReferenceSignature(targetFaceSignature, targetFacePhoto);
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
         }
-        const liveRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false);
-        if (!liveRes.ok) {
-            return { ok: false, matched: false, score: 0, percent: 0, error: liveRes.error };
+        const legacy = faceSignatureVersion(refSig) < 2;
+        const liveSigs = extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, legacy);
+        if (!liveSigs.length) {
+            const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, legacy ? { legacy: true } : null);
+            return { ok: false, matched: false, score: 0, percent: 0, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
-        return compareFaceSignatures(refSig, liveRes.signature);
+        return bestFaceComparison(refSig, liveSigs);
     }
 
     async function verifyImageFileFace(file, targetFaceSignature, targetFacePhoto) {
-        let refSig = sanitizeFaceSignature(targetFaceSignature);
-        if (!refSig && targetFacePhoto) {
-            const derived = await extractFaceSignatureFromDataUrl(targetFacePhoto);
-            if (derived.ok) refSig = derived.signature;
-        }
+        const refSig = await resolveReferenceSignature(targetFaceSignature, targetFacePhoto);
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
         }
@@ -1044,16 +1121,15 @@
         if (!candRes.ok) {
             return { ok: false, matched: false, score: 0, percent: 0, error: candRes.error };
         }
-        return compareFaceSignatures(refSig, candRes.signature);
+        const legacy = faceSignatureVersion(refSig) < 2;
+        const liveSigs = await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, legacy);
+        if (!liveSigs.length) return compareFaceSignatures(refSig, candRes.signature);
+        return bestFaceComparison(refSig, liveSigs);
     }
 
     async function resolveCandidateSignature(cand) {
         if (!cand) return '';
-        let sig = sanitizeFaceSignature(cand.faceSignature || cand._resolvedFaceSignature);
-        if (!sig && cand.facePhoto) {
-            const derived = await extractFaceSignatureFromDataUrl(cand.facePhoto);
-            if (derived.ok) sig = derived.signature;
-        }
+        const sig = await resolveReferenceSignature(cand._resolvedFaceSignature || cand.faceSignature, cand.facePhoto);
         if (sig) cand._resolvedFaceSignature = sig;
         return sig;
     }
@@ -1099,33 +1175,76 @@
         };
     }
 
+    // Same scoring/ambiguity rules as matchFaceAgainstCandidates, but each
+    // candidate is scored against every live framing variant (and legacy
+    // variants when that candidate only has a v1 signature).
+    function matchFaceAgainstLiveVariants(liveByVersion, candidates) {
+        const scored = [];
+        for (let i = 0; i < candidates.length; i++) {
+            const cand = candidates[i];
+            const refSig = sanitizeFaceSignature(cand && (cand._resolvedFaceSignature || cand.faceSignature));
+            if (!refSig) continue;
+            const list = faceSignatureVersion(refSig) >= 2 ? liveByVersion[2] : liveByVersion[1];
+            const cmp = bestFaceComparison(refSig, list || []);
+            if (cmp.ok) {
+                scored.push({ candidate: cand, score: cmp.score, percent: cmp.percent });
+            }
+        }
+        if (scored.length === 0) {
+            return { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, account: null, error: 'No valid Face ID signatures found.' };
+        }
+        scored.sort(function (a, b) { return b.score - a.score; });
+        const best = scored[0];
+        const second = scored.length > 1 ? scored[1] : null;
+        const meetsThreshold = best.score >= FACE_MATCH_THRESHOLD;
+        const ambiguous = !!(meetsThreshold && second && second.score >= FACE_MATCH_THRESHOLD && (best.score - second.score) < FACE_IDENTIFY_MARGIN);
+        const matched = meetsThreshold && !ambiguous;
+        return {
+            ok: true,
+            matched: matched,
+            ambiguous: ambiguous,
+            score: best.score,
+            percent: best.percent,
+            threshold: FACE_MATCH_THRESHOLD,
+            account: matched ? best.candidate : null,
+            bestCandidate: best.candidate,
+            error: ambiguous ? 'Multiple faces look close — hold steady in brighter light or type your account name!' : ''
+        };
+    }
+
+    async function resolveReadyFaceCandidates(candidates) {
+        const list = Array.isArray(candidates) ? candidates : [];
+        const ready = [];
+        for (let i = 0; i < list.length; i++) {
+            const sig = await resolveCandidateSignature(list[i]);
+            if (sig) ready.push(list[i]);
+        }
+        return ready;
+    }
+
     async function identifyLiveVideoFace(videoEl, candidates, mirror) {
         if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'Camera is warming up...' };
         }
-        const list = Array.isArray(candidates) ? candidates : [];
-        const ready = [];
-        for (let i = 0; i < list.length; i++) {
-            const sig = await resolveCandidateSignature(list[i]);
-            if (sig) ready.push(list[i]);
-        }
+        const ready = await resolveReadyFaceCandidates(candidates);
         if (ready.length === 0) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
         }
-        const liveRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false);
-        if (!liveRes.ok) {
-            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: liveRes.error };
+        const shouldMirror = mirror !== false;
+        const hasLegacy = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) < 2; });
+        const liveByVersion = {
+            1: hasLegacy ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, true) : [],
+            2: extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, false)
+        };
+        if (!liveByVersion[1].length && !liveByVersion[2].length) {
+            const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror);
+            return { ok: false, matched: false, score: 0, percent: 0, account: null, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
-        return matchFaceAgainstCandidates(liveRes.signature, ready);
+        return matchFaceAgainstLiveVariants(liveByVersion, ready);
     }
 
     async function identifyImageFileFace(file, candidates) {
-        const list = Array.isArray(candidates) ? candidates : [];
-        const ready = [];
-        for (let i = 0; i < list.length; i++) {
-            const sig = await resolveCandidateSignature(list[i]);
-            if (sig) ready.push(list[i]);
-        }
+        const ready = await resolveReadyFaceCandidates(candidates);
         if (ready.length === 0) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
         }
@@ -1133,7 +1252,12 @@
         if (!candRes.ok) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: candRes.error };
         }
-        return matchFaceAgainstCandidates(candRes.signature, ready);
+        const hasLegacy = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) < 2; });
+        const liveByVersion = {
+            1: hasLegacy ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, true) : [],
+            2: await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, false)
+        };
+        return matchFaceAgainstLiveVariants(liveByVersion, ready);
     }
 
     async function listFaceEnrolledAccountsAsync(optionalName, options) {
