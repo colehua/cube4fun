@@ -23,12 +23,13 @@
     const CH = 64;          // Super-deep 64-block vertical world down to Bedrock!
     const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
     const WATER_Y = 36;     // Sea level (gives 35-48 blocks of deep underground mining!)
-    const MAX_HEARTS = 7;   // 7 Hearts!
+    const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
+    const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
     const SAVE_KEY = 'cube_cubecraft_inf_v3';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_TILES = 27; // 0..26 unique handcrafted 16x16 pixel-art tiles — EVERY block looks distinct!
+    const ATLAS_TILES = 38; // 0..37 unique handcrafted 16x16 pixel-art tiles — EVERY block looks distinct!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -56,17 +57,27 @@
         { id: 9,  item: 'b_9',     name: 'Bricks',         icon: '🟥', top: 10, side: 10, bot: 10, minTier: 1,  toolType: 'pick', breakTime: 4.20, hardness: 'Hard',       color: '#dc2626', tags: 'red house castle wall build' },
         { id: 10, item: 'b_10',    name: 'Glass',          icon: '🪟', top: 11, side: 11, bot: 11, minTier: 0,  toolType: 'none', breakTime: 0.40, hardness: 'Super Easy', color: '#bae6fd', transparent: true, tags: 'window clear house see through' },
         { id: 11, item: 'b_11',    name: 'Glowstone',      icon: '💡', top: 12, side: 12, bot: 12, minTier: 0,  toolType: 'none', breakTime: 0.85, hardness: 'Easy',       color: '#facc15', emissive: true, tags: 'light lamp torch bright night glow' },
-        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 7.80, hardness: 'Very Hard',  color: '#22d3ee', emissive: true, coinBonus: 5, tags: 'gem blue rare deep mine ore' },
-        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 4.40, hardness: 'Hard',       color: '#475569', tags: 'fuel dark ore mine tnt' },
+        { id: 12, item: 'diamond', name: 'Diamond Ore',    icon: '💎', top: 13, side: 13, bot: 13, minTier: 3,  toolType: 'pick', breakTime: 7.80, hardness: 'Very Hard',  color: '#22d3ee', emissive: true, coinBonus: 5, xp: 12, tags: 'gem blue rare deep mine ore' },
+        { id: 13, item: 'coal',    name: 'Coal Ore',       icon: '⚫', top: 14, side: 14, bot: 14, minTier: 1,  toolType: 'pick', breakTime: 4.40, hardness: 'Hard',       color: '#475569', xp: 2, tags: 'fuel dark ore mine tnt' },
         { id: 14, item: 'b_14',    name: 'Cobblestone',    icon: '🪨', top: 15, side: 15, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 3.80, hardness: 'Hard',       color: '#64748b', tags: 'stone rock castle house build' },
-        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#fdba74', coinBonus: 2, tags: 'metal ore deep mine ingot' },
-        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#a855f7', emissive: true, coinBonus: 10, tags: 'purple portal strong deep dark' },
+        { id: 15, item: 'iron',    name: 'Iron Ore',       icon: '⚙️', top: 16, side: 16, bot: 16, minTier: 2,  toolType: 'pick', breakTime: 5.80, hardness: 'Hard',       color: '#fdba74', coinBonus: 2, xp: 4, tags: 'metal ore deep mine ingot' },
+        { id: 16, item: 'b_16',    name: 'Obsidian',       icon: '🟣', top: 17, side: 17, bot: 17, minTier: 4,  toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#a855f7', emissive: true, coinBonus: 10, xp: 15, tags: 'purple portal strong deep dark' },
         { id: 17, item: 'b_17',    name: 'Crafting Table', icon: '🧰', top: 18, side: 25, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.40, hardness: 'Medium',     color: '#c2410c', tags: 'workbench craft recipes house' },
         { id: 18, item: 'b_18',    name: 'Snow Block',     icon: '❄️', top: 19, side: 19, bot: 19, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#f1f5f9', tags: 'ice winter white mountain alpine' },
         { id: 19, item: 'b_19',    name: 'Cactus',         icon: '🌵', top: 24, side: 23, bot: 24, minTier: 0,  toolType: 'none', breakTime: 0.55, hardness: 'Easy • Prickly!', color: '#16a34a', prickly: true, tags: 'desert plant spike green hurt' },
-        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 26, side: 26, bot: 26, minTier: 0,  toolType: 'pick', breakTime: 1.10, hardness: 'Medium',     color: '#38bdf8', emissive: true, tags: 'legendary glow rubik trophy' },
+        { id: 20, item: 'b_20',    name: 'Cube Trophy',    icon: '🧊', top: 26, side: 26, bot: 26, minTier: 0,  toolType: 'pick', breakTime: 1.10, hardness: 'Medium',     color: '#38bdf8', emissive: true, xp: 8, tags: 'legendary glow rubik trophy' },
         { id: 21, item: 'b_21',    name: 'Bedrock',        icon: '⬛', top: 20, side: 20, bot: 20, minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Unbreakable', color: '#1e293b', indestructible: true, tags: 'unbreakable bottom deep dark floor' },
-        { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' }
+        { id: 22, item: 'b_22',    name: 'TNT',            icon: '🧨', top: 22, side: 21, bot: 22, minTier: 0,  toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#ef4444', explosive: true, tags: 'bomb explode dynamite boom blast' },
+        { id: 23, item: 'gold',    name: 'Gold Ore',       icon: '🪙', top: 27, side: 27, bot: 27, minTier: 2,  toolType: 'pick', breakTime: 5.50, hardness: 'Hard',       color: '#facc15', emissive: true, coinBonus: 4, xp: 6, tags: 'gold yellow ore deep mine shiny' },
+        { id: 24, item: 'emerald', name: 'Emerald Ore',    icon: '💚', top: 28, side: 28, bot: 28, minTier: 3,  toolType: 'pick', breakTime: 7.20, hardness: 'Very Hard',  color: '#10b981', emissive: true, coinBonus: 8, xp: 14, tags: 'emerald green gem rare deep mountain ore' },
+        { id: 25, item: 'b_25',    name: 'Lava',           icon: '🌋', top: 29, side: 29, bot: 29, minTier: 99, toolType: 'none', breakTime: 999,  hardness: 'Molten Lava', color: '#f97316', transparent: true, emissive: true, lava: true, tags: 'lava fire hot magma liquid deep cave' },
+        { id: 26, item: 'b_26',    name: 'Birch Log',      icon: '🪵', top: 5,  side: 30, bot: 5,  minTier: 0,  toolType: 'axe',  breakTime: 1.75, hardness: 'Medium',     color: '#e2e8f0', tags: 'birch white wood tree log forest' },
+        { id: 27, item: 'b_27',    name: 'Red Bed',        icon: '🛏️', top: 31, side: 32, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed sleep night spawn home heal house' },
+        { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 15, side: 33, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
+        { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
+        { id: 30, item: 'b_30',    name: 'Torch Lantern',  icon: '🔦', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#fde047', emissive: true, tags: 'torch light lantern bright cave night' },
+        { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
+        { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -94,46 +105,79 @@
         b_20: { name: 'Cube Trophy',    icon: '🧊', blockId: 20, color: '#38bdf8', tags: 'legendary glow rubik trophy block' },
         b_21: { name: 'Bedrock',        icon: '⬛', blockId: 21, color: '#1e293b', tags: 'unbreakable deep bottom dark floor block' },
         b_22: { name: 'TNT',            icon: '🧨', blockId: 22, color: '#ef4444', tags: 'bomb explode dynamite boom blast block' },
+        b_23: { name: 'Gold Ore',       icon: '🪙', blockId: 23, color: '#facc15', tags: 'gold yellow ore deep mine block' },
+        b_24: { name: 'Emerald Ore',    icon: '💚', blockId: 24, color: '#10b981', tags: 'emerald green gem rare ore block' },
+        b_25: { name: 'Lava Block',     icon: '🌋', blockId: 25, color: '#f97316', tags: 'lava fire magma liquid cave block' },
+        b_26: { name: 'Birch Log',      icon: '🪵', blockId: 26, color: '#e2e8f0', tags: 'birch white wood tree log block' },
+        b_27: { name: 'Red Bed',        icon: '🛏️', blockId: 27, color: '#dc2626', tags: 'bed sleep night spawn home house block' },
+        b_28: { name: 'Furnace',        icon: '🔥', blockId: 28, color: '#fb923c', tags: 'furnace smelt oven cook house block' },
+        b_29: { name: 'Oak Chest',      icon: '📦', blockId: 29, color: '#b45309', tags: 'chest storage box loot house block' },
+        b_30: { name: 'Torch Lantern',  icon: '🔦', blockId: 30, color: '#fde047', tags: 'torch light lantern cave bright block' },
+        b_31: { name: 'Stone Bricks',   icon: '🏰', blockId: 31, color: '#94a3b8', tags: 'stone bricks castle fortress build block' },
+        b_32: { name: 'Warp Portal',    icon: '🌀', blockId: 32, color: '#c084fc', tags: 'portal nether warp teleport magic block' },
         stick:        { name: 'Stick',           icon: '🥢', color: '#a16207', tags: 'wood craft handle item' },
-        coal:         { name: 'Coal',            icon: '⚫', color: '#334155', tags: 'fuel ore tnt item' },
-        iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0', tags: 'metal ore ingot item' },
-        diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare item' },
-        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2, color: '#ef4444', tags: 'food heal health eat' },
+        wool:         { name: 'White Wool',      icon: '🧶', color: '#f8fafc', tags: 'sheep wool bed craft cloth item' },
+        coal:         { name: 'Coal',            icon: '⚫', color: '#334155', tags: 'fuel ore tnt torch item' },
+        iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0', tags: 'metal ore ingot armor item' },
+        gold:         { name: 'Gold Ingot',      icon: '🪙', color: '#facc15', tags: 'gold ingot shiny apple item' },
+        emerald:      { name: 'Emerald',         icon: '💚', color: '#10b981', tags: 'emerald gem green rare item' },
+        diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare armor item' },
+        raw_meat:     { name: 'Raw Steak',       icon: '🥩', food: 1.5, hunger: 2, tameWolf: true, color: '#ef4444', tags: 'meat food raw cook tame wolf' },
+        steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 5, tameWolf: true, color: '#b45309', tags: 'steak cooked food heal hunger tame wolf' },
+        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'food heal health hunger eat' },
+        golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food magic' },
+        bow:          { name: 'Hunter Bow',      icon: '🏹', toolType: 'bow', tier: 2, speed: 1.0, dmg: 6, color: '#b45309', tags: 'bow shoot arrow ranged weapon' },
+        arrow:        { name: 'Arrows',          icon: '➶', color: '#cbd5e1', tags: 'arrow ammo bow shoot' },
+        iron_armor:   { name: 'Iron Armor',      icon: '🛡️', armor: 5, color: '#cbd5e1', tags: 'armor shield defense iron equip' },
+        diamond_armor:{ name: 'Diamond Armor',   icon: '🦺', armor: 8, color: '#22d3ee', tags: 'armor shield defense diamond equip strong' },
         wood_pick:    { name: 'Wood Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 1, speed: 2.0, dmg: 2, color: '#b45309', tags: 'tool mine stone coal' },
-        stone_pick:   { name: 'Stone Pickaxe',   icon: '⛏️', toolType: 'pick', tier: 2, speed: 3.1, dmg: 2, color: '#64748b', tags: 'tool mine iron stone' },
-        iron_pick:    { name: 'Iron Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 3, speed: 4.6, dmg: 3, color: '#cbd5e1', tags: 'tool mine diamond iron' },
+        stone_pick:   { name: 'Stone Pickaxe',   icon: '⛏️', toolType: 'pick', tier: 2, speed: 3.1, dmg: 2, color: '#64748b', tags: 'tool mine iron gold stone' },
+        iron_pick:    { name: 'Iron Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 3, speed: 4.6, dmg: 3, color: '#cbd5e1', tags: 'tool mine diamond emerald iron' },
         diamond_pick: { name: 'Diamond Pickaxe', icon: '⛏️', toolType: 'pick', tier: 4, speed: 6.2, dmg: 4, color: '#22d3ee', tags: 'tool mine obsidian fast' },
         wood_axe:     { name: 'Wood Axe',        icon: '🪓', toolType: 'axe',  tier: 1, speed: 2.8, dmg: 3, color: '#b45309', tags: 'tool chop tree wood' },
         iron_axe:     { name: 'Iron Axe',        icon: '🪓', toolType: 'axe',  tier: 3, speed: 5.0, dmg: 4, color: '#cbd5e1', tags: 'tool chop tree wood fast' },
-        wood_sword:   { name: 'Wood Sword',      icon: '🗡️', toolType: 'sword', tier: 1, speed: 1.2, dmg: 3, color: '#b45309', tags: 'weapon fight zombie' },
-        stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie' },
-        iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie' },
-        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie strong' }
+        wood_sword:   { name: 'Wood Sword',      icon: '🗡️', toolType: 'sword', tier: 1, speed: 1.2, dmg: 3, color: '#b45309', tags: 'weapon fight zombie creeper' },
+        stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie creeper' },
+        iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie creeper' },
+        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' }
     };
 
-    // 18 Authentic Minecraft Recipes (including TNT!)
+    // 30 Authentic Minecraft+ Recipes (Tools, Armor, Bow, Bed, Furnace, Chest, Torches, Portal & TNT!)
     const RECIPES = [
         { id: 'planks',      out: 'b_6',           qty: 4, cost: { b_4: 1 },                grid: ['🪵','','','','','','','',''], tip: 'Basic wood building block for your house' },
-        { id: 'sticks',      out: 'stick',         qty: 4, cost: { b_6: 2 },                grid: ['','🧱','','','🧱','','','',''], tip: 'Used for Pickaxes, Axes & Swords' },
-        { id: 'table',       out: 'b_17',          qty: 1, cost: { b_6: 4 },                grid: ['🧱','🧱','','🧱','🧱','','','',''], tip: 'Right-click to open Crafting!' },
+        { id: 'birch_planks',out: 'b_6',           qty: 4, cost: { b_26: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Birch Logs into 4 Oak Planks!' },
+        { id: 'sticks',      out: 'stick',         qty: 4, cost: { b_6: 2 },                grid: ['','🧱','','','🧱','','','',''], tip: 'Used for Pickaxes, Axes, Swords & Torches' },
+        { id: 'table',       out: 'b_17',          qty: 1, cost: { b_6: 4 },                grid: ['🧱','🧱','','🧱','🧱','','','',''], tip: 'Tap placed Crafting Table to craft!' },
+        { id: 'torch',       out: 'b_30',          qty: 4, cost: { coal: 1, stick: 1 },     grid: ['','⚫','','','🥢','','','',''], tip: 'Glowing Torch Lanterns for dark caves!' },
+        { id: 'furnace',     out: 'b_28',          qty: 1, cost: { b_14: 6 },               grid: ['🪨','🪨','🪨','🪨','','🪨','🪨','🪨','🪨'], tip: 'Place & tap to cook Steak & smelt blocks!' },
+        { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
+        { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','🧶','🧶','🧶','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
         { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
-        { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Night Zombies' },
-        { id: 'stone_pick',  out: 'stone_pick',    qty: 1, cost: { b_14: 3, stick: 2 },     grid: ['🪨','🪨','🪨','','🥢','','','🥢',''], tip: 'Tier 2: Harvests Iron Ore!' },
-        { id: 'stone_sword', out: 'stone_sword',   qty: 1, cost: { b_14: 2, stick: 1 },     grid: ['','🪨','','','🪨','','','🥢',''], tip: '4 DMG vs Night Zombies' },
-        { id: 'iron_pick',   out: 'iron_pick',     qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','⚙️','','🥢','','','🥢',''], tip: 'Tier 3: Harvests deep Diamond Ore!' },
+        { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies, Creepers & Skeletons' },
+        { id: 'stone_pick',  out: 'stone_pick',    qty: 1, cost: { b_14: 3, stick: 2 },     grid: ['🪨','🪨','🪨','','🥢','','','🥢',''], tip: 'Tier 2: Harvests Iron & Gold Ore!' },
+        { id: 'stone_sword', out: 'stone_sword',   qty: 1, cost: { b_14: 2, stick: 1 },     grid: ['','🪨','','','🪨','','','🥢',''], tip: '4 DMG vs Night Hostiles' },
+        { id: 'iron_pick',   out: 'iron_pick',     qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','⚙️','','🥢','','','🥢',''], tip: 'Tier 3: Harvests Diamond & Emerald Ore!' },
         { id: 'iron_axe',    out: 'iron_axe',      qty: 1, cost: { iron: 3, stick: 2 },     grid: ['⚙️','⚙️','','⚙️','🥢','','','🥢',''], tip: 'Chops wood 5x faster!' },
-        { id: 'iron_sword',  out: 'iron_sword',    qty: 1, cost: { iron: 2, stick: 1 },     grid: ['','⚙️','','','⚙️','','','🥢',''], tip: '6 DMG vs Night Zombies' },
+        { id: 'iron_sword',  out: 'iron_sword',    qty: 1, cost: { iron: 2, stick: 1 },     grid: ['','⚙️','','','⚙️','','','🥢',''], tip: '6 DMG vs Night Hostiles' },
+        { id: 'iron_armor',  out: 'iron_armor',    qty: 1, cost: { iron: 5 },               grid: ['⚙️','','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️'], tip: 'Equips 🛡️ Iron Armor (-40% ALL damage!)' },
         { id: 'dia_pick',    out: 'diamond_pick',  qty: 1, cost: { diamond: 3, stick: 2 },  grid: ['💎','💎','💎','','🥢','','','🥢',''], tip: 'Tier 4: Harvests deep Obsidian!' },
-        { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — crushes Night Zombies!' },
-        { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Place & Right-Click to IGNITE BOOM!' },
+        { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — crushes Creepers & Skeletons!' },
+        { id: 'dia_armor',   out: 'diamond_armor', qty: 1, cost: { diamond: 5 },            grid: ['💎','','💎','💎','💎','💎','💎','💎','💎'], tip: 'Equips 🦺 Diamond Armor (-60% ALL damage!)' },
+        { id: 'bow',         out: 'bow',           qty: 1, cost: { stick: 3, wool: 2 },     grid: ['','🥢','🧶','🥢','','🧶','','🥢','🧶'], tip: 'Tap/Right-Click to shoot 3D Arrows!' },
+        { id: 'arrows',      out: 'arrow',         qty: 8, cost: { iron: 1, stick: 2 },     grid: ['','⚙️','','','🥢','','','🥢',''], tip: '8 sharp arrows for your Hunter Bow!' },
+        { id: 'cook_steak',  out: 'steak',         qty: 2, cost: { raw_meat: 2, coal: 1 },  grid: ['','🥩','','','⚫','','','🥩',''], tip: 'Smelt Steak: heals +4 ❤️ & +5 🍗 Hunger!' },
+        { id: 'gold_apple',  out: 'golden_apple',  qty: 1, cost: { apple: 1, gold: 2 },     grid: ['','🪙','','🪙','🍎','🪙','','🪙',''], tip: 'Super Food: FULL 10/10 ❤️ & 10/10 🍗!' },
+        { id: 'stone_bricks',out: 'b_31',          qty: 4, cost: { b_14: 4 },               grid: ['🪨','🪨','','🪨','🪨','','','',''], tip: 'Sleek medieval Stone Bricks for castles!' },
+        { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Place & Tap to IGNITE BOOM!' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
+        { id: 'portal',      out: 'b_32',          qty: 1, cost: { b_16: 4, diamond: 1 },   grid: ['🟣','🟣','🟣','🟣','💎','🟣','🟣','🟣','🟣'], tip: 'Magic Warp Portal — tap to teleport biomes!' },
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
-    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_14', 'b_9', 'b_10', 'b_11', 'b_22', 'b_21', 'diamond_pick'];
+    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_31', 'b_27', 'b_30', 'b_22', 'b_32', 'bow', 'diamond_pick'];
     const CREATIVE_CATALOG_KEYS = Object.keys(ITEMS);
 
     function searchCreativeItems(query) {
@@ -331,6 +375,92 @@
                 ];
                 return palette[gy][gx];
             }
+            case 27: { // Gold Ore: gleaming golden nuggets in cool deep stone!
+                const g1 = x >= 2 && x <= 5 && y >= 3 && y <= 6;
+                const g2 = x >= 9 && x <= 13 && y >= 5 && y <= 8;
+                const g3 = x >= 4 && x <= 8 && y >= 11 && y <= 13;
+                if (g1 || g2 || g3) {
+                    if ((x === 3 && y === 4) || (x === 10 && y === 6) || (x === 5 && y === 12)) return '#fef9c3';
+                    return (x + y) % 2 === 0 ? '#facc15' : '#ca8a04';
+                }
+                return n < 0.35 ? '#5f6b7a' : '#808c9d';
+            }
+            case 28: { // Emerald Ore: vivid octagonal emerald crystal gems!
+                const e1 = Math.abs(x - 4) <= 1 && Math.abs(y - 5) <= 2;
+                const e2 = Math.abs(x - 11) <= 1 && Math.abs(y - 4) <= 2;
+                const e3 = Math.abs(x - 8) <= 2 && Math.abs(y - 11) <= 1;
+                if (e1 || e2 || e3) {
+                    if ((x === 4 && y === 4) || (x === 11 && y === 3) || (x === 7 && y === 11)) return '#bbf7d0';
+                    return (x + y) % 2 === 0 ? '#10b981' : '#34d399';
+                }
+                return n < 0.35 ? '#586475' : '#7a8799';
+            }
+            case 29: { // Molten Lava: swirling incandescent yellow-orange-crimson magma!
+                const sw = Math.sin(x * 0.7 + y * 0.5) + Math.cos(y * 0.8 - x * 0.4);
+                if (sw > 1.0) return '#fef08a';
+                if (sw > 0.2) return '#fb923c';
+                if (sw > -0.6) return '#ea580c';
+                return '#991b1b';
+            }
+            case 30: { // Birch Log Side: crisp white birch bark with authentic dark horizontal knots!
+                const knot = (y === 3 && x >= 2 && x <= 6) || (y === 7 && x >= 9 && x <= 14) || (y === 11 && x >= 3 && x <= 8) || (y === 14 && x >= 10 && x <= 13);
+                if (knot) return (x % 2 === 0) ? '#1e293b' : '#475569';
+                if (y % 5 === 0 && n < 0.35) return '#cbd5e1';
+                return n < 0.25 ? '#e2e8f0' : '#f8fafc';
+            }
+            case 31: { // Red Bed Top: white fluffy pillow at top + quilted crimson Minecraft blanket!
+                if (x === 0 || x === 15 || y === 0 || y === 15) return '#7c2d12';
+                if (y <= 5) return (y === 5) ? '#cbd5e1' : ((x + y) % 4 === 0 ? '#e2e8f0' : '#ffffff');
+                if (y === 6) return '#f8fafc'; // turned-down sheet trim
+                return ((x + y) % 4 === 0) ? '#b91c1c' : '#dc2626';
+            }
+            case 32: { // Red Bed Side: oak frame legs with draped red wool quilt!
+                if (y >= 11) return (x <= 2 || x >= 13) ? '#78350f' : '#1e293b';
+                if (y >= 8) return '#b47b3d';
+                if (x <= 4) return '#f8fafc';
+                return (y % 2 === 0) ? '#dc2626' : '#b91c1c';
+            }
+            case 33: { // Furnace Front: chiseled stone oven with warm glowing fire hearth!
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#475569';
+                if (x >= 3 && x <= 12 && y >= 3 && y <= 5) return '#1e293b'; // upper grate slot
+                if (x >= 3 && x <= 12 && y >= 9 && y <= 13) {
+                    if (y >= 11 && x >= 5 && x <= 10) return (x + y) % 2 === 0 ? '#fef08a' : '#f97316'; // glowing fire!
+                    if (y >= 10 && x >= 4 && x <= 11) return '#dc2626';
+                    return '#0f172a';
+                }
+                return (y % 4 === 0) ? '#64748b' : (n < 0.4 ? '#808b99' : '#94a3b8');
+            }
+            case 34: { // Oak Chest Front: sturdy wooden crate with dark iron bands & shiny golden clasp!
+                if (x === 0 || y === 0 || x === 15 || y === 15 || y === 5) return '#451a03';
+                if (x >= 6 && x <= 9 && y >= 4 && y <= 8) return (y === 6) ? '#fef08a' : '#eab308'; // golden lock!
+                return (y % 3 === 0) ? '#92400e' : '#c2782e';
+            }
+            case 35: { // Torch Lantern: iron-framed warm glowing golden-flame lantern block!
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#334155';
+                if (x === 1 || y === 1 || x === 14 || y === 14) return '#64748b';
+                const d = Math.hypot(x - 7.5, y - 7.5);
+                if (d < 2.6) return '#ffffff';
+                if (d < 4.5) return '#fef08a';
+                if (d < 6.4) return '#f59e0b';
+                return '#78350f';
+            }
+            case 36: { // Stone Bricks: crisp beveled castle masonry with clean mortar joints!
+                const r = Math.floor(y / 4);
+                const off = (r % 2) * 4;
+                if (y % 4 === 0 || (x + off) % 8 === 0) return '#334155';
+                if (y % 4 === 1) return '#cbd5e1';
+                return n < 0.35 ? '#758294' : '#94a3b8';
+            }
+            case 37: { // Warp Portal: swirling neon violet & magenta interdimensional vortex!
+                const dx = x - 7.5, dy = y - 7.5;
+                const ang = Math.atan2(dy, dx), dist = Math.hypot(dx, dy);
+                if (x === 0 || y === 0 || x === 15 || y === 15) return '#1e0b38';
+                const swirl = Math.sin(dist * 1.1 - ang * 3.0);
+                if (dist < 2.2) return '#f5d0fe';
+                if (swirl > 0.45) return '#e879f9';
+                if (swirl > -0.25) return '#a855f7';
+                return '#581c87';
+            }
             default:
                 return '#ff00ff';
         }
@@ -456,19 +586,24 @@
                             }
                         }
 
-                        // Natural deep underground cave pockets (y = 6..28, keep spawn column solid)
-                        if (y >= 6 && y <= Math.min(28, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
+                        // Natural deep underground cave pockets (y = 6..28) + glowing Lava Pools at y = 3..5!
+                        if (y >= 3 && y <= Math.min(28, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
                             const cave = smoothNoise3(wx * 0.14, y * 0.17, wz * 0.14, seed + 404);
-                            if (cave > 0.77) continue; // Carves exciting dark caves underground!
+                            if (cave > 0.77) {
+                                if (y <= 5) setL(lx, y, lz, 25); // Glowing underground Lava lakes!
+                                continue;
+                            }
                         }
 
                         if (y < h - 3) {
                             const r = hash3(wx, y, wz, seed + 77);
-                            if (y <= 6 && r < 0.045) setL(lx, y, lz, 16);        // Deep Obsidian pockets near bedrock
-                            else if (y <= 14 && r < 0.085) setL(lx, y, lz, 12);  // Deep Diamond Cube Ore!
-                            else if (y <= 26 && r < 0.145) setL(lx, y, lz, 15);  // Mid-Deep Iron Ore
-                            else if (y <= 36 && r < 0.215) setL(lx, y, lz, 13);  // Upper-Mid Coal Ore
-                            else setL(lx, y, lz, 3);                              // Stone
+                            if (y <= 6 && r < 0.045) setL(lx, y, lz, 16);                                     // Deep Obsidian pockets near bedrock
+                            else if (y <= 14 && r < 0.088) setL(lx, y, lz, 12);                               // Deep Diamond Cube Ore!
+                            else if (y <= 18 && r < (biome === 'snow' ? 0.125 : 0.102)) setL(lx, y, lz, 24);  // Rare Emerald Ore (extra in Snow peaks!)
+                            else if (y <= 22 && r < 0.145) setL(lx, y, lz, 23);                               // Shimmering Gold Ore!
+                            else if (y <= 28 && r < 0.195) setL(lx, y, lz, 15);                               // Mid-Deep Iron Ore
+                            else if (y <= 36 && r < 0.255) setL(lx, y, lz, 13);                               // Upper-Mid Coal Ore
+                            else setL(lx, y, lz, 3);                                                          // Stone
                         } else if (y < h) {
                             setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 47 ? 3 : 2));
                         } else {
@@ -490,7 +625,8 @@
                             for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
                         } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
                             const th = 4 + (Math.abs(wx + wz) % 2);
-                            for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 4);
+                            const logId = (hash2(wx, wz, seed + 881) < 0.30) ? 26 : 4; // Natural Oak + Birch Trees!
+                            for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, logId);
                             for (let dx = -2; dx <= 2; dx++) {
                                 for (let dz = -2; dz <= 2; dz++) {
                                     for (let dy = th - 1; dy <= th + 1; dy++) {
@@ -596,14 +732,14 @@
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or zombies to stand on Air(0), Oak Log(4), Oak Leaves(5), Water(8), or Cactus(19)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19;
+            // Never allow animals or hostiles to stand on Air(0), Oak/Birch Logs(4,26), Leaves(5), Water(8), Cactus(19), or Lava(25)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26;
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
             for (let cy = floorY - 1; cy >= Math.max(1, floorY - 6); cy--) {
                 const cid = get(ix, cy, iz);
-                if (cid === 4 || cid === 5) return true;
+                if (cid === 4 || cid === 5 || cid === 26) return true;
             }
             return false;
         }
@@ -622,7 +758,7 @@
             for (let y = CH - 3; y >= WATER_Y - 1; y--) {
                 const id = get(ix, y, iz);
                 if (id === 0) continue;
-                if (requireOpenSky && (id === 4 || id === 5 || id === 8 || id === 19)) return null;
+                if (requireOpenSky && (id === 4 || id === 5 || id === 8 || id === 19 || id === 25 || id === 26)) return null;
                 if (!isMobFloorBlock(id)) continue;
                 if (get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0
                     && !hasTreeDirectlyUnder(ix, y, iz)
@@ -679,7 +815,7 @@
             }
             for (let y = CH - 2; y >= 1; y--) {
                 const id = get(ix, y, iz);
-                if (id !== 0 && id !== 8 && id !== 5 && id !== 4 && id !== 19) return y + 1;
+                if (id !== 0 && id !== 8 && id !== 5 && id !== 4 && id !== 19 && id !== 25 && id !== 26) return y + 1;
             }
             return WATER_Y + 2;
         }
@@ -710,6 +846,16 @@
         const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
         const STRIDE_Y = CS * CS;
+        const isOpaqueAt = (gx, gy, gz) => {
+            if (gy < 0 || gy >= CH) return false;
+            const lx = gx - bx, lz = gz - bz;
+            let nid;
+            if (lx >= 0 && lx < CS && lz >= 0 && lz < CS) nid = vox[(gy * CS + lz) * CS + lx];
+            else nid = world.get(gx, gy, gz);
+            if (!nid) return false;
+            const nd = BLOCKS[nid];
+            return Boolean(nd && !nd.transparent);
+        };
         for (let y = 0; y < CH; y++) {
             const yOff = y * STRIDE_Y;
             for (let lz = 0; lz < CS; lz++) {
@@ -723,13 +869,14 @@
                     const wx = bx + lx;
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
-                        const ny = y + f.dir[1];
+                        const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
+                        const ny = y + nyDir;
                         if (ny < 0) continue; // Skip invisible bottom of bedrock
-                        const nlx = lx + f.dir[0], nlz = lz + f.dir[2];
+                        const nlx = lx + nxDir, nlz = lz + nzDir;
                         let nid;
                         if (ny >= CH) nid = 0;
                         else if (nlx >= 0 && nlx < CS && nlz >= 0 && nlz < CS) nid = vox[(ny * CS + nlz) * CS + nlx];
-                        else nid = world.get(wx + f.dir[0], ny, wz + f.dir[2]);
+                        else nid = world.get(wx + nxDir, ny, wz + nzDir);
 
                         if (nid !== 0) {
                             const ndef = BLOCKS[nid];
@@ -738,13 +885,38 @@
                         const tile = def[f.tex];
                         const u0 = (tile + 0.015) / ATLAS_TILES;
                         const u1 = (tile + 0.985) / ATLAS_TILES;
-                        const light = def.emissive ? 1.18 : (y < 20 ? f.light * (0.68 + (y / 20) * 0.32) : f.light);
+                        const baseLight = def.emissive ? 1.22 : (y < 20 ? f.light * (0.68 + (y / 20) * 0.32) : f.light);
+                        // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
+                        const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
+                        const aoCorner = [1, 1, 1, 1];
+                        if (!def.emissive && !def.transparent) {
+                            for (let vi = 0; vi < 4; vi++) {
+                                const p = f.v[vi];
+                                const sx = p[0] ? 1 : -1, sy = p[1] ? 1 : -1, sz = p[2] ? 1 : -1;
+                                let s1 = false, s2 = false, cn = false;
+                                if (nyDir !== 0) {
+                                    s1 = isOpaqueAt(fx + sx, fy, fz);
+                                    s2 = isOpaqueAt(fx, fy, fz + sz);
+                                    cn = isOpaqueAt(fx + sx, fy, fz + sz);
+                                } else if (nxDir !== 0) {
+                                    s1 = isOpaqueAt(fx, fy + sy, fz);
+                                    s2 = isOpaqueAt(fx, fy, fz + sz);
+                                    cn = isOpaqueAt(fx, fy + sy, fz + sz);
+                                } else {
+                                    s1 = isOpaqueAt(fx + sx, fy, fz);
+                                    s2 = isOpaqueAt(fx, fy + sy, fz);
+                                    cn = isOpaqueAt(fx + sx, fy + sy, fz);
+                                }
+                                aoCorner[vi] = (s1 && s2) ? 0.62 : (1.0 - ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (cn ? 1 : 0)) * 0.115);
+                            }
+                        }
+                        const isLiquid = (id === 8 || id === 25);
                         for (let qi = 0; qi < 6; qi++) {
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
-                            const yy = (id === 8 && p[1] === 1) ? y + 0.86 : y + p[1];
-                            verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? 0.015 : 0.985, light);
+                            const yy = (isLiquid && p[1] === 1) ? y + 0.86 : y + p[1];
+                            verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? 0.015 : 0.985, baseLight * aoCorner[vi]);
                         }
                     }
                 }
@@ -765,7 +937,7 @@
         let prev = { x, y, z }, dist = 0;
         for (let i = 0; i < 48 && dist <= maxDist; i++) {
             const id = world.get(x, y, z);
-            if (id !== 0 && id !== 8) return { hit: { x, y, z, id }, prev };
+            if (id !== 0 && id !== 8 && id !== 25) return { hit: { x, y, z, id }, prev };
             prev = { x, y, z };
             if (tMX < tMY && tMX < tMZ) { dist = tMX; tMX += tDX; x += stepX; }
             else if (tMY < tMZ) { dist = tMY; tMY += tDY; y += stepY; }
@@ -833,7 +1005,7 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, MAX_HEARTS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        CS, CH, WATER_Y, MAX_HEARTS, MAX_HUNGER, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
         createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor
     };
 
@@ -891,6 +1063,7 @@
         document.addEventListener('webkitfullscreenchange', scheduleViewportSync);
 
         let worldProg = null, colorProg = null, dynBuf = null, atlasTex = null;
+        const atlasCanvas = buildTextureAtlasCanvas();
         if (gl) {
             const makeS = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
             const makeP = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, makeS(gl.VERTEX_SHADER, vs)); gl.attachShader(p, makeS(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
@@ -903,8 +1076,8 @@
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
-                   float shade = min(1.22, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
-                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(26.0, 52.0, vDist));
+                   float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
+                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(26.0, 54.0, vDist));
                    gl_FragColor = vec4(col, 1.0);
                  }`
             );
@@ -916,7 +1089,7 @@
             dynBuf = gl.createBuffer();
             atlasTex = gl.createTexture();
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, buildTextureAtlasCanvas());
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
             gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -937,7 +1110,12 @@
         let dayPhase = 0.16, skyTargetPhase = null, isNight = false, flyMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
-        let hearts = MAX_HEARTS, hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
+        let hearts = MAX_HEARTS, hunger = MAX_HUNGER, air = 10, armor = 0;
+        let xp = 0, xpLevel = 0, hungerDrainT = 0;
+        let homePos = null; // { x, y, z } custom Bed spawn point!
+        let weather = 'clear', weatherTimer = 95;
+        let hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
+        let walkBob = 0, footstepCd = 0, fallPeakY = 44, airDrainT = 0;
         const DOUBLE_JUMP_MS = 380;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
         let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0;
@@ -998,6 +1176,7 @@
         let player = { x: 0.5, y: 42.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true };
         let targetHit = null;
         let mobs = [];
+        let arrows = [];     // 3D flying arrows { x, y, z, vx, vy, vz, owner: 'player'|'skeleton', dmg, life }
         let primedTnts = []; // { x, y, z, fuse, maxFuse }
         const popups = [];
         const breakParts = [];
@@ -1034,39 +1213,113 @@
                 else if (kind === 'diamond') { osc.type = 'sine'; osc.frequency.setValueAtTime(880, t); osc.frequency.exponentialRampToValueAtTime(1320, t + 0.2); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
                 else if (kind === 'jump') { osc.type = 'sine'; osc.frequency.setValueAtTime(220, t); osc.frequency.exponentialRampToValueAtTime(380, t + 0.09); g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.10); }
                 else if (kind === 'animal_hit') { osc.type = 'triangle'; osc.frequency.setValueAtTime(320, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.11); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
-                else if (kind === 'fuse') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t); osc.frequency.linearRampToValueAtTime(980, t + 0.14); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); }
+                else if (kind === 'fuse' || kind === 'hiss') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(620, t); osc.frequency.linearRampToValueAtTime(1180, t + 0.16); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18); }
+                else if (kind === 'xp') { osc.type = 'sine'; osc.frequency.setValueAtTime(980, t); osc.frequency.exponentialRampToValueAtTime(1480, t + 0.11); g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); }
+                else if (kind === 'levelup') { osc.type = 'triangle'; osc.frequency.setValueAtTime(523, t); osc.frequency.setValueAtTime(659, t + 0.08); osc.frequency.setValueAtTime(1046, t + 0.16); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34); }
+                else if (kind === 'bow') { osc.type = 'triangle'; osc.frequency.setValueAtTime(440, t); osc.frequency.exponentialRampToValueAtTime(160, t + 0.12); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
+                else if (kind === 'step') { osc.type = 'triangle'; osc.frequency.setValueAtTime(115, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.04); g.gain.setValueAtTime(0.028, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045); }
+                else if (kind === 'portal') { osc.type = 'sine'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(740, t + 0.28); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.30); }
+                else if (kind === 'tame') { osc.type = 'sine'; osc.frequency.setValueAtTime(587, t); osc.frequency.setValueAtTime(880, t + 0.09); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
-                osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.24);
+                osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.35);
             } catch (_) {}
         }
 
-        // Mobs: Passive animals in Day & Night; ZOMBIES STRICTLY AT NIGHT (and 0 in Peaceful!)
+        function xpNeededForLevel(lv) { return 20 + lv * 12; }
+
+        function awardXP(amount) {
+            if (!amount || amount <= 0) return;
+            xp += amount;
+            let leveled = false;
+            while (xp >= xpNeededForLevel(xpLevel)) {
+                xp -= xpNeededForLevel(xpLevel);
+                xpLevel++;
+                leveled = true;
+            }
+            if (leveled) {
+                playCraftSfx('levelup');
+                H_API.safeCoins(5, `CubeCraft Level ${xpLevel}!`, 'cubecraft', true);
+                addPopup(`✨ LEVEL UP! Lv ${xpLevel} (+5 💰)`, '#86efac');
+            } else {
+                playCraftSfx('xp');
+            }
+        }
+
+        function getRespawnPoint() {
+            if (homePos) {
+                const gy = world.groundHeight(homePos.x, homePos.z);
+                return { x: homePos.x, y: Math.max(homePos.y, gy) + 0.001, z: homePos.z };
+            }
+            return { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5 };
+        }
+
+        function damagePlayer(rawDmg, msg, ignoreArmor = false) {
+            if (mode !== 'survival' || rawDmg <= 0) return;
+            const reduction = ignoreArmor ? 0 : Math.min(0.65, armor * 0.075);
+            const eff = Math.max(0.5, Math.round(rawDmg * (1 - reduction) * 2) / 2);
+            hurtFlash = 0.42;
+            hearts = Math.max(0, Math.round((hearts - eff) * 2) / 2);
+            playCraftSfx('hurt');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
+            const dmgStr = eff === 0.5 ? '½' : String(eff);
+            addPopup(`${msg} -${dmgStr} ❤️`, '#fb7185');
+            if (hearts <= 0) {
+                hearts = MAX_HEARTS;
+                hunger = MAX_HUNGER;
+                air = 10;
+                const sp = getRespawnPoint();
+                player.x = sp.x; player.y = sp.y; player.z = sp.z;
+                player.vy = 0; fallPeakY = sp.y;
+                addPopup(homePos ? '🛏️ RESPAWNED AT YOUR BED!' : '🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
+            }
+            syncHUD();
+        }
+
+        function goHomeAction() {
+            const sp = getRespawnPoint();
+            world.ensureAround(sp.x, sp.z, gl, 25);
+            player.x = sp.x; player.y = sp.y; player.z = sp.z;
+            player.vy = 0; fallPeakY = sp.y;
+            playCraftSfx('portal');
+            spawnBreakParticles('#38bdf8', 16);
+            addPopup(homePos ? '🛏️ WARPED TO YOUR BED!' : '🏠 WARPED TO SPAWN HILLS!', '#38bdf8');
+            announceStatus(homePos ? '🛏️ Teleported safely home to your Bed!' : '🏠 Teleported safely back to Spawn Hills!');
+            syncHUD();
+        }
+
+        function isHostileMob(m) {
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
+        }
+
+        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Zombies, Creepers & Skeletons) STRICTLY AT NIGHT!
         function syncNightZombies(announceDayBurn = false) {
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const allowZombies = isNight && mode === 'survival' && diff.maxZombies > 0;
-            const prevZ = mobs.filter(m => m.type === 'zombie').length;
+            const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
+            const prevH = mobs.filter(isHostileMob).length;
 
-            if (!allowZombies) {
-                if (prevZ > 0) {
-                    mobs = mobs.filter(m => m.type !== 'zombie');
+            if (!allowHostiles) {
+                if (prevH > 0) {
+                    mobs = mobs.filter(m => !isHostileMob(m));
                     if (announceDayBurn) {
-                        addPopup('☀️ Zombies vanished in sunlight!', '#fde047');
+                        addPopup('☀️ Night mobs vanished in sunlight!', '#fde047');
                     }
                 }
                 return;
             }
-            let curZ = mobs.filter(m => m.type === 'zombie').length;
-            if (curZ > diff.maxZombies) {
-                let toDrop = curZ - diff.maxZombies;
+            let curH = mobs.filter(isHostileMob).length;
+            if (curH > diff.maxZombies) {
+                let toDrop = curH - diff.maxZombies;
                 for (let i = mobs.length - 1; i >= 0 && toDrop > 0; i--) {
-                    if (mobs[i].type === 'zombie') { mobs.splice(i, 1); toDrop--; }
+                    if (isHostileMob(mobs[i])) { mobs.splice(i, 1); toDrop--; }
                 }
                 return;
             }
-            for (let i = curZ; i < diff.maxZombies; i++) {
+            const hostilePool = ['zombie', 'creeper', 'skeleton', 'zombie'];
+            for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 13, 22, a);
-                mobs.push({ type: 'zombie', x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0 });
+                const hType = hostilePool[i % hostilePool.length];
+                mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8 });
             }
         }
 
@@ -1074,17 +1327,16 @@
 
         function spawnMobsAround(px, pz) {
             mobs = [];
-            // Lively farm herd: Pigs, Sheep, Cows & Chickens — strictly on open ground, NEVER on trees!
-            const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'pig', 'cow', 'sheep', 'chicken', 'pig', 'sheep'];
+            // Lively Minecraft ecosystem: Pigs, Cows, Sheep, Chickens & Tameable Wolves — strictly on open ground!
+            const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'sheep', 'chicken', 'wolf'];
             for (let i = 0; i < animalTypes.length; i++) {
                 const a = (i / animalTypes.length) * Math.PI * 2 + 0.35;
-                const minD = i < 4 ? 4.5 : 8.5;
-                const maxD = i < 4 ? 9.5 : 17.5;
+                const minD = i < 5 ? 4.5 : 8.5;
+                const maxD = i < 5 ? 9.5 : 17.5;
                 const spot = world.findSafeMobSpot(px, pz, minD, maxD, a);
-                const face = FACE_STYLES[(i + Math.floor(Math.random() * 2)) % FACE_STYLES.length];
-                // Face toward spawn on first frame so players spot their goofy faces right away!
+                const face = animalTypes[i] === 'wolf' ? 'normal' : FACE_STYLES[(i + Math.floor(Math.random() * 2)) % FACE_STYLES.length];
                 const lookSpawn = Math.atan2(px - spot.x, pz - spot.z);
-                mobs.push({ type: animalTypes[i], face, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: 3, timer: 2.2 + (i % 3), hurt: 0 });
+                mobs.push({ type: animalTypes[i], face, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: animalTypes[i] === 'wolf' ? 6 : 3, timer: 2.2 + (i % 3), hurt: 0, biteCd: 0 });
             }
             syncNightZombies(false);
         }
@@ -1134,7 +1386,9 @@
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             H_API.setElText('cubecraft-score', totalScore);
             H_API.setElText('cubecraft-stat2', heldName);
-            H_API.setElText('cubecraft-stat3', mode === 'creative' ? (flyMode ? 'FLY 🕊️' : 'CREATIVE') : `❤️ ${hearts}/${MAX_HEARTS}`);
+            H_API.setElText('cubecraft-stat3', mode === 'creative'
+                ? (flyMode ? `FLY 🕊️ • Lv${xpLevel}` : `CREATIVE • Lv${xpLevel}`)
+                : `❤️ ${hearts}/${MAX_HEARTS} • 🍗${Math.ceil(hunger)} • Lv${xpLevel}`);
             H_API.saveBestScore(BEST_KEY, totalScore, 'cubecraft-best');
 
             const setP = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', val ? 'true' : 'false'); };
@@ -1145,6 +1399,11 @@
 
             const nightBtn = document.getElementById('btn-cc-night');
             if (nightBtn) nightBtn.textContent = isNight ? '☀️ Day' : '🌙 Night';
+            const weatherBtn = document.getElementById('btn-cc-weather');
+            if (weatherBtn) {
+                weatherBtn.setAttribute('aria-pressed', weather === 'rain' ? 'true' : 'false');
+                weatherBtn.textContent = weather === 'rain' ? '🌧️ Rain' : '☀️ Clear';
+            }
             const craftToolBtn = document.getElementById('btn-cc-toolbar-craft');
             if (craftToolBtn) craftToolBtn.textContent = mode === 'creative' ? '🔍 Blocks (E)' : '⚒️ Craft (E)';
             const craftActBtn = document.getElementById('btn-cc-craft');
@@ -1188,13 +1447,25 @@
             if (mode === 'survival') {
                 for (const [k, need] of Object.entries(r.cost)) consumeItem(k, need);
             }
+            const outIt = ITEMS[r.out];
+            if (outIt && outIt.armor) {
+                armor = Math.max(armor, outIt.armor);
+                craftedCount++;
+                awardXP(8);
+                playCraftSfx('levelup');
+                announceStatus(`${outIt.icon} Equipped ${outIt.name}! Defense: ${armor} 🛡️!`);
+                addPopup(`${outIt.icon} EQUIPPED ${outIt.name.toUpperCase()}!`, '#38bdf8');
+                syncHUD();
+                renderCraftDialog();
+                return true;
+            }
             addItem(r.out, r.qty);
             craftedCount++;
+            awardXP(3);
             const idx = survivalHotbar.indexOf(r.out);
             if (idx >= 0 && mode === 'survival') selectedSlot = idx;
             playCraftSfx('craft');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
-            const outIt = ITEMS[r.out];
             announceStatus(`⚒️ Crafted ${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}!`);
             addPopup(`⚒️ +${r.qty} ${outIt.icon} ${outIt.name}!`, '#4ade80');
             syncHUD();
@@ -1397,6 +1668,12 @@
                     isNight,
                     dayPhase,
                     hearts,
+                    hunger,
+                    armor,
+                    xp,
+                    xpLevel,
+                    homePos,
+                    weather,
                     mined: blocksMined,
                     placed: blocksPlaced,
                     diamonds: diamondsFound,
@@ -1438,6 +1715,13 @@
                 }
                 skyTargetPhase = null;
                 if (typeof d.hearts === 'number') hearts = Math.max(1, Math.min(MAX_HEARTS, d.hearts));
+                if (typeof d.hunger === 'number') hunger = Math.max(0, Math.min(MAX_HUNGER, d.hunger));
+                if (typeof d.armor === 'number') armor = Math.max(0, Math.min(10, d.armor));
+                if (typeof d.xp === 'number') xp = Math.max(0, d.xp);
+                if (typeof d.xpLevel === 'number') xpLevel = Math.max(0, d.xpLevel);
+                if (d.homePos && typeof d.homePos.x === 'number') homePos = d.homePos;
+                if (d.weather === 'rain' || d.weather === 'clear') weather = d.weather;
+                fallPeakY = player.y;
                 blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
                 diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
                 world.ensureAround(player.x, player.z, gl, 25);
@@ -1473,8 +1757,10 @@
             player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
             active = true; paused = false;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
-            hearts = MAX_HEARTS; hurtCd = 0; regenTimer = 0;
-            primedTnts = [];
+            hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+            homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
+            hurtCd = 0; regenTimer = 0;
+            primedTnts = []; arrows = [];
             miningProgress = 0; miningTargetKey = ''; mineBtnHeld = false; mineAimPt = null;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
@@ -1564,7 +1850,7 @@
                 if (Math.hypot(m.x - tnt.x, m.y - tnt.y, m.z - tnt.z) < 5.5) {
                     m.hp -= 12;
                     if (m.hp <= 0) {
-                        if (m.type === 'zombie') H_API.safeCoins(10, 'TNT Blasted Zombie!', 'cubecraft', false);
+                        if (isHostileMob(m)) { H_API.safeCoins(10, 'TNT Blasted Hostile!', 'cubecraft', false); awardXP(10); }
                         mobs.splice(i, 1);
                     }
                 }
@@ -1573,7 +1859,7 @@
             const pDist = Math.hypot(player.x - tnt.x, (player.y + 0.8) - tnt.y, player.z - tnt.z);
             if (pDist < 4.0 && mode === 'survival' && difficulty !== 'peaceful') {
                 const dmg = pDist < 2.2 ? 2 : 1;
-                hearts = Math.max(1, hearts - dmg);
+                damagePlayer(dmg, '💥 TNT BLAST!');
                 player.vy = 7.2;
             }
             spawnBreakParticles('#fb923c', 22);
@@ -1584,12 +1870,89 @@
         }
 
         const ANIMAL_META = {
-            pig:     { icon: '🐷', name: 'Pig',     cry: 'OINK!', col: '#f472b6', rad: 0.86, cy: 0.58 },
-            cow:     { icon: '🐮', name: 'Cow',     cry: 'MOO!',  col: '#d97706', rad: 0.95, cy: 0.72 },
-            sheep:   { icon: '🐑', name: 'Sheep',   cry: 'BAA!',  col: '#f8fafc', rad: 0.88, cy: 0.64 },
-            chicken: { icon: '🐔', name: 'Chicken', cry: 'BAWK!', col: '#facc15', rad: 0.72, cy: 0.45 },
-            zombie:  { icon: '🧟', name: 'Zombie',  cry: 'GRRR!', col: '#4ade80', rad: 0.85, cy: 0.95 }
+            pig:      { icon: '🐷', name: 'Pig',      cry: 'OINK!',  col: '#f472b6', rad: 0.86, cy: 0.58 },
+            cow:      { icon: '🐮', name: 'Cow',      cry: 'MOO!',   col: '#d97706', rad: 0.95, cy: 0.72 },
+            sheep:    { icon: '🐑', name: 'Sheep',    cry: 'BAA!',   col: '#f8fafc', rad: 0.88, cy: 0.64 },
+            chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
+            wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
+            zombie:   { icon: '🧟', name: 'Zombie',   cry: 'GRRR!',  col: '#4ade80', rad: 0.85, cy: 0.95 },
+            creeper:  { icon: '🧨', name: 'Creeper',  cry: 'SSSSS!', col: '#22c55e', rad: 0.84, cy: 0.92 },
+            skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 }
         };
+
+        function shootPlayerBow(rayOverride = null) {
+            if (mode === 'survival' && !consumeItem('arrow', 1)) {
+                addPopup('➶ Need Arrows! Craft Arrows (E)!', '#fb7185');
+                return false;
+            }
+            const ray = rayOverride || lookDir();
+            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            arrows.push({
+                x: player.x + ray.x * 0.6,
+                y: eyeY + ray.y * 0.5 - 0.08,
+                z: player.z + ray.z * 0.6,
+                vx: ray.x * 24,
+                vy: ray.y * 24 + 1.8,
+                vz: ray.z * 24,
+                owner: 'player',
+                dmg: 6,
+                life: 3.2
+            });
+            handSwing = 1.0;
+            playCraftSfx('bow');
+            syncHUD();
+            return true;
+        }
+
+        function handleMobDeath(m, idx) {
+            const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+            mobs.splice(idx, 1);
+            if (m.type === 'zombie') {
+                H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
+                addItem('iron', 1);
+                awardXP(10);
+                playCraftSfx('diamond');
+                addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️ +10 XP', '#4ade80');
+                announceStatus('⚔️ Night Zombie defeated! +10 💰 +1 Iron +10 XP!');
+            } else if (m.type === 'creeper') {
+                H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', false);
+                addItem('coal', 2);
+                awardXP(14);
+                playCraftSfx('diamond');
+                addPopup('🧨 CREEPER DEFEATED! +15 💰 +2 ⚫ +14 XP', '#4ade80');
+                announceStatus('🧨 Creeper defeated before it could blow! +15 💰 +2 Coal +14 XP!');
+            } else if (m.type === 'skeleton') {
+                H_API.safeCoins(15, 'Skeleton Defeated!', 'cubecraft', false);
+                addItem('arrow', 4);
+                awardXP(14);
+                playCraftSfx('diamond');
+                addPopup('💀 SKELETON DEFEATED! +15 💰 +4 ➶ +14 XP', '#4ade80');
+                announceStatus('💀 Skeleton defeated! +15 💰 +4 Arrows +14 XP!');
+            } else if (m.type === 'sheep') {
+                H_API.safeCoins(2, 'Sheep Bonked!', 'cubecraft', false);
+                addItem('wool', 2);
+                addItem('apple', 1);
+                awardXP(3);
+                addPopup('🐑 BAA! +2 🧶 Wool +1 🍎', '#f8fafc');
+                announceStatus('🐑 Collected +2 White Wool (craft a Bed!) & +1 Apple!');
+            } else {
+                H_API.safeCoins(2, `${meta.name} Bonked!`, 'cubecraft', false);
+                addItem('raw_meat', 2);
+                awardXP(3);
+                addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Steak +2 💰`, '#fb7185');
+                announceStatus(`${meta.icon} Collected +2 Raw Steak (cook in Furnace for +4 ❤️!) & +2 💰!`);
+            }
+            if (!isHostileMob(m)) {
+                const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
+                if (liveAnimals < 7) {
+                    const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
+                    const face = m.type === 'wolf' ? 'normal' : FACE_STYLES[Math.floor(Math.random() * FACE_STYLES.length)];
+                    mobs.push({ type: m.type, face, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hp: m.type === 'wolf' ? 6 : 3, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0 });
+                }
+            }
+            syncHUD();
+        }
 
         function findMobOnRay(ray, maxDist = 6.2) {
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
@@ -1615,52 +1978,59 @@
             if (!hit) return false;
             const m = hit.mob;
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            // Friendly Minecraft Wolf Taming! Tap a Wolf with Meat/Apple to tame it as your bodyguard!
+            if (m.type === 'wolf' && !m.tamed && heldIt && heldIt.tameWolf) {
+                if (mode === 'creative' || consumeItem(heldK, 1)) {
+                    m.tamed = true;
+                    m.hp = 10;
+                    m.hopVy = 4.2;
+                    playCraftSfx('tame');
+                    awardXP(6);
+                    spawnBreakParticles('#ef4444', 14);
+                    addPopup('🐺❤️ WOLF TAMED! IT PROTECTS YOU!', '#4ade80');
+                    announceStatus('🐺 You tamed a friendly Wolf! It follows you & attacks Night Monsters!');
+                    syncHUD();
+                    return true;
+                }
+            }
+            if (m.type === 'wolf' && m.tamed) {
+                m.hopVy = 3.6;
+                playCraftSfx('tame');
+                addPopup('🐺❤️ Good Wolf! (Bodyguard Active)', '#f472b6');
+                return true;
+            }
             const tool = getHeldToolInfo();
+            // Authentic Minecraft Critical Hit when falling from a jump!
+            const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
+            const dealt = isCrit ? Math.ceil(tool.dmg * 1.5) : tool.dmg;
             handSwing = 1.0;
-            m.hp -= tool.dmg;
+            m.hp -= dealt;
             m.hurt = 0.42;
             m.hopVy = 4.6;
             m.hopY = Math.max(m.hopY || 0, 0.08);
             m.fleeTimer = 2.8;
+            if (m.type === 'creeper') m.fuse = Math.max(0, (m.fuse || 0) - 0.5); // Knockback resets Creeper fuse!
             // Safe knockback push away from player without shoving into trees/walls!
             const kx = m.x - player.x, kz = m.z - player.z;
             const kd = Math.hypot(kx, kz) || 1;
             const awayX = kx / kd, awayZ = kz / kd;
             m.yaw = Math.atan2(awayX, awayZ);
-            for (const stepDist of [0.85, 0.45]) {
+            for (const stepDist of [0.95, 0.50]) {
                 const nx = m.x + awayX * stepDist, nz = m.z + awayZ * stepDist;
                 const ny = world.mobStepY(nx, nz, m.y);
                 if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; break; }
             }
-            playCraftSfx(m.type === 'zombie' ? 'mine' : 'animal_hit');
-            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
-            spawnBreakParticles('#fb7185', 8);
+            playCraftSfx(isHostileMob(m) ? 'mine' : 'animal_hit');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic(isCrit ? 'medium' : 'light');
+            spawnBreakParticles(isCrit ? '#fde047' : '#fb7185', isCrit ? 12 : 8);
             spawnBreakParticles(meta.col, 6);
             if (m.hp <= 0) {
-                mobs.splice(hit.idx, 1);
-                if (m.type === 'zombie') {
-                    H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
-                    addItem('iron', 1);
-                    playCraftSfx('diamond');
-                    addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️', '#4ade80');
-                    announceStatus('⚔️ Night Zombie defeated! +10 💰 +1 Iron!');
-                } else {
-                    H_API.safeCoins(2, `${meta.name} Bonked!`, 'cubecraft', false);
-                    addItem('apple', 1);
-                    addPopup(`${meta.icon} ${meta.cry} +1 🍎 +2 💰`, '#fb7185');
-                    announceStatus(`${meta.icon} You knocked out a ${meta.name}! +1 Apple & +2 💰!`);
-                    // Keep the world lively by spawning a replacement farm animal nearby if herd gets small
-                    const liveAnimals = mobs.filter(x => x.type !== 'zombie').length;
-                    if (liveAnimals < 6) {
-                        const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
-                        const face = FACE_STYLES[Math.floor(Math.random() * FACE_STYLES.length)];
-                        mobs.push({ type: m.type, face, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hp: 3, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0 });
-                    }
-                }
-                syncHUD();
+                handleMobDeath(m, hit.idx);
             } else {
-                addPopup(`${meta.icon} ${meta.cry} -${tool.dmg} HP (${m.hp} ❤️)`, '#fb923c');
-                announceStatus(`${meta.icon} Hit ${meta.name}! (${m.hp} HP left)`);
+                addPopup(`${isCrit ? '💥 CRIT! ' : ''}${meta.icon} ${meta.cry} -${dealt} HP (${m.hp} ❤️)`, isCrit ? '#fde047' : '#fb923c');
+                announceStatus(`${isCrit ? '💥 CRITICAL HIT! ' : ''}${meta.icon} Hit ${meta.name}! (${m.hp} HP left)`);
             }
             return true;
         }
@@ -1699,14 +2069,15 @@
                     if (def.item) {
                         addItem(def.item, 1);
                         const dropIt = ITEMS[def.item];
+                        if (def.xp) awardXP(def.xp);
                         if (def.coinBonus) {
                             if (id === 12) diamondsFound++;
                             playCraftSfx('diamond');
                             H_API.safeCoins(def.coinBonus, `${def.name} Harvested!`, 'cubecraft', true);
-                            addPopup(`${dropIt.icon} +1 ${dropIt.name}  •  +${def.coinBonus} 💰!`, '#22d3ee');
+                            addPopup(`${dropIt.icon} +1 ${dropIt.name} • +${def.coinBonus} 💰${def.xp ? ' +' + def.xp + ' XP' : ''}!`, '#22d3ee');
                         } else {
                             playCraftSfx('mine');
-                            addPopup(`+1 ${dropIt.icon} ${dropIt.name}`, '#f8fafc');
+                            addPopup(`+1 ${dropIt.icon} ${dropIt.name}${def.xp ? ' +' + def.xp + ' XP' : ''}`, '#f8fafc');
                         }
                     } else {
                         playCraftSfx('mine');
@@ -1787,19 +2158,94 @@
                 igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z);
                 return true;
             }
-            // 2. Tapping / Right-clicking a Crafting Table opens Crafting!
-            if (hit && hit.hit.id === 17) {
+            // 2. Tapping / Right-clicking a Crafting Table or Chest opens Crafting/Backpack!
+            if (hit && (hit.hit.id === 17 || hit.hit.id === 29)) {
                 openCraftDialog();
                 return true;
             }
-            // 3. Eating an Apple restores +2 Hearts up to MAX_HEARTS (7)!
+            // 3. Tapping a Red Bed sets your Home Spawn, heals to full & sleeps straight to Sunrise at Night!
+            if (hit && hit.hit.id === 27) {
+                homePos = { x: hit.hit.x + 0.5, y: hit.hit.y + 1.001, z: hit.hit.z + 0.5 };
+                hearts = MAX_HEARTS;
+                hunger = MAX_HUNGER;
+                const skyNow = getSkyState(dayPhase);
+                if (skyNow.nightFactor >= 0.30) {
+                    skyTargetPhase = 0.12;
+                    playCraftSfx('levelup');
+                    addPopup('🛏️ SLEPT UNTIL SUNRISE! HOME SET!', '#fde047');
+                    announceStatus('🛏️ Sweet dreams! Slept until Sunrise, full ❤️/🍗 restored & Home Spawn set!');
+                } else {
+                    playCraftSfx('craft');
+                    addPopup('🛏️ BED HOME SPAWN SET! FULL ❤️!', '#4ade80');
+                    announceStatus('🛏️ Home Spawn set at your Bed & full Hearts restored! (Press H anytime to warp home!)');
+                }
+                syncHUD();
+                return true;
+            }
+            // 4. Tapping a Furnace quick-smelts Raw Steak -> Cooked Steak or opens Smelting/Crafting!
+            if (hit && hit.hit.id === 28) {
+                if (mode === 'survival' && (inv.raw_meat || 0) >= 1 && (inv.coal || 0) >= 1) {
+                    consumeItem('raw_meat', 1);
+                    consumeItem('coal', 1);
+                    addItem('steak', 1);
+                    awardXP(4);
+                    playCraftSfx('craft');
+                    spawnBreakParticles('#fb923c', 12);
+                    addPopup('🔥 SMELTED +1 🍖 COOKED STEAK! +4 XP', '#fb923c');
+                    announceStatus('🔥 Furnace cooked +1 Cooked Steak (+4 ❤️, +5 🍗)!');
+                    syncHUD();
+                    return true;
+                }
+                openCraftDialog();
+                return true;
+            }
+            // 5. Tapping a Warp Portal teleports to an uncharted distant biome OR back Home!
+            if (hit && hit.hit.id === 32) {
+                const distFromOrigin = Math.hypot(player.x, player.z);
+                if (distFromOrigin > 32) {
+                    goHomeAction();
+                } else {
+                    const ang = Math.random() * Math.PI * 2;
+                    const dist = 54 + Math.random() * 28;
+                    const tx = Math.floor(Math.cos(ang) * dist) + 0.5;
+                    const tz = Math.floor(Math.sin(ang) * dist) + 0.5;
+                    world.ensureAround(tx, tz, gl, 25);
+                    const ty = world.groundHeight(tx, tz) + 0.001;
+                    player.x = tx; player.y = ty; player.z = tz;
+                    player.vy = 0; fallPeakY = ty;
+                    playCraftSfx('portal');
+                    spawnBreakParticles('#e879f9', 22);
+                    const bm = world.getBiomeAt(Math.floor(tx), Math.floor(tz));
+                    addPopup(`🌀 WARPED TO ${bm.toUpperCase()} BIOME!`, '#e879f9');
+                    announceStatus(`🌀 Warp Portal jumped to uncharted ${bm} biome (X:${Math.floor(tx)} Z:${Math.floor(tz)})! Press H to return Home!`);
+                    syncHUD();
+                }
+                return true;
+            }
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            if (heldIt && heldIt.food && mode === 'survival' && hearts < MAX_HEARTS) {
+            // 6. Holding a Hunter Bow shoots a 3D Arrow!
+            if (heldIt && heldIt.toolType === 'bow') {
+                const ray = screenPt ? screenRayDir(screenPt.x, screenPt.y) : lookDir();
+                return shootPlayerBow(ray);
+            }
+            // 7. Equipping Iron/Diamond Armor directly from Hotbar!
+            if (heldIt && heldIt.armor) {
+                if (mode === 'creative' || consumeItem(heldK, 1)) {
+                    armor = Math.max(armor, heldIt.armor);
+                    playCraftSfx('levelup');
+                    addPopup(`${heldIt.icon} EQUIPPED ${heldIt.name.toUpperCase()}!`, '#38bdf8');
+                    syncHUD();
+                }
+                return true;
+            }
+            // 8. Eating Food restores Hearts & Hunger!
+            if (heldIt && heldIt.food && mode === 'survival' && (hearts < MAX_HEARTS || hunger < MAX_HUNGER)) {
                 if (consumeItem(heldK, 1)) {
-                    hearts = Math.min(MAX_HEARTS, hearts + heldIt.food);
+                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + heldIt.food) * 2) / 2);
+                    hunger = Math.min(MAX_HUNGER, hunger + (heldIt.hunger || 3));
                     playCraftSfx('craft');
-                    addPopup(`🍎 ATE APPLE! ❤️ ${hearts}/${MAX_HEARTS}`, '#4ade80');
+                    addPopup(`${heldIt.icon} ATE ${heldIt.name.split(' ')[0].toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS}`, '#4ade80');
                     syncHUD();
                 }
                 return true;
@@ -1838,7 +2284,7 @@
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
             const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
-            return id !== 0 && id !== 8;
+            return id !== 0 && id !== 8 && id !== 25;
         }
 
         function isSolidUnder(px, footY, pz) {
@@ -1864,21 +2310,28 @@
 
         function updateMobs(dt) {
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            // Peaceful heart regeneration
-            if (active && !paused && mode === 'survival' && diff.regenSec > 0 && hearts < MAX_HEARTS) {
+            // Authentic Minecraft natural health regen (Peaceful OR Survival when well-fed Hunger >= 8!)
+            const canRegen = active && !paused && mode === 'survival' && hearts < MAX_HEARTS && (diff.regenSec > 0 || hunger >= 8);
+            if (canRegen) {
                 regenTimer += dt;
-                if (regenTimer >= diff.regenSec) {
+                const needSec = diff.regenSec > 0 ? diff.regenSec : 4.2;
+                if (regenTimer >= needSec) {
                     regenTimer = 0;
-                    hearts = Math.min(MAX_HEARTS, hearts + 1);
+                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + 0.5) * 2) / 2);
+                    if (diff.regenSec <= 0) hunger = Math.max(0, Number((hunger - 0.35).toFixed(2)));
                     syncHUD();
                 }
             }
-            // Enforce Night-Only Zombies & Difficulty cap continuously!
+            // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
 
-            for (const m of mobs) {
+            for (let mi = mobs.length - 1; mi >= 0; mi--) {
+                const m = mobs[mi];
+                if (!m) continue;
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
                 if (m.fleeTimer > 0) m.fleeTimer = Math.max(0, m.fleeTimer - dt);
+                if (m.biteCd > 0) m.biteCd = Math.max(0, m.biteCd - dt);
+                if (m.shootCd > 0) m.shootCd = Math.max(0, m.shootCd - dt);
                 if ((m.hopY || 0) > 0 || (m.hopVy || 0) !== 0) {
                     m.hopY = (m.hopY || 0) + (m.hopVy || 0) * dt;
                     m.hopVy = (m.hopVy || 0) - 18.0 * dt;
@@ -1887,10 +2340,10 @@
                 m.timer -= dt;
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
-                    const spot = world.findSafeMobSpot(player.x, player.z, 11, 20, a);
+                    const spot = world.findSafeMobSpot(player.x, player.z, m.tamed ? 3 : 11, m.tamed ? 6 : 20, a);
                     m.x = spot.x; m.y = spot.y; m.z = spot.z;
                 }
-                // Safety guard: NEVER let any cow, pig, sheep, chicken, or zombie stand on trees, leaves, cacti, water, or inside trunks!
+                // Safety guard: NEVER let any mob stand on trees, leaves, cacti, water, lava, or inside trunks!
                 const curBelow = world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z));
                 const curBody = world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z));
                 if (!world.isMobFloorBlock(curBelow) || curBody !== 0) {
@@ -1902,15 +2355,99 @@
                         m.x = spot.x; m.y = spot.y; m.z = spot.z;
                     }
                 }
-                if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken') {
+                if (m.type === 'wolf' && m.tamed && active && !paused) {
+                    // Tamed Wolf bodyguard: charges nearest Night Monster or trots loyally beside you!
+                    let targetIdx = -1, bestHD = 16;
+                    for (let hi = 0; hi < mobs.length; hi++) {
+                        if (!isHostileMob(mobs[hi])) continue;
+                        const hd = Math.hypot(mobs[hi].x - m.x, mobs[hi].z - m.z);
+                        if (hd < bestHD) { bestHD = hd; targetIdx = hi; }
+                    }
+                    if (targetIdx >= 0) {
+                        const hm = mobs[targetIdx];
+                        const dx = hm.x - m.x, dz = hm.z - m.z, d = Math.hypot(dx, dz) || 1;
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 1.1) {
+                            const nx = m.x + (dx / d) * 3.8 * dt, nz = m.z + (dz / d) * 3.8 * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        } else if (m.biteCd <= 0) {
+                            m.biteCd = 0.85;
+                            m.hopVy = 3.2;
+                            hm.hp -= 3;
+                            hm.hurt = 0.35;
+                            playCraftSfx('animal_hit');
+                            if (hm.hp <= 0) {
+                                handleMobDeath(hm, targetIdx);
+                                if (targetIdx < mi) mi--;
+                            }
+                        }
+                    } else {
+                        const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                        if (d > 3.2) {
+                            m.yaw = Math.atan2(dx, dz);
+                            const nx = m.x + (dx / d) * 3.4 * dt, nz = m.z + (dz / d) * 3.4 * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        }
+                    }
+                } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
                     if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
-                    const baseSpd = m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9);
+                    const baseSpd = m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9));
                     const animalSpd = (m.fleeTimer > 0) ? baseSpd * 2.25 : baseSpd;
                     const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
                     const ny = world.mobStepY(nx, nz, m.y);
                     if (ny !== null) {
                         m.x = nx; m.z = nz; m.y = ny;
                     } else m.yaw += Math.PI * 0.68 + (Math.random() - 0.5) * 0.5;
+                } else if (m.type === 'creeper' && active && !paused) {
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.4 && d < 24) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 1.8) {
+                            const nx = m.x + (dx / d) * (diff.speed * 0.92) * dt, nz = m.z + (dz / d) * (diff.speed * 0.92) * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        }
+                    }
+                    if (d < 2.8 && Math.abs(player.y - m.y) < 2.2 && mode === 'survival' && diff.dmg > 0) {
+                        if ((m.fuse || 0) <= 0.01) { playCraftSfx('hiss'); addPopup('🧨 CREEPER: SSSSSS!!', '#4ade80'); }
+                        m.fuse = (m.fuse || 0) + dt;
+                        if (m.fuse >= 1.45) {
+                            // Creeper Explodes!
+                            playCraftSfx('boom');
+                            spawnBreakParticles('#4ade80', 18);
+                            spawnBreakParticles('#f8fafc', 12);
+                            if (d < 4.2) {
+                                damagePlayer(diff.dmg * 3, '💥 CREEPER BOOM!');
+                                player.vy = 6.4;
+                            }
+                            mobs.splice(mi, 1);
+                            continue;
+                        }
+                    } else if ((m.fuse || 0) > 0) {
+                        m.fuse = Math.max(0, m.fuse - dt * 1.4);
+                    }
+                } else if (m.type === 'skeleton' && active && !paused) {
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 24) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 6.5) {
+                            const nx = m.x + (dx / d) * (diff.speed * 0.85) * dt, nz = m.z + (dz / d) * (diff.speed * 0.85) * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        } else if (m.shootCd <= 0 && mode === 'survival' && diff.dmg > 0 && d < 16) {
+                            m.shootCd = Math.max(1.5, diff.cd * 1.6);
+                            const dy = (player.y + 1.0) - (m.y + 1.35);
+                            const len = Math.hypot(dx, dy, dz) || 1;
+                            arrows.push({
+                                x: m.x, y: m.y + 1.35, z: m.z,
+                                vx: (dx / len) * 14, vy: (dy / len) * 14 + 1.4, vz: (dz / len) * 14,
+                                owner: 'skeleton', dmg: diff.dmg, life: 2.8
+                            });
+                            playCraftSfx('bow');
+                        }
+                    }
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 24) {
@@ -1921,17 +2458,7 @@
                     }
                     if (d < 1.08 && Math.abs(player.y - m.y) < 1.6 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
                         hurtCd = diff.cd;
-                        hurtFlash = 0.42;
-                        hearts = Math.max(0, Math.round((hearts - diff.dmg) * 2) / 2);
-                        playCraftSfx('hurt');
-                        const dmgStr = diff.dmg === 0.5 ? '½' : String(diff.dmg);
-                        addPopup(`💔 NIGHT ZOMBIE HIT! -${dmgStr} ❤️`, '#fb7185');
-                        if (hearts <= 0) {
-                            hearts = MAX_HEARTS;
-                            player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
-                            addPopup('🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
-                        }
-                        syncHUD();
+                        damagePlayer(diff.dmg, '💔 NIGHT ZOMBIE HIT!');
                     }
                 }
             }
@@ -1948,28 +2475,69 @@
             ];
             for (const [px, py, pz] of pts) {
                 const bx = Math.floor(px), by = Math.floor(py), bz = Math.floor(pz);
-                if (world.get(bx, by, bz) === 19) {
+                const bid = world.get(bx, by, bz);
+                if (bid === 19) {
                     hurtCd = 1.35;
-                    hurtFlash = 0.42;
-                    hearts = Math.max(0, Math.round((hearts - 0.5) * 2) / 2);
-                    playCraftSfx('hurt');
-                    if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
-                    // Gentle prickly knockback away from the cactus!
                     const kx = player.x - (bx + 0.5), kz = player.z - (bz + 0.5);
                     const kd = Math.hypot(kx, kz) || 1;
                     const pushX = player.x + (kx / kd) * 0.32, pushZ = player.z + (kz / kd) * 0.32;
                     if (!playerCollides(pushX, player.y, player.z)) player.x = pushX;
                     if (!playerCollides(player.x, player.y, pushZ)) player.z = pushZ;
                     player.vy = Math.max(player.vy, 3.6);
-                    addPopup('🌵 OUCH! CACTUS PRICK! -½ ❤️', '#fb7185');
-                    announceStatus(`🌵 Ouch! You touched a prickly Cactus (-½ ❤️)! Hearts: ${hearts}/${MAX_HEARTS}`);
-                    if (hearts <= 0) {
-                        hearts = MAX_HEARTS;
-                        player.x = 0.5; player.y = world.groundHeight(0.5, 0.5) + 0.001; player.z = 0.5;
-                        addPopup('🌵 PRICKED TO RESPAWN!', '#38bdf8');
-                    }
-                    syncHUD();
+                    damagePlayer(0.5, '🌵 OUCH! CACTUS PRICK!');
+                    announceStatus(`🌵 Ouch! You touched a prickly Cactus! Hearts: ${hearts}/${MAX_HEARTS}`);
                     return;
+                }
+                if (bid === 25) {
+                    hurtCd = 0.95;
+                    player.vy = Math.max(player.vy, 6.2);
+                    spawnBreakParticles('#f97316', 12);
+                    damagePlayer(1.5, '🌋 HOT LAVA BURN!');
+                    announceStatus(`🌋 Watch out — molten Lava! Hearts: ${hearts}/${MAX_HEARTS}`);
+                    return;
+                }
+            }
+        }
+
+        function updateArrows(dt) {
+            for (let i = arrows.length - 1; i >= 0; i--) {
+                const ar = arrows[i];
+                ar.life -= dt;
+                ar.vy -= 14.5 * dt;
+                ar.x += ar.vx * dt;
+                ar.y += ar.vy * dt;
+                ar.z += ar.vz * dt;
+                if (ar.life <= 0 || isSolidAt(ar.x, ar.y, ar.z)) {
+                    arrows.splice(i, 1);
+                    continue;
+                }
+                if (ar.owner === 'player') {
+                    let hitMob = false;
+                    for (let mi = mobs.length - 1; mi >= 0; mi--) {
+                        const m = mobs[mi];
+                        const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+                        if (Math.hypot(m.x - ar.x, (m.y + meta.cy) - ar.y, m.z - ar.z) < meta.rad + 0.25) {
+                            m.hp -= ar.dmg;
+                            m.hurt = 0.42;
+                            m.hopVy = 4.2;
+                            playCraftSfx('animal_hit');
+                            spawnBreakParticles('#fde047', 10);
+                            if (m.hp <= 0) handleMobDeath(m, mi);
+                            else addPopup(`🏹 HIT ${meta.icon} -${ar.dmg} HP!`, '#fde047');
+                            arrows.splice(i, 1);
+                            hitMob = true;
+                            break;
+                        }
+                    }
+                    if (hitMob) continue;
+                } else if (ar.owner === 'skeleton' && mode === 'survival') {
+                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.72) {
+                        if (hurtCd <= 0) {
+                            hurtCd = 0.8;
+                            damagePlayer(ar.dmg, '🏹 SKELETON ARROW!');
+                        }
+                        arrows.splice(i, 1);
+                    }
                 }
             }
         }
@@ -2061,10 +2629,68 @@
             const mLen = Math.hypot(mx, mz);
             if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
 
-            const inWater = world.get(Math.floor(player.x), Math.floor(player.y + 0.4), Math.floor(player.z)) === 8;
+            // Gentle dynamic Weather cycle (Clear <-> Rain/Snow!)
+            weatherTimer -= dt;
+            if (weatherTimer <= 0) {
+                weather = (weather === 'clear') ? 'rain' : 'clear';
+                weatherTimer = weather === 'rain' ? (35 + Math.random() * 25) : (85 + Math.random() * 50);
+                syncHUD();
+            }
 
+            // Gentle Hunger drain when sprinting/active in Survival (not in Peaceful!)
+            if (mode === 'survival' && difficulty !== 'peaceful') {
+                hungerDrainT += dt * (wantSprint ? 1.8 : 0.45);
+                if (hungerDrainT >= 32) {
+                    hungerDrainT = 0;
+                    if (hunger > 1) { hunger = Math.max(1, Number((hunger - 0.5).toFixed(2))); syncHUD(); }
+                }
+            }
+
+            const inWater = world.get(Math.floor(player.x), Math.floor(player.y + 0.4), Math.floor(player.z)) === 8;
+            const headInWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+
+            // Underwater Oxygen Bubbles!
+            if (headInWater && mode === 'survival') {
+                airDrainT += dt;
+                if (airDrainT >= 1.5) {
+                    airDrainT = 0;
+                    if (air > 0) air--;
+                    else damagePlayer(0.5, '🫧 OUT OF AIR!', true);
+                }
+            } else {
+                airDrainT = 0;
+                if (air < 10) air = Math.min(10, air + dt * 6);
+            }
+
+            const wasGrounded = player.grounded;
             const onFloorNow = !flyMode && isSolidUnder(player.x, player.y - 0.07, player.z) && player.vy <= 0.1;
             player.grounded = onFloorNow;
+            if (flyMode || inWater) {
+                fallPeakY = player.y;
+            } else if (!onFloorNow) {
+                fallPeakY = Math.max(fallPeakY, player.y);
+            } else {
+                // Authentic Minecraft Fall Damage when landing from > 4.5 blocks (reduced by Armor, 0 in Water/Fly/Peaceful!)
+                const dropDist = fallPeakY - player.y;
+                if (!wasGrounded && dropDist > 4.5 && mode === 'survival' && difficulty !== 'peaceful') {
+                    const fallDmg = Math.min(6, Math.round((dropDist - 4.0) * 0.5 * 2) / 2);
+                    if (fallDmg >= 0.5) damagePlayer(fallDmg, '⬇️ HARD LANDING!');
+                }
+                fallPeakY = player.y;
+            }
+
+            // Walk view-bobbing & crisp Minecraft footsteps
+            if (onFloorNow && mLen > 0.4) {
+                walkBob += dt * (wantSprint ? 13 : 9.5);
+                footstepCd -= dt;
+                if (footstepCd <= 0) {
+                    footstepCd = wantSprint ? 0.28 : 0.38;
+                    playCraftSfx('step');
+                }
+            } else {
+                walkBob *= Math.max(0, 1 - dt * 8);
+                footstepCd = 0.08;
+            }
             if (onFloorNow) coyoteTimer = 0.13;
             else coyoteTimer = Math.max(0, coyoteTimer - dt);
 
@@ -2159,6 +2785,7 @@
             }
 
             checkCactusDamage();
+            updateArrows(dt);
             updateMobs(dt);
         }
 
@@ -2322,8 +2949,9 @@
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
+            const bobY = active ? Math.abs(Math.sin(walkBob)) * 0.055 : 0;
             const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, 115.0);
-            const view = mat4ViewFPS(player.x, player.y + (sneaking ? 1.32 : 1.52), player.z, player.yaw, player.pitch);
+            const view = mat4ViewFPS(player.x, player.y + (sneaking ? 1.32 : 1.52) + bobY, player.z, player.yaw, player.pitch);
 
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(gl.getUniformLocation(worldProg, 'uProj'), false, proj);
@@ -2399,6 +3027,11 @@
                 const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
+            // 3D Flying Arrows (Hunter Bow & Night Skeletons!)
+            for (const ar of arrows) {
+                const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
+                pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+            }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
                 const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx, ly, lz, sx, sy, sz, col);
@@ -2463,6 +3096,57 @@
                     B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42, 0.48, 0.34, m.face, false);
+                } else if (m.type === 'wolf') {
+                    const fur = hurtTint ? [1.0, 0.45, 0.45] : [0.84, 0.86, 0.90];
+                    const darkFur = [0.55, 0.58, 0.64];
+                    const nose = [0.12, 0.12, 0.15];
+                    B(-0.24, 0.34, -0.42, 0.48, 0.40, 0.82, fur);           // sleek wolf body
+                    B(-0.26, 0.38,  0.08, 0.52, 0.42, 0.28, darkFur);       // fluffy chest mane
+                    if (m.tamed) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
+                    B(-0.20, 0.46,  0.34, 0.40, 0.38, 0.36, fur);           // head
+                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, fur);           // muzzle
+                    B(-0.06, 0.56,  0.84, 0.12, 0.08, 0.04, nose);          // black nose
+                    B(-0.19, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);       // pointed ears!
+                    B( 0.08, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);
+                    B(-0.07, 0.56, -0.72, 0.14, 0.14, 0.34, darkFur);       // wagging wolf tail
+                    B(-0.20, 0.00, -0.34, 0.13, 0.36, 0.13, fur);           // 4 legs
+                    B( 0.07, 0.00, -0.34, 0.13, 0.36, 0.13, fur);
+                    B(-0.20, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
+                    B( 0.07, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70, 0.46, 0.38, 'normal', false);
+                } else if (m.type === 'creeper') {
+                    const swellFlash = (m.fuse || 0) > 0 && Math.floor(elapsed * 16) % 2 === 0;
+                    const sw = 1 + Math.min(0.32, (m.fuse || 0) * 0.22);
+                    const cCol = swellFlash ? [0.98, 0.99, 1.0] : (hurtTint ? [1.0, 0.35, 0.35] : [0.22, 0.74, 0.26]);
+                    const cDark = swellFlash ? [0.92, 0.94, 0.96] : [0.14, 0.52, 0.18];
+                    B(-0.26 * sw, 1.26, -0.26 * sw, 0.52 * sw, 0.52 * sw, 0.52 * sw, cCol);  // iconic creeper head
+                    B(-0.24 * sw, 0.42, -0.18 * sw, 0.48 * sw, 0.84, 0.36 * sw, cCol);       // tall torso
+                    B(-0.25 * sw, 0.72, -0.19 * sw, 0.50 * sw, 0.22, 0.38 * sw, cDark);      // dappled leaf speckle
+                    B(-0.26, 0.00, -0.24, 0.20, 0.44, 0.20, cDark);                          // 4 creeper feet
+                    B( 0.06, 0.00, -0.24, 0.20, 0.44, 0.20, cDark);
+                    B(-0.26, 0.00,  0.04, 0.20, 0.44, 0.20, cDark);
+                    B( 0.06, 0.00,  0.04, 0.20, 0.44, 0.20, cDark);
+                    // Classic sad Creeper pixel face!
+                    const fz = 0.26 * sw;
+                    B(-0.18, 1.54, fz, 0.12, 0.12, 0.03, [0.05, 0.07, 0.05]);
+                    B( 0.06, 1.54, fz, 0.12, 0.12, 0.03, [0.05, 0.07, 0.05]);
+                    B(-0.07, 1.42, fz, 0.14, 0.14, 0.03, [0.05, 0.07, 0.05]);
+                    B(-0.14, 1.32, fz, 0.09, 0.14, 0.03, [0.05, 0.07, 0.05]);
+                    B( 0.05, 1.32, fz, 0.09, 0.14, 0.03, [0.05, 0.07, 0.05]);
+                } else if (m.type === 'skeleton') {
+                    const bone = hurtTint ? [1.0, 0.42, 0.42] : [0.90, 0.91, 0.93];
+                    const rib = [0.68, 0.70, 0.75];
+                    const bowCol = [0.58, 0.35, 0.16];
+                    B(-0.25, 1.28, -0.25, 0.50, 0.50, 0.50, bone);           // skull
+                    B(-0.22, 0.58, -0.14, 0.44, 0.70, 0.28, rib);            // ribcage
+                    B(-0.36, 0.96,  0.02, 0.12, 0.13, 0.54, bone);           // bony aiming arms
+                    B( 0.24, 0.96,  0.02, 0.12, 0.13, 0.54, bone);
+                    B( 0.24, 0.80,  0.50, 0.09, 0.48, 0.09, bowCol);         // wooden Bow!
+                    B(-0.18, 0.00, -0.08, 0.13, 0.60, 0.14, bone);           // thin legs
+                    B( 0.05, 0.00, -0.08, 0.13, 0.60, 0.14, bone);
+                    B(-0.17, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]); // hollow eyes
+                    B( 0.05, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]);
+                    B(-0.12, 1.35,  0.25, 0.24, 0.06, 0.03, [0.16, 0.16, 0.20]); // skeleton jaw
                 } else {
                     const skin = hurtTint ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
                     B(-0.26, 1.28, -0.26, 0.52, 0.52, 0.52, skin);           // zombie head
@@ -2514,36 +3198,84 @@
             }
         }
 
+        function drawHeldBlock3D(tileTop, tileSide) {
+            // Crisp 3D isometric Minecraft voxel block in the right hand using the real 16x16 pixel-art atlas!
+            const sz = 24;
+            hctx.save();
+            hctx.imageSmoothingEnabled = false;
+            // Left face (side tile)
+            hctx.save();
+            hctx.transform(0.86, 0.42, 0, 1.0, -sz * 0.86, -sz * 0.52);
+            hctx.drawImage(atlasCanvas, tileSide * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.fillStyle = 'rgba(0,0,0,0.12)';
+            hctx.fillRect(0, 0, sz, sz);
+            hctx.restore();
+            // Right face (side tile, shaded)
+            hctx.save();
+            hctx.transform(0.86, -0.42, 0, 1.0, 0, -sz * 0.10);
+            hctx.drawImage(atlasCanvas, tileSide * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.fillStyle = 'rgba(0,0,0,0.28)';
+            hctx.fillRect(0, 0, sz, sz);
+            hctx.restore();
+            // Top face (top tile, brightest!)
+            hctx.save();
+            hctx.transform(0.86, -0.42, 0.86, 0.42, -sz * 0.86, -sz * 0.52);
+            hctx.drawImage(atlasCanvas, tileTop * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.restore();
+            hctx.restore();
+        }
+
         function renderHUD() {
             hctx.clearRect(0, 0, W, H);
             if (!gl) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D', 'WebGL is unavailable in this browser.', '#f59e0b'); return; }
-            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D INFINITE', 'Wild Hills, Trees, Deep Caves, TNT & Crafting! Press START!', '#4ade80'); return; }
+            if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D MINECRAFT+', 'Infinite Biomes, Ambient Occlusion, Wolves, Creepers, Beds, Bows & Flying! Press START!', '#4ade80'); return; }
 
-            // Top-Left Coordinates, Depth, Time & Difficulty Badge
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+
+            // Dynamic Weather Streaks (Rain in Forest/Plains/Desert, Snowflakes in Snow Biome!)
+            if (weather === 'rain' && player.y >= 28) {
+                hctx.save();
+                const isSnow = biome === 'snow';
+                hctx.strokeStyle = isSnow ? 'rgba(241, 245, 249, 0.82)' : 'rgba(147, 197, 253, 0.42)';
+                hctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
+                hctx.lineWidth = 1.6;
+                for (let i = 0; i < 36; i++) {
+                    const rx = ((i * 97 + elapsed * (isSnow ? 24 : 90)) % (W + 40)) - 20;
+                    const ry = ((i * 61 + elapsed * (isSnow ? 85 : 460)) % (H + 40)) - 20;
+                    if (isSnow) {
+                        hctx.beginPath(); hctx.arc(rx, ry, 2.4, 0, Math.PI * 2); hctx.fill();
+                    } else {
+                        hctx.beginPath(); hctx.moveTo(rx, ry); hctx.lineTo(rx - 3, ry + 16); hctx.stroke();
+                    }
+                }
+                hctx.restore();
+            }
+
+            // Top-Left Coordinates, Depth, Time, Weather & Difficulty Badge
             const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow' };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const depthTag = player.y < 14 ? ' • 💎 Deep' : (player.y < 32 ? ' • ⛏️ Underground' : '');
+            const depthTag = player.y < 14 ? ' • 💎 Deep' : (player.y < 32 ? ' • ⛏️ Cave' : '');
             const skyHud = getSkyState(dayPhase);
-            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${skyHud.label} • ${diff.icon} ${diff.label}`;
+            const weatherTag = weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
+            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${skyHud.label}${weatherTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
-            hctx.font = '800 11.5px Outfit, monospace';
-            const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 20;
-            hctx.fillStyle = 'rgba(2, 6, 23, 0.70)';
+            hctx.font = '800 11px Outfit, monospace';
+            const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 18;
+            hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
             hctx.beginPath(); hctx.roundRect(10, 10, coordW, 24, 10); hctx.fill();
             hctx.fillStyle = '#e2e8f0';
             hctx.textBaseline = 'middle';
-            hctx.fillText(coordTxt, 20, 22);
+            hctx.fillText(coordTxt, 19, 22);
             hctx.restore();
 
-            // 7 Minecraft Pixel-Art Hearts Bar (supports crisp Full & Half Hearts!)
+            // Authentic Minecraft 10 Hearts + Hunger Drumsticks + Armor Shields + Underwater Oxygen Bubbles!
             if (mode === 'survival') {
                 hctx.save();
-                const hw = MAX_HEARTS * 19 + 16;
-                hctx.fillStyle = 'rgba(2, 6, 23, 0.70)';
-                hctx.beginPath(); hctx.roundRect(10, 38, hw, 24, 10); hctx.fill();
+                const hw = MAX_HEARTS * 16 + 14;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                hctx.beginPath(); hctx.roundRect(10, 38, hw, 22, 9); hctx.fill();
                 const drawHeart = (cx, cy, fillAmt) => {
-                    const s = 6.5;
+                    const s = 5.6;
                     const pathHeart = () => {
                         hctx.beginPath();
                         hctx.moveTo(cx, cy + s * 0.85);
@@ -2553,36 +3285,120 @@
                         hctx.bezierCurveTo(cx + s * 1.15, cy - s * 0.85, cx + s * 1.15, cy + s * 0.15, cx, cy + s * 0.85);
                         hctx.closePath();
                     };
-                    // Dark empty heart base
-                    pathHeart();
-                    hctx.fillStyle = '#334155';
-                    hctx.fill();
-                    // Full or crisp left-half red fill!
+                    pathHeart(); hctx.fillStyle = '#334155'; hctx.fill();
                     if (fillAmt > 0) {
                         hctx.save();
-                        if (fillAmt < 1) {
-                            hctx.beginPath();
-                            hctx.rect(cx - s * 1.4, cy - s * 1.2, s * 1.4, s * 2.4);
-                            hctx.clip();
-                        }
-                        pathHeart();
-                        hctx.fillStyle = '#ef4444';
-                        hctx.fill();
-                        // Tiny glossy pixel highlight
-                        hctx.fillStyle = '#fca5a5';
-                        hctx.fillRect(cx - s * 0.55, cy - s * 0.52, 2.2, 2.2);
+                        if (fillAmt < 1) { hctx.beginPath(); hctx.rect(cx - s * 1.4, cy - s * 1.2, s * 1.4, s * 2.4); hctx.clip(); }
+                        pathHeart(); hctx.fillStyle = '#ef4444'; hctx.fill();
+                        hctx.fillStyle = '#fca5a5'; hctx.fillRect(cx - s * 0.55, cy - s * 0.52, 2.0, 2.0);
                         hctx.restore();
                     }
-                    pathHeart();
-                    hctx.strokeStyle = '#0f172a';
-                    hctx.lineWidth = 1.4;
-                    hctx.stroke();
+                    pathHeart(); hctx.strokeStyle = '#0f172a'; hctx.lineWidth = 1.2; hctx.stroke();
                 };
                 for (let i = 0; i < MAX_HEARTS; i++) {
                     const rem = Math.max(0, Math.min(1, hearts - i));
-                    const fillAmt = rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0);
-                    drawHeart(24 + i * 19, 50.5, fillAmt);
+                    drawHeart(22 + i * 16, 49.5, rem >= 0.75 ? 1 : (rem >= 0.25 ? 0.5 : 0));
                 }
+                // Hunger Drumsticks pill right below Hearts
+                const hungY = 63;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                hctx.beginPath(); hctx.roundRect(10, hungY, hw, 18, 8); hctx.fill();
+                for (let i = 0; i < MAX_HUNGER; i++) {
+                    const filled = hunger >= i + 0.5;
+                    const dx = 22 + i * 16, dy = hungY + 9;
+                    hctx.fillStyle = filled ? '#d97706' : '#334155';
+                    hctx.beginPath(); hctx.arc(dx - 1.5, dy, 4.2, 0, Math.PI * 2); hctx.fill();
+                    hctx.fillStyle = filled ? '#fef3c7' : '#475569';
+                    hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
+                }
+                // Armor Shield Pill (when wearing Iron / Diamond Armor!)
+                if (armor > 0) {
+                    const armY = 84;
+                    hctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
+                    hctx.beginPath(); hctx.roundRect(10, armY, 128, 18, 8); hctx.fill();
+                    hctx.fillStyle = armor >= 8 ? '#22d3ee' : '#cbd5e1';
+                    hctx.font = '800 10.5px Outfit, sans-serif';
+                    hctx.textBaseline = 'middle';
+                    hctx.fillText(`🛡️ Armor: ${armor}/8 (-${Math.round(Math.min(65, armor * 7.5))}%)`, 18, armY + 9);
+                }
+                // Underwater Oxygen Bubbles (when diving!)
+                if (air < 10) {
+                    const bx0 = W / 2 - 76, by0 = H - 46;
+                    hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
+                    hctx.beginPath(); hctx.roundRect(bx0 - 8, by0 - 10, 168, 20, 10); hctx.fill();
+                    for (let i = 0; i < 10; i++) {
+                        hctx.beginPath();
+                        hctx.arc(bx0 + i * 16 + 4, by0, 5.2, 0, Math.PI * 2);
+                        hctx.fillStyle = i < Math.ceil(air) ? '#38bdf8' : 'rgba(56,189,248,0.18)';
+                        hctx.fill();
+                        hctx.strokeStyle = '#e0f2fe'; hctx.lineWidth = 1.2; hctx.stroke();
+                    }
+                }
+                hctx.restore();
+            }
+
+            // Better-Than-Minecraft Live Terrain & Mob Mini-Map Radar (Top-Right!)
+            if (W >= 420) {
+                hctx.save();
+                const mapSz = 76, mx0 = W - mapSz - 12, my0 = 10, rad = 11;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                hctx.strokeStyle = 'rgba(148, 163, 184, 0.65)';
+                hctx.lineWidth = 2;
+                hctx.beginPath(); hctx.roundRect(mx0, my0, mapSz, mapSz, 12); hctx.fill(); hctx.stroke();
+                const cell = (mapSz - 10) / (rad * 2 + 1);
+                const px0 = Math.floor(player.x), pz0 = Math.floor(player.z);
+                for (let dz = -rad; dz <= rad; dz += 2) {
+                    for (let dx = -rad; dx <= rad; dx += 2) {
+                        const bm = world.getBiomeAt(px0 + dx, pz0 + dz);
+                        const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
+                        hctx.fillStyle = topId === 8 ? '#0284c7'
+                            : (bm === 'desert' ? '#eab308' : (bm === 'snow' ? '#e2e8f0' : (bm === 'forest' ? '#15803d' : '#4ade80')));
+                        hctx.fillRect(mx0 + 5 + (dx + rad) * cell, my0 + 5 + (dz + rad) * cell, cell * 2.1, cell * 2.1);
+                    }
+                }
+                // Home / Bed beacon on Mini-Map
+                const hp = homePos || { x: 0.5, z: 0.5 };
+                const hdx = Math.max(-rad, Math.min(rad, hp.x - player.x));
+                const hdz = Math.max(-rad, Math.min(rad, hp.z - player.z));
+                hctx.fillStyle = '#fde047';
+                hctx.fillRect(mx0 + 5 + (hdx + rad) * cell - 2.5, my0 + 5 + (hdz + rad) * cell - 2.5, 5, 5);
+                // Mobs on Mini-Map (Red = Night Monster, Cyan = Tamed Wolf, White = Animal)
+                for (const m of mobs) {
+                    const mdx = m.x - player.x, mdz = m.z - player.z;
+                    if (Math.abs(mdx) > rad || Math.abs(mdz) > rad) continue;
+                    hctx.fillStyle = isHostileMob(m) ? '#ef4444' : (m.tamed ? '#22d3ee' : '#f8fafc');
+                    hctx.beginPath();
+                    hctx.arc(mx0 + 5 + (mdx + rad) * cell, my0 + 5 + (mdz + rad) * cell, isHostileMob(m) ? 2.6 : 1.9, 0, Math.PI * 2);
+                    hctx.fill();
+                }
+                // Player facing arrow at radar center
+                const rcx = mx0 + mapSz * 0.5, rcy = my0 + mapSz * 0.5;
+                hctx.translate(rcx, rcy);
+                hctx.rotate(-player.yaw);
+                hctx.fillStyle = '#ffffff';
+                hctx.strokeStyle = '#0f172a';
+                hctx.lineWidth = 1.2;
+                hctx.beginPath(); hctx.moveTo(0, -5.5); hctx.lineTo(4, 4.5); hctx.lineTo(0, 2.2); hctx.lineTo(-4, 4.5); hctx.closePath();
+                hctx.fill(); hctx.stroke();
+                hctx.restore();
+            }
+
+            // Classic Glowing Lime-Green Minecraft XP Bar along Bottom-Center!
+            if (W >= 360) {
+                hctx.save();
+                const xw = Math.min(220, W * 0.34), xx = W / 2 - xw / 2, xy = H - 22;
+                const xpNeed = xpNeededForLevel(xpLevel);
+                const xpFrac = Math.max(0, Math.min(1, xp / Math.max(1, xpNeed)));
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                hctx.beginPath(); hctx.roundRect(xx, xy, xw, 9, 4.5); hctx.fill();
+                hctx.fillStyle = '#4ade80';
+                hctx.beginPath(); hctx.roundRect(xx + 1.5, xy + 1.5, (xw - 3) * xpFrac, 6, 3); hctx.fill();
+                hctx.font = '900 11px DynaPuff, Outfit, sans-serif';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'bottom';
+                hctx.lineWidth = 3; hctx.strokeStyle = '#0f172a';
+                hctx.strokeText(`Lv ${xpLevel}`, W / 2, xy - 1);
+                hctx.fillStyle = '#86efac';
+                hctx.fillText(`Lv ${xpLevel}`, W / 2, xy - 1);
                 hctx.restore();
             }
 
@@ -2596,7 +3412,7 @@
             hctx.stroke();
             hctx.restore();
 
-            // Red prickly/damage screen vignette when hurt by Cactus or Night Zombie!
+            // Red damage screen vignette
             if (hurtFlash > 0) {
                 hctx.save();
                 hctx.fillStyle = `rgba(220, 38, 38, ${(hurtFlash / 0.48) * 0.34})`;
@@ -2625,14 +3441,25 @@
                 hctx.restore();
             }
 
-            // Target Animal or Block Callout
+            // Target Animal / Wolf / Hostile or Interactive Block Callout
             if (hoveredMob && !mineBtnHeld) {
-                const meta = ANIMAL_META[hoveredMob.mob.type] || ANIMAL_META.pig;
-                const txt = `${meta.icon} ${meta.name} (${hoveredMob.mob.hp} ❤️)  •  Press / Click to Hit!`;
+                const hm = hoveredMob.mob;
+                const meta = ANIMAL_META[hm.type] || ANIMAL_META.pig;
+                const heldK0 = getHeldItemKey();
+                const heldIt0 = heldK0 ? ITEMS[heldK0] : null;
+                let txt = `${meta.icon} ${meta.name} (${hm.hp} ❤️)  •  Click to Hit!`;
+                let bg = 'rgba(153, 27, 27, 0.82)';
+                if (hm.type === 'wolf' && hm.tamed) {
+                    txt = `🐺❤️ Your Tamed Wolf (${hm.hp} ❤️)  •  Bodyguard Active!`;
+                    bg = 'rgba(22, 101, 52, 0.85)';
+                } else if (hm.type === 'wolf' && heldIt0 && heldIt0.tameWolf) {
+                    txt = `🐺 Wild Wolf  •  Click with ${heldIt0.icon} to TAME!`;
+                    bg = 'rgba(14, 116, 144, 0.86)';
+                }
                 hctx.save();
                 hctx.font = '800 12px Outfit, sans-serif';
                 const tw = hctx.measureText(txt).width + 20;
-                hctx.fillStyle = 'rgba(153, 27, 27, 0.80)';
+                hctx.fillStyle = bg;
                 hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
                 hctx.fillStyle = '#fef2f2';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
@@ -2650,20 +3477,30 @@
                         txt = `${def.icon} ${def.name}  •  Tap IGNITE BOOM! / Hold Mine`;
                     } else if (def.id === 17) {
                         txt = `${def.icon} ${def.name}  •  Tap to Craft!`;
+                    } else if (def.id === 27) {
+                        txt = `${def.icon} ${def.name}  •  Tap to Sleep & Set Home Spawn!`;
+                    } else if (def.id === 28) {
+                        txt = `${def.icon} ${def.name}  •  Tap to Smelt Steak / Craft!`;
+                    } else if (def.id === 29) {
+                        txt = `${def.icon} ${def.name}  •  Tap to Open Backpack!`;
+                    } else if (def.id === 32) {
+                        txt = `${def.icon} ${def.name}  •  Tap to WARP Biomes!`;
                     } else if (mode === 'survival' && def.minTier > tool.tier) {
                         txt = `${def.icon} ${def.name} (${def.hardness})  •  🔒 Needs ${TIER_NAMES[def.minTier]}!`;
                         warn = true;
                     } else {
                         const hk = getHeldItemKey();
                         const hi = hk ? ITEMS[hk] : null;
-                        txt = (hi && hi.blockId)
-                            ? `${def.icon} ${def.name} (${def.hardness})  •  Tap Place / Hold Mine`
-                            : `${def.icon} ${def.name} (${def.hardness})  •  Hold / Tap Mine`;
+                        txt = (hi && hi.toolType === 'bow')
+                            ? `🏹 Hunter Bow  •  Tap to Shoot Arrow!`
+                            : (hi && hi.blockId)
+                                ? `${def.icon} ${def.name} (${def.hardness})  •  Tap Place / Hold Mine`
+                                : `${def.icon} ${def.name} (${def.hardness})  •  Hold / Tap Mine`;
                     }
                     hctx.save();
                     hctx.font = '800 12px Outfit, sans-serif';
                     const tw = hctx.measureText(txt).width + 20;
-                    hctx.fillStyle = warn ? 'rgba(127, 29, 29, 0.86)' : 'rgba(2, 6, 23, 0.72)';
+                    hctx.fillStyle = warn ? 'rgba(127, 29, 29, 0.86)' : 'rgba(2, 6, 23, 0.74)';
                     hctx.beginPath(); hctx.roundRect(W / 2 - tw / 2, 40, tw, 24, 12); hctx.fill();
                     hctx.fillStyle = warn ? '#fecaca' : '#f8fafc';
                     hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
@@ -2672,21 +3509,29 @@
                 }
             }
 
-            // Held Item in Right Hand (positioned cleanly ABOVE the right-side JUMP button!)
+            // 3D Isometric Voxel Block OR Tool in Right Hand with authentic Walk Bobbing & Swing!
             const heldK = getHeldItemKey();
             const held = heldK ? ITEMS[heldK] : { icon: '✋', color: '#f5c29b', name: 'Hand' };
-            const swingY = Math.sin(handSwing * Math.PI) * 24;
-            const swingRot = -0.18 - Math.sin(handSwing * Math.PI) * 0.52;
+            const swingY = Math.sin(handSwing * Math.PI) * 26;
+            const swingRot = -0.14 - Math.sin(handSwing * Math.PI) * 0.56;
+            const bobHandX = Math.cos(walkBob) * 5;
+            const bobHandY = Math.abs(Math.sin(walkBob)) * 6;
+            const handAnchorY = (mode === 'creative' && flyMode) ? (H - 134) : (H - 104);
             hctx.save();
-            hctx.translate(W - 62, H - 104 + swingY);
+            hctx.translate(W - 62 + bobHandX, handAnchorY + swingY + bobHandY);
             hctx.rotate(swingRot);
-            hctx.fillStyle = held.color || '#64748b';
-            hctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
-            hctx.lineWidth = 3;
-            hctx.beginPath(); hctx.roundRect(-24, -24, 48, 48, 10); hctx.fill(); hctx.stroke();
-            hctx.font = '24px sans-serif';
-            hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
-            hctx.fillText(held.icon, 0, 2);
+            if (held.blockId && BLOCKS[held.blockId]) {
+                const bDef = BLOCKS[held.blockId];
+                drawHeldBlock3D(bDef.top, bDef.side);
+            } else {
+                hctx.fillStyle = held.color || '#64748b';
+                hctx.strokeStyle = 'rgba(15, 23, 42, 0.88)';
+                hctx.lineWidth = 3;
+                hctx.beginPath(); hctx.roundRect(-24, -24, 48, 48, 10); hctx.fill(); hctx.stroke();
+                hctx.font = '24px sans-serif';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(held.icon, 0, 2);
+            }
             hctx.restore();
 
             for (const p of breakParts) {
@@ -2712,13 +3557,14 @@
             if (!loaded) {
                 world.ensureAround(0.5, 0.5, gl, 25);
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
-                hearts = MAX_HEARTS;
+                hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+                homePos = null; weather = 'clear'; fallPeakY = player.y;
                 isNight = false; dayPhase = 0.16; skyTargetPhase = null;
                 resetSurvivalInventory();
             }
             spawnMobsAround(player.x, player.z);
             syncHUD();
-            announceStatus('⛏️ Welcome to Wild CubeCraft 3D! Empty hands, rolling hills & trees — hold Mine to gather wood & build your house! Zombies come ONLY at night!');
+            announceStatus('⛏️ CubeCraft 3D Minecraft+! 10 Hearts, Hunger, XP, Wolves, Creepers, Beds, Bows, Ambient Occlusion & Creative 2× Jump Fly!');
             const pBtn = document.getElementById('btn-cubecraft-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
         }
@@ -2770,8 +3616,8 @@
                 syncNightZombies(false);
                 syncHUD();
                 announceStatus(mode === 'survival'
-                    ? '⚔️ Survival Mode: Mine blocks to collect them, press E to craft tools & TNT, survive 7 hearts against Night Zombies!'
-                    : '🎨 Creative Mode: Double-click ⬆️ JUMP (or Space / F) to Fly • Press E to search ANY block!');
+                    ? '⚔️ Survival Mode: 10 Hearts, Hunger, XP, Armor, Wolves, Beds & Night Creepers/Skeletons/Zombies!'
+                    : '🎨 Creative Mode: Double-click ⬆️ JUMP (or Space / F) to Fly • Press E to search ALL 50+ blocks & items!');
             },
             setDifficulty(d) {
                 if (!DIFFICULTIES[d]) return;
@@ -2857,6 +3703,17 @@
                 dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
                 dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
             },
+            toggleWeather() {
+                weather = (weather === 'clear') ? 'rain' : 'clear';
+                weatherTimer = 80;
+                syncHUD();
+                const bm = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+                const wTxt = weather === 'rain' ? (bm === 'snow' ? '❄️ Snowfall Started!' : '🌧️ Rain Started!') : '☀️ Sky Cleared!';
+                addPopup(wTxt, '#38bdf8');
+                announceStatus(wTxt);
+            },
+            goHome: goHomeAction,
+            shootBow: () => shootPlayerBow(),
             openCraft: openCraftDialog,
             craftRecipe,
             equipCreativeBlock,
@@ -2902,6 +3759,7 @@
             if (e.code === 'KeyE' && !e.repeat) { openCraftDialog(); return; }
             if (e.code === 'KeyF' && !e.repeat) { global.CubeCraftActions.toggleFly(); return; }
             if (e.code === 'KeyT' && !e.repeat) { global.CubeCraftActions.toggleNight(); return; }
+            if (e.code === 'KeyH' && !e.repeat) { global.CubeCraftActions.goHome(); return; }
             if (e.code === 'KeyR' && !e.repeat) { placeOrUseAction(); return; }
             if (e.code === 'KeyQ' && !e.repeat) { singleTapMine(); return; }
             if (e.code === 'KeyW' && !e.repeat) {
@@ -3040,9 +3898,10 @@
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
             const canTapPlaceOrUse = !locked && Boolean(
-                (ptrHit && (ptrHit.hit.id === 22 || ptrHit.hit.id === 17))
+                (ptrHit && (ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32))
                 || (heldIt && heldIt.blockId && ptrHit)
-                || (heldIt && heldIt.food && mode === 'survival' && hearts < MAX_HEARTS)
+                || (heldIt && (heldIt.toolType === 'bow' || heldIt.armor))
+                || (heldIt && heldIt.food && mode === 'survival' && (hearts < MAX_HEARTS || hunger < MAX_HUNGER))
             );
 
             if (canTapPlaceOrUse) {
@@ -3203,14 +4062,19 @@
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
+                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, armor, xp, xpLevel, air: Math.round(air),
+                weather, homePos: homePos ? Object.assign({}, homePos) : null,
+                tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
+                hostileCount: mobs.filter(isHostileMob).length,
+                arrowCount: arrows.length,
                 zombieCount: mobs.filter(m => m.type === 'zombie').length,
-                zombies: mobs.filter(m => m.type === 'zombie').map(m => ({
-                    x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                zombies: mobs.filter(isHostileMob).map(m => ({
+                    type: m.type, x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
-                animals: mobs.filter(m => m.type !== 'zombie').map(m => ({
-                    type: m.type, face: m.face, hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
+                    type: m.type, face: m.face, tamed: Boolean(m.tamed), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),

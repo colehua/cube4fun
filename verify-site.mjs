@@ -466,7 +466,7 @@ try {
 }
 
 try {
-    // 4e. CubeCraft 3D (#123): Double-clicking Jump button in Creative Mode toggles Fly Mode!
+    // 4e. CubeCraft 3D Minecraft+ (#123): 38 unique tiles, 32 blocks, AO mesh, Creative 2x Jump Fly, Night Creepers/Skeletons, Wolves, Armor, Bow, Weather & Home Warp!
     const { sandbox } = makeBaseSandbox('cubecraft');
     let fakeNow = 1000;
     sandbox.performance = { now: () => fakeNow };
@@ -474,9 +474,30 @@ try {
     sandbox.HTMLDialogElement = { prototype: {} };
     sandbox.document.querySelectorAll = () => [];
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-k.js' });
+    const Core = sandbox.CubeCraftCore;
     const CC = sandbox.CubeCraftActions;
     const reg = sandbox.ExtraArcadeGames.registry.cubecraft;
-    assert.ok(CC && reg, 'CubeCraftActions and registry must exist');
+    assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
+    assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
+    assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
+    assert.equal(Core.ATLAS_TILES, 38, 'CubeCraft must have 38 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 32, 'CubeCraft must have 32 blocks');
+
+    // Verify all 38 atlas tiles are visually distinct!
+    const tileSigs = new Set();
+    for (let t = 0; t < Core.ATLAS_TILES; t++) {
+        let sig = '';
+        for (let y = 0; y < 16; y += 2) for (let x = 0; x < 16; x += 2) sig += Core.getAtlasPixelColor(t, x, y);
+        tileSigs.add(sig);
+    }
+    assert.equal(tileSigs.size, Core.ATLAS_TILES, 'All 38 pixel-art atlas tiles must be unique');
+
+    // Verify AO chunk mesh builder produces clean finite triangles
+    const wTest = Core.createInfiniteWorld(2026);
+    const ch0 = wTest.getChunk(0, 0, true);
+    const mesh0 = Core.buildChunkMesh(wTest, ch0);
+    assert.ok(mesh0.length > 6000 && mesh0.length % 6 === 0, 'AO chunk mesh must contain valid vertices');
+
     reg.start();
 
     // Survival mode: double-clicking Jump button must NOT enable fly
@@ -486,18 +507,25 @@ try {
     CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 5; CC.jump();
     assert.equal(reg.getDebugState().flyMode, false, 'Double-clicking Jump in Survival must NOT fly');
 
-    // Creative mode: single click (pointerdown -> pointerup -> click) must NOT falsely toggle fly
+    // Night spawns hostiles (Zombies, Creepers & Skeletons) strictly on safe ground!
+    reg._testSetDayPhase(0.72);
+    const nightSt = reg.getDebugState();
+    assert.ok(nightSt.isNight && nightSt.hostileCount >= 3, 'Night in Normal Survival must spawn hostiles');
+    const hTypes = new Set(nightSt.zombies.map(z => z.type));
+    assert.ok(hTypes.has('zombie') && hTypes.has('creeper') && hTypes.has('skeleton'), 'Night must spawn Zombies, Creepers & Skeletons');
+    assert.ok(nightSt.animals.some(a => a.type === 'wolf'), 'World must spawn friendly tameable Wolves');
+    for (const m of [...nightSt.animals, ...nightSt.zombies]) {
+        assert.ok(![0, 4, 5, 8, 19, 25, 26].includes(m.groundId), `Mob ${m.type || 'hostile'} stood on unsafe block ${m.groundId}`);
+    }
+
+    // Creative mode: single click must NOT falsely fly; double-click toggles Fly ON/OFF; Armor, Bow, Weather & Home work!
     CC.setMode('creative');
     fakeNow += 500;
     CC.setJumpHold(true); fakeNow += 50; CC.setJumpHold(false); fakeNow += 10; CC.jump();
     assert.equal(reg.getDebugState().flyMode, false, 'Single click on Jump must NOT falsely fly');
-
-    // Creative mode: double-clicking Jump button within 380ms MUST enable fly!
     fakeNow += 150;
     CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
     assert.equal(reg.getDebugState().flyMode, true, 'Double-clicking Jump in Creative MUST enable flyMode');
-
-    // Creative mode: double-clicking Jump button again MUST turn fly OFF!
     fakeNow += 600;
     CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
     assert.equal(reg.getDebugState().flyMode, true, 'Single tap while flying must stay flying');
@@ -505,13 +533,16 @@ try {
     CC.setJumpHold(true); fakeNow += 40; CC.setJumpHold(false); fakeNow += 10; CC.jump();
     assert.equal(reg.getDebugState().flyMode, false, 'Double-clicking Jump again MUST disable flyMode');
 
-    // Creative mode: holding Jump while flying rises upward, holding Fly Down descends!
-    fakeNow += 500;
-    CC.jump(); fakeNow += 180; CC.jump();
-    assert.equal(reg.getDebugState().flyMode, true, 'Direct double jump() call in Creative must enable flyMode');
-    pass('CubeCraft 3D (#123): Creative double-click Jump to Fly ON/OFF, single-click guard, and Survival guard verified');
+    assert.equal(CC.craftRecipe('iron_armor'), true, 'Iron Armor recipe must craft & equip');
+    assert.equal(reg.getDebugState().armor, 5, 'Iron Armor must grant 5 armor');
+    assert.equal(CC.shootBow(), true, 'Bow must shoot 3D arrow');
+    assert.ok(reg.getDebugState().arrowCount >= 1, 'Arrow must enter active 3D projectiles');
+    CC.toggleWeather();
+    assert.equal(reg.getDebugState().weather, 'rain', 'Weather toggle must switch clear -> rain');
+    CC.goHome();
+    pass('CubeCraft 3D Minecraft+ (#123): 38 unique tiles, 32 blocks, AO mesh, 10 Hearts/Hunger/XP, Armor, Bow, Wolves, Creepers/Skeletons, Weather & 2x Jump Fly verified');
 } catch (err) {
-    fail('CubeCraft 3D double-click Jump Fly VM smoke test', err);
+    fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

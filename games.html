@@ -11508,23 +11508,23 @@
                     <div class="game-score-display">
                         <span>CRAFT SCORE: <span id="cubecraft-score">0</span></span>
                         <span>HELD: <span id="cubecraft-stat2">Bare Hand</span></span>
-                        <span>STATUS: <span id="cubecraft-stat3">❤️ 7/7</span></span>
+                        <span>STATUS: <span id="cubecraft-stat3">❤️ 10/10 • 🍗10 • Lv0</span></span>
                         <span class="record-pill">🏆 BEST: <span id="cubecraft-best">0</span></span>
                     </div>
                 </div>
                 <div id="cubecraft-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⛏️ Wild Infinite 3D World! Start with empty hands on grassy hills &amp; trees — mine blocks to build your own house, dig super deep to Bedrock, blast 🧨 TNT &amp; survive Night Zombies!
+                    ⛏️ CubeCraft 3D Minecraft+! 32 Blocks, Smooth Shadows, 10 Hearts, Hunger, XP, Armor, Wolves, Creepers, Skeletons, Beds, Furnaces, Bows &amp; Warp Portals!
                 </div>
                 <p id="cubecraft-live-status" role="status" class="cc-sr-only"></p>
                 <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
                     <div role="group" aria-label="Game Mode">
-                        <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: Start empty, mine blocks, craft Pickaxes & TNT, 7 hearts vs Night Zombies">⚔️ Survival</button>
-                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ANY block (E) + Fly Mode">🎨 Creative</button>
+                        <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Armor, Wolves, Beds &amp; Night Creepers/Skeletons/Zombies">⚔️ Survival</button>
+                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Difficulty Setting">
                         <label for="cc-difficulty-select" class="cc-sr-only">CubeCraft Difficulty</label>
-                        <select id="cc-difficulty-select" class="cc-tool-select" onchange="CubeCraftActions.setDifficulty(this.value)" title="Choose Difficulty (Zombies only spawn at Night!)">
+                        <select id="cc-difficulty-select" class="cc-tool-select" onchange="CubeCraftActions.setDifficulty(this.value)" title="Choose Difficulty (Zombies, Creepers &amp; Skeletons only spawn at Night!)">
                             <option value="peaceful">🕊️ Peaceful</option>
                             <option value="easy">🙂 Easy</option>
                             <option value="normal" selected>⚔️ Normal</option>
@@ -11535,7 +11535,9 @@
                     <div role="group" aria-label="Crafting and World Options">
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Open Crafting Table / Creative Block Search (E)">⚒️ Craft (E)</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
-                        <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Zombies only come out at Night!)">🌙 Night</button>
+                        <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
+                        <button id="btn-cc-weather" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleWeather()" title="Toggle Rain / Snow Weather">☀️ Clear</button>
+                        <button id="btn-cc-home" type="button" class="cc-tool-btn" onclick="CubeCraftActions.goHome()" title="Warp safely back to your Bed or Spawn Hills (H)">🏠 Home</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="World Save">
@@ -11600,7 +11602,7 @@
                     <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
-                    🎮 <strong>Minecraft Controls</strong>: <strong>▲▼◀▶ D-Pad / WASD</strong> Walk • <strong>Tap Block</strong> Place / Ignite 🧨 TNT / Craft • <strong>Hold Block / ⛏️ MINE</strong> Mine • <strong>Drag</strong> Look • <strong>⬆️ JUMP / Space</strong> Jump (2× Fly in Creative) • <strong>Shift</strong> Sneak • <strong>E</strong> Craft / Search • <strong>1–9</strong> Hotbar!
+                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Sleep 🛏️ Bed / Smelt 🔥 Furnace / 🌀 Portal / 🧨 TNT / 🏹 Bow • <strong>Hold Block / ⛏️ MINE</strong> Mine • <strong>Tap 🐺 Wolf w/ Food</strong> Tame! • <strong>⬆️ JUMP / Space</strong> Jump (2× Fly in Creative) • <strong>H</strong> Home • <strong>E</strong> Craft!
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
@@ -11611,10 +11613,10 @@
                     </div>
                     <div class="cc-craft-body">
                         <div id="cc-creative-search-section" hidden>
-                            <div class="cc-craft-sec-label">🔍 Search Any Block or Tool (Creative Mode • <span id="cc-creative-count">37 / 37 items</span>)</div>
+                            <div class="cc-craft-sec-label">🔍 Search Any Block or Tool (Creative Mode • <span id="cc-creative-count">55 / 55 items</span>)</div>
                             <form id="cc-search-form" class="cc-search-form">
                                 <label for="cc-creative-search" class="cc-sr-only">Search any block or tool</label>
-                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search TNT, Bedrock, Diamond, Glass, Snow, Obsidian..." autocomplete="off">
+                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Bed, Furnace, Portal, Bow, Armor, Gold, Emerald, Lava, TNT..." autocomplete="off">
                                 <button type="submit" class="cc-craft-btn">Equip Top</button>
                             </form>
                             <div id="cc-creative-results" class="cc-creative-grid"></div>
@@ -39441,7 +39443,7 @@
     <script src="arcade-extra-games-h.js?v=16"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=10"></script>
+    <script src="arcade-extra-games-k.js?v=11"></script>
     <script src="arcade-extra-games-l.js?v=3"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=7"></script>
