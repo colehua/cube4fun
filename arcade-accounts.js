@@ -2952,8 +2952,9 @@
             return { ok: true, account: target, alreadyActive: true };
         }
 
-        const isDirectFaceSignIn = !!(opts.faceDirectVerified && accountHasFaceScan(target));
-        if (!isDirectFaceSignIn) {
+        // Both factors are always required for Face Scan accounts: a correct
+        // password AND a verified face scan. There is no passwordless path.
+        {
             if (accountHasPassword(target)) {
                 if (!String(rawPassword || '')) {
                     return {
@@ -2961,7 +2962,7 @@
                         needsPassword: true,
                         accountName: target.name,
                         passwordHint: target.passwordHint || '',
-                        error: 'Enter the password for "' + target.name + '" to sign in!'
+                        error: 'Enter the password for "' + target.name + '" to sign in! Password + face scan are both required.'
                     };
                 }
                 if (!verifyAccountPassword(target, rawPassword)) {
@@ -3002,7 +3003,7 @@
                     avatarPhoto: sanitizeAvatarPhoto(target.avatarPhoto),
                     facePhoto: sanitizeAvatarPhoto(target.facePhoto),
                     faceSignature: sanitizeFaceSignature(target.faceSignature),
-                    error: '🤳 Scan your face to finish signing in to "' + target.name + '"!'
+                    error: '🔒 Password accepted! 🤳 Now scan your face to finish signing in to "' + target.name + '" — both are required!'
                 };
             }
         }
@@ -3106,11 +3107,12 @@
             needsCloudUpload = !!cloudRes.ok;
         }
 
-        // Verify password or direct Face ID against authoritative merged account (cloud credentials always win if present)
+        // Verify password AND face scan against authoritative merged account
+        // (cloud credentials always win if present). Both are required for
+        // Face Scan accounts; there is no passwordless sign-in path.
         const alreadyActive = (currentKey === key);
         let passwordJustSet = false;
-        const isDirectFaceSignIn = !!(opts.faceDirectVerified && accountHasFaceScan(chosen));
-        if ((!alreadyActive || opts.forceVerify) && !isDirectFaceSignIn) {
+        if (!alreadyActive || opts.forceVerify) {
             if (accountHasPassword(chosen)) {
                 if (!String(rawPassword || '')) {
                     return {
@@ -3120,7 +3122,7 @@
                         avatar: chosen.avatar || AVATARS[0],
                         avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
                         passwordHint: chosen.passwordHint || '',
-                        error: 'Enter the password for "' + chosen.name + '" to sign in!'
+                        error: 'Enter the password for "' + chosen.name + '" to sign in! Password + face scan are both required.'
                     };
                 }
                 if (!verifyAccountPassword(chosen, rawPassword)) {
@@ -3165,7 +3167,7 @@
                     avatarPhoto: sanitizeAvatarPhoto(chosen.avatarPhoto),
                     facePhoto: sanitizeAvatarPhoto(chosen.facePhoto),
                     faceSignature: sanitizeFaceSignature(chosen.faceSignature),
-                    error: '🤳 Scan your face to finish signing in to "' + chosen.name + '"!'
+                    error: '🔒 Password accepted! 🤳 Now scan your face to finish signing in to "' + chosen.name + '" — both are required!'
                 };
             }
         }

@@ -13,7 +13,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&display=swap" rel="stylesheet">
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync8"></script>
+    <script src="arcade-accounts.js?v=sync9"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -1214,7 +1214,7 @@
                     <div class="vault-acct-row">
                         <input id="vault-signin-input" name="username" type="search" class="vault-acct-input" maxlength="20" placeholder="Search or type account name (optional for Face Scan)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleVaultSearchInput(this.value)">
                     </div>
-                    <label for="vault-signin-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Account Password (or leave blank &amp; press Sign In for 🤳 Face Scanner):</label>
+                    <label for="vault-signin-password" style="font-family:'DynaPuff',cursive; font-size:0.84rem; color:#cbd5e1;">🔒 Account Password (Face Scan accounts: password + face scan, both required):</label>
                     <div class="vault-acct-row">
                         <div class="vault-pw-wrap">
                             <input id="vault-signin-password" name="current_password" type="password" class="vault-acct-input" maxlength="64" placeholder="Enter password or press Sign In to scan face..." autocomplete="current-password" enterkeyhint="go">
@@ -1223,7 +1223,7 @@
                         <button id="vault-signin-submit" type="submit" class="vault-btn">🤳 Sign In</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:2px;">
-                        <span style="font-size:0.78rem; color:#94a3b8;">Press Sign In to open the 🤳 Face Scanner — ✅ signs you into your own account!</span>
+                        <span style="font-size:0.78rem; color:#94a3b8;">Press Sign In to open the 🤳 Face Scanner — match your face, then type your password. Both are required!</span>
                         <button type="button" class="cmd-chip" onclick="openVaultChangePasswordFromSignIn()">🔑 Change Password</button>
                     </div>
                     <div id="vault-signin-hint" style="font-size:0.8rem; color:#fde68a; display:none;"></div>
@@ -1244,6 +1244,14 @@
                         </div>
                     </div>
                     <div id="vault-face-scan-status" style="font-size:0.84rem; font-weight:800; color:#7dd3fc; text-align:center;">Starting camera for Face Scan...</div>
+                    <div id="vault-face-pw-row" style="display:none; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:300px;">
+                        <label for="vault-face-pw-input" style="font-size:0.82rem; color:#fde68a;">🔒 Face matched! Now enter the account password — both are required:</label>
+                        <div class="vault-pw-wrap" style="width:100%;">
+                            <input id="vault-face-pw-input" name="face_password" type="password" class="vault-acct-input" maxlength="64" placeholder="Account password..." autocomplete="current-password" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitVaultFaceScanPassword();}">
+                            <button type="button" class="vault-pw-eye" onclick="toggleVaultPwVis('vault-face-pw-input', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                        </div>
+                        <button type="button" class="vault-btn gold" onclick="submitVaultFaceScanPassword()">🔒 Finish Sign In (Password + Face)</button>
+                    </div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center;">
                         <button type="button" class="vault-btn gold" onclick="runVaultFaceScanCheck(true)">🤳 Scan Face Now</button>
                         <button type="button" class="cmd-chip" onclick="openVaultFaceVerifyPicker()">🖼️ Verify with Photo</button>
@@ -2562,6 +2570,10 @@
                 chk.removeAttribute('data-face-verified-check');
             }
             if (chkName) chkName.textContent = '✅ VERIFIED!';
+            const pwRow = document.getElementById('vault-face-pw-row');
+            const pwInp = document.getElementById('vault-face-pw-input');
+            if (pwRow) pwRow.style.display = 'none';
+            if (pwInp) pwInp.value = '';
         }
 
         function cancelVaultFaceScan(userRequested) {
@@ -2581,15 +2593,36 @@
 
         async function finishVaultFaceSignIn(percent, matchedAccount) {
             if (!vaultPendingFace || vaultPendingFace.completing || typeof CubeAccounts === 'undefined') return;
-            vaultPendingFace.completing = true;
             const targetAcc = matchedAccount || null;
             const name = (targetAcc && targetAcc.name) ? targetAcc.name : vaultPendingFace.name;
             const password = vaultPendingFace.password || '';
-            const isDirect = !!(vaultPendingFace.mode === 'identify' || !password);
-            if (!name) {
-                vaultPendingFace.completing = false;
+            if (!name) return;
+            if (!password) {
+                // Face matched, but the password is always required too.
+                vaultPendingFace.faceVerifiedName = name;
+                vaultPendingFace.faceVerifiedPercent = percent || 90;
+                stopVaultFaceStream();
+                const pwRing = document.getElementById('vault-face-scan-ring');
+                const pwChk = document.getElementById('vault-face-check-overlay');
+                const pwChkName = document.getElementById('vault-face-check-name');
+                const pwStatus = document.getElementById('vault-face-scan-status');
+                const pwTitle = document.getElementById('vault-face-scan-title');
+                const pwRow = document.getElementById('vault-face-pw-row');
+                const pwInp = document.getElementById('vault-face-pw-input');
+                if (pwRing) { pwRing.classList.remove('failed'); pwRing.classList.add('matched'); }
+                if (pwChk) { pwChk.setAttribute('aria-hidden', 'false'); pwChk.setAttribute('data-face-verified-check', 'true'); }
+                if (pwChkName) pwChkName.textContent = `✅ ${name}`;
+                if (pwTitle) pwTitle.textContent = `✅ Face matched, ${name}!`;
+                if (pwStatus) {
+                    pwStatus.style.color = '#fde047';
+                    pwStatus.textContent = `🤳 Face verified (${percent || 90}%)! Now enter the password for "${name}" — both are required!`;
+                }
+                if (pwRow) pwRow.style.display = 'flex';
+                playSpaceTone(659, 880, 0.18, 'sine', 0.15);
+                if (pwInp) pwInp.focus();
                 return;
             }
+            vaultPendingFace.completing = true;
             stopVaultFaceStream();
             const ring = document.getElementById('vault-face-scan-ring');
             const chk = document.getElementById('vault-face-check-overlay');
@@ -2610,7 +2643,7 @@
             if (holdMs > 0) await new Promise(resolve => setTimeout(resolve, holdMs));
             if (!vaultPendingFace) return;
 
-            const signOpts = isDirect ? { faceVerified: true, faceDirectVerified: true } : { faceVerified: true };
+            const signOpts = { faceVerified: true };
             const res = await CubeAccounts.signInByNameAsync(name, password, signOpts);
             cancelVaultFaceScan(false);
             if (!res.ok) { setVaultAcctMsg('vault-signin-msg', res.error, 'error'); return; }
@@ -2620,7 +2653,45 @@
             if (pwInp) pwInp.value = '';
             vaultSearchQuery = '';
             refreshVaultForActiveAccount();
-            showVaultToast(`✅ Face Verified (${percent || 90}%)! Signed in as ${res.account.avatar} ${res.account.name}!`);
+            showVaultToast(`✅ Password + Face Verified (${percent || 90}%)! Signed in as ${res.account.avatar} ${res.account.name}!`);
+            closeVaultAccountModal();
+        }
+
+        async function submitVaultFaceScanPassword() {
+            if (!vaultPendingFace || vaultPendingFace.completing || typeof CubeAccounts === 'undefined') return;
+            const name = vaultPendingFace.faceVerifiedName || vaultPendingFace.name;
+            const pwInp = document.getElementById('vault-face-pw-input');
+            const st = document.getElementById('vault-face-scan-status');
+            const pw = pwInp ? pwInp.value : '';
+            if (!name) return;
+            if (!pw) {
+                if (st) { st.style.color = '#fde047'; st.textContent = '🔒 Type the account password — password + face scan are both required!'; }
+                if (pwInp) pwInp.focus();
+                return;
+            }
+            vaultPendingFace.completing = true;
+            const res = await CubeAccounts.signInByNameAsync(name, pw, { faceVerified: true });
+            if (!res.ok) {
+                vaultPendingFace.completing = false;
+                if (res.needsPasswordSetup) {
+                    const setupName = res.accountName || name;
+                    cancelVaultFaceScan(false);
+                    openVaultLegacyPw(setupName);
+                    return;
+                }
+                if (st) { st.style.color = '#fda4af'; st.textContent = `❌ ${res.error || 'Wrong password!'}`; }
+                if (pwInp) { pwInp.value = ''; pwInp.focus(); }
+                return;
+            }
+            const percent = vaultPendingFace.faceVerifiedPercent || 90;
+            cancelVaultFaceScan(false);
+            const inp = document.getElementById('vault-signin-input');
+            const mainPw = document.getElementById('vault-signin-password');
+            if (inp) inp.value = '';
+            if (mainPw) mainPw.value = '';
+            vaultSearchQuery = '';
+            refreshVaultForActiveAccount();
+            showVaultToast(`✅ Password + Face Verified (${percent}%)! Signed in as ${res.account.avatar} ${res.account.name}!`);
             closeVaultAccountModal();
         }
 
@@ -3114,6 +3185,12 @@
                     passwordHint: hntInp ? hntInp.value : ''
                 });
                 if (!res.ok) {
+                    if (res.needsFaceScan) {
+                        const scanName = res.accountName || vaultPendingLegacyName;
+                        cancelVaultLegacyPw();
+                        openVaultFaceScanSignIn(scanName, pwInp ? pwInp.value : '', res.facePhoto, res.faceSignature);
+                        return;
+                    }
                     setVaultAcctMsg('vault-signin-msg', res.error, 'error');
                     return;
                 }
@@ -3155,7 +3232,7 @@
                 }
             }
             if (preview && preview.hasFaceScan) {
-                setVaultAcctMsg('vault-signin-msg', `🤳 Opening Face Scanner for "${name}" — look at the camera to unlock!`, '');
+                setVaultAcctMsg('vault-signin-msg', `🤳 Opening Face Scanner for "${name}" — scan your face, then your password. Both required!`, '');
                 openVaultDirectFaceScannerSignIn(name);
                 return;
             }
@@ -3182,13 +3259,13 @@
                 }
                 try {
                     if (!typed) {
-                        setVaultAcctMsg('vault-signin-msg', '🤳 Scanning your face to sign into your account...', '');
+                        setVaultAcctMsg('vault-signin-msg', '🤳 Scanning your face... then you will enter your password. Both are required!', '');
                         await openVaultDirectFaceScannerSignIn('', { forceOpenEmpty: true });
                         return;
                     }
                     const faceOpen = await openVaultDirectFaceScannerSignIn(typed);
                     if (faceOpen && faceOpen.ok) {
-                        setVaultAcctMsg('vault-signin-msg', `🤳 Scan your face to unlock "${typed}"!`, '');
+                        setVaultAcctMsg('vault-signin-msg', `🤳 Scan your face, then enter your password for "${typed}" — both required!`, '');
                         return;
                     }
                 } finally {

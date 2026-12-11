@@ -310,7 +310,18 @@ try {
     assert.equal(CA.matchFaceAgainstCandidates(f1.signature, enrolled.accounts).account?.name, 'Cole');
     assert.equal(CA.matchFaceAgainstCandidates(f2.signature, enrolled.accounts).matched, false);
     assert.equal((await CA.signInByNameAsync('Sam', '', { faceVerified: true, faceDirectVerified: true })).ok, false);
-    assert.equal((await CA.signInByNameAsync('Cole', '', { faceVerified: true, faceDirectVerified: true })).ok, true);
+    // Both factors required: face alone (even with legacy direct flag) fails,
+    // password alone stops at needsFaceScan, wrong password + face fails,
+    // correct password + verified face succeeds.
+    const faceOnlyCole = await CA.signInByNameAsync('Cole', '', { faceVerified: true, faceDirectVerified: true });
+    assert.equal(faceOnlyCole.ok, false, 'Face-only sign-in must fail (password also required)');
+    assert.equal(faceOnlyCole.needsPassword, true, 'Face-only sign-in must ask for the password');
+    const pwOnlyCole = await CA.signInByNameAsync('Cole', 'testpassword', {});
+    assert.equal(pwOnlyCole.ok, false, 'Password-only sign-in must fail for Face Scan accounts');
+    assert.equal(pwOnlyCole.needsFaceScan, true, 'Password-only sign-in must ask for the face scan');
+    assert.equal((await CA.signInByNameAsync('Cole', 'wrongpassword', { faceVerified: true })).ok, false, 'Wrong password + face must fail');
+    assert.equal((await CA.signInByNameAsync('Cole', 'testpassword', { faceVerified: true })).ok, true, 'Correct password + verified face must succeed');
+    CA.signOutToGuest();
     // Regression: same face, different room background must still match (v2
     // signatures ignore pixels outside the face oval; v1 sampled the room
     // and dropped the same face to ~48%).
@@ -345,7 +356,7 @@ try {
     const legacyF1 = makeFaceWithBg(52, 48, 70, true);
     assert.ok(legacyF1.ok && legacyF1.signature.includes('"v":1'), 'Legacy v1 extraction broken');
     assert.equal(CA.compareFaceSignatures(legacyF1.signature, makeFaceWithBg(52, 48, 70, true).signature).matched, true, 'Identical legacy v1 signatures must match');
-    pass('CubeAccounts: Face ID identify, stranger reject, direct Face sign-in, and password guard verified');
+    pass('CubeAccounts: Face ID identify, stranger reject, password+face both-required guard, and background/legacy face checks verified');
 } catch (err) {
     fail('CubeAccounts VM smoke test', err);
 }

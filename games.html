@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync8"></script>
+    <script src="arcade-accounts.js?v=sync9"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -15370,7 +15370,7 @@
                     <div class="account-input-row">
                         <input id="account-signin-input" name="username" type="search" class="account-input" maxlength="20" placeholder="Search or type account name (optional for Face Scan)..." autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" oninput="handleAccountSearchInput(this.value)">
                     </div>
-                    <label for="account-signin-password" class="account-form-label" style="font-size: 0.86em;">🔒 Account Password (or leave blank &amp; press Sign In for 🤳 Face Scanner):</label>
+                    <label for="account-signin-password" class="account-form-label" style="font-size: 0.86em;">🔒 Account Password (Face Scan accounts: password + face scan, both required):</label>
                     <div class="account-input-row">
                         <div class="pw-input-wrap">
                             <input id="account-signin-password" name="current_password" type="password" class="account-input" maxlength="64" placeholder="Enter password or press Sign In to scan face..." autocomplete="current-password" enterkeyhint="go">
@@ -15379,7 +15379,7 @@
                         <button id="account-signin-submit" type="submit" class="account-submit-btn">🤳 Sign In</button>
                     </div>
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top: 2px;">
-                        <span style="font-size: 0.78em; color: #94a3b8;">Press Sign In to open the 🤳 Face Scanner — a green ✅ check mark signs you straight into your account!</span>
+                        <span style="font-size: 0.78em; color: #94a3b8;">Press Sign In to open the 🤳 Face Scanner — match your face, then type your password. Both are required!</span>
                         <button id="btn-signin-change-password" type="button" class="account-mini-btn" onclick="openChangePasswordFromSignIn()" title="Change an account password">🔑 Change Password</button>
                     </div>
                     <div id="account-signin-hint" style="font-size: 0.8em; color: #fde68a; display: none;"></div>
@@ -15392,7 +15392,7 @@
                         <div id="account-face-scan-ref" class="face-scan-ref-thumb">🤳</div>
                         <div style="text-align:left;">
                             <div id="account-face-scan-title" style="font-family:'DynaPuff',cursive; color:#fde047; font-size:0.98em;">🤳 Scan Your Face to Sign In</div>
-                            <div id="account-face-scan-subtitle" style="font-size:0.8em; color:#bae6fd;">Look into the oval — when your face matches, ✅ signs you straight into your account!</div>
+                            <div id="account-face-scan-subtitle" style="font-size:0.8em; color:#bae6fd;">Look into the oval — face match first, then your password. Both are required!</div>
                         </div>
                     </div>
                     <div id="account-face-scan-ring" class="face-scan-ring">
@@ -15412,6 +15412,16 @@
                         <div id="account-face-match-bar" class="face-match-bar"></div>
                     </div>
                     <div id="account-face-scan-status" style="font-size:0.86em; font-weight:800; color:#7dd3fc; text-align:center;">Starting camera for Face Scan...</div>
+                    <div id="account-face-pw-row" style="display:none; flex-direction:column; align-items:center; gap:6px; width:100%; max-width:300px;">
+                        <label for="account-face-pw-input" style="font-size:0.82em; color:#fde68a;">🔒 Face matched! Now enter the account password — both are required:</label>
+                        <div class="account-input-row" style="width:100%;">
+                            <div class="pw-input-wrap">
+                                <input id="account-face-pw-input" name="face_password" type="password" class="account-input" maxlength="64" placeholder="Account password..." autocomplete="current-password" enterkeyhint="go" onkeydown="if(event.key==='Enter'){event.preventDefault(); submitFaceScanPassword();}">
+                                <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('account-face-pw-input', this)" aria-label="Show password" aria-pressed="false">👁️</button>
+                            </div>
+                        </div>
+                        <button type="button" class="avatar-photo-btn camera" onclick="submitFaceScanPassword()">🔒 Finish Sign In (Password + Face)</button>
+                    </div>
                     <div class="camera-controls-row">
                         <button id="btn-face-scan-now" type="button" class="avatar-photo-btn camera" onclick="runFaceScanCheckNow(true)">🤳 Scan Face Now</button>
                         <button type="button" class="avatar-photo-btn" onclick="flipFaceScanCamera()">🔄 Flip Camera</button>
@@ -17232,6 +17242,10 @@
                 chk.removeAttribute('data-face-verified-check');
             }
             if (chkName) chkName.textContent = '✅ VERIFIED!';
+            const pwRow = document.getElementById('account-face-pw-row');
+            const pwInp = document.getElementById('account-face-pw-input');
+            if (pwRow) pwRow.style.display = 'none';
+            if (pwInp) pwInp.value = '';
         }
 
         function cancelFaceScanSignIn(userRequested) {
@@ -17270,15 +17284,41 @@
 
         async function completeVerifiedFaceSignIn(percent, matchedAccount) {
             if (!pendingFaceSignIn || pendingFaceSignIn.completing || typeof CubeAccounts === 'undefined') return;
-            pendingFaceSignIn.completing = true;
             const targetAcc = matchedAccount || null;
             const name = (targetAcc && targetAcc.name) ? targetAcc.name : pendingFaceSignIn.name;
             const password = pendingFaceSignIn.password || '';
-            const isDirect = !!(pendingFaceSignIn.mode === 'identify' || !password);
-            if (!name) {
-                pendingFaceSignIn.completing = false;
+            if (!name) return;
+            if (!password) {
+                // Face matched, but the password is always required too.
+                // Show the password step inside the scanner; finishing it
+                // calls submitFaceScanPassword() with faceVerified = true.
+                pendingFaceSignIn.faceVerifiedName = name;
+                pendingFaceSignIn.faceVerifiedPercent = percent || 90;
+                stopFaceScanStream();
+                updateFaceScanRefVisual(targetAcc || pendingFaceSignIn);
+                const pwRing = document.getElementById('account-face-scan-ring');
+                const pwChk = document.getElementById('account-face-check-overlay');
+                const pwChkName = document.getElementById('account-face-check-name');
+                const pwBar = document.getElementById('account-face-match-bar');
+                const pwStatus = document.getElementById('account-face-scan-status');
+                const pwTitle = document.getElementById('account-face-scan-title');
+                const pwRow = document.getElementById('account-face-pw-row');
+                const pwInp = document.getElementById('account-face-pw-input');
+                if (pwRing) { pwRing.classList.remove('failed'); pwRing.classList.add('matched'); }
+                if (pwChk) { pwChk.setAttribute('aria-hidden', 'false'); pwChk.setAttribute('data-face-verified-check', 'true'); }
+                if (pwChkName) pwChkName.textContent = `✅ ${name}`;
+                if (pwTitle) pwTitle.textContent = `✅ Face matched, ${name}!`;
+                if (pwBar) pwBar.style.width = `${Math.min(100, Math.max(percent || 90, 88))}%`;
+                if (pwStatus) {
+                    pwStatus.style.color = '#fde047';
+                    pwStatus.textContent = `🤳 Face verified (${percent || 90}%)! Now enter the password for "${name}" — both are required!`;
+                }
+                if (pwRow) pwRow.style.display = 'flex';
+                playSfx('coin');
+                if (pwInp) pwInp.focus();
                 return;
             }
+            pendingFaceSignIn.completing = true;
             stopFaceScanStream();
             updateFaceScanRefVisual(targetAcc || pendingFaceSignIn);
             const ring = document.getElementById('account-face-scan-ring');
@@ -17308,9 +17348,7 @@
             }
             if (!pendingFaceSignIn) return;
 
-            const signOpts = isDirect
-                ? { faceVerified: true, faceDirectVerified: true }
-                : { faceVerified: true };
+            const signOpts = { faceVerified: true };
             const res = (typeof CubeAccounts.signInByNameAsync === 'function')
                 ? await CubeAccounts.signInByNameAsync(name, password, signOpts)
                 : CubeAccounts.signInByName(name, password, signOpts);
@@ -17328,7 +17366,51 @@
             accountSearchQuery = '';
             refreshArcadeForActiveAccount();
             const label = res.account ? `${res.account.avatar} ${res.account.name}` : name;
-            showToast(`✅ Face Verified! Signed in as ${label}!`, '✅');
+            showToast(`✅ Password + Face Verified! Signed in as ${label}!`, '✅');
+            closeAccountModal();
+        }
+
+        async function submitFaceScanPassword() {
+            if (!pendingFaceSignIn || pendingFaceSignIn.completing || typeof CubeAccounts === 'undefined') return;
+            const name = pendingFaceSignIn.faceVerifiedName || pendingFaceSignIn.name;
+            const pwInp = document.getElementById('account-face-pw-input');
+            const statusEl = document.getElementById('account-face-scan-status');
+            const pw = pwInp ? pwInp.value : '';
+            if (!name) return;
+            if (!pw) {
+                if (statusEl) { statusEl.style.color = '#fde047'; statusEl.textContent = '🔒 Type the account password — password + face scan are both required!'; }
+                if (pwInp) pwInp.focus();
+                return;
+            }
+            pendingFaceSignIn.completing = true;
+            const res = (typeof CubeAccounts.signInByNameAsync === 'function')
+                ? await CubeAccounts.signInByNameAsync(name, pw, { faceVerified: true })
+                : CubeAccounts.signInByName(name, pw, { faceVerified: true });
+            if (!res.ok) {
+                pendingFaceSignIn.completing = false;
+                if (res.needsPasswordSetup) {
+                    const setupName = res.accountName || name;
+                    cancelFaceScanSignIn(false);
+                    openLegacyPasswordSetup(setupName);
+                    return;
+                }
+                playSfx('bonk');
+                if (statusEl) { statusEl.style.color = '#fda4af'; statusEl.textContent = `❌ ${res.error || 'Wrong password!'}`; }
+                if (pwInp) { pwInp.value = ''; pwInp.focus(); }
+                return;
+            }
+            const percent = pendingFaceSignIn.faceVerifiedPercent || 90;
+            cancelFaceScanSignIn(false);
+            const input = document.getElementById('account-signin-input');
+            const mainPw = document.getElementById('account-signin-password');
+            const hintEl = document.getElementById('account-signin-hint');
+            if (hintEl) hintEl.style.display = 'none';
+            if (input) input.value = '';
+            if (mainPw) mainPw.value = '';
+            accountSearchQuery = '';
+            refreshArcadeForActiveAccount();
+            const label = res.account ? `${res.account.avatar} ${res.account.name}` : name;
+            showToast(`✅ Password + Face Verified (${percent}%)! Signed in as ${label}!`, '✅');
             closeAccountModal();
         }
 
@@ -17578,7 +17660,7 @@
             }
             if (subEl) {
                 subEl.textContent = candidates.length > 0
-                    ? `Look straight at the camera — a green ✅ check mark signs you straight into your own account!`
+                    ? `Look straight at the camera — after the face match, enter your password. Both are required!`
                     : 'Save a Face Picture on your account first, or tap "🔑 Use Password" below.';
             }
             updateFaceScanRefVisual(single || null);
@@ -17640,6 +17722,12 @@
                     passwordHint: newHint
                 });
                 if (!res.ok) {
+                    if (res.needsFaceScan) {
+                        const scanName = res.accountName || pendingLegacyAccountName;
+                        cancelLegacyPasswordSetup();
+                        openFaceScanSignIn(scanName, newPw, res.facePhoto, res.faceSignature);
+                        return;
+                    }
                     playSfx('bonk');
                     setAccountMsg('account-signin-msg', res.error, 'error');
                     if (pwInp) pwInp.focus();
@@ -18310,7 +18398,7 @@
                 }
             }
             if (preview && preview.hasFaceScan) {
-                setAccountMsg('account-signin-msg', `🤳 Opening Face Scanner for "${name}" — look at the camera to unlock!`, '');
+                setAccountMsg('account-signin-msg', `🤳 Opening Face Scanner for "${name}" — scan your face, then your password. Both required!`, '');
                 openDirectFaceScannerSignIn(name);
                 return;
             }
@@ -18342,14 +18430,14 @@
                 try {
                     if (!typed) {
                         playSfx('coin');
-                        setAccountMsg('account-signin-msg', '🤳 Scanning your face to sign into your account...', '');
+                        setAccountMsg('account-signin-msg', '🤳 Scanning your face... then you will enter your password. Both are required!', '');
                         await openDirectFaceScannerSignIn('', { forceOpenEmpty: true });
                         return;
                     }
                     const faceOpen = await openDirectFaceScannerSignIn(typed);
                     if (faceOpen && faceOpen.ok) {
                         playSfx('coin');
-                        setAccountMsg('account-signin-msg', `🤳 Scan your face to unlock "${typed}"!`, '');
+                        setAccountMsg('account-signin-msg', `🤳 Scan your face, then enter your password for "${typed}" — both required!`, '');
                         return;
                     }
                 } finally {
