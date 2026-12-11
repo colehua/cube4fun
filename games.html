@@ -14227,6 +14227,21 @@
                 <div id="wordle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
                     🔤 Guess the hidden 5-letter word in 6 tries using Green/Yellow/Gray clues & rack up win streaks!
                 </div>
+                <fieldset class="maze-diff-bar">
+                    <legend class="maze-diff-legend">Choose Word Difficulty</legend>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="wordle-diff-easy" name="wordle_diff" value="easy" checked onchange="setWordleDifficulty('easy')">
+                        <label class="maze-diff-pill" for="wordle-diff-easy">🟢 Easy • Everyday Words</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="wordle-diff-medium" name="wordle_diff" value="medium" onchange="setWordleDifficulty('medium')">
+                        <label class="maze-diff-pill" for="wordle-diff-medium">🟠 Medium • Tricky Words (1.5x)</label>
+                    </div>
+                    <div class="maze-diff-opt">
+                        <input type="radio" id="wordle-diff-hard" name="wordle_diff" value="hard" onchange="setWordleDifficulty('hard')">
+                        <label class="maze-diff-pill" for="wordle-diff-hard">🔴 Hard • Rare Words (2.5x)</label>
+                    </div>
+                </fieldset>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
@@ -39541,7 +39556,7 @@
     <script src="arcade-extra-games-e.js?v=16"></script>
     <script src="arcade-extra-games-f.js?v=16"></script>
     <script src="arcade-extra-games-g.js?v=14"></script>
-    <script src="arcade-extra-games-h.js?v=16"></script>
+    <script src="arcade-extra-games-h.js?v=17"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=13"></script>

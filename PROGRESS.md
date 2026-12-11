@@ -1,39 +1,40 @@
 # Summary
 - What changed:
-  - **Multiplayer only where it fits** (`arcade-multiplayer.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v67`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - Audit: CubeJoin auto-mounted a 🏠 Host / Join button on ~170 solo games, dropping them into parallel score-room races that are not real multiplayer. Those games "can't be multiplayer" in any meaningful shared-gameplay sense.
-    - Fix in `arcade-multiplayer.js`: `isMultiplayerGoodGame()` gates both mounting and `openLobby()`. Buttons mount only on games with a native `online2p` adapter — Log Balance, Pong, Soccer, Hockey, Tug of War, Volleyball, Sumo, Tennis, Dodgeball, Connect 4, Checkers, Cover Run (12 games with real shared gameplay). Existing buttons on solo-only panels are removed at mount; `openLobby` on a solo game now shows `🎮 This game is solo-only…` and refuses.
-    - Battle... and Red Light, Green Light keep their bespoke lobbies (already excluded from CubeJoin mounting). Dormant score-mode code remains in the file but is unreachable from the UI.
+  - **Cube Word Dash: Easy / Medium / Hard word tiers** (`arcade-extra-games-h.js?v=17`, `games.html`, `sw.js` `cube4fun-app-v68`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - Secrets previously came from one mixed ~1000-word pool. Three curated, disjoint pools now drive the secret word: 🟢 Easy = everyday kid-friendly words (PIZZA, APPLE, ROBOT…), 🟠 Medium = familiar words with tricky spellings/unusual letters (JAZZY, KAYAK, YACHT, FJORD…), 🔴 Hard = uncommon/rare words (XYLEM, OUIJA, GLYPH, PSALM…).
+    - Selector pills on the Word Dash panel (`setWordleDifficulty`, persisted in `cube_wordle_diff`, default Easy). Switching mid-game deals a fresh word at the new tier and keeps score/streak. Points and coins scale ×1 / ×1.5 / ×2.5 by tier.
+    - Guesses unchanged: any 5 letters with a vowel (free-form), green/yellow/gray logic, hints, streaks and flip animations untouched.
   - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `281ade4`) and read `PROGRESS.md` + the CubeJoin mount/lobby code and every `registerOnline2P` call site.
-  - Extended `verify-site.mjs` 4d: fake-panel mount removes the button from a solo panel (`panel-runner`), creates/keeps it on an adapter panel (`panel-logbalance`), and `openLobby('runner')` is refused (state game unchanged).
-  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
+  - Ran `git pull origin main` (`Already up to date` at `95ee6ac`) and read `PROGRESS.md` + the full Word Dash engine.
+  - Added `verify-site.mjs` 4h: each pool ≥40 words, all 5-capital-letter, pairwise disjoint, spot words present (PIZZA/APPLE easy, XYLEM/OUIJA hard), and the secret is drawn from the active tier pool after switching easy→medium→hard→easy.
+  - Ran `./sync.sh verify` (`11 passed, 0 failed`) and `./sync.sh preview games.html` (`12 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 multiplayer-gate note, `isMultiplayerGoodGame` + mount/openLobby gates in `arcade-multiplayer.js`, mount asserts in `verify-site.mjs` 4d.
-- Blockers: None. Needs both devices refreshed to `cube4fun-app-v67` to see buttons vanish from solo games.
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 Word Dash note, `WORD_POOLS`/`setWordleDifficulty` in `arcade-extra-games-h.js`, difficulty pills in `games.html` panel-wordle, test 4h in `verify-site.mjs`.
+- Blockers: None. Needs one live play per tier (does Hard feel hard, Easy feel easy?).
 
 Status: COMPLETE
 Goal / Definition of done:
-Host/Join multiplayer appears only on games that are genuinely good for multiplayer (native shared-gameplay 2P adapters plus bespoke Battle/Red Light); solo-only games offer no multiplayer button or lobby. Verify, record, push.
+Cube Word Dash lets the player pick Easy, Medium, or Hard; the secret word is drawn from the matching tier (easy everyday words, medium tricky words, hard rare words), defaulting to Easy. Verify, record, push.
 
-Next step: Refresh both devices; confirm 🏠 Host / Join is gone from solo games (e.g. Cube Runner) and present on the 12 adapter games plus Battle/Red Light. `agy` resumes from this file when its limit resets.
+Next step: Play one round per tier on the updated build — Easy should feel everyday, Medium tricky, Hard genuinely rare. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; audit adapter games vs score-room games
-- [x] Gate `mountAllGameButtons` and `openLobby` on native `online2p` adapters (`isMultiplayerGoodGame`)
-- [x] Bump `arcade-multiplayer.js?v=5`, `sw.js` to `cube4fun-app-v67`; add 4d mount/removal/refusal asserts
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` + Word Dash engine
+- [x] Add disjoint Easy/Medium/Hard pools, persisted difficulty selector, per-tier secret drawing and score/coin multipliers
+- [x] Bump `arcade-extra-games-h.js?v=17`, `sw.js` to `cube4fun-app-v68`; add 4h pool/secret tests
 - [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "Good for multiplayer" = the game has a native online2P adapter with real shared gameplay (or a bespoke multiplayer lobby: Battle, Red Light). Parallel score-race rooms do not count.
-- To make another game multiplayer later, register an `online2P` adapter for it — the button then appears automatically.
+- Default tier is Easy (first clause: "make the words easier"); the choice persists per device.
+- Free-form guessing stays: any 5 letters with a vowel, not restricted to the pools.
 
-Blockers (what I need to do): Refresh both devices to `cube4fun-app-v67`.
-Found, not done: Dormant score-mode code paths remain in `arcade-multiplayer.js` (unreachable from UI); removing them is optional cleanup, not needed for correctness.
+Blockers (what I need to do): None.
+Found, not done: The old mixed mega-list still exists in the file (guess validation never required membership); only secret drawing uses the tier pools now.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Cube Word Dash gained Easy/Medium/Hard word tiers (`arcade-extra-games-h.js?v=17`, `games.html`, `sw.js` `cube4fun-app-v68`, `verify-site.mjs`, `SYNC.md`): secrets now draw from curated disjoint pools (🟢 Easy everyday words default, 🟠 Medium tricky spellings/unusual letters, 🔴 Hard rare words) via persisted panel pills (`setWordleDifficulty`, `cube_wordle_diff`), points+coins scale ×1/×1.5/×2.5, mid-game switches deal a fresh tier word keeping score/streak, free-form guessing unchanged; `verify-site.mjs` 4h proves pools ≥40 each, disjoint, all 5-letter, and secrets drawn from the active tier across switches; verified `./sync.sh verify` (`11 passed, 0 failed`) and `./sync.sh preview games.html` (`12 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; multiplayer only where it fits (`arcade-multiplayer.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v67`, `verify-site.mjs`, `SYNC.md`): CubeJoin had auto-mounted 🏠 Host / Join on ~170 solo games as parallel score-race rooms; now `isMultiplayerGoodGame()` gates mounting and `openLobby()` to native `online2p` adapter games only (Log Balance, Pong, Soccer, Hockey, Tug of War, Volleyball, Sumo, Tennis, Dodgeball, Connect 4, Checkers, Cover Run), solo panels lose any existing button at mount and lobby opens refuse with a solo-only notice, Battle/Red Light bespoke lobbies untouched; `verify-site.mjs` 4d asserts solo panel button removal + adapter panel retention + lobby refusal; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Creative can now mine Bedrock at any depth incl. y=0 (`arcade-extra-games-k.js?v=13`, `games.html`, `sw.js` `cube4fun-app-v66`, `verify-site.mjs`, `SYNC.md`): removed the three Creative-blocking bedrock gates (progressive mining, block finish, HUD prompt) so Creative mines bedrock like any block at timed pace (0.75s clamp, never instant) while Survival still cannot break it anywhere and TNT remains blast-proof; player Y clamp ≥1.001 already prevents void falls through a mined bottom layer; `verify-site.mjs` 4e now proves Survival taps leave y=1 bedrock intact and Creative mines y=1 then y=0 to air; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; CubeCraft clouds raised (`arcade-extra-games-k.js?v=12`, `games.html`, `sw.js` `cube4fun-app-v65`, `verify-site.mjs`, `SYNC.md`): decorative cloud layer moved from y 58–62 (just under the 64-block world top) to `CLOUD_Y = 86` (86–90 with offsets, +28 blocks), drift/shapes/colors unchanged, `cloudY` exposed in debug state and asserted ≥80 in `verify-site.mjs` 4e; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

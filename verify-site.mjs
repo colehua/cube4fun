@@ -925,6 +925,38 @@ try {
     fail('Cover Run online random-roles test', err);
 }
 
+// 4h. Cube Word Dash difficulties: Easy everyday / Medium tricky / Hard rare pools
+try {
+    const { sandbox } = makeBaseSandbox('wordle');
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-h.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-h.js' });
+    assert.equal(typeof sandbox.setWordleDifficulty, 'function', 'setWordleDifficulty must be global');
+    assert.equal(typeof sandbox.__getWordleState, 'function', '__getWordleState must exist');
+    const w0 = sandbox.__getWordleState();
+    assert.ok(w0.poolSizes.easy >= 40 && w0.poolSizes.medium >= 40 && w0.poolSizes.hard >= 40, `Each difficulty pool needs 40+ words: ${JSON.stringify(w0.poolSizes)}`);
+    const allPoolWords = [...w0.pools.easy, ...w0.pools.medium, ...w0.pools.hard];
+    assert.ok(allPoolWords.every(w => /^[A-Z]{5}$/.test(w)), 'Every difficulty word must be 5 capital letters');
+    assert.equal(new Set(allPoolWords).size, allPoolWords.length, 'Difficulty pools must be disjoint (no word in two tiers)');
+    assert.ok(w0.pools.easy.includes('PIZZA') && w0.pools.easy.includes('APPLE'), 'Easy pool must hold everyday words');
+    assert.ok(w0.pools.hard.includes('XYLEM') && w0.pools.hard.includes('OUIJA'), 'Hard pool must hold rare words');
+    assert.ok(w0.pools[w0.difficulty].includes(w0.secret), `Secret "${w0.secret}" must come from the ${w0.difficulty} pool`);
+    sandbox.setWordleDifficulty('hard');
+    const wHard = sandbox.__getWordleState();
+    assert.equal(wHard.difficulty, 'hard');
+    assert.ok(wHard.pools.hard.includes(wHard.secret), `Hard secret "${wHard.secret}" must be a hard word`);
+    sandbox.setWordleDifficulty('medium');
+    const wMed = sandbox.__getWordleState();
+    assert.equal(wMed.difficulty, 'medium');
+    assert.ok(wMed.pools.medium.includes(wMed.secret), `Medium secret "${wMed.secret}" must be a medium word`);
+    sandbox.setWordleDifficulty('easy');
+    const wEasy = sandbox.__getWordleState();
+    assert.equal(wEasy.difficulty, 'easy');
+    assert.ok(wEasy.pools.easy.includes(wEasy.secret), `Easy secret "${wEasy.secret}" must be an easy word`);
+    pass('Cube Word Dash: Easy/Medium/Hard word pools (disjoint, 5-letter, secret drawn per tier) verified');
+} catch (err) {
+    fail('Cube Word Dash difficulty test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);

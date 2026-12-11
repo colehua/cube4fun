@@ -4452,8 +4452,49 @@
             'WRUNG', 'WRYLY', 'YACHT', 'YEARN', 'YEAST', 'YIELD', 'YOUNG', 'YOUTH', 'ZESTY', 'ZONAL'
         ].filter((w, i, arr) => /^[A-Z]{5}$/.test(w) && arr.indexOf(w) === i);
 
-        // Curated super-fun pool for secret answers (first 160 words + more!)
-        const TARGET_POOL = WORDS.filter((w) => !['WAFFL', 'PONDY', 'VALLE', 'GOLDY', 'HEROI', 'PORTA'].includes(w));
+        // Difficulty word pools: Easy = everyday kid-friendly words,
+        // Medium = familiar but trickier spellings/unusual letters,
+        // Hard = uncommon words. Pools are disjoint 5-letter A-Z words.
+        const WORD_POOLS = {
+            easy: [
+                'CUBES', 'LASER', 'ROBOT', 'FLAME', 'TIGER', 'STORM', 'MAGIC', 'PIZZA', 'NINJA', 'BOOST',
+                'SPARK', 'BRAIN', 'CROWN', 'PIXEL', 'GLIDE', 'SHARK', 'COMET', 'DRIFT', 'FLASH', 'EAGLE',
+                'PANDA', 'KOALA', 'WHALE', 'SNAKE', 'HORSE', 'MOUSE', 'BUNNY', 'PUPPY', 'KITTY', 'GOOSE',
+                'OTTER', 'CAMEL', 'ROBIN', 'MOOSE', 'APPLE', 'MANGO', 'PEACH', 'GRAPE', 'LEMON', 'BERRY',
+                'MELON', 'HONEY', 'SUGAR', 'CANDY', 'DONUT', 'BREAD', 'PASTA', 'SALAD', 'TOAST', 'WATER',
+                'OCEAN', 'RIVER', 'BEACH', 'CLOUD', 'EARTH', 'FIELD', 'PLANT', 'SPACE', 'STONE', 'TREES',
+                'WORLD', 'HEART', 'HAPPY', 'LIGHT', 'MUSIC', 'DANCE'
+            ],
+            medium: [
+                'JAZZY', 'JELLY', 'JEWEL', 'JOLLY', 'JOUST', 'JUDGE', 'KARMA', 'KAYAK', 'KNACK', 'KNEEL',
+                'KNIFE', 'KNOBS', 'KNOTS', 'ZIPPY', 'ZESTY', 'ZONAL', 'ZEBRA', 'VIVID', 'VIXEN', 'WACKY',
+                'WAFER', 'WAGON', 'WAIST', 'WALTZ', 'WEARY', 'WEIGH', 'WEIRD', 'WHACK', 'WHARF', 'WHEAT',
+                'WHEEL', 'WHIFF', 'WHINE', 'WHIRL', 'WHISK', 'WIELD', 'WINDY', 'WITCH', 'WITTY', 'WOOLY',
+                'WOOZY', 'YACHT', 'YEARN', 'YEAST', 'YIELD', 'YOUNG', 'YOUTH', 'AXIOM', 'LYRIC', 'AZURE', 'FJORD'
+            ],
+            hard: [
+                'XYLEM', 'OUIJA', 'GLYPH', 'GYPSY', 'LYMPH', 'NYMPH', 'PSALM', 'CRYPT', 'AZOLE', 'BAYOU',
+                'SYNOD', 'TABOO', 'TACIT', 'TAFFY', 'TAWNY', 'TEPID', 'TERSE', 'TESTY', 'THETA', 'TIBIA',
+                'TILDE', 'TITHE', 'TODDY', 'TONGA', 'TOPAZ', 'TORUS', 'TRIAD', 'TRIPE', 'TRITE', 'TROPE',
+                'TROVE', 'TRYST', 'TUBER', 'TULIP', 'TULLE', 'TUMOR', 'TUNIC', 'TUTOR', 'UDDER', 'ULCER',
+                'UMBRA', 'UNCUT', 'UNDID', 'UNDUE', 'UNFED', 'UNFIT', 'UNIFY', 'UNLIT', 'UNMET', 'UNWED',
+                'USURP', 'UTILE', 'VAUNT', 'VERVE', 'VIGIL', 'VINYL', 'VIOLA', 'VISOR', 'VISTA', 'VODKA',
+                'VOGUE', 'VOILA', 'QUARK', 'QUART', 'QUASH', 'QUASI'
+            ]
+        };
+        const WORD_DIFF_META = {
+            easy: { label: 'Easy', icon: '🟢', mult: 1 },
+            medium: { label: 'Medium', icon: '🟠', mult: 1.5 },
+            hard: { label: 'Hard', icon: '🔴', mult: 2.5 }
+        };
+        const WORDLE_DIFF_KEY = 'cube_wordle_diff';
+        let wordleDifficulty = 'easy';
+        try {
+            const savedDiff = localStorage.getItem(WORDLE_DIFF_KEY);
+            if (savedDiff && WORD_POOLS[savedDiff]) wordleDifficulty = savedDiff;
+        } catch (_) {}
+        function activeWordPool() { return WORD_POOLS[wordleDifficulty] || WORD_POOLS.easy; }
+        function wordDiffMeta() { return WORD_DIFF_META[wordleDifficulty] || WORD_DIFF_META.easy; }
 
         const KB_ROWS = [
             ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -4505,8 +4546,8 @@
         }
 
         function pickNewWord() {
-            let pool = TARGET_POOL.filter((w) => !usedWords.has(w));
-            if (!pool.length) { usedWords.clear(); pool = TARGET_POOL; }
+            let pool = activeWordPool().filter((w) => !usedWords.has(w));
+            if (!pool.length) { usedWords.clear(); pool = activeWordPool(); }
             secret = pool[Math.floor(Math.random() * pool.length)];
             usedWords.add(secret);
             rows = Array.from({ length: 6 }, () => ({ letters: '', states: null }));
@@ -4517,7 +4558,7 @@
             hintUsed = false;
             phase = 'play';
             phaseTimer = 0;
-            updateHud(`Word #${wordsSolved + 1}: Type a 5-letter word or tap the keyboard below!`);
+            updateHud(`Word #${wordsSolved + 1} (${wordDiffMeta().icon} ${wordDiffMeta().label}): Type a 5-letter word or tap the keyboard below!`);
         }
 
         function evaluateGuess(guess, target) {
@@ -4572,10 +4613,10 @@
                 streak++;
                 wordsSolved++;
                 const basePts = (7 - (row + 1)) * 100 + streak * 50 - (hintUsed ? 40 : 0);
-                const pts = Math.max(80, basePts);
+                const pts = Math.max(80, Math.round(basePts * wordDiffMeta().mult));
                 score += pts;
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
-                const coins = 8 + streak * 3;
+                const coins = Math.round((8 + streak * 3) * wordDiffMeta().mult);
                 safeCoins(coins, `Word Dash "${secret}" Solved!`, ID, true);
                 safeConfetti(28);
                 safeSfx('fanfare');
@@ -4634,6 +4675,28 @@
                 popTimer = 0.14;
                 playTone(480 + curGuess.length * 35, 0.05, 'triangle', 0.08);
             }
+        }
+
+        function syncWordleDiffUI() {
+            ['easy', 'medium', 'hard'].forEach((k) => {
+                const inp = document.getElementById('wordle-diff-' + k);
+                if (inp) inp.checked = (k === wordleDifficulty);
+            });
+        }
+
+        function setWordleDifficulty(d) {
+            if (!WORD_POOLS[d]) return;
+            wordleDifficulty = d;
+            try { localStorage.setItem(WORDLE_DIFF_KEY, d); } catch (_) {}
+            syncWordleDiffUI();
+            usedWords.clear();
+            const meta = wordDiffMeta();
+            if (active) {
+                pickNewWord();
+            } else {
+                renderIdle();
+            }
+            setElText(ID + '-status', `${meta.icon} ${meta.label} words! ${d === 'easy' ? 'Everyday words — great for warming up!' : d === 'medium' ? 'Familiar words with tricky letters!' : 'Rare words — 2.5x points & coins!'} Guess the 5-letter word in 6 tries!`);
         }
 
         function start() {
@@ -4859,9 +4922,17 @@
             raf = requestAnimationFrame(loop);
         }
 
+        global.setWordleDifficulty = setWordleDifficulty;
+        global.__getWordleState = () => ({
+            active, difficulty: wordleDifficulty, secret, score, streak, wordsSolved,
+            poolSizes: { easy: WORD_POOLS.easy.length, medium: WORD_POOLS.medium.length, hard: WORD_POOLS.hard.length },
+            pools: WORD_POOLS
+        });
+
         function renderIdle() {
+            syncWordleDiffUI();
             pickNewWord();
-            draw('🔤 CUBE WORD DASH!', 'Guess the 5-letter word in 6 tries • Type on keyboard or tap the QWERTY keys!', '#4ade80');
+            draw('🔤 CUBE WORD DASH!', `Guess the 5-letter word in 6 tries • ${wordDiffMeta().icon} ${wordDiffMeta().label} words • Type or tap keys!`, '#4ade80');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
