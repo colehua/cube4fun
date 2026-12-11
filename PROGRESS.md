@@ -1,42 +1,42 @@
 # Summary
 - What changed:
-  - **Face Scan now recognizes your face in dimmer light** (`arcade-accounts.js?v=sync10`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v60`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - Report: face scan fails to recognize when it is a little darker. Reproduced headlessly with synthetic faces: at 0.18× brightness extraction hard-failed with "No face visible" — the scan could never match, no matter how long the user waited.
-    - Root cause: two absolute brightness gates in `extractFaceSignatureFromRGBA` — luminance std must be ≥ 10 and average gradient ≥ 2.2. Both scale down with light level, so a dim-but-visible face was rejected before matching ever ran.
-    - Fix: std gate lowered 10 → 4 (near-black blank frames still reject), plus a low-light lift before all features: contrast stretched toward mean 110 / std 45 with gain capped at 4×, chroma deviations scaled by the same gain. Dim and bright captures of the same face now produce matching signatures (0.18× = 99%, 0.12× = 98% in tests; bright-light scores unchanged, no regressions in the full synthetic sweep).
-    - No re-enrollment needed: existing signatures were mostly extracted in normal light and the normalized features are unchanged at normal brightness (lift only activates below std 45).
-  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`): dim-light fix recorded for `agy` on limit reset and for OpenCode/Pi. Start here + `git log`.
+  - **Cover Run: explicit Invite Friend button for the random Shooter vs Runner mode** (`games.html`, `arcade-extra-games-l.js?v=6`, `sw.js` `cube4fun-app-v61`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - The mode itself already shipped (`6a4ed06` random roles + `4ea0689` magazine/reload) and passes the two-client VM test. The user repeated the request, so the invite path was audited live instead of re-inventing the mode.
+    - Live probe: real Firestore `arcade_rooms/room_coverrun_<CODE>` write/read/delete all `200` (test doc removed) — cloud transport is healthy.
+    - Actual gap found: discoverability. The only invite entry was CubeJoin's auto-mounted bezel button, easy to miss next to START. The panel now has a permanent `👥 Invite Friend` button (`btn-cj-coverrun` in the bezel centre; its `cube-join-bezel-btn` class also stops auto-mount duplicating it), a footer hint (`Invite Friend = random Shooter vs Runner 2P match!`), and the Runner in-game HUD now reads `🏃 RUNNER — cross the line! 🎯 Shooter: <friend name>` (the Shooter HUD already showed role + ammo).
+    - Version bumps force both devices onto the role mode: `arcade-extra-games-l.js?v=6`, `sw.js` `cube4fun-app-v61`.
+  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`): invite-button note recorded for `agy` on limit reset and for OpenCode/Pi. Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `4ea0689`) and read `PROGRESS.md`.
-  - Synthetic repro before fix: 0.18× and 0.12× brightness = extraction hard-fail; 0.25× + noise passed only because it stayed above the gates. After fix: 0.18× = 99%, 0.12× = 98%, 0.18× + noise + shift = 93%, near-black blank still rejected, full variation sweep otherwise unchanged.
-  - Added `verify-site.mjs` 4a regressions: dim 0.18×/0.12× faces extract and match the bright enrollment in both directions; near-black blank still rejects.
-  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
+  - Ran `git pull origin main` (`Already up to date` at `1f8fc4d`) and read `PROGRESS.md`.
+  - Live-probed the real `arcade_rooms` Firestore path used by Cover Run invites (missing `404`, host/guest PATCH `200`, read-back intact, test doc deleted).
+  - Added a `verify-site.mjs` 4g guard asserting `games.html` keeps `id="btn-cj-coverrun"`.
+  - Ran `./sync.sh verify` (`10 passed, 0 failed`, including the existing two-client random-roles Cover Run match) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 dim-light note, low-light lift in `extractFaceSignatureFromRGBA` (`arcade-accounts.js`), dim-face regressions in `verify-site.mjs` 4a.
-- Blockers: None for agents. Needs one real dim-room try on the Chromebook camera (headless tests cannot use it).
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 invite-button note, `btn-cj-coverrun` in `games.html` panel-coverrun, Runner HUD text in `arcade-extra-games-l.js`.
+- Blockers: None for agents. Needs both devices refreshed to `cube4fun-app-v61`, then Host → 👥 Invite Friend → friend joins with the code.
 
 Status: COMPLETE
 Goal / Definition of done:
-Face Scan must recognize the enrolled face in noticeably dimmer light than enrollment (no hard extraction failure, matching score above threshold), without weakening blank-frame rejection. Verify, record the handoff, and push to `origin/main`.
+Ensure inviting a friend to Cover Run visibly starts the random Shooter-vs-Runner match: permanent invite button in the panel, role named in both HUDs, healthy cloud path proven, site verified, handoff recorded, changes pushed.
 
-Next step: Try Face Scan in a dim room at `http://localhost:8080/games.html`. It should match like in bright light; near-black darkness with no visible face still (correctly) asks for more light. `agy` resumes from this file when its limit resets.
+Next step: Refresh both devices, press 👥 Invite Friend as Host, friend joins with the code, confirm opposite 🎲 role banners on both screens. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
-- [x] Reproduce dim-light failure headlessly (0.18× hard-fails extraction)
-- [x] Fix: std gate 10 → 4, low-light contrast lift (≤4× to mean 110/std 45, chroma proportional) before features
-- [x] Bump `arcade-accounts.js?v=sync10` (all 3 pages), `sw.js` to `cube4fun-app-v60`; add dim-light regressions to `verify-site.mjs`
-- [x] Verify full synthetic sweep (no regressions) + `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; audit existing random-roles mode instead of duplicating it
+- [x] Live-probe `arcade_rooms` Firestore REST (healthy; test doc deleted)
+- [x] Add permanent `👥 Invite Friend` button + footer hint to Cover Run panel; Runner HUD role text
+- [x] Bump `arcade-extra-games-l.js?v=6`, `sw.js` to `cube4fun-app-v61`; add button guard assert to `verify-site.mjs` 4g
+- [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "A little darker" means ordinary dim room light vs brighter enrollment light — the regime where camera values compress toward the extraction gates. Truly near-black frames (no visible face) still reject by design.
-- Existing bright-light enrollments remain valid; no signature format change (still v2 arrays).
+- The repeated request meant the mode was not found/used in live play (auto-mounted button too easy to miss, or a stale build on one device), not that the mode is absent — it shipped in `6a4ed06`/`4ea0689` with passing two-client tests.
 
-Blockers (what I need to do): One real dim-room scan try on the Chromebook camera.
-Found, not done: Extremely dark captures clipped to near-zero sensor values have no recoverable detail — software lift cannot invent it. If a room is that dark, the camera preview itself will look black; face the light or switch the room light on.
+Blockers (what I need to do): Refresh both devices and run one invited match via the new button.
+Found, not done: Nothing outstanding. If a future report shows roles not applying on a specific device pair, first check both devices are on `cube4fun-app-v61` (mixed pre/post-adapter builds fall back to parallel score rooms).
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Cover Run invite made explicit (`games.html` `btn-cj-coverrun` permanent 👥 Invite Friend button + footer hint, `arcade-extra-games-l.js?v=6` Runner HUD role text, `sw.js` `cube4fun-app-v61`, `verify-site.mjs` button guard, `SYNC.md`): user repeated the Shooter-vs-Runner request after it shipped in `6a4ed06`/`4ea0689`, so the live invite path was audited — real Firestore `arcade_rooms/room_coverrun_<CODE>` probed healthy (write/read/delete `200`, test doc removed), mode + two-client test already correct, gap was discoverability (auto-mounted bezel button easy to miss next to START) plus stale-build risk; permanent invite button (also blocks auto-mount duplication), footer hint naming random roles, Runner HUD now `🏃 RUNNER — cross the line! 🎯 Shooter: <friend>`, version bumps force-refresh both devices; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Face Scan now works in dimmer light (`arcade-accounts.js?v=sync10`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v60`, `verify-site.mjs`, `SYNC.md`): reproduced headlessly — at 0.18× brightness extraction hard-failed (`stdY < 10` gate, plus gradient gate) so dim scans could never match; lowered std gate to 4 (near-black blanks still reject) and added a low-light contrast lift in `extractFaceSignatureFromRGBA` (gain ≤4× toward mean 110/std 45, chroma scaled proportionally, before blur/HOG features); synthetic sweep after fix: 0.18× = 99%, 0.12× = 98%, 0.18×+noise+shift = 93%, bright-light scores unchanged, near-black still rejected, no re-enrollment needed; `verify-site.mjs` 4a dim regressions added (both directions + blank reject); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run human Shooter is now one-bullet-per-shot with a 5-round magazine and manual reload (`arcade-extra-games-l.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v59`, `verify-site.mjs`, `SYNC.md`): invited-friend Shooter clicks queue single shots (no burst, no fan spread, no NPC lead), `SHOOTER_MAG=5` ammo tracked host-authoritatively and synced to the guest, HUD shows `🔫 n/5`, at 0 ammo fire is denied until the Shooter presses the new on-canvas 🔄 RELOAD button (above 🎯 FIRE, amber `EMPTY!` state) or `R` key — reload takes difficulty reload time and refills to 5, clicks during reload discarded; solo NPC bursts unchanged; `verify-site.mjs` 4g now proves 6 clicks = exactly 5 bullets, empty-click denial, manual reload refill to 5, then 1 click = 1 bullet (ammo 4), suite run 3× green (`10 passed, 0 failed`), `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run refreshed (`arcade-extra-games-l.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v58`, `verify-site.mjs`, `SYNC.md`): covers thinned (rows step `215–255px`, flanking covers removed; Hard L1 ≈33→≈20 covers, starter car kept) for longer exposed sprints, and inviting a friend via 🏠 Host / Join now registers a CubeJoin `online2p` adapter with RANDOM roles decided by Host coin flip (`shooterSlot` synced) — 🎯 Shooter aims with mouse/touch (inverse-projected 3D/2D, crosshair + laser), fires by click/🎯 FIRE/Space, repositions with A/D/arrows, no NPC lead assist; 🏃 Runner keeps WASD/D-pad/dash controls; host-authoritative sim at ~95ms sync with seeded identical covers (`levelSeed`/mulberry32), runner/shooter inputs guest→host and full state host→guest, difficulty locked to Host's, coins/best only to the Runner, per-role win/lose overlays; solo NPC mode unchanged; verified `verify-site.mjs` 4c cover-count assert + new 4g two-client random-roles match test (roles opposite + agreed, seeded covers identical, runner movement and shooter fire synced), suite run 3× green (`10 passed, 0 failed`), `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

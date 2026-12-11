@@ -1034,6 +1034,9 @@
                 if (shooterReloading) { stCol = '#38bdf8'; stTxt = '🔄 RELOADING…'; }
                 else if (shooterAmmo <= 0) { stCol = '#f59e0b'; stTxt = '🔫 EMPTY! Press 🔄 RELOAD (or R key)!'; }
                 else { stCol = '#ef4444'; stTxt = `🎯 SHOOTER • 🔫 ${shooterAmmo}/${SHOOTER_MAG} — click = 1 bullet!`; }
+            } else if (online.active && amITheRunner()) {
+                stCol = '#22c55e';
+                stTxt = `🏃 RUNNER — cross the line! 🎯 Shooter: ${online.peerName || 'friend'}`;
             }
             ctx.fillStyle = stCol;
             ctx.beginPath(); ctx.roundRect(12, 8, 330, 34, 10); ctx.fill();

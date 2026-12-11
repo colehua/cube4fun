@@ -768,6 +768,7 @@ try {
 
 // 4g. Cover Run invited-friend 2P: RANDOM Shooter vs Runner roles + synced play
 try {
+    assert.ok(fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8').includes('id="btn-cj-coverrun"'), 'Cover Run panel must keep its explicit Invite Friend button');
     const covStore = new Map();
     const makeCovClient = () => {
         const { sandbox } = makeBaseSandbox('coverrun');
