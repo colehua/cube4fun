@@ -589,6 +589,7 @@ try {
     assert.ok(mesh0.length > 6000 && mesh0.length % 6 === 0, 'AO chunk mesh must contain valid vertices');
 
     reg.start();
+    assert.ok(reg.getDebugState().cloudY >= 80, `CubeCraft clouds must fly high (cloudY=${reg.getDebugState().cloudY}, above the 64-block world)`);
 
     // Survival mode: double-clicking Jump button must NOT enable fly
     CC.setMode('survival');

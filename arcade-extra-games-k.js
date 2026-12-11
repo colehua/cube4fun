@@ -23,6 +23,7 @@
     const CH = 64;          // Super-deep 64-block vertical world down to Bedrock!
     const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
     const WATER_Y = 36;     // Sea level (gives 35-48 blocks of deep underground mining!)
+    const CLOUD_Y = 86;     // Decorative cloud layer height (above the 64-block world)
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
@@ -3018,7 +3019,7 @@
             for (let c = 0; c < 7; c++) {
                 const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
                 const cz = player.z - 36 + ((c * 11) % 72);
-                pushBox(dynVerts, cx, 58 + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
             }
             // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM!
             for (const t of primedTnts) {
@@ -4057,6 +4058,7 @@
                 timeLabel: skyNow.label,
                 skyColor: skyNow.sky.map(v => Number(v.toFixed(3))),
                 skyLight: Number(skyNow.light.toFixed(3)),
+                cloudY: CLOUD_Y,
                 seed: world.seed,
                 viewport: { W, H },
                 loadedChunks: world.chunks.size,

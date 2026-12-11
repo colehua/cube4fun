@@ -1,39 +1,38 @@
 # Summary
 - What changed:
-  - **Cover Run: 2-second role splash at invited-match start** (`arcade-extra-games-l.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v64`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - At online match start each player sees a big centre banner for ~2 seconds, then it fades away: `🎯 YOU ARE THE SHOOTER!` (red border, "Aim + click FIRE • 5 shots, then 🔄 RELOAD") or `🏃 YOU ARE THE RUNNER!` (green border, "Cross the finish line! Dodge <friend>!").
-    - Host sees it immediately from the coin flip; Guest sees it when the first host state deals the roles. Rematch role flips re-show it on both clients (role-change detection, not just first reveal).
-    - Solo mode unaffected (no splash). Implemented in the shared `draw()` so it shows in both 3D and 2D views, fading over the last 500ms.
+  - **CubeCraft clouds raised** (`arcade-extra-games-k.js?v=12`, `games.html`, `sw.js` `cube4fun-app-v65`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - Decorative cloud boxes moved from y `58–62` (just under the 64-block world top, close over tall builds and fly routes) to y `86–90` via a named `CLOUD_Y = 86` constant (+28 blocks). Drift, shapes, sizes and day/sunset/night cloud colors unchanged.
+    - `cloudY` exposed in CubeCraft debug state for tests/future agents.
   - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `152f116`, then bot single-bullet change committed as `dc9065f` during this task) and read `PROGRESS.md`.
-  - Extended `verify-site.mjs` 4g: both clients' `roleSplashActive` is true right after auto-start and each splash text names that client's actual role (SHOOTER/RUNNER per coin flip).
-  - Ran `./sync.sh verify` twice (`10 passed, 0 failed` each) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
-  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (one transient `666` endpoint drop re-checked clean: unranked both kinds). `bc-rankings.html` untouched.
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 role-splash note, `showRoleSplash` + splash draw in `arcade-extra-games-l.js`, splash asserts in `verify-site.mjs` 4g.
-- Blockers: None. Needs one invited match start on each role to see the banner live.
+  - Ran `git pull origin main` (`Already up to date` at `0f77a29`) and read `PROGRESS.md`.
+  - Added `verify-site.mjs` 4e assert: CubeCraft `cloudY >= 80` (above the 64-block world).
+  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 clouds note, `CLOUD_Y` in `arcade-extra-games-k.js`, assert in `verify-site.mjs` 4e.
+- Blockers: None. Needs one live look (fly up in Creative and look around — clouds now sit well above the world top).
 
 Status: COMPLETE
 Goal / Definition of done:
-Cover Run invited matches show each player their assigned role (Shooter or Runner) as an on-screen banner for about 2 seconds at match start, then it disappears. Verify, record, push.
+CubeCraft clouds fly noticeably higher than before (above the 64-block world), with drift/colors unchanged. Verify, record, push.
 
-Next step: Start an invited Cover Run match and confirm the 🎯/🏃 banner appears on both screens and fades after ~2 seconds. `agy` resumes from this file when its limit resets.
+Next step: Fly up in Creative CubeCraft and confirm clouds pass overhead well above builds. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` (and land the pending bot single-bullet commit `dc9065f` first)
-- [x] Add role splash state/draw (~2s fade) for Shooter and Runner, host-immediate + guest-on-deal + rematch flips
-- [x] Bump `arcade-extra-games-l.js?v=8`, `sw.js` to `cube4fun-app-v64`; extend `verify-site.mjs` 4g splash asserts
-- [x] Verify `./sync.sh verify` ×2 + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; locate cloud rendering
+- [x] Raise clouds y 58–62 → `CLOUD_Y` 86–90; expose `cloudY` in debug state
+- [x] Bump `arcade-extra-games-k.js?v=12`, `sw.js` to `cube4fun-app-v65`; add 4e cloud-height assert
+- [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- The splash is for invited (online 2P) matches where roles exist; solo players are always the Runner vs the bot and need no banner.
-- "~2 secs" implemented as 2000ms visible with a 500ms fade-out at the end.
+- "Higher" means higher above the terrain/builds in normal play (ground-level and flying views), implemented as +28 blocks. Clouds are decorative dynamic boxes, not voxels, so sitting above the 64-block voxel limit is safe.
 
 Blockers (what I need to do): None.
 Found, not done: Nothing outstanding.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; CubeCraft clouds raised (`arcade-extra-games-k.js?v=12`, `games.html`, `sw.js` `cube4fun-app-v65`, `verify-site.mjs`, `SYNC.md`): decorative cloud layer moved from y 58–62 (just under the 64-block world top) to `CLOUD_Y = 86` (86–90 with offsets, +28 blocks), drift/shapes/colors unchanged, `cloudY` exposed in debug state and asserted ≥80 in `verify-site.mjs` 4e; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run shows your role for ~2 seconds at invited-match start (`arcade-extra-games-l.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v64`, `verify-site.mjs`, `SYNC.md`): big centre banner `🎯 YOU ARE THE SHOOTER!` (red, reload hint) or `🏃 YOU ARE THE RUNNER!` (green, cross-the-line hint) drawn in both 3D/2D views, visible 2000ms with 500ms fade, dealt immediately to Host and on first host state to Guest, re-shown on rematch role flips (role-change detection); solo unaffected; `verify-site.mjs` 4g asserts both clients' splash active + named correctly per coin flip; verified `./sync.sh verify` ×2 (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run bot shoots one bullet at a time (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md`): removed the solo NPC sniper's Normal/Hard 3-way fan spread so every shot event spawns exactly one bullet (burst cadence, lead aim, jitter and reloads unchanged; human Shooter already single-shot); tracked `lastShotBulletCount`/`maxShotBulletCount` and asserted both `1` in `verify-site.mjs` 4c (forced Hard 5-burst now blocks exactly 5 singles behind the starter car); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; see-each-other presence in any invited 2P game (`arcade-multiplayer.js?v=4`, `arcade-extra-games-n.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v62`, `verify-site.mjs`, `SYNC.md`): audited all 11 native CubeJoin adapters + Battle + Cover Run (both players already packed/applied/drawn on both clients, no draw fixes needed); fixed shared CubeJoin gaps — waiting guests heartbeat their slot every 4s with Host expiry 120s→600s (friends no longer silently expire from the roster while the Host is away), empty local slot-clear can no longer hide a cloud join under clock skew, and account avatar emoji now rides every roster entry into lobby rows and in-game live-bar chips (`<avatar> <name> (YOU) • score`) in all games incl. score rooms, Battle rosters likewise; `verify-site.mjs` 4d now asserts both clients' live bars show ≥2 avatar+name chips; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
