@@ -1,43 +1,42 @@
 # Summary
 - What changed:
-  - **🪵 Log Balance 5-Block 6-Second Countdown + Host/Join + Bot Mode** ([arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [arcade-multiplayer.js](file:///home/cole/cube4fun/arcade-multiplayer.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
-    - Rebuilt `🪵 Log Balance` so both players get the **exact same 5 Minecraft block types** (`Wool 1kg`, `Oak Planks 2kg`, `Cobble 4kg`, `Iron 6kg`, `Obsidian 10kg`) with **1 block of every type** (`[1,1,1,1,1]`; used blocks are crossed off with `✓` until all 5 are balanced and a fresh set deals).
-    - Implemented an exact **6-second countdown** (`6s -> 0s` with pulsing HUD bar and final-3s tick warnings): both players pick 1 remaining block during the 6 seconds, and at `0s` both selected blocks **automatically place** onto the oak log; matching weights survive & score, while **any weight mismatch tips the log into lava (`💀 YOU DIED! YOU FAILED!`)**.
-    - Embedded the `⚔️ Battle...`-style **Host / Join** room-code lobby right inside `#panel-logbalance` (`👑 Host (2P)`, `🤝 Join (2P)`, live roster, auto-start at 2/2, secret picks during countdown synced over Firestore `cube4fun-eefe2` + `BroadcastChannel` + `localStorage`), added **🤖 Bot Mode** (`🟢 Easy Bot`, `🟠 Medium Bot`, `🔴 Hard Bot` with clue bubbles), and kept **🖥️ Same-Device 2P**.
-    - Added `botModes` and `embedInStage` support to [arcade-multiplayer.js](file:///home/cole/cube4fun/arcade-multiplayer.js).
-  - **🚦 Red Light NPC Mode & `⚔️ Battle...` Preservation** ([games.html](file:///home/cole/cube4fun/games.html)):
-    - Preserved & clearly labeled **🤖 NPC Mode (Solo vs 10 NPCs)** on both Red Light's `▶ NPC MODE` bezel button and inside its `Battle...`-style lobby card (`🤖 Play NPC Mode (vs 10 NPCs)`).
-    - Restored `⚔️ Battle...`'s original `#btn-battle-lobby` (`🏠 Lobby`) button so `Battle...` stays completely unchanged.
-    - Bumped cache-busting query versions in [games.html](file:///home/cole/cube4fun/games.html) and [sw.js](file:///home/cole/cube4fun/sw.js) to `cube4fun-app-v48`.
+  - **🧩 Log Balance Bot Riddles + Occasional Tells + Secret Turns** ([arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
+    - Added a varied Minecraft riddle bank for all 5 Log Balance block types (`Wool 1kg`, `Oak Planks 2kg`, `Cobble 4kg`, `Iron 6kg`, `Obsidian 10kg`) with no back-to-back repeats plus short tricky riddles for Hard Bot.
+    - Combined **both** riddles AND only sometimes telling you directly across all 3 Bot difficulties:
+      - **🟢 Easy Bot:** ~65% Minecraft riddles (`🧩 BOT RIDDLE`), ~25% rare direct tells (`💬 BOT TELL (RARE!)`), ~10% secret turns (`🤫 SECRET TURN`).
+      - **🟠 Medium Bot:** ~65% Minecraft riddles, ~10% lucky direct tells, ~25% secret turns.
+      - **🔴 Hard Bot:** ~50% short tricky riddles, ~50% silent secret turns (`0%` direct tells).
+    - Upgraded the Bot speech bubble above Bot Alex with color-coded badges (`🧩 BOT RIDDLE`, `💬 BOT TELL`, `🤫 SECRET TURN`), clean 2-line word wrapping, and a pointer arrow toward Bot Alex.
+    - Bumped `arcade-extra-games-o.js?v=4` in [games.html](file:///home/cole/cube4fun/games.html) and `CACHE_NAME` to `cube4fun-app-v49` in [sw.js](file:///home/cole/cube4fun/sw.js).
 - How verified:
-  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, new Log Balance 5-block/6s-countdown/Bot/Online-2P smoke tests, Red Light NPC/Firebase/hidden checks, and HTTP `200 OK` on `2,252,246` bytes).
-  - Ran extra Node VM checks confirming full 5-block Set Clear -> Set 2 `[1,1,1,1,1]` refill, Bot Mode `easy`/`medium`/`hard`, Online 2P mismatch killing both Host & Guest, and Red Light NPC Mode (`active=true, mpMode=false, aliveRivals=10`).
+  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, updated Log Balance Bot riddle/occasional-tell test, and HTTP `200 OK` on `2,252,246` bytes).
+  - Ran a 360-round distribution & canvas-draw check across Easy/Medium/Hard (`EASY: 73 riddle / 33 tell / 14 secret`, `MEDIUM: 91 riddle / 11 tell / 18 secret`, `HARD: 56 riddle / 0 tell / 64 secret`; `0` errors).
   - Opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [arcade-multiplayer.js](file:///home/cole/cube4fun/arcade-multiplayer.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
+- What to review: [arcade-extra-games-o.js](file:///home/cole/cube4fun/arcade-extra-games-o.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Upgrade `🪵 Log Balance` with `Battle...`-style Host/Join online 2P, 5 shared Minecraft block types (1 block per type), a 6-second pick countdown that auto-places both blocks at `0s` and kills/fails players on mismatched weight, and Bot Mode (`Easy`/`Medium`/`Hard`); keep Red Light NPC Mode clearly accessible and leave `Battle...` untouched; verify and push to `origin/main`.
+Upgrade `🪵 Log Balance` Bot Mode so Bot Alex gives Minecraft riddles for its planned block AND only occasionally tells the player directly (plus secret turns with no hint), verify all suites and live preview, and push to `origin/main`.
 
 Next step: None — verified and pushed to `origin/main`.
 
 Tasks:
-- [x] Pre-sync `git pull origin main` and confirm `Battle...` lobby/UI stays untouched
-- [x] Add `botModes` and stage-embedded lobby support to `arcade-multiplayer.js`
-- [x] Rebuild `arcade-extra-games-o.js` (`🪵 Log Balance`) with 5 blocks (1 each), 6s countdown auto-place, mismatch lava death, Online 2P Host/Join, Bot Mode (Easy/Medium/Hard), and Same-Device 2P
-- [x] Polish Red Light NPC Mode labels and restore `Battle...` `🏠 Lobby` button in `games.html`; bump `sw.js` to `cube4fun-app-v48`
-- [x] Update `verify-site.mjs`, check live Cole Hua BC rankings (`bc-rankings.html` unchanged), verify live HTTP preview + built-in Chrome, and push to `origin/main`
+- [x] Pre-sync `git pull origin main` and read `PROGRESS.md`
+- [x] Add multi-riddle Minecraft banks (`BLOCK_RIDDLES`, `HARD_RIDDLES`), occasional tells, secret turns, and 2-line wrapped speech bubble UI to `arcade-extra-games-o.js`
+- [x] Bump `games.html` (`arcade-extra-games-o.js?v=4`) and `sw.js` (`cube4fun-app-v49`)
+- [x] Extend `verify-site.mjs`, verify 360-round Easy/Medium/Hard distribution, check live Cole Hua BC rankings (`bc-rankings.html` unchanged), and preview in Chromebook Chrome
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- In Log Balance, each player uses each of the 5 block types once per 5-round set; matching all 5 blocks clears the set (+20 coins) and deals a fresh 5-block bag (`1` of each) for endless sets.
-- Bot Mode offers Easy (exact hint), Medium (weight-class clue), and Hard (elimination clue) so solo players can cooperate strategically with Bot Alex within the 6-second countdown.
+- Combining both riddles and occasional tells (plus secret no-hint turns) keeps Easy approachable, Medium playful, and Hard genuinely challenging without spoiling every round.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; upgraded `🪵 Log Balance` Bot Mode (`arcade-extra-games-o.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v49`) with Minecraft riddles for all 5 block types + only-sometimes direct tells + silent secret turns across Easy/Medium/Hard (`🧩 BOT RIDDLE`, `💬 BOT TELL`, `🤫 SECRET TURN` 2-line speech bubble); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), 360-round Easy/Medium/Hard distribution check, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; rebuilt `🪵 Log Balance` (`arcade-extra-games-o.js?v=3`, `arcade-multiplayer.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v48`) with embedded `Battle...`-style Host/Join 2P lobby, 5 shared Minecraft block types (1 of each: Wool 1kg, Planks 2kg, Cobble 4kg, Iron 6kg, Obsidian 10kg), 6-second pick countdown with automatic placement at `0s` & instant lava death/fail on mismatched weight, and Bot Mode (`Easy`/`Medium`/`Hard`); preserved Red Light NPC Mode (`▶ NPC MODE` / 10 NPCs) and restored `Battle...` original `🏠 Lobby` button; verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`), full 5-block/Bot/Online-2P/Red-Light-NPC checks, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; unified joining across every game to match `⚔️ Battle...` via new `arcade-multiplayer.js` (`window.CubeJoin`), mounted `🏠 Host / Join` across all `133` game panels (`188` games), upgraded `logbalance` + all `10` `2P!` games (`pong`, `soccer`, `hockey`, `tugwar`, `volleyball`, `sumo`, `tennis`, `dodgeball`, `connect4`, `checkers`) to full online 2P + Same-Device 2P + 1P CPU, added 2P–4P live scoreboard rooms for every other game, fixed Red Light, Green Light's broken stacked lobby overlay & wrong Firebase project (`cube4fun-leaderboard` -> `cube4fun-eefe2`), hardened `Battle...` Host cancel, bumped `sw.js` to `cube4fun-app-v47`, verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`8 passed, 0 failed`) + 5-part multi-client end-to-end suite + built-in Chrome preview, and pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; updated `setup-chromebook.sh` (automatic `./sync.sh verify` for default Option 2 + opt-in `--with-chrome-mcp` flag for headless Chromium + `agy mcp add chrome-devtools`) and added Section 4 (**Chromebook Browser Testing & Recreating Crostini**) to `SYNC.md`; verified `bash -n`, `--help`, `./sync.sh verify http://127.0.0.1:8080/games.html` (`7 passed, 0 failed`), and built-in Chrome preview, then pushed to `origin/main`.

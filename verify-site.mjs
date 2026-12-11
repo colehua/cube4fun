@@ -346,15 +346,26 @@ try {
     for (let i = 0; i < 520 && !sandbox.__getLogBalanceState().gameOver; i++) st._testStep(1 / 60);
     assert.equal(sandbox.__getLogBalanceState().gameOver, true, 'Unequal weight after 6s auto-place must tip log & fail');
 
-    // Verify Bot Mode (Easy Bot gives hint & matches when player picks Bot block)
+    // Verify Bot Mode uses riddles + only sometimes tells directly + secret turns
+    const seenKinds = new Set();
+    for (let k = 0; k < 40; k++) {
+        sandbox.startLogBalanceBot('easy');
+        const bs = sandbox.__getLogBalanceState();
+        seenKinds.add(bs.botClueKind);
+        assert.ok(bs.botHintText.length > 0, 'Bot must display riddle, tell, or secret message');
+        if (bs.botClueKind === 'riddle') {
+            assert.ok(!bs.botHintText.includes('kg)'), 'Riddle must not spoil exact kg answer directly');
+        }
+    }
+    assert.ok(seenKinds.has('riddle'), 'Easy Bot must produce riddles');
+    assert.ok(seenKinds.has('tell'), 'Easy Bot must occasionally tell directly');
     sandbox.startLogBalanceBot('easy');
     st = sandbox.__getLogBalanceState();
     assert.equal(st.playMode, 'bot');
-    assert.ok(st.botHintText.length > 0, 'Easy Bot must show a clue');
     assert.equal(st._testSelect(1, st.botPlannedIdx), true);
     for (let i = 0; i < 370; i++) st._testStep(1 / 60);
     assert.equal(sandbox.__getLogBalanceState().totalMatched, 1, 'Matching Bot block must survive');
-    pass('Log Balance (#188): 5 blocks (1 each), 6s countdown auto-place, equal survive, mismatch fail, and Bot mode verified');
+    pass('Log Balance (#188): 5 blocks (1 each), 6s countdown auto-place, equal survive, mismatch fail, and Bot riddle/occasional-tell mode verified');
 } catch (err) {
     fail('Log Balance VM smoke test', err);
 }

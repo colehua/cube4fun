@@ -52,6 +52,47 @@
             { id: 'obsidian', name: 'Obsidian',   kg: 10, base: '#2e1065', hi: '#581c87', lo: '#170733', accent: '#7c3aed' }
         ];
 
+        // Fun Minecraft riddles per block (clear riddles for Easy/Medium, shorter tricky riddles for Hard!)
+        const BLOCK_RIDDLES = {
+            wool: [
+                'Soft & fluffy from a sheep — the lightest block of all!',
+                'Shear a sheep and craft a cozy bed with this white block!',
+                'Light as a cloud and weighs only a single kilogram!'
+            ],
+            planks: [
+                'Chop down a forest tree and build a wooden cabin with me!',
+                'Craft sticks & crafting tables from this brown block!',
+                'Twice as heavy as fluff, chopped straight from an oak!'
+            ],
+            cobble: [
+                'Mine underground stone — every furnace is built from me!',
+                'Cracked gray rock sitting right in the middle of the weights!',
+                'Water meets lava to make this bumpy gray stone!'
+            ],
+            iron: [
+                'Smelt shiny ore to forge strong armor, swords & buckets!',
+                'Silver metal that builds minecart rails & village golems!',
+                'Heavier than gray stone, but lighter than dark purple rock!'
+            ],
+            obsidian: [
+                'Dark purple rock needed to light a Nether Portal!',
+                'Needs a diamond pickaxe & weighs the MOST of all!',
+                'Even TNT cannot blast this heaviest purple-black block!'
+            ]
+        };
+        const HARD_RIDDLES = {
+            wool:     ['Sheared from a friendly mob...', 'A bed needs three of these...'],
+            planks:   ['Born from a tree trunk...', 'Makes chests and doors...'],
+            cobble:   ['Built into a furnace...', 'Water + flowing lava...'],
+            iron:     ['Protects a village as a golem...', 'Forged into shiny buckets...'],
+            obsidian: ['Frame for a glowing portal...', 'Diamond pickaxe required...']
+        };
+        const SECRET_LINES = [
+            'No hint this time — trust your instincts!',
+            'My lips are sealed! Guess which block I picked!',
+            'Secret turn! Can you read my mind in 6 seconds?'
+        ];
+
         // 10 symmetrical log positions: Left 0..4 (-1..-5 inward->outward), Right 5..9 (+1..+5 inward->outward)
         const LEFT_SLOTS  = [-1, -2, -3, -4, -5];
         const RIGHT_SLOTS = [1, 2, 3, 4, 5];
@@ -86,7 +127,9 @@
         let p1 = { sel: 0, placeAnim: 0, xVis: LEFT_SLOTS[0] * SLOT_STEP };
         let p2 = { sel: 0, placeAnim: 0, xVis: RIGHT_SLOTS[0] * SLOT_STEP };
         let botHintText = '';
+        let botClueKind = 'riddle'; // 'riddle' | 'tell' | 'secret'
         let botPlannedIdx = 0;
+        const lastRiddleIdx = Object.create(null);
 
         let fallingPieces = [];
         let sparks = [];
@@ -154,28 +197,60 @@
             return true;
         }
 
+        function pickFreshRiddle(pool, key) {
+            if (!pool || !pool.length) return 'Match my block!';
+            if (pool.length === 1) return pool[0];
+            let idx = Math.floor(Math.random() * pool.length);
+            if (idx === lastRiddleIdx[key]) idx = (idx + 1) % pool.length;
+            lastRiddleIdx[key] = idx;
+            return pool[idx];
+        }
+
         function chooseBotMoveForRound() {
             const avail = remainingIndices(p2Bag);
-            if (!avail.length) { botPlannedIdx = 0; botHintText = ''; return; }
+            if (!avail.length) { botPlannedIdx = 0; botHintText = ''; botClueKind = 'secret'; return; }
             botPlannedIdx = avail[Math.floor(Math.random() * avail.length)];
             p2.sel = botPlannedIdx;
             const blk = BLOCKS[botPlannedIdx];
 
+            if (avail.length === 1) {
+                botClueKind = 'riddle';
+                botHintText = 'Only 1 block left in the bag — finish the set!';
+                return;
+            }
+
+            // BOTH riddles AND only sometimes telling you directly!
+            const roll = Math.random();
             if (botDiff === 'easy') {
-                botHintText = `🤖 "Let's place ${blk.name} (${blk.kg}kg)!"`;
-            } else if (botDiff === 'medium') {
-                if (blk.kg <= 2) botHintText = '🤖 "Pick a LIGHT block (1–2kg)!"';
-                else if (blk.kg <= 6) botHintText = '🤖 "Pick a MID block (4–6kg)!"';
-                else botHintText = '🤖 "Pick the HEAVIEST block (10kg)!"';
-            } else {
-                // Hard Bot: gives a brief elimination clue when >= 3 choices remain
-                if (avail.length === 1) {
-                    botHintText = '🤖 "Only 1 block left!"';
+                if (roll < 0.65) {
+                    botClueKind = 'riddle';
+                    botHintText = pickFreshRiddle(BLOCK_RIDDLES[blk.id], 'e_' + blk.id);
+                } else if (roll < 0.90) {
+                    botClueKind = 'tell';
+                    botHintText = `Psst! I'm placing ${blk.name} (${blk.kg}kg)!`;
                 } else {
-                    const other = avail.find(i => i !== botPlannedIdx);
-                    botHintText = other !== undefined
-                        ? `🤖 "NOT ${BLOCKS[other].name} (${BLOCKS[other].kg}kg)!"`
-                        : '🤖 "Match my block!"';
+                    botClueKind = 'secret';
+                    botHintText = pickFreshRiddle(SECRET_LINES, 'sec');
+                }
+            } else if (botDiff === 'medium') {
+                if (roll < 0.65) {
+                    botClueKind = 'riddle';
+                    botHintText = pickFreshRiddle(BLOCK_RIDDLES[blk.id], 'm_' + blk.id);
+                } else if (roll < 0.75) {
+                    botClueKind = 'tell';
+                    botHintText = `Lucky slip! Let's place ${blk.name} (${blk.kg}kg)!`;
+                } else {
+                    botClueKind = 'secret';
+                    botHintText = pickFreshRiddle(SECRET_LINES, 'sec');
+                }
+            } else {
+                // Hard Bot: 50% tricky short riddle, 50% total silence — NEVER tells directly!
+                if (roll < 0.50) {
+                    botClueKind = 'riddle';
+                    botHintText = pickFreshRiddle(HARD_RIDDLES[blk.id], 'h_' + blk.id);
+                } else {
+                    botClueKind = 'secret';
+                    botHintText = pickFreshRiddle(SECRET_LINES, 'sec');
                 }
             }
         }
@@ -262,7 +337,7 @@
             const pBtn = document.getElementById('btn-logbalance-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             if (playMode === 'bot') {
-                setElText('logbalance-status', `🤖 BOT MODE (${botDiff.toUpperCase()})! Pick 1 of your 5 blocks in 6s — match Bot Alex's weight or tip into lava!`);
+                setElText('logbalance-status', `🤖 BOT MODE (${botDiff.toUpperCase()})! Solve Bot Alex's riddles (or guess on secret turns!) in 6s — match weight or DIE!`);
             } else if (playMode === 'online2p') {
                 setElText('logbalance-status', onlineRole === 'host'
                     ? `🌐 ONLINE 2P (${onlineCode}) • You are 🔵 P1 vs ${onlinePeerName} (🔴 P2) — Pick 1 of 5 blocks in 6s! Auto-places at 0!`
@@ -754,16 +829,59 @@
             }
             ctx.restore();
 
-            // Bot speech bubble clue in Bot Mode!
+            // Bot speech bubble (Riddle / Occasional Tell / Secret Turn) with clean 2-line wrap!
             if (active && !falling && !gameOver && playMode === 'bot' && phase === 'pick' && botHintText) {
                 ctx.save();
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
-                ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.roundRect(W - 295, 114, 278, 34, 12); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fef08a';
-                ctx.font = '800 12.5px DynaPuff, Outfit, sans-serif';
+                const bw = 344, bh = 56, bx = W - bw - 14, by = 100;
+                const borderCol = botClueKind === 'tell' ? '#4ade80' : (botClueKind === 'secret' ? '#fb7185' : '#fde047');
+                const badgeText = botClueKind === 'tell' ? '💬 BOT TELL (RARE!)' : (botClueKind === 'secret' ? '🤫 SECRET TURN' : '🧩 BOT RIDDLE');
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 2.2;
+                ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 13); ctx.fill(); ctx.stroke();
+
+                // Small speech pointer pointing down toward Bot Alex
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.94)';
+                ctx.beginPath();
+                ctx.moveTo(bx + bw * 0.56, by + bh - 1);
+                ctx.lineTo(bx + bw * 0.62, by + bh + 9);
+                ctx.lineTo(bx + bw * 0.67, by + bh - 1);
+                ctx.closePath();
+                ctx.fill();
+                ctx.strokeStyle = borderCol; ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(bx + bw * 0.56, by + bh);
+                ctx.lineTo(bx + bw * 0.62, by + bh + 9);
+                ctx.lineTo(bx + bw * 0.67, by + bh);
+                ctx.stroke();
+
+                // Header badge
+                ctx.fillStyle = borderCol;
+                ctx.font = '900 10.5px DynaPuff, Outfit, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillText(botHintText, W - 156, 136);
+                ctx.fillText(`🤖 ${badgeText}`, bx + bw * 0.5, by + 15);
+
+                // Word-wrap clue into up to 2 crisp lines
+                ctx.font = '800 12px Outfit, sans-serif';
+                const words = botHintText.split(' ');
+                const lines = [];
+                let cur = '';
+                for (const w of words) {
+                    const test = cur ? (cur + ' ' + w) : w;
+                    if (ctx.measureText(test).width > bw - 24 && cur) {
+                        lines.push(cur);
+                        cur = w;
+                    } else {
+                        cur = test;
+                    }
+                }
+                if (cur) lines.push(cur);
+                ctx.fillStyle = '#f8fafc';
+                if (lines.length === 1) {
+                    ctx.fillText(lines[0], bx + bw * 0.5, by + 38);
+                } else {
+                    ctx.fillText(lines[0], bx + bw * 0.5, by + 32);
+                    ctx.fillText(lines.slice(1).join(' '), bx + bw * 0.5, by + 47);
+                }
                 ctx.restore();
             }
 
@@ -1125,7 +1243,7 @@
             leftKg, rightKg, balanced: leftKg === rightKg,
             setNum, roundInSet, totalMatched, score,
             p1Sel: p1.sel, p2Sel: p2.sel,
-            botPlannedIdx, botHintText,
+            botPlannedIdx, botHintText, botClueKind,
             leftPlaced: leftPlaced.slice(), rightPlaced: rightPlaced.slice(),
             lastReveal,
             _testStep(dt) { update(dt); draw(); },
