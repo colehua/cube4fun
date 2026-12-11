@@ -384,7 +384,8 @@
         let ropePos = 0; // -100 (P1 WIN) .. +100 (P2 / RIVALS WIN)
         let pullVel = 0, surgeMeter = 0, surgeActive = 0, p2SurgeMeter = 0, p2SurgeActive = 0, shakeT = 0, animT = 0;
         let popups = [];
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('tugwar'));
+        let onlineRole = 'none', onlineWinner = 0, guestPulls = 0, guestSurgeSeq = 0, hostLastPulls = 0, hostLastSurgeSeq = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled('tugwar'));
 
         function updateHud() {
             setElText('tugwar-score', score);
@@ -465,6 +466,13 @@
             const twoP = is2P();
             animT += dt;
             if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+            if (onlineRole === 'guest') {
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    popups[i].y -= 30 * dt; popups[i].life -= dt * 60;
+                    if (popups[i].life <= 0) popups.splice(i, 1);
+                }
+                return;
+            }
             if (surgeActive > 0) surgeActive = Math.max(0, surgeActive - dt);
             if (p2SurgeActive > 0) p2SurgeActive = Math.max(0, p2SurgeActive - dt);
 
@@ -486,6 +494,8 @@
                 safeConfetti(26);
                 if (twoP) {
                     active = false;
+                    onlineWinner = 1;
+                    if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('tugwar');
                     if (raf) cancelAnimationFrame(raf);
                     if (score > best) best = saveBestScore(BEST_KEY, score, 'tugwar-best');
                     updateHud();
@@ -501,6 +511,8 @@
                 best = saveBestScore(BEST_KEY, score, 'tugwar-best');
                 if (twoP) {
                     p2Wins++;
+                    onlineWinner = 2;
+                    if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('tugwar');
                     safeCoins(10, '2P Tug of War P2 Win!', 'tugwar', false);
                     safeSfx('fanfare');
                     safeConfetti(26);
@@ -639,9 +651,22 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startTugwarGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startTugwarGame(); return;
+            }
             if (paused) { togglePauseTugwar(); return; }
             const pt = getCanvasPoint(canvas, e);
+            if (onlineRole === 'guest') {
+                if (pt.y >= H - 90 && pt.x >= 368 && pt.x <= 490 && p2SurgeMeter >= 100) {
+                    guestSurgeSeq++; safeSfx('turbo'); if (global.CubeJoin) global.CubeJoin.pushNow('tugwar'); return;
+                }
+                guestPulls++; shakeT = 0.06; safeSfx('brick'); if (global.CubeJoin) global.CubeJoin.pushNow('tugwar'); return;
+            }
+            if (onlineRole === 'host') {
+                if (pt.y >= H - 90 && pt.x >= 230 && pt.x <= 352 && surgeMeter >= 100) { triggerSurge(); return; }
+                doPull(); return;
+            }
             if (is2P()) {
                 if (pt.y >= H - 90 && pt.x >= 230 && pt.x <= 352 && surgeMeter >= 100) { triggerSurge(); return; }
                 if (pt.y >= H - 90 && pt.x >= 368 && pt.x <= 490 && p2SurgeMeter >= 100) { triggerSurgeP2(); return; }
@@ -654,6 +679,28 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('tugwar') || isTypingTarget(e)) return;
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (k === 'e' || e.key === '/' || e.key === 'Shift') {
+                    e.preventDefault();
+                    if (p2SurgeMeter >= 100) { guestSurgeSeq++; safeSfx('turbo'); if (global.CubeJoin) global.CubeJoin.pushNow('tugwar'); }
+                    return;
+                }
+                if (e.key === ' ' || e.key === 'Enter' || k === 'a' || k === 'l' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (!active && global.CubeJoin) global.CubeJoin.rematch();
+                    else if (!e.repeat) { guestPulls++; shakeT = 0.06; safeSfx('brick'); if (global.CubeJoin) global.CubeJoin.pushNow('tugwar'); }
+                }
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (k === 'e' || e.key === 'Shift') { e.preventDefault(); triggerSurge(); return; }
+                if (e.key === ' ' || e.key === 'Enter' || k === 'a' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    if (!active && global.CubeJoin) global.CubeJoin.rematch();
+                    else if (!e.repeat) doPull();
+                }
+                return;
+            }
             if (is2P()) {
                 if (e.key === ' ' || k === 'a' || k === 'w') {
                     e.preventDefault();
@@ -684,6 +731,66 @@
                 : '🪢 Rapidly tap/Space to pull the rope! Hit ⚡ LEAN-BACK SURGE (E) at 100%!');
             if (!active) renderIdle(); else { updateHud(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('tugwar', {
+                title: '🪢 Squid Tug of War',
+                desc: 'Online 2-Player Tug of War! Host (🟢 Left) vs Joiner (🔴 Right) • Mash Space/Tap to yank them off the ledge!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineWinner = 0;
+                    guestPulls = 0; guestSurgeSeq = 0;
+                    hostLastPulls = 0; hostLastSurgeSeq = 0;
+                    startTugwarGame();
+                    setElText('tugwar-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🟢 Green Team vs ${ctxInfo.peerName} (🔴 Red) • Mash Space/Tap! Surge: E!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Red Team vs ${ctxInfo.peerName} (🟢 Green) • Mash Space/Tap! Surge: E!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startTugwarGame(); },
+                onSolo() { onlineRole = 'none'; startTugwarGame(); },
+                packHostState() {
+                    return {
+                        rp: Number(ropePos.toFixed(1)), pv: Number(pullVel.toFixed(1)),
+                        sm1: Math.round(surgeMeter), sa1: Number(surgeActive.toFixed(2)),
+                        sm2: Math.round(p2SurgeMeter), sa2: Number(p2SurgeActive.toFixed(2)),
+                        w1: wins, w2: p2Wins, over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.rp === 'number') ropePos = st.rp;
+                    if (typeof st.pv === 'number') pullVel = st.pv;
+                    if (typeof st.sm1 === 'number') surgeMeter = st.sm1;
+                    if (typeof st.sa1 === 'number') surgeActive = st.sa1;
+                    if (typeof st.sm2 === 'number') p2SurgeMeter = st.sm2;
+                    if (typeof st.sa2 === 'number') p2SurgeActive = st.sa2;
+                    if (typeof st.w1 === 'number') wins = st.w1;
+                    if (typeof st.w2 === 'number') p2Wins = st.w2;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(10, 'Online 2P Tug of War Win!', 'tugwar', false); safeConfetti(26); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (RED TEAM)' : '🏆 GREEN TEAM WINS!', `Score (${wins}-${p2Wins}) • Press Rematch!`, st.win === 2 ? '#fb7185' : '#4ade80');
+                    }
+                },
+                packGuestInput() { return { pulls: guestPulls, sSeq: guestSurgeSeq }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (typeof inp.pulls === 'number' && inp.pulls > hostLastPulls) {
+                        const delta = Math.min(8, inp.pulls - hostLastPulls);
+                        hostLastPulls = inp.pulls;
+                        for (let i = 0; i < delta; i++) doPullP2();
+                    }
+                    if (inp.sSeq && inp.sSeq > hostLastSurgeSeq) {
+                        hostLastSurgeSeq = inp.sSeq;
+                        triggerSurgeP2();
+                    }
+                }
+            });
+        }
         global.__getTugwarState = () => ({ active, is2P: is2P(), ropePos, pullVel, wins, p2Wins, _testStep(dt) { update(dt); draw(); } });
         registerGame('tugwar', {
             start: startTugwarGame, togglePause: togglePauseTugwar,

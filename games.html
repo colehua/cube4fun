@@ -31,7 +31,8 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync7"></script>
-    <script src="arcade-3d-fx.js?v=2"></script>
+    <script src="arcade-3d-fx.js?v=3"></script>
+    <script src="arcade-multiplayer.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -4018,6 +4019,10 @@
             height: min(100cqh, calc(100cqw / 1.625)) !important;
             max-width: 100% !important;
             max-height: 100% !important;
+        }
+        .battle-lobby-overlay[hidden],
+        .battle-card [hidden] {
+            display: none !important;
         }
         .battle-lobby-overlay {
             position: absolute;
@@ -9962,7 +9967,7 @@
                                 <span class="switch-bezel-label">SURVIVAL RACE • RED LIGHT GREEN LIGHT</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-redlight-multi" type="button" class="deck-pause-btn" onclick="RedlightMulti.openHome()" title="Real People Multiplayer Race (2P, 3P, or 4P)" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;">👥 Real People</button>
+                                <button id="btn-redlight-multi" type="button" class="cube-join-bezel-btn" onclick="RedlightMulti.openHome()" title="Host or Join with a Room Code (just like Battle...!)">🏠 Host / Join</button>
                                 <button id="btn-redlight-pause" type="button" class="deck-pause-btn" onclick="togglePauseRedlight()" title="Pause / Resume (P)">⏸️ Pause</button>
                                 <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart Solo Red Light Green Light">
                                     <span class="plus-symbol">▶</span> START
@@ -9979,99 +9984,83 @@
                         <div class="fs-canvas-fit">
                             <div class="redlight-stage-wrap">
                                 <canvas id="canvas-redlight" class="arcade-canvas" width="720" height="440" title="Hold screen (or Space/Right/D) on GREEN LIGHT and release before RED LIGHT!"></canvas>
-                                <div id="redlight-lobby-overlay" class="battle-lobby-overlay hidden">
+                                <div id="redlight-lobby-overlay" class="battle-lobby-overlay" hidden>
                                     <div class="battle-card">
-                                        <!-- VIEW 1: HOME -->
+                                        <h3>🚦 Red Light, Green Light</h3>
                                         <div id="rl-view-home">
-                                            <h3>🚦 REAL PEOPLE RACE (2P–4P)</h3>
-                                            <p>Race 2, 3, or 4 real people across the 100m courtyard under the SAME Giant Doll! Set a code, watch everyone join, and auto-start!</p>
-                                            <div class="battle-field-row">
-                                                <input id="rl-name-input" class="battle-input" type="text" maxlength="14" placeholder="Your Name" autocomplete="off" />
+                                            <p>Race <strong>2, 3, or 4 real people</strong> under the SAME Giant Doll! Set a code, watch players join the list, and auto-start when full!</p>
+                                            <label for="rl-name-input" class="cc-sr-only">Your player name</label>
+                                            <input id="rl-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn battle-btn-host" onclick="RedlightMulti.openHostSetup()">👑 Host (2P–4P)</button>
+                                                <button type="button" class="battle-btn battle-btn-join" onclick="RedlightMulti.openJoinSetup()">🤝 Join (2P–4P)</button>
                                             </div>
-                                            <div class="battle-btn-grid">
-                                                <button type="button" class="battle-btn host" onclick="RedlightMulti.openHostSetup()">👑 Host Race (2P–4P)</button>
-                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.openJoinSetup()">🤝 Join Race</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.closeAndSolo()">🤖 Play Solo vs NPCs</button>
-                                            </div>
-                                        </div>
-
-                                        <!-- VIEW 2: HOST SETUP -->
-                                        <div id="rl-view-host-setup" class="hidden">
-                                            <h3>👑 HOST REAL PEOPLE RACE</h3>
-                                            <p>Pick 2, 3, or 4 players and set your room code. The race starts automatically when everyone joins!</p>
-                                            <div class="battle-mode-picker">
-                                                <div class="battle-mode-pills">
-                                                    <button id="btn-rl-players-2" type="button" class="battle-mode-pill players-pill active" onclick="RedlightMulti.setPlayerCount(2)">👥 2 Players</button>
-                                                    <button id="btn-rl-players-3" type="button" class="battle-mode-pill players-pill" onclick="RedlightMulti.setPlayerCount(3)">👥 3 Players</button>
-                                                    <button id="btn-rl-players-4" type="button" class="battle-mode-pill players-pill" onclick="RedlightMulti.setPlayerCount(4)">👥 4 Players</button>
+                                            <div class="battle-mode-section">
+                                                <div class="battle-mode-label">🤖 Or Play Solo vs NPCs:</div>
+                                                <div class="battle-mode-row">
+                                                    <button type="button" class="battle-mode-pill bot-easy" onclick="RedlightMulti.closeAndSolo()">🤖 Play Solo vs NPCs</button>
                                                 </div>
-                                                <div id="rl-players-desc" class="battle-mode-desc">2-Player 100m Race • Auto-starts as soon as 2/2 players join!</div>
                                             </div>
-                                            <div class="battle-field-row">
-                                                <input id="rl-host-code-input" class="battle-input battle-code-input" type="text" maxlength="10" placeholder="ROOM CODE" autocomplete="off" />
-                                            </div>
-                                            <div class="battle-btn-grid">
-                                                <button type="button" class="battle-btn host" onclick="RedlightMulti.confirmHostCode()">✅ Set Code &amp; Open Room</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.randomCode()">🎲 Random</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.openHome()">← Back</button>
-                                            </div>
-                                            <div id="rl-host-setup-msg" class="battle-status-line"></div>
                                         </div>
-
-                                        <!-- VIEW 3: HOST WAITING ROOM -->
-                                        <div id="rl-view-host-wait" class="hidden">
-                                            <h3>📡 RACE ROOM OPEN</h3>
-                                            <p>Share this code with your friends — race auto-starts when full!</p>
-                                            <div id="rl-active-code-display" class="battle-code-badge">RACE1</div>
-                                            <div id="rl-host-mode-pill" class="battle-status-line" style="margin-top:0;color:#fde047;">2 PLAYERS • AUTO-START</div>
+                                        <div id="rl-view-host-setup" hidden>
+                                            <p>Pick <strong>Players (2P / 3P / 4P)</strong> &amp; code — race starts automatically when full!</p>
+                                            <div class="battle-mode-row" role="radiogroup" aria-label="Red Light player count" style="margin-bottom: 6px;">
+                                                <button id="btn-rl-players-2" type="button" class="battle-mode-pill players-pill active" aria-pressed="true" onclick="RedlightMulti.setPlayerCount(2)">👥 2 Players</button>
+                                                <button id="btn-rl-players-3" type="button" class="battle-mode-pill players-pill" aria-pressed="false" onclick="RedlightMulti.setPlayerCount(3)">👥 3 Players</button>
+                                                <button id="btn-rl-players-4" type="button" class="battle-mode-pill players-pill" aria-pressed="false" onclick="RedlightMulti.setPlayerCount(4)">👥 4 Players</button>
+                                            </div>
+                                            <p id="rl-players-desc" class="battle-mode-desc">2-Player 100m Race • Auto-starts as soon as 2/2 players join!</p>
+                                            <label for="rl-host-code-input" class="cc-sr-only">Set room code</label>
+                                            <input id="rl-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off" style="margin-top: 6px;">
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn battle-btn-host" onclick="RedlightMulti.confirmHostCode()">✅ Set Code</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:96px;" onclick="RedlightMulti.randomCode()">🎲 Random</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:84px;" onclick="RedlightMulti.openHome()">← Back</button>
+                                            </div>
+                                        </div>
+                                        <div id="rl-view-host-wait" hidden>
+                                            <p id="rl-host-wait-label">Room is live! Give this code to the other players:</p>
+                                            <div id="rl-active-code-display" class="battle-code-badge">----</div>
                                             <div class="battle-roster-box">
                                                 <div class="battle-roster-head">
-                                                    <span>🏃 JOINED RACERS</span>
-                                                    <span id="rl-host-roster-count">1 / 2</span>
+                                                    <span>👥 Joined Players</span>
+                                                    <span id="rl-host-roster-count">1 / 2 • Auto-starts when full!</span>
                                                 </div>
                                                 <div id="rl-joined-list" class="battle-roster-list"></div>
                                             </div>
-                                            <div id="rl-host-wait-msg" class="battle-status-line">Waiting for racers to join...</div>
-                                            <div class="battle-btn-grid" style="margin-top: 8px;">
-                                                <button id="btn-rl-host-start-now" type="button" class="battle-btn host hidden" onclick="RedlightMulti.hostStartNow()">🚀 Start Now</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.leaveRoom()">✖ Cancel Room</button>
+                                            <div class="battle-btn-row">
+                                                <button id="btn-rl-host-start-now" type="button" class="battle-btn battle-btn-yes" style="min-block-size:38px; font-size:0.85rem;" hidden onclick="RedlightMulti.hostStartNow()">🚀 Start Now</button>
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="RedlightMulti.leaveRoom()">Cancel Room</button>
                                             </div>
                                         </div>
-
-                                        <!-- VIEW 4: JOIN SETUP -->
-                                        <div id="rl-view-join-setup" class="hidden">
-                                            <h3>🤝 JOIN REAL PEOPLE RACE</h3>
-                                            <p>Enter your name and the host's room code to join the race!</p>
-                                            <div class="battle-field-row">
-                                                <input id="rl-join-name-input" class="battle-input" type="text" maxlength="14" placeholder="Your Name" autocomplete="off" />
-                                                <input id="rl-join-code-input" class="battle-input battle-code-input" type="text" maxlength="10" placeholder="ROOM CODE" autocomplete="off" />
+                                        <div id="rl-view-join-setup" hidden>
+                                            <p>Enter your name and the Host's exact code, then press <strong>Join</strong>!</p>
+                                            <div class="battle-input-stack">
+                                                <label for="rl-join-name-input" class="cc-sr-only">Your player name</label>
+                                                <input id="rl-join-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. coleh)" maxlength="20" autocomplete="off">
+                                                <label for="rl-join-code-input" class="cc-sr-only">Enter host room code</label>
+                                                <input id="rl-join-code-input" type="text" class="battle-input" placeholder="TYPE CODE..." maxlength="12" autocomplete="off">
                                             </div>
-                                            <div class="battle-btn-grid">
-                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.submitJoinCode()">🚀 Join Race</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.openHome()">← Back</button>
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn battle-btn-join" onclick="RedlightMulti.submitJoinCode()">🚀 Join</button>
+                                                <button type="button" class="battle-btn" style="min-inline-size:84px;" onclick="RedlightMulti.openHome()">← Back</button>
                                             </div>
-                                            <div id="rl-join-setup-msg" class="battle-status-line"></div>
                                         </div>
-
-                                        <!-- VIEW 5: JOIN WAITING ROOM -->
-                                        <div id="rl-view-join-wait" class="hidden">
-                                            <h3>⏳ JOINED RACE LOBBY</h3>
-                                            <p>Waiting for remaining players — the race will auto-start when full!</p>
-                                            <div id="rl-join-code-display" class="battle-code-badge">RACE1</div>
-                                            <div id="rl-join-mode-pill" class="battle-status-line" style="margin-top:0;color:#fde047;">2 PLAYERS • AUTO-START</div>
+                                        <div id="rl-view-join-wait" hidden>
+                                            <p id="rl-join-wait-msg" style="color:#bae6fd; font-weight:800;">✅ Joined room! Waiting for remaining players — auto-starts when full!</p>
                                             <div class="battle-roster-box">
                                                 <div class="battle-roster-head">
-                                                    <span>🏃 JOINED RACERS</span>
-                                                    <span id="rl-join-roster-count">1 / 2</span>
+                                                    <span>👥 Players In Room</span>
+                                                    <span id="rl-join-roster-count">Waiting...</span>
                                                 </div>
                                                 <div id="rl-join-roster-list" class="battle-roster-list"></div>
                                             </div>
-                                            <div id="rl-join-wait-msg" class="battle-status-line">Connecting to host...</div>
-                                            <div class="battle-btn-grid" style="margin-top: 8px;">
-                                                <button type="button" class="battle-btn join" onclick="RedlightMulti.openJoinSetup()">Try Another Code</button>
-                                                <button type="button" class="battle-btn back" onclick="RedlightMulti.leaveRoom()">← Leave</button>
+                                            <div class="battle-btn-row">
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="RedlightMulti.openJoinSetup()">Try Another Code</button>
+                                                <button type="button" class="battle-btn" style="min-block-size:38px; font-size:0.85rem;" onclick="RedlightMulti.leaveRoom()">← Leave</button>
                                             </div>
                                         </div>
+                                        <div id="rl-lobby-error" class="battle-error" hidden></div>
                                     </div>
                                 </div>
                             </div>
@@ -11691,7 +11680,7 @@
                                 <span class="switch-bezel-label">MULTIPLAYER ARENA • BATTLE...</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-battle-lobby" type="button" class="deck-pause-btn" onclick="BattleActions.openHome()" title="Back to Host / Join Lobby">🏠 Lobby</button>
+                                <button id="btn-battle-lobby" type="button" class="cube-join-bezel-btn" onclick="BattleActions.openHome()" title="Host or Join with a Room Code">🏠 Host / Join</button>
                                 <button id="btn-battle-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('battle')" title="Pause / Resume (P)">⏸️ Pause</button>
                             </div>
                             <div class="switch-bezel-right">
@@ -27340,6 +27329,19 @@
             // Pong, Catcher, and Hopper Keyboard Controls
             if (activePanel.id === 'panel-pong') {
                 const twoP = Boolean(window.Cube2P && window.Cube2P.isEnabled('pong'));
+                const pOnline = typeof pongOnlineRole !== 'undefined' ? pongOnlineRole : 'none';
+                if (pOnline === 'guest') {
+                    if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') { e.preventDefault(); pongKeys.p2Up = true; if (!e.repeat) nudgePongP2Paddle(-14); return; }
+                    if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') { e.preventDefault(); pongKeys.p2Down = true; if (!e.repeat) nudgePongP2Paddle(14); return; }
+                    if (e.code === 'Space' && !pongActive && window.CubeJoin) { e.preventDefault(); window.CubeJoin.rematch(); return; }
+                    return;
+                }
+                if (pOnline === 'host') {
+                    if (e.key === 'w' || e.key === 'W' || e.key === 'ArrowUp') { e.preventDefault(); pongKeys.p1Up = true; if (!e.repeat) nudgePongPaddle(-14); return; }
+                    if (e.key === 's' || e.key === 'S' || e.key === 'ArrowDown') { e.preventDefault(); pongKeys.p1Down = true; if (!e.repeat) nudgePongPaddle(14); return; }
+                    if (e.code === 'Space' && !pongActive && window.CubeJoin) { e.preventDefault(); window.CubeJoin.rematch(); return; }
+                    return;
+                }
                 if (e.key === 'w' || e.key === 'W') { e.preventDefault(); pongKeys.p1Up = true; if (!e.repeat) nudgePongPaddle(-14); return; }
                 if (e.key === 's' || e.key === 'S') { e.preventDefault(); pongKeys.p1Down = true; if (!e.repeat) nudgePongPaddle(14); return; }
                 if (e.key === 'ArrowUp') { e.preventDefault(); if (twoP) { pongKeys.p2Up = true; if (!e.repeat) nudgePongP2Paddle(-14); } else { pongKeys.p1Up = true; if (!e.repeat) nudgePongPaddle(-14); } return; }
@@ -27436,6 +27438,9 @@
         const PONG_PADDLE_W = 16;
         let pongBall = { x: 320, y: 200, vx: 4.5, vy: 2.2, r: 12, trail: [] };
         let pongPopups = [];
+        let pongOnlineRole = 'none';
+        let pongOnlineWinner = 0;
+        let pongGuestTargetY = 152;
 
         if (document.getElementById('pong-best')) document.getElementById('pong-best').textContent = pongBest;
 
@@ -27457,14 +27462,14 @@
 
         const pongKeys = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
         window.addEventListener('keyup', (e) => {
-            if (e.key === 'w' || e.key === 'W') pongKeys.p1Up = false;
-            if (e.key === 's' || e.key === 'S') pongKeys.p1Down = false;
+            if (e.key === 'w' || e.key === 'W') { pongKeys.p1Up = false; pongKeys.p2Up = false; }
+            if (e.key === 's' || e.key === 'S') { pongKeys.p1Down = false; pongKeys.p2Down = false; }
             if (e.key === 'ArrowUp') { pongKeys.p2Up = false; pongKeys.p1Up = false; }
             if (e.key === 'ArrowDown') { pongKeys.p2Down = false; pongKeys.p1Down = false; }
         });
         window.addEventListener('blur', () => { pongKeys.p1Up = pongKeys.p1Down = pongKeys.p2Up = pongKeys.p2Down = false; });
 
-        function isPong2P() { return Boolean(window.Cube2P && window.Cube2P.isEnabled('pong')); }
+        function isPong2P() { return pongOnlineRole !== 'none' || Boolean(window.Cube2P && window.Cube2P.isEnabled('pong')); }
 
         function nudgePongPaddle(dy) {
             if (!pongActive || pongPaused) return;
@@ -27664,6 +27669,20 @@
             pongLastTime = now;
 
             const w = pongCanvas.width, h = pongCanvas.height;
+            if (pongOnlineRole === 'guest') {
+                if (pongKeys.p2Up) pongAiY -= 6.8 * dt;
+                if (pongKeys.p2Down) pongAiY += 6.8 * dt;
+                pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+                pongBall.x += pongBall.vx * dt;
+                pongBall.y += pongBall.vy * dt;
+                if (pongBall.y - pongBall.r < 6) { pongBall.y = 6 + pongBall.r; pongBall.vy = Math.abs(pongBall.vy); }
+                else if (pongBall.y + pongBall.r > h - 6) { pongBall.y = h - 6 - pongBall.r; pongBall.vy = -Math.abs(pongBall.vy); }
+                pongBall.trail.push({ x: pongBall.x, y: pongBall.y });
+                if (pongBall.trail.length > 10) pongBall.trail.shift();
+                drawPongScene(null, null);
+                pongAnimId = requestAnimationFrame(pongLoop);
+                return;
+            }
             pongBall.trail.push({ x: pongBall.x, y: pongBall.y });
             if (pongBall.trail.length > 10) pongBall.trail.shift();
 
@@ -27686,7 +27705,10 @@
             if (pongKeys.p1Down) pongPlayerY += 6.8 * dt;
             pongPlayerY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongPlayerY));
 
-            if (twoP) {
+            if (pongOnlineRole === 'host') {
+                pongAiY += (pongGuestTargetY - pongAiY) * Math.min(1, 0.45 * dt);
+                pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
+            } else if (twoP) {
                 if (pongKeys.p2Up) pongAiY -= 6.8 * dt;
                 if (pongKeys.p2Down) pongAiY += 6.8 * dt;
                 pongAiY = Math.max(8, Math.min(h - PONG_PADDLE_H - 8, pongAiY));
@@ -27750,6 +27772,8 @@
                 updatePongHud();
                 if (pongPlayerScore >= 7) {
                     pongActive = false;
+                    pongOnlineWinner = 1;
+                    if (pongOnlineRole === 'host' && window.CubeJoin) window.CubeJoin.pushNow('pong');
                     addArcadeCoins(30, twoP ? 'Cube Pong 2P Champion!' : 'Cube Pong Champion!');
                     if (typeof triggerConfetti === 'function') triggerConfetti(28);
                     const st = document.getElementById('pong-status');
@@ -27768,6 +27792,8 @@
                 updatePongHud();
                 if (pongAiScore >= 7) {
                     pongActive = false;
+                    pongOnlineWinner = 2;
+                    if (pongOnlineRole === 'host' && window.CubeJoin) window.CubeJoin.pushNow('pong');
                     if (twoP) {
                         addArcadeCoins(30, 'Cube Pong 2P Champion!');
                         if (typeof triggerConfetti === 'function') triggerConfetti(28);
@@ -27804,10 +27830,13 @@
             };
             pongCanvas.addEventListener('pointerdown', (e) => {
                 pongRect = pongCanvas.getBoundingClientRect();
-                if (!pongActive) { startPongGame(); return; }
+                if (!pongActive) {
+                    if (pongOnlineRole !== 'none' && window.CubeJoin) { window.CubeJoin.rematch(); return; }
+                    startPongGame(); return;
+                }
                 if (pongPaused) { togglePausePong(); return; }
                 const relX = (e.clientX - pongRect.left) / (pongRect.width || 1);
-                if (isPong2P() && relX >= 0.5) {
+                if (pongOnlineRole === 'guest' || (pongOnlineRole === 'none' && isPong2P() && relX >= 0.5)) {
                     pongP2PtrId = e.pointerId;
                     try { pongCanvas.setPointerCapture(e.pointerId); } catch (_) {}
                     movePongSide(2, e.clientY);
@@ -27831,10 +27860,70 @@
             pongCanvas.addEventListener('pointercancel', endPongPtr);
         }
         window.__getPongState = () => ({
-            active: pongActive, is2P: isPong2P(),
+            active: pongActive, is2P: isPong2P(), onlineRole: pongOnlineRole,
             p1Y: pongPlayerY, p2Y: pongAiY,
             p1Score: pongPlayerScore, p2Score: pongAiScore
         });
+        if (window.CubeJoin && typeof window.CubeJoin.registerOnline2P === 'function') {
+            window.CubeJoin.registerOnline2P('pong', {
+                title: '🏓 Cube Pong',
+                desc: 'Online 2-Player Neon Pong! Host (🔵 Left) vs Joiner (🔴 Right) • First to 7 wins +30 💰!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    pongOnlineRole = ctxInfo.role;
+                    pongOnlineWinner = 0;
+                    pongGuestTargetY = 152;
+                    startPongGame();
+                    const st = document.getElementById('pong-status');
+                    if (st) st.textContent = pongOnlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Left vs ${ctxInfo.peerName} (🔴 Right) • W/S, Arrows, or Drag!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Right vs ${ctxInfo.peerName} (🔵 Left) • W/S, Arrows, or Drag!`;
+                },
+                onStopMatch() {
+                    pongOnlineRole = 'none';
+                    pongActive = false;
+                    if (pongAnimId) cancelAnimationFrame(pongAnimId);
+                    renderPongIdle();
+                },
+                onLocal2P() { pongOnlineRole = 'none'; startPongGame(); },
+                onSolo() { pongOnlineRole = 'none'; startPongGame(); },
+                packHostState() {
+                    return {
+                        p1Y: Math.round(pongPlayerY), p2Y: Math.round(pongAiY),
+                        bx: Math.round(pongBall.x), by: Math.round(pongBall.y),
+                        bvx: Number(pongBall.vx.toFixed(2)), bvy: Number(pongBall.vy.toFixed(2)),
+                        s1: pongPlayerScore, s2: pongAiScore, rally: pongRally,
+                        over: !pongActive && pongOnlineWinner > 0, win: pongOnlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || pongOnlineRole !== 'guest') return;
+                    if (typeof st.p1Y === 'number') pongPlayerY = st.p1Y;
+                    if (typeof st.bx === 'number') pongBall.x = st.bx;
+                    if (typeof st.by === 'number') pongBall.y = st.by;
+                    if (typeof st.bvx === 'number') pongBall.vx = st.bvx;
+                    if (typeof st.bvy === 'number') pongBall.vy = st.bvy;
+                    if (typeof st.s1 === 'number') pongPlayerScore = st.s1;
+                    if (typeof st.s2 === 'number') pongAiScore = st.s2;
+                    if (typeof st.rally === 'number') pongRally = st.rally;
+                    updatePongHud();
+                    if (st.over && pongActive) {
+                        pongActive = false;
+                        if (pongAnimId) cancelAnimationFrame(pongAnimId);
+                        if (st.win === 2) {
+                            addArcadeCoins(30, 'Cube Pong Online 2P Win!');
+                            if (typeof triggerConfetti === 'function') triggerConfetti(28);
+                        }
+                        drawPongScene(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Score ${pongPlayerScore}-${pongAiScore} • Press Rematch!`);
+                    }
+                },
+                packGuestInput() { return { y: Math.round(pongAiY) }; },
+                applyGuestInput(inp) {
+                    if (inp && typeof inp.y === 'number') pongGuestTargetY = Math.max(8, Math.min(400 - PONG_PADDLE_H - 8, inp.y));
+                }
+            });
+        }
 
         // ==========================================
         // 15.2 GAME 14: CUBE CATCHER (SKY-FALL BASKET)
@@ -39309,21 +39398,21 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=20"></script>
-    <script src="arcade-extra-games-b.js?v=16"></script>
-    <script src="arcade-extra-games-c.js?v=16"></script>
-    <script src="arcade-extra-games-d.js?v=15"></script>
-    <script src="arcade-extra-games-e.js?v=15"></script>
-    <script src="arcade-extra-games-f.js?v=15"></script>
+    <script src="arcade-extra-games-a.js?v=21"></script>
+    <script src="arcade-extra-games-b.js?v=17"></script>
+    <script src="arcade-extra-games-c.js?v=17"></script>
+    <script src="arcade-extra-games-d.js?v=16"></script>
+    <script src="arcade-extra-games-e.js?v=16"></script>
+    <script src="arcade-extra-games-f.js?v=16"></script>
     <script src="arcade-extra-games-g.js?v=14"></script>
-    <script src="arcade-extra-games-h.js?v=15"></script>
+    <script src="arcade-extra-games-h.js?v=16"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=9"></script>
     <script src="arcade-extra-games-l.js?v=3"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
-    <script src="arcade-extra-games-n.js?v=5"></script>
-    <script src="arcade-extra-games-o.js?v=1"></script>
+    <script src="arcade-extra-games-n.js?v=6"></script>
+    <script src="arcade-extra-games-o.js?v=2"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

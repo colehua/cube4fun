@@ -2844,7 +2844,8 @@
         let ptrPos = null, ptr2Pos = null, p1PtrId = null, p2PtrId = null;
         let keys = { up: false, down: false, left: false, right: false };
         let keys2 = { up: false, down: false, left: false, right: false };
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
+        let onlineRole = 'none', onlineWinner = 0, guestSwingSeq = 0, guestSwingPow = 0.25, hostLastSwingSeq = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud(msg) {
             setElText(ID + '-score', score);
@@ -2895,6 +2896,8 @@
             if (myPts >= 7) {
                 if (twoP) {
                     active = false;
+                    onlineWinner = 1;
+                    if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                     safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
                     safeConfetti(30); safeSfx('fanfare');
                     updateHud(`🏆 PLAYER 1 WINS ${myPts}-${aiPts}! Tap for Rematch!`);
@@ -2917,6 +2920,8 @@
             }
             if (aiPts >= 7) {
                 active = false;
+                onlineWinner = 2;
+                if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
                 if (twoP) {
                     safeCoins(15, '🎾 2P Grand Slam Champion!', ID, true);
@@ -3034,6 +3039,22 @@
             if (netRipple > 0) netRipple = Math.max(0, netRipple - dt * 3);
             if (me.swingT > 0) me.swingT = Math.max(0, me.swingT - dt);
             if (ai.swingT > 0) ai.swingT = Math.max(0, ai.swingT - dt);
+
+            if (onlineRole === 'guest') {
+                if (ai.charging) ai.charge = Math.min(1, ai.charge + dt * 1.65);
+                if (ptr2Pos) {
+                    const tx2 = clamp(ptr2Pos.x, CL + 18, CR - 18);
+                    const ty2 = clamp(ptr2Pos.y, CT + 12, NET_Y - 34);
+                    ai.x += (tx2 - ai.x) * Math.min(1, dt * 12);
+                    ai.y += (ty2 - ai.y) * Math.min(1, dt * 12);
+                } else {
+                    const k2x = (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0);
+                    const k2y = (keys2.down ? 1 : 0) - (keys2.up ? 1 : 0);
+                    ai.x = clamp(ai.x + k2x * 340 * dt, CL + 18, CR - 18);
+                    ai.y = clamp(ai.y + k2y * 290 * dt, CT + 12, NET_Y - 34);
+                }
+                return;
+            }
 
             if (me.charging) me.charge = Math.min(1, me.charge + dt * 1.65);
             if (twoP && ai.charging) ai.charge = Math.min(1, ai.charge + dt * 1.65);
@@ -3318,10 +3339,13 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                start(); return;
+            }
             if (paused) { togglePause(); return; }
             const pt = getCanvasPoint(canvas, e);
-            if (is2P() && pt.y < NET_Y) {
+            if (onlineRole === 'guest' || (onlineRole === 'none' && is2P() && pt.y < NET_Y)) {
                 p2PtrId = e.pointerId; ptr2Pos = pt;
                 ai.charging = true; ai.charge = 0.25;
             } else {
@@ -3332,6 +3356,8 @@
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
             const pt = getCanvasPoint(canvas, e);
+            if (onlineRole === 'guest') { ptr2Pos = pt; return; }
+            if (onlineRole === 'host') { ptrPos = pt; return; }
             if (is2P()) {
                 if (e.pointerId === p2PtrId) ptr2Pos = pt;
                 else if (e.pointerId === p1PtrId) ptrPos = pt;
@@ -3341,8 +3367,12 @@
         });
         const endTennisPtr = (e) => {
             if (!active || paused) return;
-            if (e.pointerId === p2PtrId) {
-                if (ai.charging) { swingRacketP2(ai.charge); ai.charging = false; ai.charge = 0; }
+            if (onlineRole === 'guest' || e.pointerId === p2PtrId) {
+                if (ai.charging) {
+                    if (onlineRole === 'guest') { guestSwingSeq++; guestSwingPow = ai.charge; ai.swingT = 0.22; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
+                    else swingRacketP2(ai.charge);
+                    ai.charging = false; ai.charge = 0;
+                }
                 p2PtrId = null; ptr2Pos = null;
             } else if (e.pointerId === p1PtrId || !is2P()) {
                 if (me.charging) { swingRacket(me.charge); me.charging = false; me.charge = 0; }
@@ -3354,8 +3384,28 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
-            if (!active && (e.key === ' ' || (is2P() && e.key === 'Enter'))) { start(); return; }
+            if (!active && (e.key === ' ' || (is2P() && e.key === 'Enter'))) {
+                if (onlineRole !== 'none' && global.CubeJoin) global.CubeJoin.rematch();
+                else start();
+                return;
+            }
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (k === 'w' || e.key === 'ArrowUp') { keys2.up = true; ptr2Pos = null; }
+                if (k === 's' || e.key === 'ArrowDown') { keys2.down = true; ptr2Pos = null; }
+                if (k === 'a' || e.key === 'ArrowLeft') { keys2.left = true; ptr2Pos = null; }
+                if (k === 'd' || e.key === 'ArrowRight') { keys2.right = true; ptr2Pos = null; }
+                if ((e.key === ' ' || e.key === 'Enter' || k === 'f') && active && !paused && !ai.charging) { ai.charging = true; ai.charge = 0.22; }
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (k === 'w' || e.key === 'ArrowUp') { keys.up = true; ptrPos = null; }
+                if (k === 's' || e.key === 'ArrowDown') { keys.down = true; ptrPos = null; }
+                if (k === 'a' || e.key === 'ArrowLeft') { keys.left = true; ptrPos = null; }
+                if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; ptrPos = null; }
+                if ((e.key === ' ' || e.key === 'Enter' || k === 'f') && active && !paused && !me.charging) { me.charging = true; me.charge = 0.22; }
+                return;
+            }
             if (is2P()) {
                 if (k === 'w') { keys.up = true; ptrPos = null; }
                 if (k === 's') { keys.down = true; ptrPos = null; }
@@ -3377,15 +3427,21 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'w') keys.up = false;
-            if (k === 's') keys.down = false;
-            if (k === 'a') keys.left = false;
-            if (k === 'd') keys.right = false;
+            if (k === 'w') { keys.up = false; keys2.up = false; }
+            if (k === 's') { keys.down = false; keys2.down = false; }
+            if (k === 'a') { keys.left = false; keys2.left = false; }
+            if (k === 'd') { keys.right = false; keys2.right = false; }
             if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
             if (e.key === 'ArrowDown') { keys.down = false; keys2.down = false; }
             if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
             if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
-            if ((e.key === ' ' || k === 'f') && me.charging) {
+            if (onlineRole === 'guest' && (e.key === ' ' || e.key === 'Enter' || k === 'f') && ai.charging) {
+                guestSwingSeq++; guestSwingPow = ai.charge; ai.swingT = 0.22;
+                ai.charging = false; ai.charge = 0;
+                if (global.CubeJoin) global.CubeJoin.pushNow(ID);
+                return;
+            }
+            if ((e.key === ' ' || k === 'f' || (onlineRole === 'host' && e.key === 'Enter')) && me.charging) {
                 swingRacket(me.charge);
                 me.charging = false; me.charge = 0;
             }
@@ -3399,6 +3455,59 @@
         global.startTennisGame = start;
         global.togglePauseTennis = togglePause;
         if (global.Cube2P) global.Cube2P.mountToggle(ID, () => { if (!active) renderIdle(); else { updateHud(); draw(); } });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                title: '🎾 Pro Tennis',
+                desc: 'Online 2-Player Grand Slam Tennis! Host (🔵 Bottom) vs Joiner (🔴 Top) • First to 7 points wins!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role; onlineWinner = 0;
+                    guestSwingSeq = 0; hostLastSwingSeq = 0;
+                    start();
+                    updateHud(onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Bottom vs ${ctxInfo.peerName} (🔴 Top) • WASD/Arrows + Space!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Top vs ${ctxInfo.peerName} (🔵 Bottom) • WASD/Arrows + Space!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; start(); },
+                onSolo() { onlineRole = 'none'; start(); },
+                packHostState() {
+                    return {
+                        p1: [Math.round(me.x), Math.round(me.y), Number(me.swingT.toFixed(2))],
+                        p2: [Math.round(ai.x), Math.round(ai.y), Number(ai.swingT.toFixed(2))],
+                        b: ball ? [Math.round(ball.x), Math.round(ball.y), Math.round(ball.z), ball.smash ? 1 : 0] : null,
+                        s1: myPts, s2: aiPts, rally, over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p1)) { me.x = st.p1[0]; me.y = st.p1[1]; me.swingT = st.p1[2] || 0; }
+                    if (Array.isArray(st.b)) {
+                        if (!ball) ball = { x: st.b[0], y: st.b[1], z: st.b[2], vx: 0, vy: 0, vz: 0, spin: 0, smash: false, bounces: 0, lastHitter: 'me', trail: [] };
+                        ball.x = st.b[0]; ball.y = st.b[1]; ball.z = st.b[2]; ball.smash = Boolean(st.b[3]);
+                        ball.trail.push({ x: ball.x, y: ball.y - ball.z * 0.55, smash: ball.smash });
+                        if (ball.trail.length > 10) ball.trail.shift();
+                    }
+                    if (typeof st.s1 === 'number') myPts = st.s1;
+                    if (typeof st.s2 === 'number') aiPts = st.s2;
+                    if (typeof st.rally === 'number') rally = st.rally;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(15, 'Online 2P Tennis Win!', ID, true); safeConfetti(30); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myPts} - ${aiPts} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() { return { x: Math.round(ai.x), y: Math.round(ai.y), swSeq: guestSwingSeq, swPow: Number(guestSwingPow.toFixed(2)) }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (typeof inp.x === 'number' && typeof inp.y === 'number') ptr2Pos = { x: inp.x, y: inp.y };
+                    if (inp.swSeq && inp.swSeq > hostLastSwingSeq) { hostLastSwingSeq = inp.swSeq; swingRacketP2(Number(inp.swPow) || 0.25); }
+                }
+            });
+        }
         global.__getTennisState = () => ({ active, is2P: is2P(), p1X: me.x, p1Y: me.y, p2X: ai.x, p2Y: ai.y, myPts, aiPts, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start, togglePause,
@@ -4881,7 +4990,8 @@
         const keys = {};
         let ptr = { down: false, id: null, x: 160, y: H / 2 };
         let ptr2 = { down: false, id: null, x: W - 160, y: H / 2 };
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
+        let onlineRole = 'none', onlineWinner = 0, guestActSeq = 0, hostLastActSeq = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud() {
             const al = allies.filter(a => a.alive).length, fo = foes.filter(f => f.alive).length;
@@ -4957,9 +5067,28 @@
             const twoP = is2P();
             if (catchT > 0) catchT -= dt;
             if (catchT2 > 0) catchT2 -= dt;
+            if (onlineRole === 'guest') {
+                const p2 = foes[1];
+                if (p2 && p2.alive) {
+                    let m2x = 0, m2y = 0;
+                    if (keys.ArrowLeft || keys.KeyA) m2x -= 1;
+                    if (keys.ArrowRight || keys.KeyD) m2x += 1;
+                    if (keys.ArrowUp || keys.KeyW) m2y -= 1;
+                    if (keys.ArrowDown || keys.KeyS) m2y += 1;
+                    if (ptr2.down && !m2x && !m2y) {
+                        p2.x += (Math.min(W - 36, Math.max(W / 2 + 26, ptr2.x)) - p2.x) * Math.min(1, dt * 10);
+                        p2.y += (Math.min(H - 36, Math.max(36, ptr2.y)) - p2.y) * Math.min(1, dt * 10);
+                    } else {
+                        p2.x = Math.max(W / 2 + 26, Math.min(W - 36, p2.x + m2x * 290 * dt));
+                        p2.y = Math.max(36, Math.min(H - 36, p2.y + m2y * 290 * dt));
+                    }
+                }
+                for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 28 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+                return;
+            }
             const p = allies[0];
             let mx = 0, my = 0;
-            if (twoP) {
+            if (twoP && onlineRole === 'none') {
                 if (keys.KeyA) mx -= 1;
                 if (keys.KeyD) mx += 1;
                 if (keys.KeyW) my -= 1;
@@ -5050,7 +5179,9 @@
                             if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
                             updateHud();
                             if (twoP && f.player2) {
-                                active = false; safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
+                                active = false; onlineWinner = 1;
+                                if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
+                                safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
                                 draw('🏆 PLAYER 1 WINS!', 'Blue Captain knocked out Red Captain! Tap for Rematch!', '#38bdf8');
                                 return;
                             }
@@ -5068,6 +5199,8 @@
                         } else {
                             p.alive = false; active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
                             if (twoP) {
+                                onlineWinner = 2;
+                                if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                                 safeSfx('fanfare'); safeCoins(12, '2P Dodgeball Champion!', ID, false); safeConfetti(28);
                                 draw('🏆 PLAYER 2 WINS!', 'Red Captain knocked out Blue Captain! Tap for Rematch!', '#fb7185');
                             } else {
@@ -5128,9 +5261,16 @@
         }
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startGame(); return;
+            }
             const pt = getCanvasPoint(canvas, e);
-            if (is2P() && pt.x >= W / 2) {
+            if (onlineRole === 'guest') {
+                ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y;
+                guestActSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); return;
+            }
+            if (onlineRole === 'none' && is2P() && pt.x >= W / 2) {
                 ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y; throwOrCatchP2();
             } else {
                 ptr.down = true; ptr.id = e.pointerId; ptr.x = pt.x; ptr.y = pt.y; throwOrCatch();
@@ -5149,6 +5289,22 @@
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             keys[e.code] = true;
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
+            if (onlineRole === 'guest') {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF' || e.code === 'Slash') {
+                    e.preventDefault();
+                    if (!active && global.CubeJoin) global.CubeJoin.rematch();
+                    else if (!e.repeat) { guestActSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
+                }
+                if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF') {
+                    e.preventDefault(); if (!active && global.CubeJoin) global.CubeJoin.rematch(); else throwOrCatch();
+                }
+                if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+                return;
+            }
             if (e.code === 'Space' || (is2P() && e.code === 'KeyF')) { e.preventDefault(); if (!active) startGame(); else throwOrCatch(); }
             if (is2P() && (e.code === 'Enter' || e.code === 'Slash')) { e.preventDefault(); if (!active) startGame(); else throwOrCatchP2(); }
             if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
@@ -5167,6 +5323,68 @@
                 : '🔴 3v3 Dodgeball — Throw fastballs or time a Catch to revive!');
             if (!active) renderIdle(); else { setupRound(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                title: '🔴 Dodgeball',
+                desc: 'Online 2-Player Hyper Dodgeball! Host (🔵 Blue Captain) vs Joiner (🔴 Red Captain) • Knock out the rival captain!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role; onlineWinner = 0;
+                    guestActSeq = 0; hostLastActSeq = 0;
+                    startGame();
+                    setElText(ID + '-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Blue Captain vs ${ctxInfo.peerName} (🔴 Red) • WASD/Arrows + Space!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Red Captain vs ${ctxInfo.peerName} (🔵 Blue) • WASD/Arrows + Space!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startGame(); },
+                onSolo() { onlineRole = 'none'; startGame(); },
+                packHostState() {
+                    return {
+                        al: allies.map(a => [Math.round(a.x), Math.round(a.y), a.alive ? 1 : 0, a.hasBall ? 1 : 0]),
+                        fo: foes.map(f => [Math.round(f.x), Math.round(f.y), f.alive ? 1 : 0, f.hasBall ? 1 : 0]),
+                        bl: balls.slice(0, 10).map(b => [Math.round(b.x), Math.round(b.y), b.owner === 'player' ? 1 : (b.owner === 'ai' ? 2 : 0)]),
+                        c1: catchT > 0 ? 1 : 0, c2: catchT2 > 0 ? 1 : 0,
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.al)) st.al.forEach((v, i) => { if (allies[i]) { allies[i].x = v[0]; allies[i].y = v[1]; allies[i].alive = Boolean(v[2]); allies[i].hasBall = Boolean(v[3]); } });
+                    if (Array.isArray(st.fo)) st.fo.forEach((v, i) => {
+                        if (foes[i]) {
+                            if (i !== 1) { foes[i].x = v[0]; foes[i].y = v[1]; }
+                            foes[i].alive = Boolean(v[2]); foes[i].hasBall = Boolean(v[3]);
+                        }
+                    });
+                    if (Array.isArray(st.bl)) balls = st.bl.map(v => ({ x: v[0], y: v[1], vx: 0, vy: 0, owner: v[2] === 1 ? 'player' : (v[2] === 2 ? 'ai' : 'free') }));
+                    catchT = st.c1 ? 0.12 : 0;
+                    catchT2 = st.c2 ? 0.12 : 0;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(12, 'Online 2P Dodgeball Win!', ID, false); safeConfetti(28); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (RED CAPTAIN)' : '🏆 BLUE CAPTAIN WINS!', 'Press Rematch to play again!', st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    const p2 = foes[1];
+                    return { x: p2 ? Math.round(p2.x) : W - 150, y: p2 ? Math.round(p2.y) : H / 2, aSeq: guestActSeq };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    const p2 = foes[1];
+                    if (p2 && p2.alive && typeof inp.x === 'number' && typeof inp.y === 'number') {
+                        ptr2.down = true;
+                        ptr2.x = Math.max(W / 2 + 26, Math.min(W - 36, inp.x));
+                        ptr2.y = Math.max(36, Math.min(H - 36, inp.y));
+                    }
+                    if (inp.aSeq && inp.aSeq > hostLastActSeq) { hostLastActSeq = inp.aSeq; throwOrCatchP2(); }
+                }
+            });
+        }
         global.__getDodgeballState = () => ({ active, is2P: is2P(), p1X: allies[0] ? allies[0].x : 0, p1Y: allies[0] ? allies[0].y : 0, p2X: foes[1] ? foes[1].x : 0, p2Y: foes[1] ? foes[1].y : 0, ballsCount: balls.length, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start: startGame, togglePause,

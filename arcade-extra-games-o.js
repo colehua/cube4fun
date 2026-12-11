@@ -54,6 +54,9 @@
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let gameOver = false, falling = false, fallT = 0;
+        let onlineRole = 'none', onlinePeerName = 'Player 2', onlineCode = '';
+        let guestActSeq = 0, guestActions = [], hostLastGuestActSeq = 0;
+        let guestLastLevel = 1, guestLastGameOver = false;
         let score = 0, best = readBestScore(BEST_KEY);
         let level = 1, targetKg = 6, balancedCount = 0;
         let tilt = 0, tiltVel = 0, logDropY = 0, logDropVy = 0;
@@ -240,6 +243,7 @@
             }
             if (score > best) best = saveBestScore(BEST_KEY, score, 'logbalance-best');
             updateHud();
+            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('logbalance');
             return true;
         }
 
@@ -254,7 +258,22 @@
             safeSfx('slice');
             computeWeights();
             updateHud();
+            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('logbalance');
             return true;
+        }
+
+        function sendGuestAction(kind, slotIdx, bIdx) {
+            if (onlineRole !== 'guest' || !active || paused || falling || gameOver) return;
+            const slot = Math.max(5, Math.min(9, slotIdx !== undefined ? slotIdx : p2.slot));
+            const sel = bIdx !== undefined ? bIdx : p2.sel;
+            p2.slot = slot;
+            p2.sel = sel;
+            p2.placeAnim = 0.22;
+            guestActSeq++;
+            guestActions.push({ seq: guestActSeq, kind, slot, sel });
+            if (guestActions.length > 10) guestActions.shift();
+            safeSfx(kind === 'mine' ? 'slice' : 'brick');
+            if (global.CubeJoin) global.CubeJoin.pushNow('logbalance');
         }
 
         function triggerLogFall() {
@@ -326,6 +345,21 @@
             const p2TargetX = SLOT_OFFSETS[p2.slot] * SLOT_STEP;
             p1.xVis += (p1TargetX - p1.xVis) * Math.min(1, dt * 16);
             p2.xVis += (p2TargetX - p2.xVis) * Math.min(1, dt * 16);
+
+            // Online Guest receives authoritative physics/weights/falls from Host!
+            if (onlineRole === 'guest') {
+                if (falling) {
+                    fallT += dt;
+                    const dir = tilt >= 0 ? 1 : -1;
+                    tilt += dir * 2.2 * dt;
+                    logDropVy += 880 * dt;
+                    logDropY += logDropVy * dt;
+                    for (const fp of fallingPieces) {
+                        fp.vy += 860 * dt; fp.x += fp.vx * dt; fp.y += fp.vy * dt; fp.rot += fp.vrot * dt;
+                    }
+                }
+                return;
+            }
 
             if (falling) {
                 fallT += dt;
@@ -785,31 +819,60 @@
         // Split-screen multi-touch & click controls (hotbar picks, PLACE buttons, and direct log slot taps!)
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active || gameOver) { startLogBalance(); return; }
+            if (!active || gameOver) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startLogBalance(); return;
+            }
             if (paused) { togglePauseLogBalance(); return; }
             const pt = getCanvasPoint(canvas, e);
+
+            // Online Guest (🔴 P2 Right Half)
+            if (onlineRole === 'guest') {
+                if (pt.x >= P2_PLACE_BTN.x && pt.x <= P2_PLACE_BTN.x + P2_PLACE_BTN.w && pt.y >= P2_PLACE_BTN.y && pt.y <= P2_PLACE_BTN.y + P2_PLACE_BTN.h) {
+                    sendGuestAction('place'); return;
+                }
+                if (pt.y >= HOTBAR_Y - 4) {
+                    for (let i = 0; i < BLOCKS.length; i++) {
+                        const bx = P2_HOTBAR_X + i * (SLOT_BTN_W + SLOT_BTN_GAP);
+                        if (pt.x >= bx && pt.x <= bx + SLOT_BTN_W) { p2.sel = i; safeSfx('slice'); if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); return; }
+                    }
+                    return;
+                }
+                const relX = pt.x - PIVOT_X;
+                if (relX > 10) {
+                    let bestIdx = 5, bestD = 9999;
+                    for (let i = 5; i < 10; i++) {
+                        const d = Math.abs(relX - SLOT_OFFSETS[i] * SLOT_STEP);
+                        if (d < bestD) { bestD = d; bestIdx = i; }
+                    }
+                    sendGuestAction('place', bestIdx);
+                }
+                return;
+            }
 
             // Check P1 Place button
             if (pt.x >= P1_PLACE_BTN.x && pt.x <= P1_PLACE_BTN.x + P1_PLACE_BTN.w && pt.y >= P1_PLACE_BTN.y && pt.y <= P1_PLACE_BTN.y + P1_PLACE_BTN.h) {
                 placeBlock(1); return;
             }
-            // Check P2 Place button
-            if (pt.x >= P2_PLACE_BTN.x && pt.x <= P2_PLACE_BTN.x + P2_PLACE_BTN.w && pt.y >= P2_PLACE_BTN.y && pt.y <= P2_PLACE_BTN.y + P2_PLACE_BTN.h) {
+            // Check P2 Place button (Same-Device 2P only)
+            if (onlineRole === 'none' && pt.x >= P2_PLACE_BTN.x && pt.x <= P2_PLACE_BTN.x + P2_PLACE_BTN.w && pt.y >= P2_PLACE_BTN.y && pt.y <= P2_PLACE_BTN.y + P2_PLACE_BTN.h) {
                 placeBlock(2); return;
             }
-            // Check P1 Hotbar slots
+            // Check Hotbar slots
             if (pt.y >= HOTBAR_Y - 4) {
                 for (let i = 0; i < BLOCKS.length; i++) {
                     const bx = P1_HOTBAR_X + i * (SLOT_BTN_W + SLOT_BTN_GAP);
                     if (pt.x >= bx && pt.x <= bx + SLOT_BTN_W) { p1.sel = i; safeSfx('slice'); return; }
                 }
-                for (let i = 0; i < BLOCKS.length; i++) {
-                    const bx = P2_HOTBAR_X + i * (SLOT_BTN_W + SLOT_BTN_GAP);
-                    if (pt.x >= bx && pt.x <= bx + SLOT_BTN_W) { p2.sel = i; safeSfx('slice'); return; }
+                if (onlineRole === 'none') {
+                    for (let i = 0; i < BLOCKS.length; i++) {
+                        const bx = P2_HOTBAR_X + i * (SLOT_BTN_W + SLOT_BTN_GAP);
+                        if (pt.x >= bx && pt.x <= bx + SLOT_BTN_W) { p2.sel = i; safeSfx('slice'); return; }
+                    }
                 }
                 return;
             }
-            // Tap anywhere on Left half or Right half of the log to walk to that slot & place a block!
+            // Tap anywhere on Left half (or Right half in local 2P) to walk to that slot & place a block!
             const relX = pt.x - PIVOT_X;
             if (relX < -10) {
                 let bestIdx = 0, bestD = 9999;
@@ -818,7 +881,7 @@
                     if (d < bestD) { bestD = d; bestIdx = i; }
                 }
                 placeBlock(1, bestIdx);
-            } else if (relX > 10) {
+            } else if (onlineRole === 'none' && relX > 10) {
                 let bestIdx = 5, bestD = 9999;
                 for (let i = 5; i < 10; i++) {
                     const d = Math.abs(relX - SLOT_OFFSETS[i] * SLOT_STEP);
@@ -828,19 +891,41 @@
             }
         });
 
-        // Strictly 2-Player Keyboard Controls (P1 Left: WASD + Space/F + X | P2 Right: Arrows + Enter// + Backspace)
+        // Keyboard Controls (Online 2P: BOTH WASD & Arrows control your side! Local 2P: P1 WASD vs P2 Arrows!)
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('logbalance') || isTypingTarget(e)) return;
             const k = e.key.toLowerCase();
             if (k === 'p') { e.preventDefault(); togglePauseLogBalance(); return; }
             if ((!active || gameOver) && (e.key === ' ' || e.key === 'Enter')) {
                 e.preventDefault();
-                startLogBalance();
+                if (onlineRole !== 'none' && global.CubeJoin) global.CubeJoin.rematch();
+                else startLogBalance();
                 return;
             }
             if (!active || paused || falling) return;
 
-            // Player 1 (Left Side)
+            if (onlineRole === 'host') {
+                if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); p1.slot = Math.max(0, p1.slot - 1); }
+                else if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); p1.slot = Math.min(4, p1.slot + 1); }
+                else if (k === 'w' || k === 'q' || e.key === 'ArrowUp') { e.preventDefault(); p1.sel = (p1.sel + BLOCKS.length - 1) % BLOCKS.length; }
+                else if (k === 's' || k === 'e' || e.key === 'ArrowDown') { e.preventDefault(); p1.sel = (p1.sel + 1) % BLOCKS.length; }
+                else if (e.key >= '1' && e.key <= '6') { e.preventDefault(); p1.sel = parseInt(e.key, 10) - 1; }
+                else if (e.key === ' ' || k === 'f' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) placeBlock(1); }
+                else if (k === 'x' || e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) mineTopBlock(1); }
+                return;
+            }
+            if (onlineRole === 'guest') {
+                if (k === 'a' || e.key === 'ArrowLeft') { e.preventDefault(); p2.slot = Math.max(5, p2.slot - 1); if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); }
+                else if (k === 'd' || e.key === 'ArrowRight') { e.preventDefault(); p2.slot = Math.min(9, p2.slot + 1); if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); }
+                else if (k === 'w' || k === 'q' || e.key === 'ArrowUp') { e.preventDefault(); p2.sel = (p2.sel + BLOCKS.length - 1) % BLOCKS.length; if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); }
+                else if (k === 's' || k === 'e' || e.key === 'ArrowDown') { e.preventDefault(); p2.sel = (p2.sel + 1) % BLOCKS.length; if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); }
+                else if (e.key >= '1' && e.key <= '6') { e.preventDefault(); p2.sel = parseInt(e.key, 10) - 1; if (global.CubeJoin) global.CubeJoin.pushNow('logbalance'); }
+                else if (e.key === ' ' || k === 'f' || e.key === 'Enter' || e.key === '/') { e.preventDefault(); if (!e.repeat) sendGuestAction('place'); }
+                else if (k === 'x' || e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) sendGuestAction('mine'); }
+                return;
+            }
+
+            // Local Same-Device 2-Player Controls
             if (k === 'a') { e.preventDefault(); p1.slot = Math.max(0, p1.slot - 1); }
             else if (k === 'd') { e.preventDefault(); p1.slot = Math.min(4, p1.slot + 1); }
             else if (k === 'w' || k === 'q') { e.preventDefault(); p1.sel = (p1.sel + BLOCKS.length - 1) % BLOCKS.length; }
@@ -848,8 +933,6 @@
             else if (e.key >= '1' && e.key <= '6') { e.preventDefault(); p1.sel = parseInt(e.key, 10) - 1; }
             else if (e.key === ' ' || k === 'f') { e.preventDefault(); if (!e.repeat) placeBlock(1); }
             else if (k === 'x') { e.preventDefault(); if (!e.repeat) mineTopBlock(1); }
-
-            // Player 2 (Right Side)
             else if (e.key === 'ArrowLeft') { e.preventDefault(); p2.slot = Math.max(5, p2.slot - 1); }
             else if (e.key === 'ArrowRight') { e.preventDefault(); p2.slot = Math.min(9, p2.slot + 1); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); p2.sel = (p2.sel + BLOCKS.length - 1) % BLOCKS.length; }
@@ -857,6 +940,109 @@
             else if (e.key === 'Enter' || e.key === '/') { e.preventDefault(); if (!e.repeat) placeBlock(2); }
             else if (e.key === 'Backspace') { e.preventDefault(); if (!e.repeat) mineTopBlock(2); }
         });
+
+        // Register with unified Battle...-style Host / Join Lobby (Online 2P + Same-Device 2P!)
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('logbalance', {
+                title: '🪵 Log Balance',
+                desc: 'Strictly 2-Player Minecraft Weight Balance! Host (🔵 Left) & Joiner (🔴 Right) place equal weight blocks — or the log tips into lava!',
+                allowSolo: false,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlinePeerName = ctxInfo.peerName || 'Player 2';
+                    onlineCode = ctxInfo.code || '';
+                    guestActSeq = 0;
+                    guestActions = [];
+                    hostLastGuestActSeq = 0;
+                    guestLastLevel = 1;
+                    guestLastGameOver = false;
+                    startLogBalance();
+                    setElText('logbalance-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${onlineCode}) • You are 🔵 P1 (Left) vs ${onlinePeerName} (🔴 Right) — WASD/Arrows + Space to place equal weight!`
+                        : `🌐 ONLINE 2P (${onlineCode}) • You are 🔴 P2 (Right) vs ${onlinePeerName} (🔵 Left) — WASD/Arrows + Space to place equal weight!`);
+                },
+                onStopMatch() {
+                    onlineRole = 'none';
+                    onlineCode = '';
+                    active = false;
+                    if (raf) { cancelAnimationFrame(raf); raf = null; }
+                    renderIdle();
+                },
+                onLocal2P() {
+                    onlineRole = 'none';
+                    onlineCode = '';
+                    startLogBalance();
+                },
+                packHostState() {
+                    return {
+                        stacks: stacks.map(st => st.slice()),
+                        tilt: Number(tilt.toFixed(4)),
+                        tiltVel: Number(tiltVel.toFixed(4)),
+                        level, targetKg, score, leftKg, rightKg,
+                        holdBalancedT: Number(holdBalancedT.toFixed(3)),
+                        roundTimer: Number(roundTimer.toFixed(2)),
+                        falling: Boolean(falling),
+                        gameOver: Boolean(gameOver),
+                        p1Slot: p1.slot, p1Sel: p1.sel,
+                        p2Slot: p2.slot, p2Sel: p2.sel
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.stacks) && st.stacks.length === 10) {
+                        stacks = st.stacks.map(arr => Array.isArray(arr) ? arr.slice() : []);
+                    }
+                    if (typeof st.tilt === 'number') tilt = st.tilt;
+                    if (typeof st.tiltVel === 'number') tiltVel = st.tiltVel;
+                    if (typeof st.level === 'number') {
+                        if (st.level > guestLastLevel) {
+                            guestLastLevel = st.level;
+                            safeSfx('fanfare'); safeConfetti(28);
+                            popups.push({ x: PIVOT_X, y: 118, text: `🏆 LEVEL ${st.level - 1} BALANCED!`, col: '#fde047', life: 1.6 });
+                        }
+                        level = st.level;
+                    }
+                    if (typeof st.targetKg === 'number') targetKg = st.targetKg;
+                    if (typeof st.score === 'number') {
+                        score = st.score;
+                        if (score > best) best = saveBestScore(BEST_KEY, score, 'logbalance-best');
+                    }
+                    if (typeof st.leftKg === 'number') leftKg = st.leftKg;
+                    if (typeof st.rightKg === 'number') rightKg = st.rightKg;
+                    if (typeof st.holdBalancedT === 'number') holdBalancedT = st.holdBalancedT;
+                    if (typeof st.roundTimer === 'number') roundTimer = st.roundTimer;
+                    if (typeof st.p1Slot === 'number') p1.slot = st.p1Slot;
+                    if (typeof st.p1Sel === 'number') p1.sel = st.p1Sel;
+                    if (st.falling && !falling) triggerLogFall();
+                    if (st.gameOver && !guestLastGameOver) {
+                        guestLastGameOver = true;
+                        gameOver = true;
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        safeSfx('gameover');
+                        draw('💀 YOU DIED! THE LOG FELL!', `Left ${leftKg}kg vs Right ${rightKg}kg • Reached Lv.${level} • Score: ${score} • Press Rematch!`, '#ef4444');
+                    }
+                    updateHud();
+                },
+                packGuestInput() {
+                    return { slot: p2.slot, sel: p2.sel, actions: guestActions.slice(-8) };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (typeof inp.slot === 'number') p2.slot = Math.max(5, Math.min(9, inp.slot));
+                    if (typeof inp.sel === 'number') p2.sel = Math.max(0, Math.min(BLOCKS.length - 1, inp.sel));
+                    if (Array.isArray(inp.actions)) {
+                        for (const act of inp.actions) {
+                            if (!act || !act.seq || act.seq <= hostLastGuestActSeq) continue;
+                            hostLastGuestActSeq = act.seq;
+                            if (act.kind === 'place') placeBlock(2, act.slot, act.sel);
+                            else if (act.kind === 'mine') { p2.slot = Math.max(5, Math.min(9, act.slot)); mineTopBlock(2); }
+                        }
+                    }
+                }
+            });
+        }
 
         global.startLogBalanceGame = startLogBalance;
         global.togglePauseLogBalance = togglePauseLogBalance;

@@ -1126,6 +1126,16 @@
             // 2) Guest Waiting Room -> Show live Joined Players List & AUTO-START when Host starts!
             if (role === 'guest' && uiView === 'join_waiting') {
                 if (!h) return;
+                if (h.status === 'closed') {
+                    lastLobbyError = '❌ Host closed this room.';
+                    safeSfx('bonk');
+                    stopPolling();
+                    role = 'none';
+                    roomCode = '';
+                    uiView = 'join_setup';
+                    syncLobbyUI();
+                    return;
+                }
                 if (Array.isArray(h.kickedIds) && h.kickedIds.includes(myClientId)) {
                     lastLobbyError = '❌ You were removed from this room by the Host.';
                     safeSfx('bonk');
@@ -1387,11 +1397,13 @@
         // ---------------------------------------------------------------------
         const BattleActions = {
             openHome() {
-                const prevRole = role, prevCode = roomCode, prevSlot = mySlot;
+                const prevRole = role, prevCode = roomCode, prevSlot = mySlot, prevView = uiView;
                 active = false; paused = false; fireHeld = false;
                 if (raf) cancelAnimationFrame(raf);
                 stopPolling();
-                if (prevRole === 'guest' && prevCode && prevSlot > 0 && TEAM_META[prevSlot]) {
+                if (prevRole === 'host' && prevCode && (prevView === 'host_waiting' || prevView === 'playing')) {
+                    writeCloudField(prevCode, 'hostJson', { status: 'closed', code: prevCode, ts: Date.now() });
+                } else if (prevRole === 'guest' && prevCode && prevSlot > 0 && TEAM_META[prevSlot]) {
                     writeCloudField(prevCode, TEAM_META[prevSlot].field, { left: true, clientId: myClientId, ts: Date.now() });
                 }
                 role = 'none'; mySlot = 0; roomCode = ''; roster = []; kickedIds = []; lastLobbyError = '';
@@ -1533,7 +1545,13 @@
                     return;
                 }
                 const h = existing.hostJson;
-                if (h.status === 'playing') {
+                if (h.status === 'closed') {
+                    lastLobbyError = `❌ Room "${roomCode}" was closed by the Host!`;
+                    safeSfx('bonk');
+                    syncLobbyUI();
+                    return;
+                }
+                if (h.status === 'playing' || h.status === 'finished') {
                     lastLobbyError = `❌ Room "${roomCode}" already started! Ask Host for a new room.`;
                     safeSfx('bonk');
                     syncLobbyUI();

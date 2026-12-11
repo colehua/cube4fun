@@ -354,6 +354,56 @@ try {
     fail('Cover Run VM smoke test', err);
 }
 
+try {
+    // 4d. Unified Battle...-style CubeJoin multi-client sync (Log Balance Online 2P + Red Light + Battle)
+    const sharedStore = new Map();
+    const makeClient = (panelId) => {
+        const ctxObj = makeBaseSandbox(panelId);
+        const sb = ctxObj.sandbox;
+        sb.localStorage = {
+            getItem: (k) => (sharedStore.has(k) ? sharedStore.get(k) : null),
+            setItem: (k, v) => sharedStore.set(k, String(v)),
+            removeItem: (k) => sharedStore.delete(k)
+        };
+        sb.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+        sb.document.querySelectorAll = () => [];
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sb, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sb, { filename: 'arcade-multiplayer.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-o.js'), 'utf8'), sb, { filename: 'arcade-extra-games-o.js' });
+        return sb;
+    };
+    const hostSb = makeClient('logbalance');
+    const guestSb = makeClient('logbalance');
+    hostSb.CubeJoin.openLobby('logbalance');
+    hostSb.CubeJoin.openHostSetup();
+    assert.equal(await hostSb.CubeJoin.setHostCode('CUBE77'), true);
+    assert.equal(hostSb.CubeJoin.getState().uiView, 'host_waiting');
+
+    guestSb.CubeJoin.openLobby('logbalance');
+    guestSb.CubeJoin.openJoinSetup();
+    assert.equal(await guestSb.CubeJoin.sendJoinRequest('BAD99', 'Alex'), false);
+    assert.ok(guestSb.CubeJoin.getState().lastError.includes('not found'));
+    assert.equal(await guestSb.CubeJoin.sendJoinRequest('CUBE77', 'Alex'), true);
+
+    await hostSb.CubeJoin._pollNow();
+    await guestSb.CubeJoin._pollNow();
+    assert.equal(hostSb.CubeJoin.getState().uiView, 'playing', 'Host must auto-start at 2/2');
+    assert.equal(guestSb.CubeJoin.getState().uiView, 'playing', 'Guest must auto-start at 2/2');
+
+    // Verify Red Light uses real cube4fun-eefe2 project & HTML hidden (not broken .hidden class)
+    const rlSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8');
+    assert.ok(!rlSrc.includes('cube4fun-leaderboard'), 'Red Light must not reference broken cube4fun-leaderboard project');
+    const gamesHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(gamesHtml.includes('id="redlight-lobby-overlay" class="battle-lobby-overlay" hidden'), 'Red Light lobby must use hidden attribute matching Battle...');
+    assert.ok(gamesHtml.includes('arcade-multiplayer.js'), 'games.html must load arcade-multiplayer.js');
+
+    hostSb.CubeJoin.leaveRoom(false);
+    guestSb.CubeJoin.leaveRoom(false);
+    pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance Online 2P) + Red Light Firebase/HTML verified');
+} catch (err) {
+    fail('Unified CubeJoin VM smoke test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);

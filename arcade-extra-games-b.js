@@ -44,7 +44,8 @@
         let ptrTarget = null, ptr2Target = null, p1PtrId = null, p2PtrId = null;
         let keys = { up: false, down: false, left: false, right: false };
         let keys2 = { up: false, down: false, left: false, right: false };
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('hockey'));
+        let onlineRole = 'none', onlineWinner = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled('hockey'));
 
         function updateHud() {
             setElText('hockey-score', score);
@@ -131,6 +132,22 @@
             const twoP = is2P();
             const step = dt * 60;
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+            if (onlineRole === 'guest') {
+                if (ptr2Target) {
+                    const tx2 = Math.max(W / 2 + ai.r + 4, Math.min(W - 36, ptr2Target.x));
+                    const ty2 = Math.max(36, Math.min(H - 36, ptr2Target.y));
+                    ai.x += (tx2 - ai.x) * Math.min(1, 0.42 * step);
+                    ai.y += (ty2 - ai.y) * Math.min(1, 0.42 * step);
+                } else {
+                    const k2x = (keys2.right ? 1 : 0) - (keys2.left ? 1 : 0);
+                    const k2y = (keys2.down ? 1 : 0) - (keys2.up ? 1 : 0);
+                    ai.x = Math.max(W / 2 + ai.r + 4, Math.min(W - 36, ai.x + k2x * 7.2 * step));
+                    ai.y = Math.max(36, Math.min(H - 36, ai.y + k2y * 7.2 * step));
+                }
+                puck.x = Math.max(18 + puck.r, Math.min(W - 18 - puck.r, puck.x + puck.vx * step));
+                puck.y = Math.max(18 + puck.r, Math.min(H - 18 - puck.r, puck.y + puck.vy * step));
+                return;
+            }
 
             const prevMx = me.x, prevMy = me.y;
             if (ptrTarget) {
@@ -192,6 +209,8 @@
                         resetFaceoff(false);
                         if (aiG >= 7) {
                             active = false;
+                            onlineWinner = 2;
+                            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('hockey');
                             if (raf) cancelAnimationFrame(raf);
                             best = saveBestScore(BEST_KEY, score, 'hockey-best');
                             if (twoP) {
@@ -224,6 +243,8 @@
                         if (myG >= 7) {
                             if (twoP) {
                                 active = false;
+                                onlineWinner = 1;
+                                if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('hockey');
                                 if (raf) cancelAnimationFrame(raf);
                                 score += 200;
                                 if (score > best) best = saveBestScore(BEST_KEY, score, 'hockey-best');
@@ -364,10 +385,13 @@
         };
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startHockeyGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startHockeyGame(); return;
+            }
             if (paused) { togglePauseHockey(); return; }
             const pt = mapHockeyPt(e);
-            if (is2P() && pt.x >= W / 2) {
+            if (onlineRole === 'guest' || (onlineRole === 'none' && is2P() && pt.x >= W / 2)) {
                 p2PtrId = e.pointerId;
                 ptr2Target = pt;
             } else {
@@ -378,7 +402,11 @@
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
             const pt = mapHockeyPt(e);
-            if (is2P()) {
+            if (onlineRole === 'guest') {
+                ptr2Target = pt;
+            } else if (onlineRole === 'host') {
+                ptrTarget = pt;
+            } else if (is2P()) {
                 if (e.pointerId === p2PtrId) ptr2Target = pt;
                 else if (e.pointerId === p1PtrId) ptrTarget = pt;
             } else {
@@ -394,6 +422,20 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('hockey') || isTypingTarget(e)) return;
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys2.left = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys2.right = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys2.up = true; ptr2Target = null; }
+                if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); keys2.down = true; ptr2Target = null; }
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+                if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys.up = true; ptrTarget = null; }
+                if (e.key === 'ArrowDown' || k === 's') { e.preventDefault(); keys.down = true; ptrTarget = null; }
+                return;
+            }
             if (is2P()) {
                 if (k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
                 if (k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
@@ -412,10 +454,10 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'a') keys.left = false;
-            if (k === 'd') keys.right = false;
-            if (k === 'w') keys.up = false;
-            if (k === 's') keys.down = false;
+            if (k === 'a') { keys.left = false; keys2.left = false; }
+            if (k === 'd') { keys.right = false; keys2.right = false; }
+            if (k === 'w') { keys.up = false; keys2.up = false; }
+            if (k === 's') { keys.down = false; keys2.down = false; }
             if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
             if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
             if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
@@ -431,6 +473,55 @@
                 : '🏒 Slide your mallet on the left side to blast the Cube Puck — first to 7 goals!');
             if (!active) renderIdle(); else { updateHud(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('hockey', {
+                title: '🏒 Air Hockey',
+                desc: 'Online 2-Player Neon Air Hockey! Host (🔵 Left) vs Joiner (🔴 Right) • First to 7 goals wins!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineWinner = 0;
+                    startHockeyGame();
+                    setElText('hockey-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Left Mallet vs ${ctxInfo.peerName} (🔴 Right) • Drag or WASD/Arrows!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Right Mallet vs ${ctxInfo.peerName} (🔵 Left) • Drag or WASD/Arrows!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startHockeyGame(); },
+                onSolo() { onlineRole = 'none'; startHockeyGame(); },
+                packHostState() {
+                    return {
+                        p1: [Math.round(me.x), Math.round(me.y)],
+                        p2: [Math.round(ai.x), Math.round(ai.y)],
+                        pk: [Math.round(puck.x), Math.round(puck.y), Number(puck.vx.toFixed(2)), Number(puck.vy.toFixed(2))],
+                        s1: myG, s2: aiG, over: !active && onlineWinner > 0, win: onlineWinner,
+                        bn: banner.life > 0 ? banner.text : ''
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p1)) { me.x = st.p1[0]; me.y = st.p1[1]; }
+                    if (Array.isArray(st.pk)) { puck.x = st.pk[0]; puck.y = st.pk[1]; puck.vx = st.pk[2] || 0; puck.vy = st.pk[3] || 0; }
+                    if (typeof st.s1 === 'number') myG = st.s1;
+                    if (typeof st.s2 === 'number') aiG = st.s2;
+                    if (st.bn) banner = { text: st.bn, life: 0.7 };
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(12, 'Online 2P Air Hockey Win!', 'hockey', false); safeConfetti(28); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myG} - ${aiG} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() { return { x: Math.round(ai.x), y: Math.round(ai.y) }; },
+                applyGuestInput(inp) {
+                    if (inp && typeof inp.x === 'number' && typeof inp.y === 'number') {
+                        ptr2Target = { x: Math.max(W / 2 + ai.r + 4, Math.min(W - 36, inp.x)), y: Math.max(36, Math.min(H - 36, inp.y)) };
+                    }
+                }
+            });
+        }
         global.__getHockeyState = () => ({ active, is2P: is2P(), p1X: me.x, p1Y: me.y, p2X: ai.x, p2Y: ai.y, myG, aiG, _testStep(dt) { update(dt); draw(); } });
         registerGame('hockey', {
             start: startHockeyGame,

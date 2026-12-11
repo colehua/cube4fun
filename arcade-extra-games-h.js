@@ -780,8 +780,9 @@
         let score = 0, best = readBestScore(BEST_KEY), level = 1, streak = 0, p1Wins = 0, p2Wins = 0;
         let board = [], turn = 1, hoverCol = 3, moves = 0;
         let falling = null, aiDelay = 0, winLine = null, roundPhase = 'play', roundTimer = 0;
+        let onlineRole = 'none', hostMoveSeq = 0, guestLastHostSeq = 0, guestDropSeq = 0, guestDropCol = -1, hostLastGuestDropSeq = 0;
         const fx = createFX();
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud(msg) {
             setElText(ID + '-score', score);
@@ -976,6 +977,7 @@
                     roundPhase = 'win';
                     roundTimer = 2.1;
                     updateHud(`🏆 PLAYER ${player} (${player === 1 ? 'CYAN' : 'RED'}) WINS! Score: P1 ${p1Wins} - ${p2Wins} P2!`);
+                    if (onlineRole === 'host') { hostMoveSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
                     return;
                 }
                 if (player === 1) {
@@ -1018,7 +1020,15 @@
 
             turn = player === 1 ? 2 : 1;
             if (is2P()) {
-                updateHud(turn === 1 ? '🔵 Player 1 (Cyan) turn — drop a disc!' : '🔴 Player 2 (Red) turn — drop a disc!');
+                if (onlineRole === 'host') {
+                    hostMoveSeq++;
+                    if (global.CubeJoin) global.CubeJoin.pushNow(ID);
+                    updateHud(turn === 1 ? '🔵 YOUR TURN (Host Cyan) — drop a disc!' : '🔴 Waiting for Player 2 (Red)...');
+                } else if (onlineRole === 'guest') {
+                    updateHud(turn === 2 ? '🔴 YOUR TURN (Guest Red) — drop a disc!' : '🔵 Waiting for Host (Cyan)...');
+                } else {
+                    updateHud(turn === 1 ? '🔵 Player 1 (Cyan) turn — drop a disc!' : '🔴 Player 2 (Red) turn — drop a disc!');
+                }
             } else if (turn === 2) {
                 aiDelay = 0.34;
                 updateHud('🤖 AI is analyzing columns...');
@@ -1284,9 +1294,19 @@
 
         function tryPlayerDrop(col) {
             if (!active || paused || roundPhase !== 'play' || falling) return;
+            if (onlineRole === 'host' && turn !== 1) return;
+            if (onlineRole === 'guest' && turn !== 2) return;
             if (!is2P() && turn !== 1) return;
             if (col < 0 || col >= COLS) return;
             const activePlayer = is2P() ? turn : 1;
+            if (onlineRole === 'guest') {
+                if (getDropRow(board, col) < 0) { playTone(160, 0.1, 'sawtooth', 0.08); fx.shake(4); return; }
+                guestDropSeq++;
+                guestDropCol = col;
+                startDrop(col, 2);
+                if (global.CubeJoin) global.CubeJoin.pushNow(ID);
+                return;
+            }
             if (!startDrop(col, activePlayer)) {
                 playTone(160, 0.1, 'sawtooth', 0.08);
                 fx.shake(4);
@@ -1337,6 +1357,65 @@
         if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
             if (!active) renderIdle(); else { resetBoard(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                title: '🔴 Connect 4',
+                desc: 'Online 2-Player Connect 4! Host (🔵 Cyan) vs Joiner (🔴 Red) • Drop discs to connect 4 in a row!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    hostMoveSeq = 0; guestLastHostSeq = 0;
+                    guestDropSeq = 0; guestDropCol = -1; hostLastGuestDropSeq = 0;
+                    start();
+                    updateHud(onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • 🔵 YOUR TURN (Cyan) vs ${ctxInfo.peerName} (🔴 Red)!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • Waiting for ${ctxInfo.peerName} (🔵 Cyan) to drop first...`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; start(); },
+                onSolo() { onlineRole = 'none'; start(); },
+                packHostState() {
+                    return {
+                        seq: hostMoveSeq,
+                        b: board.map(r => r.slice()),
+                        turn, moves, p1Wins, p2Wins, roundPhase, winLine
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.seq === 'number' && st.seq > guestLastHostSeq) {
+                        guestLastHostSeq = st.seq;
+                        falling = null;
+                        if (Array.isArray(st.b)) board = st.b.map(r => r.slice());
+                        if (typeof st.turn === 'number') turn = st.turn;
+                        if (typeof st.moves === 'number') moves = st.moves;
+                        if (typeof st.p1Wins === 'number') p1Wins = st.p1Wins;
+                        if (typeof st.p2Wins === 'number') p2Wins = st.p2Wins;
+                        if (st.roundPhase) roundPhase = st.roundPhase;
+                        winLine = st.winLine || null;
+                        if (roundPhase === 'win') {
+                            roundTimer = 2.1;
+                            safeSfx('fanfare'); safeConfetti(28);
+                            updateHud(`🏆 CONNECT 4! Score: P1 ${p1Wins} - ${p2Wins} P2!`);
+                        } else if (roundPhase === 'draw') {
+                            roundTimer = 1.6;
+                            updateHud('🤝 Board full — Draw!');
+                        } else {
+                            updateHud(turn === 2 ? '🔴 YOUR TURN (Red) — drop a disc!' : '🔵 Waiting for Host (Cyan)...');
+                        }
+                    }
+                },
+                packGuestInput() { return { dSeq: guestDropSeq, col: guestDropCol }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (inp.dSeq && inp.dSeq > hostLastGuestDropSeq && turn === 2 && roundPhase === 'play' && !falling) {
+                        hostLastGuestDropSeq = inp.dSeq;
+                        if (typeof inp.col === 'number' && inp.col >= 0 && inp.col < COLS) startDrop(inp.col, 2);
+                    }
+                }
+            });
+        }
         global.__getConnect4State = () => ({ active, is2P: is2P(), turn, moves, p1Wins, p2Wins, roundPhase, board: board.map(r => r.slice()), _testDrop(c) { tryPlayerDrop(c); }, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start, togglePause,
@@ -2025,8 +2104,9 @@
         let selected = null, validMoves = [], chainPiece = null, chainCount = 0;
         let anim = null, aiDelay = 0, phase = 'play', phaseTimer = 0;
         let curR = 5, curC = 0;
+        let onlineRole = 'none', hostMoveSeq = 0, guestLastHostSeq = 0, guestMoveSeq = 0, guestLastMove = null, hostLastGuestMoveSeq = 0;
         const fx = createFX();
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function isOwner(val, player) {
             return player === 1 ? val > 0 : val < 0;
@@ -2284,6 +2364,7 @@
                     chainPiece = { r: m.tr, c: m.tc };
                     selected = { r: m.tr, c: m.tc };
                     validMoves = more;
+                    if (onlineRole === 'host') { hostMoveSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
                     updateHud(`⚡ ${player === 1 ? '🔵 P1' : '🔴 P2'} MULTI-JUMP! Keep jumping with your glowing piece!`);
                     return;
                 }
@@ -2311,6 +2392,7 @@
                     fx.popup(OX + (N * CELL) / 2, OY + (N * CELL) / 2, `🏆 PLAYER ${winnerP} WINS!`, winnerP === 1 ? '#22d3ee' : '#fb7185', 22);
                     phase = 'win';
                     phaseTimer = 2.2;
+                    if (onlineRole === 'host') { hostMoveSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
                     updateHud(`👑 PLAYER ${winnerP} (${winnerP === 1 ? 'CYAN' : 'RED'}) WINS! (${p1Wins}-${p2Wins}) Tap for Rematch!`);
                     return;
                 }
@@ -2340,8 +2422,20 @@
 
             if (is2P()) {
                 const forced = nextMoves[0].capR >= 0;
-                const who = turn === 1 ? '🔵 Player 1 (Cyan)' : '🔴 Player 2 (Red)';
-                updateHud(forced ? `⚡ ${who} FORCED JUMP! Capture an enemy piece!` : `${who} turn — select a checker!`);
+                if (onlineRole === 'host') {
+                    hostMoveSeq++;
+                    if (global.CubeJoin) global.CubeJoin.pushNow(ID);
+                    updateHud(turn === 1
+                        ? (forced ? '⚡ YOUR TURN (Cyan) — FORCED JUMP!' : '🔵 YOUR TURN (Host Cyan) — select a checker!')
+                        : '🔴 Waiting for Player 2 (Red)...');
+                } else if (onlineRole === 'guest') {
+                    updateHud(turn === -1
+                        ? (forced ? '⚡ YOUR TURN (Red) — FORCED JUMP!' : '🔴 YOUR TURN (Guest Red) — select a checker!')
+                        : '🔵 Waiting for Host (Cyan)...');
+                } else {
+                    const who = turn === 1 ? '🔵 Player 1 (Cyan)' : '🔴 Player 2 (Red)';
+                    updateHud(forced ? `⚡ ${who} FORCED JUMP! Capture an enemy piece!` : `${who} turn — select a checker!`);
+                }
             } else if (turn === -1) {
                 aiDelay = 0.36;
                 updateHud('🤖 Red AI is planning its move...');
@@ -2607,11 +2701,18 @@
 
         function handleBoardClick(r, c) {
             if (!active || paused || phase !== 'play' || anim) return;
+            if (onlineRole === 'host' && turn !== 1) return;
+            if (onlineRole === 'guest' && turn !== -1) return;
             if (!is2P() && turn !== 1) return;
             if (r < 0 || r >= N || c < 0 || c >= N) return;
             curR = r; curC = c;
             const chosenMove = validMoves.find((m) => m.tr === r && m.tc === c);
             if (chosenMove) {
+                if (onlineRole === 'guest') {
+                    guestMoveSeq++;
+                    guestLastMove = Object.assign({}, chosenMove);
+                    if (global.CubeJoin) global.CubeJoin.pushNow(ID);
+                }
                 executeMove(chosenMove);
                 return;
             }
@@ -2654,6 +2755,67 @@
         if (global.Cube2P) global.Cube2P.mountToggle(ID, () => {
             if (!active) renderIdle(); else { setupBoard(1); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                title: '♟️ Checkers',
+                desc: 'Online 2-Player Turbo Checkers! Host (🔵 Cyan) vs Joiner (🔴 Red) • Forced jumps & Kings!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    hostMoveSeq = 0; guestLastHostSeq = 0;
+                    guestMoveSeq = 0; guestLastMove = null; hostLastGuestMoveSeq = 0;
+                    start();
+                    updateHud(onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • 🔵 YOUR TURN (Cyan) vs ${ctxInfo.peerName} (🔴 Red)!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • Waiting for ${ctxInfo.peerName} (🔵 Cyan) to move first...`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; start(); },
+                onSolo() { onlineRole = 'none'; start(); },
+                packHostState() {
+                    return {
+                        seq: hostMoveSeq,
+                        b: board.map(r => r.slice()),
+                        turn, p1Wins, p2Wins, phase, chainPiece
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.seq === 'number' && st.seq > guestLastHostSeq) {
+                        guestLastHostSeq = st.seq;
+                        anim = null; selected = null; validMoves = [];
+                        if (Array.isArray(st.b)) board = st.b.map(r => r.slice());
+                        if (typeof st.turn === 'number') turn = st.turn;
+                        if (typeof st.p1Wins === 'number') p1Wins = st.p1Wins;
+                        if (typeof st.p2Wins === 'number') p2Wins = st.p2Wins;
+                        if (st.phase) phase = st.phase;
+                        chainPiece = st.chainPiece || null;
+                        if (chainPiece && turn === -1) {
+                            selected = chainPiece;
+                            validMoves = getPieceJumps(board, chainPiece.r, chainPiece.c);
+                        }
+                        if (phase === 'win') {
+                            phaseTimer = 2.2;
+                            safeSfx('fanfare'); safeConfetti(30);
+                            updateHud(`👑 MATCH OVER! Score: P1 ${p1Wins} - ${p2Wins} P2!`);
+                        } else {
+                            updateHud(turn === -1 ? '🔴 YOUR TURN (Red) — select a checker!' : '🔵 Waiting for Host (Cyan)...');
+                        }
+                    }
+                },
+                packGuestInput() { return { mSeq: guestMoveSeq, move: guestLastMove }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (inp.mSeq && inp.mSeq > hostLastGuestMoveSeq && inp.move && turn === -1 && phase === 'play' && !anim) {
+                        hostLastGuestMoveSeq = inp.mSeq;
+                        const legal = getAllMoves(board, -1, chainPiece);
+                        const match = legal.find(m => m.fr === inp.move.fr && m.fc === inp.move.fc && m.tr === inp.move.tr && m.tc === inp.move.tc);
+                        if (match) executeMove(match);
+                    }
+                }
+            });
+        }
         global.__getCheckersState = () => ({ active, is2P: is2P(), turn, p1Wins, p2Wins, phase, selected, validMovesCount: validMoves.length, _testClick(r, c) { handleBoardClick(r, c); }, _testStep(dt) { update(dt); draw(); } });
 
         registerGame(ID, {

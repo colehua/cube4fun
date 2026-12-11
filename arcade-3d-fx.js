@@ -471,6 +471,9 @@
             listeners2P[gameId].push(onChange);
         }
         if (typeof document === 'undefined') return null;
+        // When unified Battle-style CubeJoin lobby is loaded, it mounts the single
+        // Host / Join / Same-Device 2P button so players never see two confusing buttons!
+        if (global.CubeJoin) return null;
         ensure2PStyles();
         const existing = document.getElementById('btn-2p-' + gameId);
         if (existing) { sync2PToggleBtn(gameId); return existing; }

@@ -3512,7 +3512,9 @@
         const keys = {};
         let ptr = { down: false, id: null, x: W / 2, y: H / 2 };
         let ptr2 = { down: false, id: null, x: W / 2, y: H / 2 };
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
+        let onlineRole = 'none', onlineWinner = 0, guestSlamSeq = 0, hostLastSlamSeq = 0;
+        let guestMove = { mx: 0, my: 0 };
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled(ID));
 
         function updateHud() {
             setElText(ID + '-score', score);
@@ -3576,11 +3578,15 @@
         function update(dt) {
             const twoP = is2P();
             if (shake > 0) shake -= dt;
+            if (onlineRole === 'guest') {
+                for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+                return;
+            }
             if (p.slamT > 0) p.slamT -= dt;
             if (p.slamCd > 0) p.slamCd -= dt;
             ringR = Math.max(108, ringR - 4.2 * dt);
             let mx = 0, my = 0;
-            if (twoP) {
+            if (twoP && onlineRole === 'none') {
                 if (keys.KeyA) mx -= 1;
                 if (keys.KeyD) mx += 1;
                 if (keys.KeyW) my -= 1;
@@ -3606,6 +3612,8 @@
                     updateHud();
                     if (p2Wins >= 3) {
                         active = false;
+                        onlineWinner = 2;
+                        if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                         safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
                         safeSfx('fanfare'); safeConfetti(28);
                         draw('🏆 PLAYER 2 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#fb7185');
@@ -3624,10 +3632,14 @@
                 if (f.slamCd > 0) f.slamCd -= dt;
                 if (twoP && f.isP2) {
                     let m2x = 0, m2y = 0;
-                    if (keys.ArrowLeft) m2x -= 1;
-                    if (keys.ArrowRight) m2x += 1;
-                    if (keys.ArrowUp) m2y -= 1;
-                    if (keys.ArrowDown) m2y += 1;
+                    if (onlineRole === 'host') {
+                        m2x = guestMove.mx; m2y = guestMove.my;
+                    } else {
+                        if (keys.ArrowLeft) m2x -= 1;
+                        if (keys.ArrowRight) m2x += 1;
+                        if (keys.ArrowUp) m2y -= 1;
+                        if (keys.ArrowDown) m2y += 1;
+                    }
                     if (ptr2.down && !m2x && !m2y) { const ddx = ptr2.x - f.x, ddy = ptr2.y - f.y, dd = Math.hypot(ddx, ddy); if (dd > 10) { m2x = ddx / dd; m2y = ddy / dd; } }
                     else if (m2x || m2y) { const ll = Math.hypot(m2x, m2y); m2x /= ll; m2y /= ll; }
                     const acc2 = f.slamT > 0 ? 1550 : 760;
@@ -3659,6 +3671,8 @@
                         updateHud();
                         if (p1Wins >= 3) {
                             active = false;
+                            onlineWinner = 1;
+                            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow(ID);
                             safeCoins(12, '2P Sumo Dojo Champion!', ID, false);
                             safeSfx('fanfare'); safeConfetti(28);
                             draw('🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Tap for Rematch!`, '#38bdf8');
@@ -3709,9 +3723,16 @@
         }
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startGame(); return;
+            }
             const pt = getCanvasPoint(canvas, e);
-            if (is2P() && pt.x >= W / 2) {
+            if (onlineRole === 'guest') {
+                ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y;
+                guestSlamSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); return;
+            }
+            if (onlineRole === 'none' && is2P() && pt.x >= W / 2) {
                 ptr2.down = true; ptr2.id = e.pointerId; ptr2.x = pt.x; ptr2.y = pt.y; doSlamP2();
             } else {
                 ptr.down = true; ptr.id = e.pointerId; ptr.x = pt.x; ptr.y = pt.y; doSlam();
@@ -3730,6 +3751,22 @@
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             keys[e.code] = true;
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
+            if (onlineRole === 'guest') {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF' || e.code === 'Slash') {
+                    e.preventDefault();
+                    if (!active && global.CubeJoin) global.CubeJoin.rematch();
+                    else if (!e.repeat) { guestSlamSeq++; if (global.CubeJoin) global.CubeJoin.pushNow(ID); }
+                }
+                if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyF') {
+                    e.preventDefault(); if (!active && global.CubeJoin) global.CubeJoin.rematch(); else doSlam();
+                }
+                if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+                return;
+            }
             if (e.code === 'Space' || (is2P() && e.code === 'KeyF')) { e.preventDefault(); if (!active) startGame(); else doSlam(); }
             if (is2P() && (e.code === 'Enter' || e.code === 'Slash')) { e.preventDefault(); if (!active) startGame(); else doSlamP2(); }
             if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
@@ -3748,6 +3785,67 @@
                 : '🤼 Power-Slam rival Sumo Cubes out of the shrinking dojo ring!');
             if (!active) renderIdle(); else { spawnRound(1); updateHud(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                title: '🤼 Sumo Ring',
+                desc: 'Online 2-Player Sumo Dojo! Host (🔵 Blue) vs Joiner (🔴 Red) • First to 3 Ring-Outs wins!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role; onlineWinner = 0;
+                    guestSlamSeq = 0; hostLastSlamSeq = 0; guestMove = { mx: 0, my: 0 };
+                    startGame();
+                    setElText(ID + '-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Blue Sumo vs ${ctxInfo.peerName} (🔴 Red) • WASD/Arrows + Space Slam!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Red Sumo vs ${ctxInfo.peerName} (🔵 Blue) • WASD/Arrows + Space Slam!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startGame(); },
+                onSolo() { onlineRole = 'none'; startGame(); },
+                packHostState() {
+                    const f = foes[0];
+                    return {
+                        rr: Math.round(ringR),
+                        p1: [Math.round(p.x), Math.round(p.y), p.slamT > 0 ? 1 : 0],
+                        p2: f ? [Math.round(f.x), Math.round(f.y), f.slamT > 0 ? 1 : 0] : [W / 2 + 70, H / 2, 0],
+                        w1: p1Wins, w2: p2Wins, over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.rr === 'number') ringR = st.rr;
+                    if (Array.isArray(st.p1)) { p.x = st.p1[0]; p.y = st.p1[1]; p.slamT = st.p1[2] ? 0.15 : 0; }
+                    if (Array.isArray(st.p2) && foes[0]) { foes[0].x = st.p2[0]; foes[0].y = st.p2[1]; foes[0].slamT = st.p2[2] ? 0.15 : 0; }
+                    if (typeof st.w1 === 'number') p1Wins = st.w1;
+                    if (typeof st.w2 === 'number') p2Wins = st.w2;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(12, 'Online 2P Sumo Win!', ID, false); safeConfetti(28); }
+                        draw(st.win === 2 ? '🏆 YOU WIN THE DOJO! (P2)' : '🏆 PLAYER 1 WINS THE DOJO!', `Final Score: P1 ${p1Wins} - ${p2Wins} P2 • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    let mx = 0, my = 0;
+                    if (keys.ArrowLeft || keys.KeyA) mx -= 1;
+                    if (keys.ArrowRight || keys.KeyD) mx += 1;
+                    if (keys.ArrowUp || keys.KeyW) my -= 1;
+                    if (keys.ArrowDown || keys.KeyS) my += 1;
+                    if (ptr2.down && !mx && !my && foes[0]) {
+                        const dx = ptr2.x - foes[0].x, dy = ptr2.y - foes[0].y, d = Math.hypot(dx, dy);
+                        if (d > 10) { mx = Number((dx / d).toFixed(2)); my = Number((dy / d).toFixed(2)); }
+                    }
+                    return { mx, my, sSeq: guestSlamSeq };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestMove.mx = Number(inp.mx) || 0;
+                    guestMove.my = Number(inp.my) || 0;
+                    if (inp.sSeq && inp.sSeq > hostLastSlamSeq) { hostLastSlamSeq = inp.sSeq; doSlamP2(); }
+                }
+            });
+        }
         global.__getSumoState = () => ({ active, is2P: is2P(), p1X: p.x, p1Y: p.y, p2X: foes[0] ? foes[0].x : 0, p2Y: foes[0] ? foes[0].y : 0, p1Wins, p2Wins, _testStep(dt) { update(dt); draw(); } });
         registerGame(ID, {
             start: startGame, togglePause,

@@ -2800,9 +2800,12 @@
         const DOLL_WORLD_X = FINISH_X + 76;
         const PLAYER_Y = 256;
 
-        // Multiplayer constants (same collision-free per-slot architecture as Battle!)
-        const RL_FS_BASE = 'https://firestore.googleapis.com/v1/projects/cube4fun-leaderboard/databases/(default)/documents/redlight_rooms';
-        const RL_BC_NAME = 'cube4fun_redlight_v1';
+        // Multiplayer constants (exact same collision-free per-slot Firestore + BC + localStorage as Battle...!)
+        const RL_FIREBASE_PROJECT = (global.CUBE_FIREBASE_CONFIG && global.CUBE_FIREBASE_CONFIG.projectId) || 'cube4fun-eefe2';
+        const RL_FS_BASE = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(RL_FIREBASE_PROJECT)}/databases/(default)/documents/redlight_rooms`;
+        const RL_BC_NAME = 'cube4fun_redlight_v2';
+        const RL_LOCAL_PREFIX = 'cube_redlight_room_v2_';
+        const RL_CUSTOM_NAME_KEY = 'cube_battle_player_name_v1';
         const RL_SLOT_FIELDS = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
         const RL_TEAMS = [
             { slot: 0, field: 'hostJson', label: 'Blue',   col: '#38bdf8', dark: '#0369a1', body: '#0c4a6e', num: '001', emoji: '🔵' },
@@ -2822,11 +2825,11 @@
         }
 
         function cleanCode(raw) {
-            return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+            return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
         }
 
         function cleanName(raw, fallback) {
-            const t = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 14);
+            const t = String(raw || '').trim().replace(/\s+/g, ' ').slice(0, 20);
             return t || fallback || 'Racer';
         }
 
@@ -2839,16 +2842,16 @@
 
         function getAccountDefaultName() {
             try {
-                if (global.CubeAccount && typeof global.CubeAccount.getCurrentUser === 'function') {
-                    const u = global.CubeAccount.getCurrentUser();
-                    if (u && u.username) return cleanName(u.username, 'Racer');
+                if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccount === 'function') {
+                    const acc = global.CubeAccounts.getActiveAccount();
+                    if (acc && acc.name) return cleanName(acc.name, 'Racer');
                 }
             } catch (_) {}
             try {
-                const saved = localStorage.getItem('cube_rl_name');
+                const saved = localStorage.getItem(RL_CUSTOM_NAME_KEY) || localStorage.getItem('cube_rl_name');
                 if (saved) return cleanName(saved, 'Racer');
             } catch (_) {}
-            return 'Racer';
+            return '';
         }
 
         // Solo + shared race state
@@ -2916,10 +2919,30 @@
             return `${RL_FS_BASE}/ROOM_${encodeURIComponent(code)}`;
         }
 
+        function mpReadLocalDoc(code) {
+            try {
+                const raw = localStorage.getItem(RL_LOCAL_PREFIX + code);
+                return raw ? JSON.parse(raw) : null;
+            } catch (_) { return null; }
+        }
+
+        function mpWriteLocalFields(code, fieldObj) {
+            try {
+                const cur = mpReadLocalDoc(code) || { fields: {} };
+                if (!cur.fields) cur.fields = {};
+                for (const k of Object.keys(fieldObj)) {
+                    cur.fields[k] = { stringValue: String(fieldObj[k] == null ? '' : fieldObj[k]) };
+                }
+                localStorage.setItem(RL_LOCAL_PREFIX + code, JSON.stringify(cur));
+            } catch (_) {}
+        }
+
         function mpCloudWriteFields(code, fieldObj) {
-            if (!code || typeof fetch !== 'function') return Promise.resolve(false);
+            if (!code) return Promise.resolve(false);
             const keys = Object.keys(fieldObj);
             if (!keys.length) return Promise.resolve(false);
+            mpWriteLocalFields(code, fieldObj);
+            if (typeof fetch !== 'function') return Promise.resolve(true);
             const fields = {};
             const maskParams = [];
             for (const k of keys) {
@@ -2938,10 +2961,25 @@
         }
 
         function mpCloudRead(code) {
-            if (!code || typeof fetch !== 'function') return Promise.resolve(null);
+            if (!code) return Promise.resolve(null);
+            const localDoc = mpReadLocalDoc(code);
+            if (typeof fetch !== 'function') return Promise.resolve(localDoc);
             return fetch(mpFsUrl(code), { cache: 'no-store' })
                 .then(r => r.ok ? r.json() : null)
-                .catch(() => null);
+                .then((cloudDoc) => {
+                    if (!cloudDoc || !cloudDoc.fields) return localDoc;
+                    if (!localDoc || !localDoc.fields) return cloudDoc;
+                    const merged = { fields: Object.assign({}, cloudDoc.fields) };
+                    for (const fn of RL_SLOT_FIELDS) {
+                        const cObj = mpParseJson(mpGetFieldStr(cloudDoc, fn));
+                        const lObj = mpParseJson(mpGetFieldStr(localDoc, fn));
+                        if (lObj && (!cObj || (lObj.ts || 0) > (cObj.ts || 0))) {
+                            merged.fields[fn] = localDoc.fields[fn];
+                        }
+                    }
+                    return merged;
+                })
+                .catch(() => localDoc);
         }
 
         function mpEnsureBc() {
@@ -2965,18 +3003,32 @@
         function mpShowOverlay(show) {
             mpLobbyOpen = Boolean(show);
             const ov = document.getElementById('redlight-lobby-overlay');
-            if (ov) ov.classList.toggle('hidden', !mpLobbyOpen);
+            if (ov) {
+                ov.hidden = !mpLobbyOpen;
+                ov.style.display = mpLobbyOpen ? 'flex' : 'none';
+            }
         }
 
         function mpShowView(viewId) {
             const ids = ['rl-view-home', 'rl-view-host-setup', 'rl-view-host-wait', 'rl-view-join-setup', 'rl-view-join-wait'];
             for (const id of ids) {
                 const el = document.getElementById(id);
-                if (el) el.classList.toggle('hidden', id !== viewId);
+                if (el) el.hidden = (id !== viewId);
             }
         }
 
+        function mpSetError(text) {
+            const el = document.getElementById('rl-lobby-error');
+            if (!el) return;
+            el.textContent = text || '';
+            el.hidden = !text;
+        }
+
         function mpSetMsg(id, text, color) {
+            if (id === 'rl-host-setup-msg' || id === 'rl-join-setup-msg') {
+                mpSetError(text);
+                return;
+            }
             const el = document.getElementById(id);
             if (!el) return;
             el.textContent = text || '';
@@ -2986,7 +3038,11 @@
         function mpUpdatePlayerCountUI() {
             [2, 3, 4].forEach((n) => {
                 const btn = document.getElementById('btn-rl-players-' + n);
-                if (btn) btn.classList.toggle('active', mpTargetPlayers === n);
+                if (btn) {
+                    const on = mpTargetPlayers === n;
+                    btn.classList.toggle('active', on);
+                    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                }
             });
             const desc = document.getElementById('rl-players-desc');
             if (desc) {
@@ -2995,16 +3051,15 @@
         }
 
         function mpRenderRosterLists() {
-            const countText = `${mpRoster.length} / ${mpTargetPlayers}`;
+            const countText = `${mpRoster.length} / ${mpTargetPlayers} • Auto-starts when full!`;
             setElText('rl-host-roster-count', countText);
             setElText('rl-join-roster-count', countText);
-            const modeText = `${mpTargetPlayers} PLAYERS • AUTO-START`;
-            setElText('rl-host-mode-pill', modeText);
-            setElText('rl-join-mode-pill', modeText);
+            const waitLbl = document.getElementById('rl-host-wait-label');
+            if (waitLbl) waitLbl.textContent = `Room live (${mpTargetPlayers}P)! Share this code — auto-starts at ${mpTargetPlayers}/${mpTargetPlayers}:`;
 
             const startNowBtn = document.getElementById('btn-rl-host-start-now');
             if (startNowBtn) {
-                startNowBtn.classList.toggle('hidden', !(mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= 2));
+                startNowBtn.hidden = !(mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= 2 && mpRoster.length < mpTargetPlayers);
             }
 
             const renderInto = (elId, allowKick) => {
@@ -3016,18 +3071,19 @@
                     const member = mpRoster.find(m => m.slot === s);
                     if (member) {
                         const isMe = member.id === mpClientId;
-                        const tag = s === 0 ? '👑 Host' : (isMe ? 'You' : 'Ready');
+                        const hostTag = s === 0 ? ' (Host)' : '';
+                        const youTag = isMe ? ' (YOU)' : '';
                         const kickBtn = (allowKick && s > 0)
-                            ? `<button type="button" class="battle-roster-kick" onclick="RedlightMulti.kickSlot(${s})">✖</button>`
-                            : `<span style="color:${team.col};font-size:0.78rem;">${tag}</span>`;
-                        html += `<div class="battle-roster-row filled" style="border-color:${team.col};">` +
-                            `<span class="battle-roster-left"><span>${team.emoji}</span><span>${escHtml(member.name)}${isMe ? ' (You)' : ''}</span></span>` +
+                            ? `<button type="button" class="battle-roster-kick" onclick="RedlightMulti.kickSlot(${s})">✖ Kick</button>`
+                            : `<span style="color:#4ade80;">✓ Joined</span>`;
+                        html += `<div class="battle-roster-row filled">` +
+                            `<span class="battle-roster-left">${team.emoji} P${s + 1}: ${escHtml(member.name)}${hostTag}${youTag}</span>` +
                             kickBtn +
                             `</div>`;
                     } else {
                         html += `<div class="battle-roster-row">` +
-                            `<span class="battle-roster-left"><span>${team.emoji}</span><span>Waiting for Player ${s + 1}...</span></span>` +
-                            `<span style="font-size:0.75rem;opacity:0.75;">Empty</span>` +
+                            `<span class="battle-roster-left">${team.emoji} Slot ${s + 1}: Waiting for player...</span>` +
+                            `<span>⏳</span>` +
                             `</div>`;
                     }
                 }
@@ -3037,12 +3093,8 @@
             renderInto('rl-join-roster-list', false);
 
             if (mpRoomStatus === 'waiting') {
-                const need = Math.max(0, mpTargetPlayers - mpRoster.length);
-                const msg = need > 0
-                    ? `Race auto-starts when ${need} more ${need === 1 ? 'player joins' : 'players join'}!`
-                    : `All ${mpTargetPlayers} racers joined! Starting race now...`;
-                mpSetMsg('rl-host-wait-msg', msg, '#38bdf8');
-                mpSetMsg('rl-join-wait-msg', msg, '#38bdf8');
+                const msg = `✅ Joined Room "${mpRoomCode}" (${mpTargetPlayers}P)! Auto-starts as soon as all ${mpTargetPlayers} players join...`;
+                mpSetMsg('rl-join-wait-msg', msg, '#bae6fd');
             }
         }
 
@@ -3493,7 +3545,7 @@
             if (raf) { cancelAnimationFrame(raf); raf = null; }
         }
 
-        // Public RedlightMulti lobby API wired to HTML buttons
+        // Public RedlightMulti lobby API wired to HTML buttons (100% matching Battle... flow!)
         const RedlightMulti = {
             openHome() {
                 safeAudio();
@@ -3504,49 +3556,56 @@
                 }
                 const defName = getAccountDefaultName();
                 const inp = document.getElementById('rl-name-input');
-                if (inp && !inp.value.trim()) inp.value = defName;
+                if (inp && (!inp.value.trim() || inp.value.trim() === 'Racer')) inp.value = defName;
                 const jInp = document.getElementById('rl-join-name-input');
-                if (jInp && !jInp.value.trim()) jInp.value = defName;
+                if (jInp && (!jInp.value.trim() || jInp.value.trim() === 'Racer')) jInp.value = defName;
+                mpSetError('');
                 mpShowOverlay(true);
                 mpShowView('rl-view-home');
             },
             closeAndSolo() {
                 mpLeaveRoom(true);
+                mpSetError('');
                 mpShowOverlay(false);
                 startRedlightGame();
             },
             setPlayerCount(n) {
                 mpTargetPlayers = (n === 3 || n === 4) ? n : 2;
+                safeSfx('tick');
                 mpUpdatePlayerCountUI();
             },
             openHostSetup() {
+                safeAudio();
                 const inp = document.getElementById('rl-name-input');
-                mpMyName = cleanName(inp ? inp.value : '', getAccountDefaultName());
-                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
-                const codeInp = document.getElementById('rl-host-code-input');
-                if (codeInp && !codeInp.value.trim()) codeInp.value = randomRoomCode();
+                mpMyName = cleanName(inp ? inp.value : '', getAccountDefaultName() || 'Host');
+                try { localStorage.setItem(RL_CUSTOM_NAME_KEY, mpMyName); } catch (_) {}
                 mpUpdatePlayerCountUI();
-                mpSetMsg('rl-host-setup-msg', '');
+                mpSetError('');
                 mpShowOverlay(true);
                 mpShowView('rl-view-host-setup');
+                const codeInp = document.getElementById('rl-host-code-input');
+                if (codeInp) codeInp.focus();
             },
             randomCode() {
                 const codeInp = document.getElementById('rl-host-code-input');
                 if (codeInp) codeInp.value = randomRoomCode();
+                safeSfx('tick');
             },
             confirmHostCode() {
+                safeAudio();
                 const codeInp = document.getElementById('rl-host-code-input');
                 const code = cleanCode(codeInp ? codeInp.value : '');
                 if (code.length < 2) {
-                    mpSetMsg('rl-host-setup-msg', 'Enter a room code (2–10 letters/numbers).', '#f87171');
+                    mpSetError('⚠️ Please type a code with at least 2 letters or numbers!');
                     return;
                 }
                 if (codeInp) codeInp.value = code;
                 const nameInp = document.getElementById('rl-name-input');
-                mpMyName = cleanName(nameInp ? nameInp.value : mpMyName, getAccountDefaultName());
-                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
+                mpMyName = cleanName(nameInp ? nameInp.value : mpMyName, getAccountDefaultName() || 'Host');
+                try { localStorage.setItem(RL_CUSTOM_NAME_KEY, mpMyName); } catch (_) {}
 
                 mpLeaveRoom(false);
+                mpSetError('');
                 mpRole = 'host';
                 mpRoomCode = code;
                 mpRoomStatus = 'waiting';
@@ -3561,6 +3620,7 @@
                 mpEnsureBc();
 
                 // Initialize room cleanly (clearing stale p2/p3/p4 fields for reused codes)
+                try { localStorage.removeItem(RL_LOCAL_PREFIX + code); } catch (_) {}
                 const initSnap = mpBuildHostSnapshot({ status: 'waiting' });
                 mpSendBc({ type: 'host_sync', snap: initSnap });
                 mpCloudWriteFields(code, {
@@ -3579,6 +3639,7 @@
                 const fName = RL_SLOT_FIELDS[slot];
                 if (fName) mpCloudWriteFields(mpRoomCode, { [fName]: '' });
                 mpSyncHostNow();
+                safeSfx('bonk');
             },
             hostStartNow() {
                 if (mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= 2) {
@@ -3586,79 +3647,105 @@
                 }
             },
             openJoinSetup() {
+                safeAudio();
                 if (mpRoomCode) mpLeaveRoom(false);
                 const mainName = document.getElementById('rl-name-input');
                 const jName = document.getElementById('rl-join-name-input');
-                if (jName && !jName.value.trim()) {
-                    jName.value = cleanName(mainName ? mainName.value : '', getAccountDefaultName());
-                }
-                mpSetMsg('rl-join-setup-msg', '');
+                const resolved = cleanName(mainName ? mainName.value : '', getAccountDefaultName());
+                if (jName) jName.value = resolved === 'Racer' ? '' : resolved;
+                mpSetError('');
                 mpShowOverlay(true);
                 mpShowView('rl-view-join-setup');
+                const jCode = document.getElementById('rl-join-code-input');
+                if (jName && !jName.value.trim()) jName.focus();
+                else if (jCode) jCode.focus();
             },
-            submitJoinCode() {
+            async submitJoinCode() {
+                safeAudio();
                 const jName = document.getElementById('rl-join-name-input');
+                const rawName = String(jName ? jName.value : '').trim().replace(/\s+/g, ' ').slice(0, 20) || getAccountDefaultName();
+                if (!rawName) {
+                    mpSetError('⚠️ Please type your player name first!');
+                    if (jName) jName.focus();
+                    return;
+                }
                 const jCode = document.getElementById('rl-join-code-input');
                 const code = cleanCode(jCode ? jCode.value : '');
                 if (code.length < 2) {
-                    mpSetMsg('rl-join-setup-msg', 'Enter the host\'s room code.', '#f87171');
+                    mpSetError('⚠️ Please type the Host\'s room code first!');
+                    if (jCode) jCode.focus();
                     return;
                 }
                 if (jCode) jCode.value = code;
-                mpMyName = cleanName(jName ? jName.value : '', getAccountDefaultName());
-                try { localStorage.setItem('cube_rl_name', mpMyName); } catch (_) {}
+                mpMyName = rawName;
+                const mainName = document.getElementById('rl-name-input');
+                if (mainName) mainName.value = rawName;
+                try { localStorage.setItem(RL_CUSTOM_NAME_KEY, mpMyName); } catch (_) {}
+
+                mpSetError('');
+                const doc = await mpCloudRead(code);
+                const hostSnap = doc ? mpParseJson(mpGetFieldStr(doc, 'hostJson')) : null;
+                if (!hostSnap || hostSnap.code !== code) {
+                    mpSetError(`❌ Room "${code}" not found! Ask the Host to press "Set Code" first.`);
+                    safeSfx('bonk');
+                    return;
+                }
+                if (hostSnap.status === 'closed') {
+                    mpSetError(`❌ Room "${code}" was closed by the Host!`);
+                    safeSfx('bonk');
+                    return;
+                }
+                if (hostSnap.status === 'playing' || hostSnap.status === 'finished') {
+                    mpSetError(`❌ Room "${code}" already started! Ask Host for a new room.`);
+                    safeSfx('bonk');
+                    return;
+                }
+
+                const tgt = hostSnap.targetPlayers || 2;
+                const curRoster = Array.isArray(hostSnap.roster) ? hostSnap.roster : [];
+                if (curRoster.length >= tgt && !curRoster.some(m => m.id === mpClientId)) {
+                    mpSetError(`❌ Room "${code}" is already full (${tgt}/${tgt} players)!`);
+                    safeSfx('bonk');
+                    return;
+                }
+
+                let freeSlot = -1;
+                for (let s = 1; s < tgt; s++) {
+                    if (curRoster.some(m => m.slot === s && m.id !== mpClientId)) continue;
+                    const cur = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
+                    if (cur && cur.joinClaim && cur.joinClaim.id && cur.joinClaim.id !== mpClientId && (Date.now() - (cur.joinClaim.ts || 0)) < 15000) continue;
+                    freeSlot = s; break;
+                }
+                if (freeSlot < 1) {
+                    mpSetError(`❌ Room "${code}" is already full (${tgt}/${tgt} players)!`);
+                    safeSfx('bonk');
+                    return;
+                }
 
                 mpLeaveRoom(false);
                 mpRole = 'join';
                 mpRoomCode = code;
                 mpRoomStatus = 'waiting';
-                mpMySlot = 0;
-                mpJoinPendingSlot = -1;
-                mpRoster = [];
+                mpTargetPlayers = tgt;
+                mpMySlot = freeSlot;
+                mpJoinPendingSlot = freeSlot;
+                mpRoster = curRoster.filter(m => m.slot !== freeSlot).concat([{ id: mpClientId, name: mpMyName, slot: freeSlot }]).sort((a, b) => a.slot - b.slot);
 
-                setElText('rl-join-code-display', code);
                 mpShowOverlay(true);
                 mpShowView('rl-view-join-wait');
                 mpRenderRosterLists();
-                mpSetMsg('rl-join-wait-msg', `Joining room ${code}...`, '#38bdf8');
                 mpEnsureBc();
                 mpLastJoinReqAt = Date.now();
                 mpSendBc({ type: 'join_req', name: mpMyName });
-                // Immediately check Firestore so cross-device joins connect fast!
-                mpCloudRead(code).then((doc) => {
-                    if (!doc || mpRoomCode !== code || mpRole !== 'join') return;
-                    const hostSnap = mpParseJson(mpGetFieldStr(doc, 'hostJson'));
-                    if (!hostSnap || hostSnap.status === 'closed') {
-                        mpSetMsg('rl-join-wait-msg', `Room ${code} not found yet — waiting for Host...`, '#fde047');
-                        return;
-                    }
-                    if (hostSnap.status === 'waiting' && Array.isArray(hostSnap.roster)) {
-                        const tgt = hostSnap.targetPlayers || 2;
-                        mpTargetPlayers = tgt;
-                        if (hostSnap.roster.length >= tgt && !hostSnap.roster.some(m => m.id === mpClientId)) {
-                            mpSetMsg('rl-join-wait-msg', `Room ${code} is already full (${hostSnap.roster.length}/${tgt}).`, '#f87171');
-                            return;
-                        }
-                        let freeSlot = -1;
-                        for (let s = 1; s < tgt; s++) {
-                            if (hostSnap.roster.some(m => m.slot === s)) continue;
-                            const cur = mpParseJson(mpGetFieldStr(doc, RL_SLOT_FIELDS[s]));
-                            if (cur && cur.joinClaim && cur.joinClaim.id && cur.joinClaim.id !== mpClientId && (Date.now() - (cur.joinClaim.ts || 0)) < 15000) continue;
-                            freeSlot = s; break;
-                        }
-                        if (freeSlot >= 1) {
-                            mpJoinPendingSlot = freeSlot;
-                            mpCloudWriteFields(code, {
-                                [RL_SLOT_FIELDS[freeSlot]]: JSON.stringify({ joinClaim: { id: mpClientId, name: mpMyName, code, ts: Date.now() } })
-                            });
-                        }
-                    }
-                    mpApplyHostSnap(hostSnap);
+                await mpCloudWriteFields(code, {
+                    [RL_SLOT_FIELDS[freeSlot]]: JSON.stringify({ joinClaim: { id: mpClientId, name: mpMyName, code, ts: Date.now() }, ts: Date.now() })
                 });
+                safeSfx('score');
                 mpStartPolling();
             },
             leaveRoom() {
                 mpLeaveRoom(true);
+                mpSetError('');
                 mpShowOverlay(true);
                 mpShowView('rl-view-home');
             },
@@ -3669,6 +3756,30 @@
             }
         };
         global.RedlightMulti = RedlightMulti;
+
+        // Wire Enter key & account name sync identically to Battle...
+        const rlHostCodeInp = document.getElementById('rl-host-code-input');
+        if (rlHostCodeInp) rlHostCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.confirmHostCode(); });
+        const rlJoinCodeInp = document.getElementById('rl-join-code-input');
+        if (rlJoinCodeInp) rlJoinCodeInp.addEventListener('keydown', (e) => { if (e.key === 'Enter') RedlightMulti.submitJoinCode(); });
+        const rlNameInp = document.getElementById('rl-name-input');
+        const rlJoinNameInp = document.getElementById('rl-join-name-input');
+        const syncRlNames = (e) => {
+            const v = e.target.value;
+            if (rlNameInp && e.target !== rlNameInp) rlNameInp.value = v;
+            if (rlJoinNameInp && e.target !== rlJoinNameInp) rlJoinNameInp.value = v;
+        };
+        if (rlNameInp) rlNameInp.addEventListener('input', syncRlNames);
+        if (rlJoinNameInp) rlJoinNameInp.addEventListener('input', syncRlNames);
+        if (global.CubeAccounts && typeof global.CubeAccounts.onChange === 'function') {
+            global.CubeAccounts.onChange(() => {
+                const n = getAccountDefaultName();
+                if (n) {
+                    if (rlNameInp) rlNameInp.value = n;
+                    if (rlJoinNameInp) rlJoinNameInp.value = n;
+                }
+            });
+        }
 
         function computeTop3Podium(includePlayerNow = false) {
             if (mpMode) return mpComputeLivePodium();
@@ -6634,7 +6745,8 @@
         let keys = { up: false, down: false, left: false, right: false };
         let keys2 = { up: false, down: false, left: false, right: false };
         let banner = { text: '', life: 0 }, sparks = [];
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('soccer'));
+        let onlineRole = 'none', onlineWinner = 0, guestKickSeq = 0, hostLastKickSeq = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled('soccer'));
 
         function updateHud() {
             setElText('soccer-score', score);
@@ -6763,6 +6875,14 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const sp = sparks[i]; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 400 * dt; sp.life -= dt;
+                    if (sp.life <= 0) sparks.splice(i, 1);
+                }
+                return;
+            }
             const twoP = is2P();
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
             if (me.kickCd > 0) me.kickCd = Math.max(0, me.kickCd - dt);
@@ -6852,6 +6972,8 @@
                     resetKickoff(false);
                     if (aiGoals >= 5) {
                         active = false;
+                        onlineWinner = 2;
+                        if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('soccer');
                         if (raf) cancelAnimationFrame(raf);
                         best = saveBestScore(BEST_KEY, score, 'soccer-best');
                         if (twoP) {
@@ -6888,6 +7010,8 @@
                     if (myGoals >= 5) {
                         if (twoP) {
                             active = false;
+                            onlineWinner = 1;
+                            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('soccer');
                             if (raf) cancelAnimationFrame(raf);
                             score += 220;
                             if (score > best) best = saveBestScore(BEST_KEY, score, 'soccer-best');
@@ -7098,10 +7222,20 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startSoccerGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startSoccerGame(); return;
+            }
             if (paused) { togglePauseSoccer(); return; }
             const pt = getCanvasPoint(canvas, e);
-            if (is2P()) {
+            if (onlineRole === 'guest') {
+                p2PtrId = e.pointerId; ptr2Target = pt;
+                if (pt.y > H - 54 && pt.x >= W - 94) { guestKickSeq++; if (global.CubeJoin) global.CubeJoin.pushNow('soccer'); return; }
+                if (pt.y < GROUND_Y - 120) { keys2.up = true; setTimeout(() => { keys2.up = false; }, 140); }
+                if (global.CubeJoin) global.CubeJoin.pushNow('soccer');
+                return;
+            }
+            if (onlineRole === 'none' && is2P()) {
                 if (pt.y > H - 54) {
                     if (pt.x < 94) { doJump(me); return; }
                     if (pt.x < 180) { powerKick(); return; }
@@ -7143,6 +7277,20 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('soccer') || isTypingTarget(e)) return;
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys2.left = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys2.right = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys2.up = true; }
+                if (e.key === ' ' || e.key === 'Enter' || k === 'f') { e.preventDefault(); if (!e.repeat) { guestKickSeq++; if (global.CubeJoin) global.CubeJoin.pushNow('soccer'); } }
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
+                if (e.key === 'ArrowUp' || k === 'w') { e.preventDefault(); keys.up = true; doJump(me); }
+                if (e.key === ' ' || e.key === 'Enter' || k === 'f') { e.preventDefault(); if (!active && global.CubeJoin) global.CubeJoin.rematch(); else powerKick(); }
+                return;
+            }
             if (is2P()) {
                 if (k === 'a') { e.preventDefault(); keys.left = true; ptrTarget = null; }
                 if (k === 'd') { e.preventDefault(); keys.right = true; ptrTarget = null; }
@@ -7161,9 +7309,9 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'a') keys.left = false;
-            if (k === 'd') keys.right = false;
-            if (k === 'w') keys.up = false;
+            if (k === 'a') { keys.left = false; keys2.left = false; }
+            if (k === 'd') { keys.right = false; keys2.right = false; }
+            if (k === 'w') { keys.up = false; keys2.up = false; }
             if (e.key === 'ArrowLeft') { keys.left = false; keys2.left = false; }
             if (e.key === 'ArrowRight') { keys.right = false; keys2.right = false; }
             if (e.key === 'ArrowUp') { keys.up = false; keys2.up = false; }
@@ -7178,6 +7326,66 @@
                 : '⚽ Head Soccer Cup! Jump for headers & blast flaming power kicks — first to 5 goals!');
             if (!active) renderIdle(); else { updateHud(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('soccer', {
+                title: '⚽ Cube Soccer',
+                desc: 'Online 2-Player Head Soccer! Host (🔵 Left) vs Joiner (🔴 Right) • First to 5 goals wins!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineWinner = 0;
+                    guestKickSeq = 0;
+                    hostLastKickSeq = 0;
+                    keys2 = { up: false, down: false, left: false, right: false };
+                    startSoccerGame();
+                    setElText('soccer-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 P1 vs ${ctxInfo.peerName} (🔴 P2) • WASD/Arrows + Space Kick!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 P2 vs ${ctxInfo.peerName} (🔵 P1) • WASD/Arrows + Space Kick!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startSoccerGame(); },
+                onSolo() { onlineRole = 'none'; startSoccerGame(); },
+                packHostState() {
+                    return {
+                        p1: [Math.round(me.x), Math.round(me.y), Number(me.kickAnim.toFixed(2))],
+                        p2: [Math.round(ai.x), Math.round(ai.y), Number(ai.kickAnim.toFixed(2))],
+                        b: [Math.round(ball.x), Math.round(ball.y), Number(ball.fire.toFixed(2))],
+                        s1: myGoals, s2: aiGoals,
+                        over: !active && onlineWinner > 0, win: onlineWinner,
+                        bn: banner.life > 0 ? banner.text : ''
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p1)) { me.x = st.p1[0]; me.y = st.p1[1]; me.kickAnim = st.p1[2] || 0; }
+                    if (Array.isArray(st.p2)) { ai.x = st.p2[0]; ai.y = st.p2[1]; ai.kickAnim = st.p2[2] || 0; }
+                    if (Array.isArray(st.b)) { ball.x = st.b[0]; ball.y = st.b[1]; ball.fire = st.b[2] || 0; }
+                    if (typeof st.s1 === 'number') myGoals = st.s1;
+                    if (typeof st.s2 === 'number') aiGoals = st.s2;
+                    if (st.bn) banner = { text: st.bn, life: 0.7 };
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(12, 'Online 2P Head Soccer Win!', 'soccer', false); safeConfetti(28); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Score ${myGoals} - ${aiGoals} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    return { l: keys2.left ? 1 : 0, r: keys2.right ? 1 : 0, u: keys2.up ? 1 : 0, px: ptr2Target ? Math.round(ptr2Target.x) : null, kSeq: guestKickSeq };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    keys2.left = Boolean(inp.l);
+                    keys2.right = Boolean(inp.r);
+                    keys2.up = Boolean(inp.u);
+                    if (inp.u) doJump(ai);
+                    ptr2Target = typeof inp.px === 'number' ? { x: inp.px, y: GROUND_Y - 22 } : null;
+                    if (inp.kSeq && inp.kSeq > hostLastKickSeq) { hostLastKickSeq = inp.kSeq; powerKickP2(); }
+                }
+            });
+        }
         global.__getSoccerState = () => ({ active, is2P: is2P(), p1X: me.x, p2X: ai.x, p1Y: me.y, p2Y: ai.y, myGoals, aiGoals, _testStep(dt) { update(dt); draw(); } });
         registerGame('soccer', {
             start: startSoccerGame,

@@ -1740,7 +1740,8 @@
         let ptrTarget = null, ptr2Target = null, p1PtrId = null, p2PtrId = null;
         let keys = { l: false, r: false, u: false }, keys2 = { l: false, r: false, u: false };
         let banner = { text: '', life: 0 };
-        const is2P = () => Boolean(global.Cube2P && global.Cube2P.isEnabled('volleyball'));
+        let onlineRole = 'none', onlineWinner = 0;
+        const is2P = () => onlineRole !== 'none' || Boolean(global.Cube2P && global.Cube2P.isEnabled('volleyball'));
 
         function updateHud() {
             setElText('volleyball-score', score);
@@ -1808,6 +1809,10 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
+                return;
+            }
             const twoP = is2P();
             if (banner.life > 0) banner.life = Math.max(0, banner.life - dt);
             let dx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
@@ -1857,6 +1862,8 @@
                     if (myPts >= 7) {
                         if (twoP) {
                             active = false;
+                            onlineWinner = 1;
+                            if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('volleyball');
                             if (raf) cancelAnimationFrame(raf);
                             score += 220;
                             if (score > best) best = saveBestScore(BEST_KEY, score, 'volleyball-best');
@@ -1878,6 +1885,8 @@
                     resetServe(false);
                     if (aiPts >= 7) {
                         active = false;
+                        onlineWinner = 2;
+                        if (onlineRole === 'host' && global.CubeJoin) global.CubeJoin.pushNow('volleyball');
                         if (raf) cancelAnimationFrame(raf);
                         best = saveBestScore(BEST_KEY, score, 'volleyball-best');
                         if (twoP) {
@@ -1952,10 +1961,19 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startVolleyballGame(); return; }
+            if (!active) {
+                if (onlineRole !== 'none' && global.CubeJoin) { global.CubeJoin.rematch(); return; }
+                startVolleyballGame(); return;
+            }
             if (paused) { togglePauseVolleyball(); return; }
             const pt = getCanvasPoint(canvas, e);
-            if (is2P() && pt.x >= NET_X) {
+            if (onlineRole === 'guest') {
+                p2PtrId = e.pointerId; ptr2Target = pt;
+                if (pt.y < SAND_Y - 95) { keys2.u = true; setTimeout(() => { keys2.u = false; }, 140); }
+                if (global.CubeJoin) global.CubeJoin.pushNow('volleyball');
+                return;
+            }
+            if (onlineRole === 'none' && is2P() && pt.x >= NET_X) {
                 p2PtrId = e.pointerId; ptr2Target = pt;
                 if (pt.y < SAND_Y - 95 && ai.onGround) { ai.vy = -560; ai.onGround = false; safeSfx('jump'); }
             } else {
@@ -1966,6 +1984,8 @@
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused || !(e.buttons > 0 || e.pointerType === 'touch')) return;
             const pt = getCanvasPoint(canvas, e);
+            if (onlineRole === 'guest') { ptr2Target = pt; return; }
+            if (onlineRole === 'host') { ptrTarget = pt; return; }
             if (is2P()) {
                 if (e.pointerId === p2PtrId) ptr2Target = pt;
                 else if (e.pointerId === p1PtrId) ptrTarget = pt;
@@ -1982,6 +2002,18 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('volleyball') || isTypingTarget(e)) return;
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys2.l = true; ptr2Target = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys2.r = true; ptr2Target = null; }
+                if (e.key === 'ArrowUp' || k === 'w' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!active && global.CubeJoin) global.CubeJoin.rematch(); else keys2.u = true; }
+                return;
+            }
+            if (onlineRole === 'host') {
+                if (e.key === 'ArrowLeft' || k === 'a') { e.preventDefault(); keys.l = true; ptrTarget = null; }
+                if (e.key === 'ArrowRight' || k === 'd') { e.preventDefault(); keys.r = true; ptrTarget = null; }
+                if (e.key === 'ArrowUp' || k === 'w' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!active && global.CubeJoin) global.CubeJoin.rematch(); else keys.u = true; }
+                return;
+            }
             if (is2P()) {
                 if (k === 'a') { e.preventDefault(); keys.l = true; ptrTarget = null; }
                 if (k === 'd') { e.preventDefault(); keys.r = true; ptrTarget = null; }
@@ -1997,9 +2029,9 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 'a') keys.l = false;
-            if (k === 'd') keys.r = false;
-            if (k === 'w' || e.key === ' ') keys.u = false;
+            if (k === 'a') { keys.l = false; keys2.l = false; }
+            if (k === 'd') { keys.r = false; keys2.r = false; }
+            if (k === 'w' || e.key === ' ') { keys.u = false; keys2.u = false; }
             if (e.key === 'ArrowLeft') { keys.l = false; keys2.l = false; }
             if (e.key === 'ArrowRight') { keys.r = false; keys2.r = false; }
             if (e.key === 'ArrowUp' || e.key === 'Enter') { keys.u = false; keys2.u = false; }
@@ -2013,6 +2045,59 @@
                 : '🏐 Beach Volleyball! Jump & spike over the net — first to 7 wins the set!');
             if (!active) renderIdle(); else { updateHud(); draw(); }
         });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('volleyball', {
+                title: '🏐 Beach Volleyball',
+                desc: 'Online 2-Player Beach Volleyball! Host (🔵 Left) vs Joiner (🔴 Right) • First to 7 points wins!',
+                allowSolo: true,
+                allowLocal2P: true,
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineWinner = 0;
+                    keys2 = { l: false, r: false, u: false };
+                    startVolleyballGame();
+                    setElText('volleyball-status', onlineRole === 'host'
+                        ? `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔵 Left vs ${ctxInfo.peerName} (🔴 Right) • WASD/Arrows + Space!`
+                        : `🌐 ONLINE 2P (${ctxInfo.code}) • You are 🔴 Right vs ${ctxInfo.peerName} (🔵 Left) • WASD/Arrows + Space!`);
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onLocal2P() { onlineRole = 'none'; startVolleyballGame(); },
+                onSolo() { onlineRole = 'none'; startVolleyballGame(); },
+                packHostState() {
+                    return {
+                        p1: [Math.round(me.x), Math.round(me.y)],
+                        p2: [Math.round(ai.x), Math.round(ai.y)],
+                        b: [Math.round(ball.x), Math.round(ball.y)],
+                        s1: myPts, s2: aiPts, over: !active && onlineWinner > 0, win: onlineWinner,
+                        bn: banner.life > 0 ? banner.text : ''
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p1)) { me.x = st.p1[0]; me.y = st.p1[1]; }
+                    if (Array.isArray(st.p2)) { ai.x = st.p2[0]; ai.y = st.p2[1]; }
+                    if (Array.isArray(st.b)) { ball.x = st.b[0]; ball.y = st.b[1]; }
+                    if (typeof st.s1 === 'number') myPts = st.s1;
+                    if (typeof st.s2 === 'number') aiPts = st.s2;
+                    if (st.bn) banner = { text: st.bn, life: 0.7 };
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(12, 'Online 2P Volleyball Win!', 'volleyball', false); safeConfetti(28); }
+                        draw(st.win === 2 ? '🏆 YOU WIN! (P2)' : '🏆 PLAYER 1 WINS!', `Final Set ${myPts} - ${aiPts} • Press Rematch!`, st.win === 2 ? '#fb7185' : '#38bdf8');
+                    }
+                },
+                packGuestInput() { return { l: keys2.l ? 1 : 0, r: keys2.r ? 1 : 0, u: keys2.u ? 1 : 0, px: ptr2Target ? Math.round(ptr2Target.x) : null }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    keys2.l = Boolean(inp.l);
+                    keys2.r = Boolean(inp.r);
+                    keys2.u = Boolean(inp.u);
+                    ptr2Target = typeof inp.px === 'number' ? { x: inp.px, y: SAND_Y - 24 } : null;
+                }
+            });
+        }
         global.__getVolleyballState = () => ({ active, is2P: is2P(), p1X: me.x, p2X: ai.x, myPts, aiPts, _testStep(dt) { update(dt); draw(); } });
         registerGame('volleyball', {
             start: startVolleyballGame, togglePause: togglePauseVolleyball,
