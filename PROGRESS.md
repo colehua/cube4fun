@@ -1,42 +1,39 @@
 # Summary
 - What changed:
-  - **See each other in any invited 2P game** (`arcade-multiplayer.js?v=4`, `arcade-extra-games-n.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v62`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - Audit first: all 11 native CubeJoin `online2p` adapters (Log Balance, Pong, Soccer, Hockey, Tug of War, Volleyball, Sumo, Tennis, Dodgeball, Connect 4, Checkers), Battle, and Cover Run already pack/apply both players' positions and draw both characters on both clients. No adapter draw fixes were needed.
-    - Real gaps were in the shared CubeJoin layer (every invited game): (1) a waiting guest wrote its slot once and the Host expired it after 120s — a friend who joined while the Host was away silently vanished from the roster (same defect class fixed earlier in Battle only); (2) the local/cloud merge let an empty slot-clear with a newer clock hide a cloud join; (3) presence showed names only, with no avatar identity.
-    - Fixes in `arcade-multiplayer.js`: guests heartbeat their waiting slot every 4s, Host expiry 120s → 600s, empty-clear merge guard (same rule as Battle), and account avatar emoji (`getMyAvatarEmoji`, 🎮 default) now rides every roster entry (waiting + playing packs, host rebuild, guest join/heartbeat writes) into both the lobby roster rows and the in-game live-bar chips (`<avatar> <name> (YOU) • score`) — visible in score-room games too, where gameplay is parallel solo.
-    - Battle (`arcade-extra-games-n.js`) lobby/playing rosters carry the same avatar field; in-arena opponent rendering already existed.
-  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`): presence/heartbeat fixes recorded for `agy` on limit reset and for OpenCode/Pi. Start here + `git log`.
+  - **Cover Run bot shoots one bullet at a time** (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - The solo NPC sniper on Normal/Hard used to fire 3-bullet fan spreads on alternating/last burst shots. Removed: every shot event now spawns exactly one bullet (`offsets = [0]`), for bot and human Shooter alike.
+    - Burst cadence, lead aim, jitter, reload cycle and difficulty speeds unchanged — the bot still fires its burst count, just one bullet per shot instead of simultaneous triples. Solo is moderately easier on Normal/Hard.
+    - `lastShotBulletCount`/`maxShotBulletCount` tracked and exposed in `__getCoverRunState` for tests. Difficulty configs keep their (now unused) spread fields.
+  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `152f116`) and read `PROGRESS.md`.
-  - Audited every `registerOnline2P` adapter's pack/apply pairs plus Battle and Cover Run draw paths for both-players visibility (all present; Hockey/Tennis guest-side own-entity is intentionally local-simulated, opponent comes from host state).
-  - Extended `verify-site.mjs` 4d: after auto-start, both clients' live bars must show ≥2 chips carrying avatar + the friend's name (Alex).
-  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
-  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 presence note, heartbeat/expiry/merge/avatar changes in `arcade-multiplayer.js`, avatar fields in `arcade-extra-games-n.js`, live-bar assert in `verify-site.mjs` 4d.
-- Blockers: None for agents. Needs both devices refreshed to `cube4fun-app-v62` for the new presence/heartbeat build.
+  - Ran `git pull origin main` (`Already up to date` at `645be1e`) and read `PROGRESS.md`.
+  - Extended `verify-site.mjs` 4c: Hard forced 5-shot burst behind the starter car now blocks exactly 5 single bullets; `maxShotBulletCount === 1` and `lastShotBulletCount === 1` asserted.
+  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`), plus the live BC rankings check (36 endpoints, batches of 4): no changes (`bc-rankings.html` untouched).
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 bot-single-shot note, spawn block in `arcade-extra-games-l.js`, test 4c in `verify-site.mjs`.
+- Blockers: None. Solo Cover Run on Normal/Hard is slightly easier now (no fan triples); say the word if burst counts should also drop.
 
 Status: COMPLETE
 Goal / Definition of done:
-In every invited two-player game, each player can see the other: both characters drawn in native 2P games (already true, audited), and avatar + name + score presence in lobby and in-game for all games including score rooms, with waiting friends no longer expiring invisibly. Verify, record the handoff, and push.
+The Cover Run bot (solo NPC sniper) fires exactly one bullet per shot — no simultaneous fan spread — with all other tuning unchanged. Verify, record, push.
 
-Next step: Refresh both devices, invite a friend to any game, and confirm the lobby roster and in-game live bar show the friend's avatar + name on both screens. `agy` resumes from this file when its limit resets.
+Next step: Play solo Cover Run on Normal/Hard and confirm single-file bullets. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; audit all 2P paths (11 adapters + Battle + Cover Run + score rooms)
-- [x] Fix CubeJoin waiting expiry: guest heartbeat every 4s, Host expiry 600s, empty-clear merge guard
-- [x] Add account avatars to CubeJoin rosters/live bar and Battle rosters
-- [x] Bump `arcade-multiplayer.js?v=4`, `arcade-extra-games-n.js?v=10`, `sw.js` to `cube4fun-app-v62`; extend `verify-site.mjs` 4d presence asserts
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
+- [x] Remove bot fan spread (`offsets = [0]`); track/assert single-bullet shots
+- [x] Bump `arcade-extra-games-l.js?v=7`, `sw.js` to `cube4fun-app-v63`; extend `verify-site.mjs` 4c
 - [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "See each other" means (a) both characters visible in native 2P gameplay (audited true) and (b) each invited player visibly present (avatar/name/score) in lobby and in-game in every game, including parallel score-room games where full gameplay spectating would require per-game snapshot systems.
-- Avatar shown is the account emoji (🎮 when signed out); photo avatars are not synced (payload/refresh cost at 95ms cadence).
+- "The bot" is Cover Run's solo NPC sniper (the previous task explicitly deferred it: "Solo NPC bursts unchanged... could optionally adopt"). Battle robots already fire single bullets.
+- Burst cadence/counts stay; only simultaneous fan bullets are removed.
 
-Blockers (what I need to do): Refresh both devices to `cube4fun-app-v62` and try one invited match per game type (native 2P + score room).
-Found, not done: Score-room games remain parallel solo play with presence/score visibility, not live spectating of the friend's screen. Per-game spectate snapshots would be a separate large feature.
+Blockers (what I need to do): None.
+Found, not done: Nothing outstanding.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Cover Run bot shoots one bullet at a time (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md`): removed the solo NPC sniper's Normal/Hard 3-way fan spread so every shot event spawns exactly one bullet (burst cadence, lead aim, jitter and reloads unchanged; human Shooter already single-shot); tracked `lastShotBulletCount`/`maxShotBulletCount` and asserted both `1` in `verify-site.mjs` 4c (forced Hard 5-burst now blocks exactly 5 singles behind the starter car); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; see-each-other presence in any invited 2P game (`arcade-multiplayer.js?v=4`, `arcade-extra-games-n.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v62`, `verify-site.mjs`, `SYNC.md`): audited all 11 native CubeJoin adapters + Battle + Cover Run (both players already packed/applied/drawn on both clients, no draw fixes needed); fixed shared CubeJoin gaps — waiting guests heartbeat their slot every 4s with Host expiry 120s→600s (friends no longer silently expire from the roster while the Host is away), empty local slot-clear can no longer hide a cloud join under clock skew, and account avatar emoji now rides every roster entry into lobby rows and in-game live-bar chips (`<avatar> <name> (YOU) • score`) in all games incl. score rooms, Battle rosters likewise; `verify-site.mjs` 4d now asserts both clients' live bars show ≥2 avatar+name chips; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run invite made explicit (`games.html` `btn-cj-coverrun` permanent 👥 Invite Friend button + footer hint, `arcade-extra-games-l.js?v=6` Runner HUD role text, `sw.js` `cube4fun-app-v61`, `verify-site.mjs` button guard, `SYNC.md`): user repeated the Shooter-vs-Runner request after it shipped in `6a4ed06`/`4ea0689`, so the live invite path was audited — real Firestore `arcade_rooms/room_coverrun_<CODE>` probed healthy (write/read/delete `200`, test doc removed), mode + two-client test already correct, gap was discoverability (auto-mounted bezel button easy to miss next to START) plus stale-build risk; permanent invite button (also blocks auto-mount duplication), footer hint naming random roles, Runner HUD now `🏃 RUNNER — cross the line! 🎯 Shooter: <friend>`, version bumps force-refresh both devices; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Face Scan now works in dimmer light (`arcade-accounts.js?v=sync10`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v60`, `verify-site.mjs`, `SYNC.md`): reproduced headlessly — at 0.18× brightness extraction hard-failed (`stdY < 10` gate, plus gradient gate) so dim scans could never match; lowered std gate to 4 (near-black blanks still reject) and added a low-light contrast lift in `extractFaceSignatureFromRGBA` (gain ≤4× toward mean 110/std 45, chroma scaled proportionally, before blur/HOG features); synthetic sweep after fix: 0.18× = 99%, 0.12× = 98%, 0.18×+noise+shift = 93%, bright-light scores unchanged, near-black still rejected, no re-enrollment needed; `verify-site.mjs` 4a dim regressions added (both directions + blank reject); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

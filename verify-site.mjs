@@ -479,6 +479,8 @@ try {
     st = sandbox.__getCoverRunState();
     assert.equal(st.player.hp, 3, 'Car cover must block sniper bullets');
     assert.ok(st.shotsBlocked >= 1, 'Expected blocked shots behind car');
+    assert.equal(st.maxShotBulletCount, 1, `Bot must shoot one bullet at a time (max simultaneous in one shot event was ${st.maxShotBulletCount})`);
+    assert.equal(st.lastShotBulletCount, 1, 'Bot last shot must be a single bullet');
     pass(`Cover Run (#180) + Cube3D: Hard sniper (${st.bulletSpeed} px/s), lead aim, and cover blocking (${st.shotsBlocked} blocked) verified`);
 } catch (err) {
     fail('Cover Run VM smoke test', err);

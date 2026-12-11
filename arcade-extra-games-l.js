@@ -1,8 +1,8 @@
 // =============================================================================
 // 🎯 COVER RUN (GAME #180) — SNIPER ALLEY TACTICAL COVER DASH (3D + 2D!)
-// Dodge a Sniper NPC firing from the very back! Hide behind 3D Cars & Walls
-// that physically block every bullet, sprint during reloads, and cross the
-// far-away checkered Finish Line to WIN!
+// Dodge a Sniper NPC firing from the very back — ONE bullet at a time, no
+// fan spreads! Hide behind 3D Cars & Walls that physically block every
+// bullet, sprint during reloads, and cross the far Finish Line to WIN!
 // Online 2P (invited friend via Host / Join): roles are RANDOM — one player
 // is 🎯 SHOOTER (aims & fires the sniper), the other is 🏃 RUNNER (crosses
 // the line). Host simulates authoritatively; inputs/state sync via CubeJoin.
@@ -88,6 +88,7 @@
         let hostSeenDashSeq = 0, hostSeenFireSeq = 0, hostSeenReloadSeq = 0;
         let localDashSeq = 0, localFireSeq = 0, localReloadSeq = 0;
         let shooterAmmo = SHOOTER_MAG, shooterReloading = false, pendingShots = 0, shotsFiredTotal = 0;
+        let lastShotBulletCount = 0, maxShotBulletCount = 0; // bot + human: one bullet per shot
         let shooterAim = { x: 0, z: 24 };
         let onlineGameOver = false, lastClearedLevel = 0;
         let guestLevelSeedSeen = 0, guestLevelSeen = 0, guestDifficultySeen = '', guestAwardedLevel = 0, guestEndShownLevel = 0, guestDeathShownLevel = 0;
@@ -207,6 +208,8 @@
             shooterReloading = false;
             pendingShots = 0;
             shotsFiredTotal = 0;
+            lastShotBulletCount = 0;
+            maxShotBulletCount = 0;
             hostSeenFireSeq = 0;
             hostSeenReloadSeq = 0;
 
@@ -519,8 +522,10 @@
                     const bdx = fireAimX - sniper.x + jitter;
                     const bdz = fireAimZ - sniperZ;
                     const baseAngle = Math.atan2(bdz, bdx);
-                    const useFan = !online.active && dCfg.spreadCount >= 3 && (sniper.burstFired % 2 === 0 || sniper.burstLeft === 0);
-                    const offsets = useFan ? [-dCfg.spreadRad, 0, dCfg.spreadRad] : [0];
+                    // One bullet at a time — bot and human Shooter alike (no fan spread)
+                    const offsets = [0];
+                    lastShotBulletCount = offsets.length;
+                    if (offsets.length > maxShotBulletCount) maxShotBulletCount = offsets.length;
                     for (const off of offsets) {
                         const ang = baseAngle + off;
                         bullets.push({
@@ -1459,6 +1464,7 @@
                 isShooter: amITheShooter(), isRunner: amITheRunner(),
                 levelSeed, gameOver: Boolean(onlineGameOver), clearedLevel: lastClearedLevel,
                 ammo: shooterAmmo, reloading: Boolean(shooterReloading), shotsFiredTotal, magSize: SHOOTER_MAG,
+                lastShotBulletCount, maxShotBulletCount,
                 _testSetAim(x, z) { shooterAim = { x, z }; },
                 _testFire() { localFireSeq++; },
                 _testReload() { localReloadSeq++; },
