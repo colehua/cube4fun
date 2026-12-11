@@ -3,6 +3,9 @@
 // Dodge a Sniper NPC firing from the very back! Hide behind 3D Cars & Walls
 // that physically block every bullet, sprint during reloads, and cross the
 // far-away checkered Finish Line to WIN!
+// Online 2P (invited friend via Host / Join): roles are RANDOM — one player
+// is 🎯 SHOOTER (aims & fires the sniper), the other is 🏃 RUNNER (crosses
+// the line). Host simulates authoritatively; inputs/state sync via CubeJoin.
 // =============================================================================
 (function (global) {
     'use strict';
@@ -62,6 +65,37 @@
         let popups = []; // { x, z, text, col, life }
         let inCoverNow = false;
         let laserHit = { x: 0, z: 26, blocked: false, cover: null };
+
+        // Seeded level generation (same covers on Host & Guest online)
+        let levelSeed = 0;
+        let levelRng = null;
+        function levelRandom() { return levelRng ? levelRng() : Math.random(); }
+        function mulberry32(a) {
+            return function () {
+                a |= 0; a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        // Online 2P state (random Shooter / Runner roles, host-authoritative)
+        let online = { active: false, role: 'none', mySlot: 0, shooterSlot: -1, peerName: '', matchId: '', code: '' };
+        let remoteRunnerInput = { mx: 0, mz: 0, dashSeq: 0 };
+        let remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0 };
+        let hostSeenDashSeq = 0, hostSeenFireSeq = 0;
+        let localDashSeq = 0, localFireSeq = 0;
+        let shooterAim = { x: 0, z: 24 };
+        let onlineGameOver = false, lastClearedLevel = 0;
+        let guestLevelSeedSeen = 0, guestLevelSeen = 0, guestDifficultySeen = '', guestAwardedLevel = 0, guestEndShownLevel = 0, guestDeathShownLevel = 0;
+
+        function amITheShooter() { return online.active && online.mySlot === online.shooterSlot; }
+        function amITheRunner() { return !online.active || online.mySlot !== online.shooterSlot; }
+        function roleNameForSlot(slot) {
+            if (online.active && slot === online.shooterSlot) return '🎯 SHOOTER';
+            if (online.active) return '🏃 RUNNER';
+            return '🏃 RUNNER';
+        }
 
         const keys = Object.create(null);
         let dpadPtr = { id: null, dx: 0, dz: 0 };
@@ -139,9 +173,11 @@
             }
         }
 
-        function buildLevel(lv) {
+        function buildLevel(lv, seedOverride) {
             const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
             level = lv;
+            levelSeed = (seedOverride !== undefined && seedOverride !== null) ? (seedOverride >>> 0) : Math.floor(Math.random() * 4294967296) >>> 0;
+            levelRng = mulberry32(levelSeed);
             levelWon = false;
             roundTime = 0;
             shotsBlocked = 0;
@@ -171,8 +207,9 @@
                 style: CAR_STYLES[0], hitFlash: 0, hitsBlocked: 0
             });
 
-            // Procedural stepping-stone rows of Cars & Walls all the way to the far Finish Line!
-            // Guaranteed open corridors (>= 80px wide) so every single level is 100% fair and winnable.
+            // Sparse stepping-stone rows of Cars & Walls to the far Finish Line
+            // (fewer places to hide = longer exposed sprints between cover).
+            // Guaranteed open corridors so every level stays fair and winnable.
             let zCursor = 275;
             let rowIdx = 0;
             while (zCursor < finishZ - 115) {
@@ -180,21 +217,16 @@
                 if (twoItems) {
                     const leftKind = (rowIdx % 4 === 0) ? 'wall' : 'car';
                     const rightKind = (rowIdx % 4 === 0) ? 'car' : 'wall';
-                    const lx = -148 + (Math.random() - 0.5) * 40;
-                    const rx = 148 + (Math.random() - 0.5) * 40;
-                    covers.push(makeCover(leftKind, lx, zCursor + (Math.random() - 0.5) * 26, rowIdx));
-                    covers.push(makeCover(rightKind, rx, zCursor + (Math.random() - 0.5) * 26, rowIdx + 1));
+                    const lx = -148 + (levelRandom() - 0.5) * 40;
+                    const rx = 148 + (levelRandom() - 0.5) * 40;
+                    covers.push(makeCover(leftKind, lx, zCursor + (levelRandom() - 0.5) * 26, rowIdx));
+                    covers.push(makeCover(rightKind, rx, zCursor + (levelRandom() - 0.5) * 26, rowIdx + 1));
                 } else {
                     const kind = (rowIdx % 3 === 0) ? 'wall' : 'car';
-                    const cx = (Math.random() - 0.5) * 140;
+                    const cx = (levelRandom() - 0.5) * 140;
                     covers.push(makeCover(kind, cx, zCursor, rowIdx));
-                    // Optional flanking smaller wall on the far side for tactical variety
-                    if (Math.random() < 0.55) {
-                        const sideX = cx >= 0 ? -175 : 175;
-                        covers.push(makeCover(kind === 'car' ? 'wall' : 'car', sideX, zCursor + 24, rowIdx + 2));
-                    }
                 }
-                zCursor += 155 + Math.random() * 28;
+                zCursor += 215 + levelRandom() * 40;
                 rowIdx++;
             }
             // Final heroic cover barrier just before the far Finish Line!
@@ -204,7 +236,7 @@
 
         function makeCover(kind, x, z, seedIdx) {
             if (kind === 'car') {
-                const style = CAR_STYLES[(seedIdx + Math.floor(Math.random() * CAR_STYLES.length)) % CAR_STYLES.length];
+                const style = CAR_STYLES[(seedIdx + Math.floor(levelRandom() * CAR_STYLES.length)) % CAR_STYLES.length];
                 return { kind: 'car', x, z, w: 108, d: 52, h: 46, style, hitFlash: 0, hitsBlocked: 0 };
             }
             const isBrick = (seedIdx % 2 === 0);
@@ -217,7 +249,7 @@
             };
         }
 
-        function triggerDash() {
+        function doDash() {
             if (!active || paused || levelWon || player.dashCd > 0) return;
             player.dashTimer = 0.22;
             player.dashCd = 1.35;
@@ -225,8 +257,39 @@
             popups.push({ x: player.x, z: player.z, text: '⚡ DASH!', col: '#38bdf8', life: 0.55 });
         }
 
+        function triggerDash() {
+            if (!active || paused || levelWon) return;
+            if (online.active && online.role === 'guest' && amITheRunner()) { localDashSeq++; return; }
+            if (amITheShooter() || player.dashCd > 0) return;
+            doDash();
+        }
+
+        function gatherRunnerAxes() {
+            let mx = 0, mz = 0;
+            if (keys.KeyW || keys.ArrowUp) mz += 1;
+            if (keys.KeyS || keys.ArrowDown) mz -= 1;
+            if (keys.KeyD || keys.ArrowRight) mx += 1;
+            if (keys.KeyA || keys.ArrowLeft) mx -= 1;
+            if (dpadPtr.id !== null) { mx += dpadPtr.dx; mz += dpadPtr.dz; }
+            if (dragPtr.id !== null) { mx += dragPtr.dx; mz += dragPtr.dz; }
+            return { mx, mz };
+        }
+
+        function localShooterInput() {
+            let moveX = 0;
+            if (keys.KeyD || keys.ArrowRight) moveX += 1;
+            if (keys.KeyA || keys.ArrowLeft) moveX -= 1;
+            if (dpadPtr.id !== null) moveX += dpadPtr.dx;
+            return { aimX: shooterAim.x, aimZ: shooterAim.z, fireSeq: localFireSeq, moveX };
+        }
+
         function startCoverRun(keepLevel = false) {
+            if (online.active && online.role === 'guest') return;
             safeAudio();
+            onlineGameOver = false;
+            lastClearedLevel = 0;
+            guestLevelSeedSeen = 0; guestLevelSeen = 0; guestDifficultySeen = ''; guestAwardedLevel = 0; guestEndShownLevel = 0;
+            hostSeenDashSeq = 0; hostSeenFireSeq = 0;
             if (raf) cancelAnimationFrame(raf);
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('coverrun');
             if (Extra && typeof Extra.pauseAll === 'function') Extra.pauseAll('coverrun');
@@ -285,14 +348,39 @@
             if (sniper.muzzleFlash > 0) sniper.muzzleFlash = Math.max(0, sniper.muzzleFlash - dt);
             for (const c of covers) if (c.hitFlash > 0) c.hitFlash = Math.max(0, c.hitFlash - dt);
 
-            // Gather movement input (WASD / Arrows + always-visible D-pad + drag)
-            let mx = 0, mz = 0;
-            if (keys.KeyW || keys.ArrowUp) mz += 1;
-            if (keys.KeyS || keys.ArrowDown) mz -= 1;
-            if (keys.KeyD || keys.ArrowRight) mx += 1;
-            if (keys.KeyA || keys.ArrowLeft) mx -= 1;
-            if (dpadPtr.id !== null) { mx += dpadPtr.dx; mz += dpadPtr.dz; }
-            if (dragPtr.id !== null) { mx += dragPtr.dx; mz += dragPtr.dz; }
+            // Online Guest never simulates — the Host is authoritative and
+            // pushes state via applyHostState (CubeJoin sync ~95ms).
+            if (online.active && online.role === 'guest') {
+                for (let i = sparks.length - 1; i >= 0; i--) {
+                    const s = sparks[i];
+                    s.life -= dt;
+                    s.x += s.vx * dt; s.y3 = Math.max(2, s.y3 + s.vy * dt); s.z += s.vz * dt;
+                    s.vy -= 360 * dt;
+                    if (s.life <= 0) sparks.splice(i, 1);
+                }
+                for (let i = popups.length - 1; i >= 0; i--) {
+                    popups[i].life -= dt;
+                    if (popups[i].life <= 0) popups.splice(i, 1);
+                }
+                laserHit = raycastCovers(sniper.x, sniperZ, online.active ? sniper.aimX : player.x, online.active ? sniper.aimZ : player.z);
+                updateHud();
+                return;
+            }
+
+            // Gather movement input (WASD / Arrows + always-visible D-pad + drag).
+            // Online Host + guest runner: movement comes from the guest client.
+            let axes = gatherRunnerAxes();
+            if (online.active && online.role === 'host' && !amITheRunner()) {
+                axes = {
+                    mx: Math.max(-1, Math.min(1, Number(remoteRunnerInput.mx) || 0)),
+                    mz: Math.max(-1, Math.min(1, Number(remoteRunnerInput.mz) || 0))
+                };
+                if (remoteRunnerInput.dashSeq !== hostSeenDashSeq) {
+                    hostSeenDashSeq = remoteRunnerInput.dashSeq;
+                    doDash();
+                }
+            }
+            let mx = axes.mx, mz = axes.mz;
             const mLen = Math.hypot(mx, mz);
             const spd = player.dashTimer > 0 ? 410 : 210;
             if (mLen > 0.05) {
@@ -312,20 +400,37 @@
             laserHit = raycastCovers(sniper.x, sniperZ, player.x, player.z);
             inCoverNow = laserHit.blocked;
 
-            // Sniper NPC patrols slightly at the back barricade & cycles AIM -> FIRE -> RELOAD!
-            sniper.x += sniper.vx * dt;
-            if (sniper.x > ROAD_HALF - 55) { sniper.x = ROAD_HALF - 55; sniper.vx = -Math.abs(sniper.vx); }
-            if (sniper.x < -ROAD_HALF + 55) { sniper.x = -ROAD_HALF + 55; sniper.vx = Math.abs(sniper.vx); }
-
-            // Fast sniper aim tracking (leads moving players!)
             const dCfg = COVER_DIFFS[difficulty] || COVER_DIFFS.normal;
             const curBulletSpd = dCfg.bulletSpd + Math.min(340, (level - 1) * 55);
-            const approxDist = Math.hypot(player.x - sniper.x, player.z - sniperZ);
-            const tLead = Math.min(1.5, approxDist / Math.max(300, curBulletSpd));
-            const targetLeadX = Math.max(-ROAD_HALF + 16, Math.min(ROAD_HALF - 16, player.x + player.vx * tLead * dCfg.leadFactor));
-            const targetLeadZ = Math.max(12, Math.min(finishZ, player.z + player.vz * tLead * dCfg.leadFactor * 0.55));
-            sniper.aimX += (targetLeadX - sniper.aimX) * Math.min(1, dt * 12.5);
-            sniper.aimZ += (targetLeadZ - sniper.aimZ) * Math.min(1, dt * 12.5);
+            let fireAimX = player.x, fireAimZ = player.z;
+            if (online.active) {
+                // Human Shooter (local host or remote guest) drives the sniper:
+                // A/D or arrows reposition, mouse/touch sets the aim point.
+                const sIn = amITheShooter() ? localShooterInput() : remoteShooterInput;
+                const sMove = Math.max(-1, Math.min(1, Number(sIn.moveX) || 0));
+                sniper.x += sMove * (dCfg.sniperSpd * 2.2) * dt;
+                if (sniper.x > ROAD_HALF - 55) sniper.x = ROAD_HALF - 55;
+                if (sniper.x < -ROAD_HALF + 55) sniper.x = -ROAD_HALF + 55;
+                sniper.aimX = Math.max(-ROAD_HALF + 16, Math.min(ROAD_HALF - 16, Number(sIn.aimX) || 0));
+                sniper.aimZ = Math.max(12, Math.min(finishZ, Number(sIn.aimZ) || 24));
+                fireAimX = sniper.aimX;
+                fireAimZ = sniper.aimZ;
+            } else {
+                // Sniper NPC patrols slightly at the back barricade & cycles AIM -> FIRE -> RELOAD!
+                sniper.x += sniper.vx * dt;
+                if (sniper.x > ROAD_HALF - 55) { sniper.x = ROAD_HALF - 55; sniper.vx = -Math.abs(sniper.vx); }
+                if (sniper.x < -ROAD_HALF + 55) { sniper.x = -ROAD_HALF + 55; sniper.vx = Math.abs(sniper.vx); }
+
+                // Fast NPC aim tracking (leads moving players!)
+                const approxDist = Math.hypot(player.x - sniper.x, player.z - sniperZ);
+                const tLead = Math.min(1.5, approxDist / Math.max(300, curBulletSpd));
+                const targetLeadX = Math.max(-ROAD_HALF + 16, Math.min(ROAD_HALF - 16, player.x + player.vx * tLead * dCfg.leadFactor));
+                const targetLeadZ = Math.max(12, Math.min(finishZ, player.z + player.vz * tLead * dCfg.leadFactor * 0.55));
+                sniper.aimX += (targetLeadX - sniper.aimX) * Math.min(1, dt * 12.5);
+                sniper.aimZ += (targetLeadZ - sniper.aimZ) * Math.min(1, dt * 12.5);
+                fireAimX = targetLeadX;
+                fireAimZ = targetLeadZ;
+            }
 
             sniper.timer -= dt;
             if (sniper.state === 'RELOAD') {
@@ -335,7 +440,17 @@
                     safeSfx('warning');
                 }
             } else if (sniper.state === 'AIM') {
-                if (sniper.timer <= 0) {
+                if (online.active) {
+                    const sIn = amITheShooter() ? localShooterInput() : remoteShooterInput;
+                    const fs = Number(sIn.fireSeq) || 0;
+                    if (fs !== hostSeenFireSeq) {
+                        hostSeenFireSeq = fs;
+                        sniper.state = 'FIRE';
+                        sniper.burstLeft = Math.min(9, dCfg.burstBase + Math.floor((level - 1) / 2));
+                        sniper.burstFired = 0;
+                        sniper.shotCd = 0;
+                    }
+                } else if (sniper.timer <= 0) {
                     sniper.state = 'FIRE';
                     sniper.burstLeft = Math.min(9, dCfg.burstBase + Math.floor((level - 1) / 2));
                     sniper.burstFired = 0;
@@ -350,8 +465,8 @@
                     sniper.muzzleFlash = 0.11;
                     // Predictive lead-aimed high-velocity sniper shot (hard to dodge outside cover!)
                     const jitter = (Math.random() - 0.5) * 2 * (dCfg.jitter || 2);
-                    const bdx = targetLeadX - sniper.x + jitter;
-                    const bdz = targetLeadZ - sniperZ;
+                    const bdx = fireAimX - sniper.x + jitter;
+                    const bdz = fireAimZ - sniperZ;
                     const baseAngle = Math.atan2(bdz, bdx);
                     const useFan = dCfg.spreadCount >= 3 && (sniper.burstFired % 2 === 0 || sniper.burstLeft === 0);
                     const offsets = useFan ? [-dCfg.spreadRad, 0, dCfg.spreadRad] : [0];
@@ -418,12 +533,15 @@
                     updateHud();
                     if (player.hp <= 0) {
                         active = false;
+                        onlineGameOver = true;
                         if (raf) cancelAnimationFrame(raf);
-                        best = saveBestScore(BEST_KEY, score, 'coverrun-best');
-                        const c = Math.floor(score / 40);
-                        if (c > 0) safeCoins(c, 'Cover Run Effort!', 'coverrun', false);
+                        if (amITheRunner()) {
+                            best = saveBestScore(BEST_KEY, score, 'coverrun-best');
+                            const c = Math.floor(score / 40);
+                            if (c > 0) safeCoins(c, 'Cover Run Effort!', 'coverrun', false);
+                        }
                         safeSfx('crash');
-                        draw('💀 SNIPER GOT YOU!', `Level ${level} • Blocked ${shotsBlocked} shots • Score: ${score} • Tap START to retry!`, '#f87171');
+                        draw(online.active && amITheShooter() ? '🎯 YOU SNIPED THE RUNNER — YOU WIN!' : '💀 SNIPER GOT YOU!', `Level ${level} • Blocked ${shotsBlocked} shots • Score: ${score} • Host presses Rematch/START for a new round!`, '#f87171');
                         return;
                     }
                 }
@@ -446,7 +564,7 @@
             const progScore = Math.floor((player.z / finishZ) * 120) + (level - 1) * 200;
             if (progScore > score) score = progScore;
 
-            // CROSSED THE FAR-AWAY FINISH LINE -> YOU WIN!!
+            // CROSSED THE FAR-AWAY FINISH LINE -> RUNNER WINS!!
             if (player.z >= finishZ) {
                 levelWon = true;
                 active = false;
@@ -456,20 +574,46 @@
                 const rewardCoins = Math.round((15 + noHitBonus) * dMult);
                 const clearPts = Math.round((200 + shotsBlocked * 5 + noHitBonus * 10) * dMult);
                 score += clearPts;
-                best = saveBestScore(BEST_KEY, score, 'coverrun-best');
-                const g = safeCoins(rewardCoins, `Cover Run (${difficulty.toUpperCase()}) Level ${level} Win!`, 'coverrun', false);
+                const clearedLv = level;
+                lastClearedLevel = clearedLv;
+                let g = 0;
+                if (amITheRunner()) {
+                    best = saveBestScore(BEST_KEY, score, 'coverrun-best');
+                    g = safeCoins(rewardCoins, `Cover Run (${difficulty.toUpperCase()}) Level ${level} Win!`, 'coverrun', false);
+                }
                 safeSfx('fanfare');
                 safeConfetti(32);
-                const clearedLv = level;
                 level++;
                 setElText('coverrun-status', `🏆 ${difficulty.toUpperCase()} LEVEL ${clearedLv} WIN! Crossed the Finish Line (${shotsBlocked} shots blocked) +${g || rewardCoins}💰! Press START for Level ${level}!`);
                 updateHud();
-                draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} blocked) +${g || rewardCoins}💰 • Tap for Level ${level}!`, '#4ade80');
+                draw(online.active && amITheShooter() ? '🏁 RUNNER CROSSED THE LINE — YOU LOSE!' : '🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${clearedLv} Clear (${roundTime.toFixed(1)}s • ${shotsBlocked} blocked) +${g || rewardCoins}💰 • Host presses START/Rematch for Level ${level}!`, '#4ade80');
                 return;
             }
 
-            if (score > best) best = saveBestScore(BEST_KEY, score, 'coverrun-best');
+            if (amITheRunner() && score > best) best = saveBestScore(BEST_KEY, score, 'coverrun-best');
             updateHud();
+        }
+
+        // Inverse of both render views: shooter mouse/touch point -> world aim
+        function screenToWorldAim(pt) {
+            const C3 = global.Cube3D;
+            const use3D = Boolean(C3 && C3.isEnabled('coverrun'));
+            let ax = 0, az = player.z;
+            if (use3D) {
+                const focal = 440, horizonY = 148, camH = 124, camX = player.x * 0.65, centerX = W * 0.5;
+                const s = Math.max(0.05, (pt.y - horizonY) / camH);
+                const wz = focal / s;
+                ax = camX + (pt.x - centerX) / s;
+                az = player.z + (wz - 160) / 0.95;
+            } else {
+                const camZ = Math.max(0, Math.min(sniperZ - H + 110, player.z - 120));
+                ax = pt.x - W * 0.5;
+                az = camZ + (H - 70 - pt.y) / 0.65;
+            }
+            return {
+                x: Math.max(-ROAD_HALF + 16, Math.min(ROAD_HALF - 16, ax)),
+                z: Math.max(12, Math.min(finishZ, az))
+            };
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#fde047') {
@@ -616,7 +760,7 @@
 
                 // Glowing Red Sniper Laser Sight (PHYSICALLY CLIPPED BY CARS & WALLS!)
                 if (sniper.state === 'AIM' || sniper.state === 'FIRE') {
-                    const aimClip = raycastCovers(sniper.x, sniperZ, player.x, player.z);
+                    const aimClip = raycastCovers(sniper.x, sniperZ, online.active ? sniper.aimX : player.x, online.active ? sniper.aimZ : player.z);
                     const endZ = Math.max(26, toZ(aimClip.z));
                     const lp = cam.project(aimClip.x, aimClip.blocked ? 28 : 26, endZ);
                     ctx.save();
@@ -768,7 +912,7 @@
 
                 // Laser sight clipped by Cars & Walls
                 if (sniper.state === 'AIM' || sniper.state === 'FIRE') {
-                    const aimClip = raycastCovers(sniper.x, sniperZ, player.x, player.z);
+                    const aimClip = raycastCovers(sniper.x, sniperZ, online.active ? sniper.aimX : player.x, online.active ? sniper.aimZ : player.z);
                     ctx.strokeStyle = 'rgba(239, 68, 68, 0.72)'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.moveTo(snX, sy); ctx.lineTo(W * 0.5 + aimClip.x, zToY(aimClip.z)); ctx.stroke();
                 }
@@ -795,6 +939,31 @@
 
                 // Player
                 drawMiniCubie(ctx, W * 0.5 + player.x, zToY(player.z), 28, { stroke: inCoverNow ? '#22c55e' : '#ef4444' });
+            }
+
+            // Shooter crosshair at the aim point (online only)
+            if (online.active && amITheShooter()) {
+                let cxp = 0, cyp = 0;
+                if (use3D) {
+                    const wz = Math.max(12, (shooterAim.z - player.z) * 0.95 + 160);
+                    const s = 440 / wz;
+                    cxp = W * 0.5 + (shooterAim.x - player.x * 0.65) * s;
+                    cyp = 148 + 124 * s;
+                } else {
+                    const camZ = Math.max(0, Math.min(sniperZ - H + 110, player.z - 120));
+                    cxp = W * 0.5 + shooterAim.x;
+                    cyp = H - 70 - (shooterAim.z - camZ) * 0.65;
+                }
+                ctx.save();
+                ctx.strokeStyle = '#ff0040'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(cxp, cyp, 13, 0, Math.PI * 2); ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(cxp - 20, cyp); ctx.lineTo(cxp - 7, cyp);
+                ctx.moveTo(cxp + 7, cyp); ctx.lineTo(cxp + 20, cyp);
+                ctx.moveTo(cxp, cyp - 20); ctx.lineTo(cxp, cyp - 7);
+                ctx.moveTo(cxp, cyp + 7); ctx.lineTo(cxp, cyp + 20);
+                ctx.stroke();
+                ctx.restore();
             }
 
             // Top Tactical HUD Strip
@@ -848,7 +1017,7 @@
             ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.arc(DASH_BTN.x, DASH_BTN.y, DASH_BTN.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#ffffff'; ctx.font = '900 13px DynaPuff, sans-serif';
-            ctx.fillText(dashReady ? '⚡ DASH' : `${player.dashCd.toFixed(1)}s`, DASH_BTN.x, DASH_BTN.y);
+            ctx.fillText(amITheShooter() ? '🎯 FIRE' : (dashReady ? '⚡ DASH' : `${player.dashCd.toFixed(1)}s`), DASH_BTN.x, DASH_BTN.y);
             ctx.restore();
 
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -875,6 +1044,11 @@
             if (!active) { startCoverRun(levelWon); return; }
             if (paused) { togglePauseCoverRun(); return; }
             const pt = getCanvasPoint(canvas, e);
+            if (amITheShooter()) {
+                shooterAim = screenToWorldAim(pt);
+                localFireSeq++;
+                return;
+            }
             if (Math.hypot(pt.x - DASH_BTN.x, pt.y - DASH_BTN.y) <= DASH_BTN.r + 12) {
                 triggerDash();
                 return;
@@ -893,6 +1067,7 @@
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
             const pt = getCanvasPoint(canvas, e);
+            if (amITheShooter()) { shooterAim = screenToWorldAim(pt); return; }
             if (dpadPtr.id === e.pointerId) {
                 const dx = pt.x - DPAD_CX, dy = pt.y - DPAD_CY, d = Math.hypot(dx, dy);
                 dpadPtr.dx = d > 6 ? Math.max(-1, Math.min(1, dx / 36)) : 0;
@@ -915,6 +1090,7 @@
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePauseCoverRun(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { startCoverRun(levelWon); return; }
+            if (e.code === 'Space' && !e.repeat && amITheShooter()) { localFireSeq++; keys[e.code] = true; return; }
             if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) triggerDash();
             keys[e.code] = true;
         });
@@ -922,6 +1098,10 @@
 
         function setCoverRunDifficulty(d) {
             if (!COVER_DIFFS[d]) return;
+            if (online.active) {
+                setElText('coverrun-status', '🔒 Difficulty is locked during an online match — the Host picked it!');
+                return;
+            }
             difficulty = d;
             try { localStorage.setItem(DIFF_KEY, difficulty); } catch (_) {}
             ['easy', 'normal', 'hard'].forEach(k => {
@@ -938,6 +1118,229 @@
             const inp = document.getElementById('coverrun-diff-' + k);
             if (inp) inp.checked = (k === difficulty);
         });
+
+        // ---------------------------------------------------------------------
+        // Online 2P via CubeJoin: RANDOM Shooter vs Runner roles (host deals)
+        // ---------------------------------------------------------------------
+        function packHostStateCover() {
+            return {
+                seed: levelSeed, builtLevel: level, difficulty,
+                shooterSlot: online.shooterSlot,
+                finishZ, score, shotsBlocked,
+                levelWon: Boolean(levelWon), clearedLevel: lastClearedLevel,
+                gameOver: Boolean(onlineGameOver),
+                runner: {
+                    x: Math.round(player.x), z: Math.round(player.z),
+                    vx: Math.round(player.vx), vz: Math.round(player.vz),
+                    hp: player.hp, invuln: Number(player.invuln.toFixed(2)),
+                    dashCd: Number(player.dashCd.toFixed(2)), dashTimer: Number(player.dashTimer.toFixed(2))
+                },
+                sniper: {
+                    x: Math.round(sniper.x), vx: Math.round(sniper.vx), state: sniper.state,
+                    timer: Number(sniper.timer.toFixed(2)), burstLeft: sniper.burstLeft,
+                    aimX: Math.round(sniper.aimX), aimZ: Math.round(sniper.aimZ),
+                    muzzleFlash: Number(sniper.muzzleFlash.toFixed(2))
+                },
+                bullets: bullets.map(b => ({
+                    x: Math.round(b.x), z: Math.round(b.z),
+                    vx: Math.round(b.vx), vz: Math.round(b.vz),
+                    life: Number(b.life.toFixed(2))
+                })),
+                inCoverNow
+            };
+        }
+
+        function applyHostStateCover(st) {
+            if (!st || online.role !== 'guest' || !online.active) return;
+            const roleJustDealt = online.shooterSlot < 0 && typeof st.shooterSlot === 'number' && st.shooterSlot >= 0;
+            if (typeof st.shooterSlot === 'number') online.shooterSlot = st.shooterSlot;
+            if (st.difficulty && COVER_DIFFS[st.difficulty] && st.difficulty !== guestDifficultySeen) {
+                difficulty = st.difficulty;
+                ['easy', 'normal', 'hard'].forEach(k => {
+                    const inp = document.getElementById('coverrun-diff-' + k);
+                    if (inp) inp.checked = (k === difficulty);
+                });
+                guestDifficultySeen = st.difficulty;
+            }
+            if (st.seed !== guestLevelSeedSeen || st.builtLevel !== guestLevelSeen) {
+                buildLevel(st.builtLevel || 1, st.seed);
+                guestLevelSeedSeen = st.seed;
+                guestLevelSeen = st.builtLevel;
+                guestEndShownLevel = 0;
+                guestDeathShownLevel = 0;
+                if (!st.levelWon && !st.gameOver && !active) {
+                    active = true; paused = false;
+                    lastTs = performance.now();
+                    if (raf) cancelAnimationFrame(raf);
+                    raf = requestAnimationFrame(loop);
+                }
+            }
+            if (typeof st.finishZ === 'number') finishZ = st.finishZ;
+            if (st.runner) {
+                player.x = Number(st.runner.x) || 0;
+                player.z = Number(st.runner.z) || 24;
+                player.vx = Number(st.runner.vx) || 0;
+                player.vz = Number(st.runner.vz) || 0;
+                if (typeof st.runner.hp === 'number') player.hp = st.runner.hp;
+                player.invuln = Number(st.runner.invuln) || 0;
+                player.dashCd = Number(st.runner.dashCd) || 0;
+                player.dashTimer = Number(st.runner.dashTimer) || 0;
+            }
+            if (st.sniper) {
+                sniper.x = Number(st.sniper.x) || 0;
+                sniper.vx = Number(st.sniper.vx) || 0;
+                if (typeof st.sniper.state === 'string') sniper.state = st.sniper.state;
+                sniper.timer = Number(st.sniper.timer) || 0;
+                sniper.burstLeft = Number(st.sniper.burstLeft) || 0;
+                sniper.aimX = Number(st.sniper.aimX) || 0;
+                sniper.aimZ = Number(st.sniper.aimZ) || 24;
+                sniper.muzzleFlash = Number(st.sniper.muzzleFlash) || 0;
+                shooterAim = { x: sniper.aimX, z: sniper.aimZ };
+            }
+            bullets = Array.isArray(st.bullets) ? st.bullets.map(b => ({
+                x: Number(b.x) || 0, z: Number(b.z) || 0,
+                vx: Number(b.vx) || 0, vz: Number(b.vz) || 0,
+                life: Number(b.life) || 1
+            })) : [];
+            if (typeof st.score === 'number') score = st.score;
+            if (typeof st.shotsBlocked === 'number') shotsBlocked = st.shotsBlocked;
+            inCoverNow = Boolean(st.inCoverNow);
+            laserHit = raycastCovers(sniper.x, sniperZ, player.x, player.z);
+            if (roleJustDealt) {
+                const shooterIsMe = amITheShooter();
+                setElText('coverrun-status', shooterIsMe
+                    ? `🎲 RANDOM ROLES: YOU are 🎯 SHOOTER! Aim with mouse/touch, click FIRE — stop ${online.peerName} crossing!`
+                    : `🎲 RANDOM ROLES: ${online.peerName} is 🎯 SHOOTER — you are 🏃 RUNNER! Cross the far line!`);
+            }
+            updateHud();
+            if (st.levelWon && st.clearedLevel && guestEndShownLevel !== st.clearedLevel) {
+                guestEndShownLevel = st.clearedLevel;
+                guestAwardedLevel = st.clearedLevel;
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                raf = null;
+                if (amITheRunner()) {
+                    const dMult = (COVER_DIFFS[difficulty] || COVER_DIFFS.normal).coinMult;
+                    const noHitBonus = player.hp >= player.maxHp ? 5 : 0;
+                    const rewardCoins = Math.round((15 + noHitBonus) * dMult);
+                    if (score > best) best = saveBestScore(BEST_KEY, score, 'coverrun-best');
+                    safeCoins(rewardCoins, `Cover Run (${difficulty.toUpperCase()}) Level ${st.clearedLevel} Win!`, 'coverrun', false);
+                    safeSfx('fanfare');
+                    safeConfetti(32);
+                    draw('🏆 YOU CROSSED THE LINE — YOU WIN!', `${difficulty.toUpperCase()} Level ${st.clearedLevel} Clear • ${shotsBlocked} blocked • Host presses START/Rematch for the next level!`, '#4ade80');
+                } else {
+                    safeSfx('crash');
+                    draw('🏁 RUNNER CROSSED THE LINE — YOU LOSE!', `${online.peerName} crossed Level ${st.clearedLevel} • ${shotsBlocked} shots blocked • Host presses START/Rematch!`, '#f87171');
+                }
+                return;
+            }
+            if (st.gameOver && guestDeathShownLevel !== guestLevelSeen) {
+                guestDeathShownLevel = guestLevelSeen;
+                active = false;
+                if (raf) cancelAnimationFrame(raf);
+                raf = null;
+                if (amITheRunner()) {
+                    const c = Math.floor(score / 40);
+                    if (c > 0) safeCoins(c, 'Cover Run Effort!', 'coverrun', false);
+                    if (score > best) best = saveBestScore(BEST_KEY, score, 'coverrun-best');
+                    safeSfx('crash');
+                    draw('💀 SNIPER GOT YOU!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • Score: ${score} • Host presses START/Rematch!`, '#f87171');
+                } else {
+                    safeSfx('fanfare');
+                    draw('🎯 YOU SNIPED THE RUNNER — YOU WIN!', `Level ${guestLevelSeen} • Blocked ${shotsBlocked} shots • Host presses START/Rematch for a new round!`, '#f87171');
+                }
+            }
+        }
+
+        function packGuestInputCover() {
+            const axes = gatherRunnerAxes();
+            const sIn = localShooterInput();
+            return {
+                mx: axes.mx, mz: axes.mz, dashSeq: localDashSeq,
+                aimX: sIn.aimX, aimZ: sIn.aimZ, fireSeq: sIn.fireSeq, moveX: sIn.moveX
+            };
+        }
+
+        function applyGuestInputCover(inp) {
+            if (!inp || online.role !== 'host' || !online.active) return;
+            remoteRunnerInput = {
+                mx: Number(inp.mx) || 0, mz: Number(inp.mz) || 0,
+                dashSeq: Number(inp.dashSeq) || 0
+            };
+            remoteShooterInput = {
+                aimX: Number(inp.aimX) || 0, aimZ: Number(inp.aimZ) || 24,
+                fireSeq: Number(inp.fireSeq) || 0, moveX: Number(inp.moveX) || 0
+            };
+        }
+
+        function startOnlineCoverRun(ctxInfo) {
+            online = {
+                active: true,
+                role: (ctxInfo && ctxInfo.role) || 'guest',
+                mySlot: (ctxInfo && typeof ctxInfo.mySlot === 'number') ? ctxInfo.mySlot : 0,
+                shooterSlot: -1,
+                peerName: (ctxInfo && ctxInfo.peerName) || 'Player 2',
+                matchId: (ctxInfo && ctxInfo.matchId) || '',
+                code: (ctxInfo && ctxInfo.code) || ''
+            };
+            remoteRunnerInput = { mx: 0, mz: 0, dashSeq: 0 };
+            remoteShooterInput = { aimX: 0, aimZ: 24, fireSeq: 0, moveX: 0 };
+            hostSeenDashSeq = 0; hostSeenFireSeq = 0;
+            localDashSeq = 0; localFireSeq = 0;
+            shooterAim = { x: 0, z: 24 };
+            onlineGameOver = false; lastClearedLevel = 0;
+            guestLevelSeedSeen = 0; guestLevelSeen = 0; guestDifficultySeen = ''; guestAwardedLevel = 0; guestEndShownLevel = 0; guestDeathShownLevel = 0;
+            score = 0; level = 1; levelWon = false; roundTime = 0;
+            if (raf) cancelAnimationFrame(raf);
+            active = true; paused = false;
+            if (online.role === 'host') {
+                // RANDOM roles: the Host flips a coin — either player may shoot!
+                online.shooterSlot = Math.random() < 0.5 ? 0 : 1;
+                buildLevel(1);
+                const myLabel = (ctxInfo && ctxInfo.myName) || 'Host';
+                const shooterName = online.shooterSlot === 0 ? myLabel : online.peerName;
+                const runnerName = online.shooterSlot === 0 ? online.peerName : myLabel;
+                setElText('coverrun-status', `🎲 RANDOM ROLES: ${shooterName} is 🎯 SHOOTER — ${runnerName} is 🏃 RUNNER! Runner crosses the far line!`);
+                safeSfx('fanfare');
+            } else {
+                buildLevel(1);
+                setElText('coverrun-status', '⏳ Waiting for Host to deal random roles… 🎲');
+            }
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+
+        function stopOnlineCoverRun() {
+            online.active = false;
+            online.role = 'none';
+            online.shooterSlot = -1;
+            online.mySlot = 0;
+            active = false;
+            paused = false;
+            if (raf) cancelAnimationFrame(raf);
+            raf = null;
+        }
+
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('coverrun', {
+                title: '🎯 Cover Run',
+                desc: '🎲 Random roles! 🎯 Shooter snipes from the back (mouse aim + click FIRE) • 🏃 Runner dodges behind Cars & Walls and crosses the far line!',
+                allowSolo: true,
+                allowLocal2P: false,
+                onSolo() {
+                    online.active = false;
+                    online.role = 'none';
+                    online.shooterSlot = -1;
+                    startCoverRun(false);
+                },
+                onStartMatch(ctxInfo) { startOnlineCoverRun(ctxInfo); },
+                onStopMatch() { stopOnlineCoverRun(); },
+                packHostState() { return packHostStateCover(); },
+                applyHostState(st) { applyHostStateCover(st); },
+                packGuestInput() { return packGuestInputCover(); },
+                applyGuestInput(inp) { applyGuestInputCover(inp); }
+            });
+        }
 
         global.setCoverRunDifficulty = setCoverRunDifficulty;
         global.startCoverRunGame = () => startCoverRun(false);
@@ -959,6 +1362,11 @@
                 bullets: bullets.slice(0, 8).map(b => ({ x: Math.round(b.x), z: Math.round(b.z), vx: Math.round(b.vx), vz: Math.round(b.vz) })),
                 sniper: { x: Math.round(sniper.x), state: sniper.state, timer: Number(sniper.timer.toFixed(2)), burstLeft: sniper.burstLeft },
                 player: { x: Math.round(player.x), z: Math.round(player.z), vx: Math.round(player.vx), hp: player.hp, invuln: Number(player.invuln.toFixed(2)) },
+                onlineRole: online.role, mySlot: online.mySlot, shooterSlot: online.shooterSlot,
+                isShooter: amITheShooter(), isRunner: amITheRunner(),
+                levelSeed, gameOver: Boolean(onlineGameOver), clearedLevel: lastClearedLevel,
+                _testSetAim(x, z) { shooterAim = { x, z }; },
+                _testFire() { localFireSeq++; },
                 _testTeleport(x, z) { player.x = x; player.z = z; player.invuln = 0; },
                 _testSetKeys(map) { Object.keys(keys).forEach(k => { keys[k] = false; }); Object.assign(keys, map || {}); },
                 _testForceSniperFire(burst) { sniper.state = 'FIRE'; sniper.burstLeft = burst || dCfg.burstBase; sniper.burstFired = 0; sniper.shotCd = 0; },
@@ -969,7 +1377,12 @@
         registerGame('coverrun', {
             start: () => startCoverRun(false),
             togglePause: togglePauseCoverRun,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            stop() {
+                if (online.active && global.CubeJoin && typeof global.CubeJoin.leaveRoom === 'function') {
+                    try { global.CubeJoin.leaveRoom(false); } catch (_) {}
+                }
+                active = false; paused = false; if (raf) cancelAnimationFrame(raf);
+            },
             isActive: () => active,
             isPaused: () => paused,
             renderIdle,

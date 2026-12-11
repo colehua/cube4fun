@@ -439,6 +439,8 @@ try {
     sandbox.startCoverRunGame();
     let st = sandbox.__getCoverRunState();
     assert.ok(st.bulletSpeed >= 1300 && st.leadFactor >= 0.9, 'Hard sniper speed/lead tuning missing');
+    const hardCoverCount = st.carCount + st.wallCount;
+    assert.ok(hardCoverCount <= 24 && hardCoverCount >= 10, `Hard level must have fewer covers to hide behind (got ${hardCoverCount}: ${st.carCount} cars + ${st.wallCount} walls)`);
     st._testTeleport(-12, 65);
     st._testForceSniperFire(5);
     for (let i = 0; i < 120; i++) st._testStep(1 / 60);
@@ -730,6 +732,81 @@ try {
     pass(`Battle... (#187): Dynamic shifting arena walls verified across 12 solo rounds (${seenLayouts.size} layouts) + 2-client Host/Guest start & rematch sync + cloud-only join!`);
 } catch (err) {
     fail('Battle... dynamic walls VM smoke test', err);
+}
+
+// 4g. Cover Run invited-friend 2P: RANDOM Shooter vs Runner roles + synced play
+try {
+    const covStore = new Map();
+    const makeCovClient = () => {
+        const { sandbox } = makeBaseSandbox('coverrun');
+        sandbox.localStorage = {
+            getItem: (k) => (covStore.has(k) ? covStore.get(k) : null),
+            setItem: (k, v) => covStore.set(k, String(v)),
+            removeItem: (k) => covStore.delete(k)
+        };
+        sandbox.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+        sandbox.document.querySelectorAll = () => [];
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sandbox, { filename: 'arcade-multiplayer.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-l.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-l.js' });
+        return sandbox;
+    };
+    const covHost = makeCovClient();
+    const covGuest = makeCovClient();
+    covHost.CubeJoin.openLobby('coverrun');
+    covHost.CubeJoin.openHostSetup();
+    assert.equal(await covHost.CubeJoin.setHostCode('COV99'), true, 'Cover Run host code must set');
+    covGuest.CubeJoin.openLobby('coverrun');
+    covGuest.CubeJoin.openJoinSetup();
+    assert.equal(await covGuest.CubeJoin.sendJoinRequest('COV99', 'Alex'), true, 'Cover Run guest join must succeed');
+    await covHost.CubeJoin._pollNow();
+    await covGuest.CubeJoin._pollNow();
+    await covHost.CubeJoin._pollNow();
+    const ch = covHost.__getCoverRunState();
+    const cg = covGuest.__getCoverRunState();
+    assert.equal(ch.onlineRole, 'host', 'Cover host role missing');
+    assert.equal(cg.onlineRole, 'guest', 'Cover guest role missing');
+    assert.ok(ch.shooterSlot === 0 || ch.shooterSlot === 1, `Shooter slot must be randomly 0 or 1 (got ${ch.shooterSlot})`);
+    assert.equal(cg.shooterSlot, ch.shooterSlot, 'Both clients must agree on the random shooter slot');
+    assert.notEqual(ch.isShooter, cg.isShooter, 'Exactly one player must be the Shooter');
+    assert.notEqual(ch.isRunner, cg.isRunner, 'Exactly one player must be the Runner');
+    assert.equal(ch.levelSeed, cg.levelSeed, 'Both clients must share the same seeded level');
+    assert.equal(ch.carCount + ch.wallCount, cg.carCount + cg.wallCount, 'Both clients must see identical covers');
+    assert.ok(!ch.isShooter || !cg.isShooter ? true : false, 'Roles must be opposite');
+
+    // Runner runs forward (whoever the coin flip picked) -> Host simulates -> Guest syncs back
+    const runnerSb = ch.isRunner ? covHost : covGuest;
+    const shooterSb = ch.isShooter ? covHost : covGuest;
+    const runnerStartZ = (ch.isRunner ? ch : cg).player.z;
+    runnerSb.__getCoverRunState()._testSetKeys({ KeyW: true });
+    if (runnerSb === covGuest) {
+        covGuest.CubeJoin.pushNow('coverrun');
+        await covHost.CubeJoin._pollNow();
+    }
+    for (let i = 0; i < 90; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    runnerSb.__getCoverRunState()._testSetKeys({});
+    const chAfterRun = covHost.__getCoverRunState();
+    assert.ok(chAfterRun.player.z > runnerStartZ + 35, `Runner must move forward on Host (z ${runnerStartZ} -> ${chAfterRun.player.z})`);
+    covHost.CubeJoin.pushNow('coverrun');
+    await covGuest.CubeJoin._pollNow();
+    const cgAfterRun = covGuest.__getCoverRunState();
+    assert.equal(cgAfterRun.player.z, chAfterRun.player.z, 'Guest Runner position must sync from Host');
+
+    // Shooter aims at the runner and fires -> Host sniper responds
+    const sSt = shooterSb.__getCoverRunState();
+    shooterSb.__getCoverRunState()._testSetAim(chAfterRun.player.x, chAfterRun.player.z);
+    shooterSb.__getCoverRunState()._testFire();
+    if (shooterSb === covGuest) {
+        covGuest.CubeJoin.pushNow('coverrun');
+        await covHost.CubeJoin._pollNow();
+    }
+    for (let i = 0; i < 150; i++) covHost.__getCoverRunState()._testStep(1 / 60);
+    const chAfterShot = covHost.__getCoverRunState();
+    const fireEvidence = chAfterShot.sniper.state === 'FIRE' || chAfterShot.bulletCount > 0 || chAfterShot.shotsBlocked > 0 || chAfterShot.player.hp < cgAfterRun.player.hp;
+    assert.ok(fireEvidence, `Shooter fire command must reach Host sniper (state=${chAfterShot.sniper.state} bullets=${chAfterShot.bulletCount} blocked=${chAfterShot.shotsBlocked} hp=${chAfterShot.player.hp})`);
+    pass('Cover Run invites: random Shooter/Runner roles, seeded identical covers, runner movement + shooter fire sync verified');
+} catch (err) {
+    fail('Cover Run online random-roles test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
