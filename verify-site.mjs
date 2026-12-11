@@ -531,6 +531,28 @@ try {
         assert.ok(chips.every(t => t.includes('🎮')), `Every live-bar chip must carry a presence avatar, got: ${chips.join(' | ')}`);
     }
 
+    // Multiplayer only where it fits: mounting removes Host/Join from
+    // solo-only games and keeps/creates it on true 2P adapter games.
+    const fakeJoinBtn = { removed: false, remove() { this.removed = true; } };
+    const fakeHostEl = {
+        appended: [],
+        querySelector: () => null,
+        appendChild(b) { this.appended.push(b); },
+        insertBefore(b) { this.appended.push(b); }
+    };
+    const fakePanels = [
+        { id: 'panel-runner', querySelector: (sel) => sel === '.cube-join-bezel-btn' ? fakeJoinBtn : null },
+        { id: 'panel-logbalance', querySelector: (sel) => sel === '.switch-bezel-center' ? fakeHostEl : null }
+    ];
+    const origQSA = hostSb.document.querySelectorAll;
+    hostSb.document.querySelectorAll = (sel) => String(sel).includes('.game-panel') ? fakePanels : [];
+    hostSb.CubeJoin.mountAllGameButtons();
+    hostSb.document.querySelectorAll = origQSA;
+    assert.ok(fakeJoinBtn.removed, 'Solo-only game panel must lose its Host/Join button');
+    assert.ok(fakeHostEl.appended.length >= 1, 'True 2P adapter game panel must keep/gain its Host/Join button');
+    hostSb.CubeJoin.openLobby('runner');
+    assert.equal(hostSb.CubeJoin.getState().gameId, 'logbalance', 'Lobby must refuse solo-only games');
+
     // Sync Guest pick (Obsidian = idx 4) -> Host picks same (idx 4) -> 6s countdown ends -> BOTH survive!
     assert.equal(guestSb.__getLogBalanceState()._testSelect(2, 4), true);
     await hostSb.CubeJoin._pollNow();

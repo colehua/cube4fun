@@ -6,8 +6,9 @@
 //   1. Native Online 2P Games (registerOnline2P): Log Balance, Pong, Soccer,
 //      Air Hockey, Tug of War, Volleyball, Sumo, Tennis, Dodgeball, Connect 4,
 //      Checkers — full real-time Host/Guest gameplay + Same-Device 2P + 1P CPU!
-//   2. Universal Live Score-Battle Rooms (2P–4P) on EVERY other arcade game —
-//      auto-starts everyone together & shows a live synced 2P–4P scoreboard!
+//   2. Multiplayer buttons/lobby appear ONLY on genuine 2P adapter games
+//      above (plus bespoke Battle.../Red Light lobbies). Solo-only games get
+//      no Host / Join button at all — multiplayer only where it fits!
 // - Collision-free per-slot Firestore REST (cube4fun-eefe2) + BroadcastChannel
 //   + localStorage fallback, ordered PATCH queue, and live CubeAccounts name sync!
 // =============================================================================
@@ -725,6 +726,14 @@
         return panelGameId;
     }
 
+    // Multiplayer is only for games that are genuinely good for it: native
+    // online2P adapters with real shared gameplay. Solo/score-race games
+    // get no Host / Join button and no lobby.
+    function isMultiplayerGoodGame(rawGameId) {
+        const gid = resolveEffectiveGameId(rawGameId);
+        return Boolean(online2PAdapters[gid] || online2PAdapters[rawGameId]);
+    }
+
     function getPanelForGame(gameId) {
         if (typeof document === 'undefined') return null;
         const direct = document.getElementById('panel-' + gameId);
@@ -1430,6 +1439,10 @@
             }
             const gameId = resolveEffectiveGameId(rawGameId);
             if (!gameId) return;
+            if (!isMultiplayerGoodGame(gameId)) {
+                showNotice('🎮 This game is solo-only — multiplayer is only for true 2-Player games!', '🚫');
+                return;
+            }
 
             // If switching to a different game while in a room, leave old room cleanly
             if (S.roomCode && S.gameId && S.gameId !== gameId) {
@@ -1777,7 +1790,14 @@
                 const gid = panel.id.replace(/^panel-/, '');
                 // Skip non-game video panel & games with their own dedicated bezel button (battle, redlight)
                 if (!gid || gid === 'cinema' || gid === 'battle' || gid === 'redlight') return;
-                if (panel.querySelector('.cube-join-bezel-btn')) return;
+                // Multiplayer only where it fits: remove/hide the button on
+                // solo-only games (no native 2P adapter).
+                const existingJoinBtn = panel.querySelector('.cube-join-bezel-btn');
+                if (!isMultiplayerGoodGame(gid)) {
+                    if (existingJoinBtn) existingJoinBtn.remove();
+                    return;
+                }
+                if (existingJoinBtn) return;
 
                 const host = panel.querySelector('.switch-bezel-center')
                     || panel.querySelector('.hopper-direct-toolbar-group')
