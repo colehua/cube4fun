@@ -341,6 +341,7 @@
         let lastTrackedAccountKey = '';
         let roster = [];                 // [{ slot, clientId, name }]
         let kickedIds = [];              // clientIds kicked by Host in this room
+        let lastJoinHeartbeatTs = 0;     // guest waiting-room heartbeat (keeps the join from expiring host-side)
         let lastLobbyError = '';
         let wins = readBestScore(BEST_KEY);
 
@@ -572,19 +573,26 @@
                 while (q.pending) {
                     const next = q.pending;
                     q.pending = null;
-                    try {
-                        const payload = {
-                            fields: {
-                                [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
-                                updatedAt: { integerValue: String(Date.now()) }
-                            }
-                        };
-                        await fetch(roomDocUrl(next.code, [next.fieldName, 'updatedAt']), {
-                            method: 'PATCH',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-                    } catch (_) {}
+                    const payload = {
+                        fields: {
+                            [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
+                            updatedAt: { integerValue: String(Date.now()) }
+                        }
+                    };
+                    // Retry once on a failed/thrown PATCH instead of dropping
+                    // the write silently (a dropped guest join used to look
+                    // exactly like "joined" on the guest device).
+                    for (let attempt = 0; attempt < 2; attempt++) {
+                        try {
+                            const res = await fetch(roomDocUrl(next.code, [next.fieldName, 'updatedAt']), {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (res && res.ok) break;
+                        } catch (_) {}
+                        if (attempt === 0) await new Promise(r => setTimeout(r, 500));
+                    }
                 }
             } finally {
                 q.busy = false;
@@ -603,7 +611,7 @@
             const local = readLocalRoom(code);
             const allFields = ['hostJson', 'p2Json', 'p3Json', 'p4Json'];
             try {
-                const res = await fetch(roomDocUrl(code), { method: 'GET' });
+                const res = await fetch(roomDocUrl(code), { method: 'GET', cache: 'no-store' });
                 if (res.ok) {
                     const doc = await res.json();
                     const f = (doc && doc.fields) || {};
@@ -614,7 +622,11 @@
                             try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
-                        if (locVal && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
+                        // Cross-device clock skew must not let this device's
+                        // empty slot-clear (written seconds earlier, newer ts)
+                        // hide a guest's cloud join (older ts, other clock).
+                        const locIsEmptyClear = !!(locVal && !locVal.clientId && !locVal.left);
+                        if (locVal && !locIsEmptyClear && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
                             parsed[fn] = locVal;
                         } else {
                             parsed[fn] = cloudVal || locVal;
@@ -1268,7 +1280,11 @@
                 if (!g || !g.clientId || g.left) continue;
                 if (kickedIds.includes(g.clientId)) continue;
                 if (seenIds.has(g.clientId)) continue;
-                if (g.ts && (now - g.ts) > 120000) continue;
+                // Guests heartbeat their slot every few seconds while waiting,
+                // so 10 minutes of silence means the guest really left. The
+                // old 2-minute expiry silently dropped friends who joined
+                // while the Host was not looking at the waiting room.
+                if (g.ts && (now - g.ts) > 600000) continue;
                 seenIds.add(g.clientId);
                 next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}` });
             }
@@ -1345,6 +1361,17 @@
                             });
                         }
                     }
+                }
+                // Heartbeat: refresh our slot timestamp every few seconds
+                // while waiting, so the Host never expires us as "gone" just
+                // because their window sat open a while.
+                const hbNow = Date.now();
+                if (mySlot > 0 && TEAM_META[mySlot] && (hbNow - lastJoinHeartbeatTs) >= 4000) {
+                    lastJoinHeartbeatTs = hbNow;
+                    writeCloudField(roomCode, TEAM_META[mySlot].field, {
+                        ts: hbNow, clientId: myClientId, slot: mySlot, name: myName,
+                        matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
+                    });
                 }
                 if (h.status === 'playing' || h.status === 'finished') {
                     const myEntry = Array.isArray(h.roster) ? h.roster.find(r => r.clientId === myClientId) : null;
@@ -1776,6 +1803,40 @@
                     matchId: '',
                     bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                 });
+                lastJoinHeartbeatTs = Date.now();
+                // Confirm the join actually landed in the cloud before saying
+                // "joined" — otherwise a failed PATCH looks joined here while
+                // the Host waits forever for a request that never arrived.
+                if (typeof fetch === 'function') {
+                    let confirmed = false;
+                    for (let attempt = 0; attempt < 2 && !confirmed; attempt++) {
+                        try {
+                            const res = await fetch(roomDocUrl(roomCode), { method: 'GET', cache: 'no-store' });
+                            if (res && res.ok) {
+                                const doc = await res.json();
+                                const f = (doc && doc.fields) || {};
+                                const raw = f[TEAM_META[chosenSlot].field];
+                                if (raw && raw.stringValue) {
+                                    const cloudSlot = JSON.parse(raw.stringValue);
+                                    confirmed = !!(cloudSlot && cloudSlot.clientId === myClientId);
+                                }
+                            }
+                        } catch (_) {}
+                        if (!confirmed && attempt === 0) {
+                            await writeCloudField(roomCode, TEAM_META[chosenSlot].field, {
+                                ts: Date.now(), clientId: myClientId, slot: chosenSlot, name: myName,
+                                matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
+                            });
+                        }
+                    }
+                    if (!confirmed) {
+                        lastLobbyError = '❌ Could not reach the room server — check your connection and the Host is online, then tap Join again!';
+                        safeSfx('bonk');
+                        uiView = 'join_setup';
+                        syncLobbyUI();
+                        return;
+                    }
+                }
                 safeSfx('score');
                 const m = MODE_META[gameMode] || MODE_META.normal;
                 setElText('battle-status', `✅ "${myName}" joined Room "${roomCode}" (${roster.length}/${targetPlayers} • ${m.badge})! Auto-starts when full!`);

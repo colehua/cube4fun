@@ -661,7 +661,62 @@ try {
     assert.equal(r2SigG, r2SigH, 'Host and Guest wall positions must be 100% identical on Round 2');
     assert.notEqual(r2SigH, r1SigH, 'Round 2 walls must move to different positions than Round 1');
 
-    pass(`Battle... (#187): Dynamic shifting arena walls verified across 12 solo rounds (${seenLayouts.size} layouts) + 2-client Host/Guest start & rematch sync!`);
+    // Cross-device cloud path: SEPARATE localStorage per client + shared mock
+    // Firestore REST store. The shared-localStorage test above cannot catch a
+    // join that never reaches the cloud (host saw no request from friend).
+    const cloudDocs = new Map();
+    const cloudFetch = async (url, init = {}) => {
+        const docId = decodeURIComponent(String(url).split('/documents/')[1].split('?')[0]);
+        if ((init.method || 'GET') === 'PATCH') {
+            const body = JSON.parse(init.body);
+            const cur = cloudDocs.get(docId) || { fields: {} };
+            Object.assign(cur.fields, body.fields);
+            cloudDocs.set(docId, cur);
+            return { ok: true, json: async () => cur };
+        }
+        const doc = cloudDocs.get(docId);
+        if (!doc) return { ok: false, status: 404, json: async () => ({}) };
+        return { ok: true, json: async () => doc };
+    };
+    const makeCloudBattleClient = () => {
+        const { sandbox } = makeBaseSandbox('battle');
+        const ownStore = new Map();
+        sandbox.localStorage = {
+            getItem: (k) => (ownStore.has(k) ? ownStore.get(k) : null),
+            setItem: (k, v) => ownStore.set(k, String(v)),
+            removeItem: (k) => ownStore.delete(k)
+        };
+        sandbox.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+        sandbox.document.querySelectorAll = () => [];
+        sandbox.fetch = cloudFetch;
+        let pollFn = null;
+        sandbox.setInterval = (fn) => { pollFn = fn; return 1; };
+        sandbox.clearInterval = () => { pollFn = null; };
+        sandbox._poll = async () => { if (pollFn) await pollFn(); };
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-n.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-n.js' });
+        return sandbox;
+    };
+    const cHost = makeCloudBattleClient();
+    const cGuest = makeCloudBattleClient();
+    cHost.BattleActions.openHostSetup();
+    cHost.document.getElementById('battle-host-code-input').value = 'CLOUD7';
+    await cHost.BattleActions.setHostCode();
+    cGuest.BattleActions.openJoinSetup();
+    cGuest.document.getElementById('battle-join-name-input').value = 'Sam';
+    cGuest.document.getElementById('battle-join-code-input').value = 'CLOUD7';
+    await cGuest.BattleActions.sendJoinRequest();
+    assert.equal(cGuest.__getBattleState().uiView, 'join_waiting', 'Guest cloud join must confirm into join_waiting');
+    assert.ok(cloudDocs.has('battle_rooms/room_CLOUD7'), 'Guest join must land in the cloud room doc');
+    await cGuest._poll();
+    await cHost._poll();
+    const cHR = cHost.__getBattleState();
+    assert.equal(cHR.uiView, 'playing', 'Cloud-only Host must see the guest request and auto-start');
+    assert.ok(cHR.roster.some(r => r.name === 'Sam' && r.slot === 1), `Host roster must include cloud guest Sam, got ${JSON.stringify(cHR.roster)}`);
+    await cGuest._poll();
+    assert.equal(cGuest.__getBattleState().uiView, 'playing', 'Cloud-only Guest must auto-start with the Host');
+
+    pass(`Battle... (#187): Dynamic shifting arena walls verified across 12 solo rounds (${seenLayouts.size} layouts) + 2-client Host/Guest start & rematch sync + cloud-only join!`);
 } catch (err) {
     fail('Battle... dynamic walls VM smoke test', err);
 }
