@@ -630,6 +630,24 @@ try {
     assert.ok(reg.getDebugState().arrowCount >= 1, 'Arrow must enter active 3D projectiles');
     CC.toggleWeather();
     assert.equal(reg.getDebugState().weather, 'rain', 'Weather toggle must switch clear -> rain');
+
+    // Bedrock: Survival cannot break it at any depth; Creative CAN mine it, incl. y=0.
+    reg._testSetBlock(0, 3, 0, 0);
+    reg._testSetBlock(0, 2, 0, 0);
+    reg._testSetBlock(0, 1, 0, 21);
+    reg._testSetBlock(0, 0, 0, 21);
+    CC.setMode('survival');
+    reg._testMove(0.5, 1.2, 0.5, 0, -Math.PI / 2);
+    for (let t = 0; t < 4; t++) CC.mine();
+    assert.equal(reg._testGetBlock(0, 1, 0), 21, 'Survival must NOT break Bedrock');
+    CC.setMode('creative');
+    reg._testMove(0.5, 1.2, 0.5, 0, -Math.PI / 2);
+    for (let t = 0; t < 4; t++) CC.mine();
+    assert.equal(reg._testGetBlock(0, 1, 0), 0, 'Creative must mine Bedrock at y=1');
+    reg._testMove(0.5, 1.2, 0.5, 0, -Math.PI / 2);
+    for (let t = 0; t < 4; t++) CC.mine();
+    assert.equal(reg._testGetBlock(0, 0, 0), 0, 'Creative must mine Bedrock at y=0 (bottom layer)');
+
     CC.goHome();
     pass('CubeCraft 3D Minecraft+ (#123): 38 unique tiles, 32 blocks, AO mesh, 10 Hearts/Hunger/XP, Armor, Bow, Wolves, Creepers/Skeletons, Weather & 2x Jump Fly verified');
 } catch (err) {

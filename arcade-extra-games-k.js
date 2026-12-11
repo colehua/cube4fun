@@ -2044,14 +2044,13 @@
             const { x, y, z, id } = hit;
             const def = BLOCKS[id];
             if (!def) return;
-            if (y === 0 || def.indestructible) {
-                if (mode !== 'creative' || y === 0) {
-                    addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
-                    announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
-                    miningProgress = 0;
-                    return;
-                }
+            if ((y === 0 || def.indestructible) && mode !== 'creative') {
+                addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
+                announceStatus('⬛ You hit Bedrock at the bottom of the world — it cannot be broken!');
+                miningProgress = 0;
+                return;
             }
+            // Creative mode may mine Bedrock at ANY depth, including y=0.
             const tool = getHeldToolInfo();
             const canHarvest = mode === 'creative' || tool.tier >= def.minTier;
 
@@ -2105,7 +2104,7 @@
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
             if (!def) return;
-            if (hit.y === 0 || (def.indestructible && mode !== 'creative')) {
+            if ((hit.y === 0 || def.indestructible) && mode !== 'creative') {
                 miningProgress = 0;
                 miningTargetBlock = null;
                 if (Math.random() < dt * 2.5) addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
@@ -3471,9 +3470,11 @@
                 const tool = getHeldToolInfo();
                 if (def) {
                     let txt, warn = false;
-                    if (def.indestructible && (mode !== 'creative' || targetHit.hit.y === 0)) {
+                    if (def.indestructible && mode !== 'creative') {
                         txt = `${def.icon} ${def.name}  •  🔒 Unbreakable!`;
                         warn = true;
+                    } else if (def.indestructible) {
+                        txt = `${def.icon} ${def.name}  •  ⛏️ Creative: Hold / Tap Mine`;
                     } else if (def.id === 22) {
                         txt = `${def.icon} ${def.name}  •  Tap IGNITE BOOM! / Hold Mine`;
                     } else if (def.id === 17) {

@@ -1,37 +1,39 @@
 # Summary
 - What changed:
-  - **CubeCraft clouds raised** (`arcade-extra-games-k.js?v=12`, `games.html`, `sw.js` `cube4fun-app-v65`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - Decorative cloud boxes moved from y `58–62` (just under the 64-block world top, close over tall builds and fly routes) to y `86–90` via a named `CLOUD_Y = 86` constant (+28 blocks). Drift, shapes, sizes and day/sunset/night cloud colors unchanged.
-    - `cloudY` exposed in CubeCraft debug state for tests/future agents.
+  - **Creative mode can mine Bedrock at any depth** (`arcade-extra-games-k.js?v=13`, `games.html`, `sw.js` `cube4fun-app-v66`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - Three gates kept the bottom bedrock layer (y=0) unbreakable even in Creative: progressive mining, block finishing, and the HUD prompt. All three now exempt Creative mode entirely — `Hold / Tap Mine` works on Bedrock at y=0, 1 and 2, at the normal creative timed pace (0.75s clamp; never instant-click).
+    - Survival unchanged: Bedrock at every depth still shows `🔒 Unbreakable!` and cannot be mined. TNT still cannot blast Bedrock in any mode.
+    - Safety checked: player physics already clamps Y to ≥1.001, so mining out the bottom layer cannot drop anyone into a void soft-lock; Creative fly/jump recovers height anyway.
   - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `0f77a29`) and read `PROGRESS.md`.
-  - Added `verify-site.mjs` 4e assert: CubeCraft `cloudY >= 80` (above the 64-block world).
+  - Ran `git pull origin main` (`Already up to date` at `ec23fab`) and read `PROGRESS.md`.
+  - Added `verify-site.mjs` 4e bedrock test: Survival taps leave Bedrock intact at y=1; Creative mines y=1, then y=0 (both read back as air). (Test initially aimed through the y4 terrain block overhead — player lowered so the ray reaches bedrock.)
   - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 clouds note, `CLOUD_Y` in `arcade-extra-games-k.js`, assert in `verify-site.mjs` 4e.
-- Blockers: None. Needs one live look (fly up in Creative and look around — clouds now sit well above the world top).
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 bedrock note, the three gate edits in `arcade-extra-games-k.js` (`finishBreakingBlock`, `stepProgressiveMining`, HUD prompt), bedrock asserts in `verify-site.mjs` 4e.
+- Blockers: None. Needs one live try: Creative → dig to the bottom → mine the black bedrock layer.
 
 Status: COMPLETE
 Goal / Definition of done:
-CubeCraft clouds fly noticeably higher than before (above the 64-block world), with drift/colors unchanged. Verify, record, push.
+In Creative mode, Bedrock (including the y=0 bottom layer) can be mined like any block; Survival still cannot break Bedrock anywhere. Verify, record, push.
 
-Next step: Fly up in Creative CubeCraft and confirm clouds pass overhead well above builds. `agy` resumes from this file when its limit resets.
+Next step: Dig to the bottom in Creative and mine through the bedrock floor. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; locate cloud rendering
-- [x] Raise clouds y 58–62 → `CLOUD_Y` 86–90; expose `cloudY` in debug state
-- [x] Bump `arcade-extra-games-k.js?v=12`, `sw.js` to `cube4fun-app-v65`; add 4e cloud-height assert
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; locate all bedrock gates
+- [x] Exempt Creative from bedrock gates in mining progress, block finish, and HUD prompt (y=0 included)
+- [x] Bump `arcade-extra-games-k.js?v=13`, `sw.js` to `cube4fun-app-v66`; add 4e survival-blocked + creative-through-y0 asserts
 - [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "Higher" means higher above the terrain/builds in normal play (ground-level and flying views), implemented as +28 blocks. Clouds are decorative dynamic boxes, not voxels, so sitting above the 64-block voxel limit is safe.
+- "In creative" only: Survival bedrock stays unbreakable (authentic Minecraft). TNT blast-proofing is separate and unchanged in both modes.
 
 Blockers (what I need to do): None.
 Found, not done: Nothing outstanding.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Creative can now mine Bedrock at any depth incl. y=0 (`arcade-extra-games-k.js?v=13`, `games.html`, `sw.js` `cube4fun-app-v66`, `verify-site.mjs`, `SYNC.md`): removed the three Creative-blocking bedrock gates (progressive mining, block finish, HUD prompt) so Creative mines bedrock like any block at timed pace (0.75s clamp, never instant) while Survival still cannot break it anywhere and TNT remains blast-proof; player Y clamp ≥1.001 already prevents void falls through a mined bottom layer; `verify-site.mjs` 4e now proves Survival taps leave y=1 bedrock intact and Creative mines y=1 then y=0 to air; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; CubeCraft clouds raised (`arcade-extra-games-k.js?v=12`, `games.html`, `sw.js` `cube4fun-app-v65`, `verify-site.mjs`, `SYNC.md`): decorative cloud layer moved from y 58–62 (just under the 64-block world top) to `CLOUD_Y = 86` (86–90 with offsets, +28 blocks), drift/shapes/colors unchanged, `cloudY` exposed in debug state and asserted ≥80 in `verify-site.mjs` 4e; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run shows your role for ~2 seconds at invited-match start (`arcade-extra-games-l.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v64`, `verify-site.mjs`, `SYNC.md`): big centre banner `🎯 YOU ARE THE SHOOTER!` (red, reload hint) or `🏃 YOU ARE THE RUNNER!` (green, cross-the-line hint) drawn in both 3D/2D views, visible 2000ms with 500ms fade, dealt immediately to Host and on first host state to Guest, re-shown on rematch role flips (role-change detection); solo unaffected; `verify-site.mjs` 4g asserts both clients' splash active + named correctly per coin flip; verified `./sync.sh verify` ×2 (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run bot shoots one bullet at a time (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md`): removed the solo NPC sniper's Normal/Hard 3-way fan spread so every shot event spawns exactly one bullet (burst cadence, lead aim, jitter and reloads unchanged; human Shooter already single-shot); tracked `lastShotBulletCount`/`maxShotBulletCount` and asserted both `1` in `verify-site.mjs` 4c (forced Hard 5-burst now blocks exactly 5 singles behind the starter car); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
