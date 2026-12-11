@@ -50,6 +50,8 @@
         targetPlayers: 2,
         roomCode: '',
         myName: 'Player',
+        myAvatar: '🎮',
+        lastJoinHeartbeatTs: 0,
         userEditedName: false,
         lastAutoFilledName: '',
         lastTrackedAccountKey: '',
@@ -92,6 +94,16 @@
             }
         } catch (_) {}
         return '';
+    }
+
+    function getMyAvatarEmoji() {
+        try {
+            if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccount === 'function') {
+                const acc = global.CubeAccounts.getActiveAccount();
+                if (acc && acc.avatar) return String(acc.avatar).slice(0, 8);
+            }
+        } catch (_) {}
+        return '🎮';
     }
 
     function getSignedInAccountName() {
@@ -238,7 +250,10 @@
                             try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
-                        if (locVal && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
+                        // Cross-device clock skew must not let this device's
+                        // empty slot-clear hide a guest's cloud join.
+                        const locIsEmptyClear = !!(locVal && !locVal.clientId && !locVal.left);
+                        if (locVal && !locIsEmptyClear && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
                             parsed[fn] = locVal;
                         } else {
                             parsed[fn] = cloudVal || locVal;
@@ -683,6 +698,7 @@
         }
         S.lastAutoFilledName = preferred;
         S.myName = preferred || 'Player';
+        S.myAvatar = getMyAvatarEmoji();
     }
 
     function resolvePlayerName(preferredEl, fallback) {
@@ -795,7 +811,7 @@
                 const isSelf = entry.clientId === myClientId;
                 const hostTag = s === 0 ? ' (Host)' : '';
                 const youTag = isSelf ? ' (YOU)' : '';
-                left.textContent = `${tm.emoji} P${s + 1}: ${entry.name}${hostTag}${youTag}`;
+                left.textContent = `${entry.avatar || ''} ${tm.emoji} P${s + 1}: ${entry.name}${hostTag}${youTag}`.trim();
             } else {
                 left.textContent = `${tm.emoji} Slot ${s + 1}: Waiting for player...`;
             }
@@ -873,6 +889,7 @@
                 return {
                     slot: r.slot,
                     name: r.name,
+                    avatar: r.avatar || '',
                     isMe: r.clientId === myClientId,
                     score: scObj && typeof scObj.score === 'number' ? scObj.score : null
                 };
@@ -887,7 +904,7 @@
                 chip.className = 'cube-join-livebar-chip' + (entry.isMe ? ' is-me' : '');
                 const scoreTxt = S.mode === 'score' && entry.score !== null ? ` • ${entry.score}` : '';
                 const rankTxt = S.mode === 'score' && entries.length >= 2 ? (medals[idx] ? medals[idx] + ' ' : '') : '';
-                chip.textContent = `${rankTxt}${tm.emoji} ${entry.name}${entry.isMe ? ' (YOU)' : ''}${scoreTxt}`;
+                chip.textContent = `${rankTxt}${entry.avatar || tm.emoji} ${entry.name}${entry.isMe ? ' (YOU)' : ''}${scoreTxt}`;
                 playersEl.appendChild(chip);
             });
         }
@@ -1054,7 +1071,7 @@
             matchId: '',
             hostId: myClientId,
             hostName: S.myName,
-            roster: S.roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name })),
+            roster: S.roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name, avatar: r.avatar || '' })),
             kickedIds: S.kickedIds.slice(-12)
         };
     }
@@ -1073,7 +1090,7 @@
             matchId: S.matchId,
             hostId: myClientId,
             hostName: S.myName,
-            roster: S.roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name })),
+            roster: S.roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name, avatar: r.avatar || '' })),
             kickedIds: S.kickedIds.slice(-12),
             hostScore: S.mode === 'score' ? readLiveScoreForGame(S.gameId) : 0,
             gameState
@@ -1090,6 +1107,7 @@
             clientId: myClientId,
             slot: S.mySlot,
             name: S.myName,
+            avatar: S.myAvatar || getMyAvatarEmoji(),
             matchId: S.matchId,
             score: S.mode === 'score' ? readLiveScoreForGame(S.gameId) : 0,
             guestInput,
@@ -1098,7 +1116,7 @@
     }
 
     function hostRebuildRosterFromRoom(room) {
-        const next = [{ slot: 0, clientId: myClientId, name: S.myName }];
+        const next = [{ slot: 0, clientId: myClientId, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji() }];
         const seenIds = new Set([myClientId]);
         const now = Date.now();
         for (let s = 1; s < S.targetPlayers; s++) {
@@ -1106,9 +1124,12 @@
             if (!g || !g.clientId || g.left) continue;
             if (S.kickedIds.includes(g.clientId)) continue;
             if (seenIds.has(g.clientId)) continue;
-            if (g.ts && (now - g.ts) > 120000) continue;
+            // Guests heartbeat their slot while waiting (see join_waiting
+            // branch), so 10 minutes of silence means they really left. The
+            // old 2-minute expiry made waiting friends silently vanish.
+            if (g.ts && (now - g.ts) > 600000) continue;
             seenIds.add(g.clientId);
-            next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}` });
+            next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}`, avatar: String(g.avatar || '').slice(0, 8) });
         }
         return next;
     }
@@ -1250,10 +1271,20 @@
                     if (freeSlot > 0 && freeSlot !== S.mySlot) {
                         S.mySlot = freeSlot;
                         writeCloudField(S.gameId, S.roomCode, TEAM_META[S.mySlot].field, {
-                            ts: Date.now(), clientId: myClientId, slot: S.mySlot, name: S.myName, matchId: ''
+                            ts: Date.now(), clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
                         });
                     }
                 }
+            }
+            // Heartbeat: refresh our slot every few seconds while waiting so
+            // the Host never expires us as "gone" just because their lobby
+            // sat open a while (you stay visible to each other in any game).
+            const hbNow = Date.now();
+            if (S.mySlot > 0 && (hbNow - (S.lastJoinHeartbeatTs || 0)) >= 4000) {
+                S.lastJoinHeartbeatTs = hbNow;
+                writeCloudField(S.gameId, S.roomCode, TEAM_META[S.mySlot].field, {
+                    ts: hbNow, clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
+                });
             }
             if (h.status === 'playing' && h.matchId) {
                 const myEntry = Array.isArray(h.roster) ? h.roster.find(r => r.clientId === myClientId) : null;
@@ -1499,7 +1530,7 @@
             S.targetPlayers = sanitizePlayerCount(S.selectedPlayerCount, S.allowMultiCount);
             S.lastError = '';
             S.kickedIds = [];
-            S.roster = [{ slot: 0, clientId: myClientId, name: S.myName }];
+            S.roster = [{ slot: 0, clientId: myClientId, name: S.myName, avatar: getMyAvatarEmoji() }];
             S.uiView = 'host_waiting';
 
             try { localStorage.removeItem(LOCAL_PREFIX + roomKey(S.gameId, S.roomCode)); } catch (_) {}
@@ -1632,8 +1663,9 @@
             }
 
             S.mySlot = chosenSlot;
+            S.myAvatar = getMyAvatarEmoji();
             S.roster = existingRoster.filter(r => r.slot !== chosenSlot)
-                .concat([{ slot: chosenSlot, clientId: myClientId, name: S.myName }])
+                .concat([{ slot: chosenSlot, clientId: myClientId, name: S.myName, avatar: S.myAvatar }])
                 .sort((a, b) => a.slot - b.slot);
             S.uiView = 'join_waiting';
             syncLobbyUI();
@@ -1643,8 +1675,10 @@
                 clientId: myClientId,
                 slot: chosenSlot,
                 name: S.myName,
+                avatar: S.myAvatar,
                 matchId: ''
             });
+            S.lastJoinHeartbeatTs = Date.now();
             safeSfx('score');
             stopTimers();
             S.pollTimer = setInterval(pollRoomTick, 280);

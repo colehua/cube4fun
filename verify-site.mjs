@@ -520,6 +520,15 @@ try {
     assert.equal(hostSb.CubeJoin.getState().uiView, 'playing', 'Host must auto-start at 2/2');
     assert.equal(guestSb.CubeJoin.getState().uiView, 'playing', 'Guest must auto-start at 2/2');
 
+    // See-each-other presence: live bar chips carry avatar + name for BOTH players on both clients
+    for (const sb of [hostSb, guestSb]) {
+        const playersEl = sb.document.getElementById('cj-livebar-players');
+        const chips = ((playersEl && playersEl.children) || []).map(c => String(c.textContent || ''));
+        assert.ok(chips.length >= 2, `Live bar must show both players, got ${chips.length} chips: ${chips.join(' | ')}`);
+        assert.ok(chips.some(t => t.includes('Alex')), `Live bar must show the friend's name/avatar (Alex), got: ${chips.join(' | ')}`);
+        assert.ok(chips.every(t => t.includes('🎮')), `Every live-bar chip must carry a presence avatar, got: ${chips.join(' | ')}`);
+    }
+
     // Sync Guest pick (Obsidian = idx 4) -> Host picks same (idx 4) -> 6s countdown ends -> BOTH survive!
     assert.equal(guestSb.__getLogBalanceState()._testSelect(2, 4), true);
     await hostSb.CubeJoin._pollNow();

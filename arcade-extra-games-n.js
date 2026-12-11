@@ -461,6 +461,16 @@
             return '';
         }
 
+        function getMyAvatarEmoji() {
+            try {
+                if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccount === 'function') {
+                    const acc = global.CubeAccounts.getActiveAccount();
+                    if (acc && acc.avatar) return String(acc.avatar).slice(0, 8);
+                }
+            } catch (_) {}
+            return '🎮';
+        }
+
         function getSignedInAccountName() {
             try {
                 if (global.CubeAccounts && typeof global.CubeAccounts.getActiveAccount === 'function') {
@@ -907,7 +917,7 @@
                     const isSelf = entry.clientId === myClientId;
                     const hostTag = s === 0 ? ' (Host)' : '';
                     const youTag = isSelf ? ' (YOU)' : '';
-                    left.textContent = `${tm.emoji} P${s + 1}: ${entry.name}${hostTag}${youTag}`;
+                    left.textContent = `${entry.avatar || ''} ${tm.emoji} P${s + 1}: ${entry.name}${hostTag}${youTag}`.trim();
                 } else {
                     left.textContent = `${tm.emoji} Slot ${s + 1}: Waiting for player...`;
                 }
@@ -1184,7 +1194,7 @@
                 matchId: '',
                 hostId: myClientId,
                 hostName: myName,
-                roster: roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name })),
+                roster: roster.map(r => ({ slot: r.slot, clientId: r.clientId, name: r.name, avatar: r.avatar || '' })),
                 kickedIds: kickedIds.slice(-12)
             };
         }
@@ -1202,7 +1212,7 @@
                 phaseSeq: phaseSeq,
                 hostId: myClientId,
                 hostName: myName,
-                roster: players.map(pl => ({ slot: pl.slot, clientId: pl.clientId, name: pl.name })),
+                roster: players.map(pl => ({ slot: pl.slot, clientId: pl.clientId, name: pl.name, avatar: (roster.find(r => r.slot === pl.slot) || {}).avatar || '' })),
                 kickedIds: kickedIds.slice(-12),
                 winnerSlot: matchWinnerSlot,
                 winnerRole: matchWinnerRole,
@@ -1272,7 +1282,7 @@
         }
 
         function hostRebuildRosterFromRoom(room) {
-            const next = [{ slot: 0, clientId: myClientId, name: myName }];
+            const next = [{ slot: 0, clientId: myClientId, name: myName, avatar: getMyAvatarEmoji() }];
             const seenIds = new Set([myClientId]);
             const now = Date.now();
             for (let s = 1; s < targetPlayers; s++) {
@@ -1286,7 +1296,7 @@
                 // while the Host was not looking at the waiting room.
                 if (g.ts && (now - g.ts) > 600000) continue;
                 seenIds.add(g.clientId);
-                next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}` });
+                next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}`, avatar: String(g.avatar || '').slice(0, 8) });
             }
             return next;
         }
@@ -1356,7 +1366,7 @@
                         if (freeSlot > 0 && freeSlot !== mySlot) {
                             mySlot = freeSlot;
                             writeCloudField(roomCode, TEAM_META[mySlot].field, {
-                                ts: Date.now(), clientId: myClientId, slot: mySlot, name: myName,
+                                ts: Date.now(), clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
                                 matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                             });
                         }
@@ -1369,7 +1379,7 @@
                 if (mySlot > 0 && TEAM_META[mySlot] && (hbNow - lastJoinHeartbeatTs) >= 4000) {
                     lastJoinHeartbeatTs = hbNow;
                     writeCloudField(roomCode, TEAM_META[mySlot].field, {
-                        ts: hbNow, clientId: myClientId, slot: mySlot, name: myName,
+                        ts: hbNow, clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
                         matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                     });
                 }
@@ -1677,7 +1687,7 @@
                 targetPlayers = selectedPlayerCount;
                 lastLobbyError = '';
                 kickedIds = [];
-                roster = [{ slot: 0, clientId: myClientId, name: myName }];
+                roster = [{ slot: 0, clientId: myClientId, name: myName, avatar: getMyAvatarEmoji() }];
                 uiView = 'host_waiting';
                 try { localStorage.removeItem(LOCAL_PREFIX + roomCode); } catch (_) {}
                 for (const fn of GUEST_FIELDS) {
@@ -1791,7 +1801,7 @@
                 }
 
                 mySlot = chosenSlot;
-                roster = existingRoster.filter(r => r.slot !== chosenSlot).concat([{ slot: chosenSlot, clientId: myClientId, name: myName }]).sort((a, b) => a.slot - b.slot);
+                roster = existingRoster.filter(r => r.slot !== chosenSlot).concat([{ slot: chosenSlot, clientId: myClientId, name: myName, avatar: getMyAvatarEmoji() }]).sort((a, b) => a.slot - b.slot);
                 uiView = 'join_waiting';
                 syncLobbyUI();
 
@@ -1800,6 +1810,7 @@
                     clientId: myClientId,
                     slot: chosenSlot,
                     name: myName,
+                    avatar: getMyAvatarEmoji(),
                     matchId: '',
                     bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                 });
