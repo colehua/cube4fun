@@ -1,39 +1,39 @@
 # Summary
 - What changed:
-  - **⚔️ Battle... Dynamic Per-Round Arena Walls** ([arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/cole/cube4fun/games.html), [sw.js](file:///home/cole/cube4fun/sw.js), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs)):
-    - Added **8 distinct, balanced symmetrical tactical cover-wall layouts** (`CLASSIC BUNKER`, `FORTRESS CORRIDORS`, `DIAMOND CITADEL`, `SNIPER ALLEY`, `FOUR TOWERS`, `CHECKERBOARD MAZE`, `TWIN BRIDGES`, `CROSSFIRE ARENA`) plus deterministic symmetrical per-round micro-shifts (`applyRoundWalls(layoutIdx, seed)`).
-    - Guaranteed **every single round / rematch** switches to a DIFFERENT wall layout (`pickNextRoundWallLayout()` never repeats the previous layout) and displays the active map name (`🗺️ <LAYOUT>`) in the round banner & status line.
-    - Synced `wallLayoutIdx` and `wallSeed` in `packHostState()` and `applyIncomingRoom()` so **Host and all 2P/3P/4P Guests** always fight on the exact same shifting walls on match start and every rematch.
-    - Hardened player spawns, Boss spawn, Easy Bot cover lookup, and Hard/Insane ammo pickups to stay 100% collision-free across all 8 layouts while keeping `Battle...`'s lobby UI and joining flow completely untouched.
-    - Bumped `arcade-extra-games-n.js?v=8` in [games.html](file:///home/cole/cube4fun/games.html), `CACHE_NAME` to `cube4fun-app-v54` in [sw.js](file:///home/cole/cube4fun/sw.js), and added automated Battle dynamic-walls + 2-client Host/Guest sync test (`4f`) in [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs).
+  - **Agent handoff after `agy` usage limit hit** ([SYNC.md](file:///home/cole/cube4fun/SYNC.md), [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md)):
+    - Learned the project end to end: static Cube4Fun site (`23` HTML, `29` JS), `games.html` arcade (`188` games), shared `arcade-accounts.js` / `arcade-multiplayer.js` / `arcade-3d-fx.js`, PWA `sw.js` (`cube4fun-app-v54`), cross-device `sync.sh` / `verify-site.mjs`, and the identical 4-step loop in `AGENTS.md` / `GEMINI.md` / `CLAUDE.md` / `AGENT.md` with `PROGRESS.md` as the single source of truth.
+    - Confirmed the last `agy` task is already complete and pushed: `⚔️ Battle...` dynamic per-round arena walls (commit `1212277`, Status `COMPLETE`, clean working tree before this handoff edit).
+    - Diagnosed the pasted Pi v1.9.0 banner `Warning: No models available. Use /login to log into a provider via OAuth or API key.`: Pi is installed on the Chromebook (`/home/cole/.pi/agent/install/releases/1.9.0/`) but has no provider login yet, so it offers zero models. Pi is absent from this OpenCode sandbox (`~/.pi/` does not exist here, no `pi` binary, no provider API-key env vars), so no credential fix was possible or attempted from here.
+    - Added Section 5 to `SYNC.md`: agent-switching handoff for `agy` limit-hit → OpenCode (`cd ~/cube4fun && opencode`, loads `AGENTS.md`) → Pi (user-only interactive `/login` step, then restart/confirm a model, never store keys in-repo) → back to `agy` (`cd ~/cube4fun && agy`), with the rule for pasted prompts that contain only a startup banner and no task text.
 - How verified:
-  - Ran `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`: all `29` `.js` files, `23` `.html` files, `54` SW URLs, new Battle test verifying 12 consecutive shifting rounds + 2-client Host/Guest identical start & rematch wall sync, and HTTP `200 OK` on `2,254,622` bytes).
-  - Ran a 35-round Insane layout sweep verifying all `8/8` wall layouts are reachable with `0` player/boss spawn overlaps.
-  - Opened `http://localhost:8080/games.html` in built-in Chromebook Chrome via `/usr/bin/garcon-url-handler`.
-  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events: no changes (`bc-rankings.html` untouched).
-- What to review: [arcade-extra-games-n.js](file:///home/cole/cube4fun/arcade-extra-games-n.js), [games.html](file:///home/cole/cube4fun/games.html), [verify-site.mjs](file:///home/cole/cube4fun/verify-site.mjs), [sw.js](file:///home/cole/cube4fun/sw.js).
-- Blockers: None.
+  - Ran `git pull origin main` (`Already up to date`, clean tree at `1212277`) and read `PROGRESS.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `AGENT.md`, `SYNC.md`, `README.md`, and `sync.sh`.
+  - Ran `./sync.sh verify` (`9 passed, 0 failed`: `29` `.js`, `23` `.html`, `54` SW URLs, VM smoke tests) and `./sync.sh preview games.html` (`10 passed, 0 failed`, HTTP `200 OK` on `2,254,622` bytes) with built-in Chrome open via `/usr/bin/garcon-url-handler`.
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
+- What to review: [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5, [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Assumptions/Log.
+- Blockers: Pi `/login` is a user-only interactive OAuth/API-key step on the Chromebook; the pasted prompt contained no feature/fix request after the Pi banner (assumption logged below).
 
 Status: COMPLETE
 Goal / Definition of done:
-Make `⚔️ Battle...` change the arena wall positions every single round (Robot Mode and Online 2P/3P/4P start + rematch) with identical Host/Guest synchronization, zero spawn overlaps, and zero changes to `Battle...`'s lobby UI/flow; verify all suites and Chrome preview, and push to `origin/main`.
+Learn Cube4Fun from `PROGRESS.md` + repo agent docs, diagnose the pasted Pi v1.9.0 `No models available` banner, document a friction-free `agy` limit-hit handoff (OpenCode now, Pi after user `/login`, back to `agy` on reset) in `SYNC.md`, verify the site, and push to `origin/main`.
 
-Next step: None — verified and pushed to `origin/main`.
+Next step: Send the intended feature/fix text (the request missing after the Pi banner) as the next prompt to any agent; run Pi `/login` on the Chromebook before using Pi.
 
 Tasks:
-- [x] Pre-sync `git pull origin main` and inspect `arcade-extra-games-n.js`
-- [x] Implement 8 symmetrical tactical wall layouts + deterministic per-round shifts (`WALL_LAYOUTS`, `applyRoundWalls`, `pickNextRoundWallLayout`) and Host/Guest `wallLayoutIdx` + `wallSeed` sync
-- [x] Update Easy Bot cover selection, spawn safety clamping, `games.html` (`arcade-extra-games-n.js?v=8`), `sw.js` (`cube4fun-app-v54`), and add test `4f` in `verify-site.mjs`
-- [x] Verify `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`), 8/8 layout spawn-safety sweep, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
+- [x] Pre-sync `git pull origin main` and read `PROGRESS.md` + all repo agent docs (`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `AGENT.md`, `SYNC.md`)
+- [x] Diagnose Pi v1.9.0 banner (`No models available` = no provider login; `~/.pi/` absent in this sandbox) and confirm the last `agy` task (`1212277` Battle dynamic walls) is complete/pushed
+- [x] Add `SYNC.md` Section 5 agent-switching handoff (`agy` → OpenCode → Pi `/login` → `agy`) with the banner-only prompt rule
+- [x] Verify `./sync.sh verify` + `./sync.sh preview games.html`, live Cole Hua BC rankings (`bc-rankings.html` unchanged), and Chromebook Chrome preview
 - [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- Symmetrical left/right wall layouts with deterministic mirrored micro-shifts ensure 100% competitive fairness across Blue/Red/Green/Purple players while visibly changing wall placements every round.
+- The pasted text after `make the below change for me` contains only the Pi v1.9.0 startup banner and its `No models available. Use /login...` warning, with no game/feature request following it. The Pi warning plus the `agy` limit-hit handoff were therefore treated as the requested change. No random game feature was invented.
+- Pi provider credentials must be created by the user interactively via `/login` (OAuth or API key per Pi `providers.md` / `models.md`); agents never create tokens or store keys in this repo.
 
-Blockers (what I need to do): None.
-Found, not done: None.
+Blockers (what I need to do): Run Pi `/login` on the Chromebook; send the missing feature/fix request text as the next prompt.
+Found, not done: Pi cannot run tasks until its user `/login` step is done; no other found work (`1212277` left Status `COMPLETE` with a clean tree).
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; `agy` limit-hit handoff to OpenCode completed (`SYNC.md` Section 5 + `PROGRESS.md`): project learned from repo agent docs + clean tree at `1212277` (Battle dynamic walls already COMPLETE/pushed), pasted Pi v1.9.0 banner diagnosed (`No models available` = Pi installed at `~/.pi/agent/install/releases/1.9.0/` but no provider `/login` yet; `~/.pi/`/`pi` absent in this sandbox, so user must run interactive `/login` on the Chromebook — no keys stored in-repo), OpenCode/`agy` resume path documented, banner-only prompt assumption logged (no feature text followed the banner); verified `./sync.sh verify` (`9 passed, 0 failed`) and `./sync.sh preview games.html` (`10 passed, 0 failed`, HTTP `200 OK`, `2,254,622` bytes, built-in Chrome via `garcon-url-handler`) and pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; updated `⚔️ Battle...` (`arcade-extra-games-n.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v54`, `verify-site.mjs`) so arena wall positions change every single round across 8 distinct symmetrical layouts (`CLASSIC BUNKER`, `FORTRESS CORRIDORS`, `DIAMOND CITADEL`, `SNIPER ALLEY`, `FOUR TOWERS`, `CHECKERBOARD MAZE`, `TWIN BRIDGES`, `CROSSFIRE ARENA`) + deterministic per-round shifts, synced identically across Host & 2P/3P/4P Guests via `wallLayoutIdx` + `wallSeed` (lobby UI/flow untouched); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`10 passed, 0 failed`), 8/8 layout spawn-overlap sweep, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; upgraded CubeCraft 3D into **Minecraft+ Edition** (`arcade-extra-games-k.js?v=11`, `games.html`, `sw.js` `cube4fun-app-v53`, `verify-site.mjs`): smooth 4-corner vertex Ambient Occlusion shadows, `32` blocks / `38` unique 16×16 textures (Gold Ore, Emerald Ore, underground Lava pools, Birch Trees, interactive Red Bed, Furnace, Chest, Torch Lantern, Stone Bricks, Warp Portal), `31` recipes, `10` Hearts + `10` Hunger + XP Levels + Iron/Diamond Armor + Fall/Lava/Oxygen physics, Night Creepers & arrow-shooting Skeletons, Tameable Wolves, Hunter Bow & 3D Arrows, Critical Jump-Hits, live Mini-Map Radar, 3D isometric textured held block with walk bobbing/footsteps, Rain/Snow Weather, and `🏠 Home` Warp (`H`); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), 5-seed worldgen & WebGL/HUD stress test, and built-in Chrome preview; pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; enabled double-click Jump button to Fly ON/OFF in CubeCraft 3D Creative Mode (`arcade-extra-games-k.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v52`, `verify-site.mjs`: `380ms` double-click window across `#btn-cc-overlay-jump`, `#btn-cc-jump`, and `Space` with `pointerdown`/`click` dedup, smooth `+0.35` takeoff lift, glowing `🕊️ FLY UP` state, and contextual `⬇️ DOWN` button while flying); verified `./sync.sh verify http://127.0.0.1:8080/games.html` (`9 passed, 0 failed`), real-loop fly rise/descend physics (`y: 47 -> 54.9 -> 51.19`), and built-in Chrome preview; pushed to `origin/main`.

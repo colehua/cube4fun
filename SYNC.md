@@ -107,3 +107,34 @@ agy mcp add chrome-devtools -- npx -y chrome-devtools-mcp@latest --headless --ex
 ### Global `agy` Tool Permission Setting
 - Inside `agy`, run `/config` → **Tool Permission** → **Always Proceed** (saved globally in `~/.gemini/antigravity-cli/settings.json`).
 - Or launch any single session with `agy --dangerously-skip-permissions`.
+
+---
+
+## 5. Agent Switching — `agy` Limit-Hit Fallback (OpenCode / Pi)
+
+When the `agy` (Antigravity CLI) usage limit hits mid-project, switch agents without restarting the task. The repository is the handoff state — no conversion is needed:
+
+- `PROGRESS.md` (repo root) is the single source of truth. Read its Summary, Status, Tasks, and newest Log lines first.
+- `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, and `AGENT.md` (repo root) all carry the same 4-step auto-sync loop: `git pull origin main` → execute → verify (`./sync.sh verify` + Chromebook Chrome preview) → update `PROGRESS.md`, commit, push.
+- Returning to `agy` later: `cd ~/cube4fun && agy`, then state the next task. `agy` picks up exactly where the fallback agent stopped via `PROGRESS.md` and `git log`.
+
+### Fallback agent: OpenCode
+
+- Start from the repo root (`/home/cole/cube4fun` on Chromebook Linux): `cd ~/cube4fun && opencode`.
+- OpenCode loads repo `AGENTS.md` automatically and follows the identical 4-step loop, including the Cole Hua BC rankings check on refresh/site-update prompts and the `./sync.sh verify` + built-in Chrome preview on Crostini.
+
+### Fallback agent: Pi (attempted 2026-12-10, not ready yet)
+
+- Pi v1.9.0 startup banner pasted by the user on 2026-12-10:
+  `Warning: No models available. Use /login to log into a provider via OAuth or API key.`
+- Root cause: Pi is installed (`/home/cole/.pi/agent/install/releases/1.9.0/`) but no provider login exists yet, so Pi has zero models to offer. This diagnosis is from the banner text itself; Pi (`~/.pi/`) is not present in every environment (for example it is absent from the OpenCode sandbox used for this handoff).
+- Fix, done interactively by the user inside Pi before Pi can work on this repo:
+  1. Run `pi` in the repo root on the Chromebook (`cd ~/cube4fun && pi`).
+  2. Run `/login` and complete the provider OAuth flow or enter a provider API key.
+  3. Provider/model reference from the banner: `/home/cole/.pi/agent/install/releases/1.9.0/node_modules/@earendil-works/pi-coding-agent/docs/providers.md` and `.../docs/models.md`.
+  4. Restart Pi, confirm a model is selectable, then paste the Section 2 fallback prompt if repo instructions did not load automatically.
+- Agents must never create OAuth tokens or store provider API keys in this repository. Credential login stays a user-only step; everything after login follows the same 4-step loop.
+
+### Missing task text in a pasted prompt
+
+- If a pasted prompt contains only an agent startup banner (for example the Pi v1.9.0 banner above) and no feature/fix request after it, the receiving agent logs that assumption in `PROGRESS.md`, completes the handoff/verification work that is possible, and records the missing task text as the next step. Do not invent a random game feature.
