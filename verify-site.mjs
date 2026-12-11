@@ -816,6 +816,9 @@ try {
     assert.notEqual(ch.isRunner, cg.isRunner, 'Exactly one player must be the Runner');
     assert.equal(ch.levelSeed, cg.levelSeed, 'Both clients must share the same seeded level');
     assert.equal(ch.carCount + ch.wallCount, cg.carCount + cg.wallCount, 'Both clients must see identical covers');
+    assert.ok(ch.roleSplashActive && cg.roleSplashActive, 'Both clients must show the role splash at match start');
+    assert.ok(ch.roleSplashText.includes(ch.isShooter ? 'SHOOTER' : 'RUNNER'), `Host splash must name its role, got "${ch.roleSplashText}"`);
+    assert.ok(cg.roleSplashText.includes(cg.isShooter ? 'SHOOTER' : 'RUNNER'), `Guest splash must name its role, got "${cg.roleSplashText}"`);
     assert.ok(!ch.isShooter || !cg.isShooter ? true : false, 'Roles must be opposite');
 
     // Runner runs forward (whoever the coin flip picked) -> Host simulates -> Guest syncs back

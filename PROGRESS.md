@@ -1,38 +1,40 @@
 # Summary
 - What changed:
-  - **Cover Run bot shoots one bullet at a time** (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - The solo NPC sniper on Normal/Hard used to fire 3-bullet fan spreads on alternating/last burst shots. Removed: every shot event now spawns exactly one bullet (`offsets = [0]`), for bot and human Shooter alike.
-    - Burst cadence, lead aim, jitter, reload cycle and difficulty speeds unchanged — the bot still fires its burst count, just one bullet per shot instead of simultaneous triples. Solo is moderately easier on Normal/Hard.
-    - `lastShotBulletCount`/`maxShotBulletCount` tracked and exposed in `__getCoverRunState` for tests. Difficulty configs keep their (now unused) spread fields.
+  - **Cover Run: 2-second role splash at invited-match start** (`arcade-extra-games-l.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v64`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - At online match start each player sees a big centre banner for ~2 seconds, then it fades away: `🎯 YOU ARE THE SHOOTER!` (red border, "Aim + click FIRE • 5 shots, then 🔄 RELOAD") or `🏃 YOU ARE THE RUNNER!` (green border, "Cross the finish line! Dodge <friend>!").
+    - Host sees it immediately from the coin flip; Guest sees it when the first host state deals the roles. Rematch role flips re-show it on both clients (role-change detection, not just first reveal).
+    - Solo mode unaffected (no splash). Implemented in the shared `draw()` so it shows in both 3D and 2D views, fading over the last 500ms.
   - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `645be1e`) and read `PROGRESS.md`.
-  - Extended `verify-site.mjs` 4c: Hard forced 5-shot burst behind the starter car now blocks exactly 5 single bullets; `maxShotBulletCount === 1` and `lastShotBulletCount === 1` asserted.
-  - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`), plus the live BC rankings check (36 endpoints, batches of 4): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 bot-single-shot note, spawn block in `arcade-extra-games-l.js`, test 4c in `verify-site.mjs`.
-- Blockers: None. Solo Cover Run on Normal/Hard is slightly easier now (no fan triples); say the word if burst counts should also drop.
+  - Ran `git pull origin main` (`Already up to date` at `152f116`, then bot single-bullet change committed as `dc9065f` during this task) and read `PROGRESS.md`.
+  - Extended `verify-site.mjs` 4g: both clients' `roleSplashActive` is true right after auto-start and each splash text names that client's actual role (SHOOTER/RUNNER per coin flip).
+  - Ran `./sync.sh verify` twice (`10 passed, 0 failed` each) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (one transient `666` endpoint drop re-checked clean: unranked both kinds). `bc-rankings.html` untouched.
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 role-splash note, `showRoleSplash` + splash draw in `arcade-extra-games-l.js`, splash asserts in `verify-site.mjs` 4g.
+- Blockers: None. Needs one invited match start on each role to see the banner live.
 
 Status: COMPLETE
 Goal / Definition of done:
-The Cover Run bot (solo NPC sniper) fires exactly one bullet per shot — no simultaneous fan spread — with all other tuning unchanged. Verify, record, push.
+Cover Run invited matches show each player their assigned role (Shooter or Runner) as an on-screen banner for about 2 seconds at match start, then it disappears. Verify, record, push.
 
-Next step: Play solo Cover Run on Normal/Hard and confirm single-file bullets. `agy` resumes from this file when its limit resets.
+Next step: Start an invited Cover Run match and confirm the 🎯/🏃 banner appears on both screens and fades after ~2 seconds. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
-- [x] Remove bot fan spread (`offsets = [0]`); track/assert single-bullet shots
-- [x] Bump `arcade-extra-games-l.js?v=7`, `sw.js` to `cube4fun-app-v63`; extend `verify-site.mjs` 4c
-- [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` (and land the pending bot single-bullet commit `dc9065f` first)
+- [x] Add role splash state/draw (~2s fade) for Shooter and Runner, host-immediate + guest-on-deal + rematch flips
+- [x] Bump `arcade-extra-games-l.js?v=8`, `sw.js` to `cube4fun-app-v64`; extend `verify-site.mjs` 4g splash asserts
+- [x] Verify `./sync.sh verify` ×2 + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "The bot" is Cover Run's solo NPC sniper (the previous task explicitly deferred it: "Solo NPC bursts unchanged... could optionally adopt"). Battle robots already fire single bullets.
-- Burst cadence/counts stay; only simultaneous fan bullets are removed.
+- The splash is for invited (online 2P) matches where roles exist; solo players are always the Runner vs the bot and need no banner.
+- "~2 secs" implemented as 2000ms visible with a 500ms fade-out at the end.
 
 Blockers (what I need to do): None.
 Found, not done: Nothing outstanding.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Cover Run shows your role for ~2 seconds at invited-match start (`arcade-extra-games-l.js?v=8`, `games.html`, `sw.js` `cube4fun-app-v64`, `verify-site.mjs`, `SYNC.md`): big centre banner `🎯 YOU ARE THE SHOOTER!` (red, reload hint) or `🏃 YOU ARE THE RUNNER!` (green, cross-the-line hint) drawn in both 3D/2D views, visible 2000ms with 500ms fade, dealt immediately to Host and on first host state to Guest, re-shown on rematch role flips (role-change detection); solo unaffected; `verify-site.mjs` 4g asserts both clients' splash active + named correctly per coin flip; verified `./sync.sh verify` ×2 (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run bot shoots one bullet at a time (`arcade-extra-games-l.js?v=7`, `games.html`, `sw.js` `cube4fun-app-v63`, `verify-site.mjs`, `SYNC.md`): removed the solo NPC sniper's Normal/Hard 3-way fan spread so every shot event spawns exactly one bullet (burst cadence, lead aim, jitter and reloads unchanged; human Shooter already single-shot); tracked `lastShotBulletCount`/`maxShotBulletCount` and asserted both `1` in `verify-site.mjs` 4c (forced Hard 5-burst now blocks exactly 5 singles behind the starter car); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; see-each-other presence in any invited 2P game (`arcade-multiplayer.js?v=4`, `arcade-extra-games-n.js?v=10`, `games.html`, `sw.js` `cube4fun-app-v62`, `verify-site.mjs`, `SYNC.md`): audited all 11 native CubeJoin adapters + Battle + Cover Run (both players already packed/applied/drawn on both clients, no draw fixes needed); fixed shared CubeJoin gaps — waiting guests heartbeat their slot every 4s with Host expiry 120s→600s (friends no longer silently expire from the roster while the Host is away), empty local slot-clear can no longer hide a cloud join under clock skew, and account avatar emoji now rides every roster entry into lobby rows and in-game live-bar chips (`<avatar> <name> (YOU) • score`) in all games incl. score rooms, Battle rosters likewise; `verify-site.mjs` 4d now asserts both clients' live bars show ≥2 avatar+name chips; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run invite made explicit (`games.html` `btn-cj-coverrun` permanent 👥 Invite Friend button + footer hint, `arcade-extra-games-l.js?v=6` Runner HUD role text, `sw.js` `cube4fun-app-v61`, `verify-site.mjs` button guard, `SYNC.md`): user repeated the Shooter-vs-Runner request after it shipped in `6a4ed06`/`4ea0689`, so the live invite path was audited — real Firestore `arcade_rooms/room_coverrun_<CODE>` probed healthy (write/read/delete `200`, test doc removed), mode + two-client test already correct, gap was discoverability (auto-mounted bezel button easy to miss next to START) plus stale-build risk; permanent invite button (also blocks auto-mount duplication), footer hint naming random roles, Runner HUD now `🏃 RUNNER — cross the line! 🎯 Shooter: <friend>`, version bumps force-refresh both devices; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

@@ -92,8 +92,21 @@
         let shooterAim = { x: 0, z: 24 };
         let onlineGameOver = false, lastClearedLevel = 0;
         let guestLevelSeedSeen = 0, guestLevelSeen = 0, guestDifficultySeen = '', guestAwardedLevel = 0, guestEndShownLevel = 0, guestDeathShownLevel = 0;
+        let roleSplashText = '', roleSplashSub = '', roleSplashUntil = 0;
 
         function amITheShooter() { return online.active && online.mySlot === online.shooterSlot; }
+        // Big role banner at match start — shows for ~2s, then disappears
+        function showRoleSplash() {
+            if (!online.active || online.shooterSlot < 0) return;
+            if (amITheShooter()) {
+                roleSplashText = '🎯 YOU ARE THE SHOOTER!';
+                roleSplashSub = 'Aim + click FIRE • 5 shots, then 🔄 RELOAD';
+            } else {
+                roleSplashText = '🏃 YOU ARE THE RUNNER!';
+                roleSplashSub = `Cross the finish line! Dodge ${online.peerName || 'the Shooter'}!`;
+            }
+            roleSplashUntil = Date.now() + 2000;
+        }
         function amITheRunner() { return !online.active || online.mySlot !== online.shooterSlot; }
         function roleNameForSlot(slot) {
             if (online.active && slot === online.shooterSlot) return '🎯 SHOOTER';
@@ -1065,6 +1078,27 @@
             ctx.beginPath(); ctx.arc(barX + frac * barW, 25, 6, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
 
+            // Role splash banner (~2s at match start, then fades away)
+            if (online.active && roleSplashText && Date.now() < roleSplashUntil) {
+                const remainMs = roleSplashUntil - Date.now();
+                const splashAlpha = Math.max(0, Math.min(1, remainMs / 500));
+                const bw = 540, bh = 66, bx2 = W * 0.5 - bw * 0.5, by2 = 62;
+                ctx.save();
+                ctx.globalAlpha = splashAlpha;
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.9)';
+                ctx.strokeStyle = amITheShooter() ? '#ef4444' : '#22c55e';
+                ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(bx2, by2, bw, bh, 14); ctx.fill(); ctx.stroke();
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 25px DynaPuff, sans-serif';
+                ctx.fillText(roleSplashText, W * 0.5, by2 + 24);
+                ctx.fillStyle = '#bae6fd';
+                ctx.font = '800 13px Outfit, sans-serif';
+                ctx.fillText(roleSplashSub, W * 0.5, by2 + 50);
+                ctx.restore();
+            }
+
             // Always-Visible Bottom-Left 4-Way Movement Pad + Bottom-Right Dash Button!
             ctx.save();
             ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
@@ -1246,8 +1280,9 @@
 
         function applyHostStateCover(st) {
             if (!st || online.role !== 'guest' || !online.active) return;
-            const roleJustDealt = online.shooterSlot < 0 && typeof st.shooterSlot === 'number' && st.shooterSlot >= 0;
+            const prevShooterSlot = online.shooterSlot;
             if (typeof st.shooterSlot === 'number') online.shooterSlot = st.shooterSlot;
+            const roleJustDealt = online.shooterSlot >= 0 && online.shooterSlot !== prevShooterSlot;
             if (st.difficulty && COVER_DIFFS[st.difficulty] && st.difficulty !== guestDifficultySeen) {
                 difficulty = st.difficulty;
                 ['easy', 'normal', 'hard'].forEach(k => {
@@ -1303,6 +1338,7 @@
             inCoverNow = Boolean(st.inCoverNow);
             laserHit = raycastCovers(sniper.x, sniperZ, player.x, player.z);
             if (roleJustDealt) {
+                showRoleSplash();
                 const shooterIsMe = amITheShooter();
                 setElText('coverrun-status', shooterIsMe
                     ? `🎲 RANDOM ROLES: YOU are 🎯 SHOOTER! Aim + click FIRE (1 bullet each, 5 per mag) — press 🔄 RELOAD when empty! Stop ${online.peerName} crossing!`
@@ -1399,6 +1435,7 @@
                 const shooterName = online.shooterSlot === 0 ? myLabel : online.peerName;
                 const runnerName = online.shooterSlot === 0 ? online.peerName : myLabel;
                 setElText('coverrun-status', `🎲 RANDOM ROLES: ${shooterName} is 🎯 SHOOTER — ${runnerName} is 🏃 RUNNER! Runner crosses the far line!`);
+                showRoleSplash();
                 safeSfx('fanfare');
             } else {
                 buildLevel(1);
@@ -1409,6 +1446,9 @@
         }
 
         function stopOnlineCoverRun() {
+            roleSplashText = '';
+            roleSplashSub = '';
+            roleSplashUntil = 0;
             online.active = false;
             online.role = 'none';
             online.shooterSlot = -1;
@@ -1465,6 +1505,7 @@
                 levelSeed, gameOver: Boolean(onlineGameOver), clearedLevel: lastClearedLevel,
                 ammo: shooterAmmo, reloading: Boolean(shooterReloading), shotsFiredTotal, magSize: SHOOTER_MAG,
                 lastShotBulletCount, maxShotBulletCount,
+                roleSplashText, roleSplashActive: Boolean(roleSplashText && Date.now() < roleSplashUntil),
                 _testSetAim(x, z) { shooterAim = { x, z }; },
                 _testFire() { localFireSeq++; },
                 _testReload() { localReloadSeq++; },
