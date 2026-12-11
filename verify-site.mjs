@@ -314,22 +314,47 @@ try {
 }
 
 try {
-    // 4b. Log Balance (Game #188) strictly 2P-only physics & death
+    // 4b. Log Balance (Game #188): 5 block types (1 each), 6s countdown auto-place, equal weight survive, mismatch fail, Bot mode!
     const { sandbox } = makeBaseSandbox('logbalance');
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-o.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-o.js' });
-    sandbox.startLogBalanceGame();
+    sandbox.startLogBalanceGame('local2p');
     let st = sandbox.__getLogBalanceState();
-    assert.equal(st.twoPlayerOnly, true);
-    assert.equal(st._testPlace(1, 2, 3), true);
-    assert.equal(st._testPlace(2, 7, 3), true);
-    for (let i = 0; i < 65; i++) st._testStep(1 / 60);
+    assert.equal(st.blockTypes, 5, 'Must have exactly 5 block types');
+    assert.deepEqual(Array.from(st.p1Bag), [1, 1, 1, 1, 1], 'P1 must start with 1 block of each of the 5 types');
+    assert.deepEqual(Array.from(st.p2Bag), [1, 1, 1, 1, 1], 'P2 must start with 1 block of each of the 5 types');
+    assert.equal(st.countdownSecs, 6, 'Countdown must be 6 seconds');
+
+    // Select same weight (Iron = idx 3, 6kg) and let 6s countdown finish -> auto-place & survive!
+    assert.equal(st._testSelect(1, 3), true);
+    assert.equal(st._testSelect(2, 3), true);
+    for (let i = 0; i < 370; i++) st._testStep(1 / 60); // > 6.0s
     st = sandbox.__getLogBalanceState();
-    assert.equal(st.level, 2, 'Equal weight 6kg=6kg must clear Level 1');
-    st._testPlace(1, 0, 5);
-    st._testPlace(1, 0, 5);
-    for (let i = 0; i < 240 && !sandbox.__getLogBalanceState().gameOver; i++) st._testStep(1 / 60);
-    assert.equal(sandbox.__getLogBalanceState().gameOver, true, 'Unequal weight must tip log & kill players');
-    pass('Log Balance (#188): 2P-only flag, equal-weight level clear, unequal-weight lava death verified');
+    assert.equal(st.totalMatched, 1, 'Matching weight at 0s must succeed');
+    assert.equal(st.p1Bag[3], 0, 'Used P1 block must be consumed (1 per type)');
+    assert.equal(st.p2Bag[3], 0, 'Used P2 block must be consumed (1 per type)');
+    assert.equal(st.gameOver, false, 'Equal weight must not die');
+
+    // Advance past 1.55s celebrate pause into next 6s pick round
+    for (let i = 0; i < 110; i++) st._testStep(1 / 60);
+    st = sandbox.__getLogBalanceState();
+    assert.equal(st.phase, 'pick');
+    assert.equal(st._testSelect(1, 3), false, 'Cannot reuse already-placed block in same set');
+
+    // Pick mismatched weights (Wool 1kg vs Obsidian 10kg) -> auto-place at 0s -> tip & die!
+    assert.equal(st._testSelect(1, 0), true);
+    assert.equal(st._testSelect(2, 4), true);
+    for (let i = 0; i < 520 && !sandbox.__getLogBalanceState().gameOver; i++) st._testStep(1 / 60);
+    assert.equal(sandbox.__getLogBalanceState().gameOver, true, 'Unequal weight after 6s auto-place must tip log & fail');
+
+    // Verify Bot Mode (Easy Bot gives hint & matches when player picks Bot block)
+    sandbox.startLogBalanceBot('easy');
+    st = sandbox.__getLogBalanceState();
+    assert.equal(st.playMode, 'bot');
+    assert.ok(st.botHintText.length > 0, 'Easy Bot must show a clue');
+    assert.equal(st._testSelect(1, st.botPlannedIdx), true);
+    for (let i = 0; i < 370; i++) st._testStep(1 / 60);
+    assert.equal(sandbox.__getLogBalanceState().totalMatched, 1, 'Matching Bot block must survive');
+    pass('Log Balance (#188): 5 blocks (1 each), 6s countdown auto-place, equal survive, mismatch fail, and Bot mode verified');
 } catch (err) {
     fail('Log Balance VM smoke test', err);
 }
@@ -390,11 +415,21 @@ try {
     assert.equal(hostSb.CubeJoin.getState().uiView, 'playing', 'Host must auto-start at 2/2');
     assert.equal(guestSb.CubeJoin.getState().uiView, 'playing', 'Guest must auto-start at 2/2');
 
-    // Verify Red Light uses real cube4fun-eefe2 project & HTML hidden (not broken .hidden class)
+    // Sync Guest pick (Obsidian = idx 4) -> Host picks same (idx 4) -> 6s countdown ends -> BOTH survive!
+    assert.equal(guestSb.__getLogBalanceState()._testSelect(2, 4), true);
+    await hostSb.CubeJoin._pollNow();
+    assert.equal(hostSb.__getLogBalanceState()._testSelect(1, 4), true);
+    hostSb.__getLogBalanceState()._testForceCountdownEnd();
+    await guestSb.CubeJoin._pollNow();
+    assert.equal(hostSb.__getLogBalanceState().totalMatched, 1, 'Host must match synced Guest block');
+    assert.equal(guestSb.__getLogBalanceState().totalMatched, 1, 'Guest must receive synced match');
+
+    // Verify Red Light uses real cube4fun-eefe2 project, HTML hidden, and still has NPC mode
     const rlSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8');
     assert.ok(!rlSrc.includes('cube4fun-leaderboard'), 'Red Light must not reference broken cube4fun-leaderboard project');
     const gamesHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     assert.ok(gamesHtml.includes('id="redlight-lobby-overlay" class="battle-lobby-overlay" hidden'), 'Red Light lobby must use hidden attribute matching Battle...');
+    assert.ok(gamesHtml.includes('Play NPC Mode (vs 10 NPCs)'), 'Red Light must keep NPC Mode option');
     assert.ok(gamesHtml.includes('arcade-multiplayer.js'), 'games.html must load arcade-multiplayer.js');
 
     hostSb.CubeJoin.leaveRoom(false);

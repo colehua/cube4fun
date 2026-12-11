@@ -414,6 +414,10 @@
                         <button id="btn-cj-host" type="button" class="battle-btn battle-btn-host">👑 Host (2P–4P)</button>
                         <button id="btn-cj-join" type="button" class="battle-btn battle-btn-join">🤝 Join (2P–4P)</button>
                     </div>
+                    <div id="cj-bot-section" class="battle-mode-section" hidden>
+                        <div id="cj-bot-label" class="battle-mode-label">🤖 Bot Mode (Play vs Bot):</div>
+                        <div id="cj-bot-row" class="battle-mode-row"></div>
+                    </div>
                     <div id="cj-alt-section" class="battle-mode-section">
                         <div id="cj-alt-label" class="battle-mode-label">🎮 Or Play Without a Code:</div>
                         <div id="cj-alt-row" class="battle-mode-row">
@@ -633,7 +637,7 @@
         const adapter = online2PAdapters[gameId];
         if (adapter && adapter.title) return adapter.title;
         const panel = getPanelForGame(gameId);
-        if (panel) {
+        if (panel && typeof panel.querySelector === 'function') {
             const h2 = panel.querySelector('.game-title-text');
             if (h2) {
                 const clone = h2.cloneNode(true);
@@ -652,8 +656,8 @@
         const panel = getPanelForGame(gameId);
         const candidates = [
             document.getElementById(gameId + '-score'),
-            panel ? panel.querySelector('[id$="-score"]') : null,
-            panel ? panel.querySelector('.game-score-display span span') : null
+            (panel && typeof panel.querySelector === 'function') ? panel.querySelector('[id$="-score"]') : null,
+            (panel && typeof panel.querySelector === 'function') ? panel.querySelector('.game-score-display span span') : null
         ].filter(Boolean);
         for (const el of candidates) {
             const m = String(el.textContent || '').replace(/,/g, '').match(/-?\d+/);
@@ -672,7 +676,7 @@
                 return;
             }
             const panel = getPanelForGame(gameId);
-            if (panel) {
+            if (panel && typeof panel.querySelector === 'function') {
                 const startBtn = panel.querySelector('.switch-bezel-start-btn, [id$="-start"]');
                 if (startBtn && typeof startBtn.click === 'function') {
                     startBtn.click();
@@ -803,9 +807,25 @@
         }
     }
 
+    function mountOverlayContainer(ov, adapter) {
+        if (!ov || typeof document === 'undefined') return;
+        const panel = getPanelForGame(S.gameId);
+        const stage = (adapter && adapter.embedInStage && panel && typeof panel.querySelector === 'function') ? panel.querySelector('.battle-stage-wrap') : null;
+        if (stage) {
+            if (ov.parentElement !== stage) stage.appendChild(ov);
+            ov.classList.add('stage-embedded');
+        } else {
+            if (ov.parentElement !== document.body && document.body) document.body.appendChild(ov);
+            ov.classList.remove('stage-embedded');
+        }
+    }
+
     function syncLobbyUI() {
         const ov = ensureOverlayDOM();
         if (!ov) { syncBezelButtonBadges(); return; }
+
+        const adapter = online2PAdapters[S.gameId];
+        mountOverlayContainer(ov, adapter);
 
         ov.hidden = !S.open || S.uiView === 'playing';
         const byId = (id) => document.getElementById(id);
@@ -829,22 +849,42 @@
         if (hostBtn) hostBtn.textContent = `👑 Host (${tag})`;
         if (joinBtn) joinBtn.textContent = `🤝 Join (${tag})`;
 
-        const adapter = online2PAdapters[S.gameId];
+        const botSec = byId('cj-bot-section');
+        const botRow = byId('cj-bot-row');
+        const botLbl = byId('cj-bot-label');
+        const hasBots = Boolean(adapter && Array.isArray(adapter.botModes) && adapter.botModes.length > 0);
+        if (botSec) botSec.hidden = !hasBots;
+        if (hasBots && botRow) {
+            if (botLbl && adapter.botLabel) botLbl.textContent = adapter.botLabel;
+            botRow.replaceChildren();
+            for (const bm of adapter.botModes) {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'battle-mode-pill ' + (bm.cls || 'bot-easy');
+                b.textContent = bm.label;
+                b.addEventListener('click', () => CubeJoin.startBotMode(bm.id));
+                botRow.appendChild(b);
+            }
+        }
+
         const local2PBtn = byId('btn-cj-local2p');
         const soloBtn = byId('btn-cj-solo');
         const altLabel = byId('cj-alt-label');
+        const altSec = byId('cj-alt-section');
         if (adapter) {
             if (local2PBtn) local2PBtn.hidden = !adapter.allowLocal2P;
             if (soloBtn) {
                 soloBtn.hidden = !adapter.allowSolo;
                 soloBtn.textContent = '🤖 1P vs CPU';
             }
+            if (altSec) altSec.hidden = (!adapter.allowLocal2P && !adapter.allowSolo);
             if (altLabel) {
                 altLabel.textContent = adapter.allowSolo
                     ? '🎮 Or Play Local / vs Robot:'
-                    : '🖥️ Or Play on This Device:';
+                    : '🖥️ Or Play Same-Device 2P:';
             }
         } else {
+            if (altSec) altSec.hidden = false;
             if (local2PBtn) local2PBtn.hidden = true;
             if (soloBtn) {
                 soloBtn.hidden = false;
@@ -1523,6 +1563,16 @@
             stopTimers();
             S.pollTimer = setInterval(pollRoomTick, 280);
             return true;
+        },
+
+        startBotMode(diff) {
+            const gid = S.gameId;
+            CubeJoin.leaveRoom(false);
+            const adapter = online2PAdapters[gid];
+            if (adapter && typeof adapter.onBotMode === 'function') {
+                adapter.onBotMode(diff || 'easy');
+            }
+            syncBezelButtonBadges();
         },
 
         startLocal2P() {

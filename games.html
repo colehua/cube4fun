@@ -32,7 +32,7 @@
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync7"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
-    <script src="arcade-multiplayer.js?v=1"></script>
+    <script src="arcade-multiplayer.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -4014,7 +4014,8 @@
             display: block;
             touch-action: none;
         }
-        body.switch-fullscreen-mode #panel-battle .battle-stage-wrap {
+        body.switch-fullscreen-mode #panel-battle .battle-stage-wrap,
+        body.switch-fullscreen-mode #panel-logbalance .battle-stage-wrap {
             width: min(100cqw, calc(100cqh * 1.625)) !important;
             height: min(100cqh, calc(100cqw / 1.625)) !important;
             max-width: 100% !important;
@@ -7255,7 +7256,7 @@
                     ⚔️ Battle... <span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('logbalance')">
-                    🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span>
+                    🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('coverrun')">
                     🎯 Cover Run <span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span>
@@ -7658,7 +7659,7 @@
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p two player only coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p bot countdown coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P + Bot!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="trainescape train roof chase boxcar parkour jump duck bridge barrel 3d" onclick="pickGameFromDialog('trainescape')"><span>🚂 Train Roof Chase 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="floorislava floor is lava room sofa table furniture keys escape 3d" onclick="pickGameFromDialog('floorislava')"><span>🌋 Floor Is Lava Room 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span></button>
@@ -9957,7 +9958,7 @@
                     </div>
                 </div>
                 <div id="redlight-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🟢 Long 100m Squid Arena! Play Solo vs NPCs OR tap 👥 Real People to race 2P, 3P, or 4P with a room code!
+                    🟢 Long 100m Squid Arena! Press ▶ NPC MODE to race 10 NPCs OR tap 🏠 Host / Join to race 2P, 3P, or 4P real people!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -9969,8 +9970,8 @@
                             <div class="switch-bezel-center">
                                 <button id="btn-redlight-multi" type="button" class="cube-join-bezel-btn" onclick="RedlightMulti.openHome()" title="Host or Join with a Room Code (just like Battle...!)">🏠 Host / Join</button>
                                 <button id="btn-redlight-pause" type="button" class="deck-pause-btn" onclick="togglePauseRedlight()" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart Solo Red Light Green Light">
-                                    <span class="plus-symbol">▶</span> START
+                                <button id="btn-redlight-start" type="button" class="switch-bezel-start-btn" onclick="startRedlightGame()" title="Start / Restart NPC Mode (Solo vs 10 NPCs)">
+                                    <span class="plus-symbol">▶</span> NPC MODE
                                 </button>
                             </div>
                             <div class="switch-bezel-right">
@@ -9996,9 +9997,9 @@
                                                 <button type="button" class="battle-btn battle-btn-join" onclick="RedlightMulti.openJoinSetup()">🤝 Join (2P–4P)</button>
                                             </div>
                                             <div class="battle-mode-section">
-                                                <div class="battle-mode-label">🤖 Or Play Solo vs NPCs:</div>
+                                                <div class="battle-mode-label">🤖 NPC Mode (Solo vs 10 NPCs):</div>
                                                 <div class="battle-mode-row">
-                                                    <button type="button" class="battle-mode-pill bot-easy" onclick="RedlightMulti.closeAndSolo()">🤖 Play Solo vs NPCs</button>
+                                                    <button type="button" class="battle-mode-pill bot-easy" onclick="RedlightMulti.closeAndSolo()">🤖 Play NPC Mode (vs 10 NPCs)</button>
                                                 </div>
                                             </div>
                                         </div>
@@ -11680,7 +11681,7 @@
                                 <span class="switch-bezel-label">MULTIPLAYER ARENA • BATTLE...</span>
                             </div>
                             <div class="switch-bezel-center">
-                                <button id="btn-battle-lobby" type="button" class="cube-join-bezel-btn" onclick="BattleActions.openHome()" title="Host or Join with a Room Code">🏠 Host / Join</button>
+                                <button id="btn-battle-lobby" type="button" class="deck-pause-btn" onclick="BattleActions.openHome()" title="Back to Host / Join Lobby">🏠 Lobby</button>
                                 <button id="btn-battle-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('battle')" title="Pause / Resume (P)">⏸️ Pause</button>
                             </div>
                             <div class="switch-bezel-right">
@@ -11792,28 +11793,28 @@
 
             <div id="panel-logbalance" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P ONLY!</span></h2>
+                    <h2 class="game-title-text">🪵 Log Balance <span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="logbalance-score">0</span></span>
-                        <span>GOAL: <span id="logbalance-stat2">Lv.1 (6kg)</span></span>
-                        <span>WEIGHT: <span id="logbalance-stat3">🔵0kg ⚖️ 🔴0kg</span></span>
+                        <span>MODE: <span id="logbalance-stat2">Set 1 (0/5)</span></span>
+                        <span>TIMER: <span id="logbalance-stat3">⏱️ 6s • 🔵0kg ⚖️ 🔴0kg</span></span>
                         <span class="record-pill">🏆 BEST: <span id="logbalance-best">0</span></span>
                     </div>
                 </div>
                 <div id="logbalance-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🪵 Strictly 2 Players! Place Minecraft blocks of EQUAL weight on both sides of the log — or the log tips into lava &amp; you BOTH die!
+                    🪵 Same 5 Minecraft blocks (1 of each) • Pick 1 block in 6 seconds • Auto-places at 0s — same weight or DIE &amp; FAIL!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
                         <div class="switch-bezel-bar">
                             <div class="switch-bezel-left">
                                 <span class="switch-power-led" aria-hidden="true"></span>
-                                <span class="switch-bezel-label">MINECRAFT 2P ONLY • LOG BALANCE</span>
+                                <span class="switch-bezel-label">MINECRAFT 2P + BOT • LOG BALANCE</span>
                             </div>
                             <div class="switch-bezel-center">
                                 <button id="btn-logbalance-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('logbalance')" title="Pause / Resume (P)">⏸️ Pause</button>
-                                <button id="btn-logbalance-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('logbalance')" title="Start / Restart 🪵 Log Balance (2P Only)">
-                                    <span class="plus-symbol">▶</span> START 2P
+                                <button id="btn-logbalance-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('logbalance')" title="Restart 🪵 Log Balance">
+                                    <span class="plus-symbol">▶</span> START
                                 </button>
                             </div>
                             <div class="switch-bezel-right">
@@ -11825,12 +11826,14 @@
                             </div>
                         </div>
                         <div class="fs-canvas-fit">
-                            <canvas id="canvas-logbalance" class="arcade-canvas" width="780" height="480" title="🪵 Log Balance — Strictly 2 Players Only!"></canvas>
+                            <div class="battle-stage-wrap">
+                                <canvas id="canvas-logbalance" class="arcade-canvas" width="780" height="480" title="🪵 Log Balance — 5 Blocks (1 each) • 6s Countdown • Online 2P, Bot Mode &amp; Same-Device 2P!"></canvas>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🔵 <strong>P1 (Left):</strong> A/D Move • W/S or 1–6 Pick Block • <strong>Space/F</strong> Place • X Mine &nbsp;|&nbsp; 🔴 <strong>P2 (Right):</strong> ⬅️/➡️ Move • ⬆️/⬇️ Pick Block • <strong>Enter//</strong> Place • Backspace Mine &nbsp;|&nbsp; 📱 Or tap left/right hotbars &amp; log!
+                    ⏱️ <strong>6-Second Countdown:</strong> Pick 1 of your 5 blocks (Wool 1kg, Planks 2kg, Cobble 4kg, Iron 6kg, Obsidian 10kg — 1 of each!) • Press <strong>1–5 / A–D / Arrows / Tap Hotbar</strong> • Auto-places at 0s — same weight or DIE!
                 </div>
             </div>
 
@@ -39412,7 +39415,7 @@
     <script src="arcade-extra-games-l.js?v=3"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=6"></script>
-    <script src="arcade-extra-games-o.js?v=2"></script>
+    <script src="arcade-extra-games-o.js?v=3"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>
