@@ -352,6 +352,38 @@ try {
     assert.ok(darkRoom.ok && brightRoom.ok, 'Background-variant face extraction failed');
     assert.equal(CA.compareFaceSignatures(f1.signature, darkRoom.signature).matched, true, 'Same face in a dark room must match');
     assert.equal(CA.compareFaceSignatures(darkRoom.signature, brightRoom.signature).matched, true, 'Same face across different room backgrounds must match');
+    // Regression: a little darker must still recognize. At ~0.18x brightness
+    // the old absolute std gate rejected the frame outright ("No face
+    // visible") before matching ever ran. The low-light lift must extract
+    // and match in both directions, while a near-black blank still rejects.
+    const makeDarkFace = (scale) => {
+        const N = 48;
+        const buf = new Uint8ClampedArray(N * N * 4);
+        let seed = 1234567;
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+                const i = (y * N + x) * 4;
+                const eye = Math.hypot(x - 16, y - 18) < 4 || Math.hypot(x - 32, y - 18) < 4;
+                const band = y < 12 || eye;
+                seed = (seed * 16807) % 2147483647;
+                const noise = (seed % 13) - 6;
+                buf[i] = Math.max(0, Math.round((band ? 35 : 225) * scale) + noise);
+                buf[i + 1] = Math.max(0, Math.round((band ? 30 : 180) * scale) + noise);
+                buf[i + 2] = Math.max(0, Math.round((band ? 35 : 145) * scale) + noise);
+                buf[i + 3] = 255;
+            }
+        }
+        return CA.extractFaceSignatureFromRGBA(buf, N);
+    };
+    const dim18 = makeDarkFace(0.18);
+    assert.ok(dim18.ok, 'Dim (0.18x) face must extract, not hard-fail');
+    assert.equal(CA.compareFaceSignatures(f1.signature, dim18.signature).matched, true, 'Bright enrollment must match dim scan');
+    assert.equal(CA.compareFaceSignatures(dim18.signature, f1.signature).matched, true, 'Dim enrollment must match bright scan');
+    const dim12 = makeDarkFace(0.12);
+    assert.ok(dim12.ok && CA.compareFaceSignatures(f1.signature, dim12.signature).matched, 'Very dim (0.12x) face must still match');
+    const blankBuf = new Uint8ClampedArray(48 * 48 * 4);
+    for (let i = 0; i < 48 * 48; i++) { blankBuf[i * 4] = 10; blankBuf[i * 4 + 1] = 10; blankBuf[i * 4 + 2] = 10; blankBuf[i * 4 + 3] = 255; }
+    assert.equal(CA.extractFaceSignatureFromRGBA(blankBuf, 48).ok, false, 'Near-black blank frame must still be rejected');
     // Legacy v1 extraction (pre-upgrade enrollments without a photo) works.
     const legacyF1 = makeFaceWithBg(52, 48, 70, true);
     assert.ok(legacyF1.ok && legacyF1.signature.includes('"v":1'), 'Legacy v1 extraction broken');

@@ -1,43 +1,43 @@
 # Summary
 - What changed:
-  - **Cover Run human Shooter: one bullet per shot, 5-round magazine, manual reload button** (`arcade-extra-games-l.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v59`, `verify-site.mjs`, `SYNC.md` handoff note):
-    - Applies to the invited-friend 🎯 Shooter role from the previous task. Solo NPC sniper keeps its lead-aimed bursts and auto reload cycle.
-    - One bullet per shot: each click/tap/FIRE press/Space now queues exactly one shot (rapid clicks queue and fire at normal shot pace). No more burst volleys, no 3-way fan spread, no NPC lead assist for the human shooter — the bullet goes to the aim point.
-    - Magazine of 5 (`SHOOTER_MAG`): HUD shows `🔫 n/5` for the shooter. At 0 ammo firing is denied (clicks do nothing) until the shooter manually reloads.
-    - Manual reload: new on-canvas 🔄 RELOAD button above the 🎯 FIRE button (visible only to the Shooter, turns amber with `EMPTY!` at 0 ammo), or `R` key. Reload takes the difficulty reload time (~1.1s Normal) and refills to 5. Clicks during reload are discarded, not buffered.
-    - Sync: ammo + reloading state flow host→guest in host state; fire/reload commands flow guest→host as sequenced inputs (`fireSeq`/`reloadSeq`), host-authoritative exactly as before.
-  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`): shooter magazine/reload recorded for `agy` on limit reset and for OpenCode/Pi. Start here + `git log`.
+  - **Face Scan now recognizes your face in dimmer light** (`arcade-accounts.js?v=sync10`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v60`, `verify-site.mjs`, `SYNC.md` handoff note):
+    - Report: face scan fails to recognize when it is a little darker. Reproduced headlessly with synthetic faces: at 0.18× brightness extraction hard-failed with "No face visible" — the scan could never match, no matter how long the user waited.
+    - Root cause: two absolute brightness gates in `extractFaceSignatureFromRGBA` — luminance std must be ≥ 10 and average gradient ≥ 2.2. Both scale down with light level, so a dim-but-visible face was rejected before matching ever ran.
+    - Fix: std gate lowered 10 → 4 (near-black blank frames still reject), plus a low-light lift before all features: contrast stretched toward mean 110 / std 45 with gain capped at 4×, chroma deviations scaled by the same gain. Dim and bright captures of the same face now produce matching signatures (0.18× = 99%, 0.12× = 98% in tests; bright-light scores unchanged, no regressions in the full synthetic sweep).
+    - No re-enrollment needed: existing signatures were mostly extracted in normal light and the normalized features are unchanged at normal brightness (lift only activates below std 45).
+  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`): dim-light fix recorded for `agy` on limit reset and for OpenCode/Pi. Start here + `git log`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `6a4ed06`) and read `PROGRESS.md` + the Cover Run shooter/FSM/sync code.
-  - Extended `verify-site.mjs` 4g: 6 shooter clicks produce exactly 5 bullets (`shotsFiredTotal`), magazine reads 0 with no auto-reload, an extra empty click fires nothing, manual reload refills to 5, and one more click fires exactly one bullet (ammo 4). Suite run 3× (coin-flip roles vary host/guest shooter) — all green.
-  - Solo regression intact: `verify-site.mjs` 4c still passes (Hard NPC burst speed/lead + starter-car blocking).
+  - Ran `git pull origin main` (`Already up to date` at `4ea0689`) and read `PROGRESS.md`.
+  - Synthetic repro before fix: 0.18× and 0.12× brightness = extraction hard-fail; 0.25× + noise passed only because it stayed above the gates. After fix: 0.18× = 99%, 0.12× = 98%, 0.18× + noise + shift = 93%, near-black blank still rejected, full variation sweep otherwise unchanged.
+  - Added `verify-site.mjs` 4a regressions: dim 0.18×/0.12× faces extract and match the bright enrollment in both directions; near-black blank still rejects.
   - Ran `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (`bc-rankings.html` untouched).
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 magazine note, shooter FSM/ammo/reload code in `arcade-extra-games-l.js` (`SHOOTER_MAG`, `RELOAD_BTN`, AIM/RELOAD/FIRE branches), test 4g in `verify-site.mjs`.
-- Blockers: None for agents. Needs one real invited match as Shooter: fire 5, watch ammo hit 0, press 🔄 RELOAD (or `R`), fire again.
+- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 dim-light note, low-light lift in `extractFaceSignatureFromRGBA` (`arcade-accounts.js`), dim-face regressions in `verify-site.mjs` 4a.
+- Blockers: None for agents. Needs one real dim-room try on the Chromebook camera (headless tests cannot use it).
 
 Status: COMPLETE
 Goal / Definition of done:
-In Cover Run, the human Shooter fires exactly one bullet per shot from a 5-round magazine; at 0 ammo they must manually reload via an on-screen reload button before firing again. Verify, record the handoff, and push to `origin/main`.
+Face Scan must recognize the enrolled face in noticeably dimmer light than enrollment (no hard extraction failure, matching score above threshold), without weakening blank-frame rejection. Verify, record the handoff, and push to `origin/main`.
 
-Next step: Play Shooter in an invited Cover Run match: 5 shots, press 🔄 RELOAD, confirm `🔫 5/5` and one-bullet-per-click fire. `agy` resumes from this file when its limit resets.
+Next step: Try Face Scan in a dim room at `http://localhost:8080/games.html`. It should match like in bright light; near-black darkness with no visible face still (correctly) asks for more light. `agy` resumes from this file when its limit resets.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` and Cover Run shooter code
-- [x] Single-shot human shooter (queued pending shots, no fan/lead), `SHOOTER_MAG = 5` ammo tracking host-authoritative
-- [x] Manual reload: 🔄 RELOAD canvas button + `R` key, reload timer/refill, clicks during reload discarded, ammo HUD/sync
-- [x] Bump `arcade-extra-games-l.js?v=5`, `sw.js` to `cube4fun-app-v59`; extend `verify-site.mjs` 4g magazine assertions
-- [x] Verify `./sync.sh verify` ×3 + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
+- [x] Reproduce dim-light failure headlessly (0.18× hard-fails extraction)
+- [x] Fix: std gate 10 → 4, low-light contrast lift (≤4× to mean 110/std 45, chroma proportional) before features
+- [x] Bump `arcade-accounts.js?v=sync10` (all 3 pages), `sw.js` to `cube4fun-app-v60`; add dim-light regressions to `verify-site.mjs`
+- [x] Verify full synthetic sweep (no regressions) + `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "You shoot" means the human 🎯 Shooter from invited matches (previous task). The solo NPC sniper is not "you" and keeps its burst/reload cycle unchanged.
-- Rapid clicks queue as pending shots within the magazine; clicks at 0 ammo or during reload are discarded.
+- "A little darker" means ordinary dim room light vs brighter enrollment light — the regime where camera values compress toward the extraction gates. Truly near-black frames (no visible face) still reject by design.
+- Existing bright-light enrollments remain valid; no signature format change (still v2 arrays).
 
-Blockers (what I need to do): One real invited match as Shooter to feel the reload timing on device.
-Found, not done: Nothing outstanding in this feature. Solo NPC could optionally adopt magazine rules in a future task if wanted.
+Blockers (what I need to do): One real dim-room scan try on the Chromebook camera.
+Found, not done: Extremely dark captures clipped to near-zero sensor values have no recoverable detail — software lift cannot invent it. If a room is that dark, the camera preview itself will look black; face the light or switch the room light on.
 
 Log (newest first, one line each):
+- 2026-12-10: BC rankings checked: no changes; Face Scan now works in dimmer light (`arcade-accounts.js?v=sync10`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v60`, `verify-site.mjs`, `SYNC.md`): reproduced headlessly — at 0.18× brightness extraction hard-failed (`stdY < 10` gate, plus gradient gate) so dim scans could never match; lowered std gate to 4 (near-black blanks still reject) and added a low-light contrast lift in `extractFaceSignatureFromRGBA` (gain ≤4× toward mean 110/std 45, chroma scaled proportionally, before blur/HOG features); synthetic sweep after fix: 0.18× = 99%, 0.12× = 98%, 0.18×+noise+shift = 93%, bright-light scores unchanged, near-black still rejected, no re-enrollment needed; `verify-site.mjs` 4a dim regressions added (both directions + blank reject); verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run human Shooter is now one-bullet-per-shot with a 5-round magazine and manual reload (`arcade-extra-games-l.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v59`, `verify-site.mjs`, `SYNC.md`): invited-friend Shooter clicks queue single shots (no burst, no fan spread, no NPC lead), `SHOOTER_MAG=5` ammo tracked host-authoritatively and synced to the guest, HUD shows `🔫 n/5`, at 0 ammo fire is denied until the Shooter presses the new on-canvas 🔄 RELOAD button (above 🎯 FIRE, amber `EMPTY!` state) or `R` key — reload takes difficulty reload time and refills to 5, clicks during reload discarded; solo NPC bursts unchanged; `verify-site.mjs` 4g now proves 6 clicks = exactly 5 bullets, empty-click denial, manual reload refill to 5, then 1 click = 1 bullet (ammo 4), suite run 3× green (`10 passed, 0 failed`), `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cover Run refreshed (`arcade-extra-games-l.js?v=4`, `games.html`, `sw.js` `cube4fun-app-v58`, `verify-site.mjs`, `SYNC.md`): covers thinned (rows step `215–255px`, flanking covers removed; Hard L1 ≈33→≈20 covers, starter car kept) for longer exposed sprints, and inviting a friend via 🏠 Host / Join now registers a CubeJoin `online2p` adapter with RANDOM roles decided by Host coin flip (`shooterSlot` synced) — 🎯 Shooter aims with mouse/touch (inverse-projected 3D/2D, crosshair + laser), fires by click/🎯 FIRE/Space, repositions with A/D/arrows, no NPC lead assist; 🏃 Runner keeps WASD/D-pad/dash controls; host-authoritative sim at ~95ms sync with seeded identical covers (`levelSeed`/mulberry32), runner/shooter inputs guest→host and full state host→guest, difficulty locked to Host's, coins/best only to the Runner, per-role win/lose overlays; solo NPC mode unchanged; verified `verify-site.mjs` 4c cover-count assert + new 4g two-client random-roles match test (roles opposite + agreed, seeded covers identical, runner movement and shooter fire synced), suite run 3× green (`10 passed, 0 failed`), `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Face Scan accounts now require BOTH password and face scan (`arcade-accounts.js?v=sync9`, `games.html`, `rocket-vault.html`, `game-mode2.html`, `sw.js` `cube4fun-app-v57`, `verify-site.mjs`, `SYNC.md`): removed the `faceDirectVerified` passwordless bypass from `signInByName` + `signInByNameAsync` (password checked first, then `needsFaceScan` unless `faceVerified`; already-active shortcut unchanged), face-first direct scanner in both `games.html` and `rocket-vault.html` now stops at a new in-scanner password step (`account-face-pw-*` / `vault-face-pw-*`, `submitFaceScanPassword` / `submitVaultFaceScanPassword`) and finishes via core `{ faceVerified: true }` only after the correct password, legacy set-password submit routes `needsFaceScan` into the verify scanner, and all passwordless copy updated; `verify-site.mjs` 4a now proves face-only fails (`needsPassword`), password-only fails (`needsFaceScan`), wrong-password+face fails, password+face succeeds; verified `./sync.sh verify` (`9 passed, 0 failed`) and `./sync.sh preview games.html` (HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

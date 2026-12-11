@@ -757,7 +757,7 @@
             }
         }
         if (count < 100) return { ok: false, error: 'Face frame is too small.' };
-        const meanY = sumY / count;
+        let meanY = sumY / count;
         let varY = 0;
         for (let i = 0; i < N * N; i++) {
             if (mask[i]) {
@@ -765,9 +765,28 @@
                 varY += d * d;
             }
         }
-        const stdY = Math.sqrt(varY / count);
-        if (stdY < 10) {
+        let stdY = Math.sqrt(varY / count);
+        if (stdY < 4) {
             return { ok: false, error: 'No face visible — uncover the camera and face the light!' };
+        }
+
+        // Low-light lift: stretch contrast toward a normal-light target
+        // (mean 110, std 45) so a dim face yields the same signature as the
+        // same face in bright light. The grid features are brightness-
+        // relative, but the absolute std/gradient gates below are not — in
+        // dim light they used to reject the frame outright. Only ever
+        // lifts darker frames (gain >= 1, capped at 4x); chroma deviations
+        // scale with luminance so color features stay proportional.
+        if (stdY < 45) {
+            const liftScale = Math.min(4, 45 / stdY);
+            const liftOffset = 110 - meanY * liftScale;
+            for (let i = 0; i < N * N; i++) {
+                rawLum[i] = Math.max(0, Math.min(255, rawLum[i] * liftScale + liftOffset));
+                rawCb[i] = Math.max(0, Math.min(255, 128 + (rawCb[i] - 128) * liftScale));
+                rawCr[i] = Math.max(0, Math.min(255, 128 + (rawCr[i] - 128) * liftScale));
+            }
+            meanY = 110;
+            stdY = 45;
         }
 
         // Light 3x3 box blur for shift tolerance
