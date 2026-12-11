@@ -957,6 +957,39 @@ try {
     fail('Cube Word Dash difficulty test', err);
 }
 
+// 4i. Stuff (#189): giant color arena, forbidden color touch = death + respawn, 5-min rotation
+try {
+    const { sandbox } = makeBaseSandbox('stuff');
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-p.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-p.js' });
+    const reg = sandbox.ExtraArcadeGames.registry.stuff;
+    assert.ok(reg, 'Stuff must register with the arcade');
+    reg.start();
+    let st = sandbox.__getStuffState();
+    assert.ok(st.active, 'Stuff must be active after start');
+    assert.equal(st.cycleSec, 300, 'Forbidden color must rotate every 5 minutes (300s)');
+    assert.ok(st.palette.includes(st.forbiddenColor), 'Forbidden color must be in the zone palette');
+    assert.ok(st.colorTimer > 299, `Color timer must start at a full cycle (got ${st.colorTimer})`);
+    assert.equal(st.zoneColorAt(st.spawn.x, st.spawn.y), 'safe', 'Spawn pad must always be safe');
+    const spot = st._testFindColor(st.forbiddenColor);
+    assert.ok(spot, 'Arena must contain forbidden-color ground to touch');
+    st._testTeleport(spot.x, spot.y);
+    st._testStep(1 / 60);
+    st._testStep(1 / 60);
+    const afterDeath = sandbox.__getStuffState();
+    assert.equal(afterDeath.deaths, 1, 'Touching the forbidden color must kill you');
+    assert.equal(afterDeath.player.x, afterDeath.spawn.x, 'Death must respawn at the safe middle (x)');
+    assert.equal(afterDeath.player.y, afterDeath.spawn.y, 'Death must respawn at the safe middle (y)');
+    const prevColor = afterDeath.forbiddenColor;
+    afterDeath._testForceColorChange();
+    const changed = sandbox.__getStuffState();
+    assert.notEqual(changed.forbiddenColor, prevColor, 'Color change must pick a DIFFERENT color');
+    assert.ok(changed.colorTimer > 299, `Color timer must reset to a full cycle (got ${changed.colorTimer})`);
+    pass('Stuff (#189): giant arena, forbidden touch = death + respawn, every-5-minutes different color verified');
+} catch (err) {
+    fail('Stuff (#189) VM smoke test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 188 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 189 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="188 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="189 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -7617,6 +7617,9 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('wordle')">
                     🔤 Word Dash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('stuff')">
+                    🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mahjong')">
                     🀄 Tile Match <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
@@ -7670,13 +7673,13 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 188 unique games by category">☰ All (188)</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 189 unique games by category">☰ All (189)</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 188 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 188 unique games (Log Balance, Battle..., CubeCraft, Cover Run, 2P)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 189 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 189 unique games (Log Balance, Battle..., CubeCraft, Cover Run, 2P, Stuff)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
@@ -7755,6 +7758,7 @@
                         <button type="button" class="games-picker-item" data-game-search="pipes neon pipe plumber pipe plumber 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('pipes')"><span>🔧 Neon Pipe Plumber</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="blocks block blast 8×8 block blast 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('blocks')"><span>🧩 Block Blast 8×8</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="wordle cube word dash word dash 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('wordle')"><span>🔤 Cube Word Dash</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="stuff giant color arena forbidden color touch die respawn 5 minutes survival 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('stuff')"><span>🧩 Stuff</span><span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="mahjong tile match zen tile match 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('mahjong')"><span>🀄 Tile Match Zen</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="sudoku mini speed sudoku speed sudoku 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('sudoku')"><span>🔢 Mini Speed Sudoku</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
                         <button type="button" class="games-picker-item" data-game-search="nonogram pixel picross pixel picross 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('nonogram')"><span>🖼️ Pixel Picross</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
@@ -14274,6 +14278,52 @@
             </div>
 
             <!-- ============================================== -->
+            <!-- GAME 189: 🧩 STUFF -->
+            <!-- ============================================== -->
+            <div id="panel-stuff" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="stuff-score">0</span></span>
+                        <span>FORBIDDEN: <span id="stuff-level">--</span></span>
+                        <span>DEATHS: <span id="stuff-hp">💀×0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="stuff-best">0</span></span>
+                    </div>
+                </div>
+                <div id="stuff-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f43f5e; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🧩 Giant color arena! Every 5 minutes a color is forbidden — touch it and you respawn at the middle!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">GIANT COLOR ARENA • STUFF</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-stuff-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('stuff')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-stuff-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('stuff')" title="Start / Restart 🧩 Stuff">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-stuff" class="arcade-canvas" width="780" height="480" title="🧩 Stuff"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎮 <strong>WASD / Arrows / D-Pad</strong> Run • <strong>Space / ⚡ DASH</strong> Sprint • 🚫 Never touch the forbidden color — it changes every 5 minutes! Grab ⭐ stars to score!
+                </div>
+            </div>
+
             <!-- GAME 106: 🀄 TILE MATCH ZEN -->
             <!-- ============================================== -->
             <div id="panel-mahjong" class="game-panel">
@@ -16325,6 +16375,7 @@
             { id: 'pipes', label: '🔧 Neon Pipe Plumber' },
             { id: 'blocks', label: '🧩 Block Blast 8×8' },
             { id: 'wordle', label: '🔤 Cube Word Dash' },
+            { id: 'stuff', label: '🧩 Stuff' },
             { id: 'mahjong', label: '🀄 Tile Match Zen' },
             { id: 'sudoku', label: '🔢 Mini Speed Sudoku' },
             { id: 'nonogram', label: '🖼️ Pixel Picross' },
@@ -39564,6 +39615,7 @@
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
+    <script src="arcade-extra-games-p.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>
