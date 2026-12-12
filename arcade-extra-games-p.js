@@ -34,7 +34,7 @@
         const SPAWN = { x: WORLD_W * 0.5, y: WORLD_H * 0.5 };
         const SPAWN_R = 96;
         const COLOR_CYCLE_SEC = 60; // a different forbidden color every minute!
-        const ROBOT_COINS = 100, ROBOT_SCORE = 300, ROBOT_SPEED = 215, ROBOT_ESCAPE_SPEED = 232;
+        const ROBOT_COINS = 100, ROBOT_SCORE = 300, ROBOT_SPEED = 180, ROBOT_ESCAPE_SPEED = 195; // slowed chase (was 215/232): escape is now below walk speed 230
         const TRAIL_COINS = 5, TRAIL_SCORE = 25, TRAIL_DROP_SEC = 0.7, TRAIL_LIFE_SEC = 10;
         const PORTAL_COINS = 25, PORTAL_SCORE = 100, PORTAL_R = 34, PORTAL_PAIRS = 3;
 
@@ -996,6 +996,7 @@
             mode3d: is3D(),
             robot: {
                 x: Math.round(robot.x), y: Math.round(robot.y), active: robot.active,
+                speed: ROBOT_SPEED, escapeSpeed: ROBOT_ESCAPE_SPEED,
                 coins: ROBOT_COINS, lure: robotLure ? { x: Math.round(robotLure.x), y: Math.round(robotLure.y) } : null,
                 lureIsForbidden: robotLure ? zoneColorAt(robotLure.x, robotLure.y) === forbidden().id : false
             },

@@ -984,6 +984,9 @@ try {
     // 🤖 Money Robot + 🌀 portals present at start, robot luring to forbidden ground
     st = sandbox.__getStuffState();
     assert.ok(st.robot.active, 'Money Robot must be active at start');
+    assert.equal(st.robot.speed, 180, 'Money Robot cruise speed must be the slower 180');
+    assert.equal(st.robot.escapeSpeed, 195, 'Money Robot escape speed must be the slower 195 (below walk 230)');
+    assert.ok(st.robot.escapeSpeed < 230, 'Money Robot escape must be slower than player walk speed');
     assert.equal(st.robotCoins, 100, 'Catching the Money Robot must pay lots of moolah (+100 coins)');
     assert.equal(st.portalCount, 6, 'Stuff must place 6 white portals (3 pairs)');
     assert.equal(st.portalCoins, 25, 'White portals must pay +25 coins');

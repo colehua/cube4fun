@@ -1,39 +1,41 @@
 # Summary
 - What changed:
-  - **Stuff: forbidden color now changes every minute** (`arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text + script bump, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i, `SYNC.md`):
-    - `COLOR_CYCLE_SEC`: `300 → 60`. A different random color becomes forbidden every `60s` (never the same color twice in a row, as before).
-    - Updated every user-facing reference: engine header/banner/HUD text, idle overlay, panel status line, panel footer help, and the games-picker search keywords (`5 minutes → 1 minute`).
-    - Unchanged rules: `10s` warning before each change, touch = death + respawn at the safe middle, and the full-round survival bonus (`+250` score / `+15` coins) — it now triggers per survived minute.
-    - Stuff v2 features are untouched: 🧊 3D Mode toggle, 🤖 Money Robot (+100💰 catch), 🌀 white portals (+25💰).
+  - **Stuff Money Robot chase slowed down** (`arcade-extra-games-p.js?v=4`, `games.html` script bump, `sw.js` `cube4fun-app-v72`, `verify-site.mjs` 4i, `SYNC.md`):
+    - `ROBOT_SPEED`: `215 → 180`. `ROBOT_ESCAPE_SPEED`: `232 → 195` (about 16% slower in both states).
+    - Escape speed is now below player walk speed (`230`), so a clean chase on safe ground catches the robot without perfect dash timing. Dash (`400`) still catches it fast.
+    - Robot behaviour is otherwise unchanged: it still seeks/hovers on the nearest forbidden-color cell, drops its 💰 trail (+5 coins each), flees when close, pays +100 coins on catch, and respawns after 6s.
+  - **Interrupted task parked, not shipped**: Best Drawing (#190) was mid-build when this request arrived. Its unfinished draft (`arcade-extra-games-q.js`, bot/local 2P/3P/5P + stars-to-layers + lava design) was copied to `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell and removed from the repo working tree. It is not on `origin/main` and not wired into `games.html`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `340b258`) and read `PROGRESS.md`.
-  - Grepped the engine and panel: no live `5 minutes` / `300s` cycle references remain (historical Log/SYNC lines keep the old values on purpose).
-  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Updated 4i asserts `cycleSec === 60`, full start timer `> 59`, and reset timer `> 59` after a forced change.
+  - Ran `git pull origin main` (`Already up to date` at `92176c4`) and read `PROGRESS.md`.
+  - Grepped Stuff speeds: only `ROBOT_SPEED` / `ROBOT_ESCAPE_SPEED` drive the chase; `verify-site.mjs` had no old-speed asserts to update.
+  - Ran `./sync.sh verify`: `12 passed, 0 failed`. 4i now asserts robot speed `180`, escape speed `195`, and escape < walk `230`, plus all prior Stuff asserts.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). `bc-rankings.html` untouched.
-- What to review: `COLOR_CYCLE_SEC` in [arcade-extra-games-p.js](arcade-extra-games-p.js), `panel-stuff` text in [games.html](games.html), 4i in [verify-site.mjs](verify-site.mjs).
-- Blockers: None.
+- What to review: robot speed constants + state exposure in [arcade-extra-games-p.js](arcade-extra-games-p.js), 4i asserts in [verify-site.mjs](verify-site.mjs).
+- Blockers: None for this change. Best Drawing (#190) remains unfinished by interruption (parked draft above).
 
 Status: COMPLETE
 Goal / Definition of done:
-The color you cannot touch in Stuff changes every minute instead of every 5 minutes. All text, tests, and caches updated. Verified and pushed to `origin/main`.
+The Money Robot in Stuff chases slower (cruise 180, escape 195), verified and pushed to `origin/main`. Best Drawing work stays parked, not half-shipped.
 
-Next step: Play Stuff — the forbidden color changes every minute now. Watch the 10-second warning and get off the old color.
+Next step: Play Stuff and chase the slower robot. Resume Best Drawing (#190) from `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell when ready (copy it back to the repo root first, then wire panel/counts/tests).
 
 Tasks:
 - [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
-- [x] Change `COLOR_CYCLE_SEC` `300 → 60` and update all user-facing 5-minute text
-- [x] Update `verify-site.mjs` 4i cycle asserts (`60` / `> 59`); bump `arcade-extra-games-p.js?v=3` and `sw.js` `cube4fun-app-v71`
+- [x] Park unfinished Best Drawing draft outside the repo (`/tmp/opencode/bestdrawing-wip/`) so it cannot ship half-built
+- [x] Slow the Money Robot (`215→180` cruise, `232→195` escape); expose speeds in `__getStuffState`
+- [x] Assert new speeds in `verify-site.mjs` 4i; bump `arcade-extra-games-p.js?v=4` and `sw.js` `cube4fun-app-v72`
 - [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
-- [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
+- [x] Update `PROGRESS.md` + `SYNC.md`, commit only the Stuff files, and push to `origin/main`
 
 Assumptions:
-- Only the interval changes. The survival bonus (`+250` / `+15` coins) stays as-is, so it now pays once per survived minute.
-- The `10s` pre-change warning stays proportionate and unchanged.
+- "Make the bot chase slower" means both robot speeds drop proportionally (~16%); lure/trail/reward logic is unchanged.
+- An interrupted feature must not ship: the Best Drawing draft is preserved on this Cloud Shell's `/tmp`, not committed.
 
-Blockers (what I need to do): None.
-Found, not done: None.
+Blockers (what I need to do): None for Stuff. Best Drawing (#190) is paused by interruption, not forgotten.
+Found, not done: Best Drawing (#190) full build (see Next step).
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; Stuff Money Robot chase slowed (`ROBOT_SPEED` 215→180, `ROBOT_ESCAPE_SPEED` 232→195 in `arcade-extra-games-p.js?v=4`, `sw.js` `cube4fun-app-v72`, `verify-site.mjs` 4i asserts 180/195 and escape < walk 230, `SYNC.md`): robot now runs below player walk speed so a clean chase catches it (+100 coins unchanged, lure/trail/respawn untouched); Best Drawing (#190) build was interrupted by this request — its unfinished `arcade-extra-games-q.js` draft is parked at `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell and deliberately not shipped; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff forbidden color now rotates every minute (`COLOR_CYCLE_SEC` 300→60 in `arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i asserts `cycleSec === 60` + timers `> 59`, `SYNC.md`): every user-facing "5 minutes" reference updated, never-repeat rule and 10s warning kept, full-round survival bonus (+250/+15 coins) unchanged so it pays per survived minute, Stuff v2 3D/robot/portals untouched; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff v2 (`arcade-extra-games-p.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`): added shared 🧊 3D Mode toggle with tilted-perspective world (ground quads, 3D player/robot/portals), 🤖 Money Robot NPC that drifts to and hovers on the nearest forbidden-color cell, flees you, and drops a 💰 trail (+5 coins each) — catch it for +100 coins/+300 score with a 1.2s escape shield, respawns in 6s, off-screen arrow beacon — and ⚪ white portals (3 pairs/6 discs, warp to the mate for +25 coins, safe islands, 0.9s cooldown); panel gained 🤖/🌀 counters; tuned robot after behaviour sims (escape 238→232, close lure 0.45→0.3, catch bonus 20); verified `./sync.sh verify` (`12 passed, 0 failed`) including extended 4i, ad-hoc sim (robot reaches forbidden ground + trail every run; BFS chaser catches in most runs), and HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; OpenCode handoff resumed in Google Cloud Shell (`/home/huazicheng/repos/cube4fun`) from prior `agy` Chromebook work: pulled `42751be..21dc237` (Stuff #189 tip), read `PROGRESS.md`/`SYNC.md`/`AGENTS.md`/`sync.sh`/`verify-site.mjs`, confirmed no `garcon-url-handler` (not Crostini, Chromebook preview step inapplicable), verified `./sync.sh verify` (`12 passed, 0 failed`) and `NO_OPEN=1 ./sync.sh preview games.html 8080` (`13 passed, 0 failed`, HTTP `200 OK`) with Node `v26.14.0`, checked all `36` BC ranking endpoints for `2026HUAC01` (`0` errors, ranked rows unchanged, `bc-rankings.html` untouched), updated `PROGRESS.md` only, and pushed to `origin/main`.
