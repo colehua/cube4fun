@@ -969,9 +969,9 @@ try {
     reg.start();
     let st = sandbox.__getStuffState();
     assert.ok(st.active, 'Stuff must be active after start');
-    assert.equal(st.cycleSec, 300, 'Forbidden color must rotate every 5 minutes (300s)');
+    assert.equal(st.cycleSec, 60, 'Forbidden color must rotate every minute (60s)');
     assert.ok(st.palette.includes(st.forbiddenColor), 'Forbidden color must be in the zone palette');
-    assert.ok(st.colorTimer > 299, `Color timer must start at a full cycle (got ${st.colorTimer})`);
+    assert.ok(st.colorTimer > 59, `Color timer must start at a full cycle (got ${st.colorTimer})`);
     assert.equal(st.zoneColorAt(st.spawn.x, st.spawn.y), 'safe', 'Spawn pad must always be safe');
     // 🧊 3D mode toggle (shared Cube3D pill): on draws the 3D world, off back to 2D
     assert.equal(st._testSet3D(true), true, 'Cube3D toggle must turn Stuff 3D ON');
@@ -1045,7 +1045,7 @@ try {
     afterDeath._testForceColorChange();
     const changed = sandbox.__getStuffState();
     assert.notEqual(changed.forbiddenColor, prevColor, 'Color change must pick a DIFFERENT color');
-    assert.ok(changed.colorTimer > 299, `Color timer must reset to a full cycle (got ${changed.colorTimer})`);
+    assert.ok(changed.colorTimer > 59, `Color timer must reset to a full cycle (got ${changed.colorTimer})`);
     pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, white portals +25 coins, forbidden touch = death + respawn verified');
 } catch (err) {
     fail('Stuff (#189) VM smoke test', err);

@@ -1,41 +1,40 @@
 # Summary
 - What changed:
-  - **Stuff v2: 🧊 3D Mode + 🤖 Money Robot + 🌀 White Portals** (`arcade-extra-games-p.js?v=2`, `games.html` panel stats/help + script bump, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`):
-    - **3D Mode**: Shared `Cube3D.mountToggle('stuff')` pill (`🧊 3D: ON / 🖼️ 2D`, persisted per-player). 3D draws tilted-perspective ground quads (forbidden cells pulse dark), raised safe-pad disk, 3D Rubik's Cube player, box-body robot, white portal disks, and projected stars/coins/popups. 2D fallback is unchanged when toggled off or `Cube3D` is unavailable.
-    - **🤖 Money Robot NPC**: Spawns far from the player. It seeks and hovers on the nearest forbidden-color cell (`robotLure`), flees you when close (escape speed `232` vs walk `230` / dash `400`), and drops a 💰 trail every `0.7s` (pickups `+5` coins, `10s` life) — following the money lures you onto the forbidden color. Catch it for `+100` coins / `+300` score plus a `1.2s` escape shield (robot step runs before the death check so an edge snatch counts), then it respawns after `6s`. Off-screen arrow beacon points to it. Tuned after sims: escape `238→232`, close-range lure weight `0.45→0.3`, catch radius bonus `20`.
-    - **⚪ White Portals**: `6` white discs in `3` pairs scattered across the arena. Step in to warp to the paired disc for `+25` coins / `+100` score (`0.9s` cooldown prevents ping-pong farming). Portal discs are safe islands — standing on one never counts as touching the color underneath.
-    - Panel adds 🤖/🌀 counters (`stuff-robot`, `stuff-portal`) and updated help text. Coins reuse the existing `stuff` source key, so the coin ledger needs no new entry.
+  - **Stuff: forbidden color now changes every minute** (`arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text + script bump, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i, `SYNC.md`):
+    - `COLOR_CYCLE_SEC`: `300 → 60`. A different random color becomes forbidden every `60s` (never the same color twice in a row, as before).
+    - Updated every user-facing reference: engine header/banner/HUD text, idle overlay, panel status line, panel footer help, and the games-picker search keywords (`5 minutes → 1 minute`).
+    - Unchanged rules: `10s` warning before each change, touch = death + respawn at the safe middle, and the full-round survival bonus (`+250` score / `+15` coins) — it now triggers per survived minute.
+    - Stuff v2 features are untouched: 🧊 3D Mode toggle, 🤖 Money Robot (+100💰 catch), 🌀 white portals (+25💰).
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `9606c5e`) and read `PROGRESS.md` + Stuff engine + `arcade-3d-fx.js` tilted-camera patterns.
-  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Extended 4i loads `arcade-3d-fx.js`, toggles 3D on/off, asserts robot lure is on forbidden ground, trail drops, portal pair warp + `+25` + cooldown, robot catch `+100` + `6s` respawn, plus the original death/rotation asserts.
-  - Ran an ad-hoc Node sim (not committed): unattended robot reaches forbidden ground and drops a trail in every run; a BFS cell-centre chaser with dash-snatch catches it in most runs (catches at `~5–11s`, `0–1` deaths with the point-safety gate). No Chromium exists in this Cloud Shell, so no screenshot was taken.
+  - Ran `git pull origin main` (`Already up to date` at `340b258`) and read `PROGRESS.md`.
+  - Grepped the engine and panel: no live `5 minutes` / `300s` cycle references remain (historical Log/SYNC lines keep the old values on purpose).
+  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Updated 4i asserts `cycleSec === 60`, full start timer `> 59`, and reset timer `> 59` after a forced change.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). `bc-rankings.html` untouched.
-- What to review: [arcade-extra-games-p.js](arcade-extra-games-p.js) robot/portal/3D sections, `panel-stuff` in [games.html](games.html), 4i in [verify-site.mjs](verify-site.mjs), [SYNC.md](SYNC.md) Section 5 Stuff v2 note.
-- Blockers: None. Needs one live play to feel the chase balance (3D defaults ON via the shared toggle, same as other 3D games).
+- What to review: `COLOR_CYCLE_SEC` in [arcade-extra-games-p.js](arcade-extra-games-p.js), `panel-stuff` text in [games.html](games.html), 4i in [verify-site.mjs](verify-site.mjs).
+- Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Stuff gains a 3D Mode toggle, a Money Robot NPC that lures you to the forbidden color for a big coin reward, and white warp portals that pay coins. Fully wired, verified, and pushed to `origin/main`.
+The color you cannot touch in Stuff changes every minute instead of every 5 minutes. All text, tests, and caches updated. Verified and pushed to `origin/main`.
 
-Next step: Play Stuff — toggle 🧊 3D, chase 🤖 for +100💰, warp 🌀 for +25💰, and stay off the forbidden color.
+Next step: Play Stuff — the forbidden color changes every minute now. Watch the 10-second warning and get off the old color.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` + Stuff/3D patterns
-- [x] Build 🤖 Money Robot (lure-to-forbidden AI, 💰 trail, catch +100, respawn, beacon) and ⚪ white portals (3 pairs, +25, safe islands)
-- [x] Add 🧊 3D Mode via shared `Cube3D` tilted camera (toggle, 2D fallback preserved)
-- [x] Extend `verify-site.mjs` 4i (3D toggle, lure, trail, portal warp/cooldown, catch/respawn); run ad-hoc robot behaviour sim
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
+- [x] Change `COLOR_CYCLE_SEC` `300 → 60` and update all user-facing 5-minute text
+- [x] Update `verify-site.mjs` 4i cycle asserts (`60` / `> 59`); bump `arcade-extra-games-p.js?v=3` and `sw.js` `cube4fun-app-v71`
 - [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "Lots of money" = `+100` coins for the robot catch (vs `+15` for surviving a round) and `+5` per trail coin.
-- "White color portals" = white warp discs in pairs; entering one pays `+25` coins and teleports you to its mate.
-- 3D Mode reuses the shared tilted camera and defaults ON for new players, matching the other 3D-enhanced games.
+- Only the interval changes. The survival bonus (`+250` / `+15` coins) stays as-is, so it now pays once per survived minute.
+- The `10s` pre-change warning stays proportionate and unchanged.
 
 Blockers (what I need to do): None.
-Found, not done: No invited-friend mode for the robot/portals (Stuff stays solo by design). A future adapter could race catches if wanted.
+Found, not done: None.
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; Stuff forbidden color now rotates every minute (`COLOR_CYCLE_SEC` 300→60 in `arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i asserts `cycleSec === 60` + timers `> 59`, `SYNC.md`): every user-facing "5 minutes" reference updated, never-repeat rule and 10s warning kept, full-round survival bonus (+250/+15 coins) unchanged so it pays per survived minute, Stuff v2 3D/robot/portals untouched; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff v2 (`arcade-extra-games-p.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`): added shared 🧊 3D Mode toggle with tilted-perspective world (ground quads, 3D player/robot/portals), 🤖 Money Robot NPC that drifts to and hovers on the nearest forbidden-color cell, flees you, and drops a 💰 trail (+5 coins each) — catch it for +100 coins/+300 score with a 1.2s escape shield, respawns in 6s, off-screen arrow beacon — and ⚪ white portals (3 pairs/6 discs, warp to the mate for +25 coins, safe islands, 0.9s cooldown); panel gained 🤖/🌀 counters; tuned robot after behaviour sims (escape 238→232, close lure 0.45→0.3, catch bonus 20); verified `./sync.sh verify` (`12 passed, 0 failed`) including extended 4i, ad-hoc sim (robot reaches forbidden ground + trail every run; BFS chaser catches in most runs), and HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; OpenCode handoff resumed in Google Cloud Shell (`/home/huazicheng/repos/cube4fun`) from prior `agy` Chromebook work: pulled `42751be..21dc237` (Stuff #189 tip), read `PROGRESS.md`/`SYNC.md`/`AGENTS.md`/`sync.sh`/`verify-site.mjs`, confirmed no `garcon-url-handler` (not Crostini, Chromebook preview step inapplicable), verified `./sync.sh verify` (`12 passed, 0 failed`) and `NO_OPEN=1 ./sync.sh preview games.html 8080` (`13 passed, 0 failed`, HTTP `200 OK`) with Node `v26.14.0`, checked all `36` BC ranking endpoints for `2026HUAC01` (`0` errors, ranked rows unchanged, `bc-rankings.html` untouched), updated `PROGRESS.md` only, and pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; added new game 🧩 Stuff (#189) (`arcade-extra-games-p.js?v=1`, `games.html` panel/tab/picker + 188→189 counts, `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` `cube_stuff_best`, coin ledger, `sw.js` `cube4fun-app-v69` + precache, `verify-site.mjs` 4i, `SYNC.md`): giant 2400×1600 Voronoi color-zone arena (8 colors, follow camera, WASD/D-pad/drag + ⚡ dash) where every 300s a different random color becomes forbidden (never repeats, 10s warning, banner + HUD countdown, pulsing dark zones); touching it = death (−100 score, streak reset, 💀 counter) and respawn at the always-safe middle pad; ⭐ stars +10, +2/s survival trickle, +250/+15 coins for surviving a full color round; solo-only by design (no adapter, per multiplayer gate); verified `./sync.sh verify` (`12 passed, 0 failed`, 30 JS files) including 4i death/respawn/rotation asserts, and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

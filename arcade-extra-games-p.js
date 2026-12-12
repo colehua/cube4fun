@@ -1,8 +1,8 @@
 // =============================================================================
 // 🧩 STUFF (GAME #189) — GIANT COLOR-SWITCH SURVIVAL ARENA!
-// One GIANT patchwork place (2400x1600) full of colored zones. Every 5 minutes
+// One GIANT patchwork place (2400x1600) full of colored zones. Every minute
 // a different color becomes forbidden: touch that color and you DIE and
-// respawn at the safe middle pad. Grab stars, survive the full 5 minutes for
+// respawn at the safe middle pad. Grab stars, survive the full minute for
 // a bonus, and never step on the wrong color!
 // v2: 🧊 3D Mode toggle (tilted perspective), a 🤖 Money Robot NPC that
 // drops a 💰 coin trail and lures you onto the forbidden color (catch it
@@ -33,7 +33,7 @@
         const COLS = WORLD_W / CELL, ROWS = WORLD_H / CELL;
         const SPAWN = { x: WORLD_W * 0.5, y: WORLD_H * 0.5 };
         const SPAWN_R = 96;
-        const COLOR_CYCLE_SEC = 300; // a different forbidden color every 5 minutes!
+        const COLOR_CYCLE_SEC = 60; // a different forbidden color every minute!
         const ROBOT_COINS = 100, ROBOT_SCORE = 300, ROBOT_SPEED = 215, ROBOT_ESCAPE_SPEED = 232;
         const TRAIL_COINS = 5, TRAIL_SCORE = 25, TRAIL_DROP_SEC = 0.7, TRAIL_LIFE_SEC = 10;
         const PORTAL_COINS = 25, PORTAL_SCORE = 100, PORTAL_R = 34, PORTAL_PAIRS = 3;
@@ -338,7 +338,7 @@
             playTone(520, 0.18, 'triangle', 0.16);
             setTimeout(() => playTone(780, 0.22, 'triangle', 0.16), 160);
             showBanner(`🚫 DON'T TOUCH ${forbidden().name}!`, awardBonus ? `You survived ${prevName}! Touch ${forbidden().name} = respawn!` : `Touch ${forbidden().name} and you respawn!`, 2600);
-            updateHud(`🚫 New forbidden color: ${forbidden().name}! Don't touch ${forbidden().name} for 5 minutes!`);
+            updateHud(`🚫 New forbidden color: ${forbidden().name}! Don't touch ${forbidden().name} for 1 minute!`);
         }
 
         function die() {
@@ -392,7 +392,7 @@
             if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
             if (portalCd > 0) portalCd = Math.max(0, portalCd - dt);
 
-            // 5-minute forbidden-color rotation
+            // 1-minute forbidden-color rotation
             colorTimer -= dt;
             if (colorTimer <= 10 && !warnedLast10 && colorTimer > 0) {
                 warnedLast10 = true;
@@ -893,7 +893,7 @@
 
         function renderIdle() {
             buildWorld(20261210);
-            draw('🧩 STUFF!', `Giant color arena! Every 5 minutes a color dies — don't touch it! Chase 🤖 (+${ROBOT_COINS}💰), use 🌀 portals (+${PORTAL_COINS}💰)!`, '#f43f5e');
+            draw('🧩 STUFF!', `Giant color arena! Every minute a color dies — don't touch it! Chase 🤖 (+${ROBOT_COINS}💰), use 🌀 portals (+${PORTAL_COINS}💰)!`, '#f43f5e');
         }
 
         function start() {
