@@ -1030,10 +1030,10 @@ try {
     assert.equal(afterSecond.portals[1].used, true, 'Second disc must be marked used');
     assert.equal(afterSecond.player.x, portal1.x, 'Second disc must not teleport either (x)');
     assert.equal(afterSecond.player.y, portal1.y, 'Second disc must not teleport either (y)');
-    // 🤖 Catch the Money Robot: teleport onto it, expect +100 coins, then respawn
+    // 🤖 Catch the Money Robot: place it deterministically (it may have despawned/wandered during portal steps), teleport onto it, expect +100 coins, then respawn
     const hunt = sandbox.__getStuffState();
-    hunt._testTeleport(hunt.spawn.x, hunt.spawn.y);
-    const botPos = hunt.robot;
+    hunt._testTeleportRobot(hunt.spawn.x + 200, hunt.spawn.y);
+    const botPos = sandbox.__getStuffState().robot;
     assert.ok(botPos.active, 'Money Robot must still be active before the catch');
     hunt._testTeleport(botPos.x, botPos.y);
     hunt._testStep(1 / 60);
@@ -1085,8 +1085,12 @@ try {
     bd._testStartBot(3);
     bd = sandbox.__getBestDrawingState();
     assert.equal(bd.phase, 'draw', 'Bot match must start in the draw phase');
+    assert.equal(bd.drawSecs, 120, 'Drawing countdown must be 2 minutes (120s)');
+    assert.equal(bd.drawLocalSecs, 120, 'Local drawing countdown must be 2 minutes (120s)');
     assert.equal(bd.players.length, 3, 'Bot 3P match must have 3 players');
     assert.ok(bd.prompt, 'Draw phase must show a prompt');
+    assert.ok(bd.prompt.length <= 20, `Drawing topic must stay EASY/short (got "${bd.prompt}")`);
+    assert.ok(!/(astronaut|volcano|unicorn|castle|monster|underwater|tea party|pirate|superhero|mermaid|cowboy|picnic|spaghetti|balloon|snowman|treehouse)/i.test(bd.prompt), `Drawing topic must be a single easy thing, not a hard combo (got "${bd.prompt}")`);
     assert.ok(bd.players.every((p) => p.layers === 5 && p.alive), 'Every player must start with 5 layers');
     assert.ok(bd.players[1].strokeCount > 0 && bd.players[2].strokeCount > 0, 'Bots must generate their own drawings');
     assert.equal(bd._testStroke([[100, 100], [200, 150], [300, 140]]), true, 'Player stroke must land on their paper');
@@ -1096,10 +1100,22 @@ try {
     assert.equal(bd._testSet3D(false), false, 'Best Drawing 3D must toggle OFF (2D)');
     bd._testStep(1 / 60);
     bd._testSet3D(true);
+    // ✏️ Live-stroke persistence: a stroke commits the MOMENT it starts — timer/end/cancel can never delete it
+    assert.equal(bd._testBeginStroke(50, 50, 7), true, 'Live stroke must begin');
+    bd._testExtendStroke(150, 120, 7);
+    bd._testExtendStroke(250, 90, 7);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.players[0].strokeCount, 2, 'In-progress stroke must already be in the drawing (live-committed)');
+    assert.equal(bd._testBeginStroke(300, 200, 9), false, 'A second touch must not start/overwrite a stroke while drawing');
+    const ptsBeforeSecondTouch = bd.players[0].pointCount;
+    bd._testExtendStroke(400, 250, 9);
+    assert.equal(sandbox.__getBestDrawingState().players[0].pointCount, ptsBeforeSecondTouch, 'Second touch must not extend the stroke');
     const promptL1 = bd.prompt;
-    bd._testForcePhaseEnd();
+    bd._testForcePhaseEnd(); // timer ends MID-STROKE (no pointer-up yet)
     bd = sandbox.__getBestDrawingState();
     assert.equal(bd.phase, 'vote', 'Timer up must move to the star-vote gallery');
+    assert.equal(bd.players[0].strokeCount, 2, 'Mid-stroke timer end must NOT delete the drawing');
+    assert.ok(bd.players[0].pointCount > 3, 'Live stroke points must survive into the gallery');
     assert.equal(bd._testVote(0, 1, 5), true, 'You must be able to star-rate bot 1');
     assert.equal(bd._testVote(0, 2, 4), true, 'You must be able to star-rate bot 2');
     let voteSteps = 0;
@@ -1223,7 +1239,7 @@ try {
     fail('Best Drawing (#190) VM smoke test', err);
 }
 
-// 4k. Make Your Game (#191): design-your-character maker — press START to play YOUR game; maker can only change your saved design, never the site/games code
+// 4l. Make Your Game (#191): starts with NOTHING — you give commands to build your world, then play it. Commands are whitelist-only (can never change the site/other games)
 try {
     const { sandbox } = makeBaseSandbox('mygame');
     sandbox.document.querySelectorAll = () => [];
@@ -1232,65 +1248,87 @@ try {
     assert.ok(regMg, 'Make Your Game must register with the arcade');
     regMg.start();
     let mg = sandbox.__getMyGameState();
-    assert.equal(mg.phase, 'play', 'START must play your designed game');
-    assert.equal(mg.template, 'collector', 'Default template must be Coin Catcher');
-    assert.equal(mg.collectibles.length, 5, 'Collector must spawn 5 coins on the field');
-    assert.equal(mg.hazardCount, 4, 'Default hazards must be 4');
-    assert.equal(mg.character.shape, 'cube', 'Default hero must be a cube');
-    // Collect a coin by moving onto it
-    const coin0 = mg.collectibles[0];
-    mg._testTeleport(coin0.x, coin0.y);
-    mg._testStep(1 / 60);
+    assert.equal(mg.phase, 'design', 'Maker must open on the blank builder stage');
+    assert.equal(mg.hasHero, false, 'World must start with NOTHING (no hero)');
+    assert.equal(mg.worldCoins, 0, 'World must start with no coins');
+    assert.equal(mg.worldHazards, 0, 'World must start with no enemies');
+    assert.equal(mg.theme, 'blank', 'World must start blank-themed');
+    // Unknown/dangerous commands are rejected kindly — never executed
+    assert.equal(mg._testCommand('xyzzy flibberty'), false, 'Unknown command must be rejected');
+    assert.ok(sandbox.__getMyGameState().commandLog.some((l) => l.includes("didn't understand")), 'Unknown command must explain itself in the log');
+    assert.equal(mg._testCommand('delete the website'), false, 'Dangerous command must be rejected (maker can never change the site)');
+    assert.equal(sandbox.__getMyGameState().hasHero, false, 'Rejected commands must not change the blank world');
+    assert.equal(mg._testCommand('play'), false, 'Play with no hero must refuse');
+    // Build by commands
+    assert.equal(mg._testCommand('add hero cat'), true, 'add hero cat must work');
     mg = sandbox.__getMyGameState();
-    assert.equal(mg.collected, 1, 'Touching a coin must collect it');
-    assert.ok(mg.score >= 10, 'Coin must award score');
-    // Design your own character + game (whitelist only)
-    mg._testSetConfig({ template: 'dodger', theme: 'space', speed: 320, timer: 30, hazards: 7, charName: 'Whiskers', charShape: 'cat', charColor: '#ef4444', charAccessory: 'bow', charFace: 'wink', gameName: 'Whisker Dodge' });
+    assert.equal(mg.hasHero, true, 'Hero must exist after add hero');
+    assert.equal(mg.character.shape, 'cat', 'Hero shape must follow the command');
+    assert.equal(mg._testCommand('hero color red'), true, 'hero color red must work');
+    assert.equal(sandbox.__getMyGameState().character.color, '#ef4444', 'Hero color must turn red');
+    assert.equal(mg._testCommand('give hero a crown'), true, 'give hero a crown must work');
+    assert.equal(sandbox.__getMyGameState().character.accessory, 'crown', 'Accessory must follow the command');
+    assert.equal(mg._testCommand('hero name Rex'), true, 'hero name must work');
+    assert.equal(sandbox.__getMyGameState().character.name, 'Rex', 'Hero name must follow the command');
+    assert.equal(mg._testCommand('add coins 3'), true, 'add coins 3 must work');
+    assert.equal(mg._testCommand('add star'), true, 'add star must work');
+    assert.equal(mg._testCommand('add enemy'), true, 'add enemy must work');
     mg = sandbox.__getMyGameState();
-    assert.equal(mg.character.name, 'Whiskers', 'Custom hero name must stick');
-    assert.equal(mg.character.shape, 'cat', 'Custom hero shape must stick');
-    assert.equal(mg.character.color, '#ef4444', 'Custom hero color must stick');
-    assert.equal(mg.character.accessory, 'bow', 'Custom hero accessory must stick');
-    assert.equal(mg.gameName, 'Whisker Dodge', 'Custom game name must stick');
-    // Safety wall: unknown template/keys are sanitized away — a maker design can never inject site/game code
-    const sanitized = mg._testSetConfig({ template: 'evil-code', charShape: '../../x', speed: 99999, script: 'alert(1)' });
-    assert.equal(sanitized.template, 'dodger', 'Unknown template must fall back, never execute');
-    assert.equal(sanitized.charShape, 'cat', 'Unknown shape must fall back');
-    assert.equal(sanitized.speed, 320, 'Off-list speed must fall back');
-    assert.ok(!('script' in sanitized), 'Unknown config keys must be dropped');
-    // Save / load roundtrip (this browser's saved design only)
-    mg._testSetConfig({ charName: 'Whiskers', charShape: 'cat', charColor: '#ef4444' });
-    mg._testSave();
-    mg._testSetConfig({ charName: 'Changed', charShape: 'robot' });
-    const loadedMg = mg._testLoad();
-    assert.equal(loadedMg.charName, 'Whiskers', 'Saved design must load back');
-    assert.equal(loadedMg.charShape, 'cat', 'Saved shape must load back');
-    // Dodger template: no collectibles, hazards from settings, survival score trickle
-    mg._testSetConfig({ template: 'dodger', timer: 30, hazards: 7, theme: 'space' });
-    mg._testStartPlay();
+    assert.equal(mg.worldCoins, 4, 'World must hold 3 coins + 1 star');
+    assert.equal(mg.worldStars, 1, 'Star must be counted separately');
+    assert.equal(mg.worldHazards, 1, 'World must hold 1 enemy');
+    assert.equal(mg._testCommand('theme space'), true, 'theme space must work');
+    assert.equal(mg._testCommand('speed fast'), true, 'speed fast must work');
+    assert.equal(mg._testCommand('timer 90'), true, 'timer 90 must work');
     mg = sandbox.__getMyGameState();
-    assert.equal(mg.collectibles.length, 0, 'Dodger must have no collectibles');
-    assert.equal(mg.hazardCount, 7, 'Dodger must spawn the configured hazards');
-    for (let i = 0; i < 120; i++) mg._testStep(1 / 60);
+    assert.equal(mg.theme, 'space', 'Theme must follow the command');
+    assert.equal(mg.speed, 320, 'Speed must follow the command');
+    assert.equal(mg.timer, 90, 'Timer must follow the command');
+    const heroXBefore = sandbox.__getMyGameState().heroPos.x;
+    assert.equal(mg._testCommand('move hero left'), true, 'move hero left must work');
+    assert.ok(sandbox.__getMyGameState().heroPos.x < heroXBefore, 'Hero must move left');
+    assert.equal(mg._testCommand('theme evil'), false, 'Bad theme must be rejected');
+    assert.equal(sandbox.__getMyGameState().theme, 'space', 'Bad theme must not change the world');
+    assert.equal(mg._testCommand('remove coin'), true, 'remove coin must work');
+    assert.equal(sandbox.__getMyGameState().worldCoins, 3, 'Remove coin must drop the last coin');
+    // Play the built world: collect everything -> win
+    assert.equal(mg._testCommand('play'), true, 'play command must start the built world');
     mg = sandbox.__getMyGameState();
-    assert.equal(mg.phase, 'play', 'Dodger must still be playing after 2s');
-    assert.ok(mg.score > 0, 'Dodger survival must trickle score');
-    // Collector win path: reach target -> gameover win
-    mg._testSetConfig({ template: 'collector', target: 5, timer: 45, hazards: 2, theme: 'candy', charShape: 'star', charAccessory: 'crown' });
-    mg._testStartPlay();
-    let chaseGuard = 0;
-    while (sandbox.__getMyGameState().phase === 'play' && sandbox.__getMyGameState().collected < 5 && chaseGuard++ < 40) {
-        const curMg = sandbox.__getMyGameState();
-        const coin = curMg.collectibles[0];
-        assert.ok(coin, 'Collector must always keep coins on the field');
-        curMg._testTeleport(coin.x, coin.y);
-        curMg._testStep(1 / 60);
+    assert.equal(mg.phase, 'play', 'Play command must enter the play phase');
+    assert.equal(mg.totalToCollect, 3, 'Play must copy the built collectibles (2 coins + 1 star after remove)');
+    mg._testClearHazards();
+    let guardMg = 0;
+    while (sandbox.__getMyGameState().phase === 'play' && sandbox.__getMyGameState().playCoins.length && guardMg++ < 20) {
+        const cur = sandbox.__getMyGameState();
+        const c = cur.playCoins[0];
+        cur._testTeleport(c.x, c.y);
+        cur._testStep(1 / 60);
     }
     mg = sandbox.__getMyGameState();
-    assert.equal(mg.phase, 'gameover', 'Reaching the target must end the game');
-    assert.equal(mg.won, true, 'Reaching the target must be a win');
-    assert.equal(mg.collected, 5, 'Collector must have collected the target');
-    pass('Make Your Game (#191): press START to play your design, custom character/game whitelists, save/load, collector/dodger templates + win verified');
+    assert.equal(mg.phase, 'gameover', 'Collecting everything you placed must win');
+    assert.equal(mg.won, true, 'Built-world completion must be a win');
+    assert.ok(mg.score > 0, 'Collecting must score');
+    // Back to builder: design world is intact (play used copies)
+    mg._testBackToDesign();
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.phase, 'design', 'BUILD MORE must return to the builder');
+    assert.equal(mg.worldCoins, 3, 'Design world coins must survive a play session');
+    // Save / load roundtrip through commands + API
+    assert.equal(mg._testCommand('save'), true, 'save command must work');
+    mg._testCommand('add coin');
+    assert.equal(sandbox.__getMyGameState().worldCoins, 4, 'Extra coin must be placed before load');
+    mg._testLoad();
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.worldCoins, 3, 'Load must restore the saved world');
+    assert.equal(mg.character.name, 'Rex', 'Load must restore the hero');
+    // Reset to NOTHING
+    assert.equal(mg._testCommand('reset'), true, 'reset command must work');
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.hasHero, false, 'Reset must remove the hero (nothing)');
+    assert.equal(mg.worldCoins, 0, 'Reset must remove coins');
+    assert.equal(mg.worldHazards, 0, 'Reset must remove enemies');
+    assert.equal(mg.theme, 'blank', 'Reset must blank the theme');
+    pass('Make Your Game (#191): starts blank, command-built hero/coins/enemies/theme/speed/timer, play-your-world win, save/load/reset, whitelist safety verified');
 } catch (err) {
     fail('Make Your Game (#191) VM smoke test', err);
 }

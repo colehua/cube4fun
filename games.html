@@ -7680,11 +7680,12 @@
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
             <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 191 unique games by category">☰ All (191)</button>
+            <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — design your own game with commands!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 189 Unique Games &amp; 10 Videos</h2>
+                <h2 id="games-picker-title">🎮 All 191 Unique Games &amp; 10 Videos</h2>
                 <input id="games-picker-search" type="search" placeholder="🔍 Search 191 unique games (Log Balance, Battle..., CubeCraft, Cover Run, 2P, Stuff)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
@@ -14395,7 +14396,7 @@
                     </div>
                 </div>
                 <div id="mygame-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f43f5e; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🛠️ Design your hero + your game below, then press ▶ START to play YOUR game! You can only change YOUR game here — never the website!
+                    🛠️ Your world starts EMPTY — give commands below to build it (add hero cat…), then press ▶ PLAY! Commands can only change YOUR game — never the website!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -14424,91 +14425,37 @@
                     </div>
                 </div>
                 <div id="mygame-maker-controls" style="margin-top:8px; max-width:780px; margin-left:auto; margin-right:auto; background:rgba(15,23,42,0.92); border:2px solid #38bdf8; border-radius:14px; padding:10px 12px; color:#e2e8f0; font-size:0.85em;">
-                    <div style="font-weight:900; color:#fde047; text-align:center; margin-bottom:6px;">🛠️ MAKER CONTROLS — design YOUR game only (the website &amp; other games can never be changed here)</div>
+                    <div style="font-weight:900; color:#fde047; text-align:center; margin-bottom:6px;">⌨️ COMMAND MAKER — your world starts EMPTY. Give commands to build YOUR game! (You can only change YOUR game — never the website!)</div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
-                        <label>🎮 Game name <input id="mygame-name" type="text" maxlength="24" value="My Awesome Game" style="max-width:150px; font-size:1rem;"></label>
-                        <label>🧩 Template
-                            <select id="mygame-template" style="font-size:1rem;">
-                                <option value="collector" selected>🪙 Coin Catcher</option>
-                                <option value="dodger">💣 Hazard Dodger</option>
-                                <option value="runner">⭐ Star Runner</option>
-                            </select>
-                        </label>
-                        <label>🌈 Theme
-                            <select id="mygame-theme" style="font-size:1rem;">
-                                <option value="sky" selected>☀️ Sky</option>
-                                <option value="space">🚀 Space</option>
-                                <option value="candy">🍭 Candy</option>
-                                <option value="lava">🌋 Lava</option>
-                                <option value="forest">🌲 Forest</option>
-                            </select>
-                        </label>
-                        <label>🎚️ Speed
-                            <select id="mygame-speed" style="font-size:1rem;">
-                                <option value="150">🐢 Slow</option>
-                                <option value="230" selected>🚶 Normal</option>
-                                <option value="320">🚀 Turbo</option>
-                            </select>
-                        </label>
-                        <label>⏱️ Timer
-                            <select id="mygame-timer" style="font-size:1rem;">
-                                <option value="30">30s</option>
-                                <option value="45" selected>45s</option>
-                                <option value="60">60s</option>
-                            </select>
-                        </label>
-                        <label>💣 Hazards
-                            <select id="mygame-hazards" style="font-size:1rem;">
-                                <option value="2">Few (2)</option>
-                                <option value="4" selected>Normal (4)</option>
-                                <option value="7">MANY! (7)</option>
-                            </select>
-                        </label>
-                        <label>🏆 Win target
-                            <select id="mygame-target" style="font-size:1rem;">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
-                                <option value="20">20</option>
-                                <option value="30">30</option>
-                            </select>
-                        </label>
+                        <input id="mygame-command-input" type="text" maxlength="80" placeholder="Type a command… e.g. add hero cat" autocomplete="off" style="flex:1; min-width:220px; font-size:1rem; padding:8px 10px; border-radius:10px;">
+                        <button id="mygame-run-btn" type="button" style="font-size:1rem; font-weight:900; padding:8px 16px; background:#16a34a; color:#fff; border-radius:10px;">▶ RUN</button>
+                        <button id="mygame-save-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">💾 Save</button>
+                        <button id="mygame-reset-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">🌌 Blank (reset)</button>
                     </div>
-                    <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center; margin-top:8px;">
-                        <label>✨ Hero name <input id="mygame-char-name" type="text" maxlength="16" value="Hero" style="max-width:110px; font-size:1rem;"></label>
-                        <label>🎨 Hero color <input id="mygame-char-color" type="color" value="#38bdf8" style="width:44px; height:30px; vertical-align:middle;"></label>
-                        <label>🧍 Shape
-                            <select id="mygame-char-shape" style="font-size:1rem;">
-                                <option value="cube" selected>🧊 Cube</option>
-                                <option value="circle">⭕ Circle</option>
-                                <option value="cat">🐱 Cat</option>
-                                <option value="robot">🤖 Robot</option>
-                                <option value="star">⭐ Star</option>
-                                <option value="rocket">🚀 Rocket</option>
-                            </select>
-                        </label>
-                        <label>👑 Accessory
-                            <select id="mygame-char-accessory" style="font-size:1rem;">
-                                <option value="none">None</option>
-                                <option value="crown" selected>👑 Crown</option>
-                                <option value="hat">🎩 Hat</option>
-                                <option value="antenna">📡 Antenna</option>
-                                <option value="bow">🎀 Bow</option>
-                            </select>
-                        </label>
-                        <label>😀 Face
-                            <select id="mygame-char-face" style="font-size:1rem;">
-                                <option value="happy" selected>😊 Happy</option>
-                                <option value="wink">😉 Wink</option>
-                                <option value="sleepy">😴 Sleepy</option>
-                                <option value="silly">🤪 Silly</option>
-                            </select>
-                        </label>
-                        <button id="mygame-save-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:6px 12px;">💾 Save My Game</button>
-                        <button id="mygame-reset-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:6px 12px;">↺ Reset Design</button>
+                    <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px;">
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add hero cat" style="font-size:0.82rem; padding:5px 10px;">🐱 add hero cat</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="hero color red" style="font-size:0.82rem; padding:5px 10px;">🎨 hero color red</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="give hero a crown" style="font-size:0.82rem; padding:5px 10px;">👑 give hero a crown</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="hero name Rex" style="font-size:0.82rem; padding:5px 10px;">✨ hero name Rex</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add coin" style="font-size:0.82rem; padding:5px 10px;">🪙 add coin</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add coins 5" style="font-size:0.82rem; padding:5px 10px;">🪙🪙 add coins 5</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add star" style="font-size:0.82rem; padding:5px 10px;">⭐ add star</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add enemy" style="font-size:0.82rem; padding:5px 10px;">💣 add enemy</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="theme space" style="font-size:0.82rem; padding:5px 10px;">🚀 theme space</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="theme candy" style="font-size:0.82rem; padding:5px 10px;">🍭 theme candy</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="speed fast" style="font-size:0.82rem; padding:5px 10px;">🎚️ speed fast</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="timer 90" style="font-size:0.82rem; padding:5px 10px;">⏱️ timer 90</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="move hero left" style="font-size:0.82rem; padding:5px 10px;">◀ move hero left</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="remove coin" style="font-size:0.82rem; padding:5px 10px;">🗑️ remove coin</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="play" style="font-size:0.82rem; padding:5px 10px; background:#16a34a; color:#fff; font-weight:900;">▶ play</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="help" style="font-size:0.82rem; padding:5px 10px;">❓ help</button>
                     </div>
+                    <div id="mygame-command-log" style="margin-top:8px; background:#020617; border:1px solid #334155; border-radius:10px; padding:8px 10px; height:104px; overflow-y:auto; white-space:pre-line; text-align:left; font-size:0.82em; color:#a5f3fc;">✨ Welcome to the Game Maker! Your world starts EMPTY.
+👇 Type a command: add hero cat</div>
+                    <div style="text-align:center; margin-top:6px; color:#94a3b8;">💡 Commands: <strong>add hero cat</strong> • <strong>hero color red</strong> • <strong>add coin / add coins 5 / add star / add enemy</strong> • <strong>theme space</strong> • <strong>speed fast</strong> • <strong>timer 90</strong> • <strong>remove coin</strong> • <strong>save</strong> • <strong>play</strong> • <strong>reset</strong></div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🎮 <strong>WASD / Arrows / Drag</strong> Move your hero • <strong>Space / Shift</strong> Dash • 🏆 Reach the target (or survive in Dodger) to WIN +30💰 • 🛡️ This maker is safe: it only changes YOUR saved game on this device — it can never change this website or any other game.
+                    🎮 In YOUR game: <strong>WASD / Arrows / Drag</strong> Move your hero • <strong>Space / Shift</strong> Dash • 🪙 Collect everything you placed to WIN +30💰 • 🛡️ Safe maker: commands only change YOUR saved game on this device — they can never change this website or any other game.
                 </div>
             </div>
 
@@ -39806,8 +39753,8 @@
     <script src="arcade-extra-games-n.js?v=10"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
     <script src="arcade-extra-games-p.js?v=5"></script>
-    <script src="arcade-extra-games-q.js?v=1"></script>
-    <script src="arcade-extra-games-r.js?v=1"></script>
+    <script src="arcade-extra-games-q.js?v=3"></script>
+    <script src="arcade-extra-games-r.js?v=2"></script>
     <script src="arcade-mega-200-catalog.js?v=2"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=3"></script>

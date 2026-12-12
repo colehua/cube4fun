@@ -31,7 +31,7 @@
         const BEST_KEY = 'cube_bestdrawing_best';
         const PAPER_W = 600, PAPER_H = 300;
         const PAPER = { x: 70, y: 62, w: 600, h: 300 }; // 2D paper rect (screen) / 3D ground rect (world)
-        const DRAW_SECS = 40, DRAW_LOCAL_SECS = 30, VOTE_SECS = 30, LAVA_SECS = 9;
+        const DRAW_SECS = 120, DRAW_LOCAL_SECS = 120, VOTE_SECS = 30, LAVA_SECS = 9; // 2-minute drawing countdown
         const BASE_LAYERS = 5;
         const WIN_COINS = 60, FINISH_COINS = 10, LOCAL_COINS = 20;
         const PLAYER_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#c084fc', '#facc15'];
@@ -44,13 +44,14 @@
         ];
         const BRUSH_COLORS = ['#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#ffffff'];
         const BRUSH_SIZES = [3, 7, 13];
+        // EASY topics only: one simple, familiar thing per prompt (no combos).
         const PROMPTS = [
-            'Cat astronaut 🚀🐱', 'Pizza volcano 🌋🍕', 'Happy dragon 🐉', 'Rainbow unicorn 🦄🌈',
-            'Rocket banana 🚀🍌', 'Sleepy robot 🤖💤', 'Ice-cream castle 🏰🍦', 'Jumping frog 🐸',
-            'Birthday cake monster 🎂👹', 'Underwater car 🚗🌊', 'Dancing penguin 🐧💃', 'Hot-air balloon giraffe 🎈🦒',
-            'Snowman at the beach ⛄🏖️', 'Magic treehouse 🌳🏠', 'Dinosaur tea party 🦕☕', 'Pirate octopus 🏴‍☠️🐙',
-            'Superhero dog 🐶🦸', 'Flying pig 🐷🪽', 'Cactus cowboy 🌵🤠', 'Panda picnic 🐼🎒',
-            'Ghost eating spaghetti 👻🍝', 'Mermaid castle 🧜‍♀️🏰', 'Space cat café 🐱☕', 'Robot puppy 🤖🐶'
+            'Cat 🐱', 'Dog 🐶', 'Fish 🐠', 'Bird 🐦',
+            'Butterfly 🦋', 'Apple 🍎', 'Flower 🌸', 'Rainbow 🌈',
+            'Elephant 🐘', 'Banana 🍌', 'Ice cream 🍦', 'Heart ❤️',
+            'Star ⭐', 'Sun ☀️', 'Tree 🌳', 'House 🏠',
+            'Pizza 🍕', 'Cake 🎂', 'Robot 🤖', 'Rocket 🚀',
+            'Car 🚗', 'Ghost 👻', 'Penguin 🐧', 'Frog 🐸'
         ];
 
         let active = false, paused = false, raf = null, lastTs = 0;
@@ -66,7 +67,11 @@
         let votesBy = {}; // voterIdx -> { targetIdx: stars }
         let winnerIdx = -1, coinsAwarded = false, best = readBestScore(BEST_KEY);
         let curColor = 0, curSize = 1;
-        let curStroke = null; // {col,size,pts:[[x,y],...]}
+        let curStroke = null; // {col,size,pts:[[x,y],...]} — pushed into the drawing LIVE at stroke start
+        let strokePointerId = null;
+        let warned10 = false;
+        let bannerText = '', bannerSub = '', bannerUntil = 0;
+        let lastOnlineLevel = 1;
         let hostDone = false, guestDone = false;
         let menuMode = 'bot', menuCount = 2;
         let lastStarHits = [];
@@ -111,6 +116,19 @@
             c.beginPath();
             if (c.roundRect) c.roundRect(x, y, w, h, r);
             else c.rect(x, y, w, h);
+        }
+        function showBanner(text, sub, ms) {
+            bannerText = text;
+            bannerSub = sub || '';
+            bannerUntil = Date.now() + (ms || 2600);
+        }
+        function liveStars(idx) {
+            let s = 0;
+            for (const vk of Object.keys(votesBy)) {
+                const v = (votesBy[vk] || {})[idx];
+                if (typeof v === 'number') s += v;
+            }
+            return s;
         }
         function is3D() {
             try { return !!(global.Cube3D && global.Cube3D.isEnabled && global.Cube3D.isEnabled('bestdrawing')); } catch (_) { return false; }
@@ -218,7 +236,7 @@
                 line(245, 230, 245, 262, PINK, 5); line(355, 230, 355, 262, PINK, 5);
                 sparkle(140, 90, PURPLE); sparkle(470, 110, BLUE); sparkle(450, 230, PINK);
                 if (quality > 0.6) { circle(300, 230, 95, 55, BLUE, 4); }
-            } else if (has('rocket') || has('banana')) {
+            } else if (has('rocket')) {
                 poly([[300, 40], [345, 150], [340, 230], [260, 230], [255, 150]], RED, 6, true);
                 circle(300, 140, 26, 26, BLUE, 6);
                 poly([[260, 210], [215, 260], [262, 252]], ORANGE, 5, true);
@@ -245,6 +263,129 @@
                     zigzag(150, 90, 450, 90, 10, 10, BLUE, 4);
                     circle(150, 60, 16, 12, '#bae6fd', 4); circle(450, 55, 18, 12, '#bae6fd', 4);
                 }
+            } else if (has('fish')) {
+                circle(280, 160, 115, 62, BLUE, 6);
+                poly([[380, 160], [455, 105], [455, 215]], ORANGE, 6, true);
+                circle(225, 148, 10, 12, K, 5);
+                circle(260, 165, 42, 52, BLUE, 4, [Math.PI * 1.25, Math.PI * 1.75]);
+                line(310, 105, 310, 215, '#bae6fd', 4);
+                circle(130, 80, 12, 12, '#bae6fd', 4); circle(165, 55, 9, 9, '#bae6fd', 4); circle(110, 45, 7, 7, '#bae6fd', 4);
+                zigzag(90, 262, 510, 262, 10, 8, BLUE, 4);
+            } else if (has('bird')) {
+                circle(290, 175, 85, 70, BLUE, 6);
+                circle(360, 125, 48, 44, BLUE, 6);
+                poly([[400, 122], [445, 135], [400, 148]], ORANGE, 6, true);
+                circle(365, 118, 7, 9, K, 5);
+                circle(275, 180, 42, 26, PURPLE, 5, [Math.PI * 0.1, Math.PI * 0.9]);
+                line(225, 150, 150, 120, BLUE, 6); line(235, 170, 155, 165, BLUE, 6); // tail feathers
+                line(270, 240, 262, 268, ORANGE, 5); line(315, 240, 322, 268, ORANGE, 5);
+                zigzag(110, 272, 490, 272, 9, 7, GREEN, 5);
+                if (quality > 0.55) sparkle(470, 80, YEL);
+            } else if (has('butterfly')) {
+                circle(240, 130, 62, 42, PINK, 6); circle(360, 130, 62, 42, PINK, 6);
+                circle(245, 205, 52, 36, PURPLE, 6); circle(355, 205, 52, 36, PURPLE, 6);
+                line(300, 105, 300, 235, K, 8);
+                circle(300, 95, 17, 17, K, 6);
+                line(292, 82, 262, 52, K, 4); line(308, 82, 338, 52, K, 4);
+                circle(262, 48, 7, 7, PURPLE, 4); circle(338, 48, 7, 7, PURPLE, 4);
+                circle(240, 130, 14, 14, YEL, 4); circle(360, 130, 14, 14, YEL, 4);
+                sparkle(120, 90, PINK); sparkle(480, 100, PURPLE);
+            } else if (has('apple')) {
+                circle(300, 172, 82, 74, RED, 7);
+                circle(272, 150, 34, 30, RED, 4, [Math.PI * 1.1, Math.PI * 1.7]);
+                line(300, 105, 308, 68, BROWN, 7);
+                circle(345, 72, 30, 16, GREEN, 5, [0, Math.PI * 2]);
+                poly([[315, 78], [360, 58], [352, 92]], GREEN, 5, true);
+                circle(262, 158, 7, 9, '#ffffff', 4);
+                line(150, 262, 300, 262, BROWN, 5); line(300, 262, 450, 262, BROWN, 5);
+            } else if (has('flower')) {
+                line(300, 268, 300, 150, GREEN, 6);
+                line(300, 215, 250, 195, GREEN, 5); line(300, 235, 352, 215, GREEN, 5);
+                for (let i = 0; i < 6; i++) {
+                    const a = i * Math.PI / 3;
+                    circle(300 + Math.cos(a) * 52, 122 + Math.sin(a) * 52, 34, 34, PINK, 5);
+                }
+                circle(300, 122, 24, 24, YEL, 6);
+                circle(292, 118, 4, 4, ORANGE, 3); circle(310, 118, 4, 4, ORANGE, 3);
+                zigzag(120, 272, 480, 272, 9, 7, GREEN, 5);
+                sparkle(150, 90, PURPLE); sparkle(460, 110, PINK);
+            } else if (has('rainbow')) {
+                const cols = [RED, ORANGE, YEL, GREEN, BLUE, PURPLE];
+                cols.forEach((c, i) => circle(300, 250, 185 - i * 24, 185 - i * 24, c, 8, [Math.PI, Math.PI * 2]));
+                circle(105, 250, 42, 26, '#e2e8f0', 5); circle(145, 242, 34, 22, '#e2e8f0', 5);
+                circle(495, 250, 42, 26, '#e2e8f0', 5); circle(455, 242, 34, 22, '#e2e8f0', 5);
+                sparkle(110, 90, YEL); sparkle(500, 80, PINK);
+            } else if (has('elephant')) {
+                const GREY = '#94a3b8';
+                circle(285, 170, 105, 78, GREY, 6);
+                circle(385, 150, 62, 58, GREY, 6);
+                circle(365, 140, 34, 38, '#64748b', 5); // ear
+                circle(400, 140, 7, 9, K, 5);
+                line(440, 165, 468, 205, GREY, 9); line(468, 205, 455, 245, GREY, 9); // trunk
+                line(225, 235, 225, 268, GREY, 8); line(340, 235, 340, 268, GREY, 8);
+                line(183, 160, 150, 205, GREY, 5); // tail
+                circle(460, 150, 18, 22, GREY, 5, [Math.PI * 0.2, Math.PI * 0.9]); // cheek arc
+            } else if (has('banana')) {
+                circle(290, 150, 150, 120, YEL, 9, [Math.PI * 0.18, Math.PI * 0.82]);
+                circle(290, 142, 122, 95, YEL, 5, [Math.PI * 0.22, Math.PI * 0.78]);
+                line(408, 128, 425, 100, BROWN, 7);
+                circle(180, 230, 46, 36, YEL, 6, [Math.PI * 0.25, Math.PI * 0.8]);
+                line(212, 205, 222, 182, BROWN, 5);
+                sparkle(110, 90, YEL); sparkle(480, 230, ORANGE);
+            } else if (has('ice')) {
+                poly([[250, 150], [350, 150], [300, 262]], ORANGE, 6, true);
+                zigzag(262, 185, 338, 185, 3, 7, BROWN, 4); zigzag(278, 215, 322, 215, 2, 7, BROWN, 4);
+                circle(300, 128, 52, 46, PINK, 6);
+                circle(300, 88, 36, 32, '#ffffff', 5);
+                circle(300, 48, 11, 11, RED, 5);
+                line(300, 60, 300, 48, GREEN, 4);
+                sparkle(140, 110, PINK); sparkle(460, 130, BLUE);
+            } else if (has('heart')) {
+                const pts = [];
+                for (let i = 0; i <= 28; i++) {
+                    const t = i / 28 * Math.PI * 2;
+                    const hx = 16 * Math.pow(Math.sin(t), 3);
+                    const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+                    pts.push([300 + hx * 9, 165 - hy * 9]);
+                }
+                S(RED, 8, pts);
+                sparkle(140, 90, PINK); sparkle(460, 100, RED); sparkle(450, 230, PURPLE);
+            } else if (has('star')) {
+                const pts = [];
+                for (let i = 0; i <= 10; i++) {
+                    const a = -Math.PI / 2 + i * Math.PI / 5;
+                    const rr = i % 2 === 0 ? 120 : 54;
+                    pts.push([300 + Math.cos(a) * rr, 160 + Math.sin(a) * rr]);
+                }
+                poly(pts, YEL, 7, true);
+                circle(272, 150, 8, 10, K, 5); circle(328, 150, 8, 10, K, 5);
+                circle(300, 190, 24, 14, K, 5, [0.15 * Math.PI, 0.85 * Math.PI]);
+                sparkle(120, 90, YEL); sparkle(480, 110, PURPLE); sparkle(470, 240, PINK);
+            } else if (has('sun')) {
+                circle(300, 155, 62, 62, YEL, 7);
+                for (let i = 0; i < 8; i++) {
+                    const a = i * Math.PI / 4;
+                    line(300 + Math.cos(a) * 78, 155 + Math.sin(a) * 78, 300 + Math.cos(a) * 108, 155 + Math.sin(a) * 108, ORANGE, 6);
+                }
+                circle(278, 145, 7, 9, K, 4); circle(322, 145, 7, 9, K, 4);
+                circle(300, 162, 26, 15, K, 5, [0.15 * Math.PI, 0.85 * Math.PI]);
+                zigzag(90, 268, 510, 268, 10, 7, GREEN, 5);
+            } else if (has('tree')) {
+                line(292, 268, 296, 150, BROWN, 10); line(308, 268, 304, 150, BROWN, 10);
+                line(298, 185, 250, 140, BROWN, 7); line(302, 175, 352, 135, BROWN, 7);
+                circle(300, 118, 82, 66, GREEN, 6);
+                circle(235, 145, 48, 40, GREEN, 5); circle(365, 145, 48, 40, GREEN, 5);
+                circle(260, 110, 9, 9, RED, 4); circle(330, 95, 9, 9, RED, 4); circle(300, 150, 9, 9, RED, 4);
+                zigzag(120, 272, 480, 272, 9, 7, GREEN, 5);
+            } else if (has('house')) {
+                poly([[210, 262], [210, 150], [390, 150], [390, 262]], BLUE, 6, true);
+                poly([[185, 155], [300, 75], [415, 155]], RED, 7, true);
+                poly([[282, 262], [282, 195], [318, 195], [318, 262]], BROWN, 5, true);
+                poly([[228, 185], [268, 185], [268, 222], [228, 222]], YEL, 5, true);
+                line(248, 185, 248, 222, BROWN, 4); line(228, 203, 268, 203, BROWN, 4);
+                poly([[340, 95], [340, 60], [372, 60], [372, 105]], '#78716c', 5, true);
+                circle(115, 72, 30, 30, ORANGE, 5);
+                zigzag(90, 266, 510, 266, 10, 7, GREEN, 5);
             } else if (has('castle')) {
                 poly([[190, 260], [190, 120], [410, 120], [410, 260]], '#78716c', 6, true);
                 poly([[175, 130], [175, 75], [225, 75], [225, 130]], '#78716c', 6, true);
@@ -472,7 +613,8 @@
             phaseTimer = mode === 'local' ? DRAW_LOCAL_SECS : DRAW_SECS;
             votesBy = {};
             hostDone = false; guestDone = false;
-            curStroke = null;
+            warned10 = false;
+            curStroke = null; strokePointerId = null;
             for (const p of players) {
                 p.drawing = [];
                 p.roundStars = 0;
@@ -553,7 +695,8 @@
                 const np = players[drawOrder[drawerPos]];
                 phaseTimer = DRAW_LOCAL_SECS;
                 phaseElapsed = 0;
-                curStroke = null;
+                warned10 = false;
+                curStroke = null; strokePointerId = null;
                 safeSfx('tick');
                 playTone(660, 0.12, 'triangle', 0.14);
                 updateHud(`👥 Pass to ${np.avatar} ${np.name}! Draw “${prompt}”! (${drawerPos + 1}/${drawOrder.length})`);
@@ -573,6 +716,7 @@
                 if (p.kind === 'bot') p.voteAt = 1.5 + p.idx * 2.2 + Math.random() * 2;
             }
             safeSfx('fanfare');
+            showBanner('⏰ TIME\'S UP!', '⭐ Vote 1–5 stars for every rival drawing!', 2800);
             playTone(587, 0.14, 'triangle', 0.15);
             setTimeout(() => playTone(880, 0.18, 'triangle', 0.15), 130);
             if (mode === 'local') {
@@ -648,6 +792,7 @@
             phaseElapsed = 0;
             phaseTimer = LAVA_SECS;
             safeSfx('warning');
+            showBanner('🌋 LAVA TIME!', `⭐ Stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`, 2800);
             playTone(196, 0.3, 'sawtooth', 0.14);
             updateHud(`🌋 Level ${level}: stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`);
         }
@@ -679,6 +824,7 @@
             level++;
             pickPrompt();
             setupDrawPhase();
+            showBanner(`🏁 LEVEL ${level}!`, `✏️ Draw: ${prompt} — lava will sink ${sinkFor(level)} layers!`, 2600);
             updateHud(`🏁 Level ${level}! 🌋 Lava will sink ${sinkFor(level)} layers this time! Draw “${prompt}”!`);
         }
         function awardCoinsOnce() {
@@ -708,11 +854,28 @@
             safeSfx('fanfare');
             updateHud(`🏆 ${w ? `${w.avatar} ${w.name} wins Best Drawing!` : 'Match over!'} Last one standing wins!`);
         }
-        function commitStroke() {
-            if (!curStroke || !curStroke.pts.length) { curStroke = null; return; }
+        // Live-commit strokes: the stroke object is pushed into the player's
+        // drawing the moment drawing starts, so NO interruption (timer end,
+        // pointercancel, window blur, phase change) can ever delete a stroke
+        // that is already on the paper.
+        function beginStroke(lp, pid) {
+            if (curStroke) return false; // one active stroke at a time (second touch ignored)
             const dp = drawerPlayer();
-            if (dp) dp.drawing.push(curStroke);
+            if (!dp) return false;
+            curStroke = { col: BRUSH_COLORS[curColor], size: BRUSH_SIZES[curSize], pts: [[lp.x, lp.y]] };
+            strokePointerId = (pid === undefined ? null : pid);
+            dp.drawing.push(curStroke);
+            return true;
+        }
+        function extendStroke(lp, pid) {
+            if (!curStroke) return;
+            if (pid !== undefined && strokePointerId !== null && pid !== strokePointerId) return;
+            const last = curStroke.pts[curStroke.pts.length - 1];
+            if (Math.hypot(lp.x - last[0], lp.y - last[1]) >= 2) curStroke.pts.push([lp.x, lp.y]);
+        }
+        function commitStroke() {
             curStroke = null;
+            strokePointerId = null;
         }
 
         // ---------------- Update loop ----------------
@@ -723,6 +886,11 @@
             if (mode === 'online' && onlineRole === 'guest') return; // host drives phases
             phaseTimer -= dt;
             if (phase === 'draw') {
+                if (phaseTimer <= 10 && phaseTimer > 0 && !warned10) {
+                    warned10 = true;
+                    playTone(880, 0.12, 'square', 0.12);
+                    showBanner('⚠️ 10 SECONDS LEFT!', 'Finish your drawing — your paper is saved!', 1800);
+                }
                 if (mode === 'online' && onlineRole === 'host' && hostDone && guestDone) { finishDrawPhase(); return; }
                 if (phaseTimer <= 0) finishDrawPhase();
             } else if (phase === 'vote') {
@@ -818,7 +986,8 @@
             ctx.fillText(timerText, W / 2 + 60, 27);
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '800 12px Outfit, sans-serif';
-            ctx.fillText(`Level ${level} • 🌋 Sink ${sinkFor(level)}`, W - 110, 27);
+            const meP = players[meIdx];
+            ctx.fillText(`Lv${level} 🌋-${sinkFor(level)} 🧱${meP ? meP.layers : BASE_LAYERS}`, W - 95, 27);
             ctx.restore();
         }
         function toolbarButtons() {
@@ -930,7 +1099,7 @@
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.font = '900 14px Outfit, sans-serif';
                 ctx.fillStyle = '#ffffff';
-                ctx.fillText(`${p.avatar} ${p.name}  ⭐${p.roundStars}`, labelP.x, labelP.y);
+                ctx.fillText(`${p.avatar} ${p.name}  ⭐${liveStars(p.idx)}`, labelP.x, labelP.y);
                 ctx.restore();
                 const s0 = cam.project(tile.x + tile.w / 2 - 52, tile.y + tile.h + 34, 14);
                 starRowY = s0.y;
@@ -960,7 +1129,7 @@
             ctx.font = '900 14px Outfit, sans-serif';
             ctx.fillStyle = '#ffffff';
             ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4;
-            ctx.fillText(`${p.avatar} ${p.name}  ⭐${p.roundStars}`, tile.x + tile.w / 2, tile.y + tile.h + 16);
+            ctx.fillText(`${p.avatar} ${p.name}  ⭐${liveStars(p.idx)}`, tile.x + tile.w / 2, tile.y + tile.h + 16);
             ctx.shadowBlur = 0;
             if (showStarsRow) {
                 const mine = (votesBy[voter] || {})[p.idx] || 0;
@@ -986,7 +1155,8 @@
             lastStarHits = [];
             const showStars = phase === 'vote';
             list.forEach((p, i) => {
-                const frac = clamp((phaseElapsed - i * 0.45) / 2.6, 0, 1);
+                // Reveal starts at 35% so NO tile ever looks blank/deleted at first glance
+                const frac = clamp(0.35 + (phaseElapsed - i * 0.45) / 2.6, 0, 1);
                 drawGalleryTile(p, tiles[i] || tiles[0], i, frac, showStars);
             });
             if (phase === 'vote') {
@@ -1101,16 +1271,14 @@
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText(`🌋 LAVA SINKS ${sink} LAYER${sink > 1 ? 'S' : ''} — CAN YOU SURVIVE?`, W / 2, lavaY + 24);
             }
-            // Skip button
-            const skip = { x: W / 2 - 70, y: H - 42, w: 140, h: 32 };
-            if (!is3D()) {
-                ctx.fillStyle = 'rgba(12,18,38,0.85)';
-                rRect(ctx, skip.x, skip.y, skip.w, skip.h, 9); ctx.fill();
-                ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('🌋 SINK NOW ▶▶', W / 2, skip.y + 16);
-            }
+            // Skip button — drawn in BOTH 2D and 3D (never an invisible tap zone), bottom-right so it never covers the lava text
+            const skip = { x: W - 158, y: H - 42, w: 140, h: 32 };
+            ctx.fillStyle = 'rgba(12,18,38,0.9)';
+            rRect(ctx, skip.x, skip.y, skip.w, skip.h, 9); ctx.fill();
+            ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🌋 SINK NOW ▶▶', skip.x + skip.w / 2, skip.y + 16);
             ctx.restore();
             lastStarHits = [{ rect: skip, targetIdx: -2, star: 0, done: false, x: skip.x + skip.w / 2, y: skip.y + skip.h / 2 }];
         }
@@ -1230,6 +1398,25 @@
             } else if (phase === 'gameover') {
                 drawGameOver();
             }
+            // Phase banner (time up / lava / next level) — transitions never look like a deletion
+            if (bannerText && Date.now() < bannerUntil && phase !== 'menu' && phase !== 'gameover') {
+                const remain = bannerUntil - Date.now();
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, Math.min(1, remain / 500));
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+                rRect(ctx, W * 0.5 - 280, 60, 560, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 23px DynaPuff, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(bannerText, W * 0.5, 86);
+                if (bannerSub) {
+                    ctx.fillStyle = '#bae6fd';
+                    ctx.font = '800 13px Outfit, sans-serif';
+                    ctx.fillText(bannerSub, W * 0.5, 108);
+                }
+                ctx.restore();
+            }
             ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#f43f5e');
         }
@@ -1329,6 +1516,8 @@
                 return;
             }
             if (phase === 'draw') {
+                // A second touch while drawing is IGNORED (no accidental Clear/Done/overwrite)
+                if (curStroke && e.pointerId !== strokePointerId) return;
                 // Toolbar first
                 for (const b of toolbarButtons()) {
                     const hit = b.kind === 'rect' ? inRect(pt, b) : Math.hypot(pt.x - b.cx, pt.y - b.cy) <= b.r + 5;
@@ -1337,7 +1526,7 @@
                     if (b.kind === 'color') curColor = b.i;
                     else if (b.kind === 'size') curSize = b.i;
                     else if (b.id === 'undo') { const dp = drawerPlayer(); if (dp) dp.drawing.pop(); }
-                    else if (b.id === 'clear') { const dp = drawerPlayer(); if (dp) dp.drawing = []; curStroke = null; }
+                    else if (b.id === 'clear') { const dp = drawerPlayer(); if (dp) dp.drawing = []; curStroke = null; strokePointerId = null; }
                     else if (b.id === 'done') {
                         commitStroke();
                         if (mode === 'online' && onlineRole === 'guest') {
@@ -1356,8 +1545,7 @@
                     return;
                 }
                 const lp = screenToPaper(pt);
-                if (lp) {
-                    curStroke = { col: BRUSH_COLORS[curColor], size: BRUSH_SIZES[curSize], pts: [[lp.x, lp.y]] };
+                if (lp && beginStroke(lp, e.pointerId)) {
                     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
                 }
                 return;
@@ -1392,25 +1580,29 @@
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused || !curStroke || phase !== 'draw') return;
+            if (strokePointerId !== null && e.pointerId !== strokePointerId) return;
             const pt = getCanvasPoint(canvas, e);
             const lp = screenToPaper(pt);
             if (!lp) return;
-            const last = curStroke.pts[curStroke.pts.length - 1];
-            if (Math.hypot(lp.x - last[0], lp.y - last[1]) >= 2) curStroke.pts.push([lp.x, lp.y]);
+            extendStroke(lp, e.pointerId);
         });
-        const endPtr = () => { if (curStroke) commitStroke(); };
+        const endPtr = (e) => {
+            if (e && strokePointerId !== null && e.pointerId !== strokePointerId) return;
+            commitStroke();
+        };
         canvas.addEventListener('pointerup', endPtr);
         canvas.addEventListener('pointercancel', endPtr);
+        // Losing focus must never lose the in-progress stroke (it is already live in the drawing)
+        window.addEventListener('blur', () => commitStroke());
+        document.addEventListener('visibilitychange', () => { if (document.hidden) commitStroke(); });
 
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('bestdrawing') || isTypingTarget(e)) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             keys[e.code] = true;
-            if (e.code === 'KeyU' || (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey))) {
+            if (!e.repeat && !curStroke && (e.code === 'KeyU' || (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)))) {
                 const dp = drawerPlayer(); if (dp) dp.drawing.pop(); draw();
-            } else if (e.code === 'KeyC') {
-                const dp = drawerPlayer(); if (dp) dp.drawing = []; curStroke = null; draw();
             } else if (/^Digit[1-9]$/.test(e.code)) {
                 const n = parseInt(e.code.slice(5), 10) - 1;
                 if (n >= 0 && n < BRUSH_COLORS.length) { curColor = n; draw(); }
@@ -1425,7 +1617,7 @@
                 }
                 else if (!active) start();
                 else if (phase === 'menu') { startMatch(menuMode, menuCount); }
-                else if (phase === 'draw') finishDrawPhase();
+                // In draw phase Space/Enter do NOTHING — only the DONE button or the timer ends drawing (no accidental wipe)
             }
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -1454,14 +1646,19 @@
         function applyHostState(st) {
             if (!st || mode !== 'online' || onlineRole !== 'guest') return;
             const phaseChanged = st.phase !== phase;
+            const levelChanged = typeof st.level === 'number' && st.level !== lastOnlineLevel;
             if (typeof st.phase === 'string') phase = st.phase;
             if (typeof st.level === 'number') level = st.level;
             if (typeof st.prompt === 'string' && st.prompt) prompt = st.prompt;
             if (typeof st.timer === 'number') phaseTimer = st.timer;
             if (phaseChanged) {
                 phaseElapsed = 0;
-                curStroke = null;
-                if (st.phase === 'draw') { players.forEach(p => { p.drawing = []; }); }
+                curStroke = null; strokePointerId = null; // live stroke stays in the drawing (already pushed)
+            }
+            // Clear drawings ONLY on a genuine new level — never on a same-level phase flicker
+            if (levelChanged) {
+                lastOnlineLevel = st.level;
+                players.forEach(p => { p.drawing = []; });
             }
             if (Array.isArray(st.players)) {
                 st.players.forEach((mp, i) => {
@@ -1534,6 +1731,10 @@
                 draw();
                 return true;
             },
+            // Real pointer-lifecycle helpers (begin = live-committed stroke)
+            _testBeginStroke(x, y, pid) { const ok = phase === 'draw' && beginStroke({ x, y }, pid); draw(); return ok; },
+            _testExtendStroke(x, y, pid) { extendStroke({ x, y }, pid); draw(); },
+            _testEndStroke(pid) { if (pid === undefined || strokePointerId === null || pid === strokePointerId) commitStroke(); draw(); },
             _testVote(voterIdx, targetIdx, stars) { const ok = castVote(voterIdx, targetIdx, stars); draw(); return ok; },
             _testForcePhaseEnd() {
                 if (phase === 'draw') finishDrawPhase();
