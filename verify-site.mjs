@@ -1116,15 +1116,46 @@ try {
     assert.equal(bd.phase, 'vote', 'Timer up must move to the star-vote gallery');
     assert.equal(bd.players[0].strokeCount, 2, 'Mid-stroke timer end must NOT delete the drawing');
     assert.ok(bd.players[0].pointCount > 3, 'Live stroke points must survive into the gallery');
-    assert.equal(bd._testVote(0, 1, 5), true, 'You must be able to star-rate bot 1');
-    assert.equal(bd._testVote(0, 2, 4), true, 'You must be able to star-rate bot 2');
-    let voteSteps = 0;
-    while (sandbox.__getBestDrawingState().phase === 'vote' && voteSteps < 3600) {
-        sandbox.__getBestDrawingState()._testStep(1 / 60);
-        voteSteps++;
+    // ⭐ 5-Star Ranking UI verification (BOTH 3D and 2D): card stars + big bottom 5-star dock, zero self-stars, zero dock overlap
+    for (const mode3d of [true, false]) {
+        bd._testSet3D(mode3d);
+        bd = sandbox.__getBestDrawingState();
+        const tag = mode3d ? '3D' : '2D';
+        const cardStars = bd.starHits.filter((h) => h.source === 'card');
+        const dockStars = bd.starHits.filter((h) => h.source === 'dock');
+        const selfStars = bd.starHits.filter((h) => h.star > 0 && h.targetIdx === 0);
+        assert.equal(selfStars.length, 0, `${tag}: Your own drawing must NEVER render clickable star hitboxes`);
+        assert.equal(cardStars.length, 10, `${tag}: 3P vote must expose 5 clickable card stars for each of the 2 rivals`);
+        assert.equal(dockStars.length, 5, `${tag}: Bottom 5-star ranking dock must expose 5 clickable stars (1..5)`);
+        assert.equal(dockStars.map((h) => h.star).join(','), '1,2,3,4,5', `${tag}: Bottom dock must expose stars 1 through 5`);
+        assert.ok(cardStars.every((h) => h.rect && (h.rect.y + h.rect.h) <= 388), `${tag}: Card star rows must never collide with the bottom 5-star dock`);
+        assert.ok(dockStars.every((h) => h.rect && h.rect.y >= 390 && (h.rect.y + h.rect.h) <= 474), `${tag}: Bottom 5-star dock buttons must stay cleanly inside canvas`);
     }
+    // Click star #5 on Bot 1 via the BIG bottom 5-star ranking dock, and star #4 on Bot 2 via its card 5-star row
+    bd._testSet3D(true);
     bd = sandbox.__getBestDrawingState();
-    assert.equal(bd.phase, 'lava', 'All votes in must move to the lava/results phase');
+    const dockStar5 = bd.starHits.find((h) => h.source === 'dock' && h.targetIdx === 1 && h.star === 5);
+    assert.ok(dockStar5, 'Bottom 5-star dock must target first unrated rival (Bot 1)');
+    bd._testClickCanvas(dockStar5.x, dockStar5.y);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal((bd.votesBy['0'] || {})['1'], 5, 'Clicking 5★ on the bottom ranking dock must record 5 stars for Bot 1');
+    assert.equal(bd.selectedVoteTarget, 2, 'Ranking Bot 1 must auto-focus the next unrated rival (Bot 2)');
+    // Clicking DONE VOTING before rating Bot 2 must stay in vote and prompt rather than skip
+    const doneHitEarly = bd.starHits.find((h) => h.done);
+    assert.ok(doneHitEarly, 'Vote screen must expose DONE VOTING button');
+    bd._testClickCanvas(doneHitEarly.x, doneHitEarly.y);
+    assert.equal(sandbox.__getBestDrawingState().phase, 'vote', 'Clicking DONE before ranking all rivals must stay in vote phase');
+    // Now click 4★ directly on Bot 2's card star bar
+    const cardStar4 = sandbox.__getBestDrawingState().starHits.find((h) => h.source === 'card' && h.targetIdx === 2 && h.star === 4);
+    assert.ok(cardStar4, 'Bot 2 card must expose a clickable 4★ button');
+    bd._testClickCanvas(cardStar4.x, cardStar4.y);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal((bd.votesBy['0'] || {})['2'], 4, 'Clicking 4★ on Bot 2 card must record 4 stars');
+    // Clicking DONE VOTING in bot mode once all rivals are rated must immediately finish bots & advance to lava
+    const doneHitReady = bd.starHits.find((h) => h.done);
+    bd._testClickCanvas(doneHitReady.x, doneHitReady.y);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'lava', 'Clicking DONE VOTING after ranking all rivals must move immediately to lava');
     assert.ok(bd.players[1].roundStars >= 5, 'Bot 1 must receive at least your 5 stars');
     assert.ok(bd.players[2].roundStars >= 4, 'Bot 2 must receive at least your 4 stars');
     assert.ok(bd.players.every((p) => p.preSinkLayers === 5 + p.roundStars), 'Stars received must become layers (5 base + round stars)');
@@ -1137,6 +1168,24 @@ try {
     assert.equal(bd.sink, 2, 'Level 2 lava must sink 2 layers (sink increases by 1 per level)');
     assert.notEqual(bd.prompt, promptL1, 'Level 2 must draw a new prompt');
     assert.ok(bd.players.every((p, i) => p.layers === 5 + starsL1[i] - 1), 'Level 1 lava must sink exactly 1 layer from everyone');
+    // 5P layout check: 4 rivals => 20 card stars + 5 dock stars, all cleanly above dock (zero row/dock overlap)
+    bd._testStartBot(5);
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    const cardStars5p = bd.starHits.filter((h) => h.source === 'card');
+    const dockStars5p = bd.starHits.filter((h) => h.source === 'dock');
+    assert.equal(cardStars5p.length, 20, '5P vote must expose 5 clickable card stars for all 4 rivals');
+    assert.equal(dockStars5p.length, 5, '5P vote must expose all 5 stars on the bottom ranking dock');
+    assert.ok(cardStars5p.every((h) => h.rect && (h.rect.y + h.rect.h) <= 388), '5P card star rows must never collide with the bottom 5-star dock');
+    assert.equal(bd.starHits.filter((h) => h.star > 0 && h.targetIdx === 0).length, 0, '5P vote must never put clickable stars on your own tile');
+    // Also verify auto-advance after voting without clicking DONE (bots finish + 1.1s star-glow beat)
+    for (let ti = 1; ti <= 4; ti++) assert.equal(bd._testVote(0, ti, 5), true, `Must be able to vote on 5P bot ${ti}`);
+    let voteSteps = 0;
+    while (sandbox.__getBestDrawingState().phase === 'vote' && voteSteps < 3600) {
+        sandbox.__getBestDrawingState()._testStep(1 / 60);
+        voteSteps++;
+    }
+    assert.equal(sandbox.__getBestDrawingState().phase, 'lava', '5P bot vote must also auto-advance to lava after all votes in');
     // 👥 Local 2P pass-and-play: take turns drawing, then take turns voting
     bd._testStartLocal(2);
     bd = sandbox.__getBestDrawingState();
@@ -1214,6 +1263,9 @@ try {
     assert.equal(gBd.phase, 'vote', 'Online guest must mirror the vote phase');
     assert.equal(gBd.players[0].strokeCount, 1, 'Guest must receive the host drawing for the gallery');
     assert.equal(gBd._testVote(1, 0, 4), true, 'Online guest must star-rate the host');
+    // Stale host packet arriving before guest vote echoes back must NOT wipe guest's local vote
+    gBd._applyHostState({ phase: 'vote', level: 1, prompt: hBd.prompt, timer: 28, votesBy: {} });
+    assert.equal((guestBd.__getBestDrawingState().votesBy['1'] || {})['0'], 4, 'Stale host poll must not erase guest 5-star vote');
     guestBd.CubeJoin.pushNow('bestdrawing');
     await hostBd.CubeJoin._pollNow();
     hBd = hostBd.__getBestDrawingState();

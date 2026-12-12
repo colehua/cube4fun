@@ -75,9 +75,14 @@
         let hostDone = false, guestDone = false;
         let menuMode = 'bot', menuCount = 2;
         let lastStarHits = [];
+        let selectedVoteTarget = -1;
+        let hoverStar = null; // { targetIdx, star }
+        let lastHumanVoteAt = -99;
+        let votePop = null; // { targetIdx, star, until }
         let animT = 0;
         let demoStrokes = [];
         const keys = Object.create(null);
+        const STAR_RANK_LABELS = ['', '1★ Meh 😅', '2★ Okay 🙂', '3★ Good 👍', '4★ Great! 🔥', '5★ AMAZING! 🏆'];
 
         function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
         function mulberry32(a) {
@@ -116,6 +121,19 @@
             c.beginPath();
             if (c.roundRect) c.roundRect(x, y, w, h, r);
             else c.rect(x, y, w, h);
+        }
+        function drawStarShape(c, cx, cy, outerR, innerR, fillCol, strokeCol, lw) {
+            c.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const a = -Math.PI / 2 + (i * Math.PI) / 5;
+                const r = i % 2 === 0 ? outerR : innerR;
+                const px = cx + Math.cos(a) * r;
+                const py = cy + Math.sin(a) * r;
+                if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+            }
+            c.closePath();
+            if (fillCol) { c.fillStyle = fillCol; c.fill(); }
+            if (strokeCol) { c.strokeStyle = strokeCol; c.lineWidth = lw || 1.8; c.stroke(); }
         }
         function showBanner(text, sub, ms) {
             bannerText = text;
@@ -629,8 +647,9 @@
             if (mode === 'local') {
                 updateHud(`👥 Player 1 (${players[drawOrder[0]].avatar}) — draw “${prompt}”! Pass the device, others don't peek! 👀`);
             } else {
-                updateHud(`🎨 Draw “${prompt}”! You have ${DRAW_SECS}s — then everyone votes ⭐!`);
+                updateHud(`🎨 Draw “${prompt}”! You have ${DRAW_SECS}s — then everyone ranks 1–5⭐!`);
             }
+            syncStarRankerDOM();
             safeSfx('tick');
         }
         function startMatch(m, count) {
@@ -683,6 +702,91 @@
             const v = votesBy[voterIdx] || {};
             return alivePlayers().every(p => p.idx === voterIdx || typeof v[p.idx] === 'number');
         }
+        function ratableRivals(voterIdx) {
+            return alivePlayers().filter(p => p.idx !== voterIdx);
+        }
+        function nextUnratedRival(voterIdx) {
+            const v = votesBy[voterIdx] || {};
+            return ratableRivals(voterIdx).find(p => typeof v[p.idx] !== 'number') || null;
+        }
+        function ensureSelectedVoteTarget() {
+            const voter = currentVoterIdx();
+            const rivals = ratableRivals(voter);
+            if (!rivals.length) { selectedVoteTarget = -1; return null; }
+            if (!rivals.some(p => p.idx === selectedVoteTarget)) {
+                const unrated = nextUnratedRival(voter);
+                selectedVoteTarget = unrated ? unrated.idx : rivals[0].idx;
+            }
+            return players[selectedVoteTarget] || rivals[0];
+        }
+        function syncStarRankerDOM() {
+            if (typeof document === 'undefined') return;
+            const box = document.getElementById('bestdrawing-star-ranker');
+            if (!box) return;
+            const voter = currentVoterIdx();
+            const rivals = phase === 'vote' ? ratableRivals(voter) : [];
+            if (phase !== 'vote' || !rivals.length) {
+                box.style.display = 'none';
+                return;
+            }
+            box.style.display = 'block';
+            const target = ensureSelectedVoteTarget();
+            const myVotes = votesBy[voter] || {};
+            const ratedCount = rivals.filter(p => typeof myVotes[p.idx] === 'number').length;
+            const unratedCount = rivals.length - ratedCount;
+            const curRating = target ? (myVotes[target.idx] || 0) : 0;
+            const targetEl = document.getElementById('bestdrawing-rank-target');
+            if (targetEl && target) {
+                const vp = players[voter];
+                const whoPrefix = mode === 'local' && vp ? `${vp.avatar} ${vp.name}: ` : '';
+                targetEl.textContent = `${whoPrefix}Rate ${target.avatar} ${target.name} (${ratedCount}/${rivals.length} ranked)`;
+            }
+            const capEl = document.getElementById('bestdrawing-rank-caption');
+            if (capEl) {
+                capEl.textContent = curRating > 0 ? STAR_RANK_LABELS[curRating] : 'Tap 1 to 5 stars!';
+            }
+            const rivalsEl = document.getElementById('bestdrawing-rank-rivals');
+            if (rivalsEl && typeof document.createElement === 'function') {
+                rivalsEl.innerHTML = '';
+                for (const r of rivals) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    const rv = myVotes[r.idx] || 0;
+                    const isSel = target && r.idx === target.idx;
+                    b.textContent = `${r.avatar} ${r.name}${rv ? ` ⭐${rv}` : ' (rate!)'}`;
+                    b.style.cssText = `font-size:0.85rem;font-weight:800;padding:4px 10px;border-radius:999px;cursor:pointer;border:2px solid ${isSel ? '#facc15' : (rv ? '#22c55e' : '#64748b')};background:${isSel ? '#422006' : 'rgba(30,41,59,0.9)'};color:${isSel ? '#fde047' : '#e2e8f0'};`;
+                    b.addEventListener('click', () => {
+                        selectedVoteTarget = r.idx;
+                        safeSfx('tick');
+                        syncStarRankerDOM();
+                        draw();
+                    });
+                    rivalsEl.appendChild(b);
+                }
+            }
+            const starBtns = box.querySelectorAll ? box.querySelectorAll('.bd-star-btn') : [];
+            for (const btn of starBtns) {
+                const s = parseInt(btn.getAttribute('data-star') || '0', 10);
+                const lit = s > 0 && s <= curRating;
+                btn.setAttribute('aria-pressed', lit ? 'true' : 'false');
+                btn.style.background = lit ? 'linear-gradient(135deg,#facc15,#f59e0b)' : 'rgba(30,41,59,0.95)';
+                btn.style.color = lit ? '#0f172a' : '#fde047';
+                btn.style.borderColor = lit ? '#fef08a' : '#f59e0b';
+                btn.style.boxShadow = lit ? '0 0 12px rgba(250,204,21,0.6)' : 'none';
+            }
+            const doneBtn = document.getElementById('bestdrawing-rank-done');
+            if (doneBtn) {
+                if (unratedCount === 0) {
+                    doneBtn.textContent = mode === 'local' && players[voter] ? `✅ ${players[voter].name} DONE` : '✅ DONE VOTING';
+                    doneBtn.style.background = '#16a34a';
+                    doneBtn.style.borderColor = '#86efac';
+                } else {
+                    doneBtn.textContent = `⭐ Rate ${unratedCount} left`;
+                    doneBtn.style.background = '#334155';
+                    doneBtn.style.borderColor = '#f59e0b';
+                }
+            }
+        }
         function botsAllVoted() {
             return players.every(p => p.kind !== 'bot' || !p.alive || p.votedDone || votesBy[p.idx]);
         }
@@ -709,22 +813,28 @@
             phaseElapsed = 0;
             phaseTimer = VOTE_SECS;
             votesBy = {};
+            selectedVoteTarget = -1;
+            hoverStar = null;
+            lastHumanVoteAt = -99;
+            votePop = null;
             voterOrder = alivePlayers().map(p => p.idx);
             voterPos = 0;
             for (const p of players) {
                 p.votedDone = false;
                 if (p.kind === 'bot') p.voteAt = 1.5 + p.idx * 2.2 + Math.random() * 2;
             }
+            ensureSelectedVoteTarget();
             safeSfx('fanfare');
-            showBanner('⏰ TIME\'S UP!', '⭐ Vote 1–5 stars for every rival drawing!', 2800);
+            showBanner('⭐ 5-STAR RANKING!', 'Tap 1–5 stars to rank every rival drawing — stars become layers!', 1900);
             playTone(587, 0.14, 'triangle', 0.15);
             setTimeout(() => playTone(880, 0.18, 'triangle', 0.15), 130);
             if (mode === 'local') {
                 const v = players[voterOrder[0]];
-                updateHud(`⭐ STAR VOTING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+                updateHud(`⭐ 5-STAR RANKING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
             } else {
-                updateHud(`⭐ STAR VOTING! Tap 1–5⭐ under each drawing — stars become layers!`);
+                updateHud(`⭐ 5-STAR RANKING! Tap 1–5⭐ on the star bar or under each drawing — stars become layers!`);
             }
+            syncStarRankerDOM();
         }
         function castVote(voterIdx, targetIdx, stars) {
             if (phase !== 'vote') return false;
@@ -733,11 +843,65 @@
             stars = clamp(Math.round(stars), 1, 5);
             if (!votesBy[voterIdx]) votesBy[voterIdx] = {};
             votesBy[voterIdx][targetIdx] = stars;
+            if (voterIdx === currentVoterIdx()) {
+                lastHumanVoteAt = phaseElapsed;
+                votePop = { targetIdx, star: stars, until: Date.now() + 900 };
+                const nextUnrated = nextUnratedRival(voterIdx);
+                selectedVoteTarget = nextUnrated ? nextUnrated.idx : targetIdx;
+            }
             safeSfx('coin');
-            playTone(500 + stars * 90, 0.1, 'triangle', 0.13);
+            playTone(460 + stars * 95, 0.11, 'triangle', 0.14);
             if (mode === 'local' && voterIdx === currentVoterIdx() && ratedAll(voterIdx)) advanceLocalVoter();
+            if (mode === 'online' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('bestdrawing');
+            }
             updateHud();
+            syncStarRankerDOM();
             return true;
+        }
+        function handleVoteDoneClick() {
+            if (phase !== 'vote') return;
+            const voter = currentVoterIdx();
+            if (mode === 'local') {
+                advanceLocalVoter();
+                syncStarRankerDOM();
+                draw();
+                return;
+            }
+            if (mode === 'bot') {
+                if (!ratedAll(0)) {
+                    const nr = nextUnratedRival(0);
+                    if (nr) selectedVoteTarget = nr.idx;
+                    playTone(330, 0.12, 'sine', 0.13);
+                    showBanner('⭐ RANK EVERY RIVAL FIRST!', nr ? `Tap 1–5 stars below for ${nr.avatar} ${nr.name}!` : 'Tap 1–5 stars to rank!', 1800);
+                    updateHud(nr ? `⭐ Tap 1–5 stars to rank ${nr.avatar} ${nr.name} first!` : '⭐ Rate every rival drawing 1–5⭐!');
+                    syncStarRankerDOM();
+                    draw();
+                    return;
+                }
+                for (const p of players) {
+                    if (p.kind === 'bot' && p.alive && !p.votedDone) botCastVotes(p);
+                }
+                finishVotePhase();
+                draw();
+                return;
+            }
+            if (mode === 'online') {
+                if (!ratedAll(meIdx)) {
+                    const nr = nextUnratedRival(meIdx);
+                    if (nr) selectedVoteTarget = nr.idx;
+                    playTone(330, 0.12, 'sine', 0.13);
+                    showBanner('⭐ RANK YOUR RIVAL FIRST!', nr ? `Tap 1–5 stars below for ${nr.avatar} ${nr.name}!` : 'Tap 1–5 stars!', 1800);
+                    syncStarRankerDOM();
+                    draw();
+                    return;
+                }
+                if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('bestdrawing');
+                if (onlineRole === 'host' && allVotesIn()) finishVotePhase();
+                else updateHud('✅ Your 5-star ranking is sent! Waiting for your friend...');
+                syncStarRankerDOM();
+                draw();
+            }
         }
         function botCastVotes(bot) {
             if (!votesBy[bot.idx]) votesBy[bot.idx] = {};
@@ -755,9 +919,14 @@
             if (voterPos < voterOrder.length - 1) {
                 voterPos++;
                 phaseTimer = VOTE_SECS;
+                selectedVoteTarget = -1;
+                hoverStar = null;
+                ensureSelectedVoteTarget();
                 const v = players[voterOrder[voterPos]];
                 safeSfx('tick');
-                updateHud(`⭐ STAR VOTING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+                showBanner(`⭐ ${v.avatar} ${v.name}'S TURN!`, 'Tap 1–5 stars to rank every rival drawing!', 1700);
+                updateHud(`⭐ 5-STAR RANKING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+                syncStarRankerDOM();
             } else {
                 finishVotePhase();
             }
@@ -791,6 +960,9 @@
             phase = 'lava';
             phaseElapsed = 0;
             phaseTimer = LAVA_SECS;
+            hoverStar = null;
+            selectedVoteTarget = -1;
+            syncStarRankerDOM();
             safeSfx('warning');
             showBanner('🌋 LAVA TIME!', `⭐ Stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`, 2800);
             playTone(196, 0.3, 'sawtooth', 0.14);
@@ -847,6 +1019,8 @@
             phase = 'gameover';
             phaseElapsed = 0;
             phaseTimer = 0;
+            hoverStar = null;
+            syncStarRankerDOM();
             const me = myPlayer();
             if (me && me.totalStars > best) best = saveBestScore(BEST_KEY, me.totalStars, 'bestdrawing-best');
             awardCoinsOnce();
@@ -898,7 +1072,8 @@
                     for (const p of players) {
                         if (p.kind === 'bot' && p.alive && !p.votedDone && phaseElapsed >= p.voteAt) botCastVotes(p);
                     }
-                    if (allVotesIn()) { finishVotePhase(); return; }
+                    // Brief 1.1s star-glow reveal after your last vote (or instant via DONE VOTING)
+                    if (allVotesIn() && (phaseElapsed - lastHumanVoteAt) >= 1.1) { finishVotePhase(); return; }
                 } else if (mode === 'online' && onlineRole === 'host') {
                     if (allVotesIn()) { finishVotePhase(); return; }
                 } else if (mode === 'local') {
@@ -912,24 +1087,25 @@
 
         // ---------------- Layout helpers ----------------
         function tilesFor(n) {
-            if (n <= 1) return [{ x: 240, y: 80, w: 300, h: 200 }];
+            // Framed gallery cards cleanly inside y = 54..380 (never colliding with top strip or bottom 5-star ranking dock)
+            if (n <= 1) return [{ x: 200, y: 64, w: 380, h: 304 }];
             if (n === 2) return [
-                { x: 64, y: 78, w: 302, h: 196 }, { x: 414, y: 78, w: 302, h: 196 }
+                { x: 30, y: 64, w: 348, h: 304 }, { x: 402, y: 64, w: 348, h: 304 }
             ];
             if (n === 3) return [
-                { x: 36, y: 84, w: 220, h: 176 }, { x: 280, y: 84, w: 220, h: 176 }, { x: 524, y: 84, w: 220, h: 176 }
+                { x: 18, y: 68, w: 238, h: 294 }, { x: 271, y: 68, w: 238, h: 294 }, { x: 524, y: 68, w: 238, h: 294 }
             ];
             if (n === 4) return [
-                { x: 150, y: 70, w: 220, h: 150 }, { x: 410, y: 70, w: 220, h: 150 },
-                { x: 150, y: 252, w: 220, h: 150 }, { x: 410, y: 252, w: 220, h: 150 }
+                { x: 84, y: 54, w: 294, h: 158 }, { x: 402, y: 54, w: 294, h: 158 },
+                { x: 84, y: 222, w: 294, h: 158 }, { x: 402, y: 222, w: 294, h: 158 }
             ];
             return [
-                { x: 36, y: 70, w: 220, h: 132 }, { x: 280, y: 70, w: 220, h: 132 }, { x: 524, y: 70, w: 220, h: 132 },
-                { x: 158, y: 244, w: 220, h: 132 }, { x: 402, y: 244, w: 220, h: 132 }
+                { x: 18, y: 54, w: 238, h: 158 }, { x: 271, y: 54, w: 238, h: 158 }, { x: 524, y: 54, w: 238, h: 158 },
+                { x: 144, y: 222, w: 238, h: 158 }, { x: 398, y: 222, w: 238, h: 158 }
             ];
         }
         function fitQuad(tile) {
-            const qw = tile.w - 8;
+            const qw = Math.min(tile.w - 8, (tile.h - 6) * 2);
             const qh = Math.min(tile.h - 6, qw / 2);
             return { x: tile.x + (tile.w - qw) / 2, y: tile.y + (tile.h - qh) / 2, w: qw, h: qh };
         }
@@ -975,19 +1151,24 @@
         // ---------------- Drawing: shared bits ----------------
         function drawTopStrip(titleLeft, timerText) {
             ctx.save();
-            ctx.fillStyle = 'rgba(12, 18, 38, 0.92)';
-            ctx.fillRect(0, 0, W, 52);
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(12, 18, 38, 0.94)';
+            ctx.fillRect(0, 0, W, 48);
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, 48); ctx.lineTo(W, 48); ctx.stroke();
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
             ctx.fillStyle = '#a5b4fc';
             ctx.font = '900 13px Outfit, sans-serif';
-            ctx.fillText(titleLeft, 150, 27);
+            ctx.fillText(titleLeft, 16, 24);
+            ctx.textAlign = 'center';
             ctx.fillStyle = phaseTimer <= 10 && phaseTimer > 0 ? '#f87171' : '#fde047';
             ctx.font = '900 17px Outfit, sans-serif';
-            ctx.fillText(timerText, W / 2 + 60, 27);
+            ctx.fillText(timerText, W * 0.56, 24);
+            ctx.textAlign = 'right';
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '800 12px Outfit, sans-serif';
             const meP = players[meIdx];
-            ctx.fillText(`Lv${level} 🌋-${sinkFor(level)} 🧱${meP ? meP.layers : BASE_LAYERS}`, W - 95, 27);
+            ctx.fillText(`Lv${level} 🌋-${sinkFor(level)} 🧱${meP ? meP.layers : BASE_LAYERS}`, W - 16, 24);
             ctx.restore();
         }
         function toolbarButtons() {
@@ -1078,75 +1259,289 @@
         }
         function inRect(pt, r) { return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; }
 
-        // ---------------- Gallery / vote drawing ----------------
+        // ---------------- Gallery / 5-Star Ranking drawing ----------------
         function drawGalleryTile(p, tile, idx, frac, showStarsRow) {
-            const fq = fitQuad(tile);
             const voter = currentVoterIdx();
-            let starRowY = tile.y + tile.h + 30;
+            const canRate = p.idx !== voter;
+            const isCompact = tile.h < 190;
+            const footerH = isCompact ? 54 : 74;
+            const pad = 8;
+            const paperArea = { x: tile.x + pad, y: tile.y + 6, w: tile.w - pad * 2, h: tile.h - footerH - 8 };
+            const isSelected = showStarsRow && canRate && p.idx === selectedVoteTarget;
+            const mine = (votesBy[voter] || {})[p.idx] || 0;
+            const hovered = (hoverStar && hoverStar.targetIdx === p.idx) ? hoverStar.star : 0;
+            const displayStars = hovered || mine;
+
+            // Framed dark card container (zero white-on-white or row overlap in BOTH 2D & 3D)
+            ctx.save();
+            ctx.fillStyle = isSelected ? 'rgba(30, 27, 75, 0.95)' : 'rgba(15, 23, 42, 0.92)';
+            rRect(ctx, tile.x, tile.y, tile.w, tile.h, 12);
+            ctx.fill();
+            ctx.strokeStyle = isSelected ? '#facc15' : p.color;
+            ctx.lineWidth = isSelected ? 3.5 : 2.5;
+            if (isSelected) { ctx.shadowColor = 'rgba(250, 204, 21, 0.45)'; ctx.shadowBlur = 12; }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.restore();
+
+            // Drawing paper inside top of card (3D perspective slab in 3D mode, crisp flat sheet in 2D mode)
             if (is3D() && global.Cube3D) {
-                const C3 = global.Cube3D;
-                const cam = camArena();
-                C3.drawBox(ctx, cam, tile.x, tile.y, tile.x + tile.w, tile.y + tile.h, 0, 10, '#f8fafc', {
-                    top: '#ffffff', front: '#cbd5e1', side: '#94a3b8', stroke: p.color, lw: 2
-                });
-                const q = [
-                    cam.project(fq.x, fq.y, 11), cam.project(fq.x + fq.w, fq.y, 11),
-                    cam.project(fq.x + fq.w, fq.y + fq.h, 11), cam.project(fq.x, fq.y + fq.h, 11)
-                ];
-                drawStrokesOnQuad(p.drawing, q, frac, (tile.w / PAPER_W) * 1.6);
-                const labelP = cam.project(tile.x + tile.w / 2, tile.y + tile.h + 16, 16);
+                const depth = isCompact ? 6 : 9;
+                const insetX = isCompact ? 7 : 11;
+                const px0 = paperArea.x + 2, px1 = paperArea.x + paperArea.w - 2;
+                const py0 = paperArea.y + 2, py1 = paperArea.y + paperArea.h - depth - 2;
+                const tl = { x: px0 + insetX, y: py0 };
+                const tr = { x: px1 - insetX, y: py0 };
+                const br = { x: px1, y: py1 };
+                const bl = { x: px0, y: py1 };
+                // Drop shadow
                 ctx.save();
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.font = '900 14px Outfit, sans-serif';
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.55)';
+                ctx.beginPath();
+                ctx.moveTo(bl.x + 4, bl.y + depth + 4); ctx.lineTo(br.x + 4, br.y + depth + 4);
+                ctx.lineTo(tr.x + 4, tr.y + depth + 4); ctx.lineTo(tl.x + 4, tl.y + depth + 4);
+                ctx.closePath(); ctx.fill();
+                // Extruded front face
+                ctx.fillStyle = '#cbd5e1';
+                ctx.beginPath();
+                ctx.moveTo(bl.x, bl.y); ctx.lineTo(br.x, br.y);
+                ctx.lineTo(br.x, br.y + depth); ctx.lineTo(bl.x, bl.y + depth);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1; ctx.stroke();
+                // Top paper quad
                 ctx.fillStyle = '#ffffff';
-                ctx.fillText(`${p.avatar} ${p.name}  ⭐${liveStars(p.idx)}`, labelP.x, labelP.y);
+                ctx.beginPath();
+                ctx.moveTo(tl.x, tl.y); ctx.lineTo(tr.x, tr.y);
+                ctx.lineTo(br.x, br.y); ctx.lineTo(bl.x, bl.y);
+                ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = p.color; ctx.lineWidth = 1.6; ctx.stroke();
+                ctx.clip();
+                // Keep 2:1 aspect ratio inside the tilted quad
+                const innerQ = [
+                    bilerp([tl, tr, br, bl], 0.04, 0.05),
+                    bilerp([tl, tr, br, bl], 0.96, 0.05),
+                    bilerp([tl, tr, br, bl], 0.96, 0.95),
+                    bilerp([tl, tr, br, bl], 0.04, 0.95)
+                ];
+                drawStrokesOnQuad(p.drawing, innerQ, frac, (paperArea.w / PAPER_W) * 1.15);
                 ctx.restore();
-                const s0 = cam.project(tile.x + tile.w / 2 - 52, tile.y + tile.h + 34, 14);
-                starRowY = s0.y;
-                if (showStarsRow) {
+            } else {
+                const fq = fitQuad(paperArea);
+                ctx.save();
+                ctx.fillStyle = '#ffffff';
+                rRect(ctx, paperArea.x, paperArea.y, paperArea.w, paperArea.h, 8); ctx.fill();
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.8; ctx.stroke();
+                ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
+                drawStrokesOnQuad(p.drawing, rectQuad(fq), frac, fq.w / PAPER_W);
+                ctx.restore();
+            }
+
+            // Selected spotlight pill on top-right corner of card
+            if (isSelected) {
+                ctx.save();
+                ctx.fillStyle = '#facc15';
+                rRect(ctx, tile.x + tile.w - 86, tile.y + 8, 78, 18, 9); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 10px Outfit, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('⭐ RANKING', tile.x + tile.w - 47, tile.y + 17);
+                ctx.restore();
+            }
+
+            // High-contrast nameplate row (always on dark card backdrop, NEVER on white paper)
+            const nameY = paperArea.y + paperArea.h + (isCompact ? 13 : 19);
+            ctx.save();
+            ctx.textBaseline = 'middle';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${isCompact ? 12 : 14}px Outfit, sans-serif`;
+            ctx.fillText(`${p.avatar} ${p.name}`, tile.x + 12, nameY);
+            // Live star count pill on right
+            const totalS = liveStars(p.idx);
+            const pillW = isCompact ? 46 : 54, pillH = isCompact ? 18 : 21;
+            const pillX = tile.x + tile.w - pillW - 10, pillY = nameY - pillH / 2;
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
+            rRect(ctx, pillX, pillY, pillW, pillH, 9); ctx.fill();
+            ctx.strokeStyle = 'rgba(250, 204, 21, 0.65)'; ctx.lineWidth = 1.2; ctx.stroke();
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde047';
+            ctx.font = `900 ${isCompact ? 11 : 12}px Outfit, sans-serif`;
+            ctx.fillText(`⭐ ${totalS}`, pillX + pillW / 2, nameY + 0.5);
+            ctx.restore();
+
+            // Card footer: YOUR DRAWING badge OR interactive 5-star vector ranking bar
+            if (showStarsRow) {
+                const starY = tile.y + tile.h - (isCompact ? 18 : 25);
+                if (!canRate) {
                     ctx.save();
+                    const bx = tile.x + 10, bw = tile.w - 20, bh = isCompact ? 24 : 30;
+                    ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+                    rRect(ctx, bx, starY - bh / 2, bw, bh, 8); ctx.fill();
+                    ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 1.4; ctx.stroke();
+                    ctx.fillStyle = '#7dd3fc';
+                    ctx.font = `800 ${isCompact ? 11 : 12}px Outfit, sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(tile.w >= 280 ? '🧑‍🎨 YOUR DRAWING — others rank you!' : '🧑‍🎨 YOUR DRAWING', tile.x + tile.w / 2, starY);
+                    ctx.restore();
+                } else {
+                    // Clicking the drawing paper selects this rival in the big bottom 5-star dock
+                    lastStarHits.push({
+                        rect: { x: paperArea.x, y: paperArea.y, w: paperArea.w, h: paperArea.h },
+                        x: paperArea.x + paperArea.w / 2, y: paperArea.y + paperArea.h / 2,
+                        selectTarget: p.idx, targetIdx: -3, star: 0, source: 'card-select'
+                    });
+                    const barX = tile.x + 10, barW = tile.w - 20, barH = isCompact ? 26 : 34;
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+                    rRect(ctx, barX, starY - barH / 2, barW, barH, 9); ctx.fill();
+                    ctx.strokeStyle = mine > 0 ? '#facc15' : 'rgba(251, 191, 36, 0.65)';
+                    ctx.lineWidth = mine > 0 ? 1.8 : 1.3; ctx.stroke();
+
+                    const badgeW = isCompact ? 42 : 52;
+                    const starsAreaW = barW - badgeW - 8;
+                    const step = starsAreaW / 5;
+                    const outerR = isCompact ? 9.5 : 13;
+                    const innerR = outerR * 0.46;
+                    const popActive = votePop && votePop.targetIdx === p.idx && Date.now() < votePop.until;
+
                     for (let s = 1; s <= 5; s++) {
-                        const sp = cam.project(tile.x + tile.w / 2 + (s - 3) * 26, tile.y + tile.h + 34, 14);
-                        const mine = (votesBy[voter] || {})[p.idx] || 0;
-                        ctx.font = `${Math.round(20 * sp.s)}px sans-serif`;
-                        ctx.fillText(s <= mine ? '⭐' : '☆', sp.x, sp.y);
-                        lastStarHits.push({ x: sp.x, y: sp.y, targetIdx: p.idx, star: s });
+                        const sx = barX + 6 + step * (s - 0.5);
+                        const lit = s <= displayStars;
+                        const popBoost = (popActive && s <= votePop.star) ? 1.8 : 0;
+                        drawStarShape(
+                            ctx, sx, starY,
+                            outerR + popBoost, innerR + popBoost * 0.45,
+                            lit ? '#facc15' : '#1e293b',
+                            lit ? '#fef08a' : '#fbbf24',
+                            lit ? 1.8 : 1.5
+                        );
+                        lastStarHits.push({
+                            rect: { x: sx - step * 0.5, y: starY - barH * 0.52, w: step, h: barH * 1.04 },
+                            x: sx, y: starY, targetIdx: p.idx, star: s, source: 'card'
+                        });
                     }
+                    // Right status tag on card star bar
+                    const tagCx = barX + barW - badgeW / 2 - 4;
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.font = `900 ${isCompact ? 10 : 12}px Outfit, sans-serif`;
+                    ctx.fillStyle = mine > 0 ? '#fde047' : '#fbbf24';
+                    ctx.fillText(mine > 0 ? `${mine}/5★` : 'RATE!', tagCx, starY + 0.5);
                     ctx.restore();
                 }
-                return;
             }
+        }
+        function drawVoteDock() {
+            const voter = currentVoterIdx();
+            const vp = players[voter];
+            const rivals = ratableRivals(voter);
+            const target = ensureSelectedVoteTarget();
+            const myVotes = votesBy[voter] || {};
+            const ratedCount = rivals.filter(p => typeof myVotes[p.idx] === 'number').length;
+            const unratedCount = rivals.length - ratedCount;
+            const targetIdx = target ? target.idx : -1;
+            const curRating = target ? (myVotes[target.idx] || 0) : 0;
+            const hovered = (hoverStar && hoverStar.targetIdx === targetIdx) ? hoverStar.star : 0;
+            const shownStars = hovered || curRating;
+
+            const dock = { x: 14, y: 390, w: W - 28, h: 82 };
             ctx.save();
+            const dg = ctx.createLinearGradient(dock.x, dock.y, dock.x, dock.y + dock.h);
+            dg.addColorStop(0, '#1e1b4b');
+            dg.addColorStop(1, '#0f172a');
+            ctx.fillStyle = dg;
+            rRect(ctx, dock.x, dock.y, dock.w, dock.h, 14); ctx.fill();
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+
+            // Left block: 5-STAR RANKING header + active target + rival switcher
+            ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 11px Outfit, sans-serif';
+            ctx.fillText('⭐ 5-STAR RANKING', 28, 407);
             ctx.fillStyle = '#ffffff';
-            rRect(ctx, tile.x, tile.y, tile.w, tile.h, 10); ctx.fill();
-            ctx.strokeStyle = p.color; ctx.lineWidth = 4; ctx.stroke();
-            ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
-            drawStrokesOnQuad(p.drawing, rectQuad(fq), frac, fq.w / PAPER_W);
-            ctx.restore();
-            ctx.save();
+            ctx.font = '900 15px Outfit, sans-serif';
+            ctx.fillText(target ? `Rate ${target.avatar} ${target.name}` : 'All ranked!', 28, 430);
+
+            if (rivals.length > 1 && target) {
+                const rPos = Math.max(0, rivals.findIndex(r => r.idx === target.idx));
+                const prevRect = { x: 28, y: 445, w: 26, h: 20 };
+                const nextRect = { x: 186, y: 445, w: 26, h: 20 };
+                for (const nb of [{ r: prevRect, lbl: '◀', dir: -1 }, { r: nextRect, lbl: '▶', dir: 1 }]) {
+                    ctx.fillStyle = 'rgba(51, 65, 85, 0.95)';
+                    rRect(ctx, nb.r.x, nb.r.y, nb.r.w, nb.r.h, 6); ctx.fill();
+                    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.2; ctx.stroke();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 11px Outfit, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(nb.lbl, nb.r.x + nb.r.w / 2, nb.r.y + nb.r.h / 2);
+                    lastStarHits.push({ rect: nb.r, x: nb.r.x + 13, y: nb.r.y + 10, cycle: nb.dir, targetIdx: -4, star: 0, source: 'dock-nav' });
+                }
+                ctx.textAlign = 'center';
+                ctx.fillStyle = unratedCount === 0 ? '#86efac' : '#cbd5e1';
+                ctx.font = '800 11px Outfit, sans-serif';
+                ctx.fillText(unratedCount === 0 ? `✅ ${ratedCount}/${rivals.length} ranked!` : `Rival ${rPos + 1}/${rivals.length} • ${unratedCount} left`, 120, 455);
+            } else {
+                ctx.textAlign = 'left';
+                ctx.fillStyle = unratedCount === 0 ? '#86efac' : '#cbd5e1';
+                ctx.font = '800 11px Outfit, sans-serif';
+                ctx.fillText(unratedCount === 0 ? '✅ Ranked! Tap DONE or change stars' : 'Tap 1–5 stars (or keys 1–5)', 28, 455);
+            }
+
+            // Center block: BIG 5-STAR RANKING BUTTONS (1★ .. 5★)
+            const starBtnW = 60, starBtnH = 46, starGap = 6;
+            const totalStarsW = 5 * starBtnW + 4 * starGap; // 324
+            const startX = 246;
+            const starTopY = 418;
+            const centerX = startX + totalStarsW / 2;
+
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = '900 14px Outfit, sans-serif';
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4;
-            ctx.fillText(`${p.avatar} ${p.name}  ⭐${liveStars(p.idx)}`, tile.x + tile.w / 2, tile.y + tile.h + 16);
-            ctx.shadowBlur = 0;
-            if (showStarsRow) {
-                const mine = (votesBy[voter] || {})[p.idx] || 0;
-                const canRate = p.idx !== voter;
-                ctx.font = '21px sans-serif';
-                for (let s = 1; s <= 5; s++) {
-                    const sx = tile.x + tile.w / 2 + (s - 3) * 26;
-                    ctx.globalAlpha = canRate ? 1 : 0.35;
-                    ctx.fillText(s <= mine ? '⭐' : '☆', sx, starRowY);
-                    if (canRate) lastStarHits.push({ x: sx, y: starRowY, targetIdx: p.idx, star: s });
-                }
-                ctx.globalAlpha = 1;
-                if (!canRate) {
-                    ctx.font = '800 11px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
-                    ctx.fillText('(your drawing)', tile.x + tile.w / 2, starRowY + 18);
+            ctx.font = '900 12px Outfit, sans-serif';
+            ctx.fillStyle = shownStars > 0 ? '#fde047' : '#fbbf24';
+            ctx.fillText(shownStars > 0 ? STAR_RANK_LABELS[shownStars] : '👇 TAP A STAR TO RANK 1–5 ⭐', centerX, 405);
+
+            for (let s = 1; s <= 5; s++) {
+                const bx = startX + (s - 1) * (starBtnW + starGap);
+                const btnRect = { x: bx, y: starTopY, w: starBtnW, h: starBtnH };
+                const lit = s <= shownStars;
+                ctx.fillStyle = lit ? 'rgba(250, 204, 21, 0.24)' : 'rgba(30, 41, 59, 0.95)';
+                rRect(ctx, btnRect.x, btnRect.y, btnRect.w, btnRect.h, 10); ctx.fill();
+                ctx.strokeStyle = lit ? '#facc15' : '#64748b';
+                ctx.lineWidth = lit ? 2.4 : 1.5; ctx.stroke();
+                drawStarShape(
+                    ctx, bx + starBtnW / 2, starTopY + 18,
+                    12.5, 5.8,
+                    lit ? '#facc15' : '#0f172a',
+                    lit ? '#fef08a' : '#fbbf24',
+                    lit ? 2 : 1.6
+                );
+                ctx.fillStyle = lit ? '#fef08a' : '#cbd5e1';
+                ctx.font = '900 11px Outfit, sans-serif';
+                ctx.fillText(`${s}`, bx + starBtnW / 2, starTopY + 37);
+                if (targetIdx >= 0) {
+                    lastStarHits.push({
+                        rect: btnRect,
+                        x: bx + starBtnW / 2, y: starTopY + starBtnH / 2,
+                        targetIdx, star: s, source: 'dock'
+                    });
                 }
             }
+
+            // Right block: Working DONE VOTING button
+            const doneRect = { x: 590, y: 404, w: 164, h: 54 };
+            ctx.fillStyle = unratedCount === 0 ? '#16a34a' : '#334155';
+            rRect(ctx, doneRect.x, doneRect.y, doneRect.w, doneRect.h, 12); ctx.fill();
+            ctx.strokeStyle = unratedCount === 0 ? '#86efac' : '#f59e0b';
+            ctx.lineWidth = 2.4; ctx.stroke();
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 14px Outfit, sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const doneLabel = unratedCount === 0
+                ? (mode === 'local' ? `✅ ${vp ? vp.name : ''} DONE` : '✅ DONE VOTING')
+                : `⭐ RATE ${unratedCount} LEFT`;
+            ctx.fillText(doneLabel, doneRect.x + doneRect.w / 2, doneRect.y + doneRect.h / 2);
+            lastStarHits.push({
+                rect: doneRect,
+                x: doneRect.x + doneRect.w / 2, y: doneRect.y + doneRect.h / 2,
+                done: true, targetIdx: -1, star: 0, source: 'dock-done'
+            });
             ctx.restore();
         }
         function drawGallery() {
@@ -1154,25 +1549,14 @@
             const tiles = tilesFor(list.length);
             lastStarHits = [];
             const showStars = phase === 'vote';
+            if (showStars) ensureSelectedVoteTarget();
             list.forEach((p, i) => {
                 // Reveal starts at 35% so NO tile ever looks blank/deleted at first glance
                 const frac = clamp(0.35 + (phaseElapsed - i * 0.45) / 2.6, 0, 1);
                 drawGalleryTile(p, tiles[i] || tiles[0], i, frac, showStars);
             });
             if (phase === 'vote') {
-                // Vote Done / Skip button
-                const doneRect = { x: W / 2 - 80, y: H - 42, w: 160, h: 34 };
-                const voter = currentVoterIdx();
-                const vp = players[voter];
-                ctx.save();
-                ctx.fillStyle = '#16a34a';
-                rRect(ctx, doneRect.x, doneRect.y, doneRect.w, doneRect.h, 10); ctx.fill();
-                ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.fillStyle = '#fff'; ctx.font = '900 14px Outfit, sans-serif';
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(mode === 'local' ? `✅ ${vp ? vp.name : ''} DONE` : '✅ DONE VOTING', W / 2, doneRect.y + 17);
-                ctx.restore();
-                lastStarHits.push({ x: doneRect.x + doneRect.w / 2, y: doneRect.y + doneRect.h / 2, done: true, targetIdx: -1, star: 0, w: doneRect.w, h: doneRect.h, rect: doneRect });
+                drawVoteDock();
             }
         }
 
@@ -1318,7 +1702,7 @@
             ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
             ctx.fillText('🎨 BEST DRAWING!', W / 2, 162);
             ctx.font = '800 13px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
-            ctx.fillText('Draw it • Star-vote it • Grow layers • Don\'t sink in lava!', W / 2, 190);
+            ctx.fillText('Draw it • 5-Star Rank it • Grow layers • Don\'t sink in lava!', W / 2, 190);
             ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
             ctx.fillText('HOW MANY PLAYERS?  (you + bots / friends — 2P, 3P or 5P)', W / 2, 222);
             for (const b of menuButtons()) {
@@ -1344,25 +1728,27 @@
         function drawGameOver() {
             const w = players[winnerIdx];
             ctx.save();
-            ctx.fillStyle = 'rgba(12,18,38,0.88)';
-            rRect(ctx, 90, 84, W - 180, 300, 18); ctx.fill();
+            ctx.fillStyle = 'rgba(12,18,38,0.92)';
+            rRect(ctx, 80, 48, W - 160, 384, 18); ctx.fill();
             ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillStyle = '#fde047';
-            ctx.font = '900 34px DynaPuff, Outfit, sans-serif';
-            ctx.fillText('🏆 BEST DRAWING CHAMPION!', W / 2, 128);
-            ctx.font = '60px sans-serif';
-            ctx.fillText(w ? w.avatar : '🎨', W / 2, 192);
+            ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
+            ctx.fillText('🏆 BEST DRAWING CHAMPION!', W / 2, 86);
+            ctx.font = '50px sans-serif';
+            ctx.fillText(w ? w.avatar : '🎨', W / 2, 138);
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 24px Outfit, sans-serif';
-            ctx.fillText(w ? `${w.name} WINS!` : 'MATCH OVER!', W / 2, 240);
+            ctx.font = '900 22px Outfit, sans-serif';
+            ctx.fillText(w ? `${w.name} WINS!` : 'MATCH OVER!', W / 2, 180);
             const standings = players.slice().sort((a, b) =>
                 (b.alive - a.alive) || (b.totalStars - a.totalStars) || (b.preSinkLayers - a.preSinkLayers));
-            ctx.font = '800 15px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
+            const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
+            ctx.font = '800 14px Outfit, sans-serif';
             standings.forEach((p, i) => {
-                ctx.fillText(`${i + 1}. ${p.avatar} ${p.name} — ⭐${p.totalStars} points • ${p.alive ? '🧱' + p.layers + ' layers left' : '🌋 sunk at level ' + level}`, W / 2, 272 + i * 22);
+                ctx.fillStyle = i === 0 ? '#fde047' : '#cbd5e1';
+                ctx.fillText(`${medals[i] || (i + 1) + '.'} ${p.avatar} ${p.name} — ⭐${p.totalStars} stars • ${p.alive ? '🧱' + p.layers + ' layers left' : '🌋 sunk at level ' + level}`, W / 2, 214 + i * 26);
             });
-            for (const b of [{ id: 'again', x: 180, y: 392 - 30, w: 190, h: 50 }, { id: 'menu', x: 410, y: 392 - 30, w: 190, h: 50 }]) {
+            for (const b of [{ id: 'again', x: 180, y: 368, w: 190, h: 48 }, { id: 'menu', x: 410, y: 368, w: 190, h: 48 }]) {
                 ctx.fillStyle = b.id === 'again' ? '#16a34a' : 'rgba(30,41,59,0.95)';
                 rRect(ctx, b.x, b.y, b.w, b.h, 12); ctx.fill();
                 ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
@@ -1389,7 +1775,7 @@
                 drawPaperPhase();
             } else if (phase === 'vote') {
                 const voter = players[currentVoterIdx()];
-                const who = mode === 'local' ? `${voter ? voter.avatar + ' ' + voter.name : ''} voting:` : '⭐ Star voting:';
+                const who = mode === 'local' ? `${voter ? voter.avatar + ' ' + voter.name : ''} 5-star ranking:` : '⭐ 5-Star Ranking:';
                 drawTopStrip(`${who} ${prompt}`, `⏱ ${Math.max(0, Math.ceil(phaseTimer))}s`);
                 drawGallery();
             } else if (phase === 'lava') {
@@ -1401,19 +1787,22 @@
             // Phase banner (time up / lava / next level) — transitions never look like a deletion
             if (bannerText && Date.now() < bannerUntil && phase !== 'menu' && phase !== 'gameover') {
                 const remain = bannerUntil - Date.now();
+                const slim = phase === 'vote';
+                const bh = slim ? 44 : 62;
+                const by = slim ? 50 : 60;
                 ctx.save();
                 ctx.globalAlpha = Math.max(0, Math.min(1, remain / 500));
                 ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
-                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
-                rRect(ctx, W * 0.5 - 280, 60, 560, 62, 14); ctx.fill(); ctx.stroke();
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = slim ? 2.2 : 3;
+                rRect(ctx, W * 0.5 - 280, by, 560, bh, 12); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#ffffff';
-                ctx.font = '900 23px DynaPuff, sans-serif';
+                ctx.font = `900 ${slim ? 17 : 23}px DynaPuff, sans-serif`;
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText(bannerText, W * 0.5, 86);
+                ctx.fillText(bannerText, W * 0.5, by + (slim ? 16 : 26));
                 if (bannerSub) {
                     ctx.fillStyle = '#bae6fd';
-                    ctx.font = '800 13px Outfit, sans-serif';
-                    ctx.fillText(bannerSub, W * 0.5, 108);
+                    ctx.font = `800 ${slim ? 11.5 : 13}px Outfit, sans-serif`;
+                    ctx.fillText(bannerSub, W * 0.5, by + (slim ? 33 : 48));
                 }
                 ctx.restore();
             }
@@ -1431,6 +1820,8 @@
         }
         function renderIdle() {
             phase = 'menu';
+            hoverStar = null;
+            syncStarRankerDOM();
             // The menu IS the idle screen — no overlay box hiding its buttons.
             draw();
         }
@@ -1442,7 +1833,9 @@
             phase = 'menu';
             mode = 'bot'; onlineRole = 'none'; meIdx = 0;
             players = [];
+            hoverStar = null;
             setPauseBtn('bestdrawing', false);
+            syncStarRankerDOM();
             safeSfx('fanfare');
             updateHud('🎨 Best Drawing! Pick Bot or Local, choose 2P/3P/5P, then START!');
             lastTs = performance.now();
@@ -1466,15 +1859,28 @@
         // ---------------- Pointer / keyboard ----------------
         function hitDoneRect(pt) {
             const hits = lastStarHits;
+            // Prioritize interactive controls (stars, done, rival arrows) over card-paper select
+            let fallback = null;
             for (const h of hits) {
-                if (h.rect && inRect(pt, h.rect)) return h;
-                if (!h.rect && Math.hypot(pt.x - h.x, pt.y - h.y) <= 17) return h;
+                const inside = h.rect ? inRect(pt, h.rect) : (Math.hypot(pt.x - h.x, pt.y - h.y) <= 17);
+                if (!inside) continue;
+                if (h.selectTarget !== undefined) { if (!fallback) fallback = h; continue; }
+                return h;
             }
-            return null;
+            return fallback;
         }
-        canvas.addEventListener('pointerdown', (e) => {
-            e.preventDefault();
-            const pt = getCanvasPoint(canvas, e);
+        function cycleVoteTarget(dir) {
+            const voter = currentVoterIdx();
+            const rivals = ratableRivals(voter);
+            if (!rivals.length) return;
+            const cur = rivals.findIndex(r => r.idx === selectedVoteTarget);
+            const next = (cur < 0 ? 0 : (cur + dir + rivals.length) % rivals.length);
+            selectedVoteTarget = rivals[next].idx;
+            safeSfx('tick');
+            syncStarRankerDOM();
+            draw();
+        }
+        function handleCanvasPointerDown(pt, pointerId) {
             if (!active && phase !== 'menu') { start(); return; }
             if (paused) { togglePause(); return; }
             if (phase === 'menu') {
@@ -1502,8 +1908,8 @@
                 return;
             }
             if (phase === 'gameover') {
-                const again = { x: 180, y: 362, w: 190, h: 50 };
-                const menu = { x: 410, y: 362, w: 190, h: 50 };
+                const again = { x: 180, y: 368, w: 190, h: 48 };
+                const menu = { x: 410, y: 368, w: 190, h: 48 };
                 if (inRect(pt, again)) {
                     const m = mode === 'online' ? 'bot' : mode;
                     const c = players.length >= 2 ? players.length : 2;
@@ -1512,12 +1918,12 @@
                     draw();
                     return;
                 }
-                if (inRect(pt, menu)) { phase = 'menu'; players = []; draw(); return; }
+                if (inRect(pt, menu)) { phase = 'menu'; players = []; syncStarRankerDOM(); draw(); return; }
                 return;
             }
             if (phase === 'draw') {
                 // A second touch while drawing is IGNORED (no accidental Clear/Done/overwrite)
-                if (curStroke && e.pointerId !== strokePointerId) return;
+                if (curStroke && pointerId !== undefined && pointerId !== strokePointerId) return;
                 // Toolbar first
                 for (const b of toolbarButtons()) {
                     const hit = b.kind === 'rect' ? inRect(pt, b) : Math.hypot(pt.x - b.cx, pt.y - b.cy) <= b.r + 5;
@@ -1545,8 +1951,10 @@
                     return;
                 }
                 const lp = screenToPaper(pt);
-                if (lp && beginStroke(lp, e.pointerId)) {
-                    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                if (lp && beginStroke(lp, pointerId)) {
+                    if (pointerId !== undefined) {
+                        try { canvas.setPointerCapture(pointerId); } catch (_) {}
+                    }
                 }
                 return;
             }
@@ -1554,13 +1962,21 @@
                 const hit = hitDoneRect(pt);
                 if (hit) {
                     if (hit.done) {
-                        if (mode === 'local') advanceLocalVoter();
-                        else if (mode === 'bot') { /* auto-advances when bots finish */ }
-                        else if (mode === 'online' && onlineRole === 'guest' && global.CubeJoin) global.CubeJoin.pushNow('bestdrawing');
+                        handleVoteDoneClick();
+                        return;
+                    }
+                    if (hit.cycle) {
+                        cycleVoteTarget(hit.cycle);
+                        return;
+                    }
+                    if (hit.selectTarget !== undefined) {
+                        selectedVoteTarget = hit.selectTarget;
+                        safeSfx('tick');
+                        syncStarRankerDOM();
                         draw();
                         return;
                     }
-                    if (hit.targetIdx >= 0) {
+                    if (hit.targetIdx >= 0 && hit.star >= 1 && hit.star <= 5) {
                         castVote(currentVoterIdx(), hit.targetIdx, hit.star);
                         draw();
                     }
@@ -1577,14 +1993,34 @@
                 }
                 return;
             }
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const pt = getCanvasPoint(canvas, e);
+            handleCanvasPointerDown(pt, e.pointerId);
         });
         canvas.addEventListener('pointermove', (e) => {
+            const pt = getCanvasPoint(canvas, e);
+            if (phase === 'vote' && active && !paused) {
+                const hit = hitDoneRect(pt);
+                const nextHover = (hit && hit.star >= 1 && hit.star <= 5 && hit.targetIdx >= 0)
+                    ? { targetIdx: hit.targetIdx, star: hit.star } : null;
+                const changed = (Boolean(nextHover) !== Boolean(hoverStar))
+                    || (nextHover && hoverStar && (nextHover.targetIdx !== hoverStar.targetIdx || nextHover.star !== hoverStar.star));
+                hoverStar = nextHover;
+                if (canvas.style) canvas.style.cursor = hit ? 'pointer' : 'default';
+                if (changed) draw();
+                return;
+            }
+            if (canvas.style) canvas.style.cursor = phase === 'draw' ? 'crosshair' : 'default';
             if (!active || paused || !curStroke || phase !== 'draw') return;
             if (strokePointerId !== null && e.pointerId !== strokePointerId) return;
-            const pt = getCanvasPoint(canvas, e);
             const lp = screenToPaper(pt);
             if (!lp) return;
             extendStroke(lp, e.pointerId);
+        });
+        canvas.addEventListener('pointerleave', () => {
+            if (hoverStar) { hoverStar = null; if (phase === 'vote') draw(); }
         });
         const endPtr = (e) => {
             if (e && strokePointerId !== null && e.pointerId !== strokePointerId) return;
@@ -1601,11 +2037,19 @@
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             keys[e.code] = true;
-            if (!e.repeat && !curStroke && (e.code === 'KeyU' || (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)))) {
+            if (!e.repeat && !curStroke && phase === 'draw' && (e.code === 'KeyU' || (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey)))) {
                 const dp = drawerPlayer(); if (dp) dp.drawing.pop(); draw();
             } else if (/^Digit[1-9]$/.test(e.code)) {
-                const n = parseInt(e.code.slice(5), 10) - 1;
-                if (n >= 0 && n < BRUSH_COLORS.length) { curColor = n; draw(); }
+                const n = parseInt(e.code.slice(5), 10);
+                if (phase === 'vote' && n >= 1 && n <= 5) {
+                    const target = ensureSelectedVoteTarget();
+                    if (target) { castVote(currentVoterIdx(), target.idx, n); draw(); }
+                } else if (phase === 'draw') {
+                    const ci = n - 1;
+                    if (ci >= 0 && ci < BRUSH_COLORS.length) { curColor = ci; draw(); }
+                }
+            } else if (phase === 'vote' && (e.code === 'ArrowLeft' || e.code === 'ArrowRight')) {
+                cycleVoteTarget(e.code === 'ArrowLeft' ? -1 : 1);
             } else if (e.code === 'Space' || e.code === 'Enter') {
                 if (!active && phase === 'menu') {
                     active = true; paused = false;
@@ -1630,7 +2074,7 @@
             }));
         }
         function packHostState() {
-            const sendDrawings = (phase === 'vote' || phase === 'lava' || phase === 'gameover') && phaseElapsed < 2.5;
+            const sendDrawings = phase === 'vote' || ((phase === 'lava' || phase === 'gameover') && phaseElapsed < 2.5);
             return {
                 phase, level, prompt,
                 timer: Number(Math.max(0, phaseTimer).toFixed(1)),
@@ -1645,6 +2089,7 @@
         }
         function applyHostState(st) {
             if (!st || mode !== 'online' || onlineRole !== 'guest') return;
+            const prevPhase = phase;
             const phaseChanged = st.phase !== phase;
             const levelChanged = typeof st.level === 'number' && st.level !== lastOnlineLevel;
             if (typeof st.phase === 'string') phase = st.phase;
@@ -1654,6 +2099,11 @@
             if (phaseChanged) {
                 phaseElapsed = 0;
                 curStroke = null; strokePointerId = null; // live stroke stays in the drawing (already pushed)
+                if (phase === 'vote') {
+                    selectedVoteTarget = -1;
+                    hoverStar = null;
+                    ensureSelectedVoteTarget();
+                }
             }
             // Clear drawings ONLY on a genuine new level — never on a same-level phase flicker
             if (levelChanged) {
@@ -1673,7 +2123,18 @@
                     p.alive = mp.alive !== false;
                 });
             }
-            if (st.votesBy && typeof st.votesBy === 'object') votesBy = st.votesBy;
+            if (st.votesBy && typeof st.votesBy === 'object') {
+                // Preserve local guest votes cast on the same level/vote phase before Host echoes them back
+                const myLocalVotes = (!levelChanged && prevPhase === 'vote' && phase === 'vote' && votesBy[meIdx])
+                    ? Object.assign({}, votesBy[meIdx]) : null;
+                votesBy = JSON.parse(JSON.stringify(st.votesBy));
+                if (myLocalVotes) {
+                    if (!votesBy[meIdx]) votesBy[meIdx] = {};
+                    for (const k of Object.keys(myLocalVotes)) {
+                        if (typeof votesBy[meIdx][k] !== 'number') votesBy[meIdx][k] = myLocalVotes[k];
+                    }
+                }
+            }
             if (Array.isArray(st.drawings)) {
                 st.drawings.forEach((d, i) => { if (players[i] && Array.isArray(d)) players[i].drawing = d; });
             }
@@ -1684,6 +2145,7 @@
                 awardCoinsOnce();
             }
             updateHud();
+            syncStarRankerDOM();
         }
         function packGuestInput() {
             const me = myPlayer();
@@ -1715,11 +2177,21 @@
             votesBy: JSON.parse(JSON.stringify(votesBy)),
             currentDrawer: drawerPlayer() ? drawerPlayer().idx : -1,
             currentVoter: (phase === 'vote') ? currentVoterIdx() : -1,
+            selectedVoteTarget,
+            starHits: lastStarHits.map(h => ({
+                x: Math.round(h.x), y: Math.round(h.y),
+                targetIdx: h.targetIdx, star: h.star || 0,
+                done: Boolean(h.done), cycle: h.cycle || 0,
+                selectTarget: h.selectTarget !== undefined ? h.selectTarget : -1,
+                source: h.source || '',
+                rect: h.rect ? { x: Math.round(h.rect.x), y: Math.round(h.rect.y), w: Math.round(h.rect.w), h: Math.round(h.rect.h) } : null
+            })),
             winnerIdx, winnerName: winnerIdx >= 0 && players[winnerIdx] ? players[winnerIdx].name : '',
             mode3d: is3D(),
             _testStep(dt) { update(dt); draw(); },
             _testStartBot(count) { startMatch('bot', count); draw(); },
             _testStartLocal(count) { startMatch('local', count); draw(); },
+            _testClickCanvas(x, y) { handleCanvasPointerDown({ x, y }, 1); },
             _testStroke(pts, colIdx, sizeIdx) {
                 const dp = drawerPlayer();
                 if (!dp || phase !== 'draw') return false;
@@ -1803,9 +2275,30 @@
             });
         }
 
+        // Wire optional DOM 5-Star Ranking Bar below canvas (shows automatically during vote phase)
+        if (typeof document !== 'undefined') {
+            const rankBox = document.getElementById('bestdrawing-star-ranker');
+            if (rankBox && typeof rankBox.querySelectorAll === 'function') {
+                const starBtns = rankBox.querySelectorAll('.bd-star-btn');
+                for (const btn of starBtns) {
+                    btn.addEventListener('click', () => {
+                        if (phase !== 'vote') return;
+                        const s = parseInt(btn.getAttribute('data-star') || '0', 10);
+                        const target = ensureSelectedVoteTarget();
+                        if (target && s >= 1 && s <= 5) {
+                            castVote(currentVoterIdx(), target.idx, s);
+                            draw();
+                        }
+                    });
+                }
+            }
+            const doneBtn = document.getElementById('bestdrawing-rank-done');
+            if (doneBtn) doneBtn.addEventListener('click', () => handleVoteDoneClick());
+        }
+
         registerGame('bestdrawing', {
             start, togglePause,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); setPauseBtn('bestdrawing', false); },
+            stop() { active = false; paused = false; hoverStar = null; if (raf) cancelAnimationFrame(raf); setPauseBtn('bestdrawing', false); syncStarRankerDOM(); },
             isActive: () => active, isPaused: () => paused, renderIdle,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
