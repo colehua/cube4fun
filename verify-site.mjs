@@ -1223,6 +1223,78 @@ try {
     fail('Best Drawing (#190) VM smoke test', err);
 }
 
+// 4k. Make Your Game (#191): design-your-character maker — press START to play YOUR game; maker can only change your saved design, never the site/games code
+try {
+    const { sandbox } = makeBaseSandbox('mygame');
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-r.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-r.js' });
+    const regMg = sandbox.ExtraArcadeGames.registry.mygame;
+    assert.ok(regMg, 'Make Your Game must register with the arcade');
+    regMg.start();
+    let mg = sandbox.__getMyGameState();
+    assert.equal(mg.phase, 'play', 'START must play your designed game');
+    assert.equal(mg.template, 'collector', 'Default template must be Coin Catcher');
+    assert.equal(mg.collectibles.length, 5, 'Collector must spawn 5 coins on the field');
+    assert.equal(mg.hazardCount, 4, 'Default hazards must be 4');
+    assert.equal(mg.character.shape, 'cube', 'Default hero must be a cube');
+    // Collect a coin by moving onto it
+    const coin0 = mg.collectibles[0];
+    mg._testTeleport(coin0.x, coin0.y);
+    mg._testStep(1 / 60);
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.collected, 1, 'Touching a coin must collect it');
+    assert.ok(mg.score >= 10, 'Coin must award score');
+    // Design your own character + game (whitelist only)
+    mg._testSetConfig({ template: 'dodger', theme: 'space', speed: 320, timer: 30, hazards: 7, charName: 'Whiskers', charShape: 'cat', charColor: '#ef4444', charAccessory: 'bow', charFace: 'wink', gameName: 'Whisker Dodge' });
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.character.name, 'Whiskers', 'Custom hero name must stick');
+    assert.equal(mg.character.shape, 'cat', 'Custom hero shape must stick');
+    assert.equal(mg.character.color, '#ef4444', 'Custom hero color must stick');
+    assert.equal(mg.character.accessory, 'bow', 'Custom hero accessory must stick');
+    assert.equal(mg.gameName, 'Whisker Dodge', 'Custom game name must stick');
+    // Safety wall: unknown template/keys are sanitized away — a maker design can never inject site/game code
+    const sanitized = mg._testSetConfig({ template: 'evil-code', charShape: '../../x', speed: 99999, script: 'alert(1)' });
+    assert.equal(sanitized.template, 'dodger', 'Unknown template must fall back, never execute');
+    assert.equal(sanitized.charShape, 'cat', 'Unknown shape must fall back');
+    assert.equal(sanitized.speed, 320, 'Off-list speed must fall back');
+    assert.ok(!('script' in sanitized), 'Unknown config keys must be dropped');
+    // Save / load roundtrip (this browser's saved design only)
+    mg._testSetConfig({ charName: 'Whiskers', charShape: 'cat', charColor: '#ef4444' });
+    mg._testSave();
+    mg._testSetConfig({ charName: 'Changed', charShape: 'robot' });
+    const loadedMg = mg._testLoad();
+    assert.equal(loadedMg.charName, 'Whiskers', 'Saved design must load back');
+    assert.equal(loadedMg.charShape, 'cat', 'Saved shape must load back');
+    // Dodger template: no collectibles, hazards from settings, survival score trickle
+    mg._testSetConfig({ template: 'dodger', timer: 30, hazards: 7, theme: 'space' });
+    mg._testStartPlay();
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.collectibles.length, 0, 'Dodger must have no collectibles');
+    assert.equal(mg.hazardCount, 7, 'Dodger must spawn the configured hazards');
+    for (let i = 0; i < 120; i++) mg._testStep(1 / 60);
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.phase, 'play', 'Dodger must still be playing after 2s');
+    assert.ok(mg.score > 0, 'Dodger survival must trickle score');
+    // Collector win path: reach target -> gameover win
+    mg._testSetConfig({ template: 'collector', target: 5, timer: 45, hazards: 2, theme: 'candy', charShape: 'star', charAccessory: 'crown' });
+    mg._testStartPlay();
+    let chaseGuard = 0;
+    while (sandbox.__getMyGameState().phase === 'play' && sandbox.__getMyGameState().collected < 5 && chaseGuard++ < 40) {
+        const curMg = sandbox.__getMyGameState();
+        const coin = curMg.collectibles[0];
+        assert.ok(coin, 'Collector must always keep coins on the field');
+        curMg._testTeleport(coin.x, coin.y);
+        curMg._testStep(1 / 60);
+    }
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.phase, 'gameover', 'Reaching the target must end the game');
+    assert.equal(mg.won, true, 'Reaching the target must be a win');
+    assert.equal(mg.collected, 5, 'Collector must have collected the target');
+    pass('Make Your Game (#191): press START to play your design, custom character/game whitelists, save/load, collector/dodger templates + win verified');
+} catch (err) {
+    fail('Make Your Game (#191) VM smoke test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);
