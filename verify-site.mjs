@@ -630,6 +630,17 @@ try {
     assert.equal(Core.ATLAS_TILES, 171, 'CubeCraft must have 171 unique 16x16 pixel-art tiles');
     assert.equal(Core.BLOCKS.filter(Boolean).length, 152, 'CubeCraft must have 152 Minecraft-style blocks');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
+    assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
+    // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
+    const woolMatches = Core.searchCreativeItems('wool');
+    assert.ok(woolMatches.length >= 16, `Creative search "wool" must find all 16 wool blocks (got ${woolMatches.length})`);
+    for (const wk of woolMatches) {
+        assert.ok(Core.ITEMS[wk].blockId >= 33 && Core.ITEMS[wk].blockId <= 48 && !Core.ITEMS[wk].toolType, `Wool entry "${wk}" must be a real block (ID 33..48), never a tool`);
+    }
+    const allCat = Core.searchCreativeItems('');
+    const firstToolIdx = allCat.findIndex(k => Core.ITEMS[k].toolType);
+    const lastWoolIdx = Math.max(...woolMatches.map(k => allCat.indexOf(k)));
+    assert.ok(firstToolIdx > 0 && lastWoolIdx < firstToolIdx, 'All 16 Wool blocks must be grouped in Blocks BEFORE Tools in the Creative Catalog');
 
     // Verify all 171 atlas tiles are visually distinct!
     const tileSigs = new Set();

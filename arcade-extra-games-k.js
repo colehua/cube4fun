@@ -244,7 +244,7 @@
         b_31: { name: 'Stone Bricks',   icon: '🏰', blockId: 31, color: '#94a3b8', tags: 'stone bricks castle fortress build block' },
         b_32: { name: 'Warp Portal',    icon: '🌀', blockId: 32, color: '#c084fc', tags: 'portal nether warp teleport magic block' },
         stick:        { name: 'Stick',           icon: '🥢', color: '#a16207', tags: 'wood craft handle item' },
-        wool:         { name: 'White Wool',      icon: '⬜', blockId: 33, color: '#f3f4f6', tags: 'sheep wool white bed craft cloth soft block' },
+        wool:         { name: 'White Wool',      icon: '⬜', blockId: 33, color: '#f3f4f6', tags: 'sheep wool white bed soft block minecraft' },
         coal:         { name: 'Coal',            icon: '⚫', color: '#334155', tags: 'fuel ore tnt torch item' },
         iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0', tags: 'metal ore ingot armor item' },
         gold:         { name: 'Gold Ingot',      icon: '🪙', color: '#facc15', tags: 'gold ingot shiny apple item' },
@@ -297,7 +297,7 @@
         { id: 'torch',       out: 'b_30',          qty: 4, cost: { coal: 1, stick: 1 },     grid: ['','⚫','','','🥢','','','',''], tip: 'Glowing Torch Lanterns for dark caves!' },
         { id: 'furnace',     out: 'b_28',          qty: 1, cost: { b_14: 6 },               grid: ['🪨','🪨','🪨','🪨','','🪨','🪨','🪨','🪨'], tip: 'Place & tap to cook Steak & smelt blocks!' },
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
-        { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','🧶','🧶','🧶','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
+        { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
         { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
         { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies, Creepers & Skeletons' },
@@ -310,7 +310,7 @@
         { id: 'dia_pick',    out: 'diamond_pick',  qty: 1, cost: { diamond: 3, stick: 2 },  grid: ['💎','💎','💎','','🥢','','','🥢',''], tip: 'Tier 4: Harvests deep Obsidian!' },
         { id: 'dia_sword',   out: 'diamond_sword', qty: 1, cost: { diamond: 2, stick: 1 },  grid: ['','💎','','','💎','','','🥢',''], tip: '9 DMG — crushes Creepers & Skeletons!' },
         { id: 'dia_armor',   out: 'diamond_armor', qty: 1, cost: { diamond: 5 },            grid: ['💎','','💎','💎','💎','💎','💎','💎','💎'], tip: 'Equips 🦺 Diamond Armor (-60% ALL damage!)' },
-        { id: 'bow',         out: 'bow',           qty: 1, cost: { stick: 3, wool: 2 },     grid: ['','🥢','🧶','🥢','','🧶','','🥢','🧶'], tip: 'Tap/Right-Click to shoot 3D Arrows!' },
+        { id: 'bow',         out: 'bow',           qty: 1, cost: { stick: 3, wool: 2 },     grid: ['','🥢','⬜','🥢','','⬜','','🥢','⬜'], tip: 'Tap/Right-Click to shoot 3D Arrows!' },
         { id: 'arrows',      out: 'arrow',         qty: 8, cost: { iron: 1, stick: 2 },     grid: ['','⚙️','','','🥢','','','🥢',''], tip: '8 sharp arrows for your Hunter Bow!' },
         { id: 'cook_steak',  out: 'steak',         qty: 2, cost: { raw_meat: 2, coal: 1 },  grid: ['','🥩','','','⚫','','','🥩',''], tip: 'Smelt Beef: heals +4 ❤️ & +6 🍗 Hunger!' },
         { id: 'cook_pork',   out: 'cooked_porkchop', qty: 2, cost: { raw_porkchop: 2, coal: 1 }, grid: ['','🥓','','','⚫','','','🥓',''], tip: 'Cook Porkchop: heals +4 ❤️ & +6 🍗 Hunger!' },
@@ -331,8 +331,16 @@
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
-    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_31', 'b_27', 'b_30', 'b_22', 'b_32', 'bow', 'diamond_pick'];
-    const CREATIVE_CATALOG_KEYS = Object.keys(ITEMS);
+    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_31', 'wool', 'b_27', 'b_30', 'b_22', 'bow', 'diamond_pick'];
+    // Cleanly group Creative Catalog: ALL 152 Blocks first (ordered by blockId 1..152, incl. all 16 Wools!), then Foods, then Tools/Weapons/Armor, then Crafting Items!
+    const CREATIVE_CATALOG_KEYS = (() => {
+        const keys = Object.keys(ITEMS);
+        const blocks = keys.filter(k => ITEMS[k].blockId).sort((a, b) => ITEMS[a].blockId - ITEMS[b].blockId);
+        const foods = keys.filter(k => !ITEMS[k].blockId && ITEMS[k].food);
+        const tools = keys.filter(k => !ITEMS[k].blockId && !ITEMS[k].food && (ITEMS[k].toolType || ITEMS[k].armor));
+        const mats = keys.filter(k => !ITEMS[k].blockId && !ITEMS[k].food && !ITEMS[k].toolType && !ITEMS[k].armor);
+        return [...blocks, ...foods, ...tools, ...mats];
+    })();
 
     function searchCreativeItems(query) {
         const q = String(query || '').trim().toLowerCase();
@@ -1945,7 +1953,7 @@
             grid.innerHTML = matches.map(k => {
                 const it = ITEMS[k];
                 const isHeld = held === k;
-                const kind = it.blockId ? 'Block' : (it.food ? 'Food' : (it.toolType ? 'Tool' : 'Item'));
+                const kind = it.blockId ? 'Block' : (it.food ? 'Food' : (it.toolType ? 'Tool' : (it.armor ? 'Armor' : 'Item')));
                 return `
                     <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
                         <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
