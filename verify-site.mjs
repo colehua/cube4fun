@@ -1264,6 +1264,8 @@ try {
     mg = sandbox.__getMyGameState();
     assert.equal(mg.hasHero, true, 'Hero must exist after add hero');
     assert.equal(mg.character.shape, 'cat', 'Hero shape must follow the command');
+    assert.equal(mg._testCommand('make hero purple'), true, 'make hero purple (no word "color") must work');
+    assert.equal(sandbox.__getMyGameState().character.color, '#a855f7', 'make hero purple must recolor');
     assert.equal(mg._testCommand('hero color red'), true, 'hero color red must work');
     assert.equal(sandbox.__getMyGameState().character.color, '#ef4444', 'Hero color must turn red');
     assert.equal(mg._testCommand('give hero a crown'), true, 'give hero a crown must work');
@@ -1321,6 +1323,18 @@ try {
     mg = sandbox.__getMyGameState();
     assert.equal(mg.worldCoins, 3, 'Load must restore the saved world');
     assert.equal(mg.character.name, 'Rex', 'Load must restore the hero');
+    // Natural phrasing a kid would type must also work
+    assert.equal(mg._testCommand('add a robot'), true, 'add a robot (no word "hero") must add that hero');
+    assert.equal(sandbox.__getMyGameState().character.shape, 'robot', 'add a robot must set shape');
+    assert.equal(mg._testCommand('add 2 coins'), true, 'add 2 coins (number first) must work');
+    assert.equal(sandbox.__getMyGameState().worldCoins, 5, 'add 2 coins must add two');
+    assert.equal(mg._testCommand('remove coins'), true, 'remove coins (plural) must work');
+    assert.equal(sandbox.__getMyGameState().worldCoins, 0, 'remove coins must clear every coin');
+    assert.equal(mg._testCommand('add hero cat; add coin'), true, 'semicolon multi-command must run both');
+    assert.equal(sandbox.__getMyGameState().character.shape, 'cat', 'multi-command hero shape must apply');
+    assert.equal(mg._testCommand('start the game'), true, 'start the game must play');
+    assert.equal(sandbox.__getMyGameState().phase, 'play', 'start the game must enter play');
+    mg._testBackToDesign();
     // Reset to NOTHING
     assert.equal(mg._testCommand('reset'), true, 'reset command must work');
     mg = sandbox.__getMyGameState();

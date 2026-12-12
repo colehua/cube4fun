@@ -200,7 +200,8 @@
             for (let tries = 0; tries < 20; tries++) {
                 const x = 50 + Math.random() * (W - 100);
                 const y = 95 + Math.random() * (GROUND_Y - 130);
-                if (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 80) {
+                const clearOfCoins = worldCoins.every(c => Math.hypot(x - c.x, y - c.y) > 36);
+                if (clearOfCoins && (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 80)) {
                     worldCoins.push({ x, y, kind, phase: Math.random() * 7 });
                     return;
                 }
@@ -229,6 +230,13 @@
         function runCommand(raw) {
             const text = String(raw == null ? '' : raw).trim();
             if (!text) return false;
+            // Multiple commands at once: "add hero cat; add coins 5; play"
+            const multiParts = text.split(';').map(s2 => s2.trim()).filter(Boolean);
+            if (multiParts.length > 1) {
+                let allOk = true;
+                for (const part of multiParts) { if (!runCommand(part)) allOk = false; }
+                return allOk;
+            }
             const lower = text.toLowerCase();
             const tokens = lower.split(/\s+/).filter(Boolean);
             const say = (msg, ok) => {
@@ -255,7 +263,7 @@
                 return say('🌌 Blank again — nothing here. Try: add hero cat', true);
             }
             // play
-            if (lower === 'play' || lower === 'start' || lower === 'start game' || lower === 'run' || lower.includes('play game') || lower.includes('play my')) {
+            if (lower === 'play' || lower === 'start' || lower === 'start game' || lower === 'run' || lower === 'go' || lower === 'begin' || tokens.includes('play') || lower.includes('play game') || lower.includes('play my') || lower.includes('start the game') || lower.includes('start playing')) {
                 if (!heroPlaced) return say('🧍 Add a hero first! Try: add hero cat', false);
                 startPlay();
                 return say(`▶ Playing “${cfg.gameName}”! Collect everything, dodge hazards!`, true);
@@ -272,23 +280,25 @@
                 return say('🎨 Themes: blank, sky, space, candy, lava, forest — try: theme space', false);
             }
             // speed
-            if (tokens.includes('speed') || tokens.includes('fast') || tokens.includes('slow') || tokens.includes('turbo')) {
-                if (tokens.includes('fast') || tokens.includes('turbo')) cfg.speed = 320;
-                else if (tokens.includes('slow')) cfg.speed = 150;
+            if (tokens.includes('speed') || tokens.includes('fast') || tokens.includes('faster') || tokens.includes('slow') || tokens.includes('slower') || tokens.includes('turbo')) {
+                if (tokens.includes('fast') || tokens.includes('faster') || tokens.includes('turbo')) cfg.speed = 320;
+                else if (tokens.includes('slow') || tokens.includes('slower')) cfg.speed = 150;
                 else if (tokens.includes('normal')) cfg.speed = 230;
                 else return say('🎚️ Try: speed fast / speed slow / speed normal', false);
                 return say(`🎚️ Speed set to ${cfg.speed}!`, true);
             }
-            // timer
-            if (tokens.includes('timer')) {
-                const n = parseInt((tokens.find(t => /^\d+$/.test(t)) || ''), 10);
+            // timer (also: "set timer to 2 minutes" / "make it 1 minute")
+            if (tokens.includes('timer') || ((tokens.includes('minute') || tokens.includes('minutes') || tokens.includes('min')) && (tokens.includes('set') || tokens.includes('make')))) {
+                const nRaw = parseInt((tokens.find(t => /^\d+$/.test(t)) || ''), 10);
+                const isMin = tokens.includes('minute') || tokens.includes('minutes') || tokens.includes('min');
+                const n = (Number.isFinite(nRaw) && isMin) ? nRaw * 60 : nRaw;
                 if (Number.isFinite(n) && n >= 10 && n <= 180) { cfg.timer = n; return say(`⏱️ Timer set to ${n}s!`, true); }
-                return say('⏱️ Try: timer 90 (10–180 seconds)', false);
+                return say('⏱️ Try: timer 90 — or: set timer to 2 minutes (10–180 seconds)', false);
             }
             // hero color (check before generic hero-add: "hero color red" must not just add hero)
             const hexTok = (text.match(/#[0-9a-fA-F]{6}/) || [])[0];
             const colorTok = tokens.find(t => COLOR_NAMES[t]);
-            if (tokens.includes('color') || tokens.includes('colour') || hexTok) {
+            if (tokens.includes('color') || tokens.includes('colour') || hexTok || (colorTok && (tokens.includes('hero') || tokens.includes('make') || tokens.includes('turn') || tokens.includes('change') || tokens.includes('set') || tokens.includes('paint')))) {
                 const col = hexTok || (colorTok ? COLOR_NAMES[colorTok] : null);
                 if (col) {
                     cfg.charColor = col;
@@ -340,25 +350,32 @@
                 if (tokens.includes('down')) heroPos.y = clamp(heroPos.y + step, 80, H - 30);
                 return say(`🧍 Hero moved ${tokens.includes('left') ? 'left' : tokens.includes('right') ? 'right' : tokens.includes('up') ? 'up' : 'down'}!`, true);
             }
-            // add hero / character / player
-            if ((tokens.includes('hero') || tokens.includes('character') || tokens.includes('player')) &&
-                (tokens.includes('add') || tokens.includes('make') || tokens.includes('create') || SHAPES.some(s => tokens.includes(s)))) {
-                const wasPlaced = heroPlaced;
-                heroPlaced = true;
-                if (!wasPlaced) heroPos = { x: W / 2, y: H - 130 };
-                const shapeTok = tokens.find(t => SHAPES.includes(t));
-                if (shapeTok) cfg.charShape = shapeTok;
-                return say(`🧍 Hero added: ${cfg.charName} the ${cfg.charShape}!`, true);
+            // add hero / character / player — forgiving phrasing:
+            // "add hero cat", "add a cat", "make a robot", "turn hero into a robot", "make hero purple" (color handled above)
+            {
+                const heroish = tokens.includes('hero') || tokens.includes('character') || tokens.includes('player');
+                const shapeTok0 = tokens.find(t => SHAPES.includes(t));
+                const pieceTok = tokens.includes('coin') || tokens.includes('coins') || tokens.includes('enemy') || tokens.includes('enemies') || tokens.includes('hazard') || tokens.includes('hazards');
+                const actionTok = ['add', 'make', 'create', 'spawn', 'put', 'give', 'turn', 'change', 'set'].some(a => tokens.includes(a));
+                const wantsHero = (heroish && (actionTok || shapeTok0) && !(pieceTok && !shapeTok0)) ||
+                    (shapeTok0 && shapeTok0 !== 'star' && actionTok && !pieceTok);
+                if (wantsHero) {
+                    const wasPlaced = heroPlaced;
+                    heroPlaced = true;
+                    if (!wasPlaced) heroPos = { x: W / 2, y: H - 130 };
+                    if (shapeTok0) cfg.charShape = shapeTok0;
+                    return say(`🧍 Hero added: ${cfg.charName} the ${cfg.charShape}!`, true);
+                }
             }
             // remove / clear pieces
             if (tokens.includes('remove') || tokens.includes('clear') || tokens.includes('delete')) {
                 const all = tokens.includes('all') || tokens.includes('coins') || tokens.includes('enemies') || tokens.includes('hazards') || tokens.includes('stars');
-                if (tokens.includes('coin')) {
+                if (tokens.includes('coin') || tokens.includes('coins')) {
                     if (all) worldCoins = worldCoins.filter(c => c.kind !== 'coin');
                     else worldCoins.pop();
                     return say('🪙 Coins removed!', true);
                 }
-                if (tokens.includes('star')) {
+                if (tokens.includes('star') || tokens.includes('stars')) {
                     if (all) worldCoins = worldCoins.filter(c => c.kind !== 'star');
                     else { const i = worldCoins.map(c => c.kind).lastIndexOf('star'); if (i >= 0) worldCoins.splice(i, 1); }
                     return say('⭐ Stars removed!', true);
@@ -371,13 +388,13 @@
                 return say('🗑️ Try: remove coin • clear coins • clear enemies', false);
             }
             // add coin / star / enemy
-            if (tokens.includes('add') || tokens.includes('spawn') || tokens.includes('make') || tokens.includes('put')) {
+            if (tokens.includes('add') || tokens.includes('spawn') || tokens.includes('make') || tokens.includes('put') || tokens.includes('give')) {
                 if (tokens.includes('enemy') || tokens.includes('enemies') || tokens.includes('hazard') || tokens.includes('hazards')) {
                     const n = countN();
                     for (let i = 0; i < n; i++) spawnHazard();
                     return say(`💣 Added ${n} enem${n > 1 ? 'ies' : 'y'}!`, true);
                 }
-                if (tokens.includes('star')) {
+                if (tokens.includes('star') || tokens.includes('stars')) {
                     const n = countN();
                     for (let i = 0; i < n; i++) spawnCoin('star');
                     return say(`⭐ Added ${n} star${n > 1 ? 's' : ''}!`, true);
@@ -561,6 +578,13 @@
                 vy: Number.isFinite(Number(h.vy)) ? Number(h.vy) : 60,
                 phase: h.phase || 0
             }));
+            // Never spawn a hazard on top of the hero (no free unfair hit at GO!)
+            for (const hz of playHazards) {
+                if (Math.hypot(hz.x - player.x, hz.y - player.y) < 90) {
+                    hz.x = clamp(hz.x + 180, 40, W - 40);
+                    if (Math.hypot(hz.x - player.x, hz.y - player.y) < 90) hz.x = clamp(player.x < W / 2 ? W - 90 : 90, 40, W - 40);
+                }
+            }
             sparks = []; popups = []; dragPt = null;
             setPauseBtn('mygame', false);
             safeSfx('fanfare');
@@ -870,11 +894,11 @@
                     lastTs = performance.now();
                     raf = requestAnimationFrame(loop);
                 }
-                if (inRect(pt, PLAY_BTN) || heroPlaced) {
+                if (inRect(pt, PLAY_BTN)) {
                     if (heroPlaced) startPlay();
                     else updateHud('🧍 Add a hero first! Try: add hero cat');
                 } else {
-                    updateHud('👇 Type a command below: add hero cat');
+                    updateHud('👇 Type a command below: add hero cat — then tap ▶ PLAY!');
                 }
                 return;
             }
@@ -917,7 +941,7 @@
             const text = inp ? String(inp.value || '') : '';
             if (!text.trim()) return;
             const ok = runCommand(text);
-            if (ok && inp) { try { inp.value = ''; } catch (_) {} }
+            if (ok && inp) { try { inp.value = ''; inp.focus(); } catch (_) {} }
             if (phase === 'design') draw();
         }
         const runBtn = el('mygame-run-btn');
