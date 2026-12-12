@@ -6,7 +6,7 @@
 // a bonus, and never step on the wrong color!
 // v2: 🧊 3D Mode toggle (tilted perspective), a 🤖 Money Robot NPC that
 // drops a 💰 coin trail and lures you onto the forbidden color (catch it
-// for +100 coins), and ⚪ white portals that warp you to their pair (+25).
+// for +100 coins), and ⚪ white discs you touch ONCE for +25 (no teleport!).
 // =============================================================================
 (function (global) {
     'use strict';
@@ -65,7 +65,7 @@
         let robotLure = null; // nearest forbidden-color cell centre (the robot's bait spot)
         let robotCaught = 0, robotCoinsEarned = 0;
         let trailCoins = [], trailCoinsGot = 0, trailCoinsEarned = 0;
-        let portals = [], portalsUsed = 0, portalCoinsEarned = 0, portalCd = 0, lastPortalPair = null;
+        let portals = [], portalsUsed = 0, portalCoinsEarned = 0, lastPortalIdx = -1;
         let mode3d = false;
         function is3D() {
             try { return !!(global.Cube3D && global.Cube3D.isEnabled && global.Cube3D.isEnabled('stuff')); } catch (_) { return false; }
@@ -145,10 +145,11 @@
         }
         function forbidden() { return PALETTE[forbiddenIdx]; }
 
-        // ---- ⚪ White portals: paired warp discs. Stepping in teleports you
-        // to the paired portal and pays PORTAL_COINS moolah. The disc itself
-        // is a safe island (standing on it never counts as touching the
-        // color underneath). ----
+        // ---- ⚪ White discs ("portals"): touch ONCE to collect PORTAL_COINS
+        // moolah. NO teleporting. After collecting, that same disc is spent
+        // forever (grey USED disc — you cannot go in / collect it again this
+        // match). An unused disc is a safe island; collecting grants a brief
+        // shield so you can walk off forbidden ground safely. ----
         function buildPortals() {
             portals = [];
             const spots = [
@@ -167,35 +168,33 @@
                         if (ok) placed = cand;
                     }
                     if (!placed) placed = spots[portals.length % spots.length];
-                    portals.push({ x: placed.x, y: placed.y, pair: p, r: PORTAL_R });
+                    portals.push({ x: placed.x, y: placed.y, pair: p, r: PORTAL_R, used: false });
                 }
             }
-            portalsUsed = 0; portalCoinsEarned = 0; portalCd = 0; lastPortalPair = null;
+            portalsUsed = 0; portalCoinsEarned = 0; lastPortalIdx = -1;
         }
         function portalAt(x, y) {
-            for (const p of portals) if (Math.hypot(x - p.x, y - p.y) <= p.r + 6) return p;
+            // Only UNUSED discs count (collectible + safe island). Spent discs are dead.
+            for (const p of portals) if (!p.used && Math.hypot(x - p.x, y - p.y) <= p.r + 6) return p;
             return null;
         }
-        function usePortal(p) {
-            const dest = portals.find(q => q.pair === p.pair && q !== p);
-            if (!dest) return;
-            player.x = dest.x; player.y = dest.y;
-            player.vx = 0; player.vy = 0;
-            player.invuln = Math.max(player.invuln, 1.5);
-            portalCd = 0.9;
-            lastPortalPair = p.pair;
+        function collectPortal(p) {
+            if (!p || p.used) return;
+            p.used = true; // one-time only: this same disc can never be used again
+            lastPortalIdx = portals.indexOf(p);
+            player.invuln = Math.max(player.invuln, 1.5); // shield to walk off safely
             portalsUsed++;
             portalCoinsEarned += PORTAL_COINS;
             score += PORTAL_SCORE;
-            safeCoins(PORTAL_COINS, 'Stuff: White Portal warp!', 'stuff', false);
+            safeCoins(PORTAL_COINS, 'Stuff: White disc collected!', 'stuff', false);
             safeSfx('coin');
             playTone(880, 0.14, 'sine', 0.16);
             setTimeout(() => playTone(1320, 0.18, 'sine', 0.16), 90);
-            spawnSparks(dest.x, dest.y, '#ffffff', 14);
-            spawnSparks(dest.x, dest.y, '#fde047', 8);
-            popups.push({ x: dest.x, y: dest.y - 34, text: `🌀 +${PORTAL_COINS}💰`, col: '#ffffff', life: 0.9 });
+            spawnSparks(p.x, p.y, '#ffffff', 14);
+            spawnSparks(p.x, p.y, '#fde047', 8);
+            popups.push({ x: p.x, y: p.y - 34, text: `🌀 +${PORTAL_COINS}💰`, col: '#ffffff', life: 0.9 });
             if (score > best) best = saveBestScore(BEST_KEY, score, 'stuff-best');
-            updateHud(`🌀 White portal! Warped across the arena — +${PORTAL_COINS}💰 moolah!`);
+            updateHud(`🌀 White disc collected! +${PORTAL_COINS}💰 moolah! That one is spent — grab a different white disc!`);
         }
 
         // ---- 🤖 Money Robot NPC: flees from you, but always drifts toward
@@ -390,8 +389,6 @@
             if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
             if (player.dashCd > 0) player.dashCd = Math.max(0, player.dashCd - dt);
             if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
-            if (portalCd > 0) portalCd = Math.max(0, portalCd - dt);
-
             // 1-minute forbidden-color rotation
             colorTimer -= dt;
             if (colorTimer <= 10 && !warnedLast10 && colorTimer > 0) {
@@ -419,19 +416,18 @@
             player.x = clamp(player.x + mx * dt, player.r, WORLD_W - player.r);
             player.y = clamp(player.y + my * dt, player.r, WORLD_H - player.r);
 
-            // ⚪ White portal: step in BEFORE the forbidden check (the disc
-            // is a safe island) — warp to its pair and get moolah.
-            if (portalCd <= 0) {
-                const wp = portalAt(player.x, player.y);
-                if (wp) usePortal(wp);
-            }
+            // ⚪ White disc: touch an UNUSED disc BEFORE the forbidden check
+            // (you stay exactly where you are — NO teleport) to collect its
+            // one-time moolah. Spent discs do nothing on re-entry.
+            const wp = portalAt(player.x, player.y);
+            if (wp) collectPortal(wp);
 
             // 🤖 Money Robot NPC (flees + lures you to the forbidden color).
             // Runs BEFORE the death check so you can snatch it on the edge
             // of the forbidden zone — catching it grants a brief shield.
             robotStep(dt);
 
-            // Touching the forbidden color = die & respawn (portal discs exempt)
+            // Touching the forbidden color = die & respawn (unused white discs exempt; collecting grants a shield)
             if (player.invuln <= 0 && !portalAt(player.x, player.y) && zoneColorAt(player.x, player.y) === forbidden().id) {
                 die();
                 return;
@@ -493,8 +489,22 @@
 
         // ---- Entity drawing helpers (2D screen-space, cam already subtracted) ----
         function drawPortal2D(p, sx, sy) {
-            const pulse = 1 + Math.sin(animT * 4 + p.pair) * 0.06;
             ctx.save();
+            if (p.used) {
+                // Spent disc: grey + USED — touching it again does nothing.
+                ctx.fillStyle = 'rgba(100,116,139,0.6)';
+                ctx.beginPath(); ctx.arc(sx, sy, p.r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#475569'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(sx, sy, p.r, 0, Math.PI * 2); ctx.stroke();
+                ctx.font = '16px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('✕', sx, sy + 1);
+                ctx.font = '900 10px Outfit, sans-serif';
+                ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('USED', sx, sy + p.r + 12);
+                ctx.restore();
+                return;
+            }
+            const pulse = 1 + Math.sin(animT * 4 + p.pair) * 0.06;
             ctx.fillStyle = 'rgba(255,255,255,0.92)';
             ctx.beginPath(); ctx.arc(sx, sy, p.r * pulse, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
@@ -510,9 +520,9 @@
             ctx.fillText('🌀', sx, sy + 1);
             ctx.font = '900 11px Outfit, sans-serif';
             ctx.fillStyle = '#0f172a';
-            ctx.fillText('PORTAL', sx, sy - p.r - 10);
+            ctx.fillText('WHITE DISC', sx, sy - p.r - 10);
             ctx.fillStyle = '#854d0e';
-            ctx.fillText(`+${PORTAL_COINS}💰`, sx, sy + p.r + 12);
+            ctx.fillText(`+${PORTAL_COINS}💰 ONCE!`, sx, sy + p.r + 12);
             ctx.restore();
         }
         function drawTrail2D(tc, sx, sy) {
@@ -619,10 +629,20 @@
                 ctx.fillText('🏠 SAFE PAD', spTop.x, spTop.y - SPAWN_R * 0.55 - 14);
                 ctx.restore();
             }
-            // ⚪ White portals (raised white disks + swirl)
+            // ⚪ White discs (raised disks + swirl; spent ones turn grey USED)
             for (const p of portals) {
                 const gp = cam.project(p.x, p.y, 0);
                 if (!onScr(gp)) continue;
+                if (p.used) {
+                    C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 6, '#64748b', '#475569', '#334155');
+                    const tp = cam.project(p.x, p.y, 6);
+                    ctx.save();
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#e2e8f0';
+                    ctx.fillText('✕ USED', tp.x, tp.y - 14 * tp.s);
+                    ctx.restore();
+                    continue;
+                }
                 C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 10, '#ffffff', '#cbd5e1', '#facc15');
                 const tp = cam.project(p.x, p.y, 10);
                 ctx.save();
@@ -637,7 +657,7 @@
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('🌀', tp.x, tp.y - 16 * tp.s);
                 ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
-                ctx.fillText(`PORTAL +${PORTAL_COINS}💰`, tp.x, tp.y - 34 * tp.s);
+                ctx.fillText(`WHITE +${PORTAL_COINS}💰 ONCE!`, tp.x, tp.y - 34 * tp.s);
                 ctx.restore();
             }
             // 💰 trail coins + ⭐ stars
@@ -893,7 +913,7 @@
 
         function renderIdle() {
             buildWorld(20261210);
-            draw('🧩 STUFF!', `Giant color arena! Every minute a color dies — don't touch it! Chase 🤖 (+${ROBOT_COINS}💰), use 🌀 portals (+${PORTAL_COINS}💰)!`, '#f43f5e');
+            draw('🧩 STUFF!', `Giant color arena! Every minute a color dies — don't touch it! Chase 🤖 (+${ROBOT_COINS}💰), grab 🌀 white discs once (+${PORTAL_COINS}💰)!`, '#f43f5e');
         }
 
         function start() {
@@ -918,7 +938,7 @@
             for (let i = 0; i < 14; i++) spawnStar();
             setPauseBtn('stuff', false);
             showBanner(`🚫 DON'T TOUCH ${forbidden().name}!`, 'Touch it and you respawn at the middle!', 2600);
-            updateHud(`🧩 STUFF! 🚫 Don't touch ${forbidden().name}! Grab ⭐ stars, chase 🤖 the Money Robot (+${ROBOT_COINS}💰), use 🌀 white portals (+${PORTAL_COINS}💰) — color changes in ${fmtClock(colorTimer)}!`);
+            updateHud(`🧩 STUFF! 🚫 Don't touch ${forbidden().name}! Grab ⭐ stars, chase 🤖 the Money Robot (+${ROBOT_COINS}💰), touch 🌀 white discs once for +${PORTAL_COINS}💰 (no teleport!) — color changes in ${fmtClock(colorTimer)}!`);
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -1002,8 +1022,8 @@
             },
             robotCaught, robotCoinsEarned, robotCoins: ROBOT_COINS,
             trailCoinsGot, trailCoinsEarned, trailCoinCount: trailCoins.length, trailCoinsValue: TRAIL_COINS,
-            portals: portals.map(p => ({ x: Math.round(p.x), y: Math.round(p.y), pair: p.pair })),
-            portalCount: portals.length, portalsUsed, portalCoinsEarned, portalCoins: PORTAL_COINS,
+            portals: portals.map(p => ({ x: Math.round(p.x), y: Math.round(p.y), pair: p.pair, used: !!p.used })),
+            portalCount: portals.length, portalsUsed, portalCoinsEarned, portalCoins: PORTAL_COINS, lastPortalIdx,
             player: { x: Math.round(player.x), y: Math.round(player.y), invuln: Number(player.invuln.toFixed(2)) },
             spawn: { x: SPAWN.x, y: SPAWN.y },
             palette: PALETTE.map(c => c.id),

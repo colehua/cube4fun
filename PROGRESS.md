@@ -1,40 +1,41 @@
 # Summary
 - What changed:
-  - **Stuff Money Robot chase slowed down** (`arcade-extra-games-p.js?v=4`, `games.html` script bump, `sw.js` `cube4fun-app-v72`, `verify-site.mjs` 4i, `SYNC.md`):
-    - `ROBOT_SPEED`: `215 → 180`. `ROBOT_ESCAPE_SPEED`: `232 → 195` (about 16% slower in both states).
-    - Escape speed is now below player walk speed (`230`), so a clean chase on safe ground catches the robot without perfect dash timing. Dash (`400`) still catches it fast.
-    - Robot behaviour is otherwise unchanged: it still seeks/hovers on the nearest forbidden-color cell, drops its 💰 trail (+5 coins each), flees when close, pays +100 coins on catch, and respawns after 6s.
-  - **Interrupted task parked, not shipped**: Best Drawing (#190) was mid-build when this request arrived. Its unfinished draft (`arcade-extra-games-q.js`, bot/local 2P/3P/5P + stars-to-layers + lava design) was copied to `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell and removed from the repo working tree. It is not on `origin/main` and not wired into `games.html`.
+  - **Stuff white portals → one-time white discs, NO teleport** (`arcade-extra-games-p.js?v=5`, `games.html` panel text + script bump, `sw.js` `cube4fun-app-v73`, `verify-site.mjs` 4i, `SYNC.md`):
+    - Removed pair-warp teleport entirely: touching a white disc now collects `+25` coins / `+100` score and the player stays exactly where they are. The old dest/cooldown (`portalCd`) logic is gone.
+    - One-time only, per disc: collecting sets `used = true` forever for that match. Re-entering the same disc pays nothing. Other unused discs still work once each. Spent discs draw grey with `✕ USED` in both 2D (`drawPortal2D`) and 3D.
+    - Collecting grants a `1.5s` shield so you can walk off if the disc sits on forbidden ground. Only unused discs count as safe islands (`portalAt` skips used discs).
+    - Robot slowdown from the prior task is unchanged (cruise `180`, escape `195`).
+  - **Interrupted task still parked, not shipped**: Best Drawing (#190) draft remains at `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell, not on `origin/main`.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `92176c4`) and read `PROGRESS.md`.
-  - Grepped Stuff speeds: only `ROBOT_SPEED` / `ROBOT_ESCAPE_SPEED` drive the chase; `verify-site.mjs` had no old-speed asserts to update.
-  - Ran `./sync.sh verify`: `12 passed, 0 failed`. 4i now asserts robot speed `180`, escape speed `195`, and escape < walk `230`, plus all prior Stuff asserts.
+  - Ran `git pull origin main` (`Already up to date` at `3ba116a`) and read `PROGRESS.md`; grepped all portal/warp references in the engine and panel.
+  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Rewritten 4i asserts: touch collects `+25` with player position unchanged, disc marked `used`, re-entry pays nothing (`portalsUsed` stays `1`), a different disc still collects (`portalsUsed` `2`, coins `50`), no teleport on either.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). `bc-rankings.html` untouched.
-- What to review: robot speed constants + state exposure in [arcade-extra-games-p.js](arcade-extra-games-p.js), 4i asserts in [verify-site.mjs](verify-site.mjs).
-- Blockers: None for this change. Best Drawing (#190) remains unfinished by interruption (parked draft above).
+- What to review: `collectPortal` / `portalAt` / spent-disc drawing in [arcade-extra-games-p.js](arcade-extra-games-p.js), 4i portal asserts in [verify-site.mjs](verify-site.mjs).
+- Blockers: None for this change. Best Drawing (#190) remains parked by interruption.
 
 Status: COMPLETE
 Goal / Definition of done:
-The Money Robot in Stuff chases slower (cruise 180, escape 195), verified and pushed to `origin/main`. Best Drawing work stays parked, not half-shipped.
+Stuff white discs never teleport, pay +25 coins once, and can never be used again. Verified and pushed to `origin/main`.
 
-Next step: Play Stuff and chase the slower robot. Resume Best Drawing (#190) from `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell when ready (copy it back to the repo root first, then wire panel/counts/tests).
+Next step: Play Stuff — grab each white disc once for +25💰. Resume Best Drawing (#190) from `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell when ready.
 
 Tasks:
 - [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
-- [x] Park unfinished Best Drawing draft outside the repo (`/tmp/opencode/bestdrawing-wip/`) so it cannot ship half-built
-- [x] Slow the Money Robot (`215→180` cruise, `232→195` escape); expose speeds in `__getStuffState`
-- [x] Assert new speeds in `verify-site.mjs` 4i; bump `arcade-extra-games-p.js?v=4` and `sw.js` `cube4fun-app-v72`
+- [x] Replace portal warp with one-time collect (`used` flag, no teleport, `1.5s` collect shield)
+- [x] Draw spent discs grey `✕ USED` in 2D and 3D; update panel/status/footer text (no warp)
+- [x] Rewrite `verify-site.mjs` 4i portal asserts (collect once, stay put, re-entry pays 0, second disc works); bump `arcade-extra-games-p.js?v=5` and `sw.js` `cube4fun-app-v73`
 - [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
-- [x] Update `PROGRESS.md` + `SYNC.md`, commit only the Stuff files, and push to `origin/main`
+- [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "Make the bot chase slower" means both robot speeds drop proportionally (~16%); lure/trail/reward logic is unchanged.
-- An interrupted feature must not ship: the Best Drawing draft is preserved on this Cloud Shell's `/tmp`, not committed.
+- "You can't teleport" is literal: discs are pickups now, movement is unchanged.
+- "Once you got a white thing you can't go in the same one again" is per-disc and permanent for the match; a new match rebuilds fresh discs.
 
 Blockers (what I need to do): None for Stuff. Best Drawing (#190) is paused by interruption, not forgotten.
 Found, not done: Best Drawing (#190) full build (see Next step).
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; Stuff white portals are now one-time white discs with NO teleport (`arcade-extra-games-p.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v73`, `verify-site.mjs` 4i, `SYNC.md`): touching an unused disc collects +25 coins/+100 score in place (`collectPortal`, 1.5s shield), that disc is spent forever (`used` flag, grey `✕ USED` in 2D+3D, `portalAt` ignores spent discs) so re-entering the same one pays nothing while other discs still work once each, pair-warp/cooldown removed and all warp text updated; robot slowdown (180/195) unchanged, Best Drawing (#190) draft still parked at `/tmp/opencode/bestdrawing-wip/`; verified `./sync.sh verify` (`12 passed, 0 failed`) with rewritten 4i portal asserts (collect once/stay put/re-entry pays 0/second disc pays) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff Money Robot chase slowed (`ROBOT_SPEED` 215→180, `ROBOT_ESCAPE_SPEED` 232→195 in `arcade-extra-games-p.js?v=4`, `sw.js` `cube4fun-app-v72`, `verify-site.mjs` 4i asserts 180/195 and escape < walk 230, `SYNC.md`): robot now runs below player walk speed so a clean chase catches it (+100 coins unchanged, lure/trail/respawn untouched); Best Drawing (#190) build was interrupted by this request — its unfinished `arcade-extra-games-q.js` draft is parked at `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell and deliberately not shipped; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff forbidden color now rotates every minute (`COLOR_CYCLE_SEC` 300→60 in `arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i asserts `cycleSec === 60` + timers `> 59`, `SYNC.md`): every user-facing "5 minutes" reference updated, never-repeat rule and 10s warning kept, full-round survival bonus (+250/+15 coins) unchanged so it pays per survived minute, Stuff v2 3D/robot/portals untouched; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff v2 (`arcade-extra-games-p.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`): added shared 🧊 3D Mode toggle with tilted-perspective world (ground quads, 3D player/robot/portals), 🤖 Money Robot NPC that drifts to and hovers on the nearest forbidden-color cell, flees you, and drops a 💰 trail (+5 coins each) — catch it for +100 coins/+300 score with a 1.2s escape shield, respawns in 6s, off-screen arrow beacon — and ⚪ white portals (3 pairs/6 discs, warp to the mate for +25 coins, safe islands, 0.9s cooldown); panel gained 🤖/🌀 counters; tuned robot after behaviour sims (escape 238→232, close lure 0.45→0.3, catch bonus 20); verified `./sync.sh verify` (`12 passed, 0 failed`) including extended 4i, ad-hoc sim (robot reaches forbidden ground + trail every run; BFS chaser catches in most runs), and HTTP preview; pushed to `origin/main`.

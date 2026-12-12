@@ -1002,19 +1002,34 @@ try {
     st = sandbox.__getStuffState();
     assert.equal(st.deaths, deathsBefore, 'Idling on the safe pad must not kill the player');
     assert.ok(st.trailCoinCount > 0, `Money Robot must drop a 💰 trail (got ${st.trailCoinCount})`);
-    // 🌀 Portal: step in -> warp to the paired portal + moolah, no instant re-warp
+    // 🌀 White disc: touch -> collect +25 ONCE, NO teleport (stay put), same disc is spent after
     const portal0 = st.portals[0];
-    const mate = st.portals.find((p) => p.pair === portal0.pair && p !== portal0);
-    assert.ok(mate, 'Portal 0 must have a pair mate');
+    assert.ok(portal0 && !portal0.used, 'White disc 0 must start unused');
     st._testTeleport(portal0.x, portal0.y);
     st._testStep(1 / 60);
     const afterPortal = sandbox.__getStuffState();
-    assert.equal(afterPortal.portalsUsed, 1, 'Stepping into a white portal must warp the player');
-    assert.equal(afterPortal.portalCoinsEarned, 25, 'White portal must pay +25 coins');
-    assert.equal(afterPortal.player.x, mate.x, 'Portal warp must land on the paired portal (x)');
-    assert.equal(afterPortal.player.y, mate.y, 'Portal warp must land on the paired portal (y)');
+    assert.equal(afterPortal.portalsUsed, 1, 'Touching a white disc must collect it');
+    assert.equal(afterPortal.portalCoinsEarned, 25, 'White disc must pay +25 coins');
+    assert.equal(afterPortal.player.x, portal0.x, 'White disc must NOT teleport the player (x stays)');
+    assert.equal(afterPortal.player.y, portal0.y, 'White disc must NOT teleport the player (y stays)');
+    assert.equal(afterPortal.portals[0].used, true, 'Collected white disc must be marked used');
+    assert.equal(afterPortal.lastPortalIdx, 0, 'Last collected disc index must be 0');
+    // Same disc again: dead — no second payout, ever
+    afterPortal._testTeleport(portal0.x, portal0.y);
     for (let i = 0; i < 10; i++) afterPortal._testStep(1 / 60);
-    assert.equal(sandbox.__getStuffState().portalsUsed, 1, 'Portal cooldown must stop an instant re-warp');
+    const afterReenter = sandbox.__getStuffState();
+    assert.equal(afterReenter.portalsUsed, 1, 'Spent disc must not collect twice');
+    assert.equal(afterReenter.portalCoinsEarned, 25, 'Spent disc must not pay again');
+    // A DIFFERENT white disc still works (once)
+    const portal1 = afterReenter.portals[1];
+    afterReenter._testTeleport(portal1.x, portal1.y);
+    afterReenter._testStep(1 / 60);
+    const afterSecond = sandbox.__getStuffState();
+    assert.equal(afterSecond.portalsUsed, 2, 'A different white disc must still collect');
+    assert.equal(afterSecond.portalCoinsEarned, 50, 'Second white disc must pay another +25 coins');
+    assert.equal(afterSecond.portals[1].used, true, 'Second disc must be marked used');
+    assert.equal(afterSecond.player.x, portal1.x, 'Second disc must not teleport either (x)');
+    assert.equal(afterSecond.player.y, portal1.y, 'Second disc must not teleport either (y)');
     // 🤖 Catch the Money Robot: teleport onto it, expect +100 coins, then respawn
     const hunt = sandbox.__getStuffState();
     hunt._testTeleport(hunt.spawn.x, hunt.spawn.y);
@@ -1049,7 +1064,7 @@ try {
     const changed = sandbox.__getStuffState();
     assert.notEqual(changed.forbiddenColor, prevColor, 'Color change must pick a DIFFERENT color');
     assert.ok(changed.colorTimer > 59, `Color timer must reset to a full cycle (got ${changed.colorTimer})`);
-    pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, white portals +25 coins, forbidden touch = death + respawn verified');
+    pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, one-time white discs +25 coins (no teleport), forbidden touch = death + respawn verified');
 } catch (err) {
     fail('Stuff (#189) VM smoke test', err);
 }
