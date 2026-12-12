@@ -1,10 +1,12 @@
 // =============================================================================
-// 🛠️ MAKE YOUR GAME (GAME #191) — COMMAND GAME MAKER!
-// It starts with NOTHING (blank world). You give COMMANDS to build your game:
-//   add hero cat · hero color red · give hero a crown · add coin · add coins 5
-//   add star · add enemy · theme space · speed fast · timer 90 · play · save
-// Press ▶ PLAY (or type: play) to play the world YOU built.
-// SAFETY: commands are whitelist-parsed only — no code editing/eval exists.
+// 🛠️ MAKE YOUR GAME (GAME #191) — NATURAL-LANGUAGE COMMAND GAME MAKER!
+// Starts with NOTHING (blank world). Just type what you want in plain English,
+// like chatting with an assistant:
+//   "make me a red dragon with a crown and wings in lava with 6 coins, 2 bosses,
+//    5 hearts, and let me shoot fireballs!"
+//   "add 5 stars and 3 ghosts, make enemies chase me, timer 2 minutes, play"
+//   "make a cool space platformer"  ·  "undo"  ·  "save"  ·  "reset"
+// SAFETY: strict whitelist parser only — no eval/code execution exists.
 // The maker can ONLY change your saved game design on this device; it can
 // NEVER change the website or any other game.
 // =============================================================================
@@ -32,42 +34,68 @@
         const GROUND_Y = H - 56;
         const PLAY_BTN = { x: 250, y: H - 122, w: 280, h: 52 };
 
-        const THEMES = ['blank', 'sky', 'space', 'candy', 'lava', 'forest'];
-        const SHAPES = ['cube', 'circle', 'cat', 'robot', 'star', 'rocket'];
-        const ACCESSORIES = ['none', 'crown', 'hat', 'antenna', 'bow'];
-        const FACES = ['happy', 'wink', 'sleepy', 'silly'];
+        const THEMES = ['blank', 'sky', 'space', 'candy', 'lava', 'forest', 'ocean', 'desert', 'snow', 'night', 'rainbow', 'jungle'];
+        const SHAPES = ['cube', 'circle', 'cat', 'dog', 'robot', 'star', 'rocket', 'dragon', 'ninja', 'dino', 'ghost', 'unicorn', 'alien', 'car'];
+        const ACCESSORIES = ['none', 'crown', 'hat', 'antenna', 'bow', 'cape', 'glasses', 'sword', 'wings', 'halo'];
+        const FACES = ['happy', 'wink', 'sleepy', 'silly', 'cool', 'angry'];
+        const WEAPONS = ['none', 'laser', 'fireball', 'star'];
+        const ENEMY_KINDS = ['bomb', 'monster', 'ghost', 'dragon', 'boss', 'alien', 'robot', 'zombie', 'spider'];
+        const COLLECT_KINDS = ['coin', 'star', 'gem', 'heart', 'boost'];
+
         const COLOR_NAMES = {
             red: '#ef4444', blue: '#3b82f6', green: '#22c55e', purple: '#a855f7',
-            pink: '#ec4899', yellow: '#eab308', orange: '#f97316', black: '#111827', white: '#ffffff'
+            pink: '#ec4899', yellow: '#eab308', orange: '#f97316', black: '#111827',
+            white: '#ffffff', cyan: '#06b6d4', teal: '#14b8a6', gold: '#facc15',
+            silver: '#cbd5e1', brown: '#92400e', lime: '#84cc16', magenta: '#d946ef'
         };
         const THEME_STYLE = {
-            blank:  { top: '#0f172a', bot: '#1e293b', ground: '#334155', hazard: '💣', blank: true },
-            sky:    { top: '#0284c7', bot: '#bae6fd', ground: '#22c55e', hazard: '💣' },
-            space:  { top: '#0f172a', bot: '#312e81', ground: '#475569', hazard: '☄️' },
-            candy:  { top: '#f472b6', bot: '#fdf2f8', ground: '#f9a8d4', hazard: '👾' },
-            lava:   { top: '#7c2d12', bot: '#431407', ground: '#b91c1c', hazard: '🌋' },
-            forest: { top: '#14532d', bot: '#dcfce7', ground: '#166534', hazard: '🕷️' }
+            blank:   { top: '#0f172a', bot: '#1e293b', ground: '#334155', hazard: '💣', blank: true },
+            sky:     { top: '#0284c7', bot: '#bae6fd', ground: '#22c55e', hazard: '💣' },
+            space:   { top: '#070b1e', bot: '#312e81', ground: '#475569', hazard: '☄️' },
+            candy:   { top: '#f472b6', bot: '#fdf2f8', ground: '#f9a8d4', hazard: '👾' },
+            lava:    { top: '#7c2d12', bot: '#431407', ground: '#b91c1c', hazard: '🌋' },
+            forest:  { top: '#14532d', bot: '#dcfce7', ground: '#166534', hazard: '🕷️' },
+            ocean:   { top: '#0369a1', bot: '#0c4a6e', ground: '#ca8a04', hazard: '🦈' },
+            desert:  { top: '#f59e0b', bot: '#fef3c7', ground: '#d97706', hazard: '🦂' },
+            snow:    { top: '#38bdf8', bot: '#f0f9ff', ground: '#e2e8f0', hazard: '⛄' },
+            night:   { top: '#020617', bot: '#1e1b4b', ground: '#1e293b', hazard: '👻' },
+            rainbow: { top: '#ec4899', bot: '#38bdf8', ground: '#a855f7', hazard: '👾' },
+            jungle:  { top: '#064e3b', bot: '#86efac', ground: '#15803d', hazard: '🐍' }
+        };
+        const ENEMY_ICON = {
+            bomb: '', monster: '👾', ghost: '👻', dragon: '🐉', boss: '👹',
+            alien: '👽', robot: '🤖', zombie: '🧟', spider: '🕷️'
+        };
+        const COLLECT_ICON = { coin: '🪙', star: '⭐', gem: '💎', heart: '❤️', boost: '⚡' };
+        const WORD_NUMS = {
+            a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5,
+            six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fifteen: 15, twenty: 20
         };
         const DEFAULT_CFG = {
             gameName: 'My Game', theme: 'blank', speed: 230, timer: 60,
-            charName: 'Hero', charShape: 'cube', charColor: '#38bdf8', charAccessory: 'crown', charFace: 'happy'
+            charName: 'Hero', charShape: 'cube', charColor: '#38bdf8', charAccessory: 'crown', charFace: 'happy',
+            heroScale: 1.0, maxHearts: 3, weapon: 'none', gravity: false,
+            enemyChase: false, enemySpeed: 1.0, invincible: false, magnet: false
         };
 
         let cfg = Object.assign({}, DEFAULT_CFG);
         let active = false, paused = false, raf = null, lastTs = 0;
-        let phase = 'design'; // design (builder stage) | play | gameover
+        let phase = 'design'; // design | play | gameover
         let best = readBestScore(BEST_KEY);
         // The built world — EMPTY at first (start with nothing!)
         let heroPlaced = false;
         let heroPos = { x: W / 2, y: H - 130 };
-        let worldCoins = [];   // {x,y,kind:'coin'|'star',phase}
-        let worldHazards = []; // {x,y,vx,vy,phase}
+        let worldCoins = [];     // {x,y,kind:'coin'|'star'|'gem'|'heart'|'boost',phase}
+        let worldHazards = [];   // {x,y,vx,vy,phase,kind,hp,boss}
+        let worldPlatforms = []; // {x,y,w,h}
+        let worldPortals = [];   // {x,y,col}
         let commandLog = [];
+        let undoStack = [];
         // Play-session copies
         let score = 0, hearts = 3, timeLeft = cfg.timer, animT = 0;
         let collected = 0, totalToCollect = 0, won = false, coinsAwarded = false;
-        let player = { x: W / 2, y: H - 110, r: 22, invuln: 0, dashCd: 0, dashT: 0, moving: false };
-        let playCoins = [], playHazards = [], sparks = [], popups = [];
+        let player = { x: W / 2, y: H - 110, vy: 0, onGround: false, r: 22, invuln: 0, dashCd: 0, dashT: 0, shootCd: 0, boostT: 0, portalCd: 0, facingX: 1, facingY: 0, moving: false };
+        let playCoins = [], playHazards = [], playBullets = [], sparks = [], popups = [];
         let dragPt = null;
         const keys = Object.create(null);
 
@@ -102,23 +130,33 @@
             else c.rect(x, y, w, h);
         }
         function el(id) { try { return document.getElementById(id); } catch (_) { return null; } }
-        function elVal(id) { const e = el(id); return e ? String(e.value || '').trim() : ''; }
 
         // Whitelist sanitizer — the safety wall. Unknown keys/values never survive.
         function sanitizeCfg(input, base) {
             const out = Object.assign({}, base || DEFAULT_CFG);
             if (!input || typeof input !== 'object') return out;
-            if (typeof input.gameName === 'string' && input.gameName.trim()) out.gameName = input.gameName.trim().slice(0, 24);
+            if (typeof input.gameName === 'string' && input.gameName.trim()) out.gameName = input.gameName.trim().slice(0, 28);
             if (THEMES.includes(input.theme)) out.theme = input.theme;
             if (SHAPES.includes(input.charShape)) out.charShape = input.charShape;
             if (ACCESSORIES.includes(input.charAccessory)) out.charAccessory = input.charAccessory;
             if (FACES.includes(input.charFace)) out.charFace = input.charFace;
+            if (WEAPONS.includes(input.weapon)) out.weapon = input.weapon;
             const sp = parseInt(input.speed, 10);
-            if ([150, 230, 320].includes(sp)) out.speed = sp;
+            if (Number.isFinite(sp)) out.speed = clamp(sp, 110, 420);
             const tm = parseInt(input.timer, 10);
-            if (Number.isFinite(tm)) out.timer = clamp(tm, 10, 180);
-            if (typeof input.charName === 'string' && input.charName.trim()) out.charName = input.charName.trim().slice(0, 16);
+            if (Number.isFinite(tm)) out.timer = clamp(tm, 10, 300);
+            if (typeof input.charName === 'string' && input.charName.trim()) out.charName = input.charName.trim().slice(0, 18);
             if (typeof input.charColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(input.charColor.trim())) out.charColor = input.charColor.trim();
+            const sc = Number(input.heroScale);
+            if (Number.isFinite(sc)) out.heroScale = clamp(sc, 0.65, 1.75);
+            const mh = parseInt(input.maxHearts, 10);
+            if (Number.isFinite(mh)) out.maxHearts = clamp(mh, 1, 10);
+            const esp = Number(input.enemySpeed);
+            if (Number.isFinite(esp)) out.enemySpeed = clamp(esp, 0.35, 2.2);
+            if (typeof input.gravity === 'boolean') out.gravity = input.gravity;
+            if (typeof input.enemyChase === 'boolean') out.enemyChase = input.enemyChase;
+            if (typeof input.invincible === 'boolean') out.invincible = input.invincible;
+            if (typeof input.magnet === 'boolean') out.magnet = input.magnet;
             return out;
         }
         function sanitizeWorld(w) {
@@ -126,27 +164,68 @@
                 x: clamp(Number(p && p.x) || dx, 24, W - 24),
                 y: clamp(Number(p && p.y) || dy, 70, H - 24)
             });
-            const coins = (w && Array.isArray(w.coins) ? w.coins : []).slice(0, 60).map((c, i) => {
+            const coins = (w && Array.isArray(w.coins) ? w.coins : []).slice(0, 80).map((c, i) => {
                 const p = pos(c, 100 + (i * 67) % (W - 200), 150 + (i * 53) % 200);
-                return { x: p.x, y: p.y, kind: c && c.kind === 'star' ? 'star' : 'coin', phase: Number(c && c.phase) || 0 };
+                const kind = COLLECT_KINDS.includes(c && c.kind) ? c.kind : 'coin';
+                return { x: p.x, y: p.y, kind, phase: Number(c && c.phase) || 0 };
             });
-            const hazards = (w && Array.isArray(w.hazards) ? w.hazards : []).slice(0, 20).map((hz, i) => {
+            const hazards = (w && Array.isArray(w.hazards) ? w.hazards : []).slice(0, 25).map((hz, i) => {
                 const p = pos(hz, 120 + (i * 89) % (W - 240), 140 + (i * 61) % 180);
+                const kind = ENEMY_KINDS.includes(hz && hz.kind) ? hz.kind : 'bomb';
+                const boss = !!(hz && (hz.boss || kind === 'boss'));
                 return {
                     x: p.x, y: p.y,
                     vx: Number.isFinite(Number(hz && hz.vx)) ? Number(hz.vx) : 80,
                     vy: Number.isFinite(Number(hz && hz.vy)) ? Number(hz.vy) : 60,
-                    phase: Number(hz && hz.phase) || 0
+                    phase: Number(hz && hz.phase) || 0,
+                    kind, boss,
+                    hp: clamp(parseInt(hz && hz.hp, 10) || (boss ? 5 : 1), 1, 20)
                 };
             });
+            const platforms = (w && Array.isArray(w.platforms) ? w.platforms : []).slice(0, 16).map((pl, i) => ({
+                x: clamp(Number(pl && pl.x) || (90 + (i * 140) % (W - 240)), 24, W - 120),
+                y: clamp(Number(pl && pl.y) || (200 + (i % 3) * 68), 110, GROUND_Y - 40),
+                w: clamp(Number(pl && pl.w) || 120, 60, 260),
+                h: 18
+            }));
+            const portals = (w && Array.isArray(w.portals) ? w.portals : []).slice(0, 6).map((pt, i) => ({
+                x: clamp(Number(pt && pt.x) || (i % 2 === 0 ? 90 : W - 90), 46, W - 46),
+                y: clamp(Number(pt && pt.y) || (160 + (i * 70) % 180), 90, GROUND_Y - 40),
+                col: (pt && typeof pt.col === 'string' && /^#[0-9a-fA-F]{6}$/.test(pt.col)) ? pt.col : (i % 2 === 0 ? '#38bdf8' : '#c084fc')
+            }));
             return {
                 heroPlaced: !!(w && w.heroPlaced),
                 heroPos: pos(w && w.heroPos, W / 2, H - 130),
-                coins, hazards
+                coins, hazards, platforms, portals
             };
         }
+        function snapshotState() {
+            return JSON.parse(JSON.stringify({
+                cfg, heroPlaced, heroPos, worldCoins, worldHazards, worldPlatforms, worldPortals
+            }));
+        }
+        function pushUndo() {
+            undoStack.push(snapshotState());
+            if (undoStack.length > 25) undoStack.shift();
+        }
+        function restoreSnapshot(snap) {
+            if (!snap) return false;
+            cfg = sanitizeCfg(snap.cfg, DEFAULT_CFG);
+            const w = sanitizeWorld({
+                heroPlaced: snap.heroPlaced, heroPos: snap.heroPos,
+                coins: snap.worldCoins, hazards: snap.worldHazards,
+                platforms: snap.worldPlatforms, portals: snap.worldPortals
+            });
+            heroPlaced = w.heroPlaced; heroPos = w.heroPos;
+            worldCoins = w.coins; worldHazards = w.hazards;
+            worldPlatforms = w.platforms; worldPortals = w.portals;
+            return true;
+        }
         function saveConfig(silent) {
-            const data = { cfg, world: { heroPlaced, heroPos, coins: worldCoins, hazards: worldHazards } };
+            const data = {
+                cfg,
+                world: { heroPlaced, heroPos, coins: worldCoins, hazards: worldHazards, platforms: worldPlatforms, portals: worldPortals }
+            };
             try { localStorage.setItem(CONFIG_KEY, JSON.stringify(data)); } catch (_) {}
             if (!silent) logCmdOnly(`💾 Saved “${cfg.gameName}” on this device!`);
             return data;
@@ -156,10 +235,11 @@
                 const raw = localStorage.getItem(CONFIG_KEY);
                 if (raw) {
                     const data = JSON.parse(raw);
-                    // Support both new {cfg,world} and legacy flat cfg saves
                     cfg = sanitizeCfg(data && data.cfg ? data.cfg : data, DEFAULT_CFG);
                     const w = sanitizeWorld(data && data.world ? data.world : null);
-                    heroPlaced = w.heroPlaced; heroPos = w.heroPos; worldCoins = w.coins; worldHazards = w.hazards;
+                    heroPlaced = w.heroPlaced; heroPos = w.heroPos;
+                    worldCoins = w.coins; worldHazards = w.hazards;
+                    worldPlatforms = w.platforms; worldPortals = w.portals;
                 }
             } catch (_) {}
             return cfg;
@@ -168,7 +248,7 @@
             cfg = Object.assign({}, DEFAULT_CFG);
             heroPlaced = false;
             heroPos = { x: W / 2, y: H - 130 };
-            worldCoins = []; worldHazards = [];
+            worldCoins = []; worldHazards = []; worldPlatforms = []; worldPortals = [];
             try { localStorage.removeItem(CONFIG_KEY); } catch (_) {}
         }
 
@@ -184,39 +264,78 @@
         }
         function logCmdOnly(text) {
             commandLog.push({ text, ok: true });
-            if (commandLog.length > 40) commandLog.shift();
+            if (commandLog.length > 50) commandLog.shift();
             renderLog();
         }
         function updateHud(msg) {
             setElText('mygame-score', Math.floor(score));
-            setElText('mygame-level', `${cfg.theme === 'blank' ? '🌌 Blank world' : 'Level: ' + cfg.theme} • ⏱${cfg.timer}s`);
-            setElText('mygame-hp', `❤️×${hearts}`);
+            const modeTag = cfg.gravity ? '🦘 Platformer' : (cfg.weapon !== 'none' ? `🔫 ${cfg.weapon}` : (cfg.theme === 'blank' ? '🌌 Blank' : `🎨 ${cfg.theme}`));
+            setElText('mygame-level', `${modeTag} • ⏱${cfg.timer}s`);
+            setElText('mygame-hp', cfg.invincible ? '🛡️∞' : `❤️×${phase === 'play' ? hearts : cfg.maxHearts}`);
             setElText('mygame-best', best);
             if (msg !== undefined) setElText('mygame-status', msg);
         }
 
         // ---------------- Spawning world pieces ----------------
         function spawnCoin(kind) {
-            for (let tries = 0; tries < 20; tries++) {
+            if (worldCoins.length >= 80) return false;
+            for (let tries = 0; tries < 22; tries++) {
                 const x = 50 + Math.random() * (W - 100);
-                const y = 95 + Math.random() * (GROUND_Y - 130);
-                const clearOfCoins = worldCoins.every(c => Math.hypot(x - c.x, y - c.y) > 36);
-                if (clearOfCoins && (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 80)) {
-                    worldCoins.push({ x, y, kind, phase: Math.random() * 7 });
-                    return;
+                const y = 92 + Math.random() * (GROUND_Y - 126);
+                const clearOfCoins = worldCoins.every(c => Math.hypot(x - c.x, y - c.y) > 34);
+                if (clearOfCoins && (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 76)) {
+                    worldCoins.push({ x, y, kind: COLLECT_KINDS.includes(kind) ? kind : 'coin', phase: Math.random() * 7 });
+                    return true;
                 }
             }
-            worldCoins.push({ x: 100 + Math.random() * (W - 200), y: 150, kind, phase: 0 });
+            worldCoins.push({ x: 90 + Math.random() * (W - 180), y: 145 + Math.random() * 140, kind: COLLECT_KINDS.includes(kind) ? kind : 'coin', phase: 0 });
+            return true;
         }
-        function spawnHazard() {
+        function spawnHazard(kind, isBoss) {
+            if (worldHazards.length >= 25) return false;
+            const k = ENEMY_KINDS.includes(kind) ? kind : (isBoss ? 'boss' : 'bomb');
+            const boss = !!(isBoss || k === 'boss');
             const ang = Math.random() * Math.PI * 2;
+            const spd = boss ? 55 : (70 + Math.random() * 55);
+            let x = 100 + Math.random() * (W - 200);
+            let y = 105 + Math.random() * 185;
+            if (heroPlaced && Math.hypot(x - heroPos.x, y - heroPos.y) < 110) {
+                x = heroPos.x < W / 2 ? W - 120 : 120;
+            }
             worldHazards.push({
-                x: 100 + Math.random() * (W - 200),
-                y: 110 + Math.random() * 180,
-                vx: Math.cos(ang) * (70 + Math.random() * 60),
-                vy: Math.sin(ang) * (55 + Math.random() * 50),
-                phase: Math.random() * 7
+                x, y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd * 0.85,
+                phase: Math.random() * 7,
+                kind: k, boss, hp: boss ? 5 : 1
             });
+            return true;
+        }
+        function spawnPlatform() {
+            if (worldPlatforms.length >= 16) return false;
+            const idx = worldPlatforms.length;
+            const row = idx % 3;
+            const x = clamp(70 + ((idx * 173) % (W - 240)), 40, W - 170);
+            const y = GROUND_Y - 78 - row * 72;
+            worldPlatforms.push({ x, y, w: 130, h: 18 });
+            return true;
+        }
+        function spawnPortalPair() {
+            if (worldPortals.length >= 6) return false;
+            const idx = worldPortals.length;
+            worldPortals.push({
+                x: idx % 2 === 0 ? 78 : W - 78,
+                y: clamp(140 + Math.floor(idx / 2) * 110, 95, GROUND_Y - 50),
+                col: idx % 2 === 0 ? '#38bdf8' : '#c084fc'
+            });
+            if (worldPortals.length % 2 === 1 && worldPortals.length < 6) {
+                worldPortals.push({
+                    x: W - 78,
+                    y: clamp(140 + Math.floor(idx / 2) * 110, 95, GROUND_Y - 50),
+                    col: '#c084fc'
+                });
+            }
+            return true;
         }
         function spawnSparks(x, y, col, count) {
             for (let i = 0; i < (count || 10); i++) {
@@ -226,203 +345,562 @@
             }
         }
 
-        // ---------------- THE COMMAND PARSER (whitelist only) ----------------
+        // ---------------- Natural Language Helpers (Safe Whitelist + Typo Tolerance) ----------------
+        function editDist1(a, b) {
+            if (a === b) return 0;
+            if (Math.abs(a.length - b.length) > 1) return 2;
+            // Allow single adjacent transposition (e.g., "cions" -> "coins", "dragno" -> "dragon")
+            if (a.length === b.length) {
+                let diffs = [];
+                for (let k = 0; k < a.length; k++) if (a[k] !== b[k]) diffs.push(k);
+                if (diffs.length === 1) return 1;
+                if (diffs.length === 2 && diffs[1] === diffs[0] + 1 && a[diffs[0]] === b[diffs[1]] && a[diffs[1]] === b[diffs[0]]) return 1;
+                return 2;
+            }
+            let i = 0, j = 0, diff = 0;
+            while (i < a.length && j < b.length) {
+                if (a[i] === b[j]) { i++; j++; continue; }
+                diff++;
+                if (diff > 1) return 2;
+                if (a.length > b.length) i++;
+                else j++;
+            }
+            if (i < a.length || j < b.length) diff++;
+            return diff;
+        }
+        const VOCAB_SYNONYMS = {
+            // shapes
+            kitty: 'cat', kitten: 'cat', puppy: 'dog', doggy: 'dog', bot: 'robot', mech: 'robot',
+            dinosaur: 'dino', trex: 'dino', spaceship: 'rocket', ship: 'rocket', ufo: 'alien',
+            spooky: 'ghost', pony: 'unicorn', horse: 'unicorn', racecar: 'car', truck: 'car',
+            box: 'cube', square: 'cube', ball: 'circle', orb: 'circle',
+            // themes
+            underwater: 'ocean', sea: 'ocean', water: 'ocean', beach: 'desert', sand: 'desert',
+            winter: 'snow', ice: 'snow', icy: 'snow', arctic: 'snow', volcano: 'lava', fire: 'lava',
+            city: 'night', dark: 'night', midnight: 'night', woods: 'forest', trees: 'forest',
+            galaxy: 'space', stars: 'stars', clouds: 'sky', sunny: 'sky',
+            // accessories
+            sunglasses: 'glasses', shades: 'glasses', blade: 'sword', saber: 'sword',
+            cloak: 'cape', cap: 'hat', wizardhat: 'hat', angel: 'halo',
+            // pieces / enemies
+            baddie: 'enemy', baddies: 'enemies', badguy: 'enemy', badguys: 'enemies',
+            villain: 'enemy', villains: 'enemies', spike: 'enemy', spikes: 'enemies',
+            monsters: 'monster', ghosts: 'ghost', dragons: 'dragon', bosses: 'boss',
+            aliens: 'alien', robots: 'robot', zombies: 'zombie', spiders: 'spider',
+            gems: 'gem', diamond: 'gem', diamonds: 'gem', jewel: 'gem', jewels: 'gem',
+            powerup: 'boost', powerups: 'boost', lightning: 'boost',
+            platforms: 'platform', wall: 'platform', walls: 'platform', block: 'platform', blocks: 'platform',
+            portals: 'portal', teleporter: 'portal',
+            // weapons / mechanics
+            lasers: 'laser', lazer: 'laser', lazers: 'laser', blaster: 'laser', gun: 'laser', shoot: 'shoot', shooter: 'shoot',
+            fireballs: 'fireball', flame: 'fireball', flames: 'fireball',
+            platformer: 'gravity', jump: 'gravity', jumping: 'gravity', bounce: 'gravity',
+            lives: 'hearts', life: 'hearts', health: 'hearts', hp: 'hearts',
+            // common short typos
+            cions: 'coins', cion: 'coin', heros: 'hero', robt: 'robot', spedd: 'speed',
+            harts: 'hearts', hart: 'heart', enimy: 'enemy', enimies: 'enemies',
+            dragno: 'dragon', firball: 'fireball', firballs: 'fireball',
+            purpel: 'purple', gren: 'green', yelow: 'yellow', orang: 'orange',
+            // verbs / adjectives
+            bigger: 'big', huge: 'giant', enormous: 'giant', mega: 'giant',
+            smaller: 'small', tiny: 'small', mini: 'small', little: 'small',
+            superfast: 'turbo', quicker: 'faster', quick: 'fast',
+            follow: 'chase', chasing: 'chase', hunt: 'chase',
+            background: 'theme', world: 'theme', map: 'theme', backdrop: 'theme',
+            colour: 'color', paint: 'color',
+            character: 'hero', player: 'hero', guy: 'hero', avatar: 'hero',
+            godmode: 'invincible', immortal: 'invincible',
+            secs: 'seconds', sec: 'seconds', mins: 'minutes', min: 'minutes'
+        };
+        const FUZZY_WORDS = [
+            ...THEMES, ...SHAPES, ...ACCESSORIES, ...FACES, ...WEAPONS, ...ENEMY_KINDS,
+            ...Object.keys(COLOR_NAMES),
+            'hero', 'coin', 'coins', 'star', 'stars', 'gem', 'heart', 'hearts', 'boost',
+            'enemy', 'enemies', 'hazard', 'hazards', 'platform', 'portal', 'magnet',
+            'theme', 'speed', 'fast', 'faster', 'slow', 'slower', 'normal', 'turbo',
+            'timer', 'minutes', 'seconds', 'color', 'name', 'title', 'rename',
+            'move', 'left', 'right', 'up', 'down', 'remove', 'clear', 'delete',
+            'play', 'start', 'save', 'reset', 'undo', 'help', 'shoot', 'gravity',
+            'fly', 'chase', 'giant', 'small', 'invincible', 'peaceful', 'size'
+        ];
+        const NO_FUZZY_WORDS = new Set([
+            'game', 'games', 'make', 'made', 'have', 'give', 'take', 'want', 'with', 'some', 'more',
+            'less', 'like', 'good', 'nice', 'into', 'from', 'that', 'this', 'here', 'there', 'when',
+            'then', 'also', 'just', 'very', 'please', 'build', 'create', 'place', 'change', 'turn',
+            'mode', 'time', 'back', 'stop', 'done', 'best', 'epic', 'awesome', 'super', 'really',
+            'where', 'what', 'could', 'would', 'should', 'evil', 'other', 'every', 'website', 'site'
+        ]);
+        function normalizeWord(rawWord) {
+            const w = rawWord.toLowerCase().replace(/^[^a-z0-9#]+|[^a-z0-9]+$/g, '');
+            if (!w) return '';
+            if (/^#[0-9a-f]{6}$/.test(w) || /^\d+$/.test(w) || /^x\d+$/.test(w)) return w;
+            if (VOCAB_SYNONYMS[w]) return VOCAB_SYNONYMS[w];
+            if (FUZZY_WORDS.includes(w) || WORD_NUMS[w] !== undefined || NO_FUZZY_WORDS.has(w)) return w;
+            if (w.length >= 5) {
+                for (const target of FUZZY_WORDS) {
+                    if (target.length >= 5 && editDist1(w, target) === 1) return target;
+                }
+            }
+            return w;
+        }
+        function isDangerousCommand(lower) {
+            return /(delete|destroy|hack|erase|wipe|change|edit|break|drop)\s+(the\s+)?(website|site|server|database|other\s+games|code|page|html|browser|computer)|<\s*script|javascript:|eval\s*\(|document\.|window\.|localstorage\./i.test(lower);
+        }
+
+        // Split natural sentences like "make a red cat with a crown and 5 coins, add 2 monsters in space, and play"
+        function splitNaturalClauses(text) {
+            const topParts = text.split(/[;!\n]+|\.(?=\s|$)/).map(s => s.trim()).filter(Boolean);
+            const out = [];
+            for (const part of topParts) {
+                // Split on commas or ", and " or " and then " or " then " or " also " or " and "
+                // EXCEPT keep "name X" / "title X" intact
+                if (/^(?:rename|hero\s+name|game\s+name|call\s+(?:it|the\s+game|hero)|title)\b/i.test(part)) {
+                    out.push(part);
+                    continue;
+                }
+                const sub = part.split(/\s*,\s*(?:and\s+|then\s+|also\s+)?|\s+(?:and\s+then|then|and\s+also|also|plus)\s+|\s+and\s+/i)
+                    .map(s => s.trim()).filter(Boolean);
+                for (const s of sub) out.push(s);
+            }
+            return out;
+        }
+
+        // Auto-build a complete themed playable game when the user asks "make me a cool space game" / "surprise me"
+        function autoBuildFullGame(tokens, rawText) {
+            pushUndo();
+            const wantedTheme = tokens.find(t => THEMES.includes(t) && t !== 'blank');
+            const themesPool = ['space', 'lava', 'candy', 'forest', 'ocean', 'night', 'rainbow', 'snow', 'sky', 'jungle'];
+            cfg.theme = wantedTheme || themesPool[Math.floor(Math.random() * themesPool.length)];
+            const wantedShape = tokens.find(t => SHAPES.includes(t));
+            const shapeByTheme = {
+                space: 'rocket', lava: 'dragon', candy: 'unicorn', forest: 'cat',
+                ocean: 'circle', night: 'ninja', rainbow: 'star', snow: 'dino',
+                sky: 'cat', desert: 'car', jungle: 'dino'
+            };
+            cfg.charShape = wantedShape || shapeByTheme[cfg.theme] || 'cat';
+            const colTok = tokens.find(t => COLOR_NAMES[t]);
+            cfg.charColor = colTok ? COLOR_NAMES[colTok] : (cfg.theme === 'lava' ? '#ef4444' : cfg.theme === 'candy' ? '#ec4899' : '#38bdf8');
+            cfg.charAccessory = tokens.find(t => ACCESSORIES.includes(t) && t !== 'none') || (cfg.charShape === 'dragon' ? 'wings' : 'crown');
+            cfg.gravity = tokens.includes('gravity');
+            cfg.weapon = tokens.includes('fireball') ? 'fireball' : (tokens.includes('laser') || tokens.includes('shoot') || cfg.theme === 'space' ? 'laser' : (cfg.charShape === 'dragon' ? 'fireball' : 'none'));
+            cfg.maxHearts = 5;
+            cfg.timer = 90;
+            cfg.speed = 260;
+            cfg.gameName = `${cfg.theme[0].toUpperCase() + cfg.theme.slice(1)} ${cfg.charShape[0].toUpperCase() + cfg.charShape.slice(1)}`;
+            heroPlaced = true;
+            heroPos = { x: W / 2, y: GROUND_Y - 56 };
+            worldCoins = []; worldHazards = []; worldPlatforms = []; worldPortals = [];
+            for (let i = 0; i < 6; i++) spawnCoin('coin');
+            for (let i = 0; i < 2; i++) spawnCoin('star');
+            spawnCoin('gem');
+            const enemyKind = tokens.find(t => ENEMY_KINDS.includes(t)) || (cfg.theme === 'night' ? 'ghost' : cfg.theme === 'space' ? 'alien' : cfg.theme === 'lava' ? 'dragon' : 'monster');
+            const hasBoss = tokens.includes('boss');
+            for (let i = 0; i < (hasBoss ? 2 : 3); i++) spawnHazard(enemyKind, false);
+            if (hasBoss) spawnHazard('boss', true);
+            if (cfg.gravity) { for (let i = 0; i < 4; i++) spawnPlatform(); }
+            saveConfig(true);
+            void rawText;
+            return `✨ Built “${cfg.gameName}” (${cfg.theme} world, ${cfg.charShape} hero, 9 collectibles, ${worldHazards.length} enemies${cfg.weapon !== 'none' ? ', ' + cfg.weapon + ' blaster' : ''}${cfg.gravity ? ', platformer jumps' : ''})! Press ▶ PLAY or type play!`;
+        }
+
+        // ---------------- THE NATURAL-LANGUAGE COMMAND PARSER (whitelist only) ----------------
         function runCommand(raw) {
             const text = String(raw == null ? '' : raw).trim();
             if (!text) return false;
-            // Multiple commands at once: "add hero cat; add coins 5; play"
-            const multiParts = text.split(';').map(s2 => s2.trim()).filter(Boolean);
-            if (multiParts.length > 1) {
-                let allOk = true;
-                for (const part of multiParts) { if (!runCommand(part)) allOk = false; }
-                return allOk;
-            }
-            const lower = text.toLowerCase();
-            const tokens = lower.split(/\s+/).filter(Boolean);
+            const lowerAll = text.toLowerCase();
             const say = (msg, ok) => {
                 commandLog.push({ text: `▸ ${text} → ${msg}`, ok: !!ok });
-                if (commandLog.length > 40) commandLog.shift();
+                if (commandLog.length > 50) commandLog.shift();
                 renderLog();
                 updateHud(msg);
                 if (phase === 'design') draw();
                 return !!ok;
             };
-            const countN = () => {
-                const xTok = tokens.map(t => t.match(/^x(\d+)$/)).find(Boolean);
-                if (xTok) return clamp(parseInt(xTok[1], 10) || 1, 1, 10);
-                const numTok = tokens.find(t => /^\d+$/.test(t));
-                return numTok ? clamp(parseInt(numTok, 10) || 1, 1, 10) : 1;
-            };
-            // help
-            if (lower === 'help' || lower === 'commands' || lower === '?' || lower.startsWith('help')) {
-                return say('Commands: add hero cat • hero color red • give hero a crown • hero name Rex • add coin • add coins 5 • add star • add enemy • theme space • speed fast • timer 90 • move hero left • remove coin • clear coins • save • play • reset', true);
+
+            // 1. Absolute safety wall (cannot touch website, other games, or execute code)
+            if (isDangerousCommand(lowerAll)) {
+                return say('🛡️ Nice try! Commands can only build YOUR game — never change the website or other games.', false);
             }
-            // reset to NOTHING
-            if (lower === 'reset' || lower === 'clear all' || lower === 'start over' || lower === 'new game' || lower === 'blank') {
+
+            // 2. Explicit single-word / full-sentence meta commands before splitting
+            if (/^(help|commands|\?|what can i (say|type|do))/.test(lowerAll)) {
+                return say('💬 Talk naturally! Examples: "make me a red dragon with wings and a crown in lava with 6 coins, 2 ghosts, and shoot fireballs" • "add 5 stars" • "make a cool space game" • "platformer mode" • "give me 5 hearts" • "add a boss" • "undo" • "save" • "play" • "reset"', true);
+            }
+            if (/^(undo|go back|oops|take that back)$/.test(lowerAll)) {
+                if (!undoStack.length) return say('↩️ Nothing to undo yet!', false);
+                restoreSnapshot(undoStack.pop());
+                return say('↩️ Undid your last change!', true);
+            }
+            if (/^(reset|clear all|clear everything|start over|new game|blank|erase everything|delete everything)$/.test(lowerAll)) {
+                pushUndo();
                 resetWorld();
-                return say('🌌 Blank again — nothing here. Try: add hero cat', true);
+                return say('🌌 Blank again — nothing here. Just tell me what to build!', true);
             }
-            // play
-            if (lower === 'play' || lower === 'start' || lower === 'start game' || lower === 'run' || lower === 'go' || lower === 'begin' || tokens.includes('play') || lower.includes('play game') || lower.includes('play my') || lower.includes('start the game') || lower.includes('start playing')) {
-                if (!heroPlaced) return say('🧍 Add a hero first! Try: add hero cat', false);
-                startPlay();
-                return say(`▶ Playing “${cfg.gameName}”! Collect everything, dodge hazards!`, true);
-            }
-            // save
-            if (lower === 'save' || lower === 'save game' || lower === 'save my game') {
-                saveConfig(true);
-                return say('💾 Saved your game on this device!', true);
-            }
-            // theme
-            const themeTok = tokens.find(t => THEMES.includes(t));
-            if (tokens.includes('theme') || lower.startsWith('make it ') || lower.startsWith('set theme')) {
-                if (themeTok) { cfg.theme = themeTok; return say(`🌈 Theme set to ${themeTok}!`, true); }
-                return say('🎨 Themes: blank, sky, space, candy, lava, forest — try: theme space', false);
-            }
-            // speed
-            if (tokens.includes('speed') || tokens.includes('fast') || tokens.includes('faster') || tokens.includes('slow') || tokens.includes('slower') || tokens.includes('turbo')) {
-                if (tokens.includes('fast') || tokens.includes('faster') || tokens.includes('turbo')) cfg.speed = 320;
-                else if (tokens.includes('slow') || tokens.includes('slower')) cfg.speed = 150;
-                else if (tokens.includes('normal')) cfg.speed = 230;
-                else return say('🎚️ Try: speed fast / speed slow / speed normal', false);
-                return say(`🎚️ Speed set to ${cfg.speed}!`, true);
-            }
-            // timer (also: "set timer to 2 minutes" / "make it 1 minute")
-            if (tokens.includes('timer') || ((tokens.includes('minute') || tokens.includes('minutes') || tokens.includes('min')) && (tokens.includes('set') || tokens.includes('make')))) {
-                const nRaw = parseInt((tokens.find(t => /^\d+$/.test(t)) || ''), 10);
-                const isMin = tokens.includes('minute') || tokens.includes('minutes') || tokens.includes('min');
-                const n = (Number.isFinite(nRaw) && isMin) ? nRaw * 60 : nRaw;
-                if (Number.isFinite(n) && n >= 10 && n <= 180) { cfg.timer = n; return say(`⏱️ Timer set to ${n}s!`, true); }
-                return say('⏱️ Try: timer 90 — or: set timer to 2 minutes (10–180 seconds)', false);
-            }
-            // hero color (check before generic hero-add: "hero color red" must not just add hero)
-            const hexTok = (text.match(/#[0-9a-fA-F]{6}/) || [])[0];
-            const colorTok = tokens.find(t => COLOR_NAMES[t]);
-            if (tokens.includes('color') || tokens.includes('colour') || hexTok || (colorTok && (tokens.includes('hero') || tokens.includes('make') || tokens.includes('turn') || tokens.includes('change') || tokens.includes('set') || tokens.includes('paint')))) {
-                const col = hexTok || (colorTok ? COLOR_NAMES[colorTok] : null);
-                if (col) {
-                    cfg.charColor = col;
-                    if (!heroPlaced) { heroPlaced = true; }
-                    return say(`🎨 Hero color set to ${col}!`, true);
+
+            // 3. Split multi-clause conversational input into clauses
+            const clauses = splitNaturalClauses(text);
+            if (clauses.length > 1) {
+                const results = [];
+                let anyOk = false;
+                let anyBad = false;
+                for (const cl of clauses) {
+                    const r = executeClause(cl, true);
+                    if (r.ok) { anyOk = true; results.push(r.msg); }
+                    else { anyBad = true; }
                 }
-                return say('🎨 Colors: red blue green purple pink yellow orange black white — try: hero color red', false);
+                if (anyOk) {
+                    const joined = results.join(' • ');
+                    return say(joined, !anyBad || results.length >= 2);
+                }
+                return say(`🤔 I didn't understand “${text}”. Try: "make a red cat with 5 coins in space" or "add hero cat"`, false);
             }
-            // accessory
-            const accTok = ACCESSORIES.find(a => a !== 'none' && tokens.includes(a));
-            if (accTok || lower.includes('accessory') || (tokens.includes('none') && tokens.includes('hat'))) {
-                if (accTok || tokens.includes('none')) {
-                    cfg.charAccessory = accTok || 'none';
-                    if (!heroPlaced) heroPlaced = true;
-                    return say(`👑 Accessory set to ${cfg.charAccessory}!`, true);
-                }
-                return say('👑 Accessories: crown, hat, antenna, bow, none — try: give hero a crown', false);
-            }
-            // face
-            const faceTok = FACES.find(f => tokens.includes(f));
-            if (tokens.includes('face') || faceTok) {
-                if (faceTok) {
-                    cfg.charFace = faceTok;
-                    if (!heroPlaced) heroPlaced = true;
-                    return say(`😀 Face set to ${faceTok}!`, true);
-                }
-                return say('😀 Faces: happy, wink, sleepy, silly — try: hero face wink', false);
-            }
-            // rename hero
-            if (lower.startsWith('rename') || tokens.includes('name')) {
-                const words = text.split(/\s+/);
-                const ni = words.findIndex(w => w.toLowerCase() === 'name');
-                const rest = ni >= 0 ? words.slice(ni + 1) : words.slice(words.indexOf('hero') + 1).filter(w => !['rename', 'hero'].includes(w.toLowerCase()));
-                const nm = rest.join(' ').trim().slice(0, 16);
-                if (nm) {
-                    cfg.charName = nm;
-                    if (!heroPlaced) heroPlaced = true;
-                    return say(`✨ Hero renamed to ${nm}!`, true);
-                }
-                return say('✨ Try: hero name Rex', false);
-            }
-            // move hero (design placement)
-            if (tokens.includes('move') || (tokens.includes('hero') && ['left', 'right', 'up', 'down'].some(d => tokens.includes(d)) && !tokens.includes('add'))) {
-                if (!heroPlaced) return say('🧍 Add a hero first! Try: add hero cat', false);
-                const step = 48;
-                if (tokens.includes('left')) heroPos.x = clamp(heroPos.x - step, 30, W - 30);
-                if (tokens.includes('right')) heroPos.x = clamp(heroPos.x + step, 30, W - 30);
-                if (tokens.includes('up')) heroPos.y = clamp(heroPos.y - step, 80, H - 30);
-                if (tokens.includes('down')) heroPos.y = clamp(heroPos.y + step, 80, H - 30);
-                return say(`🧍 Hero moved ${tokens.includes('left') ? 'left' : tokens.includes('right') ? 'right' : tokens.includes('up') ? 'up' : 'down'}!`, true);
-            }
-            // add hero / character / player — forgiving phrasing:
-            // "add hero cat", "add a cat", "make a robot", "turn hero into a robot", "make hero purple" (color handled above)
-            {
-                const heroish = tokens.includes('hero') || tokens.includes('character') || tokens.includes('player');
-                const shapeTok0 = tokens.find(t => SHAPES.includes(t));
-                const pieceTok = tokens.includes('coin') || tokens.includes('coins') || tokens.includes('enemy') || tokens.includes('enemies') || tokens.includes('hazard') || tokens.includes('hazards');
-                const actionTok = ['add', 'make', 'create', 'spawn', 'put', 'give', 'turn', 'change', 'set'].some(a => tokens.includes(a));
-                const wantsHero = (heroish && (actionTok || shapeTok0) && !(pieceTok && !shapeTok0)) ||
-                    (shapeTok0 && shapeTok0 !== 'star' && actionTok && !pieceTok);
-                if (wantsHero) {
-                    const wasPlaced = heroPlaced;
-                    heroPlaced = true;
-                    if (!wasPlaced) heroPos = { x: W / 2, y: H - 130 };
-                    if (shapeTok0) cfg.charShape = shapeTok0;
-                    return say(`🧍 Hero added: ${cfg.charName} the ${cfg.charShape}!`, true);
-                }
-            }
-            // remove / clear pieces
-            if (tokens.includes('remove') || tokens.includes('clear') || tokens.includes('delete')) {
-                const all = tokens.includes('all') || tokens.includes('coins') || tokens.includes('enemies') || tokens.includes('hazards') || tokens.includes('stars');
-                if (tokens.includes('coin') || tokens.includes('coins')) {
-                    if (all) worldCoins = worldCoins.filter(c => c.kind !== 'coin');
-                    else worldCoins.pop();
-                    return say('🪙 Coins removed!', true);
-                }
-                if (tokens.includes('star') || tokens.includes('stars')) {
-                    if (all) worldCoins = worldCoins.filter(c => c.kind !== 'star');
-                    else { const i = worldCoins.map(c => c.kind).lastIndexOf('star'); if (i >= 0) worldCoins.splice(i, 1); }
-                    return say('⭐ Stars removed!', true);
-                }
-                if (tokens.includes('enemy') || tokens.includes('enemies') || tokens.includes('hazard') || tokens.includes('hazards')) {
-                    if (all) worldHazards = [];
-                    else worldHazards.pop();
-                    return say('💣 Enemies removed!', true);
-                }
-                return say('🗑️ Try: remove coin • clear coins • clear enemies', false);
-            }
-            // add coin / star / enemy
-            if (tokens.includes('add') || tokens.includes('spawn') || tokens.includes('make') || tokens.includes('put') || tokens.includes('give')) {
-                if (tokens.includes('enemy') || tokens.includes('enemies') || tokens.includes('hazard') || tokens.includes('hazards')) {
-                    const n = countN();
-                    for (let i = 0; i < n; i++) spawnHazard();
-                    return say(`💣 Added ${n} enem${n > 1 ? 'ies' : 'y'}!`, true);
-                }
-                if (tokens.includes('star') || tokens.includes('stars')) {
-                    const n = countN();
-                    for (let i = 0; i < n; i++) spawnCoin('star');
-                    return say(`⭐ Added ${n} star${n > 1 ? 's' : ''}!`, true);
-                }
-                if (tokens.includes('coin') || tokens.includes('coins')) {
-                    const n = countN();
-                    for (let i = 0; i < n; i++) spawnCoin('coin');
-                    return say(`🪙 Added ${n} coin${n > 1 ? 's' : ''}!`, true);
-                }
-            }
-            // bare shape word creates that hero (e.g. typing just "cat")
-            if (tokens.length === 1 && SHAPES.includes(tokens[0])) {
-                heroPlaced = true;
-                heroPos = { x: W / 2, y: H - 130 };
-                cfg.charShape = tokens[0];
-                return say(`🧍 Hero added: a ${tokens[0]}!`, true);
-            }
-            return say(`🤔 I didn't understand “${text}”. Try: add hero cat`, false);
+            const single = executeClause(clauses[0] || text, false);
+            return say(single.msg, single.ok);
         }
 
-        // ---------------- Character designer (procedural) ----------------
+        // Executes ONE clause (which itself can combine hero + color + accessory + theme + count!)
+        function executeClause(clauseText, isPartOfMulti) {
+            const text = String(clauseText || '').trim();
+            const lower = text.toLowerCase();
+            const rawWords = text.split(/\s+/).filter(Boolean);
+            const rawLower = rawWords.map(w => w.toLowerCase().replace(/^[^a-z0-9#]+|[^a-z0-9]+$/g, '')).filter(Boolean);
+            const tokens = rawWords.map(normalizeWord).filter(Boolean);
+            const has = (...ws) => ws.some(w => tokens.includes(w) || rawLower.includes(w));
+
+            const extractCount = (fallback) => {
+                const xTok = tokens.map(t => t.match(/^x(\d+)$/)).find(Boolean);
+                if (xTok) return clamp(parseInt(xTok[1], 10) || 1, 1, 20);
+                const numTok = tokens.find(t => /^\d+$/.test(t));
+                if (numTok) return clamp(parseInt(numTok, 10) || 1, 1, 20);
+                const wNum = tokens.find(t => WORD_NUMS[t] !== undefined && t !== 'a' && t !== 'an');
+                if (wNum) return clamp(WORD_NUMS[wNum], 1, 20);
+                return fallback !== undefined ? fallback : 1;
+            };
+
+            // Whole-game builder ("make a cool space platformer game", "build me a dragon boss game", "surprise me")
+            if (/surprise me|random game|auto build|(?:make|build|create|give me)\s+(?:me\s+)?(?:a\s+|an\s+)?(?:(?:[a-z]+\s+){0,5})?game\b/i.test(lower) && !has('name', 'title', 'save', 'start', 'play', 'reset', 'new')) {
+                return { ok: true, msg: autoBuildFullGame(tokens, text) };
+            }
+
+            // Play / Start
+            if (lower === 'play' || lower === 'start' || lower === 'start game' || lower === 'run' || lower === 'go' || lower === 'begin' ||
+                has('play') || /\b(start the game|start playing|let me play|lets play|let's play|test it|try it)\b/.test(lower)) {
+                if (!heroPlaced) return { ok: false, msg: '🧍 Add a hero first! Try: add hero cat' };
+                startPlay();
+                return { ok: true, msg: `▶ Playing “${cfg.gameName}”!` };
+            }
+
+            // Save
+            if (lower === 'save' || /\bsave(\s+my|\s+the)?\s+game\b/.test(lower) || lower === 'save it') {
+                saveConfig(true);
+                return { ok: true, msg: '💾 Saved your game on this device!' };
+            }
+
+            // Rename game / title
+            if (/\b(game\s+name|title|call\s+the\s+game|name\s+the\s+game|rename\s+the\s+game)\b/i.test(lower)) {
+                const m = text.match(/(?:game\s+name|title|call\s+the\s+game|name\s+the\s+game|rename\s+the\s+game)\s+(?:to\s+|is\s+)?(.+)/i);
+                const nm = m ? m[1].replace(/^["'“]|["'”]$/g, '').trim().slice(0, 28) : '';
+                if (nm) { pushUndo(); cfg.gameName = nm; return { ok: true, msg: `🏷️ Game titled “${nm}”!` }; }
+            }
+
+            // Rename hero
+            if ((lower.startsWith('rename') || has('name') || /\bcall\s+(?:me|hero|him|her|it)\b/.test(lower)) && !/\bgame\s+name\b/.test(lower)) {
+                const m = text.match(/(?:hero\s+name|rename(?:\s+hero)?|name(?:\s+hero|\s+me)?|call\s+(?:me|hero|him|her|it))\s+(?:to\s+|is\s+)?(.+)/i);
+                let nm = m ? m[1].replace(/^["'“]|["'”]$/g, '').trim().slice(0, 16) : '';
+                if (!nm) {
+                    const ni = rawWords.findIndex(w => w.toLowerCase() === 'name');
+                    if (ni >= 0) nm = rawWords.slice(ni + 1).join(' ').trim().slice(0, 16);
+                }
+                if (nm) {
+                    pushUndo();
+                    cfg.charName = nm;
+                    if (!heroPlaced) heroPlaced = true;
+                    return { ok: true, msg: `✨ Hero named ${nm}!` };
+                }
+                return { ok: false, msg: '✨ Try: hero name Rex' };
+            }
+
+            // Remove / Clear specific pieces
+            if (has('remove', 'clear', 'delete') && !/\bwebsite\b/.test(lower)) {
+                pushUndo();
+                const all = has('all', 'every', 'coins', 'stars', 'enemies', 'hazards', 'monsters', 'ghosts', 'platforms', 'portals', 'gems');
+                if (has('coin', 'coins')) {
+                    if (all || rawLower.includes('coins')) worldCoins = worldCoins.filter(c => c.kind !== 'coin');
+                    else worldCoins.pop();
+                    return { ok: true, msg: '🪙 Coins removed!' };
+                }
+                if (has('star', 'stars')) {
+                    if (all || rawLower.includes('stars')) worldCoins = worldCoins.filter(c => c.kind !== 'star');
+                    else { const i = worldCoins.map(c => c.kind).lastIndexOf('star'); if (i >= 0) worldCoins.splice(i, 1); }
+                    return { ok: true, msg: '⭐ Stars removed!' };
+                }
+                if (has('gem')) {
+                    worldCoins = worldCoins.filter(c => c.kind !== 'gem');
+                    return { ok: true, msg: '💎 Gems removed!' };
+                }
+                if (has('enemy', 'enemies', 'hazard', 'hazards', ...ENEMY_KINDS)) {
+                    if (all || rawLower.includes('enemies') || rawLower.includes('hazards')) worldHazards = [];
+                    else worldHazards.pop();
+                    return { ok: true, msg: '💣 Enemies removed!' };
+                }
+                if (has('platform')) { worldPlatforms = []; return { ok: true, msg: '🧱 Platforms cleared!' }; }
+                if (has('portal')) { worldPortals = []; return { ok: true, msg: '🌀 Portals cleared!' }; }
+                if (has('weapon', 'laser', 'fireball', 'shoot')) { cfg.weapon = 'none'; return { ok: true, msg: '🔫 Blaster removed!' }; }
+                if (has('gravity')) { cfg.gravity = false; return { ok: true, msg: '🪶 Gravity OFF (free movement)!' }; }
+                if (has('accessory', ...ACCESSORIES)) { cfg.charAccessory = 'none'; return { ok: true, msg: '👑 Accessory removed!' }; }
+                if (has('hero')) { heroPlaced = false; return { ok: true, msg: '🧍 Hero removed!' }; }
+                undoStack.pop();
+                return { ok: false, msg: '🗑️ Try: remove coin • clear coins • clear enemies' };
+            }
+
+            // Check explicit bad theme request ("theme evil") before compound parsing!
+            const themeTok = tokens.find(t => THEMES.includes(t));
+            if ((rawLower[0] === 'theme' || lower.startsWith('set theme')) && !themeTok) {
+                return { ok: false, msg: `🎨 Themes: ${THEMES.join(', ')} — try: theme space` };
+            }
+
+            // Now apply ALL recognized attributes/pieces inside this single clause!
+            // Example: "make me a giant red dragon with wings in lava" applies shape + color + size + accessory + theme all at once!
+            const changes = [];
+            const snapBefore = snapshotState();
+
+            // A) Theme (explicit or "in space" / "in lava" / "sky world")
+            if (themeTok && (has('theme', 'in', 'into', 'make', 'set', 'change', 'turn') || tokens.length === 1)) {
+                // Guard: don't treat bare "dragon" or "star" as theme (neither is in THEMES anyway)
+                cfg.theme = themeTok;
+                changes.push(`🌈 Theme → ${themeTok}`);
+            }
+
+            // B) Timer ("timer 90", "set timer to 2 minutes", "make it 120 seconds")
+            if (has('timer', 'minutes', 'seconds') && !has('enemy', 'enemies', 'coin', 'coins')) {
+                const nRaw = parseInt((tokens.find(t => /^\d+$/.test(t)) || ''), 10);
+                const wRaw = tokens.find(t => WORD_NUMS[t] !== undefined && t !== 'a' && t !== 'an');
+                const baseNum = Number.isFinite(nRaw) ? nRaw : (wRaw ? WORD_NUMS[wRaw] : NaN);
+                const isMin = has('minutes') || rawLower.includes('minute');
+                const n = (Number.isFinite(baseNum) && isMin) ? baseNum * 60 : baseNum;
+                if (Number.isFinite(n) && n >= 10 && n <= 300) {
+                    cfg.timer = n;
+                    changes.push(`⏱️ Timer → ${n}s`);
+                } else if (has('timer')) {
+                    return { ok: false, msg: '⏱️ Try: timer 90 — or: set timer to 2 minutes (10–300s)' };
+                }
+            }
+
+            // C) Speed (hero speed vs enemy speed)
+            if (has('speed', 'fast', 'faster', 'slow', 'slower', 'turbo', 'normal')) {
+                const forEnemy = has('enemy', 'enemies', 'hazard', 'hazards', ...ENEMY_KINDS);
+                if (forEnemy) {
+                    if (has('fast', 'faster', 'turbo')) { cfg.enemySpeed = 1.65; changes.push('💨 Enemies faster!'); }
+                    else if (has('slow', 'slower')) { cfg.enemySpeed = 0.55; changes.push('🐢 Enemies slower!'); }
+                    else if (has('normal')) { cfg.enemySpeed = 1.0; changes.push('🎚️ Enemy speed normal'); }
+                } else {
+                    if (has('fast', 'faster', 'turbo')) { cfg.speed = 320; changes.push('⚡ Speed → 320 (fast)'); }
+                    else if (has('slow', 'slower')) { cfg.speed = 150; changes.push('🐢 Speed → 150 (slow)'); }
+                    else if (has('normal')) { cfg.speed = 230; changes.push('🎚️ Speed → 230 (normal)'); }
+                    else if (has('speed') && tokens.length <= 2) {
+                        return { ok: false, msg: '🎚️ Try: speed fast / speed slow / speed normal' };
+                    }
+                }
+            }
+
+            // D) Hearts / Invincible / Peaceful / Magnet / Chase / Gravity / Fly / Weapons
+            if (has('hearts') && !has('add') || (has('hearts') && extractCount(0) >= 1 && !/\badd\s+(?:a\s+)?heart\b/.test(lower))) {
+                const n = clamp(extractCount(5), 1, 10);
+                cfg.maxHearts = n;
+                hearts = n;
+                changes.push(`❤️ Hearts → ${n}`);
+            }
+            if (has('invincible') || /\b(cant die|can't die|no damage|never die)\b/.test(lower)) {
+                cfg.invincible = !has('off', 'no');
+                changes.push(cfg.invincible ? '🛡️ Invincible ON!' : '🛡️ Invincible OFF');
+            }
+            if (has('peaceful') || /\bno enemies\b/.test(lower)) {
+                worldHazards = [];
+                changes.push('🕊️ Peaceful mode (0 enemies)');
+            }
+            if (has('magnet')) {
+                cfg.magnet = !has('off', 'no');
+                changes.push(cfg.magnet ? '🧲 Coin Magnet ON!' : '🧲 Coin Magnet OFF');
+            }
+            if (has('chase')) {
+                cfg.enemyChase = !has('off', 'no', 'stop');
+                changes.push(cfg.enemyChase ? '👀 Enemies chase you!' : '👀 Enemies bounce freely');
+            }
+            if (has('gravity')) {
+                cfg.gravity = !has('off', 'no');
+                if (cfg.gravity && worldPlatforms.length === 0) { spawnPlatform(); spawnPlatform(); spawnPlatform(); }
+                changes.push(cfg.gravity ? '🦘 Platformer Gravity ON! (Space/W to jump)' : '🪶 Gravity OFF');
+            }
+            if (has('fly') || /\blet me fly\b/.test(lower)) {
+                cfg.gravity = false;
+                cfg.speed = Math.max(cfg.speed, 280);
+                changes.push('🕊️ Free-Fly movement ON!');
+            }
+            if (has('shoot', 'laser', 'fireball') || (has('star') && has('shoot'))) {
+                const wp = has('fireball') ? 'fireball' : (has('star') && has('shoot') ? 'star' : 'laser');
+                cfg.weapon = wp;
+                if (!heroPlaced) heroPlaced = true;
+                changes.push(`🔫 ${wp === 'fireball' ? 'Fireball' : wp === 'star' ? 'Star' : 'Laser'} Shooter ON! (Space/F to fire)`);
+            }
+
+            // E) Hero Size
+            if (has('giant', 'big', 'small', 'size')) {
+                if (has('giant')) { cfg.heroScale = 1.55; if (!heroPlaced) heroPlaced = true; changes.push('🦖 Hero size → GIANT'); }
+                else if (has('big')) { cfg.heroScale = 1.32; if (!heroPlaced) heroPlaced = true; changes.push('📏 Hero size → BIG'); }
+                else if (has('small')) { cfg.heroScale = 0.72; if (!heroPlaced) heroPlaced = true; changes.push('🔍 Hero size → SMALL'); }
+                else if (has('normal')) { cfg.heroScale = 1.0; changes.push('📏 Hero size → normal'); }
+            }
+
+            // F) Hero Color
+            const hexTok = (text.match(/#[0-9a-fA-F]{6}/) || [])[0];
+            const colorTok = tokens.find(t => COLOR_NAMES[t]);
+            if (hexTok || colorTok) {
+                const col = hexTok || COLOR_NAMES[colorTok];
+                cfg.charColor = col;
+                if (!heroPlaced) heroPlaced = true;
+                changes.push(`🎨 Color → ${colorTok || col}`);
+            } else if (has('color') && !changes.length) {
+                return { ok: false, msg: '🎨 Colors: red blue green purple pink yellow orange cyan gold black white — try: hero color red' };
+            }
+
+            // G) Accessory
+            const accTok = ACCESSORIES.find(a => a !== 'none' && tokens.includes(a));
+            if (accTok) {
+                cfg.charAccessory = accTok;
+                if (!heroPlaced) heroPlaced = true;
+                changes.push(`👑 Accessory → ${accTok}`);
+            } else if (has('accessory') && !changes.length) {
+                return { ok: false, msg: `👑 Accessories: ${ACCESSORIES.join(', ')}` };
+            }
+
+            // H) Face
+            const faceTok = FACES.find(f => tokens.includes(f));
+            if (faceTok) {
+                cfg.charFace = faceTok;
+                if (!heroPlaced) heroPlaced = true;
+                changes.push(`😀 Face → ${faceTok}`);
+            } else if (has('face') && !changes.length) {
+                return { ok: false, msg: `😀 Faces: ${FACES.join(', ')}` };
+            }
+
+            // I) Move hero
+            if (has('move') || (has('hero') && has('left', 'right', 'up', 'down') && !has('add'))) {
+                if (!heroPlaced) return { ok: false, msg: '🧍 Add a hero first! Try: add hero cat' };
+                const step = 48;
+                if (has('left')) heroPos.x = clamp(heroPos.x - step, 30, W - 30);
+                if (has('right')) heroPos.x = clamp(heroPos.x + step, 30, W - 30);
+                if (has('up')) heroPos.y = clamp(heroPos.y - step, 80, H - 30);
+                if (has('down')) heroPos.y = clamp(heroPos.y + step, 80, H - 30);
+                changes.push(`🧍 Hero moved ${has('left') ? 'left' : has('right') ? 'right' : has('up') ? 'up' : 'down'}`);
+            }
+
+            // J) Hero Shape / Add Hero
+            // Disambiguate "add 3 ghosts/dragons/robots" (enemies!) vs "i am a dragon" / "add hero dragon" / "make a robot"
+            const numCount = extractCount(0);
+            const explicitPluralEnemy = rawLower.some(w => ['enemies', 'hazards', 'monsters', 'ghosts', 'dragons', 'bosses', 'aliens', 'robots', 'zombies', 'spiders'].includes(w));
+            const shapeTok = tokens.find(t => SHAPES.includes(t));
+            const enemyTok = tokens.find(t => ENEMY_KINDS.includes(t));
+            const isHeroIntent = has('hero', 'me', 'am', 'be', 'become') ||
+                (shapeTok && shapeTok !== 'star' && !explicitPluralEnemy && numCount <= 1 && !has('enemy', 'enemies', 'hazard', 'hazards', 'boss', 'monster', 'zombie', 'spider'));
+            if (isHeroIntent && (shapeTok || has('hero')) && !has('move') && !(has('coin', 'coins', 'star', 'stars') && !shapeTok && !has('hero'))) {
+                const wasPlaced = heroPlaced;
+                heroPlaced = true;
+                if (!wasPlaced) heroPos = { x: W / 2, y: H - 130 };
+                if (shapeTok) cfg.charShape = shapeTok;
+                if (!changes.some(c => c.includes('Hero'))) {
+                    changes.push(`🧍 Hero: ${cfg.charName} the ${cfg.charShape}`);
+                }
+            }
+
+            // K) Add Enemies / Bosses
+            const wantsEnemy = has('enemy', 'enemies', 'hazard', 'hazards', 'boss', 'monster', 'zombie', 'spider') ||
+                (enemyTok && (explicitPluralEnemy || numCount >= 2 || (!isHeroIntent && has('add', 'spawn', 'put', 'make', 'create', 'give', 'there', 'are', 'with'))));
+            if (wantsEnemy && !has('speed', 'fast', 'faster', 'slow', 'slower', 'chase', 'peaceful')) {
+                const n = extractCount(1);
+                const eKind = enemyTok || 'bomb';
+                const isBoss = eKind === 'boss' || has('boss');
+                const actualN = isBoss ? Math.min(n, 5) : n;
+                for (let i = 0; i < actualN; i++) spawnHazard(eKind, isBoss);
+                changes.push(`${ENEMY_ICON[eKind] || '💣'} Added ${actualN} ${isBoss ? 'boss' : eKind === 'bomb' ? (actualN > 1 ? 'enemies' : 'enemy') : eKind + (actualN > 1 ? 's' : '')}`);
+            }
+
+            // L) Add Collectibles (coins, stars, gems, heart pickups, speed boosts)
+            if (has('coin', 'coins')) {
+                const n = extractCount(1);
+                for (let i = 0; i < n; i++) spawnCoin('coin');
+                changes.push(`🪙 Added ${n} coin${n > 1 ? 's' : ''}`);
+            }
+            if (has('star', 'stars') && !has('shoot') && !(isHeroIntent && tokens.includes('star') && !rawLower.includes('stars') && numCount === 0)) {
+                const n = extractCount(1);
+                for (let i = 0; i < n; i++) spawnCoin('star');
+                changes.push(`⭐ Added ${n} star${n > 1 ? 's' : ''}`);
+            }
+            if (has('gem')) {
+                const n = extractCount(1);
+                for (let i = 0; i < n; i++) spawnCoin('gem');
+                changes.push(`💎 Added ${n} gem${n > 1 ? 's' : ''}`);
+            }
+            if (has('boost')) {
+                const n = extractCount(1);
+                for (let i = 0; i < n; i++) spawnCoin('boost');
+                changes.push(`⚡ Added ${n} speed boost${n > 1 ? 's' : ''}`);
+            }
+            if (/\b(add|spawn|put|place)\s+(?:\d+\s+|a\s+)?hearts?\b/.test(lower)) {
+                const n = extractCount(1);
+                for (let i = 0; i < n; i++) spawnCoin('heart');
+                changes.push(`❤️ Added ${n} heart pickup${n > 1 ? 's' : ''}`);
+            }
+
+            // M) Add Platforms / Portals
+            if (has('platform')) {
+                const n = clamp(extractCount(isPartOfMulti ? 2 : 1), 1, 8);
+                for (let i = 0; i < n; i++) spawnPlatform();
+                changes.push(`🧱 Added ${n} platform${n > 1 ? 's' : ''}`);
+            }
+            if (has('portal')) {
+                spawnPortalPair();
+                changes.push('🌀 Added teleport portals!');
+            }
+
+            if (changes.length > 0) {
+                undoStack.push(snapBefore);
+                if (undoStack.length > 25) undoStack.shift();
+                return { ok: true, msg: changes.join(' • ') + '!' };
+            }
+            return { ok: false, msg: `🤔 I didn't understand “${text}”. Try: "make a red dragon with 5 coins in lava" or "add hero cat"` };
+        }
+
+        // ---------------- Character designer (14 shapes + 9 accessories + 6 faces) ----------------
         function drawCharacter(cx, cy, size, c, bounce) {
-            const s = size;
+            const s = size * (c.heroScale || 1.0);
             const bob = bounce ? Math.sin(animT * 5) * s * 0.06 : 0;
             const y = cy + bob;
             ctx.save();
+            // Ground shadow
             ctx.fillStyle = 'rgba(0,0,0,0.3)';
             ctx.beginPath(); ctx.ellipse(cx, cy + s * 0.52, s * 0.42, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+
+            // Back accessories (cape / wings)
+            if (c.charAccessory === 'cape') {
+                ctx.fillStyle = '#dc2626';
+                ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = Math.max(1.5, s * 0.04);
+                ctx.beginPath();
+                ctx.moveTo(cx - s * 0.3, y - s * 0.12);
+                ctx.lineTo(cx - s * 0.62, y + s * 0.46 + Math.sin(animT * 8) * s * 0.05);
+                ctx.lineTo(cx + s * 0.62, y + s * 0.46 - Math.sin(animT * 8) * s * 0.05);
+                ctx.lineTo(cx + s * 0.3, y - s * 0.12);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+            } else if (c.charAccessory === 'wings') {
+                const flap = Math.sin(animT * 10) * s * 0.12;
+                ctx.fillStyle = '#fef08a'; ctx.strokeStyle = '#ca8a04'; ctx.lineWidth = Math.max(1.5, s * 0.04);
+                for (const dir of [-1, 1]) {
+                    ctx.beginPath();
+                    ctx.moveTo(cx + dir * s * 0.3, y);
+                    ctx.quadraticCurveTo(cx + dir * s * 0.85, y - s * 0.45 + flap, cx + dir * s * 0.72, y + s * 0.12);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+            }
+
             const col = c.charColor;
             ctx.strokeStyle = '#0f172a'; ctx.lineWidth = Math.max(2, s * 0.06);
             const eyeY = y - s * 0.06;
@@ -444,6 +922,20 @@
                     ctx.beginPath(); ctx.arc(cx + s * 0.18, eyeY, s * 0.06, 0, Math.PI * 2); ctx.fill();
                     ctx.beginPath(); ctx.arc(cx, y + s * 0.16, s * 0.13, 0, Math.PI * 2);
                     ctx.fillStyle = '#ef4444'; ctx.fill(); ctx.stroke();
+                } else if (c.charFace === 'angry') {
+                    ctx.beginPath(); ctx.arc(cx - s * 0.18, eyeY + s * 0.02, s * 0.055, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(cx + s * 0.18, eyeY + s * 0.02, s * 0.055, 0, Math.PI * 2); ctx.fill();
+                    ctx.lineWidth = Math.max(2, s * 0.055);
+                    ctx.beginPath(); ctx.moveTo(cx - s * 0.28, eyeY - s * 0.1); ctx.lineTo(cx - s * 0.08, eyeY - s * 0.03); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(cx + s * 0.28, eyeY - s * 0.1); ctx.lineTo(cx + s * 0.08, eyeY - s * 0.03); ctx.stroke();
+                    ctx.beginPath(); ctx.arc(cx, y + s * 0.24, s * 0.14, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+                } else if (c.charFace === 'cool') {
+                    ctx.fillStyle = '#0f172a';
+                    rRect(ctx, cx - s * 0.34, eyeY - s * 0.08, s * 0.28, s * 0.16, 4); ctx.fill();
+                    rRect(ctx, cx + s * 0.06, eyeY - s * 0.08, s * 0.28, s * 0.16, 4); ctx.fill();
+                    ctx.fillRect(cx - s * 0.06, eyeY - s * 0.03, s * 0.12, s * 0.05);
+                    ctx.lineWidth = Math.max(2, s * 0.05);
+                    ctx.beginPath(); ctx.arc(cx, y + s * 0.09, s * 0.17, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
                 } else {
                     ctx.beginPath(); ctx.arc(cx - s * 0.18, eyeY, s * 0.055, 0, Math.PI * 2); ctx.fill();
                     ctx.beginPath(); ctx.arc(cx + s * 0.18, eyeY, s * 0.055, 0, Math.PI * 2); ctx.fill();
@@ -451,6 +943,7 @@
                     ctx.beginPath(); ctx.arc(cx, y + s * 0.08, s * 0.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
                 }
             }
+
             if (c.charShape === 'circle') {
                 ctx.fillStyle = col;
                 ctx.beginPath(); ctx.arc(cx, y, s * 0.46, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -468,6 +961,14 @@
                     ctx.beginPath(); ctx.moveTo(cx + dir * s * 0.3, y + s * 0.12); ctx.lineTo(cx + dir * s * 0.55, y + s * 0.08); ctx.stroke();
                     ctx.beginPath(); ctx.moveTo(cx + dir * s * 0.3, y + s * 0.2); ctx.lineTo(cx + dir * s * 0.54, y + s * 0.24); ctx.stroke();
                 }
+            } else if (c.charShape === 'dog') {
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.ellipse(cx - s * 0.46, y + s * 0.04, s * 0.16, s * 0.3, 0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.ellipse(cx + s * 0.46, y + s * 0.04, s * 0.16, s * 0.3, -0.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx, y, s * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                face();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.ellipse(cx, y + s * 0.06, s * 0.09, s * 0.06, 0, 0, Math.PI * 2); ctx.fill();
             } else if (c.charShape === 'robot') {
                 ctx.fillStyle = col;
                 rRect(ctx, cx - s * 0.4, y - s * 0.32, s * 0.8, s * 0.68, s * 0.1); ctx.fill(); ctx.stroke();
@@ -507,6 +1008,67 @@
                 ctx.closePath(); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = '#bae6fd';
                 ctx.beginPath(); ctx.arc(cx, y - s * 0.08, s * 0.16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (c.charShape === 'dragon') {
+                // Horns & bat wings + dragon snout
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.moveTo(cx - s * 0.28, y - s * 0.35); ctx.lineTo(cx - s * 0.42, y - s * 0.65); ctx.lineTo(cx - s * 0.12, y - s * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx + s * 0.28, y - s * 0.35); ctx.lineTo(cx + s * 0.42, y - s * 0.65); ctx.lineTo(cx + s * 0.12, y - s * 0.42); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = col;
+                rRect(ctx, cx - s * 0.44, y - s * 0.42, s * 0.88, s * 0.82, s * 0.22); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde68a';
+                ctx.beginPath(); ctx.ellipse(cx, y + s * 0.22, s * 0.26, s * 0.16, 0, 0, Math.PI * 2); ctx.fill();
+                face();
+            } else if (c.charShape === 'ninja') {
+                ctx.fillStyle = '#111827';
+                ctx.beginPath(); ctx.arc(cx, y, s * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = col;
+                ctx.fillRect(cx - s * 0.45, y - s * 0.22, s * 0.9, s * 0.12); // headband
+                ctx.fillStyle = '#fde68a';
+                rRect(ctx, cx - s * 0.32, eyeY - s * 0.09, s * 0.64, s * 0.18, 6); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(cx - s * 0.15, eyeY, s * 0.055, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx + s * 0.15, eyeY, s * 0.055, 0, Math.PI * 2); ctx.fill();
+            } else if (c.charShape === 'dino') {
+                ctx.fillStyle = '#facc15';
+                for (let k = -1; k <= 1; k++) {
+                    ctx.beginPath(); ctx.moveTo(cx + k * s * 0.18 - s * 0.08, y - s * 0.38); ctx.lineTo(cx + k * s * 0.18, y - s * 0.62); ctx.lineTo(cx + k * s * 0.18 + s * 0.08, y - s * 0.38); ctx.closePath(); ctx.fill(); ctx.stroke();
+                }
+                ctx.fillStyle = col;
+                rRect(ctx, cx - s * 0.44, y - s * 0.4, s * 0.88, s * 0.82, s * 0.2); ctx.fill(); ctx.stroke();
+                face();
+            } else if (c.charShape === 'ghost') {
+                ctx.fillStyle = col;
+                ctx.beginPath();
+                ctx.arc(cx, y - s * 0.06, s * 0.42, Math.PI, 0);
+                ctx.lineTo(cx + s * 0.42, y + s * 0.4);
+                ctx.lineTo(cx + s * 0.2, y + s * 0.28); ctx.lineTo(cx, y + s * 0.42);
+                ctx.lineTo(cx - s * 0.2, y + s * 0.28); ctx.lineTo(cx - s * 0.42, y + s * 0.4);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+                face();
+            } else if (c.charShape === 'unicorn') {
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.moveTo(cx - s * 0.1, y - s * 0.4); ctx.lineTo(cx, y - s * 0.78); ctx.lineTo(cx + s * 0.1, y - s * 0.4); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(cx, y, s * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                face();
+            } else if (c.charShape === 'alien') {
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.ellipse(cx, y, s * 0.42, s * 0.48, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.ellipse(cx - s * 0.17, eyeY, s * 0.11, s * 0.15, -0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.ellipse(cx + s * 0.17, eyeY, s * 0.11, s * 0.15, 0.2, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath(); ctx.arc(cx - s * 0.14, eyeY - s * 0.04, s * 0.035, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx + s * 0.2, eyeY - s * 0.04, s * 0.035, 0, Math.PI * 2); ctx.fill();
+            } else if (c.charShape === 'car') {
+                ctx.fillStyle = col;
+                rRect(ctx, cx - s * 0.52, y - s * 0.06, s * 1.04, s * 0.36, 8); ctx.fill(); ctx.stroke();
+                rRect(ctx, cx - s * 0.3, y - s * 0.36, s * 0.6, s * 0.32, 8); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#bae6fd';
+                rRect(ctx, cx - s * 0.22, y - s * 0.28, s * 0.44, s * 0.18, 4); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(cx - s * 0.3, y + s * 0.32, s * 0.14, 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(cx + s * 0.3, y + s * 0.32, s * 0.14, 0, Math.PI * 2); ctx.fill();
             } else {
                 ctx.fillStyle = col;
                 rRect(ctx, cx - s * 0.42, y - s * 0.42, s * 0.84, s * 0.84, s * 0.12); ctx.fill(); ctx.stroke();
@@ -514,6 +1076,8 @@
                 rRect(ctx, cx - s * 0.42, y - s * 0.42, s * 0.84, s * 0.24, s * 0.12); ctx.fill();
                 face();
             }
+
+            // Front/top accessories
             const topY = y - s * 0.52;
             if (c.charAccessory === 'crown') {
                 ctx.fillStyle = '#facc15';
@@ -540,23 +1104,32 @@
                 ctx.beginPath(); ctx.arc(cx, topY - s * 0.32, s * 0.1 + Math.sin(animT * 6) * s * 0.015, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             } else if (c.charAccessory === 'bow') {
                 ctx.fillStyle = '#ec4899';
-                ctx.beginPath();
-                ctx.moveTo(cx, topY + s * 0.08); ctx.lineTo(cx - s * 0.34, topY - s * 0.08); ctx.lineTo(cx - s * 0.34, topY + s * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
-                ctx.beginPath();
-                ctx.moveTo(cx, topY + s * 0.08); ctx.lineTo(cx + s * 0.34, topY - s * 0.08); ctx.lineTo(cx + s * 0.34, topY + s * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, topY + s * 0.08); ctx.lineTo(cx - s * 0.34, topY - s * 0.08); ctx.lineTo(cx - s * 0.34, topY + s * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(cx, topY + s * 0.08); ctx.lineTo(cx + s * 0.34, topY - s * 0.08); ctx.lineTo(cx + s * 0.34, topY + s * 0.22); ctx.closePath(); ctx.fill(); ctx.stroke();
                 ctx.beginPath(); ctx.arc(cx, topY + s * 0.08, s * 0.08, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            } else if (c.charAccessory === 'glasses') {
+                ctx.fillStyle = '#0f172a';
+                rRect(ctx, cx - s * 0.36, eyeY - s * 0.08, s * 0.3, s * 0.16, 4); ctx.fill();
+                rRect(ctx, cx + s * 0.06, eyeY - s * 0.08, s * 0.3, s * 0.16, 4); ctx.fill();
+                ctx.fillRect(cx - s * 0.06, eyeY - s * 0.02, s * 0.12, s * 0.04);
+            } else if (c.charAccessory === 'sword') {
+                ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = Math.max(3, s * 0.09);
+                ctx.beginPath(); ctx.moveTo(cx + s * 0.44, y + s * 0.16); ctx.lineTo(cx + s * 0.72, y - s * 0.36); ctx.stroke();
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(3, s * 0.07);
+                ctx.beginPath(); ctx.moveTo(cx + s * 0.36, y + s * 0.04); ctx.lineTo(cx + s * 0.56, y + s * 0.14); ctx.stroke();
+            } else if (c.charAccessory === 'halo') {
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = Math.max(2.5, s * 0.06);
+                ctx.beginPath(); ctx.ellipse(cx, topY - s * 0.14, s * 0.32, s * 0.09, 0, 0, Math.PI * 2); ctx.stroke();
             }
             ctx.restore();
         }
 
         // ---------------- Play the built world ----------------
         function themeOf() { return THEME_STYLE[cfg.theme] || THEME_STYLE.blank; }
-        function ensureLoop() {
-            if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(loop); }
-        }
+        function ensureLoop() { if (!raf) { lastTs = performance.now(); raf = requestAnimationFrame(loop); } }
         function startPlay() {
             if (!heroPlaced) {
-                updateHud('🧍 Nothing to play yet — add a hero first! Try: add hero cat');
+                updateHud('🧍 Nothing to play yet — tell me what to build! Try: add hero cat');
                 logCmdOnly('🧍 Add a hero first! Try: add hero cat');
                 ensureLoop();
                 return false;
@@ -567,28 +1140,33 @@
             pauseOthers('mygame');
             active = true; paused = false;
             phase = 'play';
-            score = 0; hearts = 3; collected = 0; won = false; coinsAwarded = false;
+            score = 0; hearts = cfg.maxHearts; collected = 0; won = false; coinsAwarded = false;
             timeLeft = cfg.timer;
-            player = { x: heroPos.x, y: heroPos.y, r: 22, invuln: 0, dashCd: 0, dashT: 0, moving: false };
+            player = {
+                x: heroPos.x, y: cfg.gravity ? Math.min(heroPos.y, GROUND_Y - 24) : heroPos.y,
+                vy: 0, onGround: false, r: Math.round(22 * (cfg.heroScale || 1)),
+                invuln: 0, dashCd: 0, dashT: 0, shootCd: 0, boostT: 0, portalCd: 0,
+                facingX: 1, facingY: 0, moving: false
+            };
             playCoins = worldCoins.map(c => Object.assign({}, c));
-            totalToCollect = playCoins.length;
+            totalToCollect = playCoins.filter(c => c.kind !== 'heart' && c.kind !== 'boost').length;
             playHazards = worldHazards.map(h => ({
                 x: h.x, y: h.y,
                 vx: Number.isFinite(Number(h.vx)) ? Number(h.vx) : 80,
                 vy: Number.isFinite(Number(h.vy)) ? Number(h.vy) : 60,
-                phase: h.phase || 0
+                phase: h.phase || 0, kind: h.kind || 'bomb', boss: !!h.boss, hp: h.hp || (h.boss ? 5 : 1)
             }));
-            // Never spawn a hazard on top of the hero (no free unfair hit at GO!)
             for (const hz of playHazards) {
-                if (Math.hypot(hz.x - player.x, hz.y - player.y) < 90) {
+                if (Math.hypot(hz.x - player.x, hz.y - player.y) < 95) {
                     hz.x = clamp(hz.x + 180, 40, W - 40);
-                    if (Math.hypot(hz.x - player.x, hz.y - player.y) < 90) hz.x = clamp(player.x < W / 2 ? W - 90 : 90, 40, W - 40);
+                    if (Math.hypot(hz.x - player.x, hz.y - player.y) < 95) hz.x = clamp(player.x < W / 2 ? W - 90 : 90, 40, W - 40);
                 }
             }
-            sparks = []; popups = []; dragPt = null;
+            playBullets = []; sparks = []; popups = []; dragPt = null;
             setPauseBtn('mygame', false);
             safeSfx('fanfare');
-            updateHud(`▶ “${cfg.gameName}” — ${cfg.charName} starts! Collect ${totalToCollect} thing${totalToCollect === 1 ? '' : 's'}, dodge hazards!`);
+            const hint = cfg.weapon !== 'none' ? ' • Space/F to shoot!' : (cfg.gravity ? ' • Space/W to jump!' : ' • Space to dash!');
+            updateHud(`▶ “${cfg.gameName}” — ${cfg.charName} starts! Collect ${totalToCollect} thing${totalToCollect === 1 ? '' : 's'}${hint}`);
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
             return true;
@@ -604,13 +1182,37 @@
                 if (won) { safeCoins(30, `My Game “${cfg.gameName}” WIN!`, 'mygame', false); safeConfetti(30); safeSfx('fanfare'); }
                 else safeCoins(5, `My Game “${cfg.gameName}” finished`, 'mygame', true);
             }
-            updateHud(won ? `🏆 YOU WIN “${cfg.gameName}”! Score ${score} — add more stuff with commands!` : `💥 Game over! Score ${score} — tweak your world below!`);
+            updateHud(won ? `🏆 YOU WIN “${cfg.gameName}”! Score ${score} — type more commands to upgrade!` : `💥 Game over! Score ${score} — tweak your world below!`);
         }
-        function triggerDash() {
-            if (phase !== 'play' || paused || player.dashCd > 0) return;
-            player.dashT = 0.22;
-            player.dashCd = 1.0;
-            safeSfx('jump');
+        function triggerAction() {
+            if (phase !== 'play' || paused) return;
+            if (cfg.weapon !== 'none' && player.shootCd <= 0) {
+                let dx = player.facingX, dy = player.facingY;
+                if (playHazards.length) {
+                    let bestH = null, bestD = Infinity;
+                    for (const h of playHazards) {
+                        const d = Math.hypot(h.x - player.x, h.y - player.y);
+                        if (d < bestD) { bestD = d; bestH = h; }
+                    }
+                    if (bestH && bestD > 1) { dx = (bestH.x - player.x) / bestD; dy = (bestH.y - player.y) / bestD; }
+                }
+                const len = Math.hypot(dx, dy) || 1;
+                playBullets.push({ x: player.x, y: player.y, vx: (dx / len) * 460, vy: (dy / len) * 460, kind: cfg.weapon, life: 1.5 });
+                player.shootCd = 0.24;
+                playTone(cfg.weapon === 'fireball' ? 280 : 720, 0.09, 'sawtooth', 0.11);
+                if (!cfg.gravity) return;
+            }
+            if (cfg.gravity && player.onGround) {
+                player.vy = -440;
+                player.onGround = false;
+                safeSfx('jump');
+                return;
+            }
+            if (player.dashCd <= 0) {
+                player.dashT = 0.22;
+                player.dashCd = 1.0;
+                safeSfx('jump');
+            }
         }
         function updateFx(dt) {
             for (let i = sparks.length - 1; i >= 0; i--) { sparks[i].life -= dt; sparks[i].x += sparks[i].vx * dt; sparks[i].y += sparks[i].vy * dt; if (sparks[i].life <= 0) sparks.splice(i, 1); }
@@ -623,6 +1225,10 @@
             if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
             if (player.dashCd > 0) player.dashCd = Math.max(0, player.dashCd - dt);
             if (player.dashT > 0) player.dashT = Math.max(0, player.dashT - dt);
+            if (player.shootCd > 0) player.shootCd = Math.max(0, player.shootCd - dt);
+            if (player.boostT > 0) player.boostT = Math.max(0, player.boostT - dt);
+            if (player.portalCd > 0) player.portalCd = Math.max(0, player.portalCd - dt);
+
             let mx = 0, my = 0;
             if (keys.KeyA || keys.ArrowLeft) mx -= 1;
             if (keys.KeyD || keys.ArrowRight) mx += 1;
@@ -633,36 +1239,127 @@
                 const d = Math.hypot(dx, dy);
                 if (d > 10) { mx += dx / d; my += dy / d; }
             }
-            const mLen = Math.hypot(mx, my);
-            const spd = cfg.speed * (player.dashT > 0 ? 1.8 : 1);
-            player.moving = mLen > 0.05;
-            if (player.moving) {
-                player.x = clamp(player.x + (mx / Math.max(1, mLen)) * spd * dt, player.r + 4, W - player.r - 4);
-                player.y = clamp(player.y + (my / Math.max(1, mLen)) * spd * dt, 66, GROUND_Y - 6);
+            const spd = cfg.speed * (player.dashT > 0 ? 1.8 : 1) * (player.boostT > 0 ? 1.45 : 1);
+            if (Math.hypot(mx, my) > 0.1) { player.facingX = mx; player.facingY = my; }
+
+            if (cfg.gravity) {
+                player.moving = Math.abs(mx) > 0.05;
+                player.x = clamp(player.x + clamp(mx, -1, 1) * spd * dt, player.r + 4, W - player.r - 4);
+                if (my < -0.35 && player.onGround) { player.vy = -440; player.onGround = false; safeSfx('jump'); }
+                const prevBottom = player.y + player.r;
+                player.vy = Math.min(620, player.vy + 1050 * dt);
+                player.y += player.vy * dt;
+                player.onGround = false;
+                if (player.y + player.r >= GROUND_Y) {
+                    player.y = GROUND_Y - player.r;
+                    player.vy = 0;
+                    player.onGround = true;
+                }
+                for (const pl of worldPlatforms) {
+                    if (player.vy >= 0 && player.x + player.r * 0.6 > pl.x && player.x - player.r * 0.6 < pl.x + pl.w &&
+                        prevBottom <= pl.y + 8 && player.y + player.r >= pl.y) {
+                        player.y = pl.y - player.r;
+                        player.vy = 0;
+                        player.onGround = true;
+                    }
+                }
+                player.y = Math.max(66, player.y);
+            } else {
+                const mLen = Math.hypot(mx, my);
+                player.moving = mLen > 0.05;
+                if (player.moving) {
+                    player.x = clamp(player.x + (mx / Math.max(1, mLen)) * spd * dt, player.r + 4, W - player.r - 4);
+                    player.y = clamp(player.y + (my / Math.max(1, mLen)) * spd * dt, 66, GROUND_Y - 6);
+                }
             }
-            // Collect placed coins/stars
+
+            // Portals
+            if (worldPortals.length >= 2 && player.portalCd <= 0) {
+                for (let pi = 0; pi < worldPortals.length; pi++) {
+                    const p = worldPortals[pi];
+                    if (Math.hypot(player.x - p.x, player.y - p.y) < player.r + 18) {
+                        const dest = worldPortals[(pi + 1) % worldPortals.length];
+                        player.x = dest.x; player.y = dest.y; player.portalCd = 1.0;
+                        spawnSparks(dest.x, dest.y, '#c084fc', 14);
+                        safeSfx('jump');
+                        break;
+                    }
+                }
+            }
+
+            // Collectibles (with optional coin magnet!)
             for (let i = playCoins.length - 1; i >= 0; i--) {
                 const c = playCoins[i];
-                if (Math.hypot(player.x - c.x, player.y - c.y) < player.r + 20) {
+                const dist = Math.hypot(player.x - c.x, player.y - c.y);
+                if (cfg.magnet && dist < 170 && dist > 1) {
+                    c.x += ((player.x - c.x) / dist) * 230 * dt;
+                    c.y += ((player.y - c.y) / dist) * 230 * dt;
+                }
+                if (dist < player.r + 20) {
                     playCoins.splice(i, 1);
-                    collected++;
-                    const val = c.kind === 'star' ? 15 : 10;
-                    score += val;
-                    spawnSparks(c.x, c.y, c.kind === 'star' ? '#fde047' : '#facc15', 10);
-                    popups.push({ x: c.x, y: c.y - 24, text: c.kind === 'star' ? '⭐ +15' : '🪙 +10', col: '#fde047', life: 0.7 });
+                    if (c.kind === 'heart') {
+                        hearts = Math.min(cfg.maxHearts + 2, hearts + 1);
+                        popups.push({ x: c.x, y: c.y - 24, text: '❤️ +1 HEART', col: '#fb7185', life: 0.7 });
+                    } else if (c.kind === 'boost') {
+                        player.boostT = 5.0;
+                        popups.push({ x: c.x, y: c.y - 24, text: '⚡ SPEED BOOST!', col: '#38bdf8', life: 0.7 });
+                    } else {
+                        collected++;
+                        const val = c.kind === 'gem' ? 25 : (c.kind === 'star' ? 15 : 10);
+                        score += val;
+                        popups.push({ x: c.x, y: c.y - 24, text: `${COLLECT_ICON[c.kind] || '🪙'} +${val}`, col: '#fde047', life: 0.7 });
+                    }
+                    spawnSparks(c.x, c.y, '#fde047', 10);
                     safeSfx('coin');
                     playTone(740, 0.1, 'triangle', 0.12);
                     if (totalToCollect > 0 && collected >= totalToCollect) { endGame(true); return; }
                 }
             }
-            // Hazards bounce around your world
+
+            // Player projectiles
+            for (let bi = playBullets.length - 1; bi >= 0; bi--) {
+                const b = playBullets[bi];
+                b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
+                if (b.life <= 0 || b.x < 0 || b.x > W || b.y < 52 || b.y > GROUND_Y) { playBullets.splice(bi, 1); continue; }
+                for (let hi = playHazards.length - 1; hi >= 0; hi--) {
+                    const hz = playHazards[hi];
+                    const hr = hz.boss ? 34 : 22;
+                    if (Math.hypot(b.x - hz.x, b.y - hz.y) < hr + 10) {
+                        playBullets.splice(bi, 1);
+                        hz.hp = (hz.hp || 1) - 1;
+                        spawnSparks(hz.x, hz.y, '#f97316', 12);
+                        if (hz.hp <= 0) {
+                            const pts = hz.boss ? 100 : 25;
+                            score += pts;
+                            popups.push({ x: hz.x, y: hz.y - 24, text: `💥 +${pts}`, col: '#fb923c', life: 0.8 });
+                            playHazards.splice(hi, 1);
+                            safeSfx('coin');
+                            if (totalToCollect === 0 && playHazards.length === 0) { endGame(true); return; }
+                        } else {
+                            popups.push({ x: hz.x, y: hz.y - 24, text: `🔥 HP ${hz.hp}`, col: '#fde047', life: 0.5 });
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // Hazards bounce or chase
             for (const hz of playHazards) {
-                hz.x += hz.vx * dt; hz.y += hz.vy * dt;
+                const em = cfg.enemySpeed || 1.0;
+                if (cfg.enemyChase) {
+                    const dx = player.x - hz.x, dy = player.y - hz.y, d = Math.hypot(dx, dy) || 1;
+                    const cSpd = (hz.boss ? 72 : 95) * em;
+                    hz.x += (dx / d) * cSpd * dt;
+                    hz.y += (dy / d) * cSpd * dt;
+                } else {
+                    hz.x += hz.vx * em * dt; hz.y += hz.vy * em * dt;
+                }
                 if (hz.x < 36) { hz.x = 36; hz.vx = Math.abs(hz.vx); }
                 if (hz.x > W - 36) { hz.x = W - 36; hz.vx = -Math.abs(hz.vx); }
                 if (hz.y < 76) { hz.y = 76; hz.vy = Math.abs(hz.vy); }
                 if (hz.y > GROUND_Y - 20) { hz.y = GROUND_Y - 20; hz.vy = -Math.abs(hz.vy); }
-                if (player.invuln <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) < player.r + 20) {
+                const hr = hz.boss ? 32 : 20;
+                if (!cfg.invincible && player.invuln <= 0 && Math.hypot(player.x - hz.x, player.y - hz.y) < player.r + hr) {
                     hearts--;
                     player.invuln = 1.3;
                     score = Math.max(0, score - 30);
@@ -700,41 +1397,84 @@
             g.addColorStop(0, t.top); g.addColorStop(1, t.bot);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, W, H);
-            if (cfg.theme === 'space') {
-                ctx.fillStyle = 'rgba(255,255,255,0.8)';
-                for (let i = 0; i < 40; i++) ctx.fillRect((i * 97 + 13) % W, (i * 53 + 7) % (H * 0.7), 2, 2);
+            if (cfg.theme === 'space' || cfg.theme === 'night') {
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                for (let i = 0; i < 42; i++) ctx.fillRect((i * 97 + 13) % W, (i * 53 + 7) % (H * 0.72), 2, 2);
+            } else if (cfg.theme === 'ocean') {
+                ctx.strokeStyle = 'rgba(186,230,253,0.45)'; ctx.lineWidth = 1.5;
+                for (let i = 0; i < 14; i++) {
+                    const bx = (i * 83 + 25) % W;
+                    const by = ((H - ((animT * 30 + i * 47) % (H - 80))));
+                    ctx.beginPath(); ctx.arc(bx, by, 4 + (i % 4) * 2, 0, Math.PI * 2); ctx.stroke();
+                }
+            } else if (cfg.theme === 'snow') {
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                for (let i = 0; i < 28; i++) {
+                    ctx.beginPath(); ctx.arc((i * 71 + animT * 18) % W, (i * 41 + animT * 32) % GROUND_Y, 2.5, 0, Math.PI * 2); ctx.fill();
+                }
+            } else if (cfg.theme === 'rainbow') {
+                const cols = ['#ef4444', '#f97316', '#facc15', '#22c55e', '#3b82f6', '#a855f7'];
+                cols.forEach((rc, i) => {
+                    ctx.strokeStyle = rc; ctx.lineWidth = 8; ctx.globalAlpha = 0.25;
+                    ctx.beginPath(); ctx.arc(W / 2, GROUND_Y, 320 - i * 16, Math.PI, 0); ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
             }
             ctx.fillStyle = t.ground;
             ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
             ctx.fillStyle = 'rgba(255,255,255,0.25)';
             ctx.fillRect(0, GROUND_Y, W, 4);
         }
-        function drawWorldPieces(coins, hazards, forPlay) {
+        function drawWorldPieces(coins, hazards) {
             ctx.save();
+            // Platforms
+            for (const pl of worldPlatforms) {
+                ctx.fillStyle = '#475569';
+                rRect(ctx, pl.x, pl.y, pl.w, pl.h, 6); ctx.fill();
+                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.22)';
+                ctx.fillRect(pl.x + 4, pl.y + 2, pl.w - 8, 4);
+            }
+            // Portals
+            for (const pt of worldPortals) {
+                ctx.save();
+                ctx.strokeStyle = pt.col; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(pt.x, pt.y, 18 + Math.sin(animT * 6) * 2.5, 0, Math.PI * 2); ctx.stroke();
+                ctx.fillStyle = 'rgba(192,132,252,0.28)'; ctx.fill();
+                ctx.restore();
+            }
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '28px sans-serif';
             for (const c of coins) {
                 const bob = Math.sin(animT * 4 + (c.phase || 0)) * 4;
-                ctx.fillText(c.kind === 'star' ? '⭐' : '🪙', c.x, c.y + bob);
+                ctx.fillText(COLLECT_ICON[c.kind] || '🪙', c.x, c.y + bob);
             }
-            ctx.font = '34px sans-serif';
-            for (const hz of hazards) ctx.fillText(themeOf().hazard, hz.x, hz.y + Math.sin(animT * 5 + (hz.phase || 0)) * 3);
+            for (const hz of hazards) {
+                const icon = ENEMY_ICON[hz.kind] || themeOf().hazard;
+                ctx.font = hz.boss ? '50px sans-serif' : '34px sans-serif';
+                ctx.fillText(icon, hz.x, hz.y + Math.sin(animT * 5 + (hz.phase || 0)) * 3);
+                if (hz.boss) {
+                    ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
+                    ctx.fillText(`BOSS ❤️${hz.hp || 5}`, hz.x, hz.y - 34);
+                }
+            }
             ctx.restore();
-            void forPlay;
         }
         function drawDesign() {
             drawThemeBG();
-            drawWorldPieces(worldCoins, worldHazards, false);
+            drawWorldPieces(worldCoins, worldHazards);
             ctx.save();
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if (!heroPlaced && !worldCoins.length && !worldHazards.length) {
+            if (!heroPlaced && !worldCoins.length && !worldHazards.length && !worldPlatforms.length && !worldPortals.length) {
                 ctx.fillStyle = '#e2e8f0';
                 ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
-                ctx.fillText('✨ Blank world — nothing here yet!', W / 2, 190);
+                ctx.fillText('✨ Blank world — nothing here yet!', W / 2, 182);
                 ctx.font = '800 16px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
-                ctx.fillText('Type a command below to build YOUR game:', W / 2, 232);
-                ctx.font = '800 15px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
-                ctx.fillText('add hero cat  •  add coin  •  add enemy  •  theme space  •  play', W / 2, 262);
+                ctx.fillText('Just type what you want below (like chatting with an AI!):', W / 2, 224);
+                ctx.font = '800 14px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
+                ctx.fillText('“make me a red dragon with wings in lava with 6 coins and shoot fireballs”', W / 2, 256);
+                ctx.fillStyle = '#7dd3fc';
+                ctx.fillText('or: add hero cat  •  add 5 coins  •  make a cool space game  •  play', W / 2, 284);
             } else {
                 ctx.fillStyle = '#ffffff';
                 ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 6;
@@ -745,11 +1485,8 @@
                     drawCharacter(heroPos.x, heroPos.y, 84, cfg, true);
                     ctx.font = '900 15px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
                     ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 4;
-                    ctx.fillText(cfg.charName, heroPos.x, heroPos.y - 62);
+                    ctx.fillText(cfg.charName, heroPos.x, heroPos.y - 62 * (cfg.heroScale || 1));
                     ctx.shadowBlur = 0;
-                }
-                // Big PLAY button (only when a hero exists)
-                if (heroPlaced) {
                     ctx.fillStyle = '#16a34a';
                     rRect(ctx, PLAY_BTN.x, PLAY_BTN.y, PLAY_BTN.w, PLAY_BTN.h, 14); ctx.fill();
                     ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3; ctx.stroke();
@@ -758,7 +1495,7 @@
                     ctx.fillText('▶ PLAY MY GAME!', PLAY_BTN.x + PLAY_BTN.w / 2, PLAY_BTN.y + PLAY_BTN.h / 2);
                 } else {
                     ctx.font = '800 14px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
-                    ctx.fillText('👇 Give a command below — start with: add hero cat', W / 2, H - 30);
+                    ctx.fillText('👇 Type below — start with: add hero cat', W / 2, H - 30);
                 }
             }
             ctx.restore();
@@ -775,11 +1512,16 @@
             ctx.fillStyle = timeLeft <= 10 ? '#f87171' : '#fde047';
             ctx.font = '900 17px Outfit, sans-serif';
             ctx.fillText(`⏱ ${Math.max(0, Math.ceil(timeLeft))}s`, W / 2 + 60, 27);
-            ctx.font = '16px sans-serif'; ctx.fillStyle = '#fff';
-            ctx.fillText('❤️'.repeat(Math.max(0, hearts)) + '🤍'.repeat(Math.max(0, 3 - hearts)), W - 90, 27);
+            ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff';
+            ctx.fillText(cfg.invincible ? '🛡️ INVINCIBLE' : ('❤️'.repeat(Math.min(5, Math.max(0, hearts))) + (hearts > 5 ? `+${hearts - 5}` : '')), W - 92, 27);
             ctx.restore();
-            drawWorldPieces(playCoins, playHazards, true);
+            drawWorldPieces(playCoins, playHazards);
             ctx.save();
+            // Projectiles
+            for (const b of playBullets) {
+                ctx.fillStyle = b.kind === 'fireball' ? '#f97316' : (b.kind === 'star' ? '#facc15' : '#38bdf8');
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.kind === 'fireball' ? 9 : 6, 0, Math.PI * 2); ctx.fill();
+            }
             for (const s of sparks) { ctx.fillStyle = s.col; ctx.fillRect(s.x - 2, s.y - 2, 4, 4); }
             ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             for (const p of popups) { ctx.fillStyle = p.col; ctx.fillText(p.text, p.x, p.y); }
@@ -795,7 +1537,7 @@
             }
             ctx.fillStyle = '#fff';
             ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(cfg.charName, player.x, player.y - 42);
+            ctx.fillText(cfg.charName, player.x, player.y - 40 * (cfg.heroScale || 1));
         }
         function drawGameOver() {
             drawPlay();
@@ -812,7 +1554,7 @@
             ctx.font = '800 17px Outfit, sans-serif';
             ctx.fillText(`“${cfg.gameName}” — ⭐ Score ${Math.floor(score)}  🏆 Best ${best}`, W / 2, 202);
             ctx.font = '800 14px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
-            ctx.fillText(won ? `${cfg.charName} collected everything! +30💰` : `${cfg.charName} collected ${collected}/${totalToCollect} — add more stuff below!`, W / 2, 232);
+            ctx.fillText(won ? `${cfg.charName} beat your game! +30💰` : `${cfg.charName} collected ${collected}/${totalToCollect} — tell the maker what to tweak below!`, W / 2, 232);
             for (const b of [{ id: 'again', x: 180, y: 268, w: 190, h: 48, label: '🔁 PLAY AGAIN' }, { id: 'design', x: 410, y: 268, w: 190, h: 48, label: '🛠️ BUILD MORE' }]) {
                 ctx.fillStyle = b.id === 'again' ? '#16a34a' : 'rgba(30,41,59,0.95)';
                 rRect(ctx, b.x, b.y, b.w, b.h, 12); ctx.fill();
@@ -839,19 +1581,15 @@
             draw();
             raf = requestAnimationFrame(loop);
         }
-        function renderIdle() {
-            phase = 'design';
-            draw();
-        }
+        function renderIdle() { phase = 'design'; draw(); }
         function start() {
-            // Bezel button: play if a hero exists, otherwise open the builder loop with a hint
             if (!heroPlaced) {
                 active = true; paused = false;
                 pauseOthers('mygame');
                 setPauseBtn('mygame', false);
                 phase = 'design';
-                updateHud('🧍 Nothing to play yet — add a hero first! Try: add hero cat');
-                logCmdOnly('🧍 Add a hero first! Try: add hero cat');
+                updateHud('🧍 Nothing to play yet — type what you want below! Try: make a cool space game');
+                logCmdOnly('🧍 Tell me what game to build! Try: add hero cat — or: make a cool space game');
                 lastTs = performance.now();
                 if (raf) cancelAnimationFrame(raf);
                 raf = requestAnimationFrame(loop);
@@ -877,7 +1615,7 @@
             phase = 'design';
             won = false;
             draw();
-            updateHud(`🛠️ Building “${cfg.gameName}” — give commands below, then ▶ PLAY!`);
+            updateHud(`🛠️ Building “${cfg.gameName}” — chat any command below, then ▶ PLAY!`);
         }
 
         // ---------------- Pointer / keyboard ----------------
@@ -898,7 +1636,7 @@
                     if (heroPlaced) startPlay();
                     else updateHud('🧍 Add a hero first! Try: add hero cat');
                 } else {
-                    updateHud('👇 Type a command below: add hero cat — then tap ▶ PLAY!');
+                    updateHud('👇 Type anything below like chatting with an AI — then tap ▶ PLAY!');
                 }
                 return;
             }
@@ -911,6 +1649,7 @@
             }
             if (phase === 'play') {
                 dragPt = { x: pt.x, y: pt.y };
+                if (cfg.weapon !== 'none') triggerAction();
                 try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
             }
         });
@@ -928,9 +1667,9 @@
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             keys[e.code] = true;
-            if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && !e.repeat) {
-                if (phase === 'play') triggerDash();
-                else if (phase === 'design' || phase === 'gameover') start();
+            if ((e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyF') && !e.repeat) {
+                if (phase === 'play') triggerAction();
+                else if (e.code !== 'KeyF' && (phase === 'design' || phase === 'gameover')) start();
             }
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -957,10 +1696,7 @@
                     if (chip && typeof chip.addEventListener === 'function') {
                         chip.addEventListener('click', () => {
                             const cmd = chip.getAttribute ? chip.getAttribute('data-cmd') : '';
-                            if (cmd) {
-                                runCommand(cmd);
-                                if (phase === 'design') draw();
-                            }
+                            if (cmd) { runCommand(cmd); if (phase === 'design') draw(); }
                         });
                     }
                 });
@@ -973,36 +1709,42 @@
         const resetBtn = el('mygame-reset-btn');
         if (resetBtn && typeof resetBtn.addEventListener === 'function') {
             resetBtn.addEventListener('click', () => {
+                pushUndo();
                 resetWorld();
-                logCmdOnly('🌌 Blank again — nothing here. Try: add hero cat');
-                updateHud('🌌 Blank world — give commands to build your game!');
+                logCmdOnly('🌌 Blank again — nothing here. Tell me what to build!');
+                updateHud('🌌 Blank world — type any command below to build your game!');
                 if (phase === 'design') draw();
             });
         }
         loadConfig();
         logCmdOnly('✨ Welcome to the Game Maker! Your world starts EMPTY.');
-        logCmdOnly('👇 Type a command: add hero cat');
+        logCmdOnly('💬 Type naturally like chatting with an AI — e.g. "make me a red dragon with wings in lava with 6 coins and shoot fireballs"');
 
         // ---------------- Test/debug hook ----------------
         global.__getMyGameState = () => ({
             active, paused, phase, won,
-            score: Math.floor(score), hearts, collected, totalToCollect,
+            score: Math.floor(score), hearts, maxHearts: cfg.maxHearts, collected, totalToCollect,
             timeLeft: Math.round(timeLeft * 10) / 10, timer: cfg.timer, speed: cfg.speed,
             theme: cfg.theme, gameName: cfg.gameName,
+            weapon: cfg.weapon, gravity: cfg.gravity, enemyChase: cfg.enemyChase, invincible: cfg.invincible, magnet: cfg.magnet,
             hasHero: heroPlaced,
             heroPos: { x: Math.round(heroPos.x), y: Math.round(heroPos.y) },
-            character: { name: cfg.charName, shape: cfg.charShape, color: cfg.charColor, accessory: cfg.charAccessory, face: cfg.charFace },
+            character: { name: cfg.charName, shape: cfg.charShape, color: cfg.charColor, accessory: cfg.charAccessory, face: cfg.charFace, scale: cfg.heroScale },
             worldCoins: worldCoins.length,
             worldStars: worldCoins.filter(c => c.kind === 'star').length,
             worldHazards: worldHazards.length,
+            worldPlatforms: worldPlatforms.length,
+            worldPortals: worldPortals.length,
             playCoins: playCoins.map(c => ({ x: Math.round(c.x), y: Math.round(c.y), kind: c.kind })),
-            playHazards: playHazards.map(h => ({ x: Math.round(h.x), y: Math.round(h.y) })),
+            playHazards: playHazards.map(h => ({ x: Math.round(h.x), y: Math.round(h.y), kind: h.kind, hp: h.hp })),
+            playBullets: playBullets.length,
             commandLog: commandLog.map(l => l.text),
             lastCommandOk: commandLog.length ? commandLog[commandLog.length - 1].ok : null,
             best,
             _testStep(dt) { update(dt); draw(); },
             _testTeleport(x, y) { player.x = x; player.y = y; player.invuln = 0; },
             _testClearHazards() { playHazards = []; worldHazards = []; },
+            _testTriggerAction() { triggerAction(); draw(); },
             _testCommand(text) { const ok = runCommand(text); draw(); return ok; },
             _testSetConfig(c) { cfg = sanitizeCfg(c, cfg); return Object.assign({}, cfg); },
             _testStartPlay() { const ok = startPlay(); draw(); return ok; },

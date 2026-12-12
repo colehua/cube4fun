@@ -4352,7 +4352,7 @@
             initLanguage();
             initAppInstall();
             const iosDlg = document.getElementById('iphone-install-dialog');
-            if (iosDlg && !('closedBy' in HTMLDialogElement.prototype)) {
+            if (iosDlg && (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype))) {
                 const isOutside = (e) => {
                     const r = iosDlg.getBoundingClientRect();
                     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;

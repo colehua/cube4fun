@@ -558,7 +558,7 @@
         dialogEl = dlg;
 
         // Feature-detected Safari light-dismiss fallback (modern-web-guidance: dialog)
-        if (!('closedBy' in HTMLDialogElement.prototype)) {
+        if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
             const outside = (e) => {
                 const r = dlg.getBoundingClientRect();
                 return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;

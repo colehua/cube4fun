@@ -209,6 +209,12 @@
         cube_stuff_best: '0',
         cube_bestdrawing_best: '0',
         cube_mygame_best: '0',
+        cube_polarity_best: '0',
+        cube_shadowmaze_best: '0',
+        cube_beatmaker_best: '0',
+        cube_orbitsling_best: '0',
+        cube_railswitch_best: '0',
+        cube_alchemylab_best: '0',
         cube_mahjong_best: '0',
         cube_sudoku_best: '0',
         cube_nonogram_best: '0',
@@ -660,6 +666,7 @@
 
     const MAX_AVATAR_PHOTO_CHARS = 90000;
     const MAX_FACE_SIGNATURE_CHARS = 4096;
+    const CURRENT_FACE_SIG_VERSION = 3;
     const FACE_MATCH_THRESHOLD = 0.62;
     const FACE_IDENTIFY_MARGIN = 0.04;
     // Live/photo verification retries the face crop at small offsets and zooms
@@ -688,7 +695,7 @@
             if (!trimmed || trimmed.length > MAX_FACE_SIGNATURE_CHARS) return '';
             try { obj = JSON.parse(trimmed); } catch (e) { return ''; }
         }
-        if (!obj || typeof obj !== 'object' || (obj.v !== 1 && obj.v !== 2)) return '';
+        if (!obj || typeof obj !== 'object' || (obj.v !== 1 && obj.v !== 2 && obj.v !== 3)) return '';
         if (!Array.isArray(obj.lum) || obj.lum.length !== 64) return '';
         if (!Array.isArray(obj.hog) || obj.hog.length !== 64) return '';
         if (!Array.isArray(obj.chr) || obj.chr.length !== 32) return '';
@@ -700,6 +707,12 @@
             std: Math.max(0, Math.min(255, Math.round(Number(obj.std) || 0))),
             skin: Math.max(0, Math.min(100, Math.round(Number(obj.skin) || 0)))
         };
+        if (obj.v === 3) {
+            if (!Array.isArray(obj.eye) || obj.eye.length !== 12) return '';
+            if (!Array.isArray(obj.moles) || obj.moles.length !== 32) return '';
+            clean.eye = obj.eye.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
+            clean.moles = obj.moles.map(function (n) { return Math.max(0, Math.min(1000, Math.round(Number(n) || 0))); });
+        }
         const out = JSON.stringify(clean);
         return out.length <= MAX_FACE_SIGNATURE_CHARS ? out : '';
     }
@@ -709,18 +722,27 @@
         return !!(sanitizeAvatarPhoto(acc.facePhoto) || sanitizeFaceSignature(acc.faceSignature));
     }
 
-    // v2 signatures only describe pixels inside the face oval. The v1
-    // luminance/chromaticity grids also sampled the room behind the head, so
-    // the same face in a different room scored as a stranger (and any face
-    // scored high in the enrollment room). opts.legacy === true reproduces
-    // the old v1 extraction so pre-upgrade signatures without a saved photo
-    // can still be compared.
+    // v3 signatures focus strictly on IMMUTABLE mid-face biometric traits:
+    // - Background is 100% masked out (room changes never affect score).
+    // - Hairline/top/side hair (y < 25% & outer rims) AND lower-face
+    //   mustache/beard/chin (y >= 65%) are 100% masked out (haircuts, hair
+    //   dye, shaving/growing a mustache or beard have zero effect).
+    // - Extracts permanent eye-iris color descriptors (left & right eyes)
+    //   plus a mid-face permanent mole/freckle spatial contrast map (`moles`)
+    //   alongside core eye/nose/cheekbone geometry (`lum`, `hog`, `chr`).
+    // opts.version (1 or 2) / opts.legacy === true reproduces legacy extraction
+    // for old stored signatures without a saved photo.
     function extractFaceSignatureFromRGBA(rgba, size, opts) {
-        const legacy = !!(opts && opts.legacy);
+        const version = (opts && opts.legacy) ? 1 : ((opts && (opts.version === 1 || opts.version === 2)) ? opts.version : CURRENT_FACE_SIG_VERSION);
+        const legacy = version === 1;
+        const isV3 = version === 3;
         const N = size || 48;
         if (!rgba || rgba.length < N * N * 4) {
             return { ok: false, error: 'Could not read face pixels.' };
         }
+        const rawR = new Float32Array(N * N);
+        const rawG = new Float32Array(N * N);
+        const rawB = new Float32Array(N * N);
         const rawLum = new Float32Array(N * N);
         const rawCb = new Float32Array(N * N);
         const rawCr = new Float32Array(N * N);
@@ -729,6 +751,14 @@
         const cy = (N - 1) * 0.5;
         const rx = N * 0.44;
         const ry = N * 0.47;
+        // Immutable mid-face core (eyes + brow bridge + nose bridge + upper cheeks):
+        // strictly excludes room background, top/side hair (y < 0.25*N), and
+        // upper-lip mustache/beard/chin (y >= 0.65*N).
+        const coreYMin = Math.floor(N * 0.25);      // 12 on 48x48
+        const coreYMax = Math.floor(N * 0.646);     // 31 (exclusive -> rows 12..30)
+        const coreCy = (coreYMin + coreYMax - 1) * 0.5;
+        const coreRx = N * 0.36;
+        const coreRy = (coreYMax - coreYMin) * 0.62;
 
         let count = 0;
         let sumY = 0;
@@ -736,8 +766,10 @@
 
         for (let y = 0; y < N; y++) {
             const dy = (y - cy) / ry;
+            const cdy = (y - coreCy) / coreRy;
             for (let x = 0; x < N; x++) {
                 const dx = (x - cx) / rx;
+                const cdx = (x - cx) / coreRx;
                 const idx = y * N + x;
                 const p = idx * 4;
                 const r = rgba[p];
@@ -746,10 +778,16 @@
                 const lum = 0.299 * r + 0.587 * g + 0.114 * b;
                 const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
                 const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                rawR[idx] = r;
+                rawG[idx] = g;
+                rawB[idx] = b;
                 rawLum[idx] = lum;
                 rawCb[idx] = cb;
                 rawCr[idx] = cr;
-                if (dx * dx + dy * dy <= 1.0) {
+                const inRegion = isV3
+                    ? (y >= coreYMin && y < coreYMax && (cdx * cdx + cdy * cdy <= 1.0))
+                    : (dx * dx + dy * dy <= 1.0);
+                if (inRegion) {
                     mask[idx] = 1;
                     sumY += lum;
                     count++;
@@ -759,7 +797,7 @@
                 }
             }
         }
-        if (count < 100) return { ok: false, error: 'Face frame is too small.' };
+        if (count < 80) return { ok: false, error: 'Face frame is too small.' };
         let meanY = sumY / count;
         let varY = 0;
         for (let i = 0; i < N * N; i++) {
@@ -773,13 +811,8 @@
             return { ok: false, error: 'No face visible — uncover the camera and face the light!' };
         }
 
-        // Low-light lift: stretch contrast toward a normal-light target
-        // (mean 110, std 45) so a dim face yields the same signature as the
-        // same face in bright light. The grid features are brightness-
-        // relative, but the absolute std/gradient gates below are not — in
-        // dim light they used to reject the frame outright. Only ever
-        // lifts darker frames (gain >= 1, capped at 4x); chroma deviations
-        // scale with luminance so color features stay proportional.
+        // Low-light lift computed strictly over masked core pixels so dim rooms
+        // produce the exact same signature as bright rooms without background/hair bias.
         if (stdY < 45) {
             const liftScale = Math.min(4, 45 / stdY);
             const liftOffset = 110 - meanY * liftScale;
@@ -787,15 +820,21 @@
                 rawLum[i] = Math.max(0, Math.min(255, rawLum[i] * liftScale + liftOffset));
                 rawCb[i] = Math.max(0, Math.min(255, 128 + (rawCb[i] - 128) * liftScale));
                 rawCr[i] = Math.max(0, Math.min(255, 128 + (rawCr[i] - 128) * liftScale));
+                rawR[i] = Math.max(0, Math.min(255, rawR[i] * liftScale));
+                rawG[i] = Math.max(0, Math.min(255, rawG[i] * liftScale));
+                rawB[i] = Math.max(0, Math.min(255, rawB[i] * liftScale));
             }
             meanY = 110;
             stdY = 45;
         }
 
-        // Light 3x3 box blur for shift tolerance
+        // Light 3x3 box blur for shift tolerance. In v3, blur ONLY averages pixels
+        // inside coreMask so hair/mustache/background borders NEVER bleed inward!
         const smooth = new Float32Array(N * N);
         for (let y = 0; y < N; y++) {
             for (let x = 0; x < N; x++) {
+                const idx0 = y * N + x;
+                if (isV3 && !mask[idx0]) { smooth[idx0] = meanY; continue; }
                 let s = 0, c = 0;
                 for (let oy = -1; oy <= 1; oy++) {
                     const yy = y + oy;
@@ -803,25 +842,33 @@
                     for (let ox = -1; ox <= 1; ox++) {
                         const xx = x + ox;
                         if (xx < 0 || xx >= N) continue;
-                        s += rawLum[yy * N + xx];
+                        const nIdx = yy * N + xx;
+                        if (isV3 && !mask[nIdx]) continue;
+                        s += rawLum[nIdx];
                         c++;
                     }
                 }
-                smooth[y * N + x] = s / (c || 1);
+                smooth[idx0] = s / (c || 1);
             }
         }
 
         // 1) 8x8 illumination-normalized luminance grid (64 dims).
-        // v2: only oval-masked pixels count; cells outside the oval stay 0.
+        // In v3, maps the immutable mid-face core (coreYMin..coreYMax, coreX) cleanly
+        // across all 8x8 cells for high spatial resolution on eyes, nose & cheeks!
         const lumGrid = new Array(64).fill(0);
-        const cell8 = N / 8;
+        const coreXMin = isV3 ? Math.max(0, Math.floor(cx - coreRx)) : 0;
+        const coreXMax = isV3 ? Math.min(N, Math.ceil(cx + coreRx)) : N;
+        const gridYMin = isV3 ? coreYMin : 0;
+        const gridYMax = isV3 ? coreYMax : N;
+        const cellW8 = (coreXMax - coreXMin) / 8;
+        const cellH8 = (gridYMax - gridYMin) / 8;
         for (let gy = 0; gy < 8; gy++) {
             for (let gx = 0; gx < 8; gx++) {
                 let s = 0, c = 0;
-                const y0 = Math.floor(gy * cell8), y1 = Math.floor((gy + 1) * cell8);
-                const x0 = Math.floor(gx * cell8), x1 = Math.floor((gx + 1) * cell8);
-                for (let y = y0; y < y1; y++) {
-                    for (let x = x0; x < x1; x++) {
+                const y0 = Math.floor(gridYMin + gy * cellH8), y1 = Math.max(y0 + 1, Math.floor(gridYMin + (gy + 1) * cellH8));
+                const x0 = Math.floor(coreXMin + gx * cellW8), x1 = Math.max(x0 + 1, Math.floor(coreXMin + (gx + 1) * cellW8));
+                for (let y = y0; y < Math.min(N, y1); y++) {
+                    for (let x = x0; x < Math.min(N, x1); x++) {
                         const idx = y * N + x;
                         if (!legacy && !mask[idx]) continue;
                         s += (smooth[idx] - meanY) / stdY;
@@ -833,29 +880,35 @@
         }
 
         // 2) 4x4 x 4-bin edge orientation histogram (64 dims) + gradient energy check
+        // In v3, gradients only use inside-mask neighbors so hair/mustache boundaries never leak!
         const hog = new Float32Array(64);
-        const cell4 = N / 4;
+        const cellW4 = (coreXMax - coreXMin) / 4;
+        const cellH4 = (gridYMax - gridYMin) / 4;
         let gradEnergy = 0;
         let gradCount = 0;
         for (let y = 1; y < N - 1; y++) {
-            const cy4 = Math.min(3, Math.floor(y / cell4));
+            const cy4 = Math.max(0, Math.min(3, Math.floor((y - gridYMin) / (cellH4 || 1))));
             for (let x = 1; x < N - 1; x++) {
                 const idx = y * N + x;
                 if (!mask[idx]) continue;
-                const gxVal = smooth[idx + 1] - smooth[idx - 1];
-                const gyVal = smooth[idx + N] - smooth[idx - N];
+                const lVal = (!isV3 || mask[idx - 1]) ? smooth[idx - 1] : smooth[idx];
+                const rVal = (!isV3 || mask[idx + 1]) ? smooth[idx + 1] : smooth[idx];
+                const uVal = (!isV3 || mask[idx - N]) ? smooth[idx - N] : smooth[idx];
+                const dVal = (!isV3 || mask[idx + N]) ? smooth[idx + N] : smooth[idx];
+                const gxVal = rVal - lVal;
+                const gyVal = dVal - uVal;
                 const mag = Math.hypot(gxVal, gyVal);
                 gradEnergy += mag;
                 gradCount++;
                 let ang = Math.atan2(gyVal, gxVal);
                 if (ang < 0) ang += Math.PI;
                 const bin = Math.min(3, Math.floor((ang / Math.PI) * 4));
-                const cx4 = Math.min(3, Math.floor(x / cell4));
+                const cx4 = Math.max(0, Math.min(3, Math.floor((x - coreXMin) / (cellW4 || 1))));
                 hog[(cy4 * 4 + cx4) * 4 + bin] += mag;
             }
         }
         const avgGrad = gradEnergy / (gradCount || 1);
-        if (avgGrad < 2.2) {
+        if (avgGrad < 2.0) {
             return { ok: false, error: 'Face looks blurry or blank — center your face clearly inside the oval!' };
         }
         let hogNorm = 0;
@@ -877,10 +930,10 @@
         for (let gy = 0; gy < 4; gy++) {
             for (let gx = 0; gx < 4; gx++) {
                 let sCb = 0, sCr = 0, c = 0;
-                const y0 = Math.floor(gy * cell4), y1 = Math.floor((gy + 1) * cell4);
-                const x0 = Math.floor(gx * cell4), x1 = Math.floor((gx + 1) * cell4);
-                for (let y = y0; y < y1; y++) {
-                    for (let x = x0; x < x1; x++) {
+                const y0 = Math.floor(gridYMin + gy * cellH4), y1 = Math.max(y0 + 1, Math.floor(gridYMin + (gy + 1) * cellH4));
+                const x0 = Math.floor(coreXMin + gx * cellW4), x1 = Math.max(x0 + 1, Math.floor(coreXMin + (gx + 1) * cellW4));
+                for (let y = y0; y < Math.min(N, y1); y++) {
+                    for (let x = x0; x < Math.min(N, x1); x++) {
                         const idx = y * N + x;
                         if (!legacy && !mask[idx]) continue;
                         sCb += (rawCb[idx] - meanCb);
@@ -895,13 +948,115 @@
         }
 
         const sigObj = {
-            v: legacy ? 1 : 2,
+            v: version,
             lum: lumGrid,
             hog: hogOut,
             chr: chrOut,
             std: Math.round(stdY),
             skin: Math.round((skinCount / count) * 100)
         };
+
+        if (isV3) {
+            // 4) Permanent Eye Color Signature (12 dims: 6 per eye — Left + Right iris chroma
+            // relative to core skin white-balance so lighting shifts don't fool eye color!)
+            const eyeOut = new Array(12).fill(0);
+            const eyeBoxes = [
+                { x0: Math.floor(N * 0.23), x1: Math.ceil(N * 0.44), y0: Math.floor(N * 0.30), y1: Math.ceil(N * 0.48) },
+                { x0: Math.floor(N * 0.56), x1: Math.ceil(N * 0.77), y0: Math.floor(N * 0.30), y1: Math.ceil(N * 0.48) }
+            ];
+            let skinMeanR = 0, skinMeanG = 0, skinMeanB = 0, skinLumSum = 0, skinN = 0;
+            for (let y = coreYMin; y < coreYMax; y++) {
+                for (let x = coreXMin; x < coreXMax; x++) {
+                    const idx = y * N + x;
+                    if (!mask[idx]) continue;
+                    if (rawLum[idx] >= meanY - 0.15 * stdY) {
+                        skinMeanR += rawR[idx]; skinMeanG += rawG[idx]; skinMeanB += rawB[idx];
+                        skinLumSum += rawLum[idx]; skinN++;
+                    }
+                }
+            }
+            if (skinN > 0) { skinMeanR /= skinN; skinMeanG /= skinN; skinMeanB /= skinN; skinLumSum /= skinN; }
+            else { skinMeanR = meanY; skinMeanG = meanY; skinMeanB = meanY; skinLumSum = meanY; }
+            const skinChromaNorm = Math.max(20, skinMeanR + skinMeanG + skinMeanB);
+            const skinRn = skinMeanR / skinChromaNorm, skinGn = skinMeanG / skinChromaNorm, skinBn = skinMeanB / skinChromaNorm;
+
+            for (let ei = 0; ei < 2; ei++) {
+                const box = eyeBoxes[ei];
+                const pix = [];
+                for (let y = box.y0; y < box.y1; y++) {
+                    for (let x = box.x0; x < box.x1; x++) {
+                        const idx = y * N + x;
+                        if (mask[idx]) pix.push(idx);
+                    }
+                }
+                pix.sort(function (a, b) { return rawLum[a] - rawLum[b]; });
+                // Sample darkest ~38% of eye ROI (the iris/pupil ring, excluding bright skin/sclera)
+                const takeN = Math.max(4, Math.floor(pix.length * 0.38));
+                let sCb = 0, sCr = 0, sR = 0, sG = 0, sB = 0, sL = 0;
+                for (let k = 0; k < takeN && k < pix.length; k++) {
+                    const idx = pix[k];
+                    sCb += rawCb[idx] - meanCb;
+                    sCr += rawCr[idx] - meanCr;
+                    sR += rawR[idx]; sG += rawG[idx]; sB += rawB[idx]; sL += rawLum[idx];
+                }
+                const denom = Math.max(1, Math.min(takeN, pix.length));
+                const mR = sR / denom, mG = sG / denom, mB = sB / denom, mL = sL / denom;
+                const rgbSum = Math.max(12, mR + mG + mB);
+                const base = ei * 6;
+                eyeOut[base + 0] = Math.max(-500, Math.min(500, Math.round((sCb / denom) * 10)));
+                eyeOut[base + 1] = Math.max(-500, Math.min(500, Math.round((sCr / denom) * 10)));
+                eyeOut[base + 2] = Math.max(-500, Math.min(500, Math.round(((mR / rgbSum) - skinRn) * 1000)));
+                eyeOut[base + 3] = Math.max(-500, Math.min(500, Math.round(((mG / rgbSum) - skinGn) * 1000)));
+                eyeOut[base + 4] = Math.max(-500, Math.min(500, Math.round(((mB / rgbSum) - skinBn) * 1000)));
+                eyeOut[base + 5] = Math.max(-500, Math.min(500, Math.round(((skinLumSum - mL) / (stdY || 1)) * 100)));
+            }
+            sigObj.eye = eyeOut;
+
+            // 5) Permanent Mid-Face Mole / Beauty Mark / Freckle Map (8x4 = 32 dims)
+            // Measures localized dark skin spots relative to each pixel's 5x5 skin
+            // neighborhood (strictly inside coreMask, excluding both eye sockets).
+            const leftEyeCx = N * 0.335, rightEyeCx = N * 0.665, eyeCy = N * 0.385, eyeExclR = N * 0.105;
+            const moleMap = new Array(32).fill(0);
+            const mCellW = (coreXMax - coreXMin) / 8;
+            const mCellH = (coreYMax - coreYMin) / 4;
+            for (let gy = 0; gy < 4; gy++) {
+                for (let gx = 0; gx < 8; gx++) {
+                    const y0 = Math.floor(coreYMin + gy * mCellH), y1 = Math.max(y0 + 1, Math.floor(coreYMin + (gy + 1) * mCellH));
+                    const x0 = Math.floor(coreXMin + gx * mCellW), x1 = Math.max(x0 + 1, Math.floor(coreXMin + (gx + 1) * mCellW));
+                    let maxDip = 0;
+                    for (let y = y0; y < Math.min(N, y1); y++) {
+                        for (let x = x0; x < Math.min(N, x1); x++) {
+                            const idx = y * N + x;
+                            if (!mask[idx]) continue;
+                            if (Math.hypot(x - leftEyeCx, y - eyeCy) < eyeExclR || Math.hypot(x - rightEyeCx, y - eyeCy) < eyeExclR) continue;
+                            // Ring neighborhood mean (radius 2..3 inside coreMask, excluding eyes)
+                            let nSum = 0, nCnt = 0;
+                            for (let oy = -2; oy <= 2; oy++) {
+                                const yy = y + oy;
+                                if (yy < coreYMin || yy >= coreYMax) continue;
+                                for (let ox = -2; ox <= 2; ox++) {
+                                    if (Math.abs(ox) <= 1 && Math.abs(oy) <= 1) continue;
+                                    const xx = x + ox;
+                                    if (xx < coreXMin || xx >= coreXMax) continue;
+                                    const ni = yy * N + xx;
+                                    if (!mask[ni]) continue;
+                                    if (Math.hypot(xx - leftEyeCx, yy - eyeCy) < eyeExclR || Math.hypot(xx - rightEyeCx, yy - eyeCy) < eyeExclR) continue;
+                                    nSum += rawLum[ni];
+                                    nCnt++;
+                                }
+                            }
+                            if (nCnt >= 4) {
+                                const localMean = nSum / nCnt;
+                                const dip = (localMean - rawLum[idx]) / (stdY || 1);
+                                if (dip > 0.55 && dip > maxDip) maxDip = dip;
+                            }
+                        }
+                    }
+                    moleMap[gy * 8 + gx] = maxDip > 0 ? Math.min(1000, Math.round((maxDip - 0.55) * 350)) : 0;
+                }
+            }
+            sigObj.moles = moleMap;
+        }
         return { ok: true, signature: JSON.stringify(sigObj), data: sigObj };
     }
 
@@ -942,7 +1097,10 @@
             ctx.drawImage(source, cropX, cropY, cropW, cropH, 0, 0, N, N);
         }
         const imgData = ctx.getImageData(0, 0, N, N);
-        return extractFaceSignatureFromRGBA(imgData.data, N, variant && variant.legacy ? { legacy: true } : null);
+        const extractOpts = variant && variant.legacy
+            ? { legacy: true, version: 1 }
+            : (variant && variant.version ? { version: variant.version } : null);
+        return extractFaceSignatureFromRGBA(imgData.data, N, extractOpts);
     }
 
     function faceSignatureVersion(sig) {
@@ -953,10 +1111,11 @@
 
     // Extract every framing variant that extracts cleanly. Live checks run
     // this once per tick and keep the best-scoring variant per account.
-    function extractFaceVariantSignatures(source, srcW, srcH, mirror, legacy) {
+    function extractFaceVariantSignatures(source, srcW, srcH, mirror, versionOrLegacy) {
+        const ver = versionOrLegacy === true ? 1 : (typeof versionOrLegacy === 'number' ? versionOrLegacy : CURRENT_FACE_SIG_VERSION);
         const out = [];
         for (let i = 0; i < FACE_CROP_VARIANTS.length; i++) {
-            const variant = Object.assign({}, FACE_CROP_VARIANTS[i], { legacy: !!legacy });
+            const variant = Object.assign({}, FACE_CROP_VARIANTS[i], { version: ver, legacy: ver === 1 });
             const res = extractFaceSignatureFromSource(source, srcW, srcH, mirror, variant);
             if (res.ok) out.push(res.signature);
         }
@@ -1028,7 +1187,20 @@
                 chr[dstBase + 1] = sig.chr[srcBase + 1];
             }
         }
-        return { v: sig.v, lum: lum, hog: hog, chr: chr, std: sig.std, skin: sig.skin };
+        const out = { v: sig.v, lum: lum, hog: hog, chr: chr, std: sig.std, skin: sig.skin };
+        if (Array.isArray(sig.eye) && sig.eye.length === 12) {
+            out.eye = sig.eye.slice(6, 12).concat(sig.eye.slice(0, 6));
+        }
+        if (Array.isArray(sig.moles) && sig.moles.length === 32) {
+            const moles = new Array(32);
+            for (let y = 0; y < 4; y++) {
+                for (let x = 0; x < 8; x++) {
+                    moles[y * 8 + x] = sig.moles[y * 8 + (7 - x)];
+                }
+            }
+            out.moles = moles;
+        }
+        return out;
     }
 
     function scoreFacePair(a, b) {
@@ -1036,6 +1208,37 @@
         const rLum = clamp01(pearsonCorr(a.lum, b.lum));
         const rHog = clamp01(pearsonCorr(a.hog, b.hog));
         const rChr = clamp01(pearsonCorr(a.chr, b.chr));
+        if (a.v >= 3 && b.v >= 3 && Array.isArray(a.eye) && Array.isArray(b.eye) && Array.isArray(a.moles) && Array.isArray(b.moles)) {
+            // Eye color similarity: combines directional chroma correlation + absolute RGB/CbCr iris distance
+            let eyeDiff = 0;
+            for (let i = 0; i < 12; i++) eyeDiff += Math.abs(a.eye[i] - b.eye[i]);
+            const avgEyeDiff = eyeDiff / 12;
+            const rEyeDist = clamp01(1 - avgEyeDiff / 180);
+            const rEyeCorr = clamp01(pearsonCorr(a.eye, b.eye));
+            const rEye = 0.65 * rEyeDist + 0.35 * rEyeCorr;
+
+            // Permanent mole/freckle spatial map similarity (invariant to background, hair & mustache!)
+            let sumA = 0, sumB = 0, l1 = 0, maxSum = 0;
+            for (let i = 0; i < 32; i++) {
+                sumA += a.moles[i];
+                sumB += b.moles[i];
+                l1 += Math.abs(a.moles[i] - b.moles[i]);
+                maxSum += Math.max(a.moles[i], b.moles[i]);
+            }
+            let rMole;
+            if (sumA < 80 && sumB < 80) {
+                rMole = 0.88; // Neither face has strong visible moles -> neutral match
+            } else if (sumA < 80 || sumB < 80) {
+                // One face clearly has distinct moles and the other does not -> clear penalty
+                const strength = Math.max(sumA, sumB);
+                rMole = clamp01(0.75 - Math.min(0.65, strength / 800));
+            } else {
+                const overlap = maxSum > 0 ? (1 - l1 / (sumA + sumB)) : 0;
+                const corrM = clamp01(pearsonCorr(a.moles, b.moles));
+                rMole = clamp01(0.55 * overlap + 0.45 * corrM);
+            }
+            return 0.34 * rLum + 0.26 * rHog + 0.10 * rChr + 0.18 * rEye + 0.12 * rMole;
+        }
         return 0.45 * rLum + 0.35 * rHog + 0.20 * rChr;
     }
 
@@ -1080,13 +1283,13 @@
         return { ok: true, dataUrl: photoRes.dataUrl, signature: sigRes.signature };
     }
 
-    // Reference signature for matching: a current (v2) stored signature wins;
-    // a legacy v1 signature is re-derived from the saved face photo so old
-    // enrollments upgrade automatically. Only when no photo exists does the
-    // legacy signature survive (matched with legacy live extraction).
+    // Reference signature for matching: a current (v3) stored signature wins;
+    // legacy v1/v2 signatures are re-derived from the saved face photo so old
+    // enrollments auto-upgrade to v3 (background/hair/mustache-free + eye color + moles).
+    // Only when no photo exists does a legacy signature survive.
     async function resolveReferenceSignature(faceSignature, facePhoto) {
         const stored = sanitizeFaceSignature(faceSignature);
-        if (faceSignatureVersion(stored) >= 2) return stored;
+        if (faceSignatureVersion(stored) >= CURRENT_FACE_SIG_VERSION) return stored;
         if (facePhoto) {
             const derived = await extractFaceSignatureFromDataUrl(facePhoto);
             if (derived.ok) return derived.signature;
@@ -1104,14 +1307,14 @@
         return best || { ok: false, matched: false, score: 0, percent: 0, threshold: FACE_MATCH_THRESHOLD, error: 'Face data missing or invalid.' };
     }
 
-    function extractFaceVariantSignaturesFromDataUrl(dataUrl, legacy) {
+    function extractFaceVariantSignaturesFromDataUrl(dataUrl, versionOrLegacy) {
         const clean = sanitizeAvatarPhoto(dataUrl);
         if (!clean) return Promise.resolve([]);
         return new Promise(function (resolve) {
             const img = new Image();
             img.onerror = function () { resolve([]); };
             img.onload = function () {
-                resolve(extractFaceVariantSignatures(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false, legacy));
+                resolve(extractFaceVariantSignatures(img, img.naturalWidth || img.width, img.naturalHeight || img.height, false, versionOrLegacy));
             };
             img.src = clean;
         });
@@ -1125,10 +1328,10 @@
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
         }
-        const legacy = faceSignatureVersion(refSig) < 2;
-        const liveSigs = extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, legacy);
+        const targetVer = faceSignatureVersion(refSig) || CURRENT_FACE_SIG_VERSION;
+        const liveSigs = extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, targetVer);
         if (!liveSigs.length) {
-            const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, legacy ? { legacy: true } : null);
+            const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, { version: targetVer, legacy: targetVer === 1 });
             return { ok: false, matched: false, score: 0, percent: 0, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
         return bestFaceComparison(refSig, liveSigs);
@@ -1143,8 +1346,8 @@
         if (!candRes.ok) {
             return { ok: false, matched: false, score: 0, percent: 0, error: candRes.error };
         }
-        const legacy = faceSignatureVersion(refSig) < 2;
-        const liveSigs = await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, legacy);
+        const targetVer = faceSignatureVersion(refSig) || CURRENT_FACE_SIG_VERSION;
+        const liveSigs = await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, targetVer);
         if (!liveSigs.length) return compareFaceSignatures(refSig, candRes.signature);
         return bestFaceComparison(refSig, liveSigs);
     }
@@ -1206,7 +1409,8 @@
             const cand = candidates[i];
             const refSig = sanitizeFaceSignature(cand && (cand._resolvedFaceSignature || cand.faceSignature));
             if (!refSig) continue;
-            const list = faceSignatureVersion(refSig) >= 2 ? liveByVersion[2] : liveByVersion[1];
+            const ver = faceSignatureVersion(refSig) || CURRENT_FACE_SIG_VERSION;
+            const list = liveByVersion[ver] || liveByVersion[CURRENT_FACE_SIG_VERSION];
             const cmp = bestFaceComparison(refSig, list || []);
             if (cmp.ok) {
                 scored.push({ candidate: cand, score: cmp.score, percent: cmp.percent });
@@ -1253,12 +1457,14 @@
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: 'No accounts with Face ID saved yet.' };
         }
         const shouldMirror = mirror !== false;
-        const hasLegacy = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) < 2; });
+        const hasV1 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 1; });
+        const hasV2 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 2; });
         const liveByVersion = {
-            1: hasLegacy ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, true) : [],
-            2: extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, false)
+            1: hasV1 ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 1) : [],
+            2: hasV2 ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 2) : [],
+            3: extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 3)
         };
-        if (!liveByVersion[1].length && !liveByVersion[2].length) {
+        if (!liveByVersion[1].length && !liveByVersion[2].length && !liveByVersion[3].length) {
             const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror);
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
@@ -1274,10 +1480,12 @@
         if (!candRes.ok) {
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: candRes.error };
         }
-        const hasLegacy = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) < 2; });
+        const hasV1 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 1; });
+        const hasV2 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 2; });
         const liveByVersion = {
-            1: hasLegacy ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, true) : [],
-            2: await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, false)
+            1: hasV1 ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 1) : [],
+            2: hasV2 ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 2) : [],
+            3: await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 3)
         };
         return matchFaceAgainstLiveVariants(liveByVersion, ready);
     }

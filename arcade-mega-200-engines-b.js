@@ -1125,7 +1125,814 @@
     };
 
     // =========================================================================
-    // 26. UNIFIED MEGA ARCADE 200 RUNTIME + PICKER/TAB INJECTOR + CLOUD BESTS
+    // 26–35. 10 BRAND-NEW UNIQUE MINI-ENGINES (ZERO CLONES / ZERO OVERLAP!)
+    // mirror_optics, star_constellation, sonar_ping, clockwork_gears,
+    // sand_physics, sheep_herder, logic_gates, bot_programmer, sym_mirror, pipe_valves
+    // =========================================================================
+
+    // 26. MIRROR_OPTICS (Prism Light Lab — 45° laser reflection bench)
+    E.mirror_optics = {
+        LEVELS: [
+            { emit: [0, 2, 1, 0], targets: [[5, 0]], walls: [[3, 2]], hint: 'Place / at (2,2) and \\ at (2,0) — or route around the block!' },
+            { emit: [0, 1, 1, 0], targets: [[6, 3]], walls: [[3, 1], [3, 2]], hint: 'Bounce down past the obsidian wall and over to the crystal!' },
+            { emit: [0, 4, 1, 0], targets: [[2, 0], [6, 0]], walls: [[4, 4], [4, 2]], hint: 'Bounce up through the top crystal so the beam passes right into the second!' },
+            { emit: [0, 0, 1, 0], targets: [[6, 4], [1, 4]], walls: [[3, 0], [3, 1], [3, 3]], hint: 'Zig-zag around the central barrier to light BOTH prisms!' },
+            { emit: [0, 2, 1, 0], targets: [[6, 0], [6, 4]], walls: [[2, 2], [4, 1], [4, 3]], hint: 'Thread the laser cleanly through the maze to hit both targets!' }
+        ],
+        init(S) {
+            S.lvl = 0; S.cols = 7; S.rows = 5; S.cell = 74;
+            S.ox = Math.floor((S.W - S.cols * S.cell) / 2); S.oy = 66;
+            this.loadLevel(S, 0);
+        },
+        loadLevel(S, idx) {
+            S.lvl = idx;
+            const lv = this.LEVELS[idx % this.LEVELS.length];
+            S.lv = lv;
+            S.grid = Array.from({ length: S.rows }, () => new Array(S.cols).fill(0));
+            for (const [wc, wr] of lv.walls) S.grid[wr][wc] = 9;
+            S.beam = []; S.lit = new Set();
+            this.trace(S);
+        },
+        trace(S) {
+            const lv = S.lv;
+            let [c, r, dc, dr] = lv.emit;
+            const pts = [[S.ox + (c - 0.35) * S.cell, S.oy + (r + 0.5) * S.cell]];
+            const lit = new Set();
+            const seen = new Set();
+            for (let step = 0; step < 48; step++) {
+                if (c < 0 || c >= S.cols || r < 0 || r >= S.rows) break;
+                const key = `${c},${r},${dc},${dr}`;
+                if (seen.has(key)) break;
+                seen.add(key);
+                const cellVal = S.grid[r][c];
+                if (cellVal === 9) break;
+                pts.push([S.ox + (c + 0.5) * S.cell, S.oy + (r + 0.5) * S.cell]);
+                lv.targets.forEach(([tc, tr], ti) => { if (tc === c && tr === r) lit.add(ti); });
+                if (cellVal === 1) { const ndc = -dr, ndr = -dc; dc = ndc; dr = ndr; } // '/'
+                else if (cellVal === 2) { const ndc = dr, ndr = dc; dc = ndc; dr = ndr; } // '\'
+                c += dc; r += dr;
+            }
+            if (c < 0 || c >= S.cols || r < 0 || r >= S.rows) {
+                pts.push([S.ox + (c + 0.5 - dc * 0.45) * S.cell, S.oy + (r + 0.5 - dr * 0.45) * S.cell]);
+            }
+            S.beam = pts; S.lit = lit;
+            S.setStats(String(S.lvl + 1), `${lit.size}/${lv.targets.length}`);
+            if (lit.size === lv.targets.length) {
+                S.addScore(150, '🔬 PRISM LIT! +150'); S.sfx('power');
+                this.loadLevel(S, S.lvl + 1);
+            }
+        },
+        onPointerDown(x, y, btn, S) {
+            const c = Math.floor((x - S.ox) / S.cell), r = Math.floor((y - S.oy) / S.cell);
+            if (c < 0 || c >= S.cols || r < 0 || r >= S.rows) return;
+            if (S.grid[r][c] === 9) return;
+            if (S.lv.targets.some(([tc, tr]) => tc === c && tr === r)) return;
+            S.grid[r][c] = (S.grid[r][c] + 1) % 3;
+            S.sfx('place');
+            this.trace(S);
+        },
+        update() {},
+        render(ctx, S) {
+            const { ox, oy, cell, cols, rows, lv } = S;
+            ctx.fillStyle = '#c4b5fd'; ctx.font = '800 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText(`STAGE ${S.lvl + 1} • Click squares to cycle Empty → / → \\ mirrors • Light every crystal!`, S.W / 2, 34);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                const x = ox + c * cell, y = oy + r * cell, v = S.grid[r][c];
+                ctx.fillStyle = v === 9 ? '#334155' : '#111827';
+                ctx.strokeStyle = '#312e81'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(x + 3, y + 3, cell - 6, cell - 6, 8); ctx.fill(); ctx.stroke();
+                if (v === 1 || v === 2) {
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+                    ctx.beginPath();
+                    if (v === 1) { ctx.moveTo(x + 14, y + cell - 14); ctx.lineTo(x + cell - 14, y + 14); }
+                    else { ctx.moveTo(x + 14, y + 14); ctx.lineTo(x + cell - 14, y + cell - 14); }
+                    ctx.stroke();
+                }
+            }
+            // Emitter
+            const [ec, er] = lv.emit;
+            ctx.fillStyle = '#f43f5e';
+            ctx.beginPath(); ctx.roundRect(ox - 24, oy + er * cell + 18, 28, cell - 36, 6); ctx.fill();
+            // Beam
+            if (S.beam.length > 1) {
+                ctx.strokeStyle = 'rgba(244,63,94,0.35)'; ctx.lineWidth = 12;
+                ctx.beginPath(); S.beam.forEach(([bx, by], i) => i ? ctx.lineTo(bx, by) : ctx.moveTo(bx, by)); ctx.stroke();
+                ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 3.5;
+                ctx.beginPath(); S.beam.forEach(([bx, by], i) => i ? ctx.lineTo(bx, by) : ctx.moveTo(bx, by)); ctx.stroke();
+            }
+            // Targets
+            lv.targets.forEach(([tc, tr], ti) => {
+                const cx = ox + (tc + 0.5) * cell, cy = oy + (tr + 0.5) * cell, on = S.lit.has(ti);
+                ctx.fillStyle = on ? '#4ade80' : '#a855f7';
+                ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('💎', cx, cy + 1);
+            });
+        }
+    };
+
+    // 27. STAR_CONSTELLATION (Star Weaver — Euler-path single-stroke constellation tracer)
+    E.star_constellation = {
+        PATTERNS: [
+            { name: 'Lyra Triangle', pts: [[260, 140], [520, 140], [390, 355], [390, 225]], edges: [[0,1],[1,2],[2,0],[0,3],[3,1]] },
+            { name: 'Orion House', pts: [[240, 360], [540, 360], [540, 190], [240, 190], [390, 88]], edges: [[0,1],[1,2],[2,3],[3,0],[3,4],[4,2],[0,2],[1,3]] },
+            { name: 'Gemini Bowtie', pts: [[200, 130], [200, 360], [390, 245], [580, 130], [580, 360]], edges: [[0,1],[1,2],[2,0],[2,3],[3,4],[4,2]] },
+            { name: 'Draco Crown', pts: [[180, 330], [270, 145], [390, 265], [510, 145], [600, 330], [390, 385]], edges: [[0,1],[1,2],[2,3],[3,4],[4,5],[5,0],[2,5]] }
+        ],
+        init(S) { S.idx = 0; this.loadPattern(S, 0); },
+        loadPattern(S, idx) {
+            S.idx = idx;
+            const pat = this.PATTERNS[idx % this.PATTERNS.length];
+            S.pat = pat; S.cur = -1; S.used = new Set(); S.trail = [];
+            S.setStats(pat.name.split(' ')[0], `0/${pat.edges.length}`);
+        },
+        edgeKey(a, b) { return a < b ? `${a}-${b}` : `${b}-${a}`; },
+        onPointerDown(x, y, btn, S) {
+            // Reset button top-right
+            if (x >= S.W - 135 && x <= S.W - 18 && y >= 14 && y <= 48) { this.loadPattern(S, S.idx); S.sfx('hit'); return; }
+            let hit = -1;
+            S.pat.pts.forEach(([px, py], i) => { if (dist(x, y, px, py) < 30) hit = i; });
+            if (hit < 0) return;
+            if (S.cur < 0) { S.cur = hit; S.trail = [hit]; S.sfx('place'); return; }
+            if (hit === S.cur) return;
+            const ek = this.edgeKey(S.cur, hit);
+            const exists = S.pat.edges.some(([a, b]) => this.edgeKey(a, b) === ek);
+            if (!exists || S.used.has(ek)) { S.sfx('hurt'); S.addPopup('Try an unlit star line!', '#f87171', x, y - 20); return; }
+            S.used.add(ek); S.cur = hit; S.trail.push(hit); S.sfx('coin');
+            S.setStats(S.pat.name.split(' ')[0], `${S.used.size}/${S.pat.edges.length}`);
+            if (S.used.size === S.pat.edges.length) {
+                S.addScore(150, `✨ ${S.pat.name.toUpperCase()} COMPLETE!`); S.sfx('power');
+                this.loadPattern(S, S.idx + 1);
+            }
+        },
+        update() {},
+        render(ctx, S) {
+            const { pat, used, cur } = S;
+            ctx.fillStyle = '#fde047'; ctx.font = '800 15px Outfit'; ctx.textAlign = 'left';
+            ctx.fillText(`✨ ${pat.name} — Trace every dashed line once without lifting!`, 20, 32);
+            ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.roundRect(S.W - 135, 14, 117, 34, 9); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = '800 13px Outfit'; ctx.textAlign = 'center'; ctx.fillText('🔄 Reset Trace', S.W - 76, 36);
+            for (const [a, b] of pat.edges) {
+                const [ax, ay] = pat.pts[a], [bx, by] = pat.pts[b];
+                const done = used.has(this.edgeKey(a, b));
+                ctx.strokeStyle = done ? '#fde047' : 'rgba(148,163,184,0.45)';
+                ctx.lineWidth = done ? 6 : 3;
+                ctx.setLineDash(done ? [] : [8, 8]);
+                ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            pat.pts.forEach(([px, py], i) => {
+                ctx.fillStyle = i === cur ? '#38bdf8' : '#fef08a';
+                ctx.beginPath(); ctx.arc(px, py, i === cur ? 17 : 13, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+            });
+        }
+    };
+
+    // 28. SONAR_PING (Deep Sea Sonar — pitch-black abyss echolocation)
+    E.sonar_ping = {
+        init(S) {
+            S.sub = { x: S.W / 2, y: S.H / 2, hp: 3, inv: 0 };
+            S.rings = []; S.chests = []; S.fish = []; S.got = 0;
+            for (let i = 0; i < 4; i++) S.chests.push({ x: rand(70, S.W - 70), y: rand(70, S.H - 70), vis: 0 });
+            for (let i = 0; i < 4; i++) S.fish.push({ x: rand(60, S.W - 60), y: rand(60, S.H - 60), vx: rand(-65, 65), vy: rand(-65, 65), vis: 0 });
+            this.ping(S);
+            S.setStats('0', '❤️❤️❤️');
+        },
+        ping(S) {
+            if (S.rings.length > 3) return;
+            S.rings.push({ x: S.sub.x, y: S.sub.y, r: 10 });
+            S.sfx('tone', 880);
+        },
+        onPointerDown(x, y, btn, S) { this.ping(S); },
+        onKeyDown(code, key, S) { if (code === 'Space') this.ping(S); },
+        update(dt, S) {
+            const p = S.sub, W = S.W, H = S.H;
+            let dx = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+            let dy = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
+            if (S.ptr.down && !dx && !dy) { const d = dist(p.x, p.y, S.ptr.x, S.ptr.y); if (d > 14) { dx = (S.ptr.x - p.x) / d; dy = (S.ptr.y - p.y) / d; } }
+            const l = Math.hypot(dx, dy);
+            if (l > 0.01) { p.x = clamp(p.x + (dx / l) * 185 * dt, 24, W - 24); p.y = clamp(p.y + (dy / l) * 185 * dt, 52, H - 24); }
+            if (p.inv > 0) p.inv -= dt;
+            for (let i = S.rings.length - 1; i >= 0; i--) {
+                const rg = S.rings[i]; rg.r += 340 * dt;
+                for (const c of S.chests) if (Math.abs(dist(rg.x, rg.y, c.x, c.y) - rg.r) < 22) c.vis = 1;
+                for (const f of S.fish) if (Math.abs(dist(rg.x, rg.y, f.x, f.y) - rg.r) < 22) f.vis = 1;
+                if (rg.r > 420) S.rings.splice(i, 1);
+            }
+            for (const c of S.chests) {
+                c.vis = Math.max(0, c.vis - dt * 0.38);
+                if (dist(p.x, p.y, c.x, c.y) < 28) {
+                    S.got++; S.addScore(65, '💰 CHEST!', c.x, c.y); S.sfx('coin');
+                    c.x = rand(70, W - 70); c.y = rand(70, H - 70); c.vis = 0;
+                }
+            }
+            for (const f of S.fish) {
+                f.vis = Math.max(0, f.vis - dt * 0.42);
+                f.x += f.vx * dt; f.y += f.vy * dt;
+                if (f.x < 30 || f.x > W - 30) f.vx *= -1;
+                if (f.y < 55 || f.y > H - 30) f.vy *= -1;
+                if (p.inv <= 0 && dist(p.x, p.y, f.x, f.y) < 26) {
+                    p.hp--; p.inv = 1.4; f.vis = 1; S.sfx('hurt');
+                    if (p.hp <= 0) S.gameOver(`Bitten by Abyss Anglerfish! Chests: ${S.got}`);
+                }
+            }
+            S.setStats(String(S.got), '❤️'.repeat(Math.max(0, p.hp)));
+        },
+        render(ctx, S) {
+            ctx.fillStyle = '#01040c'; ctx.fillRect(0, 0, S.W, S.H);
+            ctx.fillStyle = '#38bdf8'; ctx.font = '800 13px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText('📡 Press SPACE or CLICK to emit Sonar Ping — reveal hidden chests & anglerfish!', S.W / 2, 26);
+            for (const rg of S.rings) {
+                const a = Math.max(0, 1 - rg.r / 420);
+                ctx.strokeStyle = `rgba(34,211,238,${a.toFixed(2)})`; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const c of S.chests) if (c.vis > 0.04) { ctx.globalAlpha = c.vis; ctx.fillText('🧰', c.x, c.y); }
+            for (const f of S.fish) if (f.vis > 0.04) { ctx.globalAlpha = f.vis; ctx.fillText('🐟', f.x, f.y); }
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = '#22d3ee'; ctx.beginPath(); ctx.arc(S.sub.x, S.sub.y, 16, 0, Math.PI * 2); ctx.fill();
+            ctx.fillText('🤿', S.sub.x, S.sub.y);
+        }
+    };
+
+    // 29. CLOCKWORK_GEARS (Clockwork Gears — real gear-meshing transmission puzzle)
+    E.clockwork_gears = {
+        STAGES: [
+            { wantDir: 1, pegs: [[260, 240], [385, 240], [510, 240], [385, 130]] },
+            { wantDir: -1, pegs: [[250, 240], [360, 170], [470, 240], [360, 315], [560, 240]] },
+            { wantDir: 1, pegs: [[250, 185], [250, 305], [380, 245], [505, 185], [505, 305]] }
+        ],
+        SIZES: [0, 38, 52, 68],
+        init(S) { S.stg = 0; S.spinT = 0; this.loadStage(S, 0); },
+        loadStage(S, idx) {
+            S.stg = idx;
+            const st = this.STAGES[idx % this.STAGES.length];
+            S.wantDir = st.wantDir;
+            S.gears = [
+                { x: 135, y: 245, r: 54, fixed: 'motor', dir: 1 },
+                ...st.pegs.map(([x, y]) => ({ x, y, sz: 0, r: 0, dir: 0 })),
+                { x: 645, y: 245, r: 54, fixed: 'goal', dir: 0 }
+            ];
+            this.solveMesh(S);
+        },
+        solveMesh(S) {
+            S.gears.forEach(g => { g.dir = g.fixed === 'motor' ? 1 : 0; });
+            S.jammed = false;
+            const q = [0];
+            while (q.length) {
+                const i = q.shift(), a = S.gears[i];
+                for (let j = 0; j < S.gears.length; j++) {
+                    if (i === j) continue;
+                    const b = S.gears[j];
+                    if (b.r <= 0) continue;
+                    const d = dist(a.x, a.y, b.x, b.y);
+                    if (d <= a.r + b.r + 12 && d >= Math.abs(a.r - b.r) + 12) {
+                        const expect = -a.dir;
+                        if (b.dir === 0) { b.dir = expect; q.push(j); }
+                        else if (b.dir !== expect) S.jammed = true;
+                    }
+                }
+            }
+            const goal = S.gears[S.gears.length - 1];
+            S.setStats(String(S.stg + 1), S.jammed ? 'JAM!' : (goal.dir === S.wantDir ? 'SYNC!' : (S.wantDir > 0 ? 'Need CW' : 'Need CCW')));
+            if (!S.jammed && goal.dir === S.wantDir) {
+                S.addScore(160, '⚙️ CHIME DRIVEN! +160'); S.sfx('power');
+                this.loadStage(S, S.stg + 1);
+            }
+        },
+        onPointerDown(x, y, btn, S) {
+            for (const g of S.gears) {
+                if (g.fixed) continue;
+                if (dist(x, y, g.x, g.y) <= Math.max(30, g.r)) {
+                    g.sz = (g.sz + 1) % this.SIZES.length;
+                    g.r = this.SIZES[g.sz];
+                    S.sfx('place');
+                    this.solveMesh(S);
+                    return;
+                }
+            }
+        },
+        update(dt, S) { if (!S.jammed) S.spinT += dt * 1.8; },
+        drawGear(ctx, g, ang, col) {
+            ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(ang);
+            ctx.fillStyle = col; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2.5;
+            const teeth = Math.max(8, Math.round(g.r / 5));
+            ctx.beginPath();
+            for (let i = 0; i < teeth * 2; i++) {
+                const a = (i / (teeth * 2)) * Math.PI * 2;
+                const rad = i % 2 === 0 ? g.r : g.r - 8;
+                i ? ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad) : ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(0, 0, g.r * 0.28, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+        },
+        render(ctx, S) {
+            ctx.fillStyle = '#fde68a'; ctx.font = '800 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText(`⚙️ STAGE ${S.stg + 1} • Click empty pegs to cycle Small / Med / Large gears • Drive Chime ${S.wantDir > 0 ? '↻ CW' : '↺ CCW'}!`, S.W / 2, 34);
+            for (const g of S.gears) {
+                if (g.r > 0) {
+                    const col = g.fixed === 'motor' ? '#22c55e' : (g.fixed === 'goal' ? '#f59e0b' : (g.dir ? '#38bdf8' : '#64748b'));
+                    this.drawGear(ctx, g, S.spinT * g.dir * (50 / g.r), col);
+                } else {
+                    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.arc(g.x, g.y, 16, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.stroke();
+                }
+            }
+            ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit';
+            ctx.fillText('MOTOR ↻', 135, 326);
+            ctx.fillText(S.wantDir > 0 ? 'GOAL ↻ CW' : 'GOAL ↺ CCW', 645, 326);
+        }
+    };
+
+    // 30. SAND_PHYSICS (Falling Sand Lab — live cellular automata water/sand/stone/seed)
+    E.sand_physics = {
+        init(S) {
+            S.gw = 78; S.gh = 44; S.cell = 10;
+            S.brush = 3; // 1=Sand, 2=Water, 3=Stone, 0=Erase
+            S.blooms = 0; S.dripT = 0;
+            this.resetStage(S);
+        },
+        resetStage(S) {
+            // 0=air, 1=sand, 2=water, 3=stone, 4=seed, 5=bloom
+            S.cells = new Uint8Array(S.gw * S.gh);
+            S.spoutX = rint(14, S.gw - 15);
+            S.seedX = clamp(S.spoutX + (Math.random() < 0.5 ? 24 : -24), 8, S.gw - 9);
+            for (let dx = -2; dx <= 2; dx++) S.cells[(S.gh - 3) * S.gw + (S.seedX + dx)] = 4;
+            for (let x = 0; x < S.gw; x++) S.cells[(S.gh - 1) * S.gw + x] = 3;
+            S.setStats(String(S.blooms), '🪨 STONE');
+        },
+        brushLabel(b) { return b === 1 ? '🟨 SAND' : b === 2 ? '💧 WATER' : b === 3 ? '🪨 STONE' : '🧹 ERASE'; },
+        onPointerDown(x, y, btn, S) {
+            if (y >= S.H - 42) {
+                const idx = Math.floor(x / (S.W / 4));
+                S.brush = [3, 1, 2, 0][clamp(idx, 0, 3)];
+                S.setStats(String(S.blooms), this.brushLabel(S.brush));
+                S.sfx('hit');
+            }
+        },
+        onKeyDown(code, key, S) {
+            if (code === 'Digit1') S.brush = 3;
+            else if (code === 'Digit2') S.brush = 1;
+            else if (code === 'Digit3') S.brush = 2;
+            else if (code === 'Digit4') S.brush = 0;
+            S.setStats(String(S.blooms), this.brushLabel(S.brush));
+        },
+        update(dt, S) {
+            const { gw, gh, cells } = S;
+            if (S.ptr.down && S.ptr.y < S.H - 44) {
+                const gx = Math.floor(S.ptr.x / S.cell), gy = Math.floor(S.ptr.y / S.cell);
+                for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                    const nx = gx + dx, ny = gy + dy;
+                    if (nx > 0 && nx < gw - 1 && ny > 2 && ny < gh - 2 && cells[ny * gw + nx] !== 4) cells[ny * gw + nx] = S.brush;
+                }
+            }
+            S.dripT += dt;
+            if (S.dripT > 0.06) { S.dripT = 0; cells[2 * gw + S.spoutX] = 2; }
+            let bloomedNow = false;
+            for (let y = gh - 2; y >= 1; y--) {
+                const leftToRight = (y & 1) === 0;
+                for (let xi = 1; xi < gw - 1; xi++) {
+                    const x = leftToRight ? xi : (gw - 2 - xi + 1);
+                    const i = y * gw + x, v = cells[i];
+                    if (v === 1) { // Sand
+                        const d = (y + 1) * gw + x;
+                        if (cells[d] === 0 || cells[d] === 2) { cells[i] = cells[d]; cells[d] = 1; }
+                        else if (cells[d - 1] === 0) { cells[i] = 0; cells[d - 1] = 1; }
+                        else if (cells[d + 1] === 0) { cells[i] = 0; cells[d + 1] = 1; }
+                    } else if (v === 2) { // Water
+                        const d = (y + 1) * gw + x;
+                        if (cells[d] === 4 || cells[i - 1] === 4 || cells[i + 1] === 4) { bloomedNow = true; }
+                        if (cells[d] === 0) { cells[i] = 0; cells[d] = 2; }
+                        else if (cells[d - 1] === 0) { cells[i] = 0; cells[d - 1] = 2; }
+                        else if (cells[d + 1] === 0) { cells[i] = 0; cells[d + 1] = 2; }
+                        else {
+                            const dir = Math.random() < 0.5 ? -1 : 1;
+                            if (cells[i + dir] === 0) { cells[i] = 0; cells[i + dir] = 2; }
+                            else if (cells[i - dir] === 0) { cells[i] = 0; cells[i - dir] = 2; }
+                        }
+                    }
+                }
+            }
+            if (bloomedNow) {
+                S.blooms++; S.addScore(120, '🌱 CRYSTAL BLOOM! +120'); S.sfx('power');
+                this.resetStage(S);
+            }
+        },
+        render(ctx, S) {
+            const { gw, gh, cell, cells } = S;
+            const cols = [null, '#facc15', '#38bdf8', '#94a3b8', '#22c55e', '#4ade80'];
+            for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+                const v = cells[y * gw + x];
+                if (!v) continue;
+                ctx.fillStyle = cols[v];
+                ctx.fillRect(x * cell, y * cell, cell, cell);
+            }
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(S.spoutX * cell - 10, 0, 20, 18);
+            ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌱', S.seedX * cell, (gh - 4) * cell);
+            const labels = ['🪨 1: Stone Ramp', '🟨 2: Sand', '💧 3: Extra Water', '🧹 4: Erase'];
+            const vals = [3, 1, 2, 0];
+            labels.forEach((lb, i) => {
+                const bw = S.W / 4;
+                ctx.fillStyle = S.brush === vals[i] ? '#0284c7' : '#1e293b';
+                ctx.fillRect(i * bw + 2, S.H - 40, bw - 4, 38);
+                ctx.fillStyle = '#fff'; ctx.font = '800 13px Outfit'; ctx.textBaseline = 'middle';
+                ctx.fillText(lb, i * bw + bw / 2, S.H - 21);
+            });
+        }
+    };
+
+    // 31. SHEEP_HERDER (Cyber Sheep Herder — Reynolds Boids flocking simulation)
+    E.sheep_herder = {
+        init(S) {
+            S.dog = { x: 90, y: S.H / 2 }; S.penned = 0; S.timeLeft = 60; S.flockWave = 1;
+            this.spawnFlock(S, 10);
+        },
+        spawnFlock(S, count) {
+            S.sheep = Array.from({ length: count }, () => ({
+                x: rand(120, 500), y: rand(90, S.H - 90), vx: rand(-30, 30), vy: rand(-30, 30)
+            }));
+            S.setStats(String(S.penned), Math.ceil(S.timeLeft) + 's');
+        },
+        update(dt, S) {
+            const W = S.W, H = S.H;
+            S.timeLeft -= dt;
+            if (S.timeLeft <= 0) { S.gameOver(`Sunset! Herded ${S.penned} Cyber Sheep!`); return; }
+            let dx = ((S.keys.ArrowRight || S.keys.KeyD) ? 1 : 0) - ((S.keys.ArrowLeft || S.keys.KeyA) ? 1 : 0);
+            let dy = ((S.keys.ArrowDown || S.keys.KeyS) ? 1 : 0) - ((S.keys.ArrowUp || S.keys.KeyW) ? 1 : 0);
+            if (S.ptr.moved || S.ptr.down) { S.dog.x += (S.ptr.x - S.dog.x) * Math.min(1, dt * 12); S.dog.y += (S.ptr.y - S.dog.y) * Math.min(1, dt * 12); }
+            else { S.dog.x = clamp(S.dog.x + dx * 280 * dt, 20, W - 20); S.dog.y = clamp(S.dog.y + dy * 280 * dt, 45, H - 20); }
+
+            for (let i = S.sheep.length - 1; i >= 0; i--) {
+                const s = S.sheep[i];
+                let fx = 0, fy = 0, cx = 0, cy = 0, cnt = 0;
+                for (let j = 0; j < S.sheep.length; j++) {
+                    if (i === j) continue;
+                    const o = S.sheep[j], d = dist(s.x, s.y, o.x, o.y);
+                    if (d < 85 && d > 1) {
+                        cx += o.x; cy += o.y; cnt++;
+                        if (d < 28) { fx += ((s.x - o.x) / d) * 140; fy += ((s.y - o.y) / d) * 140; }
+                    }
+                }
+                if (cnt > 0) { fx += (cx / cnt - s.x) * 0.7; fy += (cy / cnt - s.y) * 0.7; }
+                const dd = dist(s.x, s.y, S.dog.x, S.dog.y);
+                if (dd < 125 && dd > 1) {
+                    const push = (1 - dd / 125) * 480;
+                    fx += ((s.x - S.dog.x) / dd) * push; fy += ((s.y - S.dog.y) / dd) * push;
+                }
+                s.vx = (s.vx + fx * dt) * 0.96; s.vy = (s.vy + fy * dt) * 0.96;
+                const sp = Math.hypot(s.vx, s.vy);
+                if (sp > 180) { s.vx = (s.vx / sp) * 180; s.vy = (s.vy / sp) * 180; }
+                s.x += s.vx * dt; s.y += s.vy * dt;
+                if (s.x > W - 115 && s.y > 145 && s.y < H - 145) {
+                    S.penned++; S.addScore(40, '🐑 PENNED!', s.x, s.y); S.sfx('coin');
+                    S.sheep.splice(i, 1); continue;
+                }
+                if (s.x < 24) { s.x = 24; s.vx = Math.abs(s.vx); }
+                if (s.x > W - 122) { s.x = W - 122; s.vx = -Math.abs(s.vx); }
+                if (s.y < 52) { s.y = 52; s.vy = Math.abs(s.vy); }
+                if (s.y > H - 24) { s.y = H - 24; s.vy = -Math.abs(s.vy); }
+            }
+            if (S.sheep.length === 0) {
+                S.flockWave++; S.timeLeft = Math.min(60, S.timeLeft + 25);
+                S.addScore(150, `🏆 FLOCK ${S.flockWave - 1} CLEARED!`); S.sfx('power');
+                this.spawnFlock(S, Math.min(16, 9 + S.flockWave * 2));
+            }
+            S.setStats(String(S.penned), Math.ceil(S.timeLeft) + 's');
+        },
+        render(ctx, S) {
+            // Corral on right
+            ctx.fillStyle = 'rgba(74,222,128,0.18)'; ctx.strokeStyle = '#4ade80'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.roundRect(S.W - 115, 145, 102, S.H - 290, 14); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#4ade80'; ctx.font = '900 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText('CORRAL', S.W - 64, S.H / 2);
+            ctx.font = '20px sans-serif'; ctx.textBaseline = 'middle';
+            for (const s of S.sheep) ctx.fillText('🐑', s.x, s.y);
+            ctx.strokeStyle = 'rgba(56,189,248,0.35)'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(S.dog.x, S.dog.y, 44, 0, Math.PI * 2); ctx.stroke();
+            ctx.font = '24px sans-serif'; ctx.fillText('🐕', S.dog.x, S.dog.y);
+            ctx.fillStyle = '#bbf7d0'; ctx.font = '800 13px Outfit';
+            ctx.fillText('🐕 Move your sheepdog behind the flock to herd every sheep into the green Corral!', S.W / 2, 24);
+        }
+    };
+
+    // 32. LOGIC_GATES (Logic Gate Hacker — live AND/OR/XOR/NAND digital circuit puzzle)
+    E.logic_gates = {
+        evalGate(type, a, b) {
+            if (type === 'AND') return a & b;
+            if (type === 'OR') return a | b;
+            if (type === 'XOR') return a ^ b;
+            if (type === 'NAND') return (a & b) ? 0 : 1;
+            return a ^ b;
+        },
+        init(S) { S.circuit = 0; this.nextPuzzle(S); },
+        nextPuzzle(S) {
+            const types = ['AND', 'OR', 'XOR', 'NAND'];
+            // Pick secret solution so puzzle is 100% solvable, start player at non-winning state
+            for (let tries = 0; tries < 30; tries++) {
+                const g1 = [types[rint(0, 3)], types[rint(0, 3)], types[rint(0, 3)]];
+                const g2 = [types[rint(0, 3)], types[rint(0, 3)]];
+                const sol = [rint(0, 1), rint(0, 1), rint(0, 1), rint(0, 1)];
+                const m0 = this.evalGate(g1[0], sol[0], sol[1]);
+                const m1 = this.evalGate(g1[1], sol[1], sol[2]);
+                const m2 = this.evalGate(g1[2], sol[2], sol[3]);
+                const o0 = this.evalGate(g2[0], m0, m1), o1 = this.evalGate(g2[1], m1, m2);
+                if (o0 === 1 && o1 === 1) {
+                    S.g1 = g1; S.g2 = g2;
+                    S.inp = [sol[0] ^ 1, sol[1], sol[2] ^ 1, sol[3]];
+                    if (this.compute(S).every(v => v === 1)) S.inp[0] ^= 1;
+                    S.setStats(String(S.circuit + 1), '0/2');
+                    return;
+                }
+            }
+            S.g1 = ['XOR', 'AND', 'OR']; S.g2 = ['AND', 'XOR']; S.inp = [0, 0, 0, 0];
+        },
+        compute(S) {
+            S.mid = [
+                this.evalGate(S.g1[0], S.inp[0], S.inp[1]),
+                this.evalGate(S.g1[1], S.inp[1], S.inp[2]),
+                this.evalGate(S.g1[2], S.inp[2], S.inp[3])
+            ];
+            S.out = [
+                this.evalGate(S.g2[0], S.mid[0], S.mid[1]),
+                this.evalGate(S.g2[1], S.mid[1], S.mid[2])
+            ];
+            return S.out;
+        },
+        toggle(S, idx) {
+            S.inp[idx] ^= 1; S.sfx('place');
+            const out = this.compute(S);
+            const lit = out[0] + out[1];
+            S.setStats(String(S.circuit + 1), `${lit}/2`);
+            if (lit === 2) {
+                S.circuit++; S.addScore(140, '🔌 CIRCUIT CRACKED! +140'); S.sfx('power');
+                this.nextPuzzle(S);
+            }
+        },
+        onPointerDown(x, y, btn, S) {
+            for (let i = 0; i < 4; i++) {
+                const cy = 110 + i * 90;
+                if (dist(x, y, 105, cy) < 38) { this.toggle(S, i); return; }
+            }
+        },
+        onKeyDown(code, key, S) {
+            if (/^Digit[1-4]$/.test(code)) this.toggle(S, parseInt(code[5], 10) - 1);
+        },
+        update() {},
+        render(ctx, S) {
+            this.compute(S);
+            const inY = [110, 200, 290, 380], mY = [155, 245, 335], oY = [200, 290];
+            const wire = (x1, y1, x2, y2, on) => {
+                ctx.strokeStyle = on ? '#4ade80' : '#334155'; ctx.lineWidth = on ? 5 : 3;
+                ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo((x1 + x2) / 2, y1); ctx.lineTo((x1 + x2) / 2, y2); ctx.lineTo(x2, y2); ctx.stroke();
+            };
+            wire(135, inY[0], 300, mY[0] - 10, S.inp[0]); wire(135, inY[1], 300, mY[0] + 10, S.inp[1]);
+            wire(135, inY[1], 300, mY[1] - 10, S.inp[1]); wire(135, inY[2], 300, mY[1] + 10, S.inp[2]);
+            wire(135, inY[2], 300, mY[2] - 10, S.inp[2]); wire(135, inY[3], 300, mY[2] + 10, S.inp[3]);
+            wire(380, mY[0], 500, oY[0] - 10, S.mid[0]); wire(380, mY[1], 500, oY[0] + 10, S.mid[1]);
+            wire(380, mY[1], 500, oY[1] - 10, S.mid[1]); wire(380, mY[2], 500, oY[1] + 10, S.mid[2]);
+            wire(580, oY[0], 680, oY[0], S.out[0]); wire(580, oY[1], 680, oY[1], S.out[1]);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            const names = ['A (1)', 'B (2)', 'C (3)', 'D (4)'];
+            inY.forEach((y, i) => {
+                ctx.fillStyle = S.inp[i] ? '#16a34a' : '#1e293b'; ctx.strokeStyle = S.inp[i] ? '#86efac' : '#64748b'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(62, y - 24, 86, 48, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 15px Outfit'; ctx.fillText(`${names[i]}: ${S.inp[i]}`, 105, y);
+            });
+            mY.forEach((y, i) => {
+                ctx.fillStyle = '#0f172a'; ctx.strokeStyle = S.mid[i] ? '#4ade80' : '#38bdf8'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(300, y - 24, 82, 48, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 14px monospace'; ctx.fillText(S.g1[i], 341, y);
+            });
+            oY.forEach((y, i) => {
+                ctx.fillStyle = '#0f172a'; ctx.strokeStyle = S.out[i] ? '#4ade80' : '#38bdf8'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(500, y - 24, 82, 48, 10); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 14px monospace'; ctx.fillText(S.g2[i], 541, y);
+                ctx.fillStyle = S.out[i] ? '#4ade80' : '#334155'; ctx.beginPath(); ctx.arc(696, y, 22, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = S.out[i] ? '#052e16' : '#94a3b8'; ctx.font = '900 16px Outfit'; ctx.fillText(String(S.out[i]), 696, y);
+            });
+            ctx.fillStyle = '#bbf7d0'; ctx.font = '800 14px Outfit';
+            ctx.fillText(`🔌 CIRCUIT ${S.circuit + 1} • Flip switches A–D (or keys 1–4) so BOTH right vault LEDs turn 1!`, S.W / 2, 32);
+        }
+    };
+
+    // 33. BOT_PROGRAMMER (Bot Queue Coder — visual command-queue robot programmer)
+    E.bot_programmer = {
+        STAGES: [
+            { start: [0, 2, 0], goal: [5, 2], walls: [[2, 2], [3, 2]] },
+            { start: [0, 4, 0], goal: [6, 0], walls: [[2, 4], [2, 3], [4, 1], [4, 2]] },
+            { start: [0, 0, 0], goal: [5, 4], walls: [[1, 0], [3, 1], [3, 2], [3, 3], [5, 2]] },
+            { start: [6, 4, 2], goal: [0, 0], walls: [[4, 4], [4, 3], [2, 1], [2, 2], [0, 2]] }
+        ],
+        DIRS: [[1, 0], [0, 1], [-1, 0], [0, -1]],
+        init(S) { S.stg = 0; S.cols = 7; S.rows = 5; S.cell = 64; S.ox = Math.floor((S.W - S.cols * S.cell) / 2); S.oy = 56; this.loadStage(S, 0); },
+        loadStage(S, idx) {
+            S.stg = idx;
+            const lv = this.STAGES[idx % this.STAGES.length];
+            S.lv = lv; S.queue = []; S.running = false; S.pc = 0; S.stepT = 0;
+            S.bot = { c: lv.start[0], r: lv.start[1], dir: lv.start[2] };
+            S.setStats(String(idx + 1), '0 cmds');
+        },
+        pushCmd(S, cmd) {
+            if (S.running || S.queue.length >= 16) return;
+            S.queue.push(cmd); S.sfx('place'); S.setStats(String(S.stg + 1), `${S.queue.length} cmds`);
+        },
+        runQueue(S) {
+            if (S.running || !S.queue.length) return;
+            S.bot = { c: S.lv.start[0], r: S.lv.start[1], dir: S.lv.start[2] };
+            S.running = true; S.pc = 0; S.stepT = 0.05; S.sfx('jump');
+        },
+        onPointerDown(x, y, btn, S) {
+            if (y < S.H - 64) return;
+            const idx = Math.floor(x / (S.W / 6));
+            if (idx === 0) this.pushCmd(S, 'F');
+            else if (idx === 1) this.pushCmd(S, 'L');
+            else if (idx === 2) this.pushCmd(S, 'R');
+            else if (idx === 3) this.runQueue(S);
+            else if (idx === 4 && !S.running) { S.queue.pop(); S.sfx('hit'); S.setStats(String(S.stg + 1), `${S.queue.length} cmds`); }
+            else if (idx === 5) { S.queue = []; S.running = false; S.bot = { c: S.lv.start[0], r: S.lv.start[1], dir: S.lv.start[2] }; S.sfx('hit'); }
+        },
+        onKeyDown(code, key, S) {
+            if (code === 'KeyW' || code === 'ArrowUp') this.pushCmd(S, 'F');
+            else if (code === 'KeyA' || code === 'ArrowLeft') this.pushCmd(S, 'L');
+            else if (code === 'KeyD' || code === 'ArrowRight') this.pushCmd(S, 'R');
+            else if (code === 'Enter' || code === 'Space') this.runQueue(S);
+            else if (code === 'Backspace' && !S.running) S.queue.pop();
+        },
+        update(dt, S) {
+            if (!S.running) return;
+            S.stepT -= dt;
+            if (S.stepT > 0) return;
+            if (S.pc >= S.queue.length) {
+                S.running = false; S.sfx('hurt'); S.addPopup('Short of Core! Add more cmds!', '#fb923c');
+                S.bot = { c: S.lv.start[0], r: S.lv.start[1], dir: S.lv.start[2] }; return;
+            }
+            const cmd = S.queue[S.pc++];
+            if (cmd === 'L') S.bot.dir = (S.bot.dir + 3) % 4;
+            else if (cmd === 'R') S.bot.dir = (S.bot.dir + 1) % 4;
+            else if (cmd === 'F') {
+                const [dc, dr] = this.DIRS[S.bot.dir];
+                const nc = S.bot.c + dc, nr = S.bot.r + dr;
+                const blocked = nc < 0 || nc >= S.cols || nr < 0 || nr >= S.rows || S.lv.walls.some(([wc, wr]) => wc === nc && wr === nr);
+                if (blocked) { S.running = false; S.sfx('hurt'); S.addPopup('💥 Bumped Wall!', '#ef4444'); S.bot = { c: S.lv.start[0], r: S.lv.start[1], dir: S.lv.start[2] }; return; }
+                S.bot.c = nc; S.bot.r = nr;
+            }
+            S.sfx('hit');
+            if (S.bot.c === S.lv.goal[0] && S.bot.r === S.lv.goal[1]) {
+                S.addScore(160, '🤖 CORE REACHED! +160'); S.sfx('power');
+                this.loadStage(S, S.stg + 1); return;
+            }
+            S.stepT = 0.22;
+        },
+        render(ctx, S) {
+            const { ox, oy, cell, cols, rows, lv, bot } = S;
+            ctx.fillStyle = '#7dd3fc'; ctx.font = '800 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText(`🤖 STAGE ${S.stg + 1} • Program Queue: ${S.queue.map(c => c === 'F' ? '⬆' : c === 'L' ? '↺' : '↻').join(' ') || '(empty)'}`, S.W / 2, 28);
+            for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+                const x = ox + c * cell, y = oy + r * cell;
+                const wall = lv.walls.some(([wc, wr]) => wc === c && wr === r);
+                ctx.fillStyle = wall ? '#ef4444' : '#0f172a'; ctx.strokeStyle = '#1e3a8a'; ctx.lineWidth = 1.5;
+                ctx.beginPath(); ctx.roundRect(x + 3, y + 3, cell - 6, cell - 6, 8); ctx.fill(); ctx.stroke();
+                if (wall) { ctx.font = '20px sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText('🧱', x + cell / 2, y + cell / 2); }
+            }
+            const gx = ox + (lv.goal[0] + 0.5) * cell, gy = oy + (lv.goal[1] + 0.5) * cell;
+            ctx.font = '26px sans-serif'; ctx.textBaseline = 'middle'; ctx.fillText('💎', gx, gy);
+            const bx = ox + (bot.c + 0.5) * cell, by = oy + (bot.r + 0.5) * cell;
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(bx, by, 20, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#0f172a'; ctx.font = '900 18px Outfit';
+            ctx.fillText(['▶', '▼', '◀', '▲'][bot.dir], bx, by + 1);
+            const btns = [['⬆ Fwd', '#0284c7'], ['↺ Left', '#4f46e5'], ['↻ Right', '#4f46e5'], ['▶ RUN!', '#16a34a'], ['⌫ Undo', '#475569'], ['🗑 Clear', '#dc2626']];
+            const bw = S.W / 6;
+            btns.forEach(([lb, col], i) => {
+                ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(i * bw + 4, S.H - 54, bw - 8, 44, 10); ctx.fill();
+                ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit'; ctx.fillText(lb, i * bw + bw / 2, S.H - 32);
+            });
+        }
+    };
+
+    // 34. SYM_MIRROR (Pixel Symmetry Studio — mirror-draw missing half of pixel art)
+    E.sym_mirror = {
+        ART: [
+            ['..1.','1111','.111','..11','..11','.111','1111','..1.'], // Butterfly
+            ['...1','..11','.111','1111','1111','.111','..11','...1'], // Diamond
+            ['.11.','1111','1111','1111','.111','..11','...1','....'], // Heart
+            ['...1','..11','..11','.111','1111','1.11','..1.','...1'], // Rocket
+            ['1..1','1.11','1111','1111','1111','1111','....','....']  // Crown
+        ],
+        init(S) { S.idx = 0; S.timeLeft = 60; S.cell = 44; S.ox = Math.floor((S.W - 8 * S.cell) / 2); S.oy = 76; this.loadArt(S, 0); },
+        loadArt(S, idx) {
+            S.idx = idx;
+            const raw = this.ART[idx % this.ART.length];
+            S.left = raw.map(row => row.split('').map(ch => ch === '1' ? 1 : 0));
+            S.right = Array.from({ length: 8 }, () => [0, 0, 0, 0]);
+            S.setStats(String(idx + 1), Math.ceil(S.timeLeft) + 's');
+        },
+        onPointerDown(x, y, btn, S) {
+            const c = Math.floor((x - S.ox) / S.cell), r = Math.floor((y - S.oy) / S.cell);
+            if (r < 0 || r >= 8 || c < 4 || c >= 8) return;
+            const rc = c - 4;
+            S.right[r][rc] = S.right[r][rc] ? 0 : 1;
+            const want = S.left[r][3 - rc];
+            S.sfx(S.right[r][rc] === want ? 'coin' : 'hit');
+            let perfect = true;
+            for (let rr = 0; rr < 8; rr++) for (let cc = 0; cc < 4; cc++) if (S.right[rr][cc] !== S.left[rr][3 - cc]) perfect = false;
+            if (perfect) {
+                S.timeLeft = Math.min(60, S.timeLeft + 12);
+                S.addScore(150, '🦋 PERFECT SYMMETRY! +150'); S.sfx('power');
+                this.loadArt(S, S.idx + 1);
+            }
+        },
+        update(dt, S) {
+            S.timeLeft -= dt;
+            S.setStats(String(S.idx + 1), Math.max(0, Math.ceil(S.timeLeft)) + 's');
+            if (S.timeLeft <= 0) S.gameOver(`Time Up! Mirrored ${S.idx} pixel artworks!`);
+        },
+        render(ctx, S) {
+            const { ox, oy, cell } = S;
+            ctx.fillStyle = '#f0abfc'; ctx.font = '800 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText(`🦋 ART #${S.idx + 1} • Click tiles on the RIGHT half to mirror the LEFT pixel art!`, S.W / 2, 34);
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 4; c++) {
+                    const lx = ox + c * cell, rx = ox + (4 + c) * cell, y = oy + r * cell;
+                    ctx.fillStyle = S.left[r][c] ? '#e879f9' : '#111827';
+                    ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
+                    ctx.fillRect(lx + 2, y + 2, cell - 4, cell - 4); ctx.strokeRect(lx + 2, y + 2, cell - 4, cell - 4);
+                    const on = S.right[r][c], want = S.left[r][3 - c];
+                    ctx.fillStyle = on ? (want ? '#4ade80' : '#ef4444') : '#1e293b';
+                    ctx.fillRect(rx + 2, y + 2, cell - 4, cell - 4); ctx.strokeRect(rx + 2, y + 2, cell - 4, cell - 4);
+                }
+            }
+            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.moveTo(ox + 4 * cell, oy - 8); ctx.lineTo(ox + 4 * cell, oy + 8 * cell + 8); ctx.stroke();
+        }
+    };
+
+    // 35. PIPE_VALVES (Hydro Dam Engineer — real-time fluid level & turbine power control)
+    E.pipe_valves = {
+        init(S) {
+            S.water = 55; S.inflow = 14; S.stormT = 4;
+            S.valves = [true, false, false, false]; // 3 turbines + 1 emergency spillway
+            S.power = 70; S.stress = 0;
+            S.setStats('70%', '55%');
+        },
+        toggle(S, idx) { S.valves[idx] = !S.valves[idx]; S.sfx('place'); },
+        onPointerDown(x, y, btn, S) {
+            for (let i = 0; i < 4; i++) {
+                const vx = 145 + i * 165;
+                if (Math.abs(x - vx) < 64 && y >= 335 && y <= 430) { this.toggle(S, i); return; }
+            }
+        },
+        onKeyDown(code, key, S) { if (/^Digit[1-4]$/.test(code)) this.toggle(S, parseInt(code[5], 10) - 1); },
+        update(dt, S) {
+            S.stormT -= dt;
+            if (S.stormT <= 0) { S.inflow = rand(8, 30); S.stormT = rand(3.5, 6.5); }
+            const turbOpen = (S.valves[0] ? 1 : 0) + (S.valves[1] ? 1 : 0) + (S.valves[2] ? 1 : 0);
+            const spillOpen = S.valves[3] ? 1 : 0;
+            const drain = turbOpen * 7.5 + spillOpen * 16;
+            S.water = clamp(S.water + (S.inflow - drain) * dt, 0, 100);
+            const targetPow = clamp(turbOpen * 36 * (S.water > 10 ? 1 : 0.2), 0, 110);
+            S.power += (targetPow - S.power) * Math.min(1, dt * 3);
+            if (S.water >= 99) { S.gameOver('🌊 Dam Overflowed! Open the Spillway (#4) during storms!'); return; }
+            if (S.water <= 2) { S.gameOver('🏜️ Reservoir Ran Dry! Close gates to save water!'); return; }
+            if (S.power >= 60 && S.power <= 105) { S.addScore(dt * 24); S.stress = Math.max(0, S.stress - dt); }
+            else { S.stress += dt; if (S.stress > 6) { S.gameOver('⚡ City Blackout! Keep Power ≥ 60%!'); return; } }
+            S.setStats(Math.round(S.power) + '%', Math.round(S.water) + '%');
+        },
+        render(ctx, S) {
+            ctx.fillStyle = '#bae6fd'; ctx.font = '800 14px Outfit'; ctx.textAlign = 'center';
+            ctx.fillText(`🌊 Storm Inflow: ${Math.round(S.inflow)}/s • Keep Power ≥ 60% & Water 5%–95%!`, S.W / 2, 28);
+            // Reservoir tank
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(70, 62, 300, 235, 14); ctx.fill(); ctx.stroke();
+            const wh = (S.water / 100) * 225;
+            ctx.fillStyle = S.water > 82 ? '#ef4444' : '#0284c7';
+            ctx.fillRect(75, 292 - wh, 290, wh);
+            ctx.fillStyle = '#fff'; ctx.font = '900 22px Outfit'; ctx.fillText(`WATER ${Math.round(S.water)}%`, 220, 180);
+            // City Power gauge
+            ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.roundRect(410, 62, 300, 235, 14); ctx.fill(); ctx.stroke();
+            const ph = Math.min(1, S.power / 100) * 225;
+            ctx.fillStyle = S.power >= 60 ? '#22c55e' : '#f97316';
+            ctx.fillRect(415, 292 - ph, 290, ph);
+            ctx.fillStyle = '#fff'; ctx.fillText(`POWER ${Math.round(S.power)}%`, 560, 180);
+            const labels = ['⚡ Turbine 1', '⚡ Turbine 2', '⚡ Turbine 3', '🌊 Spillway 4'];
+            S.valves.forEach((on, i) => {
+                const vx = 85 + i * 165;
+                ctx.fillStyle = on ? (i === 3 ? '#0284c7' : '#16a34a') : '#1e293b';
+                ctx.strokeStyle = on ? '#fde047' : '#64748b'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(vx, 345, 128, 74, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit'; ctx.fillText(labels[i], vx + 64, 372);
+                ctx.fillStyle = on ? '#fde047' : '#94a3b8'; ctx.fillText(on ? 'OPEN' : 'CLOSED', vx + 64, 398);
+            });
+        }
+    };
+
+    // =========================================================================
+    // 36. UNIFIED MEGA ARCADE 200 RUNTIME + PICKER/TAB INJECTOR + CLOUD BESTS
     // =========================================================================
     const BESTS_STORAGE_KEY = 'cube_mega200_bests';
 

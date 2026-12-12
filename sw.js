@@ -5,7 +5,7 @@
 // Range streams & cross-origin APIs (Firebase, WCA, YouTube, Fonts).
 // =========================================================================
 
-const CACHE_NAME = 'cube4fun-app-v80';
+const CACHE_NAME = 'cube4fun-app-v83';
 
 const APP_SHELL_URLS = [
     './',
@@ -54,6 +54,7 @@ const APP_SHELL_URLS = [
     './arcade-extra-games-p.js',
     './arcade-extra-games-q.js',
     './arcade-extra-games-r.js',
+    './arcade-extra-games-s.js',
     './arcade-mega-200-catalog.js',
     './arcade-mega-200-engines-a.js',
     './arcade-mega-200-engines-b.js',

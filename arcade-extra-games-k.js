@@ -30,7 +30,9 @@
     const SAVE_KEY = 'cube_cubecraft_inf_v3';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
-    const ATLAS_TILES = 38; // 0..37 unique handcrafted 16x16 pixel-art tiles — EVERY block looks distinct!
+    const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
+    const ATLAS_ROWS = 16;
+    const ATLAS_TILES = 171; // 0..170 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -78,7 +80,132 @@
         { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
         { id: 30, item: 'b_30',    name: 'Torch Lantern',  icon: '🔦', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#fde047', emissive: true, tags: 'torch light lantern bright cave night' },
         { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
-        { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' }
+        { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' },
+        // --- ALL 16 MINECRAFT WOOL BLOCKS (IDs 33..48 — REAL BLOCKS, NEVER TOOLS!) ---
+        { id: 33, item: 'wool',    name: 'White Wool',      icon: '⬜', top: 38, side: 38, bot: 38, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#f3f4f6', tags: 'wool white sheep cloth bed soft carpet block' },
+        { id: 34, item: 'b_34',    name: 'Orange Wool',     icon: '🟧', top: 39, side: 39, bot: 39, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#f97316', tags: 'wool orange cloth soft block' },
+        { id: 35, item: 'b_35',    name: 'Magenta Wool',    icon: '🟪', top: 40, side: 40, bot: 40, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#c026d3', tags: 'wool magenta pink purple cloth block' },
+        { id: 36, item: 'b_36',    name: 'Light Blue Wool', icon: '🟦', top: 41, side: 41, bot: 41, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#38bdf8', tags: 'wool light blue sky cyan cloth block' },
+        { id: 37, item: 'b_37',    name: 'Yellow Wool',     icon: '🟨', top: 42, side: 42, bot: 42, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#facc15', tags: 'wool yellow gold cloth block' },
+        { id: 38, item: 'b_38',    name: 'Lime Wool',       icon: '🟩', top: 43, side: 43, bot: 43, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#84cc16', tags: 'wool lime bright green cloth block' },
+        { id: 39, item: 'b_39',    name: 'Pink Wool',       icon: '🩷', top: 44, side: 44, bot: 44, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#f472b6', tags: 'wool pink cloth block' },
+        { id: 40, item: 'b_40',    name: 'Gray Wool',       icon: '⬛', top: 45, side: 45, bot: 45, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#4b5563', tags: 'wool gray grey dark cloth block' },
+        { id: 41, item: 'b_41',    name: 'Light Gray Wool', icon: '⬜', top: 46, side: 46, bot: 46, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#9ca3af', tags: 'wool light gray silver cloth block' },
+        { id: 42, item: 'b_42',    name: 'Cyan Wool',       icon: '🩵', top: 47, side: 47, bot: 47, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#0891b2', tags: 'wool cyan teal cloth block' },
+        { id: 43, item: 'b_43',    name: 'Purple Wool',     icon: '🟪', top: 48, side: 48, bot: 48, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#7e22ce', tags: 'wool purple violet cloth block' },
+        { id: 44, item: 'b_44',    name: 'Blue Wool',       icon: '🟦', top: 49, side: 49, bot: 49, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#2563eb', tags: 'wool blue navy cloth block' },
+        { id: 45, item: 'b_45',    name: 'Brown Wool',      icon: '🟫', top: 50, side: 50, bot: 50, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#78350f', tags: 'wool brown cloth block' },
+        { id: 46, item: 'b_46',    name: 'Green Wool',      icon: '🟩', top: 51, side: 51, bot: 51, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#15803d', tags: 'wool green forest cloth block' },
+        { id: 47, item: 'b_47',    name: 'Red Wool',        icon: '🟥', top: 52, side: 52, bot: 52, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#dc2626', tags: 'wool red crimson cloth block' },
+        { id: 48, item: 'b_48',    name: 'Black Wool',      icon: '⬛', top: 53, side: 53, bot: 53, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#18181b', tags: 'wool black dark cloth block' },
+        // --- ALL MINECRAFT WOOD FAMILIES (IDs 49..68) ---
+        { id: 49, item: 'b_49',    name: 'Birch Planks',    icon: '🪵', top: 54, side: 54, bot: 54, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#e5d3a1', tags: 'birch wood planks light house build' },
+        { id: 50, item: 'b_50',    name: 'Birch Leaves',    icon: '🌿', top: 55, side: 55, bot: 55, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#65a30d', tags: 'birch leaves tree green foliage' },
+        { id: 51, item: 'b_51',    name: 'Spruce Log',      icon: '🪵', top: 57, side: 56, bot: 57, minTier: 0, toolType: 'axe',  breakTime: 1.85, hardness: 'Medium', color: '#4b2e19', tags: 'spruce pine dark wood log tree' },
+        { id: 52, item: 'b_52',    name: 'Spruce Planks',   icon: '🪵', top: 58, side: 58, bot: 58, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#784b26', tags: 'spruce wood planks cabin build' },
+        { id: 53, item: 'b_53',    name: 'Spruce Leaves',   icon: '🌲', top: 59, side: 59, bot: 59, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#1e5235', tags: 'spruce pine leaves tree dark green' },
+        { id: 54, item: 'b_54',    name: 'Jungle Log',      icon: '🪵', top: 61, side: 60, bot: 61, minTier: 0, toolType: 'axe',  breakTime: 1.85, hardness: 'Medium', color: '#6b532f', tags: 'jungle mossy wood log tree' },
+        { id: 55, item: 'b_55',    name: 'Jungle Planks',   icon: '🪵', top: 62, side: 62, bot: 62, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#b47b54', tags: 'jungle wood planks house build' },
+        { id: 56, item: 'b_56',    name: 'Jungle Leaves',   icon: '🌴', top: 63, side: 63, bot: 63, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#3f9b20', tags: 'jungle leaves tropical tree green' },
+        { id: 57, item: 'b_57',    name: 'Acacia Log',      icon: '🪵', top: 65, side: 64, bot: 65, minTier: 0, toolType: 'axe',  breakTime: 1.85, hardness: 'Medium', color: '#6b6761', tags: 'acacia savanna wood log tree' },
+        { id: 58, item: 'b_58',    name: 'Acacia Planks',   icon: '🟧', top: 66, side: 66, bot: 66, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#ba6337', tags: 'acacia orange wood planks house' },
+        { id: 59, item: 'b_59',    name: 'Acacia Leaves',   icon: '🌿', top: 67, side: 67, bot: 67, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#5c8a2c', tags: 'acacia savanna leaves tree' },
+        { id: 60, item: 'b_60',    name: 'Dark Oak Log',    icon: '🪵', top: 69, side: 68, bot: 69, minTier: 0, toolType: 'axe',  breakTime: 1.85, hardness: 'Medium', color: '#3b2614', tags: 'dark oak wood log tree' },
+        { id: 61, item: 'b_61',    name: 'Dark Oak Planks', icon: '🟫', top: 70, side: 70, bot: 70, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#4a2e16', tags: 'dark oak wood planks mansion build' },
+        { id: 62, item: 'b_62',    name: 'Dark Oak Leaves', icon: '🌳', top: 71, side: 71, bot: 71, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#1b4d1e', tags: 'dark oak leaves tree' },
+        { id: 63, item: 'b_63',    name: 'Cherry Log',      icon: '🌸', top: 73, side: 72, bot: 73, minTier: 0, toolType: 'axe',  breakTime: 1.85, hardness: 'Medium', color: '#4a2530', tags: 'cherry blossom pink wood log tree' },
+        { id: 64, item: 'b_64',    name: 'Cherry Planks',   icon: '🩷', top: 74, side: 74, bot: 74, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#f3b7c4', tags: 'cherry pink wood planks house cute' },
+        { id: 65, item: 'b_65',    name: 'Cherry Leaves',   icon: '🌸', top: 75, side: 75, bot: 75, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#f9a8d4', tags: 'cherry blossom pink leaves flower tree' },
+        { id: 66, item: 'b_66',    name: 'Mangrove Planks', icon: '🟥', top: 76, side: 76, bot: 76, minTier: 0, toolType: 'axe',  breakTime: 1.35, hardness: 'Medium', color: '#7f3530', tags: 'mangrove red wood planks build' },
+        { id: 67, item: 'b_67',    name: 'Bamboo Block',    icon: '🎋', top: 78, side: 77, bot: 78, minTier: 0, toolType: 'axe',  breakTime: 1.25, hardness: 'Medium', color: '#84a92c', tags: 'bamboo green wood log block' },
+        { id: 68, item: 'b_68',    name: 'Bamboo Planks',   icon: '🟨', top: 79, side: 79, bot: 79, minTier: 0, toolType: 'axe',  breakTime: 1.25, hardness: 'Medium', color: '#d4be59', tags: 'bamboo yellow wood planks house' },
+        // --- NATURAL TERRAIN, STONES, DEEPSLATE & MASONRY (IDs 69..94) ---
+        { id: 69, item: 'b_69',    name: 'Gravel',          icon: '🪨', top: 80, side: 80, bot: 80, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#85817e', tags: 'gravel flint stone cave road' },
+        { id: 70, item: 'b_70',    name: 'Clay',            icon: '🔘', top: 81, side: 81, bot: 81, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#9ea4b0', tags: 'clay river mud brick' },
+        { id: 71, item: 'b_71',    name: 'Coarse Dirt',     icon: '🟫', top: 82, side: 82, bot: 82, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Easy', color: '#7c5032', tags: 'coarse dirt soil path ground' },
+        { id: 72, item: 'b_72',    name: 'Podzol',          icon: '🍂', top: 83, side: 84, bot: 2,  minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#6b4721', tags: 'podzol forest taiga dirt autumn' },
+        { id: 73, item: 'b_73',    name: 'Mycelium',        icon: '🍄', top: 85, side: 86, bot: 2,  minTier: 0, toolType: 'none', breakTime: 0.75, hardness: 'Easy', color: '#7c6a78', tags: 'mycelium mushroom island purple dirt' },
+        { id: 74, item: 'b_74',    name: 'Mud',             icon: '🟫', top: 87, side: 87, bot: 87, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Easy', color: '#3b373d', tags: 'mud swamp dark dirt' },
+        { id: 75, item: 'b_75',    name: 'Mud Bricks',      icon: '🧱', top: 88, side: 88, bot: 88, minTier: 1, toolType: 'pick', breakTime: 2.60, hardness: 'Medium', color: '#8c6d56', tags: 'mud bricks brown wall build' },
+        { id: 76, item: 'b_76',    name: 'Moss Block',      icon: '🟩', top: 89, side: 89, bot: 89, minTier: 0, toolType: 'none', breakTime: 0.45, hardness: 'Super Easy', color: '#5c7c29', tags: 'moss lush cave green grass' },
+        { id: 77, item: 'b_77',    name: 'Ice',             icon: '🧊', top: 90, side: 90, bot: 90, minTier: 0, toolType: 'pick', breakTime: 0.55, hardness: 'Easy', color: '#93c5fd', transparent: true, tags: 'ice cold frozen snow slippery' },
+        { id: 78, item: 'b_78',    name: 'Packed Ice',      icon: '🧊', top: 91, side: 91, bot: 91, minTier: 0, toolType: 'pick', breakTime: 0.85, hardness: 'Easy', color: '#7dd3fc', tags: 'packed ice cold frozen slippery' },
+        { id: 79, item: 'b_79',    name: 'Blue Ice',        icon: '💎', top: 92, side: 92, bot: 92, minTier: 1, toolType: 'pick', breakTime: 2.20, hardness: 'Medium', color: '#3b82f6', tags: 'blue ice cold highway fast boat' },
+        { id: 80, item: 'b_80',    name: 'Smooth Stone',    icon: '⬜', top: 93, side: 93, bot: 93, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#a3a8b0', tags: 'smooth stone slab clean grey build' },
+        { id: 81, item: 'b_81',    name: 'Mossy Cobblestone', icon: '🪨', top: 94, side: 94, bot: 94, minTier: 1, toolType: 'pick', breakTime: 3.80, hardness: 'Hard', color: '#5b7260', tags: 'mossy cobblestone dungeon ruins castle' },
+        { id: 82, item: 'b_82',    name: 'Mossy Stone Bricks', icon: '🏰', top: 95, side: 95, bot: 95, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#647d69', tags: 'mossy stone bricks stronghold ruins' },
+        { id: 83, item: 'b_83',    name: 'Cracked Stone Bricks', icon: '🏰', top: 96, side: 96, bot: 96, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#7c8796', tags: 'cracked stone bricks stronghold castle' },
+        { id: 84, item: 'b_84',    name: 'Chiseled Stone Bricks', icon: '🗿', top: 97, side: 97, bot: 97, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#8792a1', tags: 'chiseled stone bricks temple castle' },
+        { id: 85, item: 'b_85',    name: 'Granite',         icon: '🪨', top: 98, side: 98, bot: 98, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#9c6b58', tags: 'granite rock cave reddish stone' },
+        { id: 86, item: 'b_86',    name: 'Polished Granite', icon: '🟥', top: 99, side: 99, bot: 99, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#a8705c', tags: 'polished granite tile floor build' },
+        { id: 87, item: 'b_87',    name: 'Diorite',         icon: '⬜', top: 100, side: 100, bot: 100, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#d4d4d8', tags: 'diorite white speckled stone cave' },
+        { id: 88, item: 'b_88',    name: 'Polished Diorite', icon: '⬜', top: 101, side: 101, bot: 101, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#e4e4e7', tags: 'polished diorite marble white tile' },
+        { id: 89, item: 'b_89',    name: 'Andesite',        icon: '🪨', top: 102, side: 102, bot: 102, minTier: 1, toolType: 'pick', breakTime: 3.60, hardness: 'Hard', color: '#868a8e', tags: 'andesite grey stone cave' },
+        { id: 90, item: 'b_90',    name: 'Polished Andesite', icon: '⬜', top: 103, side: 103, bot: 103, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#92969b', tags: 'polished andesite grey tile build' },
+        { id: 91, item: 'b_91',    name: 'Deepslate',       icon: '⬛', top: 104, side: 104, bot: 104, minTier: 1, toolType: 'pick', breakTime: 5.00, hardness: 'Hard', color: '#474a52', tags: 'deepslate deep dark stone cave' },
+        { id: 92, item: 'b_92',    name: 'Cobbled Deepslate', icon: '⬛', top: 105, side: 105, bot: 105, minTier: 1, toolType: 'pick', breakTime: 5.00, hardness: 'Hard', color: '#41444c', tags: 'cobbled deepslate dark cobble' },
+        { id: 93, item: 'b_93',    name: 'Deepslate Bricks', icon: '🏰', top: 106, side: 106, bot: 106, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#3b3e46', tags: 'deepslate bricks dark castle build' },
+        { id: 94, item: 'b_94',    name: 'Tuff',            icon: '🪨', top: 107, side: 107, bot: 107, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#6b6d66', tags: 'tuff trial chamber stone cave' },
+        // --- DESERT, ORES & MINERAL BLOCKS (IDs 95..115) ---
+        { id: 95,  item: 'b_95',   name: 'Sandstone',       icon: '🟨', top: 109, side: 108, bot: 109, minTier: 1, toolType: 'pick', breakTime: 2.20, hardness: 'Medium', color: '#e5d39b', tags: 'sandstone desert temple pyramid yellow' },
+        { id: 96,  item: 'b_96',   name: 'Chiseled Sandstone', icon: '🗿', top: 109, side: 110, bot: 109, minTier: 1, toolType: 'pick', breakTime: 2.20, hardness: 'Medium', color: '#dfd094', tags: 'chiseled sandstone creeper temple desert' },
+        { id: 97,  item: 'b_97',   name: 'Red Sand',        icon: '🟧', top: 111, side: 111, bot: 111, minTier: 0, toolType: 'none', breakTime: 0.60, hardness: 'Easy', color: '#c25e2c', tags: 'red sand badlands mesa desert' },
+        { id: 98,  item: 'b_98',   name: 'Red Sandstone',   icon: '🟧', top: 112, side: 112, bot: 112, minTier: 1, toolType: 'pick', breakTime: 2.20, hardness: 'Medium', color: '#b55427', tags: 'red sandstone badlands mesa temple' },
+        { id: 99,  item: 'iron',   name: 'Copper Ore',      icon: '🟠', top: 113, side: 113, bot: 113, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#c87148', xp: 3, tags: 'copper orange green ore mine' },
+        { id: 100, item: 'coal',   name: 'Redstone Ore',    icon: '🔴', top: 114, side: 114, bot: 114, minTier: 2, toolType: 'pick', breakTime: 5.50, hardness: 'Hard', color: '#dc2626', emissive: true, xp: 6, tags: 'redstone red ore deep mine power' },
+        { id: 101, item: 'diamond', name: 'Lapis Lazuli Ore', icon: '🔵', top: 115, side: 115, bot: 115, minTier: 2, toolType: 'pick', breakTime: 5.50, hardness: 'Hard', color: '#2563eb', xp: 6, tags: 'lapis blue ore deep enchant mine' },
+        { id: 102, item: 'b_114',  name: 'Nether Quartz Ore', icon: '⚪', top: 116, side: 116, bot: 116, minTier: 1, toolType: 'pick', breakTime: 4.50, hardness: 'Hard', color: '#a84a45', xp: 5, tags: 'nether quartz white ore' },
+        { id: 103, item: 'b_113',  name: 'Ancient Debris',  icon: '🟤', top: 117, side: 117, bot: 117, minTier: 4, toolType: 'pick', breakTime: 12.0, hardness: 'Ultra Hard', color: '#6b4b41', coinBonus: 12, xp: 18, tags: 'ancient debris netherite rare ore' },
+        { id: 104, item: 'b_104',  name: 'Block of Coal',   icon: '⬛', top: 118, side: 118, bot: 118, minTier: 1, toolType: 'pick', breakTime: 4.20, hardness: 'Hard', color: '#1a1c20', tags: 'coal block dark black fuel' },
+        { id: 105, item: 'b_105',  name: 'Block of Iron',   icon: '⬜', top: 119, side: 119, bot: 119, minTier: 2, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#e2e8f0', tags: 'iron metal silver shiny block' },
+        { id: 106, item: 'b_106',  name: 'Block of Copper', icon: '🟧', top: 120, side: 120, bot: 120, minTier: 1, toolType: 'pick', breakTime: 4.50, hardness: 'Hard', color: '#c86a42', tags: 'copper metal orange shiny block' },
+        { id: 107, item: 'b_107',  name: 'Oxidized Copper', icon: '🩵', top: 121, side: 121, bot: 121, minTier: 1, toolType: 'pick', breakTime: 4.50, hardness: 'Hard', color: '#4ea892', tags: 'oxidized copper green teal patina block' },
+        { id: 108, item: 'b_108',  name: 'Block of Gold',   icon: '🟨', top: 122, side: 122, bot: 122, minTier: 2, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#facc15', emissive: true, tags: 'gold yellow treasure shiny block' },
+        { id: 109, item: 'b_109',  name: 'Block of Redstone', icon: '🟥', top: 123, side: 123, bot: 123, minTier: 1, toolType: 'pick', breakTime: 4.60, hardness: 'Hard', color: '#dc2626', emissive: true, tags: 'redstone power red glow block' },
+        { id: 110, item: 'b_110',  name: 'Block of Lapis Lazuli', icon: '🟦', top: 124, side: 124, bot: 124, minTier: 2, toolType: 'pick', breakTime: 4.60, hardness: 'Hard', color: '#1d4ed8', tags: 'lapis lazuli deep blue gem block' },
+        { id: 111, item: 'b_111',  name: 'Block of Diamond', icon: '💎', top: 125, side: 125, bot: 125, minTier: 3, toolType: 'pick', breakTime: 6.20, hardness: 'Very Hard', color: '#22d3ee', emissive: true, tags: 'diamond cyan blue treasure shiny block' },
+        { id: 112, item: 'b_112',  name: 'Block of Emerald', icon: '💚', top: 126, side: 126, bot: 126, minTier: 3, toolType: 'pick', breakTime: 6.20, hardness: 'Very Hard', color: '#10b981', emissive: true, tags: 'emerald green gem villager shiny block' },
+        { id: 113, item: 'b_113',  name: 'Block of Netherite', icon: '⬛', top: 127, side: 127, bot: 127, minTier: 4, toolType: 'pick', breakTime: 12.0, hardness: 'Ultra Hard', color: '#3f383c', tags: 'netherite dark metal strongest block' },
+        { id: 114, item: 'b_114',  name: 'Block of Quartz', icon: '⬜', top: 128, side: 128, bot: 128, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#f3efe6', tags: 'quartz white modern mansion build' },
+        { id: 115, item: 'b_115',  name: 'Block of Amethyst', icon: '🟣', top: 129, side: 129, bot: 129, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#a855f7', emissive: true, tags: 'amethyst crystal geode purple gem' },
+        // --- NETHER, END, OCEAN & ICONIC DECOR/UTILITY BLOCKS (IDs 116..152) ---
+        { id: 116, item: 'b_116',  name: 'Netherrack',      icon: '🟥', top: 130, side: 130, bot: 130, minTier: 1, toolType: 'pick', breakTime: 1.20, hardness: 'Easy', color: '#782626', tags: 'netherrack nether red hell rock' },
+        { id: 117, item: 'b_117',  name: 'Soul Sand',       icon: '🟫', top: 131, side: 131, bot: 131, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#544033', tags: 'soul sand nether spooky faces brown' },
+        { id: 118, item: 'b_118',  name: 'Nether Bricks',   icon: '🧱', top: 132, side: 132, bot: 132, minTier: 1, toolType: 'pick', breakTime: 3.80, hardness: 'Hard', color: '#3b1920', tags: 'nether bricks fortress dark red castle' },
+        { id: 119, item: 'b_119',  name: 'Magma Block',     icon: '🌋', top: 133, side: 133, bot: 133, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#ea580c', emissive: true, tags: 'magma lava hot nether glow fire' },
+        { id: 120, item: 'b_120',  name: 'Crying Obsidian', icon: '🟣', top: 134, side: 134, bot: 134, minTier: 4, toolType: 'pick', breakTime: 14.0, hardness: 'Ultra Hard', color: '#7e22ce', emissive: true, tags: 'crying obsidian purple glow nether portal' },
+        { id: 121, item: 'b_121',  name: 'Crimson Planks',  icon: '🟥', top: 135, side: 135, bot: 135, minTier: 0, toolType: 'axe',  breakTime: 1.40, hardness: 'Medium', color: '#7f2f4d', tags: 'crimson nether red wood planks' },
+        { id: 122, item: 'b_122',  name: 'Warped Planks',   icon: '🩵', top: 136, side: 136, bot: 136, minTier: 0, toolType: 'axe',  breakTime: 1.40, hardness: 'Medium', color: '#2b7a78', tags: 'warped nether cyan teal wood planks' },
+        { id: 123, item: 'b_123',  name: 'End Stone',       icon: '🟨', top: 137, side: 137, bot: 137, minTier: 1, toolType: 'pick', breakTime: 4.50, hardness: 'Hard', color: '#e6e4a8', tags: 'end stone dragon dimension pale yellow' },
+        { id: 124, item: 'b_124',  name: 'Purpur Block',    icon: '🟪', top: 138, side: 138, bot: 138, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#b480b4', tags: 'purpur end city purple tile build' },
+        { id: 125, item: 'b_125',  name: 'Prismarine',      icon: '🩵', top: 139, side: 139, bot: 139, minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#589c8f', tags: 'prismarine ocean monument teal stone' },
+        { id: 126, item: 'b_126',  name: 'Sea Lantern',     icon: '💡', top: 140, side: 140, bot: 140, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#bae6fd', emissive: true, tags: 'sea lantern ocean bright light lamp glow' },
+        { id: 127, item: 'b_127',  name: 'Bookshelf',       icon: '📚', top: 7,   side: 141, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.40, hardness: 'Medium', color: '#a16207', tags: 'bookshelf books library enchant house decor' },
+        { id: 128, item: 'b_128',  name: 'Pumpkin',         icon: '🎃', top: 142, side: 143, bot: 142, minTier: 0, toolType: 'axe',  breakTime: 1.10, hardness: 'Easy', color: '#ea580c', tags: 'pumpkin farm orange harvest' },
+        { id: 129, item: 'b_129',  name: 'Carved Pumpkin',  icon: '🎃', top: 142, side: 144, bot: 142, minTier: 0, toolType: 'axe',  breakTime: 1.10, hardness: 'Easy', color: '#d97706', tags: 'carved pumpkin halloween face golem' },
+        { id: 130, item: 'b_130',  name: "Jack o'Lantern",  icon: '🎃', top: 142, side: 145, bot: 142, minTier: 0, toolType: 'axe',  breakTime: 1.10, hardness: 'Easy', color: '#f59e0b', emissive: true, tags: 'jack lantern pumpkin halloween glow light' },
+        { id: 131, item: 'b_131',  name: 'Melon',           icon: '🍉', top: 147, side: 146, bot: 147, minTier: 0, toolType: 'axe',  breakTime: 1.10, hardness: 'Easy', color: '#65a30d', tags: 'melon watermelon green fruit farm' },
+        { id: 132, item: 'b_132',  name: 'Hay Bale',        icon: '🌾', top: 149, side: 148, bot: 149, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#ca8a04', tags: 'hay bale wheat straw farm yellow barn' },
+        { id: 133, item: 'b_133',  name: 'Sponge',          icon: '🧽', top: 150, side: 150, bot: 150, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#eab308', tags: 'sponge yellow ocean water absorb' },
+        { id: 134, item: 'b_134',  name: 'Slime Block',     icon: '🟩', top: 151, side: 151, bot: 151, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#4ade80', transparent: true, tags: 'slime bouncy green jelly block' },
+        { id: 135, item: 'b_135',  name: 'Honey Block',     icon: '🍯', top: 152, side: 152, bot: 152, minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#f59e0b', transparent: true, tags: 'honey bee sticky amber block' },
+        { id: 136, item: 'b_136',  name: 'Honeycomb Block', icon: '🐝', top: 153, side: 153, bot: 153, minTier: 0, toolType: 'none', breakTime: 0.80, hardness: 'Easy', color: '#facc15', tags: 'honeycomb bee hexagon yellow hive' },
+        { id: 137, item: 'b_137',  name: 'Bone Block',      icon: '🦴', top: 154, side: 154, bot: 154, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#ece9d8', tags: 'bone fossil skeleton white block' },
+        { id: 138, item: 'b_138',  name: 'Terracotta',      icon: '🟧', top: 155, side: 155, bot: 155, minTier: 1, toolType: 'pick', breakTime: 2.40, hardness: 'Medium', color: '#9c5b43', tags: 'terracotta clay mesa badlands orange' },
+        { id: 139, item: 'b_139',  name: 'White Concrete',  icon: '⬜', top: 156, side: 156, bot: 156, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#e5e7eb', tags: 'white concrete modern smooth wall' },
+        { id: 140, item: 'b_140',  name: 'Red Concrete',    icon: '🟥', top: 157, side: 157, bot: 157, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#b91c1c', tags: 'red concrete modern smooth wall' },
+        { id: 141, item: 'b_141',  name: 'Blue Concrete',   icon: '🟦', top: 158, side: 158, bot: 158, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#1d4ed8', tags: 'blue concrete modern smooth wall' },
+        { id: 142, item: 'b_142',  name: 'Yellow Concrete', icon: '🟨', top: 159, side: 159, bot: 159, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#eab308', tags: 'yellow concrete modern smooth wall' },
+        { id: 143, item: 'b_143',  name: 'Lime Concrete',   icon: '🟩', top: 160, side: 160, bot: 160, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#65a30d', tags: 'lime green concrete modern smooth wall' },
+        { id: 144, item: 'b_144',  name: 'Black Concrete',  icon: '⬛', top: 161, side: 161, bot: 161, minTier: 1, toolType: 'pick', breakTime: 2.80, hardness: 'Medium', color: '#111827', tags: 'black concrete modern smooth wall' },
+        { id: 145, item: 'b_145',  name: 'Note Block',      icon: '🎵', top: 162, side: 162, bot: 162, minTier: 0, toolType: 'axe',  breakTime: 1.10, hardness: 'Easy', color: '#7c3a25', tags: 'note block music sound redstone' },
+        { id: 146, item: 'b_146',  name: 'Jukebox',         icon: '💿', top: 163, side: 162, bot: 162, minTier: 0, toolType: 'axe',  breakTime: 1.80, hardness: 'Medium', color: '#6b3020', tags: 'jukebox music disc diamond' },
+        { id: 147, item: 'b_147',  name: 'Enchanting Table', icon: '📖', top: 164, side: 165, bot: 17,  minTier: 3, toolType: 'pick', breakTime: 6.00, hardness: 'Very Hard', color: '#7e22ce', emissive: true, tags: 'enchanting table magic book diamond obsidian' },
+        { id: 148, item: 'b_148',  name: 'Beacon',          icon: '✨', top: 166, side: 166, bot: 17,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#38bdf8', emissive: true, tags: 'beacon light beam nether star glow' },
+        { id: 149, item: 'b_149',  name: 'Barrel',          icon: '🛢️', top: 7,   side: 167, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.50, hardness: 'Medium', color: '#85572c', tags: 'barrel storage wood fish chest' },
+        { id: 150, item: 'b_150',  name: 'Sculk',           icon: '🌌', top: 168, side: 168, bot: 168, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#0f2e3a', emissive: true, tags: 'sculk deep dark warden cyan glow' },
+        { id: 151, item: 'b_151',  name: 'Target Block',    icon: '🎯', top: 169, side: 169, bot: 169, minTier: 0, toolType: 'none', breakTime: 0.80, hardness: 'Easy', color: '#ef4444', tags: 'target bullseye bow arrow redstone' },
+        { id: 152, item: 'b_152',  name: 'Observer',        icon: '👁️', top: 15,  side: 170, bot: 15,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#52525b', tags: 'observer face redstone machine stone' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -117,16 +244,24 @@
         b_31: { name: 'Stone Bricks',   icon: '🏰', blockId: 31, color: '#94a3b8', tags: 'stone bricks castle fortress build block' },
         b_32: { name: 'Warp Portal',    icon: '🌀', blockId: 32, color: '#c084fc', tags: 'portal nether warp teleport magic block' },
         stick:        { name: 'Stick',           icon: '🥢', color: '#a16207', tags: 'wood craft handle item' },
-        wool:         { name: 'White Wool',      icon: '🧶', color: '#f8fafc', tags: 'sheep wool bed craft cloth item' },
+        wool:         { name: 'White Wool',      icon: '⬜', blockId: 33, color: '#f3f4f6', tags: 'sheep wool white bed craft cloth soft block' },
         coal:         { name: 'Coal',            icon: '⚫', color: '#334155', tags: 'fuel ore tnt torch item' },
         iron:         { name: 'Iron Ingot',      icon: '⚙️', color: '#e2e8f0', tags: 'metal ore ingot armor item' },
         gold:         { name: 'Gold Ingot',      icon: '🪙', color: '#facc15', tags: 'gold ingot shiny apple item' },
         emerald:      { name: 'Emerald',         icon: '💚', color: '#10b981', tags: 'emerald gem green rare item' },
         diamond:      { name: 'Diamond',         icon: '💎', color: '#22d3ee', tags: 'gem blue rare armor item' },
-        raw_meat:     { name: 'Raw Steak',       icon: '🥩', food: 1.5, hunger: 2, tameWolf: true, color: '#ef4444', tags: 'meat food raw cook tame wolf' },
-        steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 5, tameWolf: true, color: '#b45309', tags: 'steak cooked food heal hunger tame wolf' },
-        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'food heal health hunger eat' },
-        golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food magic' },
+        raw_meat:     { name: 'Raw Beef',        icon: '🥩', food: 1.5, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'meat beef cow food raw cook eat tame wolf' },
+        steak:        { name: 'Cooked Steak',    icon: '🍖', food: 4.0, hunger: 6, tameWolf: true, color: '#b45309', tags: 'steak beef cooked food heal hunger eat tame wolf' },
+        raw_porkchop: { name: 'Raw Porkchop',    icon: '🥓', food: 1.5, hunger: 3, tameWolf: true, color: '#fb7185', tags: 'porkchop pig meat food raw cook eat tame wolf' },
+        cooked_porkchop: { name: 'Cooked Porkchop', icon: '🍖', food: 4.0, hunger: 6, tameWolf: true, color: '#c2410c', tags: 'porkchop pig cooked meat food heal hunger eat' },
+        raw_mutton:   { name: 'Raw Mutton',      icon: '🍖', food: 1.5, hunger: 2, tameWolf: true, color: '#f43f5e', tags: 'mutton sheep meat food raw cook eat tame wolf' },
+        cooked_mutton:{ name: 'Cooked Mutton',   icon: '🍖', food: 3.5, hunger: 5, tameWolf: true, color: '#9a3412', tags: 'mutton sheep cooked meat food heal hunger eat' },
+        raw_chicken:  { name: 'Raw Chicken',     icon: '🍗', food: 1.0, hunger: 2, tameWolf: true, color: '#fda4af', tags: 'chicken poultry meat food raw cook eat tame wolf' },
+        cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, tameWolf: true, color: '#d97706', tags: 'chicken cooked meat food heal hunger eat' },
+        apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
+        golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food eat magic' },
+        bread:        { name: 'Bread',           icon: '🍞', food: 2.5, hunger: 5, color: '#d97706', tags: 'bread wheat food eat hunger heal' },
+        melon_slice:  { name: 'Melon Slice',     icon: '🍉', food: 1.5, hunger: 2, color: '#ef4444', tags: 'melon fruit food eat hunger' },
         bow:          { name: 'Hunter Bow',      icon: '🏹', toolType: 'bow', tier: 2, speed: 1.0, dmg: 6, color: '#b45309', tags: 'bow shoot arrow ranged weapon' },
         arrow:        { name: 'Arrows',          icon: '➶', color: '#cbd5e1', tags: 'arrow ammo bow shoot' },
         iron_armor:   { name: 'Iron Armor',      icon: '🛡️', armor: 5, color: '#cbd5e1', tags: 'armor shield defense iron equip' },
@@ -142,6 +277,16 @@
         iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie creeper' },
         diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' }
     };
+
+    // Register every expanded Minecraft block (IDs 34..152) in ITEMS so ALL 152 blocks are searchable & placeable!
+    for (let bid = 34; bid < BLOCKS.length; bid++) {
+        const b = BLOCKS[bid];
+        if (!b) continue;
+        const key = 'b_' + bid;
+        if (!ITEMS[key]) {
+            ITEMS[key] = { name: b.name, icon: b.icon, blockId: bid, color: b.color, tags: `${b.tags || ''} minecraft block` };
+        }
+    }
 
     // 30 Authentic Minecraft+ Recipes (Tools, Armor, Bow, Bed, Furnace, Chest, Torches, Portal & TNT!)
     const RECIPES = [
@@ -167,8 +312,16 @@
         { id: 'dia_armor',   out: 'diamond_armor', qty: 1, cost: { diamond: 5 },            grid: ['💎','','💎','💎','💎','💎','💎','💎','💎'], tip: 'Equips 🦺 Diamond Armor (-60% ALL damage!)' },
         { id: 'bow',         out: 'bow',           qty: 1, cost: { stick: 3, wool: 2 },     grid: ['','🥢','🧶','🥢','','🧶','','🥢','🧶'], tip: 'Tap/Right-Click to shoot 3D Arrows!' },
         { id: 'arrows',      out: 'arrow',         qty: 8, cost: { iron: 1, stick: 2 },     grid: ['','⚙️','','','🥢','','','🥢',''], tip: '8 sharp arrows for your Hunter Bow!' },
-        { id: 'cook_steak',  out: 'steak',         qty: 2, cost: { raw_meat: 2, coal: 1 },  grid: ['','🥩','','','⚫','','','🥩',''], tip: 'Smelt Steak: heals +4 ❤️ & +5 🍗 Hunger!' },
+        { id: 'cook_steak',  out: 'steak',         qty: 2, cost: { raw_meat: 2, coal: 1 },  grid: ['','🥩','','','⚫','','','🥩',''], tip: 'Smelt Beef: heals +4 ❤️ & +6 🍗 Hunger!' },
+        { id: 'cook_pork',   out: 'cooked_porkchop', qty: 2, cost: { raw_porkchop: 2, coal: 1 }, grid: ['','🥓','','','⚫','','','🥓',''], tip: 'Cook Porkchop: heals +4 ❤️ & +6 🍗 Hunger!' },
+        { id: 'cook_mutton', out: 'cooked_mutton', qty: 2, cost: { raw_mutton: 2, coal: 1 }, grid: ['','🍖','','','⚫','','','🍖',''], tip: 'Cook Mutton: heals +3.5 ❤️ & +5 🍗 Hunger!' },
+        { id: 'cook_chicken',out: 'cooked_chicken',qty: 2, cost: { raw_chicken: 2, coal: 1 }, grid: ['','🍗','','','⚫','','','🍗',''], tip: 'Roast Chicken: heals +3.5 ❤️ & +5 🍗 Hunger!' },
         { id: 'gold_apple',  out: 'golden_apple',  qty: 1, cost: { apple: 1, gold: 2 },     grid: ['','🪙','','🪙','🍎','🪙','','🪙',''], tip: 'Super Food: FULL 10/10 ❤️ & 10/10 🍗!' },
+        { id: 'bookshelf',   out: 'b_127',         qty: 1, cost: { b_6: 6, wool: 1 },       grid: ['🧱','🧱','🧱','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Classic Minecraft Bookshelf for houses!' },
+        { id: 'iron_block',  out: 'b_105',         qty: 1, cost: { iron: 4 },               grid: ['⚙️','⚙️','','⚙️','⚙️','','','',''], tip: 'Gleaming solid Block of Iron!' },
+        { id: 'gold_block',  out: 'b_108',         qty: 1, cost: { gold: 4 },               grid: ['🪙','🪙','','🪙','🪙','','','',''], tip: 'Gleaming solid Block of Gold!' },
+        { id: 'diamond_blk', out: 'b_111',         qty: 1, cost: { diamond: 4 },            grid: ['💎','💎','','💎','💎','','','',''], tip: 'Gleaming solid Block of Diamond!' },
+        { id: 'emerald_blk', out: 'b_112',         qty: 1, cost: { emerald: 4 },            grid: ['💚','💚','','💚','💚','','','',''], tip: 'Gleaming solid Block of Emerald!' },
         { id: 'stone_bricks',out: 'b_31',          qty: 4, cost: { b_14: 4 },               grid: ['🪨','🪨','','🪨','🪨','','','',''], tip: 'Sleek medieval Stone Bricks for castles!' },
         { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Place & Tap to IGNITE BOOM!' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
@@ -462,21 +615,302 @@
                 if (swirl > -0.25) return '#a855f7';
                 return '#581c87';
             }
-            default:
-                return '#ff00ff';
+            default: {
+                // Authentic 16x16 Minecraft-style pixel textures for tiles 38..170
+                const shadeHex = (hex, mult) => {
+                    const num = parseInt(hex.slice(1), 16);
+                    const r = Math.max(0, Math.min(255, Math.round(((num >> 16) & 255) * mult)));
+                    const g = Math.max(0, Math.min(255, Math.round(((num >> 8) & 255) * mult)));
+                    const b = Math.max(0, Math.min(255, Math.round((num & 255) * mult)));
+                    return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+                };
+                // 38..53: All 16 Minecraft Wool blocks (authentic soft cross-hatched woven wool pixel grain!)
+                if (idx >= 38 && idx <= 53) {
+                    const woolBase = [
+                        '#e9ecec', '#f07613', '#bd44b3', '#3aafd9',
+                        '#f8c627', '#70b919', '#ed8dac', '#3e4447',
+                        '#8e8e86', '#158991', '#792aac', '#35399d',
+                        '#724728', '#546d1b', '#a12722', '#141519'
+                    ][idx - 38];
+                    const weave = ((x + y) % 2 === 0 ? 1.05 : 0.94) * (n < 0.28 ? 0.88 : (n > 0.76 ? 1.09 : 1.0));
+                    const stitch = ((x % 4 === 1 && y % 4 === 2) || (x % 4 === 3 && y % 4 === 0)) ? 0.85 : 1.0;
+                    return shadeHex(woolBase, weave * stitch);
+                }
+                // Helper patterns matching Minecraft's exact 16x16 wood/stone/ore/mineral art style
+                const plankTex = (base) => {
+                    if (y % 4 === 0) return shadeHex(base, 0.62);
+                    const joint = (x + Math.floor(y / 4) * 6) % 12 === 0;
+                    if (joint) return shadeHex(base, 0.62);
+                    return shadeHex(base, (y % 4 === 1) ? 1.12 : (n < 0.45 ? 0.92 : 1.02));
+                };
+                const logSideTex = (bark, groove) => {
+                    if (x % 4 === 0 || (x % 4 === 3 && n < 0.35)) return groove;
+                    if (x % 4 === 2 && n > 0.5) return shadeHex(bark, 1.14);
+                    return shadeHex(bark, n < 0.4 ? 0.88 : 1.02);
+                };
+                const logTopTex = (bark, heart) => {
+                    const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+                    if (d > 6.3) return bark;
+                    return Math.floor(d) % 2 === 0 ? shadeHex(heart, 1.08) : shadeHex(heart, 0.85);
+                };
+                const leafTex = (base, dark, bright) => {
+                    const hole = ((x % 5 === 1) && (y % 5 === 2)) || ((x % 5 === 4) && (y % 5 === 0));
+                    if (hole) return dark;
+                    if ((x + y) % 4 === 0 && n > 0.45) return bright;
+                    return n < 0.32 ? shadeHex(base, 0.84) : (n < 0.72 ? base : shadeHex(base, 1.12));
+                };
+                const mineralBlockTex = (base, hi, lo) => {
+                    if (x === 0 || y === 0 || x === 15 || y === 15) return lo;
+                    if (x === 1 || y === 1) return hi;
+                    if (x === 14 || y === 14) return shadeHex(base, 0.78);
+                    if ((x + y === 7 || x + y === 8) && x >= 3 && x <= 7) return hi;
+                    if ((x === 3 || x === 12 || y === 3 || y === 12) && x >= 3 && x <= 12 && y >= 3 && y <= 12) return shadeHex(base, 0.88);
+                    return shadeHex(base, n < 0.3 ? 0.94 : (n > 0.7 ? 1.08 : 1.0));
+                };
+                const polishedTex = (base) => {
+                    if (x === 0 || y === 0 || x === 15 || y === 15) return shadeHex(base, 0.75);
+                    if (x === 1 || y === 1) return shadeHex(base, 1.14);
+                    if (x === 14 || y === 14) return shadeHex(base, 0.86);
+                    return shadeHex(base, n < 0.3 ? 0.95 : (n > 0.7 ? 1.05 : 1.0));
+                };
+                const oreTex = (rock, gem1, gem2, hi) => {
+                    const g = (x >= 2 && x <= 5 && y >= 2 && y <= 5) || (x >= 9 && x <= 13 && y >= 5 && y <= 8) || (x >= 4 && x <= 8 && y >= 10 && y <= 13) || (x >= 11 && x <= 13 && y >= 11 && y <= 13);
+                    if (g && (n > 0.25 || (x + y) % 2 === 0)) {
+                        if ((x === 3 && y === 3) || (x === 10 && y === 6) || (x === 5 && y === 11)) return hi;
+                        return (x + y) % 2 === 0 ? gem1 : gem2;
+                    }
+                    return shadeHex(rock, n < 0.35 ? 0.86 : (n > 0.72 ? 1.08 : 1.0));
+                };
+                switch (idx) {
+                    // 54..79: All Minecraft Wood Families
+                    case 54: return plankTex('#d5c48c'); // Birch Planks
+                    case 55: return leafTex('#5b8a32', '#264415', '#88b948'); // Birch Leaves
+                    case 56: return logSideTex('#3b2513', '#23150a'); // Spruce Log Side
+                    case 57: return logTopTex('#3b2513', '#7a5230'); // Spruce Log Top
+                    case 58: return plankTex('#725230'); // Spruce Planks
+                    case 59: return leafTex('#2e5c3e', '#143020', '#4d825d'); // Spruce Leaves
+                    case 60: return logSideTex('#57441f', '#383016'); // Jungle Log Side
+                    case 61: return logTopTex('#57441f', '#a6754f'); // Jungle Log Top
+                    case 62: return plankTex('#a87651'); // Jungle Planks
+                    case 63: return leafTex('#3e961f', '#17480b', '#6ad13a'); // Jungle Leaves
+                    case 64: return logSideTex('#676157', '#46413b'); // Acacia Log Side
+                    case 65: return logTopTex('#676157', '#ba6337'); // Acacia Log Top
+                    case 66: return plankTex('#b85d32'); // Acacia Planks
+                    case 67: return leafTex('#638a28', '#2c4212', '#8db83e'); // Acacia Leaves
+                    case 68: return logSideTex('#3c2916', '#211509'); // Dark Oak Log Side
+                    case 69: return logTopTex('#3c2916', '#4d321a'); // Dark Oak Log Top
+                    case 70: return plankTex('#472c15'); // Dark Oak Planks
+                    case 71: return leafTex('#23541c', '#0e290c', '#3d7c30'); // Dark Oak Leaves
+                    case 72: return logSideTex('#3d222b', '#221017'); // Cherry Log Side
+                    case 73: return logTopTex('#3d222b', '#e2a3b3'); // Cherry Log Top
+                    case 74: return plankTex('#e5b0bd'); // Cherry Planks
+                    case 75: return leafTex('#f49cc0', '#c45b88', '#ffd4e7'); // Cherry Blossom Leaves!
+                    case 76: return plankTex('#7c3430'); // Mangrove Planks
+                    case 77: return (y === 4 || y === 12) ? '#556e18' : logSideTex('#7c9c24', '#5c7818'); // Bamboo Block Side
+                    case 78: return logTopTex('#64821a', '#d7c260'); // Bamboo Block Top
+                    case 79: return plankTex('#cdb652'); // Bamboo Planks
+                    // 80..107: Natural Terrain, Stones, Deepslate & Masonry
+                    case 80: return ['#6d6967', '#86827f', '#9c9794', '#585452', '#b0aba7'][Math.floor(n * 5)]; // Gravel
+                    case 81: return shadeHex('#9fa5b1', n < 0.3 ? 0.92 : (n > 0.72 ? 1.06 : 1.0)); // Clay
+                    case 82: return ((x * 3 + y * 5) % 7 === 0) ? '#64686d' : shadeHex('#785234', n < 0.3 ? 0.84 : 1.06); // Coarse Dirt
+                    case 83: return ((x + y * 2) % 5 === 0) ? '#8f5922' : shadeHex('#5a3d1c', n < 0.35 ? 0.85 : 1.12); // Podzol Top
+                    case 84: { const e = 3 + ((x * 3) % 3); return y < e ? (n < 0.5 ? '#6d471d' : '#8a5924') : shadeHex('#855532', n < 0.35 ? 0.85 : 1.05); } // Podzol Side
+                    case 85: return ((x * 2 + y * 3) % 7 === 0) ? '#a292a0' : shadeHex('#736370', n < 0.35 ? 0.88 : 1.1); // Mycelium Top
+                    case 86: { const e = 3 + ((x * 5) % 3); return y < e ? (n < 0.5 ? '#756473' : '#948392') : shadeHex('#855532', n < 0.35 ? 0.85 : 1.05); } // Mycelium Side
+                    case 87: return shadeHex('#3c383e', n < 0.3 ? 0.86 : (n > 0.72 ? 1.12 : 1.0)); // Mud
+                    case 88: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#594538' : shadeHex('#8d6e58', n < 0.4 ? 0.92 : 1.06); } // Mud Bricks
+                    case 89: return ((x + y) % 3 === 0 && n > 0.5) ? '#7ea332' : shadeHex('#597626', n < 0.3 ? 0.84 : 1.1); // Moss Block
+                    case 90: return (x + y === 6 || x + y === 19 || x === 0 || y === 0) ? '#e0f2fe' : shadeHex('#93c5fd', n < 0.4 ? 0.94 : 1.04); // Ice
+                    case 91: return (x + y === 8 || x + y === 20) ? '#dbeafe' : shadeHex('#85b3f8', n < 0.35 ? 0.92 : 1.06); // Packed Ice
+                    case 92: return (x + y === 7 || x + y === 21) ? '#bae6fd' : shadeHex('#5c90f5', n < 0.35 ? 0.9 : 1.08); // Blue Ice
+                    case 93: return (y === 0 || y === 15 || x === 0 || x === 15) ? '#787e87' : shadeHex('#a3a8b0', n < 0.3 ? 0.96 : 1.03); // Smooth Stone
+                    case 94: { // Mossy Cobblestone
+                        const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6, by = y % 5;
+                        if ((bx === 0 || by === 0) && ((x + y) % 3 !== 0)) return '#4d7c2b';
+                        if (bx === 0 || by === 0) return '#334155';
+                        return n < 0.25 ? '#5b8a34' : (n < 0.65 ? '#7c8796' : '#94a3b8');
+                    }
+                    case 95: { // Mossy Stone Bricks
+                        const r = Math.floor(y / 4), off = (r % 2) * 4;
+                        if (y % 4 === 0 || (x + off) % 8 === 0) return ((x + y) % 2 === 0) ? '#4f7a2c' : '#334155';
+                        if (n < 0.22) return '#628f39';
+                        return shadeHex('#8d98a7', n < 0.5 ? 0.92 : 1.05);
+                    }
+                    case 96: { // Cracked Stone Bricks
+                        const r = Math.floor(y / 4), off = (r % 2) * 4;
+                        const crack = (Math.abs(x - y) === 3 && x >= 3 && x <= 11) || (x + y === 16 && x >= 6 && x <= 12);
+                        if (crack || y % 4 === 0 || (x + off) % 8 === 0) return '#273140';
+                        return shadeHex('#8a95a4', n < 0.4 ? 0.9 : 1.06);
+                    }
+                    case 97: { // Chiseled Stone Bricks (concentric square carved frame!)
+                        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+                        if (Math.floor(d) === 7 || Math.floor(d) === 4 || Math.floor(d) === 2) return '#334155';
+                        if (Math.floor(d) === 6 || Math.floor(d) === 3) return '#cbd5e1';
+                        return '#8a95a4';
+                    }
+                    case 98: return ['#9c6b58', '#7d5041', '#b88a78', '#684439', '#d1b2a5'][Math.floor(n * 5)]; // Granite
+                    case 99: return polishedTex('#9f6d5a'); // Polished Granite
+                    case 100: return ['#e5e7eb', '#d1d5db', '#9ca3af', '#6b7280', '#f3f4f6'][Math.floor(n * 5)]; // Diorite
+                    case 101: return polishedTex('#d8d8dc'); // Polished Diorite
+                    case 102: return ['#75797d', '#8a8e92', '#9ea2a6', '#64686c'][Math.floor(n * 4)]; // Andesite
+                    case 103: return polishedTex('#8b8f94'); // Polished Andesite
+                    case 104: return (y % 3 === 0) ? '#363940' : shadeHex('#4f535c', n < 0.35 ? 0.88 : 1.08); // Deepslate
+                    case 105: { const bx = (x + (Math.floor(y / 5) % 2) * 3) % 6, by = y % 5; return (bx === 0 || by === 0) ? '#23262d' : shadeHex('#484c56', n < 0.4 ? 0.88 : 1.08); } // Cobbled Deepslate
+                    case 106: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#1f2228' : shadeHex('#42464f', n < 0.4 ? 0.9 : 1.08); } // Deepslate Bricks
+                    case 107: return ['#585b54', '#6d7068', '#80837a', '#494c46'][Math.floor(n * 4)]; // Tuff
+                    // 108..126: Desert, Ores & Mineral Blocks
+                    case 108: return y < 3 ? '#f3e5b2' : (y === 3 ? '#c7b071' : shadeHex('#dfd095', n < 0.35 ? 0.92 : 1.04)); // Sandstone Side
+                    case 109: return shadeHex('#e7d8a1', n < 0.3 ? 0.93 : 1.04); // Sandstone Top
+                    case 110: { // Chiseled Sandstone with Creeper face glyph!
+                        if (y <= 1 || y >= 14) return '#c4ad6e';
+                        const face = (y >= 5 && y <= 6 && ((x >= 5 && x <= 6) || (x >= 9 && x <= 10))) || (y >= 7 && y <= 9 && x >= 7 && x <= 8) || (y >= 8 && y <= 10 && (x === 6 || x === 9));
+                        return face ? '#9a844a' : shadeHex('#e2d298', n < 0.3 ? 0.95 : 1.03);
+                    }
+                    case 111: return shadeHex('#be5d2b', n < 0.3 ? 0.9 : (n > 0.7 ? 1.1 : 1.0)); // Red Sand
+                    case 112: return y < 3 ? '#d4703c' : (y === 3 ? '#8f3f19' : shadeHex('#b55427', n < 0.35 ? 0.92 : 1.04)); // Red Sandstone
+                    case 113: return oreTex('#7c8591', '#d97742', '#4fa88f', '#fed7aa'); // Copper Ore (orange + turquoise flecks!)
+                    case 114: return oreTex('#757e8a', '#dc2626', '#ef4444', '#fca5a5'); // Redstone Ore
+                    case 115: return oreTex('#757e8a', '#1d4ed8', '#3b82f6', '#93c5fd'); // Lapis Lazuli Ore
+                    case 116: return oreTex('#782626', '#e7e2d5', '#f5f2ea', '#ffffff'); // Nether Quartz Ore
+                    case 117: return (y === 0 || y === 15) ? '#442e27' : (y % 4 === 0 ? '#8a695b' : shadeHex('#5e433a', n < 0.4 ? 0.88 : 1.08)); // Ancient Debris
+                    case 118: return mineralBlockTex('#1d1f24', '#383c45', '#0a0b0d'); // Block of Coal
+                    case 119: return mineralBlockTex('#d8dee6', '#ffffff', '#94a3b8'); // Block of Iron
+                    case 120: return mineralBlockTex('#c86b44', '#f09c76', '#8a4224'); // Block of Copper
+                    case 121: return mineralBlockTex('#52a38e', '#86d6c0', '#2e6b5c'); // Oxidized Copper
+                    case 122: return mineralBlockTex('#f5c524', '#fef08a', '#b47b09'); // Block of Gold
+                    case 123: return mineralBlockTex('#d92121', '#fca5a5', '#7f1d1d'); // Block of Redstone
+                    case 124: return mineralBlockTex('#1e48b8', '#60a5fa', '#142970'); // Block of Lapis Lazuli
+                    case 125: return mineralBlockTex('#38d8e6', '#ccfbf1', '#0e7490'); // Block of Diamond
+                    case 126: return mineralBlockTex('#18c26b', '#bbf7d0', '#065f46'); // Block of Emerald
+                    // 127..143: Nether, End, Ocean & Decor
+                    case 127: return mineralBlockTex('#423a3f', '#6b6068', '#1e191c'); // Block of Netherite
+                    case 128: return polishedTex('#ede9df'); // Block of Quartz
+                    case 129: { // Block of Amethyst (faceted violet crystal shards!)
+                        const shard = ((x + y) % 5 === 0) || ((x - y + 16) % 6 === 0);
+                        return shard ? '#e9d5ff' : (n < 0.35 ? '#7e22ce' : '#a855f7');
+                    }
+                    case 130: return ['#6b2222', '#822b2b', '#521818', '#963a3a'][Math.floor(n * 4)]; // Netherrack
+                    case 131: { // Soul Sand (spooky dark faces in brown sand!)
+                        const soul = (x >= 3 && x <= 5 && y >= 3 && y <= 5) || (x >= 10 && x <= 12 && y >= 8 && y <= 11);
+                        return soul ? '#261a14' : shadeHex('#594335', n < 0.35 ? 0.88 : 1.08);
+                    }
+                    case 132: { const r = Math.floor(y / 4); return (y % 4 === 0 || (x + (r % 2) * 4) % 8 === 0) ? '#1f0c11' : shadeHex('#3e1b22', n < 0.4 ? 0.88 : 1.1); } // Nether Bricks
+                    case 133: { // Magma Block: glowing lava veins through charred volcanic crust!
+                        const vein = ((x * 2 + y * 3) % 7 === 0) || ((x - y * 2 + 32) % 8 === 0);
+                        return vein ? (n > 0.4 ? '#fef08a' : '#f97316') : (n < 0.4 ? '#2b120e' : '#571e14');
+                    }
+                    case 134: { // Crying Obsidian (glowing violet tears!)
+                        const tear = ((x === 4 && y >= 3 && y <= 9) || (x === 11 && y >= 6 && y <= 13) || (x === 7 && y >= 2 && y <= 5));
+                        if (tear) return y % 2 === 0 ? '#e879f9' : '#a855f7';
+                        return n < 0.45 ? '#1c0b33' : '#10061f';
+                    }
+                    case 135: return plankTex('#7b314d'); // Crimson Planks
+                    case 136: return plankTex('#297875'); // Warped Planks
+                    case 137: return ['#dfdda1', '#e8e6b4', '#cbc888', '#f0eeca'][Math.floor(n * 4)]; // End Stone
+                    case 138: { // Purpur Block (2x2 lavender tiled squares!)
+                        if (x === 0 || y === 0 || x === 8 || y === 8) return '#7d507d';
+                        if (x === 1 || y === 1 || x === 9 || y === 9) return '#d4a5d4';
+                        return shadeHex('#aa76aa', n < 0.4 ? 0.94 : 1.05);
+                    }
+                    case 139: return ((x + y * 2) % 5 === 0) ? '#3c6e68' : ['#4f8c82', '#65a89d', '#7bc2b2', '#3e7871'][Math.floor(n * 4)]; // Prismarine
+                    case 140: { // Sea Lantern (bright glowing cyan-white core + teal frame)
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#5c9c92';
+                        if (x <= 2 || y <= 2 || x >= 13 || y >= 13) return '#99d8d0';
+                        const d = Math.hypot(x - 7.5, y - 7.5);
+                        return d < 3.5 ? '#ffffff' : '#d6f5f2';
+                    }
+                    case 141: { // Bookshelf Side (oak shelves packed with colorful Minecraft books!)
+                        if (y <= 1 || y === 7 || y === 8 || y >= 14) return plankTex('#c68d49');
+                        const bookColors = ['#dc2626', '#2563eb', '#16a34a', '#ca8a04', '#9333ea', '#e2e8f0', '#b45309'];
+                        if (x % 3 === 0) return '#27170d';
+                        return bookColors[(Math.floor(x / 3) + (y > 8 ? 3 : 0)) % bookColors.length];
+                    }
+                    case 142: { // Pumpkin Top (radial orange ribs + dark green stem!)
+                        if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return '#4d6b24';
+                        const ang = Math.atan2(y - 7.5, x - 7.5);
+                        return Math.sin(ang * 8) > 0.35 ? '#c2540a' : '#ea7a1c';
+                    }
+                    case 143: return (x % 4 === 0) ? '#b84b0a' : shadeHex('#e07318', n < 0.35 ? 0.92 : 1.06); // Pumpkin Side
+                    // 144..170: Crops, Concrete & Iconic Minecraft Utility Blocks
+                    case 144: { // Carved Pumpkin Front!
+                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
+                        const nose = (y >= 7 && y <= 8 && x >= 7 && x <= 8);
+                        const mouth = (y >= 10 && y <= 12 && x >= 3 && x <= 12 && !((y === 10 && (x === 5 || x === 10)) || (y === 12 && (x === 7 || x === 8))));
+                        if (eye || nose || mouth) return '#1a0b02';
+                        return (x % 4 === 0) ? '#b84b0a' : '#e07318';
+                    }
+                    case 145: { // Jack o'Lantern (glowing yellow carved pumpkin!)
+                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
+                        const nose = (y >= 7 && y <= 8 && x >= 7 && x <= 8);
+                        const mouth = (y >= 10 && y <= 12 && x >= 3 && x <= 12 && !((y === 10 && (x === 5 || x === 10)) || (y === 12 && (x === 7 || x === 8))));
+                        if (eye || nose || mouth) return (y % 2 === 0) ? '#fef08a' : '#fde047';
+                        return (x % 4 === 0) ? '#b84b0a' : '#e87c1e';
+                    }
+                    case 146: return (x % 4 === 0) ? '#2e6b1b' : (x % 4 === 2 ? '#8bc232' : '#5e9624'); // Melon Side
+                    case 147: { const d = Math.hypot(x - 7.5, y - 7.5); return d < 2 ? '#8f7e34' : ((x + y) % 3 === 0 ? '#397820' : '#7cb52c'); } // Melon Top
+                    case 148: return (y === 4 || y === 5 || y === 11 || y === 12) ? '#b91c1c' : ((x % 2 === 0) ? '#d9a726' : '#b88614'); // Hay Bale Side (red twine!)
+                    case 149: return ((x + y) % 2 === 0) ? '#d9a726' : '#a87a10'; // Hay Bale Top
+                    case 150: { // Sponge (golden yellow with dark porous holes!)
+                        const hole = ((x % 4 === 1 && y % 4 === 1) || (x % 5 === 3 && y % 5 === 3));
+                        return hole ? '#8c7212' : shadeHex('#d4c236', n < 0.35 ? 0.9 : 1.08);
+                    }
+                    case 151: return (x >= 3 && x <= 12 && y >= 3 && y <= 12) ? (n < 0.3 ? '#4ade80' : '#6ee777') : '#86efac'; // Slime Block
+                    case 152: return (x >= 3 && x <= 12 && y >= 3 && y <= 12) ? (n < 0.3 ? '#d97706' : '#f59e0b') : '#fcd34d'; // Honey Block
+                    case 153: return ((x + y) % 4 === 0 || (x - y + 16) % 4 === 0) ? '#b45309' : '#f59e0b'; // Honeycomb Block
+                    case 154: return (x % 3 === 0) ? '#d4d0be' : shadeHex('#ebe8d8', n < 0.4 ? 0.95 : 1.03); // Bone Block
+                    case 155: return shadeHex('#9a5c44', n < 0.35 ? 0.94 : 1.04); // Terracotta
+                    case 156: return shadeHex('#cfd5d6', n < 0.3 ? 0.98 : 1.02); // White Concrete
+                    case 157: return shadeHex('#8e2121', n < 0.3 ? 0.96 : 1.03); // Red Concrete
+                    case 158: return shadeHex('#2c2e8f', n < 0.3 ? 0.96 : 1.03); // Blue Concrete
+                    case 159: return shadeHex('#f0af15', n < 0.3 ? 0.96 : 1.03); // Yellow Concrete
+                    case 160: return shadeHex('#5ea818', n < 0.3 ? 0.96 : 1.03); // Lime Concrete
+                    case 161: return shadeHex('#0d0e12', n < 0.3 ? 0.85 : 1.15); // Black Concrete
+                    case 162: return (x === 0 || y === 0 || x === 15 || y === 15) ? '#3b1c12' : (((x === 7 || x === 8) && y >= 5 && y <= 10) ? '#22100a' : shadeHex('#6b3624', n < 0.4 ? 0.92 : 1.06)); // Note Block
+                    case 163: return (y >= 6 && y <= 9 && x >= 4 && x <= 11) ? '#0f172a' : (x === 0 || y === 0 || x === 15 || y === 15 ? '#3b1c12' : '#733b28'); // Jukebox Top (disc slot!)
+                    case 164: { // Enchanting Table Top (crimson carpet + cyan diamond corners on obsidian!)
+                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return '#180c29';
+                        if ((x <= 3 || x >= 12) && (y <= 3 || y >= 12)) return '#22d3ee';
+                        return (x + y) % 3 === 0 ? '#991b1b' : '#dc2626';
+                    }
+                    case 165: return y < 4 ? '#dc2626' : (y === 4 ? '#facc15' : (n < 0.2 ? '#7e22ce' : '#180c29')); // Enchanting Table Side
+                    case 166: { // Beacon (glass shell + gleaming cyan Nether Star core + obsidian base!)
+                        if (y >= 13) return '#180c29';
+                        if (x === 0 || y === 0 || x === 15) return '#e0f2fe';
+                        if (x >= 4 && x <= 11 && y >= 3 && y <= 10) return (Math.hypot(x - 7.5, y - 6.5) < 2.2) ? '#ffffff' : '#67e8f9';
+                        return '#bae6fd';
+                    }
+                    case 167: return (y === 3 || y === 12) ? '#334155' : ((x % 4 === 0) ? '#573619' : '#8a5a2d'); // Barrel Side (iron hoops!)
+                    case 168: return ((x * 3 + y * 5) % 11 === 0) ? '#22d3ee' : (((x + y) % 5 === 0) ? '#0d4f5c' : '#081b24'); // Sculk (deep dark + glowing cyan!)
+                    case 169: { // Target Block (crisp red & white concentric bullseye!)
+                        const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5));
+                        if (d < 1.5 || (d >= 3.2 && d < 5.0) || d >= 6.5) return '#dc2626';
+                        return '#f8fafc';
+                    }
+                    case 170: { // Observer Front (classic angry stone robot face!)
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#27272a';
+                        const eye = (y >= 4 && y <= 6 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
+                        const mouth = (y >= 10 && y <= 12 && x >= 5 && x <= 10);
+                        if (eye) return (x === 4 || x === 11) ? '#dc2626' : '#09090b';
+                        if (mouth) return '#09090b';
+                        return shadeHex('#62656d', n < 0.4 ? 0.9 : 1.06);
+                    }
+                    default: return '#ff00ff';
+                }
+            }
         }
     }
 
     function buildTextureAtlasCanvas() {
         const c = document.createElement('canvas');
-        c.width = ATLAS_TILES * 16;
-        c.height = 16;
+        c.width = ATLAS_COLS * 16;
+        c.height = ATLAS_ROWS * 16;
         const g = c.getContext('2d');
         for (let idx = 0; idx < ATLAS_TILES; idx++) {
-            const ox = idx * 16;
+            const ox = (idx % ATLAS_COLS) * 16;
+            const oy = Math.floor(idx / ATLAS_COLS) * 16;
             for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
                 g.fillStyle = getAtlasPixelColor(idx, x, y);
-                g.fillRect(ox + x, y, 1, 1);
+                g.fillRect(ox + x, oy + y, 1, 1);
             }
         }
         return c;
@@ -884,8 +1318,12 @@
                             if (ndef && (!ndef.transparent || nid === id)) continue;
                         }
                         const tile = def[f.tex];
-                        const u0 = (tile + 0.015) / ATLAS_TILES;
-                        const u1 = (tile + 0.985) / ATLAS_TILES;
+                        const tCol = tile % ATLAS_COLS;
+                        const tRow = Math.floor(tile / ATLAS_COLS);
+                        const u0 = (tCol + 0.015) / ATLAS_COLS;
+                        const u1 = (tCol + 0.985) / ATLAS_COLS;
+                        const v0 = (tRow + 0.015) / ATLAS_ROWS;
+                        const v1 = (tRow + 0.985) / ATLAS_ROWS;
                         const baseLight = def.emissive ? 1.22 : (y < 20 ? f.light * (0.68 + (y / 20) * 0.32) : f.light);
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
@@ -917,7 +1355,7 @@
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
                             const yy = (isLiquid && p[1] === 1) ? y + 0.86 : y + p[1];
-                            verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? 0.015 : 0.985, baseLight * aoCorner[vi]);
+                            verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? v0 : v1, baseLight * aoCorner[vi]);
                         }
                     }
                 }
@@ -1006,7 +1444,7 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, MAX_HEARTS, MAX_HUNGER, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        CS, CH, WATER_Y, MAX_HEARTS, MAX_HUNGER, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
         createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor
     };
 
@@ -1073,12 +1511,13 @@
                  uniform mat4 uProj; uniform mat4 uView;
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; gl_Position = uProj * mv; }`,
-                `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight;
+                `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar;
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
                    float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
-                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(26.0, 54.0, vDist));
+                   float fFar = max(54.0, uFogFar);
+                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.48, fFar, vDist));
                    gl_FragColor = vec4(col, 1.0);
                  }`
             );
@@ -1271,6 +1710,7 @@
                 const sp = getRespawnPoint();
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
+                for (const wm of mobs) if (wm.type === 'wolf') wm.angry = false;
                 addPopup(homePos ? '🛏️ RESPAWNED AT YOUR BED!' : '🏠 RESPAWNED AT SPAWN HILLS!', '#38bdf8');
             }
             syncHUD();
@@ -1505,7 +1945,7 @@
             grid.innerHTML = matches.map(k => {
                 const it = ITEMS[k];
                 const isHeld = held === k;
-                const kind = it.blockId ? 'Block' : (it.toolType ? 'Tool' : 'Item');
+                const kind = it.blockId ? 'Block' : (it.food ? 'Food' : (it.toolType ? 'Tool' : 'Item'));
                 return `
                     <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
                         <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
@@ -1617,7 +2057,7 @@
         const craftDlgEl = document.getElementById('cubecraft-craft-dialog');
         if (craftDlgEl) {
             craftDlgEl.addEventListener('close', () => { craftDlgEl.returnValue = ''; });
-            if (!('closedBy' in HTMLDialogElement.prototype)) {
+            if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
                 const outside = (e) => {
                     const r = craftDlgEl.getBoundingClientRect();
                     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -1931,18 +2371,30 @@
                 addPopup('💀 SKELETON DEFEATED! +15 💰 +4 ➶ +14 XP', '#4ade80');
                 announceStatus('💀 Skeleton defeated! +15 💰 +4 Arrows +14 XP!');
             } else if (m.type === 'sheep') {
-                H_API.safeCoins(2, 'Sheep Bonked!', 'cubecraft', false);
+                H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', false);
                 addItem('wool', 2);
-                addItem('apple', 1);
+                addItem('raw_mutton', 2);
                 awardXP(3);
-                addPopup('🐑 BAA! +2 🧶 Wool +1 🍎', '#f8fafc');
-                announceStatus('🐑 Collected +2 White Wool (craft a Bed!) & +1 Apple!');
+                addPopup('🐑 BAA! +2 ⬜ White Wool +2 🍖 Raw Mutton', '#f8fafc');
+                announceStatus('🐑 Collected +2 White Wool blocks & +2 Raw Mutton food!');
+            } else if (m.type === 'pig') {
+                H_API.safeCoins(2, 'Pig Harvested!', 'cubecraft', false);
+                addItem('raw_porkchop', 2);
+                awardXP(3);
+                addPopup('🐷 OINK! +2 🥓 Raw Porkchop +2 💰', '#fb7185');
+                announceStatus('🐷 Collected +2 Raw Porkchop food! (Press while holding food to eat, or cook in Furnace!)');
+            } else if (m.type === 'chicken') {
+                H_API.safeCoins(2, 'Chicken Harvested!', 'cubecraft', false);
+                addItem('raw_chicken', 2);
+                awardXP(3);
+                addPopup('🐔 CLUCK! +2 🍗 Raw Chicken +2 💰', '#fde047');
+                announceStatus('🐔 Collected +2 Raw Chicken food! (Press while holding food to eat, or cook in Furnace!)');
             } else {
-                H_API.safeCoins(2, `${meta.name} Bonked!`, 'cubecraft', false);
+                H_API.safeCoins(2, `${meta.name} Harvested!`, 'cubecraft', false);
                 addItem('raw_meat', 2);
                 awardXP(3);
-                addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Steak +2 💰`, '#fb7185');
-                announceStatus(`${meta.icon} Collected +2 Raw Steak (cook in Furnace for +4 ❤️!) & +2 💰!`);
+                addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Beef +2 💰`, '#fb7185');
+                announceStatus(`${meta.icon} Collected +2 Raw Beef food (cook in Furnace for +4 ❤️!) & +2 💰!`);
             }
             if (!isHostileMob(m)) {
                 const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
@@ -1974,6 +2426,19 @@
             return bestMob ? { mob: bestMob, idx: bestIdx, dist: bestT } : null;
         }
 
+        function provokeWolf(w) {
+            if (!w || w.type !== 'wolf' || w.tamed) return;
+            w.angry = true;
+            w.fleeTimer = 0;
+            w.biteCd = Math.min(w.biteCd || 0.25, 0.25);
+            for (const o of mobs) {
+                if (o !== w && o.type === 'wolf' && !o.tamed && Math.hypot(o.x - w.x, o.z - w.z) < 16) {
+                    o.angry = true;
+                    o.fleeTimer = 0;
+                }
+            }
+        }
+
         function attackMobByRay(ray) {
             const hit = findMobOnRay(ray, 6.2);
             if (!hit) return false;
@@ -1981,10 +2446,11 @@
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            // Friendly Minecraft Wolf Taming! Tap a Wolf with Meat/Apple to tame it as your bodyguard!
-            if (m.type === 'wolf' && !m.tamed && heldIt && heldIt.tameWolf) {
+            // Friendly Minecraft Wolf Taming! Tap a calm wild Wolf with Meat to tame it as your bodyguard!
+            if (m.type === 'wolf' && !m.tamed && !m.angry && heldIt && heldIt.tameWolf) {
                 if (mode === 'creative' || consumeItem(heldK, 1)) {
                     m.tamed = true;
+                    m.angry = false;
                     m.hp = 10;
                     m.hopVy = 4.2;
                     playCraftSfx('tame');
@@ -2012,23 +2478,27 @@
             m.hopVy = 4.6;
             m.hopY = Math.max(m.hopY || 0, 0.08);
             m.fleeTimer = 2.8;
+            if (m.type === 'wolf' && !m.tamed) provokeWolf(m);
             if (m.type === 'creeper') m.fuse = Math.max(0, (m.fuse || 0) - 0.5); // Knockback resets Creeper fuse!
             // Safe knockback push away from player without shoving into trees/walls!
             const kx = m.x - player.x, kz = m.z - player.z;
             const kd = Math.hypot(kx, kz) || 1;
             const awayX = kx / kd, awayZ = kz / kd;
-            m.yaw = Math.atan2(awayX, awayZ);
+            m.yaw = m.angry ? Math.atan2(-awayX, -awayZ) : Math.atan2(awayX, awayZ);
             for (const stepDist of [0.95, 0.50]) {
                 const nx = m.x + awayX * stepDist, nz = m.z + awayZ * stepDist;
                 const ny = world.mobStepY(nx, nz, m.y);
                 if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; break; }
             }
-            playCraftSfx(isHostileMob(m) ? 'mine' : 'animal_hit');
+            playCraftSfx(isHostileMob(m) || m.angry ? 'mine' : 'animal_hit');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic(isCrit ? 'medium' : 'light');
             spawnBreakParticles(isCrit ? '#fde047' : '#fb7185', isCrit ? 12 : 8);
             spawnBreakParticles(meta.col, 6);
             if (m.hp <= 0) {
                 handleMobDeath(m, hit.idx);
+            } else if (m.type === 'wolf' && m.angry) {
+                addPopup(`🐺💢 ANGRY WOLF ATTACKS! -${dealt} HP (${m.hp} ❤️)`, '#ef4444');
+                announceStatus(`🐺💢 You hit a Wolf! Angry wolves are attacking you! (${m.hp} HP left)`);
             } else {
                 addPopup(`${isCrit ? '💥 CRIT! ' : ''}${meta.icon} ${meta.cry} -${dealt} HP (${m.hp} ❤️)`, isCrit ? '#fde047' : '#fb923c');
                 announceStatus(`${isCrit ? '💥 CRITICAL HIT! ' : ''}${meta.icon} Hit ${meta.name}! (${m.hp} HP left)`);
@@ -2098,8 +2568,51 @@
             syncHUD();
         }
 
-        // Progressive timed mining — NEVER instant in Survival OR Creative, works via Hold OR Rapid Tap!
+        // Eat held food instead of mining (you CANNOT mine blocks with food — pressing eats it!)
+        function isHoldingFood() {
+            const k = getHeldItemKey();
+            return Boolean(k && ITEMS[k] && ITEMS[k].food);
+        }
+        function eatHeldFood() {
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            if (!heldIt || !heldIt.food) return false;
+            miningProgress = 0;
+            miningTargetBlock = null;
+            miningTargetKey = '';
+            mineBtnHeld = false;
+            handSwing = 1.0;
+            const needFood = hearts < MAX_HEARTS || hunger < MAX_HUNGER;
+            if (mode === 'survival') {
+                if (consumeItem(heldK, 1)) {
+                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + heldIt.food) * 2) / 2);
+                    hunger = Math.min(MAX_HUNGER, hunger + (heldIt.hunger || 3));
+                    playCraftSfx('craft');
+                    spawnBreakParticles(heldIt.color || '#fb923c', 10);
+                    addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS} 🍗 ${Math.round(hunger)}/${MAX_HUNGER}`, '#4ade80');
+                    announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hearts: ${hearts}/${MAX_HEARTS}, Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.`);
+                    syncHUD();
+                    return true;
+                }
+                return false;
+            }
+            // Creative mode (or infinite snack): still eats and NEVER mines!
+            playCraftSfx('craft');
+            spawnBreakParticles(heldIt.color || '#fb923c', 8);
+            addPopup(`${heldIt.icon} NOM NOM! ATE ${heldIt.name.toUpperCase()}!${needFood ? '' : ' 😋'}`, '#4ade80');
+            announceStatus(`${heldIt.icon} Ate ${heldIt.name}! (Food is for eating — switch to a pickaxe or hand to mine!)`);
+            syncHUD();
+            return true;
+        }
+
+        // Progressive timed mining — NEVER instant in Survival OR Creative, NEVER mines with food!
         function stepProgressiveMining(dt) {
+            if (isHoldingFood()) {
+                miningProgress = 0;
+                miningTargetBlock = null;
+                miningTargetKey = '';
+                return;
+            }
             if (!targetHit) return;
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
@@ -2139,6 +2652,13 @@
 
         function singleTapMine() {
             if (!active || paused) return;
+            if (isHoldingFood()) {
+                // Taming a calm untamed wolf with food still works if looking straight at it
+                const mHit = findMobOnRay(lookDir(), 6.2);
+                if (mHit && mHit.mob.type === 'wolf' && !mHit.mob.tamed && !mHit.mob.angry) { attackMobIfTargeted(); return; }
+                eatHeldFood();
+                return;
+            }
             if (attackMobIfTargeted()) return;
             if (!targetHit) {
                 addPopup('⛏️ Look at a nearby block to mine!', '#94a3b8');
@@ -2182,19 +2702,28 @@
                 syncHUD();
                 return true;
             }
-            // 4. Tapping a Furnace quick-smelts Raw Steak -> Cooked Steak or opens Smelting/Crafting!
+            // 4. Tapping a Furnace quick-smelts any Raw Meat -> Cooked Meat or opens Smelting/Crafting!
             if (hit && hit.hit.id === 28) {
-                if (mode === 'survival' && (inv.raw_meat || 0) >= 1 && (inv.coal || 0) >= 1) {
-                    consumeItem('raw_meat', 1);
-                    consumeItem('coal', 1);
-                    addItem('steak', 1);
-                    awardXP(4);
-                    playCraftSfx('craft');
-                    spawnBreakParticles('#fb923c', 12);
-                    addPopup('🔥 SMELTED +1 🍖 COOKED STEAK! +4 XP', '#fb923c');
-                    announceStatus('🔥 Furnace cooked +1 Cooked Steak (+4 ❤️, +5 🍗)!');
-                    syncHUD();
-                    return true;
+                const rawPairs = [
+                    ['raw_meat', 'steak', '🍖 COOKED STEAK'],
+                    ['raw_porkchop', 'cooked_porkchop', '🍖 COOKED PORKCHOP'],
+                    ['raw_mutton', 'cooked_mutton', '🍖 COOKED MUTTON'],
+                    ['raw_chicken', 'cooked_chicken', '🍗 COOKED CHICKEN']
+                ];
+                if (mode === 'survival' && (inv.coal || 0) >= 1) {
+                    const pair = rawPairs.find(([rk]) => (inv[rk] || 0) >= 1);
+                    if (pair) {
+                        consumeItem(pair[0], 1);
+                        consumeItem('coal', 1);
+                        addItem(pair[1], 1);
+                        awardXP(4);
+                        playCraftSfx('craft');
+                        spawnBreakParticles('#fb923c', 12);
+                        addPopup(`🔥 SMELTED +1 ${pair[2]}! +4 XP`, '#fb923c');
+                        announceStatus(`🔥 Furnace cooked +1 ${ITEMS[pair[1]].name}!`);
+                        syncHUD();
+                        return true;
+                    }
                 }
                 openCraftDialog();
                 return true;
@@ -2239,22 +2768,15 @@
                 }
                 return true;
             }
-            // 8. Eating Food restores Hearts & Hunger!
-            if (heldIt && heldIt.food && mode === 'survival' && (hearts < MAX_HEARTS || hunger < MAX_HUNGER)) {
-                if (consumeItem(heldK, 1)) {
-                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + heldIt.food) * 2) / 2);
-                    hunger = Math.min(MAX_HUNGER, hunger + (heldIt.hunger || 3));
-                    playCraftSfx('craft');
-                    addPopup(`${heldIt.icon} ATE ${heldIt.name.split(' ')[0].toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS}`, '#4ade80');
-                    syncHUD();
-                }
-                return true;
+            // 8. Eating Food always eats when pressed (in Survival OR Creative — NEVER falls through to mining or "is a tool"!)
+            if (heldIt && heldIt.food) {
+                return eatHeldFood();
             }
-            // 4. Place Block right where you tapped / aimed!
+            // 9. Place Block right where you tapped / aimed!
             if (!hit || !heldIt || !heldIt.blockId) {
                 if (showHints) {
                     if (!heldIt) addPopup('✋ Backpack empty — hold Mine on trees or grass first!', '#94a3b8');
-                    else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a tool — pick a block to place!`, '#94a3b8');
+                    else if (!heldIt.blockId) addPopup(`${heldIt.icon} ${heldIt.name} is a ${heldIt.toolType ? 'tool' : 'crafting item'} — pick a block to place!`, '#94a3b8');
                     else addPopup('🧱 Tap or aim at a nearby block to place!', '#94a3b8');
                 }
                 return false;
@@ -2391,6 +2913,28 @@
                             if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
                         }
                     }
+                } else if (m.type === 'wolf' && m.angry && active && !paused) {
+                    // Authentic Minecraft Angry Wolf: chases you at sprint speed and bites back!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 28) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 1.15) {
+                            const nx = m.x + (dx / d) * 3.9 * dt, nz = m.z + (dz / d) * 3.9 * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        }
+                    }
+                    if (d < 1.65 && Math.abs(player.y - m.y) < 2.2 && m.biteCd <= 0) {
+                        m.biteCd = 0.95;
+                        m.hopVy = 3.2;
+                        if (mode === 'survival' && hurtCd <= 0) {
+                            hurtCd = 0.65;
+                            damagePlayer(Math.max(1, diff.dmg || 1), '🐺💢 ANGRY WOLF BITE!');
+                        } else if (mode === 'creative') {
+                            playCraftSfx('animal_hit');
+                            addPopup('🐺💢 GRRR! ANGRY WOLF LUNGED!', '#ef4444');
+                        }
+                    }
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
                     if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
                     const baseSpd = m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9));
@@ -2520,9 +3064,11 @@
                             m.hp -= ar.dmg;
                             m.hurt = 0.42;
                             m.hopVy = 4.2;
+                            if (m.type === 'wolf' && !m.tamed) provokeWolf(m);
                             playCraftSfx('animal_hit');
                             spawnBreakParticles('#fde047', 10);
                             if (m.hp <= 0) handleMobDeath(m, mi);
+                            else if (m.type === 'wolf' && m.angry) addPopup(`🐺💢 ANGRY WOLF ATTACKS! -${ar.dmg} HP!`, '#ef4444');
                             else addPopup(`🏹 HIT ${meta.icon} -${ar.dmg} HP!`, '#fde047');
                             arrows.splice(i, 1);
                             hitMob = true;
@@ -2732,7 +3278,10 @@
             const steps = Math.max(1, Math.ceil(Math.abs(totalDy) / 0.35));
             const stepDy = totalDy / steps;
             for (let s = 0; s < steps; s++) {
-                const ny = Math.max(1.001, Math.min(CH + 14, player.y + stepDy));
+                // Unlimited upward altitude when flying in Creative!
+                const ny = (mode === 'creative' && flyMode)
+                    ? Math.max(1.001, player.y + stepDy)
+                    : Math.max(1.001, Math.min(CH + 14, player.y + stepDy));
                 if (!playerCollides(player.x, ny, player.z)) {
                     player.y = ny;
                 } else {
@@ -2747,20 +3296,25 @@
             }
 
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
-            // Smooth Tap-to-Place vs Hold-to-Mine promotion: holding >= 0.28s on a block while holding a block switches cleanly to mining!
+            // Smooth Tap-to-Place vs Hold-to-Mine promotion (NEVER mines when holding food — eats it!)
             if (tapPending && !tapPending.armedMine) {
                 tapPending.holdTime += dt;
                 if (tapPending.holdTime >= 0.28) {
-                    tapPending.armedMine = true;
-                    const holdRay = screenRayDir(tapPending.pt.x, tapPending.pt.y);
-                    const holdHit = raycastVoxel(world, player.x, eyeY, player.z, holdRay.x, holdRay.y, holdRay.z, 7.5);
-                    if (holdHit) {
-                        targetHit = holdHit;
-                        mineAimPt = tapPending.pt;
-                        mineBtnHeld = true;
-                        handSwing = 1.0;
-                        playCraftSfx('hit');
-                        stepProgressiveMining(0.24);
+                    if (isHoldingFood()) {
+                        tapPending = null;
+                        eatHeldFood();
+                    } else {
+                        tapPending.armedMine = true;
+                        const holdRay = screenRayDir(tapPending.pt.x, tapPending.pt.y);
+                        const holdHit = raycastVoxel(world, player.x, eyeY, player.z, holdRay.x, holdRay.y, holdRay.z, 7.5);
+                        if (holdHit) {
+                            targetHit = holdHit;
+                            mineAimPt = tapPending.pt;
+                            mineBtnHeld = true;
+                            handSwing = 1.0;
+                            playCraftSfx('hit');
+                            stepProgressiveMining(0.24);
+                        }
                     }
                 }
             }
@@ -2950,7 +3504,8 @@
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const bobY = active ? Math.abs(Math.sin(walkBob)) * 0.055 : 0;
-            const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, 115.0);
+            const farClip = Math.max(125.0, player.y * 1.8 + 115.0);
+            const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, farClip);
             const view = mat4ViewFPS(player.x, player.y + (sneaking ? 1.32 : 1.52) + bobY, player.z, player.yaw, player.pitch);
 
             gl.useProgram(worldProg);
@@ -2958,6 +3513,7 @@
             gl.uniformMatrix4fv(gl.getUniformLocation(worldProg, 'uView'), false, view);
             gl.uniform3fv(gl.getUniformLocation(worldProg, 'uFog'), new Float32Array(sky));
             gl.uniform1f(gl.getUniformLocation(worldProg, 'uSkyLight'), skyLight);
+            gl.uniform1f(gl.getUniformLocation(worldProg, 'uFogFar'), Math.max(54.0, player.y + 42.0));
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(gl.getUniformLocation(worldProg, 'uAtlas'), 0);
@@ -3097,23 +3653,31 @@
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42, 0.48, 0.34, m.face, false);
                 } else if (m.type === 'wolf') {
-                    const fur = hurtTint ? [1.0, 0.45, 0.45] : [0.84, 0.86, 0.90];
-                    const darkFur = [0.55, 0.58, 0.64];
+                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]);
+                    const darkFur = m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64];
                     const nose = [0.12, 0.12, 0.15];
                     B(-0.24, 0.34, -0.42, 0.48, 0.40, 0.82, fur);           // sleek wolf body
                     B(-0.26, 0.38,  0.08, 0.52, 0.42, 0.28, darkFur);       // fluffy chest mane
                     if (m.tamed) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
                     B(-0.20, 0.46,  0.34, 0.40, 0.38, 0.36, fur);           // head
-                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, fur);           // muzzle
+                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, m.angry ? darkFur : fur); // muzzle
                     B(-0.06, 0.56,  0.84, 0.12, 0.08, 0.04, nose);          // black nose
                     B(-0.19, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);       // pointed ears!
                     B( 0.08, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);
-                    B(-0.07, 0.56, -0.72, 0.14, 0.14, 0.34, darkFur);       // wagging wolf tail
+                    B(-0.07, m.angry ? 0.62 : 0.56, -0.72, 0.14, 0.14, 0.34, darkFur); // wagging / bristled tail
                     B(-0.20, 0.00, -0.34, 0.13, 0.36, 0.13, fur);           // 4 legs
                     B( 0.07, 0.00, -0.34, 0.13, 0.36, 0.13, fur);
                     B(-0.20, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
                     B( 0.07, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70, 0.46, 0.38, 'normal', false);
+                    if (m.angry) {
+                        // Iconic Minecraft Angry Wolf glowing red eyes + furrowed brow!
+                        B(-0.16, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
+                        B( 0.06, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
+                        B(-0.17, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
+                        B( 0.05, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
+                    } else {
+                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70, 0.46, 0.38, 'normal', false);
+                    }
                 } else if (m.type === 'creeper') {
                     const swellFlash = (m.fuse || 0) > 0 && Math.floor(elapsed * 16) % 2 === 0;
                     const sw = 1 + Math.min(0.32, (m.fuse || 0) * 0.22);
@@ -3199,28 +3763,30 @@
         }
 
         function drawHeldBlock3D(tileTop, tileSide) {
-            // Crisp 3D isometric Minecraft voxel block in the right hand using the real 16x16 pixel-art atlas!
+            // Crisp 3D isometric Minecraft voxel block in the right hand using the 16x16 grid pixel-art atlas!
             const sz = 24;
+            const sX = (tileSide % ATLAS_COLS) * 16, sY = Math.floor(tileSide / ATLAS_COLS) * 16;
+            const tX = (tileTop % ATLAS_COLS) * 16, tY = Math.floor(tileTop / ATLAS_COLS) * 16;
             hctx.save();
             hctx.imageSmoothingEnabled = false;
             // Left face (side tile)
             hctx.save();
             hctx.transform(0.86, 0.42, 0, 1.0, -sz * 0.86, -sz * 0.52);
-            hctx.drawImage(atlasCanvas, tileSide * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(atlasCanvas, sX, sY, 16, 16, 0, 0, sz, sz);
             hctx.fillStyle = 'rgba(0,0,0,0.12)';
             hctx.fillRect(0, 0, sz, sz);
             hctx.restore();
             // Right face (side tile, shaded)
             hctx.save();
             hctx.transform(0.86, -0.42, 0, 1.0, 0, -sz * 0.10);
-            hctx.drawImage(atlasCanvas, tileSide * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(atlasCanvas, sX, sY, 16, 16, 0, 0, sz, sz);
             hctx.fillStyle = 'rgba(0,0,0,0.28)';
             hctx.fillRect(0, 0, sz, sz);
             hctx.restore();
             // Top face (top tile, brightest!)
             hctx.save();
             hctx.transform(0.86, -0.42, 0.86, 0.42, -sz * 0.86, -sz * 0.52);
-            hctx.drawImage(atlasCanvas, tileTop * 16, 0, 16, 16, 0, 0, sz, sz);
+            hctx.drawImage(atlasCanvas, tX, tY, 16, 16, 0, 0, sz, sz);
             hctx.restore();
             hctx.restore();
         }
@@ -3366,9 +3932,9 @@
                 for (const m of mobs) {
                     const mdx = m.x - player.x, mdz = m.z - player.z;
                     if (Math.abs(mdx) > rad || Math.abs(mdz) > rad) continue;
-                    hctx.fillStyle = isHostileMob(m) ? '#ef4444' : (m.tamed ? '#22d3ee' : '#f8fafc');
+                    hctx.fillStyle = (isHostileMob(m) || m.angry) ? '#ef4444' : (m.tamed ? '#22d3ee' : '#f8fafc');
                     hctx.beginPath();
-                    hctx.arc(mx0 + 5 + (mdx + rad) * cell, my0 + 5 + (mdz + rad) * cell, isHostileMob(m) ? 2.6 : 1.9, 0, Math.PI * 2);
+                    hctx.arc(mx0 + 5 + (mdx + rad) * cell, my0 + 5 + (mdz + rad) * cell, (isHostileMob(m) || m.angry) ? 2.6 : 1.9, 0, Math.PI * 2);
                     hctx.fill();
                 }
                 // Player facing arrow at radar center
@@ -3452,6 +4018,9 @@
                 if (hm.type === 'wolf' && hm.tamed) {
                     txt = `🐺❤️ Your Tamed Wolf (${hm.hp} ❤️)  •  Bodyguard Active!`;
                     bg = 'rgba(22, 101, 52, 0.85)';
+                } else if (hm.type === 'wolf' && hm.angry) {
+                    txt = `🐺💢 Angry Wolf (${hm.hp} ❤️)  •  ATTACKING YOU!`;
+                    bg = 'rgba(185, 28, 28, 0.92)';
                 } else if (hm.type === 'wolf' && heldIt0 && heldIt0.tameWolf) {
                     txt = `🐺 Wild Wolf  •  Click with ${heldIt0.icon} to TAME!`;
                     bg = 'rgba(14, 116, 144, 0.86)';
@@ -3899,11 +4468,26 @@
             const ptrHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
+            // Holding Food: pressing ALWAYS eats it and NEVER mines blocks!
+            if (heldIt && heldIt.food) {
+                if (ptrHit && ptrHit.hit.id === 28) {
+                    placeOrUseAction(ptrHit, true, locked ? null : pt);
+                } else {
+                    eatHeldFood();
+                }
+                mineBtnHeld = false;
+                mineAimPt = null;
+                tapPending = null;
+                if (!locked) {
+                    lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                    try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                return;
+            }
             const canTapPlaceOrUse = !locked && Boolean(
                 (ptrHit && (ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32))
                 || (heldIt && heldIt.blockId && ptrHit)
                 || (heldIt && (heldIt.toolType === 'bow' || heldIt.armor))
-                || (heldIt && heldIt.food && mode === 'survival' && (hearts < MAX_HEARTS || hunger < MAX_HUNGER))
             );
 
             if (canTapPlaceOrUse) {
@@ -4042,6 +4626,29 @@
             },
             _testSetBlock(x, y, z, id) { world.set(x, y, z, id); },
             _testGetBlock(x, y, z) { return world.get(x, y, z); },
+            _testStep(dt) { update(dt); },
+            _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; syncHUD(); },
+            _testGiveAndSelect(itemKey, count) {
+                addItem(itemKey, count || 1);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
+                else survivalHotbar[selectedSlot] = itemKey;
+                syncHUD();
+            },
+            _testKillAnimalType(type) {
+                const idx = mobs.findIndex(m => m.type === type);
+                if (idx < 0) return false;
+                handleMobDeath(mobs[idx], idx);
+                return true;
+            },
+            _testHitWildWolf() {
+                const w = mobs.find(m => m.type === 'wolf' && !m.tamed);
+                if (!w) return false;
+                // Position wild wolf directly in front of player on safe ground and hit it with bare hand
+                w.x = player.x + 1.8; w.z = player.z; w.y = player.y;
+                survivalHotbar[selectedSlot] = null;
+                player.yaw = Math.PI / 2; player.pitch = -0.15;
+                return attackMobByRay({ x: 1, y: -0.15, z: 0 });
+            },
             _testSetDayPhase(p) {
                 dayPhase = ((p % 1) + 1) % 1;
                 skyTargetPhase = null;
@@ -4077,7 +4684,7 @@
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
                 animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
-                    type: m.type, face: m.face, tamed: Boolean(m.tamed), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    type: m.type, face: m.face, tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),

@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 191 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 197 unique Rubik's Cube arcade games (including Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft, Make Your Game & Battle... 2P–4P!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="191 unique Rubik's Cube arcade games (including Log Balance 2P, Battle... 2P–4P, CubeCraft 3D, Cover Run & all 9 Squid Games!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="197 unique Rubik's Cube arcade games (including Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft & Make Your Game!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync10"></script>
+    <script src="arcade-accounts.js?v=sync11"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=5"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -6211,6 +6211,50 @@
             box-shadow: 0 0 14px rgba(250, 204, 21, 0.35);
             background: linear-gradient(135deg, rgba(245, 158, 11, 0.36), rgba(217, 119, 6, 0.32));
         }
+        .coin-vault-wrap {
+            display: inline-flex;
+            align-items: center;
+            padding: 0 !important;
+            gap: 0;
+        }
+        .secret-coin-bag-btn {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            line-height: inherit;
+            padding: 5px 2px 5px 10px;
+            margin: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+        }
+        .secret-coin-bag-inline {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            line-height: inherit;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+        .coin-vault-open-btn {
+            appearance: none;
+            background: transparent;
+            border: 0;
+            color: inherit;
+            font: inherit;
+            line-height: inherit;
+            padding: 5px 10px 5px 4px;
+            margin: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
         .coin-vault-sub {
             font-size: 0.72em;
             color: #fef08a;
@@ -7217,9 +7261,12 @@
                 <h1 class="arcade-badge" style="margin: 0; font-size: 0.92em;">
                     🕹️ Cube Arcade
                 </h1>
-                <button id="btn-coin-vault" type="button" class="arcade-badge coin-vault-btn" onclick="openCoinWalletDialog()" title="Your All-Games Coin Bank — click to see coins earned from every game!">
-                    💰 <span id="global-coin-count">0</span> <span class="coin-vault-sub">All Games</span>
-                </button>
+                <div class="arcade-badge coin-vault-btn coin-vault-wrap">
+                    <button id="secret-coin-bag-btn" type="button" class="secret-coin-bag-btn" onclick="openSecretCoinEditor()" aria-label="Coin bag">💰</button>
+                    <button id="btn-coin-vault" type="button" class="coin-vault-open-btn" onclick="openCoinWalletDialog()" title="Your All-Games Coin Bank — click to see coins earned from every game!">
+                        <span id="global-coin-count">0</span> <span class="coin-vault-sub">All Games</span>
+                    </button>
+                </div>
                 <div class="arcade-badge" style="background: rgba(30, 41, 59, 0.85); color: #f8fafc; border-color: rgba(148, 163, 184, 0.35);" title="Play games &amp; collect coins to level up your rank!">
                     ⭐ <span id="player-rank-display">Rank 1: Cubie Novice</span> • <span id="player-xp-display" style="color: #38bdf8;">0 XP</span>
                 </div>
@@ -7626,6 +7673,24 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mygame')">
                     🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('polarity')">
+                    🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('shadowmaze')">
+                    🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('beatmaker')">
+                    🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('orbitsling')">
+                    ☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('railswitch')">
+                    🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('alchemylab')">
+                    ⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mahjong')">
                     🀄 Tile Match <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
@@ -7679,19 +7744,30 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 191 unique games by category">☰ All (191)</button>
-            <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — design your own game with commands!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
+            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 197 unique games by category">☰ All (197)</button>
+            <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — type commands in plain English to build your own game!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 191 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 191 unique games (Log Balance, Battle..., CubeCraft, Cover Run, 2P, Stuff)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 197 Unique Games &amp; 10 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 197 unique games (Magnet Flip, Shadow Heist, Beat Maker, Alchemy, CubeCraft, Make Game)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
             </div>
             <div class="games-picker-body">
+                <div class="games-picker-section">
+                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">✨ Brand-New Unique Originals (6 Completely Different Games!)</h3>
+                    <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" data-game-id="polarity" data-added-date="2026-12-12" data-added-time="23:31:00" data-game-search="polarity magnet flip north south magnetic physics repel attract puzzle chambers" onclick="pickGameFromDialog('polarity')"><span>🧲 Magnet Flip</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #3b82f6);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="shadowmaze" data-added-date="2026-12-12" data-added-time="23:32:00" data-game-search="shadowmaze shadow heist stealth flashlight raycast guard cone smoke bomb thief diamond mansion" onclick="pickGameFromDialog('shadowmaze')"><span>🔦 Shadow Heist</span><span class="badge-best" style="background: linear-gradient(135deg, #facc15, #ea580c);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="beatmaker" data-added-date="2026-12-12" data-added-time="23:33:00" data-game-search="beatmaker beat maker dj music drum machine sequencer synth synthwave studio challenge bpm" onclick="pickGameFromDialog('beatmaker')"><span>🎵 Beat Maker DJ</span><span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #ec4899);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="orbitsling" data-added-date="2026-12-12" data-added-time="23:34:00" data-game-search="orbitsling gravity slingshot planet black hole space orbit trajectory probe physics stars" onclick="pickGameFromDialog('orbitsling')"><span>☄️ Gravity Slingshot</span><span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #6366f1);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="railswitch" data-added-date="2026-12-12" data-added-time="23:35:00" data-game-search="railswitch rail switcher train railway track junction station strategy dispatch" onclick="pickGameFromDialog('railswitch')"><span>🚂 Rail Switcher</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #16a34a);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="alchemylab" data-added-date="2026-12-12" data-added-time="23:36:00" data-game-search="alchemylab alchemy lab potion cauldron mix elements fire water earth air lightning shadow wizard craft discovery" onclick="pickGameFromDialog('alchemylab')"><span>⚗️ Alchemy Lab</span><span class="badge-best" style="background: linear-gradient(135deg, #8b5cf6, #10b981);">NEW!</span></button>
+                    </div>
+                </div>
                 <div class="games-picker-section">
                     <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest & Physics Chaos (NEW!)</h3>
                     <div class="games-picker-grid">
@@ -7892,12 +7968,45 @@
                 <div class="coin-wallet-summary">
                     <div>
                         <div style="font-size: 0.8em; color: #fde68a; font-weight: 800; text-transform: uppercase;">Combined Coins Across Every Game</div>
-                        <div style="font-family: 'Press Start 2P', monospace; font-size: 1.35em; color: #fde047; margin-top: 4px;">💰 <span id="wallet-dialog-total">0</span> COINS</div>
+                        <div style="font-family: 'Press Start 2P', monospace; font-size: 1.35em; color: #fde047; margin-top: 4px;"><button id="secret-coin-bag-wallet-btn" type="button" class="secret-coin-bag-inline" onclick="openSecretCoinEditor()" aria-label="Coin bag">💰</button> <span id="wallet-dialog-total">0</span> COINS</div>
                     </div>
                     <button type="button" class="cinema-btn primary" onclick="document.getElementById('coin-wallet-dialog').close(); openUpgradeShop();">🛒 Spend in Shop</button>
                 </div>
                 <p style="margin: 0 0 10px; font-size: 0.86em; color: #cbd5e1;">Every coin you earn in any Game Mode mini-game, CubeTube Video, or Secret Vault Cube Ninja goes straight into this one shared Coin Bank!</p>
                 <div id="coin-ledger-grid" class="coin-ledger-grid"></div>
+            </div>
+        </dialog>
+
+        <dialog id="secret-coin-dialog" class="games-picker-dialog coin-wallet-dialog" closedby="any" aria-labelledby="secret-coin-title" style="max-width: 460px;">
+            <div class="games-picker-head">
+                <h2 id="secret-coin-title">💰 Secret Coin Vault</h2>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="deck-pause-btn" aria-label="Close secret coin vault">✕ Close</button>
+                </form>
+            </div>
+            <div class="games-picker-body" style="display:flex; flex-direction:column; gap:12px;">
+                <div style="text-align:center; padding:10px 12px; border-radius:12px; background:rgba(250,204,21,0.12); border:1.5px solid rgba(250,204,21,0.45);">
+                    <div style="font-size:0.78em; color:#fde68a; font-weight:800; text-transform:uppercase;">Current Balance</div>
+                    <div style="font-family:'Press Start 2P', monospace; font-size:1.15em; color:#fde047; margin-top:6px;">💰 <span id="secret-coin-current">0</span></div>
+                </div>
+                <form id="secret-coin-form" onsubmit="event.preventDefault(); applySecretCoinEditor('set');" style="display:flex; flex-direction:column; gap:10px; margin:0;">
+                    <label for="secret-coin-input" style="font-size:0.88em; font-weight:800; color:#e2e8f0;">Decide what number of coins to put:</label>
+                    <input id="secret-coin-input" type="number" inputmode="numeric" min="0" max="999999999" step="1" placeholder="Type any coin number..." autocomplete="off" style="width:100%; box-sizing:border-box; padding:10px 14px; border-radius:12px; border:2px solid #fde047; background:#0f172a; color:#fef08a; font-family:'Outfit', sans-serif; font-weight:900; font-size:max(1rem, 1.15em); outline:none;">
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        <button type="submit" class="cinema-btn primary" style="flex:1 1 140px;">✅ Set Exact Coins</button>
+                        <button type="button" class="deck-pause-btn" onclick="applySecretCoinEditor('add')" style="flex:1 1 90px; border-color:#4ade80; color:#86efac;">➕ Add</button>
+                        <button type="button" class="deck-pause-btn" onclick="applySecretCoinEditor('sub')" style="flex:1 1 90px; border-color:#f87171; color:#fca5a5;">➖ Take</button>
+                    </div>
+                </form>
+                <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('add', 100)">+100</button>
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('add', 1000)">+1,000</button>
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('add', 10000)">+10,000</button>
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('set', 100000)">Set 100,000</button>
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('set', 999999)">Set 999,999</button>
+                    <button type="button" class="deck-pause-btn" onclick="quickSecretCoins('set', 0)" style="color:#fca5a5;">Reset 0</button>
+                </div>
+                <div id="secret-coin-msg" role="status" aria-live="polite" style="min-height:18px; text-align:center; font-size:0.86em; font-weight:800; color:#4ade80;"></div>
             </div>
         </dialog>
 
@@ -11482,7 +11591,7 @@
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="Previous Mega-200 Game">◀ Prev Game</button>
                     <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Curated Game">🎲 Random Game (56)</button>
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="Next Mega-200 Game">Next Game ▶</button>
-                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 179 Unique Games">☰ All 179</button>
+                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 197 Unique Games">☰ All 197</button>
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -11526,7 +11635,7 @@
                     </div>
                 </div>
                 <div id="cubecraft-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⛏️ CubeCraft 3D Minecraft+! 32 Blocks, Smooth Shadows, 10 Hearts, Hunger, XP, Armor, Wolves, Creepers, Skeletons, Beds, Furnaces, Bows &amp; Warp Portals!
+                    ⛏️ CubeCraft 3D Minecraft+! 152 Minecraft Blocks (16 Wools, Woods, Ores, Nether, End &amp; More!), Unlimited Creative Sky Flight, Animal Food Drops &amp; Eat-on-Press Food!
                 </div>
                 <p id="cubecraft-live-status" role="status" class="cc-sr-only"></p>
                 <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
@@ -11615,7 +11724,7 @@
                     <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
-                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Sleep 🛏️ Bed / Smelt 🔥 Furnace / 🌀 Portal / 🧨 TNT / 🏹 Bow • <strong>Hold Block / ⛏️ MINE</strong> Mine • <strong>Tap 🐺 Wolf w/ Food</strong> Tame! • <strong>⬆️ JUMP / Space</strong> Jump (2× Fly in Creative) • <strong>H</strong> Home • <strong>E</strong> Craft!
+                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place (all 152 blocks incl. 16 Wools) / Eat Food (holding food eats instead of mining!) / Sleep 🛏️ Bed / Smelt 🔥 Furnace • <strong>Hold Block / ⛏️ MINE</strong> Mine &amp; Hunt Animals for Food • <strong>⬆️ JUMP / Space</strong> Jump (2× Fly as high as you want in Creative!) • <strong>H</strong> Home • <strong>E</strong> Craft &amp; 152-Block Search!
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
@@ -11626,10 +11735,10 @@
                     </div>
                     <div class="cc-craft-body">
                         <div id="cc-creative-search-section" hidden>
-                            <div class="cc-craft-sec-label">🔍 Search Any Block or Tool (Creative Mode • <span id="cc-creative-count">55 / 55 items</span>)</div>
+                            <div class="cc-craft-sec-label">🔍 Search Any Block or Tool (Creative Mode • <span id="cc-creative-count">152 blocks &amp; tools</span>)</div>
                             <form id="cc-search-form" class="cc-search-form">
                                 <label for="cc-creative-search" class="cc-sr-only">Search any block or tool</label>
-                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Bed, Furnace, Portal, Bow, Armor, Gold, Emerald, Lava, TNT..." autocomplete="off">
+                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Wool, Cherry, Netherite, Deepslate, Sculk, Prismarine, Concrete, Beacon, Food..." autocomplete="off">
                                 <button type="submit" class="cc-craft-btn">Equip Top</button>
                             </form>
                             <div id="cc-creative-results" class="cc-creative-grid"></div>
@@ -14411,7 +14520,7 @@
                     </div>
                 </div>
                 <div id="mygame-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f43f5e; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    🛠️ Your world starts EMPTY — give commands below to build it (add hero cat…), then press ▶ PLAY! Commands can only change YOUR game — never the website!
+                    🛠️ Talk to the Game Maker just like chatting with an AI — type anything in plain English (typos &amp; full sentences work!), then press ▶ PLAY!
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -14440,37 +14549,316 @@
                     </div>
                 </div>
                 <div id="mygame-maker-controls" style="margin-top:8px; max-width:780px; margin-left:auto; margin-right:auto; background:rgba(15,23,42,0.92); border:2px solid #38bdf8; border-radius:14px; padding:10px 12px; color:#e2e8f0; font-size:0.85em;">
-                    <div style="font-weight:900; color:#fde047; text-align:center; margin-bottom:6px;">⌨️ COMMAND MAKER — your world starts EMPTY. Give commands to build YOUR game! (You can only change YOUR game — never the website!)</div>
+                    <div style="font-weight:900; color:#fde047; text-align:center; margin-bottom:6px;">💬 NATURAL COMMAND MAKER — type plain sentences or multi-step prompts just like chatting with an AI! (Safe: only edits YOUR game)</div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
-                        <input id="mygame-command-input" type="text" maxlength="80" placeholder="Type a command… e.g. add hero cat" autocomplete="off" style="flex:1; min-width:220px; font-size:1rem; padding:8px 10px; border-radius:10px;">
+                        <input id="mygame-command-input" type="text" maxlength="320" placeholder="Try: make me a giant red dragon with wings in lava, add 6 coins, a boss, and let me shoot fireballs!" autocomplete="off" style="flex:1; min-width:220px; font-size:1rem; padding:8px 10px; border-radius:10px;">
                         <button id="mygame-run-btn" type="button" style="font-size:1rem; font-weight:900; padding:8px 16px; background:#16a34a; color:#fff; border-radius:10px;">▶ RUN</button>
                         <button id="mygame-save-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">💾 Save</button>
                         <button id="mygame-reset-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">🌌 Blank (reset)</button>
                     </div>
                     <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px;">
-                        <button type="button" class="mygame-cmd-chip" data-cmd="add hero cat" style="font-size:0.82rem; padding:5px 10px;">🐱 add hero cat</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="hero color red" style="font-size:0.82rem; padding:5px 10px;">🎨 hero color red</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="give hero a crown" style="font-size:0.82rem; padding:5px 10px;">👑 give hero a crown</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="hero name Rex" style="font-size:0.82rem; padding:5px 10px;">✨ hero name Rex</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="add coin" style="font-size:0.82rem; padding:5px 10px;">🪙 add coin</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="add coins 5" style="font-size:0.82rem; padding:5px 10px;">🪙🪙 add coins 5</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="add star" style="font-size:0.82rem; padding:5px 10px;">⭐ add star</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="add enemy" style="font-size:0.82rem; padding:5px 10px;">💣 add enemy</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="theme space" style="font-size:0.82rem; padding:5px 10px;">🚀 theme space</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="theme candy" style="font-size:0.82rem; padding:5px 10px;">🍭 theme candy</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="speed fast" style="font-size:0.82rem; padding:5px 10px;">🎚️ speed fast</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="timer 90" style="font-size:0.82rem; padding:5px 10px;">⏱️ timer 90</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="move hero left" style="font-size:0.82rem; padding:5px 10px;">◀ move hero left</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="remove coin" style="font-size:0.82rem; padding:5px 10px;">🗑️ remove coin</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="play" style="font-size:0.82rem; padding:5px 10px; background:#16a34a; color:#fff; font-weight:900;">▶ play</button>
-                        <button type="button" class="mygame-cmd-chip" data-cmd="help" style="font-size:0.82rem; padding:5px 10px;">❓ help</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="make me a giant red dragon with wings in lava and add 6 coins, 2 ghosts, a boss, and let me shoot fireballs" style="font-size:0.82rem; padding:5px 10px; background:#7c2d12; color:#fed7aa;">🐉 Full Dragon Boss Game</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="make a cool space platformer game" style="font-size:0.82rem; padding:5px 10px; background:#1e3a8a; color:#bae6fd;">🚀 Space Platformer</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="surprise me" style="font-size:0.82rem; padding:5px 10px; background:#581c87; color:#f3e8ff;">🎲 Surprise Me!</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add hero ninja with cape and sunglasses" style="font-size:0.82rem; padding:5px 10px;">🥷 Hero Ninja</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add coins 5 and add 2 stars" style="font-size:0.82rem; padding:5px 10px;">🪙 +5 Coins &amp; Stars</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="let me shoot lasers" style="font-size:0.82rem; padding:5px 10px;">⚡ Shoot Lasers</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add platforms and turn on gravity" style="font-size:0.82rem; padding:5px 10px;">🧱 Platformer Gravity</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add portals" style="font-size:0.82rem; padding:5px 10px;">🌀 Portals</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add a boss" style="font-size:0.82rem; padding:5px 10px;">👹 Add Boss</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="give me 5 hearts and coin magnet" style="font-size:0.82rem; padding:5px 10px;">🧲 5 Hearts + Magnet</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="undo" style="font-size:0.82rem; padding:5px 10px;">↩️ Undo</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="play" style="font-size:0.82rem; padding:5px 10px; background:#16a34a; color:#fff; font-weight:900;">▶ Play!</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="help" style="font-size:0.82rem; padding:5px 10px;">❓ Help</button>
                     </div>
-                    <div id="mygame-command-log" style="margin-top:8px; background:#020617; border:1px solid #334155; border-radius:10px; padding:8px 10px; height:104px; overflow-y:auto; white-space:pre-line; text-align:left; font-size:0.82em; color:#a5f3fc;">✨ Welcome to the Game Maker! Your world starts EMPTY.
-👇 Type a command: add hero cat</div>
-                    <div style="text-align:center; margin-top:6px; color:#94a3b8;">💡 Commands: <strong>add hero cat</strong> • <strong>hero color red</strong> • <strong>add coin / add coins 5 / add star / add enemy</strong> • <strong>theme space</strong> • <strong>speed fast</strong> • <strong>timer 90</strong> • <strong>remove coin</strong> • <strong>save</strong> • <strong>play</strong> • <strong>reset</strong></div>
+                    <div id="mygame-command-log" style="margin-top:8px; background:#020617; border:1px solid #334155; border-radius:10px; padding:8px 10px; height:104px; overflow-y:auto; white-space:pre-line; text-align:left; font-size:0.82em; color:#a5f3fc;">✨ Welcome to the Natural Command Game Maker!
+👇 Type plain English like: "make a giant red dragon with wings in lava, add 5 coins, and let me shoot fireballs" or "surprise me"!</div>
+                    <div style="text-align:center; margin-top:6px; color:#94a3b8;">💡 Try full sentences with commas &amp; "and": heroes (cat, dragon, ninja, wizard, alien, dino, knight, shark…), themes (space, lava, candy, ocean, haunted, pixel…), weapons (shoot lasers/fireballs/stars), gravity + platforms, portals, bosses, chasing enemies, magnet, invincible, <strong>undo</strong>, <strong>save</strong>, <strong>play</strong>!</div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🎮 In YOUR game: <strong>WASD / Arrows / Drag</strong> Move your hero • <strong>Space / Shift</strong> Dash • 🪙 Collect everything you placed to WIN +30💰 • 🛡️ Safe maker: commands only change YOUR saved game on this device — they can never change this website or any other game.
+                    🎮 In YOUR game: <strong>WASD / Arrows / Drag</strong> Move (<strong>W/Up</strong> Jump in platformer) • <strong>F / Click</strong> Shoot weapon • <strong>Space / Shift</strong> Dash • 🪙 Collect everything you placed to WIN +30💰 • 🛡️ Safe maker: commands only edit YOUR game — never the website!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 192: 🧲 MAGNET FLIP (POLARITY) -->
+            <!-- ============================================== -->
+            <div id="panel-polarity" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="polarity-score">0</span></span>
+                        <span>CHAMBER: <span id="polarity-stat2">Level 1/8 • 🔴 NORTH</span></span>
+                        <span>KEYS: <span id="polarity-stat3">🔑 0/1</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="polarity-best">0</span></span>
+                    </div>
+                </div>
+                <div id="polarity-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🧲 Flip between 🔴 NORTH and 🔵 SOUTH polarity! Same poles REPEL, opposite poles ATTRACT — grab all keys &amp; reach the portal across 8 magnetic chambers!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">POLARITY PHYSICS • MAGNET FLIP</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-polarity-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('polarity')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-polarity-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('polarity')" title="Start / Restart 🧲 Magnet Flip">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-polarity" class="arcade-canvas" width="780" height="480" title="🧲 Magnet Flip"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🧲 <strong>Click / Tap / Space</strong> Flip North ↔ South polarity • <strong>WASD / Arrows</strong> Subtle thruster nudge • <strong>R</strong> Retry chamber • <strong>P</strong> Pause
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 193: 🔦 SHADOW HEIST (SHADOWMAZE) -->
+            <!-- ============================================== -->
+            <div id="panel-shadowmaze" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="shadowmaze-score">0</span></span>
+                        <span>FLOOR: <span id="shadowmaze-stat2">Floor 1/5 • 💨×2</span></span>
+                        <span>GEMS: <span id="shadowmaze-stat3">💎 0/3</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="shadowmaze-best">0</span></span>
+                    </div>
+                </div>
+                <div id="shadowmaze-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #facc15; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🔦 Real-time 2D raycasted stealth! Sweep your flashlight around dark mansion rooms, dodge patrolling guard cones, drop smoke bombs &amp; steal every diamond!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">RAYCAST STEALTH • SHADOW HEIST</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-shadowmaze-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('shadowmaze')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-shadowmaze-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('shadowmaze')" title="Start / Restart 🔦 Shadow Heist">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-shadowmaze" class="arcade-canvas" width="780" height="480" title="🔦 Shadow Heist"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🔦 <strong>WASD / Arrows / Drag</strong> Sneak &amp; Aim Flashlight • <strong>Space / E</strong> Drop 💨 Smoke Bomb (hides you from red guard cones!) • Grab all 💎 &amp; exit!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 194: 🎵 BEAT MAKER DJ (BEATMAKER) -->
+            <!-- ============================================== -->
+            <div id="panel-beatmaker" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="beatmaker-score">0</span></span>
+                        <span>TEMPO: <span id="beatmaker-stat2">120 BPM • ▶ PLAYING</span></span>
+                        <span>MODE: <span id="beatmaker-stat3">🎹 STUDIO</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="beatmaker-best">0</span></span>
+                    </div>
+                </div>
+                <div id="beatmaker-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #c084fc; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🎵 Live 6-track × 16-step WebAudio synthesizer &amp; drum machine! Compose beats with Kick, Snare, Hi-Hat, Clap, Bass &amp; Neon Synth — or beat 🎯 DJ Challenge!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">WEBAUDIO SEQUENCER • BEAT MAKER DJ</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-beatmaker-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('beatmaker')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-beatmaker-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('beatmaker')" title="Start / Restart 🎵 Beat Maker DJ">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-beatmaker" class="arcade-canvas" width="780" height="480" title="🎵 Beat Maker DJ"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🎵 <strong>Click / Tap pads</strong> Toggle beats • <strong>Space</strong> Play/Stop • Try <strong>🔥 Hip-Hop / ⚡ EDM / 👾 Chiptune</strong> presets, adjust <strong>BPM</strong>, or click <strong>🎯 Challenge</strong> to match glowing target grooves for +25💰!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 195: ☄️ GRAVITY SLINGSHOT (ORBITSLING) -->
+            <!-- ============================================== -->
+            <div id="panel-orbitsling" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="orbitsling-score">0</span></span>
+                        <span>SYSTEM: <span id="orbitsling-stat2">System 1/6 • Shots 0</span></span>
+                        <span>STARS: <span id="orbitsling-stat3">⭐ 0/2</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="orbitsling-best">0</span></span>
+                    </div>
+                </div>
+                <div id="orbitsling-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #38bdf8; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ☄️ Drag back to aim your space probe! Bend your flight path around real Newtonian planet gravity wells &amp; black holes to hit the wormhole!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">ORBITAL MECHANICS • GRAVITY SLINGSHOT</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-orbitsling-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('orbitsling')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-orbitsling-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('orbitsling')" title="Start / Restart ☄️ Gravity Slingshot">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-orbitsling" class="arcade-canvas" width="780" height="480" title="☄️ Gravity Slingshot"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    ☄️ <strong>Drag &amp; Release</strong> Launch probe with live 75-step curved gravity preview • Collect ⭐ bonus stars • <strong>R</strong> Reset shot • <strong>P</strong> Pause
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 196: 🚂 RAIL SWITCHER (RAILSWITCH) -->
+            <!-- ============================================== -->
+            <div id="panel-railswitch" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="railswitch-score">0</span></span>
+                        <span>TRAINS: <span id="railswitch-stat2">🚂 Delivered 0</span></span>
+                        <span>LIVES: <span id="railswitch-stat3">❤️×3</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="railswitch-best">0</span></span>
+                    </div>
+                </div>
+                <div id="railswitch-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fde047; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🚂 Real-time railway dispatch! Flip the 3 glowing track junctions so every colored express train reaches its matching station!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">JUNCTION STRATEGY • RAIL SWITCHER</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-railswitch-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('railswitch')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-railswitch-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('railswitch')" title="Start / Restart 🚂 Rail Switcher">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-railswitch" class="arcade-canvas" width="780" height="480" title="🚂 Rail Switcher"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🚂 <strong>Click / Tap junctions (or press 1 / 2 / 3)</strong> Flip track switches UP/DOWN • Route 🔴 Red, 🔵 Blue, 🟢 Green &amp; 🟡 Gold trains to matching stations!
+                </div>
+            </div>
+
+            <!-- ============================================== -->
+            <!-- GAME 197: ⚗️ ALCHEMY LAB (ALCHEMYLAB) -->
+            <!-- ============================================== -->
+            <div id="panel-alchemylab" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="alchemylab-score">0</span></span>
+                        <span>DISCOVERED: <span id="alchemylab-stat2">📖 0/21 • ⏱90s</span></span>
+                        <span>STREAK: <span id="alchemylab-stat3">🔥 Streak 0</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="alchemylab-best">0</span></span>
+                    </div>
+                </div>
+                <div id="alchemylab-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #a855f7; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⚗️ Combine 6 primal elements in your bubbling cauldron to discover all 21 magical potions &amp; fulfill wizard customer orders on streak!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">POTION CRAFTING • ALCHEMY LAB</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-alchemylab-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('alchemylab')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-alchemylab-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('alchemylab')" title="Start / Restart ⚗️ Alchemy Lab">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-alchemylab" class="arcade-canvas" width="780" height="480" title="⚗️ Alchemy Lab"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    ⚗️ <strong>Click / Tap 2 elements (or press keys 1–6)</strong> Drop into cauldron to brew! Every pair creates a unique potion (21 total) • Fill orders for combo multipliers +10💰!
                 </div>
             </div>
 
@@ -15608,7 +15996,7 @@
                         <div id="account-face-scan-ref" class="face-scan-ref-thumb">🤳</div>
                         <div style="text-align:left;">
                             <div id="account-face-scan-title" style="font-family:'DynaPuff',cursive; color:#fde047; font-size:0.98em;">🤳 Scan Your Face to Sign In</div>
-                            <div id="account-face-scan-subtitle" style="font-size:0.8em; color:#bae6fd;">Look into the oval — face match first, then your password. Both are required!</div>
+                            <div id="account-face-scan-subtitle" style="font-size:0.8em; color:#bae6fd;">Locks onto permanent eye color, moles &amp; mid-face (ignores background, haircuts &amp; mustache) — then enter your password!</div>
                         </div>
                     </div>
                     <div id="account-face-scan-ring" class="face-scan-ring">
@@ -16189,9 +16577,9 @@
                     }
                 }
             }
-            for (const dlgId of ['games-picker-dialog', 'coin-wallet-dialog']) {
+            for (const dlgId of ['games-picker-dialog', 'coin-wallet-dialog', 'secret-coin-dialog']) {
                 const dlg = document.getElementById(dlgId);
-                if (dlg && !('closedBy' in HTMLDialogElement.prototype)) {
+                if (dlg && (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype))) {
                     const outside = (e) => {
                         const r = dlg.getBoundingClientRect();
                         return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -16203,10 +16591,79 @@
             }
         })();
 
+        function getNewestPickerGamesOrdered() {
+            const body = document.querySelector('#games-picker-dialog .games-picker-body');
+            if (!body) return [];
+            const items = Array.from(body.querySelectorAll('.games-picker-item')).filter(btn => !btn.closest('#games-picker-newest-section'));
+            const scored = [];
+            items.forEach((btn, domIdx) => {
+                const badge = btn.querySelector('[data-added-date]');
+                const d = btn.getAttribute('data-added-date') || (badge ? badge.getAttribute('data-added-date') : '');
+                if (!d) return;
+                const t = btn.getAttribute('data-added-time') || (badge ? badge.getAttribute('data-added-time') : '') || '00:00:00';
+                const ts = Date.parse(`${d}T${t}Z`) || 0;
+                const oc = btn.getAttribute('onclick') || '';
+                const idM = oc.match(/pickGameFromDialog\('([^']+)'\)/);
+                const gameId = btn.getAttribute('data-game-id') || (idM ? idM[1] : '');
+                const labelEl = btn.querySelector('span');
+                const label = labelEl ? labelEl.textContent : (btn.textContent || '');
+                scored.push({ btn, gameId, label, ts, domIdx });
+            });
+            // Sort strictly newest-first (latest timestamp first, tie-break by later DOM order)
+            scored.sort((a, b) => (b.ts - a.ts) || (b.domIdx - a.domIdx));
+            const top3 = scored.slice(0, 3);
+            if (top3.length < 3) return top3.map((item, i) => Object.assign({}, item, { rankNum: i + 1 }));
+            // Requested order when searching "newest": 1st newest, 3rd newest, 2nd newest!
+            return [
+                Object.assign({}, top3[0], { rankNum: 1 }),
+                Object.assign({}, top3[2], { rankNum: 3 }),
+                Object.assign({}, top3[1], { rankNum: 2 })
+            ];
+        }
+        window.getNewestPickerGamesOrdered = getNewestPickerGamesOrdered;
+
         function filterGamesPickerDialog(raw) {
             const q = String(raw || '').trim().toLowerCase();
             const body = document.querySelector('#games-picker-dialog .games-picker-body');
             if (!body) return;
+            const existingNewest = document.getElementById('games-picker-newest-section');
+            if (existingNewest) existingNewest.remove();
+
+            if (/^(?:the\s+)?newest(?:\s+games?)?$/.test(q)) {
+                body.querySelectorAll('.games-picker-body > div').forEach(sec => { sec.style.display = 'none'; });
+                const ordered = getNewestPickerGamesOrdered();
+                const sec = document.createElement('div');
+                sec.id = 'games-picker-newest-section';
+                sec.className = 'games-picker-section';
+                const heading = document.createElement('h3');
+                heading.className = 'games-picker-cat-title';
+                heading.style.color = '#38bdf8';
+                heading.textContent = '✨ Newest Games (1st Newest → 3rd Newest → 2nd Newest)';
+                const grid = document.createElement('div');
+                grid.className = 'games-picker-grid';
+                for (const item of ordered) {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'games-picker-item';
+                    b.setAttribute('data-newest-rank', String(item.rankNum));
+                    b.setAttribute('data-game-id', item.gameId);
+                    b.onclick = () => pickGameFromDialog(item.gameId);
+                    const s1 = document.createElement('span');
+                    s1.textContent = item.label;
+                    const s2 = document.createElement('span');
+                    s2.className = 'badge-best';
+                    s2.style.background = item.rankNum === 1
+                        ? 'linear-gradient(135deg, #f59e0b, #ef4444)'
+                        : (item.rankNum === 3 ? 'linear-gradient(135deg, #06b6d4, #6366f1)' : 'linear-gradient(135deg, #22c55e, #0284c7)');
+                    s2.textContent = item.rankNum === 1 ? '#1 NEWEST' : (item.rankNum === 2 ? '#2 NEWEST' : '#3 NEWEST');
+                    b.append(s1, s2);
+                    grid.appendChild(b);
+                }
+                sec.append(heading, grid);
+                body.prepend(sec);
+                return;
+            }
+
             body.querySelectorAll('.games-picker-item').forEach(btn => {
                 const hay = ((btn.getAttribute('data-game-search') || '') + ' ' + (btn.textContent || '')).toLowerCase();
                 btn.style.display = (!q || hay.includes(q)) ? '' : 'none';
@@ -16528,6 +16985,12 @@
             { id: 'stuff', label: '🧩 Stuff' },
             { id: 'bestdrawing', label: '🎨 Best Drawing' },
             { id: 'mygame', label: '🛠️ Make Your Game' },
+            { id: 'polarity', label: '🧲 Magnet Flip' },
+            { id: 'shadowmaze', label: '🔦 Shadow Heist' },
+            { id: 'beatmaker', label: '🎵 Beat Maker DJ' },
+            { id: 'orbitsling', label: '☄️ Gravity Slingshot' },
+            { id: 'railswitch', label: '🚂 Rail Switcher' },
+            { id: 'alchemylab', label: '⚗️ Alchemy Lab' },
             { id: 'mahjong', label: '🀄 Tile Match Zen' },
             { id: 'sudoku', label: '🔢 Mini Speed Sudoku' },
             { id: 'nonogram', label: '🖼️ Pixel Picross' },
@@ -16682,6 +17145,65 @@
                 frag.appendChild(row);
             }
             grid.replaceChildren(frag);
+        }
+
+        function openSecretCoinEditor() {
+            const walletDlg = document.getElementById('coin-wallet-dialog');
+            if (walletDlg && walletDlg.open && typeof walletDlg.close === 'function') walletDlg.close();
+            const dlg = document.getElementById('secret-coin-dialog');
+            if (!dlg) return;
+            const cur = getArcadeCoins();
+            const curEl = document.getElementById('secret-coin-current');
+            if (curEl) curEl.textContent = cur.toLocaleString();
+            const inp = document.getElementById('secret-coin-input');
+            if (inp) inp.value = String(cur);
+            const msg = document.getElementById('secret-coin-msg');
+            if (msg) msg.textContent = '';
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+            if (inp) {
+                try { inp.focus(); inp.select(); } catch (_) {}
+            }
+        }
+
+        function applySecretCoinEditor(mode) {
+            const inp = document.getElementById('secret-coin-input');
+            const msg = document.getElementById('secret-coin-msg');
+            const raw = inp ? String(inp.value || '').trim() : '';
+            const parsed = Number(raw);
+            if (!raw || !Number.isFinite(parsed) || parsed < 0) {
+                if (msg) { msg.style.color = '#f87171'; msg.textContent = '⚠️ Enter a valid non-negative number (0 to 999,999,999).'; }
+                return false;
+            }
+            const amt = Math.min(999999999, Math.floor(parsed));
+            const cur = getArcadeCoins();
+            let next = amt;
+            if (mode === 'add') next = Math.min(999999999, cur + amt);
+            else if (mode === 'sub') next = Math.max(0, cur - amt);
+            setArcadeCoins(next, { immediate: true });
+            const curEl = document.getElementById('secret-coin-current');
+            if (curEl) curEl.textContent = next.toLocaleString();
+            if (inp) inp.value = String(next);
+            if (typeof renderUpgradeShop === 'function' && document.getElementById('upgrade-shop-modal')?.classList.contains('open')) {
+                renderUpgradeShop();
+            }
+            if (msg) {
+                msg.style.color = '#4ade80';
+                msg.textContent = `✅ Coin Bank updated to 💰 ${next.toLocaleString()} COINS!`;
+            }
+            try { if (typeof playSfx === 'function') playSfx('coin'); } catch (_) {}
+            try { if (next > cur && typeof spawnConfetti === 'function') spawnConfetti(20); } catch (_) {}
+            try { if (window.CubePlatform && typeof window.CubePlatform.haptic === 'function') window.CubePlatform.haptic('success'); } catch (_) {}
+            return true;
+        }
+
+        function quickSecretCoins(mode, amt) {
+            const inp = document.getElementById('secret-coin-input');
+            if (inp) inp.value = String(amt);
+            return applySecretCoinEditor(mode);
         }
 
         function openCoinWalletDialog() {
@@ -28774,7 +29296,7 @@
             if (!dlg) return;
             dlg.addEventListener('close', () => { dlg.returnValue = ''; });
             // Safari fallback for closedby="any" light dismiss (bounding-rect test on press & release outside)
-            if (!('closedBy' in HTMLDialogElement.prototype)) {
+            if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
                 const outside = (e) => {
                     const r = dlg.getBoundingClientRect();
                     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -33357,7 +33879,7 @@
                 }
             });
             // Safari fallback for closedby="any" light-dismiss (pointer position check per modern-web-guidance)
-            if (!('closedBy' in HTMLDialogElement.prototype)) {
+            if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
                 const isOutside = (e) => {
                     const r = dlg.getBoundingClientRect();
                     return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
@@ -39762,17 +40284,18 @@
     <script src="arcade-extra-games-h.js?v=17"></script>
     <script src="arcade-extra-games-i.js?v=14"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=13"></script>
+    <script src="arcade-extra-games-k.js?v=15"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
     <script src="arcade-extra-games-p.js?v=5"></script>
     <script src="arcade-extra-games-q.js?v=4"></script>
-    <script src="arcade-extra-games-r.js?v=3"></script>
-    <script src="arcade-mega-200-catalog.js?v=2"></script>
+    <script src="arcade-extra-games-r.js?v=4"></script>
+    <script src="arcade-extra-games-s.js?v=1"></script>
+    <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
-    <script src="arcade-mega-200-engines-b.js?v=3"></script>
+    <script src="arcade-mega-200-engines-b.js?v=4"></script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

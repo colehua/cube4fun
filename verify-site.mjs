@@ -322,10 +322,45 @@ try {
     assert.equal((await CA.signInByNameAsync('Cole', 'wrongpassword', { faceVerified: true })).ok, false, 'Wrong password + face must fail');
     assert.equal((await CA.signInByNameAsync('Cole', 'testpassword', { faceVerified: true })).ok, true, 'Correct password + verified face must succeed');
     CA.signOutToGuest();
-    // Regression: same face, different room background must still match (v2
-    // signatures ignore pixels outside the face oval; v1 sampled the room
-    // and dropped the same face to ~48%).
-    assert.ok(f1.signature.includes('"v":2'), 'New face signatures must be v2 (background-masked)');
+    // Regression: same face, different room background, haircut, or mustache/beard
+    // must still match (v3 masks strictly to the permanent mid-face core + eye color + moles).
+    assert.ok(f1.signature.includes('"v":3'), 'New face signatures must be v3 (immutable core + eye color + moles)');
+    const makeTraitFace = ({ bg = [240, 236, 226], hair = [40, 28, 20], mustache = false, eye = [110, 62, 28], mole = true } = {}) => {
+        const N = 48;
+        const buf = new Uint8ClampedArray(N * N * 4);
+        for (let y = 0; y < N; y++) {
+            for (let x = 0; x < N; x++) {
+                const i = (y * N + x) * 4;
+                const ex = (x - 23.5) / (N * 0.44), ey = (y - 23.5) / (N * 0.47);
+                if (ex * ex + ey * ey > 1) {
+                    buf[i] = bg[0]; buf[i + 1] = bg[1]; buf[i + 2] = bg[2]; buf[i + 3] = 255;
+                    continue;
+                }
+                let r = 225, g = 180, b = 148;
+                if (y < 12) { r = hair[0]; g = hair[1]; b = hair[2]; }
+                if (mustache && y >= 31 && y <= 45 && x >= 11 && x <= 37) { r = 24; g = 18; b = 15; }
+                const inEye = Math.hypot(x - 16, y - 18) < 3.4 || Math.hypot(x - 32, y - 18) < 3.4;
+                if (inEye) { r = eye[0]; g = eye[1]; b = eye[2]; }
+                if (mole && Math.hypot(x - 15, y - 27) < 2.2) { r = 60; g = 34; b = 22; }
+                buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = 255;
+            }
+        }
+        return CA.extractFaceSignatureFromRGBA(buf, N);
+    };
+    const baseTrait = makeTraitFace();
+    const cutAndStache = makeTraitFace({ bg: [25, 195, 220], hair: [235, 215, 35], mustache: true });
+    const diffEyesNoMole = makeTraitFace({ eye: [32, 145, 245], mole: false });
+    assert.ok(baseTrait.ok && cutAndStache.ok && diffEyesNoMole.ok, 'v3 permanent-trait face extraction failed');
+    const sameTraitsCmp = CA.compareFaceSignatures(baseTrait.signature, cutAndStache.signature);
+    const diffTraitsCmp = CA.compareFaceSignatures(baseTrait.signature, diffEyesNoMole.signature);
+    assert.equal(sameTraitsCmp.matched, true, 'Different background + haircut + mustache must STILL match same person');
+    assert.ok(sameTraitsCmp.percent >= 95, `Background/hair/mustache change must stay ~100% match (got ${sameTraitsCmp.percent}%)`);
+    assert.ok(diffTraitsCmp.percent < sameTraitsCmp.percent - 12, `Different eye color + missing mole must score lower (${diffTraitsCmp.percent}% vs ${sameTraitsCmp.percent}%)`);
+    const parsedTrait = JSON.parse(baseTrait.signature);
+    assert.equal(parsedTrait.v, 3, 'v3 signature version must be 3');
+    assert.equal(parsedTrait.eye.length, 12, 'v3 signature must include 12-dim eye-color vector');
+    assert.equal(parsedTrait.moles.length, 32, 'v3 signature must include 32-dim mole map');
+    assert.ok(parsedTrait.moles.some((v) => v > 150), 'v3 mole map must detect permanent cheek mole');
     const makeFaceWithBg = (bgR, bgG, bgB, legacy) => {
         const N = 48;
         const buf = new Uint8ClampedArray(N * N * 4);
@@ -578,7 +613,7 @@ try {
 }
 
 try {
-    // 4e. CubeCraft 3D Minecraft+ (#123): 38 unique tiles, 32 blocks, AO mesh, Creative 2x Jump Fly, Night Creepers/Skeletons, Wolves, Armor, Bow, Weather & Home Warp!
+    // 4e. CubeCraft 3D Minecraft+ (#123): 171 unique tiles, 152 blocks, unlimited Creative fly, Wool as block, animal food drops, eat-on-press food!
     const { sandbox } = makeBaseSandbox('cubecraft');
     let fakeNow = 1000;
     sandbox.performance = { now: () => fakeNow };
@@ -592,17 +627,18 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 38, 'CubeCraft must have 38 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 32, 'CubeCraft must have 32 blocks');
+    assert.equal(Core.ATLAS_TILES, 171, 'CubeCraft must have 171 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 152, 'CubeCraft must have 152 Minecraft-style blocks');
+    assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
 
-    // Verify all 38 atlas tiles are visually distinct!
+    // Verify all 171 atlas tiles are visually distinct!
     const tileSigs = new Set();
     for (let t = 0; t < Core.ATLAS_TILES; t++) {
         let sig = '';
         for (let y = 0; y < 16; y += 2) for (let x = 0; x < 16; x += 2) sig += Core.getAtlasPixelColor(t, x, y);
         tileSigs.add(sig);
     }
-    assert.equal(tileSigs.size, Core.ATLAS_TILES, 'All 38 pixel-art atlas tiles must be unique');
+    assert.equal(tileSigs.size, Core.ATLAS_TILES, 'All 171 pixel-art atlas tiles must be unique');
 
     // Verify AO chunk mesh builder produces clean finite triangles
     const wTest = Core.createInfiniteWorld(2026);
@@ -670,8 +706,63 @@ try {
     for (let t = 0; t < 4; t++) CC.mine();
     assert.equal(reg._testGetBlock(0, 0, 0), 0, 'Creative must mine Bedrock at y=0 (bottom layer)');
 
+    // Unlimited Creative vertical flight (fly past Y=150 with no upper ceiling)
+    CC.setMode('creative');
+    reg._testMove(0.5, 50, 0.5, 0, 0);
+    if (!reg.getDebugState().flyMode) CC.toggleFly();
+    CC.setJumpHold(true);
+    for (let s = 0; s < 350; s++) reg._testStep(0.05);
+    CC.setJumpHold(false);
+    assert.ok(reg.getDebugState().player.y > 150, `Creative fly must climb past Y=150 without ceiling (got Y=${reg.getDebugState().player.y})`);
+    CC.toggleFly();
+
+    // Wool is a placeable block (places block ID 33)
+    for (let y = 41; y <= 46; y++) reg._testSetBlock(2, y, 2, 0);
+    reg._testSetBlock(2, 40, 2, 1);
+    reg._testGiveAndSelect('wool', 5);
+    reg._testMove(2.5, 42.6, 2.5, 0, -Math.PI / 2);
+    CC.place();
+    assert.equal(reg._testGetBlock(2, 41, 2), 33, 'Placing White Wool must place block ID 33');
+
+    // Killing Cow/Pig/Sheep/Chicken drops authentic food (+ Wool block for Sheep)
+    CC.setMode('survival');
+    const invBefore = Object.assign({}, reg.getDebugState().inv);
+    assert.equal(reg._testKillAnimalType('cow'), true, 'World must have a Cow to test food drops');
+    assert.equal(reg._testKillAnimalType('pig'), true, 'World must have a Pig to test food drops');
+    assert.equal(reg._testKillAnimalType('sheep'), true, 'World must have a Sheep to test wool + mutton drops');
+    assert.equal(reg._testKillAnimalType('chicken'), true, 'World must have a Chicken to test food drops');
+    const invAfter = reg.getDebugState().inv;
+    assert.ok((invAfter.raw_meat || 0) > (invBefore.raw_meat || 0), 'Killing Cow must drop Raw Beef');
+    assert.ok((invAfter.raw_porkchop || 0) > (invBefore.raw_porkchop || 0), 'Killing Pig must drop Raw Porkchop');
+    assert.ok((invAfter.wool || 0) > (invBefore.wool || 0) && (invAfter.raw_mutton || 0) > (invBefore.raw_mutton || 0), 'Killing Sheep must drop White Wool block + Raw Mutton');
+    assert.ok((invAfter.raw_chicken || 0) > (invBefore.raw_chicken || 0), 'Killing Chicken must drop Raw Chicken');
+
+    // Holding food MUST NOT mine blocks — pressing Mine eats the food instead!
+    for (let y = 41; y <= 46; y++) reg._testSetBlock(3, y, 3, 0);
+    reg._testSetBlock(3, 40, 3, 2); // Dirt block
+    reg._testSetHealthHunger(6, 5);
+    reg._testGiveAndSelect('raw_porkchop', 3);
+    reg._testMove(3.5, 41.2, 3.5, 0, -Math.PI / 2);
+    CC.mine();
+    assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Pressing Mine while holding food must NOT break the block');
+    assert.ok(reg.getDebugState().hunger > 5 || reg.getDebugState().hearts > 6, 'Pressing Mine while holding food must eat it and restore hunger/hearts');
+
+    // Hitting a wild Wolf turns it angry and makes it chase & bite the player!
+    CC.setMode('survival');
+    reg._testSetHealthHunger(10, 10);
+    // Clear flat safe ground around (0, 20, 0) so wolf steps straight to player
+    for (let dx = -3; dx <= 4; dx++) for (let dz = -2; dz <= 2; dz++) {
+        reg._testSetBlock(dx, 20, dz, 1);
+        for (let dy = 21; dy <= 24; dy++) reg._testSetBlock(dx, dy, dz, 0);
+    }
+    reg._testMove(0.5, 21.001, 0.5, Math.PI / 2, -0.15);
+    assert.equal(reg._testHitWildWolf(), true, 'Must be able to hit a wild Wolf');
+    assert.ok(reg.getDebugState().animals.some(a => a.type === 'wolf' && a.angry), 'Hitting a wild Wolf must make it angry');
+    for (let s = 0; s < 60; s++) reg._testStep(0.05);
+    assert.ok(reg.getDebugState().hearts < 10, `Angry Wolf must chase and attack player reducing hearts (got hearts=${reg.getDebugState().hearts})`);
+
     CC.goHome();
-    pass('CubeCraft 3D Minecraft+ (#123): 38 unique tiles, 32 blocks, AO mesh, 10 Hearts/Hunger/XP, Armor, Bow, Wolves, Creepers/Skeletons, Weather & 2x Jump Fly verified');
+    pass('CubeCraft 3D Minecraft+ (#123): 171 unique tiles, 152 blocks, unlimited Creative fly, Wool block, animal food drops, eat-on-press food, angry wolf attack & 2x Jump Fly verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -1387,6 +1478,25 @@ try {
     assert.equal(mg._testCommand('start the game'), true, 'start the game must play');
     assert.equal(sandbox.__getMyGameState().phase, 'play', 'start the game must enter play');
     mg._testBackToDesign();
+    // Natural conversational AI-style multi-clause prompt + typos + weapons + platformer + undo
+    assert.equal(mg._testCommand('reset'), true, 'reset before natural-language check');
+    assert.equal(mg._testCommand('can you please make me a giant red dragno with wings in lava and add five cions, 2 ghosts, a boss, 5 hearts, and let me shoot fireballs!'), true, 'Full natural conversational prompt with typos must succeed');
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.character.shape, 'dragon', 'Typo "dragno" must resolve to dragon hero');
+    assert.equal(mg.character.color, '#ef4444', 'Natural prompt must set hero color red');
+    assert.equal(mg.character.accessory, 'wings', 'Natural prompt must equip wings');
+    assert.equal(mg.theme, 'lava', 'Natural prompt must set lava theme');
+    assert.equal(mg.worldCoins, 5, 'Natural prompt "five cions" must place 5 coins');
+    assert.equal(mg.worldHazards, 3, 'Natural prompt must place 2 ghosts + 1 boss');
+    assert.equal(mg.maxHearts, 5, 'Natural prompt must set 5 hearts');
+    assert.equal(mg.weapon, 'fireball', 'Natural prompt must unlock fireball weapon');
+    assert.equal(mg._testCommand('make a cool space platformer game'), true, 'Whole-game natural prompt must build a complete space platformer');
+    mg = sandbox.__getMyGameState();
+    assert.equal(mg.theme, 'space', 'Space platformer prompt must set space theme');
+    assert.equal(mg.gravity, true, 'Space platformer prompt must enable gravity');
+    assert.ok(mg.worldPlatforms >= 3, 'Space platformer prompt must add platforms');
+    assert.equal(mg._testCommand('undo'), true, 'Undo command must work');
+    assert.equal(sandbox.__getMyGameState().theme, 'lava', 'Undo must restore previous lava world');
     // Reset to NOTHING
     assert.equal(mg._testCommand('reset'), true, 'reset command must work');
     mg = sandbox.__getMyGameState();
@@ -1394,9 +1504,240 @@ try {
     assert.equal(mg.worldCoins, 0, 'Reset must remove coins');
     assert.equal(mg.worldHazards, 0, 'Reset must remove enemies');
     assert.equal(mg.theme, 'blank', 'Reset must blank the theme');
-    pass('Make Your Game (#191): starts blank, command-built hero/coins/enemies/theme/speed/timer, play-your-world win, save/load/reset, whitelist safety verified');
+    pass('Make Your Game (#191): natural conversational multi-clause commands, typo forgiveness, weapons/bosses/platformer/undo, play-win, save/load/reset & whitelist safety verified');
 } catch (err) {
     fail('Make Your Game (#191) VM smoke test', err);
+}
+
+// 4m. 6 Brand-New Completely Distinct Games (#192–#197 in arcade-extra-games-s.js)
+try {
+    const { sandbox } = makeBaseSandbox('polarity');
+    sandbox.document.querySelectorAll = () => [];
+    const origGet = sandbox.document.getElementById;
+    const extraCanvases = new Map();
+    const makeCanvasMock = (id) => {
+        if (extraCanvases.has(id)) return extraCanvases.get(id);
+        const grad = { addColorStop() {} };
+        const ctx2d = new Proxy({
+            canvas: { width: 780, height: 480 },
+            save(){}, restore(){}, beginPath(){}, closePath(){}, moveTo(){}, lineTo(){},
+            arc(){}, ellipse(){}, rect(){}, roundRect(){}, quadraticCurveTo(){}, bezierCurveTo(){},
+            fill(){}, stroke(){}, clip(){}, fillRect(){}, strokeRect(){}, clearRect(){},
+            fillText(){}, strokeText(){}, measureText(t){ return { width: String(t || '').length * 8 }; },
+            translate(){}, rotate(){}, scale(){}, setTransform(){}, resetTransform(){},
+            setLineDash(){}, drawImage(){},
+            createLinearGradient(){ return grad; }, createRadialGradient(){ return grad; },
+            globalAlpha: 1, fillStyle: '#000', strokeStyle: '#000', lineWidth: 1, font: '12px sans-serif',
+            textAlign: 'left', textBaseline: 'top', shadowBlur: 0, shadowColor: 'transparent'
+        }, { get(t, p) { return p in t ? t[p] : (() => {}); } });
+        const el = {
+            id, width: 780, height: 480, style: {}, textContent: '', innerHTML: '',
+            classList: { add(){}, remove(){}, toggle(){}, contains(){ return true; } },
+            addEventListener(){}, removeEventListener(){}, setAttribute(){},
+            getBoundingClientRect(){ return { left: 0, top: 0, width: 780, height: 480 }; },
+            getContext(){ return ctx2d; }
+        };
+        extraCanvases.set(id, el);
+        return el;
+    };
+    sandbox.document.getElementById = (id) => {
+        if (/^canvas-(polarity|shadowmaze|beatmaker|orbitsling|railswitch|alchemylab)$/.test(id)) return makeCanvasMock(id);
+        return origGet(id) || makeCanvasMock(id);
+    };
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-s.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-s.js' });
+    const newIds = ['polarity', 'shadowmaze', 'beatmaker', 'orbitsling', 'railswitch', 'alchemylab'];
+    for (const id of newIds) assert.ok(sandbox.ExtraArcadeGames.registry[id], `Game "${id}" must register`);
+
+    // #192 Magnet Flip
+    sandbox.ExtraArcadeGames.registry.polarity.start();
+    let ps0 = sandbox.__getPolarityState();
+    ps0._testFlip(); ps0._testStep(0.08);
+    let ps1 = sandbox.__getPolarityState();
+    assert.notEqual(ps1.player.pole, ps0.player.pole, 'Magnet Flip must flip N/S polarity');
+    ps1._testTeleport(380, 155); ps1._testStep(0.02);
+    ps1._testTeleport(685, 120); ps1._testStep(0.02);
+    assert.equal(sandbox.__getPolarityState().levelIdx, 1, 'Magnet Flip must advance to Chamber 2 after key + portal');
+    sandbox.ExtraArcadeGames.registry.polarity.stop();
+
+    // #193 Shadow Heist
+    sandbox.ExtraArcadeGames.registry.shadowmaze.start();
+    let sh0 = sandbox.__getShadowMazeState();
+    sh0._testSmoke(); sh0._testStep(0.05);
+    let sh1 = sandbox.__getShadowMazeState();
+    assert.equal(sh1.smokes, sh0.smokes - 1, 'Shadow Heist smoke bomb must decrement count');
+    assert.equal(sh1.hasSmoke, true, 'Shadow Heist must deploy active smoke cloud');
+    sandbox.ExtraArcadeGames.registry.shadowmaze.stop();
+
+    // #194 Beat Maker DJ
+    sandbox.ExtraArcadeGames.registry.beatmaker.start();
+    let bm0 = sandbox.__getBeatMakerState();
+    bm0._testTogglePad(0, 2);
+    assert.notEqual(sandbox.__getBeatMakerState().activePads, bm0.activePads, 'Beat Maker DJ must toggle sequencer pads');
+    bm0._testStartChallenge();
+    assert.equal(sandbox.__getBeatMakerState().challengeMode, true, 'Beat Maker DJ Challenge mode must start');
+    sandbox.ExtraArcadeGames.registry.beatmaker.stop();
+
+    // #195 Gravity Slingshot
+    sandbox.ExtraArcadeGames.registry.orbitsling.start();
+    let os0 = sandbox.__getOrbitSlingState();
+    os0._testLaunch(240, -140);
+    for (let i = 0; i < 20; i++) os0._testStep(0.03);
+    let os1 = sandbox.__getOrbitSlingState();
+    assert.ok(os1.hasRocket && Math.abs(os1.rocket.vx - 240) > 20, `Gravity Slingshot must strongly bend rocket trajectory via Newtonian gravity (vx=${os1.rocket?.vx})`);
+    sandbox.ExtraArcadeGames.registry.orbitsling.stop();
+
+    // #196 Rail Switcher
+    sandbox.ExtraArcadeGames.registry.railswitch.start();
+    let rs0 = sandbox.__getRailSwitchState();
+    rs0._testFlip('j0');
+    assert.notEqual(sandbox.__getRailSwitchState().switches.j0, rs0.switches.j0, 'Rail Switcher must flip track junctions');
+    rs0._testFlip('j0'); // back to 0 (up -> j1 -> s0 Red)
+    rs0._testSpawn('s0');
+    for (let i = 0; i < 85; i++) rs0._testStep(0.05);
+    assert.ok(sandbox.__getRailSwitchState().delivered >= 1, 'Rail Switcher must route Red train into Red Station');
+    sandbox.ExtraArcadeGames.registry.railswitch.stop();
+
+    // #197 Alchemy Lab
+    sandbox.ExtraArcadeGames.registry.alchemylab.start();
+    let al0 = sandbox.__getAlchemyLabState();
+    assert.equal(al0.totalRecipes, 21, 'Alchemy Lab must have all 21 unique element recipes');
+    const [elA, elB] = al0.orderKey.split('+');
+    al0._testMix(elA, elB);
+    let al1 = sandbox.__getAlchemyLabState();
+    assert.equal(al1.discoveredCount, 1, 'Alchemy Lab must record newly discovered potion');
+    assert.ok(al1.score >= 100 && al1.streak === 1, 'Alchemy Lab must reward fulfilling wizard customer order');
+    sandbox.ExtraArcadeGames.registry.alchemylab.stop();
+
+    pass('6 New Unique Games (#192–#197): Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher & Alchemy Lab all verified');
+} catch (err) {
+    fail('6 New Unique Games (#192–#197) VM smoke test', err);
+}
+
+// 4n. 10 Upgraded Unique Mega Engines (35 total, 56 games) + "newest" Search Order (#1 -> #3 -> #2) + Secret 💰 Money Bag Coin Editor
+try {
+    // Part A: All 56 Mega 200 games & 35 unique engines (including the 10 brand-new anti-clone engines)
+    const mWin = {
+        document: { readyState: 'complete', getElementById() { return null; }, querySelector() { return null; }, querySelectorAll() { return []; }, addEventListener() {} },
+        addEventListener() {}, localStorage: { getItem() { return null; }, setItem() {}, removeItem() {} },
+        Math, Date, JSON, Array, Object, Number, String, Boolean, Set, Map, Uint8Array, console
+    };
+    mWin.window = mWin; mWin.globalThis = mWin;
+    const mCtx = vm.createContext(mWin);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-catalog.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-catalog.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-a.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-a.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-b.js'), 'utf8'), mCtx, { filename: 'arcade-mega-200-engines-b.js' });
+    assert.equal(mWin.MEGA_200_GAMES.length, 56, 'Mega catalog must have 56 curated unique games');
+    const newEngines = ['mirror_optics', 'star_constellation', 'sonar_ping', 'clockwork_gears', 'sand_physics', 'sheep_herder', 'logic_gates', 'bot_programmer', 'sym_mirror', 'pipe_valves'];
+    for (const ne of newEngines) assert.ok(mWin.MEGA_200_ENGINES[ne], `Upgraded unique engine "${ne}" must exist`);
+    const noopCtx = new Proxy({
+        canvas: { width: 780, height: 480 },
+        save(){}, restore(){}, beginPath(){}, closePath(){}, moveTo(){}, lineTo(){},
+        arc(){}, ellipse(){}, rect(){}, roundRect(){}, fill(){}, stroke(){}, fillRect(){}, strokeRect(){},
+        fillText(){}, strokeText(){}, translate(){}, rotate(){}, setLineDash(){},
+        createLinearGradient(){ return { addColorStop(){} }; },
+        createRadialGradient(){ return { addColorStop(){} }; }
+    }, { get(t, p) { return p in t ? t[p] : (() => {}); } });
+    for (const g of mWin.MEGA_200_GAMES) {
+        const eng = mWin.MEGA_200_ENGINES[g.engine];
+        assert.ok(eng, `Engine "${g.engine}" missing for "${g.id}"`);
+        const S = { W: 780, H: 480, game: g, keys: {}, ptr: { x: 390, y: 240, down: false, moved: false }, score: 0, elapsed: 0, sfx(){}, addScore(p){ this.score += p || 0; }, addPopup(){}, burst(){}, setStats(){}, gameOver(){} };
+        eng.init(S);
+        if (eng.onPointerDown) eng.onPointerDown(200, 200, 0, S);
+        if (eng.onKeyDown) eng.onKeyDown('Space', ' ', S);
+        for (let i = 0; i < 4; i++) { S.elapsed += 0.05; if (eng.update) eng.update(0.05, S); }
+        if (eng.render) eng.render(noopCtx, S);
+    }
+
+    // Part B: "newest" search order (#1 newest, #3 newest, #2 newest) verified directly against games.html picker markup & logic
+    const gamesHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const pickerSectionM = gamesHtml.match(/<dialog id="games-picker-dialog"[\s\S]*?<\/dialog>/);
+    assert.ok(pickerSectionM, 'games-picker-dialog must exist in games.html');
+    const pickerBtns = [];
+    for (const m of pickerSectionM[0].matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
+        const attrs = m[1], inner = m[2];
+        if (!attrs.includes('games-picker-item')) continue;
+        const dM = attrs.match(/data-added-date="([^"]+)"/) || inner.match(/data-added-date="([^"]+)"/);
+        const tM = attrs.match(/data-added-time="([^"]+)"/) || inner.match(/data-added-time="([^"]+)"/);
+        const idM = attrs.match(/data-game-id="([^"]+)"/) || attrs.match(/pickGameFromDialog\('([^']+)'\)/);
+        const spanM = inner.match(/<span>([^<]+)<\/span>/);
+        if (dM && idM) {
+            pickerBtns.push({
+                id: idM[1],
+                label: spanM ? spanM[1] : idM[1],
+                date: dM[1],
+                time: tM ? tM[1] : '00:00:00'
+            });
+        }
+    }
+    const fnSrcM = gamesHtml.match(/function getNewestPickerGamesOrdered\(\)[\s\S]*?window\.getNewestPickerGamesOrdered = getNewestPickerGamesOrdered;/);
+    assert.ok(fnSrcM, 'getNewestPickerGamesOrdered must exist in games.html');
+    const mockItems = pickerBtns.map(b => ({
+        closest() { return null; },
+        getAttribute(k) {
+            if (k === 'data-added-date') return b.date;
+            if (k === 'data-added-time') return b.time;
+            if (k === 'data-game-id') return b.id;
+            if (k === 'onclick') return `pickGameFromDialog('${b.id}')`;
+            return '';
+        },
+        querySelector(sel) {
+            if (sel === 'span') return { textContent: b.label };
+            return null;
+        },
+        textContent: b.label
+    }));
+    const pWin = {
+        document: {
+            querySelector(sel) {
+                if (sel === '#games-picker-dialog .games-picker-body') return { querySelectorAll() { return mockItems; } };
+                return null;
+            }
+        },
+        Date, Object, Array
+    };
+    pWin.window = pWin;
+    vm.runInContext(fnSrcM[0], vm.createContext(pWin));
+    const orderedNewest = pWin.getNewestPickerGamesOrdered();
+    assert.equal(orderedNewest.length, 3, 'Searching "newest" must return the 3 newest games');
+    assert.equal(orderedNewest.map(x => x.rankNum).join(','), '1,3,2', 'Searching "newest" must order results as 1st newest, 3rd newest, 2nd newest');
+    assert.equal(orderedNewest.map(x => x.gameId).join(','), 'alchemylab,orbitsling,railswitch', 'Top 3 newest games must be Alchemy Lab (#1), Gravity Slingshot (#3), Rail Switcher (#2)');
+
+    // Part C: Secret 💰 Money Bag button & custom coin editor verified
+    assert.ok(gamesHtml.includes('id="secret-coin-bag-btn"') && gamesHtml.includes('onclick="openSecretCoinEditor()"'), 'Top bar 💰 money bag must have secret button wired to openSecretCoinEditor()');
+    assert.ok(gamesHtml.includes('id="secret-coin-bag-wallet-btn"'), 'Coin Bank dialog 💰 money bag must also trigger secret coin editor');
+    assert.ok(gamesHtml.includes('id="secret-coin-dialog"') && gamesHtml.includes('id="secret-coin-input"'), 'Secret Coin Vault dialog & numeric input must exist');
+    const secretFnM = gamesHtml.match(/function openSecretCoinEditor\(\)[\s\S]*?function quickSecretCoins\(mode, amt\)[\s\S]*?\n        \}/);
+    assert.ok(secretFnM, 'Secret coin editor functions must exist in games.html');
+    const cStore = new Map([['cube_arcade_coins', '250']]);
+    const cEls = {
+        'secret-coin-dialog': { open: false, showModal() { this.open = true; }, close() { this.open = false; }, setAttribute() {} },
+        'secret-coin-current': { textContent: '' },
+        'secret-coin-input': { value: '', focus() {}, select() {} },
+        'secret-coin-msg': { textContent: '', style: {} }
+    };
+    const cWin = {
+        document: { getElementById(id) { return cEls[id] || null; } },
+        getArcadeCoins() { return parseInt(cStore.get('cube_arcade_coins') || '0', 10) || 0; },
+        setArcadeCoins(val) { cStore.set('cube_arcade_coins', String(Math.max(0, Math.floor(val)))); },
+        Number, Math, String, parseInt
+    };
+    cWin.window = cWin;
+    vm.runInContext(secretFnM[0], vm.createContext(cWin));
+    cWin.openSecretCoinEditor();
+    assert.equal(cEls['secret-coin-dialog'].open, true, 'Pressing 💰 money bag must open Secret Coin Vault dialog');
+    assert.equal(cEls['secret-coin-input'].value, '250', 'Secret editor must prefill current balance');
+    cEls['secret-coin-input'].value = '77777';
+    assert.equal(cWin.applySecretCoinEditor('set'), true, 'Setting custom coin amount must succeed');
+    assert.equal(cWin.getArcadeCoins(), 77777, 'Custom exact coin amount must persist');
+    cEls['secret-coin-input'].value = '223';
+    assert.equal(cWin.applySecretCoinEditor('add'), true, 'Adding custom coin amount must succeed');
+    assert.equal(cWin.getArcadeCoins(), 78000, 'Adding custom coins must update balance');
+    assert.equal(cWin.quickSecretCoins('sub', 500), true, 'Subtracting custom coins must succeed');
+    assert.equal(cWin.getArcadeCoins(), 77500, 'Subtracting custom coins must update balance');
+
+    pass('56 Mega games (35 unique engines, 10 upgraded), "newest" search (#1→#3→#2 order) & Secret 💰 Money Bag Coin Editor verified');
+} catch (err) {
+    fail('Upgraded Mega engines / newest search / secret coin bag smoke test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
