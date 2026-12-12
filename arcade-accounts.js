@@ -207,6 +207,7 @@
         cube_blocks_best: '0',
         cube_wordle_best: '0',
         cube_stuff_best: '0',
+        cube_bestdrawing_best: '0',
         cube_mahjong_best: '0',
         cube_sudoku_best: '0',
         cube_nonogram_best: '0',

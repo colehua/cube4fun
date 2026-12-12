@@ -1,0 +1,1618 @@
+// =============================================================================
+// 🎨 BEST DRAWING (GAME #190) — DRAW, STAR-VOTE, GROW LAYERS, SURVIVE THE LAVA!
+// Modes: 🤖 Bot Match (you + bots), 👥 Local Pass-and-Play (2P/3P/5P on one
+// device), 🌐 Online 2P (CubeJoin Host/Join). Player counts: 2, 3 or 5.
+// Loop per level: everyone draws the secret prompt on paper (timer!) → the
+// gallery shows EVERY drawing → everyone star-rates the others (1–5⭐) →
+// stars you received become LAYERS on your tower (15 points = +15 layers)
+// → lava at the bottom sinks `level` layers (Level 1 sinks 1, Level 2 sinks
+// 2, ...). Run out of layers and you fall in the lava. Last player alive
+// wins! Everyone starts with 5 layers. 🧊 3D Mode toggle included.
+// =============================================================================
+(function (global) {
+    'use strict';
+
+    function initBestDrawingGame() {
+        const Extra = global.ExtraArcadeGames;
+        const H_API = Extra && Extra.helpers;
+        const canvas = document.getElementById('canvas-bestdrawing');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+        if (!canvas || !ctx || !H_API) return;
+        canvas.style.touchAction = 'none';
+
+        const {
+            safeAudio, safeSfx, safeCoins, safeConfetti,
+            readBestScore, saveBestScore, setElText, isPanelActive,
+            isTypingTarget, getCanvasPoint, drawOverlay, drawMiniCubie, registerGame
+        } = H_API;
+
+        const W = canvas.width;
+        const H = canvas.height;
+        const BEST_KEY = 'cube_bestdrawing_best';
+        const PAPER_W = 600, PAPER_H = 300;
+        const PAPER = { x: 70, y: 62, w: 600, h: 300 }; // 2D paper rect (screen) / 3D ground rect (world)
+        const DRAW_SECS = 40, DRAW_LOCAL_SECS = 30, VOTE_SECS = 30, LAVA_SECS = 9;
+        const BASE_LAYERS = 5;
+        const WIN_COINS = 60, FINISH_COINS = 10, LOCAL_COINS = 20;
+        const PLAYER_COLORS = ['#38bdf8', '#fb7185', '#4ade80', '#c084fc', '#facc15'];
+        const LOCAL_AVATARS = ['🦊', '🐼', '🐸', '🦉', '🦄'];
+        const BOT_DEFS = [
+            { name: 'Bot Coco', avatar: '🤖' },
+            { name: 'Bot Rex', avatar: '👾' },
+            { name: 'Bot Pip', avatar: '🎨' },
+            { name: 'Bot Zara', avatar: '👩‍🚀' }
+        ];
+        const BRUSH_COLORS = ['#111827', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#a855f7', '#ec4899', '#ffffff'];
+        const BRUSH_SIZES = [3, 7, 13];
+        const PROMPTS = [
+            'Cat astronaut 🚀🐱', 'Pizza volcano 🌋🍕', 'Happy dragon 🐉', 'Rainbow unicorn 🦄🌈',
+            'Rocket banana 🚀🍌', 'Sleepy robot 🤖💤', 'Ice-cream castle 🏰🍦', 'Jumping frog 🐸',
+            'Birthday cake monster 🎂👹', 'Underwater car 🚗🌊', 'Dancing penguin 🐧💃', 'Hot-air balloon giraffe 🎈🦒',
+            'Snowman at the beach ⛄🏖️', 'Magic treehouse 🌳🏠', 'Dinosaur tea party 🦕☕', 'Pirate octopus 🏴‍☠️🐙',
+            'Superhero dog 🐶🦸', 'Flying pig 🐷🪽', 'Cactus cowboy 🌵🤠', 'Panda picnic 🐼🎒',
+            'Ghost eating spaghetti 👻🍝', 'Mermaid castle 🧜‍♀️🏰', 'Space cat café 🐱☕', 'Robot puppy 🤖🐶'
+        ];
+
+        let active = false, paused = false, raf = null, lastTs = 0;
+        let phase = 'menu'; // menu | draw | vote | lava | gameover
+        let mode = 'bot'; // bot | local | online
+        let onlineRole = 'none'; // host | guest | none
+        let meIdx = 0;
+        let players = [];
+        let level = 1, prompt = '', prevPrompt = '';
+        let phaseTimer = 0, phaseElapsed = 0;
+        let drawOrder = [], drawerPos = 0;
+        let voterOrder = [], voterPos = 0;
+        let votesBy = {}; // voterIdx -> { targetIdx: stars }
+        let winnerIdx = -1, coinsAwarded = false, best = readBestScore(BEST_KEY);
+        let curColor = 0, curSize = 1;
+        let curStroke = null; // {col,size,pts:[[x,y],...]}
+        let hostDone = false, guestDone = false;
+        let menuMode = 'bot', menuCount = 2;
+        let lastStarHits = [];
+        let animT = 0;
+        let demoStrokes = [];
+        const keys = Object.create(null);
+
+        function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
+        function mulberry32(a) {
+            return function () {
+                a |= 0; a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+        function pauseOthers(myId) {
+            try { if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames(myId); } catch (_) {}
+            Extra.pauseAll(myId);
+        }
+        function setPauseBtn(id, isPaused) {
+            const pBtn = document.getElementById('btn-' + id + '-pause');
+            if (!pBtn) return;
+            if (isPaused) { pBtn.classList.add('paused'); pBtn.textContent = '▶ Resume'; }
+            else { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
+        }
+        function playTone(freq, dur = 0.12, type = 'triangle', gain = 0.14) {
+            try {
+                const ac = typeof global.getAudioContext === 'function' ? global.getAudioContext() : null;
+                if (!ac) return;
+                const osc = ac.createOscillator();
+                const g = ac.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ac.currentTime);
+                g.gain.setValueAtTime(Math.max(0.001, gain), ac.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + dur);
+                osc.connect(g); g.connect(ac.destination);
+                osc.start(); osc.stop(ac.currentTime + dur);
+            } catch (_) {}
+        }
+        function rRect(c, x, y, w, h, r) {
+            c.beginPath();
+            if (c.roundRect) c.roundRect(x, y, w, h, r);
+            else c.rect(x, y, w, h);
+        }
+        function is3D() {
+            try { return !!(global.Cube3D && global.Cube3D.isEnabled && global.Cube3D.isEnabled('bestdrawing')); } catch (_) { return false; }
+        }
+        function alivePlayers() { return players.filter(p => p.alive); }
+        function myPlayer() { return players[meIdx] || players[0]; }
+        function sinkFor(lv) { return lv; } // Level 1 sinks 1, Level 2 sinks 2, ...
+
+        // ---------------- 🤖 Bot drawing generator (procedural kid doodles) ----------------
+        function genBotDrawing(pr, quality, seed) {
+            const rng = mulberry32(seed);
+            const strokes = [];
+            const jit = (v, amt) => v + (rng() - 0.5) * amt * (1.6 - quality);
+            function S(col, size, pts) {
+                if (pts.length < 2) return;
+                strokes.push({ col, size, pts: pts.map(p => [Math.round(clamp(p[0], 6, PAPER_W - 6)), Math.round(clamp(p[1], 6, PAPER_H - 6))]) });
+            }
+            function line(x1, y1, x2, y2, col, size, bow) {
+                const pts = []; const n = 7;
+                for (let i = 0; i <= n; i++) {
+                    const t = i / n;
+                    pts.push([jit(x1 + (x2 - x1) * t, 3), jit(y1 + (y2 - y1) * t + (bow ? Math.sin(t * Math.PI) * bow : 0), 3)]);
+                }
+                S(col, size || 5, pts);
+            }
+            function circle(cx, cy, rx, ry, col, size, arc) {
+                const pts = []; const a1 = arc ? arc[0] : 0, a2 = arc ? arc[1] : Math.PI * 2;
+                const n = Math.max(8, Math.floor((a2 - a1) * 10));
+                for (let i = 0; i <= n; i++) {
+                    const a = a1 + (a2 - a1) * (i / n);
+                    pts.push([jit(cx + Math.cos(a) * rx, 2), jit(cy + Math.sin(a) * ry, 2)]);
+                }
+                S(col, size || 5, pts);
+            }
+            function poly(pts, col, size, close) {
+                const p = pts.slice();
+                if (close && p.length) p.push(p[0]);
+                S(col, size || 5, p.map(q => [jit(q[0], 3), jit(q[1], 3)]));
+            }
+            function zigzag(x1, y1, x2, y2, teeth, amp, col, size) {
+                const pts = [];
+                for (let i = 0; i <= teeth * 2; i++) {
+                    const t = i / (teeth * 2);
+                    const off = (i % 2 === 0 ? -amp : amp);
+                    pts.push([x1 + (x2 - x1) * t, y1 + (y2 - y1) * t + off]);
+                }
+                S(col, size || 4, pts);
+            }
+            function sparkle(cx, cy, col) {
+                const r = 12 + rng() * 10;
+                line(cx - r, cy, cx + r, cy, col, 3); line(cx, cy - r, cx, cy + r, col, 3);
+            }
+            const K = '#111827', RED = '#ef4444', BLUE = '#3b82f6', GREEN = '#22c55e', ORANGE = '#f97316', PINK = '#ec4899', PURPLE = '#a855f7', YEL = '#eab308', BROWN = '#92400e';
+            const low = pr.toLowerCase();
+            const has = (...ws) => ws.some(w => low.includes(w));
+            if (has('cat', 'café', 'cafe') && !has('dog', 'puppy')) {
+                circle(300, 150, 85, 70, K, 6); // head
+                poly([[235, 105], [250, 55], [285, 92]], K, 5, true); // ears
+                poly([[365, 105], [350, 55], [315, 92]], K, 5, true);
+                circle(268, 140, 9, 12, K, 5); circle(332, 140, 9, 12, K, 5); // eyes
+                poly([[292, 165], [308, 165], [300, 178]], PINK, 5, true); // nose
+                line(300, 178, 300, 190, K, 4);
+                line(215, 165, 255, 170, K, 4); line(218, 185, 258, 180, K, 4);
+                line(385, 165, 345, 170, K, 4); line(382, 185, 342, 180, K, 4);
+                if (quality > 0.55) { circle(300, 195, 26, 14, K, 4, [0.15 * Math.PI, 0.85 * Math.PI]); circle(300, 195, 26, 14, K, 4, [1.15 * Math.PI, 1.85 * Math.PI]); }
+                if (has('astronaut', 'space')) {
+                    circle(300, 150, 105, 92, BLUE, 4); // helmet
+                    line(300, 45, 300, 22, YEL, 4); sparkle(300, 16, YEL);
+                    zigzag(90, 260, 510, 260, 8, 8, PURPLE, 4);
+                    sparkle(110, 70, PURPLE); sparkle(500, 80, PINK);
+                    if (quality > 0.7) { poly([[120, 240], [160, 200], [200, 240]], ORANGE, 5, true); }
+                }
+            } else if (has('pizza')) {
+                circle(300, 155, 115, 105, ORANGE, 7);
+                circle(300, 155, 92, 82, YEL, 5);
+                for (let i = 0; i < 5; i++) circle(240 + rng() * 120, 110 + rng() * 90, 15, 15, RED, 5);
+                line(300, 155, 300, 60, ORANGE, 4); line(300, 155, 215, 215, ORANGE, 4); line(300, 155, 385, 215, ORANGE, 4);
+                if (has('volcano')) {
+                    poly([[180, 90], [300, 25], [420, 90]], '#78716c', 6, true);
+                    zigzag(270, 40, 330, 40, 3, 6, RED, 5);
+                    zigzag(290, 40, 275, 150, 4, 8, ORANGE, 6);
+                    circle(250, 22, 16, 12, '#d6d3d1', 4); circle(340, 18, 20, 13, '#d6d3d1', 4);
+                }
+                sparkle(120, 70, RED); sparkle(490, 240, RED);
+            } else if (has('dragon') || has('dinosaur')) {
+                circle(300, 190, 130, 55, GREEN, 6, [Math.PI * 1.05, Math.PI * 1.95]); // body arc top
+                line(180, 205, 420, 205, GREEN, 6);
+                circle(435, 150, 48, 40, GREEN, 6); // head
+                poly([[405, 118], [398, 88], [425, 108]], YEL, 5, true);
+                poly([[430, 112], [432, 82], [452, 104]], YEL, 5, true);
+                circle(445, 145, 7, 9, K, 5);
+                zigzag(425, 178, 485, 190, 4, 6, K, 4); // smile teeth
+                poly([[250, 150], [205, 85], [300, 120]], PURPLE, 5, true); // wing
+                poly([[350, 150], [395, 85], [395, 150]], PURPLE, 5, true);
+                zigzag(180, 200, 90, 240, 4, 10, GREEN, 5); // tail
+                circle(225, 215, 12, 24, GREEN, 5); circle(375, 215, 12, 24, GREEN, 5); // legs
+                if (quality > 0.5) { zigzag(240, 140, 380, 140, 6, 7, YEL, 4); sparkle(120, 80, ORANGE); }
+            } else if (has('unicorn')) {
+                circle(300, 165, 75, 65, PINK, 6);
+                poly([[300, 95], [284, 45], [318, 48]], YEL, 6, true); // horn
+                zigzag(250, 90, 320, 110, 3, 9, PURPLE, 6); // mane
+                circle(272, 155, 9, 12, K, 5); circle(328, 155, 9, 12, K, 5);
+                circle(300, 195, 24, 15, K, 4, [0.2 * Math.PI, 0.8 * Math.PI]);
+                line(225, 230, 375, 230, PURPLE, 6);
+                line(245, 230, 245, 262, PINK, 5); line(355, 230, 355, 262, PINK, 5);
+                sparkle(140, 90, PURPLE); sparkle(470, 110, BLUE); sparkle(450, 230, PINK);
+                if (quality > 0.6) { circle(300, 230, 95, 55, BLUE, 4); }
+            } else if (has('rocket') || has('banana')) {
+                poly([[300, 40], [345, 150], [340, 230], [260, 230], [255, 150]], RED, 6, true);
+                circle(300, 140, 26, 26, BLUE, 6);
+                poly([[260, 210], [215, 260], [262, 252]], ORANGE, 5, true);
+                poly([[340, 210], [385, 260], [338, 252]], ORANGE, 5, true);
+                zigzag(282, 238, 318, 238, 2, 8, YEL, 6);
+                zigzag(292, 240, 300, 278, 1, 6, ORANGE, 6);
+                sparkle(150, 90, YEL); sparkle(460, 120, PURPLE); sparkle(170, 230, BLUE);
+                if (has('banana')) {
+                    circle(430, 180, 70, 55, YEL, 7, [Math.PI * 0.15, Math.PI * 0.85]);
+                    circle(430, 172, 52, 40, YEL, 4, [Math.PI * 0.2, Math.PI * 0.8]);
+                }
+            } else if (has('robot')) {
+                poly([[225, 105], [375, 105], [375, 185], [225, 185]], '#64748b', 6, true);
+                line(300, 105, 300, 70, K, 5); circle(300, 60, 10, 10, RED, 5);
+                circle(268, 140, 11, 11, BLUE, 6); circle(332, 140, 11, 11, BLUE, 6);
+                line(260, 168, 340, 168, K, 5);
+                poly([[215, 190], [385, 190], [385, 260], [215, 260]], '#94a3b8', 6, true);
+                circle(300, 225, 16, 16, YEL, 5);
+                line(215, 205, 165, 240, '#64748b', 6); line(385, 205, 435, 240, '#64748b', 6);
+                line(245, 260, 245, 282, K, 5); line(355, 260, 355, 282, K, 5);
+                if (has('dog', 'puppy', 'sleepy')) {
+                    poly([[365, 120], [405, 110], [400, 160]], K, 5, true); // dog ear
+                    circle(350, 175, 12, 9, K, 5);
+                    zigzag(150, 90, 450, 90, 10, 10, BLUE, 4);
+                    circle(150, 60, 16, 12, '#bae6fd', 4); circle(450, 55, 18, 12, '#bae6fd', 4);
+                }
+            } else if (has('castle')) {
+                poly([[190, 260], [190, 120], [410, 120], [410, 260]], '#78716c', 6, true);
+                poly([[175, 130], [175, 75], [225, 75], [225, 130]], '#78716c', 6, true);
+                poly([[375, 130], [375, 75], [425, 75], [425, 130]], '#78716c', 6, true);
+                poly([[275, 120], [275, 55], [325, 55], [325, 120]], '#78716c', 6, true);
+                poly([[325, 55], [365, 68], [325, 82]], RED, 5, true);
+                poly([[200, 75], [235, 86], [200, 98]], BLUE, 5, true);
+                poly([[275, 260], [275, 195], [300, 175], [325, 195], [325, 260]], BROWN, 6, true);
+                circle(245, 165, 13, 16, YEL, 5); circle(355, 165, 13, 16, YEL, 5);
+                zigzag(90, 262, 510, 262, 10, 6, GREEN, 5);
+                if (has('ice', 'mermaid')) { sparkle(140, 80, BLUE); sparkle(470, 95, PINK); circle(300, 165, 30, 30, PINK, 5); }
+            } else if (has('cake')) {
+                poly([[180, 250], [180, 195], [420, 195], [420, 250]], PINK, 6, true);
+                poly([[210, 195], [210, 140], [390, 140], [390, 195]], RED, 6, true);
+                poly([[240, 140], [240, 95], [360, 95], [360, 140]], ORANGE, 6, true);
+                for (const cx of [260, 300, 340]) { line(cx, 95, cx, 72, BLUE, 5); circle(cx, 62, 7, 11, YEL, 4); }
+                for (let i = 0; i < 6; i++) circle(220 + rng() * 160, 215 + rng() * 20, 6, 6, PURPLE, 4);
+                if (has('monster')) {
+                    circle(265, 165, 12, 12, '#ffffff', 5); circle(335, 165, 12, 12, '#ffffff', 5);
+                    circle(265, 165, 5, 5, K, 4); circle(335, 165, 5, 5, K, 4);
+                    zigzag(260, 250, 340, 250, 4, 7, K, 5);
+                }
+            } else if (has('frog')) {
+                circle(300, 170, 110, 75, GREEN, 6);
+                circle(245, 108, 26, 24, GREEN, 6); circle(355, 108, 26, 24, GREEN, 6);
+                circle(245, 108, 13, 12, '#ffffff', 5); circle(355, 108, 13, 12, '#ffffff', 5);
+                circle(245, 110, 6, 7, K, 4); circle(355, 110, 6, 7, K, 4);
+                circle(300, 185, 55, 28, K, 5, [0.15 * Math.PI, 0.85 * Math.PI]);
+                line(190, 245, 410, 245, GREEN, 6);
+                zigzag(120, 270, 480, 270, 9, 8, BLUE, 4);
+                if (quality > 0.55) { circle(150, 110, 8, 8, PINK, 4); circle(450, 110, 8, 8, PINK, 4); }
+            } else if (has('penguin')) {
+                circle(300, 165, 70, 95, K, 6);
+                circle(300, 180, 42, 62, '#ffffff', 5);
+                circle(272, 120, 8, 10, '#ffffff', 5); circle(328, 120, 8, 10, '#ffffff', 5);
+                poly([[288, 140], [312, 140], [300, 156]], ORANGE, 5, true);
+                poly([[232, 160], [190, 205], [235, 205]], K, 5, true);
+                poly([[368, 160], [410, 205], [365, 205]], K, 5, true);
+                line(270, 262, 255, 262, ORANGE, 6); line(330, 262, 345, 262, ORANGE, 6);
+                zigzag(120, 270, 480, 270, 9, 7, '#e0f2fe', 4);
+                sparkle(150, 80, BLUE);
+            } else if (has('snowman')) {
+                circle(300, 205, 62, 55, BLUE, 6);
+                circle(300, 130, 42, 40, BLUE, 6);
+                circle(285, 122, 5, 6, K, 4); circle(315, 122, 5, 6, K, 4);
+                poly([[300, 132], [332, 140], [300, 148]], ORANGE, 5, true);
+                line(255, 150, 345, 150, RED, 6); line(345, 150, 330, 185, RED, 6);
+                line(242, 185, 185, 160, BROWN, 5); line(358, 185, 415, 160, BROWN, 5);
+                circle(300, 195, 6, 6, K, 4); circle(300, 218, 6, 6, K, 4);
+                zigzag(90, 265, 510, 265, 10, 6, '#e0f2fe', 5);
+                circle(140, 70, 18, 18, YEL, 4); sparkle(470, 80, BLUE);
+            } else if (has('car')) {
+                poly([[170, 210], [200, 150], [400, 150], [430, 210]], RED, 6, true);
+                poly([[215, 150], [255, 105], [350, 105], [390, 150]], BLUE, 5, true);
+                line(300, 105, 300, 150, BLUE, 4);
+                circle(225, 215, 28, 28, K, 7); circle(375, 215, 28, 28, K, 7);
+                circle(225, 215, 10, 10, '#d6d3d1', 5); circle(375, 215, 10, 10, '#d6d3d1', 5);
+                if (has('underwater')) {
+                    zigzag(80, 60, 520, 60, 10, 9, BLUE, 5);
+                    circle(140, 120, 12, 12, '#bae6fd', 4); circle(470, 140, 15, 15, '#bae6fd', 4); circle(420, 90, 9, 9, '#bae6fd', 4);
+                    poly([[380, 250], [430, 250], [440, 272], [370, 272]], GREEN, 5, true);
+                }
+            } else if (has('octopus') || has('pirate')) {
+                circle(300, 140, 75, 65, PURPLE, 6, [Math.PI, Math.PI * 2]);
+                line(225, 140, 225, 185, PURPLE, 6); line(375, 140, 375, 185, PURPLE, 6);
+                for (let i = 0; i < 4; i++) {
+                    const x = 255 + i * 30;
+                    zigzag(x, 180, x, 235, 2, 9, PURPLE, 6);
+                }
+                circle(272, 125, 9, 11, '#ffffff', 5); circle(328, 125, 9, 11, '#ffffff', 5);
+                circle(272, 127, 4, 5, K, 4); circle(328, 127, 4, 5, K, 4);
+                if (has('pirate')) {
+                    line(235, 95, 365, 95, K, 8);
+                    circle(300, 82, 42, 26, K, 6, [Math.PI, Math.PI * 2]);
+                    poly([[360, 80], [405, 92], [360, 105]], RED, 5, true);
+                }
+                zigzag(120, 265, 480, 265, 9, 8, BLUE, 5);
+            } else if (has('ghost')) {
+                poly([[240, 240], [240, 130], [260, 85], [300, 70], [340, 85], [360, 130], [360, 240]], '#94a3b8', 6, true);
+                zigzag(240, 240, 360, 240, 4, 10, '#94a3b8', 6);
+                circle(272, 135, 10, 13, K, 5); circle(328, 135, 10, 13, K, 5);
+                circle(300, 175, 16, 20, K, 5);
+                if (has('spaghetti')) {
+                    circle(300, 225, 45, 22, YEL, 5);
+                    zigzag(265, 205, 335, 205, 4, 8, ORANGE, 5);
+                    line(300, 195, 300, 205, RED, 5);
+                }
+            } else if (has('balloon') || has('giraffe')) {
+                circle(330, 120, 85, 100, RED, 6);
+                poly([[330, 220], [318, 245], [342, 245]], YEL, 5, true);
+                zigzag(330, 245, 315, 285, 2, 8, K, 4);
+                // giraffe head + neck
+                poly([[180, 285], [185, 170], [225, 150], [240, 285]], YEL, 6, true);
+                circle(215, 140, 42, 34, YEL, 6);
+                circle(200, 132, 7, 8, K, 5); circle(232, 132, 7, 8, K, 5);
+                poly([[190, 108], [180, 82], [202, 100]], YEL, 5, true);
+                poly([[240, 108], [250, 82], [228, 100]], YEL, 5, true);
+                circle(182, 78, 8, 8, BROWN, 4); circle(252, 78, 8, 8, BROWN, 4);
+                circle(212, 185, 14, 18, BROWN, 5); circle(228, 235, 16, 20, BROWN, 5);
+                zigzag(90, 288, 510, 288, 10, 6, GREEN, 5);
+            } else if (has('cactus')) {
+                poly([[275, 270], [275, 110], [325, 110], [325, 270]], GREEN, 6, true);
+                poly([[275, 170], [225, 170], [225, 130], [255, 130], [255, 205], [275, 205]], GREEN, 5, true);
+                poly([[325, 150], [375, 150], [375, 110], [345, 110], [345, 185], [325, 185]], GREEN, 5, true);
+                circle(292, 145, 5, 6, K, 4); circle(308, 145, 5, 6, K, 4);
+                circle(300, 165, 13, 8, K, 4, [0.2 * Math.PI, 0.8 * Math.PI]);
+                zigzag(150, 272, 450, 272, 8, 7, YEL, 4);
+                circle(300, 95, 13, 13, PINK, 5);
+                sparkle(150, 110, ORANGE); sparkle(450, 120, PURPLE);
+            } else if (has('pig')) {
+                circle(300, 170, 105, 80, PINK, 6);
+                poly([[235, 115], [225, 80], [265, 98]], PINK, 5, true);
+                poly([[365, 115], [375, 80], [335, 98]], PINK, 5, true);
+                circle(262, 155, 10, 12, K, 5); circle(338, 155, 10, 12, K, 5);
+                circle(300, 190, 28, 20, PINK, 6);
+                circle(290, 190, 5, 7, K, 4); circle(310, 190, 5, 7, K, 4);
+                zigzag(195, 150, 240, 205, 3, 8, PINK, 5); zigzag(405, 150, 360, 205, 3, 8, PINK, 5);
+                circle(300, 205, 40, 20, K, 4, [0.15 * Math.PI, 0.85 * Math.PI]);
+                line(240, 245, 240, 268, PINK, 6); line(360, 245, 360, 268, PINK, 6);
+                poly([[195, 180], [150, 160], [160, 205], [195, 220]], PINK, 5, true);
+            } else if (has('dog', 'puppy', 'panda')) {
+                circle(300, 165, 90, 75, has('panda') ? '#f8fafc' : '#d6a35c', 6);
+                if (has('panda')) {
+                    circle(222, 108, 28, 28, K, 7); circle(378, 108, 28, 28, K, 7);
+                    circle(262, 150, 20, 24, K, 6); circle(338, 150, 20, 24, K, 6);
+                    circle(262, 150, 8, 10, '#ffffff', 5); circle(338, 150, 8, 10, '#ffffff', 5);
+                    circle(262, 152, 4, 5, K, 4); circle(338, 152, 4, 5, K, 4);
+                } else {
+                    poly([[222, 120], [205, 185], [245, 200], [258, 135]], '#92400e', 6, true);
+                    poly([[378, 120], [395, 185], [355, 200], [342, 135]], '#92400e', 6, true);
+                    circle(265, 150, 9, 11, K, 5); circle(335, 150, 9, 11, K, 5);
+                }
+                circle(300, 185, 17, 12, K, 6);
+                circle(300, 208, 34, 18, K, 4, [0.15 * Math.PI, 0.85 * Math.PI]);
+                if (has('superhero')) {
+                    poly([[300, 240], [255, 262], [300, 292], [345, 262]], RED, 5, true);
+                    line(300, 92, 300, 72, YEL, 5); sparkle(300, 64, YEL);
+                }
+                if (has('picnic')) {
+                    poly([[120, 255], [480, 255], [480, 278], [120, 278]], RED, 5, true);
+                    zigzag(120, 255, 480, 255, 12, 5, '#ffffff', 4);
+                    circle(160, 240, 18, 14, BROWN, 5); poly([[430, 228], [455, 228], [442, 250]], '#ffffff', 5, true);
+                }
+            } else if (has('treehouse')) {
+                line(290, 270, 300, 140, BROWN, 8); line(310, 270, 300, 140, BROWN, 8);
+                circle(300, 105, 95, 60, GREEN, 6);
+                circle(240, 120, 45, 35, GREEN, 4); circle(360, 120, 45, 35, GREEN, 4);
+                poly([[335, 165], [395, 165], [395, 230], [335, 230]], BROWN, 6, true);
+                poly([[325, 165], [365, 135], [405, 165]], RED, 6, true);
+                poly([[350, 230], [350, 198], [380, 198], [380, 230]], YEL, 5, true);
+                for (let i = 0; i < 5; i++) circle(250 + rng() * 100, 150 + rng() * 90, 8, 8, RED, 4);
+                zigzag(120, 272, 480, 272, 9, 7, GREEN, 5);
+            } else {
+                // Generic happy scene: sun, house, tree, grass, stick family
+                circle(105, 70, 32, 32, ORANGE, 5);
+                for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; line(105 + Math.cos(a) * 42, 70 + Math.sin(a) * 42, 105 + Math.cos(a) * 58, 70 + Math.sin(a) * 58, YEL, 4); }
+                poly([[380, 190], [380, 110], [470, 110], [470, 190]], BLUE, 6, true);
+                poly([[365, 112], [425, 62], [485, 112]], RED, 6, true);
+                poly([[408, 190], [408, 150], [442, 150], [442, 190]], BROWN, 5, true);
+                circle(425, 128, 11, 11, YEL, 5);
+                line(225, 260, 225, 185, BROWN, 7);
+                circle(225, 155, 48, 38, GREEN, 6);
+                zigzag(80, 268, 520, 268, 14, 7, GREEN, 5);
+                const fig = (x, s, col) => {
+                    circle(x, 205 * s / 1.6, 14 * s, 14 * s, col, 5);
+                    line(x, 220 * s / 1.6, x, 252 * s / 1.6, col, 5);
+                    line(x, 232 * s / 1.6, x - 18 * s, 244 * s / 1.6, col, 5);
+                    line(x, 232 * s / 1.6, x + 18 * s, 244 * s / 1.6, col, 5);
+                    line(x, 252 * s / 1.6, x - 14 * s, 272, col, 5);
+                    line(x, 252 * s / 1.6, x + 14 * s, 272, col, 5);
+                };
+                if (quality > 0.45) fig(285, 1.5, PURPLE);
+                if (quality > 0.65) { fig(335, 1.2, RED); sparkle(500, 70, PINK); }
+                if (quality > 0.8) { circle(540, 200, 22, 22, PINK, 5); sparkle(540, 200, PINK); }
+            }
+            // Extras by quality: sparkles / hearts / ground flowers
+            if (quality > 0.75) { sparkle(90 + rng() * 60, 60 + rng() * 50, YEL); sparkle(450 + rng() * 60, 50 + rng() * 40, PURPLE); }
+            if (quality > 0.55) {
+                for (let i = 0; i < 3; i++) {
+                    const fx = 120 + rng() * 360, fy = 258 + rng() * 16;
+                    line(fx, fy, fx, fy + 12, GREEN, 3);
+                    circle(fx, fy - 2, 5, 5, PINK, 3);
+                }
+            }
+            return strokes;
+        }
+        function drawingQuality(strokes) {
+            let pts = 0, minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9;
+            for (const s of strokes) for (const p of s.pts) {
+                pts++;
+                if (p[0] < minx) minx = p[0]; if (p[1] < miny) miny = p[1];
+                if (p[0] > maxx) maxx = p[0]; if (p[1] > maxy) maxy = p[1];
+            }
+            const area = pts ? ((maxx - minx) * (maxy - miny)) / (PAPER_W * PAPER_H) : 0;
+            return clamp(strokes.length * 0.06 + pts * 0.004 + area * 0.8, 0.15, 1);
+        }
+
+        // ---------------- Match setup ----------------
+        function pickPrompt() {
+            let next = prompt;
+            while (next === prompt || next === prevPrompt && PROMPTS.length > 2) next = PROMPTS[Math.floor(Math.random() * PROMPTS.length)];
+            prevPrompt = prompt;
+            prompt = next;
+        }
+        function makePlayer(name, avatar, kind, idx) {
+            return {
+                name, avatar, kind, idx,
+                color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
+                layers: BASE_LAYERS, totalStars: 0, roundStars: 0, preSinkLayers: BASE_LAYERS,
+                alive: true, drawing: [], quality: kind === 'bot' ? 0.35 + Math.random() * 0.6 : 0.6,
+                voteAt: 0, votedDone: false
+            };
+        }
+        function updateHud(msg) {
+            const me = myPlayer();
+            setElText('bestdrawing-score', me ? me.totalStars : 0);
+            setElText('bestdrawing-level', `Level ${level} • 🌋 Sink ${sinkFor(level)}`);
+            setElText('bestdrawing-hp', me ? `🧱×${me.layers}` : `🧱×${BASE_LAYERS}`);
+            setElText('bestdrawing-best', best);
+            if (msg !== undefined) setElText('bestdrawing-status', msg);
+        }
+        function setupDrawPhase() {
+            phase = 'draw';
+            phaseElapsed = 0;
+            phaseTimer = mode === 'local' ? DRAW_LOCAL_SECS : DRAW_SECS;
+            votesBy = {};
+            hostDone = false; guestDone = false;
+            curStroke = null;
+            for (const p of players) {
+                p.drawing = [];
+                p.roundStars = 0;
+                p.votedDone = false;
+                if (p.kind === 'bot') {
+                    p.quality = clamp(p.quality + (Math.random() - 0.5) * 0.15, 0.3, 0.97);
+                    p.drawing = genBotDrawing(prompt, p.quality, (Math.random() * 4294967296) >>> 0);
+                }
+            }
+            drawOrder = players.filter(p => p.alive).map(p => p.idx);
+            drawerPos = 0;
+            if (mode === 'local') {
+                updateHud(`👥 Player 1 (${players[drawOrder[0]].avatar}) — draw “${prompt}”! Pass the device, others don't peek! 👀`);
+            } else {
+                updateHud(`🎨 Draw “${prompt}”! You have ${DRAW_SECS}s — then everyone votes ⭐!`);
+            }
+            safeSfx('tick');
+        }
+        function startMatch(m, count) {
+            mode = m;
+            onlineRole = 'none';
+            meIdx = 0;
+            level = 1; prompt = ''; prevPrompt = '';
+            winnerIdx = -1; coinsAwarded = false;
+            players = [];
+            if (m === 'bot') {
+                players.push(makePlayer('YOU', '🧑‍🎨', 'you', 0));
+                for (let i = 1; i < count; i++) players.push(makePlayer(BOT_DEFS[i - 1].name, BOT_DEFS[i - 1].avatar, 'bot', i));
+            } else {
+                for (let i = 0; i < count; i++) players.push(makePlayer(`Player ${i + 1}`, LOCAL_AVATARS[i], 'local', i));
+            }
+            pickPrompt();
+            setupDrawPhase();
+            updateHud();
+        }
+        function startOnlineMatch(ctxInfo) {
+            mode = 'online';
+            onlineRole = (ctxInfo && ctxInfo.role) || 'host';
+            meIdx = onlineRole === 'guest' ? 1 : 0;
+            level = 1; prompt = ''; prevPrompt = '';
+            winnerIdx = -1; coinsAwarded = false;
+            const roster = (ctxInfo && ctxInfo.roster) || [];
+            const hostEntry = roster.find(r => r.slot === 0) || { name: 'Host' };
+            const guestEntry = roster.find(r => r.slot === 1) || { name: 'Player 2' };
+            players = [
+                makePlayer(hostEntry.name || 'Host', '🔵', 'online', 0),
+                makePlayer(guestEntry.name || 'Player 2', '🔴', 'online', 1)
+            ];
+            if (onlineRole === 'host') {
+                pickPrompt();
+                setupDrawPhase();
+            } else {
+                phase = 'draw'; phaseTimer = DRAW_SECS; phaseElapsed = 0;
+            }
+            updateHud(`🌐 Online Best Drawing (${onlineRole === 'host' ? 'you are 🔵 Host' : 'you are 🔴 Guest'}) — draw “${prompt || '...'}”!`);
+        }
+        function drawerPlayer() {
+            if (mode === 'local') return players[drawOrder[drawerPos]];
+            return players[meIdx];
+        }
+        function currentVoterIdx() {
+            if (mode === 'local') return voterOrder[voterPos];
+            return meIdx;
+        }
+        function ratedAll(voterIdx) {
+            const v = votesBy[voterIdx] || {};
+            return alivePlayers().every(p => p.idx === voterIdx || typeof v[p.idx] === 'number');
+        }
+        function botsAllVoted() {
+            return players.every(p => p.kind !== 'bot' || !p.alive || p.votedDone || votesBy[p.idx]);
+        }
+
+        // ---------------- Phase transitions ----------------
+        function finishDrawPhase() {
+            commitStroke();
+            if (mode === 'local' && drawerPos < drawOrder.length - 1) {
+                drawerPos++;
+                const np = players[drawOrder[drawerPos]];
+                phaseTimer = DRAW_LOCAL_SECS;
+                phaseElapsed = 0;
+                curStroke = null;
+                safeSfx('tick');
+                playTone(660, 0.12, 'triangle', 0.14);
+                updateHud(`👥 Pass to ${np.avatar} ${np.name}! Draw “${prompt}”! (${drawerPos + 1}/${drawOrder.length})`);
+                return;
+            }
+            startVotePhase();
+        }
+        function startVotePhase() {
+            phase = 'vote';
+            phaseElapsed = 0;
+            phaseTimer = VOTE_SECS;
+            votesBy = {};
+            voterOrder = alivePlayers().map(p => p.idx);
+            voterPos = 0;
+            for (const p of players) {
+                p.votedDone = false;
+                if (p.kind === 'bot') p.voteAt = 1.5 + p.idx * 2.2 + Math.random() * 2;
+            }
+            safeSfx('fanfare');
+            playTone(587, 0.14, 'triangle', 0.15);
+            setTimeout(() => playTone(880, 0.18, 'triangle', 0.15), 130);
+            if (mode === 'local') {
+                const v = players[voterOrder[0]];
+                updateHud(`⭐ STAR VOTING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+            } else {
+                updateHud(`⭐ STAR VOTING! Tap 1–5⭐ under each drawing — stars become layers!`);
+            }
+        }
+        function castVote(voterIdx, targetIdx, stars) {
+            if (phase !== 'vote') return false;
+            const voter = players[voterIdx], target = players[targetIdx];
+            if (!voter || !target || !voter.alive || !target.alive || voterIdx === targetIdx) return false;
+            stars = clamp(Math.round(stars), 1, 5);
+            if (!votesBy[voterIdx]) votesBy[voterIdx] = {};
+            votesBy[voterIdx][targetIdx] = stars;
+            safeSfx('coin');
+            playTone(500 + stars * 90, 0.1, 'triangle', 0.13);
+            if (mode === 'local' && voterIdx === currentVoterIdx() && ratedAll(voterIdx)) advanceLocalVoter();
+            updateHud();
+            return true;
+        }
+        function botCastVotes(bot) {
+            if (!votesBy[bot.idx]) votesBy[bot.idx] = {};
+            for (const t of alivePlayers()) {
+                if (t.idx === bot.idx) continue;
+                const perceived = t.kind === 'bot' ? t.quality : drawingQuality(t.drawing);
+                let stars = Math.round(1 + perceived * 3.4 + (Math.random() - 0.55) * 1.6);
+                // Bots are a little stingy with the leader
+                if (t.totalStars > 12) stars -= 1;
+                votesBy[bot.idx][t.idx] = clamp(stars, 1, 5);
+            }
+            bot.votedDone = true;
+        }
+        function advanceLocalVoter() {
+            if (voterPos < voterOrder.length - 1) {
+                voterPos++;
+                phaseTimer = VOTE_SECS;
+                const v = players[voterOrder[voterPos]];
+                safeSfx('tick');
+                updateHud(`⭐ STAR VOTING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+            } else {
+                finishVotePhase();
+            }
+        }
+        function allVotesIn() {
+            if (mode === 'bot') return ratedAll(0) && botsAllVoted();
+            if (mode === 'online' && onlineRole === 'host') {
+                const guestVotes = votesBy[1] || {};
+                const guestDoneVotes = alivePlayers().every(p => p.idx === 1 || typeof guestVotes[p.idx] === 'number');
+                return ratedAll(0) && guestDoneVotes;
+            }
+            return false;
+        }
+        function finishVotePhase() {
+            if (phase !== 'vote') return;
+            for (const p of players) {
+                p.roundStars = 0;
+                if (!p.alive) continue;
+                for (const voterKey of Object.keys(votesBy)) {
+                    const s = votesBy[voterKey][p.idx];
+                    if (typeof s === 'number') p.roundStars += s;
+                }
+                p.layers += p.roundStars;
+                p.totalStars += p.roundStars;
+                p.preSinkLayers = p.layers;
+            }
+            const me = myPlayer();
+            if (me && mode !== 'online' || me) {
+                if (me && me.totalStars > best) best = saveBestScore(BEST_KEY, me.totalStars, 'bestdrawing-best');
+            }
+            phase = 'lava';
+            phaseElapsed = 0;
+            phaseTimer = LAVA_SECS;
+            safeSfx('warning');
+            playTone(196, 0.3, 'sawtooth', 0.14);
+            updateHud(`🌋 Level ${level}: stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`);
+        }
+        function finishLavaPhase() {
+            const sink = sinkFor(level);
+            for (const p of players) {
+                if (!p.alive) continue;
+                p.layers -= sink;
+                if (p.layers <= 0) {
+                    p.layers = 0;
+                    p.alive = false;
+                    safeSfx('crash');
+                }
+            }
+            const alive = alivePlayers();
+            if (alive.length <= 1) {
+                if (alive.length === 1) winnerIdx = alive[0].idx;
+                else {
+                    // Everyone sank together: most layers before the sink, then most total stars wins.
+                    let bestP = null;
+                    for (const p of players) {
+                        if (!bestP || p.preSinkLayers > bestP.preSinkLayers || (p.preSinkLayers === bestP.preSinkLayers && p.totalStars > bestP.totalStars)) bestP = p;
+                    }
+                    winnerIdx = bestP ? bestP.idx : -1;
+                }
+                gameOverNow();
+                return;
+            }
+            level++;
+            pickPrompt();
+            setupDrawPhase();
+            updateHud(`🏁 Level ${level}! 🌋 Lava will sink ${sinkFor(level)} layers this time! Draw “${prompt}”!`);
+        }
+        function awardCoinsOnce() {
+            if (coinsAwarded) return;
+            coinsAwarded = true;
+            const w = players[winnerIdx];
+            if (!w) return;
+            if (mode === 'bot') {
+                if (winnerIdx === 0) safeCoins(WIN_COINS, 'Best Drawing Champion! 🏆', 'bestdrawing', false);
+                else safeCoins(FINISH_COINS, 'Best Drawing match finished!', 'bestdrawing', true);
+            } else if (mode === 'local') {
+                safeCoins(LOCAL_COINS, `Best Drawing: ${w.name} wins!`, 'bestdrawing', false);
+            } else if (mode === 'online') {
+                if (winnerIdx === meIdx) safeCoins(WIN_COINS, 'Best Drawing Online Win! 🏆', 'bestdrawing', false);
+                else safeCoins(FINISH_COINS, 'Best Drawing Online match finished!', 'bestdrawing', true);
+            }
+            if (mode === 'bot' && winnerIdx === 0) { safeConfetti(40); safeSfx('fanfare'); }
+        }
+        function gameOverNow() {
+            phase = 'gameover';
+            phaseElapsed = 0;
+            phaseTimer = 0;
+            const me = myPlayer();
+            if (me && me.totalStars > best) best = saveBestScore(BEST_KEY, me.totalStars, 'bestdrawing-best');
+            awardCoinsOnce();
+            const w = players[winnerIdx];
+            safeSfx('fanfare');
+            updateHud(`🏆 ${w ? `${w.avatar} ${w.name} wins Best Drawing!` : 'Match over!'} Last one standing wins!`);
+        }
+        function commitStroke() {
+            if (!curStroke || !curStroke.pts.length) { curStroke = null; return; }
+            const dp = drawerPlayer();
+            if (dp) dp.drawing.push(curStroke);
+            curStroke = null;
+        }
+
+        // ---------------- Update loop ----------------
+        function update(dt) {
+            animT += dt;
+            phaseElapsed += dt;
+            if (phase === 'menu' || phase === 'gameover') return;
+            if (mode === 'online' && onlineRole === 'guest') return; // host drives phases
+            phaseTimer -= dt;
+            if (phase === 'draw') {
+                if (mode === 'online' && onlineRole === 'host' && hostDone && guestDone) { finishDrawPhase(); return; }
+                if (phaseTimer <= 0) finishDrawPhase();
+            } else if (phase === 'vote') {
+                if (mode === 'bot') {
+                    for (const p of players) {
+                        if (p.kind === 'bot' && p.alive && !p.votedDone && phaseElapsed >= p.voteAt) botCastVotes(p);
+                    }
+                    if (allVotesIn()) { finishVotePhase(); return; }
+                } else if (mode === 'online' && onlineRole === 'host') {
+                    if (allVotesIn()) { finishVotePhase(); return; }
+                } else if (mode === 'local') {
+                    if (phaseTimer <= 0) { advanceLocalVoter(); return; }
+                }
+                if (phaseTimer <= 0) finishVotePhase();
+            } else if (phase === 'lava') {
+                if (phaseTimer <= 0) finishLavaPhase();
+            }
+        }
+
+        // ---------------- Layout helpers ----------------
+        function tilesFor(n) {
+            if (n <= 1) return [{ x: 240, y: 80, w: 300, h: 200 }];
+            if (n === 2) return [
+                { x: 64, y: 78, w: 302, h: 196 }, { x: 414, y: 78, w: 302, h: 196 }
+            ];
+            if (n === 3) return [
+                { x: 36, y: 84, w: 220, h: 176 }, { x: 280, y: 84, w: 220, h: 176 }, { x: 524, y: 84, w: 220, h: 176 }
+            ];
+            if (n === 4) return [
+                { x: 150, y: 70, w: 220, h: 150 }, { x: 410, y: 70, w: 220, h: 150 },
+                { x: 150, y: 252, w: 220, h: 150 }, { x: 410, y: 252, w: 220, h: 150 }
+            ];
+            return [
+                { x: 36, y: 70, w: 220, h: 132 }, { x: 280, y: 70, w: 220, h: 132 }, { x: 524, y: 70, w: 220, h: 132 },
+                { x: 158, y: 244, w: 220, h: 132 }, { x: 402, y: 244, w: 220, h: 132 }
+            ];
+        }
+        function fitQuad(tile) {
+            const qw = tile.w - 8;
+            const qh = Math.min(tile.h - 6, qw / 2);
+            return { x: tile.x + (tile.w - qw) / 2, y: tile.y + (tile.h - qh) / 2, w: qw, h: qh };
+        }
+        function bilerp(q, u, v) {
+            // q: [TL,TR,BR,BL]
+            const top = { x: q[0].x + (q[1].x - q[0].x) * u, y: q[0].y + (q[1].y - q[0].y) * u };
+            const bot = { x: q[3].x + (q[2].x - q[3].x) * u, y: q[3].y + (q[2].y - q[3].y) * u };
+            return { x: top.x + (bot.x - top.x) * v, y: top.y + (bot.y - top.y) * v };
+        }
+        function drawStrokesOnQuad(strokes, quad, frac, widthScale) {
+            // quad: [TL,TR,BR,BL] screen points for paper corners
+            ctx.save();
+            ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+            let budget = frac >= 1 ? Infinity : null;
+            let totalPts = 0;
+            if (budget === null) {
+                for (const s of strokes) totalPts += s.pts.length;
+                budget = Math.floor(totalPts * frac);
+            }
+            for (const s of strokes) {
+                if (budget <= 0) break;
+                ctx.strokeStyle = s.col;
+                ctx.lineWidth = Math.max(1, s.size * widthScale);
+                ctx.beginPath();
+                const n = Math.min(s.pts.length, budget);
+                for (let i = 0; i < n; i++) {
+                    const p = bilerp(quad, clamp(s.pts[i][0] / PAPER_W, 0, 1), clamp(s.pts[i][1] / PAPER_H, 0, 1));
+                    if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+                }
+                if (n === 1) {
+                    const p = bilerp(quad, clamp(s.pts[0][0] / PAPER_W, 0, 1), clamp(s.pts[0][1] / PAPER_H, 0, 1));
+                    ctx.moveTo(p.x - 0.1, p.y); ctx.lineTo(p.x + 0.1, p.y);
+                }
+                ctx.stroke();
+                budget -= n;
+            }
+            ctx.restore();
+        }
+        function rectQuad(r) {
+            return [{ x: r.x, y: r.y }, { x: r.x + r.w, y: r.y }, { x: r.x + r.w, y: r.y + r.h }, { x: r.x, y: r.y + r.h }];
+        }
+
+        // ---------------- Drawing: shared bits ----------------
+        function drawTopStrip(titleLeft, timerText) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(12, 18, 38, 0.92)';
+            ctx.fillRect(0, 0, W, 52);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#a5b4fc';
+            ctx.font = '900 13px Outfit, sans-serif';
+            ctx.fillText(titleLeft, 150, 27);
+            ctx.fillStyle = phaseTimer <= 10 && phaseTimer > 0 ? '#f87171' : '#fde047';
+            ctx.font = '900 17px Outfit, sans-serif';
+            ctx.fillText(timerText, W / 2 + 60, 27);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '800 12px Outfit, sans-serif';
+            ctx.fillText(`Level ${level} • 🌋 Sink ${sinkFor(level)}`, W - 110, 27);
+            ctx.restore();
+        }
+        function toolbarButtons() {
+            const btns = [];
+            BRUSH_COLORS.forEach((c, i) => btns.push({ id: 'color-' + i, kind: 'color', i, cx: 92 + i * 36, cy: 398, r: 14 }));
+            BRUSH_SIZES.forEach((s, i) => btns.push({ id: 'size-' + i, kind: 'size', i, cx: 420 + i * 36, cy: 398, r: 13 }));
+            btns.push({ id: 'undo', kind: 'rect', x: 516, y: 380, w: 64, h: 32, label: '↩ Undo' });
+            btns.push({ id: 'clear', kind: 'rect', x: 516, y: 418, w: 64, h: 32, label: '🗑 Clear' });
+            btns.push({ id: 'done', kind: 'rect', x: 682, y: 388, w: 88, h: 66, label: mode === 'local' ? '✅ DONE' : '✅ DONE!' });
+            return btns;
+        }
+        function drawToolbar() {
+            ctx.save();
+            ctx.fillStyle = 'rgba(12, 18, 38, 0.9)';
+            ctx.fillRect(0, 372, W, 108);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const b of toolbarButtons()) {
+                if (b.kind === 'color') {
+                    ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = BRUSH_COLORS[b.i]; ctx.fill();
+                    ctx.strokeStyle = b.i === curColor ? '#fde047' : 'rgba(255,255,255,0.5)';
+                    ctx.lineWidth = b.i === curColor ? 4 : 1.5; ctx.stroke();
+                } else if (b.kind === 'size') {
+                    ctx.beginPath(); ctx.arc(b.cx, b.cy, b.r, 0, Math.PI * 2);
+                    ctx.fillStyle = b.i === curSize ? '#38bdf8' : 'rgba(148,163,184,0.35)'; ctx.fill();
+                    ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.5; ctx.stroke();
+                    ctx.fillStyle = '#0f172a';
+                    ctx.beginPath(); ctx.arc(b.cx, b.cy, BRUSH_SIZES[b.i] / 2, 0, Math.PI * 2); ctx.fill();
+                } else {
+                    ctx.fillStyle = b.id === 'done' ? '#16a34a' : 'rgba(30,41,59,0.95)';
+                    rRect(ctx, b.x, b.y, b.w, b.h, 10); ctx.fill();
+                    ctx.strokeStyle = b.id === 'done' ? '#86efac' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = `900 ${b.id === 'done' ? 15 : 12}px Outfit, sans-serif`;
+                    ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
+                }
+            }
+            ctx.restore();
+        }
+        function camArena() {
+            const C3 = global.Cube3D;
+            return C3.makeTiltedCam(W, H, {
+                cx: W * 0.5, cy: H * 0.5, halfW: W * 0.5, halfH: H * 0.5,
+                screenCx: W * 0.5, screenCy: H * 0.54, depthBase: 2.9, tiltStrength: 0.62,
+                scaleX: 0.88, tiltY: 0.74, heightScale: 1.0
+            });
+        }
+        function drawPaperPhase() {
+            const dp = drawerPlayer();
+            const strokes = dp ? dp.drawing.slice() : [];
+            if (curStroke) strokes.push(curStroke);
+            if (is3D() && global.Cube3D) {
+                const C3 = global.Cube3D;
+                const cam = camArena();
+                C3.drawBox(ctx, cam, PAPER.x, PAPER.y, PAPER.x + PAPER.w, PAPER.y + PAPER.h, 0, 12, '#f8fafc', {
+                    top: '#ffffff', front: '#cbd5e1', side: '#94a3b8', stroke: '#334155', lw: 2
+                });
+                const q = [
+                    cam.project(PAPER.x, PAPER.y, 13), cam.project(PAPER.x + PAPER.w, PAPER.y, 13),
+                    cam.project(PAPER.x + PAPER.w, PAPER.y + PAPER.h, 13), cam.project(PAPER.x, PAPER.y + PAPER.h, 13)
+                ];
+                const pc = cam.project(PAPER.x + PAPER.w / 2, PAPER.y + PAPER.h / 2, 13);
+                drawStrokesOnQuad(strokes, q, 1, Math.max(0.4, pc.s || 1));
+            } else {
+                ctx.save();
+                ctx.fillStyle = '#ffffff';
+                rRect(ctx, PAPER.x - 6, PAPER.y - 6, PAPER.w + 12, PAPER.h + 12, 12); ctx.fill();
+                ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
+                ctx.beginPath(); ctx.rect(PAPER.x, PAPER.y, PAPER.w, PAPER.h); ctx.clip();
+                drawStrokesOnQuad(strokes, rectQuad(PAPER), 1, 1);
+                ctx.restore();
+            }
+            drawToolbar();
+        }
+        function screenToPaper(pt) {
+            if (is3D() && global.Cube3D) {
+                const cam = camArena();
+                const w = cam.unproject(pt.x, pt.y);
+                const lx = (w.x - PAPER.x) / PAPER.w * PAPER_W;
+                const ly = (w.y - PAPER.y) / PAPER.h * PAPER_H;
+                if (lx < 0 || ly < 0 || lx > PAPER_W || ly > PAPER_H) return null;
+                return { x: lx, y: ly };
+            }
+            const lx = (pt.x - PAPER.x) / PAPER.w * PAPER_W;
+            const ly = (pt.y - PAPER.y) / PAPER.h * PAPER_H;
+            if (lx < 0 || ly < 0 || lx > PAPER_W || ly > PAPER_H) return null;
+            return { x: lx, y: ly };
+        }
+        function inRect(pt, r) { return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h; }
+
+        // ---------------- Gallery / vote drawing ----------------
+        function drawGalleryTile(p, tile, idx, frac, showStarsRow) {
+            const fq = fitQuad(tile);
+            const voter = currentVoterIdx();
+            let starRowY = tile.y + tile.h + 30;
+            if (is3D() && global.Cube3D) {
+                const C3 = global.Cube3D;
+                const cam = camArena();
+                C3.drawBox(ctx, cam, tile.x, tile.y, tile.x + tile.w, tile.y + tile.h, 0, 10, '#f8fafc', {
+                    top: '#ffffff', front: '#cbd5e1', side: '#94a3b8', stroke: p.color, lw: 2
+                });
+                const q = [
+                    cam.project(fq.x, fq.y, 11), cam.project(fq.x + fq.w, fq.y, 11),
+                    cam.project(fq.x + fq.w, fq.y + fq.h, 11), cam.project(fq.x, fq.y + fq.h, 11)
+                ];
+                drawStrokesOnQuad(p.drawing, q, frac, (tile.w / PAPER_W) * 1.6);
+                const labelP = cam.project(tile.x + tile.w / 2, tile.y + tile.h + 16, 16);
+                ctx.save();
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.font = '900 14px Outfit, sans-serif';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(`${p.avatar} ${p.name}  ⭐${p.roundStars}`, labelP.x, labelP.y);
+                ctx.restore();
+                const s0 = cam.project(tile.x + tile.w / 2 - 52, tile.y + tile.h + 34, 14);
+                starRowY = s0.y;
+                if (showStarsRow) {
+                    ctx.save();
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    for (let s = 1; s <= 5; s++) {
+                        const sp = cam.project(tile.x + tile.w / 2 + (s - 3) * 26, tile.y + tile.h + 34, 14);
+                        const mine = (votesBy[voter] || {})[p.idx] || 0;
+                        ctx.font = `${Math.round(20 * sp.s)}px sans-serif`;
+                        ctx.fillText(s <= mine ? '⭐' : '☆', sp.x, sp.y);
+                        lastStarHits.push({ x: sp.x, y: sp.y, targetIdx: p.idx, star: s });
+                    }
+                    ctx.restore();
+                }
+                return;
+            }
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            rRect(ctx, tile.x, tile.y, tile.w, tile.h, 10); ctx.fill();
+            ctx.strokeStyle = p.color; ctx.lineWidth = 4; ctx.stroke();
+            ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
+            drawStrokesOnQuad(p.drawing, rectQuad(fq), frac, fq.w / PAPER_W);
+            ctx.restore();
+            ctx.save();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '900 14px Outfit, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4;
+            ctx.fillText(`${p.avatar} ${p.name}  ⭐${p.roundStars}`, tile.x + tile.w / 2, tile.y + tile.h + 16);
+            ctx.shadowBlur = 0;
+            if (showStarsRow) {
+                const mine = (votesBy[voter] || {})[p.idx] || 0;
+                const canRate = p.idx !== voter;
+                ctx.font = '21px sans-serif';
+                for (let s = 1; s <= 5; s++) {
+                    const sx = tile.x + tile.w / 2 + (s - 3) * 26;
+                    ctx.globalAlpha = canRate ? 1 : 0.35;
+                    ctx.fillText(s <= mine ? '⭐' : '☆', sx, starRowY);
+                    if (canRate) lastStarHits.push({ x: sx, y: starRowY, targetIdx: p.idx, star: s });
+                }
+                ctx.globalAlpha = 1;
+                if (!canRate) {
+                    ctx.font = '800 11px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
+                    ctx.fillText('(your drawing)', tile.x + tile.w / 2, starRowY + 18);
+                }
+            }
+            ctx.restore();
+        }
+        function drawGallery() {
+            const list = alivePlayers();
+            const tiles = tilesFor(list.length);
+            lastStarHits = [];
+            const showStars = phase === 'vote';
+            list.forEach((p, i) => {
+                const frac = clamp((phaseElapsed - i * 0.45) / 2.6, 0, 1);
+                drawGalleryTile(p, tiles[i] || tiles[0], i, frac, showStars);
+            });
+            if (phase === 'vote') {
+                // Vote Done / Skip button
+                const doneRect = { x: W / 2 - 80, y: H - 42, w: 160, h: 34 };
+                const voter = currentVoterIdx();
+                const vp = players[voter];
+                ctx.save();
+                ctx.fillStyle = '#16a34a';
+                rRect(ctx, doneRect.x, doneRect.y, doneRect.w, doneRect.h, 10); ctx.fill();
+                ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 14px Outfit, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(mode === 'local' ? `✅ ${vp ? vp.name : ''} DONE` : '✅ DONE VOTING', W / 2, doneRect.y + 17);
+                ctx.restore();
+                lastStarHits.push({ x: doneRect.x + doneRect.w / 2, y: doneRect.y + doneRect.h / 2, done: true, targetIdx: -1, star: 0, w: doneRect.w, h: doneRect.h, rect: doneRect });
+            }
+        }
+
+        // ---------------- Lava phase drawing ----------------
+        function drawLava() {
+            const sink = sinkFor(level);
+            const prog = clamp(phaseElapsed / LAVA_SECS, 0, 1);
+            const n = Math.max(1, players.length);
+            ctx.save();
+            if (is3D() && global.Cube3D) {
+                const C3 = global.Cube3D;
+                const cam = camArena();
+                // Lava slab
+                C3.drawBox(ctx, cam, 16, 330, W - 16, H - 14, 0, 10, '#f97316', {
+                    top: '#fb9234', front: '#c2410c', side: '#9a3412', stroke: '#7c2d12', lw: 1.5
+                });
+                // Bubbles
+                ctx.fillStyle = 'rgba(254,215,170,0.8)';
+                for (let i = 0; i < 14; i++) {
+                    const bx = 40 + ((i * 173 + animT * 30) % (W - 80));
+                    const by = 345 + (i * 37) % 95;
+                    const bp = cam.project(bx, by, 12);
+                    ctx.beginPath(); ctx.arc(bp.x, bp.y, Math.max(1.5, (3 + (i % 4)) * bp.s), 0, Math.PI * 2); ctx.fill();
+                }
+                const maxLayers = Math.max(5, ...players.map(p => Math.max(p.preSinkLayers, p.layers, 1)));
+                const layerH = clamp(150 / maxLayers, 1.6, 7);
+                players.forEach((p, i) => {
+                    const cx = (i + 0.5) * (W / n);
+                    const tw = Math.min(64, W / n - 34);
+                    const sinkPx = p.alive ? sink * layerH * prog : 0;
+                    const z0 = 10 - sinkPx;
+                    const towerH = Math.max(0, (p.alive ? p.preSinkLayers : p.layers)) * layerH;
+                    if (p.alive && towerH > 0) {
+                        C3.drawBox(ctx, cam, cx - tw / 2, 330 - 34, cx + tw / 2, 330 + 34, z0, z0 + towerH, p.color, {
+                            top: C3.shade(p.color, 1.2), front: p.color, side: C3.shade(p.color, 0.7), stroke: 'rgba(2,6,23,0.5)', lw: 1.2
+                        });
+                        // layer stripes on the front face
+                        ctx.strokeStyle = 'rgba(2,6,23,0.35)'; ctx.lineWidth = 1;
+                        for (let li = 1; li < Math.floor(towerH / layerH); li++) {
+                            const a = cam.project(cx - tw / 2, 330 + 34, z0 + li * layerH);
+                            const b = cam.project(cx + tw / 2, 330 + 34, z0 + li * layerH);
+                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                        }
+                    }
+                    const topP = cam.project(cx, 330, z0 + towerH + 14);
+                    ctx.font = `${Math.round(30 * topP.s)}px sans-serif`;
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(p.alive ? p.avatar : '💀', topP.x, topP.y);
+                    ctx.font = '900 12px Outfit, sans-serif'; ctx.fillStyle = '#fff';
+                    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 4;
+                    ctx.fillText(`${p.name}`, topP.x, topP.y - 24);
+                    ctx.fillStyle = '#fde047';
+                    ctx.fillText(p.alive ? `🧱 ${Math.max(0, Math.round(p.preSinkLayers - sink * prog))} ⭐+${p.roundStars}` : '🌋 SUNK!', topP.x, topP.y - 40);
+                    ctx.shadowBlur = 0;
+                });
+            } else {
+                const lavaY = H - 54;
+                const maxLayers = Math.max(5, ...players.map(p => Math.max(p.preSinkLayers, p.layers, 1)));
+                const layerH = clamp(250 / maxLayers, 3, 12);
+                players.forEach((p, i) => {
+                    const cx = (i + 0.5) * (W / n);
+                    const tw = Math.min(92, W / n - 26);
+                    const sinkPx = p.alive ? sink * layerH * prog : 0;
+                    const towerH = Math.max(0, (p.alive ? p.preSinkLayers : p.layers)) * layerH;
+                    const topY = lavaY - towerH + sinkPx;
+                    // tower blocks
+                    for (let li = 0; li < Math.floor(towerH / layerH); li++) {
+                        const by = lavaY - (li + 1) * layerH + sinkPx;
+                        ctx.fillStyle = li % 2 ? C3Shade(p.color, 0.82) : p.color;
+                        ctx.fillRect(cx - tw / 2, by, tw, layerH - 1);
+                        ctx.strokeStyle = 'rgba(2,6,23,0.35)'; ctx.lineWidth = 1;
+                        ctx.strokeRect(cx - tw / 2, by, tw, layerH - 1);
+                    }
+                    ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    ctx.fillText(p.alive ? p.avatar : '💀', cx, topY - 22);
+                    ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = '#fff';
+                    ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 4;
+                    ctx.fillText(p.name, cx, topY - 46);
+                    ctx.fillStyle = '#fde047';
+                    const shownLayers = p.alive ? Math.max(0, Math.round(p.preSinkLayers - sink * prog)) : 0;
+                    ctx.fillText(p.alive ? `🧱${shownLayers}  ⭐+${p.roundStars}` : '🌋 SUNK!', cx, topY - 62);
+                    ctx.shadowBlur = 0;
+                });
+                // Lava pool (foreground, covers sunk bases)
+                const grad = ctx.createLinearGradient(0, lavaY, 0, H);
+                grad.addColorStop(0, '#fb9234'); grad.addColorStop(1, '#dc2626');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, lavaY, W, H - lavaY);
+                ctx.fillStyle = 'rgba(254,215,170,0.85)';
+                for (let i = 0; i < 16; i++) {
+                    const bx = (i * 97 + animT * 24) % W;
+                    const by = lavaY + 8 + (i * 31) % 34;
+                    ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 3) * 2, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.fillStyle = '#fff';
+                ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`🌋 LAVA SINKS ${sink} LAYER${sink > 1 ? 'S' : ''} — CAN YOU SURVIVE?`, W / 2, lavaY + 24);
+            }
+            // Skip button
+            const skip = { x: W / 2 - 70, y: H - 42, w: 140, h: 32 };
+            if (!is3D()) {
+                ctx.fillStyle = 'rgba(12,18,38,0.85)';
+                rRect(ctx, skip.x, skip.y, skip.w, skip.h, 9); ctx.fill();
+                ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🌋 SINK NOW ▶▶', W / 2, skip.y + 16);
+            }
+            ctx.restore();
+            lastStarHits = [{ rect: skip, targetIdx: -2, star: 0, done: false, x: skip.x + skip.w / 2, y: skip.y + skip.h / 2 }];
+        }
+        function C3Shade(hex, mult) {
+            if (global.Cube3D && global.Cube3D.shade) return global.Cube3D.shade(hex, mult);
+            return hex;
+        }
+
+        // ---------------- Menu / gameover drawing ----------------
+        function menuButtons() {
+            return [
+                { id: 'mode-bot', x: 110, y: 148, w: 262, h: 56 },
+                { id: 'mode-local', x: 408, y: 148, w: 262, h: 56 },
+                { id: 'count-2', x: 130, y: 238, w: 150, h: 52 },
+                { id: 'count-3', x: 315, y: 238, w: 150, h: 52 },
+                { id: 'count-5', x: 500, y: 238, w: 150, h: 52 },
+                { id: 'start', x: 240, y: 322, w: 300, h: 62 }
+            ];
+        }
+        function drawMenu() {
+            // Demo paper with a sample doodle behind the menu card
+            const fq = { x: 150, y: 66, w: 480, h: 240 };
+            ctx.save();
+            ctx.fillStyle = '#ffffff';
+            rRect(ctx, fq.x - 8, fq.y - 8, fq.w + 16, fq.h + 16, 14); ctx.fill();
+            ctx.strokeStyle = '#334155'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.save();
+            ctx.beginPath(); ctx.rect(fq.x, fq.y, fq.w, fq.h); ctx.clip();
+            drawStrokesOnQuad(demoStrokes, rectQuad(fq), 1, fq.w / PAPER_W);
+            ctx.restore();
+            // Menu card
+            ctx.fillStyle = 'rgba(12,18,38,0.93)';
+            rRect(ctx, 70, 128, W - 140, 300, 18); ctx.fill();
+            ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
+            ctx.fillText('🎨 BEST DRAWING!', W / 2, 162);
+            ctx.font = '800 13px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
+            ctx.fillText('Draw it • Star-vote it • Grow layers • Don\'t sink in lava!', W / 2, 190);
+            ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
+            ctx.fillText('HOW MANY PLAYERS?  (you + bots / friends — 2P, 3P or 5P)', W / 2, 222);
+            for (const b of menuButtons()) {
+                const activeMode = (b.id === 'mode-bot' && menuMode === 'bot') || (b.id === 'mode-local' && menuMode === 'local');
+                const activeCount = b.id === 'count-' + menuCount;
+                ctx.fillStyle = b.id === 'start' ? '#16a34a' : (activeMode || activeCount ? '#7c3aed' : 'rgba(30,41,59,0.95)');
+                rRect(ctx, b.x, b.y, b.w, b.h, 14); ctx.fill();
+                ctx.strokeStyle = b.id === 'start' ? '#86efac' : (activeMode || activeCount ? '#c4b5fd' : '#64748b');
+                ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.font = `900 ${b.id === 'start' ? 20 : 16}px Outfit, sans-serif`;
+                const label = {
+                    'mode-bot': '🤖 BOT MATCH', 'mode-local': '👥 LOCAL 2P/3P/5P',
+                    'count-2': '2 PLAYERS', 'count-3': '3 PLAYERS', 'count-5': '5 PLAYERS',
+                    'start': '▶ START DRAWING!'
+                }[b.id];
+                ctx.fillText(label, b.x + b.w / 2, b.y + b.h / 2);
+            }
+            ctx.font = '800 12px Outfit, sans-serif'; ctx.fillStyle = '#94a3b8';
+            ctx.fillText('🌐 Online 2P with a friend: tap 🏠 Host / Join above!', W / 2, 404);
+            ctx.restore();
+        }
+        function drawGameOver() {
+            const w = players[winnerIdx];
+            ctx.save();
+            ctx.fillStyle = 'rgba(12,18,38,0.88)';
+            rRect(ctx, 90, 84, W - 180, 300, 18); ctx.fill();
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#fde047';
+            ctx.font = '900 34px DynaPuff, Outfit, sans-serif';
+            ctx.fillText('🏆 BEST DRAWING CHAMPION!', W / 2, 128);
+            ctx.font = '60px sans-serif';
+            ctx.fillText(w ? w.avatar : '🎨', W / 2, 192);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 24px Outfit, sans-serif';
+            ctx.fillText(w ? `${w.name} WINS!` : 'MATCH OVER!', W / 2, 240);
+            const standings = players.slice().sort((a, b) =>
+                (b.alive - a.alive) || (b.totalStars - a.totalStars) || (b.preSinkLayers - a.preSinkLayers));
+            ctx.font = '800 15px Outfit, sans-serif'; ctx.fillStyle = '#cbd5e1';
+            standings.forEach((p, i) => {
+                ctx.fillText(`${i + 1}. ${p.avatar} ${p.name} — ⭐${p.totalStars} points • ${p.alive ? '🧱' + p.layers + ' layers left' : '🌋 sunk at level ' + level}`, W / 2, 272 + i * 22);
+            });
+            for (const b of [{ id: 'again', x: 180, y: 392 - 30, w: 190, h: 50 }, { id: 'menu', x: 410, y: 392 - 30, w: 190, h: 50 }]) {
+                ctx.fillStyle = b.id === 'again' ? '#16a34a' : 'rgba(30,41,59,0.95)';
+                rRect(ctx, b.x, b.y, b.w, b.h, 12); ctx.fill();
+                ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 16px Outfit, sans-serif';
+                ctx.fillText(b.id === 'again' ? '🔁 PLAY AGAIN' : '🏠 MENU', b.x + b.w / 2, b.y + b.h / 2);
+            }
+            ctx.restore();
+        }
+
+        // ---------------- Master draw ----------------
+        function draw(overlayTitle, overlaySub, accent) {
+            ctx.save();
+            const bg = ctx.createLinearGradient(0, 0, 0, H);
+            bg.addColorStop(0, '#131a33');
+            bg.addColorStop(1, '#0b1120');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+            if (phase === 'menu') {
+                drawMenu();
+            } else if (phase === 'draw') {
+                const dp = drawerPlayer();
+                const who = mode === 'local' ? `${dp ? dp.avatar + ' ' + dp.name : ''} drawing:` : '✏️ Draw:';
+                drawTopStrip(`${who} ${prompt}`, `⏱ ${Math.max(0, Math.ceil(phaseTimer))}s`);
+                drawPaperPhase();
+            } else if (phase === 'vote') {
+                const voter = players[currentVoterIdx()];
+                const who = mode === 'local' ? `${voter ? voter.avatar + ' ' + voter.name : ''} voting:` : '⭐ Star voting:';
+                drawTopStrip(`${who} ${prompt}`, `⏱ ${Math.max(0, Math.ceil(phaseTimer))}s`);
+                drawGallery();
+            } else if (phase === 'lava') {
+                drawTopStrip(`🌋 Level ${level} results`, `Sink ${sinkFor(level)}`);
+                drawLava();
+            } else if (phase === 'gameover') {
+                drawGameOver();
+            }
+            ctx.restore();
+            if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent || '#f43f5e');
+        }
+        function loop(ts) {
+            if (!active || paused) return;
+            const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+            lastTs = ts;
+            update(dt);
+            if (!active) return;
+            draw();
+            raf = requestAnimationFrame(loop);
+        }
+        function renderIdle() {
+            phase = 'menu';
+            // The menu IS the idle screen — no overlay box hiding its buttons.
+            draw();
+        }
+        function start() {
+            safeAudio();
+            if (raf) cancelAnimationFrame(raf);
+            pauseOthers('bestdrawing');
+            active = true; paused = false;
+            phase = 'menu';
+            mode = 'bot'; onlineRole = 'none'; meIdx = 0;
+            players = [];
+            setPauseBtn('bestdrawing', false);
+            safeSfx('fanfare');
+            updateHud('🎨 Best Drawing! Pick Bot or Local, choose 2P/3P/5P, then START!');
+            lastTs = performance.now();
+            raf = requestAnimationFrame(loop);
+        }
+        function togglePause() {
+            if (!active) return;
+            paused = !paused;
+            setPauseBtn('bestdrawing', paused);
+            if (paused) {
+                if (raf) cancelAnimationFrame(raf);
+                safeSfx('pause');
+                draw('⏸️ BEST DRAWING PAUSED', 'Press Resume to keep drawing!');
+            } else {
+                safeSfx('resume');
+                lastTs = performance.now();
+                raf = requestAnimationFrame(loop);
+            }
+        }
+
+        // ---------------- Pointer / keyboard ----------------
+        function hitDoneRect(pt) {
+            const hits = lastStarHits;
+            for (const h of hits) {
+                if (h.rect && inRect(pt, h.rect)) return h;
+                if (!h.rect && Math.hypot(pt.x - h.x, pt.y - h.y) <= 17) return h;
+            }
+            return null;
+        }
+        canvas.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            const pt = getCanvasPoint(canvas, e);
+            if (!active && phase !== 'menu') { start(); return; }
+            if (paused) { togglePause(); return; }
+            if (phase === 'menu') {
+                for (const b of menuButtons()) {
+                    if (!inRect(pt, b)) continue;
+                    safeSfx('tick');
+                    if (b.id === 'mode-bot') menuMode = 'bot';
+                    else if (b.id === 'mode-local') menuMode = 'local';
+                    else if (b.id === 'count-2') menuCount = 2;
+                    else if (b.id === 'count-3') menuCount = 3;
+                    else if (b.id === 'count-5') menuCount = 5;
+                    else if (b.id === 'start') {
+                        if (raf) cancelAnimationFrame(raf);
+                        active = true; paused = false;
+                        pauseOthers('bestdrawing');
+                        setPauseBtn('bestdrawing', false);
+                        startMatch(menuMode, menuCount);
+                        lastTs = performance.now();
+                        raf = requestAnimationFrame(loop);
+                        return;
+                    }
+                    draw();
+                    return;
+                }
+                return;
+            }
+            if (phase === 'gameover') {
+                const again = { x: 180, y: 362, w: 190, h: 50 };
+                const menu = { x: 410, y: 362, w: 190, h: 50 };
+                if (inRect(pt, again)) {
+                    const m = mode === 'online' ? 'bot' : mode;
+                    const c = players.length >= 2 ? players.length : 2;
+                    if (mode === 'online' && global.CubeJoin && typeof global.CubeJoin.rematch === 'function') { global.CubeJoin.rematch(); return; }
+                    startMatch(m, c);
+                    draw();
+                    return;
+                }
+                if (inRect(pt, menu)) { phase = 'menu'; players = []; draw(); return; }
+                return;
+            }
+            if (phase === 'draw') {
+                // Toolbar first
+                for (const b of toolbarButtons()) {
+                    const hit = b.kind === 'rect' ? inRect(pt, b) : Math.hypot(pt.x - b.cx, pt.y - b.cy) <= b.r + 5;
+                    if (!hit) continue;
+                    safeSfx('tick');
+                    if (b.kind === 'color') curColor = b.i;
+                    else if (b.kind === 'size') curSize = b.i;
+                    else if (b.id === 'undo') { const dp = drawerPlayer(); if (dp) dp.drawing.pop(); }
+                    else if (b.id === 'clear') { const dp = drawerPlayer(); if (dp) dp.drawing = []; curStroke = null; }
+                    else if (b.id === 'done') {
+                        commitStroke();
+                        if (mode === 'online' && onlineRole === 'guest') {
+                            guestDone = true;
+                            updateHud('✅ Done! Waiting for the Host...');
+                            if (global.CubeJoin) global.CubeJoin.pushNow('bestdrawing');
+                        } else if (mode === 'online' && onlineRole === 'host') {
+                            hostDone = true;
+                            if (guestDone) finishDrawPhase();
+                            else updateHud('✅ Host done! Waiting for your friend to finish drawing...');
+                        } else {
+                            finishDrawPhase();
+                        }
+                    }
+                    draw();
+                    return;
+                }
+                const lp = screenToPaper(pt);
+                if (lp) {
+                    curStroke = { col: BRUSH_COLORS[curColor], size: BRUSH_SIZES[curSize], pts: [[lp.x, lp.y]] };
+                    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                return;
+            }
+            if (phase === 'vote') {
+                const hit = hitDoneRect(pt);
+                if (hit) {
+                    if (hit.done) {
+                        if (mode === 'local') advanceLocalVoter();
+                        else if (mode === 'bot') { /* auto-advances when bots finish */ }
+                        else if (mode === 'online' && onlineRole === 'guest' && global.CubeJoin) global.CubeJoin.pushNow('bestdrawing');
+                        draw();
+                        return;
+                    }
+                    if (hit.targetIdx >= 0) {
+                        castVote(currentVoterIdx(), hit.targetIdx, hit.star);
+                        draw();
+                    }
+                }
+                return;
+            }
+            if (phase === 'lava') {
+                const hit = lastStarHits.find(h => h.targetIdx === -2);
+                if (hit && hit.rect && inRect(pt, hit.rect)) {
+                    if (mode === 'online' && onlineRole === 'guest') return;
+                    phaseTimer = 0;
+                    update(0);
+                    draw();
+                }
+                return;
+            }
+        });
+        canvas.addEventListener('pointermove', (e) => {
+            if (!active || paused || !curStroke || phase !== 'draw') return;
+            const pt = getCanvasPoint(canvas, e);
+            const lp = screenToPaper(pt);
+            if (!lp) return;
+            const last = curStroke.pts[curStroke.pts.length - 1];
+            if (Math.hypot(lp.x - last[0], lp.y - last[1]) >= 2) curStroke.pts.push([lp.x, lp.y]);
+        });
+        const endPtr = () => { if (curStroke) commitStroke(); };
+        canvas.addEventListener('pointerup', endPtr);
+        canvas.addEventListener('pointercancel', endPtr);
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPanelActive('bestdrawing') || isTypingTarget(e)) return;
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+            if (e.code === 'KeyP') { togglePause(); return; }
+            keys[e.code] = true;
+            if (e.code === 'KeyU' || (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey))) {
+                const dp = drawerPlayer(); if (dp) dp.drawing.pop(); draw();
+            } else if (e.code === 'KeyC') {
+                const dp = drawerPlayer(); if (dp) dp.drawing = []; curStroke = null; draw();
+            } else if (/^Digit[1-9]$/.test(e.code)) {
+                const n = parseInt(e.code.slice(5), 10) - 1;
+                if (n >= 0 && n < BRUSH_COLORS.length) { curColor = n; draw(); }
+            } else if (e.code === 'Space' || e.code === 'Enter') {
+                if (!active && phase === 'menu') {
+                    active = true; paused = false;
+                    pauseOthers('bestdrawing');
+                    setPauseBtn('bestdrawing', false);
+                    startMatch(menuMode, menuCount);
+                    lastTs = performance.now();
+                    if (!raf) raf = requestAnimationFrame(loop);
+                }
+                else if (!active) start();
+                else if (phase === 'menu') { startMatch(menuMode, menuCount); }
+                else if (phase === 'draw') finishDrawPhase();
+            }
+        });
+        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+
+        // ---------------- Online 2P adapter (CubeJoin) ----------------
+        function packPlayersMeta() {
+            return players.map(p => ({
+                name: p.name, avatar: p.avatar, layers: p.layers, alive: p.alive,
+                totalStars: p.totalStars, roundStars: p.roundStars, preSinkLayers: p.preSinkLayers
+            }));
+        }
+        function packHostState() {
+            const sendDrawings = (phase === 'vote' || phase === 'lava' || phase === 'gameover') && phaseElapsed < 2.5;
+            return {
+                phase, level, prompt,
+                timer: Number(Math.max(0, phaseTimer).toFixed(1)),
+                sink: sinkFor(level),
+                players: packPlayersMeta(),
+                votesBy: JSON.parse(JSON.stringify(votesBy)),
+                winnerIdx,
+                drawings: sendDrawings ? players.map(p => p.drawing) : null,
+                hostName: players[0] ? players[0].name : 'Host',
+                guestName: players[1] ? players[1].name : 'Player 2'
+            };
+        }
+        function applyHostState(st) {
+            if (!st || mode !== 'online' || onlineRole !== 'guest') return;
+            const phaseChanged = st.phase !== phase;
+            if (typeof st.phase === 'string') phase = st.phase;
+            if (typeof st.level === 'number') level = st.level;
+            if (typeof st.prompt === 'string' && st.prompt) prompt = st.prompt;
+            if (typeof st.timer === 'number') phaseTimer = st.timer;
+            if (phaseChanged) {
+                phaseElapsed = 0;
+                curStroke = null;
+                if (st.phase === 'draw') { players.forEach(p => { p.drawing = []; }); }
+            }
+            if (Array.isArray(st.players)) {
+                st.players.forEach((mp, i) => {
+                    const p = players[i];
+                    if (!p) return;
+                    if (mp.name) p.name = mp.name;
+                    if (mp.avatar) p.avatar = mp.avatar;
+                    if (typeof mp.layers === 'number') p.layers = mp.layers;
+                    if (typeof mp.totalStars === 'number') p.totalStars = mp.totalStars;
+                    if (typeof mp.roundStars === 'number') p.roundStars = mp.roundStars;
+                    if (typeof mp.preSinkLayers === 'number') p.preSinkLayers = mp.preSinkLayers;
+                    p.alive = mp.alive !== false;
+                });
+            }
+            if (st.votesBy && typeof st.votesBy === 'object') votesBy = st.votesBy;
+            if (Array.isArray(st.drawings)) {
+                st.drawings.forEach((d, i) => { if (players[i] && Array.isArray(d)) players[i].drawing = d; });
+            }
+            if (typeof st.winnerIdx === 'number') winnerIdx = st.winnerIdx;
+            if (phase === 'gameover' && winnerIdx >= 0) {
+                const me = myPlayer();
+                if (me && me.totalStars > best) best = saveBestScore(BEST_KEY, me.totalStars, 'bestdrawing-best');
+                awardCoinsOnce();
+            }
+            updateHud();
+        }
+        function packGuestInput() {
+            const me = myPlayer();
+            return {
+                drawing: me ? me.drawing : [],
+                votes: (meIdx >= 0 ? votesBy[meIdx] : {}) || {},
+                done: guestDone
+            };
+        }
+        function applyGuestInput(inp) {
+            if (!inp || mode !== 'online' || onlineRole !== 'host') return;
+            if (Array.isArray(inp.drawing) && players[1]) players[1].drawing = inp.drawing;
+            if (inp.votes && typeof inp.votes === 'object') votesBy[1] = inp.votes;
+            if (inp.done) guestDone = true;
+        }
+
+        // ---------------- Test/debug hook ----------------
+        global.__getBestDrawingState = () => ({
+            active, paused, phase, mode, onlineRole, meIdx,
+            level, prompt, phaseTimer: Math.round(phaseTimer * 10) / 10,
+            drawSecs: DRAW_SECS, drawLocalSecs: DRAW_LOCAL_SECS, voteSecs: VOTE_SECS, lavaSecs: LAVA_SECS,
+            baseLayers: BASE_LAYERS, sink: sinkFor(level),
+            players: players.map(p => ({
+                name: p.name, kind: p.kind, avatar: p.avatar, layers: p.layers, alive: p.alive,
+                totalStars: p.totalStars, roundStars: p.roundStars, preSinkLayers: p.preSinkLayers,
+                strokeCount: p.drawing.length, pointCount: p.drawing.reduce((a, s) => a + s.pts.length, 0),
+                quality: Math.round(drawingQuality(p.drawing) * 100) / 100
+            })),
+            votesBy: JSON.parse(JSON.stringify(votesBy)),
+            currentDrawer: drawerPlayer() ? drawerPlayer().idx : -1,
+            currentVoter: (phase === 'vote') ? currentVoterIdx() : -1,
+            winnerIdx, winnerName: winnerIdx >= 0 && players[winnerIdx] ? players[winnerIdx].name : '',
+            mode3d: is3D(),
+            _testStep(dt) { update(dt); draw(); },
+            _testStartBot(count) { startMatch('bot', count); draw(); },
+            _testStartLocal(count) { startMatch('local', count); draw(); },
+            _testStroke(pts, colIdx, sizeIdx) {
+                const dp = drawerPlayer();
+                if (!dp || phase !== 'draw') return false;
+                dp.drawing.push({
+                    col: BRUSH_COLORS[colIdx != null ? colIdx : curColor],
+                    size: BRUSH_SIZES[sizeIdx != null ? sizeIdx : curSize],
+                    pts: (pts || [[100, 100], [200, 150]]).map(p => [p[0], p[1]])
+                });
+                draw();
+                return true;
+            },
+            _testVote(voterIdx, targetIdx, stars) { const ok = castVote(voterIdx, targetIdx, stars); draw(); return ok; },
+            _testForcePhaseEnd() {
+                if (phase === 'draw') finishDrawPhase();
+                else if (phase === 'vote') {
+                    if (mode === 'local') { while (phase === 'vote') advanceLocalVoter(); }
+                    else finishVotePhase();
+                } else if (phase === 'lava') finishLavaPhase();
+                draw();
+            },
+            _testSet3D(on) {
+                if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled('bestdrawing', !!on);
+                draw();
+                return is3D();
+            },
+            _packHostState: packHostState,
+            _applyHostState: applyHostState,
+            _packGuestInput: packGuestInput,
+            _applyGuestInput: applyGuestInput
+        });
+
+        demoStrokes = genBotDrawing('Happy dragon', 0.85, 1234567);
+
+        if (global.Cube3D) global.Cube3D.mountToggle('bestdrawing', () => { if (active) draw(); else renderIdle(); });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('bestdrawing', {
+                title: '🎨 Best Drawing',
+                desc: 'Draw the prompt, star-vote every drawing, grow layers with your stars — lava sinks more each level! 2P online, 3P/5P vs bots or local.',
+                allowSolo: false,
+                allowLocal2P: false,
+                embedInStage: true,
+                botLabel: '🤖 Bot Match (you + bots):',
+                botModes: [
+                    { id: 'bot2', label: '🤖 Bot Match 2P (1 bot)', cls: 'bot-easy' },
+                    { id: 'bot3', label: '🤖 Bot Match 3P (2 bots)', cls: 'bot-medium' },
+                    { id: 'bot5', label: '🤖 Bot Match 5P (4 bots)', cls: 'bot-hard' }
+                ],
+                onBotMode(diff) {
+                    const n = diff === 'bot5' ? 5 : diff === 'bot3' ? 3 : 2;
+                    active = true; paused = false;
+                    startMatch('bot', n);
+                    lastTs = performance.now();
+                    if (!raf) raf = requestAnimationFrame(loop);
+                },
+                onStartMatch(ctxInfo) {
+                    active = true; paused = false;
+                    startOnlineMatch(ctxInfo);
+                    lastTs = performance.now();
+                    if (!raf) raf = requestAnimationFrame(loop);
+                    draw();
+                },
+                onStopMatch() {
+                    onlineRole = 'none';
+                    active = false;
+                    if (raf) { cancelAnimationFrame(raf); raf = null; }
+                },
+                onLocal2P() {
+                    active = true; paused = false;
+                    startMatch('local', 2);
+                    lastTs = performance.now();
+                    if (!raf) raf = requestAnimationFrame(loop);
+                },
+                packHostState,
+                applyHostState,
+                packGuestInput,
+                applyGuestInput
+            });
+        }
+
+        registerGame('bestdrawing', {
+            start, togglePause,
+            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); setPauseBtn('bestdrawing', false); },
+            isActive: () => active, isPaused: () => paused, renderIdle,
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+        });
+        renderIdle();
+    }
+
+    if (typeof document !== 'undefined') {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initBestDrawingGame);
+        else initBestDrawingGame();
+    }
+})(typeof window !== 'undefined' ? window : globalThis);

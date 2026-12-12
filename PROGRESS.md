@@ -1,40 +1,46 @@
 # Summary
 - What changed:
-  - **Stuff white portals → one-time white discs, NO teleport** (`arcade-extra-games-p.js?v=5`, `games.html` panel text + script bump, `sw.js` `cube4fun-app-v73`, `verify-site.mjs` 4i, `SYNC.md`):
-    - Removed pair-warp teleport entirely: touching a white disc now collects `+25` coins / `+100` score and the player stays exactly where they are. The old dest/cooldown (`portalCd`) logic is gone.
-    - One-time only, per disc: collecting sets `used = true` forever for that match. Re-entering the same disc pays nothing. Other unused discs still work once each. Spent discs draw grey with `✕ USED` in both 2D (`drawPortal2D`) and 3D.
-    - Collecting grants a `1.5s` shield so you can walk off if the disc sits on forbidden ground. Only unused discs count as safe islands (`portalAt` skips used discs).
-    - Robot slowdown from the prior task is unchanged (cruise `180`, escape `195`).
-  - **Interrupted task still parked, not shipped**: Best Drawing (#190) draft remains at `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell, not on `origin/main`.
+  - **🎨 Best Drawing (#190) shipped and searchable** (`arcade-extra-games-q.js?v=1` restored from the parked draft in `/tmp/opencode/bestdrawing-wip/`, `games.html` tab + picker item + panel + counts `189 → 190` + coin ledger + script tag, `theme.js`/`manifest.webmanifest` 190 counts, `arcade-accounts.js` `cube_bestdrawing_best`, `sw.js` `cube4fun-app-v74` + precache, `verify-site.mjs` 4j, `SYNC.md`):
+    - Root cause of “not found when searching”: the game was never shipped — its draft was parked during the Stuff pivots, so no tab/panel/picker item existed. All wiring now exists: role=tab button (`switchGame('bestdrawing')`), picker item with `best drawing draw paper timer stars layers lava multiplayer bot 2player 3player 5player` search keywords, `#panel-bestdrawing`, and `☰ All (190)` counts everywhere.
+    - **Paper + timer**: draw the secret prompt on a paper canvas (9 brush colors incl. eraser-white, 3 sizes, undo/clear, done) for `40s` (bot/online) or `30s` per local turn. Timer up → gallery reveal of every drawing.
+    - **5-star voting**: tap 1–5⭐ under each rival drawing (you cannot rate yourself). Bots vote by perceived drawing quality; local play votes pass-and-play per player.
+    - **Stars → layers + lava**: everyone starts with `5` layers; stars received become layers (15 points = +15 layers). Then lava sinks `level` layers (L1 sinks 1, L2 sinks 2, +1 every level). `0` layers = eliminated in lava. Last player alive wins (ties by pre-sink layers, then total stars). Winner coins in bot mode: `+60` (finish: `+10`).
+    - **Modes**: 🤖 Bot Match, 👥 Local pass-and-play — both at `2P / 3P / 5P` total players (menu pills in-canvas). 🌐 Online 2P via CubeJoin Host/Join (host-authoritative phases; the shared lobby is 2P-only, so 3P/5P online is not offered). 🧊 Shared `Cube3D` toggle: tilted paper slab you draw on via exact unproject, 3D gallery slabs, 3D lava towers.
+    - Draft fixes applied on restore: idle menu buttons work on first tap (menu handled before the inactive-start shortcut, starting a match activates the loop), and `renderIdle` no longer draws an overlay box over the menu buttons.
+    - Also fixed a flaky Stuff 4i assert found en route: spent-disc re-entry on forbidden ground can legitimately kill the tester, so the classic death assert is now baseline-relative.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `3ba116a`) and read `PROGRESS.md`; grepped all portal/warp references in the engine and panel.
-  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Rewritten 4i asserts: touch collects `+25` with player position unchanged, disc marked `used`, re-entry pays nothing (`portalsUsed` stays `1`), a different disc still collects (`portalsUsed` `2`, coins `50`), no teleport on either.
+  - Ran `git pull origin main` (`Already up to date` at `779e756`), restored the parked draft, `node --check` clean.
+  - Ran an ad-hoc Node sim first (not committed): bot 3P flow, local 2P turns/votes, 3D toggles — all pass.
+  - Ran `./sync.sh verify` twice: `13 passed, 0 failed` both runs (31 JS files, 56 precache URLs). New 4j covers bot 3P (generated bot drawings, vote → stars-to-layers `5+stars`, L1 sink `1`, L2 sink `2`, new prompt), local 2P (drawer/voter rotation, layers `7/9`), 3D toggles, and a two-client online 2P match (shared prompt, guest stroke → host, host stroke → guest gallery, cross votes `4/5`, layer metas sync).
+  - Grepped for stale `189` counts: none remain in `games.html`/`theme.js`/`manifest.webmanifest`.
   - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). `bc-rankings.html` untouched.
-- What to review: `collectPortal` / `portalAt` / spent-disc drawing in [arcade-extra-games-p.js](arcade-extra-games-p.js), 4i portal asserts in [verify-site.mjs](verify-site.mjs).
-- Blockers: None for this change. Best Drawing (#190) remains parked by interruption.
+- What to review: [arcade-extra-games-q.js](arcade-extra-games-q.js) phases/bots/online adapter, `#panel-bestdrawing` + tab/picker in [games.html](games.html), 4j in [verify-site.mjs](verify-site.mjs).
+- Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Stuff white discs never teleport, pay +25 coins once, and can never be used again. Verified and pushed to `origin/main`.
+Best Drawing exists, is findable by searching “best drawing”, and is playable in Bot/Local 2P-3P-5P plus Online 2P with 3D Mode, star-vote layers, and per-level lava sink. Verified and pushed to `origin/main`.
 
-Next step: Play Stuff — grab each white disc once for +25💰. Resume Best Drawing (#190) from `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell when ready.
+Next step: Search “best drawing” in the ☰ All picker (or tap the 🎨 Best Drawing tab), pick Bot/Local 2P/3P/5P, and play. No Cloud Shell `/tmp` draft is needed anymore — the game is on `origin/main`.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`
-- [x] Replace portal warp with one-time collect (`used` flag, no teleport, `1.5s` collect shield)
-- [x] Draw spent discs grey `✕ USED` in 2D and 3D; update panel/status/footer text (no warp)
-- [x] Rewrite `verify-site.mjs` 4i portal asserts (collect once, stay put, re-entry pays 0, second disc works); bump `arcade-extra-games-p.js?v=5` and `sw.js` `cube4fun-app-v73`
-- [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md`; restore parked `arcade-extra-games-q.js` draft
+- [x] Fix draft menu bugs (first-tap menu buttons, no overlay over idle menu, keyboard start activation)
+- [x] Wire `games.html` (tab, picker item + search keywords, panel, ledger, script tag, 190 counts), `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` best key, `sw.js` precache + `cube4fun-app-v74`
+- [x] Add `verify-site.mjs` 4j (bot/local/3D/online-2P) and de-flake Stuff 4i death assert (baseline-relative)
+- [x] Verify `./sync.sh verify` ×2 (`13 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
 - [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "You can't teleport" is literal: discs are pickups now, movement is unchanged.
-- "Once you got a white thing you can't go in the same one again" is per-disc and permanent for the match; a new match rebuilds fresh discs.
+- Player counts `2/3/5` apply to Bot and Local modes; Online uses the shared CubeJoin lobby, which is 2P-only (documented in-game/footer).
+- “Every level of drawing, 5 layers” is implemented as a 5-layer starting tower; stars then add layers, lava sinks `level` layers per level.
+- Bot drawings are procedural themed doodles; bot votes follow perceived quality, so drawing more earns more bot stars.
 
-Blockers (what I need to do): None for Stuff. Best Drawing (#190) is paused by interruption, not forgotten.
-Found, not done: Best Drawing (#190) full build (see Next step).
+Blockers (what I need to do): None.
+Found, not done: 3P/5P internet online rooms (CubeJoin slots/lobby are 2P-only; would need a bespoke multi-slot room like Battle...).
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; 🎨 Best Drawing (#190) shipped and made searchable (`arcade-extra-games-q.js?v=1` restored from `/tmp/opencode/bestdrawing-wip/` draft, `games.html` tab/picker/panel/ledger/script + 189→190 counts, `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` `cube_bestdrawing_best`, `sw.js` `cube4fun-app-v74` + precache, `verify-site.mjs` 4j, `SYNC.md`): user could not find it because the parked draft was never wired/shipped — now tab, picker search keywords (`best drawing draw paper timer stars layers lava multiplayer bot 2player 3player 5player`), panel and counts all exist; game = draw prompt on paper vs timer (40s / 30s local turns, colors/sizes/undo/clear) → gallery of every drawing → 1–5⭐ vote on rivals → stars become layers (start 5, 15 points = +15 layers) → lava sinks `level` layers per level (L1=1, L2=2) → last alive wins; 🤖 Bot + 👥 Local at 2P/3P/5P, 🌐 Online 2P via CubeJoin host-authoritative sync, 🧊 3D Mode (tilted paper you draw on, 3D gallery/lava towers); draft menu bugs fixed (first-tap buttons, no idle overlay); Stuff 4i death assert made baseline-relative (spent-disc re-entry on forbidden ground can legitimately kill); verified `./sync.sh verify` ×2 (`13 passed, 0 failed`, 31 JS files) incl. two-client online draw/vote/lava sync + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff white portals are now one-time white discs with NO teleport (`arcade-extra-games-p.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v73`, `verify-site.mjs` 4i, `SYNC.md`): touching an unused disc collects +25 coins/+100 score in place (`collectPortal`, 1.5s shield), that disc is spent forever (`used` flag, grey `✕ USED` in 2D+3D, `portalAt` ignores spent discs) so re-entering the same one pays nothing while other discs still work once each, pair-warp/cooldown removed and all warp text updated; robot slowdown (180/195) unchanged, Best Drawing (#190) draft still parked at `/tmp/opencode/bestdrawing-wip/`; verified `./sync.sh verify` (`12 passed, 0 failed`) with rewritten 4i portal asserts (collect once/stay put/re-entry pays 0/second disc pays) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff Money Robot chase slowed (`ROBOT_SPEED` 215→180, `ROBOT_ESCAPE_SPEED` 232→195 in `arcade-extra-games-p.js?v=4`, `sw.js` `cube4fun-app-v72`, `verify-site.mjs` 4i asserts 180/195 and escape < walk 230, `SYNC.md`): robot now runs below player walk speed so a clean chase catches it (+100 coins unchanged, lure/trail/respawn untouched); Best Drawing (#190) build was interrupted by this request — its unfinished `arcade-extra-games-q.js` draft is parked at `/tmp/opencode/bestdrawing-wip/arcade-extra-games-q.js` in this Cloud Shell and deliberately not shipped; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; Stuff forbidden color now rotates every minute (`COLOR_CYCLE_SEC` 300→60 in `arcade-extra-games-p.js?v=3`, `games.html` status/help/picker text, `sw.js` `cube4fun-app-v71`, `verify-site.mjs` 4i asserts `cycleSec === 60` + timers `> 59`, `SYNC.md`): every user-facing "5 minutes" reference updated, never-repeat rule and 10s warning kept, full-round survival bonus (+250/+15 coins) unchanged so it pays per survived minute, Stuff v2 3D/robot/portals untouched; verified `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; pushed to `origin/main`.

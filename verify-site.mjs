@@ -1050,13 +1050,14 @@ try {
     safeGround._testTeleport(safeGround.spawn.x, safeGround.spawn.y);
     safeGround._testStep(1 / 60);
     st = sandbox.__getStuffState();
+    const deathsBeforeClassic = st.deaths; // spent-disc re-entry on forbidden ground may legitimately add one above
     const spot = st._testFindColor(st.forbiddenColor);
     assert.ok(spot, 'Arena must contain forbidden-color ground to touch');
     st._testTeleport(spot.x, spot.y);
     st._testStep(1 / 60);
     st._testStep(1 / 60);
     const afterDeath = sandbox.__getStuffState();
-    assert.equal(afterDeath.deaths, 1, 'Touching the forbidden color must kill you');
+    assert.equal(afterDeath.deaths, deathsBeforeClassic + 1, 'Touching the forbidden color must kill you');
     assert.equal(afterDeath.player.x, afterDeath.spawn.x, 'Death must respawn at the safe middle (x)');
     assert.equal(afterDeath.player.y, afterDeath.spawn.y, 'Death must respawn at the safe middle (y)');
     const prevColor = afterDeath.forbiddenColor;
@@ -1067,6 +1068,159 @@ try {
     pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, one-time white discs +25 coins (no teleport), forbidden touch = death + respawn verified');
 } catch (err) {
     fail('Stuff (#189) VM smoke test', err);
+}
+
+// 4j. Best Drawing (#190): paper draw -> gallery star-vote -> stars become layers -> lava sinks `level` layers, last alive wins
+try {
+    const { sandbox } = makeBaseSandbox('bestdrawing');
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-q.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-q.js' });
+    const regBd = sandbox.ExtraArcadeGames.registry.bestdrawing;
+    assert.ok(regBd, 'Best Drawing must register with the arcade');
+    regBd.start();
+    let bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'menu', 'Best Drawing must open on the mode menu');
+    // 🤖 Bot match 3P: you + 2 bots, everyone starts with 5 layers
+    bd._testStartBot(3);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'draw', 'Bot match must start in the draw phase');
+    assert.equal(bd.players.length, 3, 'Bot 3P match must have 3 players');
+    assert.ok(bd.prompt, 'Draw phase must show a prompt');
+    assert.ok(bd.players.every((p) => p.layers === 5 && p.alive), 'Every player must start with 5 layers');
+    assert.ok(bd.players[1].strokeCount > 0 && bd.players[2].strokeCount > 0, 'Bots must generate their own drawings');
+    assert.equal(bd._testStroke([[100, 100], [200, 150], [300, 140]]), true, 'Player stroke must land on their paper');
+    // 🧊 3D toggle draws in both modes without throwing
+    assert.equal(bd._testSet3D(true), true, 'Best Drawing 3D must toggle ON');
+    bd._testStep(1 / 60);
+    assert.equal(bd._testSet3D(false), false, 'Best Drawing 3D must toggle OFF (2D)');
+    bd._testStep(1 / 60);
+    bd._testSet3D(true);
+    const promptL1 = bd.prompt;
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'vote', 'Timer up must move to the star-vote gallery');
+    assert.equal(bd._testVote(0, 1, 5), true, 'You must be able to star-rate bot 1');
+    assert.equal(bd._testVote(0, 2, 4), true, 'You must be able to star-rate bot 2');
+    let voteSteps = 0;
+    while (sandbox.__getBestDrawingState().phase === 'vote' && voteSteps < 3600) {
+        sandbox.__getBestDrawingState()._testStep(1 / 60);
+        voteSteps++;
+    }
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'lava', 'All votes in must move to the lava/results phase');
+    assert.ok(bd.players[1].roundStars >= 5, 'Bot 1 must receive at least your 5 stars');
+    assert.ok(bd.players[2].roundStars >= 4, 'Bot 2 must receive at least your 4 stars');
+    assert.ok(bd.players.every((p) => p.preSinkLayers === 5 + p.roundStars), 'Stars received must become layers (5 base + round stars)');
+    assert.ok(bd.players.every((p) => p.totalStars === p.roundStars), 'Total stars must equal round stars after level 1');
+    const starsL1 = bd.players.map((p) => p.roundStars);
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.level, 2, 'Match must advance to level 2');
+    assert.equal(bd.phase, 'draw', 'Level 2 must start a new draw phase');
+    assert.equal(bd.sink, 2, 'Level 2 lava must sink 2 layers (sink increases by 1 per level)');
+    assert.notEqual(bd.prompt, promptL1, 'Level 2 must draw a new prompt');
+    assert.ok(bd.players.every((p, i) => p.layers === 5 + starsL1[i] - 1), 'Level 1 lava must sink exactly 1 layer from everyone');
+    // 👥 Local 2P pass-and-play: take turns drawing, then take turns voting
+    bd._testStartLocal(2);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.currentDrawer, 0, 'Local match must start with Player 1 drawing');
+    assert.equal(bd._testStroke([[50, 50], [150, 80]]), true, 'Player 1 stroke must land');
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'draw', 'Local turn must pass before voting');
+    assert.equal(bd.currentDrawer, 1, 'Local match must pass the paper to Player 2');
+    bd._testStroke([[80, 90], [180, 60]]);
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'vote', 'Local voting must start after both drawings');
+    assert.equal(bd.currentVoter, 0, 'Local voting must start with Player 1');
+    bd._testVote(0, 1, 5);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.currentVoter, 1, 'Local voting must pass to Player 2');
+    bd._testVote(1, 0, 3);
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.phase, 'lava', 'Local voting must end in the lava phase');
+    assert.equal(bd.players[0].roundStars, 3, 'Player 1 must receive 3 stars');
+    assert.equal(bd.players[1].roundStars, 5, 'Player 2 must receive 5 stars');
+    bd._testForcePhaseEnd();
+    bd = sandbox.__getBestDrawingState();
+    assert.equal(bd.players[0].layers, 7, 'Player 1 layers must be 5 + 3 stars - 1 sink');
+    assert.equal(bd.players[1].layers, 9, 'Player 2 layers must be 5 + 5 stars - 1 sink');
+
+    // 🌐 Online 2P via CubeJoin: host/guest draw, sync, vote, and lava together
+    const sharedStoreBd = new Map();
+    const makeBdClient = () => {
+        const ctxObj = makeBaseSandbox('bestdrawing');
+        const sb = ctxObj.sandbox;
+        sb.localStorage = {
+            getItem: (k) => (sharedStoreBd.has(k) ? sharedStoreBd.get(k) : null),
+            setItem: (k, v) => sharedStoreBd.set(k, String(v)),
+            removeItem: (k) => sharedStoreBd.delete(k)
+        };
+        sb.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+        sb.document.querySelectorAll = () => [];
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sb, { filename: 'arcade-3d-fx.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sb, { filename: 'arcade-multiplayer.js' });
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-q.js'), 'utf8'), sb, { filename: 'arcade-extra-games-q.js' });
+        return sb;
+    };
+    const hostBd = makeBdClient();
+    const guestBd = makeBdClient();
+    hostBd.CubeJoin.openLobby('bestdrawing');
+    hostBd.CubeJoin.openHostSetup();
+    assert.equal(await hostBd.CubeJoin.setHostCode('DRAW77'), true, 'Best Drawing host code must set');
+    guestBd.CubeJoin.openLobby('bestdrawing');
+    guestBd.CubeJoin.openJoinSetup();
+    assert.equal(await guestBd.CubeJoin.sendJoinRequest('DRAW77', 'Alex'), true, 'Best Drawing guest must join');
+    await hostBd.CubeJoin._pollNow();
+    await guestBd.CubeJoin._pollNow();
+    assert.equal(hostBd.CubeJoin.getState().uiView, 'playing', 'Best Drawing host must auto-start online');
+    assert.equal(guestBd.CubeJoin.getState().uiView, 'playing', 'Best Drawing guest must auto-start online');
+    await guestBd.CubeJoin._pollNow();
+    let gBd = guestBd.__getBestDrawingState();
+    let hBd = hostBd.__getBestDrawingState();
+    assert.equal(gBd.phase, 'draw', 'Online guest must mirror the draw phase');
+    assert.equal(gBd.prompt, hBd.prompt, 'Online players must share the same prompt');
+    assert.ok(gBd.prompt, 'Online prompt must sync from host');
+    assert.equal(gBd._testStroke([[120, 120], [220, 180]]), true, 'Online guest stroke must land');
+    guestBd.CubeJoin.pushNow('bestdrawing');
+    await hostBd.CubeJoin._pollNow();
+    hBd = hostBd.__getBestDrawingState();
+    assert.equal(hBd.players[1].strokeCount, 1, 'Host must receive the guest drawing stroke');
+    assert.equal(hBd._testStroke([[90, 90], [180, 140]]), true, 'Online host stroke must land');
+    hBd._testForcePhaseEnd();
+    hBd = hostBd.__getBestDrawingState();
+    assert.equal(hBd.phase, 'vote', 'Host must move online match to voting');
+    hostBd.CubeJoin.pushNow('bestdrawing');
+    await guestBd.CubeJoin._pollNow();
+    gBd = guestBd.__getBestDrawingState();
+    assert.equal(gBd.phase, 'vote', 'Online guest must mirror the vote phase');
+    assert.equal(gBd.players[0].strokeCount, 1, 'Guest must receive the host drawing for the gallery');
+    assert.equal(gBd._testVote(1, 0, 4), true, 'Online guest must star-rate the host');
+    guestBd.CubeJoin.pushNow('bestdrawing');
+    await hostBd.CubeJoin._pollNow();
+    hBd = hostBd.__getBestDrawingState();
+    assert.equal((hBd.votesBy['1'] || {})['0'], 4, 'Host must receive the guest star vote');
+    assert.equal(hBd._testVote(0, 1, 5), true, 'Online host must star-rate the guest');
+    hBd._testStep(1 / 60);
+    hBd = hostBd.__getBestDrawingState();
+    assert.equal(hBd.phase, 'lava', 'Both online votes in must move the host to lava');
+    assert.equal(hBd.players[0].roundStars, 4, 'Online host must receive 4 stars');
+    assert.equal(hBd.players[1].roundStars, 5, 'Online guest must receive 5 stars');
+    assert.equal(hBd.players[0].preSinkLayers, 9, 'Online host layers must be 5 + 4 stars');
+    assert.equal(hBd.players[1].preSinkLayers, 10, 'Online guest layers must be 5 + 5 stars');
+    hostBd.CubeJoin.pushNow('bestdrawing');
+    await guestBd.CubeJoin._pollNow();
+    gBd = guestBd.__getBestDrawingState();
+    assert.equal(gBd.phase, 'lava', 'Online guest must mirror the lava phase');
+    assert.equal(gBd.players[0].totalStars, 4, 'Guest must see host total stars');
+    assert.equal(gBd.players[1].totalStars, 5, 'Guest must see own total stars');
+    hostBd.CubeJoin.leaveRoom(false);
+    guestBd.CubeJoin.leaveRoom(false);
+    pass('Best Drawing (#190): bot/local 2P-3P-5P paper timers, gallery star voting, stars-to-layers, per-level lava sink, 3D mode + online 2P sync verified');
+} catch (err) {
+    fail('Best Drawing (#190) VM smoke test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
