@@ -1,42 +1,42 @@
 # Summary
 - What changed:
-  - **New game 🧩 Stuff (#189)** (`arcade-extra-games-p.js` new, `games.html` panel/tab/picker + counts 188 → 189, `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` `cube_stuff_best`, `sw.js` `cube4fun-app-v69`, coin ledger entry, `verify-site.mjs` 4i):
-    - Giant place: 2400×1600 arena (30×20 patchwork zones from 90 seeded Voronoi patches in 8 colors), camera follows the player. Run with WASD/arrows/D-pad/drag, ⚡ DASH on Space/button.
-    - Every 5 minutes (`COLOR_CYCLE_SEC = 300`) a different random color becomes forbidden — never the same color twice in a row. 10-second warning, then a banner: `🚫 DON'T TOUCH <COLOR>!` Forbidden zones pulse dark with outlines; HUD shows the forbidden color + live countdown.
-    - Touch the forbidden color and you die: streak resets, −100 score (floor 0), death counter +1, respawn at the always-safe white middle pad with brief invulnerability. Surviving a full 5-minute round pays +250 score and +15 coins with confetti.
-    - ⭐ Stars scattered around the arena score +10 each (never spawned on the current forbidden color); score also trickles +2/s while alive. Best score saved (`cube_stuff_best`, cloud-synced profile key added).
-    - Solo game by design: no Host/Join button (per the multiplayer-only-where-it-fits gate — no `online2p` adapter registered).
-  - **Handoff docs updated** (`SYNC.md` Section 5, this `PROGRESS.md`). Start here + `git log`.
+  - **OpenCode Cloud Shell handoff resumed** (`PROGRESS.md` only; no code changed):
+    - Ran `git pull origin main` (`42751be..21dc237`, fast-forward, `30` files). Tip is Stuff #189 at `21dc237`.
+    - Read `PROGRESS.md`, `SYNC.md`, `AGENTS.md`/`GEMINI.md`, `sync.sh`, and `verify-site.mjs` patterns.
+    - This shell is Google Cloud Shell at `/home/huazicheng/repos/cube4fun`. It is not Chromebook Crostini.
+    - `/usr/bin/garcon-url-handler` is absent here. The Chromebook Chrome preview step does not apply.
+    - Prior `agy` work on the Chromebook is fully on `origin/main`. No local commits were missing.
+  - **Prior task preserved in Log**: Stuff #189 (`arcade-extra-games-p.js`, `sw.js` `cube4fun-app-v69`) remains the last feature commit.
 - How verified:
-  - Ran `git pull origin main` (`Already up to date` at `957e694`) and read `PROGRESS.md` + pack/engine patterns (`arcade-extra-games-o.js`, helpers in `arcade-extra-games-a.js`).
-  - Added `verify-site.mjs` 4i Stuff test: start state (300s cycle, palette color, full timer, safe spawn), teleport onto forbidden ground → death + respawn at middle, forced color change → different color + timer reset.
-  - Ran `./sync.sh verify` (`12 passed, 0 failed`; now 30 JS files, 55 precache URLs) and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`, built-in Chrome via `garcon-url-handler`).
-  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 WCA/SC events × Single/Average (`36` endpoints, batches of `4`): no changes (one transient sq1-average SSL timeout re-checked clean: unranked). `bc-rankings.html` untouched.
-- What to review: [PROGRESS.md](file:///home/cole/cube4fun/PROGRESS.md) Summary/Log, [SYNC.md](file:///home/cole/cube4fun/SYNC.md) Section 5 Stuff note, new engine `arcade-extra-games-p.js`, `panel-stuff` + tab/picker/counts in `games.html`, test 4i in `verify-site.mjs`.
-- Blockers: None. Needs one live play (5-minute cycle is real-time; the 10s warning + banner confirm the rotation works).
+  - Ran `./sync.sh check`: Git `simonhua <simon.hua@ubc.ca>`, `gh 2.106.1`, Node `v26.14.0`, Python `3.12.3`, Cloud Shell CLI present. Git LFS is not installed; the site does not need it.
+  - Ran `./sync.sh verify` in Cloud Shell: `12 passed, 0 failed` (30 JS files, 23 HTML files, 55 precache URLs).
+  - Ran `NO_OPEN=1 ./sync.sh preview games.html 8080`: `13 passed, 0 failed`, HTTP `200 OK`. Stopped preview server after check.
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes. Ranked rows match snapshot exactly (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). All other events unranked. `bc-rankings.html` untouched.
+- What to review: [PROGRESS.md](PROGRESS.md) Summary/Log, [SYNC.md](SYNC.md) Sections 1–5, `games.html`, `verify-site.mjs`.
+- Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-A new game named Stuff: a giant color-zone place where every 5 minutes a different color is forbidden; touching it kills you and respawns you at the safe middle. Fully wired into the arcade (panel, tab, picker, counts, best score, precache) and verified.
+Resume Cube4Fun work in OpenCode from Google Cloud Shell. Pull latest `origin/main`. Read handoff docs. Verify clean tree. Record handoff in `PROGRESS.md` and push.
 
-Next step: Play Stuff — grab stars, stay off the forbidden color, and survive a full color change. `agy` resumes from this file when its limit resets.
+Next step: State the next task in this OpenCode session. OpenCode runs the 4-step loop from this file on `origin/main`. Play Stuff live when ready: grab stars, avoid the forbidden color, survive a full color change.
 
 Tasks:
-- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` + pack patterns/helpers
-- [x] Build `arcade-extra-games-p.js`: giant Voronoi color arena, follow camera, 300s forbidden-color rotation (never repeats), touch=death+respawn, stars, dash, HUD/banner
-- [x] Wire `games.html` (panel, tab, picker, 189 counts, script tag), `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` best key, coin ledger, `sw.js` precache + `cube4fun-app-v69`
-- [x] Add `verify-site.mjs` 4i Stuff test (death/respawn/rotation)
-- [x] Verify `./sync.sh verify` + `./sync.sh preview games.html` in built-in Chrome; live BC rankings checked, no changes
-- [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
+- [x] Pre-sync `git pull origin main` (`42751be..21dc237`); read `PROGRESS.md`, `SYNC.md`, `AGENTS.md`
+- [x] Confirm Cloud Shell environment (no `garcon-url-handler`; Crostini preview step not applicable)
+- [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`)
+- [x] Check live BC rankings (`36` endpoints, `0` errors, `0` changes; `bc-rankings.html` untouched)
+- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
 
 Assumptions:
-- "Giant place" = one huge 2400×1600 zone arena with a follow camera (constant from the request: every 5 minutes, different color, touch = die + respawn).
-- Death penalty beyond respawn: −100 score and streak reset (keeps best-score integrity); surviving a full round pays a bonus.
+- This prompt is a handoff/resume prompt. No feature text followed it, so no code change was made.
+- `agy` on the Chromebook and OpenCode in Cloud Shell share state only via `origin/main` plus `PROGRESS.md`/`SYNC.md`.
 
 Blockers (what I need to do): None.
-Found, not done: No invited-friend mode for Stuff (solo by design, per multiplayer-only-where-it-fits). A future adapter could race two players' survival times if wanted.
+Found, not done: None for this handoff. Stuff live play still needs a human play session (5-minute real-time cycle).
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; OpenCode handoff resumed in Google Cloud Shell (`/home/huazicheng/repos/cube4fun`) from prior `agy` Chromebook work: pulled `42751be..21dc237` (Stuff #189 tip), read `PROGRESS.md`/`SYNC.md`/`AGENTS.md`/`sync.sh`/`verify-site.mjs`, confirmed no `garcon-url-handler` (not Crostini, Chromebook preview step inapplicable), verified `./sync.sh verify` (`12 passed, 0 failed`) and `NO_OPEN=1 ./sync.sh preview games.html 8080` (`13 passed, 0 failed`, HTTP `200 OK`) with Node `v26.14.0`, checked all `36` BC ranking endpoints for `2026HUAC01` (`0` errors, ranked rows unchanged, `bc-rankings.html` untouched), updated `PROGRESS.md` only, and pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; added new game 🧩 Stuff (#189) (`arcade-extra-games-p.js?v=1`, `games.html` panel/tab/picker + 188→189 counts, `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` `cube_stuff_best`, coin ledger, `sw.js` `cube4fun-app-v69` + precache, `verify-site.mjs` 4i, `SYNC.md`): giant 2400×1600 Voronoi color-zone arena (8 colors, follow camera, WASD/D-pad/drag + ⚡ dash) where every 300s a different random color becomes forbidden (never repeats, 10s warning, banner + HUD countdown, pulsing dark zones); touching it = death (−100 score, streak reset, 💀 counter) and respawn at the always-safe middle pad; ⭐ stars +10, +2/s survival trickle, +250/+15 coins for surviving a full color round; solo-only by design (no adapter, per multiplayer gate); verified `./sync.sh verify` (`12 passed, 0 failed`, 30 JS files) including 4i death/respawn/rotation asserts, and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cube Word Dash gained Easy/Medium/Hard word tiers (`arcade-extra-games-h.js?v=17`, `games.html`, `sw.js` `cube4fun-app-v68`, `verify-site.mjs`, `SYNC.md`): secrets now draw from curated disjoint pools (🟢 Easy everyday words default, 🟠 Medium tricky spellings/unusual letters, 🔴 Hard rare words) via persisted panel pills (`setWordleDifficulty`, `cube_wordle_diff`), points+coins scale ×1/×1.5/×2.5, mid-game switches deal a fresh tier word keeping score/streak, free-form guessing unchanged; `verify-site.mjs` 4h proves pools ≥40 each, disjoint, all 5-letter, and secrets drawn from the active tier across switches; verified `./sync.sh verify` (`11 passed, 0 failed`) and `./sync.sh preview games.html` (`12 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; multiplayer only where it fits (`arcade-multiplayer.js?v=5`, `games.html`, `sw.js` `cube4fun-app-v67`, `verify-site.mjs`, `SYNC.md`): CubeJoin had auto-mounted 🏠 Host / Join on ~170 solo games as parallel score-race rooms; now `isMultiplayerGoodGame()` gates mounting and `openLobby()` to native `online2p` adapter games only (Log Balance, Pong, Soccer, Hockey, Tug of War, Volleyball, Sumo, Tennis, Dodgeball, Connect 4, Checkers, Cover Run), solo panels lose any existing button at mount and lobby opens refuse with a solo-only notice, Battle/Red Light bespoke lobbies untouched; `verify-site.mjs` 4d asserts solo panel button removal + adapter panel retention + lobby refusal; verified `./sync.sh verify` (`10 passed, 0 failed`) and `./sync.sh preview games.html` (`11 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
