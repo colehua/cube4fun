@@ -1,41 +1,42 @@
 # Summary
 - What changed:
-  - **OpenCode Cloud Shell handoff resumed** (`PROGRESS.md` only; no code changed):
-    - Ran `git pull origin main` (`42751be..21dc237`, fast-forward, `30` files). Tip is Stuff #189 at `21dc237`.
-    - Read `PROGRESS.md`, `SYNC.md`, `AGENTS.md`/`GEMINI.md`, `sync.sh`, and `verify-site.mjs` patterns.
-    - This shell is Google Cloud Shell at `/home/huazicheng/repos/cube4fun`. It is not Chromebook Crostini.
-    - `/usr/bin/garcon-url-handler` is absent here. The Chromebook Chrome preview step does not apply.
-    - Prior `agy` work on the Chromebook is fully on `origin/main`. No local commits were missing.
-  - **Prior task preserved in Log**: Stuff #189 (`arcade-extra-games-p.js`, `sw.js` `cube4fun-app-v69`) remains the last feature commit.
+  - **Stuff v2: 🧊 3D Mode + 🤖 Money Robot + 🌀 White Portals** (`arcade-extra-games-p.js?v=2`, `games.html` panel stats/help + script bump, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`):
+    - **3D Mode**: Shared `Cube3D.mountToggle('stuff')` pill (`🧊 3D: ON / 🖼️ 2D`, persisted per-player). 3D draws tilted-perspective ground quads (forbidden cells pulse dark), raised safe-pad disk, 3D Rubik's Cube player, box-body robot, white portal disks, and projected stars/coins/popups. 2D fallback is unchanged when toggled off or `Cube3D` is unavailable.
+    - **🤖 Money Robot NPC**: Spawns far from the player. It seeks and hovers on the nearest forbidden-color cell (`robotLure`), flees you when close (escape speed `232` vs walk `230` / dash `400`), and drops a 💰 trail every `0.7s` (pickups `+5` coins, `10s` life) — following the money lures you onto the forbidden color. Catch it for `+100` coins / `+300` score plus a `1.2s` escape shield (robot step runs before the death check so an edge snatch counts), then it respawns after `6s`. Off-screen arrow beacon points to it. Tuned after sims: escape `238→232`, close-range lure weight `0.45→0.3`, catch radius bonus `20`.
+    - **⚪ White Portals**: `6` white discs in `3` pairs scattered across the arena. Step in to warp to the paired disc for `+25` coins / `+100` score (`0.9s` cooldown prevents ping-pong farming). Portal discs are safe islands — standing on one never counts as touching the color underneath.
+    - Panel adds 🤖/🌀 counters (`stuff-robot`, `stuff-portal`) and updated help text. Coins reuse the existing `stuff` source key, so the coin ledger needs no new entry.
 - How verified:
-  - Ran `./sync.sh check`: Git `simonhua <simon.hua@ubc.ca>`, `gh 2.106.1`, Node `v26.14.0`, Python `3.12.3`, Cloud Shell CLI present. Git LFS is not installed; the site does not need it.
-  - Ran `./sync.sh verify` in Cloud Shell: `12 passed, 0 failed` (30 JS files, 23 HTML files, 55 precache URLs).
-  - Ran `NO_OPEN=1 ./sync.sh preview games.html 8080`: `13 passed, 0 failed`, HTTP `200 OK`. Stopped preview server after check.
-  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes. Ranked rows match snapshot exactly (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). All other events unranked. `bc-rankings.html` untouched.
-- What to review: [PROGRESS.md](PROGRESS.md) Summary/Log, [SYNC.md](SYNC.md) Sections 1–5, `games.html`, `verify-site.mjs`.
-- Blockers: None.
+  - Ran `git pull origin main` (`Already up to date` at `9606c5e`) and read `PROGRESS.md` + Stuff engine + `arcade-3d-fx.js` tilted-camera patterns.
+  - Ran `./sync.sh verify`: `12 passed, 0 failed`. Extended 4i loads `arcade-3d-fx.js`, toggles 3D on/off, asserts robot lure is on forbidden ground, trail drops, portal pair warp + `+25` + cooldown, robot catch `+100` + `6s` respawn, plus the original death/rotation asserts.
+  - Ran an ad-hoc Node sim (not committed): unattended robot reaches forbidden ground and drops a trail in every run; a BFS cell-centre chaser with dash-snatch catches it in most runs (catches at `~5–11s`, `0–1` deaths with the point-safety gate). No Chromium exists in this Cloud Shell, so no screenshot was taken.
+  - Checked live Cole Hua (`2026HUAC01`) BC rankings across all 18 events × Single/Average (`36` endpoints, sequential): `0` errors, `0` changes (333: 80/`12.60`, 72/`14.43`; 222: 64/`2.96`, 79/`5.64`; 555 single: 73/`3:40.13`; 333oh: 52/`24.03`, 53/`30.41`). `bc-rankings.html` untouched.
+- What to review: [arcade-extra-games-p.js](arcade-extra-games-p.js) robot/portal/3D sections, `panel-stuff` in [games.html](games.html), 4i in [verify-site.mjs](verify-site.mjs), [SYNC.md](SYNC.md) Section 5 Stuff v2 note.
+- Blockers: None. Needs one live play to feel the chase balance (3D defaults ON via the shared toggle, same as other 3D games).
 
 Status: COMPLETE
 Goal / Definition of done:
-Resume Cube4Fun work in OpenCode from Google Cloud Shell. Pull latest `origin/main`. Read handoff docs. Verify clean tree. Record handoff in `PROGRESS.md` and push.
+Stuff gains a 3D Mode toggle, a Money Robot NPC that lures you to the forbidden color for a big coin reward, and white warp portals that pay coins. Fully wired, verified, and pushed to `origin/main`.
 
-Next step: State the next task in this OpenCode session. OpenCode runs the 4-step loop from this file on `origin/main`. Play Stuff live when ready: grab stars, avoid the forbidden color, survive a full color change.
+Next step: Play Stuff — toggle 🧊 3D, chase 🤖 for +100💰, warp 🌀 for +25💰, and stay off the forbidden color.
 
 Tasks:
-- [x] Pre-sync `git pull origin main` (`42751be..21dc237`); read `PROGRESS.md`, `SYNC.md`, `AGENTS.md`
-- [x] Confirm Cloud Shell environment (no `garcon-url-handler`; Crostini preview step not applicable)
-- [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`)
-- [x] Check live BC rankings (`36` endpoints, `0` errors, `0` changes; `bc-rankings.html` untouched)
-- [x] Update `PROGRESS.md`, commit, and push to `origin/main`
+- [x] Pre-sync `git pull origin main`; read `PROGRESS.md` + Stuff/3D patterns
+- [x] Build 🤖 Money Robot (lure-to-forbidden AI, 💰 trail, catch +100, respawn, beacon) and ⚪ white portals (3 pairs, +25, safe islands)
+- [x] Add 🧊 3D Mode via shared `Cube3D` tilted camera (toggle, 2D fallback preserved)
+- [x] Extend `verify-site.mjs` 4i (3D toggle, lure, trail, portal warp/cooldown, catch/respawn); run ad-hoc robot behaviour sim
+- [x] Verify `./sync.sh verify` (`12 passed, 0 failed`) + HTTP preview; live BC rankings checked, no changes
+- [x] Update `PROGRESS.md` + `SYNC.md`, commit, and push to `origin/main`
 
 Assumptions:
-- This prompt is a handoff/resume prompt. No feature text followed it, so no code change was made.
-- `agy` on the Chromebook and OpenCode in Cloud Shell share state only via `origin/main` plus `PROGRESS.md`/`SYNC.md`.
+- "Lots of money" = `+100` coins for the robot catch (vs `+15` for surviving a round) and `+5` per trail coin.
+- "White color portals" = white warp discs in pairs; entering one pays `+25` coins and teleports you to its mate.
+- 3D Mode reuses the shared tilted camera and defaults ON for new players, matching the other 3D-enhanced games.
 
 Blockers (what I need to do): None.
-Found, not done: None for this handoff. Stuff live play still needs a human play session (5-minute real-time cycle).
+Found, not done: No invited-friend mode for the robot/portals (Stuff stays solo by design). A future adapter could race catches if wanted.
 
 Log (newest first, one line each):
+- 2026-12-12: BC rankings checked: no changes; Stuff v2 (`arcade-extra-games-p.js?v=2`, `games.html`, `sw.js` `cube4fun-app-v70`, `verify-site.mjs` 4i, `SYNC.md`): added shared 🧊 3D Mode toggle with tilted-perspective world (ground quads, 3D player/robot/portals), 🤖 Money Robot NPC that drifts to and hovers on the nearest forbidden-color cell, flees you, and drops a 💰 trail (+5 coins each) — catch it for +100 coins/+300 score with a 1.2s escape shield, respawns in 6s, off-screen arrow beacon — and ⚪ white portals (3 pairs/6 discs, warp to the mate for +25 coins, safe islands, 0.9s cooldown); panel gained 🤖/🌀 counters; tuned robot after behaviour sims (escape 238→232, close lure 0.45→0.3, catch bonus 20); verified `./sync.sh verify` (`12 passed, 0 failed`) including extended 4i, ad-hoc sim (robot reaches forbidden ground + trail every run; BFS chaser catches in most runs), and HTTP preview; pushed to `origin/main`.
 - 2026-12-12: BC rankings checked: no changes; OpenCode handoff resumed in Google Cloud Shell (`/home/huazicheng/repos/cube4fun`) from prior `agy` Chromebook work: pulled `42751be..21dc237` (Stuff #189 tip), read `PROGRESS.md`/`SYNC.md`/`AGENTS.md`/`sync.sh`/`verify-site.mjs`, confirmed no `garcon-url-handler` (not Crostini, Chromebook preview step inapplicable), verified `./sync.sh verify` (`12 passed, 0 failed`) and `NO_OPEN=1 ./sync.sh preview games.html 8080` (`13 passed, 0 failed`, HTTP `200 OK`) with Node `v26.14.0`, checked all `36` BC ranking endpoints for `2026HUAC01` (`0` errors, ranked rows unchanged, `bc-rankings.html` untouched), updated `PROGRESS.md` only, and pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; added new game 🧩 Stuff (#189) (`arcade-extra-games-p.js?v=1`, `games.html` panel/tab/picker + 188→189 counts, `theme.js`, `manifest.webmanifest`, `arcade-accounts.js` `cube_stuff_best`, coin ledger, `sw.js` `cube4fun-app-v69` + precache, `verify-site.mjs` 4i, `SYNC.md`): giant 2400×1600 Voronoi color-zone arena (8 colors, follow camera, WASD/D-pad/drag + ⚡ dash) where every 300s a different random color becomes forbidden (never repeats, 10s warning, banner + HUD countdown, pulsing dark zones); touching it = death (−100 score, streak reset, 💀 counter) and respawn at the always-safe middle pad; ⭐ stars +10, +2/s survival trickle, +250/+15 coins for surviving a full color round; solo-only by design (no adapter, per multiplayer gate); verified `./sync.sh verify` (`12 passed, 0 failed`, 30 JS files) including 4i death/respawn/rotation asserts, and `./sync.sh preview games.html` (`13 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.
 - 2026-12-10: BC rankings checked: no changes; Cube Word Dash gained Easy/Medium/Hard word tiers (`arcade-extra-games-h.js?v=17`, `games.html`, `sw.js` `cube4fun-app-v68`, `verify-site.mjs`, `SYNC.md`): secrets now draw from curated disjoint pools (🟢 Easy everyday words default, 🟠 Medium tricky spellings/unusual letters, 🔴 Hard rare words) via persisted panel pills (`setWordleDifficulty`, `cube_wordle_diff`), points+coins scale ×1/×1.5/×2.5, mid-game switches deal a fresh tier word keeping score/streak, free-form guessing unchanged; `verify-site.mjs` 4h proves pools ≥40 each, disjoint, all 5-letter, and secrets drawn from the active tier across switches; verified `./sync.sh verify` (`11 passed, 0 failed`) and `./sync.sh preview games.html` (`12 passed, 0 failed`, HTTP `200 OK`, built-in Chrome); pushed to `origin/main`.

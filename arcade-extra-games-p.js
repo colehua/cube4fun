@@ -4,6 +4,9 @@
 // a different color becomes forbidden: touch that color and you DIE and
 // respawn at the safe middle pad. Grab stars, survive the full 5 minutes for
 // a bonus, and never step on the wrong color!
+// v2: 🧊 3D Mode toggle (tilted perspective), a 🤖 Money Robot NPC that
+// drops a 💰 coin trail and lures you onto the forbidden color (catch it
+// for +100 coins), and ⚪ white portals that warp you to their pair (+25).
 // =============================================================================
 (function (global) {
     'use strict';
@@ -31,6 +34,9 @@
         const SPAWN = { x: WORLD_W * 0.5, y: WORLD_H * 0.5 };
         const SPAWN_R = 96;
         const COLOR_CYCLE_SEC = 300; // a different forbidden color every 5 minutes!
+        const ROBOT_COINS = 100, ROBOT_SCORE = 300, ROBOT_SPEED = 215, ROBOT_ESCAPE_SPEED = 232;
+        const TRAIL_COINS = 5, TRAIL_SCORE = 25, TRAIL_DROP_SEC = 0.7, TRAIL_LIFE_SEC = 10;
+        const PORTAL_COINS = 25, PORTAL_SCORE = 100, PORTAL_R = 34, PORTAL_PAIRS = 3;
 
         const PALETTE = [
             { id: 'red',    name: 'RED',    fill: '#ef4444', dark: '#991b1b' },
@@ -54,6 +60,16 @@
         let animT = 0, playSecs = 0;
         let bannerText = '', bannerSub = '', bannerUntil = 0;
         let lastForbiddenName = '';
+        // 🤖 Money Robot NPC + 💰 trail + ⚪ white portals + 🧊 3D mode
+        let robot = { x: SPAWN.x + 500, y: SPAWN.y, vx: 0, vy: 0, r: 20, active: false, respawn: 0, dropT: 0 };
+        let robotLure = null; // nearest forbidden-color cell centre (the robot's bait spot)
+        let robotCaught = 0, robotCoinsEarned = 0;
+        let trailCoins = [], trailCoinsGot = 0, trailCoinsEarned = 0;
+        let portals = [], portalsUsed = 0, portalCoinsEarned = 0, portalCd = 0, lastPortalPair = null;
+        let mode3d = false;
+        function is3D() {
+            try { return !!(global.Cube3D && global.Cube3D.isEnabled && global.Cube3D.isEnabled('stuff')); } catch (_) { return false; }
+        }
         const keys = Object.create(null);
         let dpadPtr = { id: null, dx: 0, dy: 0 };
         let dragPtr = { id: null, sx: 0, sy: 0, dx: 0, dy: 0 };
@@ -129,6 +145,162 @@
         }
         function forbidden() { return PALETTE[forbiddenIdx]; }
 
+        // ---- ⚪ White portals: paired warp discs. Stepping in teleports you
+        // to the paired portal and pays PORTAL_COINS moolah. The disc itself
+        // is a safe island (standing on it never counts as touching the
+        // color underneath). ----
+        function buildPortals() {
+            portals = [];
+            const spots = [
+                { x: 380, y: 360 }, { x: WORLD_W - 380, y: 360 },
+                { x: 380, y: WORLD_H - 360 }, { x: WORLD_W - 380, y: WORLD_H - 360 },
+                { x: WORLD_W * 0.5, y: 300 }, { x: WORLD_W * 0.5, y: WORLD_H - 300 }
+            ];
+            for (let p = 0; p < PORTAL_PAIRS; p++) {
+                for (let k = 0; k < 2; k++) {
+                    let placed = null;
+                    for (let tries = 0; tries < 40 && !placed; tries++) {
+                        const cand = { x: 110 + Math.random() * (WORLD_W - 220), y: 110 + Math.random() * (WORLD_H - 220) };
+                        const dSpawn = Math.hypot(cand.x - SPAWN.x, cand.y - SPAWN.y);
+                        let ok = dSpawn > 340;
+                        for (const q of portals) if (Math.hypot(cand.x - q.x, cand.y - q.y) < 420) ok = false;
+                        if (ok) placed = cand;
+                    }
+                    if (!placed) placed = spots[portals.length % spots.length];
+                    portals.push({ x: placed.x, y: placed.y, pair: p, r: PORTAL_R });
+                }
+            }
+            portalsUsed = 0; portalCoinsEarned = 0; portalCd = 0; lastPortalPair = null;
+        }
+        function portalAt(x, y) {
+            for (const p of portals) if (Math.hypot(x - p.x, y - p.y) <= p.r + 6) return p;
+            return null;
+        }
+        function usePortal(p) {
+            const dest = portals.find(q => q.pair === p.pair && q !== p);
+            if (!dest) return;
+            player.x = dest.x; player.y = dest.y;
+            player.vx = 0; player.vy = 0;
+            player.invuln = Math.max(player.invuln, 1.5);
+            portalCd = 0.9;
+            lastPortalPair = p.pair;
+            portalsUsed++;
+            portalCoinsEarned += PORTAL_COINS;
+            score += PORTAL_SCORE;
+            safeCoins(PORTAL_COINS, 'Stuff: White Portal warp!', 'stuff', false);
+            safeSfx('coin');
+            playTone(880, 0.14, 'sine', 0.16);
+            setTimeout(() => playTone(1320, 0.18, 'sine', 0.16), 90);
+            spawnSparks(dest.x, dest.y, '#ffffff', 14);
+            spawnSparks(dest.x, dest.y, '#fde047', 8);
+            popups.push({ x: dest.x, y: dest.y - 34, text: `🌀 +${PORTAL_COINS}💰`, col: '#ffffff', life: 0.9 });
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'stuff-best');
+            updateHud(`🌀 White portal! Warped across the arena — +${PORTAL_COINS}💰 moolah!`);
+        }
+
+        // ---- 🤖 Money Robot NPC: flees from you, but always drifts toward
+        // the nearest forbidden-color ground and drops a 💰 trail — chasing
+        // it (and its money) lures you straight onto the color you can't
+        // touch. Catch it for ROBOT_COINS. The robot itself flies, so the
+        // forbidden ground never hurts it. ----
+        function findLurePoint() {
+            let bestD = Infinity, best = null;
+            for (let gy = 0; gy < ROWS; gy++) {
+                for (let gx = 0; gx < COLS; gx++) {
+                    if (zoneGrid[gy * COLS + gx] !== forbiddenIdx) continue;
+                    const cx = gx * CELL + CELL * 0.5, cy = gy * CELL + CELL * 0.5;
+                    if (zoneColorAt(cx, cy) !== forbidden().id) continue; // skip safe pad
+                    const d = (cx - robot.x) * (cx - robot.x) + (cy - robot.y) * (cy - robot.y);
+                    if (d < bestD) { bestD = d; best = { x: cx, y: cy }; }
+                }
+            }
+            return best;
+        }
+        function spawnRobot() {
+            for (let tries = 0; tries < 40; tries++) {
+                const x = 120 + Math.random() * (WORLD_W - 240);
+                const y = 120 + Math.random() * (WORLD_H - 240);
+                if (Math.hypot(x - player.x, y - player.y) > 520) {
+                    robot.x = x; robot.y = y; robot.vx = 0; robot.vy = 0;
+                    robot.active = true; robot.respawn = 0; robot.dropT = 0;
+                    robotLure = findLurePoint();
+                    updateHud(`🤖 Money Robot spotted! Chase it for +${ROBOT_COINS}💰 — but it's leading you to ${forbidden().name}!`);
+                    return;
+                }
+            }
+            robot.x = clamp(player.x + 600, 120, WORLD_W - 120); robot.y = SPAWN.y;
+            robot.active = true; robot.respawn = 0; robot.dropT = 0;
+            robotLure = findLurePoint();
+        }
+        function catchRobot() {
+            robot.active = false;
+            robot.respawn = 6;
+            player.invuln = Math.max(player.invuln, 1.2); // escape shield after the snatch
+            robotCaught++;
+            robotCoinsEarned += ROBOT_COINS;
+            score += ROBOT_SCORE;
+            trailCoins = [];
+            spawnSparks(robot.x, robot.y, '#facc15', 22);
+            popups.push({ x: robot.x, y: robot.y - 36, text: `🤖 +${ROBOT_COINS}💰`, col: '#fde047', life: 1 });
+            safeCoins(ROBOT_COINS, 'Stuff: Caught the Money Robot!', 'stuff', false);
+            safeConfetti(30);
+            safeSfx('fanfare');
+            playTone(660, 0.14, 'triangle', 0.16);
+            setTimeout(() => playTone(990, 0.2, 'triangle', 0.16), 110);
+            if (score > best) best = saveBestScore(BEST_KEY, score, 'stuff-best');
+            showBanner(`🤖 YOU CAUGHT THE MONEY ROBOT!`, `+${ROBOT_COINS}💰 moolah! It will be back in 6s...`, 2400);
+            updateHud(`🤖 Caught the Money Robot! +${ROBOT_COINS}💰 moolah! Watch out — ${forbidden().name} is still forbidden!`);
+        }
+        function robotStep(dt) {
+            if (!robot.active) {
+                robot.respawn -= dt;
+                if (robot.respawn <= 0) spawnRobot();
+                return;
+            }
+            robotLure = findLurePoint();
+            const dxp = robot.x - player.x, dyp = robot.y - player.y;
+            const distP = Math.hypot(dxp, dyp) || 1;
+            let sx = 0, sy = 0;
+            // Flee the player (stronger when close)
+            if (distP < 380) {
+                const wgt = (1 - distP / 380) * 1.7 + 0.25;
+                sx += (dxp / distP) * wgt; sy += (dyp / distP) * wgt;
+            }
+            // Lure: drift toward the nearest forbidden ground; stay biased
+            // toward it even while fleeing so the chase leads you there.
+            if (robotLure) {
+                const dxl = robotLure.x - robot.x, dyl = robotLure.y - robot.y;
+                const distL = Math.hypot(dxl, dyl) || 1;
+                const seekW = distP > 260 ? 0.95 : 0.3;
+                if (distL > 26) { sx += (dxl / distL) * seekW; sy += (dyl / distL) * seekW; }
+                else if (distP > 200) {
+                    // Hovering on the bait spot, taunting with a little dance
+                    sx += Math.cos(animT * 3) * 0.22; sy += Math.sin(animT * 3) * 0.22;
+                }
+            }
+            // Stay inside the arena
+            if (robot.x < 150) sx += 0.8; if (robot.x > WORLD_W - 150) sx -= 0.8;
+            if (robot.y < 150) sy += 0.8; if (robot.y > WORLD_H - 150) sy -= 0.8;
+            const len = Math.hypot(sx, sy);
+            const spd = distP < 180 ? ROBOT_ESCAPE_SPEED : ROBOT_SPEED;
+            const tvx = len > 0.05 ? (sx / len) * spd * Math.min(1, len) : 0;
+            const tvy = len > 0.05 ? (sy / len) * spd * Math.min(1, len) : 0;
+            const k = Math.min(1, dt * 6);
+            robot.vx += (tvx - robot.vx) * k;
+            robot.vy += (tvy - robot.vy) * k;
+            robot.x = clamp(robot.x + robot.vx * dt, 36, WORLD_W - 36);
+            robot.y = clamp(robot.y + robot.vy * dt, 36, WORLD_H - 36);
+            // 💰 money trail breadcrumbs (the bait trail to follow)
+            robot.dropT -= dt;
+            if (robot.dropT <= 0 && (Math.abs(robot.vx) + Math.abs(robot.vy)) > 25) {
+                robot.dropT = TRAIL_DROP_SEC;
+                trailCoins.push({ x: robot.x, y: robot.y + 14, life: TRAIL_LIFE_SEC, phase: Math.random() * Math.PI * 2 });
+                if (trailCoins.length > 40) trailCoins.shift();
+            }
+            // Caught?
+            if (distP < robot.r + player.r + 20) catchRobot();
+        }
+
         function showBanner(text, sub, ms) {
             bannerText = text;
             bannerSub = sub || '';
@@ -183,7 +355,7 @@
             playTone(160, 0.35, 'sawtooth', 0.16);
             spawnSparks(SPAWN.x, SPAWN.y, '#f87171', 16);
             showBanner(`💀 You touched ${touchedName}!`, 'Respawned at the safe middle — keep going!', 2200);
-            updateHud(`💀 ${touchedName} got you! Respawned at the middle. Avoid ${touchedName} for ${fmtClock(colorTimer)}!`);
+            updateHud(`💀 ${touchedName} got you! Respawned at the middle. Avoid ${touchedName} for ${fmtClock(colorTimer)}!${robot.active ? ` 🤖 The Money Robot is still luring you to ${touchedName} — careful!` : ''}`);
         }
 
         function spawnSparks(wx, wy, col, count = 10) {
@@ -198,6 +370,8 @@
             setElText('stuff-score', score);
             setElText('stuff-level', `🚫 ${forbidden().name} • ${fmtClock(colorTimer)}`);
             setElText('stuff-hp', `💀×${deaths}`);
+            setElText('stuff-robot', `🤖×${robotCaught}`);
+            setElText('stuff-portal', `🌀×${portalsUsed}`);
             setElText('stuff-best', best);
             if (msg !== undefined) setElText('stuff-status', msg);
         }
@@ -216,6 +390,7 @@
             if (player.invuln > 0) player.invuln = Math.max(0, player.invuln - dt);
             if (player.dashCd > 0) player.dashCd = Math.max(0, player.dashCd - dt);
             if (player.dashTimer > 0) player.dashTimer = Math.max(0, player.dashTimer - dt);
+            if (portalCd > 0) portalCd = Math.max(0, portalCd - dt);
 
             // 5-minute forbidden-color rotation
             colorTimer -= dt;
@@ -244,10 +419,41 @@
             player.x = clamp(player.x + mx * dt, player.r, WORLD_W - player.r);
             player.y = clamp(player.y + my * dt, player.r, WORLD_H - player.r);
 
-            // Touching the forbidden color = die & respawn
-            if (player.invuln <= 0 && zoneColorAt(player.x, player.y) === forbidden().id) {
+            // ⚪ White portal: step in BEFORE the forbidden check (the disc
+            // is a safe island) — warp to its pair and get moolah.
+            if (portalCd <= 0) {
+                const wp = portalAt(player.x, player.y);
+                if (wp) usePortal(wp);
+            }
+
+            // 🤖 Money Robot NPC (flees + lures you to the forbidden color).
+            // Runs BEFORE the death check so you can snatch it on the edge
+            // of the forbidden zone — catching it grants a brief shield.
+            robotStep(dt);
+
+            // Touching the forbidden color = die & respawn (portal discs exempt)
+            if (player.invuln <= 0 && !portalAt(player.x, player.y) && zoneColorAt(player.x, player.y) === forbidden().id) {
                 die();
                 return;
+            }
+
+            // 💰 Robot money-trail pickups
+            for (let i = trailCoins.length - 1; i >= 0; i--) {
+                const tc = trailCoins[i];
+                tc.life -= dt;
+                if (tc.life <= 0) { trailCoins.splice(i, 1); continue; }
+                if (Math.hypot(player.x - tc.x, player.y - tc.y) < 34) {
+                    trailCoins.splice(i, 1);
+                    trailCoinsGot++;
+                    trailCoinsEarned += TRAIL_COINS;
+                    score += TRAIL_SCORE;
+                    spawnSparks(tc.x, tc.y, '#facc15', 8);
+                    popups.push({ x: tc.x, y: tc.y - 22, text: `💰 +${TRAIL_COINS}`, col: '#fde047', life: 0.6 });
+                    safeCoins(TRAIL_COINS, 'Stuff: Robot money trail!', 'stuff', true);
+                    safeSfx('coin');
+                    playTone(980, 0.08, 'triangle', 0.1);
+                    if (score > best) best = saveBestScore(BEST_KEY, score, 'stuff-best');
+                }
             }
 
             // Survival score trickle
@@ -285,6 +491,238 @@
             updateHud();
         }
 
+        // ---- Entity drawing helpers (2D screen-space, cam already subtracted) ----
+        function drawPortal2D(p, sx, sy) {
+            const pulse = 1 + Math.sin(animT * 4 + p.pair) * 0.06;
+            ctx.save();
+            ctx.fillStyle = 'rgba(255,255,255,0.92)';
+            ctx.beginPath(); ctx.arc(sx, sy, p.r * pulse, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
+            ctx.setLineDash([10, 6]); ctx.lineDashOffset = -animT * 40;
+            ctx.beginPath(); ctx.arc(sx, sy, p.r * pulse, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
+            for (let i = 0; i < 3; i++) {
+                const a0 = animT * 3 + i * (Math.PI * 2 / 3);
+                ctx.beginPath(); ctx.arc(sx, sy, p.r * 0.62, a0, a0 + 1.1); ctx.stroke();
+            }
+            ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🌀', sx, sy + 1);
+            ctx.font = '900 11px Outfit, sans-serif';
+            ctx.fillStyle = '#0f172a';
+            ctx.fillText('PORTAL', sx, sy - p.r - 10);
+            ctx.fillStyle = '#854d0e';
+            ctx.fillText(`+${PORTAL_COINS}💰`, sx, sy + p.r + 12);
+            ctx.restore();
+        }
+        function drawTrail2D(tc, sx, sy) {
+            const bob = Math.sin(animT * 5 + tc.phase) * 3;
+            ctx.save();
+            ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('💰', sx, sy + bob);
+            ctx.restore();
+        }
+        function drawRobot2D(sx, sy) {
+            if (!robot.active) return;
+            const bob = Math.sin(animT * 4) * 4;
+            const cy = sy + bob;
+            ctx.save();
+            ctx.fillStyle = 'rgba(0,0,0,0.35)';
+            ctx.beginPath(); ctx.ellipse(sx, sy + 18, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+            // legs / hover glow
+            ctx.fillStyle = 'rgba(56,189,248,0.55)';
+            ctx.beginPath(); ctx.ellipse(sx, cy + 16, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
+            // body
+            ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+            rRect(ctx, sx - 18, cy - 12, 36, 28, 8); ctx.fill(); ctx.stroke();
+            // head
+            ctx.fillStyle = '#e2e8f0';
+            rRect(ctx, sx - 13, cy - 32, 26, 22, 7); ctx.fill(); ctx.stroke();
+            // eyes + antenna
+            ctx.fillStyle = '#0284c7';
+            ctx.beginPath(); ctx.arc(sx - 6, cy - 21, 3.5, 0, Math.PI * 2); ctx.arc(sx + 6, cy - 21, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(sx, cy - 32); ctx.lineTo(sx, cy - 42); ctx.stroke();
+            ctx.fillStyle = '#facc15';
+            ctx.beginPath(); ctx.arc(sx, cy - 45, 4 + Math.sin(animT * 6) * 1.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            // money bag + label
+            ctx.font = '18px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('💰', sx + 24, cy + 4);
+            const label = `🤖 CATCH ME +${ROBOT_COINS}💰`;
+            ctx.font = '900 11px Outfit, sans-serif';
+            const tw = (ctx.measureText ? ctx.measureText(label).width : 120) + 16;
+            ctx.fillStyle = 'rgba(15,23,42,0.88)';
+            rRect(ctx, sx - tw / 2, cy - 72, tw, 20, 10); ctx.fill();
+            ctx.fillStyle = '#fde047';
+            ctx.fillText(label, sx, cy - 61);
+            ctx.restore();
+        }
+        function drawRobotArrow(sx, sy) {
+            if (!robot.active) return;
+            if (sx > -20 && sx < W + 20 && sy > 40 && sy < H + 20) return; // on screen
+            const ang = Math.atan2(sy - H * 0.5, sx - W * 0.5);
+            const ax = clamp(sx, 52, W - 52), ay = clamp(sy, 84, H - 70);
+            ctx.save();
+            ctx.fillStyle = 'rgba(15,23,42,0.92)'; ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(ax, ay, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.translate(ax, ay); ctx.rotate(ang);
+            ctx.fillStyle = '#fde047';
+            ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(8, -8); ctx.lineTo(8, 8); ctx.closePath(); ctx.fill();
+            ctx.rotate(-ang);
+            ctx.font = '20px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('🤖', -2, 0);
+            ctx.restore();
+        }
+
+        // ---- 🧊 3D world: tilted-perspective ground quads + 3D entities ----
+        function drawWorld3D(C3) {
+            const halfW = 470, halfH = 340;
+            const ccx = clamp(player.x, halfW, WORLD_W - halfW);
+            const ccy = clamp(player.y, halfH, WORLD_H - halfH);
+            const cam = C3.makeTiltedCam(W, H, {
+                cx: ccx, cy: ccy, halfW, halfH,
+                screenCx: W * 0.5, screenCy: H * 0.52,
+                depthBase: 2.9, tiltStrength: 0.64, scaleX: 0.88, tiltY: 0.72, heightScale: 1.0
+            });
+            const pulse = 0.22 + 0.13 * Math.sin(animT * 5);
+            const gx0 = clamp(Math.floor((ccx - halfW - 180) / CELL), 0, COLS - 1);
+            const gx1 = clamp(Math.ceil((ccx + halfW + 180) / CELL), 0, COLS - 1);
+            const gy0 = clamp(Math.floor((ccy - halfH - 180) / CELL), 0, ROWS - 1);
+            const gy1 = clamp(Math.ceil((ccy + halfH + 180) / CELL), 0, ROWS - 1);
+            for (let gy = gy0; gy <= gy1; gy++) {
+                for (let gx = gx0; gx <= gx1; gx++) {
+                    const ci = zoneGrid[gy * COLS + gx];
+                    const col = PALETTE[ci];
+                    const x0 = gx * CELL, y0 = gy * CELL;
+                    ctx.save();
+                    ctx.beginPath();
+                    const p0 = cam.project(x0, y0, 0), p1 = cam.project(x0 + CELL, y0, 0);
+                    const p2 = cam.project(x0 + CELL, y0 + CELL, 0), p3 = cam.project(x0, y0 + CELL, 0);
+                    ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
+                    ctx.closePath();
+                    ctx.fillStyle = col.fill; ctx.fill();
+                    if (ci === forbiddenIdx) {
+                        ctx.fillStyle = `rgba(2,6,23,${pulse.toFixed(2)})`; ctx.fill();
+                        ctx.strokeStyle = col.dark; ctx.lineWidth = 2.5; ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+            }
+            const onScr = (p) => p.x > -110 && p.x < W + 110 && p.y > -110 && p.y < H + 110;
+            // Safe spawn pad (raised white 3D disk)
+            C3.drawCylinder3D(ctx, cam, SPAWN.x, SPAWN.y, SPAWN_R, 0, 10, '#f8fafc', '#94a3b8', '#0f172a');
+            const spTop = cam.project(SPAWN.x, SPAWN.y, 10);
+            if (onScr(spTop)) {
+                ctx.save();
+                ctx.fillStyle = '#0f172a'; ctx.font = '900 13px Outfit, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🏠 SAFE PAD', spTop.x, spTop.y - SPAWN_R * 0.55 - 14);
+                ctx.restore();
+            }
+            // ⚪ White portals (raised white disks + swirl)
+            for (const p of portals) {
+                const gp = cam.project(p.x, p.y, 0);
+                if (!onScr(gp)) continue;
+                C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 10, '#ffffff', '#cbd5e1', '#facc15');
+                const tp = cam.project(p.x, p.y, 10);
+                ctx.save();
+                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                for (let i = 0; i < 3; i++) {
+                    const a0 = animT * 3 + i * (Math.PI * 2 / 3);
+                    ctx.beginPath();
+                    ctx.ellipse(tp.x, tp.y, Math.max(3, p.r * 0.62 * tp.sx), Math.max(2, p.r * 0.62 * tp.sy), 0, a0, a0 + 1.1);
+                    ctx.stroke();
+                }
+                ctx.font = `${Math.round(20 * tp.s)}px sans-serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🌀', tp.x, tp.y - 16 * tp.s);
+                ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
+                ctx.fillText(`PORTAL +${PORTAL_COINS}💰`, tp.x, tp.y - 34 * tp.s);
+                ctx.restore();
+            }
+            // 💰 trail coins + ⭐ stars
+            for (const tc of trailCoins) {
+                const gp = cam.project(tc.x, tc.y, 0);
+                if (!onScr(gp)) continue;
+                const bob = 12 + Math.sin(animT * 5 + tc.phase) * 4;
+                C3.drawShadow(ctx, cam, tc.x, tc.y, 10, 7, 0.3);
+                const cp = cam.project(tc.x, tc.y, bob);
+                ctx.save();
+                ctx.font = `${Math.round(20 * cp.s)}px sans-serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('💰', cp.x, cp.y);
+                ctx.restore();
+            }
+            for (const st of stars) {
+                const gp = cam.project(st.x, st.y, 0);
+                if (!onScr(gp)) continue;
+                const bob = 24 + Math.sin(animT * 3 + st.phase) * 5;
+                C3.drawShadow(ctx, cam, st.x, st.y, 9, 6, 0.3);
+                const sp = cam.project(st.x, st.y, bob);
+                ctx.save();
+                ctx.font = `${Math.round(22 * sp.s)}px sans-serif`;
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('⭐', sp.x, sp.y);
+                ctx.restore();
+            }
+            // Sparks & popups (projected)
+            for (const s of sparks) {
+                const sp = cam.project(s.x, s.y, 26);
+                if (!onScr(sp)) continue;
+                ctx.save(); ctx.fillStyle = s.col;
+                ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
+                ctx.restore();
+            }
+            ctx.save(); ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const p of popups) {
+                const pp = cam.project(p.x, p.y, 34);
+                if (!onScr(pp)) continue;
+                ctx.fillStyle = p.col;
+                ctx.fillText(p.text, pp.x, pp.y);
+            }
+            ctx.restore();
+            // 🤖 Money Robot (hovering 3D box body + head + money bag)
+            let robotScreen = null;
+            if (robot.active) {
+                const bob = 20 + Math.sin(animT * 4) * 5;
+                C3.drawShadow(ctx, cam, robot.x, robot.y, 20, 13, 0.36);
+                C3.drawBox(ctx, cam, robot.x - 18, robot.y - 14, robot.x + 18, robot.y + 14, bob, bob + 26, '#cbd5e1', {
+                    top: '#f1f5f9', front: '#94a3b8', side: '#64748b', stroke: '#0f172a', lw: 1.6
+                });
+                C3.drawBox(ctx, cam, robot.x - 12, robot.y - 10, robot.x + 12, robot.y + 10, bob + 26, bob + 46, '#e2e8f0', {
+                    top: '#f8fafc', front: '#cbd5e1', side: '#94a3b8', stroke: '#0f172a', lw: 1.4
+                });
+                const eyeL = cam.project(robot.x - 6, robot.y + 10, bob + 37);
+                const eyeR = cam.project(robot.x + 6, robot.y + 10, bob + 37);
+                ctx.save(); ctx.fillStyle = '#0284c7';
+                ctx.beginPath(); ctx.arc(eyeL.x, eyeL.y, Math.max(1.6, 3.4 * eyeL.s), 0, Math.PI * 2); ctx.fill();
+                ctx.beginPath(); ctx.arc(eyeR.x, eyeR.y, Math.max(1.6, 3.4 * eyeR.s), 0, Math.PI * 2); ctx.fill();
+                const antBase = cam.project(robot.x, robot.y, bob + 46);
+                const antTip = cam.project(robot.x, robot.y, bob + 60);
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.moveTo(antBase.x, antBase.y); ctx.lineTo(antTip.x, antTip.y); ctx.stroke();
+                ctx.fillStyle = '#facc15';
+                ctx.beginPath(); ctx.arc(antTip.x, antTip.y, Math.max(2, 4.5 * antTip.s), 0, Math.PI * 2); ctx.fill();
+                const bag = cam.project(robot.x + 26, robot.y, bob + 18);
+                ctx.font = `${Math.round(20 * bag.s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('💰', bag.x, bag.y);
+                const label = `🤖 CATCH ME +${ROBOT_COINS}💰`;
+                ctx.font = '900 11px Outfit, sans-serif';
+                const tw = (ctx.measureText ? ctx.measureText(label).width : 130) + 16;
+                ctx.fillStyle = 'rgba(15,23,42,0.88)';
+                rRect(ctx, antTip.x - tw / 2, antTip.y - 30, tw, 20, 10); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(label, antTip.x, antTip.y - 19);
+                ctx.restore();
+                robotScreen = { x: antTip.x, y: antTip.y };
+            }
+            // Player (3D Rubik's Cube)
+            C3.drawRubikCube3D(ctx, cam, player.x, player.y, 0, 34, {
+                height: 26, stroke: player.invuln > 0 ? '#facc15' : '#0f172a'
+            });
+            if (robotScreen) drawRobotArrow(robotScreen.x, robotScreen.y);
+        }
+
         function draw(overlayTitle, overlaySub, accent) {
             ctx.save();
             const bg = ctx.createLinearGradient(0, 0, 0, H);
@@ -293,6 +731,9 @@
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
 
+            if (is3D() && global.Cube3D) {
+                drawWorld3D(global.Cube3D);
+            } else {
             const camX = clamp(player.x - W * 0.5, 0, Math.max(0, WORLD_W - W));
             const camY = clamp(player.y - H * 0.5, 0, Math.max(0, WORLD_H - H));
             const gx0 = Math.max(0, Math.floor(camX / CELL));
@@ -334,12 +775,22 @@
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText('🏠 SAFE PAD', spx, spy - SPAWN_R - 12);
 
+            // ⚪ White portals
+            for (const p of portals) drawPortal2D(p, p.x - camX, p.y - camY);
+
+            // 💰 Robot money trail
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const tc of trailCoins) drawTrail2D(tc, tc.x - camX, tc.y - camY);
+
             // Stars
             ctx.font = '22px sans-serif';
             for (const st of stars) {
                 const bob = Math.sin(animT * 3 + st.phase) * 4;
                 ctx.fillText('⭐', st.x - camX, st.y - camY + bob);
             }
+
+            // 🤖 Money Robot
+            if (robot.active) drawRobot2D(robot.x - camX, robot.y - camY);
 
             // Sparks & popups
             for (const s of sparks) {
@@ -358,6 +809,10 @@
             ctx.beginPath(); ctx.ellipse(px, py + 14, 14, 5, 0, 0, Math.PI * 2); ctx.fill();
             drawMiniCubie(ctx, px, py, 30, { stroke: player.invuln > 0 ? '#facc15' : '#0f172a' });
 
+            // Off-screen Money Robot arrow (the chase beacon)
+            if (robot.active) drawRobotArrow(robot.x - camX, robot.y - camY);
+            } // end 2D world (3D branch above draws its own world)
+
             // Top HUD strip: forbidden color + countdown
             ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
             ctx.fillRect(0, 0, W, 52);
@@ -372,7 +827,7 @@
             ctx.fillText(`⏱ ${fmtClock(colorTimer)}`, 386, 30);
             ctx.fillStyle = '#e2e8f0';
             ctx.font = '800 12px Outfit, sans-serif';
-            ctx.fillText(`⭐ ${starsGot}   💀 ${deaths}`, W - 80, 30);
+            ctx.fillText(`⭐ ${starsGot}   💀 ${deaths}   🤖 ${robotCaught}   🌀 ${portalsUsed}`, W - 110, 30);
 
             // Announcement banner (color changes / deaths), fades after ~2.5s
             if (bannerText && Date.now() < bannerUntil) {
@@ -438,7 +893,7 @@
 
         function renderIdle() {
             buildWorld(20261210);
-            draw('🧩 STUFF!', "Giant color arena! Every 5 minutes a color dies — don't touch it or you respawn!", '#f43f5e');
+            draw('🧩 STUFF!', `Giant color arena! Every 5 minutes a color dies — don't touch it! Chase 🤖 (+${ROBOT_COINS}💰), use 🌀 portals (+${PORTAL_COINS}💰)!`, '#f43f5e');
         }
 
         function start() {
@@ -454,10 +909,16 @@
             lastForbiddenName = '';
             player = { x: SPAWN.x, y: SPAWN.y, vx: 0, vy: 0, r: 16, invuln: 1.0, dashCd: 0, dashTimer: 0 };
             stars = []; sparks = []; popups = [];
+            robot = { x: SPAWN.x + 500, y: SPAWN.y, vx: 0, vy: 0, r: 20, active: false, respawn: 0, dropT: 0 };
+            robotLure = null; robotCaught = 0; robotCoinsEarned = 0;
+            trailCoins = []; trailCoinsGot = 0; trailCoinsEarned = 0;
+            buildPortals();
+            spawnRobot();
+            mode3d = is3D();
             for (let i = 0; i < 14; i++) spawnStar();
             setPauseBtn('stuff', false);
             showBanner(`🚫 DON'T TOUCH ${forbidden().name}!`, 'Touch it and you respawn at the middle!', 2600);
-            updateHud(`🧩 STUFF! 🚫 Don't touch ${forbidden().name}! Grab ⭐ stars — the color changes in ${fmtClock(colorTimer)}!`);
+            updateHud(`🧩 STUFF! 🚫 Don't touch ${forbidden().name}! Grab ⭐ stars, chase 🤖 the Money Robot (+${ROBOT_COINS}💰), use 🌀 white portals (+${PORTAL_COINS}💰) — color changes in ${fmtClock(colorTimer)}!`);
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -532,12 +993,28 @@
             active, paused, score: Math.floor(score), best, streak, starsGot, deaths,
             forbiddenColor: forbidden().id, forbiddenName: forbidden().name,
             colorTimer: Math.round(colorTimer * 10) / 10, cycleSec: COLOR_CYCLE_SEC,
+            mode3d: is3D(),
+            robot: {
+                x: Math.round(robot.x), y: Math.round(robot.y), active: robot.active,
+                coins: ROBOT_COINS, lure: robotLure ? { x: Math.round(robotLure.x), y: Math.round(robotLure.y) } : null,
+                lureIsForbidden: robotLure ? zoneColorAt(robotLure.x, robotLure.y) === forbidden().id : false
+            },
+            robotCaught, robotCoinsEarned, robotCoins: ROBOT_COINS,
+            trailCoinsGot, trailCoinsEarned, trailCoinCount: trailCoins.length, trailCoinsValue: TRAIL_COINS,
+            portals: portals.map(p => ({ x: Math.round(p.x), y: Math.round(p.y), pair: p.pair })),
+            portalCount: portals.length, portalsUsed, portalCoinsEarned, portalCoins: PORTAL_COINS,
             player: { x: Math.round(player.x), y: Math.round(player.y), invuln: Number(player.invuln.toFixed(2)) },
             spawn: { x: SPAWN.x, y: SPAWN.y },
             palette: PALETTE.map(c => c.id),
             zoneColorAt(x, y) { return zoneColorAt(x, y); },
             _testStep(dt) { update(dt); draw(); },
             _testTeleport(x, y) { player.x = x; player.y = y; player.invuln = 0; },
+            _testTeleportRobot(x, y) { robot.x = x; robot.y = y; robot.vx = 0; robot.vy = 0; robot.active = true; robot.respawn = 0; },
+            _testSet3D(on) {
+                if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled('stuff', !!on);
+                mode3d = is3D();
+                return mode3d;
+            },
             _testForceColorChange() { cycleForbiddenColor(false); },
             _testFindColor(colorId) {
                 for (let gy = 0; gy < ROWS; gy++) {
@@ -551,6 +1028,9 @@
                 return null;
             }
         });
+
+        mode3d = is3D();
+        if (global.Cube3D) global.Cube3D.mountToggle('stuff', () => { mode3d = is3D(); if (!active) renderIdle(); else draw(); });
 
         registerGame('stuff', {
             start, togglePause,

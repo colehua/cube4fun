@@ -958,9 +958,11 @@ try {
 }
 
 // 4i. Stuff (#189): giant color arena, forbidden color touch = death + respawn, 5-min rotation
+//     + v2: 🧊 3D mode toggle, 🤖 Money Robot chase/lure/catch, 🌀 white portals
 try {
     const { sandbox } = makeBaseSandbox('stuff');
     sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-p.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-p.js' });
     const reg = sandbox.ExtraArcadeGames.registry.stuff;
     assert.ok(reg, 'Stuff must register with the arcade');
@@ -971,6 +973,65 @@ try {
     assert.ok(st.palette.includes(st.forbiddenColor), 'Forbidden color must be in the zone palette');
     assert.ok(st.colorTimer > 299, `Color timer must start at a full cycle (got ${st.colorTimer})`);
     assert.equal(st.zoneColorAt(st.spawn.x, st.spawn.y), 'safe', 'Spawn pad must always be safe');
+    // 🧊 3D mode toggle (shared Cube3D pill): on draws the 3D world, off back to 2D
+    assert.equal(st._testSet3D(true), true, 'Cube3D toggle must turn Stuff 3D ON');
+    st._testStep(1 / 60);
+    assert.equal(sandbox.__getStuffState().mode3d, true, 'Stuff state must report 3D mode on');
+    assert.equal(st._testSet3D(false), false, 'Cube3D toggle must turn Stuff 3D OFF (2D)');
+    st._testStep(1 / 60);
+    assert.equal(sandbox.__getStuffState().mode3d, false, 'Stuff state must report 3D mode off');
+    st._testSet3D(true);
+    // 🤖 Money Robot + 🌀 portals present at start, robot luring to forbidden ground
+    st = sandbox.__getStuffState();
+    assert.ok(st.robot.active, 'Money Robot must be active at start');
+    assert.equal(st.robotCoins, 100, 'Catching the Money Robot must pay lots of moolah (+100 coins)');
+    assert.equal(st.portalCount, 6, 'Stuff must place 6 white portals (3 pairs)');
+    assert.equal(st.portalCoins, 25, 'White portals must pay +25 coins');
+    const pairCounts = {};
+    for (const p of st.portals) pairCounts[p.pair] = (pairCounts[p.pair] || 0) + 1;
+    assert.deepEqual(Object.values(pairCounts).sort(), [2, 2, 2], 'Portals must form exact pairs');
+    assert.ok(st.robot.lure, 'Money Robot must pick a lure spot');
+    assert.equal(st.zoneColorAt(st.robot.lure.x, st.robot.lure.y), st.forbiddenColor, 'Robot lure spot must be ON the forbidden color');
+    assert.equal(st.robot.lureIsForbidden, true, 'Robot lure must be flagged forbidden');
+    // Robot flees/drifts and drops its 💰 money trail while the player idles at spawn
+    const deathsBefore = st.deaths;
+    for (let i = 0; i < 180; i++) st._testStep(1 / 60);
+    st = sandbox.__getStuffState();
+    assert.equal(st.deaths, deathsBefore, 'Idling on the safe pad must not kill the player');
+    assert.ok(st.trailCoinCount > 0, `Money Robot must drop a 💰 trail (got ${st.trailCoinCount})`);
+    // 🌀 Portal: step in -> warp to the paired portal + moolah, no instant re-warp
+    const portal0 = st.portals[0];
+    const mate = st.portals.find((p) => p.pair === portal0.pair && p !== portal0);
+    assert.ok(mate, 'Portal 0 must have a pair mate');
+    st._testTeleport(portal0.x, portal0.y);
+    st._testStep(1 / 60);
+    const afterPortal = sandbox.__getStuffState();
+    assert.equal(afterPortal.portalsUsed, 1, 'Stepping into a white portal must warp the player');
+    assert.equal(afterPortal.portalCoinsEarned, 25, 'White portal must pay +25 coins');
+    assert.equal(afterPortal.player.x, mate.x, 'Portal warp must land on the paired portal (x)');
+    assert.equal(afterPortal.player.y, mate.y, 'Portal warp must land on the paired portal (y)');
+    for (let i = 0; i < 10; i++) afterPortal._testStep(1 / 60);
+    assert.equal(sandbox.__getStuffState().portalsUsed, 1, 'Portal cooldown must stop an instant re-warp');
+    // 🤖 Catch the Money Robot: teleport onto it, expect +100 coins, then respawn
+    const hunt = sandbox.__getStuffState();
+    hunt._testTeleport(hunt.spawn.x, hunt.spawn.y);
+    const botPos = hunt.robot;
+    assert.ok(botPos.active, 'Money Robot must still be active before the catch');
+    hunt._testTeleport(botPos.x, botPos.y);
+    hunt._testStep(1 / 60);
+    hunt._testStep(1 / 60);
+    const caught = sandbox.__getStuffState();
+    assert.equal(caught.robotCaught, 1, 'Touching the Money Robot must catch it');
+    assert.equal(caught.robotCoinsEarned, 100, 'Catching the Money Robot must earn +100 coins');
+    assert.equal(caught.robot.active, false, 'Caught robot must despawn (respawn timer)');
+    caught._testTeleport(caught.spawn.x, caught.spawn.y);
+    for (let i = 0; i < 420; i++) caught._testStep(1 / 60);
+    assert.equal(sandbox.__getStuffState().robot.active, true, 'Money Robot must respawn after the 6s timer');
+    // Back to 2D-safe ground for the classic death/rotation asserts below
+    const safeGround = sandbox.__getStuffState();
+    safeGround._testTeleport(safeGround.spawn.x, safeGround.spawn.y);
+    safeGround._testStep(1 / 60);
+    st = sandbox.__getStuffState();
     const spot = st._testFindColor(st.forbiddenColor);
     assert.ok(spot, 'Arena must contain forbidden-color ground to touch');
     st._testTeleport(spot.x, spot.y);
@@ -985,7 +1046,7 @@ try {
     const changed = sandbox.__getStuffState();
     assert.notEqual(changed.forbiddenColor, prevColor, 'Color change must pick a DIFFERENT color');
     assert.ok(changed.colorTimer > 299, `Color timer must reset to a full cycle (got ${changed.colorTimer})`);
-    pass('Stuff (#189): giant arena, forbidden touch = death + respawn, every-5-minutes different color verified');
+    pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, white portals +25 coins, forbidden touch = death + respawn verified');
 } catch (err) {
     fail('Stuff (#189) VM smoke test', err);
 }
