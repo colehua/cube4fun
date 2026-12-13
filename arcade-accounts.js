@@ -95,6 +95,8 @@
         cube_arcade_xp: '0',
         cube_arcade_upgrades: DEFAULT_UPGRADES_JSON,
         cube_arcade_admin_pw_hash: '',
+        cube_arcade_liked_games: '{}',
+        cube_arcade_play_history: '{"clearedAt":0,"items":[]}',
         cube_cinema_quiz_claimed: '[]',
         cube_cinema_watched: '[]',
         cube_runner_best: '0',
@@ -2790,6 +2792,84 @@
         return JSON.stringify(merged);
     }
 
+    function mergeLikedGames(localRaw, cloudRaw) {
+        const parseMap = function (raw) {
+            const out = Object.create(null);
+            try {
+                const p = JSON.parse(raw || '{}');
+                if (Array.isArray(p)) {
+                    for (let i = 0; i < p.length; i++) {
+                        const id = String(p[i] || '').trim();
+                        if (id) out[id] = i + 1;
+                    }
+                } else if (p && typeof p === 'object') {
+                    const ks = Object.keys(p);
+                    for (let i = 0; i < ks.length; i++) {
+                        const id = String(ks[i] || '').trim();
+                        const v = Number(p[ks[i]]);
+                        if (id && Number.isFinite(v) && v !== 0) out[id] = Math.trunc(v);
+                    }
+                }
+            } catch (e) {}
+            return out;
+        };
+        const a = parseMap(localRaw);
+        const b = parseMap(cloudRaw);
+        const merged = {};
+        const keys = Object.keys(a).concat(Object.keys(b));
+        for (let i = 0; i < keys.length; i++) {
+            const k = keys[i];
+            if (k in merged) continue;
+            const av = a[k] || 0;
+            const bv = b[k] || 0;
+            merged[k] = (Math.abs(av) >= Math.abs(bv)) ? av : bv;
+        }
+        return JSON.stringify(merged);
+    }
+
+    function mergePlayHistory(localRaw, cloudRaw) {
+        const parseHist = function (raw) {
+            let clearedAt = 0;
+            let items = [];
+            try {
+                const p = JSON.parse(raw || '{"clearedAt":0,"items":[]}');
+                if (Array.isArray(p)) {
+                    items = p;
+                } else if (p && typeof p === 'object') {
+                    clearedAt = Math.max(0, Math.floor(Number(p.clearedAt) || 0));
+                    if (Array.isArray(p.items)) items = p.items;
+                }
+            } catch (e) {}
+            return { clearedAt: clearedAt, items: items };
+        };
+        const a = parseHist(localRaw);
+        const b = parseHist(cloudRaw);
+        const clearedAt = Math.max(a.clearedAt, b.clearedAt);
+        const byId = Object.create(null);
+        const ingest = function (list) {
+            for (let i = 0; i < list.length; i++) {
+                const it = list[i];
+                if (!it || typeof it !== 'object') continue;
+                const id = String(it.id || '').trim();
+                const ts = Math.max(0, Math.floor(Number(it.lastPlayedAt) || 0));
+                const plays = Math.max(1, Math.floor(Number(it.plays) || 1));
+                if (!id || ts <= clearedAt) continue;
+                if (!byId[id]) {
+                    byId[id] = { id: id, lastPlayedAt: ts, plays: plays };
+                } else {
+                    byId[id].lastPlayedAt = Math.max(byId[id].lastPlayedAt, ts);
+                    byId[id].plays = Math.max(byId[id].plays, plays);
+                }
+            }
+        };
+        ingest(a.items);
+        ingest(b.items);
+        const mergedItems = Object.keys(byId).map(function (k) { return byId[k]; })
+            .sort(function (x, y) { return y.lastPlayedAt - x.lastPlayedAt; })
+            .slice(0, 100);
+        return JSON.stringify({ clearedAt: clearedAt, items: mergedItems });
+    }
+
     function mergeProfileDataWithBase(localData, cloudData, baseCoins, baseXP) {
         const l = normalizeProfileData(localData);
         const c = normalizeProfileData(cloudData);
@@ -2810,6 +2890,8 @@
         merged.cube_arcade_coin_ledger = mergeCoinLedgers(l.cube_arcade_coin_ledger, c.cube_arcade_coin_ledger);
         merged.cube_mega200_bests = mergeCoinLedgers(l.cube_mega200_bests, c.cube_mega200_bests);
         merged.cube_arcade_upgrades = mergeArcadeUpgrades(l.cube_arcade_upgrades, c.cube_arcade_upgrades);
+        merged.cube_arcade_liked_games = mergeLikedGames(l.cube_arcade_liked_games, c.cube_arcade_liked_games);
+        merged.cube_arcade_play_history = mergePlayHistory(l.cube_arcade_play_history, c.cube_arcade_play_history);
         merged.cube_cinema_quiz_claimed = mergeJsonArrayUnion(l.cube_cinema_quiz_claimed, c.cube_cinema_quiz_claimed);
         merged.cube_cinema_watched = mergeJsonArrayUnion(l.cube_cinema_watched, c.cube_cinema_watched);
         merged.cube_hopper_unlocked_skins = mergeJsonArrayUnion(l.cube_hopper_unlocked_skins, c.cube_hopper_unlocked_skins);
@@ -2830,7 +2912,8 @@
         for (let i = 0; i < PROFILE_KEYS.length; i++) {
             const k = PROFILE_KEYS[i];
             if (k === 'cube_arcade_coins' || k === 'cube_arcade_xp' || k === 'cube_arcade_coin_ledger' || k === 'cube_mega200_bests' ||
-                k === 'cube_arcade_upgrades' || k === 'cube_arcade_admin_pw_hash' || k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
+                k === 'cube_arcade_upgrades' || k === 'cube_arcade_admin_pw_hash' || k === 'cube_arcade_liked_games' || k === 'cube_arcade_play_history' ||
+                k === 'cube_cinema_quiz_claimed' || k === 'cube_cinema_watched' ||
                 k === 'cube_hopper_unlocked_skins' || k === 'cube_hopper_skin') {
                 continue;
             }

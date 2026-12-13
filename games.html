@@ -30,9 +30,10 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync11"></script>
+    <script src="arcade-accounts.js?v=sync12"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=5"></script>
+    <script src="arcade-likes-history.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         :root {
@@ -7744,8 +7745,12 @@
                 </button>
             </div>
             <button type="button" class="game-tabs-scroll-btn" onclick="scrollGameTabs(260)" aria-label="Scroll games right" title="Scroll games right">›</button>
-            <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 197 unique games by category">☰ All (197)</button>
-            <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — type commands in plain English to build your own game!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
+            <div class="game-tabs-quick-actions">
+                <button id="btn-liked-games" type="button" class="game-tabs-all-btn game-tabs-liked-btn" onclick="openLikedGamesDialog()" title="See every game you liked">❤️ Liked <span id="liked-games-count-badge" class="tabs-count-pill">0</span></button>
+                <button id="btn-history-games" type="button" class="game-tabs-all-btn game-tabs-history-btn" onclick="openHistoryGamesDialog()" title="See every game you played">🕒 History <span id="history-games-count-badge" class="tabs-count-pill">0</span></button>
+                <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 197 unique games by category">☰ All (197)</button>
+                <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — type commands in plain English to build your own game!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
+            </div>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
@@ -7953,6 +7958,47 @@
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" onclick="pickGameFromDialog('cinema')"><span>🎬 Videos (10 Eps)</span></button>
                     </div>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="liked-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="liked-games-title">
+            <div class="lh-modal-head">
+                <h1 id="liked-games-title" class="lh-dialog-title">❤️ Liked Games (<span id="liked-dialog-count">0</span>)</h1>
+                <input id="liked-games-search" type="search" class="lh-search-input" aria-label="Search liked games" placeholder="🔍 Filter liked games..." oninput="filterLikedGamesDialog(this.value)">
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close liked games">✕ Close</button>
+                </form>
+            </div>
+            <div class="lh-modal-body">
+                <p class="lh-dialog-sub">Every game you liked across Game Mode. Click any game to jump straight in, or tap the heart to remove it.</p>
+                <ul id="liked-games-list" role="list" class="lh-games-grid"></ul>
+                <div id="liked-games-empty" class="lh-empty-box" hidden>
+                    <div class="lh-empty-icon" aria-hidden="true">❤️</div>
+                    <div class="lh-empty-title">No liked games yet!</div>
+                    <p class="lh-empty-desc">Press the Like button inside any game to save your favorites here.</p>
+                    <button type="button" class="lh-browse-btn" onclick="document.getElementById('liked-games-dialog').close(); openGamesPickerDialog();">☰ Browse All 197 Games</button>
+                </div>
+            </div>
+        </dialog>
+
+        <dialog id="history-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="history-games-title">
+            <div class="lh-modal-head">
+                <h1 id="history-games-title" class="lh-dialog-title">🕒 Play History (<span id="history-dialog-count">0</span>)</h1>
+                <div class="lh-head-actions">
+                    <button id="btn-clear-history" type="button" class="lh-close-btn lh-clear-btn" title="Clear play history">🗑️ Clear</button>
+                    <form method="dialog" style="margin: 0;">
+                        <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close play history">✕ Close</button>
+                    </form>
+                </div>
+            </div>
+            <div class="lh-modal-body">
+                <p class="lh-dialog-sub">Games you played recently, newest first. Tap any game to play it again!</p>
+                <ol id="history-games-list" role="list" class="lh-history-list"></ol>
+                <div id="history-games-empty" class="lh-empty-box" hidden>
+                    <div class="lh-empty-icon" aria-hidden="true">🕒</div>
+                    <div class="lh-empty-title">No games played yet!</div>
+                    <p class="lh-empty-desc">Start playing any game and it will show up here automatically.</p>
                 </div>
             </div>
         </dialog>
@@ -17089,6 +17135,9 @@
             try {
                 localStorage.setItem('cube_arcade_coin_ledger', JSON.stringify(ledger));
             } catch (_) {}
+            if (typeof CubeLikesHistory !== 'undefined' && typeof CubeLikesHistory.recordPlay === 'function' && key !== 'cinema' && key !== 'ninja') {
+                CubeLikesHistory.recordPlay(key);
+            }
         }
 
         function getArcadeCoins() {
@@ -17548,6 +17597,7 @@
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return true;
             const acctModal = document.getElementById('account-modal');
             if (acctModal && acctModal.classList.contains('open')) return true;
+            if (document.querySelector('dialog[open]')) return true;
             return false;
         }
 
@@ -19112,6 +19162,9 @@
             if (shouldStopLoops && typeof renderRunnerIdle === 'function') renderRunnerIdle();
             updateAccountHeaderUI();
             renderAccountModal();
+            if (typeof CubeLikesHistory !== 'undefined' && typeof CubeLikesHistory.syncAllUI === 'function') {
+                CubeLikesHistory.syncAllUI();
+            }
         }
 
         let accountAuthBusy = false;
@@ -40198,8 +40251,8 @@
 
         function preventFrozenPageScroll(e) {
             if (!isSwitchPageFrozen) return;
-            // Still allow scrolling inside the Upgrade Shop or Account modal if opened
-            if (e.target && e.target.closest && e.target.closest('.upgrade-modal, .upgrade-modal-card, .account-modal')) return;
+            // Still allow scrolling inside the Upgrade Shop, Account modal, or native dialogs if opened
+            if (e.target && e.target.closest && e.target.closest('.upgrade-modal, .upgrade-modal-card, .account-modal, dialog')) return;
             if (e.cancelable) e.preventDefault();
         }
 
@@ -40295,7 +40348,12 @@
     <script src="arcade-extra-games-s.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
-    <script src="arcade-mega-200-engines-b.js?v=4"></script>
+    <script src="arcade-mega-200-engines-b.js?v=5"></script>
+    <script>
+        if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGamesPage === 'function') {
+            window.CubeLikesHistory.initGamesPage();
+        }
+    </script>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

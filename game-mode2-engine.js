@@ -3254,6 +3254,9 @@
         overlayEl.hidden = true;
         pauseBtn.textContent = '⏸ Pause';
         document.getElementById('gm2-live-badge').textContent = 'Live • Playing';
+        if (window.CubeLikesHistory && typeof window.CubeLikesHistory.recordPlay === 'function') {
+            window.CubeLikesHistory.recordPlay('gm2:' + activeId, { explicitStart: true });
+        }
         if (activeGame) activeGame.start();
     }
 
@@ -3306,6 +3309,9 @@
         activeGame.init();
         if (autoStart) startCurrentGame();
         else showReadyOverlay(meta);
+        if (window.CubeLikesHistory && typeof window.CubeLikesHistory.syncGm2LikeButton === 'function') {
+            window.CubeLikesHistory.syncGm2LikeButton(activeId);
+        }
         renderShelf();
     }
 
@@ -3489,6 +3495,7 @@
     // Keyboard Controls
     window.addEventListener('keydown', (e) => {
         if (e.repeat) return;
+        if (document.querySelector('dialog[open]')) return;
         if (e.code === 'KeyP' || e.code === 'Escape') {
             if (modeState === 'playing' || modeState === 'paused') {
                 e.preventDefault();
@@ -3523,6 +3530,9 @@
         CubeAccounts.onChange(() => {
             syncHeaderUI();
             renderShelf();
+            if (window.CubeLikesHistory && typeof window.CubeLikesHistory.syncAllUI === 'function') {
+                window.CubeLikesHistory.syncAllUI();
+            }
             if (activeId) api.updateHUD(parseInt(document.getElementById('gm2-score-val').textContent || '0', 10) || 0, getBest(activeId));
         });
     }
@@ -3608,5 +3618,8 @@
     // Boot
     syncHeaderUI();
     selectGame('orbit', false);
+    if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGameMode2Page === 'function') {
+        window.CubeLikesHistory.initGameMode2Page(activeId);
+    }
     requestAnimationFrame(frame);
 })();

@@ -2067,12 +2067,18 @@
             syncHeader();
             const pBtn = document.getElementById('btn-mega200-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
+            if (global.CubeLikesHistory && typeof global.CubeLikesHistory.syncMegaLikeButton === 'function') {
+                global.CubeLikesHistory.syncMegaLikeButton(g.id);
+            }
             render();
             return true;
         }
 
         function start() {
             if (!currentGame) return;
+            if (global.CubeLikesHistory && typeof global.CubeLikesHistory.recordPlay === 'function') {
+                global.CubeLikesHistory.recordPlay(currentGame.id, { explicitStart: true });
+            }
             if (H_API) H_API.safeAudio();
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('mega200');
             if (Extra) Extra.pauseAll('mega200');

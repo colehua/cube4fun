@@ -1751,6 +1751,101 @@ try {
     fail('Upgraded Mega engines / newest search / secret coin bag smoke test', err);
 }
 
+// 4o. Game Mode Likes & Play History (all 197 GM1 games + 6 GM2 games + cloud-sync merge)
+try {
+    const gamesHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const gm2Html = fs.readFileSync(path.join(ROOT, 'game-mode2.html'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+
+    assert.ok(gamesHtml.includes('arcade-likes-history.js'), 'games.html must load arcade-likes-history.js');
+    assert.ok(gamesHtml.includes('id="btn-liked-games"') && gamesHtml.includes('id="btn-history-games"'), 'games.html must include Liked and History buttons');
+    assert.ok(gamesHtml.includes('id="liked-games-dialog"') && gamesHtml.includes('id="history-games-dialog"'), 'games.html must include Liked and History dialogs');
+    assert.ok(gm2Html.includes('arcade-likes-history.js') && gm2Html.includes('id="gm2-like-btn"') && gm2Html.includes('id="gm2-liked-btn"') && gm2Html.includes('id="gm2-history-btn"'), 'game-mode2.html must wire Like, Liked, and History controls');
+    assert.ok(swSrc.includes('./arcade-likes-history.js'), 'sw.js must precache arcade-likes-history.js');
+
+    // Run arcade-likes-history.js in an isolated VM sandbox
+    const lhStore = new Map();
+    let currentMega = { id: 'm_orbit_strike', name: 'Orbital Strike', icon: '🚀' };
+    const lhWin = {
+        console, Math, Date, Number, String, Array, Object, Boolean, JSON, Set, Map, Intl,
+        setTimeout, clearTimeout,
+        localStorage: {
+            getItem: (k) => (lhStore.has(k) ? lhStore.get(k) : null),
+            setItem: (k, v) => lhStore.set(k, String(v)),
+            removeItem: (k) => lhStore.delete(k)
+        },
+        MEGA_200_GAMES: [
+            { id: 'm_orbit_strike', name: 'Orbital Strike', icon: '🚀' },
+            { id: 'm_sand_fall', name: 'Falling Sand Lab', icon: '⏳' }
+        ],
+        MegaArcade200: {
+            current: () => currentMega,
+            has: (id) => id === 'm_orbit_strike' || id === 'm_sand_fall'
+        }
+    };
+    lhWin.window = lhWin;
+    lhWin.globalThis = lhWin;
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-likes-history.js'), 'utf8'), vm.createContext(lhWin), { filename: 'arcade-likes-history.js' });
+    const LH = lhWin.CubeLikesHistory;
+    assert.ok(LH, 'CubeLikesHistory API must initialize');
+
+    // Standalone, dynamic Mega 200, and Game Mode 2 likes
+    assert.equal(LH.toggleLike('runner', { silent: true }), true, 'Liking runner must return true');
+    assert.equal(LH.isLiked('runner'), true, 'runner must be liked');
+    assert.equal(LH.toggleLike('__mega200__', { silent: true }), true, 'Liking __mega200__ must resolve active Mega game');
+    assert.equal(LH.isLiked('m_orbit_strike'), true, 'Active Mega game m_orbit_strike must be liked');
+    currentMega = { id: 'm_sand_fall', name: 'Falling Sand Lab', icon: '⏳' };
+    assert.equal(LH.isLiked('__mega200__'), false, 'Switching Mega game must reflect unliked state for m_sand_fall');
+    assert.equal(LH.toggleLike('gm2:orbit', { silent: true }), true, 'Game Mode 2 game gm2:orbit must be likeable');
+    assert.equal(LH.toggleLike('cinema', { silent: true }), false, 'Non-game panel cinema must not be liked');
+    assert.equal(LH.getLikedIds().sort().join(','), 'gm2:orbit,m_orbit_strike,runner', 'Liked list must contain exact liked games');
+    assert.equal(LH.toggleLike('runner', { silent: true }), false, 'Unliking runner must return false');
+    assert.equal(LH.isLiked('runner'), false, 'runner must no longer be liked after toggle');
+
+    // Play history newest-first ordering, dedup, play count, and clear
+    LH.recordPlay('runner', { now: 10000, explicitStart: true });
+    LH.recordPlay('runner', { now: 10500, explicitStart: false }); // rapid tap dedup
+    assert.equal(LH.getHistory()[0].plays, 1, 'Rapid tap within 2.5s must not inflate play count');
+    LH.recordPlay('cubecraft', { now: 15000, explicitStart: true });
+    LH.recordPlay('__mega200__', { now: 20000, explicitStart: true });
+    LH.recordPlay('runner', { now: 25000, explicitStart: true });
+    LH.recordPlay('cinema', { now: 30000, explicitStart: true }); // excluded
+    const hist = LH.getHistory();
+    assert.equal(hist.map((x) => x.id).join(','), 'runner,m_sand_fall,cubecraft', 'History must be ordered newest-first and resolve __mega200__');
+    assert.equal(hist[0].plays, 2, 'Returning to runner must increment its play count to 2');
+    LH.clearHistory();
+    assert.equal(LH.getHistory().length, 0, 'clearHistory() must empty play history');
+
+    // Account profile keys & cloud-sync merge verification (actual merge execution)
+    const acctSrc = fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8');
+    assert.ok(acctSrc.includes('cube_arcade_liked_games') && acctSrc.includes('cube_arcade_play_history'), 'arcade-accounts.js must include liked games & play history keys in PROFILE_DEFAULTS');
+    const mergeLikesM = acctSrc.match(/function mergeLikedGames\(localRaw, cloudRaw\)[\s\S]*?\n    \}/);
+    const mergeHistM = acctSrc.match(/function mergePlayHistory\(localRaw, cloudRaw\)[\s\S]*?\n    \}/);
+    assert.ok(mergeLikesM && mergeHistM, 'arcade-accounts.js must define mergeLikedGames and mergePlayHistory');
+    const mSb = { Math, Number, String, Array, Object, JSON };
+    vm.runInContext(`${mergeLikesM[0]}\n${mergeHistM[0]}\nglobalThis.mergeLikedGames = mergeLikedGames; globalThis.mergePlayHistory = mergePlayHistory;`, vm.createContext(mSb));
+    // Device A liked runner@100 & cubecraft@300; Device B unliked runner@-200 & liked snake@250 -> cubecraft(+300), snake(+250), runner(-200)
+    const mergedLikes = JSON.parse(mSb.mergeLikedGames(
+        JSON.stringify({ runner: 100, cubecraft: 300 }),
+        JSON.stringify({ runner: -200, snake: 250 })
+    ));
+    assert.equal(mergedLikes.runner, -200, 'Newer unlike tombstone must win over older like during cloud merge');
+    assert.equal(mergedLikes.cubecraft, 300, 'Local like must be preserved during cloud merge');
+    assert.equal(mergedLikes.snake, 250, 'Cloud like must be preserved during cloud merge');
+    // History merge respects clearedAt and keeps max plays
+    const mergedHist = JSON.parse(mSb.mergePlayHistory(
+        JSON.stringify({ clearedAt: 500, items: [{ id: 'runner', lastPlayedAt: 700, plays: 2 }, { id: 'oldgame', lastPlayedAt: 400, plays: 5 }] }),
+        JSON.stringify({ clearedAt: 100, items: [{ id: 'runner', lastPlayedAt: 650, plays: 4 }, { id: 'preclear', lastPlayedAt: 300, plays: 1 }, { id: 'cubecraft', lastPlayedAt: 800, plays: 1 }] })
+    ));
+    assert.equal(mergedHist.clearedAt, 500, 'History merge must take latest clearedAt');
+    assert.equal(mergedHist.items.map((x) => x.id).join(','), 'cubecraft,runner', 'History merge must drop pre-clear entries and sort newest-first');
+    assert.equal(mergedHist.items.find((x) => x.id === 'runner').plays, 4, 'History merge must preserve max play count');
+
+    pass('Game Mode Likes & Play History (GM1 197 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
+} catch (err) {
+    fail('Game Mode Likes & Play History smoke test', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);

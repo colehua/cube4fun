@@ -20,7 +20,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync11"></script>
+    <script src="arcade-accounts.js?v=sync12"></script>
+    <script src="arcade-likes-history.js?v=1"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
         /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
@@ -884,6 +885,8 @@
                     <span id="gm2-coins-val">100</span>
                     <span class="gm2-coin-pop" id="gm2-coin-pop">+0</span>
                 </div>
+                <button type="button" class="gm2-action-btn" id="gm2-liked-btn" title="See every game you liked" style="border-color:rgba(251,113,133,0.58); color:#ffe4e6;">❤️ Liked <span id="gm2-liked-count" class="tabs-count-pill">0</span></button>
+                <button type="button" class="gm2-action-btn" id="gm2-history-btn" title="See every game you played" style="border-color:rgba(168,85,247,0.58); color:#ede9fe;">🕒 History <span id="gm2-history-count" class="tabs-count-pill">0</span></button>
                 <button type="button" class="gm2-icon-btn" id="gm2-admin-btn" aria-label="Open Admin Coin Control" title="🔐 Admin Coin Control">🔐</button>
                 <div class="gm2-pill gm2-pill-stars" title="Total Mastery Stars earned in Game Mode 2">
                     <span>⭐</span>
@@ -946,6 +949,7 @@
                     </div>
                 </div>
                 <div class="gm2-hud-actions">
+                    <button type="button" class="game-like-btn" id="gm2-like-btn" data-like-game-id="gm2:orbit" aria-pressed="false" aria-label="Like Neon Orbit">Like</button>
                     <button type="button" class="gm2-action-btn accent" id="gm2-special-btn" hidden>⚡ Fast</button>
                     <button type="button" class="gm2-action-btn" id="gm2-pause-btn" title="Pause / Resume (P or Esc)">⏸ Pause</button>
                     <button type="button" class="gm2-action-btn" id="gm2-restart-btn" title="Instant Restart (R)">↻</button>
@@ -998,6 +1002,46 @@
         </section>
     </div>
 
-    <script src="game-mode2-engine.js?v=3"></script>
+    <dialog id="liked-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="liked-games-title">
+        <div class="lh-modal-head">
+            <h1 id="liked-games-title" class="lh-dialog-title">❤️ Liked Games (<span id="liked-dialog-count">0</span>)</h1>
+            <input id="liked-games-search" type="search" class="lh-search-input" aria-label="Search liked games" placeholder="🔍 Filter liked games..." oninput="filterLikedGamesDialog(this.value)">
+            <form method="dialog" style="margin: 0;">
+                <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close liked games">✕ Close</button>
+            </form>
+        </div>
+        <div class="lh-modal-body">
+            <p class="lh-dialog-sub">Every game you liked across Game Mode 1 &amp; Game Mode 2. Click any game to play it!</p>
+            <ul id="liked-games-list" role="list" class="lh-games-grid"></ul>
+            <div id="liked-games-empty" class="lh-empty-box" hidden>
+                <div class="lh-empty-icon" aria-hidden="true">❤️</div>
+                <div class="lh-empty-title">No liked games yet!</div>
+                <p class="lh-empty-desc">Press the Like button inside any game to save your favorites here.</p>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="history-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="history-games-title">
+        <div class="lh-modal-head">
+            <h1 id="history-games-title" class="lh-dialog-title">🕒 Play History (<span id="history-dialog-count">0</span>)</h1>
+            <div class="lh-head-actions">
+                <button id="btn-clear-history" type="button" class="lh-close-btn lh-clear-btn" title="Clear play history">🗑️ Clear</button>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close play history">✕ Close</button>
+                </form>
+            </div>
+        </div>
+        <div class="lh-modal-body">
+            <p class="lh-dialog-sub">Games you played recently, newest first. Tap any game to play it again!</p>
+            <ol id="history-games-list" role="list" class="lh-history-list"></ol>
+            <div id="history-games-empty" class="lh-empty-box" hidden>
+                <div class="lh-empty-icon" aria-hidden="true">🕒</div>
+                <div class="lh-empty-title">No games played yet!</div>
+                <p class="lh-empty-desc">Start playing any game and it will show up here automatically.</p>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="game-mode2-engine.js?v=4"></script>
 </body>
 </html>
