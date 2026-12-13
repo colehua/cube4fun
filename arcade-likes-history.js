@@ -774,7 +774,7 @@
                 margin: 0;
                 padding: 0;
                 display: grid;
-                grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+                grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
                 gap: 9px;
             }
             .lh-history-list {
@@ -899,6 +899,32 @@
             .lh-heart-btn .lh-heart-svg {
                 width: 18px;
                 height: 18px;
+            }
+            .lh-unlike-btn {
+                flex: 0 0 auto;
+                min-height: 44px;
+                padding: 0 12px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 5px;
+                border: 0;
+                border-left: 1px solid rgba(244, 63, 94, 0.35);
+                background: rgba(244, 63, 94, 0.16);
+                color: #fda4af;
+                font-family: 'Outfit', sans-serif;
+                font-size: 0.8rem;
+                font-weight: 800;
+                white-space: nowrap;
+                cursor: pointer;
+                touch-action: manipulation;
+                transition: background 0.16s ease, color 0.16s ease;
+            }
+            .lh-unlike-btn:hover,
+            .lh-unlike-btn:focus-visible {
+                background: #e11d48;
+                color: #ffffff;
+                outline: none;
             }
             .lh-empty-box {
                 padding: 26px 18px;
@@ -1214,18 +1240,18 @@
             playTag.textContent = '▶ Play';
             playBtn.append(main, playTag);
 
-            const heartBtn = document.createElement('button');
-            heartBtn.type = 'button';
-            heartBtn.className = 'lh-heart-btn is-liked';
-            heartBtn.setAttribute('aria-pressed', 'true');
-            heartBtn.setAttribute('aria-label', 'Like ' + getPlainGameName(item.label));
-            heartBtn.title = 'Remove ' + item.label + ' from Liked Games';
-            heartBtn.appendChild(createHeartSvg());
-            heartBtn.addEventListener('click', function () {
-                toggleLike(item.id);
+            const unlikeBtn = document.createElement('button');
+            unlikeBtn.type = 'button';
+            unlikeBtn.className = 'lh-unlike-btn';
+            unlikeBtn.setAttribute('data-unlike-game-id', item.id);
+            unlikeBtn.setAttribute('aria-label', 'Unlike ' + getPlainGameName(item.label));
+            unlikeBtn.title = 'Unlike ' + item.label;
+            unlikeBtn.textContent = '💔 Unlike';
+            unlikeBtn.addEventListener('click', function () {
+                setLiked(item.id, false);
             });
 
-            li.append(playBtn, heartBtn);
+            li.append(playBtn, unlikeBtn);
             frag.appendChild(li);
         }
 

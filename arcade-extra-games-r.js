@@ -33,14 +33,38 @@
         const CONFIG_KEY = 'cube_maker_config_v1';
         const GROUND_Y = H - 56;
         const PLAY_BTN = { x: 250, y: H - 122, w: 280, h: 52 };
+        const JUMP_BTN = { x: W - 124, y: H - 64, w: 110, h: 48 };
+        const SHOOT_BTN = { x: W - 246, y: H - 64, w: 112, h: 48 };
 
         const THEMES = ['blank', 'sky', 'space', 'candy', 'lava', 'forest', 'ocean', 'desert', 'snow', 'night', 'rainbow', 'jungle'];
-        const SHAPES = ['cube', 'circle', 'cat', 'dog', 'robot', 'star', 'rocket', 'dragon', 'ninja', 'dino', 'ghost', 'unicorn', 'alien', 'car'];
+        const SHAPES = ['cube', 'circle', 'cat', 'dog', 'robot', 'star', 'rocket', 'dragon', 'ninja', 'dino', 'ghost', 'unicorn', 'alien', 'car', 'duck', 'frog', 'penguin', 'panda', 'bunny', 'shark', 'wolf', 'fox', 'poop', 'pizza', 'wizard', 'knight', 'pirate'];
         const ACCESSORIES = ['none', 'crown', 'hat', 'antenna', 'bow', 'cape', 'glasses', 'sword', 'wings', 'halo'];
         const FACES = ['happy', 'wink', 'sleepy', 'silly', 'cool', 'angry'];
         const WEAPONS = ['none', 'laser', 'fireball', 'star'];
-        const ENEMY_KINDS = ['bomb', 'monster', 'ghost', 'dragon', 'boss', 'alien', 'robot', 'zombie', 'spider'];
+        const ENEMY_KINDS = ['bomb', 'monster', 'ghost', 'dragon', 'boss', 'alien', 'robot', 'zombie', 'spider', 'duck', 'shark', 'creeper', 'skeleton', 'slime', 'poop', 'frog', 'dino', 'wolf', 'bat', 'snake', 'clown', 'vampire', 'pirate', 'custom'];
         const COLLECT_KINDS = ['coin', 'star', 'gem', 'heart', 'boost'];
+
+        // Rich icon catalog so users can summon almost ANY creature, monster, hero, or background prop!
+        const THING_EMOJIS = {
+            duck: '🦆', ducks: '🦆', poop: '💩', poo: '💩', shark: '🦈', frog: '🐸',
+            penguin: '🐧', panda: '🐼', bunny: '🐰', rabbit: '🐰', fox: '🦊', bear: '🐻',
+            lion: '🦁', tiger: '🐯', wolf: '🐺', monkey: '🐵', pig: '🐷', cow: '🐮',
+            chicken: '🐔', bee: '🐝', octopus: '🐙', whale: '🐳', crab: '🦀', snake: '🐍',
+            turtle: '🐢', bat: '🦇', owl: '🦉', eagle: '🦅', fish: '🐟', dolphin: '🐬',
+            cat: '🐱', dog: '🐶', dragon: '🐉', dino: '🦖', unicorn: '🦄', alien: '👽',
+            ghost: '👻', robot: '🤖', zombie: '🧟', spider: '🕷️', monster: '👾', boss: '👹',
+            creeper: '🧨', skeleton: '💀', skull: '💀', clown: '🤡', wizard: '🧙', knight: '🛡️',
+            pirate: '🏴‍☠️', vampire: '🧛', ninja: '🥷', slime: '🟢', pumpkin: '🎃', snowman: '⛄',
+            pizza: '🍕', burger: '🍔', taco: '🌮', donut: '🍩', cake: '🎂', banana: '🍌',
+            apple: '🍎', cookie: '🍪', icecream: '🍦', candy: '🍬', watermelon: '🍉',
+            toilet: '🚽', volcano: '🌋', castle: '🏰', house: '🏠', tree: '🌳', palm: '🌴',
+            cactus: '🌵', flower: '🌸', sun: '☀️', moon: '🌙', cloud: '☁️', clouds: '☁️',
+            rainbow: '🌈', lightning: '⚡', fire: '🔥', mountain: '⛰️', mountains: '⛰️',
+            island: '🏝️', ufo: '🛸', rocket: '🚀', meteor: '☄️', planet: '🪐', star: '⭐',
+            stars: '✨', crown: '👑', trophy: '🏆', diamond: '💎', chest: '🧰', gift: '🎁',
+            balloon: '🎈', soccer: '⚽', basketball: '🏀', guitar: '🎸', car: '🏎️', truck: '🚚',
+            train: '🚂', boat: '⛵', plane: '✈️', cube: '🧊', rubik: '🧊', heart: '❤️', bomb: '💣'
+        };
 
         const COLOR_NAMES = {
             red: '#ef4444', blue: '#3b82f6', green: '#22c55e', purple: '#a855f7',
@@ -64,7 +88,10 @@
         };
         const ENEMY_ICON = {
             bomb: '', monster: '👾', ghost: '👻', dragon: '🐉', boss: '👹',
-            alien: '👽', robot: '🤖', zombie: '🧟', spider: '🕷️'
+            alien: '👽', robot: '🤖', zombie: '🧟', spider: '🕷️',
+            duck: '🦆', shark: '🦈', creeper: '🧨', skeleton: '💀', slime: '🟢',
+            poop: '💩', frog: '🐸', dino: '🦖', wolf: '🐺', bat: '🦇',
+            snake: '🐍', clown: '🤡', vampire: '🧛', pirate: '🏴‍☠️', custom: '👾'
         };
         const COLLECT_ICON = { coin: '🪙', star: '⭐', gem: '💎', heart: '❤️', boost: '⚡' };
         const WORD_NUMS = {
@@ -75,6 +102,7 @@
             gameName: 'My Game', theme: 'blank', speed: 230, timer: 60,
             charName: 'Hero', charShape: 'cube', charColor: '#38bdf8', charAccessory: 'crown', charFace: 'happy',
             heroScale: 1.0, maxHearts: 3, weapon: 'none', gravity: false,
+            doodleJump: false, jumpButton: false, shootButton: false,
             enemyChase: false, enemySpeed: 1.0, invincible: false, magnet: false
         };
 
@@ -86,16 +114,18 @@
         let heroPlaced = false;
         let heroPos = { x: W / 2, y: H - 130 };
         let worldCoins = [];     // {x,y,kind:'coin'|'star'|'gem'|'heart'|'boost',phase}
-        let worldHazards = [];   // {x,y,vx,vy,phase,kind,hp,boss}
-        let worldPlatforms = []; // {x,y,w,h}
+        let worldHazards = [];   // {x,y,vx,vy,phase,kind,boss,hp,icon,label}
+        let worldPlatforms = []; // {x,y,w,h,kind:'normal'|'bounce'|'moving'|'spring',vx}
         let worldPortals = [];   // {x,y,col}
+        let worldChests = [];    // {x,y,opened,loot,phase}
+        let worldBgProps = [];   // {x,y,kind,icon,label,scale}
         let commandLog = [];
         let undoStack = [];
         // Play-session copies
         let score = 0, hearts = 3, timeLeft = cfg.timer, animT = 0;
         let collected = 0, totalToCollect = 0, won = false, coinsAwarded = false;
-        let player = { x: W / 2, y: H - 110, vy: 0, onGround: false, r: 22, invuln: 0, dashCd: 0, dashT: 0, shootCd: 0, boostT: 0, portalCd: 0, facingX: 1, facingY: 0, moving: false };
-        let playCoins = [], playHazards = [], playBullets = [], sparks = [], popups = [];
+        let player = { x: W / 2, y: H - 110, vy: 0, onGround: false, jumpsLeft: 2, r: 22, invuln: 0, dashCd: 0, dashT: 0, shootCd: 0, boostT: 0, portalCd: 0, facingX: 1, facingY: 0, moving: false };
+        let playCoins = [], playHazards = [], playChests = [], playPlatforms = [], playBullets = [], sparks = [], popups = [];
         let dragPt = null;
         const keys = Object.create(null);
 
@@ -154,6 +184,9 @@
             const esp = Number(input.enemySpeed);
             if (Number.isFinite(esp)) out.enemySpeed = clamp(esp, 0.35, 2.2);
             if (typeof input.gravity === 'boolean') out.gravity = input.gravity;
+            if (typeof input.doodleJump === 'boolean') out.doodleJump = input.doodleJump;
+            if (typeof input.jumpButton === 'boolean') out.jumpButton = input.jumpButton;
+            if (typeof input.shootButton === 'boolean') out.shootButton = input.shootButton;
             if (typeof input.enemyChase === 'boolean') out.enemyChase = input.enemyChase;
             if (typeof input.invincible === 'boolean') out.invincible = input.invincible;
             if (typeof input.magnet === 'boolean') out.magnet = input.magnet;
@@ -179,29 +212,46 @@
                     vy: Number.isFinite(Number(hz && hz.vy)) ? Number(hz.vy) : 60,
                     phase: Number(hz && hz.phase) || 0,
                     kind, boss,
-                    hp: clamp(parseInt(hz && hz.hp, 10) || (boss ? 5 : 1), 1, 20)
+                    hp: clamp(parseInt(hz && hz.hp, 10) || (boss ? 5 : 1), 1, 20),
+                    icon: (hz && typeof hz.icon === 'string' && hz.icon.length <= 6) ? hz.icon : (ENEMY_ICON[kind] || ''),
+                    label: (hz && typeof hz.label === 'string') ? hz.label.slice(0, 20) : ''
                 };
             });
-            const platforms = (w && Array.isArray(w.platforms) ? w.platforms : []).slice(0, 16).map((pl, i) => ({
-                x: clamp(Number(pl && pl.x) || (90 + (i * 140) % (W - 240)), 24, W - 120),
-                y: clamp(Number(pl && pl.y) || (200 + (i % 3) * 68), 110, GROUND_Y - 40),
+            const platKinds = ['normal', 'bounce', 'moving', 'spring'];
+            const platforms = (w && Array.isArray(w.platforms) ? w.platforms : []).slice(0, 18).map((pl, i) => ({
+                x: clamp(Number(pl && pl.x) || (90 + (i * 140) % (W - 240)), 24, W - 110),
+                y: clamp(Number(pl && pl.y) || (200 + (i % 3) * 68), 80, GROUND_Y - 36),
                 w: clamp(Number(pl && pl.w) || 120, 60, 260),
-                h: 18
+                h: 18,
+                kind: platKinds.includes(pl && pl.kind) ? pl.kind : 'normal',
+                vx: Number.isFinite(Number(pl && pl.vx)) ? clamp(Number(pl.vx), -180, 180) : 0
             }));
             const portals = (w && Array.isArray(w.portals) ? w.portals : []).slice(0, 6).map((pt, i) => ({
                 x: clamp(Number(pt && pt.x) || (i % 2 === 0 ? 90 : W - 90), 46, W - 46),
                 y: clamp(Number(pt && pt.y) || (160 + (i * 70) % 180), 90, GROUND_Y - 40),
                 col: (pt && typeof pt.col === 'string' && /^#[0-9a-fA-F]{6}$/.test(pt.col)) ? pt.col : (i % 2 === 0 ? '#38bdf8' : '#c084fc')
             }));
+            const chests = (w && Array.isArray(w.chests) ? w.chests : []).slice(0, 14).map((ch, i) => {
+                const p = pos(ch, 120 + (i * 117) % (W - 240), GROUND_Y - 26);
+                return { x: p.x, y: p.y, opened: false, loot: (ch && typeof ch.loot === 'string') ? ch.loot : 'gold', phase: Number(ch && ch.phase) || 0 };
+            });
+            const bgProps = (w && Array.isArray(w.bgProps) ? w.bgProps : []).slice(0, 16).map((bp, i) => ({
+                x: clamp(Number(bp && bp.x) || (W * 0.5 + ((i % 3) - 1) * 180), 40, W - 40),
+                y: clamp(Number(bp && bp.y) || (135 + (i % 3) * 65), 60, GROUND_Y - 40),
+                kind: (bp && typeof bp.kind === 'string') ? bp.kind.slice(0, 18) : 'custom',
+                icon: (bp && typeof bp.icon === 'string' && bp.icon.length <= 6) ? bp.icon : '✨',
+                label: (bp && typeof bp.label === 'string') ? bp.label.slice(0, 20) : '',
+                scale: clamp(Number(bp && bp.scale) || 1.0, 0.5, 2.2)
+            }));
             return {
                 heroPlaced: !!(w && w.heroPlaced),
                 heroPos: pos(w && w.heroPos, W / 2, H - 130),
-                coins, hazards, platforms, portals
+                coins, hazards, platforms, portals, chests, bgProps
             };
         }
         function snapshotState() {
             return JSON.parse(JSON.stringify({
-                cfg, heroPlaced, heroPos, worldCoins, worldHazards, worldPlatforms, worldPortals
+                cfg, heroPlaced, heroPos, worldCoins, worldHazards, worldPlatforms, worldPortals, worldChests, worldBgProps
             }));
         }
         function pushUndo() {
@@ -214,17 +264,19 @@
             const w = sanitizeWorld({
                 heroPlaced: snap.heroPlaced, heroPos: snap.heroPos,
                 coins: snap.worldCoins, hazards: snap.worldHazards,
-                platforms: snap.worldPlatforms, portals: snap.worldPortals
+                platforms: snap.worldPlatforms, portals: snap.worldPortals,
+                chests: snap.worldChests, bgProps: snap.worldBgProps
             });
             heroPlaced = w.heroPlaced; heroPos = w.heroPos;
             worldCoins = w.coins; worldHazards = w.hazards;
             worldPlatforms = w.platforms; worldPortals = w.portals;
+            worldChests = w.chests; worldBgProps = w.bgProps;
             return true;
         }
         function saveConfig(silent) {
             const data = {
                 cfg,
-                world: { heroPlaced, heroPos, coins: worldCoins, hazards: worldHazards, platforms: worldPlatforms, portals: worldPortals }
+                world: { heroPlaced, heroPos, coins: worldCoins, hazards: worldHazards, platforms: worldPlatforms, portals: worldPortals, chests: worldChests, bgProps: worldBgProps }
             };
             try { localStorage.setItem(CONFIG_KEY, JSON.stringify(data)); } catch (_) {}
             if (!silent) logCmdOnly(`💾 Saved “${cfg.gameName}” on this device!`);
@@ -240,6 +292,7 @@
                     heroPlaced = w.heroPlaced; heroPos = w.heroPos;
                     worldCoins = w.coins; worldHazards = w.hazards;
                     worldPlatforms = w.platforms; worldPortals = w.portals;
+                    worldChests = w.chests; worldBgProps = w.bgProps;
                 }
             } catch (_) {}
             return cfg;
@@ -248,7 +301,7 @@
             cfg = Object.assign({}, DEFAULT_CFG);
             heroPlaced = false;
             heroPos = { x: W / 2, y: H - 130 };
-            worldCoins = []; worldHazards = []; worldPlatforms = []; worldPortals = [];
+            worldCoins = []; worldHazards = []; worldPlatforms = []; worldPortals = []; worldChests = []; worldBgProps = [];
             try { localStorage.removeItem(CONFIG_KEY); } catch (_) {}
         }
 
@@ -291,9 +344,9 @@
             worldCoins.push({ x: 90 + Math.random() * (W - 180), y: 145 + Math.random() * 140, kind: COLLECT_KINDS.includes(kind) ? kind : 'coin', phase: 0 });
             return true;
         }
-        function spawnHazard(kind, isBoss) {
+        function spawnHazard(kind, isBoss, customIcon, customLabel) {
             if (worldHazards.length >= 25) return false;
-            const k = ENEMY_KINDS.includes(kind) ? kind : (isBoss ? 'boss' : 'bomb');
+            const k = ENEMY_KINDS.includes(kind) ? kind : (isBoss ? 'boss' : (customIcon || customLabel ? 'custom' : 'bomb'));
             const boss = !!(isBoss || k === 'boss');
             const ang = Math.random() * Math.PI * 2;
             const spd = boss ? 55 : (70 + Math.random() * 55);
@@ -307,17 +360,77 @@
                 vx: Math.cos(ang) * spd,
                 vy: Math.sin(ang) * spd * 0.85,
                 phase: Math.random() * 7,
-                kind: k, boss, hp: boss ? 5 : 1
+                kind: k, boss, hp: boss ? 5 : 1,
+                icon: customIcon || ENEMY_ICON[k] || '',
+                label: customLabel || ''
             });
             return true;
         }
-        function spawnPlatform() {
-            if (worldPlatforms.length >= 16) return false;
+        function spawnPlatform(kind) {
+            if (worldPlatforms.length >= 18) return false;
             const idx = worldPlatforms.length;
-            const row = idx % 3;
-            const x = clamp(70 + ((idx * 173) % (W - 240)), 40, W - 170);
-            const y = GROUND_Y - 78 - row * 72;
-            worldPlatforms.push({ x, y, w: 130, h: 18 });
+            const pKind = kind || (cfg.doodleJump ? 'bounce' : 'normal');
+            const row = idx % 5;
+            const x = clamp(55 + ((idx * 179 + 60) % (W - 200)), 36, W - 140);
+            const y = cfg.doodleJump
+                ? clamp(GROUND_Y - 56 - idx * 48, 86, GROUND_Y - 46)
+                : (GROUND_Y - 78 - (row % 3) * 72);
+            worldPlatforms.push({
+                x, y,
+                w: cfg.doodleJump ? 108 : 130,
+                h: 18,
+                kind: pKind,
+                vx: pKind === 'moving' ? (idx % 2 === 0 ? 75 : -75) : 0
+            });
+            return true;
+        }
+        function spawnDoodleJumpPlatforms() {
+            cfg.doodleJump = true;
+            cfg.gravity = true;
+            worldPlatforms = [];
+            const layout = [
+                { x: W / 2 - 58, y: GROUND_Y - 58, kind: 'bounce' },
+                { x: 130,        y: GROUND_Y - 110, kind: 'bounce' },
+                { x: W - 245,    y: GROUND_Y - 158, kind: 'spring' },
+                { x: W / 2 - 60, y: GROUND_Y - 210, kind: 'moving' },
+                { x: 115,        y: GROUND_Y - 262, kind: 'bounce' },
+                { x: W - 235,    y: GROUND_Y - 310, kind: 'spring' },
+                { x: W / 2 - 54, y: GROUND_Y - 355, kind: 'moving' }
+            ];
+            for (const p of layout) {
+                worldPlatforms.push({
+                    x: p.x, y: p.y, w: 112, h: 18,
+                    kind: p.kind, vx: p.kind === 'moving' ? 88 : 0
+                });
+            }
+        }
+        function spawnChest() {
+            if (worldChests.length >= 14) return false;
+            const loots = ['gold', 'gems', 'hearts', 'boost'];
+            const idx = worldChests.length;
+            let x = clamp(90 + ((idx * 157 + 70) % (W - 180)), 56, W - 56);
+            let y = cfg.gravity ? (GROUND_Y - 26) : clamp(135 + ((idx * 83) % (GROUND_Y - 190)), 96, GROUND_Y - 34);
+            if (heroPlaced && Math.hypot(x - heroPos.x, y - heroPos.y) < 76) {
+                x = heroPos.x < W / 2 ? clamp(heroPos.x + 150, 56, W - 56) : clamp(heroPos.x - 150, 56, W - 56);
+            }
+            worldChests.push({ x, y, opened: false, loot: loots[idx % loots.length], phase: Math.random() * 6 });
+            return true;
+        }
+        function spawnBgProp(kind, icon, label, scale) {
+            if (worldBgProps.length >= 16) worldBgProps.shift();
+            const idx = worldBgProps.length;
+            const slots = [
+                { x: W * 0.5, y: 185 }, { x: W * 0.24, y: 155 }, { x: W * 0.76, y: 155 },
+                { x: W * 0.36, y: 245 }, { x: W * 0.64, y: 245 }, { x: W * 0.16, y: 255 }, { x: W * 0.84, y: 255 }
+            ];
+            const sl = slots[idx % slots.length];
+            worldBgProps.push({
+                x: sl.x, y: sl.y,
+                kind: String(kind || 'custom').slice(0, 18),
+                icon: icon || THING_EMOJIS[kind] || '✨',
+                label: String(label || kind || '').slice(0, 20),
+                scale: clamp(scale || 1.25, 0.7, 2.1)
+            });
             return true;
         }
         function spawnPortalPair() {
@@ -387,6 +500,11 @@
             villain: 'enemy', villains: 'enemies', spike: 'enemy', spikes: 'enemies',
             monsters: 'monster', ghosts: 'ghost', dragons: 'dragon', bosses: 'boss',
             aliens: 'alien', robots: 'robot', zombies: 'zombie', spiders: 'spider',
+            ducks: 'duck', sharks: 'shark', creepers: 'creeper', skeletons: 'skeleton',
+            slimes: 'slime', frogs: 'frog', wolves: 'wolf', bats: 'bat', snakes: 'snake',
+            clowns: 'clown', vampires: 'vampire', pirates: 'pirate', penguins: 'penguin',
+            pandas: 'panda', bunnies: 'bunny', rabbits: 'bunny', foxes: 'fox',
+            chests: 'chest', treasure: 'chest', treasures: 'chest', loot: 'chest',
             gems: 'gem', diamond: 'gem', diamonds: 'gem', jewel: 'gem', jewels: 'gem',
             powerup: 'boost', powerups: 'boost', lightning: 'boost',
             platforms: 'platform', wall: 'platform', walls: 'platform', block: 'platform', blocks: 'platform',
@@ -394,19 +512,21 @@
             // weapons / mechanics
             lasers: 'laser', lazer: 'laser', lazers: 'laser', blaster: 'laser', gun: 'laser', shoot: 'shoot', shooter: 'shoot',
             fireballs: 'fireball', flame: 'fireball', flames: 'fireball',
-            platformer: 'gravity', jump: 'gravity', jumping: 'gravity', bounce: 'gravity',
+            platformer: 'gravity', jumping: 'gravity', bounce: 'gravity',
             lives: 'hearts', life: 'hearts', health: 'hearts', hp: 'hearts',
             // common short typos
             cions: 'coins', cion: 'coin', heros: 'hero', robt: 'robot', spedd: 'speed',
             harts: 'hearts', hart: 'heart', enimy: 'enemy', enimies: 'enemies',
             dragno: 'dragon', firball: 'fireball', firballs: 'fireball',
             purpel: 'purple', gren: 'green', yelow: 'yellow', orang: 'orange',
+            tresure: 'chest', chets: 'chest', backgound: 'background', bakground: 'background',
+            doodel: 'doodle', charater: 'hero', charcter: 'hero',
             // verbs / adjectives
             bigger: 'big', huge: 'giant', enormous: 'giant', mega: 'giant',
             smaller: 'small', tiny: 'small', mini: 'small', little: 'small',
             superfast: 'turbo', quicker: 'faster', quick: 'fast',
             follow: 'chase', chasing: 'chase', hunt: 'chase',
-            background: 'theme', world: 'theme', map: 'theme', backdrop: 'theme',
+            world: 'theme', map: 'theme', backdrop: 'background',
             colour: 'color', paint: 'color',
             character: 'hero', player: 'hero', guy: 'hero', avatar: 'hero',
             godmode: 'invincible', immortal: 'invincible',
@@ -414,8 +534,9 @@
         };
         const FUZZY_WORDS = [
             ...THEMES, ...SHAPES, ...ACCESSORIES, ...FACES, ...WEAPONS, ...ENEMY_KINDS,
-            ...Object.keys(COLOR_NAMES),
+            ...Object.keys(COLOR_NAMES), ...Object.keys(THING_EMOJIS),
             'hero', 'coin', 'coins', 'star', 'stars', 'gem', 'heart', 'hearts', 'boost',
+            'chest', 'button', 'buttons', 'jump', 'doodle', 'background',
             'enemy', 'enemies', 'hazard', 'hazards', 'platform', 'portal', 'magnet',
             'theme', 'speed', 'fast', 'faster', 'slow', 'slower', 'normal', 'turbo',
             'timer', 'minutes', 'seconds', 'color', 'name', 'title', 'rename',
@@ -620,10 +741,22 @@
                 return { ok: false, msg: '✨ Try: hero name Rex' };
             }
 
-            // Remove / Clear specific pieces
-            if (has('remove', 'clear', 'delete') && !/\bwebsite\b/.test(lower)) {
+            // Remove / Clear / Delete specific pieces
+            if (has('remove', 'clear', 'delete', 'erase') && !/\bwebsite\b/.test(lower)) {
                 pushUndo();
-                const all = has('all', 'every', 'coins', 'stars', 'enemies', 'hazards', 'monsters', 'ghosts', 'platforms', 'portals', 'gems');
+                const all = has('all', 'every', 'coins', 'stars', 'enemies', 'hazards', 'monsters', 'ghosts', 'platforms', 'portals', 'gems', 'chests', 'background');
+                if (has('button', 'buttons') && has('jump')) { cfg.jumpButton = false; return { ok: true, msg: '🦘 Jump button removed!' }; }
+                if (has('button', 'buttons') && has('shoot')) { cfg.shootButton = false; return { ok: true, msg: '🔥 Shoot button removed!' }; }
+                if (has('chest')) {
+                    if (all || rawLower.includes('chests')) worldChests = [];
+                    else worldChests.pop();
+                    return { ok: true, msg: '🧰 Treasure chests removed!' };
+                }
+                if (has('background')) {
+                    worldBgProps = [];
+                    if (cfg.theme !== 'blank' && !rawLower.some(w => THING_EMOJIS[w])) cfg.theme = 'blank';
+                    return { ok: true, msg: '🖼️ Background cleared!' };
+                }
                 if (has('coin', 'coins')) {
                     if (all || rawLower.includes('coins')) worldCoins = worldCoins.filter(c => c.kind !== 'coin');
                     else worldCoins.pop();
@@ -643,14 +776,18 @@
                     else worldHazards.pop();
                     return { ok: true, msg: '💣 Enemies removed!' };
                 }
-                if (has('platform')) { worldPlatforms = []; return { ok: true, msg: '🧱 Platforms cleared!' }; }
+                if (has('platform') || has('doodle')) { worldPlatforms = []; cfg.doodleJump = false; return { ok: true, msg: '🧱 Platforms cleared!' }; }
                 if (has('portal')) { worldPortals = []; return { ok: true, msg: '🌀 Portals cleared!' }; }
-                if (has('weapon', 'laser', 'fireball', 'shoot')) { cfg.weapon = 'none'; return { ok: true, msg: '🔫 Blaster removed!' }; }
-                if (has('gravity')) { cfg.gravity = false; return { ok: true, msg: '🪶 Gravity OFF (free movement)!' }; }
+                if (has('weapon', 'laser', 'fireball', 'shoot')) { cfg.weapon = 'none'; cfg.shootButton = false; return { ok: true, msg: '🔫 Blaster removed!' }; }
+                if (has('gravity')) { cfg.gravity = false; cfg.doodleJump = false; return { ok: true, msg: '🪶 Gravity OFF (free movement)!' }; }
                 if (has('accessory', ...ACCESSORIES)) { cfg.charAccessory = 'none'; return { ok: true, msg: '👑 Accessory removed!' }; }
-                if (has('hero')) { heroPlaced = false; return { ok: true, msg: '🧍 Hero removed!' }; }
+                if (has('hero')) {
+                    heroPlaced = false;
+                    if (phase === 'play') phase = 'design';
+                    return { ok: true, msg: '🧍 Character deleted!' };
+                }
                 undoStack.pop();
-                return { ok: false, msg: '🗑️ Try: remove coin • clear coins • clear enemies' };
+                return { ok: false, msg: '🗑️ Try: delete the character • remove coin • clear enemies • clear background' };
             }
 
             // Check explicit bad theme request ("theme evil") before compound parsing!
@@ -664,11 +801,52 @@
             const changes = [];
             const snapBefore = snapshotState();
 
+            // 0) Custom background props! ("i want a poop in the background", "put a volcano in the background", "background ducks")
+            const mentionsBg = has('background') || /\b(in|on|as)\s+the\s+background\b|\bbehind\b/.test(lower);
+            let handledAsBgProp = false;
+            if (mentionsBg) {
+                const bgStop = new Set(['i', 'want', 'wanted', 'would', 'like', 'a', 'an', 'the', 'to', 'be', 'in', 'on', 'as', 'put', 'add', 'make', 'have', 'with', 'some', 'my', 'type', 'of', 'any', 'background', 'backdrop', 'theme', 'behind', 'please', 'giant', 'big', 'small', 'cute', 'funny', 'cool', 'there', 'will']);
+                const bgThingTok = rawLower.find(w => THING_EMOJIS[w] && !THEMES.includes(w))
+                    || tokens.find(t => THING_EMOJIS[t] && !THEMES.includes(t))
+                    || rawLower.find(w => w.length >= 3 && /^[a-z]+$/.test(w) && !bgStop.has(w) && !THEMES.includes(w) && !WORD_NUMS[w]);
+                if (bgThingTok) {
+                    const countBg = clamp(extractCount(1), 1, 6);
+                    const icon = THING_EMOJIS[bgThingTok] || THING_EMOJIS[normalizeWord(bgThingTok)] || '🖼️';
+                    const pretty = bgThingTok[0].toUpperCase() + bgThingTok.slice(1);
+                    const scale = has('giant', 'big') ? 1.75 : (has('small') ? 0.9 : 1.35);
+                    for (let i = 0; i < countBg; i++) spawnBgProp(bgThingTok, icon, pretty, scale);
+                    changes.push(`${icon} Added ${countBg > 1 ? countBg + ' ' : ''}${pretty} in the background`);
+                    handledAsBgProp = true;
+                } else if (themeTok) {
+                    cfg.theme = themeTok;
+                    changes.push(`🌈 Background → ${themeTok}`);
+                    handledAsBgProp = true;
+                }
+            }
+
             // A) Theme (explicit or "in space" / "in lava" / "sky world")
-            if (themeTok && (has('theme', 'in', 'into', 'make', 'set', 'change', 'turn') || tokens.length === 1)) {
-                // Guard: don't treat bare "dragon" or "star" as theme (neither is in THEMES anyway)
+            if (!handledAsBgProp && themeTok && (has('theme', 'in', 'into', 'make', 'set', 'change', 'turn') || tokens.length === 1)) {
                 cfg.theme = themeTok;
                 changes.push(`🌈 Theme → ${themeTok}`);
+            }
+
+            // A2) Jump Button / Shoot Button ("add a jump button", "add shoot button")
+            if (has('button', 'buttons') && has('jump', 'gravity')) {
+                cfg.jumpButton = true;
+                cfg.gravity = true;
+                changes.push('🦘 Added on-screen JUMP button (tap/click to jump!)');
+            }
+            if (has('button', 'buttons') && has('shoot', 'laser', 'fireball')) {
+                cfg.shootButton = true;
+                if (cfg.weapon === 'none') cfg.weapon = has('fireball') ? 'fireball' : 'laser';
+                changes.push('🔥 Added on-screen SHOOT button!');
+            }
+
+            // A3) Doodle Jump Platforms ("add platforms like in doodle jump", "doodle jump", "bouncy platforms")
+            const wantsDoodle = has('doodle') || /\bdoodle\s*jump\b|\bbounc(?:y|ing)\s+platforms?\b|\bjump\s+platforms?\b/.test(lower);
+            if (wantsDoodle) {
+                spawnDoodleJumpPlatforms();
+                changes.push('🪜 Added Doodle Jump bouncy & moving platforms! (Auto-bounce + screen wrap)');
             }
 
             // B) Timer ("timer 90", "set timer to 2 minutes", "make it 120 seconds")
@@ -726,7 +904,7 @@
                 cfg.enemyChase = !has('off', 'no', 'stop');
                 changes.push(cfg.enemyChase ? '👀 Enemies chase you!' : '👀 Enemies bounce freely');
             }
-            if (has('gravity')) {
+            if ((has('gravity') || (has('jump') && !has('button', 'buttons') && !wantsDoodle)) && !has('button', 'buttons') && !wantsDoodle) {
                 cfg.gravity = !has('off', 'no');
                 if (cfg.gravity && worldPlatforms.length === 0) { spawnPlatform(); spawnPlatform(); spawnPlatform(); }
                 changes.push(cfg.gravity ? '🦘 Platformer Gravity ON! (Space/W to jump)' : '🪶 Gravity OFF');
@@ -794,14 +972,17 @@
                 changes.push(`🧍 Hero moved ${has('left') ? 'left' : has('right') ? 'right' : has('up') ? 'up' : 'down'}`);
             }
 
-            // J) Hero Shape / Add Hero
-            // Disambiguate "add 3 ghosts/dragons/robots" (enemies!) vs "i am a dragon" / "add hero dragon" / "make a robot"
+            // J) Hero Shape / Add Hero (skipped if this clause was placing a background prop or a monster!)
             const numCount = extractCount(0);
-            const explicitPluralEnemy = rawLower.some(w => ['enemies', 'hazards', 'monsters', 'ghosts', 'dragons', 'bosses', 'aliens', 'robots', 'zombies', 'spiders'].includes(w));
+            const explicitPluralEnemy = rawLower.some(w => ['enemies', 'hazards', 'monsters', 'ghosts', 'dragons', 'bosses', 'aliens', 'robots', 'zombies', 'spiders', 'ducks', 'sharks', 'creepers', 'skeletons'].includes(w));
+            const explicitEnemyWord = has('enemy', 'enemies', 'hazard', 'hazards', 'boss', 'monster', 'zombie', 'spider', 'creeper', 'skeleton');
             const shapeTok = tokens.find(t => SHAPES.includes(t));
-            const enemyTok = tokens.find(t => ENEMY_KINDS.includes(t));
-            const isHeroIntent = has('hero', 'me', 'am', 'be', 'become') ||
-                (shapeTok && shapeTok !== 'star' && !explicitPluralEnemy && numCount <= 1 && !has('enemy', 'enemies', 'hazard', 'hazards', 'boss', 'monster', 'zombie', 'spider'));
+            const specificEnemyTok = tokens.find(t => ENEMY_KINDS.includes(t) && t !== 'monster' && t !== 'boss' && t !== 'bomb' && t !== 'custom');
+            const enemyTok = specificEnemyTok || tokens.find(t => ENEMY_KINDS.includes(t));
+            const isHeroIntent = !handledAsBgProp && !explicitEnemyWord && (
+                has('hero', 'me', 'am', 'be', 'become') ||
+                (shapeTok && shapeTok !== 'star' && !explicitPluralEnemy && numCount <= 1)
+            );
             if (isHeroIntent && (shapeTok || has('hero')) && !has('move') && !(has('coin', 'coins', 'star', 'stars') && !shapeTok && !has('hero'))) {
                 const wasPlaced = heroPlaced;
                 heroPlaced = true;
@@ -812,25 +993,52 @@
                 }
             }
 
-            // K) Add Enemies / Bosses
-            const wantsEnemy = has('enemy', 'enemies', 'hazard', 'hazards', 'boss', 'monster', 'zombie', 'spider') ||
-                (enemyTok && (explicitPluralEnemy || numCount >= 2 || (!isHeroIntent && has('add', 'spawn', 'put', 'make', 'create', 'give', 'there', 'are', 'with'))));
+            // K) Add Enemies / Monsters / Bosses (supports "make a duck monster", "add 3 shark enemies", ANY "<noun> monster"!)
+            const wantsEnemy = !handledAsBgProp && (
+                explicitEnemyWord ||
+                (enemyTok && (explicitPluralEnemy || numCount >= 2 || (!isHeroIntent && has('add', 'spawn', 'put', 'make', 'create', 'give', 'there', 'are', 'with'))))
+            );
             if (wantsEnemy && !has('speed', 'fast', 'faster', 'slow', 'slower', 'chase', 'peaceful')) {
                 const n = extractCount(1);
-                const eKind = enemyTok || 'bomb';
-                const isBoss = eKind === 'boss' || has('boss');
+                const isBoss = enemyTok === 'boss' || has('boss');
+                // Look for a creature word right before monster/enemy/boss (e.g. "duck monster", "banana monster", "penguin boss")
+                const modStop = new Set(['a', 'an', 'the', 'some', 'my', 'make', 'add', 'spawn', 'put', 'create', 'give', 'me', 'with', 'new', 'big', 'giant', 'small', 'fast', 'slow', 'evil', 'scary', 'red', 'blue', 'green', 'purple', 'yellow', 'orange', 'pink', 'black', 'white']);
+                let customNoun = specificEnemyTok || '';
+                if (!customNoun) {
+                    const mIdx = rawLower.findIndex(w => /^(monster|monsters|enemy|enemies|boss|bosses|villain|villains|creature|creatures|baddie|baddies)$/.test(w));
+                    if (mIdx > 0) {
+                        const prev = rawLower[mIdx - 1];
+                        if (prev && /^[a-z]+$/.test(prev) && !modStop.has(prev) && !WORD_NUMS[prev]) {
+                            customNoun = prev.endsWith('s') && THING_EMOJIS[prev.slice(0, -1)] ? prev.slice(0, -1) : prev;
+                        }
+                    }
+                    if (!customNoun) {
+                        const anyThing = rawLower.find(w => THING_EMOJIS[w] && !['monster', 'boss', 'bomb', 'star', 'coin', 'heart', 'chest', 'crown'].includes(w));
+                        if (anyThing) customNoun = anyThing;
+                    }
+                }
+                const eKind = (customNoun && ENEMY_KINDS.includes(customNoun)) ? customNoun : (customNoun ? 'custom' : (enemyTok || 'bomb'));
+                const eIcon = (customNoun && (THING_EMOJIS[customNoun] || THING_EMOJIS[normalizeWord(customNoun)])) || ENEMY_ICON[eKind] || '👾';
+                const prettyNoun = customNoun ? (customNoun[0].toUpperCase() + customNoun.slice(1)) : '';
+                const eLabel = prettyNoun ? (isBoss ? `${prettyNoun} Boss` : `${prettyNoun} Monster`) : (isBoss ? 'Boss' : '');
                 const actualN = isBoss ? Math.min(n, 5) : n;
-                for (let i = 0; i < actualN; i++) spawnHazard(eKind, isBoss);
-                changes.push(`${ENEMY_ICON[eKind] || '💣'} Added ${actualN} ${isBoss ? 'boss' : eKind === 'bomb' ? (actualN > 1 ? 'enemies' : 'enemy') : eKind + (actualN > 1 ? 's' : '')}`);
+                for (let i = 0; i < actualN; i++) spawnHazard(eKind, isBoss, eIcon, eLabel);
+                const desc = eLabel || (eKind === 'bomb' ? (actualN > 1 ? 'enemies' : 'enemy') : eKind);
+                changes.push(`${eIcon || '💣'} Added ${actualN} ${desc}${actualN > 1 && !desc.endsWith('s') ? 's' : ''}`);
             }
 
-            // L) Add Collectibles (coins, stars, gems, heart pickups, speed boosts)
+            // L) Add Collectibles & Treasure Chests!
+            if (has('chest') && !handledAsBgProp) {
+                const n = clamp(extractCount(rawLower.includes('chests') || rawLower.includes('treasures') ? 3 : 1), 1, 10);
+                for (let i = 0; i < n; i++) spawnChest();
+                changes.push(`🧰 Added ${n} treasure chest${n > 1 ? 's' : ''}`);
+            }
             if (has('coin', 'coins')) {
                 const n = extractCount(1);
                 for (let i = 0; i < n; i++) spawnCoin('coin');
                 changes.push(`🪙 Added ${n} coin${n > 1 ? 's' : ''}`);
             }
-            if (has('star', 'stars') && !has('shoot') && !(isHeroIntent && tokens.includes('star') && !rawLower.includes('stars') && numCount === 0)) {
+            if (has('star', 'stars') && !handledAsBgProp && !has('shoot') && !(isHeroIntent && tokens.includes('star') && !rawLower.includes('stars') && numCount === 0)) {
                 const n = extractCount(1);
                 for (let i = 0; i < n; i++) spawnCoin('star');
                 changes.push(`⭐ Added ${n} star${n > 1 ? 's' : ''}`);
@@ -852,7 +1060,7 @@
             }
 
             // M) Add Platforms / Portals
-            if (has('platform')) {
+            if (has('platform') && !wantsDoodle) {
                 const n = clamp(extractCount(isPartOfMulti ? 2 : 1), 1, 8);
                 for (let i = 0; i < n; i++) spawnPlatform();
                 changes.push(`🧱 Added ${n} platform${n > 1 ? 's' : ''}`);
@@ -1069,6 +1277,24 @@
                 ctx.fillStyle = '#0f172a';
                 ctx.beginPath(); ctx.arc(cx - s * 0.3, y + s * 0.32, s * 0.14, 0, Math.PI * 2); ctx.fill();
                 ctx.beginPath(); ctx.arc(cx + s * 0.3, y + s * 0.32, s * 0.14, 0, Math.PI * 2); ctx.fill();
+            } else if (c.charShape === 'duck') {
+                // Cute Cartoon Duck Hero!
+                ctx.fillStyle = col === '#38bdf8' ? '#facc15' : col;
+                ctx.beginPath(); ctx.ellipse(cx - s * 0.04, y + s * 0.12, s * 0.44, s * 0.34, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(cx + s * 0.14, y - s * 0.22, s * 0.30, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                // Orange duck bill
+                ctx.fillStyle = '#f97316';
+                ctx.beginPath(); ctx.ellipse(cx + s * 0.45, y - s * 0.18, s * 0.18, s * 0.09, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                // Eye & wing
+                ctx.fillStyle = '#0f172a';
+                ctx.beginPath(); ctx.arc(cx + s * 0.24, y - s * 0.28, s * 0.055, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.beginPath(); ctx.ellipse(cx - s * 0.12, y + s * 0.14, s * 0.24, s * 0.14, -0.2, 0, Math.PI * 2); ctx.fill();
+            } else if (THING_EMOJIS[c.charShape] && !['cube', 'circle', 'cat', 'dog', 'robot', 'star', 'rocket', 'dragon', 'ninja', 'dino', 'ghost', 'unicorn', 'alien', 'car'].includes(c.charShape)) {
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(cx, y, s * 0.44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.font = `${Math.round(s * 0.78)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(THING_EMOJIS[c.charShape], cx, y + s * 0.04);
             } else {
                 ctx.fillStyle = col;
                 rRect(ctx, cx - s * 0.42, y - s * 0.42, s * 0.84, s * 0.84, s * 0.12); ctx.fill(); ctx.stroke();
@@ -1144,17 +1370,20 @@
             timeLeft = cfg.timer;
             player = {
                 x: heroPos.x, y: cfg.gravity ? Math.min(heroPos.y, GROUND_Y - 24) : heroPos.y,
-                vy: 0, onGround: false, r: Math.round(22 * (cfg.heroScale || 1)),
+                vy: 0, onGround: false, jumpsLeft: 2, r: Math.round(22 * (cfg.heroScale || 1)),
                 invuln: 0, dashCd: 0, dashT: 0, shootCd: 0, boostT: 0, portalCd: 0,
                 facingX: 1, facingY: 0, moving: false
             };
             playCoins = worldCoins.map(c => Object.assign({}, c));
-            totalToCollect = playCoins.filter(c => c.kind !== 'heart' && c.kind !== 'boost').length;
+            playChests = worldChests.map(ch => Object.assign({}, ch, { opened: false }));
+            playPlatforms = worldPlatforms.map(pl => Object.assign({}, pl));
+            totalToCollect = playCoins.filter(c => c.kind !== 'heart' && c.kind !== 'boost').length + playChests.length;
             playHazards = worldHazards.map(h => ({
                 x: h.x, y: h.y,
                 vx: Number.isFinite(Number(h.vx)) ? Number(h.vx) : 80,
                 vy: Number.isFinite(Number(h.vy)) ? Number(h.vy) : 60,
-                phase: h.phase || 0, kind: h.kind || 'bomb', boss: !!h.boss, hp: h.hp || (h.boss ? 5 : 1)
+                phase: h.phase || 0, kind: h.kind || 'bomb', boss: !!h.boss, hp: h.hp || (h.boss ? 5 : 1),
+                icon: h.icon || '', label: h.label || ''
             }));
             for (const hz of playHazards) {
                 if (Math.hypot(hz.x - player.x, hz.y - player.y) < 95) {
@@ -1184,6 +1413,17 @@
             }
             updateHud(won ? `🏆 YOU WIN “${cfg.gameName}”! Score ${score} — type more commands to upgrade!` : `💥 Game over! Score ${score} — tweak your world below!`);
         }
+        function triggerJump() {
+            if (phase !== 'play' || paused) return;
+            if (!cfg.gravity) cfg.gravity = true;
+            if (player.onGround || player.jumpsLeft > 0) {
+                player.vy = cfg.doodleJump ? -510 : -455;
+                player.onGround = false;
+                player.jumpsLeft = Math.max(0, (player.jumpsLeft || 1) - 1);
+                spawnSparks(player.x, player.y + player.r, '#4ade80', 8);
+                safeSfx('jump');
+            }
+        }
         function triggerAction() {
             if (phase !== 'play' || paused) return;
             if (cfg.weapon !== 'none' && player.shootCd <= 0) {
@@ -1202,10 +1442,8 @@
                 playTone(cfg.weapon === 'fireball' ? 280 : 720, 0.09, 'sawtooth', 0.11);
                 if (!cfg.gravity) return;
             }
-            if (cfg.gravity && player.onGround) {
-                player.vy = -440;
-                player.onGround = false;
-                safeSfx('jump');
+            if (cfg.gravity && (player.onGround || player.jumpsLeft > 0)) {
+                triggerJump();
                 return;
             }
             if (player.dashCd <= 0) {
@@ -1242,25 +1480,56 @@
             const spd = cfg.speed * (player.dashT > 0 ? 1.8 : 1) * (player.boostT > 0 ? 1.45 : 1);
             if (Math.hypot(mx, my) > 0.1) { player.facingX = mx; player.facingY = my; }
 
+            // Move any moving Doodle Jump platforms
+            for (const pl of playPlatforms) {
+                if (pl.vx) {
+                    pl.x += pl.vx * dt;
+                    if (pl.x < 24) { pl.x = 24; pl.vx = Math.abs(pl.vx); }
+                    if (pl.x + pl.w > W - 24) { pl.x = W - 24 - pl.w; pl.vx = -Math.abs(pl.vx); }
+                }
+            }
+
             if (cfg.gravity) {
                 player.moving = Math.abs(mx) > 0.05;
-                player.x = clamp(player.x + clamp(mx, -1, 1) * spd * dt, player.r + 4, W - player.r - 4);
-                if (my < -0.35 && player.onGround) { player.vy = -440; player.onGround = false; safeSfx('jump'); }
+                player.x += clamp(mx, -1, 1) * spd * dt;
+                if (cfg.doodleJump) {
+                    if (player.x < -player.r) player.x = W + player.r;
+                    else if (player.x > W + player.r) player.x = -player.r;
+                } else {
+                    player.x = clamp(player.x, player.r + 4, W - player.r - 4);
+                }
+                if (my < -0.35 && player.onGround) { triggerJump(); }
                 const prevBottom = player.y + player.r;
-                player.vy = Math.min(620, player.vy + 1050 * dt);
+                player.vy = Math.min(640, player.vy + 1050 * dt);
                 player.y += player.vy * dt;
                 player.onGround = false;
                 if (player.y + player.r >= GROUND_Y) {
                     player.y = GROUND_Y - player.r;
-                    player.vy = 0;
-                    player.onGround = true;
-                }
-                for (const pl of worldPlatforms) {
-                    if (player.vy >= 0 && player.x + player.r * 0.6 > pl.x && player.x - player.r * 0.6 < pl.x + pl.w &&
-                        prevBottom <= pl.y + 8 && player.y + player.r >= pl.y) {
-                        player.y = pl.y - player.r;
+                    if (cfg.doodleJump) {
+                        player.vy = -510;
+                        player.jumpsLeft = 2;
+                        safeSfx('jump');
+                    } else {
                         player.vy = 0;
                         player.onGround = true;
+                        player.jumpsLeft = 2;
+                    }
+                }
+                for (const pl of playPlatforms) {
+                    if (player.vy >= 0 && player.x + player.r * 0.65 > pl.x && player.x - player.r * 0.65 < pl.x + pl.w &&
+                        prevBottom <= pl.y + 10 && player.y + player.r >= pl.y) {
+                        player.y = pl.y - player.r;
+                        player.jumpsLeft = 2;
+                        if (cfg.doodleJump || pl.kind === 'bounce' || pl.kind === 'spring') {
+                            const superJump = pl.kind === 'spring';
+                            player.vy = superJump ? -660 : -510;
+                            score += superJump ? 15 : 5;
+                            spawnSparks(player.x, pl.y, superJump ? '#fde047' : '#4ade80', superJump ? 12 : 6);
+                            playTone(superJump ? 860 : 540, 0.09, 'triangle', 0.11);
+                        } else {
+                            player.vy = 0;
+                            player.onGround = true;
+                        }
                     }
                 }
                 player.y = Math.max(66, player.y);
@@ -1270,6 +1539,30 @@
                 if (player.moving) {
                     player.x = clamp(player.x + (mx / Math.max(1, mLen)) * spd * dt, player.r + 4, W - player.r - 4);
                     player.y = clamp(player.y + (my / Math.max(1, mLen)) * spd * dt, 66, GROUND_Y - 6);
+                }
+            }
+
+            // Treasure Chests!
+            for (const ch of playChests) {
+                if (ch.opened) continue;
+                if (Math.hypot(player.x - ch.x, player.y - ch.y) < player.r + 24) {
+                    ch.opened = true;
+                    collected++;
+                    score += 50;
+                    if (ch.loot === 'hearts') {
+                        hearts = Math.min(cfg.maxHearts + 2, hearts + 1);
+                        popups.push({ x: ch.x, y: ch.y - 26, text: '🧰 TREASURE! +50 & +1❤️', col: '#fde047', life: 0.95 });
+                    } else if (ch.loot === 'boost') {
+                        player.boostT = 5.0;
+                        popups.push({ x: ch.x, y: ch.y - 26, text: '🧰 TREASURE! +50 & ⚡BOOST', col: '#fde047', life: 0.95 });
+                    } else {
+                        score += 25;
+                        popups.push({ x: ch.x, y: ch.y - 26, text: '🧰 GOLD TREASURE! +75 💰', col: '#fde047', life: 0.95 });
+                    }
+                    spawnSparks(ch.x, ch.y, '#facc15', 18);
+                    safeSfx('fanfare');
+                    playTone(880, 0.14, 'triangle', 0.14);
+                    if (totalToCollect > 0 && collected >= totalToCollect) { endGame(true); return; }
                 }
             }
 
@@ -1380,6 +1673,22 @@
         }
 
         // ---------------- Drawing ----------------
+        function drawBgProps() {
+            if (!worldBgProps.length) return;
+            ctx.save();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const bp of worldBgProps) {
+                const sz = Math.round(92 * (bp.scale || 1.2));
+                ctx.save();
+                ctx.globalAlpha = 0.88;
+                ctx.fillStyle = 'rgba(255,255,255,0.09)';
+                ctx.beginPath(); ctx.arc(bp.x, bp.y, sz * 0.56, 0, Math.PI * 2); ctx.fill();
+                ctx.font = `${sz}px sans-serif`;
+                ctx.fillText(bp.icon || '✨', bp.x, bp.y + Math.sin(animT * 1.8 + bp.x) * 4);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
         function drawThemeBG() {
             const t = themeOf();
             if (t.blank) {
@@ -1391,6 +1700,7 @@
                 for (let y = 0; y <= H; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
                 ctx.fillStyle = '#1e293b';
                 ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+                drawBgProps();
                 return;
             }
             const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -1424,16 +1734,46 @@
             ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
             ctx.fillStyle = 'rgba(255,255,255,0.25)';
             ctx.fillRect(0, GROUND_Y, W, 4);
+            drawBgProps();
         }
-        function drawWorldPieces(coins, hazards) {
+        function drawActionButtons() {
+            if (!cfg.jumpButton && !cfg.shootButton) return;
             ctx.save();
-            // Platforms
-            for (const pl of worldPlatforms) {
-                ctx.fillStyle = '#475569';
-                rRect(ctx, pl.x, pl.y, pl.w, pl.h, 6); ctx.fill();
-                ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2; ctx.stroke();
-                ctx.fillStyle = 'rgba(255,255,255,0.22)';
-                ctx.fillRect(pl.x + 4, pl.y + 2, pl.w - 8, 4);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            if (cfg.jumpButton) {
+                ctx.fillStyle = 'rgba(22, 163, 74, 0.92)';
+                rRect(ctx, JUMP_BTN.x, JUMP_BTN.y, JUMP_BTN.w, JUMP_BTN.h, 14); ctx.fill();
+                ctx.strokeStyle = '#86efac'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 16px Outfit, sans-serif';
+                ctx.fillText('🦘 JUMP', JUMP_BTN.x + JUMP_BTN.w / 2, JUMP_BTN.y + JUMP_BTN.h / 2);
+            }
+            if (cfg.shootButton) {
+                ctx.fillStyle = 'rgba(234, 88, 12, 0.92)';
+                rRect(ctx, SHOOT_BTN.x, SHOOT_BTN.y, SHOOT_BTN.w, SHOOT_BTN.h, 14); ctx.fill();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 16px Outfit, sans-serif';
+                ctx.fillText('🔥 SHOOT', SHOOT_BTN.x + SHOOT_BTN.w / 2, SHOOT_BTN.y + SHOOT_BTN.h / 2);
+            }
+            ctx.restore();
+        }
+        function drawWorldPieces(coins, hazards, chests, platforms) {
+            ctx.save();
+            const plats = platforms || worldPlatforms;
+            // Platforms (Classic / Doodle Jump Bouncy Green / Moving Blue / Spring Gold!)
+            for (const pl of plats) {
+                const isSpring = pl.kind === 'spring';
+                const isMoving = pl.kind === 'moving';
+                const isBounce = pl.kind === 'bounce' || cfg.doodleJump;
+                ctx.fillStyle = isSpring ? '#eab308' : isMoving ? '#0284c7' : (isBounce ? '#22c55e' : '#475569');
+                rRect(ctx, pl.x, pl.y, pl.w, pl.h, isBounce ? 9 : 6); ctx.fill();
+                ctx.strokeStyle = isSpring ? '#fef08a' : isMoving ? '#7dd3fc' : (isBounce ? '#86efac' : '#94a3b8');
+                ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.fillRect(pl.x + 5, pl.y + 2, pl.w - 10, 4);
+                if (isSpring) {
+                    ctx.fillStyle = '#dc2626';
+                    rRect(ctx, pl.x + pl.w / 2 - 14, pl.y - 7, 28, 7, 3); ctx.fill();
+                }
             }
             // Portals
             for (const pt of worldPortals) {
@@ -1443,6 +1783,31 @@
                 ctx.fillStyle = 'rgba(192,132,252,0.28)'; ctx.fill();
                 ctx.restore();
             }
+            // Treasure Chests!
+            const chList = chests || worldChests;
+            for (const ch of chList) {
+                ctx.save();
+                const bob = ch.opened ? 0 : Math.sin(animT * 3.5 + (ch.phase || 0)) * 2.5;
+                const cy = ch.y + bob;
+                // Wooden chest body with gold bands
+                ctx.fillStyle = ch.opened ? '#78350f' : '#92400e';
+                rRect(ctx, ch.x - 20, cy - 14, 40, 28, 6); ctx.fill();
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2.5; ctx.stroke();
+                // Lid seam + golden clasp
+                ctx.fillStyle = '#facc15';
+                ctx.fillRect(ch.x - 19, cy - 3, 38, 4);
+                ctx.fillRect(ch.x - 5, cy - 6, 10, 10);
+                if (ch.opened) {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('✨ OPEN', ch.x, cy - 22);
+                } else {
+                    ctx.fillStyle = '#fef08a';
+                    ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText('✨', ch.x + 18, cy - 16);
+                }
+                ctx.restore();
+            }
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = '28px sans-serif';
             for (const c of coins) {
@@ -1450,22 +1815,33 @@
                 ctx.fillText(COLLECT_ICON[c.kind] || '🪙', c.x, c.y + bob);
             }
             for (const hz of hazards) {
-                const icon = ENEMY_ICON[hz.kind] || themeOf().hazard;
+                const icon = hz.icon || ENEMY_ICON[hz.kind] || themeOf().hazard;
+                const hy = hz.y + Math.sin(animT * 5 + (hz.phase || 0)) * 3;
+                if (hz.label && !hz.boss) {
+                    // Red monster aura ring so Duck Monster / custom monsters look unmistakably fierce!
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.24)';
+                    ctx.beginPath(); ctx.arc(hz.x, hy, 22, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.stroke();
+                }
                 ctx.font = hz.boss ? '50px sans-serif' : '34px sans-serif';
-                ctx.fillText(icon, hz.x, hz.y + Math.sin(animT * 5 + (hz.phase || 0)) * 3);
+                ctx.fillText(icon, hz.x, hy);
                 if (hz.boss) {
                     ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#fde047';
-                    ctx.fillText(`BOSS ❤️${hz.hp || 5}`, hz.x, hz.y - 34);
+                    ctx.fillText(`${hz.label || 'BOSS'} ❤️${hz.hp || 5}`, hz.x, hz.y - 34);
+                } else if (hz.label) {
+                    ctx.font = '800 10px Outfit, sans-serif'; ctx.fillStyle = '#fca5a5';
+                    ctx.fillText(hz.label, hz.x, hy - 25);
                 }
             }
             ctx.restore();
         }
         function drawDesign() {
             drawThemeBG();
-            drawWorldPieces(worldCoins, worldHazards);
+            drawWorldPieces(worldCoins, worldHazards, worldChests, worldPlatforms);
+            drawActionButtons();
             ctx.save();
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            if (!heroPlaced && !worldCoins.length && !worldHazards.length && !worldPlatforms.length && !worldPortals.length) {
+            if (!heroPlaced && !worldCoins.length && !worldHazards.length && !worldPlatforms.length && !worldPortals.length && !worldChests.length && !worldBgProps.length && !cfg.jumpButton && !cfg.shootButton) {
                 ctx.fillStyle = '#e2e8f0';
                 ctx.font = '900 30px DynaPuff, Outfit, sans-serif';
                 ctx.fillText('✨ Blank world — nothing here yet!', W / 2, 182);
@@ -1515,7 +1891,8 @@
             ctx.font = '15px sans-serif'; ctx.fillStyle = '#fff';
             ctx.fillText(cfg.invincible ? '🛡️ INVINCIBLE' : ('❤️'.repeat(Math.min(5, Math.max(0, hearts))) + (hearts > 5 ? `+${hearts - 5}` : '')), W - 92, 27);
             ctx.restore();
-            drawWorldPieces(playCoins, playHazards);
+            drawWorldPieces(playCoins, playHazards, playChests, playPlatforms);
+            drawActionButtons();
             ctx.save();
             // Projectiles
             for (const b of playBullets) {
@@ -1648,6 +2025,8 @@
                 return;
             }
             if (phase === 'play') {
+                if (cfg.jumpButton && inRect(pt, JUMP_BTN)) { triggerJump(); return; }
+                if (cfg.shootButton && inRect(pt, SHOOT_BTN)) { triggerAction(); return; }
                 dragPt = { x: pt.x, y: pt.y };
                 if (cfg.weapon !== 'none') triggerAction();
                 try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -1726,17 +2105,22 @@
             score: Math.floor(score), hearts, maxHearts: cfg.maxHearts, collected, totalToCollect,
             timeLeft: Math.round(timeLeft * 10) / 10, timer: cfg.timer, speed: cfg.speed,
             theme: cfg.theme, gameName: cfg.gameName,
-            weapon: cfg.weapon, gravity: cfg.gravity, enemyChase: cfg.enemyChase, invincible: cfg.invincible, magnet: cfg.magnet,
+            weapon: cfg.weapon, gravity: cfg.gravity, doodleJump: cfg.doodleJump, jumpButton: cfg.jumpButton, shootButton: cfg.shootButton,
+            enemyChase: cfg.enemyChase, invincible: cfg.invincible, magnet: cfg.magnet,
             hasHero: heroPlaced,
             heroPos: { x: Math.round(heroPos.x), y: Math.round(heroPos.y) },
             character: { name: cfg.charName, shape: cfg.charShape, color: cfg.charColor, accessory: cfg.charAccessory, face: cfg.charFace, scale: cfg.heroScale },
             worldCoins: worldCoins.length,
             worldStars: worldCoins.filter(c => c.kind === 'star').length,
             worldHazards: worldHazards.length,
+            worldHazardDetails: worldHazards.map(h => ({ kind: h.kind, icon: h.icon, label: h.label, boss: h.boss })),
             worldPlatforms: worldPlatforms.length,
             worldPortals: worldPortals.length,
+            worldChests: worldChests.length,
+            worldBgProps: worldBgProps.map(b => ({ kind: b.kind, icon: b.icon, label: b.label })),
             playCoins: playCoins.map(c => ({ x: Math.round(c.x), y: Math.round(c.y), kind: c.kind })),
-            playHazards: playHazards.map(h => ({ x: Math.round(h.x), y: Math.round(h.y), kind: h.kind, hp: h.hp })),
+            playChests: playChests.map(c => ({ x: Math.round(c.x), y: Math.round(c.y), opened: c.opened })),
+            playHazards: playHazards.map(h => ({ x: Math.round(h.x), y: Math.round(h.y), kind: h.kind, icon: h.icon, label: h.label, hp: h.hp })),
             playBullets: playBullets.length,
             commandLog: commandLog.map(l => l.text),
             lastCommandOk: commandLog.length ? commandLog[commandLog.length - 1].ok : null,
@@ -1745,6 +2129,7 @@
             _testTeleport(x, y) { player.x = x; player.y = y; player.invuln = 0; },
             _testClearHazards() { playHazards = []; worldHazards = []; },
             _testTriggerAction() { triggerAction(); draw(); },
+            _testTriggerJump() { triggerJump(); draw(); },
             _testCommand(text) { const ok = runCommand(text); draw(); return ok; },
             _testSetConfig(c) { cfg = sanitizeCfg(c, cfg); return Object.assign({}, cfg); },
             _testStartPlay() { const ok = startPlay(); draw(); return ok; },

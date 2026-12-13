@@ -322,45 +322,56 @@ try {
     assert.equal((await CA.signInByNameAsync('Cole', 'wrongpassword', { faceVerified: true })).ok, false, 'Wrong password + face must fail');
     assert.equal((await CA.signInByNameAsync('Cole', 'testpassword', { faceVerified: true })).ok, true, 'Correct password + verified face must succeed');
     CA.signOutToGuest();
-    // Regression: same face, different room background, haircut, or mustache/beard
-    // must still match (v3 masks strictly to the permanent mid-face core + eye color + moles).
-    assert.ok(f1.signature.includes('"v":3'), 'New face signatures must be v3 (immutable core + eye color + moles)');
-    const makeTraitFace = ({ bg = [240, 236, 226], hair = [40, 28, 20], mustache = false, eye = [110, 62, 28], mole = true } = {}) => {
+    // Regression: Face Scan v4 checks boy/girl facial profile, moles, eye color,
+    // hair color & permanent face features (and stays resilient to lighting, background & slight shifts).
+    assert.ok(f1.signature.includes('"v":4'), 'New face signatures must be v4 (profile + eye + hair + moles + permanent landmarks)');
+    const makeTraitFace = ({ bg = [240, 236, 226], hair = [40, 28, 20], mustache = false, eye = [110, 62, 28], mole = true, moleDx = 0, moleDy = 0, girlProfile = false } = {}) => {
         const N = 48;
         const buf = new Uint8ClampedArray(N * N * 4);
         for (let y = 0; y < N; y++) {
             for (let x = 0; x < N; x++) {
                 const i = (y * N + x) * 4;
-                const ex = (x - 23.5) / (N * 0.44), ey = (y - 23.5) / (N * 0.47);
+                const ex = (x - 23.5) / (N * (girlProfile ? 0.40 : 0.44)), ey = (y - 23.5) / (N * 0.47);
                 if (ex * ex + ey * ey > 1) {
                     buf[i] = bg[0]; buf[i + 1] = bg[1]; buf[i + 2] = bg[2]; buf[i + 3] = 255;
                     continue;
                 }
                 let r = 225, g = 180, b = 148;
                 if (y < 12) { r = hair[0]; g = hair[1]; b = hair[2]; }
+                if (girlProfile && (x < 9 || x > 38) && y >= 10 && y <= 38) { r = hair[0]; g = hair[1]; b = hair[2]; }
+                if (!girlProfile && y >= 13 && y <= 15 && ((x >= 12 && x <= 20) || (x >= 28 && x <= 36))) { r = 42; g = 30; b = 22; }
                 if (mustache && y >= 31 && y <= 45 && x >= 11 && x <= 37) { r = 24; g = 18; b = 15; }
                 const inEye = Math.hypot(x - 16, y - 18) < 3.4 || Math.hypot(x - 32, y - 18) < 3.4;
                 if (inEye) { r = eye[0]; g = eye[1]; b = eye[2]; }
-                if (mole && Math.hypot(x - 15, y - 27) < 2.2) { r = 60; g = 34; b = 22; }
+                if (mole && Math.hypot(x - (15 + moleDx), y - (27 + moleDy)) < 2.2) { r = 60; g = 34; b = 22; }
+                if (girlProfile && y >= 33 && y <= 36 && x >= 19 && x <= 29) { r = 205; g = 115; b = 125; }
                 buf[i] = r; buf[i + 1] = g; buf[i + 2] = b; buf[i + 3] = 255;
             }
         }
         return CA.extractFaceSignatureFromRGBA(buf, N);
     };
     const baseTrait = makeTraitFace();
-    const cutAndStache = makeTraitFace({ bg: [25, 195, 220], hair: [235, 215, 35], mustache: true });
-    const diffEyesNoMole = makeTraitFace({ eye: [32, 145, 245], mole: false });
-    assert.ok(baseTrait.ok && cutAndStache.ok && diffEyesNoMole.ok, 'v3 permanent-trait face extraction failed');
-    const sameTraitsCmp = CA.compareFaceSignatures(baseTrait.signature, cutAndStache.signature);
-    const diffTraitsCmp = CA.compareFaceSignatures(baseTrait.signature, diffEyesNoMole.signature);
-    assert.equal(sameTraitsCmp.matched, true, 'Different background + haircut + mustache must STILL match same person');
-    assert.ok(sameTraitsCmp.percent >= 95, `Background/hair/mustache change must stay ~100% match (got ${sameTraitsCmp.percent}%)`);
-    assert.ok(diffTraitsCmp.percent < sameTraitsCmp.percent - 12, `Different eye color + missing mole must score lower (${diffTraitsCmp.percent}% vs ${sameTraitsCmp.percent}%)`);
+    const diffBgAndShiftedMole = makeTraitFace({ bg: [25, 195, 220], moleDx: 1, moleDy: 1, mustache: true });
+    const diffHairSamePerson = makeTraitFace({ bg: [25, 195, 220], hair: [235, 215, 35], mustache: true });
+    const diffPerson = makeTraitFace({ hair: [235, 215, 70], eye: [32, 145, 245], mole: false, girlProfile: true });
+    assert.ok(baseTrait.ok && diffBgAndShiftedMole.ok && diffHairSamePerson.ok && diffPerson.ok, 'v4 permanent-trait face extraction failed');
+    const sameBgCmp = CA.compareFaceSignatures(baseTrait.signature, diffBgAndShiftedMole.signature);
+    const sameHairCutCmp = CA.compareFaceSignatures(baseTrait.signature, diffHairSamePerson.signature);
+    const diffPersonCmp = CA.compareFaceSignatures(baseTrait.signature, diffPerson.signature);
+    assert.equal(sameBgCmp.matched, true, 'Same person in different room with slight mole shift must match');
+    assert.ok(sameBgCmp.percent >= 88, `Same person with different room & shifted mole must score high (got ${sameBgCmp.percent}%)`);
+    assert.equal(sameHairCutCmp.matched, true, 'Same person with haircut + mustache change must STILL match');
+    assert.equal(diffPersonCmp.matched, false, 'Different person (different hair, eye color, no mole, girl vs boy profile) must be rejected');
     const parsedTrait = JSON.parse(baseTrait.signature);
-    assert.equal(parsedTrait.v, 3, 'v3 signature version must be 3');
-    assert.equal(parsedTrait.eye.length, 12, 'v3 signature must include 12-dim eye-color vector');
-    assert.equal(parsedTrait.moles.length, 32, 'v3 signature must include 32-dim mole map');
-    assert.ok(parsedTrait.moles.some((v) => v > 150), 'v3 mole map must detect permanent cheek mole');
+    assert.equal(parsedTrait.v, 4, 'v4 signature version must be 4');
+    assert.equal(parsedTrait.eye.length, 12, 'v4 signature must include 12-dim eye-color vector');
+    assert.equal(parsedTrait.hair.length, 6, 'v4 signature must include 6-dim hair-color vector');
+    assert.equal(parsedTrait.profile.length, 6, 'v4 signature must include 6-dim boy/girl facial profile vector');
+    assert.equal(parsedTrait.perm.length, 8, 'v4 signature must include 8-dim permanent landmark vector');
+    assert.equal(parsedTrait.moles.length, 32, 'v4 signature must include 32-dim mole map');
+    assert.ok(parsedTrait.moles.some((v) => v > 150), 'v4 mole map must detect permanent cheek mole');
+    const traitDesc = CA.describeFaceTraits(baseTrait.signature);
+    assert.ok(traitDesc && traitDesc.moleCount >= 1 && traitDesc.eyeLabel && traitDesc.hairLabel && traitDesc.profileHint && traitDesc.permanentTracked, 'describeFaceTraits must summarize mole, eye color, hair color, profile & permanent landmarks');
     const makeFaceWithBg = (bgR, bgG, bgB, legacy) => {
         const N = 48;
         const buf = new Uint8ClampedArray(N * N * 4);
@@ -627,8 +638,10 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 171, 'CubeCraft must have 171 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 152, 'CubeCraft must have 152 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 175, 'CubeCraft must have 175 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 156, 'CubeCraft must have 156 Minecraft-style blocks');
+    assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
+    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone & Gunpowder');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
     // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
@@ -719,7 +732,7 @@ try {
 
     // Unlimited Creative vertical flight (fly past Y=150 with no upper ceiling)
     CC.setMode('creative');
-    reg._testMove(0.5, 50, 0.5, 0, 0);
+    reg._testMove(0.5, 88, 0.5, 0, 0);
     if (!reg.getDebugState().flyMode) CC.toggleFly();
     CC.setJumpHold(true);
     for (let s = 0; s < 350; s++) reg._testStep(0.05);
@@ -772,8 +785,99 @@ try {
     for (let s = 0; s < 60; s++) reg._testStep(0.05);
     assert.ok(reg.getDebugState().hearts < 10, `Angry Wolf must chase and attack player reducing hearts (got hearts=${reg.getDebugState().hearts})`);
 
+    // Stopping mining immediately clears block cracks (no lingering cracks!)
+    CC.setMode('survival');
+    for (let y = 41; y <= 46; y++) reg._testSetBlock(4, y, 4, 0);
+    reg._testSetBlock(4, 40, 4, 3); // Stone block
+    reg._testGiveAndSelect('wood_pick', 1);
+    reg._testMove(4.5, 41.2, 4.5, 0, -Math.PI / 2);
+    CC.setMineHold(true);
+    reg._testStep(0.10);
+    assert.ok(reg.getDebugState().miningProgress > 0 && reg.getDebugState().crackStage > 0, 'Holding Mine must show growing cracks');
+    CC.setMineHold(false);
+    assert.equal(reg.getDebugState().miningProgress, 0, 'Stopping mining must reset miningProgress to 0 right away');
+    assert.equal(reg.getDebugState().crackStage, 0, 'Stopping mining must clear block cracks right away');
+
+    // Authentic Minecraft Water & Lava liquid flow + Water+Lava -> Obsidian / Cobblestone!
+    for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+        reg._testSetBlock(10 + dx, 48, 10 + dz, 3);
+        for (let dy = 49; dy <= 52; dy++) reg._testSetBlock(10 + dx, dy, 10 + dz, 0);
+    }
+    reg._testSetBlock(12, 48, 10, 0); // Drop hole so leaking water cascades down!
+    reg._testSetBlock(12, 47, 10, 0);
+    reg._testSetBlock(10, 49, 10, 8); // Water source
+    reg._testStepFluids(6);
+    assert.equal(reg._testGetBlock(11, 49, 10), 8, 'Water must leak & flow horizontally');
+    assert.equal(reg._testGetBlock(12, 48, 10), 8, 'Leaking water must cascade straight downward into open air');
+    // Water flowing into source Lava creates Obsidian (16)!
+    reg._testSetBlock(10, 50, 12, 3);
+    reg._testSetBlock(11, 50, 12, 3);
+    reg._testSetBlock(12, 50, 12, 3);
+    reg._testSetBlock(10, 51, 12, 8);  // Water source
+    reg._testSetBlock(12, 51, 12, 25); // Lava source
+    reg._testStepFluids(4);
+    assert.ok(reg._testGetBlock(12, 51, 12) === 16 || reg._testGetBlock(11, 51, 12) === 14 || reg._testGetBlock(11, 51, 12) === 16, 'Water meeting Lava must create Obsidian or Cobblestone');
+
+    // Flint & Steel ignites TNT AND lights Obsidian Nether Portal -> travel to The Nether!
+    CC.setMode('creative');
+    for (let y = 52; y <= 55; y++) reg._testSetBlock(6, y, 6, 0);
+    reg._testSetBlock(6, 51, 6, 22); // TNT
+    reg._testGiveAndSelect('flint_steel', 1);
+    reg._testMove(6.5, 52.2, 6.5, 0, -Math.PI / 2);
+    CC.place();
+    assert.ok(reg.getDebugState().primedTntCount >= 1, 'Flint & Steel must ignite TNT blocks');
+
+    // Build a 4x5 Obsidian Nether Portal frame at x=14..17, y=50..54, z=14 and light with Flint & Steel!
+    for (let px = 14; px <= 17; px++) for (let py = 50; py <= 54; py++) {
+        const edge = (px === 14 || px === 17 || py === 50 || py === 54);
+        reg._testSetBlock(px, py, 14, edge ? 16 : 0);
+    }
+    assert.equal(reg._testLightNetherPortal(15, 50, 14), true, 'Flint & Steel on Obsidian frame must light Nether Portal');
+    assert.equal(reg._testGetBlock(15, 51, 14), 153, 'Lit Nether Portal interior must contain Nether Portal blocks (153)');
+    assert.equal(reg._testTravelDimension('nether'), true, 'Stepping into Nether Portal must enter The Nether');
+    assert.equal(reg.getDebugState().dimension, 'nether', 'Dimension must switch to nether');
+    assert.equal(reg._testTravelDimension('overworld'), true, 'Return Nether Portal must bring player back to Overworld');
+    assert.equal(reg.getDebugState().dimension, 'overworld', 'Dimension must return to overworld');
+
+    // Skeletons drop Bones -> tame wild Wolves; Creepers drop Gunpowder!
+    CC.setMode('survival');
+    reg._testSetDayPhase(0.72);
+    assert.equal(reg._testKillHostileType('skeleton'), true, 'Night must have a Skeleton');
+    assert.ok((reg.getDebugState().inv.bone || 0) >= 2, 'Defeating a Skeleton must drop Bones');
+    assert.equal(reg._testKillHostileType('creeper'), true, 'Night must have a Creeper');
+    assert.ok((reg.getDebugState().inv.gunpowder || 0) >= 2, 'Defeating a Creeper must drop Gunpowder');
+    assert.equal(reg._testTameWolfWithBone(), true, 'Using a Bone on a wild Wolf must tame it as your pet');
+    assert.ok(reg.getDebugState().tamedWolfCount >= 1, 'Tamed Wolf count must increase after feeding a Bone');
+
+    // Ender Pearl teleport + Eye of Ender Stronghold locator + Stronghold End Portal -> The End!
+    CC.setMode('creative');
+    reg._testMove(2.5, 86, 2.5, 0, -0.35);
+    assert.equal(reg._testThrowEnder('eye_ender'), true, 'Throwing Eye of Ender must launch Stronghold guide orb');
+    assert.ok(reg.getDebugState().enderProjCount >= 1, 'Eye of Ender must spawn an active 3D projectile');
+    const prePearlZ = reg.getDebugState().player.z;
+    assert.equal(reg._testThrowEnder('ender_pearl', { x: 0, y: -0.25, z: -1 }), true, 'Throwing Ender Pearl must launch pearl');
+    for (let s = 0; s < 55; s++) reg._testStep(0.05);
+    assert.ok(Math.abs(reg.getDebugState().player.z - prePearlZ) > 3.0, 'Ender Pearl landing must teleport the player');
+
+    // Stronghold End Portal at (40, 18, 40): fill remaining empty End Portal Frames (154 -> 155) to open End Portal (156) -> The End!
+    const sh = Core.STRONGHOLD;
+    reg._testMove(sh.x + 0.5, sh.y + 1.5, sh.z + 3.5, 0, 0);
+    let emptyFrames = 0;
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        if (reg._testGetBlock(sh.x + dx, sh.y, sh.z + dz) === 154) {
+            emptyFrames++;
+            assert.equal(reg._testPlaceEyeInFrame(sh.x + dx, sh.y, sh.z + dz), true, 'Eye of Ender must fill Stronghold End Portal Frame');
+        }
+    }
+    assert.ok(emptyFrames >= 1, 'Underground Stronghold must contain End Portal Frames');
+    assert.equal(reg._testGetBlock(sh.x, sh.y, sh.z), 156, 'Filling all 12 Stronghold End Portal Frames must ignite the 3x3 End Portal (156)');
+    assert.equal(reg._testTravelDimension('end'), true, 'Entering End Portal must warp to The End');
+    assert.equal(reg.getDebugState().dimension, 'end', 'Dimension must switch to end');
+    assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
+
     CC.goHome();
-    pass('CubeCraft 3D Minecraft+ (#123): 171 unique tiles, 152 blocks, unlimited Creative fly, Wool block, animal food drops, eat-on-press food, angry wolf attack & 2x Jump Fly verified');
+    assert.equal(reg.getDebugState().dimension, 'overworld', 'Home warp from The End must safely return to Overworld');
+    pass('CubeCraft 3D Minecraft+ (#123): 175 unique tiles, 156 blocks, deep Bedrock, instant crack clear, Water/Lava flow, Flint & Steel, Nether/End Portals, Stronghold, Ender Pearls, Eyes of Ender, Skeleton Bones -> Tame Wolves & Creepers verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -1508,6 +1612,24 @@ try {
     assert.ok(mg.worldPlatforms >= 3, 'Space platformer prompt must add platforms');
     assert.equal(mg._testCommand('undo'), true, 'Undo command must work');
     assert.equal(sandbox.__getMyGameState().theme, 'lava', 'Undo must restore previous lava world');
+    // Expanded kid-friendly Make Your Game commands: custom <noun> monster, jump button, Doodle Jump platforms, treasure chests, custom background props & delete character!
+    assert.equal(mg._testCommand('reset'), true, 'Reset before expanded commands check');
+    assert.equal(mg._testCommand('make a duck monster'), true, 'make a duck monster must succeed');
+    assert.equal(mg._testCommand('add a jump button'), true, 'add a jump button must succeed');
+    assert.equal(mg._testCommand('add platforms like in doodle jump'), true, 'add platforms like in doodle jump must succeed');
+    assert.equal(mg._testCommand('make treasure chests'), true, 'make treasure chests must succeed');
+    assert.equal(mg._testCommand('i want a poop in the background'), true, 'i want a poop in the background must succeed');
+    mg = sandbox.__getMyGameState();
+    assert.ok(mg.worldHazards >= 1 && mg.worldHazardDetails.some((h) => /duck monster/i.test(h.label || '')), 'make a duck monster must create a Duck Monster enemy');
+    assert.equal(mg.jumpButton, true, 'add a jump button must enable the on-screen Jump button');
+    assert.equal(mg.doodleJump, true, 'add platforms like in doodle jump must enable Doodle Jump mode');
+    assert.ok(mg.worldPlatforms >= 6, `Doodle Jump platforms must spawn at least 6 platforms (got ${mg.worldPlatforms})`);
+    assert.ok(mg.worldChests >= 1, 'make treasure chests must add interactive treasure chests');
+    assert.ok(mg.worldBgProps.length >= 1 && mg.worldBgProps.some((p) => p.icon === '💩'), 'i want a poop in the background must place 💩 background prop');
+    assert.equal(mg._testCommand('add hero cat'), true, 'add hero cat before delete character check');
+    assert.equal(sandbox.__getMyGameState().hasHero, true, 'Hero must exist before deleting');
+    assert.equal(mg._testCommand('delete the character'), true, 'delete the character must succeed');
+    assert.equal(sandbox.__getMyGameState().hasHero, false, 'delete the character must remove the hero');
     // Reset to NOTHING
     assert.equal(mg._testCommand('reset'), true, 'reset command must work');
     mg = sandbox.__getMyGameState();
@@ -1812,7 +1934,12 @@ try {
     assert.equal(mergedHist.items.map((x) => x.id).join(','), 'cubecraft,runner', 'History merge must drop pre-clear entries and sort newest-first');
     assert.equal(mergedHist.items.find((x) => x.id === 'runner').plays, 4, 'History merge must preserve max play count');
 
-    pass('Game Mode Likes & Play History (GM1 197 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
+    const lhSrc = fs.readFileSync(path.join(ROOT, 'arcade-likes-history.js'), 'utf8');
+    assert.ok(lhSrc.includes('lh-unlike-btn') && lhSrc.includes('data-unlike-game-id') && lhSrc.includes('Unlike'), 'Liked Games dialog must include an Unlike button on every liked game');
+    assert.equal(LH.setLiked('m_orbit_strike', false, { silent: true }), false, 'setLiked(id, false) must unlike a game directly');
+    assert.equal(LH.isLiked('m_orbit_strike'), false, 'Unliked game must no longer be in liked list');
+
+    pass('Game Mode Likes (with per-game Unlike button) & Play History (GM1 197 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
 } catch (err) {
     fail('Game Mode Likes & Play History smoke test', err);
 }

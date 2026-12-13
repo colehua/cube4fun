@@ -20,19 +20,20 @@
     const H_API = Extra && Extra.helpers;
 
     const CS = 16;          // 16x16 Minecraft chunk width/depth
-    const CH = 64;          // Super-deep 64-block vertical world down to Bedrock!
+    const CH = 112;         // Extra-deep 112-block vertical world — mine 60-80 blocks down to Bedrock!
     const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
-    const WATER_Y = 36;     // Sea level (gives 35-48 blocks of deep underground mining!)
-    const CLOUD_Y = 86;     // Decorative cloud layer height (above the 64-block world)
+    const WATER_Y = 64;     // Sea level (gives 60-80 blocks of deep Stone + Deepslate mining down to Bedrock!)
+    const CLOUD_Y = 132;    // Decorative cloud layer height (high above the 112-block world)
+    const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
-    const SAVE_KEY = 'cube_cubecraft_inf_v3';
+    const SAVE_KEY = 'cube_cubecraft_inf_v4';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 171; // 0..170 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 175; // 0..174 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -205,7 +206,12 @@
         { id: 149, item: 'b_149',  name: 'Barrel',          icon: '🛢️', top: 7,   side: 167, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.50, hardness: 'Medium', color: '#85572c', tags: 'barrel storage wood fish chest' },
         { id: 150, item: 'b_150',  name: 'Sculk',           icon: '🌌', top: 168, side: 168, bot: 168, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Easy', color: '#0f2e3a', emissive: true, tags: 'sculk deep dark warden cyan glow' },
         { id: 151, item: 'b_151',  name: 'Target Block',    icon: '🎯', top: 169, side: 169, bot: 169, minTier: 0, toolType: 'none', breakTime: 0.80, hardness: 'Easy', color: '#ef4444', tags: 'target bullseye bow arrow redstone' },
-        { id: 152, item: 'b_152',  name: 'Observer',        icon: '👁️', top: 15,  side: 170, bot: 15,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#52525b', tags: 'observer face redstone machine stone' }
+        { id: 152, item: 'b_152',  name: 'Observer',        icon: '👁️', top: 15,  side: 170, bot: 15,  minTier: 1, toolType: 'pick', breakTime: 3.40, hardness: 'Hard', color: '#52525b', tags: 'observer face redstone machine stone' },
+        // --- DIMENSIONS & PORTAL BLOCKS (IDs 153..156) ---
+        { id: 153, item: 'b_153',  name: 'Nether Portal',   icon: '🟣', top: 171, side: 171, bot: 171, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#a855f7', transparent: true, emissive: true, nonSolid: true, tags: 'nether portal purple obsidian dimension hell warp' },
+        { id: 154, item: 'b_154',  name: 'End Portal Frame', icon: '🟩', top: 172, side: 172, bot: 137, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Stronghold', color: '#14b8a6', indestructible: true, tags: 'end portal frame stronghold eye ender dragon' },
+        { id: 155, item: 'b_155',  name: 'End Portal Frame (Eye)', icon: '👁️', top: 173, side: 172, bot: 137, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Stronghold', color: '#10b981', emissive: true, indestructible: true, tags: 'end portal frame eye ender lit stronghold dragon' },
+        { id: 156, item: 'b_156',  name: 'End Portal',      icon: '🌌', top: 174, side: 174, bot: 174, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Void Portal', color: '#0f172a', transparent: true, emissive: true, nonSolid: true, indestructible: true, tags: 'end portal void dragon dimension stronghold warp' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -275,10 +281,15 @@
         wood_sword:   { name: 'Wood Sword',      icon: '🗡️', toolType: 'sword', tier: 1, speed: 1.2, dmg: 3, color: '#b45309', tags: 'weapon fight zombie creeper' },
         stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie creeper' },
         iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie creeper' },
-        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' }
+        diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' },
+        flint_steel:  { name: 'Flint & Steel',   icon: '🔥', toolType: 'flint', tier: 1, speed: 1.0, dmg: 2, color: '#f97316', tags: 'flint steel fire lighter light nether portal tnt ignite tool' },
+        ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
+        eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
+        bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
+        gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' }
     };
 
-    // Register every expanded Minecraft block (IDs 34..152) in ITEMS so ALL 152 blocks are searchable & placeable!
+    // Register every expanded Minecraft block (IDs 34..156) in ITEMS so ALL 156 blocks are searchable & placeable!
     for (let bid = 34; bid < BLOCKS.length; bid++) {
         const b = BLOCKS[bid];
         if (!b) continue;
@@ -323,7 +334,13 @@
         { id: 'diamond_blk', out: 'b_111',         qty: 1, cost: { diamond: 4 },            grid: ['💎','💎','','💎','💎','','','',''], tip: 'Gleaming solid Block of Diamond!' },
         { id: 'emerald_blk', out: 'b_112',         qty: 1, cost: { emerald: 4 },            grid: ['💚','💚','','💚','💚','','','',''], tip: 'Gleaming solid Block of Emerald!' },
         { id: 'stone_bricks',out: 'b_31',          qty: 4, cost: { b_14: 4 },               grid: ['🪨','🪨','','🪨','🪨','','','',''], tip: 'Sleek medieval Stone Bricks for castles!' },
-        { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Place & Tap to IGNITE BOOM!' },
+        { id: 'tnt',         out: 'b_22',          qty: 2, cost: { coal: 2, b_7: 2 },       grid: ['⚫','🟨','⚫','🟨','⚫','🟨','','',''], tip: 'Light with Flint & Steel or tap for BOOM!' },
+        { id: 'tnt_gunpowder', out: 'b_22',        qty: 2, cost: { gunpowder: 2, b_7: 2 },  grid: ['💥','🟨','💥','🟨','💥','🟨','','',''], tip: 'Classic Creeper Gunpowder + Sand makes TNT!' },
+        { id: 'flint_steel', out: 'flint_steel',   qty: 1, cost: { iron: 1, coal: 1 },      grid: ['⚙️','','','','⚫','','','',''], tip: 'Light Obsidian Nether Portals & ignite TNT!' },
+        { id: 'flint_gravel', out: 'flint_steel',  qty: 1, cost: { iron: 1, b_69: 1 },      grid: ['⚙️','','','','🪨','','','',''], tip: 'Iron + Gravel makes Flint & Steel!' },
+        { id: 'ender_pearl', out: 'ender_pearl',   qty: 2, cost: { diamond: 1, b_16: 1 },   grid: ['','🟣','','🟣','💎','🟣','','🟣',''], tip: 'Throw to teleport wherever it lands!' },
+        { id: 'eye_ender',   out: 'eye_ender',     qty: 2, cost: { ender_pearl: 1, gold: 1 }, grid: ['','','','🟣','🪙','','','',''], tip: 'Finds the Stronghold & lights the End Portal!' },
+        { id: 'bone_block',  out: 'b_137',         qty: 1, cost: { bone: 3 },               grid: ['🦴','🦴','🦴','','','','','',''], tip: 'Craft Bone Blocks from Skeleton bones!' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
@@ -331,8 +348,8 @@
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
-    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_31', 'wool', 'b_27', 'b_30', 'b_22', 'bow', 'diamond_pick'];
-    // Cleanly group Creative Catalog: ALL 152 Blocks first (ordered by blockId 1..152, incl. all 16 Wools!), then Foods, then Tools/Weapons/Armor, then Crafting Items!
+    const CREATIVE_DEFAULT_HOTBAR = ['b_1', 'b_6', 'b_16', 'wool', 'b_22', 'flint_steel', 'ender_pearl', 'eye_ender', 'diamond_pick'];
+    // Cleanly group Creative Catalog: ALL 156 Blocks first (ordered by blockId 1..156, incl. all 16 Wools!), then Foods, then Tools/Weapons/Armor, then Crafting Items!
     const CREATIVE_CATALOG_KEYS = (() => {
         const keys = Object.keys(ITEMS);
         const blocks = keys.filter(k => ITEMS[k].blockId).sort((a, b) => ITEMS[a].blockId - ITEMS[b].blockId);
@@ -902,6 +919,37 @@
                         if (mouth) return '#09090b';
                         return shadeHex('#62656d', n < 0.4 ? 0.9 : 1.06);
                     }
+                    case 171: { // Nether Portal: glowing swirling amethyst-magenta vortex!
+                        const dx = x - 7.5, dy = y - 7.5;
+                        const ang = Math.atan2(dy, dx);
+                        const dist = Math.hypot(dx, dy);
+                        const swirl = Math.sin(dist * 1.15 - ang * 2.0);
+                        if (swirl > 0.65) return '#f5d0fe';
+                        if (swirl > 0.15) return '#c026d3';
+                        if (swirl > -0.35) return '#7e22ce';
+                        return '#4c1d95';
+                    }
+                    case 172: { // End Portal Frame (Empty): carved teal temple frame on pale End Stone
+                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return (x + y) % 2 === 0 ? '#e6e4a8' : '#d2cf8f';
+                        if (x >= 5 && x <= 10 && y >= 5 && y <= 10) return (x === 5 || y === 5 || x === 10 || y === 10) ? '#0f4c45' : '#0b1e24';
+                        return ((x + y) % 3 === 0) ? '#2dd4bf' : '#14b8a6';
+                    }
+                    case 173: { // End Portal Frame (Eye of Ender inserted!): glowing emerald Eye core!
+                        if (x <= 1 || y <= 1 || x >= 14 || y >= 14) return (x + y) % 2 === 0 ? '#e6e4a8' : '#d2cf8f';
+                        if (x >= 5 && x <= 10 && y >= 5 && y <= 10) {
+                            if (x === 7 && (y >= 6 && y <= 9)) return '#052e16'; // vertical ender pupil!
+                            if (x === 6 && y === 6) return '#ffffff';
+                            return (Math.hypot(x - 7.5, y - 7.5) < 2.2) ? '#4ade80' : '#10b981';
+                        }
+                        return ((x + y) % 3 === 0) ? '#2dd4bf' : '#0d9488';
+                    }
+                    case 174: { // End Portal: deep starry cosmic void portal!
+                        const star = ((x * 7 + y * 13) % 19 === 0);
+                        const nebula = ((x * 3 + y * 5) % 11 === 0);
+                        if (star) return '#67e8f9';
+                        if (nebula) return '#115e59';
+                        return ((x + y) % 4 === 0) ? '#090d1f' : '#020617';
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -982,15 +1030,23 @@
         return 'plains';
     }
 
-    function createInfiniteWorld(seedVal) {
+    function createInfiniteWorld(seedVal, dim = 'overworld') {
         const seed = (typeof seedVal === 'number' && !Number.isNaN(seedVal)) ? seedVal : 2026;
+        const dimension = (dim === 'nether' || dim === 'end') ? dim : 'overworld';
         const chunks = new Map();
         const edits = new Map();
+        const fluidLevels = new Map(); // eKey -> 0 (source) or 1..7 (flowing)
+        const fluidQueue = new Set();  // active fluid cells "x,y,z"
 
         const cKey = (cx, cz) => cx + ',' + cz;
         const eKey = (x, y, z) => x + ',' + y + ',' + z;
         const floorDiv = (v, n) => Math.floor(v / n);
         const mod = (v, n) => ((v % n) + n) % n;
+
+        function getFluidLevel(wx, wy, wz) {
+            const k = eKey(wx, wy, wz);
+            return fluidLevels.has(k) ? fluidLevels.get(k) : 0;
+        }
 
         function generateChunk(cx, cz) {
             const vox = new Uint8Array(CS * CH * CS);
@@ -1003,78 +1059,185 @@
             const baseX = cx * CS;
             const baseZ = cz * CS;
 
-            for (let lz = 0; lz < CS; lz++) {
-                for (let lx = 0; lx < CS; lx++) {
-                    const wx = baseX + lx;
-                    const wz = baseZ + lz;
-                    const biome = getBiomeAt(wx, wz, seed);
-                    const n = fbm(wx, wz, seed);
-                    // Natural rolling hills high above y=0 so players can mine 35-48 blocks straight down!
-                    let h = Math.round(34 + n * (biome === 'snow' ? 19 : (biome === 'desert' ? 9 : 13)));
-                    // Keep spawn point strictly above water on lush grassy hills
-                    if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
-                    h = Math.max(30, Math.min(CH - 8, h));
+            if (dimension === 'nether') {
+                // 🔥 THE NETHER: Netherrack caverns, molten Lava sea (y<=22), Soul Sand, Magma, Glowstone & Fortress pillars!
+                const NETHER_LAVA_Y = 22;
+                const NETHER_CEIL_Y = 62;
+                for (let lz = 0; lz < CS; lz++) {
+                    for (let lx = 0; lx < CS; lx++) {
+                        const wx = baseX + lx;
+                        const wz = baseZ + lz;
+                        const nFloor = fbm(wx * 1.15, wz * 1.15, seed + 601);
+                        const nCeil = fbm(wx * 0.9, wz * 0.9, seed + 709);
+                        let floorH = Math.round(17 + nFloor * 17); // 17..34
+                        const ceilH = Math.round(48 + nCeil * 11); // 48..59
+                        // Flat safe landing plateau near origin (0, 28, 0) for arrival Nether Portal
+                        const distOrigin = Math.hypot(wx, wz);
+                        if (distOrigin < 8) floorH = 27;
+                        else if (distOrigin < 12) floorH = Math.round(floorH * 0.4 + 27 * 0.6);
 
-                    for (let y = 0; y <= h; y++) {
-                        // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
-                        if (y === 0) {
-                            setL(lx, y, lz, 21);
-                            continue;
+                        for (let y = 0; y <= NETHER_CEIL_Y + 2; y++) {
+                            if (y === 0 || y >= NETHER_CEIL_Y + 1) { setL(lx, y, lz, 21); continue; }
+                            if ((y <= 2 || y >= NETHER_CEIL_Y) && hash3(wx, y, wz, seed + 911) < 0.55) { setL(lx, y, lz, 21); continue; }
+                            if (y <= floorH) {
+                                const r = hash3(wx, y, wz, seed + 613);
+                                if (y <= 14 && r < 0.025) setL(lx, y, lz, 103);      // Ancient Debris!
+                                else if (r < 0.09) setL(lx, y, lz, 102);             // Nether Quartz Ore
+                                else if (y === floorH && y <= NETHER_LAVA_Y + 2 && r < 0.35) setL(lx, y, lz, 119); // Magma shore
+                                else if (y === floorH && r > 0.78 && distOrigin > 7) setL(lx, y, lz, 117); // Soul Sand patches
+                                else setL(lx, y, lz, 116);                           // Netherrack
+                            } else if (y >= ceilH) {
+                                const gr = hash3(wx, y, wz, seed + 641);
+                                if (y <= ceilH + 1 && gr < 0.06) setL(lx, y, lz, 11); // Hanging Glowstone!
+                                else setL(lx, y, lz, 116);
+                            } else if (y <= NETHER_LAVA_Y) {
+                                setL(lx, y, lz, 25); // Glowing Nether Lava Sea!
+                            }
                         }
-                        if (y <= 2) {
-                            const br = hash3(wx, y, wz, seed + 909);
-                            if ((y === 1 && br < 0.65) || (y === 2 && br < 0.30)) {
+                        // Occasional Nether Brick Fortress Pillars
+                        if (distOrigin > 10 && Math.abs(wx) % 14 === 0 && Math.abs(wz) % 14 === 0) {
+                            for (let y = floorH + 1; y < ceilH; y++) setL(lx, y, lz, 118);
+                        }
+                    }
+                }
+                // Guaranteed Return Obsidian Nether Portal at (-1..2, 28..32, 0) in Nether!
+                for (let px = -1; px <= 2; px++) {
+                    for (let py = 27; py <= 32; py++) {
+                        const lx = px - baseX, lz = 0 - baseZ;
+                        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                        if (py === 27) { setL(lx, py, lz, 16); continue; }
+                        const isEdge = (px === -1 || px === 2 || py === 28 || py === 32);
+                        setL(lx, py, lz, isEdge ? 16 : 153);
+                    }
+                }
+                // Clear space around arrival portal
+                for (let dz = -2; dz <= 4; dz++) for (let dx = -2; dx <= 3; dx++) {
+                    const lx = dx - baseX, lz = dz - baseZ;
+                    if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                    setL(lx, 27, lz, dz === 0 && dx >= -1 && dx <= 2 ? 16 : 116);
+                    if (dz !== 0 || dx < -1 || dx > 2) {
+                        for (let py = 28; py <= 33; py++) setL(lx, py, lz, 0);
+                    }
+                }
+            } else if (dimension === 'end') {
+                // 🌌 THE END: Floating End Stone island over starry void, Obsidian Pillars, Crystals & Exit Portal!
+                for (let lz = 0; lz < CS; lz++) {
+                    for (let lx = 0; lx < CS; lx++) {
+                        const wx = baseX + lx;
+                        const wz = baseZ + lz;
+                        const d = Math.hypot(wx, wz);
+                        if (d <= 22.5) {
+                            const nTop = smoothNoise(wx * 0.11, wz * 0.11, seed + 809);
+                            const topY = d < 6 ? 39 : Math.round(38 + nTop * 2.4 - (d > 17 ? (d - 17) * 0.5 : 0));
+                            const botY = Math.round(31 + (d * d) / 68);
+                            for (let y = Math.max(28, botY); y <= topY; y++) setL(lx, y, lz, 123); // End Stone
+                        }
+                    }
+                }
+                // 4 Iconic Obsidian Pillars topped with glowing Beacon Crystals
+                const pillars = [[-12, -12, 14], [12, -12, 16], [-12, 12, 15], [12, 12, 17]];
+                for (const [px, pz, ph] of pillars) {
+                    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+                        const lx = (px + dx) - baseX, lz = (pz + dz) - baseZ;
+                        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                        for (let y = 38; y <= 38 + ph; y++) setL(lx, y, lz, 16);
+                        if (dx === 0 && dz === 0) setL(lx, 39 + ph, lz, 148); // Glowing End Crystal Beacon!
+                    }
+                }
+                // Central Bedrock Exit Fountain + Return End Portal (156) at (0, 40, 0)
+                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                    const lx = dx - baseX, lz = dz - baseZ;
+                    if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                    const edge = (Math.abs(dx) === 2 || Math.abs(dz) === 2);
+                    const corner = (Math.abs(dx) === 2 && Math.abs(dz) === 2);
+                    if (corner) continue;
+                    setL(lx, 39, lz, 21);
+                    setL(lx, 40, lz, edge ? 21 : 156);
+                }
+                // Central bedrock spire
+                if (0 - baseX >= 0 && 0 - baseX < CS && 0 - baseZ >= 0 && 0 - baseZ < CS) {
+                    for (let y = 40; y <= 43; y++) setL(-baseX, y, -baseZ, 21);
+                    setL(-baseX, 44, -baseZ, 30);
+                }
+            } else {
+                // 🌍 OVERWORLD: Deep 112-block world — mine 60-80 blocks down through Stone & Deepslate to Bedrock!
+                for (let lz = 0; lz < CS; lz++) {
+                    for (let lx = 0; lx < CS; lx++) {
+                        const wx = baseX + lx;
+                        const wz = baseZ + lz;
+                        const biome = getBiomeAt(wx, wz, seed);
+                        const n = fbm(wx, wz, seed);
+                        // High rolling surface hills (y = 62..84) so mining down to Bedrock (y=0..2) is a real deep journey!
+                        let h = Math.round(62 + n * (biome === 'snow' ? 22 : (biome === 'desert' ? 10 : 15)));
+                        // Keep spawn point strictly above water on lush grassy hills
+                        if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
+                        h = Math.max(56, Math.min(CH - 10, h));
+
+                        for (let y = 0; y <= h; y++) {
+                            // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
+                            if (y === 0) {
                                 setL(lx, y, lz, 21);
                                 continue;
                             }
-                        }
+                            if (y <= 2) {
+                                const br = hash3(wx, y, wz, seed + 909);
+                                if ((y === 1 && br < 0.65) || (y === 2 && br < 0.30)) {
+                                    setL(lx, y, lz, 21);
+                                    continue;
+                                }
+                            }
 
-                        // Natural deep underground cave pockets (y = 6..28) + glowing Lava Pools at y = 3..5!
-                        if (y >= 3 && y <= Math.min(28, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
-                            const cave = smoothNoise3(wx * 0.14, y * 0.17, wz * 0.14, seed + 404);
-                            if (cave > 0.77) {
-                                if (y <= 5) setL(lx, y, lz, 25); // Glowing underground Lava lakes!
-                                continue;
+                            // Deep winding underground cave pockets (y = 3..54) + glowing Lava Pools at y = 3..9!
+                            if (y >= 3 && y <= Math.min(54, h - 6) && (Math.abs(wx) > 3 || Math.abs(wz) > 3)) {
+                                const cave = smoothNoise3(wx * 0.12, y * 0.14, wz * 0.12, seed + 404);
+                                if (cave > 0.76) {
+                                    if (y <= 9) setL(lx, y, lz, 25); // Glowing underground Lava lakes!
+                                    continue;
+                                }
+                            }
+
+                            if (y < h - 3) {
+                                const r = hash3(wx, y, wz, seed + 77);
+                                const isDeep = y <= 31;
+                                if (y <= 10 && r < 0.045) setL(lx, y, lz, 16);                                     // Deep Obsidian pockets near bedrock
+                                else if (y <= 22 && r < 0.088) setL(lx, y, lz, 12);                               // Deep Diamond Cube Ore!
+                                else if (y <= 28 && r < (biome === 'snow' ? 0.125 : 0.102)) setL(lx, y, lz, 24);  // Rare Emerald Ore!
+                                else if (y <= 20 && r < 0.132) setL(lx, y, lz, 100);                              // Deep Redstone Ore!
+                                else if (y <= 30 && r < 0.155) setL(lx, y, lz, 101);                              // Lapis Lazuli Ore!
+                                else if (y <= 36 && r < 0.185) setL(lx, y, lz, 23);                               // Shimmering Gold Ore!
+                                else if (y <= 54 && r < 0.235) setL(lx, y, lz, 15);                               // Mid-Deep Iron Ore
+                                else if (y <= 56 && r < 0.265) setL(lx, y, lz, 99);                               // Copper Ore
+                                else if (y <= 64 && r < 0.315) setL(lx, y, lz, 13);                               // Upper-Mid Coal Ore
+                                else setL(lx, y, lz, isDeep ? 91 : 3);                                            // Deepslate (y<=31) & Stone (y>31)!
+                            } else if (y < h) {
+                                setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 76 ? 3 : 2));
+                            } else {
+                                if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
+                                else if (biome === 'snow' && h >= 73) setL(lx, y, lz, 18);
+                                else setL(lx, y, lz, 1);
                             }
                         }
-
-                        if (y < h - 3) {
-                            const r = hash3(wx, y, wz, seed + 77);
-                            if (y <= 6 && r < 0.045) setL(lx, y, lz, 16);                                     // Deep Obsidian pockets near bedrock
-                            else if (y <= 14 && r < 0.088) setL(lx, y, lz, 12);                               // Deep Diamond Cube Ore!
-                            else if (y <= 18 && r < (biome === 'snow' ? 0.125 : 0.102)) setL(lx, y, lz, 24);  // Rare Emerald Ore (extra in Snow peaks!)
-                            else if (y <= 22 && r < 0.145) setL(lx, y, lz, 23);                               // Shimmering Gold Ore!
-                            else if (y <= 28 && r < 0.195) setL(lx, y, lz, 15);                               // Mid-Deep Iron Ore
-                            else if (y <= 36 && r < 0.255) setL(lx, y, lz, 13);                               // Upper-Mid Coal Ore
-                            else setL(lx, y, lz, 3);                                                          // Stone
-                        } else if (y < h) {
-                            setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 47 ? 3 : 2));
-                        } else {
-                            if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
-                            else if (biome === 'snow' && h >= 44) setL(lx, y, lz, 18);
-                            else setL(lx, y, lz, 1);
+                        if (h < WATER_Y) {
+                            for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
                         }
-                    }
-                    if (h < WATER_Y) {
-                        for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
-                    }
 
-                    // Natural Wild Trees & Cacti (NO pre-built house! Keep tiny 2x2 spawn stand clear)
-                    if (lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3 && h > WATER_Y + 1) {
-                        const onSpawnFoot = Math.abs(wx) <= 2 && Math.abs(wz) <= 2;
-                        const tr = hash2(wx, wz, seed + 555);
-                        if (!onSpawnFoot && (biome === 'desert' || getL(lx, h, lz) === 7) && tr < (biome === 'desert' ? 0.022 : 0.014)) {
-                            const ch = 2 + (Math.floor(tr * 150) % 2);
-                            for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
-                        } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
-                            const th = 4 + (Math.abs(wx + wz) % 2);
-                            const logId = (hash2(wx, wz, seed + 881) < 0.30) ? 26 : 4; // Natural Oak + Birch Trees!
-                            for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, logId);
-                            for (let dx = -2; dx <= 2; dx++) {
-                                for (let dz = -2; dz <= 2; dz++) {
-                                    for (let dy = th - 1; dy <= th + 1; dy++) {
-                                        if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - th) <= 3 && !(dx === 0 && dz === 0 && dy < th)) {
-                                            if (getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 5);
+                        // Natural Wild Trees & Cacti (NO pre-built house! Keep tiny 2x2 spawn stand clear)
+                        if (lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3 && h > WATER_Y + 1) {
+                            const onSpawnFoot = Math.abs(wx) <= 2 && Math.abs(wz) <= 2;
+                            const tr = hash2(wx, wz, seed + 555);
+                            if (!onSpawnFoot && (biome === 'desert' || getL(lx, h, lz) === 7) && tr < (biome === 'desert' ? 0.022 : 0.014)) {
+                                const ch = 2 + (Math.floor(tr * 150) % 2);
+                                for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
+                            } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
+                                const th = 4 + (Math.abs(wx + wz) % 2);
+                                const logId = (hash2(wx, wz, seed + 881) < 0.30) ? 26 : 4; // Natural Oak + Birch Trees!
+                                for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, logId);
+                                for (let dx = -2; dx <= 2; dx++) {
+                                    for (let dz = -2; dz <= 2; dz++) {
+                                        for (let dy = th - 1; dy <= th + 1; dy++) {
+                                            if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - th) <= 3 && !(dx === 0 && dz === 0 && dy < th)) {
+                                                if (getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 5);
+                                            }
                                         }
                                     }
                                 }
@@ -1082,18 +1245,56 @@
                         }
                     }
                 }
-            }
 
-            // Guarantee at least one nearby natural Oak Tree in starter chunk (0,0) so Survival always has trees in sight!
-            if (cx === 0 && cz === 0) {
-                const tx = 5, tz = 5;
-                let th0 = WATER_Y + 2;
-                for (let y = CH - 8; y >= 25; y--) { if (getL(tx, y, tz) === 1) { th0 = y; break; } }
-                if (getL(tx, th0, tz) === 1 && getL(tx, th0 + 1, tz) === 0) {
-                    for (let ty = 1; ty <= 4; ty++) setL(tx, th0 + ty, tz, 4);
-                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
-                        if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - 4) <= 3 && !(dx === 0 && dz === 0 && dy < 4)) {
-                            if (getL(tx + dx, th0 + dy, tz + dz) === 0) setL(tx + dx, th0 + dy, tz + dz, 5);
+                // Guarantee at least one nearby natural Oak Tree in starter chunk (0,0) so Survival always has trees in sight!
+                if (cx === 0 && cz === 0) {
+                    const tx = 5, tz = 5;
+                    let th0 = WATER_Y + 2;
+                    for (let y = CH - 8; y >= WATER_Y - 4; y--) { if (getL(tx, y, tz) === 1) { th0 = y; break; } }
+                    if (getL(tx, th0, tz) === 1 && getL(tx, th0 + 1, tz) === 0) {
+                        for (let ty = 1; ty <= 4; ty++) setL(tx, th0 + ty, tz, 4);
+                        for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
+                            if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - 4) <= 3 && !(dx === 0 && dz === 0 && dy < 4)) {
+                                if (getL(tx + dx, th0 + dy, tz + dz) === 0) setL(tx + dx, th0 + dy, tz + dz, 5);
+                            }
+                        }
+                    }
+                }
+
+                // 🏰 DEEP UNDERGROUND STRONGHOLD + END PORTAL ROOM around STRONGHOLD (40, 18, 40)!
+                const shX = STRONGHOLD.x, shY = STRONGHOLD.y, shZ = STRONGHOLD.z;
+                if (baseX + CS > shX - 6 && baseX <= shX + 6 && baseZ + CS > shZ - 6 && baseZ <= shZ + 6) {
+                    for (let wx = shX - 5; wx <= shX + 5; wx++) {
+                        for (let wz = shZ - 5; wz <= shZ + 5; wz++) {
+                            const lx = wx - baseX, lz = wz - baseZ;
+                            if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                            const rx = wx - shX, rz = wz - shZ;
+                            for (let wy = shY - 3; wy <= shY + 5; wy++) {
+                                const isWall = (Math.abs(rx) === 5 || Math.abs(rz) === 5 || wy === shY - 3 || wy === shY + 5);
+                                if (isWall) {
+                                    const bh = hash3(wx, wy, wz, seed + 333);
+                                    setL(lx, wy, lz, bh < 0.22 ? 82 : (bh < 0.44 ? 83 : 31)); // Mossy / Cracked / Stone Bricks!
+                                } else {
+                                    setL(lx, wy, lz, 0); // Hollow Stronghold Portal Chamber!
+                                }
+                            }
+                            // Stronghold chamber floor at shY - 2 & central End Portal dais at shY - 1
+                            setL(lx, shY - 2, lz, (Math.abs(rx) <= 1 && Math.abs(rz) <= 1) ? 25 : 31); // Lava under End Portal!
+                            if (Math.abs(rx) <= 2 && Math.abs(rz) <= 2 && !(Math.abs(rx) <= 1 && Math.abs(rz) <= 1)) {
+                                setL(lx, shY - 1, lz, 31);
+                            }
+                            // Corner Torch Lanterns lighting the Stronghold
+                            if (Math.abs(rx) === 4 && Math.abs(rz) === 4) {
+                                setL(lx, shY - 1, lz, 31);
+                                setL(lx, shY, lz, 30);
+                            }
+                            // 12 Authentic End Portal Frame blocks surrounding the 3x3 portal center (shY)!
+                            const onFrameRing = ((Math.abs(rx) === 2 && Math.abs(rz) <= 1) || (Math.abs(rz) === 2 && Math.abs(rx) <= 1));
+                            if (onFrameRing) {
+                                // Pre-fill 3 frames with Eyes of Ender (155), leaving 9 empty (154) to activate with Eyes of Ender!
+                                const preFilled = (rx === -2 && rz === 0) || (rx === 2 && rz === -1) || (rx === 0 && rz === -2);
+                                setL(lx, shY, lz, preFilled ? 155 : 154);
+                            }
                         }
                     }
                 }
@@ -1125,6 +1326,10 @@
             return ch || null;
         }
 
+        function isChunkLoadedAt(wx, wz) {
+            return chunks.has(cKey(floorDiv(wx, CS), floorDiv(wz, CS)));
+        }
+
         function get(wx, wy, wz) {
             if (wy < 0 || wy >= CH) return 0;
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
@@ -1133,7 +1338,21 @@
             return ch.vox[(wy * CS + mod(wz, CS)) * CS + mod(wx, CS)];
         }
 
-        function set(wx, wy, wz, id) {
+        function enqueueFluidArea(wx, wy, wz) {
+            const pts = [
+                [wx, wy, wz],
+                [wx + 1, wy, wz], [wx - 1, wy, wz],
+                [wx, wy, wz + 1], [wx, wy, wz - 1],
+                [wx, wy + 1, wz], [wx, wy - 1, wz]
+            ];
+            for (const [nx, ny, nz] of pts) {
+                if (ny < 1 || ny >= CH - 1 || !isChunkLoadedAt(nx, nz)) continue;
+                const nid = get(nx, ny, nz);
+                if (nid === 8 || nid === 25) fluidQueue.add(eKey(nx, ny, nz));
+            }
+        }
+
+        function setRaw(wx, wy, wz, id) {
             if (wy < 0 || wy >= CH) return false;
             const cx = floorDiv(wx, CS), cz = floorDiv(wz, CS);
             const ch = getChunk(cx, cz, true);
@@ -1146,6 +1365,115 @@
             if (lz === 0) { const n = getChunk(cx, cz - 1, false); if (n) n.dirty = true; }
             if (lz === CS - 1) { const n = getChunk(cx, cz + 1, false); if (n) n.dirty = true; }
             return true;
+        }
+
+        function set(wx, wy, wz, id) {
+            if (!setRaw(wx, wy, wz, id)) return false;
+            const k = eKey(wx, wy, wz);
+            if (id === 8 || id === 25) fluidLevels.set(k, 0); // Player-placed liquid is a source block (level 0)
+            else fluidLevels.delete(k);
+            enqueueFluidArea(wx, wy, wz);
+            return true;
+        }
+
+        // Authentic Minecraft-style Water & Lava cellular liquid flow (gravity falls + lateral spread + Obsidian/Cobblestone!)
+        function stepFluids(allowWater = true, allowLava = true, maxCells = 48) {
+            const reactions = [];
+            let flowed = 0;
+            if (fluidQueue.size === 0) return { flowed, reactions };
+            const snapshot = Array.from(fluidQueue);
+            let processed = 0;
+
+            const reactLavaWater = (lx, ly, lz) => {
+                const lLvl = getFluidLevel(lx, ly, lz);
+                const toId = lLvl === 0 ? 16 : 14; // Source Lava -> Obsidian (16), Flowing Lava -> Cobblestone (14)!
+                setRaw(lx, ly, lz, toId);
+                fluidLevels.delete(eKey(lx, ly, lz));
+                reactions.push({ x: lx, y: ly, z: lz, toId });
+                enqueueFluidArea(lx, ly, lz);
+            };
+
+            for (const key of snapshot) {
+                if (processed >= maxCells) break;
+                const parts = key.split(',');
+                const x = parseInt(parts[0], 10), y = parseInt(parts[1], 10), z = parseInt(parts[2], 10);
+                if (!isChunkLoadedAt(x, z)) { fluidQueue.delete(key); continue; }
+                const id = get(x, y, z);
+                if (id !== 8 && id !== 25) { fluidQueue.delete(key); fluidLevels.delete(key); continue; }
+                if ((id === 8 && !allowWater) || (id === 25 && !allowLava)) continue;
+
+                fluidQueue.delete(key);
+                processed++;
+
+                const maxDist = id === 8 ? 7 : (dimension === 'nether' ? 7 : 4);
+                const otherId = id === 8 ? 25 : 8;
+                const lvl = getFluidLevel(x, y, z);
+
+                // 1) Flowing liquid drains away if its upstream source was plugged!
+                if (lvl > 0) {
+                    let supported = (get(x, y + 1, z) === id);
+                    if (!supported) {
+                        const dirs4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                        for (const [dx, dz] of dirs4) {
+                            const nx = x + dx, nz = z + dz;
+                            if (get(nx, y, nz) === id && getFluidLevel(nx, y, nz) < lvl) {
+                                supported = true;
+                                break;
+                            }
+                        }
+                    }
+                    if (!supported) {
+                        setRaw(x, y, z, 0);
+                        fluidLevels.delete(key);
+                        enqueueFluidArea(x, y, z);
+                        flowed++;
+                        continue;
+                    }
+                }
+
+                // 2) Gravity flow straight DOWN first (waterfall / lavafall)!
+                const below = y > 1 ? get(x, y - 1, z) : 21;
+                if (y > 1) {
+                    if (below === 0) {
+                        setRaw(x, y - 1, z, id);
+                        fluidLevels.set(eKey(x, y - 1, z), 1);
+                        fluidQueue.add(eKey(x, y - 1, z));
+                        flowed++;
+                    } else if (below === otherId) {
+                        if (id === 8) reactLavaWater(x, y - 1, z);
+                        else { setRaw(x, y - 1, z, 3); fluidLevels.delete(eKey(x, y - 1, z)); reactions.push({ x, y: y - 1, z, toId: 3 }); }
+                        flowed++;
+                    }
+                }
+
+                // 3) Horizontal leaking/spreading when sitting on solid floor (or from a source block!)
+                const canSpreadSide = (lvl < maxDist) && (lvl === 0 || (below !== 0 && below !== id));
+                if (canSpreadSide) {
+                    const dirs4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+                    for (const [dx, dz] of dirs4) {
+                        const nx = x + dx, nz = z + dz;
+                        if (!isChunkLoadedAt(nx, nz)) continue;
+                        const nb = get(nx, y, nz);
+                        if (nb === 0) {
+                            setRaw(nx, y, nz, id);
+                            fluidLevels.set(eKey(nx, y, nz), lvl + 1);
+                            fluidQueue.add(eKey(nx, y, nz));
+                            flowed++;
+                        } else if (nb === id) {
+                            const nbLvl = getFluidLevel(nx, y, nz);
+                            if (nbLvl > lvl + 1) {
+                                fluidLevels.set(eKey(nx, y, nz), lvl + 1);
+                                fluidQueue.add(eKey(nx, y, nz));
+                            }
+                        } else if (nb === otherId) {
+                            if (id === 8) reactLavaWater(nx, y, nz);
+                            else reactLavaWater(x, y, z);
+                            flowed++;
+                        }
+                    }
+                }
+            }
+            return { flowed, reactions };
         }
 
         function ensureAround(px, pz, gl, maxNewPerFrame = 3) {
@@ -1175,8 +1503,8 @@
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or hostiles to stand on Air(0), Oak/Birch Logs(4,26), Leaves(5), Water(8), Cactus(19), or Lava(25)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26;
+            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), or Portals(153,156)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 153 && id !== 156;
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -1198,10 +1526,12 @@
         function mobColumnGround(wx, wz, requireOpenSky = false) {
             const ix = Math.floor(wx), iz = Math.floor(wz);
             getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
-            for (let y = CH - 3; y >= WATER_Y - 1; y--) {
+            const topSearch = dimension === 'nether' ? 46 : (CH - 3);
+            const minSearch = dimension === 'nether' ? 14 : (dimension === 'end' ? 28 : (requireOpenSky ? WATER_Y - 1 : 2));
+            for (let y = topSearch; y >= minSearch; y--) {
                 const id = get(ix, y, iz);
                 if (id === 0) continue;
-                if (requireOpenSky && (id === 4 || id === 5 || id === 8 || id === 19 || id === 25 || id === 26)) return null;
+                if (requireOpenSky && dimension === 'overworld' && (id === 4 || id === 5 || id === 8 || id === 19 || id === 25 || id === 26)) return null;
                 if (!isMobFloorBlock(id)) continue;
                 if (get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0
                     && !hasTreeDirectlyUnder(ix, y, iz)
@@ -1219,7 +1549,7 @@
             const offsets = [0, 1, -1];
             for (const dy of offsets) {
                 const y = baseY + dy;
-                if (y < WATER_Y || y >= CH - 2) continue;
+                if (y < 2 || y >= CH - 2) continue;
                 const below = get(ix, y - 1, iz);
                 if (!isMobFloorBlock(below)) continue;
                 if (get(ix, y, iz) !== 0 || get(ix, y + 1, iz) !== 0) continue;
@@ -1233,7 +1563,7 @@
         function findSafeMobSpot(cx, cz, minDist, maxDist, baseAngle = 0) {
             // Pass 1: open-sky grass/ground (zero trees overhead or underfoot!)
             for (let pass = 0; pass < 2; pass++) {
-                const requireOpenSky = pass === 0;
+                const requireOpenSky = pass === 0 && dimension === 'overworld';
                 for (let attempt = 0; attempt < 20; attempt++) {
                     const a = baseAngle + attempt * 0.47;
                     const frac = ((attempt * 0.37) % 1);
@@ -1251,22 +1581,24 @@
         function groundHeight(wx, wz) {
             const ix = Math.floor(wx), iz = Math.floor(wz);
             getChunk(floorDiv(ix, CS), floorDiv(iz, CS), true);
+            const topY = dimension === 'nether' ? 46 : (CH - 3);
             // Prefer real solid ground with clear headroom, never spawning on top of tree leaves/trunks/cacti!
-            for (let y = CH - 3; y >= 1; y--) {
+            for (let y = topY; y >= 1; y--) {
                 const id = get(ix, y, iz);
                 if (isMobFloorBlock(id) && get(ix, y + 1, iz) === 0 && get(ix, y + 2, iz) === 0) return y + 1;
             }
-            for (let y = CH - 2; y >= 1; y--) {
+            for (let y = topY; y >= 1; y--) {
                 const id = get(ix, y, iz);
-                if (id !== 0 && id !== 8 && id !== 5 && id !== 4 && id !== 19 && id !== 25 && id !== 26) return y + 1;
+                if (isMobFloorBlock(id)) return y + 1;
             }
-            return WATER_Y + 2;
+            return dimension === 'nether' ? 28 : (dimension === 'end' ? 40 : WATER_Y + 2);
         }
 
         return {
-            seed, chunks, edits, get, set, getChunk, ensureAround,
+            seed, dimension, chunks, edits, fluidLevels, fluidQueue,
+            get, set, getChunk, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
             groundHeight, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
-            getBiomeAt: (x, z) => getBiomeAt(x, z, seed)
+            getBiomeAt: (x, z) => (dimension === 'nether' ? 'nether' : (dimension === 'end' ? 'end' : getBiomeAt(x, z, seed)))
         };
     }
 
@@ -1332,7 +1664,7 @@
                         const u1 = (tCol + 0.985) / ATLAS_COLS;
                         const v0 = (tRow + 0.015) / ATLAS_ROWS;
                         const v1 = (tRow + 0.985) / ATLAS_ROWS;
-                        const baseLight = def.emissive ? 1.22 : (y < 20 ? f.light * (0.68 + (y / 20) * 0.32) : f.light);
+                        const baseLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
                         const aoCorner = [1, 1, 1, 1];
@@ -1358,11 +1690,14 @@
                             }
                         }
                         const isLiquid = (id === 8 || id === 25);
+                        const liquidTopH = isLiquid
+                            ? (world.get(wx, y + 1, wz) === id ? 1.0 : Math.max(0.20, 0.88 - (world.getFluidLevel ? world.getFluidLevel(wx, y, wz) : 0) * 0.095))
+                            : 1.0;
                         for (let qi = 0; qi < 6; qi++) {
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
-                            const yy = (isLiquid && p[1] === 1) ? y + 0.86 : y + p[1];
+                            const yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
                             verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? v0 : v1, baseLight * aoCorner[vi]);
                         }
                     }
@@ -1452,7 +1787,7 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, MAX_HEARTS, MAX_HUNGER, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        CS, CH, WATER_Y, CLOUD_Y, STRONGHOLD, MAX_HEARTS, MAX_HUNGER, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
         createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor
     };
 
@@ -1563,7 +1898,8 @@
         let homePos = null; // { x, y, z } custom Bed spawn point!
         let weather = 'clear', weatherTimer = 95;
         let hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
-        let walkBob = 0, footstepCd = 0, fallPeakY = 44, airDrainT = 0;
+        let walkBob = 0, footstepCd = 0, fallPeakY = WATER_Y + 8, airDrainT = 0;
+        let portalCooldown = 0, waterTickT = 0, lavaTickT = 0;
         const DOUBLE_JUMP_MS = 380;
         let lastSpaceTap = 0, lastWTap = 0, sprinting = false, fovCur = 68;
         let lastJumpBtnTap = 0, lastJumpBtnDownAt = 0, lastJumpBtnUpAt = 0;
@@ -1572,6 +1908,12 @@
         let coyoteTimer = 0, jumpBufferTimer = 0, jumpBtnHeld = false, flyDownBtnHeld = false, mineBtnHeld = false;
         let mineAimPt = null, hoveredMob = null;
         let miningTargetKey = '', miningTargetBlock = null, miningProgress = 0, miningDecayGrace = 0;
+        function clearMiningCracks() {
+            miningProgress = 0;
+            miningTargetBlock = null;
+            miningTargetKey = '';
+            miningDecayGrace = 0;
+        }
 
         // Survival & Creative Inventories (Survival starts 100% EMPTY!)
         let inv = Object.create(null);
@@ -1620,11 +1962,15 @@
             return { toolType: it.toolType, tier: it.tier || 0, speed: it.speed || 1.0, dmg: it.dmg || 1 };
         }
 
-        let world = createInfiniteWorld(2026);
-        let player = { x: 0.5, y: 42.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true };
+        let dimension = 'overworld'; // 'overworld' | 'nether' | 'end'
+        let worlds = { overworld: createInfiniteWorld(2026, 'overworld'), nether: null, end: null };
+        let world = worlds.overworld;
+        let overworldReturnPos = null;
+        let player = { x: 0.5, y: WATER_Y + 6 + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true };
         let targetHit = null;
         let mobs = [];
         let arrows = [];     // 3D flying arrows { x, y, z, vx, vy, vz, owner: 'player'|'skeleton', dmg, life }
+        let enderProjs = []; // 3D thrown Ender Pearls & floating Eyes of Ender!
         let primedTnts = []; // { x, y, z, fuse, maxFuse }
         const popups = [];
         const breakParts = [];
@@ -1724,7 +2070,96 @@
             syncHUD();
         }
 
+        function releaseWorldVBOs(w) {
+            if (!w || !gl) return;
+            for (const ch of w.chunks.values()) {
+                if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
+                ch.dirty = true;
+            }
+        }
+
+        function travelToDimension(targetDim) {
+            const dest = (targetDim === 'nether' || targetDim === 'end') ? targetDim : 'overworld';
+            if (dest === dimension) return false;
+            if (dimension === 'overworld') {
+                overworldReturnPos = { x: player.x, y: player.y, z: player.z };
+            }
+            releaseWorldVBOs(world);
+            const baseSeed = worlds.overworld ? worlds.overworld.seed : world.seed;
+            if (!worlds[dest]) {
+                const off = dest === 'nether' ? 666 : (dest === 'end' ? 999 : 0);
+                worlds[dest] = createInfiniteWorld(baseSeed + off, dest);
+            }
+            dimension = dest;
+            world = worlds[dest];
+            primedTnts = [];
+            arrows = [];
+            enderProjs = [];
+            clearMiningCracks();
+            portalCooldown = 2.6;
+
+            let tx = 0.5, ty = WATER_Y + 4, tz = 0.5;
+            if (dest === 'nether') {
+                tx = 0.5; tz = 2.5;
+                world.ensureAround(tx, tz, gl, 25);
+                ty = 28.001;
+            } else if (dest === 'end') {
+                tx = 0.5; tz = 10.5;
+                world.ensureAround(tx, tz, gl, 25);
+                ty = world.groundHeight(tx, tz) + 0.001;
+                player.yaw = 0; player.pitch = 0.10;
+            } else {
+                const ret = overworldReturnPos || getRespawnPoint();
+                tx = ret.x; tz = ret.z + 2.2;
+                world.ensureAround(tx, tz, gl, 25);
+                ty = Math.max(2.001, world.get(Math.floor(tx), Math.floor(ret.y), Math.floor(tz)) === 0 ? ret.y : world.groundHeight(tx, tz) + 0.001);
+            }
+            player.x = tx; player.y = ty; player.z = tz;
+            player.vy = 0; fallPeakY = ty;
+
+            // Spawn dimension-appropriate mobs!
+            mobs = [];
+            if (dest === 'overworld') {
+                spawnMobsAround(player.x, player.z);
+            } else if (dest === 'nether') {
+                const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+                if (diff.maxZombies > 0) {
+                    const netherPool = ['skeleton', 'creeper', 'zombie'];
+                    for (let i = 0; i < Math.min(4, diff.maxZombies); i++) {
+                        const a = (i / 4) * Math.PI * 2 + 0.4;
+                        const spot = world.findSafeMobSpot(player.x, player.z, 8, 16, a);
+                        mobs.push({ type: netherPool[i % netherPool.length], x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: Math.max(5, diff.hp), timer: 0, hurt: 0, fuse: 0, shootCd: 1.8 });
+                    }
+                }
+            } else if (dest === 'end') {
+                mobs.push({ type: 'dragon', x: 0.5, y: 53, z: -10, yaw: 0, orbitAng: 0, hp: 40, maxHp: 40, timer: 0, hurt: 0, shootCd: 3.0 });
+            }
+
+            playCraftSfx('portal');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            if (dest === 'nether') {
+                spawnBreakParticles('#c084fc', 24);
+                addPopup('🔥 ENTERED THE NETHER!', '#f97316');
+                announceStatus('🔥 Welcome to The Nether! Watch out for Lava seas, Skeletons & Creepers! Step back in the portal to return!');
+            } else if (dest === 'end') {
+                spawnBreakParticles('#22c55e', 24);
+                addPopup('🌌 ENTERED THE END! ENDER DRAGON AWAITS!', '#c084fc');
+                announceStatus('🌌 You entered The End! Defeat the Ender Dragon or step in the central Exit Portal to return!');
+            } else {
+                spawnBreakParticles('#38bdf8', 22);
+                addPopup('🌍 RETURNED TO THE OVERWORLD!', '#4ade80');
+                announceStatus('🌍 Returned safely to the Overworld!');
+            }
+            syncHUD();
+            render3D(); renderHUD();
+            return true;
+        }
+
         function goHomeAction() {
+            if (dimension !== 'overworld') {
+                overworldReturnPos = null;
+                travelToDimension('overworld');
+            }
             const sp = getRespawnPoint();
             world.ensureAround(sp.x, sp.z, gl, 25);
             player.x = sp.x; player.y = sp.y; player.z = sp.z;
@@ -1740,10 +2175,11 @@
             return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
         }
 
-        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Zombies, Creepers & Skeletons) STRICTLY AT NIGHT!
+        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies) at Night & in The Nether!
         function syncNightZombies(announceDayBurn = false) {
+            if (dimension === 'end') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
+            const allowHostiles = (isNight || dimension === 'nether') && mode === 'survival' && diff.maxZombies > 0;
             const prevH = mobs.filter(isHostileMob).length;
 
             if (!allowHostiles) {
@@ -1763,10 +2199,10 @@
                 }
                 return;
             }
-            const hostilePool = ['zombie', 'creeper', 'skeleton', 'zombie'];
+            const hostilePool = ['skeleton', 'creeper', 'zombie', 'skeleton', 'creeper'];
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
-                const spot = world.findSafeMobSpot(player.x, player.z, 13, 22, a);
+                const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
                 const hType = hostilePool[i % hostilePool.length];
                 mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8 });
             }
@@ -2141,8 +2577,13 @@
                 if (!raw) return false;
                 const d = JSON.parse(raw);
                 if (!d || typeof d.seed !== 'number') return false;
-                for (const ch of world.chunks.values()) if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
-                world = createInfiniteWorld(d.seed);
+                releaseWorldVBOs(world);
+                dimension = 'overworld';
+                worlds = { overworld: createInfiniteWorld(d.seed, 'overworld'), nether: null, end: null };
+                world = worlds.overworld;
+                overworldReturnPos = null;
+                enderProjs = [];
+                portalCooldown = 0;
                 if (Array.isArray(d.edits)) {
                     for (const [k, v] of d.edits) world.edits.set(k, v);
                 }
@@ -2186,8 +2627,12 @@
             let newSeed = (Date.now() % 900000) + Math.floor(Math.random() * 99999) + 1;
             if (newSeed === oldSeed) newSeed += 7919;
 
-            for (const ch of world.chunks.values()) if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
-            world = createInfiniteWorld(newSeed);
+            releaseWorldVBOs(world);
+            dimension = 'overworld';
+            worlds = { overworld: createInfiniteWorld(newSeed, 'overworld'), nether: null, end: null };
+            world = worlds.overworld;
+            overworldReturnPos = null;
+            portalCooldown = 0;
             world.ensureAround(0.5, 0.5, gl, 25);
 
             // Force immediate upload of starter chunks so brand-new hills appear instantly!
@@ -2209,8 +2654,8 @@
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
             hurtCd = 0; regenTimer = 0;
-            primedTnts = []; arrows = [];
-            miningProgress = 0; miningTargetKey = ''; mineBtnHeld = false; mineAimPt = null;
+            primedTnts = []; arrows = []; enderProjs = [];
+            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
@@ -2250,14 +2695,237 @@
             return { x: dx / len, y: dy / len, z: dz / len };
         }
 
-        function igniteTNT(x, y, z, fuseSec = 2.6) {
+        function igniteTNT(x, y, z, fuseSec = 2.6, viaFlint = false) {
             if (world.get(x, y, z) !== 22) return false;
             world.set(x, y, z, 0);
             primedTnts.push({ x: x + 0.5, y: y + 0.5, z: z + 0.5, fuse: fuseSec, maxFuse: fuseSec });
             playCraftSfx('fuse');
-            addPopup('🧨 TNT LIT! STAND BACK!', '#fb923c');
-            announceStatus('🧨 TNT ignited! Stand back — BOOM in 2.6 seconds!');
+            if (viaFlint) spawnBreakParticles('#f97316', 14);
+            addPopup(viaFlint ? '🔥🧨 FLINT & STEEL LIT TNT! STAND BACK!' : '🧨 TNT LIT! STAND BACK!', '#fb923c');
+            announceStatus(viaFlint ? '🔥 Flint & Steel ignited TNT! Stand back — BOOM in 2.6 seconds!' : '🧨 TNT ignited! Stand back — BOOM in 2.6 seconds!');
             return true;
+        }
+
+        // Light an enclosed Obsidian (16) Nether Portal frame (XY or ZY plane, inner >= 1x2 up to 6x6, corners optional!)
+        function tryLightNetherPortal(hx, hy, hz) {
+            const seeds = [
+                [hx, hy + 1, hz], [hx + 1, hy, hz], [hx - 1, hy, hz],
+                [hx, hy, hz + 1], [hx, hy, hz - 1], [hx, hy - 1, hz]
+            ];
+            for (const [sx, sy, sz] of seeds) {
+                if (sy <= 1 || sy >= CH - 2) continue;
+                if (world.get(sx, sy, sz) !== 0) continue;
+                for (const axis of ['x', 'z']) {
+                    const visited = new Set();
+                    const cells = [];
+                    const queue = [[sx, sy, sz]];
+                    visited.add(`${sx},${sy},${sz}`);
+                    let valid = true;
+                    let minU = axis === 'x' ? sx : sz, maxU = minU;
+                    let minY = sy, maxY = sy;
+
+                    while (queue.length > 0 && valid) {
+                        const [cx, cy, cz] = queue.shift();
+                        cells.push([cx, cy, cz]);
+                        const u = axis === 'x' ? cx : cz;
+                        if (u < minU) minU = u;
+                        if (u > maxU) maxU = u;
+                        if (cy < minY) minY = cy;
+                        if (cy > maxY) maxY = cy;
+                        if (cells.length > 36 || (maxU - minU + 1) > 6 || (maxY - minY + 1) > 6) {
+                            valid = false;
+                            break;
+                        }
+                        const nbs = axis === 'x'
+                            ? [[cx + 1, cy, cz], [cx - 1, cy, cz], [cx, cy + 1, cz], [cx, cy - 1, cz]]
+                            : [[cx, cy, cz + 1], [cx, cy, cz - 1], [cx, cy + 1, cz], [cx, cy - 1, cz]];
+                        for (const [nx, ny, nz] of nbs) {
+                            if (ny < 0 || ny >= CH) { valid = false; break; }
+                            const nid = world.get(nx, ny, nz);
+                            if (nid === 0) {
+                                const nk = `${nx},${ny},${nz}`;
+                                if (!visited.has(nk)) { visited.add(nk); queue.push([nx, ny, nz]); }
+                            } else if (nid !== 16 && nid !== 153) {
+                                valid = false;
+                                break;
+                            }
+                        }
+                    }
+                    const innerW = maxU - minU + 1;
+                    const innerH = maxY - minY + 1;
+                    if (valid && innerW >= 1 && innerH >= 2 && cells.length === innerW * innerH) {
+                        for (const [px, py, pz] of cells) world.set(px, py, pz, 153);
+                        playCraftSfx('portal');
+                        awardXP(10);
+                        spawnBreakParticles('#c084fc', 22);
+                        addPopup('🔥🟣 NETHER PORTAL LIT! STEP INSIDE!', '#e879f9');
+                        announceStatus('🔥🟣 Nether Portal activated with Flint & Steel! Walk into the swirling purple portal to enter The Nether!');
+                        syncHUD();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Insert Eye of Ender into an empty End Portal Frame (154 -> 155); light 3x3 End Portal (156) when all 12 are filled!
+        function tryPlaceEyeInEndFrame(hx, hy, hz) {
+            if (world.get(hx, hy, hz) !== 154) return false;
+            if (mode === 'survival' && !consumeItem('eye_ender', 1)) return false;
+            world.set(hx, hy, hz, 155);
+            playCraftSfx('diamond');
+            spawnBreakParticles('#22c55e', 14);
+            handSwing = 1.0;
+
+            // Check every candidate 3x3 portal center (cx, hy, cz) around this frame block
+            let portalLit = false;
+            for (let cx = hx - 2; cx <= hx + 2 && !portalLit; cx++) {
+                for (let cz = hz - 2; cz <= hz + 2 && !portalLit; cz++) {
+                    const ring = [
+                        [cx - 1, cz - 2], [cx, cz - 2], [cx + 1, cz - 2],
+                        [cx - 1, cz + 2], [cx, cz + 2], [cx + 1, cz + 2],
+                        [cx - 2, cz - 1], [cx - 2, cz], [cx - 2, cz + 1],
+                        [cx + 2, cz - 1], [cx + 2, cz], [cx + 2, cz + 1]
+                    ];
+                    if (ring.every(([rx, rz]) => world.get(rx, hy, rz) === 155)) {
+                        for (let dx = -1; dx <= 1; dx++) {
+                            for (let dz = -1; dz <= 1; dz++) world.set(cx + dx, hy, cz + dz, 156);
+                        }
+                        portalLit = true;
+                    }
+                }
+            }
+            if (portalLit) {
+                playCraftSfx('levelup');
+                playCraftSfx('portal');
+                awardXP(25);
+                spawnBreakParticles('#22d3ee', 26);
+                addPopup('🌌 END PORTAL ACTIVATED! JUMP IN!', '#22d3ee');
+                announceStatus('🌌 All 12 Eyes of Ender are set — the End Portal is OPEN! Step in to travel to The End!');
+            } else {
+                addPopup('👁️ Eye of Ender placed in Frame!', '#4ade80');
+                announceStatus('👁️ Inserted Eye of Ender into End Portal Frame! Fill all 12 frames around the ring to open The End!');
+            }
+            syncHUD();
+            return true;
+        }
+
+        // Throw 3D Ender Pearl (teleports on landing!) or Eye of Ender (floats toward Stronghold!)
+        function throwEnderItem(itemKey, rayOverride = null) {
+            if (itemKey !== 'ender_pearl' && itemKey !== 'eye_ender') return false;
+            if (mode === 'survival' && !consumeItem(itemKey, 1)) return false;
+            const ray = rayOverride || lookDir();
+            const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            handSwing = 1.0;
+
+            if (itemKey === 'ender_pearl') {
+                enderProjs.push({
+                    kind: 'ender_pearl',
+                    x: player.x + ray.x * 0.65,
+                    y: eyeY + ray.y * 0.5 - 0.05,
+                    z: player.z + ray.z * 0.65,
+                    prevX: player.x, prevY: player.y, prevZ: player.z,
+                    vx: ray.x * 21,
+                    vy: ray.y * 21 + 3.2,
+                    vz: ray.z * 21,
+                    life: 4.5
+                });
+                playCraftSfx('bow');
+                addPopup('🟣 Threw Ender Pearl!', '#c084fc');
+                syncHUD();
+                return true;
+            }
+            // Eye of Ender guides you straight toward the underground Stronghold!
+            if (dimension !== 'overworld') {
+                addPopup('👁️ Eye of Ender only tracks the Overworld Stronghold!', '#facc15');
+                if (mode === 'survival') addItem('eye_ender', 1);
+                syncHUD();
+                return true;
+            }
+            const dx = (STRONGHOLD.x + 0.5) - player.x;
+            const dz = (STRONGHOLD.z + 0.5) - player.z;
+            const dist = Math.hypot(dx, dz);
+            const ux = dist > 0.5 ? dx / dist : ray.x;
+            const uz = dist > 0.5 ? dz / dist : ray.z;
+            enderProjs.push({
+                kind: 'eye_ender',
+                x: player.x + ux * 0.8,
+                y: eyeY + 0.2,
+                z: player.z + uz * 0.8,
+                vx: ux * 7.5,
+                vy: dist < 8 ? -2.2 : 1.8,
+                vz: uz * 7.5,
+                life: 2.6
+            });
+            playCraftSfx('portal');
+            spawnBreakParticles('#22c55e', 10);
+            const dirNS = dz < -4 ? 'N' : (dz > 4 ? 'S' : '');
+            const dirEW = dx > 4 ? 'E' : (dx < -4 ? 'W' : '');
+            const compass = (dirNS + dirEW) || 'BELOW YOU';
+            const msg = dist < 8
+                ? `👁️ Stronghold is RIGHT BELOW YOU! Dig down to Y:${STRONGHOLD.y}!`
+                : `👁️ Eye floats ${compass} — Stronghold ~${Math.round(dist)} blocks away (X:${STRONGHOLD.x} Y:${STRONGHOLD.y} Z:${STRONGHOLD.z})!`;
+            addPopup(msg, '#4ade80');
+            announceStatus(msg);
+            syncHUD();
+            return true;
+        }
+
+        function updateEnderProjs(dt) {
+            for (let i = enderProjs.length - 1; i >= 0; i--) {
+                const ep = enderProjs[i];
+                ep.life -= dt;
+                if (ep.kind === 'ender_pearl') {
+                    const subSteps = 4;
+                    const subDt = dt / subSteps;
+                    let hitSolid = false;
+                    for (let s = 0; s < subSteps; s++) {
+                        ep.prevX = ep.x; ep.prevY = ep.y; ep.prevZ = ep.z;
+                        ep.vy -= 15.5 * subDt;
+                        ep.x += ep.vx * subDt;
+                        ep.y += ep.vy * subDt;
+                        ep.z += ep.vz * subDt;
+                        if (isSolidAt(ep.x, ep.y, ep.z) || ep.y <= 1.2) {
+                            hitSolid = true;
+                            break;
+                        }
+                    }
+                    if (hitSolid || ep.life <= 0) {
+                        if (hitSolid) {
+                            world.ensureAround(ep.prevX, ep.prevZ, gl, 12);
+                            let ty = Math.max(1.001, Math.floor(ep.prevY) + 0.001);
+                            while (ty < CH - 3 && playerCollides(ep.prevX, ty, ep.prevZ)) ty += 1;
+                            player.x = ep.prevX;
+                            player.y = ty;
+                            player.z = ep.prevZ;
+                            player.vy = 0;
+                            fallPeakY = ty;
+                            playCraftSfx('portal');
+                            spawnBreakParticles('#a855f7', 18);
+                            spawnBreakParticles('#10b981', 10);
+                            if (mode === 'survival' && difficulty !== 'peaceful') {
+                                damagePlayer(0.5, '🟣 ENDER PEARL WARP!', true);
+                            } else {
+                                addPopup('🟣 ENDER PEARL TELEPORT!', '#c084fc');
+                            }
+                            announceStatus(`🟣 Teleported with Ender Pearl to X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)}!`);
+                            syncHUD();
+                        }
+                        enderProjs.splice(i, 1);
+                    }
+                } else {
+                    // Floating glowing Eye of Ender drifting toward the Stronghold!
+                    ep.x += ep.vx * dt;
+                    ep.y += ep.vy * dt;
+                    ep.z += ep.vz * dt;
+                    ep.vy *= Math.max(0, 1 - dt * 1.4);
+                    if (ep.life <= 0) {
+                        spawnBreakParticles('#22c55e', 10);
+                        enderProjs.splice(i, 1);
+                    }
+                }
+            }
         }
 
         function detonateTNT(tnt) {
@@ -2326,7 +2994,8 @@
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
             zombie:   { icon: '🧟', name: 'Zombie',   cry: 'GRRR!',  col: '#4ade80', rad: 0.85, cy: 0.95 },
             creeper:  { icon: '🧨', name: 'Creeper',  cry: 'SSSSS!', col: '#22c55e', rad: 0.84, cy: 0.92 },
-            skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 }
+            skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 },
+            dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 }
         };
 
         function shootPlayerBow(rayOverride = null) {
@@ -2366,18 +3035,29 @@
                 announceStatus('⚔️ Night Zombie defeated! +10 💰 +1 Iron +10 XP!');
             } else if (m.type === 'creeper') {
                 H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', false);
-                addItem('coal', 2);
+                addItem('gunpowder', 2);
+                addItem('coal', 1);
                 awardXP(14);
                 playCraftSfx('diamond');
-                addPopup('🧨 CREEPER DEFEATED! +15 💰 +2 ⚫ +14 XP', '#4ade80');
-                announceStatus('🧨 Creeper defeated before it could blow! +15 💰 +2 Coal +14 XP!');
+                addPopup('🧨 CREEPER DEFEATED! +2 💥 Gunpowder +15 💰', '#4ade80');
+                announceStatus('🧨 Creeper defeated! +2 💥 Gunpowder (craft TNT!) +1 Coal +15 💰!');
             } else if (m.type === 'skeleton') {
                 H_API.safeCoins(15, 'Skeleton Defeated!', 'cubecraft', false);
+                addItem('bone', 2);
                 addItem('arrow', 4);
                 awardXP(14);
                 playCraftSfx('diamond');
-                addPopup('💀 SKELETON DEFEATED! +15 💰 +4 ➶ +14 XP', '#4ade80');
-                announceStatus('💀 Skeleton defeated! +15 💰 +4 Arrows +14 XP!');
+                addPopup('💀 SKELETON DEFEATED! +2 🦴 Bone +4 ➶ +15 💰', '#4ade80');
+                announceStatus('💀 Skeleton defeated! +2 🦴 Bones (tame Wolves!) +4 Arrows +15 💰!');
+            } else if (m.type === 'dragon') {
+                H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
+                addItem('ender_pearl', 6);
+                addItem('b_20', 1);
+                awardXP(60);
+                playCraftSfx('levelup');
+                spawnBreakParticles('#c084fc', 32);
+                addPopup('🐉 ENDER DRAGON DEFEATED! +100 💰 +6 🟣 +60 XP!', '#facc15');
+                announceStatus('🏆 YOU DEFEATED THE ENDER DRAGON! +100 Coins, Cube Trophy & Ender Pearls! Step in the Exit Portal to go home!');
             } else if (m.type === 'sheep') {
                 H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', false);
                 addItem('wool', 2);
@@ -2404,7 +3084,7 @@
                 addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Beef +2 💰`, '#fb7185');
                 announceStatus(`${meta.icon} Collected +2 Raw Beef food (cook in Furnace for +4 ❤️!) & +2 💰!`);
             }
-            if (!isHostileMob(m)) {
+            if (!isHostileMob(m) && m.type !== 'dragon' && dimension === 'overworld') {
                 const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
                 if (liveAnimals < 7) {
                     const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
@@ -2616,25 +3296,25 @@
         // Progressive timed mining — NEVER instant in Survival OR Creative, NEVER mines with food!
         function stepProgressiveMining(dt) {
             if (isHoldingFood()) {
-                miningProgress = 0;
-                miningTargetBlock = null;
-                miningTargetKey = '';
+                clearMiningCracks();
                 return;
             }
-            if (!targetHit) return;
+            if (!targetHit) {
+                clearMiningCracks();
+                return;
+            }
             const hit = targetHit.hit;
             const def = BLOCKS[hit.id];
-            if (!def) return;
+            if (!def) { clearMiningCracks(); return; }
             if ((hit.y === 0 || def.indestructible) && mode !== 'creative') {
-                miningProgress = 0;
-                miningTargetBlock = null;
+                clearMiningCracks();
                 if (Math.random() < dt * 2.5) addPopup('⬛ Bedrock is unbreakable!', '#94a3b8');
                 return;
             }
             const key = `${hit.x},${hit.y},${hit.z}`;
             if (key !== miningTargetKey) { miningTargetKey = key; miningProgress = 0; }
             miningTargetBlock = { x: hit.x, y: hit.y, z: hit.z, id: hit.id };
-            miningDecayGrace = 1.8; // Keep cracks intact for 1.8s between taps/slips!
+            miningDecayGrace = 0; // Cracks vanish right away when you stop mining!
 
             const tool = getHeldToolInfo();
             let dur;
@@ -2681,9 +3361,42 @@
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
             if (!active || paused) return false;
             const hit = hitOverride || targetHit;
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            const aimRay = screenPt ? screenRayDir(screenPt.x, screenPt.y) : lookDir();
+
+            // 0. Holding a Bone (or Wolf-taming Meat) & right-clicking/using on a wild Wolf tames it into your loyal pet!
+            if (heldIt && heldIt.tameWolf) {
+                const wolfHit = findMobOnRay(aimRay, 6.2);
+                if (wolfHit && wolfHit.mob.type === 'wolf' && !wolfHit.mob.tamed && !wolfHit.mob.angry) {
+                    return attackMobByRay(aimRay);
+                }
+            }
+            // 0b. Holding Flint & Steel: lights Obsidian Nether Portals AND ignites TNT blocks!
+            if (heldK === 'flint_steel' && hit) {
+                if (hit.hit.id === 22) {
+                    return igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z, 2.6, true);
+                }
+                if (hit.hit.id === 16) {
+                    if (tryLightNetherPortal(hit.hit.x, hit.hit.y, hit.hit.z)) return true;
+                    playCraftSfx('hit');
+                    spawnBreakParticles('#f97316', 8);
+                    addPopup('🔥 Build a closed Obsidian frame (4×5) to light a Nether Portal!', '#fb923c');
+                    announceStatus('🔥 Build a closed Obsidian rectangular frame (at least 3×4 or 4×5) and use Flint & Steel on the inner Obsidian!');
+                    return true;
+                }
+                playCraftSfx('hit');
+                spawnBreakParticles('#f97316', 6);
+                addPopup('🔥 Use Flint & Steel on an Obsidian Portal Frame or TNT!', '#fb923c');
+                return true;
+            }
+            // 0c. Holding Eye of Ender on an empty End Portal Frame (154) inserts it (all 12 open the End Portal!)
+            if (heldK === 'eye_ender' && hit && hit.hit.id === 154) {
+                return tryPlaceEyeInEndFrame(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
             // 1. Tapping / Right-clicking placed TNT ignites it!
             if (hit && hit.hit.id === 22) {
-                igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z);
+                igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z, 2.6, heldK === 'flint_steel');
                 return true;
             }
             // 2. Tapping / Right-clicking a Crafting Table or Chest opens Crafting/Backpack!
@@ -2759,12 +3472,13 @@
                 }
                 return true;
             }
-            const heldK = getHeldItemKey();
-            const heldIt = heldK ? ITEMS[heldK] : null;
             // 6. Holding a Hunter Bow shoots a 3D Arrow!
             if (heldIt && heldIt.toolType === 'bow') {
-                const ray = screenPt ? screenRayDir(screenPt.x, screenPt.y) : lookDir();
-                return shootPlayerBow(ray);
+                return shootPlayerBow(aimRay);
+            }
+            // 6b. Holding Ender Pearl or Eye of Ender throws it!
+            if (heldIt && heldIt.throwable) {
+                return throwEnderItem(heldK, aimRay);
             }
             // 7. Equipping Iron/Diamond Armor directly from Hotbar!
             if (heldIt && heldIt.armor) {
@@ -2814,7 +3528,7 @@
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
             const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
-            return id !== 0 && id !== 8 && id !== 25;
+            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156;
         }
 
         function isSolidUnder(px, footY, pz) {
@@ -2868,6 +3582,17 @@
                     if (m.hopY <= 0) { m.hopY = 0; m.hopVy = 0; }
                 }
                 m.timer -= dt;
+                if (m.type === 'dragon') {
+                    // Iconic circling Ender Dragon boss gliding above The End island!
+                    m.orbitAng = (m.orbitAng || 0) + dt * 0.55;
+                    const rad = 14.5;
+                    const tx = Math.cos(m.orbitAng) * rad;
+                    const tz = Math.sin(m.orbitAng) * rad;
+                    const ty = 50 + Math.sin(m.orbitAng * 2.2) * 3.5;
+                    m.yaw = Math.atan2(tx - m.x, tz - m.z);
+                    m.x = tx; m.y = ty; m.z = tz;
+                    continue;
+                }
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
                     const spot = world.findSafeMobSpot(player.x, player.z, m.tamed ? 3 : 11, m.tamed ? 6 : 20, a);
@@ -2966,10 +3691,20 @@
                         if ((m.fuse || 0) <= 0.01) { playCraftSfx('hiss'); addPopup('🧨 CREEPER: SSSSSS!!', '#4ade80'); }
                         m.fuse = (m.fuse || 0) + dt;
                         if (m.fuse >= 1.45) {
-                            // Creeper Explodes!
+                            // Creeper Explodes with authentic Bedrock-safe crater!
                             playCraftSfx('boom');
                             spawnBreakParticles('#4ade80', 18);
                             spawnBreakParticles('#f8fafc', 12);
+                            const crX = Math.floor(m.x), crY = Math.floor(m.y), crZ = Math.floor(m.z);
+                            for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+                                if (Math.hypot(dx, dy, dz) > 2.2) continue;
+                                const bx = crX + dx, by = crY + dy, bz = crZ + dz;
+                                if (by <= 1 || by >= CH - 1) continue;
+                                const bid = world.get(bx, by, bz);
+                                if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 16 && bid !== 154 && bid !== 155 && bid !== 156) {
+                                    world.set(bx, by, bz, 0);
+                                }
+                            }
                             if (d < 4.2) {
                                 damagePlayer(diff.dmg * 3, '💥 CREEPER BOOM!');
                                 player.vy = 6.4;
@@ -3101,6 +3836,7 @@
             if (handSwing > 0) handSwing = Math.max(0, handSwing - dt * 5.5);
             if (hurtCd > 0) hurtCd = Math.max(0, hurtCd - dt);
             if (hurtFlash > 0) hurtFlash = Math.max(0, hurtFlash - dt);
+            if (portalCooldown > 0) portalCooldown = Math.max(0, portalCooldown - dt);
             for (let i = popups.length - 1; i >= 0; i--) { popups[i].life -= dt; popups[i].y -= 34 * dt; if (popups[i].life <= 0) popups.splice(i, 1); }
             for (let i = breakParts.length - 1; i >= 0; i--) {
                 const p = breakParts[i]; p.life -= dt; p.vy += 320 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
@@ -3338,16 +4074,46 @@
             const holdingMineNow = Boolean(mineBtnHeld || keys.KeyM || keys.KeyQ);
             if (holdingMineNow) {
                 stepProgressiveMining(dt);
-            } else if (miningDecayGrace > 0) {
-                miningDecayGrace = Math.max(0, miningDecayGrace - dt);
-            } else if (miningProgress > 0) {
-                // Cool down slowly only after 1.8s grace expires (so rapid tapping ALWAYS works!)
-                miningProgress = Math.max(0, miningProgress - dt * 0.40);
-                if (miningProgress <= 0) { miningTargetBlock = null; miningTargetKey = ''; }
+            } else if (miningProgress > 0 || miningTargetBlock || miningTargetKey) {
+                // Stopping mining clears block cracks right away — zero lingering cracks!
+                clearMiningCracks();
+            }
+
+            // Authentic Minecraft Water & Lava fluid leaking/flowing simulation!
+            waterTickT += dt;
+            lavaTickT += dt;
+            const doWater = waterTickT >= 0.22;
+            const lavaInterval = dimension === 'nether' ? 0.26 : 0.58;
+            const doLava = lavaTickT >= lavaInterval;
+            if (doWater) waterTickT = 0;
+            if (doLava) lavaTickT = 0;
+            if ((doWater || doLava) && world.fluidQueue && world.fluidQueue.size > 0) {
+                const res = world.stepFluids(doWater, doLava, 48);
+                if (res.reactions.length > 0) {
+                    playCraftSfx('hiss');
+                    spawnBreakParticles('#e2e8f0', 10);
+                    const hasObs = res.reactions.some(r => r.toId === 16);
+                    addPopup(hasObs ? '💨 Water + Lava → 🟣 Obsidian!' : '💨 Water + Lava → 🪨 Cobblestone!', '#cbd5e1');
+                }
+            }
+
+            // Stepping into a lit Nether Portal (153) or End Portal (156) warps dimensions!
+            if (portalCooldown <= 0) {
+                const bodyBlk = world.get(Math.floor(player.x), Math.floor(player.y + 0.5), Math.floor(player.z));
+                const footBlk = world.get(Math.floor(player.x), Math.floor(player.y + 0.08), Math.floor(player.z));
+                if (bodyBlk === 153 || footBlk === 153) {
+                    travelToDimension(dimension === 'nether' ? 'overworld' : 'nether');
+                    return;
+                }
+                if (bodyBlk === 156 || footBlk === 156) {
+                    travelToDimension(dimension === 'end' ? 'overworld' : 'end');
+                    return;
+                }
             }
 
             checkCactusDamage();
             updateArrows(dt);
+            updateEnderProjs(dt);
             updateMobs(dt);
         }
 
@@ -3496,15 +4262,24 @@
 
         function render3D() {
             if (!gl) return;
-            const undergroundDark = Math.max(0, Math.min(1, (26 - player.y) / 20));
             const skyState = getSkyState(dayPhase);
-            const baseSky = skyState.sky;
-            const sky = [
-                baseSky[0] * (1 - undergroundDark * 0.85),
-                baseSky[1] * (1 - undergroundDark * 0.85),
-                baseSky[2] * (1 - undergroundDark * 0.85)
-            ];
-            const skyLight = skyState.light;
+            let sky, skyLight;
+            if (dimension === 'nether') {
+                sky = [0.24, 0.05, 0.05];
+                skyLight = 0.78;
+            } else if (dimension === 'end') {
+                sky = [0.06, 0.03, 0.13];
+                skyLight = 0.82;
+            } else {
+                const undergroundDark = Math.max(0, Math.min(1, (48 - player.y) / 26));
+                const baseSky = skyState.sky;
+                sky = [
+                    baseSky[0] * (1 - undergroundDark * 0.85),
+                    baseSky[1] * (1 - undergroundDark * 0.85),
+                    baseSky[2] * (1 - undergroundDark * 0.85)
+                ];
+                skyLight = skyState.light;
+            }
 
             gl.viewport(0, 0, glCanvas.width, glCanvas.height);
             gl.clearColor(sky[0], sky[1], sky[2], 1.0);
@@ -3555,34 +4330,43 @@
 
             // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs
             const dynVerts = [];
-            const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
-            const sunH = Math.cos(orbitAng);
-            const sunSide = Math.sin(orbitAng);
-            if (sunH > -0.25) {
-                const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
-                const sunCol = [1.0, 0.96 - warm * 0.42, 0.58 - warm * 0.44];
-                pushBox(dynVerts, player.x + sunSide * 44, player.y + 8 + sunH * 42, player.z - 34, 6.2, 6.2, 6.2, sunCol);
-            }
-            const moonH = -sunH;
-            if (moonH > -0.25) {
-                pushBox(dynVerts, player.x - sunSide * 44, player.y + 8 + moonH * 42, player.z - 34, 5.4, 5.4, 5.4, [0.92, 0.96, 1.0]);
-            }
-            if (skyState.nightFactor > 0.35) {
-                const starB = Math.min(1, (skyState.nightFactor - 0.35) / 0.45);
-                for (let s = 0; s < 14; s++) {
-                    const tw = 0.7 + 0.3 * Math.sin(elapsed * 2.4 + s * 1.9);
-                    const sc = [0.92 * starB * tw, 0.95 * starB * tw, 1.0 * starB * tw];
-                    const sx = player.x + Math.sin(s * 2.39) * 46;
-                    const sz = player.z + Math.cos(s * 1.73) * 46;
-                    const sy = player.y + 34 + (s % 4) * 5;
-                    pushBox(dynVerts, sx, sy, sz, 0.65, 0.65, 0.65, sc);
+            if (dimension === 'overworld') {
+                const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
+                const sunH = Math.cos(orbitAng);
+                const sunSide = Math.sin(orbitAng);
+                if (sunH > -0.25) {
+                    const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
+                    const sunCol = [1.0, 0.96 - warm * 0.42, 0.58 - warm * 0.44];
+                    pushBox(dynVerts, player.x + sunSide * 44, player.y + 8 + sunH * 42, player.z - 34, 6.2, 6.2, 6.2, sunCol);
                 }
-            }
-            const cCol = skyState.cloud;
-            for (let c = 0; c < 7; c++) {
-                const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
-                const cz = player.z - 36 + ((c * 11) % 72);
-                pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                const moonH = -sunH;
+                if (moonH > -0.25) {
+                    pushBox(dynVerts, player.x - sunSide * 44, player.y + 8 + moonH * 42, player.z - 34, 5.4, 5.4, 5.4, [0.92, 0.96, 1.0]);
+                }
+                if (skyState.nightFactor > 0.35) {
+                    const starB = Math.min(1, (skyState.nightFactor - 0.35) / 0.45);
+                    for (let s = 0; s < 14; s++) {
+                        const tw = 0.7 + 0.3 * Math.sin(elapsed * 2.4 + s * 1.9);
+                        const sc = [0.92 * starB * tw, 0.95 * starB * tw, 1.0 * starB * tw];
+                        const sx = player.x + Math.sin(s * 2.39) * 46;
+                        const sz = player.z + Math.cos(s * 1.73) * 46;
+                        const sy = player.y + 34 + (s % 4) * 5;
+                        pushBox(dynVerts, sx, sy, sz, 0.65, 0.65, 0.65, sc);
+                    }
+                }
+                const cCol = skyState.cloud;
+                for (let c = 0; c < 7; c++) {
+                    const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
+                    const cz = player.z - 36 + ((c * 11) % 72);
+                    pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                }
+            } else if (dimension === 'end') {
+                // Cosmic glowing purple-cyan void stars in The End!
+                for (let s = 0; s < 20; s++) {
+                    const tw = 0.65 + 0.35 * Math.sin(elapsed * 3 + s * 1.7);
+                    const sc = s % 2 === 0 ? [0.76 * tw, 0.48 * tw, 0.98 * tw] : [0.42 * tw, 0.92 * tw, 0.98 * tw];
+                    pushBox(dynVerts, player.x + Math.sin(s * 2.13) * 48, player.y + 18 + (s % 5) * 6, player.z + Math.cos(s * 1.61) * 48, 0.75, 0.75, 0.75, sc);
+                }
             }
             // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM!
             for (const t of primedTnts) {
@@ -3595,6 +4379,13 @@
             for (const ar of arrows) {
                 const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
                 pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+            }
+            // 3D Flying Ender Pearls & Glowing Eyes of Ender!
+            for (const ep of enderProjs) {
+                const outer = ep.kind === 'eye_ender' ? [0.16, 0.90, 0.44] : [0.08, 0.58, 0.46];
+                const core = ep.kind === 'eye_ender' ? [0.85, 1.0, 0.52] : [0.68, 0.34, 0.98];
+                pushBox(dynVerts, ep.x - 0.17, ep.y - 0.17, ep.z - 0.17, 0.34, 0.34, 0.34, outer);
+                pushBox(dynVerts, ep.x - 0.09, ep.y - 0.09, ep.z - 0.09, 0.18, 0.18, 0.18, core);
             }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
@@ -3719,6 +4510,22 @@
                     B(-0.17, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]); // hollow eyes
                     B( 0.05, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]);
                     B(-0.12, 1.35,  0.25, 0.24, 0.06, 0.03, [0.16, 0.16, 0.20]); // skeleton jaw
+                } else if (m.type === 'dragon') {
+                    // Iconic Voxel Ender Dragon circling over The End!
+                    const dBody = hurtTint ? [1.0, 0.35, 0.55] : [0.10, 0.09, 0.13];
+                    const dWing = [0.22, 0.14, 0.28];
+                    const dSpine = [0.58, 0.54, 0.62];
+                    const dEye = [0.96, 0.28, 0.98];
+                    const flap = Math.sin(elapsed * 6.5) * 0.75;
+                    B(-0.75, 0.60, -1.60, 1.50, 1.15, 3.20, dBody);          // massive obsidian torso
+                    B(-0.18, 1.75, -1.20, 0.36, 0.32, 2.40, dSpine);         // dorsal spine spikes
+                    B(-0.55, 0.85,  1.60, 1.10, 0.85, 1.30, dBody);          // horned head
+                    B(-0.38, 0.90,  2.85, 0.76, 0.50, 0.70, dBody);          // snout
+                    B(-0.48, 1.28,  2.65, 0.24, 0.16, 0.22, dEye);           // glowing purple eyes!
+                    B( 0.24, 1.28,  2.65, 0.24, 0.16, 0.22, dEye);
+                    B(-3.55, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // left flapping wing!
+                    B( 0.70, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // right flapping wing!
+                    B(-0.32, 0.75, -3.40, 0.64, 0.52, 1.85, dBody);          // segmented dragon tail
                 } else {
                     const skin = hurtTint ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
                     B(-0.26, 1.28, -0.26, 0.52, 0.52, 0.52, skin);           // zombie head
@@ -3807,7 +4614,7 @@
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
 
             // Dynamic Weather Streaks (Rain in Forest/Plains/Desert, Snowflakes in Snow Biome!)
-            if (weather === 'rain' && player.y >= 28) {
+            if (dimension === 'overworld' && weather === 'rain' && player.y >= WATER_Y - 8) {
                 hctx.save();
                 const isSnow = biome === 'snow';
                 hctx.strokeStyle = isSnow ? 'rgba(241, 245, 249, 0.82)' : 'rgba(147, 197, 253, 0.42)';
@@ -3825,13 +4632,16 @@
                 hctx.restore();
             }
 
-            // Top-Left Coordinates, Depth, Time, Weather & Difficulty Badge
-            const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow' };
+            // Top-Left Coordinates, Dimension, Depth, Time, Weather & Difficulty Badge
+            const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow', nether: '🔥 The Nether', end: '🌌 The End' };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const depthTag = player.y < 14 ? ' • 💎 Deep' : (player.y < 32 ? ' • ⛏️ Cave' : '');
+            const depthTag = dimension === 'overworld'
+                ? (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : ''))
+                : '';
             const skyHud = getSkyState(dayPhase);
-            const weatherTag = weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
-            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome]}${depthTag} • ${skyHud.label}${weatherTag} • ${diff.icon} ${diff.label}`;
+            const weatherTag = dimension === 'overworld' && weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
+            const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : skyHud.label);
+            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
             hctx.font = '800 11px Outfit, monospace';
             const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 18;
@@ -3924,9 +4734,17 @@
                 for (let dz = -rad; dz <= rad; dz += 2) {
                     for (let dx = -rad; dx <= rad; dx += 2) {
                         const bm = world.getBiomeAt(px0 + dx, pz0 + dz);
-                        const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
-                        hctx.fillStyle = topId === 8 ? '#0284c7'
-                            : (bm === 'desert' ? '#eab308' : (bm === 'snow' ? '#e2e8f0' : (bm === 'forest' ? '#15803d' : '#4ade80')));
+                        if (dimension === 'nether') {
+                            const lId = world.get(px0 + dx, 22, pz0 + dz);
+                            hctx.fillStyle = lId === 25 ? '#ea580c' : '#7f1d1d';
+                        } else if (dimension === 'end') {
+                            const eId = world.get(px0 + dx, 38, pz0 + dz);
+                            hctx.fillStyle = eId === 123 ? '#e6e4a8' : '#1e1b4b';
+                        } else {
+                            const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
+                            hctx.fillStyle = topId === 8 ? '#0284c7'
+                                : (bm === 'desert' ? '#eab308' : (bm === 'snow' ? '#e2e8f0' : (bm === 'forest' ? '#15803d' : '#4ade80')));
+                        }
                         hctx.fillRect(mx0 + 5 + (dx + rad) * cell, my0 + 5 + (dz + rad) * cell, cell * 2.1, cell * 2.1);
                     }
                 }
@@ -4249,6 +5067,8 @@
                         playCraftSfx('hit');
                         stepProgressiveMining(0.18);
                     }
+                } else {
+                    clearMiningCracks();
                 }
             },
             place: () => placeOrUseAction(null, true, null),
@@ -4364,7 +5184,10 @@
             }
             keys[e.code] = true;
         });
-        window.addEventListener('keyup', (e) => { keys[e.code] = false; });
+        window.addEventListener('keyup', (e) => {
+            keys[e.code] = false;
+            if (e.code === 'KeyM' || e.code === 'KeyQ') clearMiningCracks();
+        });
 
         glCanvas.addEventListener('wheel', (e) => {
             if (!active) return;
@@ -4493,9 +5316,9 @@
                 return;
             }
             const canTapPlaceOrUse = !locked && Boolean(
-                (ptrHit && (ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32))
+                (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154))
                 || (heldIt && heldIt.blockId && ptrHit)
-                || (heldIt && (heldIt.toolType === 'bow' || heldIt.armor))
+                || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.armor || heldIt.throwable || heldIt.tameWolf))
             );
 
             if (canTapPlaceOrUse) {
@@ -4553,6 +5376,7 @@
                     mineBtnHeld = false;
                     mineAimPt = null;
                     tapPending = null;
+                    clearMiningCracks();
                     lookDrag.lx = e.clientX;
                     lookDrag.ly = e.clientY;
                     return;
@@ -4582,9 +5406,11 @@
                 lookDrag.active = false;
                 mineBtnHeld = false;
                 mineAimPt = null;
+                clearMiningCracks();
             } else if (e.button === 0) {
                 mineBtnHeld = false;
                 mineAimPt = null;
+                clearMiningCracks();
             }
         };
         window.addEventListener('pointerup', endPtr);
@@ -4657,6 +5483,37 @@
                 player.yaw = Math.PI / 2; player.pitch = -0.15;
                 return attackMobByRay({ x: 1, y: -0.15, z: 0 });
             },
+            _testTameWolfWithBone() {
+                const w = mobs.find(m => m.type === 'wolf' && !m.tamed);
+                if (!w) return false;
+                w.angry = false;
+                w.x = player.x + 1.8; w.z = player.z; w.y = player.y;
+                addItem('bone', 1);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'bone';
+                else survivalHotbar[selectedSlot] = 'bone';
+                player.yaw = -Math.PI / 2; player.pitch = -0.50;
+                return placeOrUseAction(null, false, null);
+            },
+            _testKillHostileType(type) {
+                const idx = mobs.findIndex(m => m.type === type);
+                if (idx < 0) return false;
+                handleMobDeath(mobs[idx], idx);
+                return true;
+            },
+            _testLightNetherPortal(x, y, z) { return tryLightNetherPortal(x, y, z); },
+            _testPlaceEyeInFrame(x, y, z) { return tryPlaceEyeInEndFrame(x, y, z); },
+            _testThrowEnder(kind, ray) { return throwEnderItem(kind, ray); },
+            _testStepFluids(steps = 1) {
+                let totalFlowed = 0;
+                const allReactions = [];
+                for (let s = 0; s < steps; s++) {
+                    const r = world.stepFluids(true, true, 128);
+                    totalFlowed += r.flowed;
+                    for (const rx of r.reactions) allReactions.push(rx);
+                }
+                return { flowed: totalFlowed, reactions: allReactions };
+            },
+            _testTravelDimension(dim) { return travelToDimension(dim); },
             _testSetDayPhase(p) {
                 dayPhase = ((p % 1) + 1) % 1;
                 skyTargetPhase = null;
@@ -4669,6 +5526,10 @@
                 const skyNow = getSkyState(dayPhase);
                 return {
                 active, paused, mode, difficulty, flyMode, isNight, hasWebGL: !!gl,
+                dimension, worldHeight: CH, waterY: WATER_Y, strongholdPos: Object.assign({}, STRONGHOLD),
+                fluidQueueSize: world.fluidQueue ? world.fluidQueue.size : 0,
+                enderProjCount: enderProjs.length,
+                dragonCount: mobs.filter(m => m.type === 'dragon').length,
                 dayPhase: Number(dayPhase.toFixed(3)),
                 nightFactor: Number(skyNow.nightFactor.toFixed(3)),
                 timeLabel: skyNow.label,

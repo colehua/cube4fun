@@ -674,16 +674,17 @@
 
     const MAX_AVATAR_PHOTO_CHARS = 90000;
     const MAX_FACE_SIGNATURE_CHARS = 4096;
-    const CURRENT_FACE_SIG_VERSION = 3;
-    const FACE_MATCH_THRESHOLD = 0.62;
-    const FACE_IDENTIFY_MARGIN = 0.04;
+    const CURRENT_FACE_SIG_VERSION = 4;
+    const FACE_MATCH_THRESHOLD = 0.54;
+    const FACE_IDENTIFY_MARGIN = 0.03;
     // Live/photo verification retries the face crop at small offsets and zooms
     // and keeps the best score, so sitting a little closer, farther, or
     // off-center does not fail a scan that would pass perfectly framed.
     const FACE_CROP_VARIANTS = [
         {},
-        { dx: 0.07 }, { dx: -0.07 }, { dy: 0.07 }, { dy: -0.07 },
-        { zoom: 0.85 }, { zoom: 1.18 },
+        { dx: 0.06 }, { dx: -0.06 }, { dy: 0.06 }, { dy: -0.06 },
+        { dx: 0.11 }, { dx: -0.11 }, { dy: 0.10 }, { dy: -0.10 },
+        { zoom: 0.80 }, { zoom: 0.90 }, { zoom: 1.12 }, { zoom: 1.24 },
         { dx: 0.07, dy: 0.06 }, { dx: -0.07, dy: -0.06 }
     ];
 
@@ -703,7 +704,7 @@
             if (!trimmed || trimmed.length > MAX_FACE_SIGNATURE_CHARS) return '';
             try { obj = JSON.parse(trimmed); } catch (e) { return ''; }
         }
-        if (!obj || typeof obj !== 'object' || (obj.v !== 1 && obj.v !== 2 && obj.v !== 3)) return '';
+        if (!obj || typeof obj !== 'object' || (obj.v !== 1 && obj.v !== 2 && obj.v !== 3 && obj.v !== 4)) return '';
         if (!Array.isArray(obj.lum) || obj.lum.length !== 64) return '';
         if (!Array.isArray(obj.hog) || obj.hog.length !== 64) return '';
         if (!Array.isArray(obj.chr) || obj.chr.length !== 32) return '';
@@ -715,11 +716,19 @@
             std: Math.max(0, Math.min(255, Math.round(Number(obj.std) || 0))),
             skin: Math.max(0, Math.min(100, Math.round(Number(obj.skin) || 0)))
         };
-        if (obj.v === 3) {
+        if (obj.v >= 3) {
             if (!Array.isArray(obj.eye) || obj.eye.length !== 12) return '';
             if (!Array.isArray(obj.moles) || obj.moles.length !== 32) return '';
             clean.eye = obj.eye.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
             clean.moles = obj.moles.map(function (n) { return Math.max(0, Math.min(1000, Math.round(Number(n) || 0))); });
+        }
+        if (obj.v >= 4) {
+            if (!Array.isArray(obj.hair) || obj.hair.length !== 6) return '';
+            if (!Array.isArray(obj.profile) || obj.profile.length !== 6) return '';
+            if (!Array.isArray(obj.perm) || obj.perm.length !== 8) return '';
+            clean.hair = obj.hair.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
+            clean.profile = obj.profile.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
+            clean.perm = obj.perm.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
         }
         const out = JSON.stringify(clean);
         return out.length <= MAX_FACE_SIGNATURE_CHARS ? out : '';
@@ -730,20 +739,23 @@
         return !!(sanitizeAvatarPhoto(acc.facePhoto) || sanitizeFaceSignature(acc.faceSignature));
     }
 
-    // v3 signatures focus strictly on IMMUTABLE mid-face biometric traits:
-    // - Background is 100% masked out (room changes never affect score).
-    // - Hairline/top/side hair (y < 25% & outer rims) AND lower-face
-    //   mustache/beard/chin (y >= 65%) are 100% masked out (haircuts, hair
-    //   dye, shaving/growing a mustache or beard have zero effect).
-    // - Extracts permanent eye-iris color descriptors (left & right eyes)
-    //   plus a mid-face permanent mole/freckle spatial contrast map (`moles`)
-    //   alongside core eye/nose/cheekbone geometry (`lum`, `hog`, `chr`).
-    // opts.version (1 or 2) / opts.legacy === true reproduces legacy extraction
-    // for old stored signatures without a saved photo.
+    // v4 signatures make recognition easier & more accurate for the real owner by
+    // combining permanent facial traits + requested personal descriptors:
+    // - Background is 100% masked out of the oval (room changes never break login).
+    // - Permanent mid-face core (`lum`, `hog`, `chr`) + permanent facial structure
+    //   landmarks that never disappear (`perm`: brow bridge, eye depth, nose bridge,
+    //   cheekbone geometry, permanent marks).
+    // - Permanent Eye Color (`eye`: white-balance normalized left/right iris color).
+    // - Permanent Mole / Beauty Mark map (`moles`, matched with shift tolerance).
+    // - Crown Hair Color (`hair`: sampled cleanly inside the top head oval).
+    // - Natural Boy / Girl facial presentation profile cues (`profile`).
     function extractFaceSignatureFromRGBA(rgba, size, opts) {
-        const version = (opts && opts.legacy) ? 1 : ((opts && (opts.version === 1 || opts.version === 2)) ? opts.version : CURRENT_FACE_SIG_VERSION);
+        const version = (opts && opts.legacy)
+            ? 1
+            : ((opts && (opts.version === 1 || opts.version === 2 || opts.version === 3)) ? opts.version : CURRENT_FACE_SIG_VERSION);
         const legacy = version === 1;
-        const isV3 = version === 3;
+        const isV3 = version >= 3;
+        const isV4 = version >= 4;
         const N = size || 48;
         if (!rgba || rgba.length < N * N * 4) {
             return { ok: false, error: 'Could not read face pixels.' };
@@ -1064,6 +1076,102 @@
                 }
             }
             sigObj.moles = moleMap;
+
+            if (isV4) {
+                // 6) Crown Hair Color Signature (6 dims) — sampled strictly inside the
+                // upper head oval (y = 0..0.24*N, dx^2 + dy^2 <= 1) so room background is ignored.
+                let hR = 0, hG = 0, hB = 0, hL = 0, hCb = 0, hCr = 0, hCnt = 0;
+                const hairYMax = Math.max(4, Math.floor(N * 0.25));
+                for (let y = 0; y < hairYMax; y++) {
+                    const dy = (y - cy) / ry;
+                    for (let x = 0; x < N; x++) {
+                        const dx = (x - cx) / rx;
+                        if (dx * dx + dy * dy > 1.0) continue;
+                        const idx = y * N + x;
+                        hR += rawR[idx]; hG += rawG[idx]; hB += rawB[idx];
+                        hL += rawLum[idx]; hCb += rawCb[idx]; hCr += rawCr[idx];
+                        hCnt++;
+                    }
+                }
+                const hd = Math.max(1, hCnt);
+                const hmR = hR / hd, hmG = hG / hd, hmB = hB / hd, hmL = hL / hd;
+                const hSum = Math.max(12, hmR + hmG + hmB);
+                sigObj.hair = [
+                    Math.max(-500, Math.min(500, Math.round(((hmR / hSum) - skinRn) * 1000))),
+                    Math.max(-500, Math.min(500, Math.round(((hmG / hSum) - skinGn) * 1000))),
+                    Math.max(-500, Math.min(500, Math.round(((hmB / hSum) - skinBn) * 1000))),
+                    Math.max(-500, Math.min(500, Math.round(((skinLumSum - hmL) / (stdY || 1)) * 100))),
+                    Math.max(-500, Math.min(500, Math.round(((hCb / hd) - meanCb) * 10))),
+                    Math.max(-500, Math.min(500, Math.round(((hCr / hd) - meanCr) * 10)))
+                ];
+
+                // 7) Natural Boy / Girl Facial Profile Cues (6 dims) — brow thickness,
+                // cheekbone-to-jaw contour, lower-face angularity vs softness, lip chroma contrast.
+                const boxMean = (x0f, x1f, y0f, y1f, arr) => {
+                    let s = 0, c = 0;
+                    const x0 = Math.max(0, Math.floor(N * x0f)), x1 = Math.min(N, Math.ceil(N * x1f));
+                    const y0 = Math.max(0, Math.floor(N * y0f)), y1 = Math.min(N, Math.ceil(N * y1f));
+                    for (let y = y0; y < y1; y++) {
+                        const dy = (y - cy) / ry;
+                        for (let x = x0; x < x1; x++) {
+                            const dx = (x - cx) / rx;
+                            if (dx * dx + dy * dy > 1.0) continue;
+                            s += arr[y * N + x]; c++;
+                        }
+                    }
+                    return c ? (s / c) : 0;
+                };
+                const boxGrad = (x0f, x1f, y0f, y1f) => {
+                    let s = 0, c = 0;
+                    const x0 = Math.max(1, Math.floor(N * x0f)), x1 = Math.min(N - 1, Math.ceil(N * x1f));
+                    const y0 = Math.max(1, Math.floor(N * y0f)), y1 = Math.min(N - 1, Math.ceil(N * y1f));
+                    for (let y = y0; y < y1; y++) {
+                        for (let x = x0; x < x1; x++) {
+                            const idx = y * N + x;
+                            s += Math.hypot(rawLum[idx + 1] - rawLum[idx - 1], rawLum[idx + N] - rawLum[idx - N]);
+                            c++;
+                        }
+                    }
+                    return c ? (s / c) : 0;
+                };
+                const browDark = (skinLumSum - boxMean(0.24, 0.76, 0.25, 0.33, rawLum)) / (stdY || 1);
+                const browGrad = boxGrad(0.24, 0.76, 0.25, 0.34) / (stdY || 1);
+                const jawGrad = boxGrad(0.22, 0.78, 0.72, 0.88) / (stdY || 1);
+                const cheekGrad = boxGrad(0.18, 0.82, 0.48, 0.64) / (stdY || 1);
+                const lipCr = boxMean(0.36, 0.64, 0.66, 0.76, rawCr) - meanCr;
+                const lipDark = (skinLumSum - boxMean(0.36, 0.64, 0.66, 0.76, rawLum)) / (stdY || 1);
+                sigObj.profile = [
+                    Math.max(-500, Math.min(500, Math.round(browDark * 120))),
+                    Math.max(-500, Math.min(500, Math.round(browGrad * 90))),
+                    Math.max(-500, Math.min(500, Math.round(jawGrad * 90))),
+                    Math.max(-500, Math.min(500, Math.round((jawGrad - cheekGrad) * 110))),
+                    Math.max(-500, Math.min(500, Math.round(lipCr * 16))),
+                    Math.max(-500, Math.min(500, Math.round(lipDark * 120)))
+                ];
+
+                // 8) Permanent Facial Parts That Never Disappear (8 dims):
+                // nose-bridge height/contrast, inter-ocular depth, left/right eye-cheek
+                // bone symmetry, brow-arch gap, and permanent mole/birthmark peak energy.
+                const noseLum = (boxMean(0.44, 0.56, 0.36, 0.58, rawLum) - meanY) / (stdY || 1);
+                const lCheekLum = (boxMean(0.20, 0.38, 0.48, 0.62, rawLum) - meanY) / (stdY || 1);
+                const rCheekLum = (boxMean(0.62, 0.80, 0.48, 0.62, rawLum) - meanY) / (stdY || 1);
+                const interEyeLum = (boxMean(0.43, 0.57, 0.32, 0.44, rawLum) - meanY) / (stdY || 1);
+                const lEyeLum = (boxMean(0.24, 0.42, 0.33, 0.45, rawLum) - meanY) / (stdY || 1);
+                const rEyeLum = (boxMean(0.58, 0.76, 0.33, 0.45, rawLum) - meanY) / (stdY || 1);
+                const noseGrad = boxGrad(0.42, 0.58, 0.36, 0.58) / (stdY || 1);
+                let molePeak = 0;
+                for (let mi = 0; mi < 32; mi++) if (moleMap[mi] > molePeak) molePeak = moleMap[mi];
+                sigObj.perm = [
+                    Math.max(-500, Math.min(500, Math.round(noseLum * 140))),
+                    Math.max(-500, Math.min(500, Math.round(interEyeLum * 140))),
+                    Math.max(-500, Math.min(500, Math.round((lCheekLum + rCheekLum) * 90))),
+                    Math.max(-500, Math.min(500, Math.round(Math.abs(lCheekLum - rCheekLum) * 160))),
+                    Math.max(-500, Math.min(500, Math.round((interEyeLum - (lEyeLum + rEyeLum) * 0.5) * 140))),
+                    Math.max(-500, Math.min(500, Math.round(noseGrad * 100))),
+                    Math.max(-500, Math.min(500, Math.round((noseLum - (lCheekLum + rCheekLum) * 0.5) * 140))),
+                    Math.max(-500, Math.min(500, Math.round(molePeak * 0.5)))
+                ];
+            }
         }
         return { ok: true, signature: JSON.stringify(sigObj), data: sigObj };
     }
@@ -1208,7 +1316,55 @@
             }
             out.moles = moles;
         }
+        if (Array.isArray(sig.hair) && sig.hair.length === 6) out.hair = sig.hair.slice();
+        if (Array.isArray(sig.profile) && sig.profile.length === 6) out.profile = sig.profile.slice();
+        if (Array.isArray(sig.perm) && sig.perm.length === 8) out.perm = sig.perm.slice();
         return out;
+    }
+
+    function describeFaceTraits(sigOrStr) {
+        let obj = sigOrStr;
+        if (typeof sigOrStr === 'string') {
+            try { obj = JSON.parse(sigOrStr); } catch (_) { obj = null; }
+        }
+        if (!obj || typeof obj !== 'object') return null;
+        let eyeLabel = 'Balanced Eyes';
+        if (Array.isArray(obj.eye) && obj.eye.length === 12) {
+            const dR = (obj.eye[2] + obj.eye[8]) * 0.5;
+            const dG = (obj.eye[3] + obj.eye[9]) * 0.5;
+            const dB = (obj.eye[4] + obj.eye[10]) * 0.5;
+            const dark = (obj.eye[5] + obj.eye[11]) * 0.5;
+            if (dB > 45 && dB > dR) eyeLabel = 'Blue / Cool Eyes';
+            else if (dG > 30 && dG >= dR) eyeLabel = 'Green / Hazel Eyes';
+            else if (dark > 110) eyeLabel = 'Dark Brown / Black Eyes';
+            else eyeLabel = 'Brown / Amber Eyes';
+        }
+        let hairLabel = 'Natural Hair';
+        if (Array.isArray(obj.hair) && obj.hair.length === 6) {
+            const [hr, hg, hb, hDark] = obj.hair;
+            if (hDark > 125) hairLabel = 'Black / Dark Hair';
+            else if (hDark < 30 && hr > -20 && hg > -20) hairLabel = 'Blonde / Light Hair';
+            else if (hr > 55 && hr > hb + 40) hairLabel = 'Red / Auburn Hair';
+            else hairLabel = 'Brown Hair';
+        }
+        let moleCount = 0;
+        if (Array.isArray(obj.moles)) {
+            for (let i = 0; i < obj.moles.length; i++) if (obj.moles[i] > 140) moleCount++;
+        }
+        let profileHint = 'Balanced Profile';
+        if (Array.isArray(obj.profile) && obj.profile.length === 6) {
+            const browJaw = obj.profile[0] + obj.profile[1] + obj.profile[2];
+            const lipSoft = obj.profile[4] * 1.4 - obj.profile[3] * 0.4;
+            profileHint = (browJaw - lipSoft) >= 120 ? 'Boy / Strong-Brow Profile' : 'Girl / Soft-Contour Profile';
+        }
+        return {
+            version: obj.v || 1,
+            eyeLabel: eyeLabel,
+            hairLabel: hairLabel,
+            moleCount: moleCount,
+            profileHint: profileHint,
+            permanentTracked: Array.isArray(obj.perm) && obj.perm.length === 8
+        };
     }
 
     function scoreFacePair(a, b) {
@@ -1216,34 +1372,54 @@
         const rLum = clamp01(pearsonCorr(a.lum, b.lum));
         const rHog = clamp01(pearsonCorr(a.hog, b.hog));
         const rChr = clamp01(pearsonCorr(a.chr, b.chr));
+        const vecSim = function (va, vb, scale) {
+            let diff = 0;
+            const n = Math.min(va.length, vb.length);
+            for (let i = 0; i < n; i++) diff += Math.abs(va[i] - vb[i]);
+            const rDist = clamp01(1 - (diff / Math.max(1, n)) / scale);
+            const rCorr = clamp01(pearsonCorr(va, vb));
+            return 0.65 * rDist + 0.35 * rCorr;
+        };
         if (a.v >= 3 && b.v >= 3 && Array.isArray(a.eye) && Array.isArray(b.eye) && Array.isArray(a.moles) && Array.isArray(b.moles)) {
-            // Eye color similarity: combines directional chroma correlation + absolute RGB/CbCr iris distance
-            let eyeDiff = 0;
-            for (let i = 0; i < 12; i++) eyeDiff += Math.abs(a.eye[i] - b.eye[i]);
-            const avgEyeDiff = eyeDiff / 12;
-            const rEyeDist = clamp01(1 - avgEyeDiff / 180);
-            const rEyeCorr = clamp01(pearsonCorr(a.eye, b.eye));
-            const rEye = 0.65 * rEyeDist + 0.35 * rEyeCorr;
+            const rEye = vecSim(a.eye, b.eye, 195);
 
-            // Permanent mole/freckle spatial map similarity (invariant to background, hair & mustache!)
-            let sumA = 0, sumB = 0, l1 = 0, maxSum = 0;
-            for (let i = 0; i < 32; i++) {
-                sumA += a.moles[i];
-                sumB += b.moles[i];
-                l1 += Math.abs(a.moles[i] - b.moles[i]);
-                maxSum += Math.max(a.moles[i], b.moles[i]);
-            }
+            // Shift-tolerant permanent mole/freckle spatial map (checks 3x3 neighbor cells so a tiny head shift still matches!)
+            let sumA = 0, sumB = 0, softInter = 0;
+            for (let i = 0; i < 32; i++) { sumA += a.moles[i]; sumB += b.moles[i]; }
             let rMole;
             if (sumA < 80 && sumB < 80) {
-                rMole = 0.88; // Neither face has strong visible moles -> neutral match
+                rMole = 0.92;
             } else if (sumA < 80 || sumB < 80) {
-                // One face clearly has distinct moles and the other does not -> clear penalty
                 const strength = Math.max(sumA, sumB);
                 rMole = clamp01(0.75 - Math.min(0.65, strength / 800));
             } else {
-                const overlap = maxSum > 0 ? (1 - l1 / (sumA + sumB)) : 0;
+                for (let y = 0; y < 4; y++) {
+                    for (let x = 0; x < 8; x++) {
+                        const va = a.moles[y * 8 + x];
+                        if (va <= 0) continue;
+                        let bestB = 0;
+                        for (let oy = -1; oy <= 1; oy++) {
+                            const yy = y + oy;
+                            if (yy < 0 || yy >= 4) continue;
+                            for (let ox = -1; ox <= 1; ox++) {
+                                const xx = x + ox;
+                                if (xx < 0 || xx >= 8) continue;
+                                const vb = b.moles[yy * 8 + xx] * ((ox === 0 && oy === 0) ? 1.0 : 0.85);
+                                if (vb > bestB) bestB = vb;
+                            }
+                        }
+                        softInter += Math.min(va, bestB);
+                    }
+                }
+                const dice = (2 * softInter) / (sumA + sumB);
                 const corrM = clamp01(pearsonCorr(a.moles, b.moles));
-                rMole = clamp01(0.55 * overlap + 0.45 * corrM);
+                rMole = clamp01(0.62 * dice + 0.38 * corrM);
+            }
+            if (a.v >= 4 && b.v >= 4 && Array.isArray(a.hair) && Array.isArray(b.hair) && Array.isArray(a.profile) && Array.isArray(b.profile) && Array.isArray(a.perm) && Array.isArray(b.perm)) {
+                const rHair = vecSim(a.hair, b.hair, 220);
+                const rProfile = vecSim(a.profile, b.profile, 185);
+                const rPerm = vecSim(a.perm, b.perm, 175);
+                return 0.24 * rLum + 0.15 * rHog + 0.06 * rChr + 0.15 * rEye + 0.12 * rMole + 0.10 * rHair + 0.08 * rProfile + 0.10 * rPerm;
             }
             return 0.34 * rLum + 0.26 * rHog + 0.10 * rChr + 0.18 * rEye + 0.12 * rMole;
         }
@@ -1467,12 +1643,14 @@
         const shouldMirror = mirror !== false;
         const hasV1 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 1; });
         const hasV2 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 2; });
+        const hasV3 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 3; });
         const liveByVersion = {
             1: hasV1 ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 1) : [],
             2: hasV2 ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 2) : [],
-            3: extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 3)
+            3: hasV3 ? extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 3) : [],
+            4: extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, 4)
         };
-        if (!liveByVersion[1].length && !liveByVersion[2].length && !liveByVersion[3].length) {
+        if (!liveByVersion[1].length && !liveByVersion[2].length && !liveByVersion[3].length && !liveByVersion[4].length) {
             const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror);
             return { ok: false, matched: false, score: 0, percent: 0, account: null, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
@@ -1490,10 +1668,12 @@
         }
         const hasV1 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 1; });
         const hasV2 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 2; });
+        const hasV3 = ready.some(function (cand) { return faceSignatureVersion(cand._resolvedFaceSignature) === 3; });
         const liveByVersion = {
             1: hasV1 ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 1) : [],
             2: hasV2 ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 2) : [],
-            3: await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 3)
+            3: hasV3 ? await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 3) : [],
+            4: await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, 4)
         };
         return matchFaceAgainstLiveVariants(liveByVersion, ready);
     }
@@ -4355,6 +4535,7 @@
         captureVideoToFaceEnrollment: captureVideoToFaceEnrollment,
         processImageFileToFaceEnrollment: processImageFileToFaceEnrollment,
         compareFaceSignatures: compareFaceSignatures,
+        describeFaceTraits: describeFaceTraits,
         matchFaceAgainstCandidates: matchFaceAgainstCandidates,
         verifyLiveVideoFace: verifyLiveVideoFace,
         verifyImageFileFace: verifyImageFileFace,
