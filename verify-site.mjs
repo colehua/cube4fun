@@ -649,6 +649,7 @@ try {
     assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
     assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161) & Wither Skeleton Skull (162)');
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
+    assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
     // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
@@ -909,6 +910,7 @@ try {
     assert.equal(reg._testTravelDimension('end'), true, 'Entering End Portal must warp to The End');
     assert.equal(reg.getDebugState().dimension, 'end', 'Dimension must switch to end');
     assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
+    assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'dragon' && b.maxHp === 40), 'Ender Dragon must display a top-of-screen Boss Health Bar');
     assert.ok(reg.getDebugState().endermanCount >= 8, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
     assert.equal(reg._testKillHostileType('enderman'), true, 'Must defeat an Enderman in The End');
     assert.ok((reg.getDebugState().inv.ender_pearl || 0) >= 2, 'Defeating an Enderman must drop Ender Pearls');
@@ -985,6 +987,25 @@ try {
     assert.equal(godSt.flyMode, true, 'God Mode must enable Flight');
     assert.ok(godSt.titanMech && godSt.titanMech.height >= 70, `God Mode must summon a 70+ block ULTRA TITAN MECH (got ${godSt.titanMech && godSt.titanMech.height})`);
     assert.ok(godSt.titanMech.topY >= Core.CLOUD_Y, `Ultra Titan Mech crown MUST reach the clouds (topY=${godSt.titanMech.topY} >= CLOUD_Y=${Core.CLOUD_Y})`);
+    assert.ok(godSt.bossBars.some(b => b.kind === 'titan_mech' && b.hp === 250 && b.maxHp === 250), 'Ultra Titan Mech must show its 250/250 Health Bar at the top of the screen');
+    // Ultra Titan Mech can FLY!
+    const mechGroundY = godSt.titanMech.y;
+    assert.equal(reg._testToggleMechFly(true), true, 'Ultra Titan Mech must engage Flight mode');
+    for (let s = 0; s < 35; s++) reg._testStep(0.05);
+    assert.ok(reg.getDebugState().titanMech.flying && reg.getDebugState().titanMech.y > mechGroundY + 10, `Flying Titan Mech must soar into the sky (y=${reg.getDebugState().titanMech.y} vs ground ${mechGroundY})`);
+    // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal damage destroys it; God Mode Mech Spawn Egg summons a fresh one!
+    const preDmgHp = reg.getDebugState().titanMech.hp;
+    assert.equal(reg._testDamageTitanMech(60), true, 'Ultra Titan Mech must take damage');
+    assert.equal(reg.getDebugState().titanMech.hp, preDmgHp - 60, `Ultra Titan Mech HP must drop by 60 (${preDmgHp} -> ${preDmgHp - 60})`);
+    assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'titan_mech' && b.hp === preDmgHp - 60), 'Top Mech Health Bar must update live after taking damage');
+    assert.equal(reg._testDamageTitanMech(250), true, 'Lethal damage must destroy Ultra Titan Mech');
+    assert.equal(reg.getDebugState().titanMech, null, 'Destroyed Titan Mech must vanish until re-summoned');
+    assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 250 HP Mech');
+    assert.equal(reg.getDebugState().titanMech.hp, 250, 'Re-summoned Titan Mech from Spawn Egg must start at full 250 HP');
+    // Mob Spawn Eggs spawn real mobs!
+    const preMobCreepers = reg.getDebugState().zombies.filter(z => z.type === 'creeper').length;
+    assert.equal(reg._testUseSpawnEgg('egg_creeper'), true, 'Creeper Spawn Egg must spawn a Creeper');
+    assert.ok(reg.getDebugState().zombies.filter(z => z.type === 'creeper').length > preMobCreepers, 'Creeper count must increase after using Creeper Spawn Egg');
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
     reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
     assert.equal(reg._testMechStrike(), true, 'Titan Mech Orbital Beam strike must fire');
@@ -992,6 +1013,7 @@ try {
     assert.equal(reg.getDebugState().wardenCount, 0, 'God Mode Ultra Titan Mech MUST one-shot the 100 HP Warden!');
     assert.equal(reg._testSetGodMode(false), false, 'God Mode must turn OFF cleanly');
     assert.equal(reg.getDebugState().titanMech, null, 'Turning OFF God Mode must dismiss Titan Mech');
+    assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), false, 'Ultra Titan Mech Spawn Egg must require God Mode');
 
     // Real Minecraft Fall Damage: falling > 3 blocks in Survival reduces hearts!
     CC.setMode('survival');
