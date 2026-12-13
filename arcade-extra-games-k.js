@@ -25,6 +25,9 @@
     const WATER_Y = 64;     // Sea level (gives 60-80 blocks of deep Stone + Deepslate mining down to Bedrock!)
     const CLOUD_Y = 132;    // Decorative cloud layer height (high above the 112-block world)
     const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
+    const ANCIENT_CITY = { x: -40, y: 14, z: -40 }; // Deep Dark underground Ancient City — home of THE WARDEN!
+    const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom'];
+    const FLAMMABLE_BLOCKS = new Set([4, 5, 6, 17, 26, 29, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 127, 132, 149]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
@@ -33,7 +36,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 181; // 0..180 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 182; // 0..181 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -217,7 +220,8 @@
         { id: 158, item: 'b_158',  name: 'Sticky Piston',   icon: '🟢', top: 177, side: 176, bot: 15,  minTier: 0, toolType: 'pick', breakTime: 1.40, hardness: 'Medium', color: '#4ade80', piston: true, sticky: true, tags: 'sticky piston slime push pull redstone machine' },
         { id: 159, item: 'b_159',  name: 'Piston Head',     icon: '🪵', top: 175, side: 178, bot: 175, minTier: 0, toolType: 'pick', breakTime: 0.80, hardness: 'Machine', color: '#d6a461', pistonHead: true, tags: 'piston head extended rod machine' },
         { id: 160, item: 'b_160',  name: 'Sticky Piston Head', icon: '🟩', top: 177, side: 179, bot: 175, minTier: 0, toolType: 'pick', breakTime: 0.80, hardness: 'Machine', color: '#84cc16', pistonHead: true, sticky: true, tags: 'sticky piston head slime extended rod machine' },
-        { id: 161, item: 'b_161',  name: 'Mob Spawner',     icon: '⛓️', top: 180, side: 180, bot: 180, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#1e293b', emissive: true, spawner: true, xp: 18, tags: 'mob spawner cage dungeon blaze skeleton enderman piglin farm' }
+        { id: 161, item: 'b_161',  name: 'Mob Spawner',     icon: '⛓️', top: 180, side: 180, bot: 180, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#1e293b', emissive: true, spawner: true, xp: 18, tags: 'mob spawner cage dungeon blaze skeleton enderman piglin farm' },
+        { id: 162, item: 'b_162',  name: 'Wither Skeleton Skull', icon: '💀', top: 181, side: 181, bot: 181, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Boss Relic', color: '#27272a', tags: 'wither skeleton skull head boss summon soul sand nether' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -309,10 +313,11 @@
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
-        blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' }
+        blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
+        nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' }
     };
 
-    // Register every expanded Minecraft block (IDs 34..161) in ITEMS so ALL 161 blocks are searchable & placeable!
+    // Register every expanded Minecraft block (IDs 34..162) in ITEMS so ALL 162 blocks are searchable & placeable!
     for (let bid = 34; bid < BLOCKS.length; bid++) {
         const b = BLOCKS[bid];
         if (!b) continue;
@@ -386,6 +391,7 @@
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
         { id: 'portal',      out: 'b_32',          qty: 1, cost: { b_16: 4, diamond: 1 },   grid: ['🟣','🟣','🟣','🟣','💎','🟣','🟣','🟣','🟣'], tip: 'Magic Warp Portal — tap to teleport biomes!' },
+        { id: 'beacon',      out: 'b_148',         qty: 1, cost: { nether_star: 1, b_10: 5, b_16: 3 }, grid: ['🪟','🪟','🪟','🪟','⭐','🪟','🟣','🟣','🟣'], tip: 'Craft a Legendary Beacon from the Wither Nether Star!' },
         { id: 'trophy',      out: 'b_20',          qty: 1, cost: { diamond: 1, b_11: 2 },   grid: ['','💡','','','💎','','','💡',''], tip: 'Legendary glowing CubeCraft Trophy!' }
     ];
 
@@ -1028,6 +1034,15 @@
                         if (distC < 4.5) return '#f97316';
                         return '#0b1220';
                     }
+                    case 181: { // Wither Skeleton Skull: charred obsidian-ash skull with hollow sunken eyes & dark grin!
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#18181b';
+                        const eye = (y >= 6 && y <= 8 && ((x >= 3 && x <= 5) || (x >= 10 && x <= 12)));
+                        const nose = (y === 9 && (x === 7 || x === 8));
+                        const teeth = (y >= 11 && y <= 13 && x >= 4 && x <= 11);
+                        if (eye || nose) return '#050507';
+                        if (teeth) return ((x + y) % 2 === 0) ? '#09090b' : '#42424a';
+                        return n < 0.35 ? '#26262c' : (n < 0.72 ? '#34343c' : '#454550');
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1100,12 +1115,19 @@
     function getBiomeAt(wx, wz, seed) {
         // Guaranteed scenic rolling green hills & trees around spawn — build your own house!
         if (Math.abs(wx) < 20 && Math.abs(wz) < 20) return 'forest';
-        const temp = smoothNoise(wx * 0.016 + 31, wz * 0.016 - 19, seed + 101);
-        const moist = smoothNoise(wx * 0.016 - 11, wz * 0.016 + 47, seed + 209);
-        if (temp > 0.65 && moist < 0.48) return 'desert';
-        if (temp < 0.35) return 'snow';
-        if (moist > 0.50) return 'forest';
-        return 'plains';
+        const temp = smoothNoise(wx * 0.014 + 31, wz * 0.014 - 19, seed + 101);
+        const moist = smoothNoise(wx * 0.014 - 11, wz * 0.014 + 47, seed + 209);
+        const exotic = smoothNoise(wx * 0.017 + 73, wz * 0.017 + 59, seed + 317);
+        if (exotic > 0.80 && moist > 0.56) return 'mushroom'; // Rare Mycelium Mushroom Island!
+        if (temp > 0.72 && moist < 0.36) return 'badlands';   // Red Sand & Terracotta Mesa!
+        if (temp > 0.62 && moist < 0.48) return 'desert';     // Golden Sand & Cacti Desert!
+        if (temp > 0.58 && moist >= 0.58) return 'jungle';    // Towering Jungle & Melons!
+        if (temp < 0.30) return 'snow';                       // Alpine Snow Peaks!
+        if (temp < 0.42 && moist >= 0.44) return 'taiga';     // Podzol & Spruce Pine Taiga!
+        if (moist > 0.66 && temp <= 0.58) return 'swamp';     // Mud, Moss & Dark Oak Swamp!
+        if (exotic > 0.58 && temp >= 0.42 && temp <= 0.62) return 'cherry'; // Pink Cherry Blossom Grove!
+        if (moist > 0.48) return 'forest';                    // Oak & Birch Forest!
+        return 'plains';                                      // Rolling Grassy Plains!
     }
 
     function createInfiniteWorld(seedVal, dim = 'overworld') {
@@ -1257,8 +1279,9 @@
                         const wz = baseZ + lz;
                         const biome = getBiomeAt(wx, wz, seed);
                         const n = fbm(wx, wz, seed);
-                        // High rolling surface hills (y = 62..84) so mining down to Bedrock (y=0..2) is a real deep journey!
-                        let h = Math.round(62 + n * (biome === 'snow' ? 22 : (biome === 'desert' ? 10 : 15)));
+                        // High rolling surface hills (y = 62..84) tailored to all 10 Overworld biomes!
+                        const hillAmp = biome === 'snow' ? 22 : (biome === 'badlands' ? 18 : (biome === 'swamp' ? 6 : (biome === 'desert' ? 10 : 15)));
+                        let h = Math.round((biome === 'swamp' ? 61 : 62) + n * hillAmp);
                         // Keep spawn point strictly above water on lush grassy hills
                         if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
                         h = Math.max(56, Math.min(CH - 10, h));
@@ -1300,10 +1323,18 @@
                                 else if (y <= 64 && r < 0.315) setL(lx, y, lz, 13);                               // Upper-Mid Coal Ore
                                 else setL(lx, y, lz, isDeep ? 91 : 3);                                            // Deepslate (y<=31) & Stone (y>31)!
                             } else if (y < h) {
-                                setL(lx, y, lz, biome === 'desert' || h <= WATER_Y + 1 ? 7 : (biome === 'snow' && h > 76 ? 3 : 2));
+                                if (biome === 'badlands') setL(lx, y, lz, y % 2 === 0 ? 138 : 98); // Terracotta + Red Sandstone strata!
+                                else if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
+                                else if (biome === 'swamp') setL(lx, y, lz, y === h - 1 ? 74 : 70); // Mud & Clay!
+                                else if (biome === 'snow' && h > 76) setL(lx, y, lz, 3);
+                                else setL(lx, y, lz, 2);
                             } else {
-                                if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
+                                if (biome === 'badlands') setL(lx, y, lz, h >= 72 ? 138 : 97);      // Red Sand & Terracotta!
+                                else if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
                                 else if (biome === 'snow' && h >= 73) setL(lx, y, lz, 18);
+                                else if (biome === 'taiga') setL(lx, y, lz, 72);                    // Podzol forest floor!
+                                else if (biome === 'mushroom') setL(lx, y, lz, 73);                 // Purple Mycelium!
+                                else if (biome === 'swamp') setL(lx, y, lz, (wx + wz) % 3 === 0 ? 76 : 74); // Moss & Mud!
                                 else setL(lx, y, lz, 1);
                             }
                         }
@@ -1311,14 +1342,57 @@
                             for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
                         }
 
-                        // Natural Wild Trees & Cacti (NO pre-built house! Keep tiny 2x2 spawn stand clear)
+                        // Natural Wild Trees, Cherry Blossoms, Giant Jungle Canopies, Pine Taiga, Mushrooms & Cacti!
                         if (lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3 && h > WATER_Y + 1) {
                             const onSpawnFoot = Math.abs(wx) <= 2 && Math.abs(wz) <= 2;
                             const tr = hash2(wx, wz, seed + 555);
-                            if (!onSpawnFoot && (biome === 'desert' || getL(lx, h, lz) === 7) && tr < (biome === 'desert' ? 0.022 : 0.014)) {
+                            const topBlk = getL(lx, h, lz);
+                            if (!onSpawnFoot && (biome === 'desert' || biome === 'badlands' || topBlk === 7 || topBlk === 97) && tr < (biome === 'desert' ? 0.022 : 0.014)) {
                                 const ch = 2 + (Math.floor(tr * 150) % 2);
                                 for (let ty = 1; ty <= ch; ty++) setL(lx, h + ty, lz, 19);
-                            } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && getL(lx, h, lz) === 1) {
+                            } else if (!onSpawnFoot && biome === 'mushroom' && tr < 0.022 && topBlk === 73) {
+                                // Giant Red Mushroom cap!
+                                for (let ty = 1; ty <= 4; ty++) setL(lx, h + ty, lz, 114);
+                                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                                    if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + 5, lz + dz) === 0) setL(lx + dx, h + 5, lz + dz, 47);
+                                }
+                            } else if (!onSpawnFoot && biome === 'cherry' && tr < 0.036 && topBlk === 1) {
+                                // Pink Cherry Blossom Tree (63 log + 65 pink leaves)!
+                                const th = 4 + (Math.abs(wx + wz) % 2);
+                                for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 63);
+                                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = th - 1; dy <= th + 1; dy++) {
+                                    if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - th) <= 3 && !(dx === 0 && dz === 0 && dy < th)) {
+                                        if (getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 65);
+                                    }
+                                }
+                            } else if (!onSpawnFoot && biome === 'jungle' && tr < 0.044 && topBlk === 1) {
+                                // Towering Jungle Tree (54 log + 56 leaves) + occasional Melon (131)!
+                                const th = 6 + (Math.abs(wx + wz) % 3);
+                                for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 54);
+                                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = th - 1; dy <= th + 1; dy++) {
+                                    if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 56);
+                                }
+                                if (getL(lx + 1, h + 1, lz) === 0 && (wx + wz) % 3 === 0) setL(lx + 1, h + 1, lz, 131);
+                            } else if (!onSpawnFoot && (biome === 'taiga' || biome === 'snow') && tr < 0.036 && (topBlk === 72 || topBlk === 1 || topBlk === 18)) {
+                                // Pointy Spruce Pine Tree (51 log + 53 leaves)!
+                                const th = 5 + (Math.abs(wx + wz) % 2);
+                                for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 51);
+                                for (let dy = 2; dy <= th + 1; dy++) {
+                                    const rad = dy >= th ? 1 : (dy >= th - 1 ? 1 : 2);
+                                    for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) {
+                                        if (Math.abs(dx) + Math.abs(dz) <= rad + 1 && !(dx === 0 && dz === 0 && dy <= th)) {
+                                            if (getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 53);
+                                        }
+                                    }
+                                }
+                            } else if (!onSpawnFoot && biome === 'swamp' && tr < 0.028 && (topBlk === 74 || topBlk === 76 || topBlk === 1)) {
+                                // Dark Oak Swamp Tree (60 log + 62 leaves)!
+                                const th = 4;
+                                for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, 60);
+                                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
+                                    if (Math.abs(dx) + Math.abs(dz) <= 3 && getL(lx + dx, h + dy, lz + dz) === 0) setL(lx + dx, h + dy, lz + dz, 62);
+                                }
+                            } else if (!onSpawnFoot && (biome === 'forest' ? tr < 0.038 : (biome === 'plains' ? tr < 0.009 : tr < 0.014)) && topBlk === 1) {
                                 const th = 4 + (Math.abs(wx + wz) % 2);
                                 const logId = (hash2(wx, wz, seed + 881) < 0.30) ? 26 : 4; // Natural Oak + Birch Trees!
                                 for (let ty = 1; ty <= th; ty++) setL(lx, h + ty, lz, logId);
@@ -1389,6 +1463,43 @@
                                 const preFilled = (rx === -2 && rz === 0) || (rx === 2 && rz === -1) || (rx === 0 && rz === -2);
                                 setL(lx, shY, lz, preFilled ? 155 : 154);
                             }
+                        }
+                    }
+                }
+
+                // 🌌 DEEP DARK ANCIENT CITY around ANCIENT_CITY (-40, 14, -40) — THE WARDEN ONLY LIVES HERE!
+                const acX = ANCIENT_CITY.x, acY = ANCIENT_CITY.y, acZ = ANCIENT_CITY.z;
+                if (baseX + CS > acX - 9 && baseX <= acX + 9 && baseZ + CS > acZ - 9 && baseZ <= acZ + 9) {
+                    for (let wx = acX - 8; wx <= acX + 8; wx++) {
+                        for (let wz = acZ - 8; wz <= acZ + 8; wz++) {
+                            const lx = wx - baseX, lz = wz - baseZ;
+                            if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                            const rx = wx - acX, rz = wz - acZ;
+                            for (let wy = acY - 2; wy <= acY + 10; wy++) {
+                                const isShell = (Math.abs(rx) === 8 || Math.abs(rz) === 8 || wy === acY - 2 || wy === acY + 10);
+                                if (isShell) {
+                                    const sh = hash3(wx, wy, wz, seed + 777);
+                                    setL(lx, wy, lz, sh < 0.28 ? 150 : (sh < 0.62 ? 93 : 92)); // Sculk & Deepslate Bricks!
+                                } else {
+                                    setL(lx, wy, lz, 0);
+                                }
+                            }
+                            // Ancient City floor at acY - 1: Deepslate Bricks + glowing Sculk veins + wool walkway!
+                            const floorH = hash2(wx, wz, seed + 789);
+                            if (Math.abs(rx) <= 1 && Math.abs(rz) <= 6) setL(lx, acY - 1, lz, 40); // Silent Gray Wool path!
+                            else setL(lx, acY - 1, lz, floorH < 0.38 ? 150 : 93);                  // Glowing Sculk + Deepslate Bricks!
+                            // Iconic Giant Central Ancient City Arch Frame (at rz = -5, rx = -4..4, wy = acY..acY+7)
+                            if (rz === -5 && Math.abs(rx) <= 4) {
+                                for (let wy = acY; wy <= acY + 7; wy++) {
+                                    if (Math.abs(rx) === 4 || wy === acY + 7 || wy === acY) setL(lx, wy, lz, 93);
+                                }
+                            }
+                            // Ancient City corner Deepslate Pillars + Glowing Blue Ice & Treasure Chests!
+                            if ((Math.abs(rx) === 6 && Math.abs(rz) === 6) || (Math.abs(rx) === 6 && rz === 0)) {
+                                for (let wy = acY; wy <= acY + 6; wy++) setL(lx, wy, lz, 93);
+                                setL(lx, acY + 7, lz, 126); // Eerie Sea Lantern glow!
+                            }
+                            if ((rx === -4 && rz === 3) || (rx === 4 && rz === 3)) setL(lx, acY, lz, 29); // Ancient City Loot Chests!
                         }
                     }
                 }
@@ -1470,11 +1581,12 @@
             return true;
         }
 
-        // Authentic Minecraft-style Water & Lava cellular liquid flow (gravity falls + lateral spread + Obsidian/Cobblestone!)
+        // Authentic Minecraft-style Water & Lava cellular liquid flow (gravity falls + lateral spread + Obsidian/Cobblestone + Wood burns in Lava!)
         function stepFluids(allowWater = true, allowLava = true, maxCells = 48) {
             const reactions = [];
+            const burned = [];
             let flowed = 0;
-            if (fluidQueue.size === 0) return { flowed, reactions };
+            if (fluidQueue.size === 0) return { flowed, reactions, burned };
             const snapshot = Array.from(fluidQueue);
             let processed = 0;
 
@@ -1525,6 +1637,22 @@
                     }
                 }
 
+                // 1b) Lava burns adjacent flammable Wood / Leaves / Wool / Bookshelves / Chests!
+                if (id === 25) {
+                    const dirs6 = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+                    for (const [dx, dy, dz] of dirs6) {
+                        const nx = x + dx, ny = y + dy, nz = z + dz;
+                        if (ny <= 0 || ny >= CH - 1 || !isChunkLoadedAt(nx, nz)) continue;
+                        const nid = get(nx, ny, nz);
+                        if (FLAMMABLE_BLOCKS.has(nid)) {
+                            setRaw(nx, ny, nz, 0);
+                            burned.push({ x: nx, y: ny, z: nz, id: nid });
+                            enqueueFluidArea(nx, ny, nz);
+                            flowed++;
+                        }
+                    }
+                }
+
                 // 2) Gravity flow straight DOWN first (waterfall / lavafall)!
                 const below = y > 1 ? get(x, y - 1, z) : 21;
                 if (y > 1) {
@@ -1567,7 +1695,7 @@
                     }
                 }
             }
-            return { flowed, reactions };
+            return { flowed, reactions, burned };
         }
 
         function ensureAround(px, pz, gl, maxNewPerFrame = 3) {
@@ -1881,8 +2009,8 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, CLOUD_Y, STRONGHOLD, MAX_HEARTS, MAX_HUNGER, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
-        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor
+        CS, CH, WATER_Y, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, getBiomeAt
     };
 
     // -------------------------------------------------------------------------
@@ -2000,7 +2128,7 @@
             { id: 'leggings',   label: 'Leggings',   icon: '👖' },
             { id: 'boots',      label: 'Boots',      icon: '🥾' }
         ];
-        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'enderman', 'piglin', 'blaze', 'wolf', 'pig'];
+        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'wither_skeleton', 'piglin', 'blaze', 'wolf', 'pig'];
 
         function recomputeArmor() {
             let pts = 0;
@@ -2287,21 +2415,21 @@
             } else if (dest === 'nether') {
                 const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
                 const hpBase = Math.max(6, diff.hp || 6);
-                // Authentic Nether population: Piglins, Blazes, Endermen & Skeletons!
-                const netherPool = ['piglin', 'piglin', 'piglin', 'blaze', 'blaze', 'blaze', 'enderman', 'enderman', 'skeleton', 'skeleton'];
+                // Authentic Nether population: Wither Skeletons, Piglins, Blazes & Skeletons (Endermen stay in The End!)
+                const netherPool = ['wither_skeleton', 'wither_skeleton', 'wither_skeleton', 'piglin', 'piglin', 'piglin', 'blaze', 'blaze', 'blaze', 'skeleton', 'skeleton'];
                 for (let i = 0; i < netherPool.length; i++) {
                     const a = (i / netherPool.length) * Math.PI * 2 + 0.35;
                     const spot = world.findSafeMobSpot(player.x, player.z, 8, 20, a);
                     const nType = netherPool[i];
-                    const nHp = nType === 'enderman' ? 12 : (nType === 'blaze' ? 8 : (nType === 'piglin' ? 7 : hpBase));
+                    const nHp = nType === 'wither_skeleton' ? 10 : (nType === 'blaze' ? 8 : (nType === 'piglin' ? 7 : hpBase));
                     mobs.push({ type: nType, x: spot.x, y: nType === 'blaze' ? spot.y + 1.8 : spot.y, z: spot.z, yaw: a, hp: nHp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: spot.y });
                 }
             } else if (dest === 'end') {
-                // Iconic End Realm: Ender Dragon + a BUNCH of Endermen (8) roaming the End Stone island!
+                // Iconic End Realm: Ender Dragon + a BUNCH of Endermen (10) ONLY in The End!
                 mobs.push({ type: 'dragon', x: 0.5, y: 53, z: -10, yaw: 0, orbitAng: 0, hp: 40, maxHp: 40, timer: 0, hurt: 0, shootCd: 3.0 });
-                for (let i = 0; i < 8; i++) {
-                    const a = (i / 8) * Math.PI * 2 + 0.25;
-                    const spot = world.findSafeMobSpot(0.5, 0.5, 5.5, 16.5, a);
+                for (let i = 0; i < 10; i++) {
+                    const a = (i / 10) * Math.PI * 2 + 0.25;
+                    const spot = world.findSafeMobSpot(0.5, 0.5, 5.0, 17.5, a);
                     mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
                 }
             }
@@ -2344,39 +2472,105 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden');
         }
 
-        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers, Zombies, Endermen, Nether Piglins & Blazes)
+        let ancientCityVisited = false;
+
+        // THE WARDEN ONLY spawns underground inside the Deep Dark Ancient City (-40, 14, -40)!
+        function syncAncientCityWarden() {
+            if (dimension !== 'overworld') return;
+            const dCity = Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z);
+            const inAncientCity = (dCity < 22 && player.y < 32);
+            const hasWarden = mobs.some(m => m.type === 'warden');
+            if (inAncientCity) {
+                if (!hasWarden && !ancientCityVisited) {
+                    ancientCityVisited = true;
+                    const wx = ANCIENT_CITY.x + 0.5;
+                    const wz = ANCIENT_CITY.z - 2.5;
+                    const wy = ANCIENT_CITY.y;
+                    mobs.push({ type: 'warden', x: wx, y: wy, z: wz, yaw: 0, hp: 100, maxHp: 100, timer: 0, hurt: 0, shootCd: 2.6, biteCd: 0 });
+                    playCraftSfx('boom');
+                    spawnBreakParticles('#22d3ee', 22);
+                    addPopup('🌌💀 THE WARDEN AWAKENS IN THE ANCIENT CITY! (100 HP)', '#22d3ee');
+                    announceStatus('🌌💀 DANGER! You entered the underground Ancient City — THE WARDEN (100 HP) emerged from the Sculk! (God Mode Titan Mech one-shots it!)');
+                }
+            } else if (dCity > 34 || player.y > 40) {
+                // Despawn Warden if you leave the Ancient City so Wardens NEVER wander outside Ancient Cities!
+                if (hasWarden) mobs = mobs.filter(m => m.type !== 'warden');
+                ancientCityVisited = false;
+            }
+        }
+
+        // Summon THE WITHER BOSS when 3 Wither Skeleton Skulls (162) sit atop a T-shape of 4 Soul Sand (117)!
+        function trySummonWither(sx, sy, sz) {
+            if (world.get(sx, sy, sz) !== 162) return false;
+            for (const axis of ['x', 'z']) {
+                for (const off of [-1, 0, 1]) {
+                    const cx = axis === 'x' ? sx - off : sx;
+                    const cz = axis === 'z' ? sz - off : sz;
+                    const dx = axis === 'x' ? 1 : 0;
+                    const dz = axis === 'z' ? 1 : 0;
+                    const skullsOk = world.get(cx - dx, sy, cz - dz) === 162 && world.get(cx, sy, cz) === 162 && world.get(cx + dx, sy, cz + dz) === 162;
+                    const sandTopOk = world.get(cx - dx, sy - 1, cz - dz) === 117 && world.get(cx, sy - 1, cz) === 117 && world.get(cx + dx, sy - 1, cz + dz) === 117;
+                    const sandBaseOk = world.get(cx, sy - 2, cz) === 117;
+                    if (skullsOk && sandTopOk && sandBaseOk) {
+                        world.set(cx - dx, sy, cz - dz, 0); world.set(cx, sy, cz, 0); world.set(cx + dx, sy, cz + dz, 0);
+                        world.set(cx - dx, sy - 1, cz - dz, 0); world.set(cx, sy - 1, cz, 0); world.set(cx + dx, sy - 1, cz + dz, 0);
+                        world.set(cx, sy - 2, cz, 0);
+                        mobs.push({
+                            type: 'wither',
+                            x: cx + 0.5, y: sy + 1.8, z: cz + 0.5,
+                            hoverBaseY: sy + 1.8,
+                            yaw: Math.atan2(player.x - (cx + 0.5), player.z - (cz + 0.5)),
+                            hp: 60, maxHp: 60, timer: 0, hurt: 0, shootCd: 1.6
+                        });
+                        playCraftSfx('boom');
+                        playCraftSfx('portal');
+                        spawnBreakParticles('#a855f7', 30);
+                        spawnBreakParticles('#18181b', 20);
+                        addPopup('💀⚡ THE WITHER BOSS HAS BEEN SUMMONED! (60 HP)', '#e879f9');
+                        announceStatus('💀⚡ THE WITHER BOSS awakened from the Soul Sand & Wither Skulls! Defeat it for the ⭐ Nether Star!');
+                        syncHUD();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
         function syncNightZombies(announceDayBurn = false) {
             if (dimension === 'end' || dimension === 'nether') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
-            const prevH = mobs.filter(isHostileMob).length;
+            const isNightSurfaceHostile = (m) => m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
+            const prevH = mobs.filter(isNightSurfaceHostile).length;
 
             if (!allowHostiles) {
                 if (prevH > 0) {
-                    mobs = mobs.filter(m => !isHostileMob(m));
+                    mobs = mobs.filter(m => !isNightSurfaceHostile(m));
                     if (announceDayBurn) {
                         addPopup('☀️ Night mobs vanished in sunlight!', '#fde047');
                     }
                 }
                 return;
             }
-            let curH = mobs.filter(isHostileMob).length;
+            let curH = mobs.filter(isNightSurfaceHostile).length;
             if (curH > diff.maxZombies) {
                 let toDrop = curH - diff.maxZombies;
                 for (let i = mobs.length - 1; i >= 0 && toDrop > 0; i--) {
-                    if (isHostileMob(mobs[i])) { mobs.splice(i, 1); toDrop--; }
+                    if (isNightSurfaceHostile(mobs[i])) { mobs.splice(i, 1); toDrop--; }
                 }
                 return;
             }
-            const hostilePool = ['skeleton', 'creeper', 'zombie', 'enderman', 'enderman', 'skeleton', 'creeper'];
+            // Endermen ONLY spawn in The End (never randomly in Overworld!)
+            const hostilePool = ['skeleton', 'creeper', 'zombie', 'skeleton', 'creeper'];
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
                 const hType = hostilePool[i % hostilePool.length];
-                mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: hType === 'enderman' ? 12 : diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0 });
+                mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0 });
             }
         }
 
@@ -2450,13 +2644,14 @@
             playCraftSfx('laser');
             playCraftSfx('boom');
 
-            // Vaporize all hostiles & dragon near the strike point!
-            let zapped = 0;
+            // Vaporize all hostiles, Warden, Wither & Dragon near the strike point (500 DMG — ONE-SHOTS A WARDEN!)
+            let zapped = 0, killedWarden = false;
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
                 if (!isHostileMob(m) && m.type !== 'dragon') continue;
-                if (Math.hypot(m.x - tx, m.y - ty, m.z - tz) < 12) {
-                    m.hp -= 50;
+                if (Math.hypot(m.x - tx, m.y - ty, m.z - tz) < 16) {
+                    if (m.type === 'warden') killedWarden = true;
+                    m.hp -= 500;
                     zapped++;
                     if (m.hp <= 0) handleMobDeath(m, i);
                 }
@@ -2476,8 +2671,8 @@
             }
             spawnBreakParticles('#22d3ee', 24);
             spawnBreakParticles('#fde047', 16);
-            addPopup(`🤖⚡ TITAN MECH ORBITAL BEAM!${zapped ? ` (${zapped} ZAPPED!)` : ''}`, '#22d3ee');
-            announceStatus(`🤖⚡ Ultra Titan Mech fired its Mega Plasma Cannon!${zapped ? ` Obliterated ${zapped} hostiles!` : ''}`);
+            addPopup(killedWarden ? '🤖⚡ TITAN MECH ONE-SHOTTED THE WARDEN!' : `🤖⚡ TITAN MECH ORBITAL BEAM!${zapped ? ` (${zapped} ZAPPED!)` : ''}`, '#22d3ee');
+            announceStatus(killedWarden ? '🤖⚡ ULTRA TITAN MECH ONE-SHOTTED THE WARDEN (500 DMG)!' : `🤖⚡ Ultra Titan Mech fired its Mega Plasma Cannon!${zapped ? ` Obliterated ${zapped} hostiles!` : ''}`);
             return true;
         }
 
@@ -2529,10 +2724,14 @@
                         life: 0.48, maxLife: 0.48, col: [0.22, 0.94, 1.0]
                     });
                     playCraftSfx('laser');
-                    hm.hp -= 25;
+                    const wasWarden = hm.type === 'warden';
+                    hm.hp -= 500; // Ultra Titan Mech ONE-SHOTS even a 100 HP Warden!
                     hm.hurt = 0.45;
-                    spawnBreakParticles('#22d3ee', 12);
-                    if (hm.hp <= 0) handleMobDeath(hm, targetIdx);
+                    spawnBreakParticles('#22d3ee', 14);
+                    if (hm.hp <= 0) {
+                        handleMobDeath(hm, targetIdx);
+                        if (wasWarden) addPopup('🤖⚡ TITAN MECH ONE-SHOTTED THE WARDEN!', '#22d3ee');
+                    }
                 } else {
                     titanMech.fireCd = 0.6;
                 }
@@ -3567,9 +3766,12 @@
             zombie:   { icon: '🧟', name: 'Zombie',   cry: 'GRRR!',  col: '#4ade80', rad: 0.85, cy: 0.95 },
             creeper:  { icon: '🧨', name: 'Creeper',  cry: 'SSSSS!', col: '#22c55e', rad: 0.84, cy: 0.92 },
             skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 },
+            wither_skeleton: { icon: '🖤', name: 'Wither Skeleton', cry: 'RATTLE!', col: '#3f3f46', rad: 0.88, cy: 1.25 },
             piglin:   { icon: '🐷', name: 'Piglin',   cry: 'SNORT!', col: '#f59e0b', rad: 0.88, cy: 0.96 },
             enderman: { icon: '👾', name: 'Enderman', cry: 'VWOOP!', col: '#a855f7', rad: 0.90, cy: 1.50 },
             blaze:    { icon: '🔥', name: 'Blaze',    cry: 'FWOOSH!', col: '#f97316', rad: 0.92, cy: 1.05 },
+            wither:   { icon: '💀', name: 'The Wither', cry: 'WITHER!!', col: '#a855f7', rad: 1.65, cy: 1.45 },
+            warden:   { icon: '🌌', name: 'The Warden', cry: 'SHRIEK!!', col: '#22d3ee', rad: 1.35, cy: 1.55 },
             dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 }
         };
 
@@ -3624,6 +3826,32 @@
                 playCraftSfx('diamond');
                 addPopup('💀 SKELETON DEFEATED! +2 🦴 Bone +4 ➶ +15 💰', '#4ade80');
                 announceStatus('💀 Skeleton defeated! +2 🦴 Bones (tame Wolves!) +4 Arrows +15 💰!');
+            } else if (m.type === 'wither_skeleton') {
+                H_API.safeCoins(25, 'Wither Skeleton Defeated!', 'cubecraft', false);
+                addItem('b_162', 1); // Guaranteed Wither Skeleton Skull drop so players can summon The Wither!
+                addItem('coal', 2);
+                addItem('bone', 1);
+                awardXP(22);
+                playCraftSfx('diamond');
+                addPopup('🖤💀 WITHER SKELETON! +1 Wither Skull +2 ⚫ +25 💰', '#e879f9');
+                announceStatus('💀 Wither Skeleton defeated! Dropped 💀 Wither Skeleton Skull! Place 3 on a Soul Sand T-shape to summon THE WITHER!');
+            } else if (m.type === 'wither') {
+                H_API.safeCoins(120, 'The Wither Defeated!', 'cubecraft', true);
+                addItem('nether_star', 1);
+                awardXP(80);
+                playCraftSfx('levelup');
+                spawnBreakParticles('#fef08a', 34);
+                addPopup('⭐ THE WITHER DEFEATED! +1 Nether Star +120 💰 +80 XP!', '#fde047');
+                announceStatus('🏆 YOU DEFEATED THE WITHER! Collected ⭐ Nether Star (craft a ✨ Beacon!) +120 💰!');
+            } else if (m.type === 'warden') {
+                H_API.safeCoins(150, 'The Warden Defeated!', 'cubecraft', true);
+                addItem('b_150', 4);
+                addItem('diamond', 2);
+                awardXP(100);
+                playCraftSfx('levelup');
+                spawnBreakParticles('#22d3ee', 34);
+                addPopup('🌌🏆 THE WARDEN DEFEATED! +150 💰 +2 💎 +4 Sculk!', '#22d3ee');
+                announceStatus('🏆 YOU DEFEATED THE WARDEN OF THE ANCIENT CITY! +150 Coins, +2 Diamonds & +100 XP!');
             } else if (m.type === 'piglin') {
                 H_API.safeCoins(15, 'Nether Piglin Defeated!', 'cubecraft', false);
                 addItem('gold', 2);
@@ -4022,10 +4250,12 @@
             if (heldK === 'eye_ender' && hit && hit.hit.id === 154) {
                 return tryPlaceEyeInEndFrame(hit.hit.x, hit.hit.y, hit.hit.z);
             }
-            // 1. Tapping / Right-clicking placed TNT ignites it!
+            // 1. TNT REQUIRES Flint & Steel to ignite!
             if (hit && hit.hit.id === 22) {
-                igniteTNT(hit.hit.x, hit.hit.y, hit.hit.z, 2.6, heldK === 'flint_steel');
-                return true;
+                playCraftSfx('hit');
+                addPopup('🔥 You need Flint & Steel to light TNT!', '#fb923c');
+                announceStatus('🔥 Hold 🔥 Flint & Steel and tap/right-click TNT to light it!');
+                return false;
             }
             // 2. Tapping / Right-clicking a Crafting Table or Chest opens Crafting/Backpack!
             if (hit && (hit.hit.id === 17 || hit.hit.id === 29)) {
@@ -4142,6 +4372,9 @@
             if (heldIt.blockId === 161) {
                 getSpawnerEntry(x, y, z);
             }
+            if (heldIt.blockId === 162) {
+                trySummonWither(x, y, z);
+            }
             blocksPlaced++;
             playCraftSfx('place');
             const def = BLOCKS[heldIt.blockId];
@@ -4220,6 +4453,31 @@
                     const ty = 50 + Math.sin(m.orbitAng * 2.2) * 3.5;
                     m.yaw = Math.atan2(tx - m.x, tz - m.z);
                     m.x = tx; m.y = ty; m.z = tz;
+                    continue;
+                }
+                if (m.type === 'wither') {
+                    // Hovering 3-Headed Wither Boss: floats menacingly & fires explosive dark Wither Skulls!
+                    const baseY = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
+                    m.y = baseY + Math.sin(elapsed * 2.4 + m.x) * 0.9;
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 38) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 9.5) {
+                            m.x += (dx / d) * 3.0 * dt;
+                            m.z += (dz / d) * 3.0 * dt;
+                        }
+                        if (m.shootCd <= 0 && active && !paused && mode === 'survival' && !godMode && diff.dmg > 0 && d < 28) {
+                            m.shootCd = 1.65;
+                            const dy = (player.y + 1.0) - (m.y + 1.5);
+                            const len = Math.hypot(dx, dy, dz) || 1;
+                            arrows.push({
+                                x: m.x, y: m.y + 1.5, z: m.z,
+                                vx: (dx / len) * 18, vy: (dy / len) * 18, vz: (dz / len) * 18,
+                                owner: 'wither', dmg: Math.max(2.0, diff.dmg * 2.5), life: 3.4
+                            });
+                            playCraftSfx('boom');
+                        }
+                    }
                     continue;
                 }
                 if (m.type === 'blaze') {
@@ -4390,6 +4648,44 @@
                             playCraftSfx('bow');
                         }
                     }
+                } else if (m.type === 'wither_skeleton' && active && !paused) {
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 26) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.15) * dt, nz = m.z + (dz / d) * (diff.speed * 1.15) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                    }
+                    if (d < 1.35 && Math.abs(player.y - m.y) < 2.0 && hurtCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                        hurtCd = diff.cd;
+                        damagePlayer(Math.max(1.5, diff.dmg * 2.0), '🖤💀 WITHER SKELETON STRIKE!');
+                    }
+                } else if (m.type === 'warden' && active && !paused) {
+                    // Deep Dark Ancient City Warden (100 HP): heavy stalker + cyan Sonic Boom!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 28) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 1.8) {
+                            const nx = m.x + (dx / d) * (diff.speed * 1.05) * dt, nz = m.z + (dz / d) * (diff.speed * 1.05) * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        }
+                        if (d < 2.2 && Math.abs(player.y - m.y) < 2.4 && hurtCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                            hurtCd = 1.25;
+                            damagePlayer(4.0, '🌌💀 WARDEN SLAM!');
+                            player.vy = 6.2;
+                        } else if (m.shootCd <= 0 && d >= 4.0 && d < 18 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                            m.shootCd = 3.2;
+                            const dy = (player.y + 1.0) - (m.y + 1.8);
+                            const len = Math.hypot(dx, dy, dz) || 1;
+                            arrows.push({
+                                x: m.x, y: m.y + 1.8, z: m.z,
+                                vx: (dx / len) * 20, vy: (dy / len) * 20, vz: (dz / len) * 20,
+                                owner: 'warden', dmg: 3.0, life: 2.2
+                            });
+                            playCraftSfx('laser');
+                        }
+                    }
                 } else if (m.type === 'piglin' && active && !paused) {
                     // Nether Piglin: NEUTRAL if you wear Gold Armor! Otherwise charges with its Golden Sword!
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
@@ -4520,13 +4816,19 @@
                         }
                     }
                     if (hitMob) continue;
-                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze') && mode === 'survival') {
-                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.80) {
+                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze' || ar.owner === 'wither' || ar.owner === 'warden') && mode === 'survival') {
+                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.95) {
                         if (hurtCd <= 0) {
                             hurtCd = 0.8;
                             if (ar.owner === 'blaze') {
                                 spawnBreakParticles('#f97316', 14);
                                 damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!');
+                            } else if (ar.owner === 'wither') {
+                                spawnBreakParticles('#a855f7', 16);
+                                damagePlayer(ar.dmg, '💀 WITHER SKULL BLAST!');
+                            } else if (ar.owner === 'warden') {
+                                spawnBreakParticles('#22d3ee', 18);
+                                damagePlayer(ar.dmg, '🌌 WARDEN SONIC BOOM!');
                             } else {
                                 damagePlayer(ar.dmg, '🏹 SKELETON ARROW!');
                             }
@@ -4658,7 +4960,6 @@
                 if (air < 10) air = Math.min(10, air + dt * 6);
             }
 
-            const wasGrounded = player.grounded;
             const onFloorNow = !flyMode && isSolidUnder(player.x, player.y - 0.07, player.z) && player.vy <= 0.1;
             player.grounded = onFloorNow;
             if (flyMode || inWater) {
@@ -4666,12 +4967,7 @@
             } else if (!onFloorNow) {
                 fallPeakY = Math.max(fallPeakY, player.y);
             } else {
-                // Authentic Minecraft Fall Damage when landing from > 4.5 blocks (reduced by Armor, 0 in Water/Fly/Peaceful!)
-                const dropDist = fallPeakY - player.y;
-                if (!wasGrounded && dropDist > 4.5 && mode === 'survival' && difficulty !== 'peaceful') {
-                    const fallDmg = Math.min(6, Math.round((dropDist - 4.0) * 0.5 * 2) / 2);
-                    if (fallDmg >= 0.5) damagePlayer(fallDmg, '⬇️ HARD LANDING!');
-                }
+                // Keep fallPeakY synced when calmly standing on ground
                 fallPeakY = player.y;
             }
 
@@ -4736,7 +5032,24 @@
                     player.y = ny;
                 } else {
                     if (player.vy < 0) {
-                        player.y = Math.floor(ny + 0.001) + 1.001;
+                        const landedY = Math.floor(ny + 0.001) + 1.001;
+                        const dropDist = fallPeakY - landedY;
+                        player.y = landedY;
+                        const underBlk = world.get(Math.floor(player.x), Math.floor(landedY - 0.15), Math.floor(player.z));
+                        if (underBlk === 134 && dropDist > 1.5 && !sneaking) {
+                            // Bouncy Slime Block saves you from fall damage!
+                            player.vy = Math.min(13, Math.max(6.5, dropDist * 0.95));
+                            player.grounded = false;
+                            fallPeakY = landedY;
+                            playCraftSfx('jump');
+                            break;
+                        }
+                        // Authentic Minecraft Fall Damage (> 3.0 blocks fallen in Survival, 0 in Water/Fly/Creative/God Mode!)
+                        if (!flyMode && !inWater && !godMode && mode === 'survival' && dropDist > 3.0) {
+                            const fallDmg = Math.min(MAX_HEARTS, Math.round((dropDist - 3.0) * 0.5 * 2) / 2);
+                            if (fallDmg >= 0.5) damagePlayer(fallDmg, '⬇️ FALL DAMAGE!');
+                        }
+                        fallPeakY = player.y;
                         player.grounded = true;
                         coyoteTimer = 0.13;
                     }
@@ -4801,6 +5114,11 @@
                     const hasObs = res.reactions.some(r => r.toId === 16);
                     addPopup(hasObs ? '💨 Water + Lava → 🟣 Obsidian!' : '💨 Water + Lava → 🪨 Cobblestone!', '#cbd5e1');
                 }
+                if (res.burned && res.burned.length > 0) {
+                    playCraftSfx('hiss');
+                    spawnBreakParticles('#f97316', 14);
+                    addPopup('🔥 Wood burned in Lava!', '#fb923c');
+                }
             }
 
             // Stepping into a lit Nether Portal (153) or End Portal (156) warps dimensions!
@@ -4818,6 +5136,7 @@
             }
 
             checkCactusDamage();
+            syncAncientCityWarden();
             updateArrows(dt);
             updateEnderProjs(dt);
             updateTitanMech(dt);
@@ -5083,11 +5402,17 @@
                 const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
-            // 3D Flying Arrows & Glowing Blaze Fireballs!
+            // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
             for (const ar of arrows) {
                 if (ar.owner === 'blaze') {
                     pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
                     pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
+                } else if (ar.owner === 'wither') {
+                    pushBox(dynVerts, ar.x - 0.22, ar.y - 0.22, ar.z - 0.22, 0.44, 0.44, 0.44, [0.14, 0.12, 0.18]);
+                    pushBox(dynVerts, ar.x - 0.12, ar.y - 0.12, ar.z - 0.12, 0.24, 0.24, 0.24, [0.76, 0.36, 0.98]);
+                } else if (ar.owner === 'warden') {
+                    pushBox(dynVerts, ar.x - 0.30, ar.y - 0.30, ar.z - 0.30, 0.60, 0.60, 0.60, [0.10, 0.86, 0.96]);
+                    pushBox(dynVerts, ar.x - 0.16, ar.y - 0.16, ar.z - 0.16, 0.32, 0.32, 0.32, [0.90, 1.0, 1.0]);
                 } else {
                     const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
                     pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
@@ -5330,6 +5655,60 @@
                     B(-0.17, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]); // hollow eyes
                     B( 0.05, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]);
                     B(-0.12, 1.35,  0.25, 0.24, 0.06, 0.03, [0.16, 0.16, 0.20]); // skeleton jaw
+                } else if (m.type === 'wither_skeleton') {
+                    // Tall Charred-Black Nether Wither Skeleton with Dark Stone Sword!
+                    const wBone = hurtTint ? [1.0, 0.35, 0.35] : [0.18, 0.18, 0.22];
+                    const wRib = [0.28, 0.28, 0.33];
+                    const wSword = [0.54, 0.56, 0.62];
+                    B(-0.27, 1.72, -0.27, 0.54, 0.54, 0.54, wBone);          // tall dark skull (2.26m tall!)
+                    B(-0.18, 1.96,  0.27, 0.13, 0.10, 0.03, [0.04, 0.04, 0.05]); // hollow eyes
+                    B( 0.05, 1.96,  0.27, 0.13, 0.10, 0.03, [0.04, 0.04, 0.05]);
+                    B(-0.14, 1.80,  0.27, 0.28, 0.07, 0.03, [0.08, 0.08, 0.10]); // dark jaw
+                    B(-0.25, 0.84, -0.15, 0.50, 0.88, 0.30, wRib);           // tall charred ribcage
+                    B(-0.40, 1.18, -0.04, 0.14, 0.62, 0.16, wBone);          // left arm
+                    B( 0.26, 1.24,  0.04, 0.14, 0.56, 0.24, wBone);          // right sword arm
+                    B( 0.28, 1.32,  0.24, 0.09, 0.11, 0.82, wSword);         // dark Stone Sword!
+                    B(-0.20, 0.00, -0.09, 0.15, 0.86, 0.16, wBone);          // tall legs
+                    B( 0.05, 0.00, -0.09, 0.15, 0.86, 0.16, wBone);
+                } else if (m.type === 'wither') {
+                    // Iconic 3-Headed Floating WITHER BOSS!
+                    const wBlk = hurtTint ? [1.0, 0.35, 0.55] : [0.12, 0.11, 0.15];
+                    const wRib = [0.24, 0.23, 0.28];
+                    const wEye = [0.92, 0.96, 1.0];
+                    B(-0.34, 1.56, -0.34, 0.68, 0.68, 0.68, wBlk);           // giant center Wither head!
+                    B(-1.12, 1.54, -0.24, 0.52, 0.52, 0.52, wBlk);           // left Wither head!
+                    B( 0.60, 1.54, -0.24, 0.52, 0.52, 0.52, wBlk);           // right Wither head!
+                    B(-0.22, 1.88,  0.34, 0.14, 0.10, 0.04, wEye);           // center glowing eyes
+                    B( 0.08, 1.88,  0.34, 0.14, 0.10, 0.04, wEye);
+                    B(-1.02, 1.78,  0.28, 0.11, 0.08, 0.04, wEye);           // left head eyes
+                    B(-0.78, 1.78,  0.28, 0.11, 0.08, 0.04, wEye);
+                    B( 0.70, 1.78,  0.28, 0.11, 0.08, 0.04, wEye);           // right head eyes
+                    B( 0.94, 1.78,  0.28, 0.11, 0.08, 0.04, wEye);
+                    B(-0.98, 1.32, -0.14, 1.96, 0.22, 0.28, wRib);           // broad bone shoulders!
+                    B(-0.22, 0.28, -0.14, 0.44, 1.24, 0.28, wBlk);           // floating dark spine
+                    B(-0.56, 1.02, -0.18, 1.12, 0.14, 0.36, wRib);           // rib 1
+                    B(-0.48, 0.76, -0.18, 0.96, 0.14, 0.36, wRib);           // rib 2
+                    B(-0.36, 0.50, -0.18, 0.72, 0.14, 0.36, wRib);           // rib 3
+                } else if (m.type === 'warden') {
+                    // Terrifying 3.1-Block Deep Dark Ancient City WARDEN with Pulsing Cyan Sculk Heart!
+                    const wdDark = hurtTint ? [1.0, 0.32, 0.45] : [0.05, 0.16, 0.20];
+                    const wdBone = [0.76, 0.74, 0.64];
+                    const pulseW = 0.72 + 0.28 * Math.sin(elapsed * 5.2);
+                    const wdCyan = [0.10 * pulseW, 0.90 * pulseW, 0.98 * pulseW];
+                    B(-0.56, 2.18, -0.44, 1.12, 0.88, 0.88, wdDark);         // huge blind Sculk head (top at 3.06!)
+                    B(-0.32, 2.26,  0.44, 0.64, 0.30, 0.06, [0.02, 0.06, 0.08]); // gaping roar mouth
+                    B(-1.04, 2.66, -0.12, 0.50, 0.52, 0.20, wdCyan);         // glowing left sonic ear-tendril!
+                    B( 0.54, 2.66, -0.12, 0.50, 0.52, 0.20, wdCyan);         // glowing right sonic ear-tendril!
+                    B(-0.74, 0.92, -0.46, 1.48, 1.30, 0.92, wdDark);         // massive armored Sculk chest
+                    B(-0.46, 1.24,  0.44, 0.92, 0.74, 0.10, wdCyan);         // pulsing glowing cyan soul heart!
+                    B(-0.60, 1.80,  0.46, 1.20, 0.14, 0.10, wdBone);         // pale bone ribs
+                    B(-0.56, 1.48,  0.46, 1.12, 0.14, 0.10, wdBone);
+                    B(-1.26, 0.48, -0.28, 0.50, 1.66, 0.56, wdDark);         // colossal left smashing arm
+                    B( 0.76, 0.48, -0.28, 0.50, 1.66, 0.56, wdDark);         // colossal right smashing arm
+                    B(-1.28, 0.54, -0.30, 0.54, 0.26, 0.60, wdBone);         // bony forearm guards
+                    B( 0.74, 0.54, -0.30, 0.54, 0.26, 0.60, wdBone);
+                    B(-0.56, 0.00, -0.28, 0.42, 0.94, 0.56, wdDark);         // sturdy pillar legs
+                    B( 0.14, 0.00, -0.28, 0.42, 0.94, 0.56, wdDark);
                 } else if (m.type === 'piglin') {
                     // Authentic Nether Piglin: snout, white tusks, floppy ears, gold shoulder guard & Golden Sword!
                     const pSkin = hurtTint ? [1.0, 0.35, 0.35] : [0.94, 0.66, 0.56];
@@ -5508,10 +5887,16 @@
             }
 
             // Top-Left Coordinates, Dimension, Depth, Time, Weather & Difficulty Badge
-            const bLabels = { forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow', nether: '🔥 The Nether', end: '🌌 The End' };
+            const bLabels = {
+                forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
+                cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
+                taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom',
+                nether: '🔥 The Nether', end: '🌌 The End'
+            };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+            const inCityNow = dimension === 'overworld' && player.y < 32 && Math.hypot(player.x - ANCIENT_CITY.x, player.z - ANCIENT_CITY.z) < 22;
             const depthTag = dimension === 'overworld'
-                ? (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : ''))
+                ? (inCityNow ? ' • 🌌 Ancient City' : (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : '')))
                 : '';
             const skyHud = getSkyState(dayPhase);
             const weatherTag = dimension === 'overworld' && weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
@@ -5651,8 +6036,8 @@
                             hctx.fillStyle = eId === 123 ? '#e6e4a8' : '#1e1b4b';
                         } else {
                             const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
-                            hctx.fillStyle = topId === 8 ? '#0284c7'
-                                : (bm === 'desert' ? '#eab308' : (bm === 'snow' ? '#e2e8f0' : (bm === 'forest' ? '#15803d' : '#4ade80')));
+                            const bmCols = { desert: '#eab308', badlands: '#c25e2c', snow: '#e2e8f0', taiga: '#166534', cherry: '#f9a8d4', jungle: '#16a34a', swamp: '#3f6212', mushroom: '#8b5cf6', forest: '#15803d', plains: '#4ade80' };
+                            hctx.fillStyle = topId === 8 ? '#0284c7' : (bmCols[bm] || '#4ade80');
                         }
                         hctx.fillRect(mx0 + 5 + (dx + rad) * cell, my0 + 5 + (dz + rad) * cell, cell * 2.1, cell * 2.1);
                     }
@@ -6376,6 +6761,7 @@
                 player.vy = 0;
                 world.ensureAround(player.x, player.z, gl, 25);
                 if (typeof y !== 'number') player.y = world.groundHeight(player.x, player.z) + 0.001;
+                fallPeakY = player.y;
                 const d = lookDir();
                 targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, d.x, d.y, d.z, 6.2);
                 render3D(); renderHUD();
@@ -6428,13 +6814,17 @@
             _testStepFluids(steps = 1) {
                 let totalFlowed = 0;
                 const allReactions = [];
+                const allBurned = [];
                 for (let s = 0; s < steps; s++) {
                     const r = world.stepFluids(true, true, 128);
                     totalFlowed += r.flowed;
                     for (const rx of r.reactions) allReactions.push(rx);
+                    if (r.burned) for (const b of r.burned) allBurned.push(b);
                 }
-                return { flowed: totalFlowed, reactions: allReactions };
+                return { flowed: totalFlowed, reactions: allReactions, burned: allBurned };
             },
+            _testSummonWither(x, y, z) { return trySummonWither(x, y, z); },
+            _testSyncAncientCity() { syncAncientCityWarden(); return mobs.filter(m => m.type === 'warden').length; },
             _testTravelDimension(dim) { return travelToDimension(dim); },
             _testTogglePiston(x, y, z, dir) { return togglePistonAt(x, y, z, dir); },
             _testCycleSpawner(x, y, z, mobType) { return cycleSpawnerAt(x, y, z, mobType); },
@@ -6455,7 +6845,7 @@
                 const skyNow = getSkyState(dayPhase);
                 return {
                 active, paused, mode, difficulty, flyMode, godMode, isNight, hasWebGL: !!gl,
-                dimension, worldHeight: CH, waterY: WATER_Y, strongholdPos: Object.assign({}, STRONGHOLD),
+                dimension, worldHeight: CH, waterY: WATER_Y, strongholdPos: Object.assign({}, STRONGHOLD), ancientCityPos: Object.assign({}, ANCIENT_CITY),
                 equippedArmor: Object.assign({}, equippedArmor),
                 wearingGoldArmor: isWearingGoldArmor(),
                 titanMech: titanMech ? { x: Number(titanMech.x.toFixed(1)), y: Number(titanMech.y.toFixed(1)), z: Number(titanMech.z.toFixed(1)), height: Number(titanMech.height.toFixed(1)), topY: Number((titanMech.y + titanMech.height).toFixed(1)) } : null,
@@ -6466,6 +6856,9 @@
                 piglinCount: mobs.filter(m => m.type === 'piglin').length,
                 endermanCount: mobs.filter(m => m.type === 'enderman').length,
                 blazeCount: mobs.filter(m => m.type === 'blaze').length,
+                witherSkeletonCount: mobs.filter(m => m.type === 'wither_skeleton').length,
+                witherCount: mobs.filter(m => m.type === 'wither').length,
+                wardenCount: mobs.filter(m => m.type === 'warden').length,
                 dayPhase: Number(dayPhase.toFixed(3)),
                 nightFactor: Number(skyNow.nightFactor.toFixed(3)),
                 timeLabel: skyNow.label,

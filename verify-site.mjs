@@ -638,11 +638,16 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 181, 'CubeCraft must have 181 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 161, 'CubeCraft must have 161 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 182, 'CubeCraft must have 182 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 162, 'CubeCraft must have 162 Minecraft-style blocks');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
-    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder & Blaze Rod');
-    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161, 'CubeCraft must include Piston (157), Sticky Piston (158) & Mob Spawner (161)');
+    assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
+    // Sample wide Overworld coordinates to verify new biomes (cherry, jungle, badlands, taiga, swamp, desert, snow, forest, plains) generate!
+    const foundBiomes = new Set();
+    for (let x = -400; x <= 400; x += 25) for (let z = -400; z <= 400; z += 25) foundBiomes.add(Core.getBiomeAt(x, z, 2026));
+    assert.ok(foundBiomes.size >= 8, `Overworld must generate at least 8 distinct biomes across map (got ${[...foundBiomes].join(',')})`);
+    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
+    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161) & Wither Skeleton Skull (162)');
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
@@ -688,6 +693,8 @@ try {
     assert.ok(nightSt.isNight && nightSt.hostileCount >= 3, 'Night in Normal Survival must spawn hostiles');
     const hTypes = new Set(nightSt.zombies.map(z => z.type));
     assert.ok(hTypes.has('zombie') && hTypes.has('creeper') && hTypes.has('skeleton'), 'Night must spawn Zombies, Creepers & Skeletons');
+    assert.equal(nightSt.endermanCount, 0, 'Endermen must NOT spawn randomly in Overworld (The End only!)');
+    assert.equal(nightSt.wardenCount, 0, 'Warden must NOT spawn on the Overworld surface (underground Ancient City only!)');
     assert.ok(nightSt.animals.some(a => a.type === 'wolf'), 'World must spawn friendly tameable Wolves');
     for (const m of [...nightSt.animals, ...nightSt.zombies]) {
         assert.ok(![0, 4, 5, 8, 19, 25, 26].includes(m.groundId), `Mob ${m.type || 'hostile'} stood on unsafe block ${m.groundId}`);
@@ -811,7 +818,7 @@ try {
     reg._testStepFluids(6);
     assert.equal(reg._testGetBlock(11, 49, 10), 8, 'Water must leak & flow horizontally');
     assert.equal(reg._testGetBlock(12, 48, 10), 8, 'Leaking water must cascade straight downward into open air');
-    // Water flowing into source Lava creates Obsidian (16)!
+    // Water flowing into source Lava creates Obsidian (16) AND Wood burns in Lava!
     reg._testSetBlock(10, 50, 12, 3);
     reg._testSetBlock(11, 50, 12, 3);
     reg._testSetBlock(12, 50, 12, 3);
@@ -819,15 +826,28 @@ try {
     reg._testSetBlock(12, 51, 12, 25); // Lava source
     reg._testStepFluids(4);
     assert.ok(reg._testGetBlock(12, 51, 12) === 16 || reg._testGetBlock(11, 51, 12) === 14 || reg._testGetBlock(11, 51, 12) === 16, 'Water meeting Lava must create Obsidian or Cobblestone');
+    // Wood burns away when touching Lava!
+    reg._testSetBlock(14, 51, 12, 25); // Lava
+    reg._testSetBlock(15, 51, 12, 6);  // Oak Planks next to Lava
+    reg._testSetBlock(14, 52, 12, 4);  // Oak Log above Lava
+    const burnRes = reg._testStepFluids(2);
+    assert.ok(burnRes.burned && burnRes.burned.length >= 2, 'Lava must burn adjacent Wood blocks');
+    assert.ok(reg._testGetBlock(15, 51, 12) === 0 || reg._testGetBlock(15, 51, 12) === 25, 'Oak Planks next to Lava must burn away (to Air or flowing Lava)');
+    assert.equal(reg._testGetBlock(14, 52, 12), 0, 'Oak Log above Lava must burn away to Air');
 
-    // Flint & Steel ignites TNT AND lights Obsidian Nether Portal -> travel to The Nether!
+    // TNT REQUIRES Flint & Steel to ignite (tapping without Flint & Steel must NOT light it!)
     CC.setMode('creative');
     for (let y = 52; y <= 55; y++) reg._testSetBlock(6, y, 6, 0);
     reg._testSetBlock(6, 51, 6, 22); // TNT
-    reg._testGiveAndSelect('flint_steel', 1);
+    reg._testGiveAndSelect('b_6', 1); // Holding Oak Planks, NOT Flint & Steel
     reg._testMove(6.5, 52.2, 6.5, 0, -Math.PI / 2);
+    const beforeNoFlint = reg.getDebugState().primedTntCount;
+    assert.equal(CC.place(), false, 'Tapping TNT WITHOUT Flint & Steel must NOT ignite it');
+    assert.equal(reg._testGetBlock(6, 51, 6), 22, 'TNT must stay unlit without Flint & Steel');
+    assert.equal(reg.getDebugState().primedTntCount, beforeNoFlint, 'No primed TNT may spawn without Flint & Steel');
+    reg._testGiveAndSelect('flint_steel', 1);
     CC.place();
-    assert.ok(reg.getDebugState().primedTntCount >= 1, 'Flint & Steel must ignite TNT blocks');
+    assert.ok(reg.getDebugState().primedTntCount > beforeNoFlint, 'Flint & Steel MUST ignite TNT blocks');
 
     // Build a 4x5 Obsidian Nether Portal frame at x=14..17, y=50..54, z=14 and light with Flint & Steel!
     for (let px = 14; px <= 17; px++) for (let py = 50; py <= 54; py++) {
@@ -838,18 +858,19 @@ try {
     assert.equal(reg._testGetBlock(15, 51, 14), 153, 'Lit Nether Portal interior must contain Nether Portal blocks (153)');
     assert.equal(reg._testTravelDimension('nether'), true, 'Stepping into Nether Portal must enter The Nether');
     assert.equal(reg.getDebugState().dimension, 'nether', 'Dimension must switch to nether');
-    // Nether must spawn Piglins, Blazes, Endermen AND a Blaze Mob Spawner at (0, 28, -11)!
+    // Nether must spawn Wither Skeletons, Piglins & Blazes (NO random Endermen!) AND a Blaze Mob Spawner at (0, 28, -11)!
     const netherSt = reg.getDebugState();
+    assert.ok(netherSt.witherSkeletonCount >= 3, `The Nether must spawn Wither Skeletons (got ${netherSt.witherSkeletonCount})`);
     assert.ok(netherSt.piglinCount >= 3, `The Nether must spawn Piglins (got ${netherSt.piglinCount})`);
     assert.ok(netherSt.blazeCount >= 3, `The Nether must spawn Blazes (got ${netherSt.blazeCount})`);
-    assert.ok(netherSt.endermanCount >= 2, `The Nether must spawn Endermen (got ${netherSt.endermanCount})`);
+    assert.equal(netherSt.endermanCount, 0, 'Endermen must NOT spawn randomly in The Nether (The End only!)');
     assert.equal(reg._testGetBlock(0, 28, -11), 161, 'The Nether Fortress platform must have a Mob Spawner (161)');
+    assert.equal(reg._testKillHostileType('wither_skeleton'), true, 'Must defeat a Nether Wither Skeleton');
+    assert.ok((reg.getDebugState().inv.b_162 || 0) >= 1, 'Defeating a Wither Skeleton must drop a Wither Skeleton Skull (b_162)');
     assert.equal(reg._testKillHostileType('piglin'), true, 'Must defeat a Nether Piglin');
     assert.ok((reg.getDebugState().inv.gold || 0) >= 2, 'Defeating a Piglin must drop Gold Ingots');
     assert.equal(reg._testKillHostileType('blaze'), true, 'Must defeat a Nether Blaze');
     assert.ok((reg.getDebugState().inv.blaze_rod || 0) >= 2, 'Defeating a Blaze must drop Blaze Rods');
-    assert.equal(reg._testKillHostileType('enderman'), true, 'Must defeat an Enderman');
-    assert.ok((reg.getDebugState().inv.ender_pearl || 0) >= 2, 'Defeating an Enderman must drop Ender Pearls');
     assert.equal(reg._testTravelDimension('overworld'), true, 'Return Nether Portal must bring player back to Overworld');
     assert.equal(reg.getDebugState().dimension, 'overworld', 'Dimension must return to overworld');
 
@@ -888,7 +909,9 @@ try {
     assert.equal(reg._testTravelDimension('end'), true, 'Entering End Portal must warp to The End');
     assert.equal(reg.getDebugState().dimension, 'end', 'Dimension must switch to end');
     assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
-    assert.ok(reg.getDebugState().endermanCount >= 6, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
+    assert.ok(reg.getDebugState().endermanCount >= 8, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
+    assert.equal(reg._testKillHostileType('enderman'), true, 'Must defeat an Enderman in The End');
+    assert.ok((reg.getDebugState().inv.ender_pearl || 0) >= 2, 'Defeating an Enderman must drop Ender Pearls');
 
     CC.goHome();
     assert.equal(reg.getDebugState().dimension, 'overworld', 'Home warp from The End must safely return to Overworld');
@@ -938,19 +961,51 @@ try {
     assert.equal(reg._testUnequipArmor('helmet'), true, 'Must unequip Helmet back to inventory');
     assert.equal(reg.getDebugState().armor, 12, 'Unequipping Gold Helmet must drop armor to 12');
 
-    // ⚡ GOD MODE + ULTRA-BIG CLOUD-REACHING TITAN MECH BOT!
+    // ⚡ GOD MODE + ULTRA-BIG CLOUD-REACHING TITAN MECH BOT + UNDERGROUND ANCIENT CITY WARDEN ONE-SHOT!
+    // Summon The Wither from 4 Soul Sand (117) T-shape + 3 Wither Skeleton Skulls (162)!
+    for (let x = 28; x <= 32; x++) for (let y = 55; y <= 60; y++) reg._testSetBlock(x, y, 28, 0);
+    reg._testSetBlock(30, 55, 28, 117);
+    reg._testSetBlock(29, 56, 28, 117); reg._testSetBlock(30, 56, 28, 117); reg._testSetBlock(31, 56, 28, 117);
+    reg._testSetBlock(29, 57, 28, 162); reg._testSetBlock(30, 57, 28, 162); reg._testSetBlock(31, 57, 28, 162);
+    assert.equal(reg._testSummonWither(30, 57, 28), true, 'Placing 3 Wither Skulls on Soul Sand T-shape must summon The Wither');
+    assert.ok(reg.getDebugState().witherCount >= 1, 'The Wither boss must spawn');
+    assert.equal(reg._testGetBlock(30, 55, 28), 0, 'Soul Sand T-shape must vanish into The Wither');
+    assert.equal(reg._testKillHostileType('wither'), true, 'Must defeat The Wither');
+    assert.ok((reg.getDebugState().inv.nether_star || 0) >= 1, 'Defeating The Wither must drop a Nether Star');
+
+    // Underground Ancient City (-40, 14, -40): Warden ONLY spawns here, and God Mode Ultra Titan Mech ONE-SHOTS it!
+    const ac = Core.ANCIENT_CITY;
+    assert.equal(reg.getDebugState().wardenCount, 0, 'Warden must NOT exist outside the underground Ancient City');
+    reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
+    const wSpawned = reg._testSyncAncientCity();
+    assert.equal(wSpawned, 1, 'Entering the underground Ancient City must awaken The Warden (100 HP)');
     assert.equal(reg._testSetGodMode(true), true, 'God Mode must turn ON');
     const godSt = reg.getDebugState();
     assert.equal(godSt.godMode, true, 'godMode flag must be true');
     assert.equal(godSt.flyMode, true, 'God Mode must enable Flight');
     assert.ok(godSt.titanMech && godSt.titanMech.height >= 70, `God Mode must summon a 70+ block ULTRA TITAN MECH (got ${godSt.titanMech && godSt.titanMech.height})`);
     assert.ok(godSt.titanMech.topY >= Core.CLOUD_Y, `Ultra Titan Mech crown MUST reach the clouds (topY=${godSt.titanMech.topY} >= CLOUD_Y=${Core.CLOUD_Y})`);
+    // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
+    reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
     assert.equal(reg._testMechStrike(), true, 'Titan Mech Orbital Beam strike must fire');
     assert.ok(reg.getDebugState().mechBeamCount >= 1, 'Titan Mech strike must spawn a 3D plasma beam');
+    assert.equal(reg.getDebugState().wardenCount, 0, 'God Mode Ultra Titan Mech MUST one-shot the 100 HP Warden!');
     assert.equal(reg._testSetGodMode(false), false, 'God Mode must turn OFF cleanly');
     assert.equal(reg.getDebugState().titanMech, null, 'Turning OFF God Mode must dismiss Titan Mech');
 
-    pass('CubeCraft 3D Minecraft+ (#123): 181 tiles, 161 blocks, Pistons & Sticky Pistons, Mob Spawners, Nether Piglins/Blazes, Endermen, Wearable 4-Slot Armor, Inventory & ⚡ God Mode 70m Cloud-Reaching Titan Mech verified');
+    // Real Minecraft Fall Damage: falling > 3 blocks in Survival reduces hearts!
+    CC.setMode('survival');
+    reg._testUnequipArmor('helmet'); reg._testUnequipArmor('chestplate'); reg._testUnequipArmor('leggings'); reg._testUnequipArmor('boots');
+    reg._testSetHealthHunger(10, 10);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+        reg._testSetBlock(8 + dx, 70, 8 + dz, 3); // Solid stone landing pad at y=70
+        for (let y = 71; y <= 86; y++) reg._testSetBlock(8 + dx, y, 8 + dz, 0);
+    }
+    reg._testMove(8.5, 82.0, 8.5, 0, 0); // 11-block fall down onto y=71!
+    for (let s = 0; s < 50; s++) reg._testStep(0.05);
+    assert.ok(reg.getDebugState().hearts < 10, `Falling 11 blocks in Survival MUST deal fall damage (got hearts=${reg.getDebugState().hearts})`);
+
+    pass('CubeCraft 3D Minecraft+ (#123): 182 tiles, 162 blocks, 10 Biomes, Wither Skeletons -> Wither Boss, Ancient City Warden (Mech 1-shot!), Wood burns in Lava, Flint-only TNT, End-only Endermen & Real Fall Damage verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
