@@ -1713,40 +1713,11 @@ try {
     assert.equal(orderedNewest.map(x => x.rankNum).join(','), '1,3,2', 'Searching "newest" must order results as 1st newest, 3rd newest, 2nd newest');
     assert.equal(orderedNewest.map(x => x.gameId).join(','), 'alchemylab,orbitsling,railswitch', 'Top 3 newest games must be Alchemy Lab (#1), Gravity Slingshot (#3), Rail Switcher (#2)');
 
-    // Part C: Secret 💰 Money Bag button & custom coin editor verified
-    assert.ok(gamesHtml.includes('id="secret-coin-bag-btn"') && gamesHtml.includes('onclick="openSecretCoinEditor()"'), 'Top bar 💰 money bag must have secret button wired to openSecretCoinEditor()');
-    assert.ok(gamesHtml.includes('id="secret-coin-bag-wallet-btn"'), 'Coin Bank dialog 💰 money bag must also trigger secret coin editor');
-    assert.ok(gamesHtml.includes('id="secret-coin-dialog"') && gamesHtml.includes('id="secret-coin-input"'), 'Secret Coin Vault dialog & numeric input must exist');
-    const secretFnM = gamesHtml.match(/function openSecretCoinEditor\(\)[\s\S]*?function quickSecretCoins\(mode, amt\)[\s\S]*?\n        \}/);
-    assert.ok(secretFnM, 'Secret coin editor functions must exist in games.html');
-    const cStore = new Map([['cube_arcade_coins', '250']]);
-    const cEls = {
-        'secret-coin-dialog': { open: false, showModal() { this.open = true; }, close() { this.open = false; }, setAttribute() {} },
-        'secret-coin-current': { textContent: '' },
-        'secret-coin-input': { value: '', focus() {}, select() {} },
-        'secret-coin-msg': { textContent: '', style: {} }
-    };
-    const cWin = {
-        document: { getElementById(id) { return cEls[id] || null; } },
-        getArcadeCoins() { return parseInt(cStore.get('cube_arcade_coins') || '0', 10) || 0; },
-        setArcadeCoins(val) { cStore.set('cube_arcade_coins', String(Math.max(0, Math.floor(val)))); },
-        Number, Math, String, parseInt
-    };
-    cWin.window = cWin;
-    vm.runInContext(secretFnM[0], vm.createContext(cWin));
-    cWin.openSecretCoinEditor();
-    assert.equal(cEls['secret-coin-dialog'].open, true, 'Pressing 💰 money bag must open Secret Coin Vault dialog');
-    assert.equal(cEls['secret-coin-input'].value, '250', 'Secret editor must prefill current balance');
-    cEls['secret-coin-input'].value = '77777';
-    assert.equal(cWin.applySecretCoinEditor('set'), true, 'Setting custom coin amount must succeed');
-    assert.equal(cWin.getArcadeCoins(), 77777, 'Custom exact coin amount must persist');
-    cEls['secret-coin-input'].value = '223';
-    assert.equal(cWin.applySecretCoinEditor('add'), true, 'Adding custom coin amount must succeed');
-    assert.equal(cWin.getArcadeCoins(), 78000, 'Adding custom coins must update balance');
-    assert.equal(cWin.quickSecretCoins('sub', 500), true, 'Subtracting custom coins must succeed');
-    assert.equal(cWin.getArcadeCoins(), 77500, 'Subtracting custom coins must update balance');
+    // Part C: Secret 💰 Money Bag opens Secret Game Mode 3 (game-mode3.html)
+    assert.ok(gamesHtml.includes('id="secret-coin-bag-btn"') && gamesHtml.includes('href="game-mode3.html"'), 'Top bar 💰 money bag must open Secret Game Mode 3 (game-mode3.html)');
+    assert.ok(gamesHtml.includes('id="secret-coin-bag-wallet-btn"'), 'Coin Bank dialog 💰 money bag must also link to Secret Game Mode 3');
 
-    pass('56 Mega games (35 unique engines, 10 upgraded), "newest" search (#1→#3→#2 order) & Secret 💰 Money Bag Coin Editor verified');
+    pass('56 Mega games (35 unique engines, 10 upgraded), "newest" search (#1→#3→#2 order) & Secret 💰 Money Bag -> Game Mode 3 verified');
 } catch (err) {
     fail('Upgraded Mega engines / newest search / secret coin bag smoke test', err);
 }
@@ -1844,6 +1815,201 @@ try {
     pass('Game Mode Likes & Play History (GM1 197 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
 } catch (err) {
     fail('Game Mode Likes & Play History smoke test', err);
+}
+
+// 4p. Secret Game Mode 3 (💰 Money Bag -> 6 VIP Games) & Bot-Game Online Host/Join Multiplayer (13 Games)
+try {
+    const gm3Html = fs.readFileSync(path.join(ROOT, 'game-mode3.html'), 'utf8');
+    const gm3Js = fs.readFileSync(path.join(ROOT, 'game-mode3-engine.js'), 'utf8');
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    const acctSrc = fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8');
+
+    const gm3Ids = ['vaultlaser', 'cyberpin', 'dragonraid', 'driftapex', 'crystaldrop', 'shadowarena'];
+    assert.ok(gm3Html.includes('game-mode3-engine.js') && gm3Html.includes('arcade-likes-history.js'), 'game-mode3.html must load game-mode3-engine.js and arcade-likes-history.js');
+    assert.ok(gm3Html.includes('@view-transition') && gm3Html.includes('viewport-fit=cover'), 'game-mode3.html must include view-transition & mobile viewport-fit=cover');
+    assert.ok(swSrc.includes('./game-mode3.html') && swSrc.includes('./game-mode3-engine.js'), 'sw.js must precache game-mode3.html and game-mode3-engine.js');
+    for (const id of gm3Ids) {
+        assert.ok(gm3Html.includes(`data-gm3="${id}"`), `game-mode3.html must include tab for ${id}`);
+        assert.ok(acctSrc.includes(`cube_gm3_${id}_best`), `arcade-accounts.js must sync cube_gm3_${id}_best`);
+    }
+
+    // Smoke-test all 6 Game Mode 3 game factories headlessly
+    const noopCtx = new Proxy({}, {
+        get(_, prop) {
+            if (prop === 'createLinearGradient' || prop === 'createRadialGradient') return () => ({ addColorStop() {} });
+            if (prop === 'measureText') return () => ({ width: 50 });
+            return () => {};
+        },
+        set() { return true; }
+    });
+    const gm3Els = Object.create(null);
+    const makeMockEl = (id = '') => ({
+        id, textContent: '', innerHTML: '', className: '',
+        style: { setProperty() {}, removeProperty() {} }, dataset: {},
+        classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+        setAttribute() {}, getAttribute: () => null, addEventListener() {}, removeEventListener() {},
+        replaceChildren() {}, appendChild(x) { return x; }, removeChild(x) { return x; }, focus() {}, blur() {},
+        querySelector: () => null, querySelectorAll: () => [],
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 920, height: 560 }),
+        width: 920, height: 560, getContext: () => noopCtx
+    });
+    const gm3Store = new Map();
+    const gm3Win = {
+        console, Math, Date, Number, String, Array, Object, Boolean, JSON, Set, Map, Float32Array, Int8Array, URLSearchParams,
+        performance: { now: () => 1000 },
+        requestAnimationFrame: () => 1, cancelAnimationFrame() {},
+        setTimeout, clearTimeout,
+        innerWidth: 1280, innerHeight: 800,
+        location: { search: '', href: 'http://localhost/game-mode3.html', pathname: '/game-mode3.html' },
+        localStorage: {
+            getItem: (k) => (gm3Store.has(k) ? gm3Store.get(k) : null),
+            setItem: (k, v) => gm3Store.set(k, String(v)),
+            removeItem: (k) => gm3Store.delete(k)
+        },
+        document: {
+            getElementById(id) { if (!gm3Els[id]) gm3Els[id] = makeMockEl(id); return gm3Els[id]; },
+            querySelector: () => makeMockEl(), querySelectorAll: () => [],
+            createElement: () => makeMockEl(),
+            addEventListener() {}, body: makeMockEl('body'), documentElement: makeMockEl('html')
+        },
+        addEventListener() {}, removeEventListener() {}
+    };
+    gm3Win.window = gm3Win; gm3Win.globalThis = gm3Win; gm3Win.self = gm3Win;
+    vm.runInContext(gm3Js, vm.createContext(gm3Win), { filename: 'game-mode3-engine.js' });
+    assert.ok(gm3Win.GameMode3 && gm3Win.GameMode3Factories, 'GameMode3 and GameMode3Factories must be exported');
+    for (const id of gm3Ids) {
+        const fn = gm3Win.GameMode3Factories[id];
+        assert.equal(typeof fn, 'function', `GameMode3Factories.${id} must be a function`);
+        const g = fn({
+            W: 920, H: 560,
+            addScore() {}, addCoins() {}, setHud() {}, sfx() {}, shake() {}, burst() {},
+            endRun() {}, winRun() {}
+        });
+        assert.ok(g && typeof g.update === 'function' && typeof g.draw === 'function', `GM3 game ${id} must implement update & draw`);
+        if (typeof g.reset === 'function') g.reset();
+        if (typeof g.onPointer === 'function') g.onPointer('down', 460, 280);
+        if (typeof g.onKey === 'function') g.onKey('ArrowRight', true);
+        for (let f = 0; f < 25; f++) g.update(0.016);
+        g.draw(noopCtx);
+        if (typeof g.onPointer === 'function') g.onPointer('up', 480, 280);
+        if (typeof g.onKey === 'function') g.onKey('ArrowRight', false);
+    }
+
+    // Verify all 13 bot/AI games register with CubeJoin.registerOnline2P + live Host/Guest sync test for circle & battleship
+    const botMultiPacks = [
+        { file: 'arcade-extra-games-a.js', ids: ['circle', 'slither'], multi: ['circle', 'slither'] },
+        { file: 'arcade-extra-games-c.js', ids: ['marbles', 'squidfinal', 'mingle'], multi: ['mingle'] },
+        { file: 'arcade-extra-games-e.js', ids: ['brawl', 'sub'], multi: ['sub'] },
+        { file: 'arcade-extra-games-f.js', ids: ['boxing', 'f1', 'curling'], multi: ['f1'] },
+        { file: 'arcade-extra-games-g.js', ids: ['bomber'], multi: ['bomber'] },
+        { file: 'arcade-extra-games-h.js', ids: ['battleship'], multi: [] },
+        { file: 'arcade-extra-games-i.js', ids: ['snakeio'], multi: ['snakeio'] }
+    ];
+
+    function runPackForAdapters(filename) {
+        const adapters = Object.create(null);
+        const els = Object.create(null);
+        const makeEl = (id = '') => {
+            const listeners = Object.create(null);
+            return {
+                id, textContent: '', innerHTML: '', value: '', className: '', style: {}, dataset: {},
+                classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+                setAttribute() {}, getAttribute: () => null,
+                addEventListener(t, fn) { (listeners[t] = listeners[t] || []).push(fn); },
+                removeEventListener() {},
+                dispatch(t, ev) { (listeners[t] || []).forEach(fn => fn(ev)); },
+                querySelector: () => null, querySelectorAll: () => [],
+                getBoundingClientRect: () => ({ left: 0, top: 0, width: 720, height: 480 }),
+                width: 720, height: 480, getContext: () => noopCtx
+            };
+        };
+        const st = new Map();
+        let rafCb = null;
+        const sb = {
+            console, Math, Date, Number, String, Array, Object, Boolean, JSON, Set, Map, Float32Array, Int8Array, Uint8Array,
+            performance: { now: () => 1000 },
+            requestAnimationFrame: (cb) => { rafCb = cb; return 1; },
+            cancelAnimationFrame() {},
+            setTimeout, clearTimeout,
+            localStorage: { getItem: (k) => (st.has(k) ? st.get(k) : null), setItem: (k, v) => st.set(k, String(v)), removeItem: (k) => st.delete(k) },
+            document: {
+                getElementById(id) { if (!els[id]) els[id] = makeEl(id); return els[id]; },
+                querySelector: () => makeEl(), querySelectorAll: () => [],
+                createElement: () => makeEl(), addEventListener() {}, body: makeEl('body'), documentElement: makeEl('html')
+            },
+            addEventListener() {}, removeEventListener() {},
+            CubeJoin: {
+                registerOnline2P(id, cfg) { adapters[id] = cfg; },
+                getSlot: () => 0
+            },
+            Cube3D: { isEnabled: () => false, mountToggle() {} },
+            Cube2P: { isEnabled: () => false, mountToggle() {} },
+            ExtraArcadeGames: {},
+            addArcadeCoins() {}, playSfx() {}, spawnConfetti() {}, pauseOtherGames() {}, ensureAudio() {}
+        };
+        sb.window = sb; sb.globalThis = sb; sb.self = sb;
+        const ctxVm = vm.createContext(sb);
+        if (filename !== 'arcade-extra-games-a.js') {
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8'), ctxVm, { filename: 'arcade-extra-games-a.js' });
+        }
+        vm.runInContext(fs.readFileSync(path.join(ROOT, filename), 'utf8'), ctxVm, { filename });
+        return { adapters, sb, els, stepRaf: (ts) => { if (rafCb) { const fn = rafCb; rafCb = null; fn(ts); } } };
+    }
+
+    let totalNewBotAdapters = 0;
+    for (const pack of botMultiPacks) {
+        const res = runPackForAdapters(pack.file);
+        for (const id of pack.ids) {
+            const ad = res.adapters[id];
+            assert.ok(ad && typeof ad.onStartMatch === 'function' && typeof ad.packHostState === 'function' && typeof ad.applyHostState === 'function', `${pack.file}: ${id} must register full CubeJoin online adapter`);
+            if (pack.multi.includes(id)) {
+                assert.equal(ad.allowMultiCount, true, `${id} must enable allowMultiCount (2P–4P + bots)`);
+            }
+            totalNewBotAdapters++;
+        }
+    }
+    assert.equal(totalNewBotAdapters, 13, 'All 13 bot/AI games must register CubeJoin adapters');
+
+    // Live 2-client Host + Guest sync test: Stay in the Circle (circle)
+    const cHost = runPackForAdapters('arcade-extra-games-a.js');
+    const cGuest = runPackForAdapters('arcade-extra-games-a.js');
+    const circleRoster = [{ slot: 0, name: 'Cole' }, { slot: 1, name: 'Alex' }];
+    cHost.adapters.circle.onStartMatch({ role: 'host', slot: 0, code: 'CIRC', roster: circleRoster });
+    cGuest.adapters.circle.onStartMatch({ role: 'guest', slot: 1, code: 'CIRC', roster: circleRoster });
+    const cSt0 = cHost.adapters.circle.packHostState();
+    assert.equal(cSt0.rv[0][4], 1, 'circle Host must assign rivals[0] to humanSlot 1');
+    assert.equal(cSt0.rv[0][5], 'Alex', 'circle Host must name rivals[0] after Guest Alex');
+    const beforeX = cSt0.rv[0][0];
+    cHost.adapters.circle.applyGuestInput({ ix: 1, iy: 0, jSeq: 1 }, 1);
+    cHost.stepRaf(1032);
+    cHost.stepRaf(1064);
+    const cSt1 = cHost.adapters.circle.packHostState();
+    assert.ok(cSt1.rv[0][0] > beforeX, 'circle Host must move Guest rival right on Guest input');
+    assert.ok(cSt1.rv[0][2] > 0, 'circle Host must jump Guest rival on jSeq increment');
+    cGuest.adapters.circle.applyHostState(cSt1);
+
+    // Live 2-client Host + Guest sync + anti-cheat masked radar test: Naval Battleship (battleship)
+    const bHost = runPackForAdapters('arcade-extra-games-h.js');
+    const bGuest = runPackForAdapters('arcade-extra-games-h.js');
+    const bsRoster = [{ slot: 0, name: 'Cole' }, { slot: 1, name: 'Sam' }];
+    bHost.adapters.battleship.onStartMatch({ role: 'host', slot: 0, code: 'SHIP', roster: bsRoster });
+    bGuest.adapters.battleship.onStartMatch({ role: 'guest', slot: 1, code: 'SHIP', roster: bsRoster });
+    const bSt0 = bHost.adapters.battleship.packHostState();
+    let leakedHostShipCells = 0, guestOwnShipCells = 0;
+    for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+            if (bSt0.hGrid[r][c][0] !== -1) leakedHostShipCells++;
+            if (bSt0.gGrid[r][c][0] >= 0) guestOwnShipCells++;
+        }
+    }
+    assert.equal(leakedHostShipCells, 0, 'battleship must NOT leak unshot Host ship positions to Guest');
+    assert.equal(guestOwnShipCells, 17, 'battleship must send Guest all 17 of Guest own fleet cells (5+4+3+3+2)');
+    assert.equal(bSt0.gTurn, 'ai', 'Host shoots first so Guest waits initially');
+    bGuest.adapters.battleship.applyHostState(bSt0);
+
+    pass('Secret Game Mode 3 (6 playable VIP games + sw.js precache) & 13 Bot-Game Host/Join online adapters (incl. 2-client circle & anti-cheat battleship sync) verified');
+} catch (err) {
+    fail('Secret Game Mode 3 & Bot-Game Host/Join smoke test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

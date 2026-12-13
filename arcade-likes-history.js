@@ -22,8 +22,17 @@
         'gm2:lumina': { id: 'gm2:lumina', label: '✨ Lumina Match', isGm2: true }
     };
 
+    const GM3_META = {
+        'gm3:vaultlaser': { id: 'gm3:vaultlaser', label: '💰 Vault Heist Laser', isGm3: true },
+        'gm3:cyberpin': { id: 'gm3:cyberpin', label: '⚡ Cyber Pinball Blitz', isGm3: true },
+        'gm3:dragonraid': { id: 'gm3:dragonraid', label: '🐉 Dragon Sky Raid', isGm3: true },
+        'gm3:driftapex': { id: 'gm3:driftapex', label: '🏎️ Neon Drift Apex', isGm3: true },
+        'gm3:crystaldrop': { id: 'gm3:crystaldrop', label: '💎 Crystal Merge Drop', isGm3: true },
+        'gm3:shadowarena': { id: 'gm3:shadowarena', label: '⚔️ Shadow Blade Arena', isGm3: true }
+    };
+
     const metaCatalog = Object.create(null);
-    let pageMode = 'games'; // 'games' | 'gm2'
+    let pageMode = 'games'; // 'games' | 'gm2' | 'gm3'
     let lastRecordedGameId = '';
     let lastRecordedAt = 0;
     let historySaveTimer = null;
@@ -31,6 +40,7 @@
     let clearConfirmArmed = false;
     let likedSearchQuery = '';
     let currentGm2Id = 'orbit';
+    let currentGm3Id = 'vaultlaser';
     let initialized = false;
 
     function safeGetItem(key) {
@@ -129,7 +139,7 @@
     }
 
     function prettifyFallbackName(id) {
-        const clean = String(id || '').replace(/^gm2:/, '').replace(/^m_/, '').replace(/[_-]+/g, ' ').trim();
+        const clean = String(id || '').replace(/^gm[23]:/, '').replace(/^m_/, '').replace(/[_-]+/g, ' ').trim();
         if (!clean) return 'Arcade Game';
         return '🎮 ' + clean.replace(/\b\w/g, function (c) { return c.toUpperCase(); });
     }
@@ -149,11 +159,14 @@
         Object.keys(GM2_META).forEach(function (k) {
             metaCatalog[k] = GM2_META[k];
         });
+        Object.keys(GM3_META).forEach(function (k) {
+            metaCatalog[k] = GM3_META[k];
+        });
 
         const cached = readLabelsCache();
         Object.keys(cached).forEach(function (k) {
             if (!metaCatalog[k] && cached[k]) {
-                metaCatalog[k] = { id: k, label: String(cached[k]), isGm2: k.startsWith('gm2:') };
+                metaCatalog[k] = { id: k, label: String(cached[k]), isGm2: k.startsWith('gm2:'), isGm3: k.startsWith('gm3:') };
             }
         });
 
@@ -216,7 +229,7 @@
                 }
             }
         }
-        return { id: id, label: prettifyFallbackName(id), isGm2: id.startsWith('gm2:') };
+        return { id: id, label: prettifyFallbackName(id), isGm2: id.startsWith('gm2:'), isGm3: id.startsWith('gm3:') };
     }
 
     function getPlainGameName(label) {
@@ -276,7 +289,8 @@
                     id: id,
                     likedAt: ts,
                     label: meta.label,
-                    isGm2: !!meta.isGm2
+                    isGm2: !!meta.isGm2,
+                    isGm3: !!meta.isGm3
                 });
             }
         }
@@ -408,7 +422,8 @@
                 lastPlayedAt: it.lastPlayedAt,
                 plays: it.plays,
                 label: meta.label,
-                isGm2: !!meta.isGm2
+                isGm2: !!meta.isGm2,
+                isGm3: !!meta.isGm3
             };
         });
     }
@@ -847,6 +862,17 @@
                 color: #86efac;
                 white-space: nowrap;
             }
+            .lh-gm3-tag {
+                font-family: 'Outfit', sans-serif;
+                font-size: 0.66rem;
+                font-weight: 800;
+                padding: 2px 6px;
+                border-radius: 999px;
+                background: rgba(251, 191, 36, 0.2);
+                border: 1px solid rgba(253, 224, 71, 0.65);
+                color: #fde047;
+                white-space: nowrap;
+            }
             .lh-heart-btn {
                 flex: 0 0 auto;
                 min-width: 44px;
@@ -1086,6 +1112,16 @@
         updateSingleLikeButton(btn, fullId, false);
     }
 
+    function syncGm3LikeButton(gm3GameId) {
+        if (gm3GameId) currentGm3Id = String(gm3GameId).replace(/^gm3:/, '');
+        if (typeof document === 'undefined') return;
+        const btn = document.getElementById('gm3-like-btn');
+        if (!btn) return;
+        const fullId = 'gm3:' + currentGm3Id;
+        btn.setAttribute('data-like-game-id', fullId);
+        updateSingleLikeButton(btn, fullId, false);
+    }
+
     // -----------------------------------------------------------------
     // Render Liked Games & Play History Dialogs
     // -----------------------------------------------------------------
@@ -1096,19 +1132,26 @@
             const dlg = document.getElementById(sourceDialogId);
             if (dlg && dlg.open && typeof dlg.close === 'function') dlg.close();
         }
-        if (pageMode === 'gm2') {
-            if (resolved.startsWith('gm2:')) {
-                const subId = resolved.slice(4);
-                if (global.GameMode2 && typeof global.GameMode2.selectGame === 'function') {
-                    global.GameMode2.selectGame(subId, false);
-                }
+        if (resolved.startsWith('gm2:')) {
+            const subId = resolved.slice(4);
+            if (pageMode === 'gm2' && global.GameMode2 && typeof global.GameMode2.selectGame === 'function') {
+                global.GameMode2.selectGame(subId, false);
             } else {
-                global.location.href = 'games.html?game=' + encodeURIComponent(resolved);
+                global.location.href = 'game-mode2.html?game=' + encodeURIComponent(subId);
             }
             return;
         }
-        if (resolved.startsWith('gm2:')) {
-            global.location.href = 'game-mode2.html?game=' + encodeURIComponent(resolved.slice(4));
+        if (resolved.startsWith('gm3:')) {
+            const subId = resolved.slice(4);
+            if (pageMode === 'gm3' && global.GameMode3 && typeof global.GameMode3.selectGame === 'function') {
+                global.GameMode3.selectGame(subId, false);
+            } else {
+                global.location.href = 'game-mode3.html?game=' + encodeURIComponent(subId);
+            }
+            return;
+        }
+        if (pageMode !== 'games') {
+            global.location.href = 'games.html?game=' + encodeURIComponent(resolved);
             return;
         }
         if (typeof global.switchGame === 'function') {
@@ -1158,6 +1201,11 @@
                 gm2Badge.className = 'lh-gm2-tag';
                 gm2Badge.textContent = 'GM2';
                 nameRow.appendChild(gm2Badge);
+            } else if (item.isGm3) {
+                const gm3Badge = document.createElement('span');
+                gm3Badge.className = 'lh-gm3-tag';
+                gm3Badge.textContent = 'GM3';
+                nameRow.appendChild(gm3Badge);
             }
             main.appendChild(nameRow);
 
@@ -1272,6 +1320,11 @@
                 gm2Badge.className = 'lh-gm2-tag';
                 gm2Badge.textContent = 'GM2';
                 nameRow.appendChild(gm2Badge);
+            } else if (item.isGm3) {
+                const gm3Badge = document.createElement('span');
+                gm3Badge.className = 'lh-gm3-tag';
+                gm3Badge.textContent = 'GM3';
+                nameRow.appendChild(gm3Badge);
             }
 
             const metaRow = document.createElement('span');
@@ -1360,6 +1413,11 @@
         const gm2HistBadge = document.getElementById('gm2-history-count');
         if (gm2HistBadge) gm2HistBadge.textContent = String(histCount);
 
+        const gm3LikedBadge = document.getElementById('gm3-liked-count');
+        if (gm3LikedBadge) gm3LikedBadge.textContent = String(likedCount);
+        const gm3HistBadge = document.getElementById('gm3-history-count');
+        if (gm3HistBadge) gm3HistBadge.textContent = String(histCount);
+
         const btns = document.querySelectorAll('.game-like-btn[data-like-game-id]');
         for (let i = 0; i < btns.length; i++) {
             const btn = btns[i];
@@ -1371,6 +1429,8 @@
 
         if (pageMode === 'gm2') {
             syncGm2LikeButton(currentGm2Id);
+        } else if (pageMode === 'gm3') {
+            syncGm3LikeButton(currentGm3Id);
         } else {
             syncPickerHeartBadges();
         }
@@ -1475,6 +1535,11 @@
                 if (global.GameMode2 && typeof global.GameMode2.selectGame === 'function' && global.GameMode2.games && global.GameMode2.games.includes(subId)) {
                     global.GameMode2.selectGame(subId, false);
                 }
+            } else if (pageMode === 'gm3') {
+                const subId = target.replace(/^gm3:/, '');
+                if (global.GameMode3 && typeof global.GameMode3.selectGame === 'function' && global.GameMode3.games && global.GameMode3.games.includes(subId)) {
+                    global.GameMode3.selectGame(subId, false);
+                }
             } else if (typeof global.switchGame === 'function') {
                 const hasPanel = Boolean(document.getElementById('panel-' + target));
                 const hasMega = Boolean(global.MegaArcade200 && typeof global.MegaArcade200.has === 'function' && global.MegaArcade200.has(target));
@@ -1574,6 +1639,62 @@
         applyInitialQueryGame();
     }
 
+    function initGameMode3Page(initialGameId) {
+        pageMode = 'gm3';
+        if (initialGameId) currentGm3Id = String(initialGameId).replace(/^gm3:/, '');
+        ensureStyles();
+        rebuildMetaCatalog();
+
+        const likeBtn = document.getElementById('gm3-like-btn');
+        if (likeBtn && !likeBtn.dataset.lhBound) {
+            likeBtn.dataset.lhBound = '1';
+            likeBtn.replaceChildren(createHeartSvg());
+            const txt = document.createElement('span');
+            txt.className = 'like-btn-text';
+            txt.textContent = 'Like';
+            likeBtn.appendChild(txt);
+            likeBtn.addEventListener('click', function () {
+                toggleLike('gm3:' + currentGm3Id);
+            });
+        }
+
+        const likedBtn = document.getElementById('gm3-liked-btn');
+        if (likedBtn && !likedBtn.dataset.lhBound) {
+            likedBtn.dataset.lhBound = '1';
+            likedBtn.addEventListener('click', openLikedDialog);
+        }
+        const histBtn = document.getElementById('gm3-history-btn');
+        if (histBtn && !histBtn.dataset.lhBound) {
+            histBtn.dataset.lhBound = '1';
+            histBtn.addEventListener('click', openHistoryDialog);
+        }
+        const clearBtn = document.getElementById('btn-clear-history');
+        if (clearBtn && !clearBtn.dataset.lhBound) {
+            clearBtn.dataset.lhBound = '1';
+            clearBtn.addEventListener('click', handleClearHistoryClick);
+        }
+
+        const likedDlg = document.getElementById('liked-games-dialog');
+        const histDlg = document.getElementById('history-games-dialog');
+        if (likedDlg) attachDialogBehavior(likedDlg);
+        if (histDlg) attachDialogBehavior(histDlg);
+
+        if (!initialized) {
+            initialized = true;
+            if (typeof global.addEventListener === 'function') {
+                global.addEventListener('storage', function (e) {
+                    if (!e || !e.key || e.key === LIKES_KEY || e.key === HISTORY_KEY) {
+                        syncAllUI();
+                    }
+                });
+            }
+        }
+
+        syncGm3LikeButton(currentGm3Id);
+        syncAllUI();
+        applyInitialQueryGame();
+    }
+
     global.CubeLikesHistory = {
         LIKES_KEY: LIKES_KEY,
         HISTORY_KEY: HISTORY_KEY,
@@ -1590,13 +1711,15 @@
         mountAllGameLikeButtons: mountAllGameLikeButtons,
         syncMegaLikeButton: syncMegaLikeButton,
         syncGm2LikeButton: syncGm2LikeButton,
+        syncGm3LikeButton: syncGm3LikeButton,
         syncAllUI: syncAllUI,
         openLikedDialog: openLikedDialog,
         openHistoryDialog: openHistoryDialog,
         filterLikedDialog: filterLikedDialog,
         playFromList: playFromList,
         initGamesPage: initGamesPage,
-        initGameMode2Page: initGameMode2Page
+        initGameMode2Page: initGameMode2Page,
+        initGameMode3Page: initGameMode3Page
     };
 
     // Convenience global handlers matching existing games.html onclick style

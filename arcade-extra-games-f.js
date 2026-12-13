@@ -791,6 +791,9 @@
         let shake = 0, hitStop = 0, flash = 0;
         let particles = [], popups = [];
         let ptrStart = null;
+        let onlineRole = 'none', onlineRoster = [], onlineWinner = 0;
+        let oppGuard = false, oppSuperCd = 0;
+        let guestCmdSeq = 0, hostLastCmdSeq = 0, guestCmdType = '', guestGuardHeld = false;
 
         function loadChampion(idx) {
             const base = CHAMPIONS[idx % CHAMPIONS.length];
@@ -859,8 +862,8 @@
                 popups.push({ x: W / 2, y: 155, text: '⚡ COUNTER INTERRUPT! +⭐', color: '#fde047', size: 22, life: 0.9, maxLife: 0.9 });
                 applyHitToOpp(22, false);
             } else if (opp.state === 'idle') {
-                // Guarded glancing blow unless champ is slow
-                const open = Math.random() < 0.55;
+                // Guarded glancing blow unless champ is slow (or online friend holds guard!)
+                const open = onlineRole !== 'none' ? !oppGuard : (Math.random() < 0.55);
                 if (open) {
                     applyHitToOpp(10, false);
                 } else {
@@ -892,6 +895,17 @@
                 opp.state = 'ko';
                 opp.stateT = 2.0;
                 kos++;
+                if (onlineRole === 'host') {
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    onlineWinner = 1;
+                    safeCoins(20, '🥊 Online 2P Punch-Out Win!', ID, false);
+                    safeConfetti(28); safeSfx('fanfare');
+                    const hName = (onlineRoster[0] && onlineRoster[0].name) || 'Host';
+                    updateHud(`💥 K.O.! ${hName} won the 2P Boxing Bout!`);
+                    draw(`👑 ${hName} WINS BY K.O.!`, '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                    return;
+                }
                 const koBonus = 400 + champIdx * 150 + tier * 100;
                 score += koBonus;
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
@@ -944,6 +958,13 @@
 
             if (myHp <= 0) {
                 active = false;
+                if (onlineRole === 'host') {
+                    onlineWinner = 2;
+                    safeSfx('gameover');
+                    updateHud(`💥 K.O.! ${opp.name} won the 2P Boxing Bout!`);
+                    draw(`🏆 ${opp.name} WINS BY K.O.!`, 'Press 🔄 Rematch in the live bar!', '#ef4444');
+                    return;
+                }
                 best = saveBestScore(BEST_KEY, score, ID + '-best');
                 const coins = Math.min(40, Math.floor(score / 300));
                 if (coins > 0) safeCoins(coins, `🥊 Cube Punch-Out (${kos} KOs)`, ID, true);
@@ -958,13 +979,21 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0; champIdx = 0; tier = 1; kos = 0;
+            score = 0; champIdx = 0; tier = 1; kos = 0; onlineWinner = 0; oppGuard = false; oppSuperCd = 0;
             myHp = myMaxHp; stars = 1;
             player = { dodge: 0, dodgeT: 0, block: false, punchSide: 1, punchT: 0, superT: 0, hurtT: 0, combo: 0 };
             shake = 0; hitStop = 0; flash = 0;
             particles = []; popups = [];
             syncPauseBtn(ID, false);
             loadChampion(0);
+            if (onlineRole !== 'none') {
+                const gName = (onlineRoster[1] && onlineRoster[1].name) ? String(onlineRoster[1].name).slice(0, 12) : 'FRIEND';
+                opp.name = gName; opp.hp = 140; opp.maxHp = 140; opp.windup = 0.56; opp.dmg = 16; opp.state = 'idle'; opp.stateT = 0.2;
+                myHp = 100; myMaxHp = 100;
+                updateHud(onlineRole === 'host'
+                    ? `🌐 2P BOXING vs ${gName}! A/D Dodge • S Block • Space Jab • W ⭐ Super!`
+                    : `🌐 2P BOXING (YOU ARE ${gName}!) A Left Hook • D Right Cross • W ⚡ Super • S 🛡️ Guard!`);
+            }
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -986,9 +1015,16 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                if (opp) opp.bob += dt * 4.5;
+                if (shake > 0) shake = Math.max(0, shake - dt * 32);
+                if (flash > 0) flash = Math.max(0, flash - dt * 1.4);
+                return;
+            }
             if (hitStop > 0) { hitStop = Math.max(0, hitStop - dt); return; }
             if (shake > 0) shake = Math.max(0, shake - dt * 32);
             if (flash > 0) flash = Math.max(0, flash - dt * 1.4);
+            if (oppSuperCd > 0) oppSuperCd = Math.max(0, oppSuperCd - dt);
             if (player.dodgeT > 0) {
                 player.dodgeT = Math.max(0, player.dodgeT - dt);
                 if (player.dodgeT === 0) player.dodge = 0;
@@ -1002,7 +1038,7 @@
             if (opp.hurtT > 0) opp.hurtT = Math.max(0, opp.hurtT - dt);
             opp.stateT -= dt;
 
-            if (opp.state === 'idle' && opp.stateT <= 0) {
+            if (opp.state === 'idle' && opp.stateT <= 0 && onlineRole === 'none') {
                 const r = Math.random();
                 opp.atkType = r < 0.38 ? 'left' : (r < 0.76 ? 'right' : 'super');
                 opp.state = 'telegraph';
@@ -1015,12 +1051,12 @@
             } else if (opp.state === 'strike' && opp.stateT <= 0) {
                 if (opp.state === 'strike') {
                     opp.state = 'idle';
-                    opp.stateT = opp.atkGap * rand(0.75, 1.15);
+                    opp.stateT = onlineRole === 'host' ? 0.35 : (opp.atkGap * rand(0.75, 1.15));
                 }
             } else if (opp.state === 'stagger' && opp.stateT <= 0) {
                 opp.state = 'idle';
-                opp.stateT = opp.atkGap * 0.75;
-            } else if (opp.state === 'ko') {
+                opp.stateT = onlineRole === 'host' ? 0.25 : (opp.atkGap * 0.75);
+            } else if (opp.state === 'ko' && onlineRole === 'none') {
                 opp.koY += dt * 180;
                 opp.koRot += dt * 4.8;
                 if (opp.stateT <= 0) {
@@ -1221,9 +1257,11 @@
                 ctx.textAlign = 'center';
                 ctx.fillText(label, x + w / 2, y + 15);
             };
-            drawBar(22, 18, 250, myHp / myMaxHp, '#22c55e', `YOU • ${Math.max(0, Math.round(myHp))} HP`);
+            const hLbl = onlineRole === 'guest' ? ((onlineRoster[0] && onlineRoster[0].name) || 'HOST') : 'YOU';
+            drawBar(22, 18, 250, myHp / myMaxHp, '#22c55e', `${hLbl} • ${Math.max(0, Math.round(myHp))} HP`);
             if (opp) {
-                drawBar(W - 272, 18, 250, opp.hp / opp.maxHp, opp.col, `${opp.name} • ${opp.hp} HP`);
+                const oLbl = onlineRole === 'guest' ? `YOU (${opp.name})` : opp.name;
+                drawBar(W - 272, 18, 250, opp.hp / opp.maxHp, opp.col, `${oLbl} • ${opp.hp} HP`);
             }
 
             // Star Punch indicator pill in center top
@@ -1239,10 +1277,12 @@
             ctx.fillText(`${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} SUPER`, W / 2, 34);
 
             // Subtle touch hint strips along bottom
-            ctx.fillStyle = 'rgba(255,255,255,0.45)';
+            ctx.fillStyle = 'rgba(255,255,255,0.65)';
             ctx.font = '700 11px Outfit, sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('⬅ SWIPE/A: DODGE   •   TAP/SPACE: JAB   •   SWIPE UP/W: ⭐ SUPER   •   S: BLOCK   •   SWIPE/D: DODGE ➡', W / 2, H - 12);
+            ctx.fillText(onlineRole === 'guest'
+                ? '🥊 YOU ARE THE CHAMPION!  A/Tap-Left: LEFT HOOK  •  D/Tap-Right: RIGHT CROSS  •  W/Top: ⚡ SUPER  •  S: 🛡️ GUARD'
+                : '⬅ SWIPE/A: DODGE   •   TAP/SPACE: JAB   •   SWIPE UP/W: ⭐ SUPER   •   S: BLOCK   •   SWIPE/D: DODGE ➡', W / 2, H - 12);
 
             if (flash > 0) {
                 ctx.fillStyle = `rgba(239, 68, 68, ${flash * 0.6})`;
@@ -1274,7 +1314,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
+            if (!active) { if (onlineRole === 'none') start(); return; }
             if (paused) { togglePause(); return; }
             ptrStart = getCanvasPoint(canvas, e);
         });
@@ -1284,6 +1324,13 @@
             const dx = end.x - ptrStart.x, dy = end.y - ptrStart.y;
             const dist = Math.hypot(dx, dy);
             ptrStart = null;
+            if (onlineRole === 'guest') {
+                if (end.y < 140) { guestCmdType = 'super'; guestCmdSeq++; }
+                else if (end.x < W * 0.4) { guestCmdType = 'left'; guestCmdSeq++; }
+                else if (end.x > W * 0.6) { guestCmdType = 'right'; guestCmdSeq++; }
+                else { guestGuardHeld = true; setTimeout(() => { guestGuardHeld = false; }, 550); }
+                return;
+            }
             if (dist > 28) {
                 if (Math.abs(dx) > Math.abs(dy)) doDodge(dx > 0 ? 1 : -1);
                 else if (dy < 0) doPunch(true);
@@ -1300,9 +1347,16 @@
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', ' '].includes(e.key)) e.preventDefault();
-            if (!active && e.key === ' ') { start(); return; }
+            if (!active && e.key === ' ' && onlineRole === 'none') { start(); return; }
             if (!active || paused) return;
             const k = e.key.toLowerCase();
+            if (onlineRole === 'guest') {
+                if (k === 'a' || e.key === 'ArrowLeft') { guestCmdType = 'left'; guestCmdSeq++; }
+                else if (k === 'd' || e.key === 'ArrowRight') { guestCmdType = 'right'; guestCmdSeq++; }
+                else if (k === 'w' || e.key === 'ArrowUp' || e.key === ' ') { guestCmdType = 'super'; guestCmdSeq++; }
+                else if (k === 's' || e.key === 'ArrowDown') { guestGuardHeld = true; }
+                return;
+            }
             if (k === 'a' || e.key === 'ArrowLeft') doDodge(-1);
             else if (k === 'd' || e.key === 'ArrowRight') doDodge(1);
             else if (k === 's' || e.key === 'ArrowDown') player.block = true;
@@ -1311,8 +1365,71 @@
         });
         window.addEventListener('keyup', (e) => {
             const k = e.key.toLowerCase();
-            if (k === 's' || e.key === 'ArrowDown') player.block = false;
+            if (k === 's' || e.key === 'ArrowDown') { player.block = false; guestGuardHeld = false; }
         });
+
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: false,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs Champions',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestCmdSeq = 0; hostLastCmdSeq = 0; guestCmdType = ''; guestGuardHeld = false;
+                    start();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineRoster = []; start(); },
+                packHostState() {
+                    return {
+                        mh: Math.round(myHp), st: stars,
+                        p: [player.dodge, Number(player.dodgeT.toFixed(2)), player.block ? 1 : 0, player.punchSide, Number(player.punchT.toFixed(2)), Number(player.superT.toFixed(2)), Number(player.hurtT.toFixed(2))],
+                        o: opp ? [opp.hp, opp.maxHp, opp.state, opp.atkType, Number(opp.hurtT.toFixed(2)), opp.name, oppGuard ? 1 : 0] : null,
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(s) {
+                    if (!s || onlineRole !== 'guest') return;
+                    if (typeof s.mh === 'number') myHp = s.mh;
+                    if (typeof s.st === 'number') stars = s.st;
+                    if (Array.isArray(s.p)) {
+                        player.dodge = s.p[0]; player.dodgeT = s.p[1]; player.block = s.p[2] !== 0;
+                        player.punchSide = s.p[3]; player.punchT = s.p[4]; player.superT = s.p[5]; player.hurtT = s.p[6];
+                    }
+                    if (Array.isArray(s.o) && opp) {
+                        opp.hp = s.o[0]; opp.maxHp = s.o[1]; opp.state = s.o[2]; opp.atkType = s.o[3]; opp.hurtT = s.o[4];
+                        if (s.o[5]) opp.name = s.o[5];
+                        oppGuard = s.o[6] !== 0;
+                    }
+                    updateHud();
+                    if (s.over && active) {
+                        active = false; if (raf) cancelAnimationFrame(raf);
+                        const iWon = s.win === 2;
+                        if (iWon) { safeCoins(20, '🥊 Online 2P Punch-Out Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        const hName = (onlineRoster[0] && onlineRoster[0].name) || 'HOST';
+                        draw(iWon ? '👑 YOU WON BY K.O.!' : `🏆 ${hName} WINS BY K.O.!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#ef4444');
+                    }
+                },
+                packGuestInput() { return { seq: guestCmdSeq, type: guestCmdType, g: guestGuardHeld ? 1 : 0 }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host' || !opp || !active) return;
+                    oppGuard = inp.g !== 0;
+                    if (inp.seq && inp.seq > hostLastCmdSeq) {
+                        hostLastCmdSeq = inp.seq;
+                        if (opp.state === 'idle' && opp.stateT <= 0.15) {
+                            const tp = (inp.type === 'super' && oppSuperCd <= 0) ? 'super' : (inp.type === 'right' ? 'right' : 'left');
+                            if (tp === 'super') oppSuperCd = 2.6;
+                            opp.atkType = tp;
+                            opp.state = 'telegraph';
+                            opp.stateT = tp === 'super' ? 0.72 : 0.56;
+                            playTone(tp === 'super' ? 620 : 420, 0.1, 'sine', 0.11);
+                        }
+                    }
+                }
+            });
+        }
 
         bindPackButtons(ID, start, togglePause);
         global.startBoxingGame = start;
@@ -4011,6 +4128,8 @@
         let cars = [], particles = [], popups = [];
         let keys = { up: false, down: false, left: false, right: false };
         let ptrDrag = null;
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinSlot = -1, onlineWinName = '';
+        let guestInputs = Object.create(null);
 
         function buildCircuit(idx) {
             const c = CIRCUITS[idx % CIRCUITS.length];
@@ -4052,8 +4171,13 @@
         function spawnGrid() {
             cars = [];
             const n = trackPts.length;
+            const humCount = onlineRole !== 'none' ? Math.max(2, onlineRoster.length) : 1;
             for (let i = 0; i < 6; i++) {
-                const isPlayer = (i === 5); // Start P6 for exciting overtakes!
+                const isPlayer = (i === 5); // Host / Solo starts P6 (slot 0)
+                // Guests replace AI cars 4, 3, 2 (slots 1, 2, 3)!
+                const guestIdx = (onlineRole !== 'none' && !isPlayer && i >= 6 - humCount) ? (5 - i) : 0;
+                const humanSlot = isPlayer ? 0 : (guestIdx > 0 ? guestIdx : -1);
+                const rInfo = humanSlot >= 0 ? onlineRoster[humanSlot] : null;
                 const startIdx = (n - 4 - i * 3 + n) % n;
                 const pA = trackPts[startIdx], pB = trackPts[(startIdx + 1) % n];
                 const ang = Math.atan2(pB.y - pA.y, pB.x - pA.x);
@@ -4061,9 +4185,10 @@
                 const lane = (i % 2 === 0 ? -13 : 13);
                 cars.push({
                     isPlayer,
-                    name: isPlayer ? 'YOU' : AI_STYLES[i].name,
+                    humanSlot,
+                    name: humanSlot >= 0 ? String((rInfo && rInfo.name) || (isPlayer ? 'YOU' : ('P' + (humanSlot + 1)))).slice(0, 10) : AI_STYLES[i].name,
                     col: isPlayer ? '#22d3ee' : AI_STYLES[i].col,
-                    pace: isPlayer ? 1 : AI_STYLES[i].pace + gpIdx * 0.025,
+                    pace: humanSlot >= 0 ? 1 : AI_STYLES[i].pace + gpIdx * 0.025,
                     x: pA.x + nx * lane,
                     y: pA.y + ny * lane,
                     ang,
@@ -4080,12 +4205,17 @@
             }
         }
 
+        function getMyCar() {
+            if (onlineRole === 'guest') return cars.find(c => c.humanSlot === onlineSlot) || cars.find(c => c.isPlayer);
+            return cars.find(c => c.isPlayer);
+        }
+
         function getPlayerRank() {
-            const me = cars.find(c => c.isPlayer);
+            const me = getMyCar();
             if (!me) return 1;
             let rank = 1;
             for (const c of cars) {
-                if (!c.isPlayer && c.progress > me.progress) rank++;
+                if (c !== me && c.progress > me.progress) rank++;
             }
             return rank;
         }
@@ -4093,7 +4223,7 @@
         function ordinal(r) { return r === 1 ? '1st' : r === 2 ? '2nd' : r === 3 ? '3rd' : r + 'th'; }
 
         function updateHud(msg) {
-            const me = cars.find(c => c.isPlayer);
+            const me = getMyCar();
             const rank = getPlayerRank();
             setElText(ID + '-score', score);
             setElText(ID + '-stat2', `${ordinal(rank)} / 6`);
@@ -4107,12 +4237,14 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0; gpIdx = 0; raceTime = 0; finishT = 0;
+            score = 0; gpIdx = 0; raceTime = 0; finishT = 0; onlineWinSlot = -1; onlineWinName = '';
             particles = []; popups = []; ptrDrag = null;
             buildCircuit(gpIdx);
             spawnGrid();
             syncPauseBtn(ID, false);
-            updateHud(`🏁 GP #1: ${CIRCUITS[0].name}! WASD/Arrows or Hold-Drag to steer • Hit blue ⚡ Nitro pads!`);
+            updateHud(onlineRole !== 'none'
+                ? `🌐 ${onlineRoster.length}P F1 GRAND PRIX: ${CIRCUITS[0].name}! First human to finish ${TOTAL_LAPS} laps wins!`
+                : `🏁 GP #1: ${CIRCUITS[0].name}! WASD/Arrows or Hold-Drag to steer • Hit blue ⚡ Nitro pads!`);
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -4134,6 +4266,11 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                raceTime += dt;
+                updateHud();
+                return;
+            }
             if (finishT > 0) {
                 finishT -= dt;
                 if (finishT <= 0) {
@@ -4157,16 +4294,21 @@
                 const near = nearestTrackIdx(c.x, c.y);
                 const onRoad = near.dist <= ROAD_HALF + 8;
 
-                if (c.isPlayer) {
-                    let gas = keys.up ? 1 : 0;
-                    let brake = keys.down ? 1 : 0;
-                    let steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-
-                    if (ptrDrag) {
-                        gas = 1;
-                        const wantAng = Math.atan2(ptrDrag.y - c.y, ptrDrag.x - c.x);
-                        const diff = Math.atan2(Math.sin(wantAng - c.ang), Math.cos(wantAng - c.ang));
-                        steer = clamp(diff * 2.2, -1, 1);
+                if (c.isPlayer || c.humanSlot > 0) {
+                    let gas = 0, brake = 0, steer = 0;
+                    if (c.isPlayer) {
+                        gas = keys.up ? 1 : 0;
+                        brake = keys.down ? 1 : 0;
+                        steer = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+                        if (ptrDrag) {
+                            gas = 1;
+                            const wantAng = Math.atan2(ptrDrag.y - c.y, ptrDrag.x - c.x);
+                            const diff = Math.atan2(Math.sin(wantAng - c.ang), Math.cos(wantAng - c.ang));
+                            steer = clamp(diff * 2.2, -1, 1);
+                        }
+                    } else {
+                        const gi = guestInputs[c.humanSlot] || { g: 0, b: 0, s: 0 };
+                        gas = gi.g ? 1 : 0; brake = gi.b ? 1 : 0; steer = clamp(Number(gi.s) || 0, -1, 1);
                     }
 
                     // Slipstream drafting check
@@ -4245,7 +4387,16 @@
                     if (oldIdx > N * 0.75 && newIdx < N * 0.25 && c.maxWp > N * 0.65) {
                         c.lap++;
                         c.maxWp = 0;
-                        if (c.isPlayer) {
+                        if (onlineRole === 'host' && c.humanSlot >= 0 && c.lap > TOTAL_LAPS) {
+                            active = false; if (raf) cancelAnimationFrame(raf);
+                            onlineWinSlot = c.humanSlot; onlineWinName = c.name;
+                            const iWon = onlineWinSlot === 0;
+                            if (iWon) { safeCoins(20, '🏁 Online F1 Grand Prix Win!', ID, false); safeConfetti(32); safeSfx('fanfare'); }
+                            else safeSfx('gameover');
+                            draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${c.name} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                            return;
+                        }
+                        if (c.isPlayer && onlineRole === 'none') {
                             if (c.lap > TOTAL_LAPS) {
                                 const rank = getPlayerRank();
                                 const podiumPts = [1600, 1100, 750, 450, 280, 150][rank - 1] || 150;
@@ -4404,10 +4555,21 @@
                 ctx.ellipse(-1, 0, 6, 3.8, 0, 0, Math.PI * 2);
                 ctx.fill();
                 ctx.restore();
+                if (onlineRole !== 'none' && c.humanSlot >= 0) {
+                    const isMe = c.humanSlot === onlineSlot;
+                    const lbl = isMe ? 'YOU' : ('👥 ' + c.name);
+                    const tw = Math.max(36, lbl.length * 6.5 + 10);
+                    ctx.save();
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    rrect(ctx, c.x - tw / 2, c.y - 26, tw, 13, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(lbl, c.x, c.y - 16);
+                    ctx.restore();
+                }
             }
 
             // Mini Circuit Badge
-            const me = cars.find(c => c.isPlayer);
+            const me = getMyCar();
             rrect(ctx, 14, 12, 236, 34, 10);
             ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
             ctx.fill();
@@ -4487,6 +4649,64 @@
         bindPackButtons(ID, start, togglePause);
         global.startF1Game = start;
         global.togglePauseF1 = togglePause;
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs AI Racers',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineSlot = typeof ctxInfo.slot === 'number' ? ctxInfo.slot : (onlineRole === 'host' ? 0 : 1);
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInputs = Object.create(null);
+                    start();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
+                packHostState() {
+                    return {
+                        gp: gpIdx, rt: Number(raceTime.toFixed(1)),
+                        cs: cars.map(c => [Math.round(c.x), Math.round(c.y), Number(c.ang.toFixed(2)), c.lap, c.progress, c.humanSlot, c.name, Number(c.boostT.toFixed(1)), Number(c.draftT.toFixed(1))]),
+                        over: !active && onlineWinSlot >= 0, win: onlineWinSlot, wn: onlineWinName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.gp === 'number' && st.gp !== gpIdx) { gpIdx = st.gp; buildCircuit(gpIdx); }
+                    if (typeof st.rt === 'number') raceTime = st.rt;
+                    if (Array.isArray(st.cs)) {
+                        for (let i = 0; i < Math.min(cars.length, st.cs.length); i++) {
+                            const r = st.cs[i];
+                            cars[i].x = r[0]; cars[i].y = r[1]; cars[i].ang = r[2]; cars[i].lap = r[3]; cars[i].progress = r[4];
+                            cars[i].humanSlot = r[5]; if (r[6]) cars[i].name = r[6]; cars[i].boostT = r[7] || 0; cars[i].draftT = r[8] || 0;
+                        }
+                    }
+                    updateHud();
+                    if (st.over && active) {
+                        active = false; if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, '🏁 Online F1 Grand Prix Win!', ID, false); safeConfetti(32); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        draw(iWon ? '🏆 YOU WON THE GRAND PRIX!' : `🏁 ${st.wn || 'HOST'} WON THE GP!`, `Time: ${raceTime.toFixed(1)}s • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    let g = keys.up ? 1 : 0, b = keys.down ? 1 : 0, s = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+                    const myC = getMyCar();
+                    if (ptrDrag && myC) {
+                        g = 1;
+                        const wantAng = Math.atan2(ptrDrag.y - myC.y, ptrDrag.x - myC.x);
+                        const diff = Math.atan2(Math.sin(wantAng - myC.ang), Math.cos(wantAng - myC.ang));
+                        s = clamp(diff * 2.2, -1, 1);
+                    }
+                    return { g, b, s: Number(s.toFixed(2)) };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestInputs[slot || 1] = { g: inp.g ? 1 : 0, b: inp.b ? 1 : 0, s: Number(inp.s) || 0 };
+                }
+            });
+        }
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
@@ -4806,15 +5026,24 @@
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), endNum = 1, stonesLeft = 4, sweepBoost = 0;
         let stones = [], cur = null, drag = null, pops = [];
+        let onlineRole = 'none', onlineRoster = [], onlineTurn = 0, bluePts = 0, redPts = 0, onlineWinner = 0;
+        let guestThrowSeq = 0, hostLastThrowSeq = 0, guestSweepSeq = 0, hostLastSweepSeq = 0, guestThrowVec = { vx: 0, vy: 0 };
 
         function updateHud() {
-            setElText(ID + '-score', score);
-            setElText(ID + '-stat2', 'End ' + endNum);
+            setElText(ID + '-score', onlineRole !== 'none' ? `🔵${bluePts}-${redPts}🔴` : score);
+            setElText(ID + '-stat2', onlineRole !== 'none' ? `End ${endNum}/3` : ('End ' + endNum));
             setElText(ID + '-stat3', '🥌'.repeat(Math.max(0, stonesLeft)));
             setElText(ID + '-best', best);
         }
         function setupEnd() {
-            stones = []; stonesLeft = 4; cur = null; drag = null;
+            stones = []; cur = null; drag = null;
+            if (onlineRole !== 'none') {
+                stonesLeft = 8;
+                onlineTurn = (endNum % 2 === 1) ? 0 : 1;
+                spawnPlayerStone();
+                return;
+            }
+            stonesLeft = 4;
             // Place 3 AI red stones near the House
             for (let i = 0; i < 3; i++) {
                 const a = Math.random() * Math.PI * 2, d = 22 + Math.random() * 82;
@@ -4823,12 +5052,13 @@
             spawnPlayerStone();
         }
         function spawnPlayerStone() {
-            cur = { x: 110, y: HY, vx: 0, vy: 0, team: 'player', r: 18, thrown: false };
+            const tm = (onlineRole !== 'none' && onlineTurn === 1) ? 'ai' : 'player';
+            cur = { x: 110, y: HY, vx: 0, vy: 0, team: tm, r: 18, thrown: false };
             stones.push(cur); updateHud();
         }
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
-            active = true; paused = false; score = 0; endNum = 1; pops = []; setupEnd();
+            active = true; paused = false; score = 0; endNum = 1; bluePts = 0; redPts = 0; onlineWinner = 0; pops = []; setupEnd();
             const pBtn = document.getElementById('btn-' + ID + '-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             safeSfx('fanfare'); lastTs = performance.now(); raf = requestAnimationFrame(loop);
@@ -4847,6 +5077,11 @@
             }
         }
         function update(dt) {
+            if (onlineRole === 'guest') {
+                if (sweepBoost > 0) sweepBoost = Math.max(0, sweepBoost - dt);
+                for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 24 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+                return;
+            }
             if (sweepBoost > 0) sweepBoost = Math.max(0, sweepBoost - dt);
             let anyMoving = false;
             for (const s of stones) {
@@ -4881,26 +5116,45 @@
             if (cur && cur.thrown && !anyMoving) {
                 cur = null; stonesLeft--;
                 if (stonesLeft > 0) {
+                    if (onlineRole === 'host') onlineTurn = 1 - onlineTurn;
                     spawnPlayerStone();
                 } else {
                     // Score the End!
                     const aiMin = Math.min(999, ...stones.filter(s => s.team === 'ai').map(s => Math.hypot(s.x - HX, s.y - HY)));
-                    let endPts = 0;
+                    const plMin = Math.min(999, ...stones.filter(s => s.team === 'player').map(s => Math.hypot(s.x - HX, s.y - HY)));
+                    let endPts = 0, redEndPts = 0;
                     for (const s of stones) {
-                        if (s.team !== 'player') continue;
                         const d = Math.hypot(s.x - HX, s.y - HY);
-                        if (d < 115 && d < aiMin) endPts += d < 28 ? 150 : (d < 70 ? 100 : 60);
+                        if (s.team === 'player' && d < 115 && d < aiMin) endPts += d < 28 ? 150 : (d < 70 ? 100 : 60);
+                        if (s.team === 'ai' && d < 115 && d < plMin) redEndPts += d < 28 ? 150 : (d < 70 ? 100 : 60);
                     }
-                    score += endPts;
-                    if (endPts > 0) {
-                        safeSfx('fanfare'); safeCoins(Math.max(5, Math.round(endPts / 20)), `Curling End ${endNum}!`, ID, false);
-                        pops.push({ x: HX, y: HY - 50, txt: `🏆 END ${endNum}: +${endPts} PTS!`, col: '#4ade80', life: 1.5 });
+                    if (onlineRole === 'host') {
+                        bluePts += endPts; redPts += redEndPts;
+                        pops.push({ x: HX, y: HY - 50, txt: endPts >= redEndPts ? `🔵 BLUE +${endPts}!` : `🔴 RED +${redEndPts}!`, col: endPts >= redEndPts ? '#0284c7' : '#dc2626', life: 1.5 });
+                        if (endNum >= 3) {
+                            active = false; if (raf) { cancelAnimationFrame(raf); raf = null; }
+                            onlineWinner = bluePts >= redPts ? 1 : 2;
+                            const hName = (onlineRoster[0] && onlineRoster[0].name) || 'BLUE';
+                            const gName = (onlineRoster[1] && onlineRoster[1].name) || 'RED';
+                            if (onlineWinner === 1) { safeCoins(20, '🥌 Online Curling Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                            else safeSfx('gameover');
+                            updateHud();
+                            draw(onlineWinner === 1 ? `👑 ${hName} WINS!` : `🏆 ${gName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • Press 🔄 Rematch!`, onlineWinner === 1 ? '#0284c7' : '#ef4444');
+                            return;
+                        }
+                        endNum++; setupEnd();
                     } else {
-                        safeSfx('bonk');
-                        pops.push({ x: HX, y: HY - 50, txt: '❄️ RED TOOK THE END!', col: '#f87171', life: 1.4 });
+                        score += endPts;
+                        if (endPts > 0) {
+                            safeSfx('fanfare'); safeCoins(Math.max(5, Math.round(endPts / 20)), `Curling End ${endNum}!`, ID, false);
+                            pops.push({ x: HX, y: HY - 50, txt: `🏆 END ${endNum}: +${endPts} PTS!`, col: '#4ade80', life: 1.5 });
+                        } else {
+                            safeSfx('bonk');
+                            pops.push({ x: HX, y: HY - 50, txt: '❄️ RED TOOK THE END!', col: '#f87171', life: 1.4 });
+                        }
+                        if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
+                        endNum++; setupEnd();
                     }
-                    if (score > best) best = saveBestScore(BEST_KEY, score, ID + '-best');
-                    endNum++; setupEnd();
                 }
             }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 24 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
@@ -4923,6 +5177,14 @@
                 ctx.beginPath(); ctx.arc(s.x, s.y, s.r - 5, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fde047'; ctx.fillRect(s.x - 5, s.y - 3, 10, 6);
             }
+            if (onlineRole !== 'none') {
+                const hName = (onlineRoster[0] && onlineRoster[0].name) || 'Blue';
+                const gName = (onlineRoster[1] && onlineRoster[1].name) || 'Red';
+                const myTurn = (onlineRole === 'host' && onlineTurn === 0) || (onlineRole === 'guest' && onlineTurn === 1);
+                ctx.fillStyle = onlineTurn === 0 ? '#0284c7' : '#dc2626';
+                ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`🔵 ${hName} ${bluePts}  vs  ${redPts} ${gName} 🔴   •   ${myTurn ? 'YOUR THROW!' : 'OPPONENT THROWING...'}`, W / 2, 17);
+            }
             if (cur && cur.thrown) {
                 ctx.fillStyle = sweepBoost > 0 ? '#22c55e' : '#0284c7';
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -4937,20 +5199,36 @@
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000)); lastTs = ts;
             update(dt); if (active) { draw(); raf = requestAnimationFrame(loop); }
         }
+        function isMyCurlingTurn() {
+            if (onlineRole === 'none') return true;
+            return (onlineRole === 'host' && onlineTurn === 0) || (onlineRole === 'guest' && onlineTurn === 1);
+        }
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startGame(); return; }
+            if (!active) { if (onlineRole === 'none') startGame(); return; }
+            if (!isMyCurlingTurn()) return;
             const pt = getCanvasPoint(canvas, e);
-            if (cur && cur.thrown) { sweepBoost = 0.25; playTone(640, 0.05, 'sine', 0.08); return; }
+            if (cur && cur.thrown) {
+                if (onlineRole === 'guest') { guestSweepSeq++; sweepBoost = 0.25; }
+                else sweepBoost = 0.25;
+                playTone(640, 0.05, 'sine', 0.08);
+                return;
+            }
             if (cur && !cur.thrown) drag = pt;
         });
         canvas.addEventListener('pointermove', (e) => { if (drag) drag = getCanvasPoint(canvas, e); });
         window.addEventListener('pointerup', () => {
-            if (!drag || !cur || cur.thrown) return;
+            if (!drag || !cur || cur.thrown || !isMyCurlingTurn()) { drag = null; return; }
             const dx = cur.x - drag.x, dy = cur.y - drag.y;
             const pwr = Math.min(180, Math.hypot(dx, dy));
             if (pwr > 12) {
-                cur.vx = dx * 5.2; cur.vy = dy * 4.0; cur.thrown = true; playTone(260, 0.14, 'triangle', 0.14);
+                if (onlineRole === 'guest') {
+                    guestThrowVec = { vx: Number((dx * 5.2).toFixed(1)), vy: Number((dy * 4.0).toFixed(1)) };
+                    guestThrowSeq++;
+                    playTone(260, 0.14, 'triangle', 0.14);
+                } else {
+                    cur.vx = dx * 5.2; cur.vy = dy * 4.0; cur.thrown = true; playTone(260, 0.14, 'triangle', 0.14);
+                }
             }
             drag = null;
         });
@@ -4959,12 +5237,79 @@
             if (e.code === 'KeyP') { e.preventDefault(); togglePause(); return; }
             if (e.code === 'Space') {
                 e.preventDefault();
-                if (!active) startGame();
-                else if (cur && cur.thrown) { sweepBoost = 0.25; playTone(640, 0.05, 'sine', 0.08); }
-                else if (cur && !cur.thrown) { cur.vx = 590; cur.vy = (Math.random() - 0.5) * 45; cur.thrown = true; }
+                if (!active && onlineRole === 'none') startGame();
+                else if (isMyCurlingTurn() && cur && cur.thrown) {
+                    if (onlineRole === 'guest') guestSweepSeq++;
+                    sweepBoost = 0.25; playTone(640, 0.05, 'sine', 0.08);
+                } else if (isMyCurlingTurn() && cur && !cur.thrown) {
+                    if (onlineRole === 'guest') {
+                        guestThrowVec = { vx: 590, vy: Number(((Math.random() - 0.5) * 45).toFixed(1)) };
+                        guestThrowSeq++;
+                    } else {
+                        cur.vx = 590; cur.vy = (Math.random() - 0.5) * 45; cur.thrown = true;
+                    }
+                }
             }
         });
         function renderIdle() { draw('🥌 ICE CURLING CLASH', 'Pull & release stone toward House — tap fast to Sweep!', '#38bdf8'); }
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: false,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs AI Stones',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestThrowSeq = 0; hostLastThrowSeq = 0; guestSweepSeq = 0; hostLastSweepSeq = 0;
+                    startGame();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineRoster = []; active = false; if (raf) { cancelAnimationFrame(raf); raf = null; } renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineRoster = []; startGame(); },
+                packHostState() {
+                    const ci = cur ? stones.indexOf(cur) : -1;
+                    return {
+                        en: endNum, sl: stonesLeft, tr: onlineTurn, bp: bluePts, rp: redPts, sw: Number(sweepBoost.toFixed(2)),
+                        ci, ct: cur ? (cur.thrown ? 1 : 0) : 0,
+                        st: stones.map(s => [Math.round(s.x), Math.round(s.y), s.team === 'player' ? 0 : 1]),
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(d) {
+                    if (!d || onlineRole !== 'guest') return;
+                    endNum = d.en || 1; stonesLeft = d.sl || 0; onlineTurn = d.tr || 0;
+                    bluePts = d.bp || 0; redPts = d.rp || 0; sweepBoost = d.sw || 0;
+                    if (Array.isArray(d.st)) {
+                        stones = d.st.map(r => ({ x: r[0], y: r[1], vx: 0, vy: 0, team: r[2] === 0 ? 'player' : 'ai', r: 18, thrown: false }));
+                        cur = (typeof d.ci === 'number' && d.ci >= 0 && stones[d.ci]) ? stones[d.ci] : null;
+                        if (cur) cur.thrown = d.ct === 1;
+                    }
+                    updateHud();
+                    if (d.over && active) {
+                        active = false; if (raf) { cancelAnimationFrame(raf); raf = null; }
+                        const iWon = d.win === 2;
+                        if (iWon) { safeCoins(20, '🥌 Online Curling Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        const hName = (onlineRoster[0] && onlineRoster[0].name) || 'BLUE';
+                        draw(iWon ? '👑 YOU WON CURLING!' : `🏆 ${hName} WINS!`, `Final: 🔵 ${bluePts} — ${redPts} 🔴 • Press 🔄 Rematch!`, iWon ? '#fde047' : '#38bdf8');
+                    }
+                },
+                packGuestInput() { return { tSeq: guestThrowSeq, vx: guestThrowVec.vx, vy: guestThrowVec.vy, sSeq: guestSweepSeq }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host' || !active) return;
+                    if (onlineTurn === 1 && cur && !cur.thrown && inp.tSeq && inp.tSeq > hostLastThrowSeq) {
+                        hostLastThrowSeq = inp.tSeq;
+                        cur.vx = clamp(Number(inp.vx) || 560, -900, 950);
+                        cur.vy = clamp(Number(inp.vy) || 0, -500, 500);
+                        cur.thrown = true;
+                        playTone(260, 0.14, 'triangle', 0.14);
+                    }
+                    if (onlineTurn === 1 && cur && cur.thrown && inp.sSeq && inp.sSeq > hostLastSweepSeq) {
+                        hostLastSweepSeq = inp.sSeq;
+                        sweepBoost = 0.25;
+                    }
+                }
+            });
+        }
         registerGame(ID, {
             start: startGame, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },

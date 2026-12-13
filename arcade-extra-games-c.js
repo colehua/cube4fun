@@ -819,6 +819,8 @@
         let revealT = 0, revealMsg = '', revealCol = '#fde047', rivalHidden = 0;
         // Toss mini-game state
         let tossAim = 0.5, tossDir = 1, myTossX = 0, aiTossX = 0, tossing = false, marbleX = 110, marbleVx = 0;
+        let onlineRole = 'none', onlinePeer = 'Rival', onlineTurn = 0, onlinePhase = 'hide', onlineHidden = 0;
+        let onlineWinner = 0, onlineSeq = 0, guestActSeq = 0, hostLastActSeq = 0, guestLastAct = null;
 
         function updateHud() {
             setElText('marbles-score', score);
@@ -877,8 +879,50 @@
             updateHud();
         }
 
+        function submitOnlineHide(cnt) {
+            if (!active || paused || onlineRole === 'none' || mode !== 'guess' || onlinePhase !== 'hide') return;
+            const myTurnToHide = (onlineRole === 'host' && onlineTurn === 1) || (onlineRole === 'guest' && onlineTurn === 0);
+            if (!myTurnToHide) return;
+            const pool = onlineRole === 'host' ? myMarbles : aiMarbles;
+            const clean = Math.max(1, Math.min(cnt, Math.min(5, pool)));
+            if (onlineRole === 'host') {
+                onlineHidden = clean;
+                onlinePhase = 'guess';
+                onlineSeq++;
+                safeSfx('brick');
+                if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+            } else {
+                guestActSeq++;
+                guestLastAct = { kind: 'hide', val: clean };
+                safeSfx('brick');
+                if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+            }
+        }
+
         function submitGuess(isOdd) {
             if (!active || paused || mode !== 'guess') return;
+            if (onlineRole !== 'none') {
+                if (onlinePhase !== 'guess') return;
+                const myTurnToGuess = (onlineRole === 'host' && onlineTurn === 0) || (onlineRole === 'guest' && onlineTurn === 1);
+                if (!myTurnToGuess) return;
+                const stake = Math.max(1, Math.min(wager, myMarbles, aiMarbles));
+                if (onlineRole === 'guest') {
+                    guestActSeq++;
+                    guestLastAct = { kind: 'guess', isOdd: Boolean(isOdd), stake };
+                    safeSfx('brick');
+                    if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                    return;
+                }
+                const actualOdd = (onlineHidden % 2 === 1);
+                const right = actualOdd === Boolean(isOdd);
+                const delta = right ? stake : -stake;
+                applyMarbleDelta(delta, right
+                    ? `🎉 HOST GUESSED RIGHT! Hidden: ${onlineHidden} (${actualOdd ? 'ODD' : 'EVEN'}) • Host +${stake} 🔮`
+                    : `😬 HOST MISSED! Hidden: ${onlineHidden} (${actualOdd ? 'ODD' : 'EVEN'}) • ${onlinePeer} +${stake} 🔮`);
+                onlineSeq++;
+                if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                return;
+            }
             const stake = Math.max(1, Math.min(wager, myMarbles, aiMarbles));
             rivalHidden = 1 + Math.floor(Math.random() * Math.min(5, aiMarbles));
             const actualOdd = (rivalHidden % 2 === 1);
@@ -898,10 +942,32 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                updateHud();
+                return;
+            }
             if (mode === 'reveal') {
                 revealT -= dt;
                 if (revealT <= 0) {
-                    if (myMarbles >= 20) {
+                    if (onlineRole === 'host') {
+                        if (myMarbles >= 20 || aiMarbles >= 20) {
+                            onlineWinner = myMarbles >= 20 ? 1 : 2;
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            if (onlineWinner === 1) { safeCoins(20, 'Online Squid Marbles Win!', 'marbles', false); safeConfetti(28); safeSfx('fanfare'); }
+                            else safeSfx('crash');
+                            onlineSeq++;
+                            if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                            draw(onlineWinner === 1 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, 'Press 🔄 Rematch in the live bar!', onlineWinner === 1 ? '#4ade80' : '#fb7185');
+                            return;
+                        }
+                        onlineTurn = onlineTurn === 0 ? 1 : 0;
+                        onlinePhase = 'hide';
+                        onlineHidden = 0;
+                        mode = 'guess';
+                        onlineSeq++;
+                        if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                    } else if (myMarbles >= 20) {
                         score += 250;
                         safeCoins(12, `Squid Marbles Round ${round} Clear!`, 'marbles', false);
                         safeSfx('fanfare'); safeConfetti(26);
@@ -988,6 +1054,20 @@
                 if (mode === 'reveal') {
                     ctx.fillStyle = revealCol; ctx.font = '900 18px DynaPuff, sans-serif';
                     ctx.fillText(revealMsg, W / 2, 214);
+                } else if (onlineRole !== 'none') {
+                    const iHide = (onlineRole === 'host' && onlineTurn === 1) || (onlineRole === 'guest' && onlineTurn === 0);
+                    const iGuess = !iHide;
+                    if (onlinePhase === 'hide') {
+                        ctx.fillText(iHide ? '🙈 YOUR TURN TO HIDE!' : `⏳ ${onlinePeer} is hiding marbles...`, W / 2, 182);
+                        ctx.fillStyle = '#fde047'; ctx.font = '900 22px DynaPuff, sans-serif';
+                        ctx.fillText(iHide ? 'TAP 1, 2, 3, or 5 BELOW!' : 'GET READY TO GUESS!', W / 2, 224);
+                    } else {
+                        ctx.fillText(iGuess ? `🔮 ${onlinePeer} hid marbles!` : `⏳ ${onlinePeer} is guessing...`, W / 2, 182);
+                        ctx.fillStyle = '#fde047'; ctx.font = '900 28px DynaPuff, sans-serif';
+                        ctx.fillText(iGuess ? 'ODD or EVEN?' : 'HOLD BREATH...', W / 2, 224);
+                        ctx.fillStyle = '#94a3b8'; ctx.font = '800 13px Outfit, sans-serif';
+                        ctx.fillText(`Wager: ${Math.min(wager, myMarbles, aiMarbles)} 🔮`, W / 2, 250);
+                    }
                 } else {
                     ctx.fillText('Rival hides 1–5 🔮!', W / 2, 182);
                     ctx.fillStyle = '#fde047'; ctx.font = '900 30px DynaPuff, sans-serif';
@@ -1069,6 +1149,10 @@
             for (let i = 0; i < wagers.length; i++) {
                 const bx = 172 + i * 96;
                 if (pt.x >= bx && pt.x <= bx + 80 && pt.y >= 290 && pt.y <= 340) {
+                    if (onlineRole !== 'none' && onlinePhase === 'hide') {
+                        submitOnlineHide(wagers[i]);
+                        return;
+                    }
                     wager = wagers[i]; safeSfx('brick'); return;
                 }
             }
@@ -1091,6 +1175,72 @@
 
         global.startMarblesGame = startMarblesGame;
         global.togglePauseMarbles = togglePauseMarbles;
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('marbles', {
+                title: '🔮 Squid Marbles',
+                desc: 'Online 2-Player Odd/Even Marbles Duel! Take turns hiding marbles and guessing ODD or EVEN to win all 20!',
+                allowSolo: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 1P vs Rival Bot',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlinePeer = ctxInfo.peerName || 'Rival';
+                    onlineTurn = 0; onlinePhase = 'hide'; onlineHidden = 0; onlineWinner = 0;
+                    onlineSeq = 1; guestActSeq = 0; hostLastActSeq = 0; guestLastAct = null;
+                    startMarblesGame();
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; startMarblesGame(); },
+                packHostState() {
+                    return {
+                        seq: onlineSeq, m1: myMarbles, m2: aiMarbles,
+                        turn: onlineTurn, ph: onlinePhase, md: mode,
+                        rm: revealMsg, rc: revealCol,
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.m1 === 'number') myMarbles = st.m1;
+                    if (typeof st.m2 === 'number') aiMarbles = st.m2;
+                    if (typeof st.turn === 'number') onlineTurn = st.turn;
+                    if (st.ph) onlinePhase = st.ph;
+                    if (st.md) mode = st.md;
+                    if (typeof st.rm === 'string') revealMsg = st.rm;
+                    if (st.rc) revealCol = st.rc;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(20, 'Online Squid Marbles Win!', 'marbles', false); safeConfetti(28); safeSfx('fanfare'); }
+                        draw(st.win === 2 ? '🏆 YOU WON ALL 20 MARBLES!' : `🏆 ${onlinePeer} WON ALL 20 MARBLES!`, 'Press 🔄 Rematch in the live bar!', st.win === 2 ? '#4ade80' : '#fb7185');
+                    }
+                },
+                packGuestInput() { return { seq: guestActSeq, act: guestLastAct }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host' || !inp.seq || inp.seq <= hostLastActSeq || !inp.act) return;
+                    hostLastActSeq = inp.seq;
+                    const a = inp.act;
+                    if (a.kind === 'hide' && onlinePhase === 'hide' && onlineTurn === 0 && mode === 'guess') {
+                        onlineHidden = Math.max(1, Math.min(5, Math.min(aiMarbles, Math.floor(Number(a.val) || 1))));
+                        onlinePhase = 'guess';
+                        onlineSeq++;
+                        safeSfx('brick');
+                        if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                    } else if (a.kind === 'guess' && onlinePhase === 'guess' && onlineTurn === 1 && mode === 'guess') {
+                        const stake = Math.max(1, Math.min(Math.floor(Number(a.stake) || 1), myMarbles, aiMarbles));
+                        const actualOdd = (onlineHidden % 2 === 1);
+                        const guestRight = actualOdd === Boolean(a.isOdd);
+                        const delta = guestRight ? -stake : stake;
+                        applyMarbleDelta(delta, guestRight
+                            ? `🎉 ${onlinePeer} GUESSED RIGHT! Hidden: ${onlineHidden} • ${onlinePeer} +${stake} 🔮`
+                            : `😬 ${onlinePeer} MISSED! Hidden: ${onlineHidden} • Host +${stake} 🔮`);
+                        onlineSeq++;
+                        if (global.CubeJoin) global.CubeJoin.pushNow('marbles');
+                    }
+                }
+            });
+        }
         registerGame('marbles', {
             start: startMarblesGame, togglePause: togglePauseMarbles,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
@@ -1505,6 +1655,7 @@
         let me = { x: W / 2, y: H - 56, vx: 0, vy: 0 };
         let defenders = [], stars = [], popups = [];
         let ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+        let onlineRole = 'none', onlinePeer = 'Friend', onlineWinner = 0, guestMove = { ix: 0, iy: 0 };
 
         function updateHud() {
             setElText('squidfinal-score', score);
@@ -1517,12 +1668,12 @@
             me = { x: W / 2, y: H - 54, vx: 0, vy: 0 };
             gateCleared = false; invuln = 1.0; dashT = 0; dashCd = 0;
             defenders = [];
-            const cnt = Math.min(5, 2 + Math.floor(round / 2));
+            const cnt = onlineRole !== 'none' ? 1 : Math.min(5, 2 + Math.floor(round / 2));
             for (let i = 0; i < cnt; i++) {
                 defenders.push({
-                    x: W / 2 + (i % 2 === 0 ? -105 : 105),
+                    x: onlineRole !== 'none' ? W / 2 : (W / 2 + (i % 2 === 0 ? -105 : 105)),
                     y: 165 + i * 44,
-                    spd: 105 + round * 14 + i * 10
+                    spd: onlineRole !== 'none' ? 215 : (105 + round * 14 + i * 10)
                 });
             }
             stars = [
@@ -1571,6 +1722,10 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                updateHud();
+                return;
+            }
             if (invuln > 0) invuln = Math.max(0, invuln - dt);
             if (dashT > 0) dashT = Math.max(0, dashT - dt);
             if (dashCd > 0) dashCd = Math.max(0, dashCd - dt);
@@ -1605,12 +1760,21 @@
                 }
             }
 
-            // Defenders chase player inside court
-            for (const d of defenders) {
-                const dx = me.x - d.x, dy = me.y - d.y, dist = Math.hypot(dx, dy) || 1;
-                d.x += (dx / dist) * d.spd * dt;
-                d.y += (dy / dist) * d.spd * dt;
-                d.y = Math.max(115, Math.min(H - 96, d.y));
+            // Defenders chase player inside court (or real Guest human Defender in Online 2P!)
+            for (let di = 0; di < defenders.length; di++) {
+                const d = defenders[di];
+                if (onlineRole === 'host' && di === 0) {
+                    const gix = Math.max(-1, Math.min(1, Number(guestMove.ix) || 0));
+                    const giy = Math.max(-1, Math.min(1, Number(guestMove.iy) || 0));
+                    d.x = Math.max(76, Math.min(W - 76, d.x + gix * 230 * dt));
+                    d.y = Math.max(106, Math.min(H - 86, d.y + giy * 230 * dt));
+                } else {
+                    const dx = me.x - d.x, dy = me.y - d.y, dist = Math.hypot(dx, dy) || 1;
+                    d.x += (dx / dist) * d.spd * dt;
+                    d.y += (dy / dist) * d.spd * dt;
+                    d.y = Math.max(115, Math.min(H - 96, d.y));
+                }
+                const dist = Math.hypot(me.x - d.x, me.y - d.y);
                 if (invuln <= 0 && dist < 30) {
                     lives--; invuln = 1.4;
                     me.x = W / 2; me.y = H - 54; gateCleared = false;
@@ -1619,6 +1783,12 @@
                     if (lives <= 0) {
                         active = false;
                         if (raf) cancelAnimationFrame(raf);
+                        if (onlineRole === 'host') {
+                            onlineWinner = 2;
+                            if (global.CubeJoin) global.CubeJoin.pushNow('squidfinal');
+                            draw(`🛡️ ${onlinePeer} (DEFENDER) WINS!`, 'Defender tagged the Attacker 3 times • Press 🔄 Rematch!', '#fb7185');
+                            return;
+                        }
                         best = saveBestScore(BEST_KEY, score, 'squidfinal-best');
                         const b = Math.floor(score / 45);
                         if (b > 0) safeCoins(b, 'Squid Game Final!', 'squidfinal', false);
@@ -1637,6 +1807,14 @@
                 const g = safeCoins(14, `Squid Final Round ${round} Champion!`, 'squidfinal', false);
                 safeSfx('fanfare'); safeConfetti(28);
                 popups.push({ x: GOAL_X, y: GOAL_Y + 34, text: `🏆 SQUID CHAMPION! +${bonus} (+${g || 14}💰)`, color: '#fde047', life: 64 });
+                if (onlineRole === 'host' && round >= 2) {
+                    onlineWinner = 1;
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    if (global.CubeJoin) global.CubeJoin.pushNow('squidfinal');
+                    draw('🏆 ATTACKER (YOU) WINS THE FINAL!', 'Conquered the Squid Court twice • Press 🔄 Rematch!', '#4ade80');
+                    return;
+                }
                 round++;
                 setupCourt();
             }
@@ -1756,6 +1934,63 @@
 
         global.startSquidfinalGame = startSquidfinalGame;
         global.togglePauseSquidfinal = togglePauseSquidfinal;
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('squidfinal', {
+                title: '🦑 Squid Game Final',
+                desc: 'Online 2-Player Ojingeo Court! Host = 🟢 Attacker vs Joiner = 🔴 Defender (replace the robot defender)!',
+                allowSolo: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 1P vs AI Defenders',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlinePeer = ctxInfo.peerName || 'Friend';
+                    onlineWinner = 0; guestMove = { ix: 0, iy: 0 };
+                    startSquidfinalGame();
+                },
+                onStopMatch() { onlineRole = 'none'; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; startSquidfinalGame(); },
+                packHostState() {
+                    return {
+                        m: [Math.round(me.x), Math.round(me.y), gateCleared ? 1 : 0, dashT > 0 ? 1 : 0],
+                        df: defenders.map(d => [Math.round(d.x), Math.round(d.y)]),
+                        lv: lives, rd: round, sc: score,
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.m)) { me.x = st.m[0]; me.y = st.m[1]; gateCleared = st.m[2] !== 0; dashT = st.m[3] ? 0.15 : 0; }
+                    if (Array.isArray(st.df)) {
+                        while (defenders.length < st.df.length) defenders.push({ x: W / 2, y: 180, spd: 215 });
+                        for (let i = 0; i < st.df.length; i++) { defenders[i].x = st.df[i][0]; defenders[i].y = st.df[i][1]; }
+                    }
+                    if (typeof st.lv === 'number') lives = st.lv;
+                    if (typeof st.rd === 'number') round = st.rd;
+                    if (typeof st.sc === 'number') score = st.sc;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        if (st.win === 2) { safeCoins(20, 'Online Squid Defender Win!', 'squidfinal', false); safeConfetti(28); safeSfx('fanfare'); }
+                        draw(st.win === 2 ? '🛡️ YOU (DEFENDER) WIN!' : `🏆 ${onlinePeer} (ATTACKER) WINS!`, 'Press 🔄 Rematch in the live bar!', st.win === 2 ? '#fb7185' : '#4ade80');
+                    }
+                },
+                packGuestInput() {
+                    let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+                    let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+                    if (!ix && !iy && ptrTarget && defenders[0]) {
+                        const dx = ptrTarget.x - defenders[0].x, dy = ptrTarget.y - defenders[0].y, d = Math.hypot(dx, dy);
+                        if (d > 8) { ix = dx / d; iy = dy / d; }
+                    } else if (ix || iy) { const m = Math.hypot(ix, iy); ix /= m; iy /= m; }
+                    return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)) };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestMove.ix = Number(inp.ix) || 0;
+                    guestMove.iy = Number(inp.iy) || 0;
+                }
+            });
+        }
         registerGame('squidfinal', {
             start: startSquidfinalGame, togglePause: togglePauseSquidfinal,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
@@ -1785,6 +2020,9 @@
         let me = { x: CX, y: CY, room: -1 };
         let npcs = [], rooms = [], popups = [];
         let ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinnerSlot = -1, onlineWinnerName = '';
+        let guestInputs = Object.create(null), guestBuddySeq = 0, hostLastBuddySeq = Object.create(null);
+        let humanLives = Object.create(null);
 
         function updateHud() {
             setElText('mingle-score', score);
@@ -1807,32 +2045,45 @@
             phase = 'spin'; phaseT = 2.6;
             me = { x: CX, y: CY + 40, room: -1 };
             npcs = [];
+            const humanCols = ['#f43f5e', '#4ade80', '#c084fc'];
             for (let i = 0; i < 14; i++) {
                 const a = (i / 14) * Math.PI * 2;
+                const rosterEntry = (onlineRole !== 'none' && i < 3) ? onlineRoster.find(r => r.slot === i + 1) : null;
                 npcs.push({
                     x: CX + Math.cos(a) * (35 + (i % 3) * 24),
                     y: CY + Math.sin(a) * (35 + (i % 3) * 24),
                     angle: a, dist: 36 + (i % 3) * 22,
                     goalRoom: -1, room: -1,
-                    col: ['#38bdf8', '#facc15', '#4ade80', '#f472b6', '#a855f7'][i % 5]
+                    humanSlot: rosterEntry ? rosterEntry.slot : 0,
+                    name: rosterEntry ? rosterEntry.name : '',
+                    alive: rosterEntry ? ((humanLives[rosterEntry.slot] ?? 3) > 0) : true,
+                    col: rosterEntry ? humanCols[i % humanCols.length] : ['#38bdf8', '#facc15', '#4ade80', '#f472b6', '#a855f7'][i % 5]
                 });
             }
         }
 
-        function callBuddyToMyRoom() {
-            if (!active || paused || phase !== 'rush' || me.room < 0) return;
-            // Wave the nearest NPC who isn't locked in a full room toward the player's room!
+        function callBuddyToRoomFor(actorX, actorY, actorRoom) {
+            if (!active || paused || phase !== 'rush' || actorRoom < 0) return;
             let bestNpc = null, bestD = 9999;
             for (const n of npcs) {
-                if (n.goalRoom === me.room) continue;
-                const d = Math.hypot(n.x - me.x, n.y - me.y);
+                if (n.humanSlot > 0 || n.goalRoom === actorRoom) continue;
+                const d = Math.hypot(n.x - actorX, n.y - actorY);
                 if (d < bestD) { bestD = d; bestNpc = n; }
             }
             if (bestNpc) {
-                bestNpc.goalRoom = me.room;
+                bestNpc.goalRoom = actorRoom;
                 safeSfx('score');
-                popups.push({ x: me.x, y: me.y - 26, text: '📣 CALLED BUDDY!', color: '#fde047', life: 34 });
+                popups.push({ x: actorX, y: actorY - 26, text: '📣 CALLED BUDDY!', color: '#fde047', life: 34 });
             }
+        }
+
+        function callBuddyToMyRoom() {
+            if (onlineRole === 'guest') {
+                guestBuddySeq++;
+                if (global.CubeJoin) global.CubeJoin.pushNow('mingle');
+                return;
+            }
+            callBuddyToRoomFor(me.x, me.y, me.room);
         }
 
         function startMingleGame() {
@@ -1868,6 +2119,10 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                updateHud();
+                return;
+            }
             phaseT -= dt;
             if (phase === 'spin') {
                 spinAngle += 1.6 * dt;
@@ -1910,6 +2165,17 @@
                     if (Math.hypot(me.x - rm.x, me.y - rm.y) < 42) { me.room = rm.id; rm.count++; break; }
                 }
                 for (const n of npcs) {
+                    if (n.humanSlot > 0 && onlineRole === 'host') {
+                        if (!n.alive) { n.room = -1; continue; }
+                        const gi = guestInputs[n.humanSlot] || { ix: 0, iy: 0 };
+                        n.x = Math.max(40, Math.min(W - 40, n.x + (Number(gi.ix) || 0) * 245 * dt));
+                        n.y = Math.max(72, Math.min(H - 36, n.y + (Number(gi.iy) || 0) * 245 * dt));
+                        n.room = -1;
+                        for (const rm of rooms) {
+                            if (Math.hypot(n.x - rm.x, n.y - rm.y) < 42) { n.room = rm.id; rm.count++; break; }
+                        }
+                        continue;
+                    }
                     const rm = rooms[n.goalRoom];
                     const dx = rm.x - n.x, dy = rm.y - n.y, d = Math.hypot(dx, dy) || 1;
                     if (d > 14) { n.x += (dx / d) * 145 * dt; n.y += (dy / d) * 145 * dt; }
@@ -1918,6 +2184,34 @@
                 }
 
                 if (phaseT <= 0) {
+                    if (onlineRole === 'host') {
+                        const myOk = me.room >= 0 && rooms[me.room].count === targetGroup;
+                        if (lives > 0 && !myOk) lives--;
+                        humanLives[0] = lives;
+                        for (const n of npcs) {
+                            if (n.humanSlot > 0 && n.alive) {
+                                const ok = n.room >= 0 && rooms[n.room].count === targetGroup;
+                                if (!ok) humanLives[n.humanSlot] = Math.max(0, (humanLives[n.humanSlot] ?? 3) - 1);
+                                n.alive = humanLives[n.humanSlot] > 0;
+                            }
+                        }
+                        const aliveH = [];
+                        if (lives > 0) aliveH.push({ slot: 0, name: (onlineRoster.find(r => r.slot === 0) || {}).name || 'Host' });
+                        for (const n of npcs) if (n.humanSlot > 0 && n.alive) aliveH.push({ slot: n.humanSlot, name: n.name });
+                        if (aliveH.length <= 1) {
+                            onlineWinnerSlot = aliveH.length === 1 ? aliveH[0].slot : 0;
+                            onlineWinnerName = aliveH.length === 1 ? aliveH[0].name : 'Draw';
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Mingle Win!', 'mingle', false); safeConfetti(28); safeSfx('fanfare'); }
+                            else safeSfx('crash');
+                            if (global.CubeJoin) global.CubeJoin.pushNow('mingle');
+                            draw(onlineWinnerSlot === 0 ? '👑 YOU WON MINGLE!' : `👑 ${onlineWinnerName} WON MINGLE!`, 'Press 🔄 Rematch to spin again!', onlineWinnerSlot === 0 ? '#4ade80' : '#c084fc');
+                            return;
+                        }
+                        round++;
+                        setupSpin();
+                    } else {
                     const myCount = me.room >= 0 ? rooms[me.room].count : 0;
                     if (me.room >= 0 && myCount === targetGroup) {
                         const pts = 160 + round * 30;
@@ -1943,6 +2237,7 @@
                             return;
                         }
                         setupSpin();
+                    }
                     }
                 }
             }
@@ -1996,13 +2291,21 @@
                 ctx.fillText(phase === 'rush' ? `${rm.count}/${targetGroup}` : `🚪${rm.id + 1}`, rm.x, rm.y - 22);
             }
 
-            // NPCs & Player
+            // NPCs & Player (with name tags for Online Human Friends!)
             for (const n of npcs) {
-                drawMiniCubie(ctx, n.x, n.y, 20, { body: '#065f46', stickers: [n.col, '#ffffff', '#10b981', '#0f172a'] });
+                if (n.alive === false) continue;
+                const isH = n.humanSlot > 0;
+                drawMiniCubie(ctx, n.x, n.y, isH ? 28 : 20, { body: isH ? '#0f172a' : '#065f46', stickers: [n.col, '#ffffff', '#10b981', '#0f172a'], stroke: isH ? '#fde047' : undefined });
+                if (isH && n.name) {
+                    ctx.fillStyle = '#fde047'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(n.humanSlot === onlineSlot ? `${n.name} (YOU)` : n.name, n.x, n.y - 18);
+                }
             }
-            drawMiniCubie(ctx, me.x, me.y, 28, {
-                body: '#0f172a', stickers: ['#38bdf8', '#fde047', '#4ade80', '#f472b6'], stroke: '#fde047'
-            });
+            if (lives > 0 || onlineRole === 'none') {
+                drawMiniCubie(ctx, me.x, me.y, 28, {
+                    body: '#0f172a', stickers: ['#38bdf8', '#fde047', '#4ade80', '#f472b6'], stroke: '#fde047'
+                });
+            }
 
             // Call Buddy Button (Bottom Right)
             if (phase === 'rush') {
@@ -2065,6 +2368,84 @@
 
         global.startMingleGame = startMingleGame;
         global.togglePauseMingle = togglePauseMingle;
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('mingle', {
+                title: '🎠 Mingle Carousel',
+                desc: 'Online 2P–4P + 14 NPCs! Spin on the same carousel with real friends and sprint into exact-number rooms!',
+                allowSolo: true,
+                allowLocal2P: false,
+                allowMultiCount: true,
+                soloLabel: '🤖 1P + 14 NPCs',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineSlot = ctxInfo.mySlot || 0;
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    onlineWinnerSlot = -1; onlineWinnerName = '';
+                    guestInputs = Object.create(null); hostLastBuddySeq = Object.create(null); guestBuddySeq = 0;
+                    humanLives = { 0: 3, 1: 3, 2: 3, 3: 3 };
+                    startMingleGame();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startMingleGame(); },
+                packHostState() {
+                    return {
+                        ph: phase, pt: Number(phaseT.toFixed(2)), sa: Number(spinAngle.toFixed(2)), tg: targetGroup, rd: round,
+                        me: [Math.round(me.x), Math.round(me.y), me.room, lives],
+                        rc: rooms.map(r => r.count),
+                        ns: npcs.map(n => [Math.round(n.x), Math.round(n.y), n.room, n.humanSlot || 0, n.alive === false ? 0 : 1, n.name || '']),
+                        hl: humanLives,
+                        over: !active && onlineWinnerSlot >= 0, win: onlineWinnerSlot, wn: onlineWinnerName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (st.ph) phase = st.ph;
+                    if (typeof st.pt === 'number') phaseT = st.pt;
+                    if (typeof st.sa === 'number') spinAngle = st.sa;
+                    if (typeof st.tg === 'number') targetGroup = st.tg;
+                    if (typeof st.rd === 'number') round = st.rd;
+                    if (Array.isArray(st.me)) { me.x = st.me[0]; me.y = st.me[1]; me.room = st.me[2]; }
+                    if (st.hl && typeof st.hl[onlineSlot] === 'number') lives = st.hl[onlineSlot];
+                    if (Array.isArray(st.rc)) for (let i = 0; i < Math.min(rooms.length, st.rc.length); i++) rooms[i].count = st.rc[i];
+                    if (Array.isArray(st.ns)) {
+                        for (let i = 0; i < Math.min(npcs.length, st.ns.length); i++) {
+                            const row = st.ns[i];
+                            npcs[i].x = row[0]; npcs[i].y = row[1]; npcs[i].room = row[2];
+                            npcs[i].humanSlot = row[3] || 0; npcs[i].alive = row[4] !== 0;
+                            if (row[5]) npcs[i].name = row[5];
+                        }
+                    }
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, 'Online Mingle Win!', 'mingle', false); safeConfetti(28); safeSfx('fanfare'); }
+                        draw(iWon ? '👑 YOU WON MINGLE!' : `👑 ${st.wn || 'Host'} WON MINGLE!`, 'Press 🔄 Rematch to spin again!', iWon ? '#4ade80' : '#c084fc');
+                    }
+                },
+                packGuestInput() {
+                    const myNpc = npcs.find(n => n.humanSlot === onlineSlot) || me;
+                    let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+                    let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+                    if (!ix && !iy && ptrTarget) {
+                        const dx = ptrTarget.x - myNpc.x, dy = ptrTarget.y - myNpc.y, d = Math.hypot(dx, dy);
+                        if (d > 8) { ix = dx / d; iy = dy / d; }
+                    } else if (ix || iy) { const m = Math.hypot(ix, iy); ix /= m; iy /= m; }
+                    return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)), bSeq: guestBuddySeq };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    const s = slot || 1;
+                    guestInputs[s] = { ix: Number(inp.ix) || 0, iy: Number(inp.iy) || 0 };
+                    if (inp.bSeq && inp.bSeq > (hostLastBuddySeq[s] || 0)) {
+                        hostLastBuddySeq[s] = inp.bSeq;
+                        const gn = npcs.find(n => n.humanSlot === s && n.alive);
+                        if (gn) callBuddyToRoomFor(gn.x, gn.y, gn.room);
+                    }
+                }
+            });
+        }
         registerGame('mingle', {
             start: startMingleGame, togglePause: togglePauseMingle,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },

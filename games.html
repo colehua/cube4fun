@@ -30,12 +30,15 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync12"></script>
+    <script src="arcade-accounts.js?v=sync13"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
-    <script src="arcade-multiplayer.js?v=5"></script>
-    <script src="arcade-likes-history.js?v=1"></script>
+    <script src="arcade-multiplayer.js?v=6"></script>
+    <script src="arcade-likes-history.js?v=2"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition { navigation: auto; }
+        }
         :root {
             --neon-cyan: #00f0ff;
             --neon-pink: #ff007f;
@@ -6230,6 +6233,7 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            text-decoration: none;
         }
         .secret-coin-bag-inline {
             appearance: none;
@@ -6241,6 +6245,7 @@
             padding: 0;
             margin: 0;
             cursor: pointer;
+            text-decoration: none;
         }
         .coin-vault-open-btn {
             appearance: none;
@@ -7263,7 +7268,7 @@
                     🕹️ Cube Arcade
                 </h1>
                 <div class="arcade-badge coin-vault-btn coin-vault-wrap">
-                    <button id="secret-coin-bag-btn" type="button" class="secret-coin-bag-btn" onclick="openSecretCoinEditor()" aria-label="Coin bag">💰</button>
+                    <a id="secret-coin-bag-btn" href="game-mode3.html" class="secret-coin-bag-btn" aria-label="Secret Game Mode 3" title="💰 Secret Game Mode 3">💰</a>
                     <button id="btn-coin-vault" type="button" class="coin-vault-open-btn" onclick="openCoinWalletDialog()" title="Your All-Games Coin Bank — click to see coins earned from every game!">
                         <span id="global-coin-count">0</span> <span class="coin-vault-sub">All Games</span>
                     </button>
@@ -8014,7 +8019,7 @@
                 <div class="coin-wallet-summary">
                     <div>
                         <div style="font-size: 0.8em; color: #fde68a; font-weight: 800; text-transform: uppercase;">Combined Coins Across Every Game</div>
-                        <div style="font-family: 'Press Start 2P', monospace; font-size: 1.35em; color: #fde047; margin-top: 4px;"><button id="secret-coin-bag-wallet-btn" type="button" class="secret-coin-bag-inline" onclick="openSecretCoinEditor()" aria-label="Coin bag">💰</button> <span id="wallet-dialog-total">0</span> COINS</div>
+                        <div style="font-family: 'Press Start 2P', monospace; font-size: 1.35em; color: #fde047; margin-top: 4px;"><a id="secret-coin-bag-wallet-btn" href="game-mode3.html" class="secret-coin-bag-inline" aria-label="Secret Game Mode 3" title="💰 Secret Game Mode 3">💰</a> <span id="wallet-dialog-total">0</span> COINS</div>
                     </div>
                     <button type="button" class="cinema-btn primary" onclick="document.getElementById('coin-wallet-dialog').close(); openUpgradeShop();">🛒 Spend in Shop</button>
                 </div>
@@ -40327,15 +40332,15 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=22"></script>
+    <script src="arcade-extra-games-a.js?v=23"></script>
     <script src="arcade-extra-games-b.js?v=17"></script>
-    <script src="arcade-extra-games-c.js?v=17"></script>
+    <script src="arcade-extra-games-c.js?v=18"></script>
     <script src="arcade-extra-games-d.js?v=16"></script>
-    <script src="arcade-extra-games-e.js?v=16"></script>
-    <script src="arcade-extra-games-f.js?v=16"></script>
-    <script src="arcade-extra-games-g.js?v=14"></script>
-    <script src="arcade-extra-games-h.js?v=17"></script>
-    <script src="arcade-extra-games-i.js?v=14"></script>
+    <script src="arcade-extra-games-e.js?v=17"></script>
+    <script src="arcade-extra-games-f.js?v=17"></script>
+    <script src="arcade-extra-games-g.js?v=15"></script>
+    <script src="arcade-extra-games-h.js?v=18"></script>
+    <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
     <script src="arcade-extra-games-k.js?v=16"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>

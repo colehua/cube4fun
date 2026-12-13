@@ -1237,6 +1237,9 @@
         let player = null, enemies = [], particles = [], beams = [], popups = [];
         let smashOrb = null, orbTimer = 11, shakeT = 0, timeT = 0;
         let keys = {}, ptrDown = false, ptrX = W / 2, ptrY = H / 2, chargeHeld = false;
+        let onlineRole = 'none', onlineRoster = [], onlineWinner = 0;
+        let guestInp = { move: 0, drop: false, jSeq: 0, aSeq: 0, aPow: 0, ch: 0 };
+        let hostLastJ = 0, hostLastA = 0, localJSeq = 0, localASeq = 0, localAPow = 0, localCharge = 0;
 
         function makeFighter(x, y, isPlayer, tier = 0) {
             const palettes = [
@@ -1280,8 +1283,15 @@
 
         function updateHud(msg) {
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', 'KO ' + kos);
-            setElText(ID + '-stat3', player ? `❤️${player.lives} • ${Math.floor(player.pct)}%` : '❤️3 • 0%');
+            if (onlineRole !== 'none') {
+                const p2 = enemies[0];
+                const myF = onlineRole === 'guest' ? p2 : player;
+                setElText(ID + '-stat2', p2 ? `P2 ❤️${p2.lives}` : '2P VS');
+                setElText(ID + '-stat3', myF ? `❤️${myF.lives} • ${Math.floor(myF.pct)}%` : '❤️3 • 0%');
+            } else {
+                setElText(ID + '-stat2', 'KO ' + kos);
+                setElText(ID + '-stat3', player ? `❤️${player.lives} • ${Math.floor(player.pct)}%` : '❤️3 • 0%');
+            }
             setElText(ID + '-best', best);
             if (msg !== undefined) setElText(ID + '-status', msg);
         }
@@ -1296,7 +1306,7 @@
             playSweep(320 + power * 240, 140, 0.12, 'sawtooth', 0.13);
 
             // Check Smash Orb hit
-            if (f.isPlayer && smashOrb && dist(hx, hy, smashOrb.x, smashOrb.y) < range + smashOrb.r) {
+            if ((f.isPlayer || onlineRole !== 'none') && smashOrb && dist(hx, hy, smashOrb.x, smashOrb.y) < range + smashOrb.r) {
                 smashOrb.hp--;
                 burst(smashOrb.x, smashOrb.y, 12, '#facc15');
                 playTone(760 + (3 - smashOrb.hp) * 180, 0.1, 'triangle', 0.15);
@@ -1309,7 +1319,8 @@
                     playSweep(220, 1200, 0.45, 'sawtooth', 0.22);
                     safeSfx('fanfare');
                     addPopup(W / 2, 130, '🌟 MEGA STAR-BEAM!', '#facc15', 24);
-                    for (const e of enemies) {
+                    const beamTargets = f.isPlayer ? enemies : (player ? [player] : []);
+                    for (const e of beamTargets) {
                         e.pct += 55;
                         const kb = 420 * (1 + e.pct / 60);
                         e.vx = (e.x >= f.x ? 1 : -1) * kb;
@@ -1376,14 +1387,25 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers(ID);
             active = true; paused = false;
-            score = 0; kos = 0; wave = 1;
+            score = 0; kos = 0; wave = 1; onlineWinner = 0;
             player = makeFighter(240, 290, true, 0);
             enemies = []; particles = []; beams = []; popups = [];
             smashOrb = null; orbTimer = 10; shakeT = 0;
-            spawnWave(1);
+            if (onlineRole !== 'none') {
+                const n0 = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 10) : 'P1 HOST';
+                const n1 = (onlineRoster[1] && onlineRoster[1].name) ? String(onlineRoster[1].name).slice(0, 10) : 'P2 GUEST';
+                player.name = n0;
+                const p2 = makeFighter(480, 290, false, 1);
+                p2.lives = 3; p2.invT = 1.5; p2.name = n1;
+                enemies = [p2];
+            } else {
+                spawnWave(1);
+            }
             const pBtn = document.getElementById('btn-' + ID + '-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
-            updateHud('A/D Move • W Double-Jump • Tap/Hold Space to Jab & SMASH! Break Smash Orbs!');
+            updateHud(onlineRole !== 'none'
+                ? '🌐 2P SMASH DUEL! A/D Move • W Double-Jump • Space/Tap to Jab & SMASH! First to 3 KOs wins!'
+                : 'A/D Move • W Double-Jump • Tap/Hold Space to Jab & SMASH! Break Smash Orbs!');
             safeSfx('fanfare');
             lastTs = performance.now();
             raf = requestAnimationFrame(loop);
@@ -1409,6 +1431,17 @@
         function update(dt) {
             timeT += dt;
             if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
+            if (onlineRole === 'guest') {
+                if (chargeHeld) localCharge = Math.min(1, localCharge + dt * 1.45);
+                for (const b of beams) b.life -= dt;
+                beams = beams.filter(b => b.life > 0);
+                for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; p.life -= dt; }
+                particles = particles.filter(p => p.life > 0);
+                for (const pp of popups) { pp.y += pp.vy * dt; pp.life -= dt; }
+                popups = popups.filter(p => p.life > 0);
+                updateHud();
+                return;
+            }
 
             // Player control
             if (player.stunT <= 0) {
@@ -1435,6 +1468,14 @@
                 if (player.lives <= 0) {
                     active = false;
                     if (raf) cancelAnimationFrame(raf);
+                    if (onlineRole === 'host') {
+                        onlineWinner = 2;
+                        const p2Name = (enemies[0] && enemies[0].name) || 'Friend';
+                        safeSfx('gameover');
+                        updateHud(`🏆 ${p2Name} won the 2P Smash Duel!`);
+                        draw(`🏆 ${p2Name} WINS!`, 'Press 🔄 Rematch in the live bar for another round!', '#f43f5e');
+                        return;
+                    }
                     best = saveBestScore(BEST_KEY, score, ID + '-best');
                     const coins = Math.min(24, Math.floor(score / 180));
                     if (coins > 0) safeCoins(coins, 'Smash Arena KO Run!', ID, false);
@@ -1461,8 +1502,41 @@
                 if (smashOrb.x > W - 120 || smashOrb.x < 120) smashOrb.vx = -smashOrb.vx;
             }
 
-            // Enemy AI
+            // Enemy AI (or Online 2P Human Rival!)
             for (const e of enemies) {
+                if (onlineRole === 'host') {
+                    if (e.stunT <= 0) {
+                        const mv = Number(guestInp.move) || 0;
+                        if (mv !== 0) {
+                            e.vx += mv * 1550 * dt;
+                            e.vx = clamp(e.vx, -270, 270);
+                            e.facing = mv > 0 ? 1 : -1;
+                        }
+                        if (guestInp.drop) e.dropT = 0.22;
+                        e.charge = clamp(Number(guestInp.ch) || 0, 0, 1);
+                    }
+                    stepFighter(e, dt);
+                    if (e.x < -45 || e.x > W + 45 || e.y > H + 50 || e.y < -85) {
+                        e.lives--;
+                        kos++;
+                        shakeT = 0.36;
+                        burst(clamp(e.x, 25, W - 25), clamp(e.y, 25, H - 25), 30, '#facc15');
+                        playSweep(240, 920, 0.26, 'triangle', 0.2);
+                        if (e.lives <= 0) {
+                            active = false;
+                            if (raf) cancelAnimationFrame(raf);
+                            onlineWinner = 1;
+                            safeCoins(20, 'Online 2P Smash Arena Win!', ID, false);
+                            safeConfetti(28); safeSfx('fanfare');
+                            updateHud(`🏆 ${player.name} won the 2P Smash Duel!`);
+                            draw(`👑 ${player.name} WINS!`, '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                            return;
+                        }
+                        e.x = W / 2; e.y = 110; e.vx = 0; e.vy = 0; e.pct = 0; e.invT = 2.2;
+                        addPopup(W / 2, 140, `🔄 ${e.name} RESPAWN!`, '#f43f5e', 18);
+                    }
+                    continue;
+                }
                 if (e.stunT <= 0) {
                     const dx = player.x - e.x, dy = player.y - e.y;
                     // Recovery if off main stage!
@@ -1504,10 +1578,12 @@
                     safeCoins(2, 'Smash Arena KO!', ID, true);
                 }
             }
-            enemies = enemies.filter(e => e.lives > 0);
-            if (enemies.length === 0) {
-                safeConfetti(18);
-                spawnWave(wave + 1);
+            if (onlineRole === 'none') {
+                enemies = enemies.filter(e => e.lives > 0);
+                if (enemies.length === 0) {
+                    safeConfetti(18);
+                    spawnWave(wave + 1);
+                }
             }
 
             for (const b of beams) b.life -= dt;
@@ -1627,7 +1703,8 @@
                 ctx.fillStyle = 'rgba(15, 23, 42, 0.86)'; ctx.fill();
                 ctx.strokeStyle = c.isPlayer ? '#fde047' : '#f43f5e'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.fillStyle = '#cbd5e1'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(c.name + (c.isPlayer ? ` ${'●'.repeat(c.lives)}` : ''), cx + 10, cy + 14);
+                const showDots = c.isPlayer || onlineRole !== 'none';
+                ctx.fillText(c.name + (showDots ? ` ${'●'.repeat(Math.max(0, c.lives))}` : ''), cx + 10, cy + 14);
                 ctx.fillStyle = c.pct > 130 ? '#ef4444' : c.pct > 65 ? '#facc15' : '#ffffff';
                 ctx.font = '900 19px Outfit, sans-serif'; ctx.textAlign = 'right';
                 ctx.fillText(`${Math.floor(c.pct)}%`, cx + cw - 10, cy + 31);
@@ -1656,13 +1733,14 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { startBrawl(); return; }
+            if (!active) { if (onlineRole === 'none') startBrawl(); return; }
             if (paused) { togglePause(); return; }
             const pt = getCanvasPoint(canvas, e);
             ptrDown = true; ptrX = pt.x; ptrY = pt.y;
-            if (pt.y < player.y - 45 && player.jumps > 0) {
-                player.vy = -450; player.jumps--;
-                playTone(540, 0.09, 'triangle', 0.12);
+            const myF = (onlineRole === 'guest' && enemies[0]) ? enemies[0] : player;
+            if (myF && pt.y < myF.y - 45) {
+                if (onlineRole === 'guest') { localJSeq++; playTone(540, 0.09, 'triangle', 0.12); }
+                else if (player.jumps > 0) { player.vy = -450; player.jumps--; playTone(540, 0.09, 'triangle', 0.12); }
             } else {
                 chargeHeld = true;
             }
@@ -1674,8 +1752,8 @@
         });
         window.addEventListener('pointerup', () => {
             if (ptrDown && active && !paused && chargeHeld) {
-                performAttack(player, player.charge);
-                player.charge = 0;
+                if (onlineRole === 'guest') { localAPow = localCharge; localASeq++; localCharge = 0; }
+                else { performAttack(player, player.charge); player.charge = 0; }
             }
             ptrDown = false; chargeHeld = false;
         });
@@ -1683,25 +1761,100 @@
             if (!isPanelActive(ID) || isTypingTarget(e)) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
             if (!keys[e.key]) {
-                if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && active && !paused && player && player.jumps > 0) {
-                    player.vy = -455; player.jumps--;
-                    playTone(540, 0.09, 'triangle', 0.12);
+                if ((e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') && active && !paused) {
+                    if (onlineRole === 'guest') { localJSeq++; playTone(540, 0.09, 'triangle', 0.12); }
+                    else if (player && player.jumps > 0) { player.vy = -455; player.jumps--; playTone(540, 0.09, 'triangle', 0.12); }
                 }
                 if (e.key === ' ') {
-                    if (!active) startBrawl();
-                    else if (!paused) chargeHeld = true;
+                    if (!active && onlineRole === 'none') startBrawl();
+                    else if (active && !paused) chargeHeld = true;
                 }
             }
             keys[e.key] = true;
         });
         window.addEventListener('keyup', (e) => {
             keys[e.key] = false;
-            if (e.key === ' ' && chargeHeld && active && !paused && player) {
+            if (e.key === ' ' && chargeHeld && active && !paused) {
                 chargeHeld = false;
-                performAttack(player, player.charge);
-                player.charge = 0;
+                if (onlineRole === 'guest') { localAPow = localCharge; localASeq++; localCharge = 0; }
+                else if (player) { performAttack(player, player.charge); player.charge = 0; }
             }
         });
+
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: false,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs Bots',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInp = { move: 0, drop: false, jSeq: 0, aSeq: 0, aPow: 0, ch: 0 };
+                    hostLastJ = 0; hostLastA = 0; localJSeq = 0; localASeq = 0; localAPow = 0; localCharge = 0;
+                    startBrawl();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineRoster = []; startBrawl(); },
+                packHostState() {
+                    const p2 = enemies[0];
+                    return {
+                        p1: player ? [Math.round(player.x), Math.round(player.y), Math.round(player.vx), player.facing, Math.round(player.pct), player.lives, Number(player.atkT.toFixed(2)), Number(player.charge.toFixed(2)), Number(player.invT.toFixed(2)), player.name] : null,
+                        p2: p2 ? [Math.round(p2.x), Math.round(p2.y), Math.round(p2.vx), p2.facing, Math.round(p2.pct), p2.lives, Number(p2.atkT.toFixed(2)), Number(p2.charge.toFixed(2)), Number(p2.invT.toFixed(2)), p2.name] : null,
+                        orb: smashOrb ? [Math.round(smashOrb.x), Math.round(smashOrb.y), smashOrb.hp] : null,
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p1) && player) {
+                        player.x = st.p1[0]; player.y = st.p1[1]; player.vx = st.p1[2]; player.facing = st.p1[3];
+                        player.pct = st.p1[4]; player.lives = st.p1[5]; player.atkT = st.p1[6]; player.charge = st.p1[7]; player.invT = st.p1[8];
+                        if (st.p1[9]) player.name = st.p1[9];
+                    }
+                    if (Array.isArray(st.p2) && enemies[0]) {
+                        const p2 = enemies[0];
+                        p2.x = st.p2[0]; p2.y = st.p2[1]; p2.vx = st.p2[2]; p2.facing = st.p2[3];
+                        p2.pct = st.p2[4]; p2.lives = st.p2[5]; p2.atkT = st.p2[6]; p2.charge = st.p2[7]; p2.invT = st.p2[8];
+                        if (st.p2[9]) p2.name = st.p2[9];
+                    }
+                    smashOrb = Array.isArray(st.orb) ? { x: st.orb[0], y: st.orb[1], vx: 0, hp: st.orb[2], r: 22, phase: timeT * 3 } : null;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === 2;
+                        if (iWon) { safeCoins(20, 'Online 2P Smash Arena Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        const wName = iWon ? ((enemies[0] && enemies[0].name) || 'YOU') : ((player && player.name) || 'HOST');
+                        draw(iWon ? '👑 YOU WON!' : `🏆 ${wName} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f43f5e');
+                    }
+                },
+                packGuestInput() {
+                    let move = 0;
+                    if (keys['ArrowLeft'] || keys['a'] || keys['A']) move -= 1;
+                    if (keys['ArrowRight'] || keys['d'] || keys['D']) move += 1;
+                    const p2 = enemies[0];
+                    if (ptrDown && p2 && Math.abs(ptrX - p2.x) > 22) move = ptrX > p2.x ? 1 : -1;
+                    const drop = Boolean(keys['ArrowDown'] || keys['s'] || keys['S']);
+                    return { move, drop, jSeq: localJSeq, aSeq: localASeq, aPow: Number(localAPow.toFixed(2)), ch: Number(localCharge.toFixed(2)) };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestInp = inp;
+                    const p2 = enemies[0];
+                    if (!p2 || !active) return;
+                    if (inp.jSeq && inp.jSeq > hostLastJ) {
+                        hostLastJ = inp.jSeq;
+                        if (p2.jumps > 0 && p2.stunT <= 0) { p2.vy = -455; p2.jumps--; playTone(540, 0.09, 'triangle', 0.12); }
+                    }
+                    if (inp.aSeq && inp.aSeq > hostLastA) {
+                        hostLastA = inp.aSeq;
+                        performAttack(p2, clamp(Number(inp.aPow) || 0, 0, 1));
+                        p2.charge = 0;
+                    }
+                }
+            });
+        }
 
         wireButtons(ID, startBrawl, togglePause);
         registerGame(ID, {
@@ -2997,30 +3150,46 @@
         let bots = [], buoys = [], pops = [];
         const keys = {};
         let ptr = { down: false, x: 180, y: H / 2 };
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinSlot = -1, onlineWinName = '';
+        let guestInputs = Object.create(null), hostRamSeq = Object.create(null), localRamSeq = 0;
 
         function updateHud() {
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', 'Wave ' + wave);
-            setElText(ID + '-stat3', '❤️'.repeat(Math.max(0, p.hp)));
+            setElText(ID + '-stat2', onlineRole !== 'none' ? `🌐 ${onlineRoster.length}P ARENA` : ('Wave ' + wave));
+            const myB = (onlineRole === 'guest' && onlineSlot > 0) ? bots.find(b => b.humanSlot === onlineSlot) : p;
+            setElText(ID + '-stat3', '❤️'.repeat(Math.max(0, myB ? myB.hp : 0)));
             setElText(ID + '-best', best);
         }
         function spawnWave(w) {
             bots = [];
-            const cnt = Math.min(7, 2 + w);
+            const humans = onlineRole !== 'none' ? Math.max(2, onlineRoster.length) : 1;
+            const cnt = onlineRole !== 'none' ? Math.max(4, humans + 2) : Math.min(7, 2 + w);
             for (let i = 0; i < cnt; i++) {
                 const a = (i / cnt) * Math.PI * 2;
-                bots.push({ x: W / 2 + Math.cos(a) * 190, y: H / 2 + Math.sin(a) * 140, vx: 0, vy: 0, r: 21, col: ['#ef4444', '#f97316', '#a855f7', '#ec4899'][i % 4] });
+                const isHum = onlineRole !== 'none' && i < humans - 1;
+                const slot = isHum ? (i + 1) : 0;
+                const rInfo = isHum ? onlineRoster[slot] : null;
+                bots.push({
+                    x: W / 2 + Math.cos(a) * 190, y: H / 2 + Math.sin(a) * 140,
+                    vx: 0, vy: 0, r: 21,
+                    col: ['#ef4444', '#f97316', '#a855f7', '#ec4899', '#22c55e', '#facc15'][i % 6],
+                    humanSlot: slot,
+                    name: isHum ? String((rInfo && rInfo.name) || ('Player ' + (slot + 1))).slice(0, 10) : ('Bot ' + (i + 1)),
+                    hp: isHum ? 5 : 1, inv: isHum ? 1.0 : 0, boostT: 0, boostCd: 0
+                });
             }
             buoys = [{ x: W / 2 + 120, y: 120 }, { x: W / 2 - 120, y: H - 120 }];
             updateHud();
         }
         function doRam() {
-            if (!active || paused || p.boostCd > 0) return;
+            if (!active || paused) return;
+            if (onlineRole === 'guest') { localRamSeq++; playTone(520, 0.12, 'sawtooth', 0.14); return; }
+            if (p.boostCd > 0 || p.hp <= 0) return;
             p.boostT = 0.28; p.boostCd = 0.85; playTone(520, 0.12, 'sawtooth', 0.14);
         }
         function startGame() {
             safeAudio(); if (raf) cancelAnimationFrame(raf); pauseOthers(ID);
-            active = true; paused = false; score = 0; wave = 1; shake = 0;
+            active = true; paused = false; score = 0; wave = 1; shake = 0; onlineWinSlot = -1; onlineWinName = '';
             p = { x: 180, y: H / 2, vx: 0, vy: 0, hp: 5, boostT: 0, boostCd: 0, inv: 0 };
             pops = []; spawnWave(1);
             const pBtn = document.getElementById('btn-' + ID + '-pause');
@@ -3042,49 +3211,79 @@
         }
         function update(dt) {
             if (shake > 0) shake -= dt;
+            if (onlineRole === 'guest') {
+                for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
+                updateHud();
+                return;
+            }
             if (p.boostT > 0) p.boostT -= dt;
             if (p.boostCd > 0) p.boostCd -= dt;
             if (p.inv > 0) p.inv -= dt;
-            let mx = 0, my = 0;
-            if (keys.ArrowLeft || keys.KeyA) mx -= 1;
-            if (keys.ArrowRight || keys.KeyD) mx += 1;
-            if (keys.ArrowUp || keys.KeyW) my -= 1;
-            if (keys.ArrowDown || keys.KeyS) my += 1;
-            if (ptr.down && !mx && !my) { const dx = ptr.x - p.x, dy = ptr.y - p.y, d = Math.hypot(dx, dy); if (d > 14) { mx = dx / d; my = dy / d; } }
-            else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; }
-            const acc = p.boostT > 0 ? 1400 : 720;
-            p.vx = (p.vx + mx * acc * dt) * Math.pow(0.92, dt * 60);
-            p.vy = (p.vy + my * acc * dt) * Math.pow(0.92, dt * 60);
-            p.x += p.vx * dt; p.y += p.vy * dt;
-
-            // Whirlpool center pull
             const pull = (o) => {
                 const dx = W / 2 - o.x, dy = H / 2 - o.y, d = Math.hypot(dx, dy) || 1;
                 if (d < 110) { o.vx += (dx / d) * 160 * dt; o.vy += (dy / d) * 160 * dt; }
             };
-            pull(p);
             const isDanger = (o) => Math.hypot(o.x - W / 2, o.y - H / 2) < 34 || o.x < 34 || o.x > W - 34 || o.y < 34 || o.y > H - 34;
-            if (isDanger(p) && p.inv <= 0) {
-                p.hp--; p.inv = 1.1; p.x = 180; p.y = H / 2; p.vx = 0; p.vy = 0; safeSfx('bonk'); updateHud();
-                if (p.hp <= 0) {
-                    active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
-                    safeSfx('gameover'); draw('🚤 BOAT SUNK!', `Wave ${wave} • Score: ${score} • Tap to Retry!`, '#f87171');
-                    return;
+
+            if (p.hp > 0) {
+                let mx = 0, my = 0;
+                if (keys.ArrowLeft || keys.KeyA) mx -= 1;
+                if (keys.ArrowRight || keys.KeyD) mx += 1;
+                if (keys.ArrowUp || keys.KeyW) my -= 1;
+                if (keys.ArrowDown || keys.KeyS) my += 1;
+                if (ptr.down && !mx && !my) { const dx = ptr.x - p.x, dy = ptr.y - p.y, d = Math.hypot(dx, dy); if (d > 14) { mx = dx / d; my = dy / d; } }
+                else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; }
+                const acc = p.boostT > 0 ? 1400 : 720;
+                p.vx = (p.vx + mx * acc * dt) * Math.pow(0.92, dt * 60);
+                p.vy = (p.vy + my * acc * dt) * Math.pow(0.92, dt * 60);
+                p.x += p.vx * dt; p.y += p.vy * dt;
+                pull(p);
+                if (isDanger(p) && p.inv <= 0) {
+                    p.hp--; p.inv = 1.1; p.x = 180; p.y = H / 2; p.vx = 0; p.vy = 0; safeSfx('bonk'); updateHud();
+                    if (p.hp <= 0 && onlineRole === 'none') {
+                        active = false; best = saveBestScore(BEST_KEY, score, ID + '-best');
+                        safeSfx('gameover'); draw('🚤 BOAT SUNK!', `Wave ${wave} • Score: ${score} • Best: ${best} • Tap to Retry!`, '#f87171');
+                        return;
+                    }
                 }
             }
             for (let i = bots.length - 1; i >= 0; i--) {
                 const b = bots[i];
-                const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
-                b.vx = (b.vx + (dx / d) * (280 + wave * 25) * dt) * Math.pow(0.94, dt * 60);
-                b.vy = (b.vy + (dy / d) * (280 + wave * 25) * dt) * Math.pow(0.94, dt * 60);
-                pull(b); b.x += b.vx * dt; b.y += b.vy * dt;
-                if (d < 44) {
-                    const nx = dx / d, ny = dy / d, force = p.boostT > 0 ? 520 : 280;
-                    b.vx -= nx * force; b.vy -= ny * force;
-                    p.vx += nx * 160; p.vy += ny * 160;
-                    shake = 0.16; playTone(320, 0.08, 'triangle', 0.14);
+                if (b.boostT > 0) b.boostT -= dt;
+                if (b.boostCd > 0) b.boostCd -= dt;
+                if (b.inv > 0) b.inv -= dt;
+                if (b.humanSlot > 0) {
+                    if (b.hp <= 0) continue;
+                    const gi = guestInputs[b.humanSlot] || { mx: 0, my: 0 };
+                    const acc = b.boostT > 0 ? 1400 : 720;
+                    b.vx = (b.vx + (Number(gi.mx) || 0) * acc * dt) * Math.pow(0.92, dt * 60);
+                    b.vy = (b.vy + (Number(gi.my) || 0) * acc * dt) * Math.pow(0.92, dt * 60);
+                    b.x += b.vx * dt; b.y += b.vy * dt;
+                    pull(b);
+                } else {
+                    const tgt = p.hp > 0 ? p : (bots.find(o => o.humanSlot > 0 && o.hp > 0) || p);
+                    const dx = tgt.x - b.x, dy = tgt.y - b.y, d = Math.hypot(dx, dy) || 1;
+                    b.vx = (b.vx + (dx / d) * (280 + wave * 25) * dt) * Math.pow(0.94, dt * 60);
+                    b.vy = (b.vy + (dy / d) * (280 + wave * 25) * dt) * Math.pow(0.94, dt * 60);
+                    pull(b); b.x += b.vx * dt; b.y += b.vy * dt;
                 }
-                if (isDanger(b)) {
+                if (p.hp > 0 && b.hp > 0) {
+                    const dx = p.x - b.x, dy = p.y - b.y, d = Math.hypot(dx, dy) || 1;
+                    if (d < 44) {
+                        const nx = dx / d, ny = dy / d;
+                        const pForce = p.boostT > 0 ? 520 : 280;
+                        const bForce = b.boostT > 0 ? 520 : 180;
+                        b.vx -= nx * pForce; b.vy -= ny * pForce;
+                        p.vx += nx * bForce; p.vy += ny * bForce;
+                        shake = 0.16; playTone(320, 0.08, 'triangle', 0.14);
+                    }
+                }
+                if (b.humanSlot > 0 && b.hp > 0 && isDanger(b) && b.inv <= 0) {
+                    b.hp--; b.inv = 1.1; b.x = W - 180; b.y = H / 2 + (b.humanSlot - 1) * 55; b.vx = 0; b.vy = 0;
+                    safeSfx('bonk');
+                    pops.push({ x: b.x, y: b.y - 16, txt: b.hp > 0 ? `💥 ${b.name} -1❤️` : `💀 ${b.name} SUNK!`, col: '#fb7185', life: 0.9 });
+                    updateHud();
+                } else if (!b.humanSlot && isDanger(b)) {
                     score += 120; safeSfx('explosion'); safeCoins(5, 'Bumper Boat KO!', ID);
                     pops.push({ x: b.x, y: b.y - 14, txt: '💥 SPLASH KO +120!', col: '#fde047', life: 0.9 });
                     bots.splice(i, 1);
@@ -3092,13 +3291,42 @@
                     updateHud();
                 }
             }
+            // Boat-vs-boat bumps among bots & human rivals
+            for (let i = 0; i < bots.length; i++) {
+                const a = bots[i]; if (a.hp <= 0) continue;
+                for (let j = i + 1; j < bots.length; j++) {
+                    const b = bots[j]; if (b.hp <= 0) continue;
+                    const dx = a.x - b.x, dy = a.y - b.y, d = Math.hypot(dx, dy) || 1;
+                    if (d < 44) {
+                        const nx = dx / d, ny = dy / d;
+                        a.vx += nx * (b.boostT > 0 ? 480 : 220); a.vy += ny * (b.boostT > 0 ? 480 : 220);
+                        b.vx -= nx * (a.boostT > 0 ? 480 : 220); b.vy -= ny * (a.boostT > 0 ? 480 : 220);
+                    }
+                }
+            }
             for (let i = buoys.length - 1; i >= 0; i--) {
-                if (Math.hypot(p.x - buoys[i].x, p.y - buoys[i].y) < 30) {
+                if (p.hp > 0 && Math.hypot(p.x - buoys[i].x, p.y - buoys[i].y) < 30) {
                     score += 60; safeCoins(3, 'Golden Buoy!', ID); playTone(740, 0.09, 'sine', 0.12);
                     buoys.splice(i, 1); updateHud();
                 }
             }
-            if (bots.length === 0) { wave++; score += 150; safeCoins(10, 'Water Arena Clear!', ID, false); spawnWave(wave); }
+            if (onlineRole === 'host') {
+                const aliveHumans = [];
+                if (p.hp > 0) aliveHumans.push({ slot: 0, name: (onlineRoster[0] && onlineRoster[0].name) || 'Host' });
+                for (const b of bots) if (b.humanSlot > 0 && b.hp > 0) aliveHumans.push({ slot: b.humanSlot, name: b.name });
+                if (aliveHumans.length <= 1) {
+                    active = false; if (raf) cancelAnimationFrame(raf);
+                    const win = aliveHumans[0] || { slot: 0, name: 'Host' };
+                    onlineWinSlot = win.slot; onlineWinName = win.name;
+                    const iWon = win.slot === 0;
+                    if (iWon) { safeCoins(20, 'Online Bumper Boats Win!', ID, false); safeConfetti(26); safeSfx('fanfare'); }
+                    else safeSfx('gameover');
+                    draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#38bdf8');
+                    return;
+                }
+            } else if (bots.length === 0) {
+                wave++; score += 150; safeCoins(10, 'Water Arena Clear!', ID, false); spawnWave(wave);
+            }
             for (let i = pops.length - 1; i >= 0; i--) { pops[i].y -= 26 * dt; pops[i].life -= dt; if (pops[i].life <= 0) pops.splice(i, 1); }
         }
         function draw(ot, os, oc) {
@@ -3111,12 +3339,34 @@
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(W / 2, H / 2, 50, performance.now() * 0.005, performance.now() * 0.005 + 4.5); ctx.stroke();
             for (const bu of buoys) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(bu.x, bu.y, 11, 0, Math.PI * 2); ctx.fill(); }
             for (const b of bots) {
-                ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); ctx.fill();
-                drawMiniCubie(ctx, b.x, b.y, 26, { body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
+                if (b.hp <= 0) continue;
+                if (b.inv > 0 && Math.floor(b.inv * 16) % 2 === 0) continue;
+                const isMe = onlineRole === 'guest' && b.humanSlot === onlineSlot;
+                ctx.fillStyle = b.boostT > 0 ? '#fde047' : (isMe ? '#38bdf8' : b.col);
+                ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (b.humanSlot > 0 ? 4 : 3), 0, Math.PI * 2); ctx.fill();
+                drawMiniCubie(ctx, b.x, b.y, b.humanSlot > 0 ? 28 : 26, { body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
+                if (b.humanSlot > 0) {
+                    const lbl = isMe ? `YOU ${'❤️'.repeat(Math.max(0, b.hp))}` : `👥 ${b.name}`;
+                    ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    const tw = Math.max(48, lbl.length * 6.5 + 10);
+                    ctx.beginPath(); ctx.roundRect(b.x - tw / 2, b.y - 38, tw, 14, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.fillText(lbl, b.x, b.y - 27);
+                }
             }
-            if (!(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
+            if (p.hp > 0 && !(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
                 ctx.fillStyle = p.boostT > 0 ? '#fde047' : '#38bdf8'; ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
                 drawMiniCubie(ctx, p.x, p.y, 28, { body: '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
+                if (onlineRole !== 'none') {
+                    const isMe = onlineRole === 'host';
+                    const hName = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 10) : 'Host';
+                    const lbl = isMe ? 'YOU' : `👥 ${hName}`;
+                    ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    const tw = Math.max(40, lbl.length * 6.8 + 10);
+                    ctx.beginPath(); ctx.roundRect(p.x - tw / 2, p.y - 38, tw, 14, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.fillText(lbl, p.x, p.y - 27);
+                }
             }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -3140,6 +3390,69 @@
         });
         window.addEventListener('keyup', (e) => { keys[e.code] = false; });
         function renderIdle() { draw('🚤 CUBE BUMPER BOATS', 'Turbo-Ram rival boats into the Whirlpool & Mine Walls!', '#06b6d4'); }
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs Bots',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineSlot = typeof ctxInfo.slot === 'number' ? ctxInfo.slot : (onlineRole === 'host' ? 0 : 1);
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInputs = Object.create(null); hostRamSeq = Object.create(null); localRamSeq = 0;
+                    startGame();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) { cancelAnimationFrame(raf); raf = null; } renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startGame(); },
+                packHostState() {
+                    return {
+                        p: [Math.round(p.x), Math.round(p.y), p.hp, Number(p.boostT.toFixed(2)), Number(p.inv.toFixed(2))],
+                        b: bots.map(b => [Math.round(b.x), Math.round(b.y), b.hp, b.humanSlot || 0, b.col, b.name, Number((b.boostT || 0).toFixed(2)), Number((b.inv || 0).toFixed(2))]),
+                        bu: buoys.map(u => [Math.round(u.x), Math.round(u.y)]),
+                        over: !active && onlineWinSlot >= 0, win: onlineWinSlot, wn: onlineWinName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.p)) { p.x = st.p[0]; p.y = st.p[1]; p.hp = st.p[2]; p.boostT = st.p[3]; p.inv = st.p[4]; }
+                    if (Array.isArray(st.b)) {
+                        bots = st.b.map(r => ({ x: r[0], y: r[1], vx: 0, vy: 0, r: 21, hp: r[2], humanSlot: r[3] || 0, col: r[4], name: r[5], boostT: r[6] || 0, inv: r[7] || 0, boostCd: 0 }));
+                    }
+                    if (Array.isArray(st.bu)) buoys = st.bu.map(u => ({ x: u[0], y: u[1] }));
+                    updateHud();
+                    if (st.over && active) {
+                        active = false; if (raf) { cancelAnimationFrame(raf); raf = null; }
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, 'Online Bumper Boats Win!', ID, false); safeConfetti(26); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        draw(iWon ? '👑 YOU WON THE ARENA!' : `🏆 ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    let mx = 0, my = 0;
+                    if (keys.ArrowLeft || keys.KeyA) mx -= 1;
+                    if (keys.ArrowRight || keys.KeyD) mx += 1;
+                    if (keys.ArrowUp || keys.KeyW) my -= 1;
+                    if (keys.ArrowDown || keys.KeyS) my += 1;
+                    const myB = bots.find(b => b.humanSlot === onlineSlot);
+                    if (ptr.down && !mx && !my && myB) {
+                        const dx = ptr.x - myB.x, dy = ptr.y - myB.y, d = Math.hypot(dx, dy);
+                        if (d > 14) { mx = dx / d; my = dy / d; }
+                    } else if (mx || my) { const l = Math.hypot(mx, my); mx /= l; my /= l; }
+                    return { mx: Number(mx.toFixed(2)), my: Number(my.toFixed(2)), rSeq: localRamSeq };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    const s = slot || 1;
+                    guestInputs[s] = { mx: Number(inp.mx) || 0, my: Number(inp.my) || 0 };
+                    if (inp.rSeq && inp.rSeq > (hostRamSeq[s] || 0)) {
+                        hostRamSeq[s] = inp.rSeq;
+                        const b = bots.find(o => o.humanSlot === s && o.hp > 0);
+                        if (b && b.boostCd <= 0) { b.boostT = 0.28; b.boostCd = 0.85; playTone(520, 0.12, 'sawtooth', 0.14); }
+                    }
+                }
+            });
+        }
         registerGame(ID, {
             start: startGame, togglePause,
             stop() { active = false; paused = false; if (raf) { cancelAnimationFrame(raf); raf = null; } },

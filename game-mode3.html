@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#070a12">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Game Mode 3">
+    <meta name="description" content="Secret Game Mode 3 — Gold Vault VIP Arcade hidden behind the Money Bag emoji on Learn Cube 4 Fun.">
+    <title>💰 Secret Game Mode 3 • Learn Cube 4 Fun</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="mobile-bridge.js?v=1"></script>
+    <script src="db-config.js"></script>
+    <script src="arcade-accounts.js?v=sync13"></script>
+    <script src="arcade-likes-history.js?v=2"></script>
+    <script src="arcade-admin.js?v=1" defer></script>
+    <style>
+        /* Cross-Document View Transitions (modern-web-guidance: cross-document-transitions) */
+        @media (prefers-reduced-motion: no-preference) {
+            @view-transition {
+                navigation: auto;
+            }
+        }
+
+        :root {
+            --bg-0: #070912;
+            --bg-1: #0f1323;
+            --glass: rgba(15, 21, 38, 0.78);
+            --glass-strong: rgba(15, 21, 38, 0.92);
+            --hairline: rgba(251, 191, 36, 0.22);
+            --hairline-strong: rgba(251, 191, 36, 0.45);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --gold: #fbbf24;
+            --emerald: #34d399;
+            --game-accent: #fbbf24;
+            --game-accent-2: #f97316;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        [hidden] { display: none !important; }
+        .st-on { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, 0.6); }
+        .st-off { color: rgba(255, 255, 255, 0.2); }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            min-height: 100dvh;
+            background: var(--bg-0);
+            color: var(--text);
+            font-family: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            overflow-x: clip;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .gm3-ambient {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(60% 46% at 15% 6%, color-mix(in srgb, var(--game-accent) 26%, transparent), transparent 72%),
+                radial-gradient(56% 48% at 88% 16%, color-mix(in srgb, var(--game-accent-2) 22%, transparent), transparent 72%),
+                radial-gradient(70% 55% at 50% 100%, rgba(251, 191, 36, 0.14), transparent 70%),
+                linear-gradient(180deg, #070912 0%, #101529 55%, #060811 100%);
+            transition: background 0.4s ease;
+        }
+
+        .gm3-shell {
+            position: relative;
+            z-index: 1;
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: max(10px, env(safe-area-inset-top)) 16px max(34px, env(safe-area-inset-bottom)) 16px;
+        }
+
+        .gm3-topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 14px;
+            border-radius: 20px;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(150%);
+            -webkit-backdrop-filter: blur(22px) saturate(150%);
+            border: 1.5px solid var(--hairline);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(254, 240, 138, 0.14);
+            margin-bottom: 10px;
+        }
+
+        .gm3-brand-group {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .gm3-nav-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            color: #e2e8f0;
+            font-size: 0.83rem;
+            font-weight: 700;
+            text-decoration: none;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+        }
+        .gm3-nav-link:hover,
+        .gm3-nav-link:focus-visible {
+            background: rgba(251, 191, 36, 0.22);
+            border-color: rgba(251, 191, 36, 0.6);
+            color: #ffffff;
+            transform: translateY(-1px);
+            outline: none;
+        }
+        .gm3-nav-link:focus-visible { box-shadow: 0 0 0 2.5px #fde047; }
+
+        .gm3-logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .gm3-bag-emblem {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f59e0b, #eab308, #f97316);
+            box-shadow: 0 0 16px rgba(251, 191, 36, 0.65);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+        .gm3-title {
+            margin: 0;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: #fef08a;
+            white-space: nowrap;
+        }
+        .gm3-vip-tag {
+            font-size: 0.66rem;
+            font-weight: 900;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(249, 115, 22, 0.18));
+            border: 1px solid rgba(253, 224, 71, 0.55);
+            color: #fde047;
+        }
+
+        .gm3-status-group {
+            display: inline-flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+        }
+        .gm3-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 11px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-size: 0.83rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .gm3-pill-coins {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(245, 158, 11, 0.12));
+            border-color: rgba(251, 191, 36, 0.45);
+            color: #fde047;
+        }
+        .gm3-pill-stars {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.22), rgba(56, 189, 248, 0.14));
+            border-color: rgba(192, 132, 252, 0.45);
+            color: #f3e8ff;
+        }
+        .gm3-avatar-img {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            object-fit: cover;
+            display: block;
+        }
+        .gm3-coin-pop {
+            color: #4ade80;
+            font-size: 0.78rem;
+            font-weight: 900;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .gm3-coin-pop.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .gm3-icon-btn,
+        .gm3-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-height: 32px;
+            padding: 5px 11px;
+            border-radius: 999px;
+            background: rgba(30, 41, 59, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f8fafc;
+            font-family: "Outfit", sans-serif;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease;
+            user-select: none;
+            touch-action: manipulation;
+        }
+        .gm3-icon-btn { width: 34px; padding: 0; font-size: 0.96rem; }
+        .gm3-icon-btn:hover,
+        .gm3-action-btn:hover {
+            background: rgba(51, 65, 85, 0.96);
+            border-color: rgba(251, 191, 36, 0.65);
+            transform: translateY(-1px);
+        }
+        .gm3-icon-btn:focus-visible,
+        .gm3-action-btn:focus-visible,
+        .gm3-tab:focus-visible,
+        .gm3-primary-btn:focus-visible,
+        .gm3-ghost-btn:focus-visible {
+            outline: 3px solid #fde047;
+            outline-offset: 2px;
+        }
+
+        /* SCROLLABLE GAME SWITCHER TABS */
+        .gm3-tablist {
+            display: flex;
+            flex-wrap: nowrap;
+            gap: 8px;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
+            padding: 4px 2px 10px;
+            margin-bottom: 6px;
+        }
+        .gm3-tablist::-webkit-scrollbar { display: none; }
+        .gm3-tab {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 14px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid rgba(148, 163, 184, 0.24);
+            color: #cbd5e1;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+        .gm3-tab:hover {
+            border-color: rgba(251, 191, 36, 0.65);
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .gm3-tab[aria-selected="true"] {
+            background: linear-gradient(135deg, rgba(251, 191, 36, 0.24), rgba(249, 115, 22, 0.2));
+            border-color: #fde047;
+            color: #ffffff;
+            box-shadow: 0 6px 20px rgba(251, 191, 36, 0.25);
+        }
+        .gm3-tab-stars { font-size: 0.78rem; letter-spacing: 1px; }
+
+        /* MAIN STAGE */
+        .gm3-stage-card {
+            border-radius: 24px;
+            background: var(--glass);
+            backdrop-filter: blur(22px) saturate(150%);
+            -webkit-backdrop-filter: blur(22px) saturate(150%);
+            border: 1.5px solid var(--hairline);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.56);
+            overflow: hidden;
+            margin-bottom: 18px;
+        }
+
+        .gm3-hud {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(7, 10, 20, 0.6);
+        }
+        .gm3-hud-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .gm3-hud-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            background: linear-gradient(135deg, var(--game-accent), var(--game-accent-2));
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            flex-shrink: 0;
+        }
+        .gm3-hud-name {
+            margin: 0;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 1.15rem;
+            color: #ffffff;
+        }
+        .gm3-hud-genre {
+            font-size: 0.78rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        .gm3-hud-metrics {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .gm3-metric-chip {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 66px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .gm3-metric-label {
+            font-size: 0.64rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            font-weight: 800;
+        }
+        .gm3-metric-val {
+            font-size: 1rem;
+            font-weight: 900;
+            color: #fef08a;
+        }
+        .gm3-star-meter {
+            display: inline-flex;
+            gap: 3px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            font-size: 1rem;
+        }
+        .gm3-star-pip { color: rgba(255, 255, 255, 0.22); transition: color 0.2s ease, transform 0.2s ease; }
+        .gm3-star-pip.lit { color: #fbbf24; text-shadow: 0 0 10px rgba(251, 191, 36, 0.8); transform: scale(1.12); }
+
+        .gm3-hud-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .gm3-viewport {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            max-height: 70dvh;
+            background: #050814;
+            overflow: hidden;
+        }
+        #gm3-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            cursor: crosshair;
+        }
+
+        .gm3-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+            background: radial-gradient(circle at center, rgba(15, 23, 42, 0.65), rgba(2, 6, 23, 0.86));
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 4;
+        }
+        .gm3-modal-card {
+            width: min(460px, 94%);
+            padding: 24px 22px;
+            border-radius: 22px;
+            background: rgba(12, 18, 34, 0.94);
+            border: 1.5px solid var(--hairline-strong);
+            box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 11px;
+        }
+        .gm3-modal-badge {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.16);
+            border: 1px solid rgba(251, 191, 36, 0.5);
+            color: #fde047;
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+        .gm3-modal-title {
+            margin: 0;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 1.65rem;
+            color: #ffffff;
+        }
+        .gm3-modal-desc {
+            margin: 0;
+            font-size: 0.92rem;
+            color: #cbd5e1;
+            line-height: 1.48;
+        }
+        .gm3-modal-stars {
+            display: flex;
+            gap: 8px;
+            font-size: 1.7rem;
+        }
+        .gm3-modal-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            width: 100%;
+        }
+        .gm3-stat-box {
+            padding: 8px 6px;
+            border-radius: 12px;
+            background: rgba(30, 41, 59, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .gm3-stat-box .k { font-size: 0.7rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+        .gm3-stat-box .v { font-size: 1.08rem; font-weight: 900; color: #ffffff; }
+
+        .gm3-primary-btn {
+            width: 100%;
+            min-height: 46px;
+            border-radius: 14px;
+            border: 1.5px solid #fef08a;
+            background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+            color: #ffffff;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(245, 158, 11, 0.42);
+            transition: transform 0.14s ease, filter 0.14s ease;
+        }
+        .gm3-primary-btn:hover { transform: translateY(-1px); filter: brightness(1.07); }
+        .gm3-secondary-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+        .gm3-ghost-btn {
+            flex: 1;
+            min-height: 40px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(30, 41, 59, 0.85);
+            color: #e2e8f0;
+            font-family: "Outfit", sans-serif;
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .gm3-ghost-btn:hover { background: rgba(51, 65, 85, 0.95); color: #ffffff; }
+
+        .gm3-stage-footer {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 16px;
+            background: rgba(7, 10, 20, 0.65);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 0.83rem;
+            color: #cbd5e1;
+        }
+        .gm3-live-badge {
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.4);
+            color: #fde047;
+            font-weight: 800;
+            font-size: 0.76rem;
+        }
+
+        /* COLLECTION SHELF */
+        .gm3-shelf-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .gm3-shelf-head h2 {
+            margin: 0;
+            font-family: "DynaPuff", "Outfit", sans-serif;
+            font-size: 1.15rem;
+            color: #fde047;
+        }
+        .gm3-shelf-sub { font-size: 0.82rem; color: #94a3b8; }
+        .gm3-shelf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 10px;
+        }
+        .gm3-shelf-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+        }
+        .gm3-shelf-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(251, 191, 36, 0.65);
+            background: rgba(23, 33, 58, 0.94);
+        }
+        .gm3-shelf-card.active {
+            border-color: #fde047;
+            box-shadow: 0 0 0 1px rgba(253, 224, 71, 0.45);
+        }
+        .gm3-shelf-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+        .gm3-shelf-meta { min-width: 0; flex: 1; }
+        .gm3-shelf-name { font-family: "DynaPuff", "Outfit", sans-serif; font-size: 0.98rem; font-weight: 800; }
+        .gm3-shelf-desc { font-size: 0.78rem; color: #94a3b8; margin-top: 2px; }
+        .gm3-shelf-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; font-size: 0.78rem; color: #fde047; font-weight: 700; }
+
+        /* BIG SCREEN MODE */
+        body.gm3-bigscreen .gm3-topbar,
+        body.gm3-bigscreen .gm3-tablist,
+        body.gm3-bigscreen section { display: none !important; }
+        body.gm3-bigscreen .gm3-shell { max-width: 100%; padding: 6px; }
+        body.gm3-bigscreen .gm3-viewport { max-height: calc(100dvh - 115px); }
+
+        @media (max-width: 680px) {
+            .gm3-hud { padding: 10px 12px; }
+            .gm3-shelf-grid { grid-template-columns: 1fr; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gm3-ambient" aria-hidden="true"></div>
+    <div class="gm3-shell">
+        <header class="gm3-topbar">
+            <div class="gm3-brand-group">
+                <a href="games.html" class="gm3-nav-link" id="gm3-back-link" title="Return to Game Mode 1 (197 Arcade Games)">‹ Game Mode 1</a>
+                <a href="game-mode2.html" class="gm3-nav-link" id="gm3-gm2-link" title="Jump to Game Mode 2">🟢 Mode 2</a>
+                <div class="gm3-logo">
+                    <span class="gm3-bag-emblem" aria-hidden="true">💰</span>
+                    <h1 class="gm3-title">Game Mode 3</h1>
+                    <span class="gm3-vip-tag">Secret Vault</span>
+                </div>
+            </div>
+            <div class="gm3-status-group">
+                <div class="gm3-pill" id="gm3-account-pill" title="Synced with your Cube4Fun Arcade Account">
+                    <span id="gm3-account-avatar">😎</span>
+                    <span id="gm3-account-name">Guest</span>
+                </div>
+                <div class="gm3-pill gm3-pill-coins" id="gm3-coins-pill" title="Unified Cube4Fun Coin Bank (synced across Game Mode 1, 2 & 3)">
+                    <span>💰</span>
+                    <span id="gm3-coins-val">100</span>
+                    <span class="gm3-coin-pop" id="gm3-coin-pop">+0</span>
+                </div>
+                <button type="button" class="gm3-action-btn" id="gm3-liked-btn" title="See every game you liked" style="border-color:rgba(251,113,133,0.58); color:#ffe4e6;">❤️ Liked <span id="gm3-liked-count" class="tabs-count-pill">0</span></button>
+                <button type="button" class="gm3-action-btn" id="gm3-history-btn" title="See every game you played" style="border-color:rgba(168,85,247,0.58); color:#ede9fe;">🕒 History <span id="gm3-history-count" class="tabs-count-pill">0</span></button>
+                <button type="button" class="gm3-icon-btn" id="gm3-admin-btn" aria-label="Open Admin Coin Control" title="🔐 Admin Coin Control">🔐</button>
+                <div class="gm3-pill gm3-pill-stars" title="Total Mastery Stars earned in Secret Game Mode 3">
+                    <span>⭐</span>
+                    <span id="gm3-total-stars">0 / 18</span>
+                </div>
+                <button type="button" class="gm3-icon-btn" id="gm3-sound-btn" aria-label="Toggle sound" aria-pressed="true" title="Sound Effects ON/OFF">🔊</button>
+                <button type="button" class="gm3-icon-btn" id="gm3-fs-btn" aria-label="Toggle full screen" aria-pressed="false" title="Big Screen Mode">⛶</button>
+            </div>
+        </header>
+
+        <div class="gm3-tablist" id="gm3-tablist" role="tablist" aria-label="Secret Game Mode 3 Games">
+            <button type="button" class="gm3-tab" role="tab" id="tab-vaultlaser" data-gm3="vaultlaser" aria-selected="true" tabindex="0">
+                <span>💰</span><span>Vault Heist Laser</span><span class="gm3-tab-stars" id="tab-stars-vaultlaser">☆☆☆</span>
+            </button>
+            <button type="button" class="gm3-tab" role="tab" id="tab-cyberpin" data-gm3="cyberpin" aria-selected="false" tabindex="-1">
+                <span>⚡</span><span>Cyber Pinball Blitz</span><span class="gm3-tab-stars" id="tab-stars-cyberpin">☆☆☆</span>
+            </button>
+            <button type="button" class="gm3-tab" role="tab" id="tab-dragonraid" data-gm3="dragonraid" aria-selected="false" tabindex="-1">
+                <span>🐉</span><span>Dragon Sky Raid</span><span class="gm3-tab-stars" id="tab-stars-dragonraid">☆☆☆</span>
+            </button>
+            <button type="button" class="gm3-tab" role="tab" id="tab-driftapex" data-gm3="driftapex" aria-selected="false" tabindex="-1">
+                <span>🏎️</span><span>Neon Drift Apex</span><span class="gm3-tab-stars" id="tab-stars-driftapex">☆☆☆</span>
+            </button>
+            <button type="button" class="gm3-tab" role="tab" id="tab-crystaldrop" data-gm3="crystaldrop" aria-selected="false" tabindex="-1">
+                <span>💎</span><span>Crystal Merge Drop</span><span class="gm3-tab-stars" id="tab-stars-crystaldrop">☆☆☆</span>
+            </button>
+            <button type="button" class="gm3-tab" role="tab" id="tab-shadowarena" data-gm3="shadowarena" aria-selected="false" tabindex="-1">
+                <span>⚔️</span><span>Shadow Blade Arena</span><span class="gm3-tab-stars" id="tab-stars-shadowarena">☆☆☆</span>
+            </button>
+        </div>
+
+        <main class="gm3-stage-card" role="tabpanel" id="gm3-stage-panel" aria-labelledby="tab-vaultlaser">
+            <div class="gm3-hud">
+                <div class="gm3-hud-title">
+                    <div class="gm3-hud-icon" id="gm3-hud-icon">💰</div>
+                    <div>
+                        <h2 class="gm3-hud-name" id="gm3-hud-name">Vault Heist Laser</h2>
+                        <div class="gm3-hud-genre" id="gm3-hud-genre">Gold Vault Stealth Dash • Phase Through Beams</div>
+                    </div>
+                </div>
+                <div class="gm3-hud-metrics">
+                    <div class="gm3-metric-chip">
+                        <span class="gm3-metric-label" id="gm3-score-label">Loot</span>
+                        <span class="gm3-metric-val" id="gm3-score-val">0</span>
+                    </div>
+                    <div class="gm3-metric-chip" id="gm3-extra-chip">
+                        <span class="gm3-metric-label" id="gm3-extra-label">Shield</span>
+                        <span class="gm3-metric-val" id="gm3-extra-val">❤️❤️❤️</span>
+                    </div>
+                    <div class="gm3-metric-chip">
+                        <span class="gm3-metric-label">Best</span>
+                        <span class="gm3-metric-val" id="gm3-best-val">0</span>
+                    </div>
+                    <div class="gm3-star-meter" id="gm3-star-meter" title="Live 3-Star Mastery Progress">
+                        <span class="gm3-star-pip" id="gm3-star-1">★</span>
+                        <span class="gm3-star-pip" id="gm3-star-2">★</span>
+                        <span class="gm3-star-pip" id="gm3-star-3">★</span>
+                    </div>
+                </div>
+                <div class="gm3-hud-actions">
+                    <button type="button" class="game-like-btn" id="gm3-like-btn" data-like-game-id="gm3:vaultlaser" aria-pressed="false" aria-label="Like Vault Heist Laser">Like</button>
+                    <button type="button" class="gm3-action-btn" id="gm3-pause-btn" title="Pause / Resume (P)">⏸ Pause</button>
+                    <button type="button" class="gm3-action-btn" id="gm3-restart-btn" title="Instant Restart (R)">↻</button>
+                </div>
+            </div>
+
+            <div class="gm3-viewport" id="gm3-viewport">
+                <canvas id="gm3-canvas" width="960" height="600" aria-label="Secret Game Mode 3 interactive game canvas"></canvas>
+
+                <div class="gm3-overlay" id="gm3-overlay">
+                    <div class="gm3-modal-card">
+                        <div class="gm3-modal-badge" id="gm3-modal-badge">💰 Secret Game Mode 3 Exclusive</div>
+                        <h3 class="gm3-modal-title" id="gm3-modal-title">Vault Heist Laser</h3>
+                        <p class="gm3-modal-desc" id="gm3-modal-desc">Weave between rotating gold vault laser beams, grab glowing bullion &amp; diamonds, and phase-dash straight through danger!</p>
+                        <div class="gm3-modal-stars" id="gm3-modal-stars" hidden>
+                            <span id="gm3-ov-s1">★</span>
+                            <span id="gm3-ov-s2">★</span>
+                            <span id="gm3-ov-s3">★</span>
+                        </div>
+                        <div class="gm3-modal-stats" id="gm3-modal-stats" hidden>
+                            <div class="gm3-stat-box"><span class="k">Score</span><span class="v" id="gm3-ov-score">0</span></div>
+                            <div class="gm3-stat-box"><span class="k">Best</span><span class="v" id="gm3-ov-best">0</span></div>
+                            <div class="gm3-stat-box"><span class="k">Coins</span><span class="v" id="gm3-ov-coins" style="color:#fde047;">+0</span></div>
+                        </div>
+                        <button type="button" class="gm3-primary-btn" id="gm3-primary-btn">▶ Play Secret Game</button>
+                        <div class="gm3-secondary-row" id="gm3-secondary-row" hidden>
+                            <button type="button" class="gm3-ghost-btn" id="gm3-secondary-btn">↻ Restart</button>
+                            <button type="button" class="gm3-ghost-btn" id="gm3-next-game-btn">Next Game ›</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="gm3-stage-footer">
+                <div id="gm3-controls-hint">🖐️ Move with WASD / Arrows / Drag • Tap / Click / Space to Phase-Dash through lasers!</div>
+                <div class="gm3-live-badge" id="gm3-live-badge">Secret Vault • Ready</div>
+            </div>
+        </main>
+
+        <section aria-label="Secret Game Mode 3 VIP Vault Collection">
+            <div class="gm3-shelf-head">
+                <h2>💰 Secret Game Mode 3 Collection (6 Vault Exclusives)</h2>
+                <span class="gm3-shelf-sub">You found the hidden Money Bag Arcade! Every coin syncs to your Cube4Fun Bank.</span>
+            </div>
+            <div class="gm3-shelf-grid" id="gm3-shelf-grid"></div>
+        </section>
+    </div>
+
+    <dialog id="liked-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="liked-games-title">
+        <div class="lh-modal-head">
+            <h1 id="liked-games-title" class="lh-dialog-title">❤️ Liked Games (<span id="liked-dialog-count">0</span>)</h1>
+            <input id="liked-games-search" type="search" class="lh-search-input" aria-label="Search liked games" placeholder="🔍 Filter liked games..." oninput="filterLikedGamesDialog(this.value)">
+            <form method="dialog" style="margin: 0;">
+                <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close liked games">✕ Close</button>
+            </form>
+        </div>
+        <div class="lh-modal-body">
+            <p class="lh-dialog-sub">Every game you liked across Game Mode 1, 2 &amp; 3. Click any game to jump straight in!</p>
+            <ul id="liked-games-list" role="list" class="lh-games-grid"></ul>
+            <div id="liked-games-empty" class="lh-empty-box" hidden>
+                <div class="lh-empty-icon" aria-hidden="true">❤️</div>
+                <div class="lh-empty-title">No liked games yet!</div>
+                <p class="lh-empty-desc">Press the Like button inside any game to save your favorites here.</p>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="history-games-dialog" class="lh-modal-dialog" closedby="any" aria-labelledby="history-games-title">
+        <div class="lh-modal-head">
+            <h1 id="history-games-title" class="lh-dialog-title">🕒 Play History (<span id="history-dialog-count">0</span>)</h1>
+            <div class="lh-head-actions">
+                <button id="btn-clear-history" type="button" class="lh-close-btn lh-clear-btn" title="Clear play history">🗑️ Clear</button>
+                <form method="dialog" style="margin: 0;">
+                    <button type="submit" value="close" class="lh-close-btn" autofocus aria-label="Close play history">✕ Close</button>
+                </form>
+            </div>
+        </div>
+        <div class="lh-modal-body">
+            <p class="lh-dialog-sub">Games you played recently across all Game Modes, newest first.</p>
+            <ol id="history-games-list" role="list" class="lh-history-list"></ol>
+            <div id="history-games-empty" class="lh-empty-box" hidden>
+                <div class="lh-empty-icon" aria-hidden="true">🕒</div>
+                <div class="lh-empty-title">No games played yet!</div>
+                <p class="lh-empty-desc">Start playing any game and it will show up here automatically.</p>
+            </div>
+        </div>
+    </dialog>
+
+    <script src="game-mode3-engine.js?v=1"></script>
+</body>
+</html>

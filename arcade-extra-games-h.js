@@ -1459,6 +1459,9 @@
         let aiQueue = [], aiLastHits = [];
         let curR = 3, curC = 3, hoverR = -1, hoverC = -1;
         let battlePhase = 'play', battleTimer = 0, radarAngle = 0;
+        let onlineRole = 'none', onlineRoster = [], onlineWinner = 0;
+        let guestSonarCharge = 100, guestShotSeq = 0, hostLastShotSeq = 0, guestPendingAct = null;
+        let guestSonarBlips = [];
         const fx = createFX();
 
         function makeEmptyGrid() {
@@ -1530,7 +1533,12 @@
             aiLastHits = [];
             battlePhase = 'play';
             battleTimer = 0;
-            updateHud(`Sector ${sector}: Tap Enemy Radar to fire or use 📡 3×3 Sonar Ping!`);
+            onlineWinner = 0;
+            guestSonarCharge = 100;
+            guestSonarBlips = [];
+            updateHud(onlineRole !== 'none'
+                ? (onlineRole === 'host' ? '🌐 2P NAVAL BATTLE! Your Salvo — tap Enemy Radar to fire!' : '🌐 2P NAVAL BATTLE! Opponent fires first — get ready!')
+                : `Sector ${sector}: Tap Enemy Radar to fire or use 📡 3×3 Sonar Ping!`);
         }
 
         function triggerSonar(r, c) {
@@ -1570,8 +1578,24 @@
         }
 
         function firePlayerShot(r, c) {
-            if (battlePhase !== 'play' || turn !== 'player' || missile) return;
+            if (battlePhase !== 'play' || missile) return;
             if (r < 0 || r >= N || c < 0 || c >= N) return;
+            if (onlineRole === 'guest') {
+                if (turn !== 'player') return;
+                if (sonarArmed) {
+                    if (sonarCharge < 100) return;
+                    sonarArmed = false; sonarCharge = 0;
+                    guestPendingAct = { kind: 'sonar', r, c }; guestShotSeq++;
+                    playChord([660, 990], 0.2, 'sine', 0.12);
+                    return;
+                }
+                if (enemyGrid[r][c].shot) return;
+                guestPendingAct = { kind: 'shot', r, c }; guestShotSeq++;
+                turn = 'anim';
+                playTone(460, 0.12, 'sawtooth', 0.08);
+                return;
+            }
+            if (turn !== 'player') return;
             if (sonarArmed) {
                 triggerSonar(r, c);
                 return;
@@ -1641,6 +1665,16 @@
                     }
                     best = saveBestScore(BEST_KEY, score, ID + '-best');
                     if (enemyShips.every((s) => s.sunk)) {
+                        if (onlineRole === 'host') {
+                            onlineWinner = 1;
+                            active = false; if (raf) cancelAnimationFrame(raf);
+                            safeCoins(20, '⚓ Online Battleship Victory!', ID, false);
+                            safeConfetti(34); safeSfx('fanfare');
+                            battlePhase = 'win';
+                            updateHud('🏆 VICTORY! You sunk your friend\'s entire fleet!');
+                            draw('👑 FLEET VICTORY!', '+20 Coins! Press 🔄 Rematch in the live bar!', '#fde047');
+                            return;
+                        }
                         const acc = Math.round((hitsLanded / Math.max(1, shotsFired)) * 100);
                         const intact = myShips.filter((s) => !s.sunk).length;
                         const winBonus = 450 + acc * 4 + intact * 75;
@@ -1696,6 +1730,16 @@
                         updateHud(`⚠️ Our ${ship.name} took a hit! Strike back!`);
                     }
                     if (myShips.every((s) => s.sunk)) {
+                        if (onlineRole === 'host') {
+                            onlineWinner = 2;
+                            active = false; if (raf) cancelAnimationFrame(raf);
+                            safeSfx('gameover');
+                            battlePhase = 'lose';
+                            const gName = (onlineRoster[1] && onlineRoster[1].name) || 'Friend';
+                            updateHud(`💀 ${gName} sunk your fleet!`);
+                            draw(`⚓ ${gName} WINS!`, 'Press 🔄 Rematch in the live bar!', '#ef4444');
+                            return;
+                        }
                         safeSfx('gameover');
                         best = saveBestScore(BEST_KEY, score, ID + '-best');
                         battlePhase = 'lose';
@@ -1754,10 +1798,11 @@
                 sonarSweep.r = 10 + (sonarSweep.maxR - 10) * p;
                 if (sonarSweep.life <= 0) sonarSweep = null;
             }
+            if (onlineRole === 'guest') return;
             if (missile) {
                 missile.t += dt / missile.dur;
                 if (missile.t >= 1) resolveMissile();
-            } else if (battlePhase === 'play' && turn === 'ai') {
+            } else if (battlePhase === 'play' && turn === 'ai' && onlineRole === 'none') {
                 aiTimer -= dt;
                 if (aiTimer <= 0) {
                     const tgt = pickAiTarget();
@@ -2034,9 +2079,9 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
+            if (!active) { if (onlineRole === 'none') start(); return; }
             if (paused) { togglePause(); return; }
-            if (battlePhase === 'win') { setupBattle(sector + 1); return; }
+            if (battlePhase === 'win' && onlineRole === 'none') { setupBattle(sector + 1); return; }
             const pt = getCanvasPoint(canvas, e);
             if (inRect(pt, SONAR_BTN)) {
                 if (sonarCharge >= 100 && turn === 'player' && !missile) {
@@ -2073,6 +2118,105 @@
             }
         });
 
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: false,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs AI Fleet',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestShotSeq = 0; hostLastShotSeq = 0; guestPendingAct = null;
+                    start();
+                    if (onlineRole === 'guest') turn = 'ai';
+                },
+                onStopMatch() { onlineRole = 'none'; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineRoster = []; start(); },
+                packHostState() {
+                    // Guest's own fleet = Host's enemyGrid/enemyShips; Guest's target radar = MASKED Host myGrid!
+                    const gGrid = enemyGrid.map(row => row.map(cell => [cell.ship, cell.shot ? 1 : 0, cell.pingSafe ? 1 : 0]));
+                    const hGrid = myGrid.map(row => row.map(cell => {
+                        const revealed = cell.shot || (cell.ship >= 0 && myShips[cell.ship] && myShips[cell.ship].sunk) || onlineWinner > 0;
+                        return [revealed ? cell.ship : -1, cell.shot ? 1 : 0, cell.pingSafe ? 1 : 0];
+                    }));
+                    const gShips = enemyShips.map(s => ({ name: s.name, len: s.len, col: s.col, hits: s.hits, sunk: s.sunk }));
+                    const hShips = myShips.map(s => ({ name: s.name, len: s.len, col: s.col, hits: s.sunk ? s.len : 0, sunk: s.sunk }));
+                    return {
+                        gGrid, hGrid, gShips, hShips,
+                        gTurn: turn === 'ai' ? 'player' : (turn === 'player' ? 'ai' : 'anim'),
+                        gSonar: guestSonarCharge,
+                        gBlips: guestSonarBlips.slice(),
+                        over: !active && onlineWinner > 0, win: onlineWinner
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.gGrid)) {
+                        myGrid = st.gGrid.map(row => row.map(c => ({ ship: c[0], shot: c[1] === 1, pingSafe: c[2] === 1 })));
+                    }
+                    if (Array.isArray(st.hGrid)) {
+                        enemyGrid = st.hGrid.map(row => row.map(c => ({ ship: c[0], shot: c[1] === 1, pingSafe: c[2] === 1 })));
+                    }
+                    if (Array.isArray(st.gShips)) myShips = st.gShips.map(s => ({ ...s, cells: [] }));
+                    if (Array.isArray(st.hShips)) enemyShips = st.hShips.map(s => ({ ...s, cells: [] }));
+                    if (st.gTurn) turn = st.gTurn;
+                    if (typeof st.gSonar === 'number') sonarCharge = st.gSonar;
+                    if (Array.isArray(st.gBlips) && st.gBlips.length) {
+                        sonarBlips = st.gBlips.map(b => ({ r: b[0], c: b[1], life: 2.5, maxLife: 2.5 }));
+                    }
+                    updateHud(turn === 'player' ? '🌐 YOUR SALVO! Tap Enemy Radar to fire!' : '🌐 Waiting for opponent salvo...');
+                    if (st.over && active) {
+                        active = false; if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === 2;
+                        if (iWon) { safeCoins(20, '⚓ Online Battleship Victory!', ID, false); safeConfetti(34); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        const hName = (onlineRoster[0] && onlineRoster[0].name) || 'HOST';
+                        draw(iWon ? '👑 FLEET VICTORY!' : `⚓ ${hName} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#ef4444');
+                    }
+                },
+                packGuestInput() { return { seq: guestShotSeq, act: guestPendingAct }; },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host' || !active || !inp.act) return;
+                    if (inp.seq && inp.seq > hostLastShotSeq && battlePhase === 'play' && turn === 'ai' && !missile) {
+                        hostLastShotSeq = inp.seq;
+                        const r = clamp(Number(inp.act.r) | 0, 0, N - 1);
+                        const c = clamp(Number(inp.act.c) | 0, 0, N - 1);
+                        if (inp.act.kind === 'sonar' && guestSonarCharge >= 100) {
+                            guestSonarCharge = 0;
+                            guestSonarBlips = [];
+                            for (let dr = -1; dr <= 1; dr++) {
+                                for (let dc = -1; dc <= 1; dc++) {
+                                    const nr = r + dr, nc = c + dc;
+                                    if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+                                    if (myGrid[nr][nc].ship >= 0 && !myGrid[nr][nc].shot) guestSonarBlips.push([nr, nc]);
+                                }
+                            }
+                            if (guestSonarBlips.length === 0) {
+                                for (let dr = -1; dr <= 1; dr++) {
+                                    for (let dc = -1; dc <= 1; dc++) {
+                                        const nr = r + dr, nc = c + dc;
+                                        if (nr >= 0 && nr < N && nc >= 0 && nc < N && !myGrid[nr][nc].shot) myGrid[nr][nc].pingSafe = true;
+                                    }
+                                }
+                            }
+                            return;
+                        }
+                        if (!myGrid[r][c].shot) {
+                            guestSonarCharge = Math.min(100, guestSonarCharge + 20);
+                            guestSonarBlips = [];
+                            turn = 'anim';
+                            missile = {
+                                fromPlayer: false, r, c,
+                                sx: R_OX + (N * CELL) / 2, sy: R_OY + (N * CELL) / 2,
+                                tx: L_OX + c * CELL + CELL / 2, ty: L_OY + r * CELL + CELL / 2,
+                                t: 0, dur: 0.26
+                            };
+                            playTone(280, 0.12, 'sawtooth', 0.08);
+                        }
+                    }
+                }
+            });
+        }
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); setPauseBtn(ID, false); },

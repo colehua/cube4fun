@@ -258,6 +258,9 @@
         let joy = { ptrId: null, baseX: JOY_HOME.x, baseY: JOY_HOME.y, knobX: JOY_HOME.x, knobY: JOY_HOME.y, dx: 0, dy: 0 };
         let keys = { up: false, down: false, left: false, right: false };
         let lastWarnBeep = 0;
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinnerSlot = -1, onlineWinnerName = '';
+        let guestInputs = Object.create(null);
+        let guestJumpSeq = 0, hostLastJumpSeq = Object.create(null);
 
         function resetJoystick() {
             joy.ptrId = null;
@@ -339,25 +342,32 @@
 
         function spawnRivals() {
             rivals = [];
+            const humanPalettes = [
+                ['#fb7185', '#f43f5e', '#fde047', '#ffffff'],
+                ['#4ade80', '#22c55e', '#fde047', '#ffffff'],
+                ['#c084fc', '#a855f7', '#38bdf8', '#ffffff']
+            ];
             for (let i = 0; i < RIVAL_NAMES.length; i++) {
                 const a = (i / RIVAL_NAMES.length) * Math.PI * 2 + Math.random() * 0.4;
                 const dist = 35 + Math.random() * Math.max(40, circle.r - 45);
+                const rosterEntry = (onlineRole !== 'none' && i < 3) ? onlineRoster.find(r => r.slot === i + 1) : null;
                 rivals.push({
-                    name: RIVAL_NAMES[i],
+                    name: rosterEntry ? rosterEntry.name : RIVAL_NAMES[i],
+                    humanSlot: rosterEntry ? rosterEntry.slot : 0,
                     x: circle.x + Math.cos(a) * dist,
                     y: circle.y + Math.sin(a) * dist,
                     vx: 0, vy: 0, z: 0, vz: 0,
-                    alive: true, outSec: 0,
+                    alive: true, outSec: 0, hitCd: 0,
                     skill: 0.42 + Math.random() * 0.48,
                     wanderA: Math.random() * Math.PI * 2,
                     wanderT: 0.5 + Math.random() * 1.5,
-                    palette: RIVAL_PALETTES[i % RIVAL_PALETTES.length]
+                    palette: rosterEntry ? humanPalettes[i % humanPalettes.length] : RIVAL_PALETTES[i % RIVAL_PALETTES.length]
                 });
             }
         }
 
         function aliveTotal() {
-            let n = 1;
+            let n = (player && player.alive !== false) ? 1 : 0;
             for (const r of rivals) if (r.alive) n++;
             return n;
         }
@@ -370,7 +380,14 @@
         }
 
         function doJump() {
-            if (!active || paused || player.z > 2) return;
+            if (!active || paused) return;
+            if (onlineRole === 'guest') {
+                guestJumpSeq++;
+                safeSfx('jump');
+                if (global.CubeJoin) global.CubeJoin.pushNow('circle');
+                return;
+            }
+            if (player.alive === false || player.z > 2) return;
             player.vz = 10.0;
             safeSfx('jump');
             spawnBurst(player.x, player.y + 10, '#38bdf8', 7);
@@ -443,11 +460,20 @@
             eventsDone = 0;
             circle = { x: W / 2, y: H / 2, r: 178, tx: W / 2, ty: H / 2, tr: 178 };
             nextCircle = null;
-            player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0 };
+            player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0, alive: true };
+            onlineWinnerSlot = -1; onlineWinnerName = '';
             meteors = []; lasers = []; coins = []; particles = []; popups = []; killFeed = [];
             resetJoystick();
             spawnRivals();
-            eventState = { type: 'CALM', label: '⭕ STAY IN THE CIRCLE! Outlast 11 Roblox Cubies!', timer: 3.3, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
+            const humanCount = onlineRole !== 'none' ? onlineRoster.length : 1;
+            const botCount = Math.max(0, 12 - humanCount);
+            eventState = {
+                type: 'CALM',
+                label: onlineRole !== 'none'
+                    ? `🌐 ONLINE ${humanCount}P + ${botCount} BOTS! Last human standing wins!`
+                    : '⭕ STAY IN THE CIRCLE! Outlast 11 Roblox Cubies!',
+                timer: 3.3, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0
+            };
             addFeed('🎮 12 Cubies entered the Roblox Circle!', '#38bdf8');
             const st = document.getElementById('circle-status');
             if (st) st.textContent = eventState.label;
@@ -493,6 +519,11 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                clock += dt;
+                updateHud();
+                return;
+            }
             const step = dt * 60;
             clock += dt;
             score += dt * (8 + round * 2);
@@ -699,47 +730,67 @@
                 for (const rv of rivals) if (rv.alive) checkSweep(rv, false);
             }
 
-            // Update Rival Roblox Cubies!
+            // Update Rival Roblox Cubies (Bots + Real Online Human Friends!)
             let anyRivalAlive = false;
             for (const rv of rivals) {
                 if (!rv.alive) continue;
                 anyRivalAlive = true;
-                rv.wanderT -= dt;
-                if (rv.wanderT <= 0) {
-                    rv.wanderT = 0.5 + Math.random() * 1.1;
-                    rv.wanderA = Math.random() * Math.PI * 2;
-                }
-                const goalC = (eventState.type === 'TELEPORT' && nextCircle && nextCircle.countdown < 2.5 * rv.skill + 0.6)
-                    ? nextCircle : circle;
-                const tx = goalC.x + Math.cos(rv.wanderA) * Math.max(10, goalC.r * 0.45);
-                const ty = goalC.y + Math.sin(rv.wanderA) * Math.max(10, goalC.r * 0.45);
-                const dx = tx - rv.x, dy = ty - rv.y;
-                const d = Math.hypot(dx, dy) || 1;
-                const rvSpd = (2.1 + rv.skill * 2.15) * (isIce ? 0.42 : 0.85);
-                rv.vx += (dx / d) * rvSpd * 0.32 * step;
-                rv.vy += (dy / d) * rvSpd * 0.32 * step;
-                if (eventState.type === 'WIND') {
-                    rv.vx += eventState.windX * (0.28 - rv.skill * 0.08) * step;
-                    rv.vy += eventState.windY * (0.28 - rv.skill * 0.08) * step;
-                }
-                // Sometimes jump over sweeper
-                if (eventState.type === 'SWEEPER' && rv.z <= 0 && Math.random() < 0.025 * rv.skill) {
-                    rv.vz = 8.4;
+                if (rv.hitCd > 0) rv.hitCd = Math.max(0, rv.hitCd - dt);
+                if (rv.humanSlot > 0 && onlineRole === 'host') {
+                    const gi = guestInputs[rv.humanSlot] || { ix: 0, iy: 0 };
+                    const gix = Math.max(-1, Math.min(1, Number(gi.ix) || 0));
+                    const giy = Math.max(-1, Math.min(1, Number(gi.iy) || 0));
+                    rv.vx += gix * accel * step;
+                    rv.vy += giy * accel * step;
+                    if (eventState.type === 'WIND') {
+                        rv.vx += eventState.windX * 0.20 * step;
+                        rv.vy += eventState.windY * 0.20 * step;
+                    }
+                    rv.vx *= damp;
+                    rv.vy *= damp;
+                    const gSpd = Math.hypot(rv.vx, rv.vy);
+                    if (gSpd > maxSpd * 1.9) {
+                        rv.vx = (rv.vx / gSpd) * maxSpd * 1.9;
+                        rv.vy = (rv.vy / gSpd) * maxSpd * 1.9;
+                    }
+                } else {
+                    rv.wanderT -= dt;
+                    if (rv.wanderT <= 0) {
+                        rv.wanderT = 0.5 + Math.random() * 1.1;
+                        rv.wanderA = Math.random() * Math.PI * 2;
+                    }
+                    const goalC = (eventState.type === 'TELEPORT' && nextCircle && nextCircle.countdown < 2.5 * rv.skill + 0.6)
+                        ? nextCircle : circle;
+                    const tx = goalC.x + Math.cos(rv.wanderA) * Math.max(10, goalC.r * 0.45);
+                    const ty = goalC.y + Math.sin(rv.wanderA) * Math.max(10, goalC.r * 0.45);
+                    const dx = tx - rv.x, dy = ty - rv.y;
+                    const d = Math.hypot(dx, dy) || 1;
+                    const rvSpd = (2.1 + rv.skill * 2.15) * (isIce ? 0.42 : 0.85);
+                    rv.vx += (dx / d) * rvSpd * 0.32 * step;
+                    rv.vy += (dy / d) * rvSpd * 0.32 * step;
+                    if (eventState.type === 'WIND') {
+                        rv.vx += eventState.windX * (0.28 - rv.skill * 0.08) * step;
+                        rv.vy += eventState.windY * (0.28 - rv.skill * 0.08) * step;
+                    }
+                    if (eventState.type === 'SWEEPER' && rv.z <= 0 && Math.random() < 0.025 * rv.skill) {
+                        rv.vz = 8.4;
+                    }
+                    rv.vx *= isIce ? Math.pow(0.96, step) : Math.pow(0.80, step);
+                    rv.vy *= isIce ? Math.pow(0.96, step) : Math.pow(0.80, step);
                 }
                 if (rv.z > 0 || rv.vz !== 0) {
                     rv.z += rv.vz * step;
                     rv.vz -= 0.56 * step;
                     if (rv.z <= 0) { rv.z = 0; rv.vz = 0; }
                 }
-                rv.vx *= isIce ? Math.pow(0.96, step) : Math.pow(0.80, step);
-                rv.vy *= isIce ? Math.pow(0.96, step) : Math.pow(0.80, step);
                 rv.x = Math.max(16, Math.min(W - 16, rv.x + rv.vx * step));
                 rv.y = Math.max(16, Math.min(H - 16, rv.y + rv.vy * step));
 
+                const rvLimit = rv.humanSlot > 0 ? OUT_LIMIT_SEC : 1.15;
                 const rvDist = Math.hypot(rv.x - circle.x, rv.y - circle.y);
                 if (rvDist > circle.r - 4) {
                     rv.outSec += dt;
-                    if (rv.outSec >= 1.15) {
+                    if (rv.outSec >= rvLimit) {
                         rv.alive = false;
                         score += 12;
                         safeCoins(1, 'Rival Out!', 'circle', true);
@@ -752,8 +803,54 @@
                 }
             }
 
-            // Check if Player won Last One Standing!
-            if (!anyRivalAlive) {
+            // Check if Player is inside or outside the Safe Circle!
+            if (player.alive !== false) {
+                const pDist = Math.hypot(player.x - circle.x, player.y - circle.y);
+                if (pDist > circle.r - 4) {
+                    player.outSec += dt;
+                    if (clock - lastWarnBeep > 0.35) {
+                        lastWarnBeep = clock;
+                        safeSfx('warning');
+                    }
+                    if (player.outSec >= OUT_LIMIT_SEC) {
+                        if (onlineRole === 'host') {
+                            player.alive = false;
+                            spawnBurst(player.x, player.y, '#ef4444', 16);
+                            addFeed(`💥 Host left the circle! (${aliveTotal()} left)`, '#fca5a5');
+                        } else {
+                            finishCircle('Stayed outside the Safe Circle too long!');
+                            return;
+                        }
+                    }
+                } else {
+                    player.outSec = Math.max(0, player.outSec - dt * 2.1);
+                }
+            }
+
+            // Online match end check: crown last surviving human!
+            if (onlineRole === 'host') {
+                const aliveHumans = [];
+                if (player.alive !== false) aliveHumans.push({ slot: 0, name: (onlineRoster.find(r => r.slot === 0) || {}).name || 'Host' });
+                for (const rv of rivals) if (rv.alive && rv.humanSlot > 0) aliveHumans.push({ slot: rv.humanSlot, name: rv.name });
+                if (aliveHumans.length <= 1) {
+                    onlineWinnerSlot = aliveHumans.length === 1 ? aliveHumans[0].slot : 0;
+                    onlineWinnerName = aliveHumans.length === 1 ? aliveHumans[0].name : 'Draw';
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); }
+                    else safeSfx('crash');
+                    if (global.CubeJoin) global.CubeJoin.pushNow('circle');
+                    draw(
+                        onlineWinnerSlot === 0 ? '👑 YOU WON THE CIRCLE!' : `👑 ${onlineWinnerName} WON!`,
+                        'Press 🔄 Rematch in the live bar for another round!',
+                        onlineWinnerSlot === 0 ? '#fde047' : '#38bdf8'
+                    );
+                    return;
+                }
+            }
+
+            // Check if Solo Player won Last One Standing!
+            if (onlineRole === 'none' && !anyRivalAlive) {
                 round++;
                 score += 150;
                 const g = safeCoins(15, `Circle Round ${round - 1} Victory!`, 'circle', false);
@@ -764,22 +861,6 @@
                 circle.tr = 165;
                 spawnRivals();
                 eventState = { type: 'CALM', label: `👑 ROUND ${round}! 11 NEW ROBLOX CUBIES JOINED!`, timer: 2.8, sweepAngle: 0, windX: 0, windY: 0, spawnCd: 0 };
-            }
-
-            // Check if Player is inside or outside the Safe Circle!
-            const pDist = Math.hypot(player.x - circle.x, player.y - circle.y);
-            if (pDist > circle.r - 4) {
-                player.outSec += dt;
-                if (clock - lastWarnBeep > 0.35) {
-                    lastWarnBeep = clock;
-                    safeSfx('warning');
-                }
-                if (player.outSec >= OUT_LIMIT_SEC) {
-                    finishCircle('Stayed outside the Safe Circle too long!');
-                    return;
-                }
-            } else {
-                player.outSec = Math.max(0, player.outSec - dt * 2.1);
             }
 
             // Update particles, popups, killFeed
@@ -806,7 +887,9 @@
         function draw(overlayTitle = '', overlaySub = '', overlayAccent = '#fde047') {
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('circle'));
-            const playerOut = player.outSec > 0.02;
+            const myActor = (onlineRole === 'guest' && onlineSlot > 0) ? (rivals.find(r => r.humanSlot === onlineSlot) || player) : player;
+            const playerOut = Boolean(myActor && myActor.alive !== false && myActor.outSec > 0.02);
+            const hostName = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 12) : 'Host';
 
             if (use3D) {
                 // =============================================================
@@ -988,37 +1071,44 @@
                 // Painter's depth-sorted 3D Rubik's Cube Rivals + Player!
                 const actors = [];
                 for (const rv of rivals) if (rv.alive) actors.push({ isPlayer: false, y: rv.y, rv });
-                actors.push({ isPlayer: true, y: player.y });
+                if (player.alive !== false) actors.push({ isPlayer: true, y: player.y });
                 actors.sort((a, b) => a.y - b.y);
 
                 for (const ac of actors) {
                     if (ac.isPlayer) {
-                        const pts = C3.drawRubikCube3D(ctx, cam, player.x, player.y, 7 + player.z, 30, {
-                            outline: playerOut ? '#ef4444' : '#38bdf8'
+                        const isMe = onlineRole !== 'guest';
+                        const pts = C3.drawRubikCube3D(ctx, cam, player.x, player.y, 7 + player.z, isMe ? 30 : 26, {
+                            outline: player.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : '#facc15')
                         });
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
                         const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 10;
+                        const lbl = isMe ? 'YOU' : ('👥 ' + hostName);
+                        const tw = Math.max(40, lbl.length * 6.8 + 12);
                         ctx.save();
                         ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillStyle = '#0284c7';
-                        ctx.beginPath(); ctx.roundRect(tagX - 20, tagY - 11, 40, 14, 6); ctx.fill();
+                        ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                        ctx.beginPath(); ctx.roundRect(tagX - tw / 2, tagY - 11, tw, 14, 6); ctx.fill();
                         ctx.fillStyle = '#ffffff';
-                        ctx.fillText('YOU', tagX, tagY);
+                        ctx.fillText(lbl, tagX, tagY);
                         ctx.restore();
                     } else {
                         const rv = ac.rv;
-                        const pts = C3.drawRubikCube3D(ctx, cam, rv.x, rv.y, 7 + rv.z, 23, {
+                        const isMe = onlineRole === 'guest' && rv.humanSlot === onlineSlot;
+                        const isHuman = rv.humanSlot > 0;
+                        const pts = C3.drawRubikCube3D(ctx, cam, rv.x, rv.y, 7 + rv.z, isMe ? 30 : (isHuman ? 26 : 23), {
                             topColors: rv.palette, frontColors: rv.palette,
-                            outline: rv.outSec > 0 ? '#ef4444' : '#0f172a'
+                            outline: rv.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : (isHuman ? '#facc15' : '#0f172a'))
                         });
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
-                        const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 6;
+                        const tagY = Math.min(pts.tBL.y, pts.tBR.y) - (isHuman ? 10 : 6);
+                        const lbl = isMe ? 'YOU' : (isHuman ? ('👥 ' + rv.name) : rv.name);
+                        const tw = Math.max(isMe ? 40 : 56, lbl.length * 6.5 + 12);
                         ctx.save();
-                        ctx.font = '700 10px Outfit, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillStyle = 'rgba(15,23,42,0.72)';
-                        ctx.fillRect(tagX - 28, tagY - 10, 56, 12);
-                        ctx.fillStyle = '#e2e8f0';
-                        ctx.fillText(rv.name, tagX, tagY - 1);
+                        ctx.font = (isHuman ? '900 11px' : '700 10px') + ' Outfit, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = isMe ? '#0284c7' : (isHuman ? '#d97706' : 'rgba(15,23,42,0.72)');
+                        ctx.beginPath(); ctx.roundRect(tagX - tw / 2, tagY - 11, tw, 14, isHuman ? 6 : 3); ctx.fill();
+                        ctx.fillStyle = isHuman ? '#ffffff' : '#e2e8f0';
+                        ctx.fillText(lbl, tagX, tagY);
                         ctx.restore();
                     }
                 }
@@ -1159,33 +1249,47 @@
                 ctx.restore();
             }
 
-            // Rival Roblox Cubies
+            // Rival Roblox Cubies (+ Online Friends!)
             for (const rv of rivals) {
                 if (!rv.alive) continue;
-                ctx.fillStyle = 'rgba(0,0,0,0.32)';
-                ctx.beginPath(); ctx.ellipse(rv.x, rv.y + 11, 11, 5, 0, 0, Math.PI * 2); ctx.fill();
-                drawMiniCubie(ctx, rv.x, rv.y - rv.z, 22, { stickers: rv.palette, stroke: rv.outSec > 0 ? '#ef4444' : '#0f172a' });
-                ctx.font = '700 10px Outfit, sans-serif';
+                const isMe = onlineRole === 'guest' && rv.humanSlot === onlineSlot;
+                const isHuman = rv.humanSlot > 0;
+                const sz = isMe ? 30 : (isHuman ? 26 : 22);
+                ctx.fillStyle = 'rgba(0,0,0,0.34)';
+                ctx.beginPath(); ctx.ellipse(rv.x, rv.y + sz * 0.48, sz * 0.5, sz * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+                drawMiniCubie(ctx, rv.x, rv.y - rv.z, sz, {
+                    stickers: rv.palette,
+                    stroke: rv.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : (isHuman ? '#facc15' : '#0f172a'))
+                });
+                const lbl = isMe ? 'YOU' : (isHuman ? ('👥 ' + rv.name) : rv.name);
+                const tw = Math.max(isMe ? 40 : 56, lbl.length * 6.5 + 12);
+                ctx.font = (isHuman ? '900 11px' : '700 10px') + ' Outfit, sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillStyle = 'rgba(15,23,42,0.72)';
-                ctx.fillRect(rv.x - 28, rv.y - rv.z - 25, 56, 12);
-                ctx.fillStyle = '#e2e8f0';
-                ctx.fillText(rv.name, rv.x, rv.y - rv.z - 16);
+                ctx.fillStyle = isMe ? '#0284c7' : (isHuman ? '#d97706' : 'rgba(15,23,42,0.72)');
+                ctx.beginPath(); ctx.roundRect(rv.x - tw / 2, rv.y - rv.z - (sz * 0.5 + 16), tw, 14, isHuman ? 6 : 3); ctx.fill();
+                ctx.fillStyle = isHuman ? '#ffffff' : '#e2e8f0';
+                ctx.fillText(lbl, rv.x, rv.y - rv.z - (sz * 0.5 + 5));
             }
 
-            // Player Cubie (YOU!)
-            ctx.fillStyle = 'rgba(0,0,0,0.42)';
-            ctx.beginPath(); ctx.ellipse(player.x, player.y + 14, 15, 6.5, 0, 0, Math.PI * 2); ctx.fill();
-            drawMiniCubie(ctx, player.x, player.y - player.z, 30, {
-                stroke: playerOut ? '#ef4444' : '#38bdf8',
-                lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5))
-            });
-            ctx.font = '900 11px Outfit, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#0284c7';
-            ctx.beginPath(); ctx.roundRect(player.x - 20, player.y - player.z - 32, 40, 14, 6); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('YOU', player.x, player.y - player.z - 21);
+            // Host / Solo Player Cubie
+            if (player.alive !== false) {
+                const isMe = onlineRole !== 'guest';
+                const sz = isMe ? 30 : 26;
+                ctx.fillStyle = 'rgba(0,0,0,0.42)';
+                ctx.beginPath(); ctx.ellipse(player.x, player.y + 14, 15, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+                drawMiniCubie(ctx, player.x, player.y - player.z, sz, {
+                    stroke: player.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : '#facc15'),
+                    lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5))
+                });
+                const lbl = isMe ? 'YOU' : ('👥 ' + hostName);
+                const tw = Math.max(40, lbl.length * 6.8 + 12);
+                ctx.font = '900 11px Outfit, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                ctx.beginPath(); ctx.roundRect(player.x - tw / 2, player.y - player.z - 32, tw, 14, 6); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(lbl, player.x, player.y - player.z - 21);
+            }
 
             // Particles & Popups
             for (const p of particles) {
@@ -1219,9 +1323,17 @@
                 ctx.fillText(kf.msg, 18, 64 + i * 20);
             }
 
-            // Out-of-Circle Urgent Warning Bar!
-            if (playerOut && active) {
-                const left = Math.max(0, OUT_LIMIT_SEC - player.outSec);
+            // Out-of-Circle Urgent Warning Bar (or Spectating Banner in Online Mode)!
+            if (onlineRole !== 'none' && active && myActor && myActor.alive === false) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(W / 2 - 165, H - 54, 330, 34, 12); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fde047'; ctx.font = '900 14px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('👻 ELIMINATED — SPECTATING FRIENDS...', W / 2, H - 32);
+                ctx.restore();
+            } else if (playerOut && active) {
+                const left = Math.max(0, OUT_LIMIT_SEC - myActor.outSec);
                 ctx.save();
                 ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)';
                 ctx.lineWidth = 14;
@@ -1303,7 +1415,7 @@
 
             // On-canvas Jump Button (bottom-right for phones/tablets/mouse!)
             ctx.save();
-            ctx.fillStyle = player.z > 0 ? 'rgba(56, 189, 248, 0.92)' : 'rgba(15, 23, 42, 0.84)';
+            ctx.fillStyle = (myActor && myActor.z > 0) ? 'rgba(56, 189, 248, 0.92)' : 'rgba(15, 23, 42, 0.84)';
             ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(JUMP_BTN.x, JUMP_BTN.y, JUMP_BTN.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#ffffff'; ctx.font = '900 13px DynaPuff, sans-serif'; ctx.textAlign = 'center';
@@ -1326,7 +1438,7 @@
 
         function renderIdle() {
             circle = { x: W / 2, y: H / 2, r: 178, tx: W / 2, ty: H / 2, tr: 178 };
-            player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0 };
+            player = { x: W / 2, y: H / 2, vx: 0, vy: 0, z: 0, vz: 0, outSec: 0, hitCd: 0, alive: true };
             nextCircle = null; meteors = []; lasers = []; coins = []; killFeed = [];
             resetJoystick();
             spawnRivals();
@@ -1395,6 +1507,93 @@
         global.startCircleGame = startCircleGame;
         global.togglePauseCircle = togglePauseCircle;
         if (global.Cube3D) global.Cube3D.mountToggle('circle', () => { if (!active) renderIdle(); else draw(); });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('circle', {
+                title: '⭕ Stay in the Circle',
+                desc: 'Online 2P–4P + Roblox Bots! Real friends join your circle — outlast every friend & robot to win!',
+                allowSolo: true,
+                allowLocal2P: false,
+                allowMultiCount: true,
+                soloLabel: '🤖 1P vs 11 Bots',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineSlot = ctxInfo.mySlot || 0;
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInputs = Object.create(null);
+                    hostLastJumpSeq = Object.create(null);
+                    guestJumpSeq = 0;
+                    startCircleGame();
+                    const st = document.getElementById('circle-status');
+                    if (st) st.textContent = `🌐 ONLINE (${ctxInfo.code}) • ${onlineRoster.length} Real Players + ${12 - onlineRoster.length} Bots! Stay inside the green circle!`;
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startCircleGame(); },
+                packHostState() {
+                    return {
+                        c: [Math.round(circle.x), Math.round(circle.y), Math.round(circle.r)],
+                        nc: nextCircle ? [Math.round(nextCircle.x), Math.round(nextCircle.y), Math.round(nextCircle.r), Number(nextCircle.countdown.toFixed(1))] : null,
+                        ev: { t: eventState.type, l: eventState.label, sa: Number((eventState.sweepAngle || 0).toFixed(2)), tm: Number((eventState.timer || 0).toFixed(1)) },
+                        p: [Math.round(player.x), Math.round(player.y), Math.round(player.z), player.alive === false ? 0 : 1, Number(player.outSec.toFixed(2))],
+                        rv: rivals.map(r => [Math.round(r.x), Math.round(r.y), Math.round(r.z), r.alive ? 1 : 0, r.humanSlot || 0, r.name, Number((r.outSec || 0).toFixed(2))]),
+                        mt: meteors.map(m => [Math.round(m.x), Math.round(m.y), Math.round(m.r), Number(m.t.toFixed(2)), Number(m.boom.toFixed(2))]),
+                        ls: lasers.map(l => [Math.round(l.cx), Math.round(l.cy), Number(l.angle.toFixed(2)), Number(l.warn.toFixed(2)), Number(l.fire.toFixed(2))]),
+                        cn: coins.map(c => [Math.round(c.x), Math.round(c.y)]),
+                        sc: Math.floor(score), rd: round, over: !active && onlineWinnerSlot >= 0, win: onlineWinnerSlot, wn: onlineWinnerName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (Array.isArray(st.c)) { circle.x = st.c[0]; circle.y = st.c[1]; circle.r = st.c[2]; circle.tx = st.c[0]; circle.ty = st.c[1]; circle.tr = st.c[2]; }
+                    nextCircle = Array.isArray(st.nc) ? { x: st.nc[0], y: st.nc[1], r: st.nc[2], countdown: st.nc[3] } : null;
+                    if (st.ev) { eventState.type = st.ev.t; eventState.label = st.ev.l; eventState.sweepAngle = st.ev.sa; eventState.timer = st.ev.tm; }
+                    if (Array.isArray(st.p)) { player.x = st.p[0]; player.y = st.p[1]; player.z = st.p[2]; player.alive = st.p[3] !== 0; player.outSec = st.p[4] || 0; }
+                    if (Array.isArray(st.rv)) {
+                        for (let i = 0; i < Math.min(rivals.length, st.rv.length); i++) {
+                            const row = st.rv[i];
+                            rivals[i].x = row[0]; rivals[i].y = row[1]; rivals[i].z = row[2];
+                            rivals[i].alive = row[3] !== 0; rivals[i].humanSlot = row[4] || 0;
+                            if (row[5]) rivals[i].name = row[5];
+                            if (typeof row[6] === 'number') rivals[i].outSec = row[6];
+                        }
+                    }
+                    if (Array.isArray(st.mt)) meteors = st.mt.map(m => ({ x: m[0], y: m[1], r: m[2], t: m[3], maxT: 1.25, boom: m[4] }));
+                    if (Array.isArray(st.ls)) lasers = st.ls.map(l => ({ cx: l[0], cy: l[1], angle: l[2], warn: l[3], fire: l[4] }));
+                    if (Array.isArray(st.cn)) coins = st.cn.map(c => ({ x: c[0], y: c[1], life: 5 }));
+                    if (typeof st.sc === 'number') score = st.sc;
+                    if (typeof st.rd === 'number') round = st.rd;
+                    const stEl = document.getElementById('circle-status');
+                    if (stEl && eventState.label) stEl.textContent = eventState.label;
+                    updateHud();
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, 'Online Stay in the Circle Win!', 'circle', false); safeConfetti(30); safeSfx('fanfare'); }
+                        draw(iWon ? '👑 YOU WON THE CIRCLE!' : `👑 ${st.wn || 'Host'} WON!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#38bdf8');
+                    }
+                },
+                packGuestInput() {
+                    let ix = 0, iy = 0;
+                    if (keys.left) ix -= 1;
+                    if (keys.right) ix += 1;
+                    if (keys.up) iy -= 1;
+                    if (keys.down) iy += 1;
+                    if (ix || iy) { const m = Math.hypot(ix, iy); ix /= m; iy /= m; }
+                    else if (joy.ptrId !== null) { ix = joy.dx; iy = joy.dy; }
+                    return { ix: Number(ix.toFixed(2)), iy: Number(iy.toFixed(2)), jSeq: guestJumpSeq };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    const s = slot || 1;
+                    guestInputs[s] = { ix: Number(inp.ix) || 0, iy: Number(inp.iy) || 0 };
+                    if (inp.jSeq && inp.jSeq > (hostLastJumpSeq[s] || 0)) {
+                        hostLastJumpSeq[s] = inp.jSeq;
+                        const rv = rivals.find(r => r.humanSlot === s && r.alive);
+                        if (rv && rv.z <= 2) rv.vz = 10.0;
+                    }
+                }
+            });
+        }
         registerGame('circle', {
             start: startCircleGame,
             togglePause: togglePauseCircle,
@@ -2356,6 +2555,8 @@
         let score = 0, best = readBestScore(BEST_KEY), kills = 0;
         let player = null, bots = [], orbs = [], popups = [];
         let aimAngle = 0, boosting = false, keys = { left: false, right: false };
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinnerSlot = -1, onlineWinnerName = '';
+        let guestInputs = Object.create(null);
 
         function makeWorm(x, y, len, color, name) {
             const segs = [];
@@ -2389,10 +2590,25 @@
             player = makeWorm(ARENA / 2, ARENA / 2, 14, '#00f0ff', 'YOU');
             bots = [];
             const botNames = ['SlitherBot', 'Viper3x3', 'NeonBoa', 'PyraWorm', 'CoilPro', 'Zappy', 'Prism', 'MegaTube'];
+            const humanCols = ['#f43f5e', '#4ade80', '#c084fc'];
             for (let i = 0; i < botNames.length; i++) {
                 const a = (i / botNames.length) * Math.PI * 2;
-                bots.push(makeWorm(ARENA / 2 + Math.cos(a) * 420, ARENA / 2 + Math.sin(a) * 420, 12 + Math.floor(Math.random() * 14), WORM_COLS[i % WORM_COLS.length], botNames[i]));
+                const rosterEntry = (onlineRole !== 'none' && i < 3) ? onlineRoster.find(r => r.slot === i + 1) : null;
+                const w = makeWorm(
+                    ARENA / 2 + Math.cos(a) * (rosterEntry ? 260 : 420),
+                    ARENA / 2 + Math.sin(a) * (rosterEntry ? 260 : 420),
+                    rosterEntry ? 14 : (12 + Math.floor(Math.random() * 14)),
+                    rosterEntry ? humanCols[i % humanCols.length] : WORM_COLS[i % WORM_COLS.length],
+                    rosterEntry ? rosterEntry.name : botNames[i]
+                );
+                w.humanSlot = rosterEntry ? rosterEntry.slot : 0;
+                bots.push(w);
             }
+            if (onlineRole !== 'none') {
+                const hostEntry = onlineRoster.find(r => r.slot === 0);
+                if (hostEntry && hostEntry.name) player.name = hostEntry.name;
+            }
+            onlineWinnerSlot = -1; onlineWinnerName = '';
             orbs = []; popups = [];
             for (let i = 0; i < 140; i++) spawnOrb();
             const pBtn = document.getElementById('btn-slither-pause');
@@ -2446,6 +2662,13 @@
         }
 
         function update(dt) {
+            if (onlineRole === 'guest') {
+                const step = dt * 60;
+                if (keys.left) aimAngle -= 0.085 * step;
+                if (keys.right) aimAngle += 0.085 * step;
+                updateHud();
+                return;
+            }
             const step = dt * 60;
             if (keys.left) aimAngle -= 0.085 * step;
             if (keys.right) aimAngle += 0.085 * step;
@@ -2464,9 +2687,9 @@
             stepWorm(player, pSpd, step);
 
             // Arena wall check for player
-            if (player.x < 18 || player.x > ARENA - 18 || player.y < 18 || player.y > ARENA - 18) {
-                finishSlither('Bumped the neon arena wall!');
-                return;
+            if (player.alive && (player.x < 18 || player.x > ARENA - 18 || player.y < 18 || player.y > ARENA - 18)) {
+                if (onlineRole === 'host') { player.alive = false; burstWorm(player); }
+                else { finishSlither('Bumped the neon arena wall!'); return; }
             }
 
             // Eat orbs (player)
@@ -2482,33 +2705,46 @@
             }
             while (orbs.length < 130) spawnOrb();
 
-            // Update AI rival worms
+            // Update AI rival worms + Online Human Friend Worms!
             for (const b of bots) {
-                b.aiT -= dt;
-                if (b.x < 130 || b.x > ARENA - 130 || b.y < 130 || b.y > ARENA - 130) {
-                    const toCenter = Math.atan2(ARENA / 2 - b.y, ARENA / 2 - b.x);
-                    const d = Math.atan2(Math.sin(toCenter - b.angle), Math.cos(toCenter - b.angle));
-                    b.angle += d * Math.min(1, 0.12 * step);
-                } else if (b.aiT <= 0) {
-                    b.aiT = 0.6 + Math.random() * 1.4;
-                    b.aiTurn = (Math.random() - 0.5) * 0.09;
+                if (!b.alive) continue;
+                let bSpd = 2.85;
+                if (b.humanSlot > 0 && onlineRole === 'host') {
+                    const gi = guestInputs[b.humanSlot];
+                    if (gi && typeof gi.ang === 'number') {
+                        const d = Math.atan2(Math.sin(gi.ang - b.angle), Math.cos(gi.ang - b.angle));
+                        b.angle += d * Math.min(1, 0.18 * step);
+                    }
+                    const gBoost = Boolean(gi && gi.boost && b.targetLen > 10);
+                    bSpd = gBoost ? 5.4 : 3.3;
+                    if (gBoost) b.targetLen = Math.max(10, b.targetLen - dt * 2.4);
                 } else {
-                    b.angle += b.aiTurn * step;
+                    b.aiT -= dt;
+                    if (b.x < 130 || b.x > ARENA - 130 || b.y < 130 || b.y > ARENA - 130) {
+                        const toCenter = Math.atan2(ARENA / 2 - b.y, ARENA / 2 - b.x);
+                        const d = Math.atan2(Math.sin(toCenter - b.angle), Math.cos(toCenter - b.angle));
+                        b.angle += d * Math.min(1, 0.12 * step);
+                    } else if (b.aiT <= 0) {
+                        b.aiT = 0.6 + Math.random() * 1.4;
+                        b.aiTurn = (Math.random() - 0.5) * 0.09;
+                    } else {
+                        b.angle += b.aiTurn * step;
+                    }
                 }
-                stepWorm(b, 2.85, step);
+                stepWorm(b, bSpd, step);
 
-                // Bot eats orbs
+                // Bot/Friend eats orbs
                 for (let i = orbs.length - 1; i >= 0; i--) {
-                    if (Math.hypot(b.x - orbs[i].x, b.y - orbs[i].y) < 18) {
-                        b.targetLen = Math.min(85, b.targetLen + 0.5);
+                    if (Math.hypot(b.x - orbs[i].x, b.y - orbs[i].y) < 20) {
+                        b.targetLen = Math.min(140, b.targetLen + orbs[i].val * 0.55);
                         orbs.splice(i, 1);
                         break;
                     }
                 }
 
-                // Check if bot head hits player's body -> TAKEDOWN!
+                // Check if worm head hits wall or Host's body -> TAKEDOWN!
                 let botDead = (b.x < 14 || b.x > ARENA - 14 || b.y < 14 || b.y > ARENA - 14);
-                if (!botDead) {
+                if (!botDead && player.alive) {
                     for (let j = 2; j < player.segs.length; j += 2) {
                         if (Math.hypot(b.x - player.segs[j].x, b.y - player.segs[j].y) < 17) {
                             botDead = true;
@@ -2521,21 +2757,56 @@
                         }
                     }
                 }
+                if (!botDead && b.humanSlot > 0) {
+                    for (const ob of bots) {
+                        if (ob === b || !ob.alive) continue;
+                        for (let j = 2; j < ob.segs.length; j += 2) {
+                            if (Math.hypot(b.x - ob.segs[j].x, b.y - ob.segs[j].y) < 16) { botDead = true; break; }
+                        }
+                        if (botDead) break;
+                    }
+                }
                 if (botDead) {
                     burstWorm(b);
+                    if (b.humanSlot > 0 && onlineRole === 'host') {
+                        b.alive = false;
+                        continue;
+                    }
                     const rx = 200 + Math.random() * (ARENA - 400);
                     const ry = 200 + Math.random() * (ARENA - 400);
                     const nw = makeWorm(rx, ry, 14, b.color, b.name);
+                    nw.humanSlot = 0;
                     Object.assign(b, nw);
                     continue;
                 }
 
-                // Check if player head hits bot's body -> Game Over!
-                for (let j = 1; j < b.segs.length; j += 2) {
-                    if (Math.hypot(player.x - b.segs[j].x, player.y - b.segs[j].y) < 16) {
-                        finishSlither(`Crashed into ${b.name}!`);
-                        return;
+                // Check if player head hits bot/friend's body -> Game Over!
+                if (player.alive) {
+                    for (let j = 1; j < b.segs.length; j += 2) {
+                        if (Math.hypot(player.x - b.segs[j].x, player.y - b.segs[j].y) < 16) {
+                            if (onlineRole === 'host') { player.alive = false; burstWorm(player); break; }
+                            finishSlither(`Crashed into ${b.name}!`);
+                            return;
+                        }
                     }
+                }
+            }
+
+            // Online Slither win check (last human snake alive!)
+            if (onlineRole === 'host') {
+                const aliveH = [];
+                if (player && player.alive) aliveH.push({ slot: 0, name: player.name });
+                for (const b of bots) if (b.alive && b.humanSlot > 0) aliveH.push({ slot: b.humanSlot, name: b.name });
+                if (aliveH.length <= 1) {
+                    onlineWinnerSlot = aliveH.length === 1 ? aliveH[0].slot : 0;
+                    onlineWinnerName = aliveH.length === 1 ? aliveH[0].name : 'Draw';
+                    active = false;
+                    if (raf) cancelAnimationFrame(raf);
+                    if (onlineWinnerSlot === 0) { safeCoins(20, 'Online Slither Win!', 'slither', false); safeConfetti(28); safeSfx('fanfare'); }
+                    else safeSfx('crash');
+                    if (global.CubeJoin) global.CubeJoin.pushNow('slither');
+                    draw(onlineWinnerSlot === 0 ? '👑 YOU WON SLITHER!' : `👑 ${onlineWinnerName} WON!`, 'Press 🔄 Rematch to slither again!', onlineWinnerSlot === 0 ? '#4ade80' : '#f43f5e');
+                    return;
                 }
             }
 
@@ -2560,8 +2831,9 @@
             const use3D = Boolean(C3 && C3.isEnabled('slither'));
             ctx.fillStyle = '#070b1a';
             ctx.fillRect(0, 0, W, H);
-            const camX = (player ? player.x : ARENA / 2) - W / 2;
-            const camY = (player ? player.y : ARENA / 2) - H / 2;
+            const focusWorm = (onlineRole === 'guest' && onlineSlot > 0 && bots[onlineSlot - 1]) ? bots[onlineSlot - 1] : player;
+            const camX = (focusWorm ? focusWorm.x : ARENA / 2) - W / 2;
+            const camY = (focusWorm ? focusWorm.y : ARENA / 2) - H / 2;
 
             if (use3D) {
                 const cam = getSlitherCam();
@@ -2771,6 +3043,71 @@
         global.startSlitherGame = startSlitherGame;
         global.togglePauseSlither = togglePauseSlither;
         if (global.Cube3D) global.Cube3D.mountToggle('slither', () => { if (!active) renderIdle(); else draw(); });
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('slither', {
+                title: '🐍 Cube Slither',
+                desc: 'Online 2P–4P + AI Snakes! Friends slither in the same neon arena — cut off rivals to be last snake alive!',
+                allowSolo: true,
+                allowLocal2P: false,
+                allowMultiCount: true,
+                soloLabel: '🤖 1P vs 8 AI Snakes',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role;
+                    onlineSlot = ctxInfo.mySlot || 0;
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInputs = Object.create(null);
+                    startSlitherGame();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; startSlitherGame(); },
+                packHostState() {
+                    const packW = (w) => {
+                        const out = [];
+                        const stride = Math.max(1, Math.ceil(w.segs.length / 26));
+                        for (let i = 0; i < w.segs.length; i += stride) out.push(Math.round(w.segs[i].x), Math.round(w.segs[i].y));
+                        return { x: Math.round(w.x), y: Math.round(w.y), a: Number(w.angle.toFixed(2)), al: w.alive ? 1 : 0, c: w.color, n: w.name, hs: w.humanSlot || 0, s: out };
+                    };
+                    return {
+                        p: player ? packW(player) : null,
+                        bs: bots.map(packW),
+                        or: orbs.slice(0, 80).map(o => [Math.round(o.x), Math.round(o.y), o.val, o.color]),
+                        over: !active && onlineWinnerSlot >= 0, win: onlineWinnerSlot, wn: onlineWinnerName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    const unpackW = (dst, src) => {
+                        if (!dst || !src) return;
+                        dst.x = src.x; dst.y = src.y; dst.angle = src.a; dst.alive = src.al !== 0;
+                        dst.color = src.c || dst.color; dst.name = src.n || dst.name; dst.humanSlot = src.hs || 0;
+                        const segs = [];
+                        if (Array.isArray(src.s)) {
+                            for (let i = 0; i < src.s.length - 1; i += 2) segs.push({ x: src.s[i], y: src.s[i + 1] });
+                        }
+                        dst.segs = segs.length ? segs : [{ x: dst.x, y: dst.y }];
+                    };
+                    if (st.p && player) unpackW(player, st.p);
+                    if (Array.isArray(st.bs)) {
+                        for (let i = 0; i < Math.min(bots.length, st.bs.length); i++) unpackW(bots[i], st.bs[i]);
+                    }
+                    if (Array.isArray(st.or)) orbs = st.or.map(o => ({ x: o[0], y: o[1], val: o[2] || 1, r: (o[2] || 1) > 2 ? 9 : 5.5, color: o[3] || '#38bdf8' }));
+                    if (st.over && active) {
+                        active = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, 'Online Slither Win!', 'slither', false); safeConfetti(28); safeSfx('fanfare'); }
+                        draw(iWon ? '👑 YOU WON SLITHER!' : `👑 ${st.wn || 'Host'} WON!`, 'Press 🔄 Rematch to slither again!', iWon ? '#4ade80' : '#f43f5e');
+                    }
+                },
+                packGuestInput() {
+                    return { ang: Number(aimAngle.toFixed(2)), boost: boosting ? 1 : 0 };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestInputs[slot || 1] = { ang: Number(inp.ang) || 0, boost: Boolean(inp.boost) };
+                }
+            });
+        }
         registerGame('slither', {
             start: startSlitherGame,
             togglePause: togglePauseSlither,

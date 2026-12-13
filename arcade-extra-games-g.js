@@ -4291,6 +4291,8 @@
         let score = 0, best = readBestScore(BEST_KEY), stage = 1, time = 0;
         let me = null, ptrTarget = null;
         let keys = { l: false, r: false, u: false, d: false };
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinSlot = -1, onlineWinName = '';
+        let guestInputs = Object.create(null), hostBombSeq = Object.create(null), localBombSeq = 0;
         const fx = makeJuice();
 
         function cellCenter(c, r) { return { x: OX + c * CELL + CELL / 2, y: OY + r * CELL + CELL / 2 }; }
@@ -4330,37 +4332,54 @@
                 { c: COLS - 1, r: 0 }, { c: COLS - 1, r: ROWS - 1 },
                 { c: 0, r: ROWS - 1 }, { c: COLS - 1, r: 4 }, { c: 6, r: ROWS - 1 }
             ];
-            const nBots = Math.min(5, 2 + st);
+            const humCount = onlineRole !== 'none' ? Math.max(2, onlineRoster.length) : 1;
+            const nBots = onlineRole !== 'none' ? Math.max(3, humCount) : Math.min(5, 2 + st);
             const botCols = ['#ef4444', '#a855f7', '#f97316', '#ec4899', '#06b6d4'];
             for (let i = 0; i < nBots; i++) {
                 const sp = botSpawns[i % botSpawns.length];
                 grid[sp.r][sp.c] = 0;
                 if (sp.c > 0 && grid[sp.r][sp.c - 1] === 2) grid[sp.r][sp.c - 1] = 0;
+                if (sp.c < COLS - 1 && grid[sp.r][sp.c + 1] === 2) grid[sp.r][sp.c + 1] = 0;
                 if (sp.r > 0 && grid[sp.r - 1][sp.c] === 2) grid[sp.r - 1][sp.c] = 0;
+                if (sp.r < ROWS - 1 && grid[sp.r + 1][sp.c] === 2) grid[sp.r + 1][sp.c] = 0;
                 const pt = cellCenter(sp.c, sp.r);
+                const isHum = onlineRole !== 'none' && i < humCount - 1;
+                const slot = isHum ? (i + 1) : 0;
+                const rInfo = isHum ? onlineRoster[slot] : null;
                 bots.push({
                     x: pt.x, y: pt.y, dir: 0, spd: 86 + st * 8,
                     col: botCols[i % botCols.length], bombCd: rand(3.5, 6.5),
-                    canBomb: st >= 2 && i === 0, turnCd: 0, passBombId: -1
+                    canBomb: st >= 2 && i === 0, turnCd: 0, passBombId: -1,
+                    humanSlot: slot, alive: true,
+                    name: isHum ? String((rInfo && rInfo.name) || ('P' + (slot + 1))).slice(0, 10) : ('Bot ' + (i + 1)),
+                    maxBombs: 1, range: 2, spdLvl: 1, shield: 0, invuln: 1.0
                 });
             }
             const p0 = cellCenter(0, 0);
-            me.x = p0.x; me.y = p0.y; me.invuln = 1.0; me.passBombId = -1;
-            fx.pop(W / 2, 72, `💣 STAGE ${st} — ${nBots} SMART BOTS!`, '#facc15', 18);
-            setElText(ID + '-status', `Stage ${st}: Blast crates for 💣/🔥/⚡ upgrades & trap all ${nBots} bots!`);
+            me.x = p0.x; me.y = p0.y; me.invuln = 1.0; me.passBombId = -1; me.alive = true;
+            fx.pop(W / 2, 72, onlineRole !== 'none' ? `🌐 ${humCount}P BOMBERMAN ARENA!` : `💣 STAGE ${st} — ${nBots} SMART BOTS!`, '#facc15', 18);
+            setElText(ID + '-status', onlineRole !== 'none'
+                ? `🌐 ${humCount}P Online Bomberman! Blast crates for upgrades & outlast your friends!`
+                : `Stage ${st}: Blast crates for 💣/🔥/⚡ upgrades & trap all ${nBots} bots!`);
         }
 
         function resetState() {
-            score = 0; stage = 1; time = 0; ptrTarget = null;
+            score = 0; stage = 1; time = 0; ptrTarget = null; onlineWinSlot = -1; onlineWinName = '';
             fx.clear();
-            me = { x: OX + CELL / 2, y: OY + CELL / 2, maxBombs: 1, range: 2, spdLvl: 1, shield: 0, invuln: 0, passBombId: -1 };
+            me = { x: OX + CELL / 2, y: OY + CELL / 2, maxBombs: 1, range: 2, spdLvl: 1, shield: 0, invuln: 0, passBombId: -1, alive: true };
             buildStage(1);
         }
 
+        function getMyBomber() {
+            if (onlineRole === 'guest') return bots.find(b => b.humanSlot === onlineSlot) || me;
+            return me;
+        }
+
         function updateHud() {
+            const mb = getMyBomber();
             setElText(ID + '-score', score);
-            setElText(ID + '-stat2', `Stage ${stage} • Bots ${bots.length}`);
-            setElText(ID + '-stat3', `💣${me ? me.maxBombs : 1} 🔥${me ? me.range : 2} ⚡${me ? me.spdLvl : 1}${me && me.shield > 0 ? ' 🛡️' : ''}`);
+            setElText(ID + '-stat2', onlineRole !== 'none' ? `🌐 ${onlineRoster.length}P • ${bots.filter(b => b.alive !== false).length + (me && me.alive !== false ? 1 : 0)} Alive` : `Stage ${stage} • Bots ${bots.length}`);
+            setElText(ID + '-stat3', `💣${mb ? mb.maxBombs : 1} 🔥${mb ? mb.range : 2} ⚡${mb ? mb.spdLvl : 1}${mb && mb.shield > 0 ? ' 🛡️' : ''}`);
             setElText(ID + '-best', best);
         }
 
@@ -4375,7 +4394,9 @@
         }
 
         function playerDropBomb() {
-            if (!active || paused || !me) return;
+            if (!active || paused) return;
+            if (onlineRole === 'guest') { localBombSeq++; return; }
+            if (!me || me.alive === false) return;
             const myBombs = bombs.filter(b => b.owner === me).length;
             if (myBombs >= me.maxBombs) return;
             const cell = posToCell(me.x, me.y);
@@ -4458,12 +4479,18 @@
         }
 
         function killPlayer(reason) {
-            if (me.invuln > 0) return;
+            if (me.invuln > 0 || me.alive === false) return;
             if (me.shield > 0) {
                 me.shield = 0; me.invuln = 1.4;
                 fx.ring(me.x, me.y, '#38bdf8', 55, 0.35, 4);
                 fx.pop(me.x, me.y - 22, '🛡️ SHIELD SAVED!', '#38bdf8', 14);
                 playTone(740, 0.12, 'sine', 0.12);
+                return;
+            }
+            if (onlineRole === 'host') {
+                me.alive = false;
+                fx.burst(me.x, me.y, '#38bdf8', 22, 220, 5, 0.5);
+                fx.pop(me.x, me.y - 16, '💥 HOST BLASTED!', '#f87171', 15);
                 return;
             }
             active = false;
@@ -4507,37 +4534,54 @@
         function update(dt) {
             time += dt;
             fx.step(dt);
+            if (onlineRole === 'guest') {
+                for (const pu of powerups) pu.bob += dt * 4;
+                updateHud();
+                return;
+            }
             if (me.invuln > 0) me.invuln -= dt;
 
             // Player Movement
-            let vx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
-            let vy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
-            if (ptrTarget && vx === 0 && vy === 0) {
-                const dx = ptrTarget.x - me.x, dy = ptrTarget.y - me.y;
-                if (Math.hypot(dx, dy) > 10) {
-                    if (Math.abs(dx) > Math.abs(dy)) vx = Math.sign(dx); else vy = Math.sign(dy);
-                } else {
-                    ptrTarget = null;
+            if (me.alive !== false) {
+                let vx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+                let vy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+                if (ptrTarget && vx === 0 && vy === 0) {
+                    const dx = ptrTarget.x - me.x, dy = ptrTarget.y - me.y;
+                    if (Math.hypot(dx, dy) > 10) {
+                        if (Math.abs(dx) > Math.abs(dy)) vx = Math.sign(dx); else vy = Math.sign(dy);
+                    } else {
+                        ptrTarget = null;
+                    }
+                }
+                const pSpd = 148 + (me.spdLvl - 1) * 26;
+                if (vx !== 0 || vy !== 0) {
+                    const m = Math.hypot(vx, vy);
+                    moveEntityGrid(me, vx / m, vy / m, pSpd, dt);
                 }
             }
-            const pSpd = 148 + (me.spdLvl - 1) * 26;
-            if (vx !== 0 || vy !== 0) {
-                const m = Math.hypot(vx, vy);
-                moveEntityGrid(me, vx / m, vy / m, pSpd, dt);
-            }
 
-            // Pick up Power-ups
+            // Pick up Power-ups (Host + Online Humans!)
             const pCell = posToCell(me.x, me.y);
             for (let i = powerups.length - 1; i >= 0; i--) {
                 const pu = powerups[i];
                 pu.bob += dt * 4;
-                if (pu.c === pCell.c && pu.r === pCell.r) {
+                let taker = null;
+                if (me.alive !== false && pu.c === pCell.c && pu.r === pCell.r) taker = me;
+                if (!taker && onlineRole === 'host') {
+                    for (const hb of bots) {
+                        if (hb.humanSlot > 0 && hb.alive !== false) {
+                            const hc = posToCell(hb.x, hb.y);
+                            if (hc.c === pu.c && hc.r === pu.r) { taker = hb; break; }
+                        }
+                    }
+                }
+                if (taker) {
                     const pt = cellCenter(pu.c, pu.r);
-                    if (pu.kind === 'bomb') { me.maxBombs = Math.min(5, me.maxBombs + 1); fx.pop(pt.x, pt.y - 12, '💣 +1 BOMB!', '#fde047', 14); }
-                    else if (pu.kind === 'flame') { me.range = Math.min(6, me.range + 1); fx.pop(pt.x, pt.y - 12, '🔥 +FLAME RANGE!', '#fb923c', 14); }
-                    else if (pu.kind === 'speed') { me.spdLvl = Math.min(4, me.spdLvl + 1); fx.pop(pt.x, pt.y - 12, '⚡ +SPEED!', '#38bdf8', 14); }
-                    else { me.shield = 1; fx.pop(pt.x, pt.y - 12, '🛡️ BLAST SHIELD!', '#4ade80', 14); }
-                    score += 60;
+                    if (pu.kind === 'bomb') { taker.maxBombs = Math.min(5, taker.maxBombs + 1); fx.pop(pt.x, pt.y - 12, '💣 +1 BOMB!', '#fde047', 14); }
+                    else if (pu.kind === 'flame') { taker.range = Math.min(6, taker.range + 1); fx.pop(pt.x, pt.y - 12, '🔥 +FLAME RANGE!', '#fb923c', 14); }
+                    else if (pu.kind === 'speed') { taker.spdLvl = Math.min(4, taker.spdLvl + 1); fx.pop(pt.x, pt.y - 12, '⚡ +SPEED!', '#38bdf8', 14); }
+                    else { taker.shield = 1; fx.pop(pt.x, pt.y - 12, '🛡️ BLAST SHIELD!', '#4ade80', 14); }
+                    if (taker === me) score += 60;
                     playChord([523, 659, 784], 0.16, 'triangle', 0.12);
                     powerups.splice(i, 1);
                 }
@@ -4557,25 +4601,54 @@
                 flames[i].life -= dt;
                 if (flames[i].life <= 0) flames.splice(i, 1);
             }
-            for (const fl of flames) {
-                if (fl.c === pCell.c && fl.r === pCell.r) {
-                    killPlayer('Caught in bomb flames');
-                    if (!active) return;
+            if (me.alive !== false) {
+                for (const fl of flames) {
+                    if (fl.c === pCell.c && fl.r === pCell.r) {
+                        killPlayer('Caught in bomb flames');
+                        if (!active) return;
+                        break;
+                    }
                 }
             }
 
-            // Smart AI Bots
+            // Smart AI Bots + Online Human Bombers!
             const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]];
             for (let i = bots.length - 1; i >= 0; i--) {
                 const bot = bots[i];
+                if (bot.alive === false) continue;
+                if (bot.invuln > 0) bot.invuln -= dt;
                 const bc = posToCell(bot.x, bot.y);
-                // Check if bot is hit by flame
+                // Check if bot/human is hit by flame
                 if (flames.some(fl => fl.c === bc.c && fl.r === bc.r)) {
+                    if (bot.humanSlot > 0) {
+                        if (bot.invuln <= 0) {
+                            if (bot.shield > 0) {
+                                bot.shield = 0; bot.invuln = 1.4;
+                                fx.pop(bot.x, bot.y - 18, '🛡️ SHIELD SAVED!', '#38bdf8', 13);
+                            } else {
+                                bot.alive = false;
+                                fx.burst(bot.x, bot.y, bot.col, 20, 220, 5, 0.5);
+                                fx.pop(bot.x, bot.y - 16, `💥 ${bot.name} BLASTED!`, '#fde047', 15);
+                                playChord([440, 659], 0.15, 'triangle', 0.12);
+                            }
+                        }
+                        continue;
+                    }
                     score += 220;
                     fx.burst(bot.x, bot.y, bot.col, 18, 200, 5, 0.45);
                     fx.pop(bot.x, bot.y - 16, '💥 BOT BLASTED +220!', '#fde047', 15);
                     playChord([440, 659], 0.15, 'triangle', 0.12);
                     bots.splice(i, 1);
+                    continue;
+                }
+
+                if (bot.humanSlot > 0) {
+                    const gi = guestInputs[bot.humanSlot] || { vx: 0, vy: 0 };
+                    const hSpd = 148 + ((bot.spdLvl || 1) - 1) * 26;
+                    if (gi.vx || gi.vy) {
+                        const m = Math.hypot(gi.vx, gi.vy) || 1;
+                        moveEntityGrid(bot, gi.vx / m, gi.vy / m, hSpd, dt);
+                    }
                     continue;
                 }
 
@@ -4617,13 +4690,35 @@
                     }
                 }
 
-                if (dist(bot.x, bot.y, me.x, me.y) < 28) {
+                if (me.alive !== false && dist(bot.x, bot.y, me.x, me.y) < 28) {
                     killPlayer('Tagged by a Cube Bot');
                     if (!active) return;
                 }
+                if (onlineRole === 'host') {
+                    for (const hb of bots) {
+                        if (hb.humanSlot > 0 && hb.alive !== false && hb.invuln <= 0 && dist(bot.x, bot.y, hb.x, hb.y) < 28) {
+                            if (hb.shield > 0) { hb.shield = 0; hb.invuln = 1.4; }
+                            else { hb.alive = false; fx.burst(hb.x, hb.y, hb.col, 18, 200, 5, 0.45); }
+                        }
+                    }
+                }
             }
 
-            if (bots.length === 0) {
+            if (onlineRole === 'host') {
+                const aliveH = [];
+                if (me.alive !== false) aliveH.push({ slot: 0, name: (onlineRoster[0] && onlineRoster[0].name) || 'Host' });
+                for (const b of bots) if (b.humanSlot > 0 && b.alive !== false) aliveH.push({ slot: b.humanSlot, name: b.name });
+                if (aliveH.length <= 1) {
+                    active = false; if (raf) cancelAnimationFrame(raf);
+                    const win = aliveH[0] || { slot: 0, name: 'Draw' };
+                    onlineWinSlot = win.slot; onlineWinName = win.name;
+                    const iWon = win.slot === 0 && aliveH.length === 1;
+                    if (iWon) { safeCoins(20, '💣 Online Bomberman Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                    else safeSfx('gameover');
+                    draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f97316');
+                    return;
+                }
+            } else if (bots.length === 0) {
                 score += 300 + stage * 120;
                 safeCoins(3 + stage, `Cleared Bomberman Stage ${stage}!`, ID, true);
                 safeConfetti(22);
@@ -4707,21 +4802,45 @@
                 ctx.restore();
             }
 
-            // Smart AI Cube Bots
+            // Smart AI Cube Bots + Online Friends
             for (const bot of bots) {
-                drawMiniCubie(ctx, bot.x, bot.y, 32, {
-                    body: '#0f172a', stickers: [bot.col, '#fde047', bot.col, '#ffffff'], stroke: bot.col
+                if (bot.alive === false) continue;
+                const isMe = onlineRole === 'guest' && bot.humanSlot === onlineSlot;
+                drawMiniCubie(ctx, bot.x, bot.y, bot.humanSlot > 0 ? 34 : 32, {
+                    body: '#0f172a', stickers: [bot.col, '#fde047', bot.col, '#ffffff'], stroke: isMe ? '#38bdf8' : (bot.humanSlot > 0 ? '#facc15' : bot.col)
                 });
+                if (bot.shield > 0) {
+                    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.arc(bot.x, bot.y, 21, 0, Math.PI * 2); ctx.stroke();
+                }
+                if (bot.humanSlot > 0) {
+                    const lbl = isMe ? 'YOU' : ('👥 ' + bot.name);
+                    const tw = Math.max(36, lbl.length * 6.5 + 10);
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    rr(ctx, bot.x - tw / 2, bot.y - 32, tw, 13, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(lbl, bot.x, bot.y - 22);
+                }
             }
 
             // Player Bomber Cubie
-            if (me && (me.invuln <= 0 || Math.floor(me.invuln * 14) % 2 === 0)) {
+            if (me && me.alive !== false && (me.invuln <= 0 || Math.floor(me.invuln * 14) % 2 === 0)) {
                 drawMiniCubie(ctx, me.x, me.y, 34, {
                     body: '#0f172a', stickers: ['#38bdf8', '#facc15', '#22c55e', '#ef4444'], stroke: '#f8fafc'
                 });
                 if (me.shield > 0) {
                     ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
                     ctx.beginPath(); ctx.arc(me.x, me.y, 21, 0, Math.PI * 2); ctx.stroke();
+                }
+                if (onlineRole !== 'none') {
+                    const isMe = onlineRole === 'host';
+                    const hName = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 10) : 'Host';
+                    const lbl = isMe ? 'YOU' : ('👥 ' + hName);
+                    const tw = Math.max(36, lbl.length * 6.5 + 10);
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    rr(ctx, me.x - tw / 2, me.y - 32, tw, 13, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(lbl, me.x, me.y - 22);
                 }
             }
 
@@ -4752,10 +4871,11 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
+            if (!active) { if (onlineRole === 'none') start(); return; }
             if (paused) { togglePause(); return; }
             const p = getCanvasPoint(canvas, e);
-            if (me && dist(p.x, p.y, me.x, me.y) < 38) {
+            const mb = getMyBomber();
+            if (mb && dist(p.x, p.y, mb.x, mb.y) < 38) {
                 playerDropBomb();
             } else {
                 ptrTarget = { x: p.x, y: p.y };
@@ -4785,6 +4905,87 @@
         });
 
         wireButtons(ID, start, togglePause);
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs Bots',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineSlot = typeof ctxInfo.slot === 'number' ? ctxInfo.slot : (onlineRole === 'host' ? 0 : 1);
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    guestInputs = Object.create(null); hostBombSeq = Object.create(null); localBombSeq = 0;
+                    start();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
+                packHostState() {
+                    return {
+                        g: grid.map(r => r.join('')).join(''),
+                        me: me ? [Math.round(me.x), Math.round(me.y), me.alive !== false ? 1 : 0, me.shield, me.maxBombs, me.range, me.spdLvl] : null,
+                        bt: bots.map(b => [Math.round(b.x), Math.round(b.y), b.alive !== false ? 1 : 0, b.humanSlot || 0, b.col, b.name, b.shield || 0, b.maxBombs || 1, b.range || 2, b.spdLvl || 1]),
+                        bm: bombs.map(b => [b.c, b.r, Number(b.timer.toFixed(2))]),
+                        fl: flames.map(f => [f.c, f.r, Number(f.life.toFixed(2))]),
+                        pu: powerups.map(p => [p.c, p.r, p.kind]),
+                        over: !active && onlineWinSlot >= 0, win: onlineWinSlot, wn: onlineWinName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.g === 'string' && st.g.length === ROWS * COLS) {
+                        for (let r = 0; r < ROWS; r++) {
+                            for (let c = 0; c < COLS; c++) grid[r][c] = Number(st.g[r * COLS + c]) || 0;
+                        }
+                    }
+                    if (Array.isArray(st.me) && me) {
+                        me.x = st.me[0]; me.y = st.me[1]; me.alive = st.me[2] !== 0; me.shield = st.me[3];
+                        me.maxBombs = st.me[4]; me.range = st.me[5]; me.spdLvl = st.me[6];
+                    }
+                    if (Array.isArray(st.bt)) {
+                        bots = st.bt.map(r => ({ x: r[0], y: r[1], alive: r[2] !== 0, humanSlot: r[3] || 0, col: r[4], name: r[5], shield: r[6] || 0, maxBombs: r[7] || 1, range: r[8] || 2, spdLvl: r[9] || 1, invuln: 0 }));
+                    }
+                    if (Array.isArray(st.bm)) bombs = st.bm.map((b, i) => ({ id: i + 1, c: b[0], r: b[1], timer: b[2], range: 2 }));
+                    if (Array.isArray(st.fl)) flames = st.fl.map(f => ({ c: f[0], r: f[1], life: f[2], maxLife: 0.45 }));
+                    if (Array.isArray(st.pu)) powerups = st.pu.map(p => ({ c: p[0], r: p[1], kind: p[2], bob: time * 4 }));
+                    updateHud();
+                    if (st.over && active) {
+                        active = false; if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, '💣 Online Bomberman Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        draw(iWon ? '👑 YOU WON BOMBERMAN!' : `💣 ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#f97316');
+                    }
+                },
+                packGuestInput() {
+                    let vx = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
+                    let vy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
+                    const mb = getMyBomber();
+                    if (ptrTarget && vx === 0 && vy === 0 && mb) {
+                        const dx = ptrTarget.x - mb.x, dy = ptrTarget.y - mb.y;
+                        if (Math.hypot(dx, dy) > 10) {
+                            if (Math.abs(dx) > Math.abs(dy)) vx = Math.sign(dx); else vy = Math.sign(dy);
+                        } else ptrTarget = null;
+                    }
+                    return { vx, vy, bSeq: localBombSeq };
+                },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    const s = slot || 1;
+                    guestInputs[s] = { vx: Number(inp.vx) || 0, vy: Number(inp.vy) || 0 };
+                    if (inp.bSeq && inp.bSeq > (hostBombSeq[s] || 0)) {
+                        hostBombSeq[s] = inp.bSeq;
+                        const hb = bots.find(b => b.humanSlot === s && b.alive !== false);
+                        if (hb) {
+                            const activeB = bombs.filter(b => b.owner === hb).length;
+                            if (activeB < (hb.maxBombs || 1)) {
+                                const cell = posToCell(hb.x, hb.y);
+                                placeBomb(hb, cell.c, cell.r, hb.range || 2);
+                            }
+                        }
+                    }
+                }
+            });
+        }
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },

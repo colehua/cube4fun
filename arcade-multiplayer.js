@@ -987,7 +987,7 @@
             if (local2PBtn) local2PBtn.hidden = !adapter.allowLocal2P;
             if (soloBtn) {
                 soloBtn.hidden = !adapter.allowSolo;
-                soloBtn.textContent = '🤖 1P vs CPU';
+                soloBtn.textContent = adapter.soloLabel || '🤖 1P vs CPU';
             }
             if (altSec) altSec.hidden = (!adapter.allowLocal2P && !adapter.allowSolo);
             if (altLabel) {
@@ -1025,7 +1025,9 @@
         const countNote = byId('cj-host-count-note');
         if (countNote) {
             countNote.textContent = S.mode === 'online2p'
-                ? '👥 2 Players Online • Host = 🔵 P1, Joiner = 🔴 P2 • Auto-starts at 2/2!'
+                ? (S.allowMultiCount
+                    ? `👥 ${S.selectedPlayerCount} Players Online • Real friends replace bots in the same arena • Auto-starts at ${S.selectedPlayerCount}/${S.selectedPlayerCount}!`
+                    : '👥 2 Players Online • Host = 🔵 P1, Joiner = 🔴 P2 • Auto-starts at 2/2!')
                 : `👥 ${S.selectedPlayerCount} Players • Live synced room scoreboard • Auto-starts at ${S.selectedPlayerCount}/${S.selectedPlayerCount}!`;
         }
 
@@ -1109,7 +1111,7 @@
     function packGuestPlayingState() {
         const adapter = online2PAdapters[S.gameId];
         const guestInput = (S.mode === 'online2p' && adapter && typeof adapter.packGuestInput === 'function')
-            ? adapter.packGuestInput()
+            ? adapter.packGuestInput(S.mySlot)
             : null;
         return {
             ts: Date.now(),
@@ -1320,9 +1322,9 @@
                     if (S.mode === 'score' && typeof g.score === 'number') {
                         S.liveScores[s] = { score: g.score, ts: g.ts || Date.now() };
                     }
-                    if (S.mode === 'online2p' && s === 1 && g.guestInput && adapter && typeof adapter.applyGuestInput === 'function') {
+                    if (S.mode === 'online2p' && (s === 1 || (adapter && adapter.allowMultiCount)) && g.guestInput && adapter && typeof adapter.applyGuestInput === 'function') {
                         if (!g.matchId || g.matchId === S.matchId) {
-                            adapter.applyGuestInput(g.guestInput);
+                            adapter.applyGuestInput(g.guestInput, s);
                         }
                     }
                 }
@@ -1338,7 +1340,7 @@
                 if (h.status === 'playing' && h.matchId && h.matchId !== S.matchId) {
                     beginJoinedMatch('guest', h.roster || S.roster, h.matchId);
                     if (h.gameState && S.mode === 'online2p' && adapter && typeof adapter.applyHostState === 'function') {
-                        adapter.applyHostState(h.gameState);
+                        adapter.applyHostState(h.gameState, S.mySlot);
                     }
                     return;
                 }
@@ -1351,7 +1353,7 @@
                     }
                     renderLiveBar();
                 } else if (S.mode === 'online2p' && h.gameState && adapter && typeof adapter.applyHostState === 'function') {
-                    adapter.applyHostState(h.gameState);
+                    adapter.applyHostState(h.gameState, S.mySlot);
                 }
             }
         }
@@ -1390,7 +1392,8 @@
                 title: '',
                 desc: 'Online 2-Player Match! Set a code, watch Player 2 join, and auto-start at 2/2!',
                 allowSolo: true,
-                allowLocal2P: true
+                allowLocal2P: true,
+                allowMultiCount: false
             }, adapter);
             syncBezelButtonBadges();
         },
@@ -1401,6 +1404,10 @@
 
         getRole(gameId) {
             return CubeJoin.isOnlineActive(gameId) ? S.role : 'none';
+        },
+
+        getSlot(gameId) {
+            return CubeJoin.isOnlineActive(gameId) ? S.mySlot : 0;
         },
 
         getSession(gameId) {
@@ -1458,7 +1465,7 @@
             const adapter = online2PAdapters[gameId] || null;
             S.gameId = gameId;
             S.mode = adapter ? 'online2p' : 'score';
-            S.allowMultiCount = !adapter;
+            S.allowMultiCount = adapter ? Boolean(adapter.allowMultiCount) : true;
             S.gameTitle = getGameTitleFromPanel(gameId);
             S.gameDesc = adapter
                 ? adapter.desc

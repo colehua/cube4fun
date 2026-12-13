@@ -3761,6 +3761,8 @@
         let shrink = 0, roundTime = 0, padTimer = 0, roundBannerT = 0, bannerText = '';
         let stepAccum = 0, clock = 0, shakeT = 0;
         let boostHeld = false, swipeStart = null;
+        let onlineRole = 'none', onlineSlot = 0, onlineRoster = [], onlineWinSlot = -1, onlineWinName = '';
+        let guestInputs = Object.create(null), localDesiredDir = -1;
 
         function resetGrid() {
             grid = new Int8Array(COLS * ROWS); // 0 = empty, 1..4 = cycle id+1
@@ -3781,14 +3783,19 @@
             padTimer = 2.5;
             stepAccum = 0;
 
+            const humCount = onlineRole !== 'none' ? Math.max(2, onlineRoster.length) : 1;
             for (let i = 0; i < CYCLE_SPECS.length; i++) {
                 const s = CYCLE_SPECS[i];
+                const isHum = i === 0 || (onlineRole !== 'none' && i < humCount);
+                const hSlot = isHum ? i : -1;
+                const rInfo = isHum ? onlineRoster[i] : null;
                 const c = {
                     id: i + 1,
-                    name: s.name,
+                    name: isHum ? String((rInfo && rInfo.name) || s.name).slice(0, 10) : s.name,
                     col: s.col,
                     glow: s.glow,
                     isPlayer: s.isPlayer,
+                    humanSlot: hSlot,
                     style: s.style || 'player',
                     x: s.sx,
                     y: s.sy,
@@ -3805,7 +3812,7 @@
             }
             spawnPad();
             spawnPad();
-            bannerText = `⚡ ROUND ${round} — DEREZ RIVALS!`;
+            bannerText = onlineRole !== 'none' ? `🌐 ${humCount}P TRON GRID — LAST HUMAN STANDING!` : `⚡ ROUND ${round} — DEREZ RIVALS!`;
             roundBannerT = 1.4;
             updateHud();
         }
@@ -3822,9 +3829,14 @@
             }
         }
 
+        function getMyCycle() {
+            if (onlineRole === 'guest') return cycles[onlineSlot] || cycles[0];
+            return cycles[0];
+        }
+
         function updateHud() {
             const aliveCount = cycles.filter(c => c.alive).length;
-            const player = cycles[0];
+            const player = getMyCycle();
             setElText(ID + '-score', score);
             setElText(ID + '-stat2', `R${round} • ${aliveCount} Alive`);
             setElText(ID + '-stat3', `⚡ ${player ? Math.round(player.boost) : 0}% • 🏆${wins}`);
@@ -3925,7 +3937,14 @@
 
         function stepCycle(c) {
             if (!c.alive) return;
-            if (!c.isPlayer) chooseAiDir(c);
+            if (!c.isPlayer && !(c.humanSlot > 0)) chooseAiDir(c);
+            else if (c.humanSlot > 0) {
+                const gi = guestInputs[c.humanSlot];
+                if (gi) {
+                    if (gi.dir >= 0 && gi.dir <= 3 && (gi.dir + 2) % 4 !== c.dir) c.nextDir = gi.dir;
+                    c.boosting = Boolean(gi.boost) && c.boost > 4;
+                }
+            }
             // Prevent 180 reversal
             if ((c.nextDir + 2) % 4 !== c.dir) c.dir = c.nextDir;
             const d = DIRS[c.dir];
@@ -3972,6 +3991,12 @@
             clock += dt;
             if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
             if (roundBannerT > 0) roundBannerT = Math.max(0, roundBannerT - dt);
+            if (onlineRole === 'guest') {
+                updateParticles(particles, dt, 0);
+                updatePopups(popups, dt);
+                updateHud();
+                return;
+            }
 
             roundTime += dt;
             padTimer -= dt;
@@ -4028,6 +4053,22 @@
                 if (player && player.alive) score += 2;
 
                 // Check round win/loss
+                if (onlineRole === 'host') {
+                    const aliveHumans = cycles.filter(c => c.humanSlot >= 0 && c.alive);
+                    if (aliveHumans.length <= 1) {
+                        active = false; paused = false;
+                        if (raf) cancelAnimationFrame(raf);
+                        const win = aliveHumans[0] || { humanSlot: 0, name: 'Draw' };
+                        onlineWinSlot = win.humanSlot; onlineWinName = win.name;
+                        const iWon = aliveHumans.length === 1 && win.humanSlot === 0;
+                        if (iWon) { safeCoins(20, '⚡ Online Tron Lightcycles Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        updateHud();
+                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${win.name} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#22d3ee');
+                        return;
+                    }
+                    continue;
+                }
                 if (!player || !player.alive) {
                     endGame();
                     return;
@@ -4159,10 +4200,21 @@
                     ctx.beginPath(); ctx.moveTo(-9, -4); ctx.lineTo(-19, 0); ctx.lineTo(-9, 4); ctx.closePath(); ctx.fill();
                 }
                 ctx.restore();
+                if (onlineRole !== 'none' && c.humanSlot >= 0) {
+                    const isMe = c.humanSlot === onlineSlot;
+                    const lbl = isMe ? 'YOU' : ('👥 ' + c.name);
+                    const tw = Math.max(36, lbl.length * 6.5 + 10);
+                    ctx.save();
+                    ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
+                    rRect(ctx, hx - tw / 2, hy - 22, tw, 13, 6); ctx.fill();
+                    ctx.fillStyle = '#ffffff'; ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillText(lbl, hx, hy - 12);
+                    ctx.restore();
+                }
             }
 
             // On-canvas Boost Meter (top-left) & Controls hint
-            const player = cycles[0];
+            const player = getMyCycle();
             if (player) {
                 ctx.fillStyle = 'rgba(15,23,42,0.82)';
                 rRect(ctx, 14, 12, 168, 28, 10); ctx.fill();
@@ -4240,6 +4292,7 @@
         }
 
         function setPlayerDir(newDir) {
+            if (onlineRole === 'guest') { localDesiredDir = newDir; return; }
             const p = cycles[0];
             if (!p || !p.alive) return;
             if ((newDir + 2) % 4 !== p.dir) p.nextDir = newDir;
@@ -4247,7 +4300,7 @@
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            if (!active) { start(); return; }
+            if (!active) { if (onlineRole === 'none') start(); return; }
             if (paused) { togglePause(); return; }
             swipeStart = getCanvasPoint(canvas, e);
         });
@@ -4262,11 +4315,12 @@
             }
         });
         canvas.addEventListener('pointerup', (e) => {
+            const myC = getMyCycle();
             if (!active || paused || !swipeStart) { swipeStart = null; return; }
             const pt = getCanvasPoint(canvas, e);
-            if (dist(pt.x, pt.y, swipeStart.x, swipeStart.y) <= 22 && cycles[0]) {
+            if (dist(pt.x, pt.y, swipeStart.x, swipeStart.y) <= 22 && myC) {
                 // Click quadrant relative to player cycle!
-                const px = cycles[0].x * CELL, py = cycles[0].y * CELL;
+                const px = myC.x * CELL, py = myC.y * CELL;
                 const dx = pt.x - px, dy = pt.y - py;
                 if (Math.abs(dx) > Math.abs(dy)) setPlayerDir(dx > 0 ? 0 : 2);
                 else setPlayerDir(dy > 0 ? 1 : 3);
@@ -4282,8 +4336,8 @@
             if (e.key === 'ArrowUp'    || e.key === 'w' || e.key === 'W') { e.preventDefault(); setPlayerDir(3); }
             if (e.key === ' ' || e.key === 'Shift') {
                 e.preventDefault();
-                if (!active) start();
-                else boostHeld = true;
+                if (!active && onlineRole === 'none') start();
+                else if (active) boostHeld = true;
             }
         });
         window.addEventListener('keyup', (e) => {
@@ -4291,6 +4345,78 @@
         });
 
         bindPanelButtons(ID, start, togglePause);
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P(ID, {
+                allowMultiCount: true,
+                allowLocal2P: false,
+                soloLabel: '🤖 Solo vs AI Cycles',
+                onStartMatch(ctxInfo) {
+                    onlineRole = ctxInfo.role === 'host' ? 'host' : 'guest';
+                    onlineSlot = typeof ctxInfo.slot === 'number' ? ctxInfo.slot : (onlineRole === 'host' ? 0 : 1);
+                    onlineRoster = Array.isArray(ctxInfo.roster) ? ctxInfo.roster.slice() : [];
+                    onlineWinSlot = -1; onlineWinName = '';
+                    guestInputs = Object.create(null); localDesiredDir = -1;
+                    start();
+                },
+                onStopMatch() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; active = false; if (raf) cancelAnimationFrame(raf); renderIdle(); },
+                onSolo() { onlineRole = 'none'; onlineSlot = 0; onlineRoster = []; start(); },
+                packHostState() {
+                    return {
+                        sh: shrink,
+                        pd: pads.map(p => [p.x, p.y]),
+                        cs: cycles.map(c => {
+                            // Compress trail by storing turning corner vertices only!
+                            const tr = c.trail;
+                            const pts = [];
+                            if (tr.length) {
+                                pts.push(tr[0].x, tr[0].y);
+                                for (let i = 1; i < tr.length - 1; i++) {
+                                    const dx1 = tr[i].x - tr[i - 1].x, dy1 = tr[i].y - tr[i - 1].y;
+                                    const dx2 = tr[i + 1].x - tr[i].x, dy2 = tr[i + 1].y - tr[i].y;
+                                    if (dx1 !== dx2 || dy1 !== dy2) pts.push(tr[i].x, tr[i].y);
+                                }
+                                const last = tr[tr.length - 1];
+                                if (tr.length > 1) pts.push(last.x, last.y);
+                            }
+                            return [c.x, c.y, c.dir, c.alive ? 1 : 0, Math.round(c.boost), c.boosting ? 1 : 0, c.humanSlot, c.name, pts];
+                        }),
+                        over: !active && onlineWinSlot >= 0, win: onlineWinSlot, wn: onlineWinName
+                    };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.sh === 'number') shrink = st.sh;
+                    if (Array.isArray(st.pd)) pads = st.pd.map(p => ({ x: p[0], y: p[1], pulse: clock }));
+                    if (Array.isArray(st.cs)) {
+                        for (let i = 0; i < Math.min(cycles.length, st.cs.length); i++) {
+                            const r = st.cs[i];
+                            const c = cycles[i];
+                            c.x = r[0]; c.y = r[1]; c.dir = r[2]; c.alive = r[3] !== 0;
+                            c.boost = r[4]; c.boosting = r[5] !== 0; c.humanSlot = r[6];
+                            if (r[7]) c.name = r[7];
+                            if (Array.isArray(r[8])) {
+                                const t = [];
+                                for (let k = 0; k < r[8].length; k += 2) t.push({ x: r[8][k], y: r[8][k + 1] });
+                                c.trail = t;
+                            }
+                        }
+                    }
+                    updateHud();
+                    if (st.over && active) {
+                        active = false; if (raf) cancelAnimationFrame(raf);
+                        const iWon = st.win === onlineSlot;
+                        if (iWon) { safeCoins(20, '⚡ Online Tron Lightcycles Win!', ID, false); safeConfetti(28); safeSfx('fanfare'); }
+                        else safeSfx('gameover');
+                        draw(iWon ? '👑 YOU WON THE GRID!' : `⚡ ${st.wn || 'HOST'} WINS!`, 'Press 🔄 Rematch in the live bar!', iWon ? '#fde047' : '#22d3ee');
+                    }
+                },
+                packGuestInput() { return { dir: localDesiredDir, boost: boostHeld ? 1 : 0 }; },
+                applyGuestInput(inp, slot) {
+                    if (!inp || onlineRole !== 'host') return;
+                    guestInputs[slot || 1] = { dir: typeof inp.dir === 'number' ? inp.dir : -1, boost: inp.boost ? 1 : 0 };
+                }
+            });
+        }
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
