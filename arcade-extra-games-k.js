@@ -33,7 +33,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 175; // 0..174 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 181; // 0..180 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -211,7 +211,13 @@
         { id: 153, item: 'b_153',  name: 'Nether Portal',   icon: '🟣', top: 171, side: 171, bot: 171, minTier: 0, toolType: 'none', breakTime: 0.65, hardness: 'Portal', color: '#a855f7', transparent: true, emissive: true, nonSolid: true, tags: 'nether portal purple obsidian dimension hell warp' },
         { id: 154, item: 'b_154',  name: 'End Portal Frame', icon: '🟩', top: 172, side: 172, bot: 137, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Stronghold', color: '#14b8a6', indestructible: true, tags: 'end portal frame stronghold eye ender dragon' },
         { id: 155, item: 'b_155',  name: 'End Portal Frame (Eye)', icon: '👁️', top: 173, side: 172, bot: 137, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Stronghold', color: '#10b981', emissive: true, indestructible: true, tags: 'end portal frame eye ender lit stronghold dragon' },
-        { id: 156, item: 'b_156',  name: 'End Portal',      icon: '🌌', top: 174, side: 174, bot: 174, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Void Portal', color: '#0f172a', transparent: true, emissive: true, nonSolid: true, indestructible: true, tags: 'end portal void dragon dimension stronghold warp' }
+        { id: 156, item: 'b_156',  name: 'End Portal',      icon: '🌌', top: 174, side: 174, bot: 174, minTier: 99, toolType: 'none', breakTime: 999, hardness: 'Void Portal', color: '#0f172a', transparent: true, emissive: true, nonSolid: true, indestructible: true, tags: 'end portal void dragon dimension stronghold warp' },
+        // --- PISTONS & MOB SPAWNER (IDs 157..161) ---
+        { id: 157, item: 'b_157',  name: 'Piston',          icon: '🔩', top: 175, side: 176, bot: 15,  minTier: 0, toolType: 'pick', breakTime: 1.40, hardness: 'Medium', color: '#a8a29e', piston: true, tags: 'piston push redstone machine mechanical lift' },
+        { id: 158, item: 'b_158',  name: 'Sticky Piston',   icon: '🟢', top: 177, side: 176, bot: 15,  minTier: 0, toolType: 'pick', breakTime: 1.40, hardness: 'Medium', color: '#4ade80', piston: true, sticky: true, tags: 'sticky piston slime push pull redstone machine' },
+        { id: 159, item: 'b_159',  name: 'Piston Head',     icon: '🪵', top: 175, side: 178, bot: 175, minTier: 0, toolType: 'pick', breakTime: 0.80, hardness: 'Machine', color: '#d6a461', pistonHead: true, tags: 'piston head extended rod machine' },
+        { id: 160, item: 'b_160',  name: 'Sticky Piston Head', icon: '🟩', top: 177, side: 179, bot: 175, minTier: 0, toolType: 'pick', breakTime: 0.80, hardness: 'Machine', color: '#84cc16', pistonHead: true, sticky: true, tags: 'sticky piston head slime extended rod machine' },
+        { id: 161, item: 'b_161',  name: 'Mob Spawner',     icon: '⛓️', top: 180, side: 180, bot: 180, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#1e293b', emissive: true, spawner: true, xp: 18, tags: 'mob spawner cage dungeon blaze skeleton enderman piglin farm' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -270,8 +276,24 @@
         melon_slice:  { name: 'Melon Slice',     icon: '🍉', food: 1.5, hunger: 2, color: '#ef4444', tags: 'melon fruit food eat hunger' },
         bow:          { name: 'Hunter Bow',      icon: '🏹', toolType: 'bow', tier: 2, speed: 1.0, dmg: 6, color: '#b45309', tags: 'bow shoot arrow ranged weapon' },
         arrow:        { name: 'Arrows',          icon: '➶', color: '#cbd5e1', tags: 'arrow ammo bow shoot' },
-        iron_armor:   { name: 'Iron Armor',      icon: '🛡️', armor: 5, color: '#cbd5e1', tags: 'armor shield defense iron equip' },
-        diamond_armor:{ name: 'Diamond Armor',   icon: '🦺', armor: 8, color: '#22d3ee', tags: 'armor shield defense diamond equip strong' },
+        iron_armor:   { name: 'Iron Armor',      icon: '🛡️', armor: 5, armorSlot: 'chestplate', armorTier: 'iron', color: '#cbd5e1', tags: 'armor shield defense iron equip wear' },
+        diamond_armor:{ name: 'Diamond Armor',   icon: '🦺', armor: 8, armorSlot: 'chestplate', armorTier: 'diamond', color: '#22d3ee', tags: 'armor shield defense diamond equip wear strong' },
+        gold_helmet:       { name: 'Gold Helmet',       icon: '👑', armor: 1, armorSlot: 'helmet',     armorTier: 'gold',      color: '#facc15', tags: 'armor gold helmet piglin calm wear equip' },
+        gold_chestplate:   { name: 'Gold Chestplate',   icon: '🟡', armor: 3, armorSlot: 'chestplate', armorTier: 'gold',      color: '#eab308', tags: 'armor gold chestplate piglin calm wear equip' },
+        gold_leggings:     { name: 'Gold Leggings',     icon: '🟨', armor: 2, armorSlot: 'leggings',   armorTier: 'gold',      color: '#ca8a04', tags: 'armor gold leggings piglin calm wear equip' },
+        gold_boots:        { name: 'Gold Boots',        icon: '🥾', armor: 1, armorSlot: 'boots',      armorTier: 'gold',      color: '#f59e0b', tags: 'armor gold boots piglin calm wear equip' },
+        iron_helmet:       { name: 'Iron Helmet',       icon: '🪖', armor: 2, armorSlot: 'helmet',     armorTier: 'iron',      color: '#e2e8f0', tags: 'armor iron helmet defense wear equip' },
+        iron_chestplate:   { name: 'Iron Chestplate',   icon: '🛡️', armor: 4, armorSlot: 'chestplate', armorTier: 'iron',      color: '#cbd5e1', tags: 'armor iron chestplate defense wear equip' },
+        iron_leggings:     { name: 'Iron Leggings',     icon: '👖', armor: 3, armorSlot: 'leggings',   armorTier: 'iron',      color: '#94a3b8', tags: 'armor iron leggings defense wear equip' },
+        iron_boots:        { name: 'Iron Boots',        icon: '🥾', armor: 2, armorSlot: 'boots',      armorTier: 'iron',      color: '#cbd5e1', tags: 'armor iron boots defense wear equip' },
+        diamond_helmet:    { name: 'Diamond Helmet',    icon: '💎', armor: 3, armorSlot: 'helmet',     armorTier: 'diamond',   color: '#22d3ee', tags: 'armor diamond helmet defense wear equip' },
+        diamond_chestplate:{ name: 'Diamond Chestplate',icon: '🦺', armor: 5, armorSlot: 'chestplate', armorTier: 'diamond',   color: '#06b6d4', tags: 'armor diamond chestplate defense wear equip' },
+        diamond_leggings:  { name: 'Diamond Leggings',  icon: '👖', armor: 4, armorSlot: 'leggings',   armorTier: 'diamond',   color: '#0891b2', tags: 'armor diamond leggings defense wear equip' },
+        diamond_boots:     { name: 'Diamond Boots',     icon: '🥾', armor: 3, armorSlot: 'boots',      armorTier: 'diamond',   color: '#38bdf8', tags: 'armor diamond boots defense wear equip' },
+        netherite_helmet:    { name: 'Netherite Helmet',    icon: '🖤', armor: 4, armorSlot: 'helmet',     armorTier: 'netherite', color: '#475569', tags: 'armor netherite helmet strongest wear equip' },
+        netherite_chestplate:{ name: 'Netherite Chestplate',icon: '🛡️', armor: 6, armorSlot: 'chestplate', armorTier: 'netherite', color: '#334155', tags: 'armor netherite chestplate strongest wear equip' },
+        netherite_leggings:  { name: 'Netherite Leggings',  icon: '👖', armor: 5, armorSlot: 'leggings',   armorTier: 'netherite', color: '#1e293b', tags: 'armor netherite leggings strongest wear equip' },
+        netherite_boots:     { name: 'Netherite Boots',     icon: '🥾', armor: 4, armorSlot: 'boots',      armorTier: 'netherite', color: '#3f383c', tags: 'armor netherite boots strongest wear equip' },
         wood_pick:    { name: 'Wood Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 1, speed: 2.0, dmg: 2, color: '#b45309', tags: 'tool mine stone coal' },
         stone_pick:   { name: 'Stone Pickaxe',   icon: '⛏️', toolType: 'pick', tier: 2, speed: 3.1, dmg: 2, color: '#64748b', tags: 'tool mine iron gold stone' },
         iron_pick:    { name: 'Iron Pickaxe',    icon: '⛏️', toolType: 'pick', tier: 3, speed: 4.6, dmg: 3, color: '#cbd5e1', tags: 'tool mine diamond emerald iron' },
@@ -286,10 +308,11 @@
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
-        gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' }
+        gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
+        blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' }
     };
 
-    // Register every expanded Minecraft block (IDs 34..156) in ITEMS so ALL 156 blocks are searchable & placeable!
+    // Register every expanded Minecraft block (IDs 34..161) in ITEMS so ALL 161 blocks are searchable & placeable!
     for (let bid = 34; bid < BLOCKS.length; bid++) {
         const b = BLOCKS[bid];
         if (!b) continue;
@@ -340,6 +363,24 @@
         { id: 'flint_gravel', out: 'flint_steel',  qty: 1, cost: { iron: 1, b_69: 1 },      grid: ['⚙️','','','','🪨','','','',''], tip: 'Iron + Gravel makes Flint & Steel!' },
         { id: 'ender_pearl', out: 'ender_pearl',   qty: 2, cost: { diamond: 1, b_16: 1 },   grid: ['','🟣','','🟣','💎','🟣','','🟣',''], tip: 'Throw to teleport wherever it lands!' },
         { id: 'eye_ender',   out: 'eye_ender',     qty: 2, cost: { ender_pearl: 1, gold: 1 }, grid: ['','','','🟣','🪙','','','',''], tip: 'Finds the Stronghold & lights the End Portal!' },
+        { id: 'eye_ender_blaze', out: 'eye_ender', qty: 2, cost: { ender_pearl: 1, blaze_rod: 1 }, grid: ['','','','🟣','🔥','','','',''], tip: 'Authentic Ender Pearl + Blaze Rod recipe!' },
+        { id: 'piston',      out: 'b_157',         qty: 1, cost: { b_6: 3, b_14: 4, iron: 1 }, grid: ['🧱','🧱','🧱','🪨','⚙️','🪨','🪨','','🪨'], tip: 'Tap placed Piston to PUSH up to 12 blocks!' },
+        { id: 'sticky_piston', out: 'b_158',       qty: 1, cost: { b_157: 1, b_5: 2 },      grid: ['','🌿','','','🔩','','','🌿',''], tip: 'Sticky Piston PUSHES and PULLS blocks back!' },
+        { id: 'mob_spawner', out: 'b_161',         qty: 1, cost: { iron: 6, coal: 2 },      grid: ['⚙️','⚙️','⚙️','⚙️','⚫','⚙️','⚙️','⚫','⚙️'], tip: 'Spawns mobs nearby! Tap to choose which mob!' },
+        { id: 'gold_helm',   out: 'gold_helmet',   qty: 1, cost: { gold: 4 },               grid: ['🪙','🪙','🪙','🪙','','🪙','','',''], tip: 'Wear Gold Helmet — Nether Piglins stay friendly!' },
+        { id: 'gold_chest',  out: 'gold_chestplate', qty: 1, cost: { gold: 6 },             grid: ['🪙','','🪙','🪙','🪙','🪙','🪙','🪙','🪙'], tip: 'Wear Gold Chestplate (+3 🛡️ & calms Piglins!)' },
+        { id: 'gold_legs',   out: 'gold_leggings', qty: 1, cost: { gold: 5 },               grid: ['🪙','🪙','🪙','🪙','','🪙','🪙','','🪙'], tip: 'Wear Gold Leggings (+2 🛡️ & calms Piglins!)' },
+        { id: 'gold_boots',  out: 'gold_boots',    qty: 1, cost: { gold: 3 },               grid: ['','','','🪙','','🪙','🪙','','🪙'], tip: 'Wear Gold Boots (+1 🛡️ & calms Piglins!)' },
+        { id: 'iron_helm',   out: 'iron_helmet',   qty: 1, cost: { iron: 4 },               grid: ['⚙️','⚙️','⚙️','⚙️','','⚙️','','',''], tip: 'Wear Iron Helmet (+2 🛡️ defense!)' },
+        { id: 'iron_legs',   out: 'iron_leggings', qty: 1, cost: { iron: 5 },               grid: ['⚙️','⚙️','⚙️','⚙️','','⚙️','⚙️','','⚙️'], tip: 'Wear Iron Leggings (+3 🛡️ defense!)' },
+        { id: 'iron_boots',  out: 'iron_boots',    qty: 1, cost: { iron: 3 },               grid: ['','','','⚙️','','⚙️','⚙️','','⚙️'], tip: 'Wear Iron Boots (+2 🛡️ defense!)' },
+        { id: 'dia_helm',    out: 'diamond_helmet',qty: 1, cost: { diamond: 4 },            grid: ['💎','💎','💎','💎','','💎','','',''], tip: 'Wear Diamond Helmet (+3 🛡️ defense!)' },
+        { id: 'dia_legs',    out: 'diamond_leggings', qty: 1, cost: { diamond: 5 },         grid: ['💎','💎','💎','💎','','💎','💎','','💎'], tip: 'Wear Diamond Leggings (+4 🛡️ defense!)' },
+        { id: 'dia_boots',   out: 'diamond_boots', qty: 1, cost: { diamond: 3 },            grid: ['','','','💎','','💎','💎','','💎'], tip: 'Wear Diamond Boots (+3 🛡️ defense!)' },
+        { id: 'neth_helm',   out: 'netherite_helmet', qty: 1, cost: { b_113: 2, diamond: 2 }, grid: ['⬛','💎','⬛','⬛','','⬛','','',''], tip: 'Ultra-Strong Netherite Helmet (+4 🛡️!)' },
+        { id: 'neth_chest',  out: 'netherite_chestplate', qty: 1, cost: { b_113: 3, diamond: 3 }, grid: ['⬛','','⬛','💎','⬛','💎','⬛','💎','⬛'], tip: 'Ultra-Strong Netherite Chestplate (+6 🛡️!)' },
+        { id: 'neth_legs',   out: 'netherite_leggings', qty: 1, cost: { b_113: 2, diamond: 3 }, grid: ['⬛','💎','⬛','💎','','💎','⬛','','⬛'], tip: 'Ultra-Strong Netherite Leggings (+5 🛡️!)' },
+        { id: 'neth_boots',  out: 'netherite_boots', qty: 1, cost: { b_113: 2, diamond: 1 }, grid: ['','','','⬛','','⬛','💎','','💎'], tip: 'Ultra-Strong Netherite Boots (+4 🛡️!)' },
         { id: 'bone_block',  out: 'b_137',         qty: 1, cost: { bone: 3 },               grid: ['🦴','🦴','🦴','','','','','',''], tip: 'Craft Bone Blocks from Skeleton bones!' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
@@ -950,6 +991,43 @@
                         if (nebula) return '#115e59';
                         return ((x + y) % 4 === 0) ? '#090d1f' : '#020617';
                     }
+                    case 175: { // Piston Top (Oak wooden pusher plate with steel center square!)
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#6b421f';
+                        if (x >= 6 && x <= 9 && y >= 6 && y <= 9) return (x === 7 && y === 7) ? '#e2e8f0' : '#64748b';
+                        if (y % 4 === 0) return '#855326';
+                        return n < 0.45 ? '#c68d49' : '#d8a25e';
+                    }
+                    case 176: { // Piston Side Housing (oak top rim + iron clamp + cobblestone body!)
+                        if (y <= 3) return (y === 3) ? '#573619' : (x % 4 === 0 ? '#9c6b34' : '#d69e58');
+                        if (y === 4 || y === 5 || y === 13) return (x % 3 === 0) ? '#cbd5e1' : '#64748b';
+                        if ((x === 3 || x === 12) && y > 5 && y < 13) return '#475569';
+                        return n < 0.35 ? '#57606f' : '#808b99';
+                    }
+                    case 177: { // Sticky Piston Top (Oak pusher plate coated with bright green slime!)
+                        if (x === 0 || y === 0 || x === 15 || y === 15) return '#6b421f';
+                        const slime = (Math.hypot(x - 7.5, y - 7.5) < 5.6) || ((x + y * 3) % 5 === 0 && x > 1 && x < 14 && y > 1 && y < 14);
+                        if (slime) return (x >= 6 && x <= 8 && y >= 5 && y <= 7) ? '#bbf7d0' : (n < 0.5 ? '#4ade80' : '#22c55e');
+                        return n < 0.45 ? '#c68d49' : '#d8a25e';
+                    }
+                    case 178: { // Extended Piston Rod Side (wood pusher head + steel mechanical shaft!)
+                        if (y <= 3) return (y === 3) ? '#573619' : (n < 0.5 ? '#c68d49' : '#e0ad68');
+                        if (x >= 6 && x <= 9) return (x === 7) ? '#cbd5e1' : '#64748b';
+                        return '#1e293b';
+                    }
+                    case 179: { // Extended Sticky Piston Rod Side (slime-tipped pusher + steel shaft!)
+                        if (y <= 2) return (n < 0.5 ? '#4ade80' : '#22c55e');
+                        if (y === 3) return '#855326';
+                        if (x >= 6 && x <= 9) return (x === 7) ? '#e2e8f0' : '#64748b';
+                        return '#14261d';
+                    }
+                    case 180: { // Mob Spawner Cage (dark forged iron lattice bars + glowing mob fire inside!)
+                        const bar = (x === 0 || x === 15 || y === 0 || y === 15 || x === 5 || x === 10 || y === 5 || y === 10);
+                        if (bar) return ((x + y) % 3 === 0) ? '#475569' : '#1e293b';
+                        const distC = Math.hypot(x - 7.5, y - 7.5);
+                        if (distC < 2.6) return '#fde047';
+                        if (distC < 4.5) return '#f97316';
+                        return '#0b1220';
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1117,6 +1195,18 @@
                     setL(lx, 27, lz, dz === 0 && dx >= -1 && dx <= 2 ? 16 : 116);
                     if (dz !== 0 || dx < -1 || dx > 2) {
                         for (let py = 28; py <= 33; py++) setL(lx, py, lz, 0);
+                    }
+                }
+                // 🔥 Nether Fortress Blaze Mob Spawner Platform at (0, 28, -11) & flanking spawners!
+                const netherSpawners = [[0, 28, -11], [14, 28, 12], [-14, 28, -12]];
+                for (const [sx, sy, sz] of netherSpawners) {
+                    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                        const lx = (sx + dx) - baseX, lz = (sz + dz) - baseZ;
+                        if (lx < 0 || lx >= CS || lz < 0 || lz >= CS) continue;
+                        setL(lx, sy - 1, lz, 118); // Nether Bricks platform
+                        for (let py = sy; py <= sy + 4; py++) setL(lx, py, lz, 0);
+                        if (dx === 0 && dz === 0) setL(lx, sy, lz, 161); // Glowing Blaze Mob Spawner!
+                        if (Math.abs(dx) === 2 && Math.abs(dz) === 2) setL(lx, sy, lz, 11); // Glowstone corner torches
                     }
                 }
             } else if (dimension === 'end') {
@@ -1287,6 +1377,10 @@
                             if (Math.abs(rx) === 4 && Math.abs(rz) === 4) {
                                 setL(lx, shY - 1, lz, 31);
                                 setL(lx, shY, lz, 30);
+                            }
+                            // Stronghold Dungeon Mob Spawner (161) guarding the End Portal chamber!
+                            if (rx === -3 && rz === -3) {
+                                setL(lx, shY - 1, lz, 161);
                             }
                             // 12 Authentic End Portal Frame blocks surrounding the 3x3 portal center (shY)!
                             const onFrameRing = ((Math.abs(rx) === 2 && Math.abs(rz) <= 1) || (Math.abs(rz) === 2 && Math.abs(rx) <= 1));
@@ -1890,10 +1984,76 @@
             const savedDiff = localStorage.getItem(DIFF_KEY);
             if (savedDiff && DIFFICULTIES[savedDiff]) difficulty = savedDiff;
         } catch (_) {}
-        let dayPhase = 0.16, skyTargetPhase = null, isNight = false, flyMode = false;
+        let dayPhase = 0.16, skyTargetPhase = null, isNight = false, flyMode = false, godMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
         let hearts = MAX_HEARTS, hunger = MAX_HUNGER, air = 10, armor = 0;
+        let equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
+        let titanMech = null;   // Colossal 70-block cloud-reaching God Mode Titan Mech Bot!
+        let mechBeams = [];     // Active 3D glowing sky-splitting plasma beams from the Titan Mech!
+        const pistonState = new Map();   // "x,y,z" -> { dx, dy, dz, extended, sticky }
+        const spawnerConfig = new Map(); // "x,y,z" -> { mobType, timer }
+        let spawnerScanT = 0;
+        const ARMOR_SLOTS = [
+            { id: 'helmet',     label: 'Helmet',     icon: '🪖' },
+            { id: 'chestplate', label: 'Chestplate', icon: '🦺' },
+            { id: 'leggings',   label: 'Leggings',   icon: '👖' },
+            { id: 'boots',      label: 'Boots',      icon: '🥾' }
+        ];
+        const SPAWNER_MOBS = ['zombie', 'skeleton', 'creeper', 'enderman', 'piglin', 'blaze', 'wolf', 'pig'];
+
+        function recomputeArmor() {
+            let pts = 0;
+            for (const s of ARMOR_SLOTS) {
+                const k = equippedArmor[s.id];
+                if (k && ITEMS[k] && ITEMS[k].armor) pts += ITEMS[k].armor;
+            }
+            armor = Math.min(20, pts);
+            return armor;
+        }
+
+        function isWearingGoldArmor() {
+            for (const s of ARMOR_SLOTS) {
+                const k = equippedArmor[s.id];
+                if (k && ITEMS[k] && ITEMS[k].armorTier === 'gold') return true;
+            }
+            return false;
+        }
+
+        function equipArmorPiece(itemKey, consumeFromInv = true) {
+            const it = ITEMS[itemKey];
+            if (!it || !it.armor) return false;
+            const slot = it.armorSlot || 'chestplate';
+            if (consumeFromInv && mode === 'survival') {
+                if (!consumeItem(itemKey, 1)) return false;
+            }
+            const prev = equippedArmor[slot];
+            if (prev && prev !== itemKey && mode === 'survival') {
+                addItem(prev, 1);
+            }
+            equippedArmor[slot] = itemKey;
+            recomputeArmor();
+            playCraftSfx('levelup');
+            const goldNote = it.armorTier === 'gold' ? ' (Nether Piglins stay friendly!)' : '';
+            announceStatus(`${it.icon} Wearing ${it.name}! Total Armor: ${armor}/20 🛡️${goldNote}`);
+            addPopup(`${it.icon} WORE ${it.name.toUpperCase()}! 🛡️ ${armor}/20`, it.color || '#38bdf8');
+            syncHUD();
+            return true;
+        }
+
+        function unequipArmorSlot(slot) {
+            const cur = equippedArmor[slot];
+            if (!cur) return false;
+            equippedArmor[slot] = null;
+            if (mode === 'survival') addItem(cur, 1);
+            recomputeArmor();
+            playCraftSfx('place');
+            const it = ITEMS[cur];
+            announceStatus(`🎒 Removed ${it ? it.name : cur} back to Inventory. Armor: ${armor}/20 🛡️`);
+            addPopup(`🎒 Unequipped ${it ? it.icon + ' ' + it.name : slot}`, '#cbd5e1');
+            syncHUD();
+            return true;
+        }
         let xp = 0, xpLevel = 0, hungerDrainT = 0;
         let homePos = null; // { x, y, z } custom Bed spawn point!
         let weather = 'clear', weatherTimer = 95;
@@ -1957,6 +2117,7 @@
         function getHeldToolInfo() {
             const k = getHeldItemKey();
             const it = k ? ITEMS[k] : null;
+            if (godMode) return { toolType: 'pick', tier: 4, speed: 9.0, dmg: 50 };
             if (mode === 'creative') return { toolType: 'pick', tier: 4, speed: 4.0, dmg: 9 };
             if (!it || !it.toolType) return { toolType: 'hand', tier: 0, speed: 1.0, dmg: 1 };
             return { toolType: it.toolType, tier: it.tier || 0, speed: it.speed || 1.0, dmg: it.dmg || 1 };
@@ -2014,6 +2175,8 @@
                 else if (kind === 'step') { osc.type = 'triangle'; osc.frequency.setValueAtTime(115, t); osc.frequency.exponentialRampToValueAtTime(75, t + 0.04); g.gain.setValueAtTime(0.028, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.045); }
                 else if (kind === 'portal') { osc.type = 'sine'; osc.frequency.setValueAtTime(240, t); osc.frequency.exponentialRampToValueAtTime(740, t + 0.28); g.gain.setValueAtTime(0.11, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.30); }
                 else if (kind === 'tame') { osc.type = 'sine'; osc.frequency.setValueAtTime(587, t); osc.frequency.setValueAtTime(880, t + 0.09); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22); }
+                else if (kind === 'piston') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(140, t); osc.frequency.linearRampToValueAtTime(260, t + 0.09); osc.frequency.exponentialRampToValueAtTime(85, t + 0.18); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
+                else if (kind === 'laser') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(920, t); osc.frequency.exponentialRampToValueAtTime(110, t + 0.32); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.35);
             } catch (_) {}
@@ -2048,8 +2211,8 @@
         }
 
         function damagePlayer(rawDmg, msg, ignoreArmor = false) {
-            if (mode !== 'survival' || rawDmg <= 0) return;
-            const reduction = ignoreArmor ? 0 : Math.min(0.65, armor * 0.075);
+            if (godMode || mode !== 'survival' || rawDmg <= 0) return;
+            const reduction = ignoreArmor ? 0 : Math.min(0.80, armor * 0.04);
             const eff = Math.max(0.5, Math.round(rawDmg * (1 - reduction) * 2) / 2);
             hurtFlash = 0.42;
             hearts = Math.max(0, Math.round((hearts - eff) * 2) / 2);
@@ -2123,17 +2286,26 @@
                 spawnMobsAround(player.x, player.z);
             } else if (dest === 'nether') {
                 const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-                if (diff.maxZombies > 0) {
-                    const netherPool = ['skeleton', 'creeper', 'zombie'];
-                    for (let i = 0; i < Math.min(4, diff.maxZombies); i++) {
-                        const a = (i / 4) * Math.PI * 2 + 0.4;
-                        const spot = world.findSafeMobSpot(player.x, player.z, 8, 16, a);
-                        mobs.push({ type: netherPool[i % netherPool.length], x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: Math.max(5, diff.hp), timer: 0, hurt: 0, fuse: 0, shootCd: 1.8 });
-                    }
+                const hpBase = Math.max(6, diff.hp || 6);
+                // Authentic Nether population: Piglins, Blazes, Endermen & Skeletons!
+                const netherPool = ['piglin', 'piglin', 'piglin', 'blaze', 'blaze', 'blaze', 'enderman', 'enderman', 'skeleton', 'skeleton'];
+                for (let i = 0; i < netherPool.length; i++) {
+                    const a = (i / netherPool.length) * Math.PI * 2 + 0.35;
+                    const spot = world.findSafeMobSpot(player.x, player.z, 8, 20, a);
+                    const nType = netherPool[i];
+                    const nHp = nType === 'enderman' ? 12 : (nType === 'blaze' ? 8 : (nType === 'piglin' ? 7 : hpBase));
+                    mobs.push({ type: nType, x: spot.x, y: nType === 'blaze' ? spot.y + 1.8 : spot.y, z: spot.z, yaw: a, hp: nHp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: spot.y });
                 }
             } else if (dest === 'end') {
+                // Iconic End Realm: Ender Dragon + a BUNCH of Endermen (8) roaming the End Stone island!
                 mobs.push({ type: 'dragon', x: 0.5, y: 53, z: -10, yaw: 0, orbitAng: 0, hp: 40, maxHp: 40, timer: 0, hurt: 0, shootCd: 3.0 });
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2 + 0.25;
+                    const spot = world.findSafeMobSpot(0.5, 0.5, 5.5, 16.5, a);
+                    mobs.push({ type: 'enderman', x: spot.x, y: spot.y, z: spot.z, yaw: a + Math.PI, hp: 12, timer: 1.5 + (i % 3), hurt: 0, provoked: false, tpCd: 0 });
+                }
             }
+            if (godMode) summonTitanMech();
 
             playCraftSfx('portal');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
@@ -2172,14 +2344,14 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze');
         }
 
-        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies) at Night & in The Nether!
+        // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers, Zombies, Endermen, Nether Piglins & Blazes)
         function syncNightZombies(announceDayBurn = false) {
-            if (dimension === 'end') return;
+            if (dimension === 'end' || dimension === 'nether') return;
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            const allowHostiles = (isNight || dimension === 'nether') && mode === 'survival' && diff.maxZombies > 0;
+            const allowHostiles = isNight && mode === 'survival' && diff.maxZombies > 0;
             const prevH = mobs.filter(isHostileMob).length;
 
             if (!allowHostiles) {
@@ -2199,12 +2371,339 @@
                 }
                 return;
             }
-            const hostilePool = ['skeleton', 'creeper', 'zombie', 'skeleton', 'creeper'];
+            const hostilePool = ['skeleton', 'creeper', 'zombie', 'enderman', 'enderman', 'skeleton', 'creeper'];
             for (let i = curH; i < diff.maxZombies; i++) {
                 const a = (i / Math.max(1, diff.maxZombies)) * Math.PI * 2 + Math.random() * 0.7;
                 const spot = world.findSafeMobSpot(player.x, player.z, 12, 22, a);
                 const hType = hostilePool[i % hostilePool.length];
-                mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8 });
+                mobs.push({ type: hType, x: spot.x, y: spot.y, z: spot.z, yaw: a, hp: hType === 'enderman' ? 12 : diff.hp, timer: 0, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0 });
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 5b. GOD MODE & ULTRA-GIGANTIC CLOUD-REACHING TITAN MECH BOT (70m TALL!)
+        // ---------------------------------------------------------------------
+        function summonTitanMech() {
+            const fwd = lookDir();
+            const hLen = Math.hypot(fwd.x, fwd.z) || 1;
+            const dist = 26;
+            const mx = player.x + (fwd.x / hLen) * dist;
+            const mz = player.z + (fwd.z / hLen) * dist;
+            world.ensureAround(mx, mz, gl, 12);
+            const groundY = world.groundHeight(mx, mz);
+            // Ultra-big height so its armored crown ALWAYS reaches into the clouds (CLOUD_Y = 132)!
+            const height = Math.max(70, (CLOUD_Y + 6) - groundY);
+            titanMech = {
+                x: mx,
+                y: groundY,
+                z: mz,
+                yaw: Math.atan2(player.x - mx, player.z - mz),
+                height,
+                stride: 0,
+                fireCd: 1.2,
+                armSwing: 0
+            };
+        }
+
+        function toggleGodMode(forceState) {
+            const want = typeof forceState === 'boolean' ? forceState : !godMode;
+            godMode = want;
+            if (godMode) {
+                hearts = MAX_HEARTS;
+                hunger = MAX_HUNGER;
+                air = 10;
+                flyMode = true;
+                summonTitanMech();
+                playCraftSfx('levelup');
+                playCraftSfx('laser');
+                spawnBreakParticles('#22d3ee', 28);
+                spawnBreakParticles('#facc15', 22);
+                addPopup('⚡ GOD MODE ON! 🤖 ULTRA TITAN MECH SUMMONED!', '#fde047');
+                announceStatus(`⚡ GOD MODE ACTIVE! Invincible, Flight ON, 50 DMG Smite & ${Math.round(titanMech.height)}-Block Cloud-Reaching TITAN MECH BOT guarding you! Press B for Orbital Mech Beam!`);
+            } else {
+                titanMech = null;
+                mechBeams = [];
+                if (mode === 'survival') flyMode = false;
+                playCraftSfx('place');
+                addPopup('⚡ God Mode OFF', '#cbd5e1');
+                announceStatus('⚡ God Mode turned OFF — Titan Mech dismissed.');
+            }
+            syncHUD();
+            render3D(); renderHUD();
+            return godMode;
+        }
+
+        function triggerMechStrike(rayOverride = null) {
+            if (!godMode || !titanMech) return false;
+            const ray = rayOverride || lookDir();
+            const eyeY = player.y + 1.52;
+            const hit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 42);
+            const tx = hit ? hit.hit.x + 0.5 : player.x + ray.x * 18;
+            const ty = hit ? hit.hit.y + 0.5 : Math.max(2, player.y + ray.y * 18);
+            const tz = hit ? hit.hit.z + 0.5 : player.z + ray.z * 18;
+
+            const scale = titanMech.height / 70;
+            const originY = titanMech.y + 46 * scale;
+            mechBeams.push({ x0: titanMech.x, y0: originY, z0: titanMech.z, x1: tx, y1: ty, z1: tz, life: 0.65, maxLife: 0.65, col: [0.18, 0.96, 1.0] });
+            titanMech.armSwing = 1.0;
+            titanMech.yaw = Math.atan2(tx - titanMech.x, tz - titanMech.z);
+            playCraftSfx('laser');
+            playCraftSfx('boom');
+
+            // Vaporize all hostiles & dragon near the strike point!
+            let zapped = 0;
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                if (!isHostileMob(m) && m.type !== 'dragon') continue;
+                if (Math.hypot(m.x - tx, m.y - ty, m.z - tz) < 12) {
+                    m.hp -= 50;
+                    zapped++;
+                    if (m.hp <= 0) handleMobDeath(m, i);
+                }
+            }
+            // Small plasma impact crater (Bedrock & Portal safe!)
+            if (hit) {
+                const cx = Math.floor(tx), cy = Math.floor(ty), cz = Math.floor(tz);
+                for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+                    if (Math.hypot(dx, dy, dz) > 2.4) continue;
+                    const bx = cx + dx, by = cy + dy, bz = cz + dz;
+                    if (by <= 1 || by >= CH - 1) continue;
+                    const bid = world.get(bx, by, bz);
+                    if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156) {
+                        world.set(bx, by, bz, 0);
+                    }
+                }
+            }
+            spawnBreakParticles('#22d3ee', 24);
+            spawnBreakParticles('#fde047', 16);
+            addPopup(`🤖⚡ TITAN MECH ORBITAL BEAM!${zapped ? ` (${zapped} ZAPPED!)` : ''}`, '#22d3ee');
+            announceStatus(`🤖⚡ Ultra Titan Mech fired its Mega Plasma Cannon!${zapped ? ` Obliterated ${zapped} hostiles!` : ''}`);
+            return true;
+        }
+
+        function updateTitanMech(dt) {
+            for (let i = mechBeams.length - 1; i >= 0; i--) {
+                mechBeams[i].life -= dt;
+                if (mechBeams[i].life <= 0) mechBeams.splice(i, 1);
+            }
+            if (!godMode) { titanMech = null; return; }
+            if (!titanMech) summonTitanMech();
+            hearts = MAX_HEARTS;
+            hunger = MAX_HUNGER;
+            air = 10;
+            if (titanMech.armSwing > 0) titanMech.armSwing = Math.max(0, titanMech.armSwing - dt * 2.2);
+            // March smoothly to stay within 22..44 blocks of player so you always tower beside it!
+            const dx = player.x - titanMech.x, dz = player.z - titanMech.z;
+            const d = Math.hypot(dx, dz);
+            if (d > 42) {
+                const step = Math.min(d - 28, 7.5 * dt);
+                titanMech.x += (dx / d) * step;
+                titanMech.z += (dz / d) * step;
+                titanMech.yaw = Math.atan2(dx, dz);
+                titanMech.stride += dt * 3.4;
+                const gy = world.groundHeight(titanMech.x, titanMech.z);
+                titanMech.y += (gy - titanMech.y) * Math.min(1, dt * 4);
+                titanMech.height = Math.max(70, (CLOUD_Y + 6) - titanMech.y);
+            } else {
+                titanMech.stride += dt * 0.45;
+            }
+            // Auto-guard: fire sky-splitting cyan plasma beams at nearby hostiles!
+            titanMech.fireCd -= dt;
+            if (titanMech.fireCd <= 0 && active && !paused) {
+                let targetIdx = -1, bestD = 58;
+                for (let i = 0; i < mobs.length; i++) {
+                    const m = mobs[i];
+                    if (!isHostileMob(m) && m.type !== 'dragon') continue;
+                    const md = Math.hypot(m.x - titanMech.x, m.z - titanMech.z);
+                    if (md < bestD) { bestD = md; targetIdx = i; }
+                }
+                if (targetIdx >= 0) {
+                    const hm = mobs[targetIdx];
+                    titanMech.fireCd = 1.65;
+                    titanMech.armSwing = 1.0;
+                    titanMech.yaw = Math.atan2(hm.x - titanMech.x, hm.z - titanMech.z);
+                    const sc = titanMech.height / 70;
+                    mechBeams.push({
+                        x0: titanMech.x, y0: titanMech.y + 52 * sc, z0: titanMech.z,
+                        x1: hm.x, y1: hm.y + 1.0, z1: hm.z,
+                        life: 0.48, maxLife: 0.48, col: [0.22, 0.94, 1.0]
+                    });
+                    playCraftSfx('laser');
+                    hm.hp -= 25;
+                    hm.hurt = 0.45;
+                    spawnBreakParticles('#22d3ee', 12);
+                    if (hm.hp <= 0) handleMobDeath(hm, targetIdx);
+                } else {
+                    titanMech.fireCd = 0.6;
+                }
+            }
+        }
+
+        // ---------------------------------------------------------------------
+        // 5c. PISTONS, STICKY PISTONS & MOB SPAWNERS
+        // ---------------------------------------------------------------------
+        function isMovableByPiston(id) {
+            return id !== 0 && id !== 8 && id !== 21 && id !== 16 && id !== 25 && id !== 153 && id !== 154 && id !== 155 && id !== 156 && id !== 159 && id !== 160 && id !== 161;
+        }
+
+        function recordPlacedPiston(x, y, z, sticky) {
+            const vx = player.x - (x + 0.5);
+            const vy = (player.y + 1.4) - (y + 0.5);
+            const vz = player.z - (z + 0.5);
+            let dx = 0, dy = 0, dz = 0;
+            if (Math.abs(vy) >= Math.abs(vx) && Math.abs(vy) >= Math.abs(vz)) {
+                dy = vy >= 0 ? 1 : -1;
+            } else if (Math.abs(vx) >= Math.abs(vz)) {
+                dx = vx >= 0 ? 1 : -1;
+            } else {
+                dz = vz >= 0 ? 1 : -1;
+            }
+            pistonState.set(`${x},${y},${z}`, { dx, dy, dz, extended: false, sticky: Boolean(sticky) });
+        }
+
+        function togglePistonAt(x, y, z, dirOverride = null) {
+            const bid = world.get(x, y, z);
+            if (bid !== 157 && bid !== 158) return false;
+            const sticky = (bid === 158);
+            const key = `${x},${y},${z}`;
+            let st = pistonState.get(key);
+            if (!st) {
+                st = { dx: 0, dy: 1, dz: 0, extended: false, sticky };
+                pistonState.set(key, st);
+            }
+            if (dirOverride) { st.dx = dirOverride.dx; st.dy = dirOverride.dy; st.dz = dirOverride.dz; }
+            st.sticky = sticky;
+            const { dx, dy, dz } = st;
+            const headId = sticky ? 160 : 159;
+
+            if (!st.extended) {
+                // Scan up to 12 pushable blocks in front of the piston!
+                const chain = [];
+                let canPush = false;
+                for (let step = 1; step <= 12; step++) {
+                    const cx = x + dx * step, cy = y + dy * step, cz = z + dz * step;
+                    if (cy <= 0 || cy >= CH - 1) { canPush = false; break; }
+                    const cid = world.get(cx, cy, cz);
+                    if (cid === 0 || cid === 8 || cid === 25) { canPush = true; break; }
+                    if (!isMovableByPiston(cid)) { canPush = false; break; }
+                    chain.push({ x: cx, y: cy, z: cz, id: cid });
+                }
+                if (!canPush) {
+                    playCraftSfx('hit');
+                    addPopup('🔩 Piston blocked (unmovable or >12 blocks)!', '#fb923c');
+                    return false;
+                }
+                for (let i = chain.length - 1; i >= 0; i--) {
+                    const b = chain[i];
+                    world.set(b.x + dx, b.y + dy, b.z + dz, b.id);
+                    if (b.id === 157 || b.id === 158) {
+                        const moved = pistonState.get(`${b.x},${b.y},${b.z}`);
+                        if (moved) { pistonState.delete(`${b.x},${b.y},${b.z}`); pistonState.set(`${b.x + dx},${b.y + dy},${b.z + dz}`, moved); }
+                    }
+                }
+                world.set(x + dx, y + dy, z + dz, headId);
+                st.extended = true;
+                // Launch player upward if standing right on an UP-pushing piston!
+                if (dy === 1 && Math.abs(player.x - (x + 0.5)) < 1.0 && Math.abs(player.z - (z + 0.5)) < 1.0 && player.y >= y && player.y <= y + chain.length + 2.5) {
+                    player.y += 1.05;
+                    player.vy = 10.5;
+                }
+                playCraftSfx('piston');
+                spawnBreakParticles(sticky ? '#4ade80' : '#d6a461', 10);
+                addPopup(sticky ? `🟢 Sticky Piston Extended! (Pushed ${chain.length})` : `🔩 Piston Extended! (Pushed ${chain.length})`, sticky ? '#4ade80' : '#facc15');
+                return true;
+            } else {
+                // Retract piston head; Sticky Piston pulls attached block 1 step back!
+                const hx = x + dx, hy = y + dy, hz = z + dz;
+                if (world.get(hx, hy, hz) === 159 || world.get(hx, hy, hz) === 160) {
+                    world.set(hx, hy, hz, 0);
+                }
+                let pulled = false;
+                if (sticky) {
+                    const px = x + dx * 2, py = y + dy * 2, pz = z + dz * 2;
+                    const pid = world.get(px, py, pz);
+                    if (isMovableByPiston(pid)) {
+                        world.set(hx, hy, hz, pid);
+                        world.set(px, py, pz, 0);
+                        pulled = true;
+                    }
+                }
+                st.extended = false;
+                playCraftSfx('piston');
+                spawnBreakParticles(sticky ? '#4ade80' : '#94a3b8', 8);
+                addPopup(pulled ? '🟢 Sticky Piston Pulled Block Back!' : (sticky ? '🟢 Sticky Piston Retracted!' : '🔩 Piston Retracted!'), sticky ? '#4ade80' : '#cbd5e1');
+                return true;
+            }
+        }
+
+        function getSpawnerEntry(x, y, z) {
+            const key = `${x},${y},${z}`;
+            let cfg = spawnerConfig.get(key);
+            if (!cfg) {
+                const defMob = dimension === 'nether' ? 'blaze' : (dimension === 'end' ? 'enderman' : (y < 32 ? 'skeleton' : 'zombie'));
+                cfg = { mobType: defMob, timer: 2.5 };
+                spawnerConfig.set(key, cfg);
+            }
+            return cfg;
+        }
+
+        function cycleSpawnerAt(x, y, z, explicitType = null) {
+            if (world.get(x, y, z) !== 161) return false;
+            const cfg = getSpawnerEntry(x, y, z);
+            if (explicitType && SPAWNER_MOBS.includes(explicitType)) {
+                cfg.mobType = explicitType;
+            } else {
+                const idx = SPAWNER_MOBS.indexOf(cfg.mobType);
+                cfg.mobType = SPAWNER_MOBS[(idx + 1) % SPAWNER_MOBS.length];
+            }
+            cfg.timer = 1.0;
+            const meta = ANIMAL_META[cfg.mobType] || { icon: '👾', name: cfg.mobType };
+            playCraftSfx('craft');
+            spawnBreakParticles('#f97316', 12);
+            addPopup(`⛓️ Spawner → ${meta.icon} ${meta.name}!`, '#fb923c');
+            announceStatus(`⛓️ Mob Spawner configured to spawn ${meta.icon} ${meta.name}s every few seconds!`);
+            return true;
+        }
+
+        function spawnMobFromSpawner(sx, sy, sz, mobType) {
+            if (mobs.length >= 26) return false;
+            const offsets = [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]];
+            for (const [ox, oz] of offsets) {
+                const mx = sx + ox + 0.5, mz = sz + oz + 0.5;
+                const gy = world.mobStepY(mx, mz, sy) || (world.get(sx + ox, sy, sz + oz) === 0 ? sy : null);
+                if (gy !== null || mobType === 'blaze') {
+                    const my = mobType === 'blaze' ? sy + 1.8 : (gy !== null ? gy : sy + 1);
+                    const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
+                    const hp = mobType === 'enderman' ? 12 : (mobType === 'blaze' ? 8 : (mobType === 'piglin' ? 7 : Math.max(5, diff.hp || 6)));
+                    mobs.push({ type: mobType, face: 'normal', tamed: false, x: mx, y: my, z: mz, yaw: Math.random() * Math.PI * 2, hp, timer: 1.5, hurt: 0, fuse: 0, shootCd: 1.8, tpCd: 0, hoverBaseY: sy });
+                    playCraftSfx('hiss');
+                    spawnBreakParticles('#f97316', 10);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function stepMobSpawners(dt) {
+            if (!active || paused) return;
+            spawnerScanT += dt;
+            if (spawnerScanT < 0.85) return;
+            const stepDt = spawnerScanT;
+            spawnerScanT = 0;
+            const px = Math.floor(player.x), py = Math.floor(player.y), pz = Math.floor(player.z);
+            const R = 14;
+            for (let x = px - R; x <= px + R; x++) {
+                for (let z = pz - R; z <= pz + R; z++) {
+                    for (let y = Math.max(1, py - 6); y <= Math.min(CH - 2, py + 6); y++) {
+                        if (world.get(x, y, z) !== 161) continue;
+                        const cfg = getSpawnerEntry(x, y, z);
+                        cfg.timer -= stepDt;
+                        if (cfg.timer <= 0) {
+                            cfg.timer = 5.5;
+                            spawnMobFromSpawner(x, y, z, cfg.mobType);
+                        }
+                    }
+                }
             }
         }
 
@@ -2271,16 +2770,21 @@
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             H_API.setElText('cubecraft-score', totalScore);
             H_API.setElText('cubecraft-stat2', heldName);
-            H_API.setElText('cubecraft-stat3', mode === 'creative'
-                ? (flyMode ? `FLY 🕊️ • Lv${xpLevel}` : `CREATIVE • Lv${xpLevel}`)
-                : `❤️ ${hearts}/${MAX_HEARTS} • 🍗${Math.ceil(hunger)} • Lv${xpLevel}`);
+            H_API.setElText('cubecraft-stat3', godMode
+                ? `⚡ GOD MODE • 🤖 MECH`
+                : (mode === 'creative'
+                    ? (flyMode ? `FLY 🕊️ • Lv${xpLevel}` : `CREATIVE • Lv${xpLevel}`)
+                    : `❤️ ${hearts}/${MAX_HEARTS} • 🛡️${armor} • Lv${xpLevel}`));
             H_API.saveBestScore(BEST_KEY, totalScore, 'cubecraft-best');
 
             const setP = (id, val) => { const el = document.getElementById(id); if (el) el.setAttribute('aria-pressed', val ? 'true' : 'false'); };
             setP('btn-cc-creative', mode === 'creative');
             setP('btn-cc-survival', mode === 'survival');
+            setP('btn-cc-god', godMode);
             setP('btn-cc-fly', flyMode);
             setP('btn-cc-night', isNight);
+            const strikeBtn = document.getElementById('btn-cc-mech-strike');
+            if (strikeBtn) strikeBtn.hidden = !godMode;
 
             const nightBtn = document.getElementById('btn-cc-night');
             if (nightBtn) nightBtn.textContent = isNight ? '☀️ Day' : '🌙 Night';
@@ -2295,19 +2799,19 @@
             if (craftActBtn) craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '⚒️ CRAFT (E)';
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
-                const flyingNow = mode === 'creative' && flyMode;
+                const flyingNow = (mode === 'creative' || godMode) && flyMode;
                 ovJumpBtn.classList.toggle('is-flying', flyingNow);
                 ovJumpBtn.textContent = flyingNow ? '🕊️ FLY UP' : '⬆️ JUMP';
                 ovJumpBtn.title = flyingNow
                     ? 'Hold to Fly Up • Double-click to Stop Flying'
-                    : (mode === 'creative' ? 'Jump (Space) • Double-click to Fly in Creative!' : 'Jump (Space)');
+                    : ((mode === 'creative' || godMode) ? 'Jump (Space) • Double-click to Fly!' : 'Jump (Space)');
             }
             const ovDownBtn = document.getElementById('btn-cc-overlay-down');
-            if (ovDownBtn) ovDownBtn.hidden = !(mode === 'creative' && flyMode);
+            if (ovDownBtn) ovDownBtn.hidden = !((mode === 'creative' || godMode) && flyMode);
             const actJumpBtn = document.getElementById('btn-cc-jump');
             if (actJumpBtn) {
-                const flyingNow = mode === 'creative' && flyMode;
-                actJumpBtn.textContent = flyingNow ? '🕊️ FLY UP (2× Stop)' : (mode === 'creative' ? '⬆️ JUMP (2× Fly)' : '⬆️ JUMP (Space)');
+                const flyingNow = (mode === 'creative' || godMode) && flyMode;
+                actJumpBtn.textContent = flyingNow ? '🕊️ FLY UP (2× Stop)' : ((mode === 'creative' || godMode) ? '⬆️ JUMP (2× Fly)' : '⬆️ JUMP (Space)');
             }
             const diffSel = document.getElementById('cc-difficulty-select');
             if (diffSel && diffSel.value !== diff.id) diffSel.value = diff.id;
@@ -2334,13 +2838,9 @@
             }
             const outIt = ITEMS[r.out];
             if (outIt && outIt.armor) {
-                armor = Math.max(armor, outIt.armor);
                 craftedCount++;
                 awardXP(8);
-                playCraftSfx('levelup');
-                announceStatus(`${outIt.icon} Equipped ${outIt.name}! Defense: ${armor} 🛡️!`);
-                addPopup(`${outIt.icon} EQUIPPED ${outIt.name.toUpperCase()}!`, '#38bdf8');
-                syncHUD();
+                equipArmorPiece(r.out, false);
                 renderCraftDialog();
                 return true;
             }
@@ -2360,6 +2860,12 @@
 
         function equipCreativeBlock(itemKey) {
             if (!ITEMS[itemKey]) return false;
+            const it = ITEMS[itemKey];
+            if (it.armor) {
+                equipArmorPiece(itemKey, false);
+                renderCraftDialog();
+                return true;
+            }
             const existing = creativeHotbar.indexOf(itemKey);
             if (existing >= 0) {
                 selectedSlot = existing;
@@ -2367,7 +2873,6 @@
                 creativeHotbar[selectedSlot] = itemKey;
             }
             playCraftSfx('place');
-            const it = ITEMS[itemKey];
             announceStatus(`🎨 Equipped ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
             addPopup(`🎨 ${it.icon} ${it.name}`, '#38bdf8');
             syncHUD();
@@ -2413,33 +2918,85 @@
             const titleEl = dlg.querySelector('#cc-craft-title');
             const creativeSec = dlg.querySelector('#cc-creative-search-section');
             const survivalInvSec = dlg.querySelector('#cc-survival-inv-section');
+            const armorBox = dlg.querySelector('#cc-armor-slots');
+            const armorSummary = dlg.querySelector('#cc-armor-summary');
             const invBox = dlg.querySelector('#cc-craft-inv');
             const recBox = dlg.querySelector('#cc-craft-recipes');
 
             if (titleEl) {
                 titleEl.textContent = mode === 'creative'
-                    ? '🔍 Creative Block Search & Crafting Catalog'
-                    : '⚒️ CubeCraft Crafting Table & Backpack';
+                    ? '🎒 Inventory, Wearable Armor & Creative Catalog'
+                    : '🎒 Inventory, Wearable Armor & Crafting Table';
             }
             if (creativeSec) creativeSec.hidden = (mode !== 'creative');
-            if (survivalInvSec) survivalInvSec.hidden = (mode === 'creative');
+            if (survivalInvSec) survivalInvSec.hidden = false;
+
+            // Render 4 Interactive Wearable Armor Slots (Helmet, Chestplate, Leggings, Boots!)
+            if (armorSummary) {
+                const piglinNote = isWearingGoldArmor() ? ' • 🐷 Piglins Friendly!' : '';
+                armorSummary.textContent = `🛡️ Defense: ${armor} / 20 (-${Math.round(Math.min(80, armor * 4))}% DMG)${piglinNote}`;
+            }
+            if (armorBox) {
+                const slotsHtml = ARMOR_SLOTS.map(s => {
+                    const k = equippedArmor[s.id];
+                    const it = k ? ITEMS[k] : null;
+                    if (it) {
+                        return `<button type="button" class="cc-armor-slot equipped" data-unequip-armor="${s.id}" title="Click to unequip ${it.name}"><span class="cc-armor-ico" style="background:${it.color || '#334155'}">${it.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>${it.name} (+${it.armor} 🛡️)</small></span></button>`;
+                    }
+                    return `<div class="cc-armor-slot empty"><span class="cc-armor-ico">${s.icon}</span><span class="cc-armor-txt"><strong>${s.label}</strong><small>Empty — Craft or Wear Armor</small></span></div>`;
+                }).join('');
+                // Quick-wear Armor Strip in Creative or when wearing from owned Survival armor!
+                const wearableKeys = Object.keys(ITEMS).filter(k => ITEMS[k].armor && (mode === 'creative' || (inv[k] || 0) > 0));
+                const quickWearHtml = wearableKeys.length > 0
+                    ? `<div class="cc-armor-quick">${wearableKeys.map(k => {
+                        const it = ITEMS[k];
+                        const worn = equippedArmor[it.armorSlot || 'chestplate'] === k;
+                        return `<button type="button" class="cc-inv-pill${worn ? ' active' : ''}" data-wear-armor="${k}">${it.icon} ${worn ? 'Wearing ' : 'Wear '}${it.name} (+${it.armor}🛡️)</button>`;
+                    }).join('')}</div>`
+                    : '';
+                armorBox.innerHTML = `<div class="cc-armor-grid">${slotsHtml}</div>${quickWearHtml}`;
+                armorBox.querySelectorAll('[data-unequip-armor]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        unequipArmorSlot(btn.getAttribute('data-unequip-armor'));
+                        renderCraftDialog();
+                    });
+                });
+                armorBox.querySelectorAll('[data-wear-armor]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        equipArmorPiece(btn.getAttribute('data-wear-armor'), mode === 'survival');
+                        renderCraftDialog();
+                    });
+                });
+            }
 
             if (mode === 'creative') {
                 const inp = dlg.querySelector('#cc-creative-search');
                 renderCreativeCatalog(inp ? inp.value : '');
-            } else if (invBox) {
+            }
+            if (invBox) {
                 const entries = Object.entries(inv).filter(([, c]) => c > 0);
                 if (entries.length === 0) {
-                    invBox.innerHTML = '<span class="cc-inv-pill">🎒 Backpack is empty! Mine trees, grass, dirt, or stone to collect blocks!</span>';
+                    invBox.innerHTML = `<span class="cc-inv-pill">${mode === 'creative' ? '🎒 Creative Mode: Search any of the 161 blocks, Pistons, Spawners, or Armor above to equip!' : '🎒 Inventory is empty! Mine trees, stone, ores, or defeat mobs to collect items!'}</span>`;
                 } else {
                     invBox.innerHTML = entries.map(([k, c]) => {
                         const it = ITEMS[k];
+                        if (!it) return '';
                         const activeCls = getHeldItemKey() === k ? ' active' : '';
-                        return `<button type="button" class="cc-inv-pill${activeCls}" data-equip="${k}">${it.icon} ${it.name} <strong>×${c}</strong></button>`;
+                        const actionLabel = it.armor ? 'Wear' : `×${c}`;
+                        return `<button type="button" class="cc-inv-pill${activeCls}" data-equip="${k}">${it.icon} ${it.name} <strong>${actionLabel}</strong></button>`;
                     }).join('');
                     invBox.querySelectorAll('[data-equip]').forEach(b => {
                         b.addEventListener('click', () => {
                             const k = b.getAttribute('data-equip');
+                            if (ITEMS[k] && ITEMS[k].armor) {
+                                equipArmorPiece(k, mode === 'survival');
+                                renderCraftDialog();
+                                return;
+                            }
+                            if (mode === 'creative') {
+                                equipCreativeBlock(k);
+                                return;
+                            }
                             let slot = survivalHotbar.indexOf(k);
                             if (slot < 0) { survivalHotbar[selectedSlot] = k; slot = selectedSlot; }
                             selectedSlot = slot;
@@ -2546,9 +3103,11 @@
                     edits: editArr,
                     p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
                     inv,
+                    equippedArmor,
                     hotbar: survivalHotbar,
                     creativeHotbar,
                     mode,
+                    godMode,
                     difficulty,
                     isNight,
                     dayPhase,
@@ -2606,7 +3165,17 @@
                 skyTargetPhase = null;
                 if (typeof d.hearts === 'number') hearts = Math.max(1, Math.min(MAX_HEARTS, d.hearts));
                 if (typeof d.hunger === 'number') hunger = Math.max(0, Math.min(MAX_HUNGER, d.hunger));
-                if (typeof d.armor === 'number') armor = Math.max(0, Math.min(10, d.armor));
+                if (typeof d.armor === 'number') armor = Math.max(0, Math.min(20, d.armor));
+                if (d.equippedArmor && typeof d.equippedArmor === 'object') {
+                    equippedArmor = {
+                        helmet: ITEMS[d.equippedArmor.helmet] ? d.equippedArmor.helmet : null,
+                        chestplate: ITEMS[d.equippedArmor.chestplate] ? d.equippedArmor.chestplate : null,
+                        leggings: ITEMS[d.equippedArmor.leggings] ? d.equippedArmor.leggings : null,
+                        boots: ITEMS[d.equippedArmor.boots] ? d.equippedArmor.boots : null
+                    };
+                    recomputeArmor();
+                }
+                if (typeof d.godMode === 'boolean') { godMode = d.godMode; if (godMode) { flyMode = true; summonTitanMech(); } }
                 if (typeof d.xp === 'number') xp = Math.max(0, d.xp);
                 if (typeof d.xpLevel === 'number') xpLevel = Math.max(0, d.xpLevel);
                 if (d.homePos && typeof d.homePos.x === 'number') homePos = d.homePos;
@@ -2652,6 +3221,9 @@
             active = true; paused = false;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+            equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
+            godMode = false; titanMech = null; mechBeams = [];
+            pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
             hurtCd = 0; regenTimer = 0;
             primedTnts = []; arrows = []; enderProjs = [];
@@ -2995,6 +3567,9 @@
             zombie:   { icon: '🧟', name: 'Zombie',   cry: 'GRRR!',  col: '#4ade80', rad: 0.85, cy: 0.95 },
             creeper:  { icon: '🧨', name: 'Creeper',  cry: 'SSSSS!', col: '#22c55e', rad: 0.84, cy: 0.92 },
             skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 },
+            piglin:   { icon: '🐷', name: 'Piglin',   cry: 'SNORT!', col: '#f59e0b', rad: 0.88, cy: 0.96 },
+            enderman: { icon: '👾', name: 'Enderman', cry: 'VWOOP!', col: '#a855f7', rad: 0.90, cy: 1.50 },
+            blaze:    { icon: '🔥', name: 'Blaze',    cry: 'FWOOSH!', col: '#f97316', rad: 0.92, cy: 1.05 },
             dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 }
         };
 
@@ -3049,6 +3624,27 @@
                 playCraftSfx('diamond');
                 addPopup('💀 SKELETON DEFEATED! +2 🦴 Bone +4 ➶ +15 💰', '#4ade80');
                 announceStatus('💀 Skeleton defeated! +2 🦴 Bones (tame Wolves!) +4 Arrows +15 💰!');
+            } else if (m.type === 'piglin') {
+                H_API.safeCoins(15, 'Nether Piglin Defeated!', 'cubecraft', false);
+                addItem('gold', 2);
+                awardXP(14);
+                playCraftSfx('diamond');
+                addPopup('🐷⚔️ PIGLIN DEFEATED! +2 🪙 Gold +15 💰', '#facc15');
+                announceStatus('🐷 Nether Piglin defeated! +2 🪙 Gold Ingots +15 💰!');
+            } else if (m.type === 'enderman') {
+                H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', false);
+                addItem('ender_pearl', 2);
+                awardXP(18);
+                playCraftSfx('portal');
+                addPopup('👾 ENDERMAN DEFEATED! +2 🟣 Ender Pearls +20 💰', '#c084fc');
+                announceStatus('👾 Enderman defeated! +2 🟣 Ender Pearls +20 💰 +18 XP!');
+            } else if (m.type === 'blaze') {
+                H_API.safeCoins(20, 'Blaze Defeated!', 'cubecraft', false);
+                addItem('blaze_rod', 2);
+                awardXP(18);
+                playCraftSfx('diamond');
+                addPopup('🔥 BLAZE DEFEATED! +2 🔥 Blaze Rods +20 💰', '#fb923c');
+                announceStatus('🔥 Blaze defeated! +2 🔥 Blaze Rods (craft Eyes of Ender!) +20 💰!');
             } else if (m.type === 'dragon') {
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 6);
@@ -3156,6 +3752,23 @@
                 addPopup('🐺❤️ Good Wolf! (Bodyguard Active)', '#f472b6');
                 return true;
             }
+            // Piglin Gold Bartering! Holding Gold Ingot and tapping a Nether Piglin trades for Ender Pearls / Obsidian / Blaze Rods!
+            if (m.type === 'piglin' && heldK === 'gold') {
+                if (mode === 'creative' || consumeItem('gold', 1)) {
+                    const lootTable = [['ender_pearl', 2, '🟣 Ender Pearls'], ['b_16', 2, '🟣 Obsidian'], ['blaze_rod', 2, '🔥 Blaze Rods']];
+                    const pick = lootTable[Math.floor(Math.random() * lootTable.length)];
+                    addItem(pick[0], pick[1]);
+                    m.hopVy = 3.8;
+                    awardXP(8);
+                    playCraftSfx('craft');
+                    spawnBreakParticles('#facc15', 14);
+                    addPopup(`🐷🪙 PIGLIN BARTER! +${pick[1]} ${pick[2]}!`, '#facc15');
+                    announceStatus(`🐷 You bartered 1 Gold Ingot with a Nether Piglin for +${pick[1]} ${pick[2]}!`);
+                    syncHUD();
+                    return true;
+                }
+            }
+            if (m.type === 'enderman') m.provoked = true;
             const tool = getHeldToolInfo();
             // Authentic Minecraft Critical Hit when falling from a jump!
             const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
@@ -3372,6 +3985,21 @@
                     return attackMobByRay(aimRay);
                 }
             }
+            // 0a. Holding Gold Ingot near a Piglin barters for Nether loot!
+            if (heldK === 'gold') {
+                const pigHit = findMobOnRay(aimRay, 6.2);
+                if (pigHit && pigHit.mob.type === 'piglin') {
+                    return attackMobByRay(aimRay);
+                }
+            }
+            // 0aa. Tapping / Right-clicking a Piston (157) or Sticky Piston (158) extends/retracts it!
+            if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
+                return togglePistonAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
+            // 0ab. Tapping / Right-clicking a Mob Spawner (161) cycles which mob it spawns!
+            if (hit && hit.hit.id === 161) {
+                return cycleSpawnerAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
             // 0b. Holding Flint & Steel: lights Obsidian Nether Portals AND ignites TNT blocks!
             if (heldK === 'flint_steel' && hit) {
                 if (hit.hit.id === 22) {
@@ -3480,14 +4108,9 @@
             if (heldIt && heldIt.throwable) {
                 return throwEnderItem(heldK, aimRay);
             }
-            // 7. Equipping Iron/Diamond Armor directly from Hotbar!
+            // 7. Equipping Wearable Armor directly from Hotbar into its Helmet/Chestplate/Leggings/Boots slot!
             if (heldIt && heldIt.armor) {
-                if (mode === 'creative' || consumeItem(heldK, 1)) {
-                    armor = Math.max(armor, heldIt.armor);
-                    playCraftSfx('levelup');
-                    addPopup(`${heldIt.icon} EQUIPPED ${heldIt.name.toUpperCase()}!`, '#38bdf8');
-                    syncHUD();
-                }
+                equipArmorPiece(heldK, mode === 'survival');
                 return true;
             }
             // 8. Eating Food always eats when pressed (in Survival OR Creative — NEVER falls through to mining or "is a tool"!)
@@ -3513,6 +4136,12 @@
             if (!consumeItem(heldK, 1)) return false;
             handSwing = 1.0;
             world.set(x, y, z, heldIt.blockId);
+            if (heldIt.blockId === 157 || heldIt.blockId === 158) {
+                recordPlacedPiston(x, y, z, heldIt.blockId === 158);
+            }
+            if (heldIt.blockId === 161) {
+                getSpawnerEntry(x, y, z);
+            }
             blocksPlaced++;
             playCraftSfx('place');
             const def = BLOCKS[heldIt.blockId];
@@ -3593,6 +4222,32 @@
                     m.x = tx; m.y = ty; m.z = tz;
                     continue;
                 }
+                if (m.type === 'blaze') {
+                    // Hovering Nether Blaze: floats smoothly above ground and launches fiery 3D Fireballs!
+                    const baseY = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
+                    m.y = baseY + 1.85 + Math.sin(elapsed * 2.8 + m.x) * 0.55;
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (d > 0.3 && d < 28) {
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 8.5) {
+                            m.x += (dx / d) * 2.1 * dt;
+                            m.z += (dz / d) * 2.1 * dt;
+                        }
+                        if (m.shootCd <= 0 && active && !paused && mode === 'survival' && !godMode && diff.dmg > 0 && d < 20) {
+                            m.shootCd = Math.max(1.8, diff.cd * 1.9);
+                            const dy = (player.y + 1.0) - (m.y + 1.0);
+                            const len = Math.hypot(dx, dy, dz) || 1;
+                            arrows.push({
+                                x: m.x, y: m.y + 1.0, z: m.z,
+                                vx: (dx / len) * 15, vy: (dy / len) * 15, vz: (dz / len) * 15,
+                                owner: 'blaze', dmg: Math.max(1.0, diff.dmg * 1.5), life: 3.0
+                            });
+                            playCraftSfx('hiss');
+                        }
+                    }
+                    continue;
+                }
+                if (m.tpCd > 0) m.tpCd = Math.max(0, m.tpCd - dt);
                 if (Math.hypot(m.x - player.x, m.z - player.z) > 36) {
                     const a = Math.random() * Math.PI * 2;
                     const spot = world.findSafeMobSpot(player.x, player.z, m.tamed ? 3 : 11, m.tamed ? 6 : 20, a);
@@ -3735,6 +4390,52 @@
                             playCraftSfx('bow');
                         }
                     }
+                } else if (m.type === 'piglin' && active && !paused) {
+                    // Nether Piglin: NEUTRAL if you wear Gold Armor! Otherwise charges with its Golden Sword!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    const neutralGold = isWearingGoldArmor() && !(m.hurt > 0);
+                    if (neutralGold || mode !== 'survival' || godMode) {
+                        if (m.timer <= 0) { m.timer = 2.0 + Math.random() * 2.5; m.yaw += (Math.random() - 0.5) * 1.9; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.4 * dt, nz = m.z + Math.cos(m.yaw) * 1.4 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.6;
+                    } else if (d > 0.3 && d < 24) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.15) * dt, nz = m.z + (dz / d) * (diff.speed * 1.15) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.35 && Math.abs(player.y - m.y) < 1.8 && hurtCd <= 0 && diff.dmg > 0) {
+                            hurtCd = diff.cd;
+                            damagePlayer(Math.max(1.0, diff.dmg * 1.5), '🐷⚔️ PIGLIN GOLD SWORD!');
+                        }
+                    }
+                } else if (m.type === 'enderman' && active && !paused) {
+                    // Tall Teleporting Enderman: roams eerily, teleports if hurt/provoked or touching Water!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    const inWaterHere = world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z)) === 8;
+                    if (inWaterHere || (m.provoked && m.tpCd <= 0 && d > 5.5 && d < 26)) {
+                        const ta = Math.random() * Math.PI * 2;
+                        const spot = world.findSafeMobSpot(player.x, player.z, 2.5, 6.5, ta);
+                        m.x = spot.x; m.y = spot.y; m.z = spot.z;
+                        m.tpCd = 3.2;
+                        playCraftSfx('portal');
+                        spawnBreakParticles('#a855f7', 10);
+                    }
+                    if (m.provoked && mode === 'survival' && !godMode && d > 0.3 && d < 26) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const nx = m.x + (dx / d) * (diff.speed * 1.35) * dt, nz = m.z + (dz / d) * (diff.speed * 1.35) * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.45 && Math.abs(player.y - m.y) < 2.2 && hurtCd <= 0 && diff.dmg > 0) {
+                            hurtCd = diff.cd;
+                            damagePlayer(Math.max(1.0, diff.dmg * 1.8), '👾 ENDERMAN STRIKE!');
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.4 + Math.random() * 3.0; m.yaw += (Math.random() - 0.5) * 2.0; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.15 * dt, nz = m.z + Math.cos(m.yaw) * 1.15 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
+                    }
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 24) {
@@ -3819,11 +4520,16 @@
                         }
                     }
                     if (hitMob) continue;
-                } else if (ar.owner === 'skeleton' && mode === 'survival') {
-                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.72) {
+                } else if ((ar.owner === 'skeleton' || ar.owner === 'blaze') && mode === 'survival') {
+                    if (Math.hypot(player.x - ar.x, (player.y + 0.95) - ar.y, player.z - ar.z) < 0.80) {
                         if (hurtCd <= 0) {
                             hurtCd = 0.8;
-                            damagePlayer(ar.dmg, '🏹 SKELETON ARROW!');
+                            if (ar.owner === 'blaze') {
+                                spawnBreakParticles('#f97316', 14);
+                                damagePlayer(ar.dmg, '🔥 BLAZE FIREBALL!');
+                            } else {
+                                damagePlayer(ar.dmg, '🏹 SKELETON ARROW!');
+                            }
                         }
                         arrows.splice(i, 1);
                     }
@@ -4022,8 +4728,8 @@
             const steps = Math.max(1, Math.ceil(Math.abs(totalDy) / 0.35));
             const stepDy = totalDy / steps;
             for (let s = 0; s < steps; s++) {
-                // Unlimited upward altitude when flying in Creative!
-                const ny = (mode === 'creative' && flyMode)
+                // Unlimited upward altitude when flying in Creative or God Mode!
+                const ny = ((mode === 'creative' || godMode) && flyMode)
                     ? Math.max(1.001, player.y + stepDy)
                     : Math.max(1.001, Math.min(CH + 14, player.y + stepDy));
                 if (!playerCollides(player.x, ny, player.z)) {
@@ -4114,6 +4820,8 @@
             checkCactusDamage();
             updateArrows(dt);
             updateEnderProjs(dt);
+            updateTitanMech(dt);
+            stepMobSpawners(dt);
             updateMobs(dt);
         }
 
@@ -4287,7 +4995,7 @@
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const bobY = active ? Math.abs(Math.sin(walkBob)) * 0.055 : 0;
-            const farClip = Math.max(125.0, player.y * 1.8 + 115.0);
+            const farClip = godMode ? Math.max(240.0, player.y * 2.0 + 180.0) : Math.max(125.0, player.y * 1.8 + 115.0);
             const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, farClip);
             const view = mat4ViewFPS(player.x, player.y + (sneaking ? 1.32 : 1.52) + bobY, player.z, player.yaw, player.pitch);
 
@@ -4296,7 +5004,7 @@
             gl.uniformMatrix4fv(gl.getUniformLocation(worldProg, 'uView'), false, view);
             gl.uniform3fv(gl.getUniformLocation(worldProg, 'uFog'), new Float32Array(sky));
             gl.uniform1f(gl.getUniformLocation(worldProg, 'uSkyLight'), skyLight);
-            gl.uniform1f(gl.getUniformLocation(worldProg, 'uFogFar'), Math.max(54.0, player.y + 42.0));
+            gl.uniform1f(gl.getUniformLocation(worldProg, 'uFogFar'), godMode ? Math.max(140.0, player.y + 90.0) : Math.max(54.0, player.y + 42.0));
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(gl.getUniformLocation(worldProg, 'uAtlas'), 0);
@@ -4375,10 +5083,15 @@
                 const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
             }
-            // 3D Flying Arrows (Hunter Bow & Night Skeletons!)
+            // 3D Flying Arrows & Glowing Blaze Fireballs!
             for (const ar of arrows) {
-                const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
-                pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+                if (ar.owner === 'blaze') {
+                    pushBox(dynVerts, ar.x - 0.18, ar.y - 0.18, ar.z - 0.18, 0.36, 0.36, 0.36, [0.98, 0.44, 0.08]);
+                    pushBox(dynVerts, ar.x - 0.10, ar.y - 0.10, ar.z - 0.10, 0.20, 0.20, 0.20, [1.0, 0.94, 0.38]);
+                } else {
+                    const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
+                    pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+                }
             }
             // 3D Flying Ender Pearls & Glowing Eyes of Ender!
             for (const ep of enderProjs) {
@@ -4386,6 +5099,113 @@
                 const core = ep.kind === 'eye_ender' ? [0.85, 1.0, 0.52] : [0.68, 0.34, 0.98];
                 pushBox(dynVerts, ep.x - 0.17, ep.y - 0.17, ep.z - 0.17, 0.34, 0.34, 0.34, outer);
                 pushBox(dynVerts, ep.x - 0.09, ep.y - 0.09, ep.z - 0.09, 0.18, 0.18, 0.18, core);
+            }
+            // 🤖⚡ ULTRA-GIGANTIC CLOUD-REACHING GOD MODE TITAN MECH BOT (70+ BLOCKS TALL!)
+            if (godMode && titanMech) {
+                const tm = titanMech;
+                const sc = tm.height / 70; // 1.0 = 70 blocks tall, reaches right into CLOUD_Y (132+)!
+                const M = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, tm.x, tm.y, tm.z, tm.yaw, lx * sc, ly * sc, lz * sc, sx * sc, sy * sc, sz * sc, col);
+                const pulse = 0.84 + 0.16 * Math.sin(elapsed * 6.0);
+                const stepL = Math.sin(tm.stride) * 1.4;
+                const stepR = -stepL;
+                const swing = (tm.armSwing || 0) * 4.5;
+                const STEEL   = [0.18, 0.22, 0.30];
+                const DARK    = [0.09, 0.11, 0.17];
+                const COBALT  = [0.12, 0.34, 0.78];
+                const GOLD    = [0.98, 0.78, 0.16];
+                const CYAN    = [0.12 * pulse, 0.92 * pulse, 1.0];
+                const WHITE   = [0.96, 0.99, 1.0];
+                const CRIMSON = [0.98, 0.18, 0.26];
+                const PLASMA  = [0.98, 0.56, 0.12];
+
+                // 1) Massive Armored Mecha Feet & Hydraulic Ankle Pistons (y = 0..5)
+                M(-9.5, 0, -4.5 + stepL, 7.0, 4.0, 10.5, DARK);
+                M( 2.5, 0, -4.5 + stepR, 7.0, 4.0, 10.5, DARK);
+                M(-9.0, 1.2, 5.2 + stepL, 6.0, 2.2, 1.4, GOLD);
+                M( 3.0, 1.2, 5.2 + stepR, 6.0, 2.2, 1.4, GOLD);
+                M(-8.0, 3.8, -2.5 + stepL, 4.2, 2.5, 4.8, STEEL);
+                M( 3.8, 3.8, -2.5 + stepR, 4.2, 2.5, 4.8, STEEL);
+
+                // 2) Colossal Armored Legs + Glowing Knee Reactors (y = 6..27)
+                M(-8.6, 6.0, -3.2 + stepL * 0.7, 5.4, 10.5, 6.4, COBALT);
+                M( 3.2, 6.0, -3.2 + stepR * 0.7, 5.4, 10.5, 6.4, COBALT);
+                M(-9.0, 15.5, 2.4 + stepL * 0.5, 6.2, 4.0, 2.2, GOLD);  // gold knee guards
+                M( 2.8, 15.5, 2.4 + stepR * 0.5, 6.2, 4.0, 2.2, GOLD);
+                M(-7.4, 16.5, 4.0 + stepL * 0.5, 3.0, 2.0, 0.8, CYAN);  // glowing knee reactors
+                M( 4.4, 16.5, 4.0 + stepR * 0.5, 3.0, 2.0, 0.8, CYAN);
+                M(-8.4, 17.5, -3.0 + stepL * 0.4, 5.2, 10.0, 6.0, STEEL);
+                M( 3.2, 17.5, -3.0 + stepR * 0.4, 5.2, 10.0, 6.0, STEEL);
+
+                // 3) Armored Waist Pelvis + Reactor Belt (y = 27..33)
+                M(-9.5, 27.0, -4.5, 19.0, 5.5, 9.0, DARK);
+                M(-10.2, 28.5, -5.0, 20.4, 2.4, 10.0, GOLD);
+                M(-3.0, 28.2, 4.8, 6.0, 3.0, 1.0, CYAN);
+
+                // 4) Monstrous Broad-Shouldered Chest Torso + Pulsing ARC REACTOR CORE (y = 32..56)
+                M(-11.5, 32.5, -6.0, 23.0, 23.0, 12.0, COBALT);
+                M(-12.2, 42.0, -6.6, 24.4, 11.5, 13.2, STEEL);          // heavy upper chest armor
+                M(-11.0, 34.5,  5.6, 22.0, 4.0,  1.6, DARK);            // lower rib vents
+                M(-7.0,  42.0,  5.8, 14.0, 10.5, 1.8, GOLD);            // golden chest crest frame
+                M(-4.5,  43.8,  6.8,  9.0,  6.8, 1.4, CYAN);            // giant glowing Arc Reactor!
+                M(-2.5,  45.2,  7.6,  5.0,  4.0, 1.0, WHITE);           // blinding reactor heart!
+
+                // 5) Winged Jetpack Thrusters on Back + Animated Blazing Exhaust!
+                M(-9.5,  37.0, -10.5, 6.5, 17.0, 4.8, DARK);
+                M( 3.0,  37.0, -10.5, 6.5, 17.0, 4.8, DARK);
+                M(-22.0, 46.0, -10.0, 13.0, 8.5, 2.2, COBALT);          // huge left jet wing!
+                M(  9.0, 46.0, -10.0, 13.0, 8.5, 2.2, COBALT);          // huge right jet wing!
+                M(-23.5, 51.5, -10.4, 14.5, 2.2, 2.6, CYAN);            // glowing wing edges!
+                M(  9.0, 51.5, -10.4, 14.5, 2.2, 2.6, CYAN);
+                const flameH = 5.5 + Math.sin(elapsed * 18) * 2.2;
+                M(-8.2, 37.0 - flameH, -9.6, 4.0, flameH, 3.2, PLASMA); // jet flames!
+                M( 4.2, 37.0 - flameH, -9.6, 4.0, flameH, 3.2, PLASMA);
+
+                // 6) Giant Spiked Shoulder Pauldrons + TWIN SHOULDER MEGA-RAILGUN CANNONS!
+                M(-18.5, 48.0, -6.5, 7.5, 9.5, 13.0, COBALT);
+                M( 11.0, 48.0, -6.5, 7.5, 9.5, 13.0, COBALT);
+                M(-19.5, 55.5, -5.5, 8.5, 3.0, 11.0, GOLD);
+                M( 11.0, 55.5, -5.5, 8.5, 3.0, 11.0, GOLD);
+                // Twin over-shoulder railgun cannons pointing forward!
+                M(-16.5, 58.0, -5.0, 4.2, 4.5, 18.0, DARK);
+                M( 12.3, 58.0, -5.0, 4.2, 4.5, 18.0, DARK);
+                M(-15.7, 59.0, 12.2, 2.6, 2.6, 2.6, CYAN);              // glowing cannon muzzle
+                M( 13.1, 59.0, 12.2, 2.6, 2.6, 2.6, CYAN);
+
+                // 7) Colossal Articulated Arms — Left: GIANT ENERGY SHIELD, Right: ULTRA PLASMA GREATSWORD!
+                // Left Arm + Energy Shield
+                M(-17.8, 28.0, -3.5, 5.8, 21.0, 6.8, STEEL);
+                M(-18.6, 24.5, -4.0, 6.8,  5.5, 7.8, DARK);             // giant fist
+                M(-21.2, 24.0,  2.5, 2.2, 24.0, 12.0, COBALT);          // massive shield plate
+                M(-22.0, 26.5,  4.2, 1.4, 19.0,  8.6, CYAN);            // glowing shield energy face!
+                // Right Arm + Colossal Glowing Energy Greatsword!
+                M( 12.0, 28.0 + swing, -3.5, 5.8, 21.0, 6.8, STEEL);
+                M( 11.8, 24.5 + swing, -4.0, 6.8,  5.5, 7.8, DARK);     // right fist
+                M( 13.5, 24.0 + swing,  3.0, 3.2,  3.2, 6.5, GOLD);     // greatsword crossguard
+                M( 14.1, 24.6 + swing,  9.2, 2.0,  2.2, 22.0, CYAN);    // 22-block glowing plasma blade!
+                M( 14.5, 25.0 + swing, 10.0, 1.2,  1.2, 20.5, WHITE);   // blazing white blade core!
+
+                // 8) Towering Mecha Head + Glowing Crimson-Cyan Visor + Gold V-Fin Cyber Crown (y = 56..70 — REACHES CLOUDS!)
+                M(-5.8, 56.0, -5.2, 11.6, 10.2, 10.4, STEEL);
+                M(-6.2, 63.0, -5.6, 12.4,  3.6, 11.2, COBALT);          // armored helmet brow
+                M(-4.8, 59.5,  4.8,  9.6,  2.8,  1.2, CRIMSON);         // glowing fierce visor!
+                M(-3.8, 60.2,  5.5,  7.6,  1.4,  0.8, WHITE);           // bright visor slit!
+                M(-1.6, 65.5, -2.5,  3.2,  5.0,  5.5, GOLD);            // towering crown crest (y = +70.5!)
+                M(-9.8, 65.0,  3.6,  8.5,  2.0,  1.4, GOLD);            // left V-fin horn!
+                M( 1.3, 65.0,  3.6,  8.5,  2.0,  1.4, GOLD);            // right V-fin horn!
+                M(-1.2, 68.8,  1.8,  2.4,  2.4,  2.4, CYAN);            // glowing sky-crown beacon!
+            }
+            // Thick Blazing 3D Plasma Laser Beams from the Titan Mech!
+            for (const bm of mechBeams) {
+                const segs = 14;
+                const rad = 0.55 * (bm.life / Math.max(0.01, bm.maxLife)) + 0.18;
+                for (let s = 0; s <= segs; s++) {
+                    const t = s / segs;
+                    const bx = bm.x0 + (bm.x1 - bm.x0) * t;
+                    const by = bm.y0 + (bm.y1 - bm.y0) * t;
+                    const bz = bm.z0 + (bm.z1 - bm.z0) * t;
+                    pushBox(dynVerts, bx - rad, by - rad, bz - rad, rad * 2, rad * 2, rad * 2, bm.col);
+                    pushBox(dynVerts, bx - rad * 0.45, by - rad * 0.45, bz - rad * 0.45, rad * 0.9, rad * 0.9, rad * 0.9, [1, 1, 1]);
+                }
             }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
@@ -4510,6 +5330,61 @@
                     B(-0.17, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]); // hollow eyes
                     B( 0.05, 1.50,  0.25, 0.12, 0.10, 0.03, [0.08, 0.08, 0.10]);
                     B(-0.12, 1.35,  0.25, 0.24, 0.06, 0.03, [0.16, 0.16, 0.20]); // skeleton jaw
+                } else if (m.type === 'piglin') {
+                    // Authentic Nether Piglin: snout, white tusks, floppy ears, gold shoulder guard & Golden Sword!
+                    const pSkin = hurtTint ? [1.0, 0.35, 0.35] : [0.94, 0.66, 0.56];
+                    const pTunic = [0.46, 0.26, 0.14];
+                    const pGold = [0.98, 0.82, 0.18];
+                    B(-0.28, 1.28, -0.26, 0.56, 0.50, 0.52, pSkin);          // piglin head
+                    B(-0.14, 1.32,  0.24, 0.28, 0.18, 0.12, [0.96, 0.56, 0.52]); // snout
+                    B(-0.16, 1.30,  0.30, 0.06, 0.10, 0.06, [0.98, 0.98, 0.96]); // left tusk!
+                    B( 0.10, 1.30,  0.30, 0.06, 0.10, 0.06, [0.98, 0.98, 0.96]); // right tusk!
+                    B(-0.37, 1.42, -0.06, 0.10, 0.26, 0.16, pSkin);          // floppy left ear
+                    B( 0.27, 1.42, -0.06, 0.10, 0.26, 0.16, pSkin);          // floppy right ear
+                    B(-0.18, 1.54,  0.26, 0.10, 0.09, 0.03, [0.98, 0.98, 1.0]); // fierce eyes
+                    B( 0.08, 1.54,  0.26, 0.10, 0.09, 0.03, [0.98, 0.98, 1.0]);
+                    B(-0.30, 0.58, -0.18, 0.60, 0.72, 0.36, pTunic);         // leather tunic
+                    B(-0.32, 0.78, -0.20, 0.64, 0.14, 0.40, pGold);          // gold belt
+                    B(-0.46, 0.70, -0.10, 0.16, 0.58, 0.20, pSkin);          // left arm
+                    B( 0.30, 0.84,  0.04, 0.16, 0.44, 0.24, pSkin);          // right sword arm
+                    B( 0.32, 0.94,  0.24, 0.08, 0.10, 0.72, pGold);          // gleaming Golden Sword!
+                    B(-0.26, 0.00, -0.14, 0.22, 0.58, 0.26, pTunic);         // legs
+                    B( 0.04, 0.00, -0.14, 0.22, 0.58, 0.26, pTunic);
+                } else if (m.type === 'enderman') {
+                    // Iconic Tall 2.9-block Jet-Black Enderman with Glowing Purple Eyes!
+                    const eBlk = hurtTint ? [1.0, 0.35, 0.65] : [0.06, 0.06, 0.09];
+                    const eDark = [0.11, 0.10, 0.15];
+                    const eEye = [0.92, 0.26, 0.98];
+                    const eCore = [0.99, 0.76, 1.0];
+                    B(-0.24, 2.34, -0.24, 0.48, 0.48, 0.48, eBlk);           // tall head (top at 2.82!)
+                    B(-0.20, 2.52,  0.24, 0.14, 0.08, 0.03, eEye);           // glowing purple eyes!
+                    B( 0.06, 2.52,  0.24, 0.14, 0.08, 0.03, eEye);
+                    B(-0.15, 2.54,  0.26, 0.05, 0.04, 0.02, eCore);
+                    B( 0.11, 2.54,  0.26, 0.05, 0.04, 0.02, eCore);
+                    B(-0.24, 1.44, -0.14, 0.48, 0.90, 0.28, eDark);          // slender torso
+                    B(-0.37, 0.92, -0.06, 0.11, 1.38, 0.12, eBlk);           // long slender arms
+                    B( 0.26, 0.92, -0.06, 0.11, 1.38, 0.12, eBlk);
+                    B(-0.18, 0.00, -0.06, 0.11, 1.44, 0.12, eBlk);           // super long legs!
+                    B( 0.07, 0.00, -0.06, 0.11, 1.44, 0.12, eBlk);
+                    // Orbiting purple Ender sparkle
+                    const spA = elapsed * 3.5 + m.x;
+                    B(Math.cos(spA) * 0.55 - 0.06, 1.6 + Math.sin(spA * 2) * 0.35, Math.sin(spA) * 0.55 - 0.06, 0.12, 0.12, 0.12, eEye);
+                } else if (m.type === 'blaze') {
+                    // Hovering Nether Blaze with Glowing Eyes & 4 Orbiting Spinning Golden Blaze Rods!
+                    const bHead = hurtTint ? [1.0, 0.35, 0.35] : [0.98, 0.72, 0.14];
+                    const bRod = [1.0, 0.86, 0.20];
+                    const bCore = [0.24, 0.12, 0.06];
+                    B(-0.26, 1.12, -0.26, 0.52, 0.52, 0.52, bHead);          // fiery golden head
+                    B(-0.18, 1.32,  0.26, 0.12, 0.10, 0.03, [1.0, 1.0, 0.82]); // blazing bright eyes!
+                    B( 0.06, 1.32,  0.26, 0.12, 0.10, 0.03, [1.0, 1.0, 0.82]);
+                    B(-0.14, 0.35, -0.14, 0.28, 0.76, 0.28, bCore);          // smoky core pillar
+                    for (let r = 0; r < 4; r++) {
+                        const ra = elapsed * 4.2 + r * (Math.PI / 2);
+                        const rx = Math.cos(ra) * 0.52 - 0.06;
+                        const rz = Math.sin(ra) * 0.52 - 0.06;
+                        const ry = 0.28 + (r % 2) * 0.34 + Math.sin(elapsed * 5 + r) * 0.08;
+                        B(rx, ry, rz, 0.12, 0.58, 0.12, bRod);               // spinning Blaze Rods!
+                    }
                 } else if (m.type === 'dragon') {
                     // Iconic Voxel Ender Dragon circling over The End!
                     const dBody = hurtTint ? [1.0, 0.35, 0.55] : [0.10, 0.09, 0.13];
@@ -4695,15 +5570,18 @@
                     hctx.fillStyle = filled ? '#fef3c7' : '#475569';
                     hctx.fillRect(dx + 1.5, dy - 1.5, 4.5, 3);
                 }
-                // Armor Shield Pill (when wearing Iron / Diamond Armor!)
+                // Armor Shield Pill (when wearing Iron / Gold / Diamond / Netherite Armor!)
                 if (armor > 0) {
                     const armY = 84;
-                    hctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
-                    hctx.beginPath(); hctx.roundRect(10, armY, 128, 18, 8); hctx.fill();
-                    hctx.fillStyle = armor >= 8 ? '#22d3ee' : '#cbd5e1';
+                    hctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                    const wornIcons = ARMOR_SLOTS.map(s => equippedArmor[s.id] ? ITEMS[equippedArmor[s.id]].icon : '').join('');
+                    const armTxt = `🛡️ Armor: ${armor}/20 (-${Math.round(Math.min(80, armor * 4))}%) ${wornIcons}`;
                     hctx.font = '800 10.5px Outfit, sans-serif';
+                    const aw = Math.ceil(hctx.measureText(armTxt).width) + 18;
+                    hctx.beginPath(); hctx.roundRect(10, armY, aw, 19, 8); hctx.fill();
+                    hctx.fillStyle = armor >= 14 ? '#22d3ee' : (isWearingGoldArmor() ? '#facc15' : '#cbd5e1');
                     hctx.textBaseline = 'middle';
-                    hctx.fillText(`🛡️ Armor: ${armor}/8 (-${Math.round(Math.min(65, armor * 7.5))}%)`, 18, armY + 9);
+                    hctx.fillText(armTxt, 18, armY + 9.5);
                 }
                 // Underwater Oxygen Bubbles (when diving!)
                 if (air < 10) {
@@ -4718,6 +5596,37 @@
                         hctx.strokeStyle = '#e0f2fe'; hctx.lineWidth = 1.2; hctx.stroke();
                     }
                 }
+                hctx.restore();
+            } else if (armor > 0) {
+                // Show worn Armor badge even in Creative Mode!
+                hctx.save();
+                const wornIcons = ARMOR_SLOTS.map(s => equippedArmor[s.id] ? ITEMS[equippedArmor[s.id]].icon : '').join('');
+                const armTxt = `🛡️ Wearing Armor: ${armor}/20 ${wornIcons}${isWearingGoldArmor() ? ' • 🐷 Piglins Friendly' : ''}`;
+                hctx.font = '800 11px Outfit, sans-serif';
+                const aw = Math.ceil(hctx.measureText(armTxt).width) + 18;
+                hctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+                hctx.beginPath(); hctx.roundRect(10, 38, aw, 20, 8); hctx.fill();
+                hctx.fillStyle = '#38bdf8';
+                hctx.textBaseline = 'middle';
+                hctx.fillText(armTxt, 19, 48);
+                hctx.restore();
+            }
+
+            // ⚡ GOD MODE ULTRA TITAN MECH BANNER!
+            if (godMode && titanMech) {
+                hctx.save();
+                const gTxt = `⚡ GOD MODE • 🤖 ULTRA TITAN MECH (${Math.round(titanMech.height)}m • CLOUD HEIGHT!) • Press B for Mech Beam!`;
+                hctx.font = '900 11.5px Outfit, sans-serif';
+                const gw = Math.min(W - 24, Math.ceil(hctx.measureText(gTxt).width) + 24);
+                const gx = Math.max(12, W / 2 - gw / 2);
+                const gy = 38;
+                hctx.fillStyle = 'rgba(8, 47, 73, 0.88)';
+                hctx.strokeStyle = '#22d3ee';
+                hctx.lineWidth = 2;
+                hctx.beginPath(); hctx.roundRect(gx, gy, gw, 24, 11); hctx.fill(); hctx.stroke();
+                hctx.fillStyle = '#fde047';
+                hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(gTxt, gx + gw / 2, gy + 12, gw - 14);
                 hctx.restore();
             }
 
@@ -4955,6 +5864,9 @@
                 world.ensureAround(0.5, 0.5, gl, 25);
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
+            equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
+            godMode = false; titanMech = null; mechBeams = [];
+            pistonState.clear(); spawnerConfig.clear();
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
                 isNight = false; dayPhase = 0.16; skyTargetPhase = null;
                 resetSurvivalInventory();
@@ -5027,7 +5939,7 @@
                 announceStatus(`${info.icon} Difficulty set to ${info.label}! ${info.maxZombies === 0 ? '0 Zombies day & night + heart regen!' : `Up to ${info.maxZombies} Zombies at Night (${info.dmg} ❤️ dmg)!`}`);
             },
             toggleFly() {
-                if (mode === 'survival') { announceStatus('🕊️ Switch to Creative Mode to enable Fly Mode!'); return; }
+                if (mode === 'survival' && !godMode) { announceStatus('🕊️ Switch to Creative or God Mode to enable Fly Mode!'); return; }
                 flyMode = !flyMode;
                 flyDownBtnHeld = false;
                 player.vy = 0;
@@ -5114,6 +6026,13 @@
             goHome: goHomeAction,
             shootBow: () => shootPlayerBow(),
             openCraft: openCraftDialog,
+            openInventory: openCraftDialog,
+            toggleGodMode: (v) => toggleGodMode(v),
+            mechStrike: () => triggerMechStrike(),
+            equipArmor: (k) => equipArmorPiece(k, mode === 'survival'),
+            unequipArmor: (s) => unequipArmorSlot(s),
+            togglePiston: (x, y, z, d) => togglePistonAt(x, y, z, d),
+            cycleSpawner: (x, y, z, t) => cycleSpawnerAt(x, y, z, t),
             craftRecipe,
             equipCreativeBlock,
             igniteAt: igniteTNT,
@@ -5156,6 +6075,9 @@
             if (e.code === 'KeyP') { togglePause(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
             if (e.code === 'KeyE' && !e.repeat) { openCraftDialog(); return; }
+            if (e.code === 'KeyI' && !e.repeat) { openCraftDialog(); return; }
+            if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
+            if (e.code === 'KeyB' && !e.repeat && godMode) { triggerMechStrike(); return; }
             if (e.code === 'KeyF' && !e.repeat) { global.CubeCraftActions.toggleFly(); return; }
             if (e.code === 'KeyT' && !e.repeat) { global.CubeCraftActions.toggleNight(); return; }
             if (e.code === 'KeyH' && !e.repeat) { global.CubeCraftActions.goHome(); return; }
@@ -5168,7 +6090,7 @@
             }
             if (e.code === 'Space' && !e.repeat) {
                 requestJump();
-                if (mode === 'creative') {
+                if (mode === 'creative' || godMode) {
                     const now = performance.now();
                     if (lastSpaceTap > 0 && (now - lastSpaceTap) <= DOUBLE_JUMP_MS) {
                         lastSpaceTap = 0;
@@ -5316,7 +6238,7 @@
                 return;
             }
             const canTapPlaceOrUse = !locked && Boolean(
-                (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154))
+                (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154 || ptrHit.hit.id === 157 || ptrHit.hit.id === 158 || ptrHit.hit.id === 161))
                 || (heldIt && heldIt.blockId && ptrHit)
                 || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.armor || heldIt.throwable || heldIt.tameWolf))
             );
@@ -5514,6 +6436,13 @@
                 return { flowed: totalFlowed, reactions: allReactions };
             },
             _testTravelDimension(dim) { return travelToDimension(dim); },
+            _testTogglePiston(x, y, z, dir) { return togglePistonAt(x, y, z, dir); },
+            _testCycleSpawner(x, y, z, mobType) { return cycleSpawnerAt(x, y, z, mobType); },
+            _testSpawnFromSpawner(x, y, z, mobType) { return spawnMobFromSpawner(x, y, z, mobType); },
+            _testEquipArmor(itemKey) { return equipArmorPiece(itemKey, false); },
+            _testUnequipArmor(slot) { return unequipArmorSlot(slot); },
+            _testSetGodMode(on) { return toggleGodMode(Boolean(on)); },
+            _testMechStrike() { return triggerMechStrike(); },
             _testSetDayPhase(p) {
                 dayPhase = ((p % 1) + 1) % 1;
                 skyTargetPhase = null;
@@ -5525,11 +6454,18 @@
             getDebugState: () => {
                 const skyNow = getSkyState(dayPhase);
                 return {
-                active, paused, mode, difficulty, flyMode, isNight, hasWebGL: !!gl,
+                active, paused, mode, difficulty, flyMode, godMode, isNight, hasWebGL: !!gl,
                 dimension, worldHeight: CH, waterY: WATER_Y, strongholdPos: Object.assign({}, STRONGHOLD),
+                equippedArmor: Object.assign({}, equippedArmor),
+                wearingGoldArmor: isWearingGoldArmor(),
+                titanMech: titanMech ? { x: Number(titanMech.x.toFixed(1)), y: Number(titanMech.y.toFixed(1)), z: Number(titanMech.z.toFixed(1)), height: Number(titanMech.height.toFixed(1)), topY: Number((titanMech.y + titanMech.height).toFixed(1)) } : null,
+                mechBeamCount: mechBeams.length,
                 fluidQueueSize: world.fluidQueue ? world.fluidQueue.size : 0,
                 enderProjCount: enderProjs.length,
                 dragonCount: mobs.filter(m => m.type === 'dragon').length,
+                piglinCount: mobs.filter(m => m.type === 'piglin').length,
+                endermanCount: mobs.filter(m => m.type === 'enderman').length,
+                blazeCount: mobs.filter(m => m.type === 'blaze').length,
                 dayPhase: Number(dayPhase.toFixed(3)),
                 nightFactor: Number(skyNow.nightFactor.toFixed(3)),
                 timeLabel: skyNow.label,

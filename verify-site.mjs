@@ -638,10 +638,12 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 175, 'CubeCraft must have 175 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 156, 'CubeCraft must have 156 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 181, 'CubeCraft must have 181 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 161, 'CubeCraft must have 161 Minecraft-style blocks');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
-    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone & Gunpowder');
+    assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder & Blaze Rod');
+    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161, 'CubeCraft must include Piston (157), Sticky Piston (158) & Mob Spawner (161)');
+    assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
     // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
@@ -836,6 +838,18 @@ try {
     assert.equal(reg._testGetBlock(15, 51, 14), 153, 'Lit Nether Portal interior must contain Nether Portal blocks (153)');
     assert.equal(reg._testTravelDimension('nether'), true, 'Stepping into Nether Portal must enter The Nether');
     assert.equal(reg.getDebugState().dimension, 'nether', 'Dimension must switch to nether');
+    // Nether must spawn Piglins, Blazes, Endermen AND a Blaze Mob Spawner at (0, 28, -11)!
+    const netherSt = reg.getDebugState();
+    assert.ok(netherSt.piglinCount >= 3, `The Nether must spawn Piglins (got ${netherSt.piglinCount})`);
+    assert.ok(netherSt.blazeCount >= 3, `The Nether must spawn Blazes (got ${netherSt.blazeCount})`);
+    assert.ok(netherSt.endermanCount >= 2, `The Nether must spawn Endermen (got ${netherSt.endermanCount})`);
+    assert.equal(reg._testGetBlock(0, 28, -11), 161, 'The Nether Fortress platform must have a Mob Spawner (161)');
+    assert.equal(reg._testKillHostileType('piglin'), true, 'Must defeat a Nether Piglin');
+    assert.ok((reg.getDebugState().inv.gold || 0) >= 2, 'Defeating a Piglin must drop Gold Ingots');
+    assert.equal(reg._testKillHostileType('blaze'), true, 'Must defeat a Nether Blaze');
+    assert.ok((reg.getDebugState().inv.blaze_rod || 0) >= 2, 'Defeating a Blaze must drop Blaze Rods');
+    assert.equal(reg._testKillHostileType('enderman'), true, 'Must defeat an Enderman');
+    assert.ok((reg.getDebugState().inv.ender_pearl || 0) >= 2, 'Defeating an Enderman must drop Ender Pearls');
     assert.equal(reg._testTravelDimension('overworld'), true, 'Return Nether Portal must bring player back to Overworld');
     assert.equal(reg.getDebugState().dimension, 'overworld', 'Dimension must return to overworld');
 
@@ -874,10 +888,69 @@ try {
     assert.equal(reg._testTravelDimension('end'), true, 'Entering End Portal must warp to The End');
     assert.equal(reg.getDebugState().dimension, 'end', 'Dimension must switch to end');
     assert.ok(reg.getDebugState().dragonCount >= 1, 'The End must spawn the Ender Dragon');
+    assert.ok(reg.getDebugState().endermanCount >= 6, `The End must have a bunch of Endermen (got ${reg.getDebugState().endermanCount})`);
 
     CC.goHome();
     assert.equal(reg.getDebugState().dimension, 'overworld', 'Home warp from The End must safely return to Overworld');
-    pass('CubeCraft 3D Minecraft+ (#123): 175 unique tiles, 156 blocks, deep Bedrock, instant crack clear, Water/Lava flow, Flint & Steel, Nether/End Portals, Stronghold, Ender Pearls, Eyes of Ender, Skeleton Bones -> Tame Wolves & Creepers verified');
+
+    // Pistons (157) push blocks & Sticky Pistons (158) push AND pull blocks back!
+    for (let x = 20; x <= 26; x++) reg._testSetBlock(x, 55, 20, 0);
+    reg._testSetBlock(20, 55, 20, 157); // Piston facing +X
+    reg._testSetBlock(21, 55, 20, 6);   // Oak Planks in front
+    assert.equal(reg._testTogglePiston(20, 55, 20, { dx: 1, dy: 0, dz: 0 }), true, 'Piston must extend');
+    assert.equal(reg._testGetBlock(21, 55, 20), 159, 'Extended Piston must place Piston Head (159)');
+    assert.equal(reg._testGetBlock(22, 55, 20), 6, 'Piston must push Oak Planks 1 block forward');
+    assert.equal(reg._testTogglePiston(20, 55, 20), true, 'Piston must retract');
+    assert.equal(reg._testGetBlock(21, 55, 20), 0, 'Regular Piston retract must leave block at 22');
+    assert.equal(reg._testGetBlock(22, 55, 20), 6, 'Regular Piston must NOT pull block back');
+
+    reg._testSetBlock(20, 56, 20, 158); // Sticky Piston facing +X
+    reg._testSetBlock(21, 56, 20, 108); // Block of Gold in front
+    reg._testSetBlock(22, 56, 20, 0);
+    assert.equal(reg._testTogglePiston(20, 56, 20, { dx: 1, dy: 0, dz: 0 }), true, 'Sticky Piston must extend');
+    assert.equal(reg._testGetBlock(21, 56, 20), 160, 'Extended Sticky Piston must place Sticky Piston Head (160)');
+    assert.equal(reg._testGetBlock(22, 56, 20), 108, 'Sticky Piston must push Block of Gold forward');
+    assert.equal(reg._testTogglePiston(20, 56, 20), true, 'Sticky Piston must retract');
+    assert.equal(reg._testGetBlock(21, 56, 20), 108, 'Sticky Piston MUST pull Block of Gold back!');
+    assert.equal(reg._testGetBlock(22, 56, 20), 0, 'Pulled block old position must become Air');
+
+    // Mob Spawner (161): cycling mob type & spawning a Blaze on demand!
+    reg._testSetBlock(24, 55, 24, 161);
+    for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+        reg._testSetBlock(24 + dx, 54, 24 + dz, 31);
+        if (dx !== 0 || dz !== 0) reg._testSetBlock(24 + dx, 55, 24 + dz, 0);
+        reg._testSetBlock(24 + dx, 56, 24 + dz, 0);
+    }
+    assert.equal(reg._testCycleSpawner(24, 55, 24, 'blaze'), true, 'Mob Spawner must accept cycling to Blaze');
+    const preBlazes = reg.getDebugState().blazeCount;
+    assert.equal(reg._testSpawnFromSpawner(24, 55, 24, 'blaze'), true, 'Mob Spawner must spawn a Blaze');
+    assert.ok(reg.getDebugState().blazeCount > preBlazes, 'Blaze count must increase after Mob Spawner fires');
+
+    // Inventory & Wearable Armor (4 slots: Helmet, Chestplate, Leggings, Boots + Piglin Gold neutrality!)
+    reg._testUnequipArmor('helmet'); reg._testUnequipArmor('chestplate'); reg._testUnequipArmor('leggings'); reg._testUnequipArmor('boots');
+    assert.equal(reg._testEquipArmor('gold_helmet'), true, 'Must wear Gold Helmet');
+    assert.equal(reg._testEquipArmor('iron_chestplate'), true, 'Must wear Iron Chestplate');
+    assert.equal(reg._testEquipArmor('diamond_leggings'), true, 'Must wear Diamond Leggings');
+    assert.equal(reg._testEquipArmor('netherite_boots'), true, 'Must wear Netherite Boots');
+    const armSt = reg.getDebugState();
+    assert.equal(armSt.armor, 13, `Summed 4-slot Wearable Armor must equal 13 (got ${armSt.armor})`);
+    assert.equal(armSt.wearingGoldArmor, true, 'Wearing Gold Helmet must activate Gold Armor Piglin protection');
+    assert.equal(reg._testUnequipArmor('helmet'), true, 'Must unequip Helmet back to inventory');
+    assert.equal(reg.getDebugState().armor, 12, 'Unequipping Gold Helmet must drop armor to 12');
+
+    // ⚡ GOD MODE + ULTRA-BIG CLOUD-REACHING TITAN MECH BOT!
+    assert.equal(reg._testSetGodMode(true), true, 'God Mode must turn ON');
+    const godSt = reg.getDebugState();
+    assert.equal(godSt.godMode, true, 'godMode flag must be true');
+    assert.equal(godSt.flyMode, true, 'God Mode must enable Flight');
+    assert.ok(godSt.titanMech && godSt.titanMech.height >= 70, `God Mode must summon a 70+ block ULTRA TITAN MECH (got ${godSt.titanMech && godSt.titanMech.height})`);
+    assert.ok(godSt.titanMech.topY >= Core.CLOUD_Y, `Ultra Titan Mech crown MUST reach the clouds (topY=${godSt.titanMech.topY} >= CLOUD_Y=${Core.CLOUD_Y})`);
+    assert.equal(reg._testMechStrike(), true, 'Titan Mech Orbital Beam strike must fire');
+    assert.ok(reg.getDebugState().mechBeamCount >= 1, 'Titan Mech strike must spawn a 3D plasma beam');
+    assert.equal(reg._testSetGodMode(false), false, 'God Mode must turn OFF cleanly');
+    assert.equal(reg.getDebugState().titanMech, null, 'Turning OFF God Mode must dismiss Titan Mech');
+
+    pass('CubeCraft 3D Minecraft+ (#123): 181 tiles, 161 blocks, Pistons & Sticky Pistons, Mob Spawners, Nether Piglins/Blazes, Endermen, Wearable 4-Slot Armor, Inventory & ⚡ God Mode 70m Cloud-Reaching Titan Mech verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }

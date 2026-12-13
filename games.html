@@ -3429,6 +3429,54 @@
             color: #ffffff;
             box-shadow: 0 0 0 1px #4ade80 inset, 0 0 12px rgba(74, 222, 128, 0.4);
         }
+        .cc-tool-god {
+            border-color: rgba(250, 204, 21, 0.65);
+            color: #fde047;
+        }
+        .cc-tool-god[aria-pressed="true"] {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.58), rgba(6, 182, 212, 0.55));
+            border-color: #22d3ee;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px #fde047 inset, 0 0 16px rgba(34, 211, 238, 0.72);
+        }
+        .cc-armor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 8px;
+            margin: 6px 0 8px;
+        }
+        .cc-armor-slot {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1.5px solid rgba(148, 163, 184, 0.35);
+            background: rgba(15, 23, 42, 0.85);
+            color: #e2e8f0;
+            text-align: left;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.82rem;
+        }
+        .cc-armor-slot.equipped {
+            border-color: #38bdf8;
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(30, 41, 59, 0.92));
+            cursor: pointer;
+        }
+        .cc-armor-slot.equipped:hover { border-color: #fde047; }
+        .cc-armor-ico {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.05rem;
+            background: rgba(51, 65, 85, 0.8);
+            flex-shrink: 0;
+        }
+        .cc-armor-txt { display: flex; flex-direction: column; line-height: 1.25; }
+        .cc-armor-txt small { color: #94a3b8; font-size: 0.75rem; }
+        .cc-armor-quick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
         @media (hover: hover) {
             .cc-tool-btn:hover, .cc-hotbar-slot:hover {
                 border-color: #f8fafc;
@@ -11686,18 +11734,20 @@
                     </div>
                 </div>
                 <div id="cubecraft-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.92em; color: #4ade80; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
-                    ⛏️ CubeCraft 3D Minecraft+! 152 Minecraft Blocks (16 Wools, Woods, Ores, Nether, End &amp; More!), Unlimited Creative Sky Flight, Animal Food Drops &amp; Eat-on-Press Food!
+                    ⛏️ CubeCraft 3D Minecraft+! 161 Blocks, Pistons &amp; Sticky Pistons, Mob Spawners, Nether Piglins &amp; Blazes, Endermen, Wearable Armor &amp; ⚡ God Mode Cloud-Reaching Titan Mech!
                 </div>
                 <p id="cubecraft-live-status" role="status" class="cc-sr-only"></p>
                 <div id="cubecraft-toolbar" class="cc-toolbar" role="toolbar" focusgroup="toolbar wrap" aria-label="CubeCraft 3D mode, difficulty and world tools" aria-controls="canvas-cubecraft">
                     <div role="group" aria-label="Game Mode">
-                        <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Armor, Wolves, Beds &amp; Night Creepers/Skeletons/Zombies">⚔️ Survival</button>
-                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
+                        <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Wearable Armor, Wolves, Beds &amp; Night Mobs">⚔️ Survival</button>
+                        <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 161 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
+                        <button id="btn-cc-god" type="button" class="cc-tool-btn cc-tool-god" aria-pressed="false" onclick="CubeCraftActions.toggleGodMode()" title="⚡ God Mode (G): Invincible, Flight + Summons a 70-Block Cloud-Reaching ULTRA TITAN MECH BOT!">⚡ God Mode</button>
+                        <button id="btn-cc-mech-strike" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechStrike()" title="Fire the Titan Mech's Mega Plasma Beam at your crosshair (B)!">🤖 Mech Beam (B)</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Difficulty Setting">
                         <label for="cc-difficulty-select" class="cc-sr-only">CubeCraft Difficulty</label>
-                        <select id="cc-difficulty-select" class="cc-tool-select" onchange="CubeCraftActions.setDifficulty(this.value)" title="Choose Difficulty (Zombies, Creepers &amp; Skeletons only spawn at Night!)">
+                        <select id="cc-difficulty-select" class="cc-tool-select" onchange="CubeCraftActions.setDifficulty(this.value)" title="Choose Difficulty (Zombies, Creepers, Skeletons &amp; Endermen spawn at Night!)">
                             <option value="peaceful">🕊️ Peaceful</option>
                             <option value="easy">🙂 Easy</option>
                             <option value="normal" selected>⚔️ Normal</option>
@@ -11706,6 +11756,7 @@
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
                     <div role="group" aria-label="Crafting and World Options">
+                        <button id="btn-cc-inventory" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openInventory()" title="Open Inventory &amp; Wearable Armor Slots (I)">🎒 Inventory (I)</button>
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Open Crafting Table / Creative Block Search (E)">⚒️ Craft (E)</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
@@ -11775,27 +11826,31 @@
                     <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
-                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place (all 152 blocks incl. 16 Wools) / Eat Food (holding food eats instead of mining!) / Sleep 🛏️ Bed / Smelt 🔥 Furnace • <strong>Hold Block / ⛏️ MINE</strong> Mine &amp; Hunt Animals for Food • <strong>⬆️ JUMP / Space</strong> Jump (2× Fly as high as you want in Creative!) • <strong>H</strong> Home • <strong>E</strong> Craft &amp; 152-Block Search!
+                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Toggle Pistons &amp; Sticky Pistons / Cycle Mob Spawners / Light Portals &amp; TNT • <strong>I / E</strong> Inventory, Wearable Armor &amp; 161-Block Search • <strong>G</strong> ⚡ God Mode (Summons 70m Cloud-Reaching Titan Mech!) • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
-                        <h1 id="cc-craft-title">⚒️ CubeCraft Crafting Table &amp; Backpack</h1>
+                        <h1 id="cc-craft-title">🎒 Inventory, Wearable Armor &amp; Crafting Table</h1>
                         <form method="dialog">
                             <button type="submit" value="close" class="cc-craft-close" autofocus>✕ Close</button>
                         </form>
                     </div>
                     <div class="cc-craft-body">
+                        <div id="cc-armor-section">
+                            <div class="cc-craft-sec-label">🛡️ Wearable Armor (Helmet, Chestplate, Leggings, Boots • <span id="cc-armor-summary">🛡️ Defense: 0 / 20</span>)</div>
+                            <div id="cc-armor-slots"></div>
+                        </div>
                         <div id="cc-creative-search-section" hidden>
-                            <div class="cc-craft-sec-label">🔍 Search Any Block or Tool (Creative Mode • <span id="cc-creative-count">152 blocks &amp; tools</span>)</div>
+                            <div class="cc-craft-sec-label">🔍 Search Any Block, Piston, Spawner, Armor or Tool (Creative Mode • <span id="cc-creative-count">161 blocks &amp; items</span>)</div>
                             <form id="cc-search-form" class="cc-search-form">
                                 <label for="cc-creative-search" class="cc-sr-only">Search any block or tool</label>
-                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Wool, Cherry, Netherite, Deepslate, Sculk, Prismarine, Concrete, Beacon, Food..." autocomplete="off">
+                                <input id="cc-creative-search" type="search" class="cc-search-input" placeholder="Search Piston, Sticky Piston, Mob Spawner, Netherite Armor, Flint, Ender Pearl, Wool..." autocomplete="off">
                                 <button type="submit" class="cc-craft-btn">Equip Top</button>
                             </form>
                             <div id="cc-creative-results" class="cc-creative-grid"></div>
                         </div>
                         <div id="cc-survival-inv-section">
-                            <div class="cc-craft-sec-label">🎒 Your Backpack (Click an item to equip in your Hotbar)</div>
+                            <div class="cc-craft-sec-label">🎒 Full Inventory (Click an item to put in Hotbar, or click Armor to Wear it!)</div>
                             <div id="cc-craft-inv" class="cc-craft-inv"></div>
                         </div>
                         <div>
@@ -40342,7 +40397,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=17"></script>
+    <script src="arcade-extra-games-k.js?v=18"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>
