@@ -975,11 +975,29 @@
         const W = canvas.width, H = canvas.height;
         const WORLD = 1400;
         const BEST_KEY = 'cube_holeio_best';
+        const PROP3D = {
+            cone: { h: 16 }, bush: { h: 22 }, car: { h: 26 },
+            tree: { h: 56 }, house: { h: 64 }, tower: { h: 150 }
+        };
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), timeLeft = 60, eaten = 0;
         let hole = { x: WORLD / 2, y: WORLD / 2, r: 22 };
         let props = [], popups = [], ptrTarget = null, keys = { l: false, r: false, u: false, d: false };
+
+        function getHoleCam() {
+            const C3 = global.Cube3D;
+            if (!C3) return null;
+            return C3.makeTiltedCam(W, H, {
+                cx: hole.x, cy: hole.y,
+                screenCy: H * 0.55, depthBase: 2.8, tiltStrength: 0.6,
+                scaleX: 0.9, tiltY: 0.72, heightScale: 0.95
+            });
+        }
+
+        function is3D() {
+            return Boolean(global.Cube3D && global.Cube3D.isEnabled('holeio'));
+        }
 
         function updateHud() {
             setElText('holeio-score', score);
@@ -1083,7 +1101,7 @@
             updateHud();
         }
 
-        function draw(overlayTitle = '', overlaySub = '', accent = '#a855f7') {
+        function draw2DWorld() {
             ctx.fillStyle = '#334155'; ctx.fillRect(0, 0, W, H);
             const camX = hole.x - W / 2, camY = hole.y - H / 2;
             ctx.save(); ctx.translate(-camX, -camY);
@@ -1113,6 +1131,135 @@
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
             ctx.restore();
+        }
+
+        // 🧊 3D MODE: true tilted-perspective city — extruded trees, cars, houses
+        // and skyscrapers, a swirling black-hole pit in the asphalt & 3D popups!
+        function drawProp3D(C3, cam, p) {
+            const x0 = p.x - p.r, x1 = p.x + p.r, y0 = p.y - p.r, y1 = p.y + p.r;
+            const base = p.col, stroke = '#0f172a';
+            if (p.kind === 'tree') {
+                C3.drawBox(ctx, cam, p.x - 5, p.y - 5, p.x + 5, p.y + 5, 0, 30, '#78350f', { stroke, lw: 1.2 });
+                C3.drawBox(ctx, cam, x0, y0, x1, y1, 24, 48, base, { stroke, lw: 1.2 });
+                C3.drawBox(ctx, cam, p.x - p.r * 0.62, p.y - p.r * 0.62, p.x + p.r * 0.62, p.y + p.r * 0.62, 42, 62, C3.shade(base, 1.16), { stroke, lw: 1.1 });
+            } else if (p.kind === 'house') {
+                C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, 56, base, { stroke, lw: 1.3 });
+                C3.drawBox(ctx, cam, x0 - 4, y0 - 4, x1 + 4, y1 + 4, 56, 74, '#dc2626', { stroke, lw: 1.3, top: '#f87171' });
+                const dp = cam.project(p.x, p.y + p.r, 30);
+                ctx.fillStyle = '#fef3c7';
+                ctx.fillRect(dp.x - 6 * dp.sx, dp.y - 7 * dp.sy, 12 * dp.sx, 14 * dp.sy);
+            } else if (p.kind === 'tower') {
+                C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, 128, base, { stroke, lw: 1.4 });
+                C3.drawBox(ctx, cam, p.x - p.r * 0.62, p.y - p.r * 0.62, p.x + p.r * 0.62, p.y + p.r * 0.62, 128, 150, C3.shade(base, 0.8), { stroke, lw: 1.3 });
+                // Glowing window grid on the front face
+                for (let row = 0; row < 4; row++) {
+                    for (let c = -1; c <= 1; c++) {
+                        const wy = cam.project(p.x + c * p.r * 0.44, p.y + p.r, 24 + row * 26);
+                        const ww = Math.max(2, 9 * wy.sx), wh = Math.max(2, 9 * wy.sy);
+                        ctx.fillStyle = (row + c) % 2 === 0 ? '#fde047' : '#38bdf8';
+                        ctx.fillRect(wy.x - ww / 2, wy.y - wh / 2, ww, wh);
+                    }
+                }
+            } else if (p.kind === 'car') {
+                C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, 22, base, { stroke, lw: 1.2 });
+                C3.drawBox(ctx, cam, x0 + p.r * 0.28, y0 + p.r * 0.28, x1 - p.r * 0.28, y1 - p.r * 0.28, 22, 38, C3.shade(base, 1.18), { stroke, lw: 1.1 });
+            } else if (p.kind === 'cone') {
+                C3.drawBox(ctx, cam, p.x - 5, p.y - 5, p.x + 5, p.y + 5, 0, 18, base, { stroke, lw: 1 });
+                C3.drawBox(ctx, cam, p.x - 5.6, p.y - 5.6, p.x + 5.6, p.y + 5.6, 7, 10, '#ffffff', { stroke: null, lw: 0 });
+            } else {
+                // bush & anything else: chunky green shrub
+                const h = PROP3D[p.kind] ? PROP3D[p.kind].h : 22;
+                C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, h, base, { stroke, lw: 1.2 });
+                C3.drawBox(ctx, cam, p.x - p.r * 0.6, p.y - p.r * 0.6, p.x + p.r * 0.6, p.y + p.r * 0.6, h, h + 8, C3.shade(base, 1.2), { stroke, lw: 1 });
+            }
+            if (p.r < hole.r * 0.92) {
+                const q = cam.project(p.x, p.y, 0.6);
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(5, p.r * q.sx), Math.max(3, p.r * q.sy), 0, 0, Math.PI * 2); ctx.stroke();
+            }
+        }
+
+        function drawHole3D(C3, cam) {
+            const q = cam.project(hole.x, hole.y, 0);
+            const rx = Math.max(4, hole.r * q.sx), ry = Math.max(3, hole.r * q.sy);
+            // Sunken asphalt rim + deep pitch-black pit
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
+            ctx.beginPath(); ctx.ellipse(q.x, q.y + ry * 0.16, rx * 1.12, ry * 1.12, 0, 0, Math.PI * 2); ctx.fill();
+            const grad = ctx.createRadialGradient(q.x, q.y, ry * 0.1, q.x, q.y, rx);
+            grad.addColorStop(0, '#000000'); grad.addColorStop(0.72, '#020617'); grad.addColorStop(1, '#1e1b4b');
+            ctx.fillStyle = grad;
+            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 4;
+            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+            // Swirling gravity rings
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 2;
+            for (let k = 1; k <= 3; k++) {
+                const f = k / 4;
+                ctx.beginPath(); ctx.ellipse(q.x, q.y - ry * 0.05 * k, rx * f, ry * f, 0.16 * k, 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.strokeStyle = 'rgba(192, 132, 252, 0.7)'; ctx.lineWidth = 1.6;
+            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx * 1.04, ry * 1.04, -0.12, 0, Math.PI * 1.6); ctx.stroke();
+        }
+
+        function draw3DWorld() {
+            const C3 = global.Cube3D;
+            const cam = getHoleCam();
+            ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, W, H);
+            if (!C3 || !cam) { draw2DWorld(); return; }
+            // Visible ground rectangle (unproject the 4 screen corners exactly)
+            const cs = [cam.unproject(0, 0), cam.unproject(W, 0), cam.unproject(0, H), cam.unproject(W, H)];
+            const xsv = cs.map(o => o.x).filter(Number.isFinite), ysv = cs.map(o => o.y).filter(Number.isFinite);
+            let gx0 = xsv.length ? Math.max(0, Math.min.apply(null, xsv)) : Math.max(0, hole.x - 620);
+            let gx1 = xsv.length ? Math.min(WORLD, Math.max.apply(null, xsv)) : Math.min(WORLD, hole.x + 620);
+            let gy0 = ysv.length ? Math.max(0, Math.min.apply(null, ysv)) : Math.max(0, hole.y - 620);
+            let gy1 = ysv.length ? Math.min(WORLD, Math.max.apply(null, ysv)) : Math.min(WORLD, hole.y + 620);
+            if (!(gx1 > gx0)) { gx0 = 0; gx1 = WORLD; }
+            if (!(gy1 > gy0)) { gy0 = 0; gy1 = WORLD; }
+
+            // Asphalt city ground
+            C3.drawQuad(ctx, [cam.project(gx0, gy0, 0), cam.project(gx1, gy0, 0), cam.project(gx1, gy1, 0), cam.project(gx0, gy1, 0)], '#475569', null);
+            // Road grid + dashed lane markings in true perspective
+            for (let x = Math.floor(gx0 / 220) * 220; x <= gx1 + 24; x += 220) {
+                if (x < -24 || x > WORLD + 24) continue;
+                C3.drawQuad(ctx, [cam.project(x - 24, gy0, 0), cam.project(x + 24, gy0, 0), cam.project(x + 24, gy1, 0), cam.project(x - 24, gy1, 0)], '#1e293b', null);
+                ctx.fillStyle = '#facc15';
+                for (let y = Math.floor(gy0 / 70) * 70; y <= gy1; y += 70) {
+                    const d0 = cam.project(x - 2, y, 0), d1 = cam.project(x + 2, y + 26, 0);
+                    ctx.fillRect(Math.min(d0.x, d1.x), Math.min(d0.y, d1.y), Math.max(1, Math.abs(d1.x - d0.x)), Math.max(1, Math.abs(d1.y - d0.y)));
+                }
+            }
+            for (let y = Math.floor(gy0 / 220) * 220; y <= gy1 + 24; y += 220) {
+                if (y < -24 || y > WORLD + 24) continue;
+                C3.drawQuad(ctx, [cam.project(gx0, y - 24, 0), cam.project(gx1, y - 24, 0), cam.project(gx1, y + 24, 0), cam.project(gx0, y + 24, 0)], '#1e293b', null);
+            }
+
+            // Painter-sort props + the hole by depth (smaller world-y = farther away)
+            const ents = [];
+            for (const p of props) {
+                const q = cam.project(p.x, p.y, 0);
+                if (q.x < -220 || q.x > W + 220 || q.y < -260 || q.y > H + 140) continue;
+                ents.push({ k: 'p', y: p.y, p });
+            }
+            ents.push({ k: 'hole', y: hole.y });
+            ents.sort((a, b) => a.y - b.y);
+            let drewHole = false;
+            for (const e of ents) {
+                if (e.k === 'hole') { drawHole3D(C3, cam); drewHole = true; }
+                else drawProp3D(C3, cam, e.p);
+            }
+            if (!drewHole) drawHole3D(C3, cam);
+
+            // Floating 3D score popups
+            ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
+            for (const pp of popups) {
+                const q = cam.project(pp.x, pp.y, 56);
+                ctx.fillStyle = pp.color; ctx.fillText(pp.text, q.x, q.y);
+            }
+        }
+
+        function draw(overlayTitle = '', overlaySub = '', accent = '#a855f7') {
+            if (is3D()) draw3DWorld();
+            else draw2DWorld();
 
             ctx.fillStyle = 'rgba(15,23,42,0.84)'; ctx.beginPath(); ctx.roundRect(14, 12, 245, 36, 10); ctx.fill();
             ctx.fillStyle = '#fde047'; ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'left';
@@ -1160,10 +1307,20 @@
 
         global.startHoleioGame = startHoleioGame;
         global.togglePauseHoleio = togglePauseHoleio;
+        global.__getHoleioState = () => ({
+            active, mode3d: is3D(), props: props.length, score, holeR: hole.r, timeLeft
+        });
+        if (global.Cube3D) global.Cube3D.mountToggle('holeio', () => { if (!active) renderIdle(); else draw(); });
         registerGame('holeio', {
             start: startHoleioGame, togglePause: togglePauseHoleio,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
             isActive: () => active, isPaused: () => paused, renderIdle,
+            _testSet3D(on) {
+                if (global.Cube3D && global.Cube3D.setEnabled) global.Cube3D.setEnabled('holeio', !!on);
+                if (!active) renderIdle(); else draw();
+                return is3D();
+            },
+            _testStep(dt) { if (active) { update(dt); draw(); } },
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
     })();

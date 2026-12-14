@@ -37,8 +37,11 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 183; // 0..182 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 184; // 0..183 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
+    const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
+    const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
+    const RAINBOW_SWORD_MECH_SHOTS = 10; // 🌈⚔️ Rainbow Sword kills any Titan Mech in exactly 10 hits!
 
     // -------------------------------------------------------------------------
     // 1. DIFFICULTIES, BLOCKS, ITEMS & CRAFTING RECIPES
@@ -224,7 +227,8 @@
         { id: 160, item: 'b_160',  name: 'Sticky Piston Head', icon: '🟩', top: 177, side: 179, bot: 175, minTier: 0, toolType: 'pick', breakTime: 0.80, hardness: 'Machine', color: '#84cc16', pistonHead: true, sticky: true, tags: 'sticky piston head slime extended rod machine' },
         { id: 161, item: 'b_161',  name: 'Mob Spawner',     icon: '⛓️', top: 180, side: 180, bot: 180, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#1e293b', emissive: true, spawner: true, xp: 18, tags: 'mob spawner cage dungeon blaze skeleton enderman piglin farm' },
         { id: 162, item: 'b_162',  name: 'Wither Skeleton Skull', icon: '💀', top: 181, side: 181, bot: 181, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Boss Relic', color: '#27272a', tags: 'wither skeleton skull head boss summon soul sand nether' },
-        { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' }
+        { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
+        { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -311,6 +315,9 @@
         stone_sword:  { name: 'Stone Sword',     icon: '🗡️', toolType: 'sword', tier: 2, speed: 1.2, dmg: 4, color: '#64748b', tags: 'weapon fight zombie creeper' },
         iron_sword:   { name: 'Iron Sword',      icon: '⚔️', toolType: 'sword', tier: 3, speed: 1.3, dmg: 6, color: '#e2e8f0', tags: 'weapon fight zombie creeper' },
         diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' },
+        rainbow_sword:{ name: 'Rainbow Sword',   icon: '🌈', toolType: 'sword', tier: 5, speed: 1.6, dmg: 15000, color: '#ec4899', rainbowSword: true, tags: 'rainbow sword treasure buried chest unique mech killer weapon mythic' },
+        wheat:        { name: 'Wheat',           icon: '🌾', breedAnimal: true, color: '#eab308', tags: 'wheat breed cow sheep pig chicken farm love hearts baby hay' },
+        b_164:        { name: 'Wheat Crop',      icon: '🌾', blockId: 164, color: '#eab308', tags: 'wheat crop block farm plant golden breed cow sheep hay' },
         flint_steel:  { name: 'Flint & Steel',   icon: '🔥', toolType: 'flint', tier: 1, speed: 1.0, dmg: 2, color: '#f97316', tags: 'flint steel fire lighter light nether portal tnt ignite tool' },
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
@@ -318,7 +325,7 @@
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
         blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
         nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' },
-        god_ore:      { name: 'God Ore',         icon: '🌈', breedMech: true, godOnly: true, color: '#ec4899', tags: 'god ore rainbow rare breed titan mech baby crystal prism' },
+        god_ore:      { name: 'God Ore',         icon: '🌈', breedMech: true, godOnly: true, blockId: 163, color: '#ec4899', tags: 'god ore rainbow rare breed titan mech baby crystal prism line summon' },
         // --- MOB SPAWN EGGS + GOD MODE ULTRA TITAN MECH SPAWN EGG ---
         egg_pig:             { name: 'Pig Spawn Egg',             icon: '🥚', spawnMob: 'pig',             color: '#f472b6', tags: 'spawn egg pig animal mob' },
         egg_cow:             { name: 'Cow Spawn Egg',             icon: '🥚', spawnMob: 'cow',             color: '#92400e', tags: 'spawn egg cow animal mob' },
@@ -335,7 +342,10 @@
         egg_warden:          { name: 'Warden Spawn Egg',          icon: '🥚', spawnMob: 'warden',          color: '#0e7490', tags: 'spawn egg warden ancient city boss mob' },
         egg_wither:          { name: 'Wither Spawn Egg',          icon: '🥚', spawnMob: 'wither',          color: '#581c87', tags: 'spawn egg wither boss nether star mob' },
         egg_dragon:          { name: 'Ender Dragon Spawn Egg',    icon: '🥚', spawnMob: 'dragon',          color: '#a855f7', tags: 'spawn egg ender dragon boss end mob' },
-        egg_titan_mech:      { name: 'Ultra Titan Mech Spawn Egg',icon: '🤖', spawnMob: 'titan_mech',      color: '#22d3ee', godOnly: true, tags: 'spawn egg ultra titan mech bot god mode fly big robot' }
+        egg_titan_mech:      { name: 'Ultra Titan Mech Spawn Egg',icon: '🤖', spawnMob: 'titan_mech',      color: '#22d3ee', godOnly: true, tags: 'spawn egg ultra titan mech bot god mode fly big robot' },
+        egg_villager:        { name: 'Villager Spawn Egg',        icon: '🥚', spawnMob: 'villager',        color: '#92400e', tags: 'spawn egg villager village trade emerald friend mob' },
+        egg_ghost:           { name: 'Ghost Spawn Egg',           icon: '👻', spawnMob: 'ghost',           color: '#c084fc', tags: 'spawn egg ghost haunted scary spooky mob' },
+        egg_chicken_jockey:  { name: 'Chicken Jockey Spawn Egg',  icon: '🐔', spawnMob: 'chicken_jockey',  color: '#4ade80', tags: 'spawn egg chicken jockey baby zombie rides chicken scary fast mob' }
     };
 
     // Register every expanded Minecraft block (IDs 34..162) in ITEMS so ALL 162 blocks are searchable & placeable!
@@ -408,6 +418,7 @@
         { id: 'neth_legs',   out: 'netherite_leggings', qty: 1, cost: { b_113: 2, diamond: 3 }, grid: ['⬛','💎','⬛','💎','','💎','⬛','','⬛'], tip: 'Ultra-Strong Netherite Leggings (+5 🛡️!)' },
         { id: 'neth_boots',  out: 'netherite_boots', qty: 1, cost: { b_113: 2, diamond: 1 }, grid: ['','','','⬛','','⬛','💎','','💎'], tip: 'Ultra-Strong Netherite Boots (+4 🛡️!)' },
         { id: 'bone_block',  out: 'b_137',         qty: 1, cost: { bone: 3 },               grid: ['🦴','🦴','🦴','','','','','',''], tip: 'Craft Bone Blocks from Skeleton bones!' },
+        { id: 'wheat_hay',   out: 'wheat',         qty: 3, cost: { b_132: 1 },            grid: ['🌾','🌾','🌾','','','','','',''], tip: 'Hay Bale unravels into 3 Wheat — feed Wheat to Cows & Sheep to breed babies (no hitting!)' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
         { id: 'bricks',      out: 'b_9',           qty: 4, cost: { b_14: 4, coal: 1 },      grid: ['🪨','🪨','','🪨','🪨','','','⚫',''], tip: 'Classic red house bricks!' },
@@ -1086,6 +1097,13 @@
                         if ((x * 3 + y) % 9 === 0 && n > 0.65) return '#38bdf8';
                         return n < 0.38 ? '#111322' : (n < 0.75 ? '#1c1f35' : '#2a2e4d');
                     }
+                    case 183: { // 🌾 WHEAT CROP: golden wheat stalks sprouting from rich farm soil!
+                        if (y >= 13) return n < 0.45 ? '#6b4123' : '#875633'; // soil row at bottom
+                        const stalk = (x % 3 === 1);
+                        if (stalk && y >= 3) return (y === 3 && (x % 2 === 0)) ? '#fde047' : '#eab308'; // wheat heads!
+                        if (!stalk && y >= 5 && n < 0.5) return '#ca8a04'; // leaf shadows
+                        return n < 0.4 ? '#a16207' : (n < 0.75 ? '#854d0e' : '#713f12'); // tilled farm earth
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1206,6 +1224,27 @@
                 godOreSpots.push({ x: gx, y: Math.max(4, Math.min(CH - 4, gy)), z: gz, mined: false });
             }
         }
+
+        // 🌈📦 ONE buried Rainbow Sword chest per Overworld (seeded random underground spot, only one ever!)
+        const rainbowChestSpot = (dimension === 'overworld') ? (() => {
+            const ang = hash2(91, 47, seed + 4242) * Math.PI * 2;
+            const rad = 30 + Math.floor(hash2(57, 19, seed + 4243) * 46); // 30..75 blocks away!
+            const cx = Math.round(Math.cos(ang) * rad);
+            const cz = Math.round(Math.sin(ang) * rad);
+            const cy = 12 + Math.floor(hash3(cx, 7, cz, seed + 4244) * 17); // y 12..28 deep underground!
+            return { x: cx, y: cy, z: cz, opened: false };
+        })() : null;
+
+        // 🏘️ VILLAGES: 2 seeded surface villages per Overworld (flattened ground, houses, paths & lanterns!)
+        const villages = (dimension === 'overworld') ? [0, 1].map((vi) => {
+            const ang = (vi * 2.4) + 0.8 + hash2(vi * 31, 7, seed + 777) * 1.2;
+            const rad = 52 + vi * 38 + Math.floor(hash2(vi * 17, 41, seed + 778) * 22); // 52..130 blocks away!
+            const vx = Math.round(Math.cos(ang) * rad);
+            const vz = Math.round(Math.sin(ang) * rad);
+            const hN = fbm(vx, vz, seed);
+            const vy = Math.max(WATER_Y + 2, Math.min(CH - 14, Math.round(WATER_Y + 1 + hN * 14)));
+            return { id: vi, x: vx, y: vy, z: vz };
+        }) : [];
 
         const cKey = (cx, cz) => cx + ',' + cz;
         const eKey = (x, y, z) => x + ',' + y + ',' + z;
@@ -1587,6 +1626,77 @@
                 }
             }
 
+            // 🌈📦 Bury THE ONE Rainbow Sword chest underground (stone-sealed pocket, one per world!)
+            if (dimension === 'overworld' && rainbowChestSpot && floorDiv(rainbowChestSpot.x, CS) === cx && floorDiv(rainbowChestSpot.z, CS) === cz) {
+                const sp = rainbowChestSpot;
+                const sk = eKey(sp.x, sp.y, sp.z);
+                if (!edits.has(sk)) {
+                    const lx = mod(sp.x, CS), lz = mod(sp.z, CS);
+                    setL(lx, sp.y, lz, 29); // Oak Chest holding the Rainbow Sword!
+                    setL(lx, sp.y + 1, lz, 3); // stone sealed right above it — buried!
+                    setL(lx, sp.y - 1, lz, 3);
+                    setL(lx + 1, sp.y, lz, 3); setL(lx - 1, sp.y, lz, 3);
+                    setL(lx, sp.y, lz + 1, 3); setL(lx, sp.y, lz - 1, 3);
+                }
+            }
+
+            // 🏘️ VILLAGES: flattened ground + gravel paths + plank houses + well + lanterns (seeded, surface)!
+            if (dimension === 'overworld') {
+                for (const vill of villages) {
+                    if (baseX + CS <= vill.x - 14 || baseX > vill.x + 14 || baseZ + CS <= vill.z - 14 || baseZ > vill.z + 14) continue;
+                    const vy = vill.y;
+                    const setW = (wx, wy, wz, id) => {
+                        const lx = wx - baseX, lz = wz - baseZ;
+                        if (lx >= 0 && lx < CS && lz >= 0 && lz < CS && wy >= 0 && wy < CH) setL(lx, wy, lz, id);
+                    };
+                    // Flatten the village ground and clear the sky above it!
+                    for (let wx = vill.x - 13; wx <= vill.x + 13; wx++) {
+                        for (let wz = vill.z - 13; wz <= vill.z + 13; wz++) {
+                            const isPath = (wx === vill.x || wz === vill.z);
+                            setW(wx, vy - 3, wz, 3);
+                            setW(wx, vy - 2, wz, 2);
+                            setW(wx, vy - 1, wz, 2);
+                            setW(wx, vy, wz, isPath ? 69 : 1); // Gravel cross-paths & grass!
+                            for (let wy = vy + 1; wy <= vy + 11; wy++) setW(wx, wy, wz, 0);
+                        }
+                    }
+                    const buildHouse = (hx, hz, hw, hd, kind) => {
+                        for (let ix = hx; ix < hx + hw; ix++) for (let iz = hz; iz < hz + hd; iz++) setW(ix, vy, iz, 6); // plank floor!
+                        for (let wy = vy + 1; wy <= vy + 3; wy++) {
+                            for (let ix = hx; ix < hx + hw; ix++) for (let iz = hz; iz < hz + hd; iz++) {
+                                if (ix !== hx && ix !== hx + hw - 1 && iz !== hz && iz !== hz + hd - 1) continue;
+                                const isDoor = (iz === hz + hd - 1 && ix === hx + Math.floor(hw / 2) && wy <= vy + 2);
+                                const isWindow = (wy === vy + 2 && ((ix === hx || ix === hx + hw - 1) && iz > hz && iz < hz + hd - 1));
+                                setW(ix, wy, iz, isDoor ? 0 : (isWindow ? 10 : 6)); // walls with door gap & glass windows!
+                            }
+                        }
+                        for (let ix = hx - 1; ix <= hx + hw; ix++) for (let iz = hz - 1; iz <= hz + hd; iz++) setW(ix, vy + 4, iz, 4); // log roof!
+                        for (let ix = hx; ix < hx + hw; ix++) setW(ix, vy + 5, hz + Math.floor(hd / 2), 4); // roof ridge!
+                        const cxm = hx + Math.floor(hw / 2), czm = hz + Math.floor(hd / 2);
+                        setW(cxm, vy + 3, czm, 30); // glowing lantern inside!
+                        if (kind === 0) { setW(hx + 1, vy + 1, hz + 1, 29); setW(hx + hw - 2, vy + 1, hz + 1, 27); } // chest + bed house!
+                        else if (kind === 1) { setW(hx + 1, vy + 1, hz + 1, 17); setW(hx + hw - 2, vy + 1, hz + hd - 2, 28); } // crafting + furnace house!
+                        else { setW(hx + 1, vy + 1, hz + 1, 127); } // bookshelf house!
+                    };
+                    buildHouse(vill.x - 8, vill.z - 7, 6, 5, 0);
+                    buildHouse(vill.x + 3, vill.z + 4, 6, 5, 1);
+                    buildHouse(vill.x + 4, vill.z - 9, 5, 4, 2);
+                    // Village well at the path crossing!
+                    const wx0 = vill.x + 2, wz0 = vill.z - 2;
+                    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
+                        if (dx === 0 && dz === 0) setW(wx0, vy + 1, wz0, 8); // water in the well!
+                        else setW(wx0 + dx, vy + 1, wz0 + dz, 14); // cobblestone rim!
+                    }
+                    setW(wx0 - 1, vy + 2, wz0 - 1, 4); setW(wx0 + 1, vy + 2, wz0 + 1, 4);
+                    setW(wx0, vy + 3, wz0, 30); // lantern over the well!
+                    // Path lantern posts lighting the village at night!
+                    for (const [lx2, lz2] of [[-5, -5], [5, 5], [-5, 5], [5, -5]]) {
+                        setW(vill.x + lx2, vy + 1, vill.z + lz2, 4);
+                        setW(vill.x + lx2, vy + 2, vill.z + lz2, 30);
+                    }
+                }
+            }
+
             // Re-apply lightweight mega-nuke craters overlapping this chunk
             if (craters.length > 0) {
                 for (let ci = 0; ci < craters.length; ci++) {
@@ -1614,6 +1724,19 @@
                             }
                         }
                     }
+                }
+            }
+
+            // 🌈📦 Re-seal THE buried Rainbow Sword chest AFTER craters (a nuke crater must never erase the one sword!)
+            if (dimension === 'overworld' && rainbowChestSpot && floorDiv(rainbowChestSpot.x, CS) === cx && floorDiv(rainbowChestSpot.z, CS) === cz) {
+                const sp2 = rainbowChestSpot;
+                if (!edits.has(eKey(sp2.x, sp2.y, sp2.z))) {
+                    const lx2 = mod(sp2.x, CS), lz2 = mod(sp2.z, CS);
+                    setL(lx2, sp2.y, lz2, 29);
+                    setL(lx2, sp2.y + 1, lz2, 3);
+                    setL(lx2, sp2.y - 1, lz2, 3);
+                    setL(lx2 + 1, sp2.y, lz2, 3); setL(lx2 - 1, sp2.y, lz2, 3);
+                    setL(lx2, sp2.y, lz2 + 1, 3); setL(lx2, sp2.y, lz2 - 1, 3);
                 }
             }
 
@@ -1961,7 +2084,7 @@
 
         return {
             seed, dimension, chunks, edits, craters, fluidLevels, fluidQueue,
-            godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre,
+            godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages,
             isGodOreEnabled: () => godOreEnabled,
             get, set, getChunk, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
             groundHeight, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
@@ -2267,16 +2390,40 @@
         const BABY_MECH_START_HP = 45000; // 100x stronger Baby Mech (45,000 -> 150,000 HP as it grows!)
         const OP_COST = 999999;           // Costs 999,999 Arcade Coins to unlock OP Mode!
         const OP_MULT = 1e18;             // 1,000,000,000,000,000,000x OP power multiplier!
-        const OP_OWNED_KEY = 'cube_cubecraft_op_owned_v1';
+        // 👑 OP ownership follows your ARCADE ACCOUNT (cube_cubecraft_op_owned is a synced profile key):
+        // buy OP once on any phone, sign in on another phone, and OP is already yours — never buy twice!
+        const OP_OWNED_KEY = 'cube_cubecraft_op_owned';
+        const OP_OWNED_LEGACY_KEY = 'cube_cubecraft_op_owned_v1'; // old device-only key (migrated automatically!)
         let opOwned = false;
-        try { opOwned = localStorage.getItem(OP_OWNED_KEY) === '1'; } catch (_) {}
+        try { opOwned = localStorage.getItem(OP_OWNED_KEY) === '1' || localStorage.getItem(OP_OWNED_LEGACY_KEY) === '1'; } catch (_) {}
+        function refreshOpOwnershipFromAccount() {
+            if (opOwned) return true;
+            try {
+                if (localStorage.getItem(OP_OWNED_KEY) === '1' || localStorage.getItem(OP_OWNED_LEGACY_KEY) === '1') {
+                    opOwned = true;
+                    try { localStorage.setItem(OP_OWNED_KEY, '1'); } catch (_) {} // migrate + sync to account profile!
+                    return true;
+                }
+            } catch (_) {}
+            return opOwned;
+        }
         let opMode = false;
         const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin']);
         let titanMech = null;   // Primary Follower 70-block cloud-reaching God Mode Titan Mech Bot (150,000 HP)!
         let wildMech = null;    // Wild Titan Mech in a random distant spot (does NOT follow until bred with God Ore!)
-        let babyMech = null;    // Baby Little Mech born from breeding with God Ore — grows up over time, all 3 protect you!
+        let babyMech = null;    // Baby Little Mech born from breeding with God Ore — grows up over 10 real minutes, all 3 protect you!
+        let summonedMech = null; // Extra Mech spawned by placing 10 God Ore blocks in a line on the ground!
         let godOreFoundCount = 0;
         let mechBreedCount = 0;
+        let godOreLineSpawnCount = 0;
+        let animalBreedCount = 0;      // 🐮 Total animal babies bred with Wheat!
+        let babyAnimalBornCount = 0;   // 🍼 Total animal babies ever born this world!
+        let animalBreedReadyAt = 0;    // 📅 Real timestamp when animals can breed again (1 real day after a baby!)
+        let mechBreedReadyAt = 0;      // 📅 Real timestamp when Titan Mechs can breed again (1 real day after a Baby Mech!)
+        let rainbowChestOpened = false; // 🌈 One buried Rainbow Sword chest per world — opened only once ever!
+        let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
+        let hauntedSyncT = 0;
+        let hauntedMsgT = 0;
         let mechDestroyed = false;
         let ridingMech = false; // Pilot ANY friendly Titan Mech (Follower, Partner, or Baby/Grown) from its head cockpit!
         let riddenMech = null;  // Exact Mech object currently being piloted (titanMech, wildMech, or babyMech)
@@ -2328,6 +2475,13 @@
             }
             return Math.round(n).toLocaleString();
         }
+        // Real-time breed cooldown text: "23h 12m" / "45m" / "30s" until the next baby may be bred!
+        function formatBreedWait(ms) {
+            const s = Math.max(0, Math.ceil(ms / 1000));
+            if (s >= 3600) return `${Math.floor(s / 3600)}h ${Math.floor((s % 3600) / 60)}m`;
+            if (s >= 60) return `${Math.floor(s / 60)}m ${s % 60}s`;
+            return `${s}s`;
+        }
         function getGlobalCoins() {
             if (typeof global.getArcadeCoins === 'function') return global.getArcadeCoins();
             try {
@@ -2344,6 +2498,7 @@
             return true;
         }
         function toggleOpMode(forceState) {
+            refreshOpOwnershipFromAccount(); // account-bought OP on another device counts — no second purchase!
             if (!opOwned) {
                 const cur = getGlobalCoins();
                 if (cur < OP_COST) {
@@ -2377,11 +2532,11 @@
                 spawnBreakParticles('#fde047', 34);
                 spawnBreakParticles('#ec4899', 28);
                 spawnBreakParticles('#22d3ee', 28);
-                addPopup('👑🌈 OP MODE ON! ALL WEAPONS & STUFF 1,000,000,000,000,000,000× BETTER!', '#fde047');
-                announceStatus('👑🌈 OP MODE UNLOCKED & ACTIVE! All weapons, tools, mining, Mech health & attacks are 1,000,000,000,000,000,000× stronger!');
+                addPopup('👑🌈 OP MODE ON! ALL WEAPONS & STUFF 1,000,000,000,000,000,000× BETTER! MECH EYES GO RAINBOW!', '#fde047');
+                announceStatus('👑🌈 OP MODE UNLOCKED & ACTIVE! All weapons, tools, mining, Mech health & attacks are 1,000,000,000,000,000,000× stronger — and every Titan Mech eye turns RAINBOW!');
             } else {
                 playCraftSfx('place');
-                addPopup('👑 OP Mode OFF (Owned — click anytime to turn back ON!)', '#cbd5e1');
+                addPopup('👑 OP Mode OFF (Owned — Mech eyes back to crimson visor!)', '#cbd5e1');
                 announceStatus('👑 OP Mode turned OFF. You still own OP Mode permanently!');
             }
             syncHUD();
@@ -2538,6 +2693,8 @@
         function getHeldToolInfo() {
             const k = getHeldItemKey();
             const it = k ? ITEMS[k] : null;
+            // 🌈⚔️ Rainbow Sword ALWAYS keeps its true 15,000 DMG (never overridden by God/Creative caps)!
+            if (it && it.rainbowSword) return { toolType: 'sword', tier: 5, speed: it.speed || 1.6, dmg: it.dmg || 15000 };
             if (godMode) return { toolType: 'pick', tier: 4, speed: 9.0, dmg: 50 };
             if (mode === 'creative') return { toolType: 'pick', tier: 4, speed: 4.0, dmg: 9 };
             if (!it || !it.toolType) return { toolType: 'hand', tier: 0, speed: 1.0, dmg: 1 };
@@ -2767,7 +2924,101 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'chicken_jockey');
+        }
+
+        // 👻 Haunted Mode toggle: ghosts stalk you, gooey particles drip & the screen feels haunted!
+        function toggleHauntedMode(forceState) {
+            const want = typeof forceState === 'boolean' ? forceState : !hauntedMode;
+            hauntedMode = want;
+            if (!hauntedMode) {
+                mobs = mobs.filter(m => m.type !== 'ghost' || m.spawnedByEgg);
+            }
+            playCraftSfx(want ? 'portal' : 'place');
+            if (want) {
+                addPopup('👻😱 HAUNTED MODE ON! GHOSTS ARE COMING...', '#c084fc');
+                announceStatus('👻😱 HAUNTED MODE ON! Pale ghosts float toward you in any dimension — your Titan Mech and weapons can blast them! Watch for gooey green surprises!');
+                spawnBreakParticles('#c084fc', 24);
+                spawnBreakParticles('#86efac', 16);
+            } else {
+                addPopup('👻😌 HAUNTED MODE OFF. THE GHOSTS FADE AWAY...', '#cbd5e1');
+                announceStatus('👻 Haunted Mode OFF — the ghosts fade away for now.');
+            }
+            syncHauntedGhosts();
+            syncHUD();
+            return hauntedMode;
+        }
+        function syncHauntedGhosts() {
+            if (!hauntedMode) return 0;
+            let ghosts = mobs.filter(m => m.type === 'ghost' && !m.spawnedByEgg);
+            if (ghosts.length > 5) {
+                // Keep at most 5 natural ghosts: remove the farthest extras!
+                ghosts.sort((a, b) => (Math.hypot(b.x - player.x, b.z - player.z) - Math.hypot(a.x - player.x, a.z - player.z)));
+                const drop = ghosts.slice(0, ghosts.length - 5);
+                for (const g of drop) { const gi = mobs.indexOf(g); if (gi >= 0) mobs.splice(gi, 1); }
+                ghosts = mobs.filter(m => m.type === 'ghost' && !m.spawnedByEgg);
+            }
+            while (ghosts.length < 3) {
+                const a = Math.random() * Math.PI * 2;
+                const spot = world.findSafeMobSpot(player.x, player.z, 13, 22, a);
+                const gy = Math.max(spot.y + 1.2, player.y + 0.8);
+                const g = {
+                    type: 'ghost', face: 'normal', hauntedGhost: true,
+                    x: spot.x, y: gy, z: spot.z, hoverBaseY: Math.max(spot.y, player.y),
+                    yaw: Math.atan2(player.x - spot.x, player.z - spot.z),
+                    hp: 12, maxHp: 12, timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, shootCd: 0, tpCd: 0
+                };
+                mobs.push(g);
+                ghosts.push(g);
+            }
+            return ghosts.length;
+        }
+
+        // 🏘️ Villagers live in villages: spawn 3 when you visit, they wander home paths, fade when you leave!
+        function syncVillagers() {
+            if (dimension !== 'overworld' || !world.villages) return mobs.filter(m => m.type === 'villager').length;
+            for (const vill of world.villages) {
+                const d = Math.hypot(player.x - vill.x, player.z - vill.z);
+                const here = mobs.filter(m => m.type === 'villager' && m.villageId === vill.id && !m.spawnedByEgg);
+                if (d < 42 && Math.abs(player.y - vill.y) < 34) {
+                    if (here.length === 0) {
+                        world.ensureAround(vill.x, vill.z, gl, 10);
+                        const spots = [[0.5, 0.5], [3.5, -1.5], [-2.5, 3.5]];
+                        for (let i = 0; i < 3; i++) {
+                            mobs.push({
+                                type: 'villager', face: 'normal', villageId: vill.id,
+                                homeX: vill.x + 0.5, homeZ: vill.z + 0.5,
+                                x: vill.x + spots[i][0], y: vill.y + 1, z: vill.z + spots[i][1],
+                                yaw: Math.random() * Math.PI * 2,
+                                hp: 10, maxHp: 10, timer: 1.5 + i, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0
+                            });
+                        }
+                        addPopup('🏘️🧑‍🌾 YOU FOUND A VILLAGE! SAY HELLO TO THE VILLAGERS!', '#facc15');
+                        announceStatus('🏘️ You found a Village! Villagers wander the paths — hold 💚 Emerald and tap one to trade for Bread + Wheat!');
+                    }
+                } else if (d > 58) {
+                    mobs = mobs.filter(m => !(m.type === 'villager' && m.villageId === vill.id && !m.spawnedByEgg));
+                }
+            }
+            return mobs.filter(m => m.type === 'villager').length;
+        }
+
+        let jockeySyncT = 4.0;
+        // 🐔🧟 CHICKEN JOCKEY: a Baby Zombie RIDING a Chicken! Spawns rarely at night, races at you super fast!
+        function spawnChickenJockey() {
+            const a = Math.random() * Math.PI * 2;
+            const spot = world.findSafeMobSpot(player.x, player.z, 12, 21, a);
+            const j = {
+                type: 'chicken_jockey', face: 'normal',
+                x: spot.x, y: spot.y, z: spot.z,
+                yaw: Math.atan2(player.x - spot.x, player.z - spot.z),
+                hp: 10, maxHp: 10, timer: 1.6, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0
+            };
+            mobs.push(j);
+            addPopup('🐔🧟😱 A CHICKEN JOCKEY! BABY ZOMBIE RIDING A CHICKEN IS CHARGING!', '#4ade80');
+            announceStatus('🐔🧟😱 CHICKEN JOCKEY! A Baby Zombie is riding a speedy Chicken straight at you — blast the rider and the chicken will run away!');
+            playCraftSfx('boom');
+            return j;
         }
 
         let ancientCityVisited = false;
@@ -2877,7 +3128,14 @@
             if (titanMech) list.push(titanMech);
             if (wildMech) list.push(wildMech);
             if (babyMech) list.push(babyMech);
+            if (summonedMech) list.push(summonedMech);
             return list;
+        }
+        function getSittingMechs() {
+            return getAllTitanMechs().filter(tm => tm.sitting && tm.role !== 'wild');
+        }
+        function isAnyMechSitting() {
+            return getSittingMechs().length > 0;
         }
 
         function isMechRideable(tm) {
@@ -2902,6 +3160,7 @@
             if (tm.role === 'baby') return tm.grown ? 'GROWN BABY TITAN MECH' : 'BABY LITTLE MECH';
             if (tm.role === 'mate') return 'PARTNER TITAN MECH';
             if (tm.role === 'wild') return 'WILD TITAN MECH';
+            if (tm.role === 'summoned') return 'GOD ORE LINE TITAN MECH';
             return 'ULTRA TITAN MECH';
         }
 
@@ -2910,6 +3169,7 @@
             if (tm === titanMech) return 'follower';
             if (tm === wildMech) return tm.role === 'mate' ? 'mate' : 'wild';
             if (tm === babyMech) return 'baby';
+            if (tm === summonedMech) return 'summoned';
             return tm.role || 'follower';
         }
 
@@ -3031,7 +3291,8 @@
                 stride: 0,
                 fireCd: 1.2,
                 armSwing: 0,
-                enemyAtkCd: 0
+                enemyAtkCd: 0,
+                sitting: false
             };
             return titanMech;
         }
@@ -3076,7 +3337,8 @@
                 stride: 0,
                 fireCd: 1.6,
                 armSwing: 0,
-                enemyAtkCd: 0
+                enemyAtkCd: 0,
+                sitting: false
             };
             return wildMech;
         }
@@ -3084,6 +3346,12 @@
         function tryBreedTitanMechs() {
             if (!godMode || !titanMech || !wildMech) return false;
             if (titanMech.inLove <= 0 || wildMech.inLove <= 0) return false;
+            // 📅 One REAL day must pass after breeding a Baby Mech before the parents can breed again!
+            if (Date.now() < mechBreedReadyAt) {
+                addPopup(`🤖💤 MECHS BRED RECENTLY! Next Baby Mech in ${formatBreedWait(mechBreedReadyAt - Date.now())} (1 real day!)`, '#f472b6');
+                announceStatus(`🤖💤 Titan Mechs can breed again in ${formatBreedWait(mechBreedReadyAt - Date.now())} — one real day after the last baby!`);
+                return false;
+            }
             // Parents breed! Wild Mech bonds as your Partner ('mate') AND a cute Baby Little Mech is born!
             titanMech.inLove = 0;
             wildMech.inLove = 0;
@@ -3095,9 +3363,10 @@
             const bHeight = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(bGroundY, WATER_Y)));
             babyMech = {
                 role: 'baby',
-                growth: 0.0,       // Starts as cute ~15-block Baby Little Mech, grows smoothly 0 -> 1 over 35s!
+                growth: 0.0,       // Starts as cute ~15-block Baby Little Mech, grows 0 -> 1 over 10 REAL minutes!
                 grown: false,
-                growDuration: 35.0,
+                bornAt: Date.now(),
+                growDuration: BABY_GROW_SECONDS,
                 x: bx,
                 y: bGroundY,
                 z: bz,
@@ -3119,16 +3388,18 @@
                 stride: 0,
                 fireCd: 1.4,
                 armSwing: 0,
-                enemyAtkCd: 0
+                enemyAtkCd: 0,
+                sitting: false
             };
             mechBreedCount++;
+            mechBreedReadyAt = Date.now() + BREED_COOLDOWN_MS; // 📅 Next Baby Mech only after 1 real day!
             playCraftSfx('levelup');
             playCraftSfx('tame');
             playCraftSfx('diamond');
             spawnBreakParticles('#ec4899', 26);
             spawnBreakParticles('#22d3ee', 24);
             spawnBreakParticles('#fde047', 20);
-            addPopup('🌈🤖👶 BABY MECH BORN! ALL 3 MECHS FOLLOW YOU — GO INSIDE ALL THREE!', '#f472b6');
+            addPopup('🌈🤖👶 BABY MECH BORN! GROWS UP IN 10 REAL MINUTES! ALL 3 MECHS FOLLOW YOU!', '#f472b6');
             announceStatus('🌈🤖👶 TITAN MECHS BRED WITH RAINBOW GOD ORE! A Baby Little Mech was born and grows up through time — ALL THREE Mechs now follow you, and you can go inside ALL THREE (tap any green hatch, press X, or tap 🔄 Switch Mech)!');
             syncHUD();
             return true;
@@ -3142,6 +3413,9 @@
                 if (!hasOre) { if (!fromAutoTouch) addPopup('🌈 Find & mine super-rare Rainbow God Ore (10 per world) first!', '#f472b6'); return false; }
                 if ((inv.god_ore || 0) >= 1 && mode !== 'creative' && !opMode) consumeItem('god_ore', 1);
                 targetMech.growth = Math.min(1, (targetMech.growth || 0) + 0.25);
+                // Wall-clock growth: feeding God Ore ages the Baby Mech by 25% of its 10 real minutes!
+                if (targetMech.bornAt) targetMech.bornAt -= (targetMech.growDuration || BABY_GROW_SECONDS) * 1000 * 0.25;
+                else targetMech.bornAt = Date.now() - targetMech.growth * (targetMech.growDuration || BABY_GROW_SECONDS) * 1000;
                 targetMech.inLove = 12;
                 targetMech.touchBreedCd = 2.0;
                 playCraftSfx('tame');
@@ -3179,6 +3453,91 @@
             return true;
         }
 
+        // 🌈📦 THE ONE buried Rainbow Sword chest (per world, seeded random underground spot):
+        // tap it OR dig it up to claim the ONLY Rainbow Sword ever — it can never respawn!
+        function getRainbowChestSpot() {
+            return worlds.overworld && worlds.overworld.rainbowChestSpot ? worlds.overworld.rainbowChestSpot : null;
+        }
+        function isRainbowChestAt(x, y, z) {
+            const sp = getRainbowChestSpot();
+            return Boolean(sp && !sp.opened && sp.x === x && sp.y === y && sp.z === z);
+        }
+        function openRainbowChest() {
+            const sp = getRainbowChestSpot();
+            if (!sp || sp.opened) return false;
+            sp.opened = true;
+            rainbowChestOpened = true;
+            addItem('rainbow_sword', 1);
+            if (mode === 'creative' && !creativeHotbar.includes('rainbow_sword')) creativeHotbar[selectedSlot] = 'rainbow_sword';
+            else if (mode !== 'creative') {
+                const sSlot = survivalHotbar.indexOf('rainbow_sword');
+                if (sSlot >= 0) selectedSlot = sSlot;
+                else survivalHotbar[selectedSlot] = 'rainbow_sword';
+            } else {
+                selectedSlot = creativeHotbar.indexOf('rainbow_sword');
+            }
+            playCraftSfx('levelup');
+            playCraftSfx('diamond');
+            spawnBreakParticles('#ec4899', 26);
+            spawnBreakParticles('#fde047', 22);
+            spawnBreakParticles('#22d3ee', 18);
+            addPopup('🌈⚔️😲 YOU FOUND THE ONE RAINBOW SWORD! IT KILLS A MECH IN 10 HITS!', '#f472b6');
+            announceStatus('🌈⚔️ LEGENDARY! You dug up the buried chest and claimed the ONLY Rainbow Sword in this world! Every Titan Mech takes exactly 10 sword hits to destroy (15,000 DMG each)! There is no second sword!');
+            syncHUD();
+            return true;
+        }
+
+        // 🌈🤖 GOD ORE LINE RITUAL: 10 God Ore blocks placed in a straight line on the ground spawn a Titan Mech!
+        function checkGodOreLineAt(px, py, pz) {
+            if (world.get(px, py, pz) !== 163) return false;
+            const axes = [{ dx: 1, dz: 0 }, { dx: 0, dz: 1 }];
+            for (const ax of axes) {
+                // Expand both ways from the placed block: contiguous God Ore with solid ground underneath!
+                let sx = px, sz = pz;
+                while (world.get(sx - ax.dx, py, sz - ax.dz) === 163 && world.get(sx - ax.dx, py - 1, sz - ax.dz) !== 0) { sx -= ax.dx; sz -= ax.dz; }
+                let ex = px, ez = pz;
+                while (world.get(ex + ax.dx, py, ez + ax.dz) === 163 && world.get(ex + ax.dx, py - 1, ez + ax.dz) !== 0) { ex += ax.dx; ez += ax.dz; }
+                const len = Math.abs(ex - sx) + Math.abs(ez - sz) + 1;
+                if (len < 10) continue;
+                // Consume exactly the first 10 blocks of the line and spawn the Mech at its middle!
+                const cells = [];
+                for (let i = 0; i < 10; i++) cells.push([sx + ax.dx * i, py, sz + ax.dz * i]);
+                for (const [cx, cy, cz] of cells) {
+                    world.set(cx, cy, cz, 0);
+                    recordOnlineBlockEdit(cx, cy, cz, 0);
+                }
+                const mid = cells[4];
+                if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
+                world.ensureAround(mid[0], mid[2], gl, 8);
+                const mgY = world.groundHeight(mid[0] + 0.5, mid[2] + 0.5);
+                const mHeight = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(mgY, WATER_Y)));
+                summonedMech = {
+                    role: 'summoned',
+                    x: mid[0] + 0.5, y: mgY, z: mid[2] + 0.5,
+                    groundY: mgY, flyAlt: 18,
+                    yaw: Math.atan2(player.x - (mid[0] + 0.5), player.z - (mid[2] + 0.5)),
+                    height: mHeight,
+                    hp: getEffectiveMechMaxHp(false),
+                    maxHp: getEffectiveMechMaxHp(false),
+                    regenDelay: 0, touchBreedCd: 0, hurt: 0, eyeGlow: 0, inLove: 0,
+                    flying: false, manualFly: false, bladeMode: false, bladeSlashCd: 0,
+                    stride: 0, fireCd: 1.2, armSwing: 0, enemyAtkCd: 0, sitting: false
+                };
+                godOreLineSpawnCount++;
+                playCraftSfx('levelup');
+                playCraftSfx('laser');
+                playCraftSfx('diamond');
+                spawnBreakParticles('#ec4899', 28);
+                spawnBreakParticles('#22d3ee', 22);
+                spawnBreakParticles('#fde047', 20);
+                addPopup('🌈🤖✨ 10 GOD ORE IN A LINE! A TITAN MECH SPAWNED!', '#f472b6');
+                announceStatus('🌈🤖✨ Your line of 10 God Ore blocks blazed with rainbow light and spawned a brand-new Titan Mech! It follows you and you can ride it — tap its glowing green pelvis hatch or press X!');
+                syncHUD();
+                return true;
+            }
+            return false;
+        }
+
         function toggleMechFly(forceState) {
             const tm = getActiveMech();
             if (!godMode || !tm) {
@@ -3199,6 +3558,31 @@
             announceStatus(want ? `🤖🚀 ${mName} jetpack engaged — flying high above the clouds!` : `🤖🥾 ${mName} touching down on the ground.`);
             syncHUD();
             return tm.flying;
+        }
+
+        // 🪑 SIT / STAND: every friendly Titan Mech sits down & stays put (no following) — press again and they follow you again!
+        function toggleMechSit(forceState) {
+            const friendly = getAllTitanMechs().filter(tm => tm.role !== 'wild');
+            if (!godMode || friendly.length === 0) {
+                addPopup('⚡ Turn ON God Mode (G) and summon your Titan Mechs first!', '#fde047');
+                announceStatus('⚡ Sit needs friendly Titan Mechs — turn ON God Mode (G) first!');
+                return false;
+            }
+            const wantSit = typeof forceState === 'boolean' ? forceState : !isAnyMechSitting();
+            if (wantSit && ridingMech && riddenMech) toggleRideMech(false); // cannot sit while you are inside!
+            for (const tm of friendly) tm.sitting = wantSit;
+            playCraftSfx(wantSit ? 'tame' : 'levelup');
+            spawnBreakParticles(wantSit ? '#facc15' : '#4ade80', 16);
+            if (wantSit) {
+                addPopup(`🪑🤖 ALL ${friendly.length} MECHS SIT & STAY! THEY WILL NOT FOLLOW YOU NOW!`, '#facc15');
+                announceStatus(`🪑🤖 Your ${friendly.length} Titan Mechs are SITTING and staying right here — they will NOT follow you while sitting. Press 🪑 Sit again (or Z) to stand up and follow you again!`);
+            } else {
+                addPopup('🤖💨 MECHS STAND UP & FOLLOW YOU AGAIN!', '#4ade80');
+                announceStatus('🤖💨 All Titan Mechs stood up — they follow you again!');
+            }
+            syncHUD();
+            if (typeof syncCockpitDockUI === 'function') syncCockpitDockUI();
+            return wantSit;
         }
 
         function toggleMechBladeMode(forceState) {
@@ -4002,7 +4386,7 @@
         }
 
         function checkMechStomp(forceTest = false) {
-            if (!godMode || !titanMech || titanMech.flying || ridingMech) return false;
+            if (!godMode || !titanMech || titanMech.flying || ridingMech || titanMech.sitting) return false; // 🪑 Sitting Mechs never stomp!
             const tm = titanMech;
             const sc = tm.height / 70;
             const feet = getMechFootWorldCenters(tm);
@@ -4131,6 +4515,7 @@
                 if (!chosen) chosen = rideable[0];
                 ridingMech = true;
                 riddenMech = chosen;
+                if (chosen.sitting) chosen.sitting = false; // 🪑 Boarding a sitting Mech stands THAT Mech up so you can pilot it!
                 const tm = riddenMech;
                 const sc = getMechScale(tm);
                 // Board cockpit! Keep Mech's current ground/fly state — NEVER force it to fly!
@@ -4186,6 +4571,20 @@
             return toggleRideMech(true, nextMech);
         }
 
+        // 🌈⚔️ One shared melee path (canvas clicks + tests): Rainbow Sword deals exactly maxHp/10 per hit = 10-shot Mech kill!
+        function damageMechByHeldTool(tm) {
+            if (!tm) return false;
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            if (heldIt && heldIt.rainbowSword) {
+                const swordDmg = Math.max(1, Math.ceil((tm.maxHp || TITAN_MECH_MAX_HP) / RAINBOW_SWORD_MECH_SHOTS));
+                handSwing = 1.0;
+                return damageTitanMech(swordDmg, '🌈⚔️ RAINBOW SWORD HIT!', tm);
+            }
+            const toolDmg = Math.max(10, getHeldToolInfo().dmg || 10);
+            return damageTitanMech(toolDmg, '⚔️ HIT TITAN MECH!', tm);
+        }
+
         function damageTitanMech(dmg, sourceMsg = '💥 TITAN MECH HIT!', targetMech = null) {
             const tm = targetMech || getActiveMech();
             if (!tm || dmg <= 0) return false;
@@ -4227,6 +4626,9 @@
                 } else if (tm === babyMech) {
                     babyMech = null;
                     addPopup('🤖☢️ BABY TITAN MECH DIED — 1,000,000× TNT EXPLOSION!', '#ef4444');
+                } else if (tm === summonedMech) {
+                    summonedMech = null;
+                    addPopup('🤖☢️ GOD ORE LINE TITAN MECH DIED — 1,000,000× TNT EXPLOSION!', '#ef4444');
                 }
             } else {
                 addPopup(`${sourceMsg} -${formatBigNum(effDmg)} HP (🤖 ${formatBigNum(tm.hp)}/${formatBigNum(tm.maxHp)})`, '#fb923c');
@@ -4282,9 +4684,9 @@
                 world.ensureAround(sx, sz, gl, 2);
                 sy = world.groundHeight(sx, sz);
             }
-            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
+            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
-            const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : ((mType === 'wither' || mType === 'blaze') ? sy + 2.2 : sy);
+            const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy);
             mobs.push({
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                 x: sx, y: spawnY, z: sz,
@@ -4339,6 +4741,7 @@
                 titanMech = null;
                 wildMech = null;
                 babyMech = null;
+                summonedMech = null;
                 mechDestroyed = false;
                 mechBeams = [];
                 mechMissiles = [];
@@ -4506,6 +4909,7 @@
                 titanMech = null;
                 wildMech = null;
                 babyMech = null;
+                summonedMech = null;
                 mechExplosions = [];
                 scannerAlertTimer = 0;
                 scannerTarget = null;
@@ -4558,10 +4962,12 @@
                     : cgy;
                 cm.y += (cTargetY - cm.y) * Math.min(1, dt * (cm.flying ? 5.2 : 5.0));
 
-                // Baby Little Mech grows up smoothly through time (0.0 -> 1.0 over 35s, scaling 0.22x -> 1.0x and 45,000 -> 150,000 HP!)
+                // Baby Little Mech grows up in 10 REAL minutes (wall-clock bornAt, 0.22x -> 1.0x and 45,000 -> 150,000 HP!)
                 if (cm.role === 'baby' && !cm.grown) {
                     const prevMax = cm.maxHp;
-                    cm.growth = Math.min(1, (cm.growth || 0) + dt / (cm.growDuration || 35.0));
+                    const growSecs = cm.growDuration || BABY_GROW_SECONDS;
+                    if (cm.bornAt) cm.growth = Math.max(0, Math.min(1, (Date.now() - cm.bornAt) / (growSecs * 1000)));
+                    else cm.growth = Math.min(1, (cm.growth || 0) + dt / growSecs);
                     const rawMax = Math.round(BABY_MECH_START_HP + (TITAN_MECH_MAX_HP - BABY_MECH_START_HP) * cm.growth);
                     cm.maxHp = opMode ? (rawMax * OP_MULT) : rawMax;
                     cm.hp = Math.min(cm.maxHp, cm.hp + Math.max(0, cm.maxHp - prevMax));
@@ -4596,6 +5002,12 @@
 
                 // When player is piloting this Mech, pilot controls movement & attacks directly!
                 if (isRiddenNow) return;
+
+                // 🪑 SITTING: stay right here! No following, no marching to fights — unsit (🪑 button / Z) to follow again!
+                if (cm.sitting) {
+                    cm.stride += dt * 0.15; // gentle idle breathing only — position NEVER changes while sitting!
+                    return;
+                }
 
                 // Bonded Partner ('mate') & Baby/Grown Mech ('baby'): ALWAYS FOLLOW & PROTECT THE PLAYER!
                 const sideOff = cm.role === 'mate' ? 22 : -16;
@@ -4659,6 +5071,7 @@
             };
             updateCompanionMech(wildMech);
             updateCompanionMech(babyMech);
+            updateCompanionMech(summonedMech);
             hearts = MAX_HEARTS;
             hunger = MAX_HUNGER;
             air = 10;
@@ -4686,7 +5099,10 @@
                 titanMech.y += (targetY - titanMech.y) * Math.min(1, dt * (titanMech.flying ? 5.2 : 5.4));
                 titanMech.height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(gy, WATER_Y)));
 
-                if (!titanIsRidden) {
+                if (!titanIsRidden && titanMech.sitting) {
+                    // 🪑 SITTING Follower Mech: stays put and does NOT follow — unsit to march again!
+                    titanMech.stride += dt * 0.15;
+                } else if (!titanIsRidden) {
                     // Autonomous Mode: follows the player (even when you're riding Partner or Baby Mech!) & slices hostiles in Blade Mode!
                     const bladeBoost = titanMech.bladeMode ? 3.5 : 1.0;
                     const moveSpd = (titanMech.flying ? 22.0 : 14.0) * bladeBoost * (opMode ? 1.6 : 1.0);
@@ -5114,6 +5530,12 @@
                         : `🔄 Enter Any Mech (1-${rideable.length})`;
                 }
             }
+            const sitBtn = document.getElementById('btn-cc-cockpit-sit');
+            if (sitBtn) {
+                const sitNow = isAnyMechSitting();
+                sitBtn.setAttribute('aria-pressed', sitNow ? 'true' : 'false');
+                sitBtn.textContent = sitNow ? '🪑 Stand Up!' : '🪑 Sit';
+            }
         }
 
         function syncHUD() {
@@ -5190,6 +5612,20 @@
                 mechBladeBtn.setAttribute('aria-pressed', bOn ? 'true' : 'false');
                 mechBladeBtn.textContent = bOn ? '⚔️ Blade Mode: ON (K)' : '⚔️ Blade Mode (K)';
             }
+            const mechSitBtn = document.getElementById('btn-cc-mech-sit');
+            if (mechSitBtn) {
+                mechSitBtn.hidden = !godMode;
+                const sitNow = isAnyMechSitting();
+                mechSitBtn.setAttribute('aria-pressed', sitNow ? 'true' : 'false');
+                mechSitBtn.textContent = sitNow ? '🪑 STAND MECHS UP (Z)' : '🪑 SIT MECHS (Z)';
+            }
+            const hauntedBtn = document.getElementById('btn-cc-haunted');
+            if (hauntedBtn) {
+                hauntedBtn.setAttribute('aria-pressed', hauntedMode ? 'true' : 'false');
+                hauntedBtn.textContent = hauntedMode ? '👻 HAUNTED: ON!' : '👻 Haunted Mode';
+            }
+            const hauntedOverlay = document.getElementById('cc-haunted-overlay');
+            if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
 
             const nightBtn = document.getElementById('btn-cc-night');
             if (nightBtn) nightBtn.textContent = isNight ? '☀️ Day' : '🌙 Night';
@@ -5636,6 +6072,12 @@
                 endEdits,
                 godOreMined,
                 godOreFoundCount,
+                rainbowChestOpened,
+                animalBreedReadyAt,
+                mechBreedReadyAt,
+                animalBreedCount,
+                babyAnimalBornCount,
+                hauntedMode,
                 p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
                 inv: Object.assign({}, inv),
                 equippedArmor: Object.assign({}, equippedArmor),
@@ -5712,6 +6154,13 @@
                 }
             }
             godOreFoundCount = typeof d.godOreFoundCount === 'number' ? d.godOreFoundCount : 0;
+            rainbowChestOpened = Boolean(d.rainbowChestOpened);
+            if (world.rainbowChestSpot) world.rainbowChestSpot.opened = rainbowChestOpened;
+            animalBreedReadyAt = typeof d.animalBreedReadyAt === 'number' ? d.animalBreedReadyAt : 0;
+            mechBreedReadyAt = typeof d.mechBreedReadyAt === 'number' ? d.mechBreedReadyAt : 0;
+            animalBreedCount = typeof d.animalBreedCount === 'number' ? d.animalBreedCount : 0;
+            babyAnimalBornCount = typeof d.babyAnimalBornCount === 'number' ? d.babyAnimalBornCount : 0;
+            hauntedMode = Boolean(d.hauntedMode);
             if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
                 worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
                 for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
@@ -5760,7 +6209,7 @@
             recomputeArmor();
             if (typeof d.armor === 'number' && armor === 0) armor = Math.max(0, Math.min(20, d.armor));
 
-            titanMech = null; wildMech = null; babyMech = null; ridingMech = false; riddenMech = null;
+            titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null;
             mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0; mechDestroyed = false;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             godMode = Boolean(d.godMode);
@@ -5872,8 +6321,8 @@
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
-            godMode = false; titanMech = null; wildMech = null; babyMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0;
+            godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
@@ -6420,6 +6869,9 @@
             sheep:    { icon: '🐑', name: 'Sheep',    cry: 'BAA!',   col: '#f8fafc', rad: 0.88, cy: 0.64 },
             chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
+            villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
+            ghost:    { icon: '👻', name: 'Ghost',    cry: 'WAILLL!', col: '#e9d5ff', rad: 0.9, cy: 1.25 },
+            chicken_jockey: { icon: '🐔', name: 'Chicken Jockey', cry: 'CLUCK-GRRR!', col: '#4ade80', rad: 0.95, cy: 0.95 },
             zombie:   { icon: '🧟', name: 'Zombie',   cry: 'GRRR!',  col: '#4ade80', rad: 0.85, cy: 0.95 },
             creeper:  { icon: '🧨', name: 'Creeper',  cry: 'SSSSS!', col: '#22c55e', rad: 0.84, cy: 0.92 },
             skeleton: { icon: '💀', name: 'Skeleton', cry: 'CLACK!', col: '#e2e8f0', rad: 0.82, cy: 0.95 },
@@ -6539,6 +6991,30 @@
                 spawnBreakParticles('#c084fc', 32);
                 addPopup('🐉 ENDER DRAGON DEFEATED! +100 💰 +6 🟣 +60 XP!', '#facc15');
                 announceStatus('🏆 YOU DEFEATED THE ENDER DRAGON! +100 Coins, Cube Trophy & Ender Pearls! Step in the Exit Portal to go home!');
+            } else if (m.type === 'chicken_jockey') {
+                H_API.safeCoins(12, 'Chicken Jockey Defeated!', 'cubecraft', false);
+                addItem('wheat', 3);
+                awardXP(16);
+                playCraftSfx('diamond');
+                addPopup('🐔🧟💥 JOCKEY DOWN! +3 🌾 Wheat +12 💰', '#4ade80');
+                announceStatus('🐔🧟 You blasted the Chicken Jockey! The Baby Zombie fled and its Chicken is running away happily!');
+                // The Chicken survives and runs off free (the Baby Zombie rider vanished in a puff)!
+                mobs.push({ type: 'chicken', face: 'normal', tamed: false, x: m.x + 1.2, y: m.y, z: m.z + 0.6, yaw: Math.random() * Math.PI * 2, hp: 3, maxHp: 3, timer: 1.2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 3.0, biteCd: 0 });
+            } else if (m.type === 'ghost') {
+                H_API.safeCoins(30, 'Ghost Blasted!', 'cubecraft', false);
+                addItem('b_134', 1);
+                addItem('wheat', 2);
+                awardXP(25);
+                playCraftSfx('diamond');
+                spawnBreakParticles('#86efac', 22);
+                spawnBreakParticles('#e9d5ff', 18);
+                addPopup('👻💥 GHOST BLASTED! +1 🟩 Slime Block +2 🌾 Wheat +30 💰 (YUCKY GOO!)', '#c084fc');
+                announceStatus('👻 You blasted a Haunted Ghost into yucky green goo! +1 Slime Block, +2 Wheat & +30 coins!');
+            } else if (m.type === 'villager') {
+                addItem('emerald', 1);
+                awardXP(2);
+                addPopup('🧑‍🌾 VILLAGER FADED... +1 💚 Emerald', '#facc15');
+                announceStatus('🧑‍🌾 A Villager faded away and left 1 Emerald. A new Villager will move into the village soon!');
             } else if (m.type === 'sheep') {
                 H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', false);
                 addItem('wool', 2);
@@ -6565,7 +7041,7 @@
                 addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Beef +2 💰`, '#fb7185');
                 announceStatus(`${meta.icon} Collected +2 Raw Beef food (cook in Furnace for +4 ❤️!) & +2 💰!`);
             }
-            if (!isHostileMob(m) && m.type !== 'dragon' && dimension === 'overworld') {
+            if (!isHostileMob(m) && m.type !== 'dragon' && m.type !== 'villager' && m.type !== 'ghost' && dimension === 'overworld') {
                 const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
                 if (liveAnimals < 7) {
                     const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
@@ -6588,7 +7064,7 @@
                 if (t <= 0.1 || t >= bestT) continue;
                 const px = mx - ray.x * t, py = my - ray.y * t, pz = mz - ray.z * t;
                 const perpDist = Math.hypot(px, py, pz);
-                if (perpDist <= meta.rad) {
+                if (perpDist <= meta.rad * getMobScale(m)) {
                     bestT = t; bestMob = m; bestIdx = i;
                 }
             }
@@ -6610,6 +7086,90 @@
 
         function isHoldingGodOre() { return getHeldItemKey() === 'god_ore'; }
 
+        // 🐮🌾 MINECRAFT-STYLE WHEAT BREEDING: feed Wheat (tap = feed, NEVER a hit!), two in-love adults make a baby!
+        const BREEDABLE_ANIMALS = new Set(['cow', 'sheep', 'pig', 'chicken']);
+        function getMobScale(m) {
+            if (!m || !m.isBaby) return 1;
+            const g = m.bornAt ? Math.max(0, Math.min(1, (Date.now() - m.bornAt) / (BABY_GROW_SECONDS * 1000))) : (m.growth || 0);
+            return 0.5 + 0.5 * g; // 🍼 babies start at half size and grow over 10 REAL minutes!
+        }
+        function getMobGrowth(m) {
+            if (!m || !m.isBaby) return 1;
+            return m.bornAt ? Math.max(0, Math.min(1, (Date.now() - m.bornAt) / (BABY_GROW_SECONDS * 1000))) : (m.growth || 0);
+        }
+        function breedAnimals(a, b) {
+            const bx = (a.x + b.x) * 0.5, bz = (a.z + b.z) * 0.5;
+            world.ensureAround(bx, bz, gl, 4);
+            const by = world.mobStepY(bx, bz, a.y);
+            const babyY = (by !== null && by !== undefined) ? by : a.y;
+            const meta = ANIMAL_META[a.type] || ANIMAL_META.cow;
+            mobs.push({
+                type: a.type, face: 'normal', tamed: false,
+                x: bx, y: babyY, z: bz,
+                yaw: Math.random() * Math.PI * 2,
+                hp: 3, maxHp: 3, timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0,
+                isBaby: true, bornAt: Date.now(), growth: 0, inLove: 0
+            });
+            a.inLove = 0; b.inLove = 0;
+            animalBreedCount++;
+            babyAnimalBornCount++;
+            // 📅 One REAL day before any new animal baby can be bred again!
+            animalBreedReadyAt = Date.now() + BREED_COOLDOWN_MS;
+            a.breedCooldownUntil = animalBreedReadyAt;
+            b.breedCooldownUntil = animalBreedReadyAt;
+            playCraftSfx('levelup');
+            playCraftSfx('tame');
+            spawnBreakParticles('#f472b6', 20);
+            spawnBreakParticles('#fb7185', 16);
+            spawnBreakParticles('#fde047', 12);
+            addPopup(`❤️👶 BABY ${meta.name.toUpperCase()} BORN! GROWS UP IN 10 REAL MINUTES!`, '#f472b6');
+            announceStatus(`❤️👶 Two ${meta.name}s bred with Wheat made a baby ${meta.name}! It grows up over 10 real minutes. Next animal baby can be bred in ${formatBreedWait(BREED_COOLDOWN_MS)} (1 real day)!`);
+            syncHUD();
+            return true;
+        }
+        function tryFeedWheatToMob(m) {
+            if (!m || !BREEDABLE_ANIMALS.has(m.type)) return false;
+            const meta = ANIMAL_META[m.type] || ANIMAL_META.cow;
+            if (m.isBaby) {
+                addPopup(`👶🍼 BABY ${meta.name.toUpperCase()} IS TOO LITTLE TO BREED YET! (${Math.round(getMobGrowth(m) * 100)}% GROWN)`, '#facc15');
+                announceStatus(`👶 Too little! Baby ${meta.name} must grow up first (10 real minutes) before it can breed.`);
+                return true; // handled — tapping a baby never hits it!
+            }
+            if (Date.now() < animalBreedReadyAt || (m.breedCooldownUntil && Date.now() < m.breedCooldownUntil)) {
+                const waitMs = Math.max(animalBreedReadyAt, m.breedCooldownUntil || 0) - Date.now();
+                addPopup(`💤 ${meta.icon} NOT READY TO BREED! NEXT BABY IN ${formatBreedWait(waitMs)} (1 REAL DAY!)`, '#facc15');
+                announceStatus(`💤 ${meta.name} was bred recently — the next baby can be bred in ${formatBreedWait(waitMs)} (one real day after the last baby!). Your Wheat was NOT used.`);
+                playCraftSfx('tame');
+                return true; // handled, no consumption, no damage!
+            }
+            const hasWheat = (inv.wheat || 0) >= 1 || mode === 'creative' || opMode;
+            if (!hasWheat) {
+                addPopup('🌾 Find Wheat first! Mine a Hay Bale or craft Wheat from Hay (E)!', '#eab308');
+                return true;
+            }
+            if (mode !== 'creative' && !opMode && !consumeItem('wheat', 1)) return true;
+            // ❤️ LOVE MODE — zero damage, zero fleeing, just happy hearts (like feeding a Minecraft cow)!
+            m.inLove = 25;
+            m.fleeTimer = 0;
+            handSwing = 1.0;
+            playCraftSfx('tame');
+            spawnBreakParticles('#f472b6', 14);
+            spawnBreakParticles('#fb7185', 10);
+            addPopup(`🌾❤️ FED WHEAT TO ${meta.icon} ${meta.name.toUpperCase()}! FIND A SECOND ${meta.name.toUpperCase()} IN LOVE!`, '#f472b6');
+            announceStatus(`🌾❤️ You fed Wheat to a ${meta.name}! It is in love — feed a second adult ${meta.name} while holding Wheat and they will make a baby (no hitting needed!)!`);
+            // If another adult of the same kind is already in love nearby, they breed right now!
+            let partner = null, partnerD = 20;
+            for (const o of mobs) {
+                if (o === m || o.type !== m.type || o.isBaby || (o.inLove || 0) <= 0) continue;
+                if (o.breedCooldownUntil && Date.now() < o.breedCooldownUntil) continue;
+                const d = Math.hypot(o.x - m.x, o.z - m.z);
+                if (d < partnerD) { partnerD = d; partner = o; }
+            }
+            if (partner) breedAnimals(m, partner);
+            syncHUD();
+            return true;
+        }
+
         function attackMobByRay(ray) {
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
             const hit = findMobOnRay(ray, 6.2);
@@ -6618,6 +7178,31 @@
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
+            // 🌾🐮 MINECRAFT COW BREEDING: holding Wheat and tapping a farm animal FEEDS it — it NEVER hits or hurts it!
+            if (heldK === 'wheat' && BREEDABLE_ANIMALS.has(m.type)) {
+                return tryFeedWheatToMob(m);
+            }
+            // 🧑‍🌾 Villagers are friends: tap = talk/trade, never a hit! Emerald trades for Bread + Wheat!
+            if (m.type === 'villager') {
+                m.hopVy = 3.4;
+                if (heldK === 'emerald' && (mode === 'creative' || opMode || consumeItem('emerald', 1))) {
+                    addItem('bread', 2);
+                    addItem('wheat', 2);
+                    awardXP(8);
+                    playCraftSfx('craft');
+                    spawnBreakParticles('#10b981', 14);
+                    spawnBreakParticles('#fde047', 10);
+                    addPopup('🧑‍🌾💚 VILLAGER TRADE! +2 🍞 Bread +2 🌾 Wheat!', '#4ade80');
+                    announceStatus('🧑‍🌾 You traded 1 Emerald with the Villager for +2 Bread and +2 Wheat!');
+                    syncHUD();
+                    return true;
+                }
+                playCraftSfx('tame');
+                spawnBreakParticles('#f472b6', 8);
+                addPopup('🧑‍🌾 HMMMM... HELLO! (Trade: hold 💚 Emerald & tap me!)', '#facc15');
+                announceStatus('🧑‍🌾 Villager says hello! Hold an Emerald and tap a Villager to trade it for Bread + Wheat.');
+                return true;
+            }
             // Friendly Minecraft Wolf Taming! Tap a calm wild Wolf with Meat to tame it as your bodyguard!
             if (m.type === 'wolf' && !m.tamed && !m.angry && heldIt && heldIt.tameWolf) {
                 if (mode === 'creative' || consumeItem(heldK, 1)) {
@@ -6765,6 +7350,15 @@
                 return;
             }
 
+            // 🌈📦 Digging up THE buried chest (breaking it) also claims the ONLY Rainbow Sword!
+            if (id === 29 && isRainbowChestAt(x, y, z)) {
+                openRainbowChest();
+                if (mode === 'survival') addItem('b_29', 1);
+                miningProgress = 0; miningTargetKey = ''; miningTargetBlock = null; miningDecayGrace = 0;
+                syncHUD();
+                return;
+            }
+
             if (!canHarvest) {
                 playCraftSfx('mine');
                 const req = TIER_NAMES[def.minTier] || 'a better Pickaxe';
@@ -6791,6 +7385,10 @@
                     if (def.appleDrop && Math.random() < def.appleDrop) {
                         addItem('apple', 1);
                         addPopup('🍎 Bonus Apple!', '#fb7185');
+                    }
+                    if (id === 132) { // 🌾 Hay Bale unravels into Wheat for breeding cows & sheep!
+                        addItem('wheat', 3);
+                        addPopup('🌾 +3 Wheat from Hay Bale!', '#eab308');
                     }
                 } else {
                     playCraftSfx('mine');
@@ -6946,8 +7544,12 @@
                     if (d < nearD) { nearD = d; nearM = cm; }
                 }
                 if (nearM) return feedGodOreToMech(nearM);
-                addPopup('🌈 Walk up to a Titan Mech (Follower or Wild) and click it with God Ore to breed!', '#f472b6');
-                return false;
+                if (!hit) {
+                    addPopup('🌈 Walk up to a Titan Mech (Follower or Wild) and click it with God Ore to breed!', '#f472b6');
+                    return false;
+                }
+                // 🌈 No Mech nearby & aiming at the ground: fall through so you can PLACE God Ore blocks
+                // (place 10 in a straight line on the ground to spawn a Mech!).
             }
             // 0. Holding a Bone (or Wolf-taming Meat) & right-clicking/using on a wild Wolf tames it into your loyal pet!
             if (heldIt && heldIt.tameWolf) {
@@ -6962,6 +7564,11 @@
                 if (pigHit && pigHit.mob.type === 'piglin') {
                     return attackMobByRay(aimRay);
                 }
+            }
+            // 0aaa. 🌾 Holding Wheat & using on a farm animal FEEDS it to breed babies — NEVER hits it (Minecraft cow style)!
+            if (heldK === 'wheat') {
+                const wHit = findMobOnRay(aimRay, 6.2);
+                if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
             // 0aa. Tapping / Right-clicking a Piston (157) or Sticky Piston (158) extends/retracts it!
             if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
@@ -6999,6 +7606,10 @@
                 addPopup('🔥 You need Flint & Steel to light TNT!', '#fb923c');
                 announceStatus('🔥 Hold 🔥 Flint & Steel and tap/right-click TNT to light it!');
                 return false;
+            }
+            // 1b. 🌈📦 Tapping THE buried Rainbow Sword chest claims the one Rainbow Sword!
+            if (hit && hit.hit.id === 29 && isRainbowChestAt(hit.hit.x, hit.hit.y, hit.hit.z)) {
+                return openRainbowChest();
             }
             // 2. Tapping / Right-clicking a Crafting Table or Chest opens Crafting/Backpack!
             if (hit && (hit.hit.id === 17 || hit.hit.id === 29)) {
@@ -7123,6 +7734,9 @@
             if (heldIt.blockId === 162) {
                 trySummonWither(x, y, z);
             }
+            if (heldIt.blockId === 163) {
+                checkGodOreLineAt(x, y, z); // 🌈🤖 10 God Ore in a line on the ground spawns a Mech!
+            }
             blocksPlaced++;
             playCraftSfx('place');
             const def = BLOCKS[heldIt.blockId];
@@ -7178,11 +7792,45 @@
             }
             // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
+            syncVillagers();
+            // 🐔🧟 Rare night visitor: a Chicken Jockey may gallop in (only one at a time)!
+            jockeySyncT -= dt;
+            if (jockeySyncT <= 0) {
+                jockeySyncT = 6.0;
+                if (isNight && dimension === 'overworld' && active && !paused && !mobs.some(mm => mm.type === 'chicken_jockey') && Math.random() < 0.30) {
+                    spawnChickenJockey();
+                }
+            }
+            if (hauntedMode) {
+                hauntedSyncT -= dt;
+                if (hauntedSyncT <= 0) { hauntedSyncT = 1.2; syncHauntedGhosts(); }
+                hauntedMsgT -= dt;
+                if (hauntedMsgT <= 0) {
+                    hauntedMsgT = 16 + Math.random() * 10;
+                    const spooky = ['👻 BOOO! A ghost giggled behind you...', '🤢 YUCK! Green goo drips from the sky!', '👻 The ghost whispers your name...', '🕷️ Something disgusting crawled past!', '😱 A cold ghost breath tickles your neck!'];
+                    addPopup(spooky[Math.floor(Math.random() * spooky.length)], '#c084fc');
+                    spawnBreakParticles('#86efac', 10);
+                }
+            }
 
             for (let mi = mobs.length - 1; mi >= 0; mi--) {
                 const m = mobs[mi];
                 if (!m) continue;
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
+                if ((m.inLove || 0) > 0) m.inLove = Math.max(0, m.inLove - dt);
+                // 🍼 Baby animals grow up over 10 REAL minutes (wall-clock)!
+                if (m.isBaby) {
+                    m.growth = getMobGrowth(m);
+                    if (m.growth >= 1) {
+                        m.isBaby = false;
+                        m.growth = 1;
+                        playCraftSfx('levelup');
+                        spawnBreakParticles('#4ade80', 14);
+                        addPopup(`🎉 ${(ANIMAL_META[m.type] || ANIMAL_META.cow).icon} BABY GREW UP AFTER 10 REAL MINUTES!`, '#4ade80');
+                        announceStatus(`🎉 A baby ${(ANIMAL_META[m.type] || ANIMAL_META.cow).name} grew up into an adult after 10 real minutes!`);
+                        syncHUD();
+                    }
+                }
                 if (m.fleeTimer > 0) m.fleeTimer = Math.max(0, m.fleeTimer - dt);
                 if (m.biteCd > 0) m.biteCd = Math.max(0, m.biteCd - dt);
                 if (m.shootCd > 0) m.shootCd = Math.max(0, m.shootCd - dt);
@@ -7253,9 +7901,27 @@
                     }
                     continue;
                 }
+                if (m.type === 'ghost') {
+                    // 👻 Haunted Ghost: floats & wails toward you, spooky touch damage (Mechs blast it for free)!
+                    const gBaseY = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
+                    m.hoverBaseY = gBaseY + ((player.y + 0.6) - gBaseY) * Math.min(1, dt * 0.7);
+                    m.y = m.hoverBaseY + Math.sin(elapsed * 2.6 + m.x) * 0.55 + 0.9;
+                    const gdx = player.x - m.x, gdz = player.z - m.z, gd = Math.hypot(gdx, gdz);
+                    if (gd > 0.3 && gd < 34) {
+                        m.yaw = Math.atan2(gdx, gdz);
+                        if (gd > 2.1) {
+                            m.x += (gdx / gd) * 2.6 * dt;
+                            m.z += (gdz / gd) * 2.6 * dt;
+                        } else if (m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                            m.biteCd = 1.2;
+                            damagePlayer(Math.max(1, diff.dmg * 1.2), '👻💀 SPOOKY GHOST TOUCH!');
+                        }
+                    }
+                    continue;
+                }
                 if (m.tpCd > 0) m.tpCd = Math.max(0, m.tpCd - dt);
                 const maxMobDist = m.spawnedByEgg ? 68 : 36;
-                if (Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
+                if (m.type !== 'villager' && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
                     const a = Math.random() * Math.PI * 2;
                     const spot = world.findSafeMobSpot(player.x, player.z, m.tamed ? 3 : 11, m.tamed ? 6 : 20, a);
                     m.x = spot.x; m.y = spot.y; m.z = spot.z;
@@ -7330,7 +7996,68 @@
                             addPopup('🐺💢 GRRR! ANGRY WOLF LUNGED!', '#ef4444');
                         }
                     }
+                } else if (m.type === 'chicken_jockey') {
+                    // 🐔🧟 Baby Zombie rider steers its Chicken: races at you fast, pecking zombie bites!
+                    const jdx = player.x - m.x, jdz = player.z - m.z, jd = Math.hypot(jdx, jdz);
+                    if (jd > 0.3 && jd < 26 && active && !paused) {
+                        m.yaw = Math.atan2(jdx, jdz);
+                        if (jd > 1.7) {
+                            const nx = m.x + (jdx / jd) * 2.9 * dt, nz = m.z + (jdz / jd) * 2.9 * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.6;
+                        } else if (m.biteCd <= 0) {
+                            m.biteCd = 0.9;
+                            m.hopVy = 3.4;
+                            if (mode === 'survival' && diff.dmg > 0 && hurtCd <= 0) {
+                                hurtCd = 0.7;
+                                damagePlayer(Math.max(1, diff.dmg), '🐔🧟 CHICKEN JOCKEY PECK-BITE!');
+                            }
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 1.8 + Math.random() * 2.4; m.yaw += (Math.random() - 0.5) * 2.4; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.7 * dt, nz = m.z + Math.cos(m.yaw) * 1.7 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
+                    }
+                } else if (m.type === 'villager') {
+                    // 🏘️ Villager: peaceful wander around its village home (paths & well), never chases anyone!
+                    const hx2 = (typeof m.homeX === 'number') ? m.homeX : m.x;
+                    const hz2 = (typeof m.homeZ === 'number') ? m.homeZ : m.z;
+                    if (m.timer <= 0) {
+                        m.timer = 2.4 + Math.random() * 3.0;
+                        const ta = Math.random() * Math.PI * 2;
+                        const tr2 = 1.5 + Math.random() * 5.5;
+                        m.wanderX = hx2 + Math.sin(ta) * tr2;
+                        m.wanderZ = hz2 + Math.cos(ta) * tr2;
+                    }
+                    if (typeof m.wanderX === 'number' && typeof m.wanderZ === 'number') {
+                        const vloX = m.wanderX - m.x, vloZ = m.wanderZ - m.z, vloD = Math.hypot(vloX, vloZ);
+                        if (vloD > 0.45) {
+                            m.yaw = Math.atan2(vloX, vloZ);
+                            const nx = m.x + (vloX / vloD) * 0.85 * dt, nz = m.z + (vloZ / vloD) * 0.85 * dt;
+                            const ny = world.mobStepY(nx, nz, m.y);
+                            if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                            else m.timer = 0;
+                        }
+                    }
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
+                    // ❤️ In-love farm animals seek each other out and breed when they meet (no hitting needed)!
+                    let lovePartner = null, loveD = 20;
+                    if ((m.inLove || 0) > 0 && !m.isBaby && BREEDABLE_ANIMALS.has(m.type)) {
+                        for (const o of mobs) {
+                            if (o === m || o.type !== m.type || o.isBaby || (o.inLove || 0) <= 0) continue;
+                            const od = Math.hypot(o.x - m.x, o.z - m.z);
+                            if (od < loveD) { loveD = od; lovePartner = o; }
+                        }
+                    }
+                    if (lovePartner && loveD < 2.4) { breedAnimals(m, lovePartner); continue; }
+                    if (lovePartner) {
+                        const ldx = lovePartner.x - m.x, ldz = lovePartner.z - m.z, ld = Math.hypot(ldx, ldz) || 1;
+                        m.yaw = Math.atan2(ldx, ldz);
+                        const nx2 = m.x + (ldx / ld) * 1.7 * dt, nz2 = m.z + (ldz / ld) * 1.7 * dt;
+                        const ny2 = world.mobStepY(nx2, nz2, m.y);
+                        if (ny2 !== null) { m.x = nx2; m.z = nz2; m.y = ny2; }
+                    } else {
                     if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
                     const baseSpd = m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9));
                     const animalSpd = (m.fleeTimer > 0) ? baseSpd * 2.25 : baseSpd;
@@ -7339,6 +8066,7 @@
                     if (ny !== null) {
                         m.x = nx; m.z = nz; m.y = ny;
                     } else m.yaw += Math.PI * 0.68 + (Math.random() - 0.5) * 0.5;
+                    }
                 } else if (m.type === 'creeper' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.4 && d < 24) {
@@ -8327,7 +9055,11 @@
                     // First-person cockpit view: hide ONLY the currently ridden Mech's opaque body so looking down is unobstructed AND the other 2 Mechs stay visible!
                     if (ridingMech && tm === riddenMech) continue;
                     const sc = getMechScale(tm); // Follower/Wild = 1.0+ (70+ blocks); Baby scales 0.22 -> 1.0 as it grows!
-                    const M = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, tm.x, tm.y, tm.z, tm.yaw, lx * sc, ly * sc, lz * sc, sx * sc, sy * sc, sz * sc, col);
+                    const sitSquash = tm.sitting ? 0.84 : 1.0; // 🪑 sitting Mechs crouch down low!
+                    const M = (lx, ly, lz, sx, sy, sz, col) => {
+                        const sq = (tm.sitting && ly >= 20) ? sitSquash : 1.0;
+                        return pushLocalBox(dynVerts, tm.x, tm.y, tm.z, tm.yaw, lx * sc, ly * sq * sc, lz * sc, sx * sc, sy * sq * sc, sz * sc, col);
+                    };
                     const pulse = 0.84 + 0.16 * Math.sin(elapsed * 6.0 + mi);
                     const hurtM = (tm.hurt || 0) > 0;
                     const stepL = tm.flying ? -2.2 : Math.sin(tm.stride || 0) * 1.4;
@@ -8362,6 +9094,15 @@
                     M( 3.2, 6.0, -3.2 + stepR * 0.7, 5.4, 10.5, 6.4, COBALT);
                     M(-9.0, 15.5, 2.4 + stepL * 0.5, 6.2, 4.0, 2.2, GOLD);  // gold knee guards
                     M( 2.8, 15.5, 2.4 + stepR * 0.5, 6.2, 4.0, 2.2, GOLD);
+                    // 🦵⚔️ KNEE SPIKES: jagged forward spike + twin upward spikes on BOTH armored knees!
+                    M(-7.2, 16.2 + stepL * 0.5, 4.4, 2.2, 2.2, 2.6, WHITE);   // left knee spike base!
+                    M(-7.0, 16.6 + stepL * 0.5, 6.6, 1.4, 1.4, 2.4, GOLD);    // left knee spike mid!
+                    M(-6.9, 17.0 + stepL * 0.5, 8.6, 0.8, 0.8, 1.8, CYAN);    // left knee spike tip (glowing)!
+                    M( 4.6, 16.2 + stepR * 0.5, 4.4, 2.2, 2.2, 2.6, WHITE);   // right knee spike base!
+                    M( 4.8, 16.6 + stepR * 0.5, 6.6, 1.4, 1.4, 2.4, GOLD);    // right knee spike mid!
+                    M( 4.9, 17.0 + stepR * 0.5, 8.6, 0.8, 0.8, 1.8, CYAN);    // right knee spike tip!
+                    M(-8.6, 19.4 + stepL * 0.5, 3.0, 1.0, 3.0, 1.0, STEEL);   // left knee upward fin spike!
+                    M( 3.4, 19.4 + stepR * 0.5, 3.0, 1.0, 3.0, 1.0, STEEL);   // right knee upward fin spike!
                     M(-7.4, 16.5, 4.0 + stepL * 0.5, 3.0, 2.0, 0.8, CYAN);  // glowing knee reactors
                     M( 4.4, 16.5, 4.0 + stepR * 0.5, 3.0, 2.0, 0.8, CYAN);
                     M(-8.4, 17.5, -3.0 + stepL * 0.4, 5.2, 10.0, 6.0, STEEL);
@@ -8459,13 +9200,54 @@
                         M( 14.8, 22.8 + swing, 10.5, 0.8, 5.2, bladeLen - 2.0, HEART_CORE);
                     }
 
+                    // 💪⚔️ UPGRADED ARMS: ELBOW SPIKES + THREE CLAWS on each hand + forearm energy fins!
+                    // Left elbow spikes (stepped, sweeping up & back from the shield-arm elbow!)
+                    M(-19.8, 26.5, -6.2, 2.4, 3.4, 2.4, GOLD);               // left elbow spike base!
+                    M(-20.2, 29.4, -7.6, 1.6, 3.0, 1.6, WHITE);              // left elbow spike mid!
+                    M(-20.4, 32.0, -8.8, 0.9, 2.4, 0.9, CYAN);               // left elbow spike glowing tip!
+                    M(-21.6, 25.0, -4.6, 1.4, 2.2, 1.4, STEEL);              // left elbow side spur!
+                    // Right elbow spikes (sword-arm elbow!)
+                    M( 12.4, 26.5, -6.2, 2.4, 3.4, 2.4, GOLD);               // right elbow spike base!
+                    M( 12.8, 29.4, -7.6, 1.6, 3.0, 1.6, WHITE);              // right elbow spike mid!
+                    M( 13.0, 32.0, -8.8, 0.9, 2.4, 0.9, CYAN);               // right elbow spike glowing tip!
+                    M( 10.6, 25.0, -4.6, 1.4, 2.2, 1.4, STEEL);              // right elbow side spur!
+                    // 🦅 THREE CLAWS on the LEFT shield hand (gold base -> white mid -> glowing cyan tip!)
+                    for (const clawX of [-22.4, -21.0, -19.6]) {
+                        M(clawX, 23.2, 12.8, 1.1, 1.1, 3.2, GOLD);           // claw base!
+                        M(clawX + 0.15, 22.9, 15.6, 0.8, 0.8, 2.6, WHITE);    // claw mid!
+                        M(clawX + 0.25, 22.6, 17.8, 0.5, 0.5, 1.8, CYAN);     // claw razor tip!
+                    }
+                    // 🦅 THREE CLAWS on the RIGHT plasma-sword hand (curling under the sword grip!)
+                    for (const clawX of [12.2, 13.6, 15.0]) {
+                        M(clawX, 21.6 + swing, 9.4, 1.1, 1.1, 3.0, GOLD);     // claw base!
+                        M(clawX + 0.15, 21.3 + swing, 12.0, 0.8, 0.8, 2.4, WHITE); // claw mid!
+                        M(clawX + 0.25, 21.0 + swing, 14.0, 0.5, 0.5, 1.7, CYAN);  // claw razor tip!
+                    }
+                    // Forearm energy fins + baked cooling vents (extra upgraded detail!)
+                    M(-22.6, 36.0, 2.2, 0.8, 9.0, 8.0, CYAN);                // left forearm power fin!
+                    M( 16.4, 36.0 + swing, 2.2, 0.8, 9.0, 8.0, CYAN);         // right forearm power fin!
+                    M(-15.5, 55.5, -5.5, 2.0, 4.4, 2.0, DARK);                // left shoulder vent spike!
+                    M( 14.5, 55.5, -5.5, 2.0, 4.4, 2.0, DARK);                // right shoulder vent spike!
+                    // Hip side blades + heel spurs (full upgraded silhouette!)
+                    M(-11.8, 28.5, -1.5, 2.2, 5.5, 7.0, STEEL);              // left hip blade!
+                    M(  9.6, 28.5, -1.5, 2.2, 5.5, 7.0, STEEL);              // right hip blade!
+                    M(-7.6, 1.0 + stepL, -5.8, 3.4, 1.8, 2.0, GOLD);          // left heel spur!
+                    M( 4.4, 1.0 + stepR, -5.8, 3.4, 1.8, 2.0, GOLD);          // right heel spur!
+                    // 🪑 Golden seat cushion visible while SITTING (mech crouches onto it!)
+                    if (tm.sitting) {
+                        M(-4.8, 23.4, 3.2, 9.6, 2.4, 4.6, GOLD);              // sitting cushion!
+                        M(-4.2, 25.2, 6.2, 8.4, 1.4, 1.6, [0.98, 0.35, 0.55]); // pink cushion trim!
+                    }
+
                     // 8) Towering Mecha Head + ORIGINAL Glowing Crimson-White Visor (exact beginning style!) + Curved 3D Horns!
                     const eyeHot = (tm.eyeGlow || 0) > 0;
-                    const EYE_COL = eyeHot ? [1.0, 0.35, 0.25] : CRIMSON;
+                    // 👑🌈 OP Mode ON = RAINBOW Mech eyes! OP OFF = original crimson visor!
+                    const EYE_COL = opMode ? opPrism : (eyeHot ? [1.0, 0.35, 0.25] : CRIMSON);
+                    const EYE_SLIT = opMode ? [0.55 + 0.45 * Math.sin(rbHue + 1.3), 0.55 + 0.45 * Math.sin(rbHue + 3.4), 0.55 + 0.45 * Math.sin(rbHue + 5.5)] : WHITE;
                     M(-5.8, 56.0, -5.2, 11.6, 10.2, 10.4, STEEL);
                     M(-6.2, 63.0, -5.6, 12.4,  3.6, 11.2, COBALT);          // armored helmet brow
                     M(-4.8, 59.5,  4.8,  9.6,  2.8,  1.2, EYE_COL);         // original glowing fierce visor!
-                    M(-3.8, 60.2,  5.5,  7.6,  1.4,  0.8, WHITE);           // original bright visor slit!
+                    M(-3.8, 60.2,  5.5,  7.6,  1.4,  0.8, EYE_SLIT);        // bright visor slit (RAINBOW in OP Mode!)
                     M(-1.6, 65.5, -2.5,  3.2,  5.0,  5.5, GOLD);            // center cyber crown crest
                     M(-1.2, 68.8,  1.8,  2.4,  2.4,  2.4, CYAN);            // sky-crown beacon
 
@@ -8535,7 +9317,8 @@
             }
             for (const m of mobs) {
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
-                const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx, ly, lz, sx, sy, sz, col);
+                const mScale = getMobScale(m); // 🍼 baby animals render at half size, growing over 10 real minutes!
+                const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx * mScale, ly * mScale, lz * mScale, sx * mScale, sy * mScale, sz * mScale, col);
                 const hurtTint = m.hurt > 0;
                 if (m.type === 'pig') {
                     const pBody = hurtTint ? [1.0, 0.35, 0.35] : [0.96, 0.64, 0.72];
@@ -8552,7 +9335,7 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);
                     B(-0.28, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
                     B( 0.12, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76, 0.52, 0.44, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false);
                 } else if (m.type === 'sheep') {
                     const wool = hurtTint ? [1.0, 0.45, 0.45] : [0.96, 0.97, 0.99];
                     const skin = [0.88, 0.74, 0.64];
@@ -8566,7 +9349,7 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);
                     B(-0.28, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
                     B( 0.12, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76, 0.52, 0.40, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false);
                 } else if (m.type === 'cow') {
                     const brown = hurtTint ? [1.0, 0.35, 0.35] : [0.38, 0.24, 0.16];
                     const patch = [0.95, 0.95, 0.96];
@@ -8583,7 +9366,31 @@
                     B( 0.15, 0.00, -0.38, 0.17, 0.44, 0.17, brown);
                     B(-0.32, 0.00,  0.22, 0.17, 0.44, 0.17, patch);
                     B( 0.15, 0.00,  0.22, 0.17, 0.44, 0.17, brown);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.84, 0.64, 0.46, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.84 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false);
+                } else if (m.type === 'chicken_jockey') {
+                    // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
+                    const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
+                    const jBeak = [0.98, 0.76, 0.16];
+                    const jRed = [0.90, 0.16, 0.20];
+                    const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (m.hurt > 0 ? [0.5, 0.9, 0.55] : [0.25, 0.78, 0.35]);
+                    B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, jWhite);           // chicken body (the ride!)
+                    B(-0.27, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // wings flapping as it races!
+                    B( 0.21, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
+                    B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, jWhite);           // chicken head
+                    B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, jBeak);            // beak
+                    B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, jRed);             // wattle
+                    B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, jBeak);            // racing legs
+                    B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, jBeak);
+                    // 🧟 Baby Zombie rider (tiny, sitting astride the chicken, arms reaching forward!)
+                    B(-0.15, 0.92, -0.14, 0.30, 0.28, 0.28, zSkin);            // baby zombie head
+                    B(-0.11, 1.02,  0.13, 0.06, 0.06, 0.03, [0.08, 0.08, 0.10]); // baby zombie eyes!
+                    B( 0.05, 1.02,  0.13, 0.06, 0.06, 0.03, [0.08, 0.08, 0.10]);
+                    B(-0.17, 0.62, -0.13, 0.34, 0.30, 0.26, [0.12, 0.52, 0.85]); // teal shirt torso
+                    B(-0.30, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching left arm!
+                    B( 0.21, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching right arm!
+                    B(-0.24, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]); // dangling purple legs on chicken sides!
+                    B( 0.13, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                 } else if (m.type === 'chicken') {
                     const white = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
                     const beak = [0.98, 0.76, 0.16];
@@ -8596,7 +9403,7 @@
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
                     B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42, 0.48, 0.34, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                 } else if (m.type === 'wolf') {
                     const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]);
                     const darkFur = m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64];
@@ -8781,6 +9588,40 @@
                     B(-3.55, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // left flapping wing!
                     B( 0.70, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // right flapping wing!
                     B(-0.32, 0.75, -3.40, 0.64, 0.52, 1.85, dBody);          // segmented dragon tail
+                } else if (m.type === 'villager') {
+                    // 🧑‍🌾 Villager: long nose, unibrow, brown robe & crossed arms (friendly trader!)
+                    const vSkin = hurtTint ? [1.0, 0.4, 0.4] : [0.76, 0.58, 0.44];
+                    const vRobe = [0.42, 0.27, 0.14];
+                    const vRobe2 = [0.55, 0.36, 0.20];
+                    B(-0.26, 1.30, -0.24, 0.52, 0.52, 0.48, vSkin);              // head
+                    B(-0.09, 1.44,  0.24, 0.18, 0.26, 0.22, vSkin);              // BIG long villager nose!
+                    B(-0.18, 1.62,  0.24, 0.36, 0.07, 0.03, [0.16, 0.12, 0.10]); // unibrow!
+                    B(-0.19, 1.52,  0.24, 0.09, 0.07, 0.03, [0.10, 0.20, 0.16]); // green eyes
+                    B( 0.10, 1.52,  0.24, 0.09, 0.07, 0.03, [0.10, 0.20, 0.16]);
+                    B(-0.30, 0.62, -0.20, 0.60, 0.70, 0.40, vRobe);              // brown robe body
+                    B(-0.26, 0.96,  0.18, 0.52, 0.20, 0.06, vRobe2);             // crossed arms!
+                    B(-0.32, 0.10, -0.16, 0.64, 0.30, 0.32, vRobe2);             // robe skirt
+                    B(-0.44, 0.92, -0.06, 0.14, 0.44, 0.18, vSkin);              // arms
+                    B( 0.30, 0.92, -0.06, 0.14, 0.44, 0.18, vSkin);
+                    B(-0.22, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]); // shoes
+                    B( 0.04, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]);
+                } else if (m.type === 'ghost') {
+                    // 👻 Haunted Ghost: pale floating sheet body, hollow black eyes & wailing mouth, gooey drips!
+                    const gPulse = 0.85 + 0.15 * Math.sin(elapsed * 4.0 + m.x);
+                    const gWhite = hurtTint ? [1.0, 0.45, 0.5] : [0.92 * gPulse, 0.90 * gPulse, 0.98 * gPulse];
+                    const gShade = [0.72, 0.70, 0.85];
+                    const gBlack = [0.03, 0.02, 0.06];
+                    B(-0.34, 0.55, -0.26, 0.68, 1.05, 0.52, gWhite);              // floating sheet body
+                    B(-0.30, 1.32, -0.28, 0.60, 0.55, 0.56, gWhite);              // round ghost head
+                    B(-0.19, 1.56,  0.28, 0.12, 0.18, 0.03, gBlack);              // hollow screaming eyes!
+                    B( 0.07, 1.56,  0.28, 0.12, 0.18, 0.03, gBlack);
+                    B(-0.09, 1.30,  0.28, 0.18, 0.22, 0.03, gBlack);              // wailing O mouth!
+                    B(-0.52, 0.95, -0.10, 0.18, 0.62, 0.20, gWhite);              // wispy arms reaching out!
+                    B( 0.34, 0.95, -0.10, 0.18, 0.62, 0.20, gWhite);
+                    B(-0.28, 0.30 + Math.sin(elapsed * 6 + m.x) * 0.05, -0.20, 0.22, 0.30, 0.40, gShade); // gooey dripping tail!
+                    B( 0.06, 0.26 + Math.cos(elapsed * 5 + m.z) * 0.05, -0.20, 0.22, 0.34, 0.40, gShade);
+                    B(-0.20, 0.78,  0.26, 0.10, 0.16, 0.03, [0.45, 0.85, 0.35]);  // DISGUSTING green goo drip on chest!
+                    B( 0.10, 0.66,  0.26, 0.08, 0.20, 0.03, [0.45, 0.85, 0.35]);
                 } else {
                     const skin = hurtTint ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
                     B(-0.26, 1.28, -0.26, 0.52, 0.52, 0.52, skin);           // zombie head
@@ -8790,6 +9631,15 @@
                     B(-0.26, 0.00, -0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]); // legs
                     B( 0.04, 0.00, -0.14, 0.22, 0.58, 0.28, [0.25, 0.22, 0.55]);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
+                }
+                // ❤️ Floating 3D LOVE HEARTS above farm animals fed Wheat (Minecraft breeding mode)!
+                if (BREEDABLE_ANIMALS.has(m.type) && (m.inLove || 0) > 0) {
+                    const heartBob = Math.sin(elapsed * 6.0 + m.x) * 0.09;
+                    const hTop = ((ANIMAL_META[m.type] || ANIMAL_META.cow).cy + 0.62 + heartBob) / Math.max(0.2, mScale);
+                    B(-0.16, hTop, 0.02, 0.13, 0.13, 0.05, [1.0, 0.22, 0.55]);
+                    B( 0.03, hTop, 0.02, 0.13, 0.13, 0.05, [1.0, 0.22, 0.55]);
+                    B(-0.13, hTop - 0.12, 0.02, 0.26, 0.12, 0.05, [1.0, 0.35, 0.65]);
+                    B(-0.04, hTop - 0.22, 0.02, 0.09, 0.10, 0.05, [1.0, 0.55, 0.75]);
                 }
             }
 
@@ -9503,8 +10353,8 @@
                 player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
-            godMode = false; titanMech = null; wildMech = null; babyMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0;
+            godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
@@ -9690,6 +10540,8 @@
             toggleGodMode: (v) => toggleGodMode(v),
             toggleOpMode: (v) => toggleOpMode(v),
             toggleMechFly: (v) => toggleMechFly(v),
+            toggleMechSit: (v) => toggleMechSit(v),
+            toggleHaunted: (v) => toggleHauntedMode(v),
             toggleRideMech: (v) => toggleRideMech(v),
             switchRideMech: () => switchRideMech(),
             mechStrike: () => { const actM = getActiveMech(); return actM && actM.bladeMode ? performMechBladeSlash() : triggerMechStrike(); },
@@ -9761,6 +10613,7 @@
             if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
             if (e.code === 'KeyV' && !e.repeat && godMode) { toggleMechFly(); return; }
             if (e.code === 'KeyX' && !e.repeat && godMode) { toggleRideMech(); return; }
+            if (e.code === 'KeyZ' && !e.repeat && godMode) { toggleMechSit(); return; } // 🪑 Sit / Stand all Mechs!
             if (e.code === 'BracketRight' && !e.repeat && godMode && getRideableMechs().length > 1) { switchRideMech(); return; }
             if (e.code === 'KeyN' && !e.repeat && godMode) { fireMechMissile(); return; }
             if (e.code === 'KeyL' && !e.repeat && godMode) { fireMechLaserEyes(); return; }
@@ -9944,13 +10797,28 @@
                     }
                 }
                 if (bredTarget) feedGodOreToMech(bredTarget);
-                else addPopup('🌈 God Ore is ONLY for breeding Titan Mechs — touch both Mechs!', '#f472b6');
-                mineBtnHeld = false; mineAimPt = null; tapPending = null; clearMiningCracks();
-                if (!locked) {
-                    lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
-                    try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                else {
+                    // 🌈 No Mech in reach: aiming at the GROUND falls through so God Ore blocks can be PLACED (10-in-a-line ritual)!
+                    const gGroundHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
+                    if (!gGroundHit) {
+                        addPopup('🌈 God Ore breeds Mechs — or place 10 in a line on the ground to spawn one!', '#f472b6');
+                        mineBtnHeld = false; mineAimPt = null; tapPending = null; clearMiningCracks();
+                        if (!locked) {
+                            lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                            try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                        }
+                        return;
+                    }
+                    // fall through to normal tap-to-place handling below!
                 }
-                return;
+                if (bredTarget) {
+                    mineBtnHeld = false; mineAimPt = null; tapPending = null; clearMiningCracks();
+                    if (!locked) {
+                        lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
+                        try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                    return;
+                }
             }
 
             if (e.button === 2) {
@@ -9979,8 +10847,7 @@
                 } else if (mechHit.part === 'ride_hatch') {
                     toggleRideMech(true, mechHit.mech);
                 } else {
-                    const toolDmg = Math.max(10, getHeldToolInfo().dmg || 10);
-                    damageTitanMech(toolDmg, '⚔️ HIT TITAN MECH!', mechHit.mech);
+                    damageMechByHeldTool(mechHit.mech); // 🌈⚔️ Rainbow Sword = exact 10-hit Mech kill!
                 }
                 mineBtnHeld = false; mineAimPt = null; tapPending = null;
                 if (!locked) {
@@ -10166,6 +11033,25 @@
             },
             _testSetBlock(x, y, z, id) { world.set(x, y, z, id); },
             _testGetBlock(x, y, z) { return world.get(x, y, z); },
+            // Regenerate a small area (drop player edits + overlapping craters) so a later
+            // test can verify pure world generation even after Mech stomps / nuclear tests.
+            _testRegenArea(x, z, radius) {
+                const R = Math.max(1, radius || 16);
+                for (const k of Array.from(world.edits.keys())) {
+                    const parts = k.split(',');
+                    const ex = Number(parts[0]), ez = Number(parts[2]);
+                    if (Math.hypot(ex - x, ez - z) <= R) world.edits.delete(k);
+                }
+                for (let i = world.craters.length - 1; i >= 0; i--) {
+                    const cr = world.craters[i];
+                    if (Math.hypot(cr.cx - x, cr.cz - z) <= R + Math.max(cr.rx || 0, cr.rz || 0)) world.craters.splice(i, 1);
+                }
+                const c0x = Math.floor((x - R) / CS), c1x = Math.floor((x + R) / CS);
+                const c0z = Math.floor((z - R) / CS), c1z = Math.floor((z + R) / CS);
+                for (let cx = c0x; cx <= c1x; cx++) for (let cz = c0z; cz <= c1z; cz++) world.chunks.delete(cx + ',' + cz);
+                world.ensureAround(x, z, gl, Math.ceil(R / CS) + 1);
+                return true;
+            },
             _testStep(dt) { update(dt); },
             _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; syncHUD(); },
             _testGiveAndSelect(itemKey, count) {
@@ -10231,7 +11117,8 @@
             _testUnequipArmor(slot) { return unequipArmorSlot(slot); },
             _testSetGodMode(on) { return toggleGodMode(Boolean(on)); },
             _testToggleOpMode(on) { return toggleOpMode(typeof on === 'boolean' ? on : undefined); },
-            _testResetOpOwned() { opOwned = false; opMode = false; try { localStorage.removeItem(OP_OWNED_KEY); } catch (_) {} syncHUD(); return true; },
+            _testResetOpOwned() { opOwned = false; opMode = false; try { localStorage.removeItem(OP_OWNED_KEY); localStorage.removeItem(OP_OWNED_LEGACY_KEY); } catch (_) {} syncHUD(); return true; },
+            _testRefreshOpOwnership() { return refreshOpOwnershipFromAccount(); },
             _testTouchMechWithGodOre(which = 'follower') {
                 const m = which === 'wild' ? wildMech : (which === 'baby' ? babyMech : titanMech);
                 if (!m) return false;
@@ -10286,6 +11173,101 @@
                 if (!m) return false;
                 return feedGodOreToMech(m);
             },
+            _testToggleMechSit(on) { return toggleMechSit(typeof on === 'boolean' ? on : undefined); },
+            _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
+            _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
+            _testSyncVillagers() { return syncVillagers(); },
+            _testSpawnChickenJockey() { return spawnChickenJockey() ? mobs.filter(m => m.type === 'chicken_jockey').length : 0; },
+            _testResetAnimalBreedCooldown() { animalBreedReadyAt = 0; for (const mm of mobs) { mm.breedCooldownUntil = 0; } return true; },
+            _testResetMechBreedCooldown() { mechBreedReadyAt = 0; return true; },
+            _testResetBreedCooldowns() { animalBreedReadyAt = 0; mechBreedReadyAt = 0; for (const mm of mobs) mm.breedCooldownUntil = 0; return true; },
+            _testAgeBabyMech(seconds = 601) {
+                if (!babyMech) return false;
+                if (!babyMech.bornAt) babyMech.bornAt = Date.now() - (babyMech.growth || 0) * BABY_GROW_SECONDS * 1000;
+                babyMech.bornAt -= seconds * 1000;
+                updateTitanMech(0.05);
+                return babyMech ? Boolean(babyMech.grown) : false;
+            },
+            _testAgeBabyAnimals(seconds = 601) {
+                let aged = 0;
+                for (const mm of mobs) if (mm.isBaby) { mm.bornAt = (mm.bornAt || Date.now()) - seconds * 1000; aged++; }
+                updateMobs(0.05);
+                return aged;
+            },
+            // Real tap path: stand in front of the nearest adult of type, aim, and attackMobByRay (feed, never hit!)
+            _testFeedWheatByAim(type = 'cow', which = 0) {
+                const adults = mobs.filter(mm => mm.type === type && !mm.isBaby)
+                    .slice().sort((a, b) => Math.hypot(a.x - player.x, a.z - player.z) - Math.hypot(b.x - player.x, b.z - player.z));
+                const notInLove = adults.filter(mm => (mm.inLove || 0) <= 0);
+                const target = notInLove[which] || adults[which] || adults[0];
+                if (!target) return false;
+                addItem('wheat', 10);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'wheat';
+                else survivalHotbar[selectedSlot] = 'wheat';
+                const dist = 2.2;
+                let tdx = target.x - player.x, tdz = target.z - player.z;
+                const tlen = Math.hypot(tdx, tdz) || 1;
+                player.x = target.x - (tdx / tlen) * dist;
+                player.z = target.z - (tdz / tlen) * dist;
+                const gy = world.mobStepY(player.x, player.z, target.y);
+                player.y = (gy !== null && gy !== undefined) ? gy : target.y;
+                // Recompute the aim vector AFTER moving next to the target (exact center-hit ray)!
+                tdx = target.x - player.x; tdz = target.z - player.z;
+                player.yaw = Math.atan2(-tdx, -tdz); // player lookDir() forward is (-sin yaw, -cos yaw)!
+                const meta = ANIMAL_META[target.type] || ANIMAL_META.cow;
+                const eyeY = player.y + 1.52;
+                const dyHit = (target.y + meta.cy) - eyeY;
+                const tDist = Math.hypot(tdx, dyHit, tdz) || 1;
+                player.pitch = Math.asin(Math.max(-1, Math.min(1, dyHit / tDist)));
+                return attackMobByRay(lookDir());
+            },
+            // Feed the CLOSEST pair of adult animals of a type (egg-spawned pairs overlap, so they always breed!)
+            _testFeedWheatPair(type = 'cow') {
+                const adults = mobs.filter(mm => mm.type === type && !mm.isBaby);
+                if (adults.length < 2) return false;
+                let bestA = null, bestB = null, bestD = Infinity;
+                for (let i = 0; i < adults.length; i++) for (let j = i + 1; j < adults.length; j++) {
+                    const d = Math.hypot(adults[i].x - adults[j].x, adults[i].z - adults[j].z);
+                    if (d < bestD) { bestD = d; bestA = adults[i]; bestB = adults[j]; }
+                }
+                if (!bestA || !bestB) return false;
+                addItem('wheat', 10);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'wheat';
+                else survivalHotbar[selectedSlot] = 'wheat';
+                tryFeedWheatToMob(bestA);
+                return tryFeedWheatToMob(bestB);
+            },
+            _testFeedWheatToMob(type = 'cow') {
+                const target = mobs.find(mm => mm.type === type && !mm.isBaby);
+                if (!target) return false;
+                addItem('wheat', 10);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'wheat';
+                else survivalHotbar[selectedSlot] = 'wheat';
+                return tryFeedWheatToMob(target);
+            },
+            _testGetRainbowChestPos() {
+                const sp = worlds.overworld ? worlds.overworld.rainbowChestSpot : null;
+                return sp ? Object.assign({}, sp) : null;
+            },
+            _testOpenRainbowChest() {
+                const sp = worlds.overworld ? worlds.overworld.rainbowChestSpot : null;
+                if (!sp) return false;
+                world.ensureAround(sp.x, sp.z, gl, 6);
+                if (world.get(sp.x, sp.y, sp.z) !== 29 && !sp.opened) {
+                    // Simulate streaming a fresh chunk in (earlier test nukes may have carved the cached one):
+                    world.edits.delete(sp.x + ',' + sp.y + ',' + sp.z);
+                    world.chunks.delete(Math.floor(sp.x / CS) + ',' + Math.floor(sp.z / CS));
+                    world.getChunk(Math.floor(sp.x / CS), Math.floor(sp.z / CS), true);
+                }
+                if (world.get(sp.x, sp.y, sp.z) !== 29) return 'not-chest:' + world.get(sp.x, sp.y, sp.z);
+                return openRainbowChest();
+            },
+            _testHitMechWithHeldTool(which = 'follower') {
+                const target = which === 'mate' || which === 'wild' ? wildMech : (which === 'baby' ? babyMech : (which === 'summoned' ? summonedMech : titanMech));
+                if (!target) return false;
+                return damageMechByHeldTool(target);
+            },
+            _testCheckGodOreLine(x, y, z) { return checkGodOreLineAt(x, y, z); },
             _testClickHeldSpawnEgg(itemKey) {
                 addItem(itemKey, 4);
                 if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
@@ -10318,7 +11300,9 @@
                     eyeGlow: Number((m.eyeGlow || 0).toFixed(2)),
                     inLove: Number((m.inLove || 0).toFixed(1)),
                     growth: m.role === 'baby' ? Number((m.growth || 0).toFixed(3)) : 1,
-                    grown: m.role === 'baby' ? Boolean(m.grown) : true
+                    grown: m.role === 'baby' ? Boolean(m.grown) : true,
+                    sitting: Boolean(m.sitting),
+                    growDuration: m.role === 'baby' ? (m.growDuration || BABY_GROW_SECONDS) : BABY_GROW_SECONDS
                 } : null;
                 const owSpots = worlds.overworld ? worlds.overworld.godOreSpots : [];
                 return {
@@ -10329,6 +11313,24 @@
                 titanMech: packMech(titanMech),
                 wildMech: packMech(wildMech),
                 babyMech: packMech(babyMech),
+                summonedMech: packMech(summonedMech),
+                sittingMechCount: getSittingMechs().length,
+                mechsSitting: isAnyMechSitting(),
+                babyGrowSeconds: BABY_GROW_SECONDS,
+                breedCooldownMs: BREED_COOLDOWN_MS,
+                animalBreedCount,
+                babyAnimalCount: mobs.filter(mm => mm.isBaby).length,
+                babyAnimalBornCount,
+                animalBreedReadyInSec: Math.max(0, Math.ceil((animalBreedReadyAt - Date.now()) / 1000)),
+                mechBreedReadyInSec: Math.max(0, Math.ceil((mechBreedReadyAt - Date.now()) / 1000)),
+                godOreLineSpawnCount,
+                rainbowChest: (() => { const sp = worlds.overworld ? worlds.overworld.rainbowChestSpot : null; return sp ? { x: sp.x, y: sp.y, z: sp.z, opened: Boolean(sp.opened) } : null; })(),
+                rainbowSwordCount: inv.rainbow_sword || 0,
+                hauntedMode,
+                ghostCount: mobs.filter(mm => mm.type === 'ghost').length,
+                chickenJockeyCount: mobs.filter(mm => mm.type === 'chicken_jockey').length,
+                villagerCount: mobs.filter(mm => mm.type === 'villager').length,
+                villages: (worlds.overworld && worlds.overworld.villages) ? worlds.overworld.villages.map(v => ({ id: v.id, x: v.x, y: v.y, z: v.z })) : [],
                 mechsFollowingCount: getAllTitanMechs().filter(m => m.role !== 'wild').length,
                 rideableMechCount: getRideableMechs().length,
                 godOreTotal: owSpots.length,
@@ -10364,7 +11366,7 @@
                 lastBedrockBlocksExploded,
                 mechFootprintCount,
                 lastFootprintBlocks,
-                mechEyeStyle: 'original_visor',
+                mechEyeStyle: opMode ? 'rainbow_op' : 'original_visor',
                 onlineActive,
                 onlineRole,
                 remotePlayerCount: Object.keys(remotePlayers).filter(k => Number(k) !== onlineSlot).length,
@@ -10412,6 +11414,7 @@
                 })),
                 animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
                     type: m.type, face: m.face, tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    isBaby: Boolean(m.isBaby), growth: Number(getMobGrowth(m).toFixed(3)), inLove: Number((m.inLove || 0).toFixed(1)), scale: Number(getMobScale(m).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),

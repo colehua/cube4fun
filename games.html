@@ -30,7 +30,7 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync14"></script>
+    <script src="arcade-accounts.js?v=sync15"></script>
     <script src="arcade-3d-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
@@ -3806,6 +3806,52 @@
                 padding: 3px 4px;
                 font-size: 0.62rem;
             }
+        }
+        /* 📱 PHONE COMPACT MECH DOCK: on narrow/coarse screens the tall 2-column dock
+           blocked half the game — make it a slim wrapped strip under the toolbar instead! */
+        @media (pointer: coarse) and (max-width: 760px), (max-width: 560px) {
+            .cc-mech-cockpit-dock {
+                top: max(52px, calc(env(safe-area-inset-top, 0px) + 52px)) !important;
+                right: max(6px, env(safe-area-inset-right, 0px)) !important;
+                left: auto !important;
+                width: min(252px, calc(100% - 12px)) !important;
+                grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+                gap: 3px !important;
+                max-block-size: 92px !important;
+                overflow-y: auto !important;
+                scrollbar-width: none !important;
+            }
+            .cc-mech-side-btn {
+                min-block-size: 27px !important;
+                min-inline-size: 0 !important;
+                padding: 2px 2px !important;
+                font-size: 0.58rem !important;
+                border-radius: 7px !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .cc-mech-side-btn.is-switch { grid-column: 1 / -1 !important; min-block-size: 24px !important; }
+        }
+        /* 👻 HAUNTED MODE overlay: spooky purple vignette + DISGUSTING green goo drips (never blocks taps!) */
+        #cc-haunted-overlay {
+            position: absolute;
+            inset: 0;
+            z-index: 8;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse at 18% -4%, rgba(74, 222, 128, 0.34) 0 44px, transparent 74px),
+                radial-gradient(ellipse at 84% -2%, rgba(74, 222, 128, 0.28) 0 60px, transparent 92px),
+                radial-gradient(ellipse at 50% 108%, rgba(132, 204, 22, 0.30) 0 70px, transparent 110px),
+                radial-gradient(ellipse at center, transparent 52%, rgba(24, 8, 48, 0.62) 100%);
+            animation: ccHauntedPulse 3.2s ease-in-out infinite;
+        }
+        #cc-haunted-overlay[hidden] { display: none !important; }
+        @keyframes ccHauntedPulse {
+            0%, 100% { opacity: 0.82; }
+            50% { opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #cc-haunted-overlay { animation: none; }
         }
         @container cc-stage (inline-size < 460px) {
             .cc-dpad {
@@ -11605,7 +11651,7 @@
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
-                    🖐️ Drag finger or WASD/Arrows to steer • Yellow-outlined blocks are ready to swallow!
+                    🖐️ Drag finger or WASD/Arrows to steer • Yellow-outlined blocks are ready to swallow • 🧊 <strong>3D: ON</strong> toggle for a tilted 3D city!
                 </div>
             </div>
 
@@ -12010,10 +12056,12 @@
                         <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Wearable Armor, Wolves, Beds &amp; Night Mobs">⚔️ Survival</button>
                         <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 161 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
                         <button id="btn-cc-god" type="button" class="cc-tool-btn cc-tool-god" aria-pressed="false" onclick="CubeCraftActions.toggleGodMode()" title="⚡ God Mode (G): Summons a 150,000 HP 70-Block Rideable ULTRA TITAN MECH + Spawn Egg!">⚡ God Mode</button>
-                        <button id="btn-cc-op" type="button" class="cc-tool-btn cc-tool-op" aria-pressed="false" onclick="CubeCraftActions.toggleOpMode()" title="👑 OP MODE (Costs 999,999 💰 coins): Makes ALL weapons, mining, Mech health &amp; abilities 1,000,000,000,000,000,000× BETTER!">👑 OP (999,999 💰)</button>
+                        <button id="btn-cc-op" type="button" class="cc-tool-btn cc-tool-op" aria-pressed="false" onclick="CubeCraftActions.toggleOpMode()" title="👑 OP MODE (Costs 999,999 💰 coins, ONCE per account — synced to all your phones!): Makes ALL weapons, mining, Mech health &amp; abilities 1,000,000,000,000,000,000× BETTER and Mech eyes RAINBOW!">👑 OP (999,999 💰)</button>
+                        <button id="btn-cc-haunted" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleHaunted()" title="👻 HAUNTED MODE: super scary pale Ghosts float at you and yucky green goo drips everywhere!">👻 Haunted Mode</button>
                         <button id="btn-cc-mech-ride" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleRideMech()" title="Ride &amp; Pilot ANY of your friendly Titan Mechs (X) — or click its glowing green lower-front pelvis hatch!">🤖 Ride Mech (X)</button>
                         <button id="btn-cc-mech-switch" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.switchRideMech()" title="Switch cockpit between ALL 3 bred Titan Mechs: Follower, Partner &amp; Baby/Grown (])!">🔄 Switch Mech (1-3)</button>
                         <button id="btn-cc-mech-fly" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechFly()" title="Toggle Ultra Titan Mech Hyper-Jetpack Flight ON/OFF (V)!">🚀 Mech Fly (V)</button>
+                        <button id="btn-cc-mech-sit" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechSit()" title="🪑 SIT all friendly Titan Mechs: they stay right here and will NOT follow you. Press again (or Z) to stand up and follow again!">🪑 Sit Mechs (Z)</button>
                         <button id="btn-cc-mech-strike" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechStrike()" title="Fire the Titan Mech's 50,000 DMG Tri-Core Orbital Plasma Cannon — or Hyper Blade Slash in Blade Mode (B)!">🤖 Hyper Beam (B)</button>
                         <button id="btn-cc-mech-missile" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechMissile()" title="Launch a 100,000× TNT (10× STRONGER!) Ultra Titan Omega-Nuke Missile at your crosshair (N)!">🚀 100,000× Nuke (N)</button>
                         <button id="btn-cc-mech-laser" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechLaserEyes()" title="Fire 50,000 DMG Hyper-Crimson Laser Eyes at your crosshair (L) — cuts terrain into ruins!">👁️ Laser Eyes (L)</button>
@@ -12073,6 +12121,7 @@
                             <div class="cc-stage-wrap">
                                 <canvas id="canvas-cubecraft" width="780" height="480" title="⛏️ CubeCraft 3D"></canvas>
                                 <canvas id="canvas-cubecraft-hud" width="780" height="480" aria-hidden="true"></canvas>
+                                <div id="cc-haunted-overlay" hidden aria-hidden="true"></div>
                                 <div id="cc-dpad" class="cc-dpad" role="group" aria-label="Movement controls" oncontextmenu="return false">
                                     <button id="btn-cc-fwd" type="button" class="cc-dpad-btn cc-dpad-up" data-dir="fwd" data-pressed="false" aria-label="Move forward" title="Forward (W)"><span aria-hidden="true">▲</span></button>
                                     <button id="btn-cc-left" type="button" class="cc-dpad-btn cc-dpad-left" data-dir="left" data-pressed="false" aria-label="Move left" title="Left (A)"><span aria-hidden="true">◀</span></button>
@@ -12092,6 +12141,7 @@
                                     <button id="btn-cc-cockpit-shield" type="button" class="cc-mech-side-btn is-shield" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.mechShield()" title="Hyper Energy Shield (U): blocks 100% of attacks + 50,000 DMG counter-pulse (2s reload)!">🛡️ Shield</button>
                                     <button id="btn-cc-cockpit-dash" type="button" class="cc-mech-side-btn" onclick="event.stopPropagation(); CubeCraftActions.mechDash()" title="Supersonic Mech Dash (J): 140-195 m/s jet burst + 50,000 DMG ram!">💨 Dash</button>
                                     <button id="btn-cc-cockpit-fly" type="button" class="cc-mech-side-btn is-fly" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Toggle Mech Flight ON/OFF — use ⬇️ DOWN to fly down (V / F)!">🚀 Fly</button>
+                                <button id="btn-cc-cockpit-sit" type="button" class="cc-mech-side-btn" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechSit()" title="🪑 SIT all friendly Mechs (Z): they sit and stay, will not follow you. Press again to stand & follow!">🪑 Sit</button>
                                     <button id="btn-cc-cockpit-exit" type="button" class="cc-mech-side-btn" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleRideMech()" title="Ride or Exit Mech Cockpit (X)">🤖 Ride</button>
                                     <button id="btn-cc-cockpit-switch" type="button" class="cc-mech-side-btn is-switch" hidden onclick="event.stopPropagation(); CubeCraftActions.switchRideMech()" title="Switch directly between ALL 3 bred Titan Mechs: Mech 1, Partner &amp; Baby/Grown (])!">🔄 Enter Any Mech (1-3)</button>
                                 </div>
@@ -12117,7 +12167,8 @@
                     <button id="btn-cc-jump" type="button" class="cc-act-btn cc-act-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); CubeCraftActions.setJumpHold(true)" onpointerup="CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="CubeCraftActions.jump()">⬆️ JUMP (Space)</button>
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
-                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Toggle Pistons &amp; Sticky Pistons / Cycle Mob Spawners / Light Portals &amp; TNT • <strong>I / E</strong> Inventory, Wearable Armor &amp; 161-Block Search • <strong>G</strong> ⚡ God Mode (Summons 70m Cloud-Reaching Titan Mech!) • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!
+                    🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Toggle Pistons &amp; Sticky Pistons / Cycle Mob Spawners / Light Portals &amp; TNT • <strong>I / E</strong> Inventory, Wearable Armor &amp; 161-Block Search • <strong>G</strong> ⚡ God Mode (Summons 70m Cloud-Reaching Titan Mech!) • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!<br>
+                    🌾 <strong>Breeding</strong>: hold <strong>🌾 Wheat</strong> and TAP a Cow/Sheep/Pig/Chicken to feed it (never hits!) — feed a second one in love to make a baby! Babies grow up in <strong>10 real minutes</strong>; next baby after <strong>1 real day</strong>. • 🌈 Place <strong>10 God Ore in a line</strong> on the ground to spawn a Mech! • 🌈⚔️ Dig up the ONE buried chest for the <strong>Rainbow Sword</strong> (Mech dies in 10 hits!) • 🏘️ Find <strong>Villages</strong> &amp; trade Emeralds with Villagers! • 🪑 <strong>Sit (Z)</strong> makes Mechs sit &amp; stay • 👻 <strong>Haunted Mode</strong> = scary ghosts &amp; goo! • 🐔🧟 Watch out for <strong>Chicken Jockeys</strong> at night! • 👑 OP Mode is bought <strong>once per account</strong> and syncs to all your phones (Mech eyes go rainbow!)
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
@@ -40712,14 +40763,14 @@
     <script src="arcade-extra-games-a.js?v=23"></script>
     <script src="arcade-extra-games-b.js?v=17"></script>
     <script src="arcade-extra-games-c.js?v=18"></script>
-    <script src="arcade-extra-games-d.js?v=16"></script>
+    <script src="arcade-extra-games-d.js?v=17"></script>
     <script src="arcade-extra-games-e.js?v=17"></script>
     <script src="arcade-extra-games-f.js?v=17"></script>
     <script src="arcade-extra-games-g.js?v=15"></script>
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=28"></script>
+    <script src="arcade-extra-games-k.js?v=29"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>

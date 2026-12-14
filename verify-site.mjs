@@ -138,6 +138,7 @@ function makeBaseSandbox(panelId) {
         ExtraArcadeGames: {
             registry: Object.create(null),
             pauseAll() {},
+            initAll() {},
             helpers: {
                 safeAudio() {},
                 safeSfx() {},
@@ -638,8 +639,8 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 183, 'CubeCraft must have 183 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 163, 'CubeCraft must have 163 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 184, 'CubeCraft must have 184 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 164, 'CubeCraft must have 164 Minecraft-style blocks');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
     assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
@@ -651,6 +652,13 @@ try {
     assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
+    assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164, 'CubeCraft must include Wheat breeding item + Wheat Crop block (b_164)');
+    assert.ok(Core.ITEMS.rainbow_sword && Core.ITEMS.rainbow_sword.rainbowSword && Core.ITEMS.rainbow_sword.dmg === 15000, 'CubeCraft must include the Rainbow Sword (15,000 DMG = 10-hit Mech kill)');
+    assert.ok(Core.ITEMS.egg_villager && Core.ITEMS.egg_villager.spawnMob === 'villager' && Core.ITEMS.egg_ghost && Core.ITEMS.egg_chicken_jockey, 'CubeCraft must include Villager, Ghost & Chicken Jockey Spawn Eggs');
+    const wheatSearch = Core.searchCreativeItems('wheat');
+    assert.ok(wheatSearch.includes('wheat') && wheatSearch.includes('b_164'), `Creative search "wheat" must find Wheat + Wheat Crop (got ${wheatSearch.join(',')})`);
+    assert.ok(Core.searchCreativeItems('rainbow sword').includes('rainbow_sword'), 'Creative search "rainbow sword" must find the Rainbow Sword');
+    assert.ok(Core.searchCreativeItems('villager').includes('egg_villager'), 'Creative search "villager" must find the Villager Spawn Egg');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
     // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
@@ -678,6 +686,18 @@ try {
     const ch0 = wTest.getChunk(0, 0, true);
     const mesh0 = Core.buildChunkMesh(wTest, ch0);
     assert.ok(mesh0.length > 6000 && mesh0.length % 6 === 0, 'AO chunk mesh must contain valid vertices');
+    // 🌈📦 Fresh world must bury exactly ONE Rainbow Sword chest underground with a stone seal!
+    assert.ok(wTest.rainbowChestSpot && wTest.rainbowChestSpot.y >= 12 && wTest.rainbowChestSpot.y <= 28, 'Fresh world must have a buried Rainbow Chest spot (y12..28)');
+    const rcSpot = wTest.rainbowChestSpot;
+    wTest.getChunk(Math.floor(rcSpot.x / 16), Math.floor(rcSpot.z / 16), true);
+    assert.equal(wTest.get(rcSpot.x, rcSpot.y, rcSpot.z), 29, 'Buried Rainbow Sword chest block must generate underground');
+    assert.equal(wTest.get(rcSpot.x, rcSpot.y + 1, rcSpot.z), 3, 'Rainbow chest must be sealed under stone (buried!)');
+    // 🏘️ Fresh world must contain seeded villages with houses!
+    assert.ok(wTest.villages && wTest.villages.length >= 2, 'Fresh world must generate at least 2 villages');
+    const fv = wTest.villages[0];
+    wTest.ensureAround(fv.x, fv.z, null, 30);
+    assert.equal(wTest.get(fv.x, fv.y, fv.z), 69, 'FRESH-WORLD village center must generate as a gravel path');
+    assert.equal(wTest.get(fv.x - 8, fv.y + 1, fv.z - 7), 6, 'Village House A corner wall must generate as Oak Planks');
 
     reg.start();
     assert.ok(reg.getDebugState().cloudY >= 80, `CubeCraft clouds must fly high (cloudY=${reg.getDebugState().cloudY}, above the 64-block world)`);
@@ -1168,6 +1188,8 @@ try {
     const opSt = reg.getDebugState();
     assert.equal(opSt.opOwned, true, 'opOwned must persist true after buying OP Mode');
     assert.equal(opSt.opMode, true, 'opMode must be active immediately after purchase');
+    assert.equal(opSt.mechEyeStyle, 'rainbow_op', 'Mech eyes must turn RAINBOW while OP Mode is ON');
+    assert.equal(sandbox.localStorage.getItem('cube_cubecraft_op_owned'), '1', 'OP purchase must write the ACCOUNT-SYNCED ownership key (cube_cubecraft_op_owned)');
     assert.equal(opSt.opMult, 1e18, 'OP Mode multiplier must be strictly 1e18 (1,000,000,000,000,000,000x)');
     assert.equal(opSt.titanMech.maxHp, 150000 * 1e18, 'OP Mode must scale Mech maxHp by 1e18 while keeping 70-block size!');
     assert.ok(opSt.titanMech.height >= 70 && opSt.titanMech.height <= 95, 'OP Mode must NOT make Mech size too big');
@@ -1175,6 +1197,15 @@ try {
     // Toggle OP OFF cleanly for free (owned!) so normal damage/survival assertions below test normal physics
     assert.equal(reg._testToggleOpMode(false), false, 'Owned OP Mode must toggle OFF for free');
     assert.equal(reg.getDebugState().titanMech.maxHp, 150000, 'Turning OP Mode OFF must restore normal 150,000 HP');
+    assert.equal(reg.getDebugState().mechEyeStyle, 'original_visor', 'Mech eyes must return to crimson visor when OP Mode is OFF');
+    // 📱👑 OP bought on one phone must NOT need re-buying on another phone (same account syncs ownership)!
+    reg._testResetOpOwned();
+    sandbox.localStorage.setItem('cube_cubecraft_op_owned', '1'); // as if account sync applied it on a new phone
+    sandbox.localStorage.setItem('cube_arcade_coins', '0');
+    assert.equal(reg._testToggleOpMode(true), true, 'Account-synced OP ownership must unlock OP with ZERO coins on a new device');
+    assert.equal(reg.getDebugState().opOwned, true, 'opOwned must restore from the synced account key');
+    assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '0', 'Synced OP ownership must NEVER charge coins twice');
+    assert.equal(reg._testToggleOpMode(false), false, 'Synced OP Mode must toggle OFF cleanly for free');
     // Mob Spawn Eggs work reliably even via held-click & NEVER despawn on surface/daytime!
     const preMobCreepers = reg.getDebugState().zombies.filter(z => z.type === 'creeper').length;
     assert.equal(reg._testClickHeldSpawnEgg('egg_creeper'), true, 'Clicking while holding Creeper Spawn Egg must spawn a Creeper immediately');
@@ -1239,6 +1270,9 @@ try {
     assert.equal(bredSt.wildMech.role, 'mate', 'Wild Mech must convert to bonded mate after breeding');
     assert.ok(bredSt.babyMech && bredSt.babyMech.role === 'baby', 'A Baby Little Mech must be born after breeding');
     assert.ok(bredSt.babyMech.effHeight < 25, `Newborn Baby Mech must start small (< 25 blocks, got ${bredSt.babyMech.effHeight})`);
+    assert.equal(bredSt.babyMech.growDuration, 600, 'Baby Mech must take 10 REAL minutes (600s) to grow up');
+    assert.equal(bredSt.babyGrowSeconds, 600, 'Debug must expose babyGrowSeconds=600 (10 real minutes)');
+    assert.ok(bredSt.mechBreedReadyInSec > 86000, `After breeding a Baby Mech, next Mech baby must wait ~1 real day (got ${bredSt.mechBreedReadyInSec}s)`);
     assert.equal(bredSt.mechsFollowingCount, 3, 'ALL 3 Mechs (Follower + Former Wild + Baby) must now follow & protect you!');
     assert.equal(bredSt.rideableMechCount, 3, 'After breeding, ALL 3 Mechs must be rideable!');
     // You can go inside ALL THREE Mechs right after breeding (Follower, Partner/Mate, AND Baby Mech!)
@@ -1273,7 +1307,9 @@ try {
     assert.equal(reg.getDebugState().riddenMechRole, null, 'riddenMechRole must be null after exiting');
     // Baby Little Mech grows up over time to full 70+ block 1500 HP Titan Mech, and all 3 follow player!
     const preGrowH = bredSt.babyMech.effHeight;
-    for (let s = 0; s < 130; s++) reg._testStep(0.5); // 65 seconds -> full growth!
+    assert.equal(reg.getDebugState().babyMech.grown, false, 'Baby Mech must NOT be grown after only seconds (needs 10 real minutes)');
+    assert.equal(reg._testAgeBabyMech(601), true, 'Aging the Baby Mech by 601 real seconds must finish its 10-minute growth');
+    for (let s = 0; s < 20; s++) reg._testStep(0.1);
     const grownSt = reg.getDebugState();
     assert.equal(grownSt.babyMech.grown, true, 'Baby Little Mech must grow up over time into a full Titan Mech');
     assert.ok(grownSt.babyMech.effHeight >= 70 && grownSt.babyMech.effHeight > preGrowH * 3, `Grown Baby Mech must reach full 70+ block height (got ${grownSt.babyMech.effHeight})`);
@@ -1296,6 +1332,115 @@ try {
     assert.ok(Math.hypot(rideFolSt.titanMech.x - rideFolSt.wildMech.x, rideFolSt.titanMech.z - rideFolSt.wildMech.z) < 60, 'Follower Mech must follow while you ride Partner Mech');
     assert.ok(Math.hypot(rideFolSt.babyMech.x - rideFolSt.wildMech.x, rideFolSt.babyMech.z - rideFolSt.wildMech.z) < 60, 'Baby Mech must follow while you ride Partner Mech');
     assert.equal(reg._testToggleRideMech(false), false, 'Must exit Partner Mech cleanly');
+    // 🪑 SIT BUTTON: all friendly Mechs sit & stay (no following); stand up and they follow again!
+    {
+        const sitStart = reg.getDebugState();
+        const sitPos = { titan: { x: sitStart.titanMech.x, z: sitStart.titanMech.z }, wild: { x: sitStart.wildMech.x, z: sitStart.wildMech.z }, baby: { x: sitStart.babyMech.x, z: sitStart.babyMech.z } };
+        assert.equal(reg._testToggleMechSit(true), true, 'Sit button must sit all friendly Titan Mechs');
+        assert.equal(reg.getDebugState().sittingMechCount, 3, 'All 3 friendly Mechs must be sitting');
+        assert.equal(reg.getDebugState().mechsSitting, true, 'mechsSitting debug must be true while sitting');
+        reg._testMove(sitStart.player.x + 190, 74, sitStart.player.z + 190, 0, 0);
+        for (let s = 0; s < 40; s++) reg._testStep(0.1);
+        const sitSt = reg.getDebugState();
+        assert.ok(Math.hypot(sitSt.titanMech.x - sitPos.titan.x, sitSt.titanMech.z - sitPos.titan.z) < 3, 'Sitting Follower Mech must STAY put and NOT follow');
+        assert.ok(Math.hypot(sitSt.wildMech.x - sitPos.wild.x, sitSt.wildMech.z - sitPos.wild.z) < 3, 'Sitting Partner Mech must STAY put and NOT follow');
+        assert.ok(Math.hypot(sitSt.babyMech.x - sitPos.baby.x, sitSt.babyMech.z - sitPos.baby.z) < 3, 'Sitting Baby Mech must STAY put and NOT follow');
+        assert.equal(reg._testToggleMechSit(false), false, 'Pressing Sit again must stand all Mechs up');
+        for (let s = 0; s < 60; s++) reg._testStep(0.1);
+        const standSt = reg.getDebugState();
+        assert.ok(Math.hypot(standSt.titanMech.x - standSt.player.x, standSt.titanMech.z - standSt.player.z) < 55, 'Stood-up Follower Mech must follow the player again');
+    }
+    // 🌾🐮 WHEAT BREEDING (Minecraft cow style): tap-feed two adult Cows with Wheat = zero-hit baby, 1-day cooldown!
+    {
+        reg._testResetAnimalBreedCooldown();
+        assert.equal(reg._testUseSpawnEgg('egg_cow'), true, 'Cow Spawn Egg must spawn a Cow for wheat breeding');
+        assert.equal(reg._testUseSpawnEgg('egg_cow'), true, 'Second Cow Spawn Egg must spawn a second Cow');
+        const cowsBefore = reg.getDebugState().animals.filter(a => a.type === 'cow' && !a.isBaby);
+        assert.ok(cowsBefore.length >= 2, `Wheat breeding needs at least 2 adult cows (got ${cowsBefore.length})`);
+        const cowHpsBefore = cowsBefore.map(a => a.hp).sort((a, b) => a - b).join(',');
+        assert.equal(reg._testFeedWheatByAim('cow', 0), true, 'Tapping a Cow with Wheat must FEED it (handled, no hit)');
+        const cowsAfter1 = reg.getDebugState().animals.filter(a => a.type === 'cow' && !a.isBaby);
+        assert.equal(cowsAfter1.map(a => a.hp).sort((a, b) => a - b).join(','), cowHpsBefore, 'Feeding Wheat to a Cow must deal ZERO damage to every Cow');
+        assert.ok(cowsAfter1.every(a => a.hurt === 0), 'Feeding Wheat to a Cow must never hurt-mark it');
+        assert.ok(cowsAfter1.some(a => a.inLove > 0) || reg.getDebugState().animalBreedCount >= 1, 'Fed Cow must enter Love Mode with hearts (or breed instantly)');
+        assert.equal(reg._testFeedWheatPair('cow'), true, 'Feeding Wheat to a close Cow pair must breed them');
+        for (let s = 0; s < 160; s++) reg._testStep(0.1); // in-love cows seek each other & breed when they meet!
+        const breedSt2 = reg.getDebugState();
+        assert.equal(breedSt2.animalBreedCount, 1, 'Two Wheat-fed Cows must breed exactly one baby');
+        assert.ok(breedSt2.babyAnimalCount >= 1, 'A baby animal must be born from wheat breeding');
+        const babyCow = breedSt2.animals.find(a => a.type === 'cow' && a.isBaby);
+        assert.ok(babyCow && babyCow.growth < 0.1 && babyCow.scale < 1, `Newborn baby Cow must start tiny & young (got ${JSON.stringify(babyCow)})`);
+        assert.ok(breedSt2.animalBreedReadyInSec > 86000, `Next animal baby must wait ~1 REAL day (got ${breedSt2.animalBreedReadyInSec}s)`);
+        assert.equal(reg._testFeedWheatToMob('cow'), true, 'Breeding during the 1-day cooldown must be refused gently (handled)');
+        assert.equal(reg.getDebugState().animalBreedCount, 1, 'Cooldown must block a second baby within the same real day');
+        assert.ok(reg._testAgeBabyAnimals(601) >= 1, 'Aging baby animals by 601s must apply to the newborn');
+        for (let s = 0; s < 10; s++) reg._testStep(0.1);
+        assert.ok(!reg.getDebugState().animals.some(a => a.type === 'cow' && a.isBaby), 'Baby Cow must grow up after 10 REAL minutes');
+    }
+    // 🌈⚔️ RAINBOW SWORD in the ONE buried chest: dig it up, kill a Mech in exactly 10 hits!
+    {
+        const chestPos = reg._testGetRainbowChestPos();
+        assert.ok(chestPos && chestPos.y >= 12 && chestPos.y <= 28 && !chestPos.opened, `Rainbow chest must be buried underground y12..28 (got ${JSON.stringify(chestPos)})`);
+        assert.equal(reg._testOpenRainbowChest(), true, 'Opening the buried chest must grant the Rainbow Sword');
+        assert.ok((reg.getDebugState().inv.rainbow_sword || 0) >= 1, 'Player must receive exactly the Rainbow Sword from the chest');
+        assert.equal(reg._testOpenRainbowChest(), false, 'The Rainbow Sword chest must open ONLY once (only one sword ever)');
+        reg._testGiveAndSelect('rainbow_sword', 1);
+        assert.equal(reg.getDebugState().titanMech.hp, 150000, 'Titan Mech must be at full 150,000 HP for the 10-hit sword test');
+        for (let hitN = 1; hitN <= 9; hitN++) {
+            assert.equal(reg._testHitMechWithHeldTool('follower'), true, `Rainbow Sword hit #${hitN} must land`);
+            assert.ok(reg.getDebugState().titanMech, `Titan Mech must SURVIVE Rainbow Sword hit #${hitN}/10`);
+        }
+        assert.equal(reg.getDebugState().titanMech.hp, 15000, 'After 9 Rainbow Sword hits the Mech must have exactly 15,000 HP left');
+        assert.equal(reg._testHitMechWithHeldTool('follower'), true, 'Rainbow Sword hit #10 must land');
+        assert.equal(reg.getDebugState().titanMech, null, 'Titan Mech must DIE on exactly Rainbow Sword hit #10');
+        assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Titan Mech Spawn Egg must summon a fresh Mech after sword test');
+    }
+    // 🌈🤖 10 GOD ORE IN A LINE on the ground spawns a Mech (and consumes the line)!
+    {
+        const stLine = reg.getDebugState();
+        const gx = Math.floor(stLine.player.x) + 30, gz = Math.floor(stLine.player.z), gy = Math.floor(stLine.player.y) + 2;
+        for (let i = 0; i < 10; i++) {
+            reg._testSetBlock(gx + i, gy - 1, gz, 3);
+            reg._testSetBlock(gx + i, gy, gz, 0);
+            reg._testSetBlock(gx + i, gy + 1, gz, 0);
+            reg._testSetBlock(gx + i, gy, gz, 163);
+        }
+        assert.equal(reg._testCheckGodOreLine(gx, gy, gz), true, 'Ten God Ore blocks in a straight line must trigger the Mech spawn');
+        const lineSt = reg.getDebugState();
+        assert.equal(lineSt.godOreLineSpawnCount, 1, 'God Ore line ritual must count exactly one Mech spawned');
+        assert.ok(lineSt.summonedMech && lineSt.summonedMech.role === 'summoned', 'A new Titan Mech must spawn from the 10-God-Ore line');
+        assert.equal(reg._testGetBlock(gx, gy, gz), 0, 'The God Ore line blocks must be consumed by the ritual');
+    }
+    // 🏘️ VILLAGES & VILLAGERS: seeded villages with houses/paths, villagers wander & trade!
+    {
+        const vilSt0 = reg.getDebugState();
+        assert.ok(vilSt0.villages.length >= 2, `Overworld must generate at least 2 villages (got ${vilSt0.villages.length})`);
+        const v0 = vilSt0.villages[0];
+        // Earlier Mech stomps / bedrock nuke tests may have carved the spawn-area village:
+        // regenerate the village chunk so this assert checks pure world generation!
+        reg._testRegenArea(v0.x, v0.z, 30);
+        reg._testMove(v0.x + 0.5, v0.y + 1, v0.z + 0.5, 0, 0);
+        assert.equal(reg._testGetBlock(v0.x, v0.y, v0.z), 69, 'Village center must be a gravel path block');
+        assert.equal(reg._testGetBlock(v0.x - 8, v0.y + 1, v0.z - 7), 6, 'Village house A corner wall must be Oak Planks');
+        for (let s = 0; s < 40; s++) reg._testStep(0.1);
+        assert.ok(reg.getDebugState().villagerCount >= 2, `Visiting a village must spawn its Villagers (got ${reg.getDebugState().villagerCount})`);
+        assert.ok(reg._testSyncVillagers() >= 2, 'syncVillagers must keep village Villagers present');
+    }
+    // 👻 HAUNTED MODE: ghosts spawn & fade; 🐔🧟 CHICKEN JOCKEY: baby zombie rides a chicken!
+    {
+        assert.equal(reg._testToggleHaunted(true), true, 'Haunted Mode must turn ON');
+        assert.ok(reg._testSyncHauntedGhosts() >= 3, 'Haunted Mode must spawn at least 3 scary Ghosts');
+        assert.ok(reg.getDebugState().ghostCount >= 3, 'Ghosts must be live hostile mobs in Haunted Mode');
+        assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
+        assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
+        assert.ok(reg._testSpawnChickenJockey() >= 1, 'A Chicken Jockey must spawn on demand');
+        assert.equal(reg.getDebugState().chickenJockeyCount, 1, 'Exactly one Chicken Jockey must ride at a time here');
+        assert.ok(reg.getDebugState().zombies.some(z => z.type === 'chicken_jockey'), 'Chicken Jockey must be a hostile mob (Baby Zombie rider attacks!)');
+        const chickensBefore = reg.getDebugState().animals.filter(a => a.type === 'chicken').length;
+        assert.equal(reg._testKillHostileType('chicken_jockey'), true, 'Chicken Jockey must be defeatable');
+        assert.equal(reg.getDebugState().chickenJockeyCount, 0, 'Chicken Jockey must be gone after defeat');
+        assert.ok(reg.getDebugState().animals.filter(a => a.type === 'chicken').length >= chickensBefore + 1, 'The Jockeys Chicken must survive and run away after the rider is blasted');
+    }
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
     reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
     reg._testSyncAncientCity();
@@ -1365,6 +1510,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CubeCraft OP button (#btn-cc-op)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-mech-fly"'), 'games.html must include dedicated In-Mech Flying button (#btn-cc-overlay-mech-fly)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=29') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync15'), 'games.html must load bumped CubeCraft/Accounts cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -1799,6 +1947,33 @@ try {
     pass('Stuff (#189): giant arena, 3D mode toggle, Money Robot lure/catch +100 coins, one-time white discs +25 coins (no teleport), forbidden touch = death + respawn verified');
 } catch (err) {
     fail('Stuff (#189) VM smoke test', err);
+}
+
+// 4i2. Cube Hole.io (#54): 🧊 3D Mode tilted city, 3D props + black-hole pit, live timer
+try {
+    const { sandbox } = makeBaseSandbox('holeio');
+    sandbox.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-d.js' });
+    const reg = sandbox.ExtraArcadeGames.registry.holeio;
+    assert.ok(reg, 'Cube Hole.io must register with the arcade');
+    assert.equal(typeof sandbox.__getHoleioState, 'function', 'Cube Hole.io must expose debug state');
+    assert.equal(reg._testSet3D(true), true, 'Cube Hole.io must turn 3D Mode ON');
+    assert.equal(reg._testSet3D(false), false, 'Cube Hole.io must switch back to classic 2D');
+    assert.equal(reg._testSet3D(true), true, 'Cube Hole.io must switch back to 3D');
+    reg.start();
+    const h0 = sandbox.__getHoleioState();
+    assert.equal(h0.active, true, 'Cube Hole.io must start');
+    assert.equal(h0.mode3d, true, 'Hole.io state must report 3D Mode ON');
+    assert.ok(h0.props > 100, `Hole.io must seed the full blocky city in 3D (got ${h0.props} props)`);
+    for (let s = 0; s < 30; s++) reg._testStep(1 / 60);
+    const h1 = sandbox.__getHoleioState();
+    assert.ok(h1.timeLeft < h0.timeLeft, 'Hole.io 3D loop must tick the 60-second timer');
+    assert.equal(h1.mode3d, true, 'Hole.io must stay in 3D while playing');
+    reg.stop();
+    pass('Cube Hole.io (#189b): 🧊 3D tilted city with 3D props + black-hole pit, 2D/3D toggle & 60s timer verified');
+} catch (err) {
+    fail('Cube Hole.io 3D VM smoke test', err);
 }
 
 // 4j. Best Drawing (#190): paper draw -> gallery star-vote -> stars become layers -> lava sinks `level` layers, last alive wins

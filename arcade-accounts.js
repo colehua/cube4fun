@@ -260,7 +260,8 @@
         cube_rocket_vault_best: '0',
         cube_vault_finder_claimed: null,
         cube_vault_daily_date: null,
-        cube_vault_cole_claimed: null
+        cube_vault_cole_claimed: null,
+        cube_cubecraft_op_owned: null
     };
 
     const PROFILE_KEYS = Object.keys(PROFILE_DEFAULTS);
@@ -3116,7 +3117,7 @@
                 merged[k] = Math.max(lf, cf).toFixed(2);
             } else if (k === 'cube_pvz_loadout') {
                 merged[k] = l[k] || c[k] || '';
-            } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed') {
+            } else if (k === 'cube_vault_finder_claimed' || k === 'cube_vault_cole_claimed' || k === 'cube_cubecraft_op_owned') {
                 merged[k] = (l[k] === '1' || c[k] === '1') ? '1' : null;
             } else if (k === 'cube_vault_daily_date') {
                 const ld = l[k] || '';
