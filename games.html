@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync16"></script>
-    <script src="arcade-3d-fx.js?v=4"></script>
+    <script src="arcade-3d-fx.js?v=5"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -19731,6 +19731,10 @@
         function closeAccountModal() {
             stopCameraStream();
             cancelFaceScanSignIn();
+            // Auto-lock hidden Admin Mode when closing Accounts so destructive Delete buttons are never left open.
+            accountAdminUnlocked = false;
+            const adminPanel = document.getElementById('account-admin-panel');
+            if (adminPanel) adminPanel.style.display = 'none';
             playSfx('resume');
             const modal = document.getElementById('account-modal');
             if (modal) modal.classList.remove('open');
@@ -29185,7 +29189,9 @@
             pongCtx.fillRect(0, 0, w, h);
 
             if (use3D) {
+                const GPU = window.CubeGPU;
                 const cam = C3.makeTiltedCam(w, h, { screenCy: h * 0.54, depthBase: 3.0, tiltStrength: 0.56, scaleX: 0.88, tiltY: 0.74, heightScale: 0.90 });
+                if (GPU && GPU.beginScene) GPU.beginScene(pongCtx, w, h, { clear: '#040b1d' });
                 // 3D Neon Table Tennis Court Slab
                 C3.drawBox(pongCtx, cam, 10, 10, w - 10, h - 10, -22, 0, '#0f172a', { top: '#0a1833', front: '#040914', stroke: '#38bdf8', lw: 2 });
                 // Center 3D Net & Ring
@@ -29193,8 +29199,7 @@
                 const nTT = cam.project(w / 2, 12, 14), nBT = cam.project(w / 2, h - 12, 14);
                 C3.drawQuad(pongCtx, [nTT, nBT, nB, nT], 'rgba(56, 189, 248, 0.22)', 'rgba(125, 211, 252, 0.72)', 1.5);
                 const mc = cam.project(w / 2, h / 2, 0.5);
-                pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)'; pongCtx.lineWidth = 2;
-                pongCtx.beginPath(); pongCtx.ellipse(mc.x, mc.y, 48 * mc.sx, 48 * mc.sy, 0, 0, Math.PI * 2); pongCtx.stroke();
+                C3.drawEllipse(pongCtx, mc.x, mc.y, 48 * mc.sx, 48 * mc.sy, null, 'rgba(56, 189, 248, 0.35)', 2);
                 // 3D Extruded Player & AI Paddles
                 C3.drawBox(pongCtx, cam, 24, pongPlayerY, 24 + PONG_PADDLE_W, pongPlayerY + PONG_PADDLE_H, 0, 18, '#00f0ff', { top: '#7dd3fc', front: '#0284c7', stroke: '#ffffff' });
                 C3.drawBox(pongCtx, cam, w - 24 - PONG_PADDLE_W, pongAiY, w - 24, pongAiY + PONG_PADDLE_H, 0, 18, '#ff007f', { top: '#fda4af', front: '#be123c', stroke: '#ffffff' });
@@ -29202,11 +29207,12 @@
                 for (let i = 0; i < pongBall.trail.length; i++) {
                     const tp = cam.project(pongBall.trail[i].x, pongBall.trail[i].y, 12);
                     const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
-                    pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
-                    pongCtx.beginPath(); pongCtx.arc(tp.x, tp.y, pongBall.r * 0.7 * tp.s, 0, Math.PI * 2); pongCtx.fill();
+                    const br = pongBall.r * 0.7 * tp.s;
+                    C3.drawEllipse(pongCtx, tp.x, tp.y, br, br, `rgba(253, 224, 71, ${alpha.toFixed(2)})`, null);
                 }
                 // 3D Rubik's Cube Ball with Table Shadow!
                 C3.drawRubikCube3D(pongCtx, cam, pongBall.x, pongBall.y, 4, pongBall.r * 2);
+                if (GPU && GPU.endScene) GPU.endScene(pongCtx);
             } else {
                 // Center dashed net
                 pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
@@ -30418,11 +30424,11 @@
             const w = hopperCanvas.width, h = hopperCanvas.height;
             const C3 = window.Cube3D;
             if (C3 && C3.isEnabled('hopper')) {
-                // 🧊 3D MODE: TRUE CROSSY-ROAD 3D VOXEL PERSPECTIVE!
-                const skyG = hopperCtx.createLinearGradient(0, 0, 0, h);
-                skyG.addColorStop(0, '#020617'); skyG.addColorStop(0.5, '#0f172a'); skyG.addColorStop(1, '#1e293b');
-                hopperCtx.fillStyle = skyG;
-                hopperCtx.fillRect(0, 0, w, h);
+                // 🧊 3D MODE: GPU-BATCHED CROSSY-ROAD 3D VOXEL PERSPECTIVE!
+                const GPU = window.CubeGPU;
+                if (GPU && GPU.beginScene) GPU.beginScene(hopperCtx, w, h, { clear: '#020617' });
+                C3.drawGradientRect(hopperCtx, 0, 0, w, h * 0.5, '#020617', '#0f172a');
+                C3.drawGradientRect(hopperCtx, 0, h * 0.5, w, h * 0.5, '#0f172a', '#1e293b');
 
                 const cam = C3.makeTiltedCam(w, h, {
                     cx: w * 0.5, cy: h * 0.5, halfW: w * 0.5, halfH: h * 0.5,
@@ -30434,6 +30440,7 @@
                 const endRow = Math.floor(hopperCamRow) + 11;
                 const pRowY = baseScreenY - (hopperPlayer.visualRow - hopperCamRow) * HOP_ROW_H;
                 let playerDrawn = false;
+                const powerupEmojis = [];
 
                 const drawHopperHero3D = () => {
                     const px = hopperPlayer.visualX;
@@ -30441,7 +30448,7 @@
                     const hopLift = hopProg > 0 ? Math.sin(Math.min(1, hopProg) * Math.PI) * (hopperPlayer.hopHeight || 12) : 0;
                     const blinkDim = hopperInvuln > 0 && (Math.floor(hopperFrame / 4) % 2 === 0);
                     const activeSkin = getActiveHopperSkin();
-                    hopperCtx.save();
+                    const prevA = hopperCtx.globalAlpha;
                     if (blinkDim) hopperCtx.globalAlpha = 0.48;
                     C3.drawRubikCube3D(hopperCtx, cam, px, pRowY, 6 + hopLift * 1.4, activeSkin.size, {
                         height: activeSkin.size * 1.05, grid: activeSkin.order,
@@ -30450,13 +30457,13 @@
                     });
                     if (hopperShield) {
                         const sp = cam.project(px, pRowY, 18 + hopLift * 1.4);
-                        hopperCtx.strokeStyle = 'rgba(56, 189, 248, 0.88)'; hopperCtx.lineWidth = 2.5;
-                        hopperCtx.beginPath(); hopperCtx.arc(sp.x, sp.y, 24 * sp.s, 0, Math.PI * 2); hopperCtx.stroke();
+                        const sr = 24 * sp.s;
+                        C3.drawEllipse(hopperCtx, sp.x, sp.y, sr, sr, null, 'rgba(56, 189, 248, 0.88)', 2.5);
                     }
-                    hopperCtx.restore();
+                    if (blinkDim) hopperCtx.globalAlpha = prevA;
                 };
 
-                // Draw lanes from FARTHEST (endRow) to NEAREST (startRow) for crisp 3D occlusion!
+                // Draw lanes from FARTHEST (endRow) to NEAREST (startRow) in 1 GPU batch!
                 for (let r = endRow; r >= startRow; r--) {
                     const lane = ensureHopperLane(r);
                     const sy = baseScreenY - (r - hopperCamRow) * HOP_ROW_H;
@@ -30480,18 +30487,15 @@
                         C3.drawBox(hopperCtx, cam, 0, y0, w, y1, 0, 3, '#1e293b', { top: '#334155', front: '#0f172a', stroke: null });
                         const redAlert = (lane.trainWarn > 0 || lane.trainActive);
                         const blinkA = (Math.floor(hopperFrame / 5) % 2 === 0);
-                        // Steel rails in 3D
                         for (const ry of [sy - 10, sy + 8]) {
                             const rl0 = cam.project(0, ry, 4), rl1 = cam.project(w, ry, 4);
-                            hopperCtx.strokeStyle = '#e2e8f0'; hopperCtx.lineWidth = 2.5 * rl0.s;
-                            hopperCtx.beginPath(); hopperCtx.moveTo(rl0.x, rl0.y); hopperCtx.lineTo(rl1.x, rl1.y); hopperCtx.stroke();
+                            C3.drawLine(hopperCtx, rl0.x, rl0.y, rl1.x, rl1.y, '#e2e8f0', 2.5 * rl0.s);
                         }
-                        // 3D Crossing Signal Posts on both edges!
                         for (const sx of [26, w - 26]) {
                             C3.drawBox(hopperCtx, cam, sx - 3, sy - 3, sx + 3, sy + 3, 3, 28, '#334155', { top: '#94a3b8', front: '#0f172a' });
                             const lamp = cam.project(sx, sy, 28);
-                            hopperCtx.fillStyle = (redAlert && blinkA) ? '#ff1e42' : (redAlert ? '#991b1b' : '#475569');
-                            hopperCtx.beginPath(); hopperCtx.arc(lamp.x, lamp.y, Math.max(4, 7 * lamp.s), 0, Math.PI * 2); hopperCtx.fill();
+                            const lr = Math.max(4, 7 * lamp.s);
+                            C3.drawEllipse(hopperCtx, lamp.x, lamp.y, lr, lr, (redAlert && blinkA) ? '#ff1e42' : (redAlert ? '#991b1b' : '#475569'), null);
                         }
                         if (lane.trainActive) {
                             C3.drawBox(hopperCtx, cam, lane.trainX, sy - 16, lane.trainX + 310, sy + 16, 4, 34, '#e11d48', {
@@ -30502,14 +30506,13 @@
                         C3.drawBox(hopperCtx, cam, 0, y0, w, y1, 0, 2, lane.policeLane ? '#172038' : '#1e293b', {
                             top: lane.policeLane ? '#1e293b' : '#334155', front: '#0f172a', stroke: null
                         });
+                        const dashCol = lane.policeLane ? 'rgba(56,189,248,0.4)' : 'rgba(253,224,71,0.34)';
                         for (let dx = 16; dx < w; dx += 52) {
                             const d0 = cam.project(dx, sy, 2.5), d1 = cam.project(dx + 22, sy, 2.5);
-                            hopperCtx.strokeStyle = lane.policeLane ? 'rgba(56,189,248,0.4)' : 'rgba(253,224,71,0.34)';
-                            hopperCtx.lineWidth = 2; hopperCtx.beginPath(); hopperCtx.moveTo(d0.x, d0.y); hopperCtx.lineTo(d1.x, d1.y); hopperCtx.stroke();
+                            C3.drawLine(hopperCtx, d0.x, d0.y, d1.x, d1.y, dashCol, 2);
                         }
                     }
 
-                    // 3D Stacked Voxel Pine Trees
                     if (lane.trees && lane.trees.length > 0) {
                         for (let ti = 0; ti < lane.trees.length; ti++) {
                             const tx = (lane.trees[ti] + 0.5) * HOP_COL_W;
@@ -30519,29 +30522,24 @@
                         }
                     }
 
-                    // 3D Powerups & Coins
                     if (lane.powerup) {
                         const ux = (lane.powerup.col + 0.5) * HOP_COL_W;
                         const up = cam.project(ux, sy, 14 + Math.sin(hopperFrame * 0.16) * 4);
-                        hopperCtx.font = `bold ${Math.round(18 * up.s)}px sans-serif`; hopperCtx.textAlign = 'center'; hopperCtx.textBaseline = 'middle';
-                        hopperCtx.fillText(lane.powerup.type === 'spring' ? '⚡' : (lane.powerup.type === 'heart' ? '❤️' : '🛡️'), up.x, up.y);
-                        hopperCtx.textBaseline = 'alphabetic';
+                        powerupEmojis.push({ type: lane.powerup.type, up });
                     }
                     if (lane.coinCol >= 0) {
                         const cx = (lane.coinCol + 0.5) * HOP_COL_W;
                         C3.drawShadow(hopperCtx, cam, cx, sy, 9, 6, 0.3);
                         const cp = cam.project(cx, sy, 14 + Math.sin(hopperFrame * 0.12 + r) * 3);
-                        hopperCtx.fillStyle = '#fde047'; hopperCtx.strokeStyle = '#b45309'; hopperCtx.lineWidth = 2;
-                        hopperCtx.beginPath(); hopperCtx.arc(cp.x, cp.y, Math.max(4, 9 * cp.s), 0, Math.PI * 2); hopperCtx.fill(); hopperCtx.stroke();
+                        const cr = Math.max(4, 9 * cp.s);
+                        C3.drawEllipse(hopperCtx, cp.x, cp.y, cr, cr, '#fde047', '#b45309', 2);
                     }
 
-                    // 3D Extruded Rubik's Cars & Trucks!
                     for (let ci = 0; ci < lane.cars.length; ci++) {
                         const car = lane.cars[ci];
                         C3.drawBox(hopperCtx, cam, car.x, sy - 14, car.x + car.w, sy + 14, 2, 16, car.color, {
                             top: C3.shade(car.color, 1.15), front: car.color, side: C3.shade(car.color, 0.65), stroke: '#ffffff', lw: 1.1
                         });
-                        // Raised 3D Car Roof Cab!
                         C3.drawBox(hopperCtx, cam, car.x + car.w * 0.18, sy - 11, car.x + car.w * 0.82, sy + 11, 16, 26, car.color, {
                             top: C3.shade(car.color, 1.28), front: '#0f172a', side: C3.shade(car.color, 0.7), stroke: '#0f172a', lw: 1
                         });
@@ -30562,10 +30560,21 @@
                 }
                 if (!playerDrawn) drawHopperHero3D();
 
-                // Sparks, Popups, 5x5x5 Boss & Overlay
                 for (let si = 0; si < hopperSparks.length; si++) {
                     const sp = hopperSparks[si], pp = cam.project(sp.x, sp.y, 14);
-                    hopperCtx.fillStyle = sp.color; hopperCtx.fillRect(pp.x - 2, pp.y - 2, 4, 4);
+                    C3.drawRect(hopperCtx, pp.x - 2, pp.y - 2, 4, 4, sp.color, null);
+                }
+                // ⚡ Flush entire 3D Hopper world in 1 WebGL GPU draw call!
+                if (GPU && GPU.endScene) GPU.endScene(hopperCtx);
+
+                if (powerupEmojis.length > 0) {
+                    hopperCtx.textAlign = 'center'; hopperCtx.textBaseline = 'middle';
+                    for (let i = 0; i < powerupEmojis.length; i++) {
+                        const pe = powerupEmojis[i];
+                        hopperCtx.font = `bold ${Math.round(18 * pe.up.s)}px sans-serif`;
+                        hopperCtx.fillText(pe.type === 'spring' ? '⚡' : (pe.type === 'heart' ? '❤️' : '🛡️'), pe.up.x, pe.up.y);
+                    }
+                    hopperCtx.textBaseline = 'alphabetic';
                 }
                 hopperCtx.textAlign = 'center'; hopperCtx.lineJoin = 'round';
                 for (let i = 0; i < hopperPopups.length; i++) {
@@ -33471,26 +33480,24 @@
             const w = racerCanvas.width, h = racerCanvas.height;
             const C3 = window.Cube3D;
             if (C3 && C3.isEnabled('racer')) {
-                // 🧊 3D MODE: OUTRUN / MARIO-KART 3D CHASE-CAM NEON HIGHWAY!
+                // 🧊 3D MODE: OUTRUN / MARIO-KART 3D CHASE-CAM NEON HIGHWAY! (WebGL2 GPU Batched!)
                 const horY = 148;
                 const cam = C3.makeForwardCam(w, h, { focal: 340, horizonY: horY, camH: 108, camX: (racerPlayer.x - 320) * 0.42, centerX: w * 0.5 });
+                const GPU = window.CubeGPU;
+                if (GPU) GPU.beginScene(racerCtx, w, h, { clear: '#020617' });
 
                 // Retro sunset neon highway sky + glowing sun + silhouette mountains!
-                const sky = racerCtx.createLinearGradient(0, 0, 0, horY);
-                sky.addColorStop(0, '#020617'); sky.addColorStop(0.55, '#312e81'); sky.addColorStop(1, '#db2777');
-                racerCtx.fillStyle = sky; racerCtx.fillRect(0, 0, w, horY);
-                const sunG = racerCtx.createRadialGradient(w * 0.5, horY - 12, 8, w * 0.5, horY - 12, 76);
-                sunG.addColorStop(0, '#fef08a'); sunG.addColorStop(0.45, '#fb923c'); sunG.addColorStop(1, 'rgba(219,39,119,0)');
-                racerCtx.fillStyle = sunG; racerCtx.beginPath(); racerCtx.arc(w * 0.5, horY - 12, 76, 0, Math.PI * 2); racerCtx.fill();
+                C3.drawGradientRect(racerCtx, 0, 0, w, horY * 0.55, '#020617', '#312e81');
+                C3.drawGradientRect(racerCtx, 0, horY * 0.55, w, horY * 0.45 + 1, '#312e81', '#db2777');
+                C3.drawRadialDisc(racerCtx, w * 0.5, horY - 12, 76, 76, '#fef08a', 'rgba(219,39,119,0)', 24);
                 // Distant synthwave peaks
-                racerCtx.fillStyle = '#1e1b4b';
-                racerCtx.beginPath(); racerCtx.moveTo(0, horY);
-                racerCtx.lineTo(90, horY - 42); racerCtx.lineTo(185, horY - 12); racerCtx.lineTo(290, horY - 56);
-                racerCtx.lineTo(395, horY - 18); racerCtx.lineTo(520, horY - 48); racerCtx.lineTo(w, horY - 14);
-                racerCtx.lineTo(w, horY); racerCtx.closePath(); racerCtx.fill();
+                C3.drawQuad(racerCtx, [{ x: 0, y: horY }, { x: 90, y: horY - 42 }, { x: 185, y: horY - 12 }, { x: 185, y: horY }], '#1e1b4b', null);
+                C3.drawQuad(racerCtx, [{ x: 185, y: horY }, { x: 185, y: horY - 12 }, { x: 290, y: horY - 56 }, { x: 395, y: horY }], '#1e1b4b', null);
+                C3.drawQuad(racerCtx, [{ x: 395, y: horY }, { x: 395, y: horY - 18 }, { x: 520, y: horY - 48 }, { x: w, y: horY }], '#1e1b4b', null);
+                C3.drawQuad(racerCtx, [{ x: 520, y: horY }, { x: 520, y: horY - 48 }, { x: w, y: horY - 14 }, { x: w, y: horY }], '#1e1b4b', null);
 
                 // Receding 3D green grass plains + asphalt highway + alternating red/white curbs!
-                racerCtx.fillStyle = '#15803d'; racerCtx.fillRect(0, horY, w, h - horY);
+                C3.drawRect(racerCtx, 0, horY, w, h - horY, '#15803d', null);
                 const zNear = 55, zFar = 1450;
                 const rNL = cam.project(-206, 0, zNear), rNR = cam.project(206, 0, zNear);
                 const rFL = cam.project(-206, 0, zFar), rFR = cam.project(206, 0, zFar);
@@ -33512,6 +33519,7 @@
                         }
                     }
                 }
+                if (GPU) GPU.endScene(racerCtx);
 
                 const mapObjTo3D = (x2, y2) => ({ x3: (x2 - 320) * 1.04, z3: Math.max(45, (395 - y2) * 2.55 + 88) });
                 const drawKart3D = (x3, z3, col, tilt, isHero) => {
@@ -41079,23 +41087,23 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=23"></script>
-    <script src="arcade-extra-games-b.js?v=17"></script>
-    <script src="arcade-extra-games-c.js?v=18"></script>
-    <script src="arcade-extra-games-d.js?v=17"></script>
+    <script src="arcade-extra-games-a.js?v=24"></script>
+    <script src="arcade-extra-games-b.js?v=18"></script>
+    <script src="arcade-extra-games-c.js?v=19"></script>
+    <script src="arcade-extra-games-d.js?v=18"></script>
     <script src="arcade-extra-games-e.js?v=17"></script>
     <script src="arcade-extra-games-f.js?v=17"></script>
     <script src="arcade-extra-games-g.js?v=15"></script>
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
-    <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=30"></script>
-    <script src="arcade-extra-games-l.js?v=8"></script>
-    <script src="arcade-extra-games-m.js?v=1"></script>
-    <script src="arcade-extra-games-n.js?v=10"></script>
+    <script src="arcade-extra-games-j.js?v=4"></script>
+    <script src="arcade-extra-games-k.js?v=31"></script>
+    <script src="arcade-extra-games-l.js?v=9"></script>
+    <script src="arcade-extra-games-m.js?v=2"></script>
+    <script src="arcade-extra-games-n.js?v=11"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
-    <script src="arcade-extra-games-p.js?v=5"></script>
-    <script src="arcade-extra-games-q.js?v=4"></script>
+    <script src="arcade-extra-games-p.js?v=6"></script>
+    <script src="arcade-extra-games-q.js?v=5"></script>
     <script src="arcade-extra-games-r.js?v=5"></script>
     <script src="arcade-extra-games-s.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>

@@ -1405,16 +1405,17 @@
 
             if (use3D) {
                 // =============================================================
-                // 🧊 3D MODE: OVER-THE-SHOULDER 3D PERSPECTIVE GLASS BRIDGE!
+                // 🧊 3D MODE: OVER-THE-SHOULDER 3D PERSPECTIVE GLASS BRIDGE! (WebGL2 GPU Batched!)
                 // =============================================================
                 const horY = 128;
-                const bg = ctx.createLinearGradient(0, 62, 0, H);
-                bg.addColorStop(0, '#090d1f'); bg.addColorStop(0.35, '#1e1b4b'); bg.addColorStop(1, '#020617');
-                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                const GPU = global.CubeGPU;
+                if (GPU) GPU.beginScene(ctx, W, H, { clear: '#090d1f' });
+                C3.drawGradientRect(ctx, 0, 62, W, (H - 62) * 0.35, '#090d1f', '#1e1b4b');
+                C3.drawGradientRect(ctx, 0, 62 + (H - 62) * 0.35, W, (H - 62) * 0.65 + 1, '#1e1b4b', '#020617');
                 // Starry carnival abyss glow lights
-                ctx.fillStyle = 'rgba(244, 114, 182, 0.25)';
                 for (let s = 0; s < 16; s++) {
-                    ctx.beginPath(); ctx.arc(((s * 67) % W), 80 + ((s * 41) % (H - 160)), 1.8 + (s % 2), 0, Math.PI * 2); ctx.fill();
+                    const r = 1.8 + (s % 2);
+                    C3.drawEllipse(ctx, ((s * 67) % W), 80 + ((s * 41) % (H - 160)), r, r, 'rgba(244, 114, 182, 0.25)', null, 0, 8);
                 }
 
                 const cam = C3.makeForwardCam(W, H, { focal: 370, horizonY: horY, camH: 132, camX: 0, centerX: W * 0.5 });
@@ -1424,14 +1425,11 @@
                 const zNear = 70, zFar = stepToZ(STEPS + 0.6);
                 for (const railX of [-166, -12, 12, 166]) {
                     const p0 = cam.project(railX, -6, zNear), p1 = cam.project(railX, -6, Math.max(zNear + 20, zFar));
-                    ctx.save();
-                    ctx.strokeStyle = Math.abs(railX) > 100 ? '#ec4899' : '#64748b';
-                    ctx.lineWidth = Math.abs(railX) > 100 ? 5 : 3;
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
-                    ctx.restore();
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, Math.abs(railX) > 100 ? '#ec4899' : '#64748b', Math.abs(railX) > 100 ? 5 : 3);
                 }
 
                 // Draw Finish Platform first (farthest back!)
+                let finishLabel = null;
                 const zFin0 = stepToZ(STEPS), zFin1 = zFin0 + 110;
                 if (zFin0 > 55) {
                     const fTL = cam.project(-175, 0, zFin1), fTR = cam.project(175, 0, zFin1);
@@ -1439,11 +1437,11 @@
                     const fDL = cam.project(-175, -18, zFin0), fDR = cam.project(175, -18, zFin0);
                     C3.drawQuad(ctx, [fBL, fBR, fDR, fDL], '#15803d', '#fde047', 1.5);
                     C3.drawQuad(ctx, [fTL, fTR, fBR, fBL], '#16a34a', '#fde047', 2.5);
-                    ctx.fillStyle = '#ffffff'; ctx.font = `900 ${Math.max(10, Math.round(20 * fBL.s))}px DynaPuff, sans-serif`; ctx.textAlign = 'center';
-                    ctx.fillText('🏆 FINISH 🏆', (fBL.x + fBR.x) * 0.5, (fTL.y + fBL.y) * 0.5 + 4);
+                    finishLabel = { x: (fBL.x + fBR.x) * 0.5, y: (fTL.y + fBL.y) * 0.5 + 4, sz: Math.max(10, Math.round(20 * fBL.s)) };
                 }
 
                 // Draw 14 3D Beveled Glass Stepping Stone Pairs from FAR -> NEAR!
+                const paneLabels = [];
                 for (let i = STEPS - 1; i >= 0; i--) {
                     const z0 = stepToZ(i), z1 = z0 + 74;
                     if (z1 < 65 || z0 > 1350) continue;
@@ -1469,12 +1467,13 @@
                             isNext ? (showGlint ? '#38bdf8' : '#f472b6') : 'rgba(226, 232, 240, 0.65)',
                             isNext ? 3 : 1.6
                         );
-                        // Specular glass highlight stripe
-                        const cx = (tFL.x + tFR.x + tBL.x + tBR.x) * 0.25;
-                        const cy = (tFL.y + tFR.y + tBL.y + tBR.y) * 0.25;
                         if (tFL.s > 0.38) {
-                            ctx.fillStyle = '#e2e8f0'; ctx.font = `800 ${Math.max(9, Math.round(14 * tFL.s))}px Outfit, sans-serif`; ctx.textAlign = 'center';
-                            ctx.fillText(`#${i + 1} ${side === 0 ? 'L' : 'R'}`, cx, cy + 4);
+                            paneLabels.push({
+                                x: (tFL.x + tFR.x + tBL.x + tBR.x) * 0.25,
+                                y: (tFL.y + tFR.y + tBL.y + tBR.y) * 0.25 + 4,
+                                sz: Math.max(9, Math.round(14 * tFL.s)),
+                                text: `#${i + 1} ${side === 0 ? 'L' : 'R'}`
+                            });
                         }
                     }
                 }
@@ -1486,22 +1485,34 @@
                 const pFoot = cam.project(p3X, 0, p3Z);
                 const pBody = cam.project(p3X, 26 + pHop, p3Z);
                 const pSz = Math.max(22, 42 * pBody.s);
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
-                ctx.beginPath(); ctx.ellipse(pFoot.x, pFoot.y, pSz * 0.52, pSz * 0.18, 0, 0, Math.PI * 2); ctx.fill();
+                C3.drawEllipse(ctx, pFoot.x, pFoot.y, pSz * 0.52, pSz * 0.18, 'rgba(2, 6, 23, 0.45)', null, 0, 16);
                 C3.drawObbyBox3D(ctx, pBody.x - pSz * 0.5, pBody.y - pSz * 0.5, pSz, pSz, pSz * 0.24, pSz * 0.18, '#065f46', {
                     top: '#4ade80', side: '#064e3b', front: '#065f46'
                 });
+
+                for (const sh of shards) {
+                    C3.drawRect(ctx, sh.x - 4, sh.y - 4, 8, 8, 'rgba(186, 230, 253, 0.85)', null);
+                }
+
+                // Top HUD bar background
+                C3.drawRect(ctx, 0, 0, W, 62, '#0f172a', null);
+                if (GPU) GPU.endScene(ctx);
+
+                // Crisp 2D labels + mini cubie face + HUD text
+                if (finishLabel) {
+                    ctx.fillStyle = '#ffffff'; ctx.font = `900 ${finishLabel.sz}px DynaPuff, sans-serif`; ctx.textAlign = 'center';
+                    ctx.fillText('🏆 FINISH 🏆', finishLabel.x, finishLabel.y);
+                }
+                if (paneLabels.length) {
+                    ctx.fillStyle = '#e2e8f0'; ctx.textAlign = 'center';
+                    for (const pl of paneLabels) {
+                        ctx.font = `800 ${pl.sz}px Outfit, sans-serif`;
+                        ctx.fillText(pl.text, pl.x, pl.y);
+                    }
+                }
                 drawMiniCubie(ctx, pBody.x, pBody.y, pSz, {
                     body: '#065f46', stickers: ['#10b981', '#ffffff', '#38bdf8', '#fde047'], stroke: '#4ade80', face: false
                 });
-
-                for (const sh of shards) {
-                    ctx.fillStyle = 'rgba(186, 230, 253, 0.85)';
-                    ctx.fillRect(sh.x - 4, sh.y - 4, 8, 8);
-                }
-
-                // Top HUD
-                ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, 62);
                 ctx.fillStyle = '#38bdf8'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
                 ctx.fillText(`🌉 ROUND ${round} • STEP ${Math.max(0, stepIdx + 1)}/${STEPS}`, 18, 39);
                 ctx.fillStyle = timeLeft < 10 ? '#f87171' : '#fde047'; ctx.textAlign = 'right';

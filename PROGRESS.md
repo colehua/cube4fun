@@ -1,44 +1,42 @@
 # Summary
 - What changed:
-  - **Player Accounts — Admin Mode + Richest Players chart** ([games.html](games.html), [arcade-accounts.js](arcade-accounts.js?v=sync16)):
-    - Typing `admin` in the account name/search box (or pressing Sign In with `admin`) unlocks a hidden Admin panel.
-    - The Admin panel lists every local + cloud account with `🗑️ Delete Forever`; deletion requires typing the exact account name, then confirms, and removes the Firestore doc, the local record, and the cloud directory cache.
-    - `🏆 RICHEST PLAYERS` podium chart ranks the Top 3 accounts by coins (2nd–1st–3rd layout, medals, bars, exact totals).
-  - **CubeCraft — place God Ore to summon a Titan Mech** ([arcade-extra-games-k.js](arcade-extra-games-k.js?v=30)):
-    - Placing any Rainbow God Ore block auto-enables God Mode and summons the 150,000 HP Ultra Titan Mech at that block.
-    - The placed God Ore stays as a glowing summon pad; a straight line of 10 still consumes the line and summons the Ultra Titan Mech plus a bonus line Mech.
-  - **GPU acceleration for all 3D modes** ([arcade-3d-fx.js](arcade-3d-fx.js?v=4)):
-    - Canvas2D contexts request `desynchronized: true`; WebGL contexts request `powerPreference: 'high-performance'`, `desynchronized: true`, and `antialias: false`.
-    - Every 3D-enabled game panel promotes its canvases to dedicated GPU compositor layers (`will-change: transform`); CubeCraft's WebGL canvas explicitly requests the high-performance GPU.
-  - Cache-busters: `arcade-accounts.js?v=sync16`, `arcade-3d-fx.js?v=4`, `arcade-extra-games-k.js?v=30`, `sw.js` `cube4fun-app-v102`.
+  - **Audited yesterday's commits (`f1d57fb`, `1fbb955`) and fixed 6 defects:**
+    - Backed up and stashed interrupted local WIP (`stash@{0}`, superseded by `f1d57fb`).
+    - Fixed `1fbb955` GPU wiring bug: moved `applyGpuMode` from dead `mount2PToggle` into `mountToggle` (all 25 of 25 3D panels now promote on load instead of 0 of 25).
+    - Scoped `desynchronized: true` off transparent HUD overlays (`canvas-cubecraft-hud`) and readback canvases (Face Scan); released `detectGpu()` probe contexts via `WEBGL_lose_context`.
+    - Fixed CubeCraft `b_163` Creative God Ore (`breedMech`/`godOnly`), `b_164` Wheat Crop (natural Overworld patches, `+2 wheat` Survival drop, `breedAnimal`), and single-God-Ore summon (repositions live Mech without wiping HP).
+    - Fixed Cube Hole.io 3D pointer steering (`cam.unproject`) and `closeAccountModal()` auto-locking Admin Mode.
+  - **Real WebGL2 GPU Rendering for all 26 3D modes:**
+    - Built shared offscreen WebGL2/WebGL1 geometry batcher `CubeGPU` (`arcade-3d-fx.js?v=5`) with VAO, growable `Float32Array`, persistent `DYNAMIC_DRAW` VBO (`gl.bufferSubData`), cached color parser, `webglcontextlost` recovery, and Canvas2D fallback; wired all 25 `Cube3D` games onto it (`games.html`, `arcade-extra-games-a/b/c/d/j/l/m/n/p/q.js`).
+    - Upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=31`) to WebGL2 with `preserveDrawingBuffer: false`, per-chunk VAOs + `dynVao`/`wireVao`, cached uniform/attribute locations, 6-plane View-Projection chunk frustum culling on tight `minY..maxY` AABBs, typed chunk meshing, and zero-allocation `pushBox`/`pushLocalBox` streaming.
+  - Bumped 12 script cache-busters in `games.html`, bumped `sw.js` to `cube4fun-app-v103`, and extended `verify-site.mjs` (`4a`, `4c2`, `4e`).
 - How verified:
-  - `./sync.sh verify http://127.0.0.1:8080/games.html` -> **21 passed, 0 failed** (35 JS files, 24 HTML files, 61 precached URLs, live HTTP `200 OK`, 2,378,480 bytes).
-  - VM tests cover admin cloud deletion + Top-3 richest ordering, single God Ore summon + 10-line bonus, and GPU context flags + compositor promotion.
-  - BC rankings checked (`2026-12-14`): 36 endpoints, 7 ranked rows, 0 rank/time changes, 0 errors -> `bc-rankings.html` untouched.
-- What to review: [games.html](games.html), [arcade-accounts.js](arcade-accounts.js), [arcade-extra-games-k.js](arcade-extra-games-k.js), [arcade-3d-fx.js](arcade-3d-fx.js), [sw.js](sw.js), [verify-site.mjs](verify-site.mjs).
+  - `node verify-site.mjs --http-check=http://127.0.0.1:18792/games.html` -> **21 passed, 0 failed** (35 JS files, 24 HTML files, 61 precached URLs, HTTP `200 OK`, 2,419,745 bytes).
+  - Live Chrome DevTools MCP (`games.html`): `0` console errors, `25/25` panels `data-gpu-3d="on"`, CubeCraft 3D verified on `webgl2` (`vaoEnabled: true`, `preserveDrawingBuffer: false`, `frustumCulling: true`, `chunksDrawn: 11`, `chunksCulled: 4`), all 25 `Cube3D` modes verified on `webgl2` (`196,164` GPU triangles, `1 draw call/frame` for Hole.io 11,961 tris / Obby 3,446 tris / Slither 3,868 tris, `2 draws/frame` for Stuff 1,645 tris), visual screenshots inspected for CubeCraft 3D, Hole.io 3D, and Obby 3D, Admin Mode auto-lock verified.
+  - BC rankings checked (`2026-12-14`): 36 endpoints, 7 ranked rows, 0 changes, 0 errors -> `bc-rankings.html` untouched.
+- Review report: `C:\Users\S\ClaudeReports\cube4fun\2026-12-14_1006_gpu-3d-audit.html`
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-Admin mode can delete other accounts and the Top-3 richest chart works; placing God Ore summons a Titan Mech; every 3D mode uses GPU acceleration; all verification tests pass; changes are pushed to `origin/main`.
+Evaluate yesterday's commits (`f1d57fb`, `1fbb955`), fix defects found, upgrade every 3D mode to real WebGL2 GPU rendering, verify offline and in live Chrome, check BC rankings, and push to `origin/main`.
 
 Tasks:
-- [x] Hidden Admin mode (`admin`) with cloud account deletion + confirmation
-- [x] Top-3 richest players podium chart
-- [x] Place God Ore to summon the Ultra Titan Mech (10-line bonus retained)
-- [x] GPU acceleration: desynchronized 2D, high-performance WebGL, compositor layer promotion
-- [x] Extend `verify-site.mjs`, bump caches, verify HTTP 200, check BC rankings, update `PROGRESS.md`, commit and push
+- [x] Stash superseded local WIP, pull `origin/main`, audit `f1d57fb` and `1fbb955`
+- [x] Fix 6 defects from yesterday (GPU `mountToggle` wiring, safe `desynchronized` scoping, `b_163`/`b_164`, live-Mech summon HP, Hole.io 3D unproject, Admin auto-lock)
+- [x] Build shared WebGL2 `CubeGPU` geometry batcher (`arcade-3d-fx.js`) and wire all 25 `Cube3D` modes
+- [x] Upgrade CubeCraft 3D (`arcade-extra-games-k.js`) to WebGL2 + VAOs + 6-plane frustum culling + zero-alloc dynamic buffers + `preserveDrawingBuffer: false`
+- [x] Bump cache-busters (`games.html`, `sw.js`), extend `verify-site.mjs`, verify `21/21` + live Chrome GPU + BC rankings, update `PROGRESS.md`, commit and push
 
 Assumptions:
-- The Admin unlock is intentionally secret: only the exact typed name `admin` opens it.
-- Account deletion is permanent and removes the cloud document for every device.
-- The 10-God-Ore line remains as an optional bonus ritual; a single placement is the primary summon.
-- `will-change: transform` plus low-latency context flags are the safe cross-browser GPU path for Canvas2D 3D modes; CubeCraft uses real WebGL.
+- Keeping 1 shared offscreen WebGL2 context for all 25 `Cube3D` modes prevents mobile WebView WebGL context exhaustion while delivering real GPU rasterization.
+- Yesterday's interrupted local WIP (`stash@{0}`) is superseded by `f1d57fb` and left stashed rather than discarded.
 
 Blockers (what I need to do): None.
-Found, not done: None.
+Found, not done: Real hardware desktop/mobile GPU frame-time comparison (local headless Chrome uses Microsoft Basic Render Driver at ~30Hz throttle).
 
 Log (newest first, one line each):
+- 2026-12-14: BC rankings checked (36 endpoints, 7 ranked, 0 changes, 0 errors): no changes; audited `f1d57fb` & `1fbb955` (fixed `mountToggle` GPU wiring, scoped `desynchronized`, fixed CubeCraft `b_163`/`b_164`/live-Mech summon HP, Hole.io 3D unproject, Admin auto-lock), built real shared WebGL2 `CubeGPU` VAO batcher (`arcade-3d-fx.js?v=5`) wired to all 25 `Cube3D` modes (`games.html`, packs `a/b/c/d/j/l/m/n/p/q`), and upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=31`) to WebGL2 + VAOs + 6-plane frustum culling + zero-alloc `Float32Array` buffers + `preserveDrawingBuffer: false`; `sw.js` `cube4fun-app-v103`; verified `21/21` + live Chrome WebGL2 (`0` errors, `26/26` 3D modes); pushed to `origin/main`.
 - 2026-12-14: BC rankings checked (36 endpoints, 7 ranked, 0 changes, 0 errors): no changes; shipped account Admin Mode (type `admin`) + cloud account deletion + Top-3 richest chart (`games.html`, `arcade-accounts.js?v=sync16`), CubeCraft place-God-Ore Titan Mech summon (`arcade-extra-games-k.js?v=30`), and GPU acceleration for every 3D mode (`arcade-3d-fx.js?v=4`: desynchronized Canvas2D, high-performance WebGL, compositor layer promotion), `sw.js` `cube4fun-app-v102`; verified `21/21` + HTTP `200 OK`; pushed to `origin/main`.
 - 2026-12-13: BC rankings checked (36 endpoints, 7 matched, 0 diffs, 0 errors): no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=28`, `games.html`, `sw.js` `cube4fun-app-v98`, `verify-site.mjs` `4e`) so after breeding Titan Mechs, ALL THREE Mechs (Follower, Partner/`mate`, and Baby/Grown) reliably follow you everywhere (on foot or while riding any Mech, with adaptive catch-up & escort re-sync) and you can go inside and pilot ALL THREE (`riddenMech` / `getActiveMech()`, glowing green pelvis hatch on all 3, scaled Baby cockpit camera, full flight/weapons/shield/dash/blade, and `🔄 Switch Mech` button `#btn-cc-cockpit-switch` / `#btn-cc-mech-switch` / `]`); verified offline/HTTP (`19/19`) and live Chrome (`0` errors, `0` dock overlaps in Normal & Big Screen); pushed to `origin/main`.
 - 2026-12-13: BC rankings checked earlier today (36 endpoints, 7 matched, 0 diffs): no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=27`, `games.html`, `sw.js` `cube4fun-app-v97`, `verify-site.mjs` `4e`) so `🌈 God Ore` is strictly breed-only (blocks mining & mob/Mech hitting across all input paths), restored the original `978ab8b` crimson-white Titan Mech visor eyes (`mechEyeStyle: 'original_visor'`), added big deep Mech footprints (`stampMechFootprint`, `~7×11×4` blocks, `258` blocks indented, spares Bedrock & God Ore), eliminated missile lag (`pendingCraterJobs` time-sliced 8-chunk/frame draining, lazy unloaded chunk carving, `4.0ms` nearest-first VBO upload budget, staggered OP salvos & FX caps: `0.4ms` launch / `13.5ms` max step in Chrome), and added 10-hit Bedrock explosion (`bedrockMissileHits` `1..9/10` intact, hit `#10` shatters `y = 0` Bedrock in an `R = 22` glowing crater via `explodeBedrockAt`); verified offline/HTTP (`19/19`) and live Chrome (`0` errors); pushed to `origin/main`.

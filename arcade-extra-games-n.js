@@ -2623,23 +2623,16 @@
                 const bPt = wall.w >= wall.h
                     ? { x: (capPts.tBR.x + capPts.tFR.x) * 0.5, y: (capPts.tBR.y + capPts.tFR.y) * 0.5 }
                     : { x: (capPts.tFL.x + capPts.tFR.x) * 0.5, y: (capPts.tFL.y + capPts.tFR.y) * 0.5 };
-                ctx.save();
-                ctx.strokeStyle = isShieldingMe ? '#e0f2fe' : accent;
-                ctx.lineWidth = isShieldingMe ? 2.5 : 1.6;
-                ctx.setLineDash([5, 4]);
-                ctx.beginPath(); ctx.moveTo(aPt.x, aPt.y); ctx.lineTo(bPt.x, bPt.y); ctx.stroke();
-                ctx.restore();
+                C3.drawLine(ctx, aPt.x, aPt.y, bPt.x, bPt.y, isShieldingMe ? '#e0f2fe' : accent, isShieldingMe ? 2.5 : 1.6);
             }
         }
 
-        function draw3DAmmoPickup(C3, cam, pk) {
+        function draw3DAmmoPickup(C3, cam, pk, labelQueue) {
             const bob = 7 + Math.sin(pk.pulse) * 4.5;
             C3.drawShadow(ctx, cam, pk.x, pk.y, 13, 10, 0.36);
             const gp = cam.project(pk.x, pk.y, 1.0);
             const ringR = 13 + Math.sin(pk.pulse * 1.3) * 3;
-            ctx.save();
-            ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)'; ctx.lineWidth = 2.1;
-            ctx.beginPath(); ctx.ellipse(gp.x, gp.y, ringR * gp.sx, ringR * gp.sy, 0, 0, Math.PI * 2); ctx.stroke();
+            C3.drawEllipse(ctx, gp.x, gp.y, ringR * gp.sx, ringR * gp.sy, null, 'rgba(250, 204, 21, 0.85)', 2.1);
 
             C3.drawBox(ctx, cam, pk.x - 6, pk.y - 6, pk.x + 6, pk.y + 6, bob, bob + 14, '#f59e0b', {
                 top: '#fef08a', front: '#eab308', side: '#b45309', stroke: '#451a03', lw: 1.3
@@ -2649,13 +2642,10 @@
             });
 
             const lp = cam.project(pk.x, pk.y, bob + 28);
-            ctx.font = '900 11px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillStyle = '#020617'; ctx.fillText('🔫 +1', lp.x + 1, lp.y + 1);
-            ctx.fillStyle = '#fde047'; ctx.fillText('🔫 +1', lp.x, lp.y);
-            ctx.restore();
+            if (labelQueue) labelQueue.push({ kind: 'ammo', lp });
         }
 
-        function draw3DBigBoss(C3, cam) {
+        function draw3DBigBoss(C3, cam, labelQueue) {
             if (!boss || !boss.alive) return;
             const flash = boss.hitFlash > 0;
             const bob = Math.abs(Math.sin(boss.walkPhase)) * 2.5;
@@ -2664,12 +2654,7 @@
 
             C3.drawShadow(ctx, cam, boss.x, boss.y, 28, 22, 0.55);
             const gp = cam.project(boss.x, boss.y, 1.0);
-            ctx.save();
-            ctx.strokeStyle = 'rgba(239, 68, 68, 0.85)'; ctx.lineWidth = 3; ctx.setLineDash([7, 5]);
-            ctx.beginPath();
-            ctx.ellipse(gp.x, gp.y, (31 + Math.sin(animT * 5) * 2.5) * gp.sx, (28 + Math.sin(animT * 5) * 2.5) * gp.sy, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+            C3.drawEllipse(ctx, gp.x, gp.y, (31 + Math.sin(animT * 5) * 2.5) * gp.sx, (28 + Math.sin(animT * 5) * 2.5) * gp.sy, null, 'rgba(239, 68, 68, 0.85)', 3);
 
             const stride = Math.sin(boss.walkPhase) * 6;
             const lfX = boss.x + sx * 10 + fx * stride, lfY = boss.y + sy * 10 + fy * stride;
@@ -2683,12 +2668,9 @@
             });
 
             const corePt = cam.project(boss.x + fx * 15, boss.y + fy * 15, 31 + bob);
-            ctx.save();
-            ctx.fillStyle = '#f97316';
-            ctx.beginPath(); ctx.arc(corePt.x, corePt.y, (6.5 + Math.sin(animT * 9) * 1.4) * corePt.s, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.arc(corePt.x, corePt.y, 3.2 * corePt.s, 0, Math.PI * 2); ctx.fill();
-            ctx.restore();
+            const cr1 = (6.5 + Math.sin(animT * 9) * 1.4) * corePt.s;
+            C3.drawEllipse(ctx, corePt.x, corePt.y, cr1, cr1, '#f97316', null);
+            C3.drawEllipse(ctx, corePt.x, corePt.y, 3.2 * corePt.s, 3.2 * corePt.s, '#fef08a', null);
 
             C3.drawRubikCube3D(ctx, cam, boss.x, boss.y, 46 + bob, 25, {
                 height: 22, shadow: false,
@@ -2706,37 +2688,18 @@
                 const by1 = boss.y + sy * (17 * sideSign) + fy * (32 - rec);
                 const p0 = cam.project(bx0, by0, 36 + bob);
                 const p1p = cam.project(bx1, by1, 36 + bob);
-                ctx.save();
-                ctx.lineCap = 'round';
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 9 * p1p.s;
-                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1p.x, p1p.y); ctx.stroke();
-                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4.2 * p1p.s;
-                ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1p.x, p1p.y); ctx.stroke();
+                C3.drawLine(ctx, p0.x, p0.y, p1p.x, p1p.y, '#0f172a', 9 * p1p.s);
+                C3.drawLine(ctx, p0.x, p0.y, p1p.x, p1p.y, '#ef4444', 4.2 * p1p.s);
                 if (boss.muzzleT > 0) {
-                    ctx.fillStyle = '#fde047';
-                    ctx.beginPath(); ctx.arc(p1p.x, p1p.y, 10 * p1p.s, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.beginPath(); ctx.arc(p1p.x, p1p.y, 4.5 * p1p.s, 0, Math.PI * 2); ctx.fill();
+                    C3.drawEllipse(ctx, p1p.x, p1p.y, 10 * p1p.s, 10 * p1p.s, '#fde047', null);
+                    C3.drawEllipse(ctx, p1p.x, p1p.y, 4.5 * p1p.s, 4.5 * p1p.s, '#ffffff', null);
                 }
-                ctx.restore();
             }
 
-            const lp = cam.project(boss.x, boss.y, 88 + bob);
-            const bw = 96, bh = 11, bx = lp.x - bw * 0.5, by = lp.y - 10;
-            const pct = Math.max(0, boss.hp / boss.maxHp);
-            ctx.save();
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
-            ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
-            ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6; ctx.stroke();
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath(); ctx.roundRect(bx, by, bw * pct, bh, 3); ctx.fill();
-            ctx.font = '900 11.5px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillStyle = '#020617'; ctx.fillText(`🤖 BOSS ${boss.hp}/${boss.maxHp}`, lp.x + 1, by - 5);
-            ctx.fillStyle = '#fde047'; ctx.fillText(`🤖 BOSS ${boss.hp}/${boss.maxHp}`, lp.x, by - 6);
-            ctx.restore();
+            if (labelQueue) labelQueue.push({ kind: 'boss', lp: cam.project(boss.x, boss.y, 88 + bob) });
         }
 
-        function draw3DSoldier(C3, cam, pl, isMe) {
+        function draw3DSoldier(C3, cam, pl, isMe, labelQueue) {
             const tm = TEAM_META[pl.slot] || TEAM_META[0];
             const isMedBot = pl.slot === 1 && role === 'bot' && botDiff === 'medium';
             const isHardBot = pl.slot === 1 && role === 'bot' && (botDiff === 'hard' || botDiff === 'insane');
@@ -2748,20 +2711,11 @@
 
             C3.drawShadow(ctx, cam, pl.x, pl.y, 17, 13, 0.42);
             const gp = cam.project(pl.x, pl.y, 0.8);
-            ctx.save();
-            ctx.strokeStyle = isMe ? '#fde047' : teamLight;
-            ctx.lineWidth = isMe ? 2.4 : 1.5;
-            if (isMe) ctx.setLineDash([6, 4]);
-            ctx.beginPath();
-            ctx.ellipse(gp.x, gp.y, 19 * gp.sx, 18 * gp.sy, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
+            C3.drawEllipse(ctx, gp.x, gp.y, 19 * gp.sx, 18 * gp.sy, null, isMe ? '#fde047' : teamLight, isMe ? 2.4 : 1.5);
 
             if (!alive) {
                 C3.drawBox(ctx, cam, pl.x - 14, pl.y - 10, pl.x + 14, pl.y + 10, 0, 8, teamDark, { top: teamMain, stroke: '#020617' });
-                const kp = cam.project(pl.x, pl.y, 26);
-                ctx.fillStyle = '#f87171'; ctx.font = '900 13px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`💀 ${pl.name} KO`, kp.x, kp.y);
+                if (labelQueue) labelQueue.push({ kind: 'ko', kp: cam.project(pl.x, pl.y, 26), pl });
                 return;
             }
 
@@ -2788,9 +2742,8 @@
 
             const eyeL = cam.project(pl.x + fx * 8.5 + sx * 3.5, pl.y + fy * 8.5 + sy * 3.5, 35 + bob);
             const eyeR = cam.project(pl.x + fx * 8.5 - sx * 3.5, pl.y + fy * 8.5 - sy * 3.5, 35 + bob);
-            ctx.fillStyle = '#fef08a';
-            ctx.beginPath(); ctx.arc(eyeL.x, eyeL.y, 2.2 * eyeL.s, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.arc(eyeR.x, eyeR.y, 2.2 * eyeR.s, 0, Math.PI * 2); ctx.fill();
+            C3.drawEllipse(ctx, eyeL.x, eyeL.y, 2.2 * eyeL.s, 2.2 * eyeL.s, '#fef08a', null);
+            C3.drawEllipse(ctx, eyeR.x, eyeR.y, 2.2 * eyeR.s, 2.2 * eyeR.s, '#fef08a', null);
 
             const rec = pl.recoil * 5, gunZ = 21 + bob;
             const pStock = cam.project(pl.x + sx * 6.5 - fx * (4 + rec), pl.y + sy * 6.5 - fy * (4 + rec), gunZ - 1);
@@ -2799,59 +2752,19 @@
             const pRail0 = cam.project(pl.x + sx * 6.5 + fx * (3 - rec), pl.y + sy * 6.5 + fy * (3 - rec), gunZ + 4);
             const pRail1 = cam.project(pl.x + sx * 6.5 + fx * (18 - rec), pl.y + sy * 6.5 + fy * (18 - rec), gunZ + 4);
 
-            ctx.save();
-            ctx.lineCap = 'round';
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 7.5 * pRecv.s;
-            ctx.beginPath(); ctx.moveTo(pStock.x, pStock.y); ctx.lineTo(pRecv.x, pRecv.y); ctx.stroke();
-            ctx.strokeStyle = '#475569'; ctx.lineWidth = 4.6 * pRecv.s;
-            ctx.beginPath(); ctx.moveTo(pStock.x, pStock.y); ctx.lineTo(pRecv.x, pRecv.y); ctx.stroke();
-            ctx.strokeStyle = '#020617'; ctx.lineWidth = 4.8 * pTip.s;
-            ctx.beginPath(); ctx.moveTo(pRecv.x, pRecv.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
-            ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2.4 * pTip.s;
-            ctx.beginPath(); ctx.moveTo(pRecv.x, pRecv.y); ctx.lineTo(pTip.x, pTip.y); ctx.stroke();
-            ctx.strokeStyle = teamLight; ctx.lineWidth = 2.2 * pRecv.s;
-            ctx.beginPath(); ctx.moveTo(pRail0.x, pRail0.y); ctx.lineTo(pRail1.x, pRail1.y); ctx.stroke();
+            C3.drawLine(ctx, pStock.x, pStock.y, pRecv.x, pRecv.y, '#0f172a', 7.5 * pRecv.s);
+            C3.drawLine(ctx, pStock.x, pStock.y, pRecv.x, pRecv.y, '#475569', 4.6 * pRecv.s);
+            C3.drawLine(ctx, pRecv.x, pRecv.y, pTip.x, pTip.y, '#020617', 4.8 * pTip.s);
+            C3.drawLine(ctx, pRecv.x, pRecv.y, pTip.x, pTip.y, '#cbd5e1', 2.4 * pTip.s);
+            C3.drawLine(ctx, pRail0.x, pRail0.y, pRail1.x, pRail1.y, teamLight, 2.2 * pRecv.s);
 
             if (pl.muzzleT > 0) {
                 const fr = (11 + Math.random() * 5) * pTip.s;
-                ctx.fillStyle = '#fde047';
-                ctx.beginPath();
-                for (let k = 0; k < 8; k++) {
-                    const a = (k * Math.PI) / 4;
-                    const rr = k % 2 === 0 ? fr : fr * 0.42;
-                    const px = pTip.x + Math.cos(a) * rr, py = pTip.y + Math.sin(a) * rr;
-                    if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-                }
-                ctx.closePath(); ctx.fill();
-                ctx.fillStyle = '#ffffff';
-                ctx.beginPath(); ctx.arc(pTip.x, pTip.y, fr * 0.35, 0, Math.PI * 2); ctx.fill();
+                C3.drawEllipse(ctx, pTip.x, pTip.y, fr * 0.8, fr * 0.8, '#fde047', null);
+                C3.drawEllipse(ctx, pTip.x, pTip.y, fr * 0.35, fr * 0.35, '#ffffff', null);
             }
-            ctx.restore();
 
-            // Floating 3D 7-Segment Overhead Health Bar + Name + Ammo
-            const lp = cam.project(pl.x, pl.y, 55 + bob);
-            const bw = 66, bh = 9, bx = lp.x - bw * 0.5, by = lp.y - 10;
-            const pct = Math.max(0, pl.hp / pl.maxHp), trailPct = Math.max(0, pl.hpTrail / pl.maxHp);
-
-            ctx.save();
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
-            ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
-            ctx.strokeStyle = isMe ? '#fde047' : teamLight; ctx.lineWidth = 1.2; ctx.stroke();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.roundRect(bx, by, bw * trailPct, bh, 3); ctx.fill();
-            ctx.fillStyle = hpColor(pct);
-            ctx.beginPath(); ctx.roundRect(bx, by, bw * pct, bh, 3); ctx.fill();
-            ctx.strokeStyle = 'rgba(2, 6, 23, 0.72)'; ctx.lineWidth = 1;
-            for (let s = 1; s < MAX_HP; s++) {
-                const tx = bx + (bw / MAX_HP) * s;
-                ctx.beginPath(); ctx.moveTo(tx, by); ctx.lineTo(tx, by + bh); ctx.stroke();
-            }
-            ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
-            const ammoTag = isAmmoLimitedMode() ? ` 🔫${pl.ammo}` : '';
-            const label = (isMe ? `${pl.name} (YOU)` : pl.name) + ammoTag;
-            ctx.fillStyle = '#020617'; ctx.fillText(label, lp.x + 1, by - 5);
-            ctx.fillStyle = isMe ? '#fde047' : '#ffffff'; ctx.fillText(label, lp.x, by - 6);
-            ctx.restore();
+            if (labelQueue) labelQueue.push({ kind: 'soldier', lp: cam.project(pl.x, pl.y, 55 + bob), pl, isMe, teamLight });
         }
 
         function drawLaserSight(C3, cam, me, use3D) {
@@ -3067,7 +2980,9 @@
             for (const arr of remoteBulletsBySlot) for (const b of arr) allBullets.push(b);
 
             if (use3D) {
+                const GPU = global.CubeGPU;
                 const cam = getCam();
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H);
                 C3.drawBox(ctx, cam, ARENA.x0, ARENA.y0, ARENA.x1, ARENA.y1, -24, 0, '#0f172a', {
                     top: '#111d36', front: '#070e20', side: '#050b19', stroke: isInsaneMode() ? '#f43f5e' : '#38bdf8', lw: 1.8
                 });
@@ -3077,31 +2992,24 @@
                 const rZone = [cam.project(W - 196, ARENA.y0 + 4, 0.4), cam.project(ARENA.x1 - 4, ARENA.y0 + 4, 0.4), cam.project(ARENA.x1 - 4, ARENA.y1 - 4, 0.4), cam.project(W - 196, ARENA.y1 - 4, 0.4)];
                 C3.drawQuad(ctx, rZone, 'rgba(220, 38, 38, 0.16)', 'rgba(248, 113, 113, 0.35)', 1.2);
 
-                ctx.save();
-                ctx.strokeStyle = 'rgba(148, 163, 184, 0.13)'; ctx.lineWidth = 1;
                 for (let x = ARENA.x0 + 48; x < ARENA.x1; x += 48) {
                     const a = cam.project(x, ARENA.y0, 0.5), b = cam.project(x, ARENA.y1, 0.5);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(148, 163, 184, 0.13)', 1);
                 }
                 for (let y = ARENA.y0 + 48; y < ARENA.y1; y += 48) {
                     const a = cam.project(ARENA.x0, y, 0.5), b = cam.project(ARENA.x1, y, 0.5);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(148, 163, 184, 0.13)', 1);
                 }
                 const m0 = cam.project(MID_X, ARENA.y0 + 4, 0.6), m1 = cam.project(MID_X, ARENA.y1 - 4, 0.6);
-                ctx.strokeStyle = 'rgba(250, 204, 21, 0.42)'; ctx.lineWidth = 2; ctx.setLineDash([8, 8]);
-                ctx.beginPath(); ctx.moveTo(m0.x, m0.y); ctx.lineTo(m1.x, m1.y); ctx.stroke();
-                ctx.setLineDash([]);
-                ctx.restore();
+                C3.drawLine(ctx, m0.x, m0.y, m1.x, m1.y, 'rgba(250, 204, 21, 0.42)', 2);
 
                 C3.drawBox(ctx, cam, ARENA.x0 - 8, ARENA.y0 - 10, ARENA.x1 + 8, ARENA.y0, 0, 22, '#1e293b', { top: '#475569', front: '#334155', stroke: '#0f172a' });
                 C3.drawBox(ctx, cam, ARENA.x0 - 10, ARENA.y0, ARENA.x0, ARENA.y1, 0, 18, '#1e3a8a', { top: '#38bdf8', front: '#1d4ed8', stroke: '#0f172a' });
                 C3.drawBox(ctx, cam, ARENA.x1, ARENA.y0, ARENA.x1 + 10, ARENA.y1, 0, 18, '#7f1d1d', { top: '#fb7185', front: '#dc2626', stroke: '#0f172a' });
 
-                drawLaserSight(C3, cam, me, true);
-
                 for (const sh of shells) {
                     const sp = cam.project(sh.x, sh.y, sh.z);
-                    ctx.fillStyle = '#fbbf24'; ctx.fillRect(sp.x - 1.5, sp.y - 1.5, 3, 2);
+                    C3.drawRect(ctx, sp.x - 1.5, sp.y - 1.5, 3, 2, '#fbbf24', null);
                 }
 
                 const ents = [];
@@ -3122,43 +3030,92 @@
                     ents.push({ kind: 'b', b, x0: b.x - 4, x1: b.x + 4, y0: b.y - 4, y1: b.y + 4, cx: b.x, cy: b.y });
                 }
 
+                const labelQueue = [];
                 const ordered = topoSort3D(ents, cam.cx);
                 for (const e of ordered) {
                     if (e.kind === 'wall') draw3DWall(C3, cam, e.wall, shieldWall === e.wall);
-                    else if (e.kind === 'pickup') draw3DAmmoPickup(C3, cam, e.pk);
-                    else if (e.kind === 'boss') draw3DBigBoss(C3, cam);
-                    else if (e.kind === 'p') draw3DSoldier(C3, cam, e.p, e.isMe);
+                    else if (e.kind === 'pickup') draw3DAmmoPickup(C3, cam, e.pk, labelQueue);
+                    else if (e.kind === 'boss') draw3DBigBoss(C3, cam, labelQueue);
+                    else if (e.kind === 'p') draw3DSoldier(C3, cam, e.p, e.isMe, labelQueue);
                     else {
                         const b = e.b;
                         const isBossBolt = b.ownerSlot === -1;
                         const sh = cam.project(b.x, b.y, 0.8);
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
-                        ctx.beginPath(); ctx.arc(sh.x, sh.y, (isBossBolt ? 5 : 3.2) * sh.s, 0, Math.PI * 2); ctx.fill();
+                        const sr = (isBossBolt ? 5 : 3.2) * sh.s;
+                        C3.drawEllipse(ctx, sh.x, sh.y, sr, sr, 'rgba(2, 6, 23, 0.35)', null);
                         const bZ = isBossBolt ? 32 : 21;
                         const bHead = cam.project(b.x, b.y, bZ);
                         const bTail = cam.project(b.x - b.vx * 0.036, b.y - b.vy * 0.036, bZ);
                         const col = isBossBolt ? '#f97316' : (TEAM_META[b.ownerSlot] || TEAM_META[0]).bullet;
-                        ctx.save();
-                        ctx.lineCap = 'round';
-                        ctx.strokeStyle = col; ctx.lineWidth = (isBossBolt ? 8.5 : 5.5) * bHead.s;
-                        ctx.beginPath(); ctx.moveTo(bTail.x, bTail.y); ctx.lineTo(bHead.x, bHead.y); ctx.stroke();
-                        ctx.strokeStyle = isBossBolt ? '#fef08a' : '#ffffff'; ctx.lineWidth = (isBossBolt ? 3.5 : 2.2) * bHead.s;
-                        ctx.beginPath(); ctx.moveTo(bTail.x, bTail.y); ctx.lineTo(bHead.x, bHead.y); ctx.stroke();
-                        ctx.restore();
+                        C3.drawLine(ctx, bTail.x, bTail.y, bHead.x, bHead.y, col, (isBossBolt ? 8.5 : 5.5) * bHead.s);
+                        C3.drawLine(ctx, bTail.x, bTail.y, bHead.x, bHead.y, isBossBolt ? '#fef08a' : '#ffffff', (isBossBolt ? 3.5 : 2.2) * bHead.s);
                     }
                 }
 
                 for (const wh of wallHits) {
                     const wp = cam.project(wh.x, wh.y, 21);
-                    ctx.fillStyle = `rgba(253, 224, 71, ${Math.min(0.8, wh.life * 0.25)})`;
-                    ctx.beginPath(); ctx.arc(wp.x, wp.y, 3.2 * wp.s, 0, Math.PI * 2); ctx.fill();
+                    const wr = 3.2 * wp.s;
+                    C3.drawEllipse(ctx, wp.x, wp.y, wr, wr, `rgba(253, 224, 71, ${Math.min(0.8, wh.life * 0.25).toFixed(2)})`, null);
                 }
                 for (const s of sparks) {
                     const sp = cam.project(s.x, s.y, s.z);
                     ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-                    ctx.fillStyle = s.col; ctx.fillRect(sp.x - 2.5, sp.y - 2.5, 5, 5);
+                    C3.drawRect(ctx, sp.x - 2.5, sp.y - 2.5, 5, 5, s.col, null);
                 }
                 ctx.globalAlpha = 1;
+                // ⚡ Flush entire 3D Battle arena, walls, Boss, Soldiers, bullets & sparks on WebGL GPU in 1 draw call!
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                drawLaserSight(C3, cam, me, true);
+                // Draw crisp 2D overhead health bars & labels on top of GPU 3D scene
+                for (const lq of labelQueue) {
+                    if (lq.kind === 'ammo') {
+                        ctx.save();
+                        ctx.font = '900 11px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = '#020617'; ctx.fillText('🔫 +1', lq.lp.x + 1, lq.lp.y + 1);
+                        ctx.fillStyle = '#fde047'; ctx.fillText('🔫 +1', lq.lp.x, lq.lp.y);
+                        ctx.restore();
+                    } else if (lq.kind === 'boss') {
+                        const bw = 96, bh = 11, bx = lq.lp.x - bw * 0.5, by = lq.lp.y - 10;
+                        const pct = Math.max(0, boss.hp / boss.maxHp);
+                        ctx.save();
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.92)';
+                        ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
+                        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 1.6; ctx.stroke();
+                        ctx.fillStyle = '#ef4444';
+                        ctx.beginPath(); ctx.roundRect(bx, by, bw * pct, bh, 3); ctx.fill();
+                        ctx.font = '900 11.5px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillStyle = '#020617'; ctx.fillText(`🤖 BOSS ${boss.hp}/${boss.maxHp}`, lq.lp.x + 1, by - 5);
+                        ctx.fillStyle = '#fde047'; ctx.fillText(`🤖 BOSS ${boss.hp}/${boss.maxHp}`, lq.lp.x, by - 6);
+                        ctx.restore();
+                    } else if (lq.kind === 'ko') {
+                        ctx.fillStyle = '#f87171'; ctx.font = '900 13px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText(`💀 ${lq.pl.name} KO`, lq.kp.x, lq.kp.y);
+                    } else if (lq.kind === 'soldier') {
+                        const pl = lq.pl, lp = lq.lp, isMe = lq.isMe, teamLight = lq.teamLight;
+                        const bw = 66, bh = 9, bx = lp.x - bw * 0.5, by = lp.y - 10;
+                        const pct = Math.max(0, pl.hp / pl.maxHp), trailPct = Math.max(0, pl.hpTrail / pl.maxHp);
+                        ctx.save();
+                        ctx.fillStyle = 'rgba(2, 6, 23, 0.88)';
+                        ctx.beginPath(); ctx.roundRect(bx - 2, by - 2, bw + 4, bh + 4, 5); ctx.fill();
+                        ctx.strokeStyle = isMe ? '#fde047' : teamLight; ctx.lineWidth = 1.2; ctx.stroke();
+                        ctx.fillStyle = '#ffffff';
+                        ctx.beginPath(); ctx.roundRect(bx, by, bw * trailPct, bh, 3); ctx.fill();
+                        ctx.fillStyle = hpColor(pct);
+                        ctx.beginPath(); ctx.roundRect(bx, by, bw * pct, bh, 3); ctx.fill();
+                        ctx.strokeStyle = 'rgba(2, 6, 23, 0.72)'; ctx.lineWidth = 1;
+                        for (let s = 1; s < MAX_HP; s++) {
+                            const tx = bx + (bw / MAX_HP) * s;
+                            ctx.beginPath(); ctx.moveTo(tx, by); ctx.lineTo(tx, by + bh); ctx.stroke();
+                        }
+                        ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                        const ammoTag = isAmmoLimitedMode() ? ` 🔫${pl.ammo}` : '';
+                        const label = (isMe ? `${pl.name} (YOU)` : pl.name) + ammoTag;
+                        ctx.fillStyle = '#020617'; ctx.fillText(label, lp.x + 1, by - 5);
+                        ctx.fillStyle = isMe ? '#fde047' : '#ffffff'; ctx.fillText(label, lp.x, by - 6);
+                        ctx.restore();
+                    }
+                }
                 for (const pop of popups) {
                     const pp = cam.project(pop.x, pop.y, pop.z);
                     ctx.save();

@@ -317,7 +317,7 @@
         diamond_sword:{ name: 'Diamond Sword',   icon: '⚔️', toolType: 'sword', tier: 4, speed: 1.4, dmg: 9, color: '#22d3ee', tags: 'weapon fight zombie creeper strong' },
         rainbow_sword:{ name: 'Rainbow Sword',   icon: '🌈', toolType: 'sword', tier: 5, speed: 1.6, dmg: 15000, color: '#ec4899', rainbowSword: true, tags: 'rainbow sword treasure buried chest unique mech killer weapon mythic' },
         wheat:        { name: 'Wheat',           icon: '🌾', breedAnimal: true, color: '#eab308', tags: 'wheat breed cow sheep pig chicken farm love hearts baby hay' },
-        b_164:        { name: 'Wheat Crop',      icon: '🌾', blockId: 164, color: '#eab308', tags: 'wheat crop block farm plant golden breed cow sheep hay' },
+        b_164:        { name: 'Wheat Crop',      icon: '🌾', blockId: 164, breedAnimal: true, color: '#eab308', tags: 'wheat crop block farm plant golden breed cow sheep hay' },
         flint_steel:  { name: 'Flint & Steel',   icon: '🔥', toolType: 'flint', tier: 1, speed: 1.0, dmg: 2, color: '#f97316', tags: 'flint steel fire lighter light nether portal tnt ignite tool' },
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
@@ -348,13 +348,14 @@
         egg_chicken_jockey:  { name: 'Chicken Jockey Spawn Egg',  icon: '🐔', spawnMob: 'chicken_jockey',  color: '#4ade80', tags: 'spawn egg chicken jockey baby zombie rides chicken scary fast mob' }
     };
 
-    // Register every expanded Minecraft block (IDs 34..162) in ITEMS so ALL 162 blocks are searchable & placeable!
+    // Register every expanded Minecraft block (IDs 34..164) in ITEMS so ALL blocks are searchable & placeable!
     for (let bid = 34; bid < BLOCKS.length; bid++) {
         const b = BLOCKS[bid];
         if (!b) continue;
         const key = 'b_' + bid;
         if (!ITEMS[key]) {
-            ITEMS[key] = { name: b.name, icon: b.icon, blockId: bid, color: b.color, tags: `${b.tags || ''} minecraft block` };
+            const extra = bid === 163 ? { breedMech: true, godOnly: true } : (bid === 164 ? { breedAnimal: true } : {});
+            ITEMS[key] = Object.assign({ name: b.name, icon: b.icon, blockId: bid, color: b.color, tags: `${b.tags || ''} minecraft block` }, extra);
         }
     }
 
@@ -1518,7 +1519,7 @@
                     }
                 }
 
-                // Guarantee at least one nearby natural Oak Tree in starter chunk (0,0) so Survival always has trees in sight!
+                // Guarantee at least one nearby natural Oak Tree + golden Wheat patch in starter chunk (0,0) so Survival always has trees & wheat!
                 if (cx === 0 && cz === 0) {
                     const tx = 5, tz = 5;
                     let th0 = WATER_Y + 2;
@@ -1528,6 +1529,34 @@
                         for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) for (let dy = 3; dy <= 5; dy++) {
                             if (Math.abs(dx) + Math.abs(dz) + Math.max(0, dy - 4) <= 3 && !(dx === 0 && dz === 0 && dy < 4)) {
                                 if (getL(tx + dx, th0 + dy, tz + dz) === 0) setL(tx + dx, th0 + dy, tz + dz, 5);
+                            }
+                        }
+                    }
+                    // Small natural golden Wheat Crop patch (164) in starter meadow
+                    for (let wx0 = 10; wx0 <= 12; wx0++) {
+                        for (let wz0 = 3; wz0 <= 4; wz0++) {
+                            for (let wy0 = CH - 8; wy0 >= WATER_Y; wy0--) {
+                                if (getL(wx0, wy0, wz0) === 1 && getL(wx0, wy0 + 1, wz0) === 0) {
+                                    setL(wx0, wy0 + 1, wz0, 164);
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+                // Scatter natural wild golden Wheat Crop patches in Plains & Forest meadows!
+                if (hash2(cx, cz, seed + 5151) < 0.22 && !(cx === 0 && cz === 0)) {
+                    const px0 = 3 + Math.floor(hash2(cx, cz, seed + 5152) * 8);
+                    const pz0 = 3 + Math.floor(hash2(cx, cz, seed + 5153) * 8);
+                    const bmW = getBiomeAt(baseX + px0, baseZ + pz0);
+                    if (bmW === 'plains' || bmW === 'forest') {
+                        for (let ddx = 0; ddx < 3; ddx++) for (let ddz = 0; ddz < 2; ddz++) {
+                            const lxW = px0 + ddx, lzW = pz0 + ddz;
+                            for (let wyW = CH - 8; wyW >= WATER_Y; wyW--) {
+                                if (getL(lxW, wyW, lzW) === 1 && getL(lxW, wyW + 1, lzW) === 0) {
+                                    setL(lxW, wyW + 1, lzW, 164);
+                                    break;
+                                }
                             }
                         }
                     }
@@ -1950,10 +1979,17 @@
                     }
                 }
             }
-            // Always unload far chunks beyond radius + 2 so infinite exploration uses constant RAM!
+            // Always unload far chunks beyond radius + 2 so infinite exploration uses constant RAM & GPU VRAM!
             for (const [k, ch] of chunks.entries()) {
                 if (Math.abs(ch.cx - pcx) > VIEW_RAD + 2 || Math.abs(ch.cz - pcz) > VIEW_RAD + 2) {
-                    if (gl && ch.vbo) gl.deleteBuffer(ch.vbo);
+                    if (gl) {
+                        if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
+                        if (ch.vao) {
+                            if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch.vao);
+                            else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch.vao);
+                            ch.vao = null;
+                        }
+                    }
                     chunks.delete(k);
                 }
             }
@@ -2106,8 +2142,20 @@
     const QUAD_UV = [[0, 1], [1, 1], [1, 0], [0, 0]];
     const QUAD_IDX = [0, 1, 2, 0, 2, 3];
 
+    // Reusable module-level typed scratch buffer so buildChunkMesh allocates ZERO boxed JS arrays!
+    let chunkMeshScratch = new Float32Array(65536 * 6);
+    function ensureChunkScratch(needed) {
+        if (needed <= chunkMeshScratch.length) return;
+        let cap = chunkMeshScratch.length;
+        while (cap < needed) cap *= 2;
+        const grown = new Float32Array(cap);
+        grown.set(chunkMeshScratch);
+        chunkMeshScratch = grown;
+    }
+
     function buildChunkMesh(world, ch) {
-        const verts = [];
+        let outLen = 0;
+        let minY = CH, maxY = 0;
         const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
         const STRIDE_Y = CS * CS;
@@ -2147,6 +2195,8 @@
                             const ndef = BLOCKS[nid];
                             if (ndef && (!ndef.transparent || nid === id)) continue;
                         }
+                        if (y < minY) minY = y;
+                        if (y + 1 > maxY) maxY = y + 1;
                         const tile = def[f.tex];
                         const tCol = tile % ATLAS_COLS;
                         const tRow = Math.floor(tile / ATLAS_COLS);
@@ -2157,7 +2207,7 @@
                         const baseLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
-                        const aoCorner = [1, 1, 1, 1];
+                        let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
                         if (!def.emissive && !def.transparent) {
                             for (let vi = 0; vi < 4; vi++) {
                                 const p = f.v[vi];
@@ -2176,25 +2226,36 @@
                                     s2 = isOpaqueAt(fx, fy + sy, fz);
                                     cn = isOpaqueAt(fx + sx, fy + sy, fz);
                                 }
-                                aoCorner[vi] = (s1 && s2) ? 0.62 : (1.0 - ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (cn ? 1 : 0)) * 0.115);
+                                const av = (s1 && s2) ? 0.62 : (1.0 - ((s1 ? 1 : 0) + (s2 ? 1 : 0) + (cn ? 1 : 0)) * 0.115);
+                                if (vi === 0) ao0 = av; else if (vi === 1) ao1 = av; else if (vi === 2) ao2 = av; else ao3 = av;
                             }
                         }
                         const isLiquid = (id === 8 || id === 25);
                         const liquidTopH = isLiquid
                             ? (world.get(wx, y + 1, wz) === id ? 1.0 : Math.max(0.20, 0.88 - (world.getFluidLevel ? world.getFluidLevel(wx, y, wz) : 0) * 0.095))
                             : 1.0;
+                        ensureChunkScratch(outLen + 36);
+                        const buf = chunkMeshScratch;
                         for (let qi = 0; qi < 6; qi++) {
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
                             const yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
-                            verts.push(wx + p[0], yy, wz + p[2], uv[0] === 0 ? u0 : u1, uv[1] === 0 ? v0 : v1, baseLight * aoCorner[vi]);
+                            const aov = vi === 0 ? ao0 : (vi === 1 ? ao1 : (vi === 2 ? ao2 : ao3));
+                            buf[outLen++] = wx + p[0];
+                            buf[outLen++] = yy;
+                            buf[outLen++] = wz + p[2];
+                            buf[outLen++] = uv[0] === 0 ? u0 : u1;
+                            buf[outLen++] = uv[1] === 0 ? v0 : v1;
+                            buf[outLen++] = baseLight * aov;
                         }
                     }
                 }
             }
         }
-        return new Float32Array(verts);
+        ch.minY = minY <= maxY ? minY : 0;
+        ch.maxY = minY <= maxY ? maxY : CH;
+        return chunkMeshScratch.slice(0, outLen);
     }
 
     function raycastVoxel(world, ox, oy, oz, dx, dy, dz, maxDist) {
@@ -2290,10 +2351,22 @@
         const hudCanvas = typeof document !== 'undefined' ? document.getElementById('canvas-cubecraft-hud') : null;
         if (!glCanvas || !hudCanvas || !Extra || !H_API) return;
 
-        const gl = glCanvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', desynchronized: true })
-            || glCanvas.getContext('experimental-webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', desynchronized: true });
-        const hctx = hudCanvas.getContext('2d');
+        // ⚡ GPU-ACCELERATED WEBGL2 (with WebGL1 fallback): zero-copy swapchain (preserveDrawingBuffer: false),
+        // VAOs, cached shader locations, 6-plane frustum culling & persistent bufferSubData streaming!
+        const glOpts = { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', desynchronized: true };
+        let gl = glCanvas.getContext('webgl2', glOpts);
+        let isWebGL2 = Boolean(gl && typeof gl.createVertexArray === 'function');
+        if (!gl) {
+            gl = glCanvas.getContext('webgl', glOpts) || glCanvas.getContext('experimental-webgl', glOpts);
+            isWebGL2 = false;
+        }
+        const hctx = hudCanvas.getContext('2d', { alpha: true, desynchronized: false });
         const stageWrap = glCanvas.parentElement;
+        let gpuContextLost = false;
+        if (typeof glCanvas.addEventListener === 'function') {
+            glCanvas.addEventListener('webglcontextlost', (e) => { if (e && e.preventDefault) e.preventDefault(); gpuContextLost = true; }, false);
+            glCanvas.addEventListener('webglcontextrestored', () => { gpuContextLost = false; }, false);
+        }
 
         let W = hudCanvas.width || 780;
         let H = hudCanvas.height || 480;
@@ -2335,9 +2408,63 @@
         document.addEventListener('fullscreenchange', scheduleViewportSync);
         document.addEventListener('webkitfullscreenchange', scheduleViewportSync);
 
-        let worldProg = null, colorProg = null, dynBuf = null, atlasTex = null;
+        let worldProg = null, colorProg = null, dynBuf = null, wireBuf = null, atlasTex = null;
+        let dynVao = null, wireVao = null, vaoExt = null, vaoEnabled = false;
+        let dynBufCap = 0, wireBufCap = 0;
+        let wLoc = null, cLoc = null;
+        let lastChunksDrawn = 0, lastChunksCulled = 0;
+        const fogVec3 = new Float32Array(3);
+        const vpMat16 = new Float32Array(16);
+        const frustumPlanes24 = new Float32Array(24);
+        let dynArr = new Float32Array(32768 * 6);
+        let dynFloatLen = 0;
+        let wireArr = new Float32Array(2048 * 6);
+        let wireFloatLen = 0;
+
+        function createGpuVao() {
+            if (!gl) return null;
+            if (isWebGL2 && typeof gl.createVertexArray === 'function') return gl.createVertexArray();
+            if (vaoExt && typeof vaoExt.createVertexArrayOES === 'function') return vaoExt.createVertexArrayOES();
+            return null;
+        }
+        function bindGpuVao(vao) {
+            if (!gl || !vaoEnabled) return;
+            if (isWebGL2 && typeof gl.bindVertexArray === 'function') gl.bindVertexArray(vao);
+            else if (vaoExt && typeof vaoExt.bindVertexArrayOES === 'function') vaoExt.bindVertexArrayOES(vao);
+        }
+        function deleteGpuVao(vao) {
+            if (!gl || !vao) return;
+            if (isWebGL2 && typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(vao);
+            else if (vaoExt && typeof vaoExt.deleteVertexArrayOES === 'function') vaoExt.deleteVertexArrayOES(vao);
+        }
+        function uploadChunkToGpu(ch, data) {
+            if (!gl || gpuContextLost) return;
+            if (!ch.vbo) ch.vbo = gl.createBuffer();
+            if (vaoEnabled && !ch.vao && wLoc) {
+                ch.vao = createGpuVao();
+                bindGpuVao(ch.vao);
+                gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+                gl.enableVertexAttribArray(wLoc.aPos);
+                gl.enableVertexAttribArray(wLoc.aUv);
+                gl.enableVertexAttribArray(wLoc.aLight);
+                gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+                gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+                bindGpuVao(null);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+            gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+            ch.vertCount = data.length / 6;
+            ch.dirty = false;
+        }
+
         const atlasCanvas = buildTextureAtlasCanvas();
         if (gl) {
+            if (!isWebGL2 && typeof gl.getExtension === 'function') {
+                vaoExt = gl.getExtension('OES_vertex_array_object');
+                gl.__cubeVaoExt = vaoExt;
+            }
+            vaoEnabled = Boolean(isWebGL2 || (vaoExt && typeof vaoExt.createVertexArrayOES === 'function'));
             const makeS = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
             const makeP = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, makeS(gl.VERTEX_SHADER, vs)); gl.attachShader(p, makeS(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
             worldProg = makeP(
@@ -2360,7 +2487,52 @@
                  void main() { vCol = aCol; gl_Position = uProj * uView * vec4(aPos, 1.0); }`,
                 `precision mediump float; varying vec3 vCol; void main() { gl_FragColor = vec4(vCol, 1.0); }`
             );
+            // Cache ALL WebGL uniform & attribute locations ONCE (zero driver string lookups in render3D!)
+            wLoc = {
+                uProj: gl.getUniformLocation(worldProg, 'uProj'),
+                uView: gl.getUniformLocation(worldProg, 'uView'),
+                uFog: gl.getUniformLocation(worldProg, 'uFog'),
+                uSkyLight: gl.getUniformLocation(worldProg, 'uSkyLight'),
+                uFogFar: gl.getUniformLocation(worldProg, 'uFogFar'),
+                uAtlas: gl.getUniformLocation(worldProg, 'uAtlas'),
+                aPos: gl.getAttribLocation(worldProg, 'aPos'),
+                aUv: gl.getAttribLocation(worldProg, 'aUv'),
+                aLight: gl.getAttribLocation(worldProg, 'aLight')
+            };
+            cLoc = {
+                uProj: gl.getUniformLocation(colorProg, 'uProj'),
+                uView: gl.getUniformLocation(colorProg, 'uView'),
+                aPos: gl.getAttribLocation(colorProg, 'aPos'),
+                aCol: gl.getAttribLocation(colorProg, 'aCol')
+            };
             dynBuf = gl.createBuffer();
+            dynBufCap = dynArr.length;
+            gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, dynArr.byteLength, gl.DYNAMIC_DRAW);
+            if (vaoEnabled) {
+                dynVao = createGpuVao();
+                bindGpuVao(dynVao);
+                gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+                gl.enableVertexAttribArray(cLoc.aPos);
+                gl.enableVertexAttribArray(cLoc.aCol);
+                gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
+                bindGpuVao(null);
+            }
+            wireBuf = gl.createBuffer();
+            wireBufCap = wireArr.length;
+            gl.bindBuffer(gl.ARRAY_BUFFER, wireBuf);
+            gl.bufferData(gl.ARRAY_BUFFER, wireArr.byteLength, gl.DYNAMIC_DRAW);
+            if (vaoEnabled) {
+                wireVao = createGpuVao();
+                bindGpuVao(wireVao);
+                gl.bindBuffer(gl.ARRAY_BUFFER, wireBuf);
+                gl.enableVertexAttribArray(cLoc.aPos);
+                gl.enableVertexAttribArray(cLoc.aCol);
+                gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
+                bindGpuVao(null);
+            }
             atlasTex = gl.createTexture();
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
@@ -2817,6 +2989,7 @@
             if (!w || !gl) return;
             for (const ch of w.chunks.values()) {
                 if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
+                if (ch.vao) { deleteGpuVao(ch.vao); ch.vao = null; }
                 ch.dirty = true;
             }
         }
@@ -3407,11 +3580,16 @@
 
         function feedGodOreToMech(targetMech, fromAutoTouch = false) {
             if (!godMode || !targetMech) return false;
-            const hasOre = (inv.god_ore || 0) >= 1 || mode === 'creative' || opMode;
+            const hasOre = (inv.god_ore || 0) >= 1 || (inv.b_163 || 0) >= 1 || mode === 'creative' || opMode;
+            const consumeOneGodOre = () => {
+                if (mode === 'creative' || opMode) return;
+                if ((inv.god_ore || 0) >= 1) consumeItem('god_ore', 1);
+                else if ((inv.b_163 || 0) >= 1) consumeItem('b_163', 1);
+            };
             if (targetMech.role === 'baby') {
                 // Feeding God Ore to the Baby Mech gives it an extra happy growth boost!
                 if (!hasOre) { if (!fromAutoTouch) addPopup('🌈 Find & mine super-rare Rainbow God Ore (10 per world) first!', '#f472b6'); return false; }
-                if ((inv.god_ore || 0) >= 1 && mode !== 'creative' && !opMode) consumeItem('god_ore', 1);
+                consumeOneGodOre();
                 targetMech.growth = Math.min(1, (targetMech.growth || 0) + 0.25);
                 // Wall-clock growth: feeding God Ore ages the Baby Mech by 25% of its 10 real minutes!
                 if (targetMech.bornAt) targetMech.bornAt -= (targetMech.growDuration || BABY_GROW_SECONDS) * 1000 * 0.25;
@@ -3440,7 +3618,7 @@
             spawnBreakParticles('#fde047', 16);
             const who = targetMech === wildMech ? 'SECOND (WILD) TITAN MECH' : 'FIRST TITAN MECH';
             if (titanMech && wildMech && titanMech.inLove > 0 && wildMech.inLove > 0) {
-                if ((inv.god_ore || 0) >= 1 && mode !== 'creative' && !opMode) consumeItem('god_ore', 1);
+                consumeOneGodOre();
                 tryBreedTitanMechs();
             } else {
                 const otherHint = targetMech === wildMech
@@ -3538,10 +3716,20 @@
                 return true;
             }
 
-            // Placing ANY God Ore block summons the Ultra Titan Mech on that exact spot.
+            // Placing ANY God Ore block summons the Ultra Titan Mech on that exact spot
+            // (preserving its HP/inLove/state if already alive instead of wiping it!).
             if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
             world.ensureAround(px, pz, gl, 8);
-            summonTitanMech({ x: px + 0.5, z: pz + 0.5 }, false);
+            if (!titanMech || mechDestroyed) {
+                summonTitanMech({ x: px + 0.5, z: pz + 0.5 }, false);
+            } else {
+                const mgY2 = world.groundHeight(px + 0.5, pz + 0.5);
+                titanMech.x = px + 0.5;
+                titanMech.z = pz + 0.5;
+                titanMech.groundY = mgY2;
+                titanMech.y = titanMech.flying ? (mgY2 + (titanMech.flyAlt || 18)) : mgY2;
+                titanMech.sitting = false;
+            }
             godOreLineSpawnCount++;
             playCraftSfx('levelup');
             playCraftSfx('laser');
@@ -6246,12 +6434,7 @@
             clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
             if (gl) {
                 for (const ch of world.chunks.values()) {
-                    const data = buildChunkMesh(world, ch);
-                    ch.vbo = gl.createBuffer();
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-                    ch.vertCount = data.length / 6;
-                    ch.dirty = false;
+                    uploadChunkToGpu(ch, buildChunkMesh(world, ch));
                 }
             }
             return true;
@@ -6323,12 +6506,7 @@
             // Force immediate upload of starter chunks so brand-new hills appear instantly!
             if (gl) {
                 for (const ch of world.chunks.values()) {
-                    const data = buildChunkMesh(world, ch);
-                    ch.vbo = gl.createBuffer();
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-                    ch.vertCount = data.length / 6;
-                    ch.dirty = false;
+                    uploadChunkToGpu(ch, buildChunkMesh(world, ch));
                 }
             }
 
@@ -7101,7 +7279,14 @@
             }
         }
 
-        function isHoldingGodOre() { return getHeldItemKey() === 'god_ore'; }
+        function isHoldingGodOre() {
+            const k = getHeldItemKey();
+            return Boolean(k && (k === 'god_ore' || k === 'b_163' || (ITEMS[k] && ITEMS[k].breedMech)));
+        }
+        function isHoldingWheat() {
+            const k = getHeldItemKey();
+            return Boolean(k && (k === 'wheat' || k === 'b_164' || (ITEMS[k] && ITEMS[k].breedAnimal)));
+        }
 
         // 🐮🌾 MINECRAFT-STYLE WHEAT BREEDING: feed Wheat (tap = feed, NEVER a hit!), two in-love adults make a baby!
         const BREEDABLE_ANIMALS = new Set(['cow', 'sheep', 'pig', 'chicken']);
@@ -7159,12 +7344,16 @@
                 playCraftSfx('tame');
                 return true; // handled, no consumption, no damage!
             }
-            const hasWheat = (inv.wheat || 0) >= 1 || mode === 'creative' || opMode;
+            const hasWheat = (inv.wheat || 0) >= 1 || (inv.b_164 || 0) >= 1 || mode === 'creative' || opMode;
             if (!hasWheat) {
-                addPopup('🌾 Find Wheat first! Mine a Hay Bale or craft Wheat from Hay (E)!', '#eab308');
+                addPopup('🌾 Find Wheat first! Mine Wheat Crops or a Hay Bale, or craft Wheat from Hay (E)!', '#eab308');
                 return true;
             }
-            if (mode !== 'creative' && !opMode && !consumeItem('wheat', 1)) return true;
+            if (mode !== 'creative' && !opMode) {
+                if ((inv.wheat || 0) >= 1) { if (!consumeItem('wheat', 1)) return true; }
+                else if ((inv.b_164 || 0) >= 1) { if (!consumeItem('b_164', 1)) return true; }
+                else return true;
+            }
             // ❤️ LOVE MODE — zero damage, zero fleeing, just happy hearts (like feeding a Minecraft cow)!
             m.inLove = 25;
             m.fleeTimer = 0;
@@ -7195,8 +7384,8 @@
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
-            // 🌾🐮 MINECRAFT COW BREEDING: holding Wheat and tapping a farm animal FEEDS it — it NEVER hits or hurts it!
-            if (heldK === 'wheat' && BREEDABLE_ANIMALS.has(m.type)) {
+            // 🌾🐮 MINECRAFT COW BREEDING: holding Wheat (or Wheat Crop) and tapping a farm animal FEEDS it — NEVER hits!
+            if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
             }
             // 🧑‍🌾 Villagers are friends: tap = talk/trade, never a hit! Emerald trades for Bread + Wheat!
@@ -7406,6 +7595,9 @@
                     if (id === 132) { // 🌾 Hay Bale unravels into Wheat for breeding cows & sheep!
                         addItem('wheat', 3);
                         addPopup('🌾 +3 Wheat from Hay Bale!', '#eab308');
+                    } else if (id === 164) { // 🌾 Wild Wheat Crops drop usable Wheat for breeding!
+                        addItem('wheat', 2);
+                        addPopup('🌾 +2 Wheat harvested!', '#eab308');
                     }
                 } else {
                     playCraftSfx('mine');
@@ -7583,7 +7775,7 @@
                 }
             }
             // 0aaa. 🌾 Holding Wheat & using on a farm animal FEEDS it to breed babies — NEVER hits it (Minecraft cow style)!
-            if (heldK === 'wheat') {
+            if (isHoldingWheat()) {
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
@@ -8712,42 +8904,120 @@
         }
 
         // ---------------------------------------------------------------------
-        // 10. WEBGL 3D RENDERING (DEEP CHUNKS + PRIMED TNT + MOBS + WIREFRAME)
+        // 10. GPU-ACCELERATED WEBGL2/WEBGL1 3D RENDERING (VAOs + FRUSTUM CULL + ZERO-GC STREAMING)
         // ---------------------------------------------------------------------
-        function pushBox(arr, x, y, z, sx, sy, sz, col) {
-            const x0 = x, x1 = x + sx, y0 = y, y1 = y + sy, z0 = z, z1 = z + sz;
-            const fcs = [
-                { v: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], s: 1.0 },
-                { v: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], s: 0.6 },
-                { v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s: 0.9 },
-                { v: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], s: 0.75 },
-                { v: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], s: 0.82 },
-                { v: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s: 0.78 }
-            ];
-            for (const f of fcs) for (const qi of QUAD_IDX) {
-                const p = f.v[qi];
-                arr.push(p[0], p[1], p[2], col[0] * f.s, col[1] * f.s, col[2] * f.s);
+        function ensureDynCapacity(extraFloats) {
+            const needed = dynFloatLen + extraFloats;
+            if (needed <= dynArr.length) return;
+            let cap = dynArr.length;
+            while (cap < needed) cap *= 2;
+            const grown = new Float32Array(cap);
+            grown.set(dynArr.subarray(0, dynFloatLen));
+            dynArr = grown;
+        }
+        function ensureWireCapacity(extraFloats) {
+            const needed = wireFloatLen + extraFloats;
+            if (needed <= wireArr.length) return;
+            let cap = wireArr.length;
+            while (cap < needed) cap *= 2;
+            const grown = new Float32Array(cap);
+            grown.set(wireArr.subarray(0, wireFloatLen));
+            wireArr = grown;
+        }
+        const wireStream = {
+            push(x0, y0, z0, r0, g0, b0, x1, y1, z1, r1, g1, b1) {
+                ensureWireCapacity(12);
+                const o = wireFloatLen;
+                wireArr[o] = x0; wireArr[o + 1] = y0; wireArr[o + 2] = z0;
+                wireArr[o + 3] = r0; wireArr[o + 4] = g0; wireArr[o + 5] = b0;
+                wireArr[o + 6] = x1; wireArr[o + 7] = y1; wireArr[o + 8] = z1;
+                wireArr[o + 9] = r1; wireArr[o + 10] = g1; wireArr[o + 11] = b1;
+                wireFloatLen = o + 12;
             }
+        };
+
+        // Zero-allocation axis-aligned 3D box emitter (writes 36 vertices = 216 floats straight into dynArr!)
+        function pushBox(_arr, x, y, z, sx, sy, sz, col) {
+            ensureDynCapacity(216);
+            const buf = dynArr;
+            let o = dynFloatLen;
+            const x0 = x, x1 = x + sx, y0 = y, y1 = y + sy, z0 = z, z1 = z + sz;
+            const r = col[0], g = col[1], b = col[2];
+            const emitFace = (ax, ay, az, bx, by, bz, cx, cy, cz, dx, dy, dz, shade) => {
+                const rr = r * shade, gg = g * shade, bb = b * shade;
+                buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = bx; buf[o++] = by; buf[o++] = bz; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = cx; buf[o++] = cy; buf[o++] = cz; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = cx; buf[o++] = cy; buf[o++] = cz; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = dx; buf[o++] = dy; buf[o++] = dz; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+            };
+            emitFace(x0, y1, z1, x1, y1, z1, x1, y1, z0, x0, y1, z0, 1.0);
+            emitFace(x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1, 0.6);
+            emitFace(x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1, 0.9);
+            emitFace(x1, y0, z0, x0, y0, z0, x0, y1, z0, x1, y1, z0, 0.75);
+            emitFace(x1, y0, z1, x1, y0, z0, x1, y1, z0, x1, y1, z1, 0.82);
+            emitFace(x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0, 0.78);
+            dynFloatLen = o;
         }
 
-        // Local-space rotated 3D box builder so animals & their goofy faces turn cleanly in 3D!
-        function pushLocalBox(arr, cx, cy, cz, yaw, lx, ly, lz, sx, sy, sz, col) {
+        // Zero-allocation local-space rotated 3D box emitter (eliminates ~73 heap allocations per box!)
+        function pushLocalBox(_arr, cx, cy, cz, yaw, lx, ly, lz, sx, sy, sz, col) {
+            ensureDynCapacity(216);
+            const buf = dynArr;
+            let o = dynFloatLen;
             const s = Math.sin(yaw), c = Math.cos(yaw);
-            const xf = (x, y, z) => [cx + x * c + z * s, cy + y, cz - x * s + z * c];
-            const x0 = lx, x1 = lx + sx, y0 = ly, y1 = ly + sy, z0 = lz, z1 = lz + sz;
-            const fcs = [
-                { v: [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]], s: 1.0 },
-                { v: [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]], s: 0.6 },
-                { v: [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]], s: 0.95 },
-                { v: [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]], s: 0.74 },
-                { v: [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]], s: 0.84 },
-                { v: [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]], s: 0.78 }
-            ];
-            for (const f of fcs) for (const qi of QUAD_IDX) {
-                const lp = f.v[qi];
-                const wp = xf(lp[0], lp[1], lp[2]);
-                arr.push(wp[0], wp[1], wp[2], col[0] * f.s, col[1] * f.s, col[2] * f.s);
+            const x0 = lx, x1 = lx + sx, y0 = cy + ly, y1 = cy + ly + sy, z0 = lz, z1 = lz + sz;
+            // Precompute the 4 rotated XZ corners once (8 floats instead of 36 object allocations!)
+            const p00x = cx + x0 * c + z0 * s, p00z = cz - x0 * s + z0 * c;
+            const p10x = cx + x1 * c + z0 * s, p10z = cz - x1 * s + z0 * c;
+            const p11x = cx + x1 * c + z1 * s, p11z = cz - x1 * s + z1 * c;
+            const p01x = cx + x0 * c + z1 * s, p01z = cz - x0 * s + z1 * c;
+            const r = col[0], g = col[1], b = col[2];
+            const emitFace = (ax, ay, az, bx, by, bz, dx2, dy2, dz2, ex, ey, ez, shade) => {
+                const rr = r * shade, gg = g * shade, bb = b * shade;
+                buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = bx; buf[o++] = by; buf[o++] = bz; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = dx2; buf[o++] = dy2; buf[o++] = dz2; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = ax; buf[o++] = ay; buf[o++] = az; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = dx2; buf[o++] = dy2; buf[o++] = dz2; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+                buf[o++] = ex; buf[o++] = ey; buf[o++] = ez; buf[o++] = rr; buf[o++] = gg; buf[o++] = bb;
+            };
+            emitFace(p01x, y1, p01z, p11x, y1, p11z, p10x, y1, p10z, p00x, y1, p00z, 1.0);
+            emitFace(p00x, y0, p00z, p10x, y0, p10z, p11x, y0, p11z, p01x, y0, p01z, 0.6);
+            emitFace(p01x, y0, p01z, p11x, y0, p11z, p11x, y1, p11z, p01x, y1, p01z, 0.95);
+            emitFace(p10x, y0, p10z, p00x, y0, p00z, p00x, y1, p00z, p10x, y1, p10z, 0.74);
+            emitFace(p11x, y0, p11z, p10x, y0, p10z, p10x, y1, p10z, p11x, y1, p11z, 0.84);
+            emitFace(p00x, y0, p00z, p01x, y0, p01z, p01x, y1, p01z, p00x, y1, p00z, 0.78);
+            dynFloatLen = o;
+        }
+
+        // Gribb-Hartmann exact 6-plane View-Projection frustum extraction & AABB culling
+        function extractFrustumPlanes(proj, view, outVP, planes) {
+            for (let col = 0; col < 4; col++) {
+                const v0 = view[col * 4], v1 = view[col * 4 + 1], v2 = view[col * 4 + 2], v3 = view[col * 4 + 3];
+                for (let row = 0; row < 4; row++) {
+                    outVP[col * 4 + row] = proj[row] * v0 + proj[4 + row] * v1 + proj[8 + row] * v2 + proj[12 + row] * v3;
+                }
             }
+            const m = outVP;
+            // Left, Right, Bottom, Top, Near, Far
+            planes[0] = m[3] + m[0];  planes[1] = m[7] + m[4];  planes[2] = m[11] + m[8];  planes[3] = m[15] + m[12];
+            planes[4] = m[3] - m[0];  planes[5] = m[7] - m[4];  planes[6] = m[11] - m[8];  planes[7] = m[15] - m[12];
+            planes[8] = m[3] + m[1];  planes[9] = m[7] + m[5];  planes[10] = m[11] + m[9]; planes[11] = m[15] + m[13];
+            planes[12] = m[3] - m[1]; planes[13] = m[7] - m[5]; planes[14] = m[11] - m[9]; planes[15] = m[15] - m[13];
+            planes[16] = m[3] + m[2]; planes[17] = m[7] + m[6]; planes[18] = m[11] + m[10]; planes[19] = m[15] + m[14];
+            planes[20] = m[3] - m[2]; planes[21] = m[7] - m[6]; planes[22] = m[11] - m[10]; planes[23] = m[15] - m[14];
+        }
+        function isChunkInFrustum(planes, x0, y0, z0, x1, y1, z1) {
+            for (let i = 0; i < 24; i += 4) {
+                const a = planes[i], b = planes[i + 1], c = planes[i + 2], d = planes[i + 3];
+                const px = a >= 0 ? x1 : x0;
+                const py = b >= 0 ? y1 : y0;
+                const pz = c >= 0 ? z1 : z0;
+                if (a * px + b * py + c * pz + d < 0) return false;
+            }
+            return true;
         }
 
         // Draw expressive normal OR hilarious goofy/dumb 3D faces onto the +Z front of any mob head!
@@ -8855,7 +9125,7 @@
         }
 
         function render3D() {
-            if (!gl) return;
+            if (!gl || gpuContextLost || !wLoc || !cLoc) return;
             const skyState = getSkyState(dayPhase);
             let sky, skyLight;
             if (dimension === 'nether') {
@@ -8887,23 +9157,24 @@
             const farClip = godMode ? Math.max(280.0, player.y * 2.0 + 210.0) : Math.max(125.0, player.y * 1.8 + 115.0);
             const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, farClip);
             const view = mat4ViewFPS(player.x + shX, player.y + (sneaking ? 1.32 : 1.52) + bobY + shY, player.z, player.yaw, player.pitch);
+            extractFrustumPlanes(proj, view, vpMat16, frustumPlanes24);
 
+            fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
             gl.useProgram(worldProg);
-            gl.uniformMatrix4fv(gl.getUniformLocation(worldProg, 'uProj'), false, proj);
-            gl.uniformMatrix4fv(gl.getUniformLocation(worldProg, 'uView'), false, view);
-            gl.uniform3fv(gl.getUniformLocation(worldProg, 'uFog'), new Float32Array(sky));
-            gl.uniform1f(gl.getUniformLocation(worldProg, 'uSkyLight'), skyLight);
-            gl.uniform1f(gl.getUniformLocation(worldProg, 'uFogFar'), godMode ? Math.max(140.0, player.y + 90.0) : Math.max(54.0, player.y + 42.0));
+            gl.uniformMatrix4fv(wLoc.uProj, false, proj);
+            gl.uniformMatrix4fv(wLoc.uView, false, view);
+            gl.uniform3fv(wLoc.uFog, fogVec3);
+            gl.uniform1f(wLoc.uSkyLight, skyLight);
+            gl.uniform1f(wLoc.uFogFar, godMode ? Math.max(140.0, player.y + 90.0) : Math.max(54.0, player.y + 42.0));
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
-            gl.uniform1i(gl.getUniformLocation(worldProg, 'uAtlas'), 0);
+            gl.uniform1i(wLoc.uAtlas, 0);
 
-            const aPos = gl.getAttribLocation(worldProg, 'aPos');
-            const aUv = gl.getAttribLocation(worldProg, 'aUv');
-            const aLight = gl.getAttribLocation(worldProg, 'aLight');
-            gl.enableVertexAttribArray(aPos);
-            gl.enableVertexAttribArray(aUv);
-            gl.enableVertexAttribArray(aLight);
+            if (!vaoEnabled) {
+                gl.enableVertexAttribArray(wLoc.aPos);
+                gl.enableVertexAttribArray(wLoc.aUv);
+                gl.enableVertexAttribArray(wLoc.aLight);
+            }
 
             // Prioritize dirty chunks closest to the player with a strict 4.0ms per-frame GPU upload budget for lag-free 60fps missiles!
             const dirtyList = [];
@@ -8917,28 +9188,40 @@
                 let uploaded = 0;
                 for (let di = 0; di < dirtyList.length && uploaded < 6; di++) {
                     const ch = dirtyList[di];
-                    const data = buildChunkMesh(world, ch);
-                    if (!ch.vbo) ch.vbo = gl.createBuffer();
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-                    ch.vertCount = data.length / 6;
-                    ch.dirty = false;
+                    uploadChunkToGpu(ch, buildChunkMesh(world, ch));
                     uploaded++;
                     if (uploaded >= 2 && tUp0 && (performance.now() - tUp0) > 4.0) break;
                 }
             }
+            // Draw ONLY visible chunks inside the 6-plane camera frustum (skips ~70% off-screen GPU work!)
+            let drawn = 0, culled = 0;
             for (const ch of world.chunks.values()) {
-                if (ch.vbo && ch.vertCount > 0) {
-                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
-                    gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
-                    gl.vertexAttribPointer(aUv, 2, gl.FLOAT, false, 24, 12);
-                    gl.vertexAttribPointer(aLight, 1, gl.FLOAT, false, 24, 20);
-                    gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
+                if (!ch.vbo || ch.vertCount <= 0) continue;
+                const bx0 = ch.cx * CS, bz0 = ch.cz * CS;
+                const by0 = (typeof ch.minY === 'number') ? ch.minY : 0;
+                const by1 = (typeof ch.maxY === 'number') ? ch.maxY : CH;
+                if (!isChunkInFrustum(frustumPlanes24, bx0, by0, bz0, bx0 + CS, by1, bz0 + CS)) {
+                    culled++;
+                    continue;
                 }
+                if (vaoEnabled && ch.vao) {
+                    bindGpuVao(ch.vao);
+                } else {
+                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+                    gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                    gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+                    gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+                }
+                gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
+                drawn++;
             }
+            if (vaoEnabled) bindGpuVao(null);
+            lastChunksDrawn = drawn;
+            lastChunksCulled = culled;
 
-            // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs
-            const dynVerts = [];
+            // Dynamic Orbiting Sun, Moon, Twinkling Stars, Sunset Clouds, Primed TNT & 3D Mobs (zero-GC typed stream!)
+            dynFloatLen = 0;
+            const dynVerts = null;
             if (dimension === 'overworld') {
                 const orbitAng = (dayPhase - 0.22) * Math.PI * 2;
                 const sunH = Math.cos(orbitAng);
@@ -9661,21 +9944,31 @@
             }
 
             gl.useProgram(colorProg);
-            gl.uniformMatrix4fv(gl.getUniformLocation(colorProg, 'uProj'), false, proj);
-            gl.uniformMatrix4fv(gl.getUniformLocation(colorProg, 'uView'), false, view);
-            const cPos = gl.getAttribLocation(colorProg, 'aPos');
-            const cColA = gl.getAttribLocation(colorProg, 'aCol');
-            gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dynVerts), gl.DYNAMIC_DRAW);
-            gl.enableVertexAttribArray(cPos);
-            gl.enableVertexAttribArray(cColA);
-            gl.vertexAttribPointer(cPos, 3, gl.FLOAT, false, 24, 0);
-            gl.vertexAttribPointer(cColA, 3, gl.FLOAT, false, 24, 12);
-            gl.drawArrays(gl.TRIANGLES, 0, dynVerts.length / 6);
+            gl.uniformMatrix4fv(cLoc.uProj, false, proj);
+            gl.uniformMatrix4fv(cLoc.uView, false, view);
+            if (dynFloatLen > 0) {
+                if (vaoEnabled && dynVao) {
+                    bindGpuVao(dynVao);
+                }
+                gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+                if (dynArr.length > dynBufCap) {
+                    dynBufCap = dynArr.length;
+                    gl.bufferData(gl.ARRAY_BUFFER, dynArr.byteLength, gl.DYNAMIC_DRAW);
+                }
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, dynArr.subarray(0, dynFloatLen));
+                if (!vaoEnabled || !dynVao) {
+                    gl.enableVertexAttribArray(cLoc.aPos);
+                    gl.enableVertexAttribArray(cLoc.aCol);
+                    gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                    gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
+                }
+                gl.drawArrays(gl.TRIANGLES, 0, dynFloatLen / 6);
+                if (vaoEnabled) bindGpuVao(null);
+            }
 
-            // 3D Selection Wireframe + Growing 3D Block Mining Cracks (Stages 1..10!)
+            // 3D Selection Wireframe + Growing 3D Block Mining Cracks (separate persistent wireBuf via bufferSubData!)
             if (active && (targetHit || (miningProgress > 0.03 && miningTargetBlock))) {
-                const wire = [];
+                wireFloatLen = 0;
                 if (targetHit) {
                     const b = targetHit.hit, e = 0.008;
                     const x0 = b.x - e, x1 = b.x + 1 + e, y0 = b.y - e, y1 = b.y + 1 + e, z0 = b.z - e, z1 = b.z + 1 + e;
@@ -9684,17 +9977,30 @@
                         [x0,y1,z0,x1,y1,z0],[x1,y1,z0,x1,y1,z1],[x1,y1,z1,x0,y1,z1],[x0,y1,z1,x0,y1,z0],
                         [x0,y0,z0,x0,y1,z0],[x1,y0,z0,x1,y1,z0],[x1,y0,z1,x1,y1,z1],[x0,y0,z1,x0,y1,z1]
                     ];
-                    for (const ln of edges) wire.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
+                    for (const ln of edges) wireStream.push(ln[0], ln[1], ln[2], 1, 1, 1, ln[3], ln[4], ln[5], 1, 1, 1);
                 }
                 if (miningProgress > 0.03) {
                     const crackBlk = miningTargetBlock || (targetHit && targetHit.hit);
                     if (crackBlk && world.get(crackBlk.x, crackBlk.y, crackBlk.z) !== 0) {
-                        pushBlockCracks(wire, crackBlk, miningProgress);
+                        pushBlockCracks(wireStream, crackBlk, miningProgress);
                     }
                 }
-                if (wire.length > 0) {
-                    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(wire), gl.DYNAMIC_DRAW);
-                    gl.drawArrays(gl.LINES, 0, wire.length / 6);
+                if (wireFloatLen > 0) {
+                    if (vaoEnabled && wireVao) bindGpuVao(wireVao);
+                    gl.bindBuffer(gl.ARRAY_BUFFER, wireBuf);
+                    if (wireArr.length > wireBufCap) {
+                        wireBufCap = wireArr.length;
+                        gl.bufferData(gl.ARRAY_BUFFER, wireArr.byteLength, gl.DYNAMIC_DRAW);
+                    }
+                    gl.bufferSubData(gl.ARRAY_BUFFER, 0, wireArr.subarray(0, wireFloatLen));
+                    if (!vaoEnabled || !wireVao) {
+                        gl.enableVertexAttribArray(cLoc.aPos);
+                        gl.enableVertexAttribArray(cLoc.aCol);
+                        gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                        gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
+                    }
+                    gl.drawArrays(gl.LINES, 0, wireFloatLen / 6);
+                    if (vaoEnabled) bindGpuVao(null);
                 }
             }
         }
@@ -11384,6 +11690,12 @@
                 mechFootprintCount,
                 lastFootprintBlocks,
                 mechEyeStyle: opMode ? 'rainbow_op' : 'original_visor',
+                gpuBackend: gl ? (isWebGL2 ? 'webgl2' : 'webgl') : 'none',
+                vaoEnabled,
+                preserveDrawingBuffer: false,
+                frustumCulling: true,
+                chunksDrawn: lastChunksDrawn,
+                chunksCulled: lastChunksCulled,
                 onlineActive,
                 onlineRole,
                 remotePlayerCount: Object.keys(remotePlayers).filter(k => Number(k) !== onlineSlot).length,

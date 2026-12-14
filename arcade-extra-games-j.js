@@ -924,8 +924,9 @@
 
             if (use3D) {
                 // =============================================================
-                // 🧊 3D MODE: TILTED PERSPECTIVE 3D DUNGEON LABYRINTH!
+                // 🧊 3D MODE: GPU-BATCHED TILTED PERSPECTIVE 3D DUNGEON LABYRINTH!
                 // =============================================================
+                const GPU = global.CubeGPU;
                 const boardW = maze.cols * tileSize, boardH = maze.rows * tileSize;
                 const cam = C3.makeTiltedCam(W, H, {
                     cx: ox + boardW * 0.5, cy: oy + boardH * 0.5,
@@ -933,13 +934,14 @@
                     screenCx: W * 0.5, screenCy: H * 0.55,
                     depthBase: 3.1, tiltStrength: 0.62, scaleX: 0.90, tiltY: 0.78, heightScale: 1.0
                 });
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H);
 
                 // Thick 3D Dungeon Slab Base!
                 C3.drawBox(ctx, cam, ox, oy, ox + boardW, oy + boardH, -16, 0, biome.wallSide, {
                     top: biome.floorA, front: '#090d16', side: '#050812', stroke: biome.wallEdge, lw: 1.2
                 });
 
-                // Floor tiles + bubbling 3D sticky goo on Hard mode
+                // Floor tiles + bubbling 3D sticky goo on Hard mode (GPU-batched!)
                 for (let r = 0; r < maze.rows; r++) {
                     for (let c = 0; c < maze.cols; c++) {
                         if (maze.grid[r][c] !== 0) continue;
@@ -950,13 +952,10 @@
                         if (maze.gooSet.has(keyOf(c, r))) {
                             const gp = cam.project(x0 + tileSize * 0.5, y0 + tileSize * 0.5, 1);
                             const rx = tileSize * 0.44 * gp.sx, ry = tileSize * 0.40 * gp.sy;
-                            ctx.save();
-                            ctx.fillStyle = 'rgba(132, 204, 22, 0.72)';
-                            ctx.beginPath(); ctx.ellipse(gp.x, gp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+                            C3.drawEllipse(ctx, gp.x, gp.y, rx, ry, 'rgba(132, 204, 22, 0.72)', null);
                             const bPhase = (elapsed * 2.2 + c * 1.3 + r * 0.9) % 1;
-                            ctx.fillStyle = `rgba(217, 249, 157, ${0.88 * (1 - bPhase)})`;
-                            ctx.beginPath(); ctx.arc(gp.x + Math.sin(c * 3 + r) * rx * 0.4, gp.y - bPhase * 8, 2.2 + bPhase * 2.4, 0, Math.PI * 2); ctx.fill();
-                            ctx.restore();
+                            const br = 2.2 + bPhase * 2.4;
+                            C3.drawEllipse(ctx, gp.x + Math.sin(c * 3 + r) * rx * 0.4, gp.y - bPhase * 8, br, br, `rgba(217, 249, 157, ${(0.88 * (1 - bPhase)).toFixed(2)})`, null);
                         }
                     }
                 }
@@ -985,6 +984,7 @@
                 drawItems.push({ kind: 'monster', y: myW });
                 drawItems.sort((a, b) => a.y - b.y);
 
+                const mazeLabels = [];
                 for (const it of drawItems) {
                     if (it.kind === 'wall') {
                         const x0 = ox + it.c * tileSize, y0 = oy + it.r * tileSize;
@@ -993,25 +993,19 @@
                         });
                     } else if (it.kind === 'exit') {
                         const ep = cam.project(exW, eyW, 18 + Math.sin(elapsed * 5) * 3);
-                        ctx.save();
-                        ctx.strokeStyle = '#86efac'; ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.arc(ep.x, ep.y, tileSize * 0.34 * ep.s, elapsed * 2.5, elapsed * 2.5 + Math.PI * 1.45); ctx.stroke();
-                        ctx.fillStyle = '#bbf7d0'; ctx.font = `900 ${Math.max(10, Math.round(tileSize * 0.34 * ep.s))}px Outfit, sans-serif`;
-                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                        ctx.fillText('EXIT', ep.x, ep.y);
-                        ctx.restore();
+                        const er = tileSize * 0.34 * ep.s;
+                        C3.drawEllipse(ctx, ep.x, ep.y, er, er, null, '#86efac', 3, 0, elapsed * 2.5, elapsed * 2.5 + Math.PI * 1.45);
+                        mazeLabels.push({ kind: 'exit', ep });
                     } else if (it.kind === 'coin') {
                         const cxW = ox + (it.cn.c + 0.5) * tileSize, cyW = oy + (it.cn.r + 0.5) * tileSize;
                         C3.drawShadow(ctx, cam, cxW, cyW, tileSize * 0.2, tileSize * 0.16, 0.3);
                         const cp = cam.project(cxW, cyW, 10 + Math.sin(elapsed * 5 + it.cn.c) * 3);
-                        ctx.fillStyle = '#fde047'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.5;
-                        ctx.beginPath(); ctx.arc(cp.x, cp.y, Math.max(4, tileSize * 0.19 * cp.s), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                        const cr = Math.max(4, tileSize * 0.19 * cp.s);
+                        C3.drawEllipse(ctx, cp.x, cp.y, cr, cr, '#fde047', '#92400e', 1.5);
                     } else if (it.kind === 'boot') {
                         const bxW = ox + (it.bt.c + 0.5) * tileSize, byW = oy + (it.bt.r + 0.5) * tileSize;
                         const bp = cam.project(bxW, byW, 12 + Math.sin(elapsed * 6 + it.bt.r) * 3);
-                        ctx.font = `${Math.max(12, Math.round(tileSize * 0.44 * bp.s))}px sans-serif`;
-                        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                        ctx.fillText('⚡', bp.x, bp.y);
+                        mazeLabels.push({ kind: 'boot', bp });
                     } else if (it.kind === 'player') {
                         const pSz = Math.max(14, tileSize * 0.66);
                         C3.drawRubikCube3D(ctx, cam, pxW, pyW, 2 + Math.abs(Math.sin(player.bob)) * 3, pSz, {
@@ -1026,7 +1020,8 @@
                         const pts = C3.drawBox(ctx, cam, mxW - mSz * 0.5, myW - mSz * 0.5, mxW + mSz * 0.5, myW + mSz * 0.5, hop, hop + mH, '#dc2626', {
                             top: '#ef4444', front: '#b91c1c', side: '#7f1d1d', stroke: '#fecaca', lw: 1.5
                         });
-                        // Towering 3D Curved Ivory-to-Crimson Monster Horns + Glowing Eyes + Teeth!
+                        // Flush GPU batch right before Monster's curved Bezier horns so walls in front still occlude cleanly!
+                        if (GPU && GPU.flush) GPU.flush(ctx);
                         const faceCx = (pts.tFL.x + pts.tFR.x) * 0.5;
                         const topY = Math.min(pts.tFL.y, pts.tFR.y);
                         const faceCy = (pts.tFL.y + pts.bFL.y) * 0.5;
@@ -1035,19 +1030,16 @@
                         const hornG = ctx.createLinearGradient(0, topY - fw * 1.05, 0, topY + 4);
                         hornG.addColorStop(0, '#fef9c3'); hornG.addColorStop(0.55, '#fca5a5'); hornG.addColorStop(1, '#b91c1c');
                         ctx.fillStyle = hornG; ctx.strokeStyle = '#7f1d1d'; ctx.lineWidth = 1.8;
-                        // Left huge curved 3D horn
                         ctx.beginPath();
                         ctx.moveTo(faceCx - fw * 0.42, topY + 2);
                         ctx.quadraticCurveTo(faceCx - fw * 0.98, topY - fw * 0.35, faceCx - fw * 0.88, topY - fw * 1.05);
                         ctx.quadraticCurveTo(faceCx - fw * 0.50, topY - fw * 0.55, faceCx - fw * 0.14, topY - 1);
                         ctx.closePath(); ctx.fill(); ctx.stroke();
-                        // Right huge curved 3D horn
                         ctx.beginPath();
                         ctx.moveTo(faceCx + fw * 0.42, topY + 2);
                         ctx.quadraticCurveTo(faceCx + fw * 0.98, topY - fw * 0.35, faceCx + fw * 0.88, topY - fw * 1.05);
                         ctx.quadraticCurveTo(faceCx + fw * 0.50, topY - fw * 0.55, faceCx + fw * 0.14, topY - 1);
                         ctx.closePath(); ctx.fill(); ctx.stroke();
-                        // Angry yellow glowing predator eyes & chomping teeth on front 3D face
                         ctx.fillStyle = '#fde047';
                         ctx.beginPath();
                         ctx.arc(faceCx - fw * 0.20, faceCy - fw * 0.12, Math.max(2.2, fw * 0.12), 0, Math.PI * 2);
@@ -1060,6 +1052,20 @@
                         ctx.fillRect(faceCx + fw * 0.09, faceCy + fw * 0.08, fw * 0.11, Math.max(2.5, fw * 0.10));
                         ctx.restore();
                     }
+                }
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                for (const lb of mazeLabels) {
+                    ctx.save();
+                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    if (lb.kind === 'exit') {
+                        ctx.fillStyle = '#bbf7d0'; ctx.font = `900 ${Math.max(10, Math.round(tileSize * 0.34 * lb.ep.s))}px Outfit, sans-serif`;
+                        ctx.fillText('EXIT', lb.ep.x, lb.ep.y);
+                    } else {
+                        ctx.font = `${Math.max(12, Math.round(tileSize * 0.44 * lb.bp.s))}px sans-serif`;
+                        ctx.fillText('⚡', lb.bp.x, lb.bp.y);
+                    }
+                    ctx.restore();
                 }
             } else {
             // Draw Floor Tiles & Beveled Maze Walls

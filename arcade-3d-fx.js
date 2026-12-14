@@ -1,10 +1,12 @@
 // =========================================================================
-// 🧊 CUBE ARCADE 3D FX ENGINE — SHARED PERSPECTIVE 3D RENDERER & MODE TOGGLE
-// Zero-dependency Canvas2D 3D projection engine (works offline + iOS/Android
-// Capacitor WebViews without hitting WebGL context limits!):
+// 🧊 CUBE ARCADE 3D FX ENGINE — SHARED GPU-ACCELERATED 3D RENDERER & TOGGLE
+// Real WebGL2 / WebGL1 GPU Geometry Batch Renderer with seamless Canvas2D
+// fallback (1 shared offscreen GPU context for all 25+ 3D modes — zero
+// WebGL context-limit crashes on Desktop, Chromebook, iOS & Android!):
+// - Single-draw-call GPU triangle batching (VAOs, Float32Array + bufferSubData)
 // - Tilted-Arena 3D Perspective Camera with exact analytical unproject()
 // - Forward Over-the-Shoulder 3D Camera (Red Light Green Light, Glass Bridge)
-// - Shaded 3D Boxes, 3D Rubik's Cubes, 3D Cylinders, Shadows & Laser Beams
+// - Shaded 3D Boxes, 3D Rubik's Cubes, 3D Cylinders, Shadows, Ellipses & Lines
 // - Automatic 1-click "🧊 3D: ON / 🖼️ 2D" toggle pill per game (localStorage)
 // =========================================================================
 (function (global) {
@@ -40,10 +42,22 @@
         return val;
     }
 
-    // ⚡ GPU ACCELERATION: ask Chrome/Safari for high-performance GPU contexts and
-    // promote every 3D canvas to its own compositor layer. This keeps the Canvas2D
-    // drawing API but moves rasterization/compositing work onto the GPU.
+    // =========================================================================
+    // ⚡ GPU ACCELERATION & SHARED WEBGL2/WEBGL1 BATCH RENDERER (CubeGPU)
+    // Uses 1 shared offscreen high-performance WebGL2 (or WebGL1) context so
+    // all 25+ Cube3D games rasterize 3D polygons, strokes, shadows, cylinders,
+    // and gradients on the GPU without hitting mobile WebGL context limits.
+    // =========================================================================
     let gpuHintsInstalled = false;
+    function isReadbackOrOverlayCanvas(el, attrs) {
+        if (attrs && (attrs.willReadFrequently === true || attrs.desynchronized === false)) return true;
+        const id = el && el.id ? String(el.id).toLowerCase() : '';
+        if (id && (id.includes('hud') || id.includes('face') || id.includes('scan') || id.includes('capture') || id.includes('preview') || id.includes('avatar'))) {
+            return true;
+        }
+        return false;
+    }
+
     function installGpuHints() {
         if (gpuHintsInstalled) return true;
         gpuHintsInstalled = true;
@@ -56,9 +70,11 @@
                 const kind = String(type || '').toLowerCase();
                 let next = attrs;
                 if (kind === '2d') {
-                    next = Object.assign({ desynchronized: true }, attrs || {});
+                    if (!isReadbackOrOverlayCanvas(this, attrs)) {
+                        next = Object.assign({ desynchronized: true }, attrs || {});
+                    }
                 } else if (kind === 'webgl' || kind === 'webgl2' || kind === 'experimental-webgl') {
-                    next = Object.assign({ powerPreference: 'high-performance', desynchronized: true, antialias: false }, attrs || {});
+                    next = Object.assign({ powerPreference: 'high-performance', antialias: false }, attrs || {});
                 }
                 return originalGetContext.call(this, type, next);
             };
@@ -83,22 +99,464 @@
         for (let i = 0; i < buttons.length; i++) {
             const btn = buttons[i];
             if (!btn || !btn.id) continue;
-            applyGpuMode(btn.id.slice('btn-3d-'.length), isEnabled(btn.id.slice('btn-3d-'.length)));
+            const gid = btn.id.slice('btn-3d-'.length);
+            applyGpuMode(gid, isEnabled(gid));
         }
     }
 
+    let gpuDetectedCache = null;
     function detectGpu() {
+        if (gpuDetectedCache !== null) return gpuDetectedCache;
         try {
-            if (global.navigator && global.navigator.gpu) return true;
-            if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
-            const probe = document.createElement('canvas');
-            if (!probe || typeof probe.getContext !== 'function') return false;
-            return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
+            if (gpuGl && !gpuContextLost) { gpuDetectedCache = true; return true; }
+            if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+                const probe = document.createElement('canvas');
+                if (probe && typeof probe.getContext === 'function') {
+                    const ctx = probe.getContext('webgl2', { powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false })
+                        || probe.getContext('webgl', { powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
+                    if (ctx) {
+                        try {
+                            const ext = typeof ctx.getExtension === 'function' ? ctx.getExtension('WEBGL_lose_context') : null;
+                            if (ext && typeof ext.loseContext === 'function') ext.loseContext();
+                        } catch (_) {}
+                        gpuDetectedCache = true;
+                        return true;
+                    }
+                }
+            }
+            if (global.navigator && global.navigator.gpu) { gpuDetectedCache = true; return true; }
+        } catch (_) {}
+        gpuDetectedCache = false;
+        return false;
+    }
+
+    // ---- Fast Cached CSS Color -> [r, g, b, a] (0..1) Parser ----
+    const colorCache = Object.create(null);
+    let colorCacheCount = 0;
+    const DEFAULT_RGBA = [0.58, 0.64, 0.72, 1.0];
+
+    function hslToRgb(h, s, l) {
+        h = ((h % 360) + 360) % 360 / 360;
+        if (s === 0) return [l, l, l];
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        const hue = (t) => {
+            if (t < 0) t += 1;
+            if (t > 1) t -= 1;
+            if (t < 1 / 6) return p + (q - p) * 6 * t;
+            if (t < 1 / 2) return q;
+            if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+            return p;
+        };
+        return [hue(h + 1 / 3), hue(h), hue(h - 1 / 3)];
+    }
+
+    function parseColor(col) {
+        if (!col || typeof col !== 'string') return null;
+        const cached = colorCache[col];
+        if (cached) return cached;
+        let out = null;
+        const s = col.trim();
+        if (s[0] === '#') {
+            const hex = s.slice(1);
+            if (hex.length === 3) {
+                const r = parseInt(hex[0] + hex[0], 16);
+                const g = parseInt(hex[1] + hex[1], 16);
+                const b = parseInt(hex[2] + hex[2], 16);
+                if (Number.isFinite(r) && Number.isFinite(g) && Number.isFinite(b)) out = [r / 255, g / 255, b / 255, 1.0];
+            } else if (hex.length === 6) {
+                const n = parseInt(hex, 16);
+                if (Number.isFinite(n)) out = [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255, 1.0];
+            } else if (hex.length === 8) {
+                const n = parseInt(hex, 16);
+                if (Number.isFinite(n)) out = [((n >>> 24) & 255) / 255, ((n >>> 16) & 255) / 255, ((n >>> 8) & 255) / 255, (n & 255) / 255];
+            }
+        } else if (s.startsWith('rgb')) {
+            const m = s.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)$/i);
+            if (m) {
+                out = [
+                    Math.max(0, Math.min(255, parseFloat(m[1]))) / 255,
+                    Math.max(0, Math.min(255, parseFloat(m[2]))) / 255,
+                    Math.max(0, Math.min(255, parseFloat(m[3]))) / 255,
+                    m[4] !== undefined ? Math.max(0, Math.min(1, parseFloat(m[4]))) : 1.0
+                ];
+            }
+        } else if (s.startsWith('hsl')) {
+            const m = s.match(/^hsla?\(\s*([-\d.]+)\s*,\s*([\d.]+)%\s*,\s*([\d.]+)%(?:\s*,\s*([\d.]+))?\s*\)$/i);
+            if (m) {
+                const rgb = hslToRgb(parseFloat(m[1]), Math.max(0, Math.min(100, parseFloat(m[2]))) / 100, Math.max(0, Math.min(100, parseFloat(m[3]))) / 100);
+                out = [rgb[0], rgb[1], rgb[2], m[4] !== undefined ? Math.max(0, Math.min(1, parseFloat(m[4]))) : 1.0];
+            }
+        } else if (s === 'transparent') {
+            out = [0, 0, 0, 0];
+        } else if (s === 'white') {
+            out = [1, 1, 1, 1];
+        } else if (s === 'black') {
+            out = [0, 0, 0, 1];
+        }
+        if (!out) return DEFAULT_RGBA;
+        if (colorCacheCount < 2048) {
+            colorCache[col] = out;
+            colorCacheCount++;
+        }
+        return out;
+    }
+
+    // ---- Shared WebGL2 / WebGL1 GPU Geometry Batch Renderer ----
+    let gpuCanvas = null;
+    let gpuGl = null;
+    let gpuBackend = '2d'; // 'webgl2' | 'webgl' | '2d'
+    let gpuProg = null;
+    let gpuVbo = null;
+    let gpuVao = null;
+    let gpuVaoExt = null;
+    let gpuInvSizeLoc = null;
+    let gpuVboFloatCap = 0;
+    let gpuInitAttempted = false;
+    let gpuContextLost = false;
+
+    // Pre-allocated growable CPU-side vertex staging buffer: [x, y, r, g, b, a] per vertex
+    const STRIDE_FLOATS = 6;
+    let vBuf = new Float32Array(65536 * STRIDE_FLOATS);
+    let vFloatLen = 0;
+
+    // Active batching state
+    let batchCtx = null;
+    let batchW = 0;
+    let batchH = 0;
+    let batchClearRgba = null;
+    let batchHasFlushedOnce = false;
+
+    // Runtime GPU telemetry
+    const gpuStats = {
+        backend: '2d',
+        gpuActive: false,
+        framesGpu: 0,
+        drawCalls: 0,
+        lastTriangles: 0,
+        totalTriangles: 0,
+        lastVertices: 0,
+        contextLost: false
+    };
+
+    function initGpuBatcher() {
+        if (gpuGl && !gpuContextLost) return true;
+        if (gpuInitAttempted && !gpuGl) return false;
+        gpuInitAttempted = true;
+        if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
+        try {
+            if (!gpuCanvas) {
+                gpuCanvas = document.createElement('canvas');
+                gpuCanvas.width = 2;
+                gpuCanvas.height = 2;
+                if (typeof gpuCanvas.addEventListener === 'function') {
+                    gpuCanvas.addEventListener('webglcontextlost', (e) => {
+                        if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                        gpuContextLost = true;
+                        gpuStats.contextLost = true;
+                        gpuStats.gpuActive = false;
+                        gpuStats.backend = '2d';
+                        batchCtx = null;
+                        vFloatLen = 0;
+                    }, false);
+                    gpuCanvas.addEventListener('webglcontextrestored', () => {
+                        gpuContextLost = false;
+                        gpuStats.contextLost = false;
+                        gpuGl = null;
+                        gpuProg = null;
+                        gpuVbo = null;
+                        gpuVao = null;
+                        gpuVboFloatCap = 0;
+                        gpuInitAttempted = false;
+                        initGpuBatcher();
+                    }, false);
+                }
+            }
+            const glAttrs = {
+                powerPreference: 'high-performance',
+                alpha: true,
+                premultipliedAlpha: true,
+                antialias: true,
+                depth: false,
+                stencil: false,
+                preserveDrawingBuffer: false,
+                desynchronized: false
+            };
+            let gl = null;
+            let backend = '2d';
+            if (typeof gpuCanvas.getContext === 'function') {
+                gl = gpuCanvas.getContext('webgl2', glAttrs);
+                if (gl && typeof gl.createShader === 'function' && typeof gl.drawArrays === 'function') {
+                    backend = 'webgl2';
+                } else {
+                    gl = gpuCanvas.getContext('webgl', glAttrs) || gpuCanvas.getContext('experimental-webgl', glAttrs);
+                    if (gl && typeof gl.createShader === 'function' && typeof gl.drawArrays === 'function') {
+                        backend = 'webgl';
+                    } else {
+                        gl = null;
+                    }
+                }
+            }
+            if (!gl) return false;
+
+            const vsSrc =
+                'attribute vec2 aPos;' +
+                'attribute vec4 aCol;' +
+                'uniform vec2 uInvSize;' +
+                'varying vec4 vCol;' +
+                'void main(){' +
+                '  gl_Position=vec4(aPos.x*uInvSize.x-1.0,1.0-aPos.y*uInvSize.y,0.0,1.0);' +
+                '  vCol=aCol;' +
+                '}';
+            const fsSrc =
+                'precision mediump float;' +
+                'varying vec4 vCol;' +
+                'void main(){gl_FragColor=vCol;}';
+
+            const compile = (type, src) => {
+                const sh = gl.createShader(type);
+                gl.shaderSource(sh, src);
+                gl.compileShader(sh);
+                if (typeof gl.getShaderParameter === 'function' && !gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+                    gl.deleteShader(sh);
+                    return null;
+                }
+                return sh;
+            };
+            const vs = compile(gl.VERTEX_SHADER, vsSrc);
+            const fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+            if (!vs || !fs) return false;
+
+            const prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (typeof gl.getProgramParameter === 'function' && !gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+                gl.deleteProgram(prog);
+                return false;
+            }
+            gl.deleteShader(vs);
+            gl.deleteShader(fs);
+
+            const vbo = gl.createBuffer();
+            const aPos = gl.getAttribLocation(prog, 'aPos');
+            const aCol = gl.getAttribLocation(prog, 'aCol');
+            gpuInvSizeLoc = gl.getUniformLocation(prog, 'uInvSize');
+
+            // Setup WebGL2 VAO or WebGL1 OES_vertex_array_object so vertex pointers bind once!
+            gpuVao = null;
+            gpuVaoExt = null;
+            if (backend === 'webgl2' && typeof gl.createVertexArray === 'function') {
+                gpuVao = gl.createVertexArray();
+                gl.bindVertexArray(gpuVao);
+            } else if (typeof gl.getExtension === 'function') {
+                gpuVaoExt = gl.getExtension('OES_vertex_array_object');
+                if (gpuVaoExt && typeof gpuVaoExt.createVertexArrayOES === 'function') {
+                    gpuVao = gpuVaoExt.createVertexArrayOES();
+                    gpuVaoExt.bindVertexArrayOES(gpuVao);
+                }
+            }
+
+            gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+            gpuVboFloatCap = vBuf.length;
+            gl.bufferData(gl.ARRAY_BUFFER, vBuf.byteLength, gl.DYNAMIC_DRAW);
+            gl.enableVertexAttribArray(aPos);
+            gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, STRIDE_FLOATS * 4, 0);
+            gl.enableVertexAttribArray(aCol);
+            gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, STRIDE_FLOATS * 4, 8);
+
+            if (gpuVao) {
+                if (backend === 'webgl2') gl.bindVertexArray(null);
+                else if (gpuVaoExt) gpuVaoExt.bindVertexArrayOES(null);
+            }
+
+            gl.disable(gl.DEPTH_TEST);
+            gl.disable(gl.CULL_FACE);
+            gl.enable(gl.BLEND);
+            gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+            gpuGl = gl;
+            gpuProg = prog;
+            gpuVbo = vbo;
+            gpuBackend = backend;
+            gpuDetectedCache = true;
+            gpuStats.backend = backend;
+            gpuStats.gpuActive = true;
+            gpuStats.contextLost = false;
+            return true;
         } catch (_) {
+            gpuGl = null;
+            gpuBackend = '2d';
+            gpuStats.backend = '2d';
+            gpuStats.gpuActive = false;
             return false;
         }
     }
 
+    function ensureVertexCapacity(extraFloats) {
+        const needed = vFloatLen + extraFloats;
+        if (needed <= vBuf.length) return;
+        let nextCap = vBuf.length;
+        while (nextCap < needed) nextCap *= 2;
+        const grown = new Float32Array(nextCap);
+        grown.set(vBuf.subarray(0, vFloatLen));
+        vBuf = grown;
+    }
+
+    function pushTri(x0, y0, x1, y1, x2, y2, r, g, b, a) {
+        ensureVertexCapacity(18);
+        const o = vFloatLen;
+        vBuf[o] = x0; vBuf[o + 1] = y0; vBuf[o + 2] = r; vBuf[o + 3] = g; vBuf[o + 4] = b; vBuf[o + 5] = a;
+        vBuf[o + 6] = x1; vBuf[o + 7] = y1; vBuf[o + 8] = r; vBuf[o + 9] = g; vBuf[o + 10] = b; vBuf[o + 11] = a;
+        vBuf[o + 12] = x2; vBuf[o + 13] = y2; vBuf[o + 14] = r; vBuf[o + 15] = g; vBuf[o + 16] = b; vBuf[o + 17] = a;
+        vFloatLen = o + 18;
+    }
+
+    function pushTriGrad(x0, y0, r0, g0, b0, a0, x1, y1, r1, g1, b1, a1, x2, y2, r2, g2, b2, a2) {
+        ensureVertexCapacity(18);
+        const o = vFloatLen;
+        vBuf[o] = x0; vBuf[o + 1] = y0; vBuf[o + 2] = r0; vBuf[o + 3] = g0; vBuf[o + 4] = b0; vBuf[o + 5] = a0;
+        vBuf[o + 6] = x1; vBuf[o + 7] = y1; vBuf[o + 8] = r1; vBuf[o + 9] = g1; vBuf[o + 10] = b1; vBuf[o + 11] = a1;
+        vBuf[o + 12] = x2; vBuf[o + 13] = y2; vBuf[o + 14] = r2; vBuf[o + 15] = g2; vBuf[o + 16] = b2; vBuf[o + 17] = a2;
+        vFloatLen = o + 18;
+    }
+
+    function pushQuadRaw(x0, y0, x1, y1, x2, y2, x3, y3, r, g, b, a) {
+        ensureVertexCapacity(36);
+        const o = vFloatLen;
+        vBuf[o] = x0; vBuf[o + 1] = y0; vBuf[o + 2] = r; vBuf[o + 3] = g; vBuf[o + 4] = b; vBuf[o + 5] = a;
+        vBuf[o + 6] = x1; vBuf[o + 7] = y1; vBuf[o + 8] = r; vBuf[o + 9] = g; vBuf[o + 10] = b; vBuf[o + 11] = a;
+        vBuf[o + 12] = x2; vBuf[o + 13] = y2; vBuf[o + 14] = r; vBuf[o + 15] = g; vBuf[o + 16] = b; vBuf[o + 17] = a;
+        vBuf[o + 18] = x0; vBuf[o + 19] = y0; vBuf[o + 20] = r; vBuf[o + 21] = g; vBuf[o + 22] = b; vBuf[o + 23] = a;
+        vBuf[o + 24] = x2; vBuf[o + 25] = y2; vBuf[o + 26] = r; vBuf[o + 27] = g; vBuf[o + 28] = b; vBuf[o + 29] = a;
+        vBuf[o + 30] = x3; vBuf[o + 31] = y3; vBuf[o + 32] = r; vBuf[o + 33] = g; vBuf[o + 34] = b; vBuf[o + 35] = a;
+        vFloatLen = o + 36;
+    }
+
+    function pushLineQuad(x0, y0, x1, y1, halfW, r, g, b, a) {
+        const dx = x1 - x0;
+        const dy = y1 - y0;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.001) return;
+        const nx = (-dy / len) * halfW;
+        const ny = (dx / len) * halfW;
+        pushQuadRaw(
+            x0 + nx, y0 + ny,
+            x1 + nx, y1 + ny,
+            x1 - nx, y1 - ny,
+            x0 - nx, y0 - ny,
+            r, g, b, a
+        );
+    }
+
+    function ctxAlphaMul(ctx) {
+        return (ctx && typeof ctx.globalAlpha === 'number' && ctx.globalAlpha < 1) ? Math.max(0, ctx.globalAlpha) : 1;
+    }
+
+    function beginScene(ctx, W, H, opts) {
+        if (!ctx || !W || !H) return false;
+        if (!initGpuBatcher()) {
+            if (opts && opts.clear) {
+                ctx.fillStyle = opts.clear;
+                ctx.fillRect(0, 0, W, H);
+            }
+            return false;
+        }
+        // Flush any stale unfinished batch safely before switching contexts
+        if (batchCtx && batchCtx !== ctx) endScene(batchCtx);
+        const tw = Math.max(1, Math.round(W));
+        const th = Math.max(1, Math.round(H));
+        if (gpuCanvas.width !== tw || gpuCanvas.height !== th) {
+            gpuCanvas.width = tw;
+            gpuCanvas.height = th;
+        }
+        batchCtx = ctx;
+        batchW = tw;
+        batchH = th;
+        vFloatLen = 0;
+        batchHasFlushedOnce = false;
+        const clearOpt = opts && opts.clear ? parseColor(opts.clear) : null;
+        batchClearRgba = clearOpt;
+        gpuStats.framesGpu++;
+        return true;
+    }
+
+    function flush(ctx) {
+        if (!batchCtx || (ctx && ctx !== batchCtx) || !gpuGl || gpuContextLost) return false;
+        const hasClear = Boolean(batchClearRgba && !batchHasFlushedOnce);
+        const vertCount = vFloatLen / STRIDE_FLOATS;
+        if (vertCount === 0 && !hasClear) return false;
+
+        const gl = gpuGl;
+        gl.viewport(0, 0, batchW, batchH);
+        if (hasClear) {
+            const c = batchClearRgba;
+            gl.clearColor(c[0] * c[3], c[1] * c[3], c[2] * c[3], c[3]);
+        } else {
+            gl.clearColor(0, 0, 0, 0);
+        }
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        if (vertCount > 0) {
+            gl.useProgram(gpuProg);
+            gl.uniform2f(gpuInvSizeLoc, 2.0 / batchW, 2.0 / batchH);
+            if (gpuVao) {
+                if (gpuBackend === 'webgl2') gl.bindVertexArray(gpuVao);
+                else if (gpuVaoExt) gpuVaoExt.bindVertexArrayOES(gpuVao);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, gpuVbo);
+            if (vBuf.length > gpuVboFloatCap) {
+                gpuVboFloatCap = vBuf.length;
+                gl.bufferData(gl.ARRAY_BUFFER, vBuf.byteLength, gl.DYNAMIC_DRAW);
+            }
+            gl.bufferSubData(gl.ARRAY_BUFFER, 0, vBuf.subarray(0, vFloatLen));
+            if (!gpuVao) {
+                const aPos = gl.getAttribLocation(gpuProg, 'aPos');
+                const aCol = gl.getAttribLocation(gpuProg, 'aCol');
+                gl.enableVertexAttribArray(aPos);
+                gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, STRIDE_FLOATS * 4, 0);
+                gl.enableVertexAttribArray(aCol);
+                gl.vertexAttribPointer(aCol, 4, gl.FLOAT, false, STRIDE_FLOATS * 4, 8);
+            }
+            gl.drawArrays(gl.TRIANGLES, 0, vertCount);
+            if (gpuVao) {
+                if (gpuBackend === 'webgl2') gl.bindVertexArray(null);
+                else if (gpuVaoExt) gpuVaoExt.bindVertexArrayOES(null);
+            }
+            const tris = Math.floor(vertCount / 3);
+            gpuStats.drawCalls++;
+            gpuStats.lastTriangles = tris;
+            gpuStats.totalTriangles += tris;
+            gpuStats.lastVertices = vertCount;
+        }
+
+        // Single GPU-to-GPU texture composite onto target Canvas2D (preserving 1:1 pixel coords)
+        const prevAlpha = batchCtx.globalAlpha;
+        if (prevAlpha !== 1) batchCtx.globalAlpha = 1;
+        batchCtx.drawImage(gpuCanvas, 0, 0);
+        if (prevAlpha !== 1) batchCtx.globalAlpha = prevAlpha;
+
+        vFloatLen = 0;
+        batchHasFlushedOnce = true;
+        return true;
+    }
+
+    function endScene(ctx) {
+        if (!batchCtx || (ctx && ctx !== batchCtx)) return false;
+        const ok = flush(batchCtx);
+        batchCtx = null;
+        batchClearRgba = null;
+        vFloatLen = 0;
+        return ok;
+    }
+
+    function isBatching(ctx) {
+        return Boolean(batchCtx && batchCtx === ctx && gpuGl && !gpuContextLost);
+    }
+
+    function getStats() {
+        return Object.assign({}, gpuStats);
+    }
 
     function toggle(gameId) {
         return setEnabled(gameId, !isEnabled(gameId));
@@ -149,11 +607,13 @@
             .btn-3d-toggle:hover { transform: translateY(-1px); }
             .btn-3d-toggle:active { transform: scale(0.95); }
             .btn-3d-toggle:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
-            /* ⚡ GPU layer promotion: only the visible 3D canvas gets a compositor layer. */
+            /* ⚡ GPU layer promotion: only the active visible 3D panel gets a compositor layer. */
             .game-panel.active.cube-gpu-3d canvas {
                 will-change: transform;
+                transform: translateZ(0);
                 backface-visibility: hidden;
                 -webkit-backface-visibility: hidden;
+                contain: layout paint;
             }
         `;
         document.head.appendChild(st);
@@ -167,11 +627,14 @@
         if (typeof document === 'undefined') return null;
         ensureStyles();
         const existing = document.getElementById('btn-3d-' + gameId);
-        if (existing) { syncToggleBtn(gameId); return existing; }
+        if (existing) {
+            syncToggleBtn(gameId);
+            applyGpuMode(gameId, isEnabled(gameId));
+            return existing;
+        }
 
         const panel = document.getElementById('panel-' + gameId);
         if (!panel) return null;
-        // Find the game's top control bar (works for standalone arcade decks, Hopper, & Switch consoles!)
         const host = panel.querySelector('.switch-bezel-center')
             || panel.querySelector('.hopper-direct-toolbar-group')
             || panel.querySelector('.sa-deck-controls')
@@ -195,11 +658,11 @@
             if (firstBtn) host.insertBefore(btn, firstBtn);
             else host.appendChild(btn);
         } else {
-            // Fallback: place neatly right before canvas wrapper
             const wrap = panel.querySelector('.fs-canvas-fit') || panel.querySelector('canvas');
             if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(btn, wrap);
         }
         syncToggleBtn(gameId);
+        applyGpuMode(gameId, isEnabled(gameId));
         return btn;
     }
 
@@ -235,11 +698,11 @@
         const scaleX = o.scaleX !== undefined ? o.scaleX : 0.86;
         const tiltY = o.tiltY !== undefined ? o.tiltY : 0.72;
         const heightScale = o.heightScale !== undefined ? o.heightScale : 0.92;
+        const invHalfH = 1 / halfH;
 
         function project(wx, wy, wz = 0) {
             const dy = wy - cy;
-            const ny = dy / halfH;
-            const d = Math.max(0.55, depthBase - ny * tiltStrength);
+            const d = Math.max(0.55, depthBase - (dy * invHalfH) * tiltStrength);
             const p = depthBase / d;
             return {
                 x: screenCx + (wx - cx) * p * scaleX,
@@ -250,14 +713,12 @@
             };
         }
 
-        // Exact analytical inverse on ground plane wz = 0
         function unproject(sx, sy) {
             const sdy = sy - screenCy;
-            const denom = tiltY * depthBase + (sdy * tiltStrength) / halfH;
+            const denom = tiltY * depthBase + (sdy * tiltStrength) * invHalfH;
             const dy = Math.abs(denom) > 0.0001 ? (sdy * depthBase) / denom : 0;
             const wy = cy + dy;
-            const ny = dy / halfH;
-            const d = Math.max(0.55, depthBase - ny * tiltStrength);
+            const d = Math.max(0.55, depthBase - (dy * invHalfH) * tiltStrength);
             const p = depthBase / d;
             const wx = cx + (sx - screenCx) / Math.max(0.0001, p * scaleX);
             return { x: wx, y: wy };
@@ -288,22 +749,219 @@
     }
 
     function drawQuad(ctx, pts, fill, stroke, lw = 1) {
+        const n = pts ? pts.length : 0;
+        if (n < 3) return;
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            if (fill) {
+                const c = parseColor(fill);
+                if (c) {
+                    const a = c[3] * aMul;
+                    const r = c[0] * a, g = c[1] * a, b = c[2] * a;
+                    if (n === 4) {
+                        pushQuadRaw(pts[0].x, pts[0].y, pts[1].x, pts[1].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y, r, g, b, a);
+                    } else {
+                        const p0 = pts[0];
+                        for (let i = 1; i < n - 1; i++) {
+                            pushTri(p0.x, p0.y, pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, r, g, b, a);
+                        }
+                    }
+                }
+            }
+            if (stroke && lw > 0) {
+                const sc = parseColor(stroke);
+                if (sc) {
+                    const a = sc[3] * aMul;
+                    const r = sc[0] * a, g = sc[1] * a, b = sc[2] * a;
+                    const hw = Math.max(0.5, lw * 0.5);
+                    for (let i = 0; i < n; i++) {
+                        const p0 = pts[i], p1 = pts[(i + 1) % n];
+                        pushLineQuad(p0.x, p0.y, p1.x, p1.y, hw, r, g, b, a);
+                    }
+                }
+            }
+            return;
+        }
         ctx.beginPath();
         ctx.moveTo(pts[0].x, pts[0].y);
-        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        for (let i = 1; i < n; i++) ctx.lineTo(pts[i].x, pts[i].y);
         ctx.closePath();
         if (fill) { ctx.fillStyle = fill; ctx.fill(); }
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
     }
 
+    function drawRect(ctx, x, y, w, h, fill, stroke, lw = 1) {
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const x1 = x + w, y1 = y + h;
+            if (fill) {
+                const c = parseColor(fill);
+                if (c) {
+                    const a = c[3] * aMul;
+                    pushQuadRaw(x, y, x1, y, x1, y1, x, y1, c[0] * a, c[1] * a, c[2] * a, a);
+                }
+            }
+            if (stroke && lw > 0) {
+                const sc = parseColor(stroke);
+                if (sc) {
+                    const a = sc[3] * aMul;
+                    const r = sc[0] * a, g = sc[1] * a, b = sc[2] * a;
+                    const hw = Math.max(0.5, lw * 0.5);
+                    pushLineQuad(x, y, x1, y, hw, r, g, b, a);
+                    pushLineQuad(x1, y, x1, y1, hw, r, g, b, a);
+                    pushLineQuad(x1, y1, x, y1, hw, r, g, b, a);
+                    pushLineQuad(x, y1, x, y, hw, r, g, b, a);
+                }
+            }
+            return;
+        }
+        if (fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.strokeRect(x, y, w, h); }
+    }
+
+    function drawGradientRect(ctx, x, y, w, h, topCol, botCol) {
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const ct = parseColor(topCol) || DEFAULT_RGBA;
+            const cb = parseColor(botCol) || DEFAULT_RGBA;
+            const at = ct[3] * aMul, ab = cb[3] * aMul;
+            const rt = ct[0] * at, gt = ct[1] * at, bt = ct[2] * at;
+            const rb = cb[0] * ab, gb = cb[1] * ab, bb = cb[2] * ab;
+            const x1 = x + w, y1 = y + h;
+            pushTriGrad(x, y, rt, gt, bt, at, x1, y, rt, gt, bt, at, x1, y1, rb, gb, bb, ab);
+            pushTriGrad(x, y, rt, gt, bt, at, x1, y1, rb, gb, bb, ab, x, y1, rb, gb, bb, ab);
+            return;
+        }
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, topCol);
+        grad.addColorStop(1, botCol);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+    }
+
+    function drawLine(ctx, x0, y0, x1, y1, stroke, lw = 1.5) {
+        if (!stroke || lw <= 0) return;
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const sc = parseColor(stroke);
+            if (!sc) return;
+            const a = sc[3] * ctxAlphaMul(ctx);
+            pushLineQuad(x0, y0, x1, y1, Math.max(0.5, lw * 0.5), sc[0] * a, sc[1] * a, sc[2] * a, a);
+            return;
+        }
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x1, y1);
+        ctx.stroke();
+    }
+
+    function drawEllipse(ctx, cx, cy, rx, ry, fill, stroke, lw = 1.5, rot = 0, startAng = 0, endAng = Math.PI * 2) {
+        if (rx <= 0.1 || ry <= 0.1) return;
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const span = Math.abs(endAng - startAng);
+            const isFull = span >= Math.PI * 1.999;
+            const segs = Math.max(8, Math.min(36, Math.round((rx + ry) * 0.32 + 12)));
+            const steps = isFull ? segs : Math.max(4, Math.ceil(segs * (span / (Math.PI * 2))));
+            const cosR = rot ? Math.cos(rot) : 1;
+            const sinR = rot ? Math.sin(rot) : 0;
+            const ptX = (ang) => {
+                const lx = Math.cos(ang) * rx, ly = Math.sin(ang) * ry;
+                return cx + lx * cosR - ly * sinR;
+            };
+            const ptY = (ang) => {
+                const lx = Math.cos(ang) * rx, ly = Math.sin(ang) * ry;
+                return cy + lx * sinR + ly * cosR;
+            };
+            if (fill) {
+                const c = parseColor(fill);
+                if (c) {
+                    const a = c[3] * aMul;
+                    const r = c[0] * a, g = c[1] * a, b = c[2] * a;
+                    let px = ptX(startAng), py = ptY(startAng);
+                    for (let i = 1; i <= steps; i++) {
+                        const ang = startAng + (endAng - startAng) * (i / steps);
+                        const nx = ptX(ang), ny = ptY(ang);
+                        pushTri(cx, cy, px, py, nx, ny, r, g, b, a);
+                        px = nx; py = ny;
+                    }
+                }
+            }
+            if (stroke && lw > 0) {
+                const sc = parseColor(stroke);
+                if (sc) {
+                    const a = sc[3] * aMul;
+                    const r = sc[0] * a, g = sc[1] * a, b = sc[2] * a;
+                    const hw = Math.max(0.5, lw * 0.5);
+                    let px = ptX(startAng), py = ptY(startAng);
+                    for (let i = 1; i <= steps; i++) {
+                        const ang = startAng + (endAng - startAng) * (i / steps);
+                        const nx = ptX(ang), ny = ptY(ang);
+                        pushLineQuad(px, py, nx, ny, hw, r, g, b, a);
+                        px = nx; py = ny;
+                    }
+                }
+            }
+            return;
+        }
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, rot, startAng, endAng);
+        if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+        if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawRadialDisc(ctx, cx, cy, rx, ry, innerCol, outerCol) {
+        if (rx <= 0.1 || ry <= 0.1) return;
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const ci = parseColor(innerCol) || DEFAULT_RGBA;
+            const co = parseColor(outerCol) || DEFAULT_RGBA;
+            const ai = ci[3] * aMul, ao = co[3] * aMul;
+            const ri = ci[0] * ai, gi = ci[1] * ai, bi = ci[2] * ai;
+            const ro = co[0] * ao, go = co[1] * ao, bo = co[2] * ao;
+            const segs = Math.max(14, Math.min(36, Math.round((rx + ry) * 0.35 + 12)));
+            let px = cx + rx, py = cy;
+            for (let i = 1; i <= segs; i++) {
+                const ang = (i / segs) * Math.PI * 2;
+                const nx = cx + Math.cos(ang) * rx;
+                const ny = cy + Math.sin(ang) * ry;
+                pushTriGrad(cx, cy, ri, gi, bi, ai, px, py, ro, go, bo, ao, nx, ny, ro, go, bo, ao);
+                px = nx; py = ny;
+            }
+            return;
+        }
+        const grad = ctx.createRadialGradient(cx, cy, Math.max(0.5, ry * 0.1), cx, cy, Math.max(1, rx));
+        grad.addColorStop(0, innerCol);
+        grad.addColorStop(1, outerCol);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        ctx.fill();
+    }
+
     function drawShadow(ctx, cam, wx, wy, rx, ry, alpha = 0.34) {
         const p = cam.project(wx, wy, 0);
-        ctx.save();
+        const erx = Math.max(2, rx * (p.sx || p.s));
+        const ery = Math.max(1.5, ry * (p.sy || p.s * 0.45));
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const a = Math.max(0, Math.min(1, alpha * ctxAlphaMul(ctx)));
+            const r = (2 / 255) * a, g = (6 / 255) * a, b = (23 / 255) * a;
+            const segs = 16;
+            let px = p.x + erx, py = p.y;
+            for (let i = 1; i <= segs; i++) {
+                const ang = (i / segs) * Math.PI * 2;
+                const nx = p.x + Math.cos(ang) * erx;
+                const ny = p.y + Math.sin(ang) * ery;
+                pushTri(p.x, p.y, px, py, nx, ny, r, g, b, a);
+                px = nx; py = ny;
+            }
+            return;
+        }
         ctx.fillStyle = `rgba(2, 6, 23, ${alpha})`;
         ctx.beginPath();
-        ctx.ellipse(p.x, p.y, Math.max(2, rx * (p.sx || p.s)), Math.max(1.5, ry * (p.sy || p.s * 0.45)), 0, 0, Math.PI * 2);
+        ctx.ellipse(p.x, p.y, erx, ery, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.restore();
     }
 
     // True perspective 3D extruded shaded box in Tilted-Arena camera coordinates!
@@ -325,22 +983,49 @@
         const tBR = cam.project(x1, y0, z1);
 
         const midX = (x0 + x1) * 0.5;
-        // Draw left side if box is to the RIGHT of camera center, right side if to the LEFT
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const emitFace = (p0, p1, p2, p3, fillCol) => {
+                if (fillCol) {
+                    const c = parseColor(fillCol);
+                    if (c) {
+                        const a = c[3] * aMul;
+                        pushQuadRaw(p0.x, p0.y, p1.x, p1.y, p2.x, p2.y, p3.x, p3.y, c[0] * a, c[1] * a, c[2] * a, a);
+                    }
+                }
+                if (stroke && lw > 0) {
+                    const sc = parseColor(stroke);
+                    if (sc) {
+                        const a = sc[3] * aMul;
+                        const r = sc[0] * a, g = sc[1] * a, b = sc[2] * a;
+                        const hw = Math.max(0.5, lw * 0.5);
+                        pushLineQuad(p0.x, p0.y, p1.x, p1.y, hw, r, g, b, a);
+                        pushLineQuad(p1.x, p1.y, p2.x, p2.y, hw, r, g, b, a);
+                        pushLineQuad(p2.x, p2.y, p3.x, p3.y, hw, r, g, b, a);
+                        pushLineQuad(p3.x, p3.y, p0.x, p0.y, hw, r, g, b, a);
+                    }
+                }
+            };
+            if (midX > cam.cx + 1) emitFace(bBL, bFL, tFL, tBL, sideCol);
+            else if (midX < cam.cx - 1) emitFace(bFR, bBR, tBR, tFR, sideCol);
+            emitFace(bFL, bFR, tFR, tFL, frontCol);
+            emitFace(tBL, tBR, tFR, tFL, topCol);
+            return { tBL, tBR, tFR, tFL, bFL, bFR };
+        }
+
         if (midX > cam.cx + 1) {
             drawQuad(ctx, [bBL, bFL, tFL, tBL], sideCol, stroke, lw);
         } else if (midX < cam.cx - 1) {
             drawQuad(ctx, [bFR, bBR, tBR, tFR], sideCol, stroke, lw);
         }
-        // Front face (+Y toward viewer)
         drawQuad(ctx, [bFL, bFR, tFR, tFL], frontCol, stroke, lw);
-        // Top face (+Z)
         drawQuad(ctx, [tBL, tBR, tFR, tFL], topCol, stroke, lw);
         return { tBL, tBR, tFR, tFL, bFL, bFR };
     }
 
     // Draw a crisp 3D Rubik's Cube character/block with 3x3 stickers on top & front faces!
-    const RUBIK_TOP = ['#facc15','#ef4444','#38bdf8','#4ade80','#ffffff','#f97316','#38bdf8','#facc15','#ef4444'];
-    const RUBIK_FRONT = ['#ef4444','#ffffff','#22c55e','#f97316','#38bdf8','#facc15','#22c55e','#ef4444','#ffffff'];
+    const RUBIK_TOP = ['#facc15', '#ef4444', '#38bdf8', '#4ade80', '#ffffff', '#f97316', '#38bdf8', '#facc15', '#ef4444'];
+    const RUBIK_FRONT = ['#ef4444', '#ffffff', '#22c55e', '#f97316', '#38bdf8', '#facc15', '#22c55e', '#ef4444', '#ffffff'];
 
     function drawRubikCube3D(ctx, cam, wx, wy, wz, size, opts) {
         const o = opts || {};
@@ -361,7 +1046,6 @@
         const topPal = o.topColors || RUBIK_TOP;
         const frontPal = o.frontColors || RUBIK_FRONT;
 
-        // Helper for bilinear quad interpolation
         const bilerp = (q, u, v) => ({
             x: (1 - u) * (1 - v) * q[0].x + u * (1 - v) * q[1].x + u * v * q[2].x + (1 - u) * v * q[3].x,
             y: (1 - u) * (1 - v) * q[0].y + u * (1 - v) * q[1].y + u * v * q[2].y + (1 - u) * v * q[3].y
@@ -390,8 +1074,46 @@
         const rxB = Math.max(2, radius * b.sx), ryB = Math.max(1.5, radius * b.sy);
         const rxT = Math.max(2, radius * t.sx), ryT = Math.max(1.5, radius * t.sy);
 
+        if (batchCtx === ctx && gpuGl && !gpuContextLost) {
+            const aMul = ctxAlphaMul(ctx);
+            const sCol = parseColor(sideCol || shade(topCol, 0.65)) || DEFAULT_RGBA;
+            const sa = sCol[3] * aMul;
+            const sr = sCol[0] * sa, sg = sCol[1] * sa, sb = sCol[2] * sa;
+            const segs = Math.max(12, Math.min(28, Math.round((rxT + ryT) * 0.25 + 12)));
+            // Front half skirt (angle 0 -> PI)
+            let pbx = b.x + rxB, pby = b.y;
+            let ptx = t.x + rxT, pty = t.y;
+            for (let i = 1; i <= segs; i++) {
+                const ang = (i / segs) * Math.PI;
+                const ca = Math.cos(ang), si = Math.sin(ang);
+                const nbx = b.x + ca * rxB, nby = b.y + si * ryB;
+                const ntx = t.x + ca * rxT, nty = t.y + si * ryT;
+                pushQuadRaw(pbx, pby, nbx, nby, ntx, nty, ptx, pty, sr, sg, sb, sa);
+                pbx = nbx; pby = nby; ptx = ntx; pty = nty;
+            }
+            if (stroke) {
+                const sc = parseColor(stroke);
+                if (sc) {
+                    const sta = sc[3] * aMul;
+                    const str = sc[0] * sta, stg = sc[1] * sta, stb = sc[2] * sta;
+                    const hw = 0.6;
+                    pushLineQuad(b.x - rxB, b.y, t.x - rxT, t.y, hw, str, stg, stb, sta);
+                    pushLineQuad(b.x + rxB, b.y, t.x + rxT, t.y, hw, str, stg, stb, sta);
+                    let lx = b.x + rxB, ly = b.y;
+                    for (let i = 1; i <= segs; i++) {
+                        const ang = (i / segs) * Math.PI;
+                        const nx = b.x + Math.cos(ang) * rxB, ny = b.y + Math.sin(ang) * ryB;
+                        pushLineQuad(lx, ly, nx, ny, hw, str, stg, stb, sta);
+                        lx = nx; ly = ny;
+                    }
+                }
+            }
+            // Top disk
+            drawEllipse(ctx, t.x, t.y, rxT, ryT, topCol, stroke, 1.2);
+            return { b, t, rxT, ryT };
+        }
+
         ctx.save();
-        // Side skirt
         ctx.fillStyle = sideCol || shade(topCol, 0.65);
         ctx.beginPath();
         ctx.ellipse(b.x, b.y, rxB, ryB, 0, 0, Math.PI);
@@ -401,7 +1123,6 @@
         ctx.fill();
         if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.2; ctx.stroke(); }
 
-        // Top disk
         ctx.fillStyle = topCol;
         ctx.beginPath();
         ctx.ellipse(t.x, t.y, rxT, ryT, 0, 0, Math.PI * 2);
@@ -417,9 +1138,8 @@
         const topCol = o.top || shade(baseCol, 1.22);
         const sideCol = o.side || shade(baseCol, 0.64);
         const frontCol = o.front || baseCol;
-        const stroke = o.stroke || 'rgba(2, 6, 23, 0.45)';
+        const stroke = o.stroke !== undefined ? o.stroke : 'rgba(2, 6, 23, 0.45)';
 
-        // Top bevel polygon (receding back-right or back-up)
         drawQuad(ctx, [
             { x: x, y: y },
             { x: x + depthX, y: y - depthY },
@@ -427,7 +1147,6 @@
             { x: x + w, y: y }
         ], topCol, stroke, 1);
 
-        // Right 3D side wall
         drawQuad(ctx, [
             { x: x + w, y: y },
             { x: x + w + depthX, y: y - depthY },
@@ -435,14 +1154,7 @@
             { x: x + w, y: y + h }
         ], sideCol, stroke, 1);
 
-        // Front face
-        ctx.fillStyle = frontCol;
-        ctx.fillRect(x, y, w, h);
-        if (stroke) {
-            ctx.strokeStyle = stroke;
-            ctx.lineWidth = 1.2;
-            ctx.strokeRect(x, y, w, h);
-        }
+        drawRect(ctx, x, y, w, h, frontCol, stroke, 1.2);
     }
 
     // =========================================================================
@@ -456,7 +1168,7 @@
 
     function is2PEnabled(gameId) {
         if (gameId in state2P) return state2P[gameId];
-        let val = false; // 1P vs CPU by default; 1 click enables Local 2P!
+        let val = false;
         try {
             const raw = localStorage.getItem(PREF_2P_PREFIX + gameId);
             if (raw === '1' || raw === 'true') val = true;
@@ -538,8 +1250,6 @@
             listeners2P[gameId].push(onChange);
         }
         if (typeof document === 'undefined') return null;
-        // When unified Battle-style CubeJoin lobby is loaded, it mounts the single
-        // Host / Join / Same-Device 2P button so players never see two confusing buttons!
         if (global.CubeJoin) return null;
         ensure2PStyles();
         const existing = document.getElementById('btn-2p-' + gameId);
@@ -574,7 +1284,6 @@
             if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(btn, wrap);
         }
         sync2PToggleBtn(gameId);
-        applyGpuMode(gameId, isEnabled(gameId));
         return btn;
     }
 
@@ -592,7 +1301,14 @@
         install: installGpuHints,
         detect: detectGpu,
         apply: applyGpuMode,
-        refresh: refreshGpuModes
+        refresh: refreshGpuModes,
+        init: initGpuBatcher,
+        beginScene,
+        flush,
+        endScene,
+        isBatching,
+        getBackend: () => gpuBackend,
+        getStats
     };
 
     global.Cube3D = {
@@ -605,6 +1321,11 @@
         makeTiltedCam,
         makeForwardCam,
         drawQuad,
+        drawRect,
+        drawGradientRect,
+        drawLine,
+        drawEllipse,
+        drawRadialDisc,
         drawShadow,
         drawBox,
         drawRubikCube3D,

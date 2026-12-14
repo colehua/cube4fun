@@ -1569,20 +1569,23 @@
             if (is3D() && global.Cube3D) {
                 const C3 = global.Cube3D;
                 const cam = camArena();
+                const GPU = global.CubeGPU;
+                if (GPU) GPU.beginScene(ctx, W, H);
                 // Lava slab
                 C3.drawBox(ctx, cam, 16, 330, W - 16, H - 14, 0, 10, '#f97316', {
                     top: '#fb9234', front: '#c2410c', side: '#9a3412', stroke: '#7c2d12', lw: 1.5
                 });
                 // Bubbles
-                ctx.fillStyle = 'rgba(254,215,170,0.8)';
                 for (let i = 0; i < 14; i++) {
                     const bx = 40 + ((i * 173 + animT * 30) % (W - 80));
                     const by = 345 + (i * 37) % 95;
                     const bp = cam.project(bx, by, 12);
-                    ctx.beginPath(); ctx.arc(bp.x, bp.y, Math.max(1.5, (3 + (i % 4)) * bp.s), 0, Math.PI * 2); ctx.fill();
+                    const br = Math.max(1.5, (3 + (i % 4)) * bp.s);
+                    C3.drawEllipse(ctx, bp.x, bp.y, br, br, 'rgba(254,215,170,0.8)', null, 0, 10);
                 }
                 const maxLayers = Math.max(5, ...players.map(p => Math.max(p.preSinkLayers, p.layers, 1)));
                 const layerH = clamp(150 / maxLayers, 1.6, 7);
+                const towerLabels = [];
                 players.forEach((p, i) => {
                     const cx = (i + 0.5) * (W / n);
                     const tw = Math.min(64, W / n - 34);
@@ -1594,14 +1597,18 @@
                             top: C3.shade(p.color, 1.2), front: p.color, side: C3.shade(p.color, 0.7), stroke: 'rgba(2,6,23,0.5)', lw: 1.2
                         });
                         // layer stripes on the front face
-                        ctx.strokeStyle = 'rgba(2,6,23,0.35)'; ctx.lineWidth = 1;
                         for (let li = 1; li < Math.floor(towerH / layerH); li++) {
                             const a = cam.project(cx - tw / 2, 330 + 34, z0 + li * layerH);
                             const b = cam.project(cx + tw / 2, 330 + 34, z0 + li * layerH);
-                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                            C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(2,6,23,0.35)', 1);
                         }
                     }
                     const topP = cam.project(cx, 330, z0 + towerH + 14);
+                    towerLabels.push({ p, topP });
+                });
+                if (GPU) GPU.endScene(ctx);
+                for (const tl of towerLabels) {
+                    const { p, topP } = tl;
                     ctx.font = `${Math.round(30 * topP.s)}px sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                     ctx.fillText(p.alive ? p.avatar : '💀', topP.x, topP.y);
@@ -1611,7 +1618,7 @@
                     ctx.fillStyle = '#fde047';
                     ctx.fillText(p.alive ? `🧱 ${Math.max(0, Math.round(p.preSinkLayers - sink * prog))} ⭐+${p.roundStars}` : '🌋 SUNK!', topP.x, topP.y - 40);
                     ctx.shadowBlur = 0;
-                });
+                }
             } else {
                 const lavaY = H - 54;
                 const maxLayers = Math.max(5, ...players.map(p => Math.max(p.preSinkLayers, p.layers, 1)));

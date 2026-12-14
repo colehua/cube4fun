@@ -172,12 +172,13 @@
                 if (use3D) {
                     const horY = 148;
                     const cam = C3.makeForwardCam(W, H, { focal: 420, horizonY: horY, camH: 132, camX: px * 0.35, centerX: W * 0.5 });
+                    const GPU = global.CubeGPU;
+                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#1e3a8a' });
                     // Sunset canyon sky + mesa cliffs
-                    const sky = ctx.createLinearGradient(0, 0, 0, horY);
-                    sky.addColorStop(0, '#1e3a8a'); sky.addColorStop(0.65, '#f97316'); sky.addColorStop(1, '#fde047');
-                    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
+                    C3.drawGradientRect(ctx, 0, 0, W, horY * 0.65, '#1e3a8a', '#f97316');
+                    C3.drawGradientRect(ctx, 0, horY * 0.65, W, horY * 0.35 + 1, '#f97316', '#fde047');
                     // Canyon ground
-                    ctx.fillStyle = '#92400e'; ctx.fillRect(0, horY, W, H - horY);
+                    C3.drawRect(ctx, 0, horY, W, H - horY, '#92400e', null);
                     // 3 parallel 3D train tracks & speeding boxcar roofs!
                     const trainCols = ['#ef4444', '#2563eb', '#10b981'];
                     for (let l = 0; l < 3; l++) {
@@ -192,11 +193,10 @@
                         C3.drawQuad(ctx, [rlF, rrF, rrN, rlN], trainCols[l], '#0f172a', 1.5);
                         // Moving roof rib seams
                         const off = (animT * speed) % 90;
-                        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5;
                         for (let z = 90 - off; z < 1600; z += 90) {
                             if (z < 28) continue;
                             const a = cam.project(lx - 50, 0.5, z), b = cam.project(lx + 50, 0.5, z);
-                            ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                            C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(255,255,255,0.22)', 1.5);
                         }
                     }
                     // Painter-sort hazards, briefcases & player far -> near!
@@ -219,11 +219,13 @@
                                 const fTL = cam.project(lx - 56, 78, zN), fTR = cam.project(lx + 56, 78, zN);
                                 const fBL = cam.project(lx - 56, 36, zN), fBR = cam.project(lx + 56, 36, zN);
                                 const pL = cam.project(lx - 56, 0, zN), pR = cam.project(lx + 56, 0, zN);
-                                ctx.strokeStyle = '#64748b'; ctx.lineWidth = Math.max(2, 6 * fBL.s);
-                                ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(fTL.x, fTL.y); ctx.moveTo(pR.x, pR.y); ctx.lineTo(fTR.x, fTR.y); ctx.stroke();
+                                const pw = Math.max(2, 6 * fBL.s);
+                                C3.drawLine(ctx, pL.x, pL.y, fTL.x, fTL.y, '#64748b', pw);
+                                C3.drawLine(ctx, pR.x, pR.y, fTR.x, fTR.y, '#64748b', pw);
                                 C3.drawQuad(ctx, [fTL, fTR, fBR, fBL], '#facc15', '#0f172a', 2);
                                 const mid = cam.project(lx, 56, zN);
                                 if (mid.s > 0.25) {
+                                    if (GPU) GPU.flush(ctx);
                                     ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.round(18 * mid.s)}px Outfit, sans-serif`; ctx.textAlign = 'center';
                                     ctx.fillText('DUCK!', mid.x, mid.y + 4);
                                 }
@@ -231,28 +233,27 @@
                                 // Rolling brown wooden cargo barrel!
                                 const bp = cam.project(lx, 18, h.z);
                                 const br = Math.max(6, 22 * bp.s);
-                                ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
-                                ctx.beginPath(); ctx.roundRect(bp.x - br * 1.15, bp.y - br, br * 2.3, br * 2, br * 0.45); ctx.fill(); ctx.stroke();
+                                C3.drawRect(ctx, bp.x - br * 1.15, bp.y - br, br * 2.3, br * 2, '#b45309', '#fef08a', 2);
                             }
                         } else if (it.kind === 'b') {
                             const bp = cam.project(LANES[it.b.lane], 24 + Math.sin(animT * 6) * 5, it.b.z);
                             const r = Math.max(5, 16 * bp.s);
-                            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2;
-                            ctx.fillRect(bp.x - r, bp.y - r * 0.75, r * 2, r * 1.5); ctx.strokeRect(bp.x - r, bp.y - r * 0.75, r * 2, r * 1.5);
+                            C3.drawRect(ctx, bp.x - r, bp.y - r * 0.75, r * 2, r * 1.5, '#facc15', '#78350f', 2);
                         } else {
                             if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
                                 const sh = cam.project(px, 0.5, 155);
-                                ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-                                ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 24 * sh.s, 9 * sh.s, 0, 0, Math.PI * 2); ctx.fill();
+                                C3.drawEllipse(ctx, sh.x, sh.y, 24 * sh.s, 9 * sh.s, 'rgba(2, 6, 23, 0.42)', null, 0, 14);
                                 const hC = duckT > 0 ? 22 : 42;
                                 const pp = cam.project(px, py + hC * 0.55, 155);
                                 const sz = Math.max(20, 44 * pp.s);
                                 const shH = duckT > 0 ? sz * 0.55 : sz;
                                 C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, '#0f172a', { top: '#facc15', side: '#22c55e', front: '#0f172a' });
+                                if (GPU) GPU.flush(ctx);
                                 drawMiniCubie(ctx, pp.x, pp.y, Math.min(sz, shH), { stroke: duckT > 0 ? '#38bdf8' : '#fde047', face: false });
                             }
                         }
                     }
+                    if (GPU) GPU.endScene(ctx);
                 } else {
                     ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, W, H);
                     const laneX = (l) => W * 0.5 + LANES[l];
@@ -470,19 +471,21 @@
                 ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, W, H);
                 if (use3D) {
                     const cam = getCam();
+                    const GPU = global.CubeGPU;
+                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#09090b' });
                     // Glowing bubbling 3D molten lava floor!
                     C3.drawBox(ctx, cam, 24, 34, W - 24, H - 24, -18, 0, '#ea580c', { top: '#f97316', front: '#9a3412', side: '#7c2d12', stroke: '#fde047' });
                     // Shimmering lava pools
                     for (let i = 0; i < 8; i++) {
                         const lx = 90 + i * 86, ly = 110 + ((i * 97 + Math.sin(animT * 2 + i) * 30) % 240);
                         const lp = cam.project(lx, ly, 0.5);
-                        ctx.fillStyle = 'rgba(254, 240, 138, 0.38)';
-                        ctx.beginPath(); ctx.ellipse(lp.x, lp.y, 20 * lp.sx, 10 * lp.sy, 0, 0, Math.PI * 2); ctx.fill();
+                        C3.drawEllipse(ctx, lp.x, lp.y, 20 * lp.sx, 10 * lp.sy, 'rgba(254, 240, 138, 0.38)', null, 0, 14);
                     }
                     // Painter-sort 3D furniture + keys + escape door + player!
                     const ents = furniture.map(f => ({ kind: 'f', y: f.y, f }));
                     ents.push({ kind: 'p', y: p.y + 4 });
                     ents.sort((a, b) => a.y - b.y);
+                    const iconQueue = [];
                     for (const e of ents) {
                         if (e.kind === 'f') {
                             const f = e.f;
@@ -491,17 +494,27 @@
                                 const unlocked = keysGot >= keysNeed;
                                 C3.drawBox(ctx, cam, f.x - 16, f.y - 12, f.x + 16, f.y + 12, f.h, f.h + 44, unlocked ? '#22c55e' : '#64748b', { stroke: '#fde047' });
                                 const dp = cam.project(f.x, f.y, f.h + 52);
-                                ctx.fillStyle = unlocked ? '#4ade80' : '#fde047'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
-                                ctx.fillText(unlocked ? '🚪 ESCAPE!' : `🔒 ${keysGot}/${keysNeed}`, dp.x, dp.y);
+                                iconQueue.push({ kind: 'door', x: dp.x, y: dp.y, unlocked });
                             }
                             for (const k of keyItems) {
                                 if (!k.got && k.f === f) {
                                     const kp = cam.project(f.x, f.y, f.h + 18 + Math.sin(animT * 6) * 5);
-                                    ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🔑', kp.x, kp.y);
+                                    iconQueue.push({ kind: 'key', x: kp.x, y: kp.y });
                                 }
                             }
                         } else {
                             C3.drawRubikCube3D(ctx, cam, p.x, p.y, p.z, 26);
+                        }
+                    }
+                    if (GPU) GPU.endScene(ctx);
+                    for (const ic of iconQueue) {
+                        ctx.textAlign = 'center';
+                        if (ic.kind === 'door') {
+                            ctx.fillStyle = ic.unlocked ? '#4ade80' : '#fde047'; ctx.font = '900 12px Outfit, sans-serif';
+                            ctx.fillText(ic.unlocked ? '🚪 ESCAPE!' : `🔒 ${keysGot}/${keysNeed}`, ic.x, ic.y);
+                        } else {
+                            ctx.font = '22px sans-serif';
+                            ctx.fillText('🔑', ic.x, ic.y);
                         }
                     }
                 } else {
@@ -726,49 +739,75 @@
             function draw(overlayTitle = '', overlaySub = '', accent = '#facc15') {
                 const C3 = global.Cube3D;
                 const use3D = Boolean(C3 && C3.isEnabled('siegecatapult'));
-                const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-                sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#bae6fd');
-                ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GROUND_Y);
-                ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+                const GPU = use3D ? global.CubeGPU : null;
+                if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0284c7' });
                 if (use3D) {
+                    C3.drawGradientRect(ctx, 0, 0, W, GROUND_Y, '#0284c7', '#bae6fd');
+                    C3.drawRect(ctx, 0, GROUND_Y, W, H - GROUND_Y, '#15803d', null);
                     C3.drawQuad(ctx, [{ x: 0, y: GROUND_Y }, { x: W, y: GROUND_Y }, { x: W, y: GROUND_Y - 16 }, { x: 0, y: GROUND_Y - 16 }], '#22c55e', null);
-                }
-                // 3D Wooden Catapult
-                if (use3D) C3.drawObbyBox3D(ctx, CAT_X - 32, CAT_Y, 64, 18, 12, 9, '#92400e', { top: '#b45309', side: '#78350f' });
-                else { ctx.fillStyle = '#92400e'; ctx.fillRect(CAT_X - 30, CAT_Y, 60, 18); }
-                ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6;
-                const armAng = -2.2 + armAnim * 1.4;
-                ctx.beginPath(); ctx.moveTo(CAT_X, CAT_Y); ctx.lineTo(CAT_X + Math.cos(armAng) * 44, CAT_Y + Math.sin(armAng) * 44); ctx.stroke();
-
-                // Aim trajectory arc
-                if (drag) {
-                    const vx = Math.max(180, Math.min(720, (drag.sx - drag.cx) * 3.8));
-                    const vy = Math.max(-620, Math.min(-160, (drag.sy - drag.cy) * 3.8));
-                    ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
-                    for (let t = 0.08; t < 1.1; t += 0.09) {
-                        const tx = CAT_X + 16 + vx * t, ty = CAT_Y - 24 + vy * t + 0.5 * 560 * t * t;
-                        if (ty < GROUND_Y) { ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI * 2); ctx.fill(); }
+                    C3.drawObbyBox3D(ctx, CAT_X - 32, CAT_Y, 64, 18, 12, 9, '#92400e', { top: '#b45309', side: '#78350f' });
+                    const armAng = -2.2 + armAnim * 1.4;
+                    C3.drawLine(ctx, CAT_X, CAT_Y, CAT_X + Math.cos(armAng) * 44, CAT_Y + Math.sin(armAng) * 44, '#d97706', 6);
+                    if (drag) {
+                        const vx = Math.max(180, Math.min(720, (drag.sx - drag.cx) * 3.8));
+                        const vy = Math.max(-620, Math.min(-160, (drag.sy - drag.cy) * 3.8));
+                        for (let t = 0.08; t < 1.1; t += 0.09) {
+                            const tx = CAT_X + 16 + vx * t, ty = CAT_Y - 24 + vy * t + 0.5 * 560 * t * t;
+                            if (ty < GROUND_Y) C3.drawEllipse(ctx, tx, ty, 3.5, 3.5, 'rgba(254, 240, 138, 0.85)', null, 0, 10);
+                        }
                     }
+                    const kegIcons = [];
+                    for (const b of blocks) {
+                        const col = b.kind === 'keg' ? '#dc2626' : (b.kind === 'stone' ? '#64748b' : '#b45309');
+                        C3.drawObbyBox3D(ctx, b.x, b.y, b.w, b.h, 14, 10, col);
+                        if (b.kind === 'keg') kegIcons.push({ x: b.x + b.w / 2, y: b.y + 26 });
+                    }
+                    for (const pr of projs) C3.drawEllipse(ctx, pr.x, pr.y, pr.r, pr.r, pr.col, '#0f172a', 2, 16);
+                    for (const pt of parts) C3.drawRect(ctx, pt.x - 3, pt.y - 3, 6, 6, pt.col, null);
+                    if (GPU) GPU.endScene(ctx);
+                    for (const kg of kegIcons) {
+                        ctx.fillStyle = '#fde047'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+                        ctx.fillText('🧨', kg.x, kg.y);
+                    }
+                    for (const k of knights) {
+                        if (!k.alive) continue;
+                        drawMiniCubie(ctx, k.x, k.y, 26, { stickers: ['#94a3b8', '#ef4444', '#facc15', '#475569'] });
+                        ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', k.x, k.y - 16);
+                    }
+                } else {
+                    const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+                    sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#bae6fd');
+                    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, GROUND_Y);
+                    ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
+                    ctx.fillStyle = '#92400e'; ctx.fillRect(CAT_X - 30, CAT_Y, 60, 18);
+                    ctx.strokeStyle = '#d97706'; ctx.lineWidth = 6;
+                    const armAng = -2.2 + armAnim * 1.4;
+                    ctx.beginPath(); ctx.moveTo(CAT_X, CAT_Y); ctx.lineTo(CAT_X + Math.cos(armAng) * 44, CAT_Y + Math.sin(armAng) * 44); ctx.stroke();
+                    if (drag) {
+                        const vx = Math.max(180, Math.min(720, (drag.sx - drag.cx) * 3.8));
+                        const vy = Math.max(-620, Math.min(-160, (drag.sy - drag.cy) * 3.8));
+                        ctx.fillStyle = 'rgba(254, 240, 138, 0.85)';
+                        for (let t = 0.08; t < 1.1; t += 0.09) {
+                            const tx = CAT_X + 16 + vx * t, ty = CAT_Y - 24 + vy * t + 0.5 * 560 * t * t;
+                            if (ty < GROUND_Y) { ctx.beginPath(); ctx.arc(tx, ty, 3.5, 0, Math.PI * 2); ctx.fill(); }
+                        }
+                    }
+                    for (const b of blocks) {
+                        const col = b.kind === 'keg' ? '#dc2626' : (b.kind === 'stone' ? '#64748b' : '#b45309');
+                        ctx.fillStyle = col; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#0f172a'; ctx.strokeRect(b.x, b.y, b.w, b.h);
+                        if (b.kind === 'keg') { ctx.fillStyle = '#fde047'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧨', b.x + b.w / 2, b.y + 26); }
+                    }
+                    for (const k of knights) {
+                        if (!k.alive) continue;
+                        drawMiniCubie(ctx, k.x, k.y, 26, { stickers: ['#94a3b8', '#ef4444', '#facc15', '#475569'] });
+                        ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', k.x, k.y - 16);
+                    }
+                    for (const pr of projs) {
+                        ctx.fillStyle = pr.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                    }
+                    for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6); }
                 }
-                // 3D Castle Blocks & Explosive Kegs
-                for (const b of blocks) {
-                    const col = b.kind === 'keg' ? '#dc2626' : (b.kind === 'stone' ? '#64748b' : '#b45309');
-                    if (use3D) C3.drawObbyBox3D(ctx, b.x, b.y, b.w, b.h, 14, 10, col);
-                    else { ctx.fillStyle = col; ctx.fillRect(b.x, b.y, b.w, b.h); ctx.strokeStyle = '#0f172a'; ctx.strokeRect(b.x, b.y, b.w, b.h); }
-                    if (b.kind === 'keg') { ctx.fillStyle = '#fde047'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🧨', b.x + b.w / 2, b.y + 26); }
-                }
-                // Crown Knights
-                for (const k of knights) {
-                    if (!k.alive) continue;
-                    drawMiniCubie(ctx, k.x, k.y, 26, { stickers: ['#94a3b8', '#ef4444', '#facc15', '#475569'] });
-                    ctx.font = '14px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('👑', k.x, k.y - 16);
-                }
-                // Projectiles
-                for (const pr of projs) {
-                    ctx.fillStyle = pr.col; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                }
-                for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x - 3, pt.y - 3, 6, 6); }
                 if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
             }
 
@@ -950,6 +989,8 @@
                 ctx.fillStyle = '#050816'; ctx.fillRect(0, 0, W, H);
                 if (use3D) {
                     const cam = getCam();
+                    const GPU = global.CubeGPU;
+                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#050816' });
                     // Moonlit 3D Farm Pasture & Red Barn
                     C3.drawBox(ctx, cam, 30, 36, W - 30, H - 30, -16, 0, '#14532d', { top: '#166534', front: '#052e16', stroke: '#22c55e' });
                     C3.drawBox(ctx, cam, 54, 52, 128, 108, 0, 44, '#b91c1c', { top: '#dc2626', stroke: '#fef08a' });
@@ -965,14 +1006,15 @@
                     const uTop = cam.project(ufo.x, ufo.y, 104);
                     const uGround = cam.project(ufo.x, ufo.y, 0);
                     if (ufo.beam) {
-                        ctx.save();
-                        const cg = ctx.createLinearGradient(0, uTop.y, 0, uGround.y);
-                        cg.addColorStop(0, 'rgba(56, 189, 248, 0.65)'); cg.addColorStop(1, 'rgba(34, 211, 238, 0.14)');
-                        ctx.fillStyle = cg;
-                        ctx.beginPath();
-                        ctx.moveTo(uTop.x - 16, uTop.y); ctx.lineTo(uTop.x + 16, uTop.y);
-                        ctx.lineTo(uGround.x + 56 * uGround.sx, uGround.y); ctx.lineTo(uGround.x - 56 * uGround.sx, uGround.y);
-                        ctx.closePath(); ctx.fill(); ctx.restore();
+                        C3.drawQuad(ctx, [
+                            { x: uTop.x - 16, y: uTop.y }, { x: uTop.x + 16, y: uTop.y },
+                            { x: uGround.x + 56 * uGround.sx, y: uGround.y }, { x: uGround.x - 56 * uGround.sx, y: uGround.y }
+                        ], 'rgba(56, 189, 248, 0.32)', null);
+                        C3.drawQuad(ctx, [
+                            { x: uTop.x - 12, y: uTop.y }, { x: uTop.x + 12, y: uTop.y },
+                            { x: (uTop.x + uGround.x) * 0.5 + 32 * uGround.sx, y: (uTop.y + uGround.y) * 0.5 },
+                            { x: (uTop.x + uGround.x) * 0.5 - 32 * uGround.sx, y: (uTop.y + uGround.y) * 0.5 }
+                        ], 'rgba(56, 189, 248, 0.34)', null);
                     }
                     // Police Choppers
                     for (const ch of choppers) {
@@ -983,6 +1025,7 @@
                     C3.drawShadow(ctx, cam, ufo.x, ufo.y, 26, 18, 0.32);
                     C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 32, 96, 106, '#94a3b8', '#475569', '#38bdf8');
                     C3.drawCylinder3D(ctx, cam, ufo.x, ufo.y, 15, 106, 118, '#38bdf8', '#0284c7', '#e0f2fe');
+                    if (GPU) GPU.endScene(ctx);
                 } else {
                     ctx.fillStyle = '#166534'; ctx.fillRect(24, 24, W - 48, H - 48);
                     for (const t of targets) { ctx.fillStyle = t.gold ? '#facc15' : '#ffffff'; ctx.fillRect(t.x - 10, t.y - 8, 20, 16); }
@@ -1168,14 +1211,17 @@
                 ctx.fillStyle = '#0369a1'; ctx.fillRect(0, 0, W, H);
                 if (use3D) {
                     const cam = getCam();
+                    const GPU = global.CubeGPU;
+                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0369a1' });
                     C3.drawBox(ctx, cam, 20, 24, W - 20, H - 20, -16, 0, '#0284c7', { top: '#0ea5e9', front: '#075985', stroke: '#7dd3fc' });
                     // 3D Tropical Islands with Palm Trees
+                    const palmQueue = [];
                     for (const isl of islands) {
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, isl.r, 0, 10, '#fde68a', '#d97706', '#92400e');
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, isl.r * 0.65, 10, 16, '#22c55e', '#15803d', null);
                         C3.drawCylinder3D(ctx, cam, isl.x, isl.y, 5, 16, 46, '#92400e', '#78350f', null);
                         const pt = cam.project(isl.x, isl.y, 48);
-                        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('🌴', pt.x, pt.y + 6);
+                        palmQueue.push({ x: pt.x, y: pt.y + 6 });
                     }
                     // Treasure chests
                     for (const ch of chests) {
@@ -1195,9 +1241,12 @@
                     // Arcing 3D Cannonballs
                     for (const b of balls) {
                         const sh = cam.project(b.x, b.y, 0), bp = cam.project(b.x, b.y, b.z);
-                        ctx.fillStyle = 'rgba(2,6,23,0.3)'; ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 4, 2, 0, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = b.fromMe ? '#fde047' : '#ef4444'; ctx.beginPath(); ctx.arc(bp.x, bp.y, 5 * bp.s, 0, Math.PI * 2); ctx.fill();
+                        C3.drawEllipse(ctx, sh.x, sh.y, 4, 2, 'rgba(2,6,23,0.3)', null, 0, 10);
+                        C3.drawEllipse(ctx, bp.x, bp.y, 5 * bp.s, 5 * bp.s, b.fromMe ? '#fde047' : '#ef4444', null, 0, 10);
                     }
+                    if (GPU) GPU.endScene(ctx);
+                    ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
+                    for (const pl of palmQueue) ctx.fillText('🌴', pl.x, pl.y);
                 } else {
                     for (const isl of islands) { ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(isl.x, isl.y, isl.r, 0, Math.PI * 2); ctx.fill(); }
                     for (const ch of chests) { ctx.fillStyle = '#facc15'; ctx.fillRect(ch.x - 8, ch.y - 8, 16, 16); }
@@ -1358,12 +1407,13 @@
                 if (use3D) {
                     const horY = 144;
                     const cam = C3.makeForwardCam(W, H, { focal: 430, horizonY: horY, camH: 118, camX: px * 0.45, centerX: W * 0.5 });
-                    const sky = ctx.createLinearGradient(0, 0, 0, horY);
-                    sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#e0f2fe');
-                    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horY);
+                    const GPU = global.CubeGPU;
+                    if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0284c7' });
+                    C3.drawGradientRect(ctx, 0, 0, W, horY, '#0284c7', '#e0f2fe');
                     // Crisp snowy mountain peaks on horizon
-                    ctx.fillStyle = '#cbd5e1';
-                    ctx.beginPath(); ctx.moveTo(0, horY); ctx.lineTo(140, 62); ctx.lineTo(290, horY); ctx.lineTo(440, 48); ctx.lineTo(610, horY); ctx.lineTo(740, 74); ctx.lineTo(W, horY); ctx.fill();
+                    C3.drawQuad(ctx, [{ x: 0, y: horY }, { x: 140, y: 62 }, { x: 290, y: horY }], '#cbd5e1', null);
+                    C3.drawQuad(ctx, [{ x: 290, y: horY }, { x: 440, y: 48 }, { x: 610, y: horY }], '#cbd5e1', null);
+                    C3.drawQuad(ctx, [{ x: 610, y: horY }, { x: 740, y: 74 }, { x: W, y: horY }], '#cbd5e1', null);
                     // Wide bright snowy downhill slope!
                     const sFL = cam.project(-680, 0, 1750), sFR = cam.project(680, 0, 1750);
                     const sNL = cam.project(-680, 0, 24), sNR = cam.project(680, 0, 24);
@@ -1371,8 +1421,7 @@
                     // Groomed slope trail lines
                     for (const sx of [-260, 260]) {
                         const a = cam.project(sx, 0.5, 1750), b = cam.project(sx, 0.5, 24);
-                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)'; ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                        C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(56, 189, 248, 0.45)', 3);
                     }
                     // Painter-sort trees, ramps, gates & snowboarder far -> near!
                     const list = objs.filter(o => o.z > 24 && o.z < 1700).map(o => ({ kind: 'o', z: o.z, o }));
@@ -1384,18 +1433,14 @@
                             if (o.kind === 'tree') {
                                 const fp = cam.project(o.x, 0, o.z);
                                 const sc = fp.s;
-                                ctx.fillStyle = '#78350f'; ctx.fillRect(fp.x - 5 * sc, fp.y - 24 * sc, 10 * sc, 24 * sc);
-                                ctx.fillStyle = '#15803d';
-                                ctx.beginPath(); ctx.moveTo(fp.x, fp.y - 96 * sc); ctx.lineTo(fp.x - 32 * sc, fp.y - 20 * sc); ctx.lineTo(fp.x + 32 * sc, fp.y - 20 * sc); ctx.closePath(); ctx.fill();
-                                ctx.fillStyle = '#ffffff';
-                                ctx.beginPath(); ctx.moveTo(fp.x, fp.y - 96 * sc); ctx.lineTo(fp.x - 13 * sc, fp.y - 65 * sc); ctx.lineTo(fp.x + 13 * sc, fp.y - 65 * sc); ctx.closePath(); ctx.fill();
+                                C3.drawRect(ctx, fp.x - 5 * sc, fp.y - 24 * sc, 10 * sc, 24 * sc, '#78350f', null);
+                                C3.drawQuad(ctx, [{ x: fp.x, y: fp.y - 96 * sc }, { x: fp.x - 32 * sc, y: fp.y - 20 * sc }, { x: fp.x + 32 * sc, y: fp.y - 20 * sc }], '#15803d', null);
+                                C3.drawQuad(ctx, [{ x: fp.x, y: fp.y - 96 * sc }, { x: fp.x - 13 * sc, y: fp.y - 65 * sc }, { x: fp.x + 13 * sc, y: fp.y - 65 * sc }], '#ffffff', null);
                             } else if (o.kind === 'gate') {
                                 for (const dx of [-52, 52]) {
                                     const b = cam.project(o.x + dx, 0, o.z), t = cam.project(o.x + dx, 68, o.z);
-                                    ctx.strokeStyle = o.hit ? '#22c55e' : '#ef4444'; ctx.lineWidth = Math.max(2, 5 * b.s);
-                                    ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(t.x, t.y); ctx.stroke();
-                                    ctx.fillStyle = o.hit ? '#4ade80' : '#f97316';
-                                    ctx.fillRect(t.x, t.y, 18 * b.s, 11 * b.s);
+                                    C3.drawLine(ctx, b.x, b.y, t.x, t.y, o.hit ? '#22c55e' : '#ef4444', Math.max(2, 5 * b.s));
+                                    C3.drawRect(ctx, t.x, t.y, 18 * b.s, 11 * b.s, o.hit ? '#4ade80' : '#f97316', null);
                                 }
                             } else {
                                 // Blue/white 3D Snow Jump Ramp!
@@ -1406,8 +1451,8 @@
                         } else {
                             if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
                                 const sh = cam.project(px, 0.5, 150);
-                                ctx.fillStyle = 'rgba(15, 23, 42, 0.30)';
-                                ctx.beginPath(); ctx.ellipse(sh.x, sh.y, 26 * sh.s, 9 * sh.s, 0, 0, Math.PI * 2); ctx.fill();
+                                C3.drawEllipse(ctx, sh.x, sh.y, 26 * sh.s, 9 * sh.s, 'rgba(15, 23, 42, 0.30)', null, 0, 14);
+                                if (GPU) GPU.flush(ctx);
                                 const pp = cam.project(px, 26 + airY * 0.55, 150);
                                 ctx.save(); ctx.translate(pp.x, pp.y); ctx.rotate(spinAng + vx * 0.0009);
                                 // Neon Snowboard deck under 3D Rubik's Cube!
@@ -1418,6 +1463,7 @@
                             }
                         }
                     }
+                    if (GPU) GPU.endScene(ctx);
                     ctx.font = '900 17px DynaPuff, sans-serif'; ctx.textAlign = 'center';
                     popups.forEach((pp, i) => { ctx.fillStyle = pp.col; ctx.fillText(pp.text, W / 2, 72 + i * 24); });
                 } else {

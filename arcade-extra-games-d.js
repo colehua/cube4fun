@@ -1073,8 +1073,17 @@
             let ix = (keys.r ? 1 : 0) - (keys.l ? 1 : 0);
             let iy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
             if (ix === 0 && iy === 0 && ptrTarget) {
-                const dx = ptrTarget.x - W / 2, dy = ptrTarget.y - H / 2, d = Math.hypot(dx, dy);
-                if (d > 10) { ix = dx / d; iy = dy / d; }
+                if (is3D()) {
+                    const cam = getHoleCam();
+                    if (cam) {
+                        const wp = cam.unproject(ptrTarget.x, ptrTarget.y);
+                        const dx = wp.x - hole.x, dy = wp.y - hole.y, d = Math.hypot(dx, dy);
+                        if (d > 10) { ix = dx / d; iy = dy / d; }
+                    }
+                } else {
+                    const dx = ptrTarget.x - W / 2, dy = ptrTarget.y - H / 2, d = Math.hypot(dx, dy);
+                    if (d > 10) { ix = dx / d; iy = dy / d; }
+                }
             } else if (ix !== 0 || iy !== 0) {
                 const m = Math.hypot(ix, iy); ix /= m; iy /= m;
             }
@@ -1133,7 +1142,7 @@
             ctx.restore();
         }
 
-        // 🧊 3D MODE: true tilted-perspective city — extruded trees, cars, houses
+        // 🧊 3D MODE: GPU-batched tilted-perspective city — extruded trees, cars, houses
         // and skyscrapers, a swirling black-hole pit in the asphalt & 3D popups!
         function drawProp3D(C3, cam, p) {
             const x0 = p.x - p.r, x1 = p.x + p.r, y0 = p.y - p.r, y1 = p.y + p.r;
@@ -1146,18 +1155,16 @@
                 C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, 56, base, { stroke, lw: 1.3 });
                 C3.drawBox(ctx, cam, x0 - 4, y0 - 4, x1 + 4, y1 + 4, 56, 74, '#dc2626', { stroke, lw: 1.3, top: '#f87171' });
                 const dp = cam.project(p.x, p.y + p.r, 30);
-                ctx.fillStyle = '#fef3c7';
-                ctx.fillRect(dp.x - 6 * dp.sx, dp.y - 7 * dp.sy, 12 * dp.sx, 14 * dp.sy);
+                C3.drawRect(ctx, dp.x - 6 * dp.sx, dp.y - 7 * dp.sy, 12 * dp.sx, 14 * dp.sy, '#fef3c7', null);
             } else if (p.kind === 'tower') {
                 C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, 128, base, { stroke, lw: 1.4 });
                 C3.drawBox(ctx, cam, p.x - p.r * 0.62, p.y - p.r * 0.62, p.x + p.r * 0.62, p.y + p.r * 0.62, 128, 150, C3.shade(base, 0.8), { stroke, lw: 1.3 });
-                // Glowing window grid on the front face
+                // Glowing window grid on the front face (GPU-batched!)
                 for (let row = 0; row < 4; row++) {
                     for (let c = -1; c <= 1; c++) {
                         const wy = cam.project(p.x + c * p.r * 0.44, p.y + p.r, 24 + row * 26);
                         const ww = Math.max(2, 9 * wy.sx), wh = Math.max(2, 9 * wy.sy);
-                        ctx.fillStyle = (row + c) % 2 === 0 ? '#fde047' : '#38bdf8';
-                        ctx.fillRect(wy.x - ww / 2, wy.y - wh / 2, ww, wh);
+                        C3.drawRect(ctx, wy.x - ww / 2, wy.y - wh / 2, ww, wh, (row + c) % 2 === 0 ? '#fde047' : '#38bdf8', null);
                     }
                 }
             } else if (p.kind === 'car') {
@@ -1167,45 +1174,38 @@
                 C3.drawBox(ctx, cam, p.x - 5, p.y - 5, p.x + 5, p.y + 5, 0, 18, base, { stroke, lw: 1 });
                 C3.drawBox(ctx, cam, p.x - 5.6, p.y - 5.6, p.x + 5.6, p.y + 5.6, 7, 10, '#ffffff', { stroke: null, lw: 0 });
             } else {
-                // bush & anything else: chunky green shrub
                 const h = PROP3D[p.kind] ? PROP3D[p.kind].h : 22;
                 C3.drawBox(ctx, cam, x0, y0, x1, y1, 0, h, base, { stroke, lw: 1.2 });
                 C3.drawBox(ctx, cam, p.x - p.r * 0.6, p.y - p.r * 0.6, p.x + p.r * 0.6, p.y + p.r * 0.6, h, h + 8, C3.shade(base, 1.2), { stroke, lw: 1 });
             }
             if (p.r < hole.r * 0.92) {
                 const q = cam.project(p.x, p.y, 0.6);
-                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.ellipse(q.x, q.y, Math.max(5, p.r * q.sx), Math.max(3, p.r * q.sy), 0, 0, Math.PI * 2); ctx.stroke();
+                C3.drawEllipse(ctx, q.x, q.y, Math.max(5, p.r * q.sx), Math.max(3, p.r * q.sy), null, '#fde047', 2);
             }
         }
 
         function drawHole3D(C3, cam) {
             const q = cam.project(hole.x, hole.y, 0);
             const rx = Math.max(4, hole.r * q.sx), ry = Math.max(3, hole.r * q.sy);
-            // Sunken asphalt rim + deep pitch-black pit
-            ctx.fillStyle = 'rgba(2, 6, 23, 0.5)';
-            ctx.beginPath(); ctx.ellipse(q.x, q.y + ry * 0.16, rx * 1.12, ry * 1.12, 0, 0, Math.PI * 2); ctx.fill();
-            const grad = ctx.createRadialGradient(q.x, q.y, ry * 0.1, q.x, q.y, rx);
-            grad.addColorStop(0, '#000000'); grad.addColorStop(0.72, '#020617'); grad.addColorStop(1, '#1e1b4b');
-            ctx.fillStyle = grad;
-            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+            // Sunken asphalt rim + deep pitch-black pit (GPU radial disc — zero createRadialGradient!)
+            C3.drawEllipse(ctx, q.x, q.y + ry * 0.16, rx * 1.12, ry * 1.12, 'rgba(2, 6, 23, 0.5)', null);
+            C3.drawRadialDisc(ctx, q.x, q.y, rx, ry, '#000000', '#1e1b4b');
+            C3.drawEllipse(ctx, q.x, q.y, rx, ry, null, '#c084fc', 4);
             // Swirling gravity rings
-            ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)'; ctx.lineWidth = 2;
             for (let k = 1; k <= 3; k++) {
                 const f = k / 4;
-                ctx.beginPath(); ctx.ellipse(q.x, q.y - ry * 0.05 * k, rx * f, ry * f, 0.16 * k, 0, Math.PI * 2); ctx.stroke();
+                C3.drawEllipse(ctx, q.x, q.y - ry * 0.05 * k, rx * f, ry * f, null, 'rgba(56, 189, 248, 0.55)', 2, 0.16 * k);
             }
-            ctx.strokeStyle = 'rgba(192, 132, 252, 0.7)'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.ellipse(q.x, q.y, rx * 1.04, ry * 1.04, -0.12, 0, Math.PI * 1.6); ctx.stroke();
+            C3.drawEllipse(ctx, q.x, q.y, rx * 1.04, ry * 1.04, null, 'rgba(192, 132, 252, 0.7)', 1.6, -0.12, 0, Math.PI * 1.6);
         }
 
         function draw3DWorld() {
             const C3 = global.Cube3D;
+            const GPU = global.CubeGPU;
             const cam = getHoleCam();
-            ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, W, H);
-            if (!C3 || !cam) { draw2DWorld(); return; }
+            if (!C3 || !cam) { ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, W, H); draw2DWorld(); return; }
+            if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#0b1120' });
+            else { ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, W, H); }
             // Visible ground rectangle (unproject the 4 screen corners exactly)
             const cs = [cam.unproject(0, 0), cam.unproject(W, 0), cam.unproject(0, H), cam.unproject(W, H)];
             const xsv = cs.map(o => o.x).filter(Number.isFinite), ysv = cs.map(o => o.y).filter(Number.isFinite);
@@ -1218,14 +1218,13 @@
 
             // Asphalt city ground
             C3.drawQuad(ctx, [cam.project(gx0, gy0, 0), cam.project(gx1, gy0, 0), cam.project(gx1, gy1, 0), cam.project(gx0, gy1, 0)], '#475569', null);
-            // Road grid + dashed lane markings in true perspective
+            // Road grid + dashed lane markings in true perspective (all GPU-batched!)
             for (let x = Math.floor(gx0 / 220) * 220; x <= gx1 + 24; x += 220) {
                 if (x < -24 || x > WORLD + 24) continue;
                 C3.drawQuad(ctx, [cam.project(x - 24, gy0, 0), cam.project(x + 24, gy0, 0), cam.project(x + 24, gy1, 0), cam.project(x - 24, gy1, 0)], '#1e293b', null);
-                ctx.fillStyle = '#facc15';
                 for (let y = Math.floor(gy0 / 70) * 70; y <= gy1; y += 70) {
                     const d0 = cam.project(x - 2, y, 0), d1 = cam.project(x + 2, y + 26, 0);
-                    ctx.fillRect(Math.min(d0.x, d1.x), Math.min(d0.y, d1.y), Math.max(1, Math.abs(d1.x - d0.x)), Math.max(1, Math.abs(d1.y - d0.y)));
+                    C3.drawRect(ctx, Math.min(d0.x, d1.x), Math.min(d0.y, d1.y), Math.max(1, Math.abs(d1.x - d0.x)), Math.max(1, Math.abs(d1.y - d0.y)), '#facc15', null);
                 }
             }
             for (let y = Math.floor(gy0 / 220) * 220; y <= gy1 + 24; y += 220) {
@@ -1248,6 +1247,9 @@
                 else drawProp3D(C3, cam, e.p);
             }
             if (!drewHole) drawHole3D(C3, cam);
+
+            // Flush entire 3D city batch on the WebGL GPU in 1 draw call!
+            if (GPU && GPU.endScene) GPU.endScene(ctx);
 
             // Floating 3D score popups
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';

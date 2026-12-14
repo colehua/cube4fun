@@ -893,21 +893,18 @@
 
             if (use3D) {
                 // =============================================================
-                // 🧊 3D MODE: ROBLOX FLOATING 3D NEON ARENA STADIUM!
+                // 🧊 3D MODE: ROBLOX FLOATING 3D NEON ARENA STADIUM! (WebGL2 GPU Batched!)
                 // =============================================================
-                const skyG = ctx.createLinearGradient(0, 0, 0, H);
-                skyG.addColorStop(0, '#020617');
-                skyG.addColorStop(0.55, '#0f172a');
-                skyG.addColorStop(1, '#1e1b4b');
-                ctx.fillStyle = skyG;
-                ctx.fillRect(0, 0, W, H);
+                const GPU = global.CubeGPU;
+                if (GPU) GPU.beginScene(ctx, W, H, { clear: '#020617' });
+                C3.drawGradientRect(ctx, 0, 0, W, H * 0.55, '#020617', '#0f172a');
+                C3.drawGradientRect(ctx, 0, H * 0.55, W, H * 0.45 + 1, '#0f172a', '#1e1b4b');
                 // Twinkling void stars
-                ctx.fillStyle = 'rgba(226, 232, 240, 0.55)';
                 for (let s = 0; s < 26; s++) {
                     const sx = ((s * 97 + clock * 4) % W);
                     const sy = (s * 43) % (H * 0.42);
                     const sr = 1 + (s % 2);
-                    ctx.fillRect(sx, sy, sr, sr);
+                    C3.drawRect(ctx, sx, sy, sr, sr, 'rgba(226, 232, 240, 0.55)', null);
                 }
 
                 const cam = C3.makeTiltedCam(W, H, {
@@ -920,133 +917,83 @@
                     top: '#1e293b', front: '#0f172a', side: '#172033', stroke: '#38bdf8', lw: 1.6
                 });
                 // Perspective 3D studio grid lines on top of baseplate
-                ctx.save();
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.16)';
-                ctx.lineWidth = 1;
                 for (let gx = 48; gx < W - 18; gx += 48) {
                     const p0 = cam.project(gx, 22, 0), p1 = cam.project(gx, H - 22, 0);
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56, 189, 248, 0.16)', 1);
                 }
                 for (let gy = 58; gy < H - 22; gy += 48) {
                     const p0 = cam.project(18, gy, 0), p1 = cam.project(W - 18, gy, 0);
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56, 189, 248, 0.16)', 1);
                 }
-                ctx.restore();
 
                 // 3D Raised Glowing Safe Circle Arena Disk!
                 const ringCol = playerOut ? '#ef4444' : (eventState.type === 'ICE' ? '#38bdf8' : '#22c55e');
                 const ringFill = eventState.type === 'ICE' ? '#0ea5e9' : (playerOut ? '#7f1d1d' : '#15803d');
                 C3.drawCylinder3D(ctx, cam, circle.x, circle.y, circle.r, 0, 7, ringFill, C3.shade(ringCol, 0.55), ringCol);
                 const cTop = cam.project(circle.x, circle.y, 7);
-                ctx.save();
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-                ctx.lineWidth = 2.5;
-                ctx.beginPath();
-                ctx.ellipse(cTop.x, cTop.y, Math.max(4, (circle.r - 6) * cTop.sx), Math.max(3, (circle.r - 6) * cTop.sy), 0, 0, Math.PI * 2);
-                ctx.stroke();
-                ctx.restore();
+                C3.drawEllipse(ctx, cTop.x, cTop.y, Math.max(4, (circle.r - 6) * cTop.sx), Math.max(3, (circle.r - 6) * cTop.sy), null, 'rgba(255, 255, 255, 0.72)', 2.5, 36);
 
-                // Next Teleport Circle 3D Portal Preview
+                // Next Teleport Circle 3D Portal Preview (fill on GPU, dashed stroke & label deferred)
+                let nextCircleOverlay = null;
                 if (nextCircle) {
                     const np = cam.project(nextCircle.x, nextCircle.y, 8);
-                    ctx.save();
-                    ctx.setLineDash([8, 6]);
-                    ctx.lineWidth = 3.5;
-                    ctx.strokeStyle = '#fde047';
-                    ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
-                    ctx.beginPath();
-                    ctx.ellipse(np.x, np.y, Math.max(4, nextCircle.r * np.sx), Math.max(3, nextCircle.r * np.sy), 0, 0, Math.PI * 2);
-                    ctx.fill(); ctx.stroke();
-                    ctx.setLineDash([]);
-                    ctx.fillStyle = '#fde047';
-                    ctx.font = '900 18px DynaPuff, sans-serif';
-                    ctx.textAlign = 'center';
-                    ctx.fillText(`NEW CIRCLE: ${Math.max(0.1, nextCircle.countdown).toFixed(1)}s`, np.x, np.y);
-                    ctx.restore();
+                    C3.drawEllipse(ctx, np.x, np.y, Math.max(4, nextCircle.r * np.sx), Math.max(3, nextCircle.r * np.sy), 'rgba(250, 204, 21, 0.16)', null, 0, 32);
+                    nextCircleOverlay = { x: np.x, y: np.y, rx: Math.max(4, nextCircle.r * np.sx), ry: Math.max(3, nextCircle.r * np.sy), countdown: nextCircle.countdown };
                 }
 
                 // 3D Wind Streaks
                 if (eventState.type === 'WIND') {
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(224, 242, 254, 0.6)';
-                    ctx.lineWidth = 2.5;
                     const wa = Math.atan2(eventState.windY, eventState.windX);
                     for (let i = 0; i < 14; i++) {
                         const t = ((clock * 260 + i * 73) % (W + 120)) - 60;
                         const wx0 = (i * 97 + Math.cos(wa) * t + W * 4) % W;
                         const wy0 = (i * 61 + Math.sin(wa) * t + H * 4) % H;
                         const p0 = cam.project(wx0, wy0, 24), p1 = cam.project(wx0 + Math.cos(wa) * 38, wy0 + Math.sin(wa) * 38, 24);
-                        ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                        C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(224, 242, 254, 0.6)', 2.5);
                     }
-                    ctx.restore();
                 }
 
                 // 3D Floating Spinning Coins
+                const coinLabels = [];
                 for (const c of coins) {
                     const bob = 12 + Math.sin(clock * 6 + c.x) * 4;
                     C3.drawShadow(ctx, cam, c.x, c.y, 9, 7, 0.34);
                     const cp = cam.project(c.x, c.y, bob);
                     const cr = Math.max(5, 10 * cp.s);
-                    ctx.save();
-                    ctx.fillStyle = '#d97706';
-                    ctx.beginPath(); ctx.ellipse(cp.x, cp.y + 3, cr, cr * 0.85, 0, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
-                    ctx.beginPath(); ctx.ellipse(cp.x, cp.y, cr, cr * 0.85, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    ctx.fillStyle = '#fef9c3'; ctx.font = `900 ${Math.round(cr * 1.1)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText('$', cp.x, cp.y + 0.5);
-                    ctx.restore();
+                    C3.drawEllipse(ctx, cp.x, cp.y + 3, cr, cr * 0.85, '#d97706', null, 0, 14);
+                    C3.drawEllipse(ctx, cp.x, cp.y, cr, cr * 0.85, '#facc15', '#92400e', 2, 14);
+                    coinLabels.push({ x: cp.x, y: cp.y, cr });
                 }
 
                 // 3D Meteor Impact Rings & Falling Flaming 3D Meteors!
                 for (const m of meteors) {
                     const gp = cam.project(m.x, m.y, 8);
-                    ctx.save();
                     if (m.boom > 0) {
-                        ctx.fillStyle = 'rgba(249, 115, 22, 0.55)';
-                        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
-                        ctx.beginPath();
-                        ctx.ellipse(gp.x, gp.y, m.r * 1.25 * gp.sx, m.r * 1.25 * gp.sy, 0, 0, Math.PI * 2);
-                        ctx.fill(); ctx.stroke();
-                        // Rising 3D fireball dome
-                        ctx.fillStyle = 'rgba(251, 146, 60, 0.52)';
-                        ctx.beginPath();
-                        ctx.arc(gp.x, gp.y - 8, m.r * 0.72 * gp.s, Math.PI, 0);
-                        ctx.fill();
+                        C3.drawEllipse(ctx, gp.x, gp.y, m.r * 1.25 * gp.sx, m.r * 1.25 * gp.sy, 'rgba(249, 115, 22, 0.55)', '#fde047', 3, 24);
+                        C3.drawEllipse(ctx, gp.x, gp.y - 8, m.r * 0.72 * gp.s, m.r * 0.52 * gp.s, 'rgba(251, 146, 60, 0.52)', null, 0, 20);
                     } else {
                         const prog = 1 - Math.max(0, m.t / (m.maxT || 1.25));
-                        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5;
-                        ctx.fillStyle = `rgba(239, 68, 68, ${0.15 + prog * 0.35})`;
-                        ctx.beginPath();
-                        ctx.ellipse(gp.x, gp.y, m.r * gp.sx, m.r * gp.sy, 0, 0, Math.PI * 2);
-                        ctx.fill(); ctx.stroke();
-                        ctx.beginPath();
-                        ctx.ellipse(gp.x, gp.y, Math.max(2, m.r * prog * gp.sx), Math.max(2, m.r * prog * gp.sy), 0, 0, Math.PI * 2);
-                        ctx.stroke();
-                        // Falling 3D Meteor Rock descending from the sky!
+                        C3.drawEllipse(ctx, gp.x, gp.y, m.r * gp.sx, m.r * gp.sy, `rgba(239, 68, 68, ${0.15 + prog * 0.35})`, '#ef4444', 2.5, 22);
+                        C3.drawEllipse(ctx, gp.x, gp.y, Math.max(2, m.r * prog * gp.sx), Math.max(2, m.r * prog * gp.sy), null, '#ef4444', 2.5, 20);
                         const alt = Math.max(0, (1 - prog) * 240);
                         C3.drawBox(ctx, cam, m.x - 13, m.y - 13, m.x + 13, m.y + 13, alt + 6, alt + 32, '#ef4444', {
                             top: '#fde047', front: '#f97316', side: '#991b1b', stroke: '#450a0a'
                         });
                     }
-                    ctx.restore();
                 }
 
                 // 3D Laser Slice Walls!
+                const warnLasers = [];
                 for (const ls of lasers) {
                     const dx = Math.cos(ls.angle) * 520, dy = Math.sin(ls.angle) * 520;
                     const b0 = cam.project(ls.cx - dx, ls.cy - dy, 8), b1 = cam.project(ls.cx + dx, ls.cy + dy, 8);
-                    ctx.save();
                     if (ls.warn > 0) {
-                        ctx.setLineDash([8, 8]);
-                        ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)'; ctx.lineWidth = 3;
-                        ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
+                        warnLasers.push({ b0, b1 });
                     } else {
                         const t0 = cam.project(ls.cx - dx, ls.cy - dy, 38), t1 = cam.project(ls.cx + dx, ls.cy + dy, 38);
                         C3.drawQuad(ctx, [b0, b1, t1, t0], 'rgba(236, 72, 153, 0.45)', '#f472b6', 2);
-                        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
-                        ctx.beginPath(); ctx.moveTo((b0.x + t0.x) * 0.5, (b0.y + t0.y) * 0.5); ctx.lineTo((b1.x + t1.x) * 0.5, (b1.y + t1.y) * 0.5); ctx.stroke();
+                        C3.drawLine(ctx, (b0.x + t0.x) * 0.5, (b0.y + t0.y) * 0.5, (b1.x + t1.x) * 0.5, (b1.y + t1.y) * 0.5, '#ffffff', 4);
                     }
-                    ctx.restore();
                 }
 
                 // 3D Elevated Sweeper Arm & Central Tower Hub!
@@ -1058,14 +1005,9 @@
                     const pB = cam.project(circle.x + bx, circle.y + by, 18);
                     const sA = cam.project(circle.x - bx, circle.y - by, 8);
                     const sB = cam.project(circle.x + bx, circle.y + by, 8);
-                    ctx.save();
-                    ctx.strokeStyle = 'rgba(2, 6, 23, 0.45)'; ctx.lineWidth = 10; ctx.lineCap = 'round';
-                    ctx.beginPath(); ctx.moveTo(sA.x, sA.y); ctx.lineTo(sB.x, sB.y); ctx.stroke();
-                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 13;
-                    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
-                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 4;
-                    ctx.stroke();
-                    ctx.restore();
+                    C3.drawLine(ctx, sA.x, sA.y, sB.x, sB.y, 'rgba(2, 6, 23, 0.45)', 10);
+                    C3.drawLine(ctx, pA.x, pA.y, pB.x, pB.y, '#ef4444', 13);
+                    C3.drawLine(ctx, pA.x, pA.y, pB.x, pB.y, '#fde047', 4);
                 }
 
                 // Painter's depth-sorted 3D Rubik's Cube Rivals + Player!
@@ -1073,6 +1015,7 @@
                 for (const rv of rivals) if (rv.alive) actors.push({ isPlayer: false, y: rv.y, rv });
                 if (player.alive !== false) actors.push({ isPlayer: true, y: player.y });
                 actors.sort((a, b) => a.y - b.y);
+                const actorTags = [];
 
                 for (const ac of actors) {
                     if (ac.isPlayer) {
@@ -1083,14 +1026,7 @@
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
                         const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 10;
                         const lbl = isMe ? 'YOU' : ('👥 ' + hostName);
-                        const tw = Math.max(40, lbl.length * 6.8 + 12);
-                        ctx.save();
-                        ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillStyle = isMe ? '#0284c7' : '#d97706';
-                        ctx.beginPath(); ctx.roundRect(tagX - tw / 2, tagY - 11, tw, 14, 6); ctx.fill();
-                        ctx.fillStyle = '#ffffff';
-                        ctx.fillText(lbl, tagX, tagY);
-                        ctx.restore();
+                        actorTags.push({ tagX, tagY, lbl, tw: Math.max(40, lbl.length * 6.8 + 12), isMe, isHuman: true });
                     } else {
                         const rv = ac.rv;
                         const isMe = onlineRole === 'guest' && rv.humanSlot === onlineSlot;
@@ -1102,22 +1038,60 @@
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
                         const tagY = Math.min(pts.tBL.y, pts.tBR.y) - (isHuman ? 10 : 6);
                         const lbl = isMe ? 'YOU' : (isHuman ? ('👥 ' + rv.name) : rv.name);
-                        const tw = Math.max(isMe ? 40 : 56, lbl.length * 6.5 + 12);
-                        ctx.save();
-                        ctx.font = (isHuman ? '900 11px' : '700 10px') + ' Outfit, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillStyle = isMe ? '#0284c7' : (isHuman ? '#d97706' : 'rgba(15,23,42,0.72)');
-                        ctx.beginPath(); ctx.roundRect(tagX - tw / 2, tagY - 11, tw, 14, isHuman ? 6 : 3); ctx.fill();
-                        ctx.fillStyle = isHuman ? '#ffffff' : '#e2e8f0';
-                        ctx.fillText(lbl, tagX, tagY);
-                        ctx.restore();
+                        actorTags.push({ tagX, tagY, lbl, tw: Math.max(isMe ? 40 : 56, lbl.length * 6.5 + 12), isMe, isHuman });
                     }
                 }
 
-                // 3D-projected Particles & Popups
+                // 3D-projected Particles (on GPU!)
                 for (const p of particles) {
                     const pp = cam.project(p.x, p.y, 18);
-                    ctx.fillStyle = p.color;
-                    ctx.fillRect(pp.x - p.r / 2, pp.y - p.r / 2, p.r * pp.s, p.r * pp.s);
+                    C3.drawRect(ctx, pp.x - p.r / 2, pp.y - p.r / 2, p.r * pp.s, p.r * pp.s, p.color, null);
+                }
+
+                if (GPU) GPU.endScene(ctx);
+
+                // Post-GPU crisp 2D overlays (dashed rings, warn lines, coin $, player badges, popups)
+                if (nextCircleOverlay) {
+                    ctx.save();
+                    ctx.setLineDash([8, 6]);
+                    ctx.lineWidth = 3.5;
+                    ctx.strokeStyle = '#fde047';
+                    ctx.beginPath();
+                    ctx.ellipse(nextCircleOverlay.x, nextCircleOverlay.y, nextCircleOverlay.rx, nextCircleOverlay.ry, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = '#fde047';
+                    ctx.font = '900 18px DynaPuff, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(`NEW CIRCLE: ${Math.max(0.1, nextCircleOverlay.countdown).toFixed(1)}s`, nextCircleOverlay.x, nextCircleOverlay.y);
+                    ctx.restore();
+                }
+                if (warnLasers.length) {
+                    ctx.save();
+                    ctx.setLineDash([8, 8]);
+                    ctx.strokeStyle = 'rgba(244, 114, 182, 0.85)'; ctx.lineWidth = 3;
+                    for (const wl of warnLasers) {
+                        ctx.beginPath(); ctx.moveTo(wl.b0.x, wl.b0.y); ctx.lineTo(wl.b1.x, wl.b1.y); ctx.stroke();
+                    }
+                    ctx.restore();
+                }
+                if (coinLabels.length) {
+                    ctx.save();
+                    ctx.fillStyle = '#fef9c3'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                    for (const cl of coinLabels) {
+                        ctx.font = `900 ${Math.round(cl.cr * 1.1)}px sans-serif`;
+                        ctx.fillText('$', cl.x, cl.y + 0.5);
+                    }
+                    ctx.restore();
+                }
+                for (const t of actorTags) {
+                    ctx.save();
+                    ctx.font = (t.isHuman ? '900 11px' : '700 10px') + ' Outfit, sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillStyle = t.isMe ? '#0284c7' : (t.isHuman ? '#d97706' : 'rgba(15,23,42,0.72)');
+                    ctx.beginPath(); ctx.roundRect(t.tagX - t.tw / 2, t.tagY - 11, t.tw, 14, t.isHuman ? 6 : 3); ctx.fill();
+                    ctx.fillStyle = t.isHuman ? '#ffffff' : '#e2e8f0';
+                    ctx.fillText(t.lbl, t.tagX, t.tagY);
+                    ctx.restore();
                 }
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
                 for (const pp of popups) {
@@ -1948,40 +1922,30 @@
                     return scr;
                 };
 
-                // Dynamic Roblox Sky + Rotating Sun & Fluffy Clouds + Glowing Lava Sea!
+                // Dynamic Roblox Sky + Rotating Sun & Fluffy Clouds + Glowing Lava Sea (GPU-batched!)
+                const GPU = global.CubeGPU;
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#0284c7' });
                 const horizonY = Math.max(-180, Math.min(H + 180, screenCy + Math.tan(camPitch) * focal));
-                const skyBot = Math.max(0, Math.min(H, horizonY + 26));
-                const sky = ctx.createLinearGradient(0, 0, 0, Math.max(80, skyBot));
-                sky.addColorStop(0, '#0284c7');
-                sky.addColorStop(0.55, '#38bdf8');
-                sky.addColorStop(1, '#e0f2fe');
-                ctx.fillStyle = sky;
-                ctx.fillRect(0, 0, W, H);
+                const skyBot = Math.max(80, Math.min(H, horizonY + 26));
+                C3.drawGradientRect(ctx, 0, 0, W, skyBot * 0.55, '#0284c7', '#38bdf8');
+                C3.drawGradientRect(ctx, 0, skyBot * 0.55, W, H - skyBot * 0.55, '#38bdf8', '#e0f2fe');
 
                 // Sun & fluffy clouds pan naturally with 360° camYaw!
                 const yawShift = ((camYaw / (Math.PI * 2)) % 1 + 1) % 1;
                 const sunX = ((W * 0.82 - yawShift * W * 2.2) % (W * 2.2) + W * 2.2) % (W * 2.2) - W * 0.25;
                 const sunY = Math.min(horizonY - 36, Math.max(38, horizonY - 125));
                 if (sunX > -90 && sunX < W + 90 && sunY > -80 && sunY < H) {
-                    const sunG = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, 72);
-                    sunG.addColorStop(0, 'rgba(254, 249, 195, 0.96)');
-                    sunG.addColorStop(0.35, 'rgba(253, 224, 71, 0.55)');
-                    sunG.addColorStop(1, 'rgba(253, 224, 71, 0)');
-                    ctx.fillStyle = sunG;
-                    ctx.beginPath(); ctx.arc(sunX, sunY, 72, 0, Math.PI * 2); ctx.fill();
+                    C3.drawRadialDisc(ctx, sunX, sunY, 72, 72, 'rgba(254, 249, 195, 0.96)', 'rgba(253, 224, 71, 0)');
                 }
 
-                ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
                 for (let i = 0; i < 8; i++) {
                     const span = W + 240;
                     const cx = ((i * 165 - player.x * 0.06 - yawShift * span * 1.4) % span + span) % span - 120;
                     const cy = horizonY - 58 - (i % 3) * 34;
                     if (cy < -30 || cy > horizonY + 12) continue;
-                    ctx.beginPath();
-                    ctx.ellipse(cx, cy, 46, 15, 0, 0, Math.PI * 2);
-                    ctx.ellipse(cx - 22, cy + 5, 26, 11, 0, 0, Math.PI * 2);
-                    ctx.ellipse(cx + 24, cy + 4, 28, 12, 0, 0, Math.PI * 2);
-                    ctx.fill();
+                    C3.drawEllipse(ctx, cx, cy, 46, 15, 'rgba(255, 255, 255, 0.74)', null);
+                    C3.drawEllipse(ctx, cx - 22, cy + 5, 26, 11, 'rgba(255, 255, 255, 0.74)', null);
+                    C3.drawEllipse(ctx, cx + 24, cy + 4, 28, 12, 'rgba(255, 255, 255, 0.74)', null);
                 }
 
                 // Distant pastel Roblox Obby towers around the horizon
@@ -1993,11 +1957,9 @@
                     const tp = projPt(tx, -25, tz);
                     if (tp.cz <= 80) continue;
                     const tw = 34 + (i % 3) * 14, th = 68 + (i % 3) * 26;
-                    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
-                    ctx.fillRect(tp.x - tw / 2, tp.y - th, tw, th);
-                    ctx.fillStyle = towerCols[i % towerCols.length];
+                    C3.drawRect(ctx, tp.x - tw / 2, tp.y - th, tw, th, 'rgba(15, 23, 42, 0.14)', null);
                     ctx.globalAlpha = 0.28;
-                    ctx.fillRect(tp.x - tw / 2, tp.y - th, tw, 11);
+                    C3.drawRect(ctx, tp.x - tw / 2, tp.y - th, tw, 11, towerCols[i % towerCols.length], null);
                     ctx.globalAlpha = 1;
                 }
 
@@ -2005,17 +1967,10 @@
                 const lavaY = -128;
                 const lavaTopY = Math.max(0, Math.min(H, horizonY + 8));
                 if (lavaTopY < H) {
-                    const lavaGrad = ctx.createLinearGradient(0, lavaTopY, 0, H);
-                    lavaGrad.addColorStop(0, '#fb923c');
-                    lavaGrad.addColorStop(0.28, '#ea580c');
-                    lavaGrad.addColorStop(1, '#7c2d12');
-                    ctx.fillStyle = lavaGrad;
-                    ctx.fillRect(0, lavaTopY, W, H - lavaTopY);
+                    const lh = H - lavaTopY;
+                    C3.drawGradientRect(ctx, 0, lavaTopY, W, lh * 0.28, '#fb923c', '#ea580c');
+                    C3.drawGradientRect(ctx, 0, lavaTopY + lh * 0.28, W, lh * 0.72, '#ea580c', '#7c2d12');
 
-                    ctx.save();
-                    ctx.beginPath(); ctx.rect(0, lavaTopY, W, H - lavaTopY); ctx.clip();
-                    ctx.strokeStyle = 'rgba(254, 240, 138, 0.26)';
-                    ctx.lineWidth = 1.4;
                     const zOff = ((player.x * 1.48) % 140 + 140) % 140;
                     for (let gz = -700; gz <= 1400; gz += 140) {
                         const zz = gz - zOff;
@@ -2024,10 +1979,9 @@
                         let p0 = a, p1 = b;
                         if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
                         if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
-                        ctx.beginPath();
-                        ctx.moveTo(screenCx + p0.cx * (focal / p0.cz), screenCy - p0.cy * (focal / p0.cz));
-                        ctx.lineTo(screenCx + p1.cx * (focal / p1.cz), screenCy - p1.cy * (focal / p1.cz));
-                        ctx.stroke();
+                        const sx0 = screenCx + p0.cx * (focal / p0.cz), sy0 = screenCy - p0.cy * (focal / p0.cz);
+                        const sx1 = screenCx + p1.cx * (focal / p1.cz), sy1 = screenCy - p1.cy * (focal / p1.cz);
+                        if (sy0 >= lavaTopY || sy1 >= lavaTopY) C3.drawLine(ctx, sx0, Math.max(lavaTopY, sy0), sx1, Math.max(lavaTopY, sy1), 'rgba(254, 240, 138, 0.26)', 1.4);
                     }
                     for (let gx = -980; gx <= 980; gx += 140) {
                         const a = toCamSpace(gx, lavaY, -700), b = toCamSpace(gx, lavaY, 1400);
@@ -2035,12 +1989,10 @@
                         let p0 = a, p1 = b;
                         if (p0.cz < NEAR_Z) { const t = (NEAR_Z - p0.cz) / (p1.cz - p0.cz); p0 = { cx: p0.cx + (p1.cx - p0.cx) * t, cy: p0.cy + (p1.cy - p0.cy) * t, cz: NEAR_Z }; }
                         if (p1.cz < NEAR_Z) { const t = (NEAR_Z - p1.cz) / (p0.cz - p1.cz); p1 = { cx: p1.cx + (p0.cx - p1.cx) * t, cy: p1.cy + (p0.cy - p1.cy) * t, cz: NEAR_Z }; }
-                        ctx.beginPath();
-                        ctx.moveTo(screenCx + p0.cx * (focal / p0.cz), screenCy - p0.cy * (focal / p0.cz));
-                        ctx.lineTo(screenCx + p1.cx * (focal / p1.cz), screenCy - p1.cy * (focal / p1.cz));
-                        ctx.stroke();
+                        const sx0 = screenCx + p0.cx * (focal / p0.cz), sy0 = screenCy - p0.cy * (focal / p0.cz);
+                        const sx1 = screenCx + p1.cx * (focal / p1.cz), sy1 = screenCy - p1.cy * (focal / p1.cz);
+                        if (sy0 >= lavaTopY || sy1 >= lavaTopY) C3.drawLine(ctx, sx0, Math.max(lavaTopY, sy0), sx1, Math.max(lavaTopY, sy1), 'rgba(254, 240, 138, 0.26)', 1.4);
                     }
-                    ctx.restore();
                 }
 
                 // True 6-face backface-culled 3D box renderer (works seamlessly from EVERY 360° orbit angle!)
@@ -2063,15 +2015,12 @@
 
                     for (const f of faces) drawQuad3D(f.pts, f.col, stroke, lw);
 
-                    // Iconic Roblox Circular Plastic Studs on visible top face!
+                    // Iconic Roblox Circular Plastic Studs on visible top face (GPU-batched!)
                     if (o.studs && ey > y1) {
                         const midCam = toCamSpace((x0 + x1) * 0.5, y1, (z0 + z1) * 0.5);
                         if (midCam.cz > 30 && midCam.cz < 950) {
                             const rows = Math.max(2, Math.min(5, Math.round((z1 - z0) / 38)));
                             const cols = Math.max(2, Math.min(4, Math.round((x1 - x0) / 38)));
-                            ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
-                            ctx.strokeStyle = 'rgba(15, 23, 42, 0.18)';
-                            ctx.lineWidth = 0.8;
                             for (let r = 0; r < rows; r++) {
                                 const sz = z0 + ((r + 0.5) / rows) * (z1 - z0);
                                 for (let c = 0; c < cols; c++) {
@@ -2080,7 +2029,7 @@
                                     if (sp.cz < NEAR_Z) continue;
                                     const rx = Math.max(1.8, 7.2 * sp.s);
                                     const ry = Math.max(1.1, Math.max(0.32, Math.abs(sinP)) * 7.2 * sp.s);
-                                    ctx.beginPath(); ctx.ellipse(sp.x, sp.y, rx, ry, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                                    C3.drawEllipse(ctx, sp.x, sp.y, rx, ry, 'rgba(255, 255, 255, 0.28)', 'rgba(15, 23, 42, 0.18)', 0.8);
                                 }
                             }
                         }
@@ -2107,11 +2056,10 @@
                         const eR = projPt(bilerp3(0.68, 0.38).x, bilerp3(0.68, 0.38).y, bilerp3(0.68, 0.38).z);
                         if (eL.cz > NEAR_Z && eR.cz > NEAR_Z) {
                             const er = Math.max(2.2, 3.6 * eL.s);
-                            ctx.fillStyle = '#0f172a';
-                            ctx.beginPath(); ctx.arc(eL.x, eL.y, er, 0, Math.PI * 2); ctx.arc(eR.x, eR.y, er, 0, Math.PI * 2); ctx.fill();
-                            ctx.fillStyle = '#ffffff';
-                            ctx.beginPath(); ctx.arc(eL.x - er * 0.25, eL.y - er * 0.25, er * 0.38, 0, Math.PI * 2);
-                            ctx.arc(eR.x - er * 0.25, eR.y - er * 0.25, er * 0.38, 0, Math.PI * 2); ctx.fill();
+                            C3.drawEllipse(ctx, eL.x, eL.y, er, er, '#0f172a', null);
+                            C3.drawEllipse(ctx, eR.x, eR.y, er, er, '#0f172a', null);
+                            C3.drawEllipse(ctx, eL.x - er * 0.25, eL.y - er * 0.25, er * 0.38, er * 0.38, '#ffffff', null);
+                            C3.drawEllipse(ctx, eR.x - er * 0.25, eR.y - er * 0.25, er * 0.38, er * 0.38, '#ffffff', null);
                         }
                     }
                 };
@@ -2124,7 +2072,7 @@
                     const halfW = pl.isCheckpoint ? 86 : (pl.kind === 'bounce' ? 72 : 62);
                     const pCol = pl.kind === 'bounce' ? '#06b6d4' : (pl.kind === 'fade' ? '#ec4899' : pl.color);
 
-                    ctx.save();
+                    const prevAlpha = ctx.globalAlpha;
                     if (pl.fadeTimer >= 0) ctx.globalAlpha = 0.32 + (pl.fadeTimer / 0.72) * 0.68;
 
                     if (pl.kind === 'moving') {
@@ -2132,9 +2080,7 @@
                         const railBot = projPt(-halfW - 6, toY(pl.baseY + 52), midZ);
                         const railTop = projPt(-halfW - 6, toY(pl.baseY - 52), midZ);
                         if (railBot.cz > NEAR_Z && railTop.cz > NEAR_Z) {
-                            ctx.strokeStyle = 'rgba(226, 232, 240, 0.52)';
-                            ctx.lineWidth = Math.max(1.5, 4 * railTop.s);
-                            ctx.beginPath(); ctx.moveTo(railBot.x, railBot.y); ctx.lineTo(railTop.x, railTop.y); ctx.stroke();
+                            C3.drawLine(ctx, railBot.x, railBot.y, railTop.x, railTop.y, 'rgba(226, 232, 240, 0.52)', Math.max(1.5, 4 * railTop.s));
                         }
                     }
 
@@ -2144,18 +2090,12 @@
                         const midZ = (z0 + z1) * 0.5;
                         const padC = projPt(0, yTop + 1, midZ);
                         if (padC.cz > NEAR_Z && padC.s > 0.14 && ey > yTop) {
-                            ctx.strokeStyle = '#ffffff';
-                            ctx.lineWidth = Math.max(1.5, 4 * padC.s);
-                            ctx.beginPath();
-                            ctx.ellipse(padC.x, padC.y, 40 * padC.s, Math.max(6, Math.abs(sinP) * 40 * padC.s), 0, 0, Math.PI * 2);
-                            ctx.stroke();
+                            C3.drawEllipse(ctx, padC.x, padC.y, 40 * padC.s, Math.max(6, Math.abs(sinP) * 40 * padC.s), null, '#ffffff', Math.max(1.5, 4 * padC.s));
                         }
                         const poleBase = projPt(-halfW + 14, yTop, midZ);
                         const poleTop = projPt(-halfW + 14, yTop + 84, midZ);
                         if (poleBase.cz > NEAR_Z && poleTop.cz > NEAR_Z) {
-                            ctx.strokeStyle = '#f8fafc';
-                            ctx.lineWidth = Math.max(2, 4.5 * poleBase.s);
-                            ctx.beginPath(); ctx.moveTo(poleBase.x, poleBase.y); ctx.lineTo(poleTop.x, poleTop.y); ctx.stroke();
+                            C3.drawLine(ctx, poleBase.x, poleBase.y, poleTop.x, poleTop.y, '#f8fafc', Math.max(2, 4.5 * poleBase.s));
                             drawQuad3D([
                                 { x: -halfW + 14, y: yTop + 84, z: midZ },
                                 { x: -halfW + 58, y: yTop + 70, z: midZ },
@@ -2176,9 +2116,10 @@
                             top: '#fca5a5', front: '#ef4444', side: '#991b1b', stroke: '#fef08a', lw: 1.5
                         });
                     }
-                    ctx.restore();
+                    ctx.globalAlpha = prevAlpha;
                 };
 
+                const coinLabels = [];
                 const renderCoin3D = (c) => {
                     if (c.got) return;
                     const cz = toZ(c.x);
@@ -2186,14 +2127,9 @@
                     if (cp.cz < 24 || cp.cz > 1550) return;
                     const spin = 0.52 + Math.abs(Math.sin(performance.now() * 0.005 + c.x * 0.05)) * 0.48;
                     const rad = Math.max(4, 20 * cp.s);
-                    ctx.fillStyle = '#b45309';
-                    ctx.beginPath(); ctx.ellipse(cp.x + rad * 0.22, cp.y - rad * 0.1, rad * spin, rad, 0, 0, Math.PI * 2); ctx.fill();
-                    ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#92400e'; ctx.lineWidth = Math.max(1.2, 2.5 * cp.s);
-                    ctx.beginPath(); ctx.ellipse(cp.x, cp.y, rad * spin, rad, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    if (rad > 8) {
-                        ctx.fillStyle = '#fef9c3'; ctx.font = `900 ${Math.round(rad * 1.1)}px sans-serif`; ctx.textAlign = 'center';
-                        ctx.fillText('$', cp.x, cp.y + rad * 0.36);
-                    }
+                    C3.drawEllipse(ctx, cp.x + rad * 0.22, cp.y - rad * 0.1, rad * spin, rad, '#b45309', null);
+                    C3.drawEllipse(ctx, cp.x, cp.y, rad * spin, rad, '#facc15', '#92400e', Math.max(1.2, 2.5 * cp.s));
+                    if (rad > 8) coinLabels.push({ x: cp.x, y: cp.y + rad * 0.36, rad });
                 };
 
                 const renderPlayer3D = () => {
@@ -2201,7 +2137,6 @@
                     lastPlayerScreenPos = { x: pScr.x, y: pScr.y };
                     if (player.invuln > 0 && Math.floor(player.invuln * 14) % 2 !== 0) return;
 
-                    // Dynamic landing shadow on the platform directly under player!
                     let shadowPlatY = null;
                     for (const pl of platforms) {
                         if (pl.goneTimer > 0) continue;
@@ -2215,15 +2150,10 @@
                         if (shP.cz > NEAR_Z) {
                             const airGap = Math.max(0, shadowPlatY - (player.y + 15));
                             const shScale = Math.max(0.38, 1 - airGap / 220);
-                            ctx.fillStyle = 'rgba(2, 6, 23, 0.42)';
-                            ctx.beginPath();
-                            ctx.ellipse(shP.x, shP.y, 24 * shP.s * shScale, Math.max(5, Math.abs(sinP) * 24 * shP.s * shScale), 0, 0, Math.PI * 2);
-                            ctx.fill();
-                            ctx.strokeStyle = 'rgba(56, 189, 248, 0.72)'; ctx.lineWidth = 2; ctx.stroke();
+                            C3.drawEllipse(ctx, shP.x, shP.y, 24 * shP.s * shScale, Math.max(5, Math.abs(sinP) * 24 * shP.s * shScale), 'rgba(2, 6, 23, 0.42)', 'rgba(56, 189, 248, 0.72)', 2);
                         }
                     }
 
-                    // Full 6-Face 3D Rubik's Cube Avatar at (0, pFootY..pFootY+36, -18..+18)!
                     const hC = 18, y0 = pFootY, y1 = pFootY + 36;
                     const topPal = ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
                     const botPal = ['#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff'];
@@ -2286,6 +2216,16 @@
                 for (const it of frontItems) {
                     if (it.kind === 'pl') renderPlatform3D(it.pl);
                     else renderCoin3D(it.c);
+                }
+                // ⚡ Flush entire 3D Roblox Obby scene (sky, lava, platforms, studs, coins, Rubik's hero) in 1 GPU draw call!
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                if (coinLabels.length > 0) {
+                    ctx.fillStyle = '#fef9c3'; ctx.textAlign = 'center';
+                    for (const cl of coinLabels) {
+                        ctx.font = `900 ${Math.round(cl.rad * 1.1)}px sans-serif`;
+                        ctx.fillText('$', cl.x, cl.y);
+                    }
                 }
 
                 // 3D Stage & Camera Hint Pills at top
@@ -2836,25 +2776,25 @@
             const camY = (focusWorm ? focusWorm.y : ARENA / 2) - H / 2;
 
             if (use3D) {
+                const GPU = global.CubeGPU;
                 const cam = getSlitherCam();
                 const toP = (wx, wy, wz = 0) => cam.project(wx - camX, wy - camY, wz);
-                // 3D Tilted Cyber Floor Grid
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#070b1a' });
+                // 3D Tilted Cyber Floor Grid (GPU-batched!)
                 const gStep = 60;
                 const x0 = Math.floor(camX / gStep) * gStep - 120;
                 const y0 = Math.floor(camY / gStep) * gStep - 120;
-                ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)'; ctx.lineWidth = 1;
                 for (let x = x0; x <= camX + W + 180; x += gStep) {
                     const a = toP(x, camY - 120, 0), b = toP(x, camY + H + 120, 0);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(56, 189, 248, 0.14)', 1);
                 }
                 for (let y = y0; y <= camY + H + 180; y += gStep) {
                     const a = toP(camX - 120, y, 0), b = toP(camX + W + 120, y, 0);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(56, 189, 248, 0.14)', 1);
                 }
                 // 3D Glowing Red Arena Perimeter Wall
                 const bTL = toP(0, 0, 0), bTR = toP(ARENA, 0, 0), bBR = toP(ARENA, ARENA, 0), bBL = toP(0, ARENA, 0);
-                ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
-                ctx.beginPath(); ctx.moveTo(bTL.x, bTL.y); ctx.lineTo(bTR.x, bTR.y); ctx.lineTo(bBR.x, bBR.y); ctx.lineTo(bBL.x, bBL.y); ctx.closePath(); ctx.stroke();
+                C3.drawQuad(ctx, [bTL, bTR, bBR, bBL], null, '#ef4444', 5);
 
                 // Painter-sort visible Orbs & 3D Worm Segments by screen Y!
                 const ents = [];
@@ -2878,40 +2818,36 @@
                 if (player) addWormEnts(player, true);
                 ents.sort((a, b) => a.y - b.y);
 
+                const headLabels = [];
                 for (const e of ents) {
                     if (e.kind === 'orb') {
                         const sh = cam.project(e.sx, e.sy, 0);
                         const op = cam.project(e.sx, e.sy, 9);
                         const rad = Math.max(2.5, e.o.r * op.s);
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.35)';
-                        ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad, rad * 0.45, 0, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = e.o.color;
-                        ctx.beginPath(); ctx.arc(op.x, op.y, rad, 0, Math.PI * 2); ctx.fill();
-                        ctx.fillStyle = 'rgba(255,255,255,0.55)';
-                        ctx.beginPath(); ctx.arc(op.x - rad * 0.3, op.y - rad * 0.3, rad * 0.32, 0, Math.PI * 2); ctx.fill();
+                        C3.drawEllipse(ctx, sh.x, sh.y, rad, rad * 0.45, 'rgba(2, 6, 23, 0.35)', null);
+                        C3.drawEllipse(ctx, op.x, op.y, rad, rad, e.o.color, null);
+                        C3.drawEllipse(ctx, op.x - rad * 0.3, op.y - rad * 0.3, rad * 0.32, rad * 0.32, 'rgba(255,255,255,0.55)', null);
                     } else if (e.kind === 'seg') {
                         const sh = cam.project(e.sx, e.sy, 0);
                         const sp = cam.project(e.sx, e.sy, 11);
                         const rad = Math.max(4, e.r * sp.s);
-                        ctx.fillStyle = 'rgba(2, 6, 23, 0.38)';
-                        ctx.beginPath(); ctx.ellipse(sh.x, sh.y, rad * 1.05, rad * 0.5, 0, 0, Math.PI * 2); ctx.fill();
-                        const g = ctx.createRadialGradient(sp.x - rad * 0.3, sp.y - rad * 0.35, rad * 0.1, sp.x, sp.y, rad);
-                        g.addColorStop(0, C3.shade(e.col, 1.32));
-                        g.addColorStop(0.65, e.col);
-                        g.addColorStop(1, C3.shade(e.col, 0.58));
-                        ctx.fillStyle = g;
-                        ctx.beginPath(); ctx.arc(sp.x, sp.y, rad, 0, Math.PI * 2); ctx.fill();
+                        C3.drawEllipse(ctx, sh.x, sh.y, rad * 1.05, rad * 0.5, 'rgba(2, 6, 23, 0.38)', null);
+                        // GPU Gouraud-shaded 3D sphere disc (replaces 300+ createRadialGradient allocations per frame!)
+                        C3.drawRadialDisc(ctx, sp.x, sp.y, rad, rad, C3.shade(e.col, 1.32), C3.shade(e.col, 0.58));
                     } else {
                         const sz = e.isPlayer ? 25 : 21;
                         C3.drawRubikCube3D(ctx, cam, e.sx, e.sy, 0, sz, {
                             topColors: [e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color],
                             frontColors: [e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color]
                         });
-                        const lp = cam.project(e.sx, e.sy, sz * 0.9 + 12);
-                        ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
-                        ctx.fillText(e.w.name, lp.x, lp.y);
+                        headLabels.push({ name: e.w.name, lp: cam.project(e.sx, e.sy, sz * 0.9 + 12) });
                     }
                 }
+                // ⚡ Flush entire 3D Slither grid, orbs, worms & heads on WebGL GPU in 1 draw call!
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                ctx.fillStyle = '#f8fafc'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
+                for (const hl of headLabels) ctx.fillText(hl.name, hl.lp.x, hl.lp.y);
                 // 3D Popups
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
                 for (const pp of popups) {
@@ -4772,19 +4708,17 @@
 
             if (use3D) {
                 // =============================================================
-                // 🧊 3D MODE: OVER-THE-SHOULDER 3D SQUID GAME COURTYARD ARENA!
+                // 🧊 3D MODE: OVER-THE-SHOULDER 3D SQUID GAME COURTYARD ARENA! (WebGL2 GPU Batched!)
                 // =============================================================
                 const horY = 178;
                 const cam = C3.makeForwardCam(W, H, { focal: 420, horizonY: horY, camH: 118, camX: 0, centerX: W * 0.5 });
                 const laneTo3DX = (worldY) => (worldY - focusLaneY) * 1.95;
                 const worldTo3DZ = (worldX) => (worldX - focusWorldX) * 0.92 + 170;
+                const GPU = global.CubeGPU;
+                if (GPU) GPU.beginScene(ctx, W, H);
 
                 // Sunny painted sky backdrop
-                const sky = ctx.createLinearGradient(0, 82, 0, horY);
-                sky.addColorStop(0, '#38bdf8');
-                sky.addColorStop(1, '#bae6fd');
-                ctx.fillStyle = sky;
-                ctx.fillRect(0, 82, W, horY - 82);
+                C3.drawGradientRect(ctx, 0, 82, W, horY - 82, '#38bdf8', '#bae6fd');
 
                 // Painted distant courtyard wall & clouds
                 const wallZ = Math.max(210, worldTo3DZ(DOLL_WORLD_X + 120));
@@ -4800,6 +4734,7 @@
                 C3.drawQuad(ctx, [wRT, sNearRT, gNearR, wR], '#b45309', '#78350f', 1.5);
 
                 // Receding 10m chalk bands & distance markers
+                const distLabels = [];
                 for (let m = 100; m >= 0; m -= 10) {
                     const wx = FINISH_X - (m / 100) * COURSE_LEN;
                     const z = worldTo3DZ(wx);
@@ -4815,36 +4750,35 @@
                             C3.drawQuad(ctx, [lerp(pL2, pR2, u0), lerp(pL2, pR2, u1), lerp(pL, pR, u1), lerp(pL, pR, u0)], s % 2 === 0 ? '#ef4444' : '#ffffff', null);
                         }
                     } else {
-                        ctx.save();
-                        ctx.strokeStyle = 'rgba(146, 64, 14, 0.34)';
-                        ctx.lineWidth = Math.max(1, 3 * (pL.s));
-                        ctx.beginPath(); ctx.moveTo(pL.x, pL.y); ctx.lineTo(pR.x, pR.y); ctx.stroke();
-                        if (pL.s > 0.25) {
-                            ctx.fillStyle = 'rgba(120, 53, 15, 0.8)';
-                            ctx.font = `900 ${Math.max(10, Math.round(18 * pL.s))}px Outfit, sans-serif`;
-                            ctx.textAlign = 'center';
-                            ctx.fillText(`${m}m`, (pL.x + pR.x) * 0.5, pL.y - 3);
-                        }
-                        ctx.restore();
+                        C3.drawLine(ctx, pL.x, pL.y, pR.x, pR.y, 'rgba(146, 64, 14, 0.34)', Math.max(1, 3 * pL.s));
+                        if (pL.s > 0.25) distLabels.push({ x: (pL.x + pR.x) * 0.5, y: pL.y - 3, sz: Math.max(10, Math.round(18 * pL.s)), m });
                     }
                 }
 
-                // Giant Shady Tree + Towering 3D Animatronic Doll at Finish!
+                // Giant Shady Tree + Doll Shadow on GPU!
                 const dollZ = Math.max(95, worldTo3DZ(DOLL_WORLD_X));
                 const dollFoot = cam.project(0, 0, dollZ);
                 const treeFoot = cam.project(0, 0, dollZ + 32);
                 const treeSc = Math.max(0.28, Math.min(2.6, treeFoot.s));
-                ctx.fillStyle = '#78350f';
-                ctx.fillRect(treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc);
-                ctx.fillStyle = '#15803d';
-                ctx.beginPath(); ctx.arc(treeFoot.x, treeFoot.y - 190 * treeSc, 86 * treeSc, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = '#22c55e';
-                ctx.beginPath(); ctx.arc(treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 0, Math.PI * 2); ctx.fill();
-
+                C3.drawRect(ctx, treeFoot.x - 18 * treeSc, treeFoot.y - 160 * treeSc, 36 * treeSc, 160 * treeSc, '#78350f', null);
+                C3.drawEllipse(ctx, treeFoot.x, treeFoot.y - 190 * treeSc, 86 * treeSc, 86 * treeSc, '#15803d', null, 0, 24);
+                C3.drawEllipse(ctx, treeFoot.x - 24 * treeSc, treeFoot.y - 205 * treeSc, 52 * treeSc, 52 * treeSc, '#22c55e', null, 0, 20);
                 const dSc = Math.max(0.45, Math.min(2.8, dollFoot.s * 1.45));
                 const dollEyesY = dollFoot.y - 115 * dSc;
-                ctx.fillStyle = 'rgba(120, 53, 15, 0.32)';
-                ctx.beginPath(); ctx.ellipse(dollFoot.x, dollFoot.y, 44 * dSc, 12 * dSc, 0, 0, Math.PI * 2); ctx.fill();
+                C3.drawEllipse(ctx, dollFoot.x, dollFoot.y, 44 * dSc, 12 * dSc, 'rgba(120, 53, 15, 0.32)', null, 0, 18);
+
+                if (GPU) GPU.endScene(ctx);
+
+                // Crisp 2D distance text + Doll + depth-sorted racers
+                if (distLabels.length) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(120, 53, 15, 0.8)'; ctx.textAlign = 'center';
+                    for (const dl of distLabels) {
+                        ctx.font = `900 ${dl.sz}px Outfit, sans-serif`;
+                        ctx.fillText(`${dl.m}m`, dl.x, dl.y);
+                    }
+                    ctx.restore();
+                }
                 drawDoll(dollFoot.x, dollFoot.y - 78 * dSc, 118 * dSc, light === 'RED', light === 'YELLOW');
 
                 if (light === 'RED') {
@@ -5613,22 +5547,19 @@
             const C3 = global.Cube3D;
             const use3D = Boolean(C3 && C3.isEnabled('tank'));
             if (use3D) {
-                const bg = ctx.createLinearGradient(0, 0, 0, H);
-                bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#0f172a');
-                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                const GPU = global.CubeGPU;
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#020617' });
+                C3.drawGradientRect(ctx, 0, 0, W, H, '#020617', '#0f172a');
                 const cam = getTankCam();
                 C3.drawBox(ctx, cam, 8, 8, W - 8, H - 8, -22, 0, '#1e293b', { top: '#0f172a', front: '#090f1d', side: '#141d31', stroke: '#38bdf8', lw: 1.8 });
-                ctx.save();
-                ctx.strokeStyle = 'rgba(56,189,248,0.16)'; ctx.lineWidth = 1;
                 for (let x = 40; x < W - 8; x += 40) {
                     const p0 = cam.project(x, 8, 0), p1 = cam.project(x, H - 8, 0);
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56,189,248,0.16)', 1);
                 }
                 for (let y = 40; y < H - 8; y += 40) {
                     const p0 = cam.project(8, y, 0), p1 = cam.project(W - 8, y, 0);
-                    ctx.beginPath(); ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.stroke();
+                    C3.drawLine(ctx, p0.x, p0.y, p1.x, p1.y, 'rgba(56,189,248,0.16)', 1);
                 }
-                ctx.restore();
 
                 // Painter depth-sort Walls + Tanks + Pickups by bottom Y!
                 const items = [];
@@ -5641,23 +5572,17 @@
                 const drawTank3D = (tx, ty, turrA, col, size) => {
                     const hs = size * 0.5;
                     C3.drawShadow(ctx, cam, tx, ty, hs * 1.2, hs, 0.42);
-                    // Lower treads/hull
                     C3.drawBox(ctx, cam, tx - hs, ty - hs * 0.85, tx + hs, ty + hs * 0.85, 0, 14, '#1e293b', {
                         top: '#334155', front: '#0f172a', side: '#172033', stroke: col, lw: 1.4
                     });
-                    // Upper turret cupola
                     C3.drawCylinder3D(ctx, cam, tx, ty, hs * 0.54, 14, 24, col, C3.shade(col, 0.62), '#0f172a');
-                    // 3D Turret Barrel!
                     const b0 = cam.project(tx, ty, 20);
                     const b1 = cam.project(tx + Math.cos(turrA) * size * 0.82, ty + Math.sin(turrA) * size * 0.82, 20);
-                    ctx.save();
-                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 8 * b0.s; ctx.lineCap = 'round';
-                    ctx.beginPath(); ctx.moveTo(b0.x, b0.y); ctx.lineTo(b1.x, b1.y); ctx.stroke();
-                    ctx.strokeStyle = col; ctx.lineWidth = 5 * b0.s;
-                    ctx.stroke();
-                    ctx.restore();
+                    C3.drawLine(ctx, b0.x, b0.y, b1.x, b1.y, '#0f172a', 8 * b0.s);
+                    C3.drawLine(ctx, b0.x, b0.y, b1.x, b1.y, col, 5 * b0.s);
                 };
 
+                const pickIcons = [];
                 for (const it of items) {
                     if (it.kind === 'wall') {
                         const w = it.w;
@@ -5667,15 +5592,14 @@
                     } else if (it.kind === 'pick') {
                         const pp = cam.project(it.p.x, it.p.y, 16);
                         C3.drawShadow(ctx, cam, it.p.x, it.p.y, 10, 8, 0.35);
-                        ctx.font = `${Math.round(20 * pp.s)}px sans-serif`; ctx.textAlign = 'center';
-                        ctx.fillText(it.p.kind === 'triple' ? '🔫' : '❤️', pp.x, pp.y + 6);
+                        pickIcons.push({ kind: it.p.kind, pp });
                     } else if (it.kind === 'enemy') {
                         const en = it.en;
                         drawTank3D(en.x, en.y, en.angle, en.isBoss ? '#facc15' : '#ef4444', en.isBoss ? 40 : 30);
                         if (en.maxHp > 1) {
                             const hp = cam.project(en.x, en.y, 38);
-                            ctx.fillStyle = '#0f172a'; ctx.fillRect(hp.x - 18, hp.y, 36, 5);
-                            ctx.fillStyle = '#ef4444'; ctx.fillRect(hp.x - 18, hp.y, 36 * (en.hp / en.maxHp), 5);
+                            C3.drawRect(ctx, hp.x - 18, hp.y, 36, 5, '#0f172a', null);
+                            C3.drawRect(ctx, hp.x - 18, hp.y, 36 * (en.hp / en.maxHp), 5, '#ef4444', null);
                         }
                     } else if (player.invuln <= 0 || Math.floor(player.invuln * 16) % 2 === 0) {
                         drawTank3D(player.x, player.y, player.turret, '#22c55e', 34);
@@ -5684,8 +5608,14 @@
                 for (const b of bullets) {
                     C3.drawShadow(ctx, cam, b.x, b.y, 5, 4, 0.3);
                     const bp = cam.project(b.x, b.y, 18);
-                    ctx.fillStyle = b.fromPlayer ? '#fde047' : '#f43f5e';
-                    ctx.beginPath(); ctx.arc(bp.x, bp.y, Math.max(3.5, 6 * bp.s), 0, Math.PI * 2); ctx.fill();
+                    const br = Math.max(3.5, 6 * bp.s);
+                    C3.drawEllipse(ctx, bp.x, bp.y, br, br, b.fromPlayer ? '#fde047' : '#f43f5e', null);
+                }
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                for (const pi of pickIcons) {
+                    ctx.font = `${Math.round(20 * pi.pp.s)}px sans-serif`; ctx.textAlign = 'center';
+                    ctx.fillText(pi.kind === 'triple' ? '🔫' : '❤️', pi.pp.x, pi.pp.y + 6);
                 }
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
                 for (const pp of popups) {
@@ -6448,45 +6378,35 @@
             let activeBoss = null;
 
             if (use3D) {
-                const bg = ctx.createLinearGradient(0, 0, 0, 412);
-                bg.addColorStop(0, '#020617'); bg.addColorStop(1, '#0f172a');
-                ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+                const GPU = global.CubeGPU;
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#020617' });
+                C3.drawGradientRect(ctx, 0, 0, W, 412, '#020617', '#0f172a');
                 const cam = getTdCam();
 
                 // Raised 3D Fortress Battlefield Terrain Slab!
                 C3.drawBox(ctx, cam, 12, 14, W - 12, 404, -22, 0, '#14532d', {
                     top: '#0f2942', front: '#091526', side: '#0b1c33', stroke: '#38bdf8', lw: 1.5
                 });
-                // Winding 3D Perspective Neon Road
-                ctx.save();
-                ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-                ctx.strokeStyle = '#334155'; ctx.lineWidth = 36;
-                ctx.beginPath();
-                const rp0 = cam.project(Math.max(24, PATH[0].x), PATH[0].y, 1);
-                ctx.moveTo(rp0.x, rp0.y);
+                // Winding 3D Perspective Neon Road (GPU-batched!)
+                let prevRp = cam.project(Math.max(24, PATH[0].x), PATH[0].y, 1);
                 for (let i = 1; i < PATH.length; i++) {
                     const rp = cam.project(PATH[i].x, PATH[i].y, 1);
-                    ctx.lineTo(rp.x, rp.y);
+                    C3.drawLine(ctx, prevRp.x, prevRp.y, rp.x, rp.y, '#334155', 36);
+                    C3.drawLine(ctx, prevRp.x, prevRp.y, rp.x, rp.y, 'rgba(56,189,248,0.48)', 2.5);
+                    prevRp = rp;
                 }
-                ctx.stroke();
-                ctx.strokeStyle = 'rgba(56,189,248,0.48)'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 10]);
-                ctx.stroke();
-                ctx.restore();
 
                 // 3D Base Fortress Castle at PATH end!
                 C3.drawBox(ctx, cam, 650, 320, 694, 364, 0, 44, '#64748b', { top: '#94a3b8', front: '#475569', side: '#334155', stroke: '#38bdf8' });
                 const fortP = cam.project(672, 342, 52);
-                ctx.font = '24px sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText('🏰', fortP.x, fortP.y);
 
                 // Empty glowing 3D Build Pads
+                const emptyPadLabels = [];
                 for (let i = 0; i < PADS.length; i++) {
                     const pad = PADS[i];
                     if (placed.some(t => t.padIdx === i)) continue;
                     C3.drawCylinder3D(ctx, cam, pad.x, pad.y, 18, 0, 5, 'rgba(56, 189, 248, 0.28)', '#1e3a8a', '#38bdf8');
-                    const pp = cam.project(pad.x, pad.y, 6);
-                    ctx.fillStyle = '#bae6fd'; ctx.font = '900 14px sans-serif'; ctx.textAlign = 'center';
-                    ctx.fillText('+', pp.x, pp.y + 5);
+                    emptyPadLabels.push(cam.project(pad.x, pad.y, 6));
                 }
 
                 // Painter depth-sort ALL 3D Towers + 3D Creeps & Bosses by world Y!
@@ -6498,6 +6418,7 @@
                 }
                 ents.sort((a, b) => a.y - b.y);
 
+                const tdLabels = [];
                 for (const e of ents) {
                     if (e.kind === 'tower') {
                         const tw = e.tw;
@@ -6507,21 +6428,11 @@
                         const refundVal = Math.round((tw.invested || cfg.cost) * 0.70);
                         const tH = Math.min(58, 24 + tw.lv * 4);
                         const col = shovelMode ? '#dc2626' : (tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : cfg.col));
-                        // 3D Stone Pedestal + Extruded Tower Spire!
                         C3.drawCylinder3D(ctx, cam, tw.x, tw.y, 21, 0, 8, '#1e293b', '#0f172a', col);
                         C3.drawBox(ctx, cam, tw.x - 13, tw.y - 13, tw.x + 13, tw.y + 13, 8, 8 + tH, col, {
                             top: C3.shade(col, 1.2), front: col, side: C3.shade(col, 0.65), stroke: '#0f172a'
                         });
-                        const topP = cam.project(tw.x, tw.y, 12 + tH);
-                        ctx.font = `${Math.round(18 * topP.s)}px sans-serif`; ctx.textAlign = 'center';
-                        ctx.fillText(cfg.icon, topP.x, topP.y + 4);
-                        ctx.fillStyle = tw.lv >= 10 ? '#00f0ff' : (tw.lv >= 6 ? '#fb923c' : '#fde047');
-                        ctx.font = '900 10px Outfit, sans-serif';
-                        ctx.fillText(`Lv${tw.lv}`, topP.x, topP.y - 12);
-                        const baseP = cam.project(tw.x, tw.y + 22, 0);
-                        ctx.fillStyle = shovelMode ? '#fca5a5' : (canUp ? '#4ade80' : '#94a3b8');
-                        ctx.font = '900 9px Outfit, sans-serif';
-                        ctx.fillText(shovelMode ? `🪓+$${refundVal}` : `⬆$${nextCost}`, baseP.x, baseP.y + 7);
+                        tdLabels.push({ kind: 'tower', tw, cfg, nextCost, canUp, refundVal, topP: cam.project(tw.x, tw.y, 12 + tH), baseP: cam.project(tw.x, tw.y + 22, 0) });
                     } else {
                         const c = e.c;
                         const sz = c.size || (c.isBoss ? 44 : (c.isFast ? 20 : 24));
@@ -6535,43 +6446,62 @@
                             outline: c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.border || '#0f172a')
                         });
                         const tp = cam.project(c.x, c.y, h + 10);
-                        if (c.isBoss) {
-                            ctx.font = `${c.isSuper5x5x5 ? 20 : 15}px sans-serif`; ctx.textAlign = 'center';
-                            ctx.fillText(c.isSuper5x5x5 ? '👑' : (c.bossTier === 2 ? '⚡' : '👹'), tp.x, tp.y - 8);
-                        } else if (c.isRewinder) {
-                            ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
-                            ctx.fillText('⏪', tp.x, tp.y - 7);
-                        }
                         const bw = c.isSuper5x5x5 ? 58 : (c.isBoss ? 46 : 30);
-                        ctx.fillStyle = '#0f172a'; ctx.fillRect(tp.x - bw / 2, tp.y - 3, bw, 5);
-                        ctx.fillStyle = c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isRewinder ? '#e879f9' : '#4ade80');
-                        ctx.fillRect(tp.x - bw / 2, tp.y - 3, bw * Math.max(0, c.hp / c.maxHp), 5);
+                        C3.drawRect(ctx, tp.x - bw / 2, tp.y - 3, bw, 5, '#0f172a', null);
+                        C3.drawRect(ctx, tp.x - bw / 2, tp.y - 3, bw * Math.max(0, c.hp / c.maxHp), 5, c.isSuper5x5x5 ? (c.enraged ? '#fde047' : '#ef4444') : (c.isRewinder ? '#e879f9' : '#4ade80'), null);
+                        if (c.isBoss || c.isRewinder) tdLabels.push({ kind: 'creep', c, tp });
                     }
                 }
 
-                // 3D Shockwaves, Bursts, Rockets, Shots & Beams!
+                // 3D Shockwaves, Bursts, Rockets, Shots & Beams (all GPU-batched!)
                 for (const sw of shockwaves) {
                     const sp = cam.project(sw.x, sw.y, 6);
-                    ctx.save(); ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.72;
-                    ctx.fillStyle = sw.isEmp ? 'rgba(168, 85, 247, 0.24)' : 'rgba(249, 115, 22, 0.35)';
-                    ctx.strokeStyle = sw.isEmp ? '#38bdf8' : '#fde047'; ctx.lineWidth = 3.5;
-                    ctx.beginPath(); ctx.ellipse(sp.x, sp.y, sw.r * sp.sx, sw.r * sp.sy, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-                    ctx.restore();
+                    const prevA = ctx.globalAlpha;
+                    ctx.globalAlpha = Math.max(0, sw.life / sw.maxLife) * 0.72;
+                    C3.drawEllipse(ctx, sp.x, sp.y, sw.r * sp.sx, sw.r * sp.sy, sw.isEmp ? 'rgba(168, 85, 247, 0.24)' : 'rgba(249, 115, 22, 0.35)', sw.isEmp ? '#38bdf8' : '#fde047', 3.5);
+                    ctx.globalAlpha = prevA;
                 }
                 for (const pt of bursts) {
                     const bp = cam.project(pt.x, pt.y, 20);
-                    ctx.fillStyle = pt.col; ctx.fillRect(bp.x - pt.r / 2, bp.y - pt.r / 2, pt.r, pt.r);
+                    C3.drawRect(ctx, bp.x - pt.r / 2, bp.y - pt.r / 2, pt.r, pt.r, pt.col, null);
                 }
                 for (const s of shots) {
                     const sp = cam.project(s.x, s.y, s.isRocket ? 34 : 24);
-                    ctx.fillStyle = s.isRocket ? '#fb923c' : s.col;
-                    ctx.beginPath(); ctx.arc(sp.x, sp.y, s.isRocket ? 7 * sp.s : 5 * sp.s, 0, Math.PI * 2); ctx.fill();
-                    if (s.isRocket) { ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 3.5 * sp.s, 0, Math.PI * 2); ctx.fill(); }
+                    const sr = s.isRocket ? 7 * sp.s : 5 * sp.s;
+                    C3.drawEllipse(ctx, sp.x, sp.y, sr, sr, s.isRocket ? '#fb923c' : s.col, null);
+                    if (s.isRocket) C3.drawEllipse(ctx, sp.x, sp.y, 3.5 * sp.s, 3.5 * sp.s, '#fef08a', null);
                 }
                 for (const a of arcs) {
                     const p1 = cam.project(a.x1, a.y1, 30), p2 = cam.project(a.x2, a.y2, 22);
-                    ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo((p1.x + p2.x) / 2 + (Math.random() - 0.5) * 14, (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 14); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                    const mx = (p1.x + p2.x) / 2 + (Math.random() - 0.5) * 14, my = (p1.y + p2.y) / 2 + (Math.random() - 0.5) * 14;
+                    C3.drawLine(ctx, p1.x, p1.y, mx, my, '#fde047', 3);
+                    C3.drawLine(ctx, mx, my, p2.x, p2.y, '#fde047', 3);
+                }
+                // ⚡ Flush entire 3D Tower Defense scene in 1 WebGL GPU draw call!
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+                // Crisp 2D icons & level/cost labels
+                ctx.textAlign = 'center';
+                ctx.font = '24px sans-serif'; ctx.fillText('🏰', fortP.x, fortP.y);
+                ctx.fillStyle = '#bae6fd'; ctx.font = '900 14px sans-serif';
+                for (const pp of emptyPadLabels) ctx.fillText('+', pp.x, pp.y + 5);
+                for (const lb of tdLabels) {
+                    if (lb.kind === 'tower') {
+                        ctx.font = `${Math.round(18 * lb.topP.s)}px sans-serif`;
+                        ctx.fillText(lb.cfg.icon, lb.topP.x, lb.topP.y + 4);
+                        ctx.fillStyle = lb.tw.lv >= 10 ? '#00f0ff' : (lb.tw.lv >= 6 ? '#fb923c' : '#fde047');
+                        ctx.font = '900 10px Outfit, sans-serif';
+                        ctx.fillText(`Lv${lb.tw.lv}`, lb.topP.x, lb.topP.y - 12);
+                        ctx.fillStyle = shovelMode ? '#fca5a5' : (lb.canUp ? '#4ade80' : '#94a3b8');
+                        ctx.font = '900 9px Outfit, sans-serif';
+                        ctx.fillText(shovelMode ? `🪓+$${lb.refundVal}` : `⬆$${lb.nextCost}`, lb.baseP.x, lb.baseP.y + 7);
+                    } else if (lb.c.isBoss) {
+                        ctx.font = `${lb.c.isSuper5x5x5 ? 20 : 15}px sans-serif`;
+                        ctx.fillText(lb.c.isSuper5x5x5 ? '👑' : (lb.c.bossTier === 2 ? '⚡' : '👹'), lb.tp.x, lb.tp.y - 8);
+                    } else {
+                        ctx.font = '14px sans-serif';
+                        ctx.fillText('⏪', lb.tp.x, lb.tp.y - 7);
+                    }
                 }
                 for (const ra of rewindArcs) {
                     const p1 = cam.project(ra.x1, ra.y1, 24), p2 = cam.project(ra.x2, ra.y2, 28);
@@ -7415,39 +7345,53 @@
             const use3D = Boolean(C3 && C3.isEnabled('soccer'));
             const twoP = is2P();
 
-            // Night stadium sky + floodlight glow
-            const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
-            sky.addColorStop(0, '#0f172a');
-            sky.addColorStop(0.65, '#1e3a8a');
-            sky.addColorStop(1, '#1d4ed8');
-            ctx.fillStyle = sky;
-            ctx.fillRect(0, 0, W, GROUND_Y);
+            const GPU = use3D ? global.CubeGPU : null;
+            if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0f172a' });
 
-            // Floodlight cones & crowd stands
-            ctx.fillStyle = 'rgba(254, 240, 138, 0.1)';
-            ctx.beginPath(); ctx.moveTo(90, 0); ctx.lineTo(10, GROUND_Y); ctx.lineTo(250, GROUND_Y); ctx.closePath(); ctx.fill();
-            ctx.beginPath(); ctx.moveTo(W - 90, 0); ctx.lineTo(W - 250, GROUND_Y); ctx.lineTo(W - 10, GROUND_Y); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(0, GROUND_Y - 52, W, 52);
-            for (let x = 18; x < W; x += 24) {
-                ctx.fillStyle = ['#38bdf8', '#facc15', '#f472b6', '#4ade80', '#ffffff'][(x / 24) % 5];
-                ctx.fillRect(x, GROUND_Y - 40 + ((x * 7) % 18), 8, 8);
+            // Night stadium sky + floodlight glow
+            if (use3D) {
+                C3.drawGradientRect(ctx, 0, 0, W, GROUND_Y * 0.65, '#0f172a', '#1e3a8a');
+                C3.drawGradientRect(ctx, 0, GROUND_Y * 0.65, W, GROUND_Y * 0.35 + 1, '#1e3a8a', '#1d4ed8');
+                C3.drawQuad(ctx, [{ x: 90, y: 0 }, { x: 10, y: GROUND_Y }, { x: 250, y: GROUND_Y }], 'rgba(254, 240, 138, 0.1)', null);
+                C3.drawQuad(ctx, [{ x: W - 90, y: 0 }, { x: W - 250, y: GROUND_Y }, { x: W - 10, y: GROUND_Y }], 'rgba(254, 240, 138, 0.1)', null);
+                C3.drawRect(ctx, 0, GROUND_Y - 52, W, 52, '#0f172a', null);
+                const crowdCols = ['#38bdf8', '#facc15', '#f472b6', '#4ade80', '#ffffff'];
+                for (let x = 18; x < W; x += 24) {
+                    C3.drawRect(ctx, x, GROUND_Y - 40 + ((x * 7) % 18), 8, 8, crowdCols[(x / 24) % 5], null);
+                }
+            } else {
+                const sky = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+                sky.addColorStop(0, '#0f172a');
+                sky.addColorStop(0.65, '#1e3a8a');
+                sky.addColorStop(1, '#1d4ed8');
+                ctx.fillStyle = sky;
+                ctx.fillRect(0, 0, W, GROUND_Y);
+
+                // Floodlight cones & crowd stands
+                ctx.fillStyle = 'rgba(254, 240, 138, 0.1)';
+                ctx.beginPath(); ctx.moveTo(90, 0); ctx.lineTo(10, GROUND_Y); ctx.lineTo(250, GROUND_Y); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(W - 90, 0); ctx.lineTo(W - 250, GROUND_Y); ctx.lineTo(W - 10, GROUND_Y); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, GROUND_Y - 52, W, 52);
+                for (let x = 18; x < W; x += 24) {
+                    ctx.fillStyle = ['#38bdf8', '#facc15', '#f472b6', '#4ade80', '#ffffff'][(x / 24) % 5];
+                    ctx.fillRect(x, GROUND_Y - 40 + ((x * 7) % 18), 8, 8);
+                }
             }
 
             // Grass pitch floor (Perspective 3D mowed stadium turf in 3D Mode!)
             if (use3D) {
                 const pitchTop = GROUND_Y - 18;
-                ctx.fillStyle = '#166534';
-                ctx.fillRect(0, pitchTop, W, H - pitchTop);
+                C3.drawRect(ctx, 0, pitchTop, W, H - pitchTop, '#166534', null);
                 for (let i = 0; i < 10; i++) {
                     const x0 = (i / 10) * W, x1 = ((i + 1) / 10) * W;
                     const bx0 = (x0 - W * 0.5) * 1.18 + W * 0.5;
                     const bx1 = (x1 - W * 0.5) * 1.18 + W * 0.5;
                     if (i % 2 === 0) C3.drawQuad(ctx, [{ x: x0, y: pitchTop }, { x: x1, y: pitchTop }, { x: bx1, y: H }, { x: bx0, y: H }], '#15803d', null);
                 }
-                ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 2.5;
-                ctx.beginPath(); ctx.moveTo(0, pitchTop); ctx.lineTo(W, pitchTop); ctx.moveTo(W / 2, pitchTop); ctx.lineTo(W / 2, H); ctx.stroke();
-                ctx.beginPath(); ctx.ellipse(W / 2, GROUND_Y + 6, 62, 16, 0, 0, Math.PI * 2); ctx.stroke();
+                C3.drawLine(ctx, 0, pitchTop, W, pitchTop, 'rgba(255,255,255,0.65)', 2.5);
+                C3.drawLine(ctx, W / 2, pitchTop, W / 2, H, 'rgba(255,255,255,0.65)', 2.5);
+                C3.drawEllipse(ctx, W / 2, GROUND_Y + 6, 62, 16, null, 'rgba(255,255,255,0.65)', 2.5, 24);
             } else {
                 ctx.fillStyle = '#15803d'; ctx.fillRect(0, GROUND_Y, W, H - GROUND_Y);
                 ctx.fillStyle = '#22c55e'; ctx.fillRect(0, GROUND_Y, W, 8);
@@ -7463,23 +7407,28 @@
                         { x: gx + GOAL_W + dx, y: GOAL_TOP - dy }, { x: gx + dx, y: GOAL_TOP - dy }
                     ], 'rgba(255,255,255,0.22)', '#e2e8f0', 2);
                     const backX = isLeft ? gx + dx : gx + GOAL_W + dx;
-                    ctx.strokeStyle = 'rgba(226, 232, 240, 0.55)'; ctx.lineWidth = 3;
-                    ctx.beginPath(); ctx.moveTo(backX, GOAL_TOP - dy); ctx.lineTo(backX, GROUND_Y - dy); ctx.stroke();
+                    C3.drawLine(ctx, backX, GOAL_TOP - dy, backX, GROUND_Y - dy, 'rgba(226, 232, 240, 0.55)', 3);
+                    C3.drawRect(ctx, gx, GOAL_TOP, GOAL_W, GOAL_H, isLeft ? 'rgba(56, 189, 248, 0.22)' : 'rgba(244, 63, 94, 0.22)', null);
+                    for (let x = gx + 10; x < gx + GOAL_W; x += 10) C3.drawLine(ctx, x, GOAL_TOP, x, GROUND_Y, 'rgba(255,255,255,0.35)', 1.5);
+                    for (let y = GOAL_TOP + 14; y < GROUND_Y; y += 16) C3.drawLine(ctx, gx, y, gx + GOAL_W, y, 'rgba(255,255,255,0.35)', 1.5);
+                    C3.drawRect(ctx, gx, GOAL_TOP, GOAL_W, GOAL_H, null, '#ffffff', 5);
+                } else {
+                    ctx.fillStyle = isLeft ? 'rgba(56, 189, 248, 0.22)' : 'rgba(244, 63, 94, 0.22)';
+                    ctx.fillRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
+                    for (let x = gx + 10; x < gx + GOAL_W; x += 10) {
+                        ctx.beginPath(); ctx.moveTo(x, GOAL_TOP); ctx.lineTo(x, GROUND_Y); ctx.stroke();
+                    }
+                    for (let y = GOAL_TOP + 14; y < GROUND_Y; y += 16) {
+                        ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + GOAL_W, y); ctx.stroke();
+                    }
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
+                    ctx.strokeRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
                 }
-                ctx.fillStyle = isLeft ? 'rgba(56, 189, 248, 0.22)' : 'rgba(244, 63, 94, 0.22)';
-                ctx.fillRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
-                ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 1.5;
-                for (let x = gx + 10; x < gx + GOAL_W; x += 10) {
-                    ctx.beginPath(); ctx.moveTo(x, GOAL_TOP); ctx.lineTo(x, GROUND_Y); ctx.stroke();
-                }
-                for (let y = GOAL_TOP + 14; y < GROUND_Y; y += 16) {
-                    ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + GOAL_W, y); ctx.stroke();
-                }
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 5;
-                ctx.strokeRect(gx, GOAL_TOP, GOAL_W, GOAL_H);
             };
             drawGoal(0, true);
             drawGoal(W - GOAL_W, false);
+            if (GPU) GPU.endScene(ctx);
 
             // Players
             const drawStriker = (p, isMe) => {

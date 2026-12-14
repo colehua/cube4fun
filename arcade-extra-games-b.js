@@ -291,16 +291,17 @@
             ctx.fillStyle = '#070e21'; ctx.fillRect(0, 0, W, H);
 
             if (use3D) {
+                const GPU = global.CubeGPU;
                 const cam = getHockeyCam();
+                if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H, { clear: '#070e21' });
                 C3.drawBox(ctx, cam, 12, 12, W - 12, H - 12, -24, 0, '#0f172a', {
                     top: '#0b1833', front: '#060c1a', side: '#091224', stroke: '#38bdf8', lw: 2
                 });
                 C3.drawBox(ctx, cam, 10, 8, W - 10, 20, 0, 14, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
                 const mT = cam.project(W / 2, 20, 0.5), mB = cam.project(W / 2, H - 20, 0.5);
-                ctx.strokeStyle = 'rgba(244, 114, 182, 0.58)'; ctx.lineWidth = 3;
-                ctx.beginPath(); ctx.moveTo(mT.x, mT.y); ctx.lineTo(mB.x, mB.y); ctx.stroke();
+                C3.drawLine(ctx, mT.x, mT.y, mB.x, mB.y, 'rgba(244, 114, 182, 0.58)', 3);
                 const mc = cam.project(W / 2, H / 2, 0.5);
-                ctx.beginPath(); ctx.ellipse(mc.x, mc.y, 66 * mc.sx, 66 * mc.sy, 0, 0, Math.PI * 2); ctx.stroke();
+                C3.drawEllipse(ctx, mc.x, mc.y, 66 * mc.sx, 66 * mc.sy, null, 'rgba(244, 114, 182, 0.58)', 3);
                 C3.drawBox(ctx, cam, 4, GOAL_TOP, 18, GOAL_BOT, 0, 8, '#00f0ff', { top: 'rgba(0,240,255,0.55)', stroke: '#7dd3fc' });
                 C3.drawBox(ctx, cam, W - 18, GOAL_TOP, W - 4, GOAL_BOT, 0, 8, '#f43f5e', { top: 'rgba(244,63,94,0.55)', stroke: '#fda4af' });
 
@@ -322,8 +323,9 @@
                 C3.drawBox(ctx, cam, 10, H - 20, W - 10, H - 8, 0, 12, '#0284c7', { top: '#38bdf8', front: '#0369a1' });
                 for (const sp of sparks) {
                     const p = cam.project(sp.x, sp.y, 10);
-                    ctx.fillStyle = sp.col; ctx.fillRect(p.x - 2.5, p.y - 2.5, 5, 5);
+                    C3.drawRect(ctx, p.x - 2.5, p.y - 2.5, 5, 5, sp.col, null);
                 }
+                if (GPU && GPU.endScene) GPU.endScene(ctx);
             } else {
                 ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 6; ctx.strokeRect(12, 12, W - 24, H - 24);
                 ctx.strokeStyle = 'rgba(244, 114, 182, 0.45)'; ctx.lineWidth = 3;
@@ -1047,6 +1049,8 @@
 
             if (use3D) {
                 const cam = getBowlingCam();
+                const GPU = global.CubeGPU;
+                if (GPU) GPU.beginScene(ctx, W, H, { clear: '#0f172a' });
                 // Alley neon back wall & glowing pin deck hood!
                 const hoodL = cam.project(LANE_L - 26, 36, 0), hoodR = cam.project(LANE_R + 26, 36, 0);
                 const hoodLT = cam.project(LANE_L - 26, 36, 78), hoodRT = cam.project(LANE_R + 26, 36, 78);
@@ -1056,14 +1060,13 @@
                 C3.drawBox(ctx, cam, LANE_L - 26, 40, LANE_R + 26, H - 8, -14, -4, '#1e293b', { top: '#1e293b', stroke: '#334155' });
                 C3.drawBox(ctx, cam, LANE_L, 46, LANE_R, H - 8, -4, 0, '#d97706', { top: '#f59e0b', front: '#92400e', side: '#b45309', stroke: '#78350f' });
                 // Receding lane plank lines & red foul line
-                ctx.strokeStyle = 'rgba(120, 53, 15, 0.34)'; ctx.lineWidth = 1.5;
                 for (let x = LANE_L + 28; x < LANE_R; x += 28) {
                     const a = cam.project(x, 46, 0.5), b = cam.project(x, H - 8, 0.5);
-                    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                    C3.drawLine(ctx, a.x, a.y, b.x, b.y, 'rgba(120, 53, 15, 0.34)', 1.5);
                 }
                 const fL = cam.project(LANE_L, H - 115, 0.8), fR = cam.project(LANE_R, H - 115, 0.8);
-                ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.5;
-                ctx.beginPath(); ctx.moveTo(fL.x, fL.y); ctx.lineTo(fR.x, fR.y); ctx.stroke();
+                C3.drawLine(ctx, fL.x, fL.y, fR.x, fR.y, '#dc2626', 3.5);
+                if (GPU) GPU.endScene(ctx);
 
                 // Aim guide line on 3D lane
                 if (phase === 'aim') {

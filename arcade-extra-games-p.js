@@ -584,8 +584,9 @@
             ctx.restore();
         }
 
-        // ---- 🧊 3D world: tilted-perspective ground quads + 3D entities ----
+        // ---- 🧊 3D world: GPU-batched tilted-perspective ground quads + 3D entities ----
         function drawWorld3D(C3) {
+            const GPU = global.CubeGPU;
             const halfW = 470, halfH = 340;
             const ccx = clamp(player.x, halfW, WORLD_W - halfW);
             const ccy = clamp(player.y, halfH, WORLD_H - halfH);
@@ -595,32 +596,67 @@
                 depthBase: 2.9, tiltStrength: 0.64, scaleX: 0.88, tiltY: 0.72, heightScale: 1.0
             });
             const pulse = 0.22 + 0.13 * Math.sin(animT * 5);
+            const forbOverlay = `rgba(2,6,23,${pulse.toFixed(2)})`;
             const gx0 = clamp(Math.floor((ccx - halfW - 180) / CELL), 0, COLS - 1);
             const gx1 = clamp(Math.ceil((ccx + halfW + 180) / CELL), 0, COLS - 1);
             const gy0 = clamp(Math.floor((ccy - halfH - 180) / CELL), 0, ROWS - 1);
             const gy1 = clamp(Math.ceil((ccy + halfH + 180) / CELL), 0, ROWS - 1);
+
+            // ⚡ GPU Pass 1: all 450+ Voronoi ground quads, Safe Pad, White Discs, swirls & shadows in 1 GPU draw call!
+            if (GPU && GPU.beginScene) GPU.beginScene(ctx, W, H);
             for (let gy = gy0; gy <= gy1; gy++) {
+                const y0 = gy * CELL;
                 for (let gx = gx0; gx <= gx1; gx++) {
                     const ci = zoneGrid[gy * COLS + gx];
                     const col = PALETTE[ci];
-                    const x0 = gx * CELL, y0 = gy * CELL;
-                    ctx.save();
-                    ctx.beginPath();
+                    const x0 = gx * CELL;
                     const p0 = cam.project(x0, y0, 0), p1 = cam.project(x0 + CELL, y0, 0);
                     const p2 = cam.project(x0 + CELL, y0 + CELL, 0), p3 = cam.project(x0, y0 + CELL, 0);
-                    ctx.moveTo(p0.x, p0.y); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.lineTo(p3.x, p3.y);
-                    ctx.closePath();
-                    ctx.fillStyle = col.fill; ctx.fill();
+                    const pts = [p0, p1, p2, p3];
+                    C3.drawQuad(ctx, pts, col.fill, null);
                     if (ci === forbiddenIdx) {
-                        ctx.fillStyle = `rgba(2,6,23,${pulse.toFixed(2)})`; ctx.fill();
-                        ctx.strokeStyle = col.dark; ctx.lineWidth = 2.5; ctx.stroke();
+                        C3.drawQuad(ctx, pts, forbOverlay, col.dark, 2.5);
                     }
-                    ctx.restore();
                 }
             }
             const onScr = (p) => p.x > -110 && p.x < W + 110 && p.y > -110 && p.y < H + 110;
             // Safe spawn pad (raised white 3D disk)
             C3.drawCylinder3D(ctx, cam, SPAWN.x, SPAWN.y, SPAWN_R, 0, 10, '#f8fafc', '#94a3b8', '#0f172a');
+            // ⚪ White discs (raised disks + swirl; spent ones turn grey USED)
+            const portalTips = [];
+            for (const p of portals) {
+                const gp = cam.project(p.x, p.y, 0);
+                if (!onScr(gp)) continue;
+                if (p.used) {
+                    C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 6, '#64748b', '#475569', '#334155');
+                    portalTips.push({ used: true, tp: cam.project(p.x, p.y, 6) });
+                } else {
+                    C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 10, '#ffffff', '#cbd5e1', '#facc15');
+                    const tp = cam.project(p.x, p.y, 10);
+                    const erx = Math.max(3, p.r * 0.62 * tp.sx), ery = Math.max(2, p.r * 0.62 * tp.sy);
+                    for (let i = 0; i < 3; i++) {
+                        const a0 = animT * 3 + i * (Math.PI * 2 / 3);
+                        C3.drawEllipse(ctx, tp.x, tp.y, erx, ery, null, '#38bdf8', 2.5, 0, a0, a0 + 1.1);
+                    }
+                    portalTips.push({ used: false, tp });
+                }
+            }
+            // Shadows for trail coins, stars & sparks (batched on GPU!)
+            for (const tc of trailCoins) {
+                const gp = cam.project(tc.x, tc.y, 0);
+                if (onScr(gp)) C3.drawShadow(ctx, cam, tc.x, tc.y, 10, 7, 0.3);
+            }
+            for (const st of stars) {
+                const gp = cam.project(st.x, st.y, 0);
+                if (onScr(gp)) C3.drawShadow(ctx, cam, st.x, st.y, 9, 6, 0.3);
+            }
+            for (const s of sparks) {
+                const sp = cam.project(s.x, s.y, 26);
+                if (onScr(sp)) C3.drawRect(ctx, sp.x - 2, sp.y - 2, 4, 4, s.col, null);
+            }
+            if (GPU && GPU.flush) GPU.flush(ctx);
+
+            // Crisp 2D labels & emojis over the GPU floor/discs
             const spTop = cam.project(SPAWN.x, SPAWN.y, 10);
             if (onScr(spTop)) {
                 ctx.save();
@@ -629,71 +665,34 @@
                 ctx.fillText('🏠 SAFE PAD', spTop.x, spTop.y - SPAWN_R * 0.55 - 14);
                 ctx.restore();
             }
-            // ⚪ White discs (raised disks + swirl; spent ones turn grey USED)
-            for (const p of portals) {
-                const gp = cam.project(p.x, p.y, 0);
-                if (!onScr(gp)) continue;
-                if (p.used) {
-                    C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 6, '#64748b', '#475569', '#334155');
-                    const tp = cam.project(p.x, p.y, 6);
-                    ctx.save();
-                    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.save();
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            for (const pt of portalTips) {
+                if (pt.used) {
                     ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#e2e8f0';
-                    ctx.fillText('✕ USED', tp.x, tp.y - 14 * tp.s);
-                    ctx.restore();
-                    continue;
+                    ctx.fillText('✕ USED', pt.tp.x, pt.tp.y - 14 * pt.tp.s);
+                } else {
+                    ctx.font = `${Math.round(20 * pt.tp.s)}px sans-serif`;
+                    ctx.fillText('🌀', pt.tp.x, pt.tp.y - 16 * pt.tp.s);
+                    ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
+                    ctx.fillText(`WHITE +${PORTAL_COINS}💰 ONCE!`, pt.tp.x, pt.tp.y - 34 * pt.tp.s);
                 }
-                C3.drawCylinder3D(ctx, cam, p.x, p.y, p.r, 0, 10, '#ffffff', '#cbd5e1', '#facc15');
-                const tp = cam.project(p.x, p.y, 10);
-                ctx.save();
-                ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-                for (let i = 0; i < 3; i++) {
-                    const a0 = animT * 3 + i * (Math.PI * 2 / 3);
-                    ctx.beginPath();
-                    ctx.ellipse(tp.x, tp.y, Math.max(3, p.r * 0.62 * tp.sx), Math.max(2, p.r * 0.62 * tp.sy), 0, a0, a0 + 1.1);
-                    ctx.stroke();
-                }
-                ctx.font = `${Math.round(20 * tp.s)}px sans-serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('🌀', tp.x, tp.y - 16 * tp.s);
-                ctx.font = '900 11px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
-                ctx.fillText(`WHITE +${PORTAL_COINS}💰 ONCE!`, tp.x, tp.y - 34 * tp.s);
-                ctx.restore();
             }
-            // 💰 trail coins + ⭐ stars
             for (const tc of trailCoins) {
                 const gp = cam.project(tc.x, tc.y, 0);
                 if (!onScr(gp)) continue;
-                const bob = 12 + Math.sin(animT * 5 + tc.phase) * 4;
-                C3.drawShadow(ctx, cam, tc.x, tc.y, 10, 7, 0.3);
-                const cp = cam.project(tc.x, tc.y, bob);
-                ctx.save();
+                const cp = cam.project(tc.x, tc.y, 12 + Math.sin(animT * 5 + tc.phase) * 4);
                 ctx.font = `${Math.round(20 * cp.s)}px sans-serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('💰', cp.x, cp.y);
-                ctx.restore();
             }
             for (const st of stars) {
                 const gp = cam.project(st.x, st.y, 0);
                 if (!onScr(gp)) continue;
-                const bob = 24 + Math.sin(animT * 3 + st.phase) * 5;
-                C3.drawShadow(ctx, cam, st.x, st.y, 9, 6, 0.3);
-                const sp = cam.project(st.x, st.y, bob);
-                ctx.save();
+                const sp = cam.project(st.x, st.y, 24 + Math.sin(animT * 3 + st.phase) * 5);
                 ctx.font = `${Math.round(22 * sp.s)}px sans-serif`;
-                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('⭐', sp.x, sp.y);
-                ctx.restore();
             }
-            // Sparks & popups (projected)
-            for (const s of sparks) {
-                const sp = cam.project(s.x, s.y, 26);
-                if (!onScr(sp)) continue;
-                ctx.save(); ctx.fillStyle = s.col;
-                ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4);
-                ctx.restore();
-            }
-            ctx.save(); ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = '900 14px Outfit, sans-serif';
             for (const p of popups) {
                 const pp = cam.project(p.x, p.y, 34);
                 if (!onScr(pp)) continue;
@@ -701,8 +700,10 @@
                 ctx.fillText(p.text, pp.x, pp.y);
             }
             ctx.restore();
-            // 🤖 Money Robot (hovering 3D box body + head + money bag)
+
+            // ⚡ GPU Pass 2: 🤖 Money Robot + 🧊 Player 3D Rubik's Cube batched on GPU!
             let robotScreen = null;
+            let robotBag = null;
             if (robot.active) {
                 const bob = 20 + Math.sin(animT * 4) * 5;
                 C3.drawShadow(ctx, cam, robot.x, robot.y, 20, 13, 0.36);
@@ -714,33 +715,35 @@
                 });
                 const eyeL = cam.project(robot.x - 6, robot.y + 10, bob + 37);
                 const eyeR = cam.project(robot.x + 6, robot.y + 10, bob + 37);
-                ctx.save(); ctx.fillStyle = '#0284c7';
-                ctx.beginPath(); ctx.arc(eyeL.x, eyeL.y, Math.max(1.6, 3.4 * eyeL.s), 0, Math.PI * 2); ctx.fill();
-                ctx.beginPath(); ctx.arc(eyeR.x, eyeR.y, Math.max(1.6, 3.4 * eyeR.s), 0, Math.PI * 2); ctx.fill();
+                C3.drawEllipse(ctx, eyeL.x, eyeL.y, Math.max(1.6, 3.4 * eyeL.s), Math.max(1.6, 3.4 * eyeL.s), '#0284c7', null);
+                C3.drawEllipse(ctx, eyeR.x, eyeR.y, Math.max(1.6, 3.4 * eyeR.s), Math.max(1.6, 3.4 * eyeR.s), '#0284c7', null);
                 const antBase = cam.project(robot.x, robot.y, bob + 46);
                 const antTip = cam.project(robot.x, robot.y, bob + 60);
-                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.moveTo(antBase.x, antBase.y); ctx.lineTo(antTip.x, antTip.y); ctx.stroke();
-                ctx.fillStyle = '#facc15';
-                ctx.beginPath(); ctx.arc(antTip.x, antTip.y, Math.max(2, 4.5 * antTip.s), 0, Math.PI * 2); ctx.fill();
-                const bag = cam.project(robot.x + 26, robot.y, bob + 18);
-                ctx.font = `${Math.round(20 * bag.s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('💰', bag.x, bag.y);
-                const label = `🤖 CATCH ME +${ROBOT_COINS}💰`;
-                ctx.font = '900 11px Outfit, sans-serif';
-                const tw = (ctx.measureText ? ctx.measureText(label).width : 130) + 16;
-                ctx.fillStyle = 'rgba(15,23,42,0.88)';
-                rRect(ctx, antTip.x - tw / 2, antTip.y - 30, tw, 20, 10); ctx.fill();
-                ctx.fillStyle = '#fde047';
-                ctx.fillText(label, antTip.x, antTip.y - 19);
-                ctx.restore();
+                C3.drawLine(ctx, antBase.x, antBase.y, antTip.x, antTip.y, '#0f172a', 2);
+                C3.drawEllipse(ctx, antTip.x, antTip.y, Math.max(2, 4.5 * antTip.s), Math.max(2, 4.5 * antTip.s), '#facc15', null);
+                robotBag = cam.project(robot.x + 26, robot.y, bob + 18);
                 robotScreen = { x: antTip.x, y: antTip.y };
             }
             // Player (3D Rubik's Cube)
             C3.drawRubikCube3D(ctx, cam, player.x, player.y, 0, 34, {
                 height: 26, stroke: player.invuln > 0 ? '#facc15' : '#0f172a'
             });
-            if (robotScreen) drawRobotArrow(robotScreen.x, robotScreen.y);
+            if (GPU && GPU.endScene) GPU.endScene(ctx);
+
+            if (robotScreen && robotBag) {
+                ctx.save();
+                ctx.font = `${Math.round(20 * robotBag.s)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('💰', robotBag.x, robotBag.y);
+                const label = `🤖 CATCH ME +${ROBOT_COINS}💰`;
+                ctx.font = '900 11px Outfit, sans-serif';
+                const tw = (ctx.measureText ? ctx.measureText(label).width : 130) + 16;
+                ctx.fillStyle = 'rgba(15,23,42,0.88)';
+                rRect(ctx, robotScreen.x - tw / 2, robotScreen.y - 30, tw, 20, 10); ctx.fill();
+                ctx.fillStyle = '#fde047';
+                ctx.fillText(label, robotScreen.x, robotScreen.y - 19);
+                ctx.restore();
+                drawRobotArrow(robotScreen.x, robotScreen.y);
+            }
         }
 
         function draw(overlayTitle, overlaySub, accent) {

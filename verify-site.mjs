@@ -456,6 +456,7 @@ try {
     const acctHtmlSrc = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     assert.ok(acctHtmlSrc.includes('id="account-podium"') && acctHtmlSrc.includes('id="account-admin-panel"'), 'games.html must include the Richest Players chart and Admin panel');
     assert.ok(acctHtmlSrc.includes('function unlockAccountAdmin') && acctHtmlSrc.includes('function adminDeleteAccount'), 'games.html must unlock Admin by typing admin and support account deletion');
+    assert.ok(/function closeAccountModal\(\)[\s\S]{0,400}accountAdminUnlocked\s*=\s*false/.test(acctHtmlSrc), 'closeAccountModal must auto-lock Admin Mode when modal closes');
     pass('CubeAccounts: Face ID identify, stranger reject, password+face both-required guard, background/legacy face checks, Top-3 richest chart & admin account deletion verified');
 } catch (err) {
     fail('CubeAccounts VM smoke test', err);
@@ -555,30 +556,115 @@ try {
 }
 
 try {
-    // 4c2. GPU acceleration for every 3D mode (Canvas2D low-latency + WebGL high-performance)
+    // 4c2. Real WebGL2 GPU Batch Renderer + GPU hints + compositor promotion for all 3D modes
     const { sandbox } = makeBaseSandbox('holeio');
-    function FakeCanvas() {}
+    const glLog = { vaos: 0, subData: 0, draws: 0, verts: 0, lost: 0 };
+    const makeFakeWebGL2 = () => ({
+        VERTEX_SHADER: 0x8B31, FRAGMENT_SHADER: 0x8B30, COMPILE_STATUS: 0x8B81, LINK_STATUS: 0x8B82,
+        ARRAY_BUFFER: 0x8892, DYNAMIC_DRAW: 0x88E8, FLOAT: 0x1406, TRIANGLES: 0x0004,
+        DEPTH_TEST: 0x0B71, CULL_FACE: 0x0B44, BLEND: 0x0BE2, ONE: 1, ONE_MINUS_SRC_ALPHA: 0x0303, COLOR_BUFFER_BIT: 0x4000,
+        RENDERER: 0x1F01, VENDOR: 0x1F00,
+        createShader: () => ({}),
+        shaderSource: () => {},
+        compileShader: () => {},
+        getShaderParameter: () => true,
+        deleteShader: () => {},
+        createProgram: () => ({}),
+        attachShader: () => {},
+        linkProgram: () => {},
+        getProgramParameter: () => true,
+        deleteProgram: () => {},
+        useProgram: () => {},
+        getAttribLocation: () => 0,
+        getUniformLocation: () => ({}),
+        uniform2f: () => {},
+        createBuffer: () => ({}),
+        bindBuffer: () => {},
+        bufferData: () => {},
+        bufferSubData: () => { glLog.subData++; },
+        createVertexArray: () => { glLog.vaos++; return {}; },
+        bindVertexArray: () => {},
+        enableVertexAttribArray: () => {},
+        vertexAttribPointer: () => {},
+        enable: () => {},
+        disable: () => {},
+        blendFunc: () => {},
+        viewport: () => {},
+        clearColor: () => {},
+        clear: () => {},
+        drawArrays: (_mode, _first, count) => { glLog.draws++; glLog.verts += count; },
+        getParameter: (p) => p === 0x1F01 ? 'Mock RTX WebGL2 GPU' : 'MockVendor',
+        getExtension: (name) => name === 'WEBGL_lose_context' ? { loseContext: () => { glLog.lost++; } } : null
+    });
+    function FakeCanvas(id) { this.id = id || ''; this.width = 640; this.height = 480; this._ev = {}; }
+    FakeCanvas.prototype.addEventListener = function (t, fn) { this._ev[t] = fn; };
     FakeCanvas.prototype.getContext = function (type, attrs) {
         this.calls = this.calls || [];
         this.calls.push({ type, attrs });
+        if (type === 'webgl2') return makeFakeWebGL2();
         return { fake: true };
     };
     sandbox.HTMLCanvasElement = FakeCanvas;
+    const origCreateEl = sandbox.document.createElement;
+    sandbox.document.createElement = function (tag) {
+        if (String(tag).toLowerCase() === 'canvas') return new FakeCanvas('cube-gpu-offscreen');
+        return origCreateEl.call(this, tag);
+    };
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
-    assert.ok(sandbox.CubeGPU && typeof sandbox.CubeGPU.install === 'function', 'CubeGPU GPU accelerator API missing');
-    const gpuCanvas = new FakeCanvas();
+    assert.ok(sandbox.CubeGPU && typeof sandbox.CubeGPU.install === 'function' && typeof sandbox.CubeGPU.beginScene === 'function', 'CubeGPU GPU accelerator & WebGL2 batcher API missing');
+
+    // Hint scoping: normal game canvas gets desynchronized; HUD/face/readback canvases do NOT
+    const gpuCanvas = new FakeCanvas('canvas-holeio');
     gpuCanvas.getContext('2d');
     gpuCanvas.getContext('webgl');
-    assert.equal(gpuCanvas.calls[0].attrs.desynchronized, true, '2D 3D-mode contexts must request desynchronized GPU compositing');
+    assert.equal(gpuCanvas.calls[0].attrs.desynchronized, true, '2D 3D-mode game canvases must request desynchronized GPU compositing');
     assert.equal(gpuCanvas.calls[1].attrs.powerPreference, 'high-performance', 'WebGL contexts must request the high-performance GPU');
     assert.equal(gpuCanvas.calls[1].attrs.antialias, false, 'WebGL must default to no antialias for speed');
-    sandbox.CubeGPU.apply('holeio', true);
-    assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'on', '3D panel must be marked for GPU layer promotion');
+
+    const hudCanvas = new FakeCanvas('canvas-cubecraft-hud');
+    hudCanvas.getContext('2d');
+    assert.ok(!hudCanvas.calls[0].attrs || hudCanvas.calls[0].attrs.desynchronized !== true, 'Transparent HUD overlay canvas must NOT force desynchronized: true');
+    const scanCanvas = new FakeCanvas('face-scan-canvas');
+    scanCanvas.getContext('2d');
+    assert.ok(!scanCanvas.calls[0].attrs || scanCanvas.calls[0].attrs.desynchronized !== true, 'Face scan readback canvas must NOT force desynchronized: true');
+
+    // Regression test for 1fbb955 bug: mountToggle MUST apply GPU mode on initial mount (not only in dead mount2PToggle)
+    sandbox.Cube3D.mountToggle('holeio', () => {});
+    assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'on', 'mountToggle must immediately mark 3D panel with data-gpu-3d="on"');
     sandbox.CubeGPU.apply('holeio', false);
     assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'off', '2D mode must remove GPU layer promotion');
+    sandbox.CubeGPU.apply('holeio', true);
+    assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'on', '3D panel must re-apply GPU layer promotion');
+
+    // detectGpu must release probe WebGL context via WEBGL_lose_context (before main GPU context is lazily initialized)
+    const det = sandbox.CubeGPU.detect();
+    assert.equal(det, true, 'CubeGPU.detect must detect WebGL2 GPU');
+    assert.ok(glLog.lost >= 1, 'CubeGPU.detect must release its probe context via WEBGL_lose_context');
+
+    // Real WebGL2 GPU geometry batch pipeline: beginScene -> Cube3D primitives -> endScene -> drawImage composite
+    let drawImageCount = 0;
+    const targetCtx = {
+        save() {}, restore() {}, setTransform() {},
+        drawImage() { drawImageCount++; },
+        fillRect() {}, clearRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, fill() {}, stroke() {}, ellipse() {}
+    };
+    const cam = sandbox.Cube3D.makeTiltedCam(640, 480);
+    assert.equal(sandbox.CubeGPU.beginScene(targetCtx, 640, 480, { clear: '#0f172a' }), true, 'CubeGPU.beginScene must activate WebGL2 GPU batching');
+    assert.equal(sandbox.CubeGPU.isBatching(targetCtx), true, 'CubeGPU.isBatching must be true during an active scene');
+    sandbox.Cube3D.drawBox(targetCtx, cam, 80, 80, 180, 180, 0, 40, '#38bdf8', { stroke: '#0f172a' });
+    sandbox.Cube3D.drawRubikCube3D(targetCtx, cam, 300, 240, 0, 32);
+    sandbox.Cube3D.drawRadialDisc(targetCtx, 420, 260, 45, 32, '#facc15', 'rgba(250,204,21,0)', 18);
+    sandbox.CubeGPU.endScene(targetCtx);
+    const gpuStats = sandbox.CubeGPU.getStats();
+    assert.equal(gpuStats.backend, 'webgl2', `CubeGPU must use webgl2 backend when available (got ${gpuStats.backend})`);
+    assert.ok(glLog.vaos >= 1, 'CubeGPU must initialize a WebGL2 Vertex Array Object (VAO)');
+    assert.ok(glLog.subData >= 1 && glLog.draws === 1 && glLog.verts >= 60, `CubeGPU must batch all 3D geometry into 1 WebGL2 draw call (draws=${glLog.draws}, verts=${glLog.verts})`);
+    assert.equal(drawImageCount, 1, 'CubeGPU.endScene must composite the GPU framebuffer onto the game canvas once');
+    assert.ok(gpuStats.totalTriangles >= 20, `CubeGPU stats must report batched GPU triangles (got ${gpuStats.totalTriangles})`);
+
     const fxSrc = fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8');
     assert.ok(fxSrc.includes('.cube-gpu-3d canvas') && fxSrc.includes('will-change: transform'), '3D canvases must get a dedicated GPU compositor layer');
-    pass('3D GPU acceleration: desynchronized 2D, high-performance WebGL, and compositor layer promotion verified');
+    pass(`3D GPU acceleration: WebGL2 shared VAO batcher (${glLog.draws} draw call, ${gpuStats.totalTriangles} tris), safe hint scoping & mountToggle wiring verified`);
 } catch (err) {
     fail('3D GPU acceleration VM test', err);
 }
@@ -702,7 +788,8 @@ try {
     assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
-    assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164, 'CubeCraft must include Wheat breeding item + Wheat Crop block (b_164)');
+    assert.ok(Core.ITEMS.wheat && Core.ITEMS.wheat.breedAnimal && Core.ITEMS.b_164 && Core.ITEMS.b_164.blockId === 164 && Core.ITEMS.b_164.breedAnimal, 'CubeCraft must include Wheat breeding item + Wheat Crop block (b_164) with breedAnimal');
+    assert.ok(Core.ITEMS.b_163 && Core.ITEMS.b_163.breedMech && Core.ITEMS.b_163.godOnly, 'Creative catalog b_163 (God Ore block) must also carry breedMech and godOnly');
     assert.ok(Core.ITEMS.rainbow_sword && Core.ITEMS.rainbow_sword.rainbowSword && Core.ITEMS.rainbow_sword.dmg === 15000, 'CubeCraft must include the Rainbow Sword (15,000 DMG = 10-hit Mech kill)');
     assert.ok(Core.ITEMS.egg_villager && Core.ITEMS.egg_villager.spawnMob === 'villager' && Core.ITEMS.egg_ghost && Core.ITEMS.egg_chicken_jockey, 'CubeCraft must include Villager, Ghost & Chicken Jockey Spawn Eggs');
     const wheatSearch = Core.searchCreativeItems('wheat');
@@ -736,6 +823,11 @@ try {
     const ch0 = wTest.getChunk(0, 0, true);
     const mesh0 = Core.buildChunkMesh(wTest, ch0);
     assert.ok(mesh0.length > 6000 && mesh0.length % 6 === 0, 'AO chunk mesh must contain valid vertices');
+    assert.ok(Number.isFinite(ch0.minY) && Number.isFinite(ch0.maxY) && ch0.maxY >= ch0.minY, 'Chunk mesh builder must compute tight vertical bounds for GPU frustum culling');
+    // Natural wild golden Wheat Crops (164) must seed on Overworld surface!
+    let wildWheatCount = 0;
+    for (let wx = 0; wx < 16; wx++) for (let wz = 0; wz < 16; wz++) for (let wy = 20; wy < Core.CH; wy++) if (wTest.get(wx, wy, wz) === 164) wildWheatCount++;
+    assert.ok(wildWheatCount >= 3, `Starter chunk must seed natural Wheat Crop patches (got ${wildWheatCount})`);
     // 🌈📦 Fresh world must bury exactly ONE Rainbow Sword chest underground with a stone seal!
     assert.ok(wTest.rainbowChestSpot && wTest.rainbowChestSpot.y >= 12 && wTest.rainbowChestSpot.y <= 28, 'Fresh world must have a buried Rainbow Chest spot (y12..28)');
     const rcSpot = wTest.rainbowChestSpot;
@@ -1461,9 +1553,10 @@ try {
         assert.ok(lineSt.summonedMech && lineSt.summonedMech.role === 'summoned', 'A new Titan Mech must spawn from the 10-God-Ore line');
         assert.equal(reg._testGetBlock(gx, gy, gz), 0, 'The God Ore line blocks must be consumed by the ritual');
     }
-    // 🌈 Placing ONE God Ore block summons the Ultra Titan Mech right on that spot!
+    // 🌈 Placing ONE God Ore block summons the Ultra Titan Mech right on that spot (preserving live Mech HP if already active)!
     {
         const stSingle = reg.getDebugState();
+        const hpPreSummon = stSingle.titanMech ? stSingle.titanMech.hp : 150000;
         const sx = Math.floor(stSingle.player.x) - 30, sz = Math.floor(stSingle.player.z), sy = Math.floor(stSingle.player.y) + 2;
         reg._testSetBlock(sx, sy - 1, sz, 3);
         reg._testSetBlock(sx, sy + 1, sz, 0);
@@ -1473,9 +1566,17 @@ try {
         assert.equal(singleSt.godOreLineSpawnCount, 2, 'Single God Ore summon must count exactly one more Mech');
         assert.ok(singleSt.titanMech, 'A placed God Ore must summon the main Ultra Titan Mech');
         assert.equal(singleSt.titanMech.role, 'follower', 'The summoned Mech must be the main Ultra Titan Mech');
+        assert.equal(singleSt.titanMech.hp, hpPreSummon, 'Placing another God Ore while Mech is alive must reposition it without wiping its HP');
         assert.equal(singleSt.godMode, true, 'Placing God Ore must enable God Mode so the Mech can live');
         assert.ok(Math.abs(singleSt.titanMech.x - (sx + 0.5)) < 2.5 && Math.abs(singleSt.titanMech.z - (sz + 0.5)) < 2.5, 'The Titan Mech must appear at the placed God Ore');
         assert.equal(reg._testGetBlock(sx, sy, sz), 163, 'The placed God Ore block stays as a glowing summon pad');
+    }
+    // 🚀 Verify CubeCraft GPU engine configuration (preserveDrawingBuffer: false, frustum culling, GPU telemetry)
+    {
+        const gpuSt = reg.getDebugState();
+        assert.equal(gpuSt.preserveDrawingBuffer, false, 'CubeCraft WebGL must use preserveDrawingBuffer: false for zero-copy GPU swapchain flip');
+        assert.equal(gpuSt.frustumCulling, true, 'CubeCraft must enable 6-plane View-Projection chunk frustum culling');
+        assert.ok(typeof gpuSt.gpuBackend === 'string' && typeof gpuSt.vaoEnabled === 'boolean', 'CubeCraft debug state must expose gpuBackend and vaoEnabled telemetry');
     }
     // 🏘️ VILLAGES & VILLAGERS: seeded villages with houses/paths, villagers wander & trade!
     {
@@ -1578,7 +1679,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=30') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=4'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=31') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=5'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
