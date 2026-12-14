@@ -1024,6 +1024,7 @@ try {
     assert.equal(rideSt.titanMech.flying, false, 'Boarding grounded Mech must NOT make it fly');
     assert.equal(rideSt.cloudsRendered, false, 'Clouds MUST be hidden while riding the Mech');
     assert.equal(rideSt.mechBodyHiddenForPilot, true, 'Ridden Mech body must be hidden in first-person cockpit so looking down is unobstructed');
+    assert.equal(rideSt.mechFlyButtonVisible, true, 'Dedicated Flying button MUST be visible inside the Mech cockpit');
     assert.ok(rideSt.player.y >= rideSt.titanMech.y + 55, `Riding Mech must place camera in head cockpit (player.y=${rideSt.player.y}, mech.y=${rideSt.titanMech.y})`);
     // Cockpit Hyper Shield Button: blocks incoming attacks completely & takes 2 seconds to reload!
     const hpBeforeShield = reg.getDebugState().titanMech.hp;
@@ -1092,32 +1093,54 @@ try {
     assert.equal(reg.getDebugState().lastLaserExploded, true, 'Laser Eyes with wantExplode=true MUST explode');
     assert.equal(reg._testGetBlock(lzX, lzY, lzZ), 0, 'Exploding Laser Eyes must blast the target stone');
     assert.equal(reg._testSetMechLaserMode('auto'), 'auto', 'Laser boom mode must reset to auto');
-    // 100x STRONGER (10,000x TNT!) Hyper-Nuke Missile aimed into solid ground!
+    // 10x STRONGER (100,000x TNT!) Omega-Nuke Missile aimed into solid ground!
     const msX = Math.floor(stRide2.player.x), msY = 42, msZ = Math.floor(stRide2.player.z);
     for (let cy = msY + 1; cy < Core.CH; cy++) reg._testSetBlock(msX, cy, msZ, 0);
     reg._testSetBlock(msX, msY, msZ, 3);
-    assert.equal(reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true), true, '10,000x TNT Hyper-Nuke Missile must fire & detonate');
-    assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 25000, `10,000x TNT Hyper-Nuke Missile (100x stronger!) must obliterate >= 25,000 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
-    assert.ok(reg.getDebugState().mechExplosionCount >= 1, 'Hyper-Nuke must spawn 3D nuclear fireball/shockwave explosion effect');
-    // Exit Mech cleanly & confirm clouds return!
+    assert.equal(reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true), true, '100,000x TNT Omega-Nuke Missile must fire & detonate');
+    assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 80000, `100,000x TNT Omega-Nuke Missile (10x stronger!) must obliterate >= 80,000 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
+    assert.ok(reg.getDebugState().mechExplosionCount >= 1, 'Omega-Nuke must spawn 3D nuclear fireball/shockwave explosion effect');
+    // Exit Mech cleanly & confirm clouds return and in-Mech Flying button hides!
     assert.equal(reg._testToggleMechBlade(false), false, 'Blade Mode must turn OFF cleanly');
     assert.equal(reg._testToggleRideMech(false), false, 'Exiting Mech cockpit must succeed');
     assert.equal(reg.getDebugState().ridingMech, false, 'ridingMech must be false after exit');
+    assert.equal(reg.getDebugState().mechFlyButtonVisible, false, 'In-Mech Flying button must hide after exiting Mech');
     assert.equal(reg.getDebugState().cloudsRendered, true, 'Clouds must reappear after exiting the Mech');
     // Ultra Titan Mech can STILL FLY when explicitly toggled with Mech Fly (V)!
     const mechGroundY = reg.getDebugState().titanMech.y;
     assert.equal(reg._testToggleMechFly(true), true, 'Ultra Titan Mech must engage Flight mode on explicit toggle');
     for (let s = 0; s < 35; s++) reg._testStep(0.05);
     assert.ok(reg.getDebugState().titanMech.flying && reg.getDebugState().titanMech.y > mechGroundY + 10, `Flying Titan Mech must soar into the sky (y=${reg.getDebugState().titanMech.y} vs ground ${mechGroundY})`);
-    // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal 150,000+ damage destroys it; God Mode Mech Spawn Egg summons a fresh 150,000 HP one!
+    // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal 150,000+ damage destroys it in a 1,000,000x TNT SUPERNOVA EXPLOSION!
     const preDmgHp = reg.getDebugState().titanMech.hp;
     assert.equal(reg._testDamageTitanMech(6000), true, 'Ultra Titan Mech must take body damage');
     assert.equal(reg.getDebugState().titanMech.hp, preDmgHp - 6000, `Ultra Titan Mech HP must drop by 6000 (${preDmgHp} -> ${preDmgHp - 6000})`);
     assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'titan_mech' && b.hp === preDmgHp - 6000), 'Top Mech Health Bar must update live after taking damage');
     assert.equal(reg._testDamageTitanMech(160000), true, 'Lethal damage must destroy 150,000 HP Ultra Titan Mech');
     assert.equal(reg.getDebugState().titanMech, null, 'Destroyed Titan Mech must vanish until re-summoned');
+    assert.equal(reg.getDebugState().lastMechDeathExplosionTnt, 1000000, 'Dying Titan Mech MUST trigger a 1,000,000x TNT explosion!');
+    assert.ok(reg.getDebugState().lastMechDeathBlocksBlasted >= 50000, `1,000,000x TNT Mech Death Supernova must vaporize massive terrain (got ${reg.getDebugState().lastMechDeathBlocksBlasted})`);
     assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 150,000 HP Mech');
     assert.equal(reg.getDebugState().titanMech.hp, 150000, 'Re-summoned Titan Mech from Spawn Egg must start at full 150,000 HP');
+    // 👑 OP BUTTON (costs 999,999 coins -> 1,000,000,000,000,000,000x = 1e18 better!)
+    reg._testResetOpOwned();
+    sandbox.localStorage.setItem('cube_arcade_coins', '500');
+    assert.equal(reg._testToggleOpMode(), false, 'OP Mode must refuse unlock when coins < 999,999');
+    assert.equal(reg.getDebugState().opOwned, false, 'opOwned must stay false when coins < 999,999');
+    assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '500', 'Coins must not be spent on failed OP purchase');
+    sandbox.localStorage.setItem('cube_arcade_coins', '1000000');
+    assert.equal(reg._testToggleOpMode(), true, 'OP Mode MUST unlock when player has >= 999,999 coins');
+    assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '1', 'OP Mode MUST cost strictly 999,999 coins (1,000,000 - 999,999 = 1)');
+    const opSt = reg.getDebugState();
+    assert.equal(opSt.opOwned, true, 'opOwned must persist true after buying OP Mode');
+    assert.equal(opSt.opMode, true, 'opMode must be active immediately after purchase');
+    assert.equal(opSt.opMult, 1e18, 'OP Mode multiplier must be strictly 1e18 (1,000,000,000,000,000,000x)');
+    assert.equal(opSt.titanMech.maxHp, 150000 * 1e18, 'OP Mode must scale Mech maxHp by 1e18 while keeping 70-block size!');
+    assert.ok(opSt.titanMech.height >= 70 && opSt.titanMech.height <= 95, 'OP Mode must NOT make Mech size too big');
+    assert.equal(opSt.mechBladeSpeedMult, 5.0, 'OP Mode must boost Blade Mode speed');
+    // Toggle OP OFF cleanly for free (owned!) so normal damage/survival assertions below test normal physics
+    assert.equal(reg._testToggleOpMode(false), false, 'Owned OP Mode must toggle OFF for free');
+    assert.equal(reg.getDebugState().titanMech.maxHp, 150000, 'Turning OP Mode OFF must restore normal 150,000 HP');
     // Mob Spawn Eggs work reliably even via held-click & NEVER despawn on surface/daytime!
     const preMobCreepers = reg.getDebugState().zombies.filter(z => z.type === 'creeper').length;
     assert.equal(reg._testClickHeldSpawnEgg('egg_creeper'), true, 'Clicking while holding Creeper Spawn Egg must spawn a Creeper immediately');
@@ -1151,10 +1174,10 @@ try {
     const oreSt = reg.getDebugState();
     assert.equal(oreSt.godOreRemaining, 8, `Mining 2 of 10 God Ores must leave strictly 8 remaining (got ${oreSt.godOreRemaining})`);
     assert.ok((oreSt.inv.god_ore || 0) >= 2, 'Mining 2 Rainbow God Ores must grant 2 god_ore items');
-    // Feed Rainbow God Ore to Follower Mech & Wild Mech -> BREEDS a Baby Little Mech!
-    assert.equal(reg._testFeedGodOre('follower'), true, 'Feeding Rainbow God Ore to Follower Mech must succeed');
-    assert.ok(reg.getDebugState().titanMech.inLove > 0, 'Follower Mech must enter Love Mode after eating God Ore');
-    assert.equal(reg._testFeedGodOre('wild'), true, 'Feeding Rainbow God Ore to Wild Mech must breed both Mechs!');
+    // Touch FIRST Mech with Rainbow God Ore -> Touch SECOND Mech with Rainbow God Ore -> AUTOMATICALLY BREEDS!
+    assert.equal(reg._testTouchMechWithGodOre('follower'), true, 'Touching FIRST Mech while holding God Ore must activate Love Mode');
+    assert.ok(reg.getDebugState().titanMech.inLove > 0, 'First Mech must enter Love Mode immediately on touch with God Ore');
+    assert.equal(reg._testTouchMechWithGodOre('wild'), true, 'Touching SECOND Mech while holding God Ore must immediately breed both Mechs!');
     const bredSt = reg.getDebugState();
     assert.equal(bredSt.mechBreedCount, 1, 'mechBreedCount must increment to 1 after breeding');
     assert.equal(bredSt.wildMech.role, 'mate', 'Wild Mech must convert to bonded mate after breeding');
@@ -1239,7 +1262,49 @@ try {
     assert.equal(reg._testDeleteWorld(w3.id), true, 'Must delete World 3');
     assert.ok(!reg._testListWorlds().some(w => w.id === w3.id), 'Deleted world must no longer appear in Worlds list');
 
-    pass('CubeCraft 3D Minecraft+ (#123): 183 tiles, 163 blocks, Multiple Infinite Worlds (Make/Name/Save&Quit/Switch/Rename/Delete), Mech No-Weak-Spot, God Ore (10/world), Wild+Baby Mech & Real Fall Damage verified');
+    // 🏠🌐 CUBECRAFT 3D HOST / JOIN ONLINE MULTIPLAYER (2P-4P SHARED WORLD!)
+    const gamesHtmlSrc = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cj-cubecraft"'), 'games.html must include CubeCraft Host / Join button (#btn-cj-cubecraft)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CubeCraft OP button (#btn-cc-op)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-mech-fly"'), 'games.html must include dedicated In-Mech Flying button (#btn-cc-overlay-mech-fly)');
+    const ccOnlineAdapters = [];
+    const makeCcOnlineClient = () => {
+        const { sandbox: osb } = makeBaseSandbox('cubecraft');
+        osb.HTMLElement = { prototype: {} };
+        osb.HTMLDialogElement = { prototype: {} };
+        osb.document.querySelectorAll = () => [];
+        osb.CubeJoin = {
+            registerOnline2P(gid, ad) { if (gid === 'cubecraft') ccOnlineAdapters.push({ gid, ad, sb: osb }); },
+            mountAllGameButtons() {}
+        };
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), osb, { filename: 'arcade-extra-games-k.js' });
+        const oreg = osb.ExtraArcadeGames.registry.cubecraft;
+        oreg.start();
+        return { sb: osb, reg: oreg, ad: ccOnlineAdapters[ccOnlineAdapters.length - 1].ad };
+    };
+    const ccHost = makeCcOnlineClient();
+    const ccGuest = makeCcOnlineClient();
+    const roster2 = [{ slot: 0, name: 'HostA', avatar: '😎' }, { slot: 1, name: 'GuestB', avatar: '🎮' }];
+    ccHost.ad.onStartMatch('host', roster2, 'm-cc-1', 0);
+    ccGuest.ad.onStartMatch('guest', roster2, 'm-cc-1', 1);
+    ccHost.reg._testMove(12.5, 76, 14.5, 0.3, 0);
+    ccGuest.reg._testMove(18.5, 76, 19.5, -0.4, 0);
+    ccHost.reg._testSetBlock(14, 72, 14, 111); // Host places Diamond block
+    // Simulate edit sync via packGuestInput -> applyGuestInput and packHostState -> applyHostState
+    const gInp = ccGuest.ad.packGuestInput();
+    gInp.edits.push([1, 16, 72, 16, 112]); // Guest places Emerald block
+    ccHost.ad.applyGuestInput(gInp, 1);
+    assert.equal(ccHost.reg._testGetBlock(16, 72, 16), 112, 'Host must receive Guest Emerald block edit (112)');
+    const hSt = ccHost.ad.packHostState();
+    ccGuest.ad.applyHostState(hSt, 1);
+    assert.equal(ccGuest.reg.getDebugState().seed, ccHost.reg.getDebugState().seed, 'Guest must sync exact Host world seed');
+    assert.equal(ccGuest.reg._testGetBlock(16, 72, 16), 112, 'Guest must have synced world edits');
+    assert.equal(ccHost.reg.getDebugState().remotePlayerCount, 1, 'Host must see 1 live remote friend in 3D');
+    assert.equal(ccGuest.reg.getDebugState().remotePlayerCount, 1, 'Guest must see 1 live remote friend in 3D');
+    ccHost.ad.onStopMatch();
+    ccGuest.ad.onStopMatch();
+
+    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke & Multiple Infinite Worlds verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }

@@ -3439,6 +3439,18 @@
             color: #ffffff;
             box-shadow: 0 0 0 1px #fde047 inset, 0 0 16px rgba(34, 211, 238, 0.72);
         }
+        .cc-tool-op {
+            background: linear-gradient(135deg, rgba(168, 85, 247, 0.55), rgba(234, 179, 8, 0.55));
+            border-color: #fde047;
+            color: #fef08a;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+        }
+        .cc-tool-op[aria-pressed="true"] {
+            background: linear-gradient(135deg, #ec4899, #f59e0b, #22d3ee);
+            border-color: #ffffff;
+            color: #ffffff;
+            box-shadow: 0 0 0 1px #fde047 inset, 0 0 20px rgba(236, 72, 153, 0.85);
+        }
         .cc-armor-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -3636,6 +3648,36 @@
         }
         .cc-overlay-down[hidden] { display: none !important; }
         .cc-overlay-down:active { transform: scale(0.95); }
+        .cc-overlay-mech-fly {
+            position: absolute;
+            right: calc(max(14px, env(safe-area-inset-right, 0px)) + 108px);
+            bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 56px);
+            z-index: 6;
+            min-inline-size: 98px;
+            min-block-size: 40px;
+            padding: 6px 12px;
+            border-radius: 12px;
+            border: 2px solid rgba(52, 211, 153, 0.95);
+            background: linear-gradient(135deg, rgba(5, 150, 105, 0.9), rgba(8, 145, 178, 0.9));
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.84rem;
+            font-weight: 900;
+            box-shadow: 0 4px 16px rgba(2, 6, 23, 0.55);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+        .cc-overlay-mech-fly[hidden] { display: none !important; }
+        .cc-overlay-mech-fly:active { transform: scale(0.95); }
+        .cc-overlay-mech-fly:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        .cc-overlay-mech-fly[aria-pressed="true"] {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.96), rgba(34, 211, 238, 0.96));
+            border-color: #fde047;
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.85);
+        }
         .cc-overlay-mine {
             position: absolute;
             right: calc(max(14px, env(safe-area-inset-right, 0px)) + 108px);
@@ -3777,6 +3819,14 @@
                 min-block-size: 44px;
                 padding: 6px 10px;
                 font-size: 0.82rem;
+            }
+            .cc-overlay-mech-fly {
+                right: calc(max(8px, env(safe-area-inset-right, 0px)) + 88px);
+                bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 52px);
+                min-inline-size: 80px;
+                min-block-size: 38px;
+                padding: 5px 8px;
+                font-size: 0.74rem;
             }
         }
         .cc-touch-actions {
@@ -11950,10 +12000,11 @@
                         <button id="btn-cc-survival" type="button" class="cc-tool-btn" aria-pressed="true" onclick="CubeCraftActions.setMode('survival')" title="Survival Mode: 10 Hearts, Hunger, XP, Wearable Armor, Wolves, Beds &amp; Night Mobs">⚔️ Survival</button>
                         <button id="btn-cc-creative" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.setMode('creative')" title="Creative Mode: Search ALL 161 blocks &amp; items (E) + Double-click Jump to Fly!">🎨 Creative</button>
                         <button id="btn-cc-god" type="button" class="cc-tool-btn cc-tool-god" aria-pressed="false" onclick="CubeCraftActions.toggleGodMode()" title="⚡ God Mode (G): Summons a 150,000 HP 70-Block Rideable ULTRA TITAN MECH + Spawn Egg!">⚡ God Mode</button>
+                        <button id="btn-cc-op" type="button" class="cc-tool-btn cc-tool-op" aria-pressed="false" onclick="CubeCraftActions.toggleOpMode()" title="👑 OP MODE (Costs 999,999 💰 coins): Makes ALL weapons, mining, Mech health &amp; abilities 1,000,000,000,000,000,000× BETTER!">👑 OP (999,999 💰)</button>
                         <button id="btn-cc-mech-ride" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleRideMech()" title="Ride &amp; Pilot the 150,000 HP Ultra Titan Mech (X) — or click its glowing green lower-front pelvis hatch!">🤖 Ride Mech (X)</button>
                         <button id="btn-cc-mech-fly" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechFly()" title="Toggle Ultra Titan Mech Hyper-Jetpack Flight ON/OFF (V)!">🚀 Mech Fly (V)</button>
                         <button id="btn-cc-mech-strike" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechStrike()" title="Fire the Titan Mech's 50,000 DMG Tri-Core Orbital Plasma Cannon — or Hyper Blade Slash in Blade Mode (B)!">🤖 Hyper Beam (B)</button>
-                        <button id="btn-cc-mech-missile" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechMissile()" title="Launch a 10,000× TNT (100× STRONGER!) Ultra Titan Hyper-Nuke Missile at your crosshair (N)!">🚀 10,000× Nuke (N)</button>
+                        <button id="btn-cc-mech-missile" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechMissile()" title="Launch a 100,000× TNT (10× STRONGER!) Ultra Titan Omega-Nuke Missile at your crosshair (N)!">🚀 100,000× Nuke (N)</button>
                         <button id="btn-cc-mech-laser" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechLaserEyes()" title="Fire 50,000 DMG Hyper-Crimson Laser Eyes at your crosshair (L) — cuts terrain into ruins!">👁️ Laser Eyes (L)</button>
                         <button id="btn-cc-mech-laser-boom" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.cycleMechLaserBoom()" title="Choose whether Mech Laser Eyes explode: AUTO (Mech decides!), ON (always), or OFF (safe)">🤖 Laser Boom: AUTO</button>
                         <button id="btn-cc-mech-blade" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechBlade()" title="Toggle Hyper Blade Mode (K): 3.5× Speed Boost + 50,000 DMG Plasma Greatsword cuts through ANYTHING!">⚔️ Blade Mode (K)</button>
@@ -11993,6 +12044,7 @@
                                 <span class="switch-bezel-label">INFINITE 3D WEBGL VOXEL ENGINE • CUBECRAFT</span>
                             </div>
                             <div class="switch-bezel-center">
+                                <button id="btn-cj-cubecraft" type="button" class="cube-join-bezel-btn" data-cj-game="cubecraft" title="Host or Join a CubeCraft 3D Online World (2P-4P together!)" onclick="if(window.CubeJoin)CubeJoin.openLobby('cubecraft')">🏠 Host / Join</button>
                                 <button id="btn-cubecraft-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('cubecraft')" title="Pause / Resume (P)">⏸️ Pause</button>
                                 <button id="btn-cubecraft-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('cubecraft')" title="Start ⛏️ CubeCraft 3D">
                                     <span class="plus-symbol">▶</span> START
@@ -12018,11 +12070,12 @@
                                     <button id="btn-cc-back" type="button" class="cc-dpad-btn cc-dpad-down" data-dir="back" data-pressed="false" aria-label="Move backward" title="Backward (S)"><span aria-hidden="true">▼</span></button>
                                 </div>
                                 <button id="btn-cc-overlay-mine" type="button" class="cc-overlay-mine" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setMineHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="event.stopPropagation();" title="Hold or Tap to Mine (Hold Block / M)">⛏️ MINE</button>
+                                <button id="btn-cc-overlay-mech-fly" type="button" class="cc-overlay-mech-fly" hidden aria-pressed="false" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Flying Button inside Mech: press to Fly ON/OFF (V / F)!">🚀 FLYING</button>
                                 <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
                                 <div id="cc-mech-cockpit-dock" class="cc-mech-cockpit-dock" hidden role="toolbar" focusgroup="toolbar wrap" aria-label="Titan Mech Attack and Pilot Controls" aria-controls="canvas-cubecraft" oncontextmenu="return false">
                                     <button id="btn-cc-cockpit-laser" type="button" class="cc-mech-side-btn" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechLaserCut()" title="Laser Eyes Cut Mode (L): touch anywhere to slice terrain into ruins for 50,000 DMG!">👁️ Laser</button>
-                                    <button id="btn-cc-cockpit-missile" type="button" class="cc-mech-side-btn is-nuke" onclick="event.stopPropagation(); CubeCraftActions.mechMissile()" title="Fire 10,000× TNT (100× STRONGER!) Hyper-Nuke Missile (N)!">🚀 10k Nuke</button>
+                                    <button id="btn-cc-cockpit-missile" type="button" class="cc-mech-side-btn is-nuke" onclick="event.stopPropagation(); CubeCraftActions.mechMissile()" title="Fire 100,000× TNT (10× STRONGER!) Omega-Nuke Missile (N)!">🚀 100k Nuke</button>
                                     <button id="btn-cc-cockpit-beam" type="button" class="cc-mech-side-btn is-beam" onclick="event.stopPropagation(); CubeCraftActions.mechStrike()" title="Fire 50,000 DMG Tri-Core Orbital Plasma Beam or Hyper Blade Slash (B)!">⚡ Beam</button>
                                     <button id="btn-cc-cockpit-blade" type="button" class="cc-mech-side-btn is-blade" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechBlade()" title="Hyper Blade Mode (K): 3.5× Speed Boost + 50,000 DMG Plasma Greatsword!">⚔️ Blade</button>
                                     <button id="btn-cc-cockpit-shield" type="button" class="cc-mech-side-btn is-shield" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.mechShield()" title="Hyper Energy Shield (U): blocks 100% of attacks + 50,000 DMG counter-pulse (2s reload)!">🛡️ Shield</button>
@@ -40654,7 +40707,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=25"></script>
+    <script src="arcade-extra-games-k.js?v=26"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>
