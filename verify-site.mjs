@@ -987,21 +987,93 @@ try {
     assert.equal(godSt.flyMode, true, 'God Mode must enable Flight');
     assert.ok(godSt.titanMech && godSt.titanMech.height >= 70, `God Mode must summon a 70+ block ULTRA TITAN MECH (got ${godSt.titanMech && godSt.titanMech.height})`);
     assert.ok(godSt.titanMech.topY >= Core.CLOUD_Y, `Ultra Titan Mech crown MUST reach the clouds (topY=${godSt.titanMech.topY} >= CLOUD_Y=${Core.CLOUD_Y})`);
-    assert.ok(godSt.bossBars.some(b => b.kind === 'titan_mech' && b.hp === 250 && b.maxHp === 250), 'Ultra Titan Mech must show its 250/250 Health Bar at the top of the screen');
-    // Ultra Titan Mech can FLY!
-    const mechGroundY = godSt.titanMech.y;
-    assert.equal(reg._testToggleMechFly(true), true, 'Ultra Titan Mech must engage Flight mode');
+    assert.equal(godSt.titanMech.flying, false, 'Ultra Titan Mech must start grounded (NOT auto-flying!)');
+    assert.ok(godSt.bossBars.some(b => b.kind === 'titan_mech' && b.hp === 1500 && b.maxHp === 1500), 'Ultra Titan Mech must have 6x stronger 1500/1500 HP Health Bar at top');
+    // Strong Mob Scanner triggers a full 5.0-second alert sound immediately when a strong mob (Warden) is near Mech!
+    reg._testStepScanner(0.05);
+    assert.ok(reg.getDebugState().scannerAlertTimer >= 4.9, `Strong Mob Scanner must start a 5-second alert sound (got ${reg.getDebugState().scannerAlertTimer}s)`);
+    assert.ok(reg.getDebugState().scannerTarget && reg.getDebugState().scannerTarget.type === 'warden', 'Strong Mob Scanner must identify nearby strong mob (Warden)');
+    // Grounded Mech must NEVER fly when pressed/clicked on the ground or stepped without explicit Mech Fly (V)!
+    assert.equal(reg._testClickMechPart('body'), true, 'Clicking grounded Mech body must register hit');
+    assert.equal(reg.getDebugState().titanMech.flying, false, 'Pressing Mech on the ground MUST NOT make it fly');
+    for (let s = 0; s < 10; s++) reg._testStep(0.05);
+    assert.equal(reg.getDebugState().titanMech.flying, false, 'Grounded Mech must stay on the ground until Mech Fly (V) is pressed');
+    // Heart Weak Spot in middle of chest takes 5x CRITICAL DAMAGE!
+    const hpBeforeHeart = reg.getDebugState().titanMech.hp;
+    assert.equal(reg._testHitMechHeart(20), true, 'Hitting center chest Heart Weak Spot must succeed');
+    assert.equal(reg.getDebugState().titanMech.hp, hpBeforeHeart - 100, `Heart Weak Spot must deal 5x crit damage (-100 HP, got ${hpBeforeHeart} -> ${reg.getDebugState().titanMech.hp})`);
+    assert.equal(reg.getDebugState().lastHeartCrit, true, 'lastHeartCrit must be true after Heart Weak Spot hit');
+    // Stomp Instant-Death when grounded Mech steps on you!
+    const preStomps = reg.getDebugState().mechStompCount;
+    const footPos = reg._testGetMechFootPos();
+    assert.ok(footPos, 'Must compute Mech foot world center');
+    reg._testMove(footPos.x, reg.getDebugState().titanMech.y + 0.5, footPos.z, 0, 0);
+    assert.equal(reg._testCheckMechStomp(), true, 'Standing under grounded Titan Mech foot must trigger instant-death stomp');
+    assert.equal(reg.getDebugState().mechStompCount, preStomps + 1, 'mechStompCount must increment on stomp instant-death');
+    // Respawn fresh 1500 HP grounded Mech via Spawn Egg!
+    reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
+    reg._testUseSpawnEgg('egg_titan_mech');
+    assert.equal(reg.getDebugState().titanMech.hp, 1500, 'Re-summoned Titan Mech from Spawn Egg must start at full 1500 HP');
+    assert.equal(reg.getDebugState().titanMech.flying, false, 'Spawn Egg Titan Mech must spawn grounded (not flying)');
+    // Ride & Pilot Mech via lower-front Pelvis Hatch button (must NOT trigger flying!), move & aim attacks!
+    assert.equal(reg._testClickMechPart('ride_hatch'), true, 'Clicking lower-front pelvis hatch must board & ride the Titan Mech');
+    const rideSt = reg.getDebugState();
+    assert.equal(rideSt.ridingMech, true, 'ridingMech must be true after boarding pelvis hatch');
+    assert.equal(rideSt.titanMech.flying, false, 'Boarding grounded Mech must NOT make it fly');
+    assert.ok(rideSt.player.y >= rideSt.titanMech.y + 55, `Riding Mech must place camera in head cockpit (player.y=${rideSt.player.y}, mech.y=${rideSt.titanMech.y})`);
+    // Blade Mode: 2.6x speed boost + cuts straight through ANYTHING (including Obsidian 16)!
+    assert.equal(reg._testToggleMechBlade(true), true, 'Blade Mode must turn ON');
+    assert.equal(reg.getDebugState().titanMech.bladeMode, true, 'titanMech.bladeMode must be true');
+    const mechPreDriveX = reg.getDebugState().titanMech.x;
+    const mechPreDriveZ = reg.getDebugState().titanMech.z;
+    CC.setMoveDir(1, 0);
+    for (let s = 0; s < 12; s++) reg._testStep(0.05);
+    CC.setMoveDir(0, 0);
+    const movedDist = Math.hypot(reg.getDebugState().titanMech.x - mechPreDriveX, reg.getDebugState().titanMech.z - mechPreDriveZ);
+    assert.ok(movedDist > 12, `Driving Mech in Blade Mode (2.6x speed boost!) must move rapidly (moved ${movedDist.toFixed(1)} blocks)`);
+    const stRide2 = reg.getDebugState();
+    const obsX = Math.floor(stRide2.titanMech.x), obsY = Math.min(Core.CH - 6, Math.floor(stRide2.titanMech.y + 5)), obsZ = Math.floor(stRide2.titanMech.z - 10);
+    reg._testSetBlock(obsX, obsY, obsZ, 16); // Solid Obsidian right in front of the Mech!
+    assert.equal(reg._testGetBlock(obsX, obsY, obsZ), 16, 'Obsidian target block must exist before Blade Slash');
+    assert.equal(reg._testMechBladeSlash({ x: 0, y: 0, z: -1 }), true, 'Blade Mode slash must execute');
+    assert.equal(reg._testGetBlock(obsX, obsY, obsZ), 0, 'Blade Mode slash must cut straight through Obsidian (16)!');
+    // Laser Eyes aimed down from Mech cockpit: explodes ONLY if Mech wants to (false = spares blocks, true = blasts crater)!
+    const lzX = Math.floor(stRide2.player.x), lzY = Math.min(Core.CH - 8, Math.floor(stRide2.titanMech.y + 6)), lzZ = Math.floor(stRide2.player.z);
+    for (let cy = lzY + 1; cy < Core.CH; cy++) reg._testSetBlock(lzX, cy, lzZ, 0);
+    reg._testSetBlock(lzX, lzY, lzZ, 3);
+    assert.equal(reg._testGetBlock(lzX, lzY, lzZ), 3, 'Laser Eyes target stone must exist before firing');
+    assert.equal(reg._testSetMechLaserMode('off'), 'off', 'Laser boom mode must switch to off');
+    assert.equal(reg._testFireMechLaserEyes({ x: 0, y: -1, z: 0 }, false), true, 'Laser Eyes (no explode) must fire from cockpit');
+    assert.equal(reg.getDebugState().lastLaserExploded, false, 'Laser Eyes with wantExplode=false must NOT explode');
+    assert.equal(reg._testGetBlock(lzX, lzY, lzZ), 3, 'Laser Eyes sparing terrain must leave target stone intact');
+    assert.equal(reg._testFireMechLaserEyes({ x: 0, y: -1, z: 0 }, true), true, 'Laser Eyes (explode) must fire from cockpit');
+    assert.equal(reg.getDebugState().lastLaserExploded, true, 'Laser Eyes with wantExplode=true MUST explode');
+    assert.equal(reg._testGetBlock(lzX, lzY, lzZ), 0, 'Exploding Laser Eyes must blast the target stone');
+    assert.equal(reg._testSetMechLaserMode('auto'), 'auto', 'Laser boom mode must reset to auto');
+    // 10x TNT Mech Missile aimed from Mech cockpit!
+    const msX = Math.floor(stRide2.player.x), msY = 60, msZ = Math.floor(stRide2.player.z - 14);
+    for (let dx = -8; dx <= 8; dx++) for (let dy = -6; dy <= 6; dy++) for (let dz = -8; dz <= 8; dz++) reg._testSetBlock(msX + dx, msY + dy, msZ + dz, 3);
+    reg._testMove(msX + 0.5, msY + 12, msZ + 14.5, 0, -0.65);
+    assert.equal(reg._testFireMechMissile({ x: 0, y: -0.62, z: -0.78 }, true), true, '10x TNT Mech Missile must fire & detonate');
+    assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 250, `10x TNT Missile must blast a huge crater >= 250 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
+    // Exit Mech cleanly & turn off Blade Mode before flight check!
+    assert.equal(reg._testToggleMechBlade(false), false, 'Blade Mode must turn OFF cleanly');
+    assert.equal(reg._testToggleRideMech(false), false, 'Exiting Mech cockpit must succeed');
+    assert.equal(reg.getDebugState().ridingMech, false, 'ridingMech must be false after exit');
+    // Ultra Titan Mech can STILL FLY when explicitly toggled with Mech Fly (V)!
+    const mechGroundY = reg.getDebugState().titanMech.y;
+    assert.equal(reg._testToggleMechFly(true), true, 'Ultra Titan Mech must engage Flight mode on explicit toggle');
     for (let s = 0; s < 35; s++) reg._testStep(0.05);
     assert.ok(reg.getDebugState().titanMech.flying && reg.getDebugState().titanMech.y > mechGroundY + 10, `Flying Titan Mech must soar into the sky (y=${reg.getDebugState().titanMech.y} vs ground ${mechGroundY})`);
-    // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal damage destroys it; God Mode Mech Spawn Egg summons a fresh one!
+    // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal 1500+ damage destroys it; God Mode Mech Spawn Egg summons a fresh 1500 HP one!
     const preDmgHp = reg.getDebugState().titanMech.hp;
-    assert.equal(reg._testDamageTitanMech(60), true, 'Ultra Titan Mech must take damage');
+    assert.equal(reg._testDamageTitanMech(60, false), true, 'Ultra Titan Mech must take body damage');
     assert.equal(reg.getDebugState().titanMech.hp, preDmgHp - 60, `Ultra Titan Mech HP must drop by 60 (${preDmgHp} -> ${preDmgHp - 60})`);
     assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'titan_mech' && b.hp === preDmgHp - 60), 'Top Mech Health Bar must update live after taking damage');
-    assert.equal(reg._testDamageTitanMech(250), true, 'Lethal damage must destroy Ultra Titan Mech');
+    assert.equal(reg._testDamageTitanMech(1600, false), true, 'Lethal damage must destroy 1500 HP Ultra Titan Mech');
     assert.equal(reg.getDebugState().titanMech, null, 'Destroyed Titan Mech must vanish until re-summoned');
-    assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 250 HP Mech');
-    assert.equal(reg.getDebugState().titanMech.hp, 250, 'Re-summoned Titan Mech from Spawn Egg must start at full 250 HP');
+    assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 1500 HP Mech');
+    assert.equal(reg.getDebugState().titanMech.hp, 1500, 'Re-summoned Titan Mech from Spawn Egg must start at full 1500 HP');
     // Mob Spawn Eggs spawn real mobs!
     const preMobCreepers = reg.getDebugState().zombies.filter(z => z.type === 'creeper').length;
     assert.equal(reg._testUseSpawnEgg('egg_creeper'), true, 'Creeper Spawn Egg must spawn a Creeper');
