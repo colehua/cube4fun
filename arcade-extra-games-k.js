@@ -2241,6 +2241,15 @@
         let mechBreedCount = 0;
         let mechDestroyed = false;
         let ridingMech = false; // Pilot the Ultra Titan Mech from its head cockpit!
+        let mechLaserCutMode = false; // Cockpit Laser Eyes touch-to-cut-in-ruins toggle!
+        let mechShieldActiveTimer = 0; // Active energy shield blocking ALL attacks!
+        let mechShieldReloadTimer = 0; // 2.0s shield reload timer after active block!
+        let mechShieldBlocksCount = 0;
+        let mechDashTimer = 0;         // High-speed turbo Mech Dash burst!
+        let mechDashCd = 0;
+        let mechDashDir = { x: 0, z: -1 };
+        let mechDashCount = 0;
+        let lastLaserRuinBlocksCut = 0;
         let mechBeams = [];     // Active 3D glowing sky-splitting plasma beams & laser eyes from the Titan Mech!
         let mechMissiles = [];  // Active 3D 10x-TNT Titan Mech missiles!
         let mechLaserExplodeMode = 'auto'; // 'auto' (Mech decides!) | 'on' (always explode) | 'off' (never explode)
@@ -3128,7 +3137,112 @@
             return mechLaserExplodeMode;
         }
 
-        function fireMechLaserEyes(rayOverride = null, wantExplodeOverride = null) {
+        function cutTerrainIntoRuins(tx, ty, tz, ray = null) {
+            // Laser Eyes Cut-in-Ruins: carves a jagged molten gash AND shatters surviving rim into ruined rubble!
+            const cx = Math.floor(tx), cy = Math.floor(ty), cz = Math.floor(tz);
+            const R = 4.6;
+            const ruinBlocks = [83, 14, 92, 14, 83, 119]; // Cracked Stone Bricks, Cobblestone, Cobbled Deepslate, scorched Magma!
+            let cut = 0;
+            const carvePoint = (px, py, pz, rad) => {
+                const ri = Math.ceil(rad + 1.2);
+                for (let dy = -ri; dy <= ri; dy++) {
+                    const by = py + dy;
+                    if (by <= 0 || by >= CH - 1) continue;
+                    for (let dz = -ri; dz <= ri; dz++) {
+                        for (let dx = -ri; dx <= ri; dx++) {
+                            const d = Math.hypot(dx, dy, dz);
+                            if (d > rad + 1.1) continue;
+                            const bx = px + dx, bz = pz + dz;
+                            const bid = world.get(bx, by, bz);
+                            if (bid === 0 || bid === 8 || bid === 21 || bid === 153 || bid === 154 || bid === 155 || bid === 156) continue;
+                            if (bid === 22) { igniteTNT(bx, by, bz, 0.22, true); continue; }
+                            if (d <= rad) {
+                                world.set(bx, by, bz, 0);
+                                cut++;
+                                blocksMined++;
+                            } else if (((bx * 13 + by * 7 + bz * 17) & 3) !== 0) {
+                                // Leave outer rim shattered & charred in ruins!
+                                const rIdx = Math.abs(bx * 7 + by * 11 + bz * 5) % ruinBlocks.length;
+                                world.set(bx, by, bz, ruinBlocks[rIdx]);
+                            }
+                        }
+                    }
+                }
+            };
+            carvePoint(cx, cy, cz, R);
+            if (ray) {
+                // Extend the laser cut gash 5 blocks forward along the beam so touched structures split right open in ruins!
+                carvePoint(Math.floor(tx + ray.x * 4.5), Math.floor(ty + ray.y * 4.5), Math.floor(tz + ray.z * 4.5), 3.2);
+            }
+            lastLaserRuinBlocksCut = cut;
+            return cut;
+        }
+
+        function toggleMechLaserCutMode(forceState) {
+            if (!godMode || !titanMech) {
+                addPopup('⚡ Turn ON God Mode (G) and summon the Titan Mech first!', '#fde047');
+                return false;
+            }
+            const want = typeof forceState === 'boolean' ? forceState : !mechLaserCutMode;
+            mechLaserCutMode = want;
+            if (want) {
+                // Immediately fire a ruin-cutting Laser Eyes beam where you're looking!
+                fireMechLaserEyes(lookDir(), true, true);
+                addPopup('👁️💥 LASER EYES CUT MODE ON! Touch anywhere to slice it into RUINS!', '#fb7185');
+                announceStatus('👁️💥 Laser Eyes Cut Mode ON! Every place you touch or click will be sliced apart and left in ruins!');
+            } else {
+                addPopup('👁️ Laser Eyes Cut Mode OFF', '#cbd5e1');
+            }
+            syncHUD();
+            return mechLaserCutMode;
+        }
+
+        function activateMechShield() {
+            if (!godMode || !titanMech) {
+                addPopup('⚡ Turn ON God Mode (G) and summon the Titan Mech first!', '#fde047');
+                return false;
+            }
+            if (mechShieldActiveTimer > 0) return true;
+            if (mechShieldReloadTimer > 0) {
+                playCraftSfx('hit');
+                addPopup(`🛡️⏳ Shield reloading (${mechShieldReloadTimer.toFixed(1)}s)...`, '#38bdf8');
+                return false;
+            }
+            mechShieldActiveTimer = 1.6; // Blocks 100% of attacks while raised!
+            mechShieldReloadTimer = 2.0; // Takes exactly 2.0 seconds to reload once shield drops!
+            playCraftSfx('diamond');
+            playCraftSfx('portal');
+            spawnBreakParticles('#22d3ee', 20);
+            addPopup('🛡️⚡ MECH ENERGY SHIELD UP! BLOCKING ALL ATTACKS!', '#22d3ee');
+            announceStatus('🛡️⚡ Titan Mech Energy Shield raised! Blocks all incoming attacks (2s reload after drop).');
+            syncHUD();
+            return true;
+        }
+
+        function triggerMechDash() {
+            if (!godMode || !titanMech) {
+                addPopup('⚡ Turn ON God Mode (G) and summon the Titan Mech first!', '#fde047');
+                return false;
+            }
+            if (mechDashCd > 0) {
+                playCraftSfx('hit');
+                return false;
+            }
+            const yawUse = ridingMech ? (player.yaw + Math.PI) : titanMech.yaw;
+            mechDashDir = { x: Math.sin(yawUse), z: Math.cos(yawUse) };
+            mechDashTimer = 0.28;
+            mechDashCd = 1.2;
+            mechDashCount++;
+            playCraftSfx('slash');
+            playCraftSfx('laser');
+            spawnBreakParticles('#22d3ee', 18);
+            spawnBreakParticles('#fde047', 14);
+            addPopup('💨⚡ TITAN MECH TURBO DASH!', '#38bdf8');
+            syncHUD();
+            return true;
+        }
+
+        function fireMechLaserEyes(rayOverride = null, wantExplodeOverride = null, forceRuins = false) {
             if (!godMode || !titanMech) {
                 addPopup('⚡ Turn ON God Mode (G) and summon the Titan Mech first!', '#fde047');
                 return false;
@@ -3160,9 +3274,12 @@
                 }
             }
 
-            // Laser Eyes explode ONLY if the Mech wants to (AUTO: Mech decides; ON: always; OFF: never)!
+            // Laser Eyes: in Cockpit Cut-in-Ruins Mode, ALWAYS slices & leaves touched spot in ruins;
+            // otherwise explodes ONLY if the Mech wants to (AUTO / ON / OFF)!
             let willExplode;
-            if (typeof wantExplodeOverride === 'boolean') {
+            if (forceRuins || (ridingMech && mechLaserCutMode && typeof wantExplodeOverride !== 'boolean')) {
+                willExplode = true;
+            } else if (typeof wantExplodeOverride === 'boolean') {
                 willExplode = wantExplodeOverride;
             } else if (mechLaserExplodeMode === 'on') {
                 willExplode = true;
@@ -3176,22 +3293,11 @@
 
             if (willExplode) {
                 playCraftSfx('boom');
-                const cx = Math.floor(tx), cy = Math.floor(ty), cz = Math.floor(tz);
-                const R = 4.2;
-                for (let dy = -4; dy <= 4; dy++) for (let dz = -4; dz <= 4; dz++) for (let dx = -4; dx <= 4; dx++) {
-                    if (Math.hypot(dx, dy, dz) > R) continue;
-                    const bx = cx + dx, by = cy + dy, bz = cz + dz;
-                    if (by <= 0 || by >= CH - 1) continue;
-                    const bid = world.get(bx, by, bz);
-                    if (bid === 0 || bid === 8 || bid === 21 || bid === 153 || bid === 154 || bid === 155 || bid === 156) continue;
-                    if (bid === 22) { igniteTNT(bx, by, bz, 0.25, true); continue; }
-                    world.set(bx, by, bz, 0);
-                    blocksMined++;
-                }
+                const cutCnt = cutTerrainIntoRuins(tx, ty, tz, ray);
                 spawnBreakParticles('#ef4444', 24);
                 spawnBreakParticles('#fde047', 16);
-                addPopup(`👁️💥 LASER EYES — MECH CHOSE TO EXPLODE IT!${zapped ? ` (${zapped} ZAPPED!)` : ''}`, '#fb7185');
-                announceStatus('👁️💥 Ultra Titan Mech fired Twin Laser Eyes and decided to EXPLODE the target!');
+                addPopup(`👁️💥 LASER EYES CUT INTO RUINS! (${cutCnt} blocks${zapped ? `, ${zapped} ZAPPED` : ''})`, '#fb7185');
+                announceStatus(`👁️💥 Ultra Titan Mech Laser Eyes sliced the target into ruins (${cutCnt} blocks cut)!`);
             } else {
                 spawnBreakParticles('#f43f5e', 16);
                 addPopup(`👁️✨ LASER EYES — MECH SPARED THE BLOCKS!${zapped ? ` (${zapped} ZAPPED!)` : ''}`, '#fda4af');
@@ -3206,22 +3312,61 @@
             playCraftSfx('boom');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('heavy');
             const cx = Math.floor(ms.x), cy = Math.floor(ms.y), cz = Math.floor(ms.z);
-            // 1 Mech Missile = 10x TNT! (Single TNT R=3.6 -> ~195 blocks; R=8.0 -> ~2,144 blocks > 10x TNT volume!)
-            const R = 8.0;
+            // 10x STRONGER SUPER MISSILE = 100x TNT POWER! (Previous 10x TNT R=8.0 -> now R=17.0 ~ 10x larger volume = 100x TNT!)
+            const R = 17.0;
+            const R2 = R * R;
+            const Ri = 17;
+            // Ensure chunks in blast footprint exist so crater carves cleanly without missing edges
+            const minCx = Math.floor((cx - Ri) / CS), maxCx = Math.floor((cx + Ri) / CS);
+            const minCz = Math.floor((cz - Ri) / CS), maxCz = Math.floor((cz + Ri) / CS);
+            const dirtyChunks = new Set();
             let blown = 0;
-            for (let dy = -8; dy <= 8; dy++) {
-                const by = cy + dy;
-                if (by <= 0 || by >= CH - 1) continue;
-                for (let dz = -8; dz <= 8; dz++) {
-                    for (let dx = -8; dx <= 8; dx++) {
-                        if (dx * dx + dy * dy + dz * dz > R * R) continue;
-                        const bx = cx + dx, bz = cz + dz;
-                        const id = world.get(bx, by, bz);
-                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 154 || id === 155 || id === 156) continue;
-                        if (id === 22) { igniteTNT(bx, by, bz, 0.22, true); continue; }
-                        world.set(bx, by, bz, 0);
-                        blown++;
-                        blocksMined++;
+            let chainCount = 0;
+            for (let ccx = minCx; ccx <= maxCx; ccx++) {
+                for (let ccz = minCz; ccz <= maxCz; ccz++) {
+                    const ch = world.getChunk(ccx, ccz, true);
+                    if (!ch) continue;
+                    const bx0 = ccx * CS, bz0 = ccz * CS;
+                    const xStart = Math.max(bx0, cx - Ri), xEnd = Math.min(bx0 + CS - 1, cx + Ri);
+                    const zStart = Math.max(bz0, cz - Ri), zEnd = Math.min(bz0 + CS - 1, cz + Ri);
+                    let touched = false;
+                    for (let dy = -Ri; dy <= Ri; dy++) {
+                        const by = cy + dy;
+                        if (by <= 0 || by >= CH - 1) continue;
+                        const dy2 = dy * dy;
+                        for (let bz = zStart; bz <= zEnd; bz++) {
+                            const dz = bz - cz;
+                            const dyz2 = dy2 + dz * dz;
+                            if (dyz2 > R2) continue;
+                            const lz = bz - bz0;
+                            const rowOff = (by * CS + lz) * CS;
+                            for (let bx = xStart; bx <= xEnd; bx++) {
+                                const dx = bx - cx;
+                                if (dyz2 + dx * dx > R2) continue;
+                                const lx = bx - bx0;
+                                const idx = rowOff + lx;
+                                const id = ch.vox[idx];
+                                if (id === 0 || id === 8 || id === 21 || id === 153 || id === 154 || id === 155 || id === 156) continue;
+                                if (id === 22 && chainCount < 16) {
+                                    chainCount++;
+                                    igniteTNT(bx, by, bz, 0.22, true);
+                                    continue;
+                                }
+                                ch.vox[idx] = 0;
+                                world.edits.set(`${bx},${by},${bz}`, 0);
+                                blown++;
+                                blocksMined++;
+                                touched = true;
+                            }
+                        }
+                    }
+                    if (touched) {
+                        ch.dirty = true;
+                        dirtyChunks.add(ch);
+                        for (const [ox, oz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                            const nb = world.getChunk(ccx + ox, ccz + oz, false);
+                            if (nb) nb.dirty = true;
+                        }
                     }
                 }
             }
@@ -3230,17 +3375,17 @@
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
                 if (!isHostileMob(m) && m.type !== 'dragon') continue;
-                if (Math.hypot(m.x - ms.x, m.y - ms.y, m.z - ms.z) < 18) {
-                    m.hp -= 500;
+                if (Math.hypot(m.x - ms.x, m.y - ms.y, m.z - ms.z) < 34) {
+                    m.hp -= 5000;
                     zapped++;
                     if (m.hp <= 0) handleMobDeath(m, i);
                 }
             }
-            spawnBreakParticles('#f97316', 34);
-            spawnBreakParticles('#fde047', 26);
-            spawnBreakParticles('#f8fafc', 16);
-            addPopup(`🚀💥 10× TNT MISSILE IMPACT! (${blown} blocks${zapped ? `, ${zapped} ZAPPED` : ''})`, '#fb923c');
-            announceStatus(`🚀💥 Ultra Titan Mech 10× TNT Missile detonated — blasted ${blown} blocks${zapped ? ` and obliterated ${zapped} hostiles` : ''}!`);
+            spawnBreakParticles('#f97316', 38);
+            spawnBreakParticles('#fde047', 28);
+            spawnBreakParticles('#f8fafc', 20);
+            addPopup(`🚀💥 100× TNT SUPER MISSILE! (${blown} blocks obliterated${zapped ? `, ${zapped} ZAPPED` : ''})`, '#fb923c');
+            announceStatus(`🚀💥 Ultra Titan Mech 100× TNT Super Missile detonated — obliterated ${blown} blocks${zapped ? ` and ${zapped} hostiles` : ''}!`);
             syncHUD();
             return blown;
         }
@@ -3278,7 +3423,7 @@
                 detonateMechMissile(ms);
             } else {
                 mechMissiles.push(ms);
-                addPopup('🚀 ULTRA TITAN MECH LAUNCHED 10× TNT MISSILE!', '#fb923c');
+                addPopup('🚀 ULTRA TITAN MECH LAUNCHED 100× TNT SUPER MISSILE!', '#fb923c');
             }
             return true;
         }
@@ -3423,6 +3568,7 @@
                 announceStatus('🤖🎮 Boarded the Ultra Titan Mech cockpit! WASD moves the Mech, Click/B fires Beam or Blade Slash, N/Right-Click shoots 10× TNT Missiles, L fires Laser Eyes, V toggles Mech Fly, X exits!');
             } else {
                 // Safely dismount beside the Mech with 3.2s stomp immunity!
+                mechLaserCutMode = false;
                 stompCd = 3.2;
                 const exitX = tm.x + Math.cos(tm.yaw) * 16;
                 const exitZ = tm.z - Math.sin(tm.yaw) * 16;
@@ -3441,6 +3587,14 @@
         function damageTitanMech(dmg, sourceMsg = '💥 TITAN MECH HIT!', targetMech = null) {
             const tm = targetMech || titanMech;
             if (!tm || dmg <= 0) return false;
+            // Energy Shield blocks 100% of incoming attacks on your Mech!
+            if (tm === titanMech && mechShieldActiveTimer > 0) {
+                mechShieldBlocksCount++;
+                playCraftSfx('diamond');
+                spawnBreakParticles('#22d3ee', 16);
+                addPopup('🛡️⚡ MECH SHIELD BLOCKED THE ATTACK! (0 DMG)', '#22d3ee');
+                return false;
+            }
             const effDmg = Math.round(dmg);
             tm.hp = Math.max(0, Math.round(tm.hp - effDmg));
             tm.hurt = 0.42;
@@ -3574,6 +3728,8 @@
             } else {
                 if (ridingMech && titanMech) toggleRideMech(false);
                 ridingMech = false;
+                mechLaserCutMode = false;
+                mechShieldActiveTimer = 0; mechShieldReloadTimer = 0; mechDashTimer = 0; mechDashCd = 0;
                 titanMech = null;
                 wildMech = null;
                 babyMech = null;
@@ -3643,6 +3799,32 @@
 
         function updateTitanMech(dt) {
             if (stompCd > 0) stompCd = Math.max(0, stompCd - dt);
+            // Shield active timer -> 2.0s reload countdown!
+            const shieldUiPrev = mechShieldActiveTimer > 0 || mechShieldReloadTimer > 0;
+            if (mechShieldActiveTimer > 0) {
+                mechShieldActiveTimer = Math.max(0, mechShieldActiveTimer - dt);
+            } else if (mechShieldReloadTimer > 0) {
+                mechShieldReloadTimer = Math.max(0, mechShieldReloadTimer - dt);
+            }
+            if (mechDashCd > 0) mechDashCd = Math.max(0, mechDashCd - dt);
+            if (mechDashTimer > 0 && titanMech) {
+                const dashStep = Math.min(dt, mechDashTimer);
+                mechDashTimer = Math.max(0, mechDashTimer - dt);
+                const dashSpd = titanMech.bladeMode ? 115.0 : 85.0;
+                titanMech.x += mechDashDir.x * dashSpd * dashStep;
+                titanMech.z += mechDashDir.z * dashSpd * dashStep;
+                titanMech.stride += dashStep * 10.0;
+                // Ram through hostiles during turbo dash!
+                for (let i = mobs.length - 1; i >= 0; i--) {
+                    const m = mobs[i];
+                    if (!isHostileMob(m) && m.type !== 'dragon') continue;
+                    if (Math.hypot(m.x - titanMech.x, m.z - titanMech.z) < 16) {
+                        m.hp -= 500;
+                        if (m.hp <= 0) handleMobDeath(m, i);
+                    }
+                }
+            }
+            if (shieldUiPrev && ridingMech) syncCockpitDockUI();
             for (let i = mechBeams.length - 1; i >= 0; i--) {
                 mechBeams[i].life -= dt;
                 if (mechBeams[i].life <= 0) mechBeams.splice(i, 1);
@@ -3650,6 +3832,8 @@
             updateMechMissiles(dt);
             if (!godMode) {
                 ridingMech = false;
+                mechLaserCutMode = false;
+                mechShieldActiveTimer = 0; mechShieldReloadTimer = 0; mechDashTimer = 0; mechDashCd = 0;
                 titanMech = null;
                 wildMech = null;
                 babyMech = null;
@@ -3776,10 +3960,10 @@
 
             const gy = world.groundHeight(titanMech.x, titanMech.z);
             titanMech.groundY = gy;
-            // NEVER auto-fly on its own! Mech ONLY flies when explicitly toggled with Mech Fly (V)!
-            const flyBaseY = Math.max(gy, dimension === 'overworld' ? WATER_Y : gy);
+            // NEVER auto-fly on its own! Mech ONLY flies when explicitly toggled with Fly!
+            const flyBaseY = (ridingMech && (titanMech.flyAlt || 0) < 10) ? gy : Math.max(gy, dimension === 'overworld' ? WATER_Y : gy);
             const targetY = titanMech.flying
-                ? Math.max(flyBaseY + 10, Math.min(CH + 55, flyBaseY + (titanMech.flyAlt || 18))) + Math.sin(elapsed * 2.2) * 1.1
+                ? Math.max(gy + 1.5, Math.min(CH + 65, flyBaseY + (titanMech.flyAlt !== undefined ? titanMech.flyAlt : 18))) + Math.sin(elapsed * 2.2) * 0.9
                 : gy;
             titanMech.y += (targetY - titanMech.y) * Math.min(1, dt * (titanMech.flying ? 3.8 : 4.6));
             titanMech.height = Math.max(70, (CLOUD_Y + 6) - gy);
@@ -4110,6 +4294,46 @@
             });
         }
 
+        function syncCockpitDockUI() {
+            const dock = document.getElementById('cc-mech-cockpit-dock');
+            if (!dock) return;
+            const show = Boolean(ridingMech && godMode && titanMech);
+            dock.hidden = !show;
+            if (!show) return;
+            const lBtn = document.getElementById('btn-cc-cockpit-laser');
+            if (lBtn) {
+                lBtn.setAttribute('aria-pressed', mechLaserCutMode ? 'true' : 'false');
+                lBtn.textContent = mechLaserCutMode ? '👁️ Laser ON' : '👁️ Laser Eyes';
+            }
+            const sBtn = document.getElementById('btn-cc-cockpit-shield');
+            if (sBtn) {
+                if (mechShieldActiveTimer > 0) {
+                    sBtn.setAttribute('aria-pressed', 'true');
+                    sBtn.disabled = false;
+                    sBtn.textContent = `🛡️ ON ${mechShieldActiveTimer.toFixed(1)}s`;
+                } else if (mechShieldReloadTimer > 0) {
+                    sBtn.setAttribute('aria-pressed', 'false');
+                    sBtn.disabled = true;
+                    sBtn.textContent = `⏳ ${mechShieldReloadTimer.toFixed(1)}s`;
+                } else {
+                    sBtn.setAttribute('aria-pressed', 'false');
+                    sBtn.disabled = false;
+                    sBtn.textContent = '🛡️ Shield';
+                }
+            }
+            const dBtn = document.getElementById('btn-cc-cockpit-dash');
+            if (dBtn) {
+                dBtn.disabled = mechDashCd > 0;
+                dBtn.textContent = mechDashCd > 0 ? `💨 ${mechDashCd.toFixed(1)}s` : '💨 Dash';
+            }
+            const fBtn = document.getElementById('btn-cc-cockpit-fly');
+            if (fBtn) {
+                const mFly = Boolean(titanMech && titanMech.flying);
+                fBtn.setAttribute('aria-pressed', mFly ? 'true' : 'false');
+                fBtn.textContent = mFly ? '🥾 Land' : '🚀 Fly';
+            }
+        }
+
         function syncHUD() {
             const totalScore = blocksMined + blocksPlaced + craftedCount * 5 + diamondsFound * 10;
             const heldK = getHeldItemKey();
@@ -4178,23 +4402,31 @@
             if (craftActBtn) craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '⚒️ CRAFT (E)';
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
-                const flyingNow = (mode === 'creative' || godMode) && flyMode;
+                const flyingNow = ridingMech ? Boolean(titanMech && titanMech.flying) : ((mode === 'creative' || godMode) && flyMode);
                 ovJumpBtn.classList.toggle('is-flying', flyingNow);
-                ovJumpBtn.textContent = flyingNow ? '🕊️ FLY UP' : '⬆️ JUMP';
+                ovJumpBtn.textContent = flyingNow ? '🕊️ FLY UP' : (ridingMech ? '🤖 MECH UP' : '⬆️ JUMP');
                 ovJumpBtn.title = flyingNow
-                    ? 'Hold to Fly Up • Double-click to Stop Flying'
-                    : ((mode === 'creative' || godMode) ? 'Jump (Space) • Double-click to Fly!' : 'Jump (Space)');
+                    ? 'Hold to Fly Up'
+                    : (ridingMech ? 'Turn on Fly to soar higher!' : ((mode === 'creative' || godMode) ? 'Jump (Space) • Double-click to Fly!' : 'Jump (Space)'));
             }
             const ovDownBtn = document.getElementById('btn-cc-overlay-down');
-            if (ovDownBtn) ovDownBtn.hidden = !((mode === 'creative' || godMode) && flyMode);
+            if (ovDownBtn) {
+                const showDown = ridingMech ? Boolean(titanMech && titanMech.flying) : ((mode === 'creative' || godMode) && flyMode);
+                ovDownBtn.hidden = !showDown;
+            }
+            const flyBarBtn = document.getElementById('btn-cc-fly');
+            if (flyBarBtn && ridingMech && titanMech) {
+                flyBarBtn.setAttribute('aria-pressed', titanMech.flying ? 'true' : 'false');
+            }
             const actJumpBtn = document.getElementById('btn-cc-jump');
             if (actJumpBtn) {
-                const flyingNow = (mode === 'creative' || godMode) && flyMode;
+                const flyingNow = ridingMech ? Boolean(titanMech && titanMech.flying) : ((mode === 'creative' || godMode) && flyMode);
                 actJumpBtn.textContent = flyingNow ? '🕊️ FLY UP (2× Stop)' : ((mode === 'creative' || godMode) ? '⬆️ JUMP (2× Fly)' : '⬆️ JUMP (Space)');
             }
             const diffSel = document.getElementById('cc-difficulty-select');
             if (diffSel && diffSel.value !== diff.id) diffSel.value = diff.id;
 
+            syncCockpitDockUI();
             syncHotbarDOM();
         }
 
@@ -6618,8 +6850,8 @@
                 const holdingJumpR = Boolean(keys.Space || jumpBtnHeld);
                 const holdingDownR = Boolean(keys.ShiftLeft || keys.ShiftRight || keys.KeyC || flyDownBtnHeld);
                 if (tm.flying) {
-                    if (holdingJumpR) tm.flyAlt = Math.min(80, (tm.flyAlt || 18) + 16 * dt);
-                    if (holdingDownR) tm.flyAlt = Math.max(8, (tm.flyAlt || 18) - 16 * dt);
+                    if (holdingJumpR) tm.flyAlt = Math.min(95, (tm.flyAlt !== undefined ? tm.flyAlt : 18) + 18 * dt);
+                    if (holdingDownR) tm.flyAlt = Math.max(1.5, (tm.flyAlt !== undefined ? tm.flyAlt : 18) - 20 * dt);
                 }
                 world.ensureAround(tm.x, tm.z, gl, 2);
                 updateTitanMech(dt);
@@ -7099,11 +7331,14 @@
                         pushBox(dynVerts, sx, sy, sz, 0.65, 0.65, 0.65, sc);
                     }
                 }
-                const cCol = skyState.cloud;
-                for (let c = 0; c < 7; c++) {
-                    const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
-                    const cz = player.z - 36 + ((c * 11) % 72);
-                    pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                // Hide clouds while riding the Mech so clouds NEVER block your cockpit sight!
+                if (!ridingMech) {
+                    const cCol = skyState.cloud;
+                    for (let c = 0; c < 7; c++) {
+                        const cx = player.x - 36 + (((c * 13 + elapsed * 0.5) % 72) + 72) % 72;
+                        const cz = player.z - 36 + ((c * 11) % 72);
+                        pushBox(dynVerts, cx, CLOUD_Y + (c % 3) * 2, cz, 6.5, 1.0, 3.8, cCol);
+                    }
                 }
             } else if (dimension === 'end') {
                 // Cosmic glowing purple-cyan void stars in The End!
@@ -7178,6 +7413,8 @@
 
                 for (let mi = 0; mi < allMechs.length; mi++) {
                     const tm = allMechs[mi];
+                    // First-person cockpit view: hide the ridden Mech's own opaque body so looking down is 100% unobstructed!
+                    if (ridingMech && tm === titanMech) continue;
                     const sc = getMechScale(tm); // Follower/Wild = 1.0+ (70+ blocks); Baby scales 0.22 -> 1.0 as it grows!
                     const M = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, tm.x, tm.y, tm.z, tm.yaw, lx * sc, ly * sc, lz * sc, sx * sc, sy * sc, sz * sc, col);
                     const pulse = 0.84 + 0.16 * Math.sin(elapsed * 6.0 + mi);
@@ -7933,20 +8170,29 @@
                 hctx.restore();
             }
 
-            // 🤖🎮 RIDING MECH COCKPIT PILOT BANNER OR CROSSHAIR INTERACTION PROMPT!
+            // 🤖🎮 RIDING MECH COCKPIT PILOT BANNER, SHIELD GLOW & CROSSHAIR PROMPT!
             if (ridingMech && titanMech) {
+                if (mechShieldActiveTimer > 0) {
+                    hctx.save();
+                    hctx.strokeStyle = 'rgba(34, 211, 238, 0.85)';
+                    hctx.lineWidth = 8;
+                    hctx.strokeRect(4, 4, W - 8, H - 8);
+                    hctx.fillStyle = 'rgba(6, 182, 212, 0.14)';
+                    hctx.fillRect(0, 0, W, H);
+                    hctx.restore();
+                }
                 hctx.save();
-                const modeTag = titanMech.bladeMode ? 'Click/B: Blade Slash' : 'Click/B: Plasma Beam';
-                const pTxt = `🎮 PILOTING MECH • WASD: Move • ${modeTag} • N/R-Click: 10× Missile • L: Laser Eyes • K: Blade • V: Fly • X: Exit`;
+                const modeTag = mechLaserCutMode ? 'Touch/Click: 👁️ LASER RUINS' : (titanMech.bladeMode ? 'Click/B: ⚔️ Blade Slash' : 'Click/B: ⚡ Beam');
+                const pTxt = `🎮 MECH COCKPIT • ${modeTag} • R-Click/N: 100× Missile • U: Shield • J: Dash • Fly/Down • X: Exit`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const pw = Math.min(W - 20, Math.ceil(hctx.measureText(pTxt).width) + 22);
                 const px = Math.max(10, Math.round(W / 2 - pw / 2));
                 const py = H - 30;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
-                hctx.strokeStyle = '#22c55e';
+                hctx.strokeStyle = mechLaserCutMode ? '#fb7185' : '#22c55e';
                 hctx.lineWidth = 1.6;
                 hctx.beginPath(); hctx.roundRect(px, py, pw, 22, 9); hctx.fill(); hctx.stroke();
-                hctx.fillStyle = '#86efac'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillStyle = mechLaserCutMode ? '#fda4af' : '#86efac'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(pTxt, px + pw / 2, py + 11, pw - 12);
                 hctx.restore();
             } else if (godMode && !ridingMech && getHeldItemKey() === 'god_ore' && wildMech && wildMech.role === 'wild') {
@@ -8330,6 +8576,7 @@
                 announceStatus(`${info.icon} Difficulty set to ${info.label}! ${info.maxZombies === 0 ? '0 Zombies day & night + heart regen!' : `Up to ${info.maxZombies} Zombies at Night (${info.dmg} ❤️ dmg)!`}`);
             },
             toggleFly() {
+                if (ridingMech && godMode && titanMech) { toggleMechFly(); return; }
                 if (mode === 'survival' && !godMode) { announceStatus('🕊️ Switch to Creative or God Mode to enable Fly Mode!'); return; }
                 flyMode = !flyMode;
                 flyDownBtnHeld = false;
@@ -8424,6 +8671,9 @@
             mechStrike: () => (titanMech && titanMech.bladeMode ? performMechBladeSlash() : triggerMechStrike()),
             mechMissile: () => fireMechMissile(),
             mechLaserEyes: () => fireMechLaserEyes(),
+            toggleMechLaserCut: (v) => toggleMechLaserCutMode(v),
+            mechShield: () => activateMechShield(),
+            mechDash: () => triggerMechDash(),
             cycleMechLaserBoom: (m) => cycleMechLaserExplodeMode(m),
             toggleMechBlade: (v) => toggleMechBladeMode(v),
             mechBladeSlash: () => performMechBladeSlash(),
@@ -8489,6 +8739,8 @@
             if (e.code === 'KeyX' && !e.repeat && godMode) { toggleRideMech(); return; }
             if (e.code === 'KeyN' && !e.repeat && godMode) { fireMechMissile(); return; }
             if (e.code === 'KeyL' && !e.repeat && godMode) { fireMechLaserEyes(); return; }
+            if (e.code === 'KeyU' && !e.repeat && godMode) { activateMechShield(); return; }
+            if (e.code === 'KeyJ' && !e.repeat && godMode) { triggerMechDash(); return; }
             if (e.code === 'KeyK' && !e.repeat && godMode) { toggleMechBladeMode(); return; }
             if (e.code === 'KeyB' && !e.repeat && godMode) {
                 if (titanMech && titanMech.bladeMode) performMechBladeSlash();
@@ -8618,10 +8870,15 @@
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode);
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
 
-            // 0) Riding the Ultra Titan Mech: Left-Click fires Beam (or Blade Slash in Blade Mode), Right-Click launches 10x TNT Missile!
+            // 0) Riding the Ultra Titan Mech:
+            //    - Right-Click launches 100x TNT Super Missile!
+            //    - Left-Click / Touch while Laser Eyes Cut Mode is ON slices touched spot & leaves it in RUINS!
+            //    - Otherwise Left-Click fires Blade Slash (if Blade Mode) or Plasma Beam!
             if (ridingMech && godMode && titanMech) {
                 if (e.button === 2) {
                     fireMechMissile(ray, false);
+                } else if (mechLaserCutMode) {
+                    fireMechLaserEyes(ray, true, true);
                 } else {
                     if (titanMech.bladeMode) performMechBladeSlash(ray);
                     else triggerMechStrike(ray);
@@ -8936,6 +9193,10 @@
             _testCheckMechStomp() { return checkMechStomp(true); },
             _testStepScanner(dt = 0.05) { return updateStrongMobScanner(dt); },
             _testToggleRideMech(on) { return toggleRideMech(typeof on === 'boolean' ? on : undefined); },
+            _testToggleMechLaserCut(on) { return toggleMechLaserCutMode(typeof on === 'boolean' ? on : undefined); },
+            _testTouchLaserRuins(ray = null) { return fireMechLaserEyes(ray, true, true); },
+            _testActivateMechShield() { return activateMechShield(); },
+            _testMechDash() { return triggerMechDash(); },
             _testClickMechPart(part) {
                 if (!godMode || !titanMech) return false;
                 if (part === 'ride_hatch') return toggleRideMech(true);
@@ -9007,6 +9268,14 @@
                 godOreFoundCount,
                 mechBreedCount,
                 ridingMech,
+                cloudsRendered: !ridingMech,
+                mechBodyHiddenForPilot: Boolean(ridingMech && titanMech),
+                mechLaserCutMode,
+                lastLaserRuinBlocksCut,
+                mechShieldActiveTimer: Number(mechShieldActiveTimer.toFixed(2)),
+                mechShieldReloadTimer: Number(mechShieldReloadTimer.toFixed(2)),
+                mechShieldBlocksCount,
+                mechDashCount,
                 bossBars: getActiveBossBars().map(b => ({ kind: b.kind, label: b.label, hp: b.hp, maxHp: b.maxHp })),
                 mechBeamCount: mechBeams.length,
                 mechMissileCount: mechMissiles.length,

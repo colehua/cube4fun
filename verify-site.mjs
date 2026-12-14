@@ -1021,7 +1021,47 @@ try {
     const rideSt = reg.getDebugState();
     assert.equal(rideSt.ridingMech, true, 'ridingMech must be true after boarding pelvis hatch');
     assert.equal(rideSt.titanMech.flying, false, 'Boarding grounded Mech must NOT make it fly');
+    assert.equal(rideSt.cloudsRendered, false, 'Clouds MUST be hidden while riding the Mech');
+    assert.equal(rideSt.mechBodyHiddenForPilot, true, 'Ridden Mech body must be hidden in first-person cockpit so looking down is unobstructed');
     assert.ok(rideSt.player.y >= rideSt.titanMech.y + 55, `Riding Mech must place camera in head cockpit (player.y=${rideSt.player.y}, mech.y=${rideSt.titanMech.y})`);
+    // Cockpit Shield Button: blocks incoming attacks completely & takes 2 seconds to reload!
+    const hpBeforeShield = reg.getDebugState().titanMech.hp;
+    assert.equal(reg._testActivateMechShield(), true, 'Mech Shield must activate cleanly');
+    assert.equal(reg._testDamageTitanMech(120), false, 'Active Mech Shield MUST block incoming damage');
+    assert.equal(reg.getDebugState().titanMech.hp, hpBeforeShield, 'Mech HP must stay unchanged when Shield blocks attack');
+    assert.ok(reg.getDebugState().mechShieldBlocksCount >= 1, 'mechShieldBlocksCount must increment when blocking an attack');
+    for (let s = 0; s < 36; s++) reg._testStep(0.05); // 1.8s -> shield drops, enters 2.0s reload
+    assert.equal(reg._testActivateMechShield(), false, 'Mech Shield must refuse activation during 2-second reload');
+    assert.ok(reg.getDebugState().mechShieldReloadTimer > 0, 'mechShieldReloadTimer must count down during 2s reload');
+    for (let s = 0; s < 44; s++) reg._testStep(0.05); // 2.2s -> 2-second reload finishes
+    assert.equal(reg.getDebugState().mechShieldReloadTimer, 0, 'Shield reload must reach 0 after 2 seconds');
+    assert.equal(reg._testActivateMechShield(), true, 'Mech Shield must be ready again after 2s reload');
+    for (let s = 0; s < 80; s++) reg._testStep(0.05); // Let shield & reload clear before later damage checks
+    // Cockpit Dash Button: rapid burst forward!
+    const dashStartX = reg.getDebugState().titanMech.x, dashStartZ = reg.getDebugState().titanMech.z;
+    assert.equal(reg._testMechDash(), true, 'Mech Dash button must fire');
+    for (let s = 0; s < 8; s++) reg._testStep(0.05);
+    const dashMoved = Math.hypot(reg.getDebugState().titanMech.x - dashStartX, reg.getDebugState().titanMech.z - dashStartZ);
+    assert.ok(dashMoved >= 16, `Mech Dash must burst rapidly forward (moved ${dashMoved.toFixed(1)} blocks)`);
+    assert.ok(reg.getDebugState().mechDashCount >= 1, 'mechDashCount must increment on dash');
+    // Cockpit Fly + Fly Down control!
+    CC.toggleFly();
+    assert.equal(reg.getDebugState().titanMech.flying, true, 'Pressing Fly while riding Mech must make the Mech fly');
+    for (let s = 0; s < 25; s++) reg._testStep(0.05);
+    const highRideY = reg.getDebugState().titanMech.y;
+    CC.setFlyDownHold(true);
+    for (let s = 0; s < 30; s++) reg._testStep(0.05);
+    CC.setFlyDownHold(false);
+    assert.ok(reg.getDebugState().titanMech.y < highRideY - 4, `Pressing Down while flying Mech must fly DOWN (${highRideY} -> ${reg.getDebugState().titanMech.y})`);
+    CC.toggleFly(); // Land Mech again
+    // Cockpit Laser Eyes Cut-in-Ruins Mode!
+    assert.equal(reg._testToggleMechLaserCut(true), true, 'Cockpit Laser Eyes Cut Mode must toggle ON');
+    const ruinX = Math.floor(reg.getDebugState().player.x), ruinY = 58, ruinZ = Math.floor(reg.getDebugState().player.z);
+    for (let dx = -6; dx <= 6; dx++) for (let dy = -5; dy <= 5; dy++) for (let dz = -6; dz <= 6; dz++) reg._testSetBlock(ruinX + dx, ruinY + dy, ruinZ + dz, 3);
+    for (let cy = ruinY + 6; cy < Core.CH; cy++) reg._testSetBlock(ruinX, cy, ruinZ, 0);
+    assert.equal(reg._testTouchLaserRuins({ x: 0, y: -1, z: 0 }), true, 'Touching with Laser Eyes ON must slice target into ruins');
+    assert.ok(reg.getDebugState().lastLaserRuinBlocksCut >= 20, `Laser Eyes cut-in-ruins must carve a big gash (cut ${reg.getDebugState().lastLaserRuinBlocksCut})`);
+    assert.equal(reg._testToggleMechLaserCut(false), false, 'Cockpit Laser Eyes Cut Mode must toggle OFF');
     // Blade Mode: 2.6x speed boost + cuts straight through ANYTHING (including Obsidian 16)!
     assert.equal(reg._testToggleMechBlade(true), true, 'Blade Mode must turn ON');
     assert.equal(reg.getDebugState().titanMech.bladeMode, true, 'titanMech.bladeMode must be true');
@@ -1051,16 +1091,17 @@ try {
     assert.equal(reg.getDebugState().lastLaserExploded, true, 'Laser Eyes with wantExplode=true MUST explode');
     assert.equal(reg._testGetBlock(lzX, lzY, lzZ), 0, 'Exploding Laser Eyes must blast the target stone');
     assert.equal(reg._testSetMechLaserMode('auto'), 'auto', 'Laser boom mode must reset to auto');
-    // 10x TNT Mech Missile aimed from Mech cockpit!
-    const msX = Math.floor(stRide2.player.x), msY = 60, msZ = Math.floor(stRide2.player.z - 14);
-    for (let dx = -8; dx <= 8; dx++) for (let dy = -6; dy <= 6; dy++) for (let dz = -8; dz <= 8; dz++) reg._testSetBlock(msX + dx, msY + dy, msZ + dz, 3);
-    reg._testMove(msX + 0.5, msY + 12, msZ + 14.5, 0, -0.65);
-    assert.equal(reg._testFireMechMissile({ x: 0, y: -0.62, z: -0.78 }, true), true, '10x TNT Mech Missile must fire & detonate');
-    assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 250, `10x TNT Missile must blast a huge crater >= 250 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
-    // Exit Mech cleanly & turn off Blade Mode before flight check!
+    // 10x STRONGER (100x TNT!) Super Missile aimed into solid ground!
+    const msX = Math.floor(stRide2.player.x), msY = 42, msZ = Math.floor(stRide2.player.z);
+    for (let cy = msY + 1; cy < Core.CH; cy++) reg._testSetBlock(msX, cy, msZ, 0);
+    reg._testSetBlock(msX, msY, msZ, 3);
+    assert.equal(reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true), true, '100x TNT Super Missile must fire & detonate');
+    assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 2500, `100x TNT Super Missile (10x stronger!) must blast a massive crater >= 2500 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
+    // Exit Mech cleanly & confirm clouds return!
     assert.equal(reg._testToggleMechBlade(false), false, 'Blade Mode must turn OFF cleanly');
     assert.equal(reg._testToggleRideMech(false), false, 'Exiting Mech cockpit must succeed');
     assert.equal(reg.getDebugState().ridingMech, false, 'ridingMech must be false after exit');
+    assert.equal(reg.getDebugState().cloudsRendered, true, 'Clouds must reappear after exiting the Mech');
     // Ultra Titan Mech can STILL FLY when explicitly toggled with Mech Fly (V)!
     const mechGroundY = reg.getDebugState().titanMech.y;
     assert.equal(reg._testToggleMechFly(true), true, 'Ultra Titan Mech must engage Flight mode on explicit toggle');

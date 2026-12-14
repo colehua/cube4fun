@@ -3660,6 +3660,71 @@
         }
         .cc-overlay-mine:active { transform: scale(0.95); }
         .cc-overlay-mine:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
+        /* Compact translucent side dock when riding the Ultra Titan Mech — slim so 90%+ of 3D view stays clear! */
+        .cc-mech-cockpit-dock {
+            position: absolute;
+            top: 90px;
+            right: max(8px, env(safe-area-inset-right, 0px));
+            z-index: 7;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 82px;
+            pointer-events: auto;
+        }
+        .cc-mech-cockpit-dock[hidden] { display: none; }
+        .cc-mech-side-btn {
+            min-block-size: 30px;
+            padding: 4px 6px;
+            border-radius: 9px;
+            border: 1.5px solid rgba(56, 189, 248, 0.72);
+            background: rgba(2, 6, 23, 0.72);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 900;
+            line-height: 1.1;
+            text-align: center;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
+        }
+        .cc-mech-side-btn:active { transform: scale(0.95); }
+        .cc-mech-side-btn[aria-pressed="true"] {
+            border-color: #fde047;
+            background: rgba(225, 29, 72, 0.84);
+            color: #ffffff;
+            box-shadow: 0 0 10px rgba(244, 63, 94, 0.65);
+        }
+        .cc-mech-side-btn.is-shield[aria-pressed="true"] {
+            background: rgba(6, 182, 212, 0.86);
+            border-color: #cffafe;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+        }
+        .cc-mech-side-btn.is-fly[aria-pressed="true"] {
+            background: rgba(34, 197, 94, 0.82);
+            border-color: #bbf7d0;
+        }
+        .cc-mech-side-btn:disabled {
+            opacity: 0.58;
+            cursor: not-allowed;
+        }
+        @container cc-stage (inline-size < 460px) {
+            .cc-mech-cockpit-dock {
+                top: 66px;
+                right: max(5px, env(safe-area-inset-right, 0px));
+                width: 68px;
+                gap: 3px;
+            }
+            .cc-mech-side-btn {
+                min-block-size: 26px;
+                padding: 3px 4px;
+                font-size: 0.64rem;
+            }
+        }
         @container cc-stage (inline-size < 460px) {
             .cc-dpad {
                 left: max(8px, env(safe-area-inset-left, 0px));
@@ -11818,7 +11883,7 @@
                         <button id="btn-cc-mech-ride" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleRideMech()" title="Ride &amp; Pilot the Ultra Titan Mech (X) — or click its glowing green lower-front pelvis hatch!">🤖 Ride Mech (X)</button>
                         <button id="btn-cc-mech-fly" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechFly()" title="Toggle Ultra Titan Mech Jetpack Flight ON/OFF (V)!">🚀 Mech Fly (V)</button>
                         <button id="btn-cc-mech-strike" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechStrike()" title="Fire the Titan Mech's Mega Plasma Beam — or Blade Slash in Blade Mode (B)!">🤖 Mech Beam (B)</button>
-                        <button id="btn-cc-mech-missile" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechMissile()" title="Launch a 10× TNT Ultra Titan Mech Missile at your crosshair (N)!">🚀 10× Missile (N)</button>
+                        <button id="btn-cc-mech-missile" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechMissile()" title="Launch a 100× TNT Ultra Titan Mech Super Missile at your crosshair (N)!">🚀 100× Missile (N)</button>
                         <button id="btn-cc-mech-laser" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.mechLaserEyes()" title="Fire Twin Crimson Laser Eyes at your crosshair (L) — explodes ONLY if the Mech wants to!">👁️ Laser Eyes (L)</button>
                         <button id="btn-cc-mech-laser-boom" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.cycleMechLaserBoom()" title="Choose whether Mech Laser Eyes explode: AUTO (Mech decides!), ON (always), or OFF (safe)">🤖 Laser Boom: AUTO</button>
                         <button id="btn-cc-mech-blade" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechBlade()" title="Toggle Blade Mode (K): 2.6× Speed Boost to chase targets + Plasma Blade cuts through ANYTHING!">⚔️ Blade Mode (K)</button>
@@ -11885,6 +11950,14 @@
                                 <button id="btn-cc-overlay-mine" type="button" class="cc-overlay-mine" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setMineHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setMineHold(false)" onpointerleave="CubeCraftActions.setMineHold(false)" onpointercancel="CubeCraftActions.setMineHold(false)" onclick="event.stopPropagation();" title="Hold or Tap to Mine (Hold Block / M)">⛏️ MINE</button>
                                 <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
+                                <div id="cc-mech-cockpit-dock" class="cc-mech-cockpit-dock" hidden role="group" aria-label="Mech Cockpit Controls" oncontextmenu="return false">
+                                    <button id="btn-cc-cockpit-laser" type="button" class="cc-mech-side-btn" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechLaserCut()" title="Laser Eyes Cut Mode: touch anywhere to slice terrain into ruins!">👁️ Laser Eyes</button>
+                                    <button id="btn-cc-cockpit-missile" type="button" class="cc-mech-side-btn" onclick="event.stopPropagation(); CubeCraftActions.mechMissile()" title="Fire 100× TNT Super Missile (N)!">🚀 100× Boom</button>
+                                    <button id="btn-cc-cockpit-shield" type="button" class="cc-mech-side-btn is-shield" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.mechShield()" title="Raise Energy Shield to block ALL attacks (2s reload, U)!">🛡️ Shield</button>
+                                    <button id="btn-cc-cockpit-dash" type="button" class="cc-mech-side-btn" onclick="event.stopPropagation(); CubeCraftActions.mechDash()" title="Turbo Mech Dash burst (J)!">💨 Dash</button>
+                                    <button id="btn-cc-cockpit-fly" type="button" class="cc-mech-side-btn is-fly" aria-pressed="false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Toggle Mech Flight ON/OFF — use ⬇️ DOWN to fly down (V / F)!">🚀 Fly</button>
+                                    <button id="btn-cc-cockpit-exit" type="button" class="cc-mech-side-btn" onclick="event.stopPropagation(); CubeCraftActions.toggleRideMech(false)" title="Exit Mech Cockpit (X)">🚪 Exit</button>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -40509,7 +40582,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=23"></script>
+    <script src="arcade-extra-games-k.js?v=24"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>
