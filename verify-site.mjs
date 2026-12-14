@@ -1194,6 +1194,8 @@ try {
     assert.ok(famSt0.titanMech && famSt0.titanMech.role === 'follower', 'Primary Titan Mech must be a follower');
     assert.ok(famSt0.wildMech && famSt0.wildMech.role === 'wild', 'A second Wild Titan Mech must spawn in a random distant spot');
     assert.equal(famSt0.mechsFollowingCount, 1, 'Only 1 Mech must follow the player before breeding (Wild Mech does NOT follow!)');
+    assert.equal(famSt0.rideableMechCount, 1, 'Only 1 Mech must be rideable before breeding (Wild Mech must be bred first)');
+    assert.equal(reg._testClickMechPart('ride_hatch', 'wild'), false, 'Unbred Wild Mech must NOT be rideable before breeding');
     const wildDist0 = Math.hypot(famSt0.wildMech.x - famSt0.player.x, famSt0.wildMech.z - famSt0.player.z);
     assert.ok(wildDist0 >= 50, `Wild Titan Mech must spawn in a distant random spot >= 50 blocks away (got ${wildDist0.toFixed(1)})`);
     const wildStartX = famSt0.wildMech.x, wildStartZ = famSt0.wildMech.z;
@@ -1238,6 +1240,37 @@ try {
     assert.ok(bredSt.babyMech && bredSt.babyMech.role === 'baby', 'A Baby Little Mech must be born after breeding');
     assert.ok(bredSt.babyMech.effHeight < 25, `Newborn Baby Mech must start small (< 25 blocks, got ${bredSt.babyMech.effHeight})`);
     assert.equal(bredSt.mechsFollowingCount, 3, 'ALL 3 Mechs (Follower + Former Wild + Baby) must now follow & protect you!');
+    assert.equal(bredSt.rideableMechCount, 3, 'After breeding, ALL 3 Mechs must be rideable!');
+    // You can go inside ALL THREE Mechs right after breeding (Follower, Partner/Mate, AND Baby Mech!)
+    assert.equal(reg._testClickMechPart('ride_hatch', 'mate'), true, 'Clicking Partner (formerly Wild) Mech hatch must board Partner Mech');
+    assert.equal(reg.getDebugState().ridingMech, true, 'ridingMech must be true while inside Partner Mech');
+    assert.equal(reg.getDebugState().riddenMechRole, 'mate', 'riddenMechRole must be mate while piloting Partner Mech');
+    const mateStartX = reg.getDebugState().wildMech.x;
+    CC.setMoveDir(1, 0);
+    for (let s = 0; s < 10; s++) reg._testStep(0.05);
+    CC.setMoveDir(0, 0);
+    assert.ok(Math.hypot(reg.getDebugState().wildMech.x - mateStartX, reg.getDebugState().wildMech.z - bredSt.wildMech.z) > 3, 'Driving Partner Mech must move Partner Mech cleanly');
+    assert.equal(reg._testToggleMechFly(true), true, 'Partner Mech must fly when toggled from cockpit');
+    assert.equal(reg.getDebugState().wildMech.flying, true, 'wildMech.flying must be true');
+    assert.equal(reg._testToggleMechFly(false), false, 'Partner Mech must land cleanly');
+    // Go inside the newborn Baby Little Mech too (camera height scales to Baby Mech scale!)
+    assert.equal(reg._testClickMechPart('ride_hatch', 'baby'), true, 'Clicking Baby Mech hatch must board Baby Mech');
+    const babyRideSt = reg.getDebugState();
+    assert.equal(babyRideSt.ridingMech, true, 'ridingMech must be true while inside Baby Mech');
+    assert.equal(babyRideSt.riddenMechRole, 'baby', 'riddenMechRole must be baby while piloting Baby Mech');
+    assert.ok(babyRideSt.player.y < babyRideSt.babyMech.y + 38, `Newborn Baby Mech cockpit camera must scale to Baby height (player.y=${babyRideSt.player.y}, baby.y=${babyRideSt.babyMech.y})`);
+    assert.equal(reg._testToggleMechFly(true), true, 'Baby Mech must fly when toggled from cockpit');
+    assert.equal(reg.getDebugState().babyMech.flying, true, 'babyMech.flying must be true');
+    assert.equal(reg._testToggleMechFly(false), false, 'Baby Mech must land cleanly');
+    // Switch Mech cycles smoothly through ALL 3 Mechs: baby -> follower -> mate -> baby!
+    assert.equal(reg._testSwitchRideMech(), true, 'Switch Mech must jump from Baby to Follower Mech');
+    assert.equal(reg.getDebugState().riddenMechRole, 'follower', 'Switch Mech 1 must land in follower');
+    assert.equal(reg._testSwitchRideMech(), true, 'Switch Mech must jump from Follower to Partner Mech');
+    assert.equal(reg.getDebugState().riddenMechRole, 'mate', 'Switch Mech 2 must land in mate');
+    assert.equal(reg._testSwitchRideMech(), true, 'Switch Mech must jump from Partner to Baby Mech');
+    assert.equal(reg.getDebugState().riddenMechRole, 'baby', 'Switch Mech 3 must land in baby');
+    assert.equal(reg._testToggleRideMech(false), false, 'Exiting Baby Mech cockpit must succeed cleanly');
+    assert.equal(reg.getDebugState().riddenMechRole, null, 'riddenMechRole must be null after exiting');
     // Baby Little Mech grows up over time to full 70+ block 1500 HP Titan Mech, and all 3 follow player!
     const preGrowH = bredSt.babyMech.effHeight;
     for (let s = 0; s < 130; s++) reg._testStep(0.5); // 65 seconds -> full growth!
@@ -1245,14 +1278,24 @@ try {
     assert.equal(grownSt.babyMech.grown, true, 'Baby Little Mech must grow up over time into a full Titan Mech');
     assert.ok(grownSt.babyMech.effHeight >= 70 && grownSt.babyMech.effHeight > preGrowH * 3, `Grown Baby Mech must reach full 70+ block height (got ${grownSt.babyMech.effHeight})`);
     assert.equal(grownSt.babyMech.maxHp, 150000, 'Fully grown Baby Mech must reach full 150,000 maxHp');
-    // Move far away and prove ALL 3 Mechs follow you!
-    const targetFollowX = grownSt.player.x + 85, targetFollowZ = grownSt.player.z + 85;
+    // Move VERY far away (+190 blocks!) and prove ALL 3 Mechs follow right beside you!
+    const targetFollowX = grownSt.player.x + 190, targetFollowZ = grownSt.player.z + 190;
     reg._testMove(targetFollowX, 74, targetFollowZ, 0, 0);
-    for (let s = 0; s < 160; s++) reg._testStep(0.1);
+    for (let s = 0; s < 60; s++) reg._testStep(0.1);
     const folSt = reg.getDebugState();
-    assert.ok(Math.hypot(folSt.titanMech.x - targetFollowX, folSt.titanMech.z - targetFollowZ) < 50, 'Follower Mech must follow player');
-    assert.ok(Math.hypot(folSt.wildMech.x - targetFollowX, folSt.wildMech.z - targetFollowZ) < 55, 'Bonded Partner (formerly Wild) Mech must follow player after breeding');
-    assert.ok(Math.hypot(folSt.babyMech.x - targetFollowX, folSt.babyMech.z - targetFollowZ) < 50, 'Grown Baby Mech must follow player');
+    assert.ok(Math.hypot(folSt.titanMech.x - targetFollowX, folSt.titanMech.z - targetFollowZ) < 48, 'Follower Mech must follow player across long distances');
+    assert.ok(Math.hypot(folSt.wildMech.x - targetFollowX, folSt.wildMech.z - targetFollowZ) < 48, 'Bonded Partner (formerly Wild) Mech must follow player across long distances');
+    assert.ok(Math.hypot(folSt.babyMech.x - targetFollowX, folSt.babyMech.z - targetFollowZ) < 48, 'Grown Baby Mech must follow player across long distances');
+    // Also prove while riding Mech #2 (Partner), Mech #1 (Follower) and Mech #3 (Baby) follow along with you!
+    assert.equal(reg._testToggleRideMech(true, 'mate'), true, 'Must board Partner Mech directly');
+    const rideFollowStartX = reg.getDebugState().wildMech.x;
+    CC.setMoveDir(1, 0);
+    for (let s = 0; s < 60; s++) reg._testStep(0.1);
+    CC.setMoveDir(0, 0);
+    const rideFolSt = reg.getDebugState();
+    assert.ok(Math.hypot(rideFolSt.titanMech.x - rideFolSt.wildMech.x, rideFolSt.titanMech.z - rideFolSt.wildMech.z) < 60, 'Follower Mech must follow while you ride Partner Mech');
+    assert.ok(Math.hypot(rideFolSt.babyMech.x - rideFolSt.wildMech.x, rideFolSt.babyMech.z - rideFolSt.wildMech.z) < 60, 'Baby Mech must follow while you ride Partner Mech');
+    assert.equal(reg._testToggleRideMech(false), false, 'Must exit Partner Mech cleanly');
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
     reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
     reg._testSyncAncientCity();
@@ -1321,6 +1364,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cj-cubecraft"'), 'games.html must include CubeCraft Host / Join button (#btn-cj-cubecraft)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CubeCraft OP button (#btn-cc-op)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-mech-fly"'), 'games.html must include dedicated In-Mech Flying button (#btn-cc-overlay-mech-fly)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
