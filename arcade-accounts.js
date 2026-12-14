@@ -3939,6 +3939,113 @@
         return { ok: true, removedName: removedName, wasActive: wasActive };
     }
 
+    async function deleteAccountCloud(rawName) {
+        const key = toAccountKey(rawName);
+        if (!key || key === 'guest') return { ok: false, error: 'Invalid account.' };
+        const mapBefore = readAccountsMap();
+        const localAcc = mapBefore[key];
+        const cachedAcc = cloudDirectoryCache.find(function (a) {
+            return a && toAccountKey(a.id || a.name) === key;
+        });
+        if (!localAcc && !cachedAcc) {
+            return { ok: false, notFound: true, error: 'Account not found.' };
+        }
+        const removedName = (localAcc && localAcc.name) || (cachedAcc && cachedAcc.name) || normalizeDisplayName(rawName);
+        const wasActive = getActiveAccountKey() === key;
+
+        // Cancel every queued local sync first so a PATCH cannot recreate the doc after DELETE.
+        cancelDeferredProgressBackup(key);
+        if (pendingPushTimers[key]) {
+            clearTimeout(pendingPushTimers[key]);
+            delete pendingPushTimers[key];
+        }
+        delete hasSyncedCloudSinceBoot[key];
+
+        let cloudDeleted = false, cloudStatus = 0, cloudError = '';
+        if (isCloudSupported()) {
+            try {
+                const makeInit = function () {
+                    const reqInit = { method: 'DELETE', cache: 'no-store' };
+                    const sig = buildTimeoutSignal(CLOUD_TIMEOUT_MS);
+                    if (sig) reqInit.signal = sig;
+                    return reqInit;
+                };
+                const res = await fetchWithRetry(getCloudDocUrl(key), makeInit, 1);
+                cloudStatus = res.status;
+                if (res.ok || res.status === 404) {
+                    cloudDeleted = true;
+                } else {
+                    cloudError = 'Cloud delete failed (HTTP ' + res.status + ')';
+                }
+            } catch (err) {
+                cloudError = 'Cloud delete failed (network error)';
+            }
+        }
+
+        // Remove the local record (works even for cloud-only accounts listed in the directory).
+        const freshMap = readAccountsMap();
+        delete freshMap[key];
+        writeAccountsMap(freshMap);
+        cloudDirectoryCache = cloudDirectoryCache.filter(function (a) {
+            return !(a && toAccountKey(a.id || a.name) === key);
+        });
+        cloudDirectoryFetchedAt = 0;
+
+        if (wasActive) {
+            leaveAccountSession(key, { skipCloudPatch: true });
+            stopPresenceHeartbeat();
+            safeRemove(ACTIVE_ACCOUNT_KEY);
+            let guestData = null;
+            try {
+                const raw = safeGet(GUEST_BACKUP_KEY);
+                if (raw) guestData = JSON.parse(raw);
+            } catch (e) {}
+            applySnapshotToStorage(guestData || createFreshProfileData());
+            setSessionConflictState('', '', 0);
+            notifyChange(null, 'delete');
+        }
+
+        if (!localAcc && !cloudDeleted) {
+            return { ok: false, removedName: removedName, wasActive: wasActive, cloudDeleted: false, cloudError: cloudError };
+        }
+        return {
+            ok: true,
+            removedName: removedName,
+            wasActive: wasActive,
+            localDeleted: !!localAcc,
+            cloudDeleted: cloudDeleted,
+            cloudStatus: cloudStatus,
+            cloudError: cloudError
+        };
+    }
+
+    // 🏆 TOP 3 RICHEST PLAYERS — rank every local + cloud account by coins.
+    function getCoinLeaderboard(limit) {
+        const n = Math.max(1, Math.min(50, Math.floor(Number(limit) || 3)));
+        const all = mergeAndFilterAccounts('', cloudDirectoryCache.slice());
+        const sorted = all.slice().sort(function (a, b) {
+            const coinDiff = (Number(b.coins) || 0) - (Number(a.coins) || 0);
+            if (coinDiff !== 0) return coinDiff;
+            const xpDiff = (Number(b.xp) || 0) - (Number(a.xp) || 0);
+            if (xpDiff !== 0) return xpDiff;
+            return String(a.name || '').localeCompare(String(b.name || ''));
+        });
+        return sorted.slice(0, n).map(function (a, i) {
+            return {
+                place: i + 1,
+                id: a.id,
+                name: a.name,
+                avatar: a.avatar || '😎',
+                avatarPhoto: a.avatarPhoto || '',
+                coins: Number(a.coins) || 0,
+                xp: Number(a.xp) || 0,
+                isActive: !!a.isActive,
+                isCloud: !!a.isCloud
+            };
+        });
+    }
+
+
     async function applyFetchedCloudAccount(key, cloudAcc, options) {
         const opts = options || {};
         const normKey = String(key || '').toLowerCase();
@@ -4546,6 +4653,8 @@
         sanitizeFaceSignature: sanitizeFaceSignature,
         signOutToGuest: signOutToGuest,
         deleteAccount: deleteAccount,
+        deleteAccountCloud: deleteAccountCloud,
+        getCoinLeaderboard: getCoinLeaderboard,
         updateActiveAvatar: updateActiveAvatar,
         updateActiveAvatarAsync: updateActiveAvatarAsync,
         processImageFileToAvatar: processImageFileToAvatar,

@@ -1,53 +1,45 @@
 # Summary
 - What changed:
-  - Shipped the full **CubeCraft 3D** feature set ([arcade-extra-games-k.js](arcade-extra-games-k.js), [games.html](games.html), [arcade-accounts.js](arcade-accounts.js), [sw.js](sw.js) `cube4fun-app-v100`, [verify-site.mjs](verify-site.mjs)):
-    - **Wheat + Minecraft-style breeding:** Wheat item + Wheat Crop (`b_164`) + hay→wheat recipe; tapping a Cow/Pig/Sheep/Chicken with Wheat FEEDS it with ZERO damage, love hearts, partner-seeking, 1-real-day global breed cooldown, and 10-real-minute (`600s` wall-clock) baby growth with half-size scaling.
-    - **OP rainbow eyes:** Titan Mech eyes turn rainbow while OP Mode is ON.
-    - **Exactly one Rainbow Sword:** one randomly buried chest per world (sealed under stone, survives nuke craters); the sword kills a `150,000 HP` Mech in exactly 10 hits (`maxHp/10`).
-    - **10-God-Ore line ritual:** placing 10 Rainbow God Ore blocks in a straight line summons a Titan Mech, consumes the line, and enables God Mode.
-    - **Villages:** 2 seeded Overworld villages with houses/well/paths/lanterns; villagers wander and trade Emeralds for Bread + Wheat.
-    - **Mech Sit:** `Z` key + toolbar (`#btn-cc-mech-sit`) + cockpit (`#btn-cc-cockpit-sit`) buttons; sitting Mechs stop following and stop stomping; pressing again stands them up.
-    - **Cooler Mech art:** 3 claws per hand, elbow spikes, forearm fins, shoulder vents, hip blades, heel spurs, knee spikes.
-    - **Compact phone controls:** slim 4-column wrapped Mech dock via CSS media queries (no markup change).
-    - **Haunted Mode:** toggle (`#btn-cc-haunted`) + scary overlay (`#cc-haunted-overlay`), up to 5 ghosts with spooky art/behavior/death goo.
-    - **Chicken Jockeys:** spawn egg + night spawns; baby zombie rides a 3D chicken, chases the player, and the chicken survives when the rider dies.
-    - **Account-synced OP ownership:** `cube_cubecraft_op_owned` profile key with legacy migration, so buying OP Mode on one phone unlocks it everywhere.
-  - Added **🧊 3D Mode to Cube Hole.io** ([arcade-extra-games-d.js](arcade-extra-games-d.js?v=17)): tilted-perspective city, extruded cones/bushes/cars/trees/houses/skyscrapers with lit tower windows, a swirling 3D black-hole pit, projected popups, and a 1-click 2D/3D toggle.
-  - Cache-busters: `arcade-extra-games-k.js?v=29`, `arcade-extra-games-d.js?v=17`, `arcade-accounts.js?v=sync15` (games.html, game-mode2/3, rocket-vault), `sw.js` `cube4fun-app-v100`.
+  - **Player Accounts — Admin Mode + Richest Players chart** ([games.html](games.html), [arcade-accounts.js](arcade-accounts.js?v=sync16)):
+    - Typing `admin` in the account name/search box (or pressing Sign In with `admin`) unlocks a hidden Admin panel.
+    - The Admin panel lists every local + cloud account with `🗑️ Delete Forever`; deletion requires typing the exact account name, then confirms, and removes the Firestore doc, the local record, and the cloud directory cache.
+    - `🏆 RICHEST PLAYERS` podium chart ranks the Top 3 accounts by coins (2nd–1st–3rd layout, medals, bars, exact totals).
+  - **CubeCraft — place God Ore to summon a Titan Mech** ([arcade-extra-games-k.js](arcade-extra-games-k.js?v=30)):
+    - Placing any Rainbow God Ore block auto-enables God Mode and summons the 150,000 HP Ultra Titan Mech at that block.
+    - The placed God Ore stays as a glowing summon pad; a straight line of 10 still consumes the line and summons the Ultra Titan Mech plus a bonus line Mech.
+  - **GPU acceleration for all 3D modes** ([arcade-3d-fx.js](arcade-3d-fx.js?v=4)):
+    - Canvas2D contexts request `desynchronized: true`; WebGL contexts request `powerPreference: 'high-performance'`, `desynchronized: true`, and `antialias: false`.
+    - Every 3D-enabled game panel promotes its canvases to dedicated GPU compositor layers (`will-change: transform`); CubeCraft's WebGL canvas explicitly requests the high-performance GPU.
+  - Cache-busters: `arcade-accounts.js?v=sync16`, `arcade-3d-fx.js?v=4`, `arcade-extra-games-k.js?v=30`, `sw.js` `cube4fun-app-v102`.
 - How verified:
-  - `./sync.sh verify http://127.0.0.1:8080/games.html` -> **20 passed, 0 failed** (35 JS files parsed, 24 HTML files, 61 precached URLs, live HTTP `200 OK`, 2,362,850 bytes).
-  - VM smoke tests cover wheat feeding with zero damage + breeding, 1-day cooldown, 600s baby growth, one buried Rainbow Sword chest + 10-hit Mech kill, 10-God-Ore line summon, villages/villagers, Sit toggle, Haunted ghosts, Chicken Jockeys, synced OP ownership, and Cube Hole.io 3D toggle + 60s timer.
-  - Live preview served at `http://127.0.0.1:8080/games.html` (HTTP `200 OK`). `garcon-url-handler` is absent in this environment, so the built-in Chrome open step was skipped.
-  - BC rankings checked (`2026-12-14`): 36 endpoints, 7 ranked rows, `0` diffs, `0` errors -> `bc-rankings.html` untouched.
-- What to review: [arcade-extra-games-k.js](arcade-extra-games-k.js), [arcade-extra-games-d.js](arcade-extra-games-d.js), [games.html](games.html), [arcade-accounts.js](arcade-accounts.js), [sw.js](sw.js), [verify-site.mjs](verify-site.mjs).
+  - `./sync.sh verify http://127.0.0.1:8080/games.html` -> **21 passed, 0 failed** (35 JS files, 24 HTML files, 61 precached URLs, live HTTP `200 OK`, 2,378,480 bytes).
+  - VM tests cover admin cloud deletion + Top-3 richest ordering, single God Ore summon + 10-line bonus, and GPU context flags + compositor promotion.
+  - BC rankings checked (`2026-12-14`): 36 endpoints, 7 ranked rows, 0 rank/time changes, 0 errors -> `bc-rankings.html` untouched.
+- What to review: [games.html](games.html), [arcade-accounts.js](arcade-accounts.js), [arcade-extra-games-k.js](arcade-extra-games-k.js), [arcade-3d-fx.js](arcade-3d-fx.js), [sw.js](sw.js), [verify-site.mjs](verify-site.mjs).
 - Blockers: None.
 
 Status: COMPLETE
 Goal / Definition of done:
-All requested CubeCraft 3D systems (wheat breeding, Rainbow Sword, God Ore Mech summon, villages, growth/cooldown timers, Mech Sit, cooler art, compact phone controls, Haunted Mode, Chicken Jockeys, synced OP ownership) and Cube Hole.io 3D Mode work; all verification tests pass; changes are pushed to `origin/main`.
+Admin mode can delete other accounts and the Top-3 richest chart works; placing God Ore summons a Titan Mech; every 3D mode uses GPU acceleration; all verification tests pass; changes are pushed to `origin/main`.
 
 Tasks:
-- [x] Wheat item/crop + zero-damage tap-to-feed breeding with love hearts, 1-day cooldown and 600s baby growth
-- [x] OP rainbow Mech eyes + exactly one buried Rainbow Sword chest (10-hit Mech kill)
-- [x] 10-Rainbow-God-Ore line Mech summon ritual
-- [x] Seeded villages + wandering/trading villagers
-- [x] Mech Sit buttons (`Z`, toolbar + cockpit) with follow/stomp stop
-- [x] Upgraded Mech art (claws, elbow/knee spikes, fins, vents, blades, spurs)
-- [x] Compact phone Mech dock + Haunted Mode + Chicken Jockeys
-- [x] Account-synced OP ownership (`cube_cubecraft_op_owned` + legacy migration)
-- [x] Cube Hole.io 3D Mode toggle (tilted city, 3D props, black-hole pit)
+- [x] Hidden Admin mode (`admin`) with cloud account deletion + confirmation
+- [x] Top-3 richest players podium chart
+- [x] Place God Ore to summon the Ultra Titan Mech (10-line bonus retained)
+- [x] GPU acceleration: desynchronized 2D, high-performance WebGL, compositor layer promotion
 - [x] Extend `verify-site.mjs`, bump caches, verify HTTP 200, check BC rankings, update `PROGRESS.md`, commit and push
 
 Assumptions:
-- Baby growth uses wall-clock `bornAt` so it continues while the tab is closed; `BABY_GROW_SECONDS = 600`, `BREED_COOLDOWN_MS = 86400000`.
-- The `Z` key is Mech Sit because `C` is already fly-descend; `X` rides, `V` flies, `G` toggles God Mode.
-- Village generation is verified on a freshly generated world; heavy Mech stomps/nukes may legitimately damage village blocks in a live save.
+- The Admin unlock is intentionally secret: only the exact typed name `admin` opens it.
+- Account deletion is permanent and removes the cloud document for every device.
+- The 10-God-Ore line remains as an optional bonus ritual; a single placement is the primary summon.
+- `will-change: transform` plus low-latency context flags are the safe cross-browser GPU path for Canvas2D 3D modes; CubeCraft uses real WebGL.
 
 Blockers (what I need to do): None.
 Found, not done: None.
 
 Log (newest first, one line each):
-- 2026-12-14: BC rankings checked (36 endpoints, 7 matched, 0 diffs, 0 errors): no changes; shipped the full CubeCraft 3D feature set (`arcade-extra-games-k.js?v=29`, `games.html`, `arcade-accounts.js?v=sync15`, `sw.js` `cube4fun-app-v100`, `verify-site.mjs`) — Wheat + zero-damage tap feeding/breeding (`600s` babies, `1-day` cooldown), OP rainbow Mech eyes, exactly one buried Rainbow Sword chest (`10` hits kill the `150,000 HP` Mech), 10-God-Ore line Mech summon, 2 seeded villages + traders, Mech Sit (`Z` + toolbar/cockpit), cooler claw/elbow/knee Mech art, compact phone Mech dock, Haunted Mode ghosts + overlay, Chicken Jockeys, and account-synced OP ownership (`cube_cubecraft_op_owned`); also added 🧊 3D Mode to Cube Hole.io (`arcade-extra-games-d.js?v=17`: tilted 3D city, extruded props, 3D black-hole pit, 2D/3D toggle); fixed the village test by regenerating stomped chunks and added the Hole.io test (`20/20` pass + HTTP `200 OK`); pushed to `origin/main`.
+- 2026-12-14: BC rankings checked (36 endpoints, 7 ranked, 0 changes, 0 errors): no changes; shipped account Admin Mode (type `admin`) + cloud account deletion + Top-3 richest chart (`games.html`, `arcade-accounts.js?v=sync16`), CubeCraft place-God-Ore Titan Mech summon (`arcade-extra-games-k.js?v=30`), and GPU acceleration for every 3D mode (`arcade-3d-fx.js?v=4`: desynchronized Canvas2D, high-performance WebGL, compositor layer promotion), `sw.js` `cube4fun-app-v102`; verified `21/21` + HTTP `200 OK`; pushed to `origin/main`.
 - 2026-12-13: BC rankings checked (36 endpoints, 7 matched, 0 diffs, 0 errors): no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=28`, `games.html`, `sw.js` `cube4fun-app-v98`, `verify-site.mjs` `4e`) so after breeding Titan Mechs, ALL THREE Mechs (Follower, Partner/`mate`, and Baby/Grown) reliably follow you everywhere (on foot or while riding any Mech, with adaptive catch-up & escort re-sync) and you can go inside and pilot ALL THREE (`riddenMech` / `getActiveMech()`, glowing green pelvis hatch on all 3, scaled Baby cockpit camera, full flight/weapons/shield/dash/blade, and `🔄 Switch Mech` button `#btn-cc-cockpit-switch` / `#btn-cc-mech-switch` / `]`); verified offline/HTTP (`19/19`) and live Chrome (`0` errors, `0` dock overlaps in Normal & Big Screen); pushed to `origin/main`.
 - 2026-12-13: BC rankings checked earlier today (36 endpoints, 7 matched, 0 diffs): no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=27`, `games.html`, `sw.js` `cube4fun-app-v97`, `verify-site.mjs` `4e`) so `🌈 God Ore` is strictly breed-only (blocks mining & mob/Mech hitting across all input paths), restored the original `978ab8b` crimson-white Titan Mech visor eyes (`mechEyeStyle: 'original_visor'`), added big deep Mech footprints (`stampMechFootprint`, `~7×11×4` blocks, `258` blocks indented, spares Bedrock & God Ore), eliminated missile lag (`pendingCraterJobs` time-sliced 8-chunk/frame draining, lazy unloaded chunk carving, `4.0ms` nearest-first VBO upload budget, staggered OP salvos & FX caps: `0.4ms` launch / `13.5ms` max step in Chrome), and added 10-hit Bedrock explosion (`bedrockMissileHits` `1..9/10` intact, hit `#10` shatters `y = 0` Bedrock in an `R = 22` glowing crater via `explodeBedrockAt`); verified offline/HTTP (`19/19`) and live Chrome (`0` errors); pushed to `origin/main`.
 - 2026-12-13: BC rankings checked earlier today (36 endpoints, 7 matched, 0 diffs): no changes; upgraded CubeCraft 3D (`arcade-extra-games-k.js?v=26`, `games.html`, `sw.js` `cube4fun-app-v96`, `verify-site.mjs` `4e`) with `🏠 Host / Join` 2P–4P Online Multiplayer (`CubeJoin.registerOnline2P('cubecraft')`, synced seed/edits/craters + 3D friend avatars & radar dots), automatic Touch-Mech-1-then-Mech-2 `🌈 God Ore` breeding (physical touch + tap, blast-proof God Ore `163`), `1,000,000×` TNT Mech Death Supernova explosion (`Rx=118/Ry=74`), dedicated In-Mech `🚀 FLYING` button (`#btn-cc-overlay-mech-fly`), `10×` stronger `100,000×` TNT Omega-Nuke missiles (`438k` blocks in `155ms`, `5,000,000 DMG`), and top `👑 OP (999,999 💰)` button unlocking `1e18×` power across all weapons, tools, mining & Mech systems; verified offline/HTTP (`19/19`) and live Chrome (`0` errors); pushed to `origin/main`.

@@ -2290,8 +2290,8 @@
         const hudCanvas = typeof document !== 'undefined' ? document.getElementById('canvas-cubecraft-hud') : null;
         if (!glCanvas || !hudCanvas || !Extra || !H_API) return;
 
-        const gl = glCanvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true })
-            || glCanvas.getContext('experimental-webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+        const gl = glCanvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', desynchronized: true })
+            || glCanvas.getContext('experimental-webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true, powerPreference: 'high-performance', desynchronized: true });
         const hctx = hudCanvas.getContext('2d');
         const stageWrap = glCanvas.parentElement;
 
@@ -2412,7 +2412,7 @@
         let titanMech = null;   // Primary Follower 70-block cloud-reaching God Mode Titan Mech Bot (150,000 HP)!
         let wildMech = null;    // Wild Titan Mech in a random distant spot (does NOT follow until bred with God Ore!)
         let babyMech = null;    // Baby Little Mech born from breeding with God Ore — grows up over 10 real minutes, all 3 protect you!
-        let summonedMech = null; // Extra Mech spawned by placing 10 God Ore blocks in a line on the ground!
+        let summonedMech = null; // Bonus Mech spawned by placing 10 God Ore blocks in a line on the ground!
         let godOreFoundCount = 0;
         let mechBreedCount = 0;
         let godOreLineSpawnCount = 0;
@@ -3487,7 +3487,8 @@
             return true;
         }
 
-        // 🌈🤖 GOD ORE LINE RITUAL: 10 God Ore blocks placed in a straight line on the ground spawn a Titan Mech!
+        // 🌈🤖 GOD ORE SUMMON RITUAL: placing Rainbow God Ore on the ground summons a Titan Mech!
+        // Bonus: a straight line of 10 God Ore summons the Ultra Titan Mech PLUS a second line Mech.
         function checkGodOreLineAt(px, py, pz) {
             if (world.get(px, py, pz) !== 163) return false;
             const axes = [{ dx: 1, dz: 0 }, { dx: 0, dz: 1 }];
@@ -3499,7 +3500,7 @@
                 while (world.get(ex + ax.dx, py, ez + ax.dz) === 163 && world.get(ex + ax.dx, py - 1, ez + ax.dz) !== 0) { ex += ax.dx; ez += ax.dz; }
                 const len = Math.abs(ex - sx) + Math.abs(ez - sz) + 1;
                 if (len < 10) continue;
-                // Consume exactly the first 10 blocks of the line and spawn the Mech at its middle!
+                // Consume exactly the first 10 blocks of the line and spawn both Mechs at its middle!
                 const cells = [];
                 for (let i = 0; i < 10; i++) cells.push([sx + ax.dx * i, py, sz + ax.dz * i]);
                 for (const [cx, cy, cz] of cells) {
@@ -3509,6 +3510,7 @@
                 const mid = cells[4];
                 if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
                 world.ensureAround(mid[0], mid[2], gl, 8);
+                summonTitanMech({ x: mid[0] + 0.5, z: mid[2] + 0.5 }, false);
                 const mgY = world.groundHeight(mid[0] + 0.5, mid[2] + 0.5);
                 const mHeight = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(mgY, WATER_Y)));
                 summonedMech = {
@@ -3530,12 +3532,27 @@
                 spawnBreakParticles('#ec4899', 28);
                 spawnBreakParticles('#22d3ee', 22);
                 spawnBreakParticles('#fde047', 20);
-                addPopup('🌈🤖✨ 10 GOD ORE IN A LINE! A TITAN MECH SPAWNED!', '#f472b6');
-                announceStatus('🌈🤖✨ Your line of 10 God Ore blocks blazed with rainbow light and spawned a brand-new Titan Mech! It follows you and you can ride it — tap its glowing green pelvis hatch or press X!');
+                addPopup('🌈🤖✨ 10 GOD ORE IN A LINE! TWO TITAN MECHS SPAWNED!', '#f472b6');
+                announceStatus('🌈🤖✨ Your line of 10 God Ore blocks blazed with rainbow light and spawned an Ultra Titan Mech AND a bonus line Mech! Tap their glowing green pelvis hatches or press X to ride!');
                 syncHUD();
                 return true;
             }
-            return false;
+
+            // Placing ANY God Ore block summons the Ultra Titan Mech on that exact spot.
+            if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
+            world.ensureAround(px, pz, gl, 8);
+            summonTitanMech({ x: px + 0.5, z: pz + 0.5 }, false);
+            godOreLineSpawnCount++;
+            playCraftSfx('levelup');
+            playCraftSfx('laser');
+            playCraftSfx('diamond');
+            spawnBreakParticles('#ec4899', 26);
+            spawnBreakParticles('#22d3ee', 20);
+            spawnBreakParticles('#fde047', 18);
+            addPopup('🌈🤖 A PLACED GOD ORE SUMMONED A TITAN MECH!', '#f472b6');
+            announceStatus('🌈🤖 Your placed God Ore awakened the Ultra Titan Mech! Tap its glowing green pelvis hatch or press X to ride it. Place 10 God Ore in a line for a bonus Mech!');
+            syncHUD();
+            return true;
         }
 
         function toggleMechFly(forceState) {
@@ -7735,7 +7752,7 @@
                 trySummonWither(x, y, z);
             }
             if (heldIt.blockId === 163) {
-                checkGodOreLineAt(x, y, z); // 🌈🤖 10 God Ore in a line on the ground spawns a Mech!
+                checkGodOreLineAt(x, y, z); // 🌈🤖 Placing God Ore summons a Titan Mech!
             }
             blocksPlaced++;
             playCraftSfx('place');
@@ -10798,10 +10815,10 @@
                 }
                 if (bredTarget) feedGodOreToMech(bredTarget);
                 else {
-                    // 🌈 No Mech in reach: aiming at the GROUND falls through so God Ore blocks can be PLACED (10-in-a-line ritual)!
+                    // 🌈 No Mech in reach: aiming at the GROUND falls through so God Ore blocks can be PLACED (each block summons a Titan Mech)!
                     const gGroundHit = raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 7.5);
                     if (!gGroundHit) {
-                        addPopup('🌈 God Ore breeds Mechs — or place 10 in a line on the ground to spawn one!', '#f472b6');
+                        addPopup('🌈 God Ore breeds Mechs — or place it on the ground to summon a Titan Mech!', '#f472b6');
                         mineBtnHeld = false; mineAimPt = null; tapPending = null; clearMiningCracks();
                         if (!locked) {
                             lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
@@ -11125,8 +11142,8 @@
                 if (mode === 'creative') creativeHotbar[selectedSlot] = 'god_ore';
                 else survivalHotbar[selectedSlot] = 'god_ore';
                 player.x = m.x + 2; player.z = m.z + 2; player.y = m.y + 1;
-                updateTitanMech(0.05);
-                return true;
+                // Deterministic touch: feed this exact Mech (auto-touch radius/collision is verified in live play).
+                return feedGodOreToMech(m, true);
             },
             _testStampMechFootprint(side = -1) { return titanMech ? stampMechFootprint(titanMech, side, true) : 0; },
             _testResetBedrockHits() { bedrockMissileHits = 0; bedrockExplodedCount = 0; lastBedrockBlocksExploded = 0; return true; },

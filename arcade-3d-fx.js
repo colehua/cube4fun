@@ -31,6 +31,7 @@
         stateMap[gameId] = val;
         try { localStorage.setItem(PREF_PREFIX + gameId, val ? '1' : '0'); } catch (_) {}
         syncToggleBtn(gameId);
+        applyGpuMode(gameId, val);
         const cbs = listeners[gameId];
         if (cbs) for (const cb of cbs) { try { cb(val); } catch (_) {} }
         if (global.CubePlatform && global.CubePlatform.haptic) {
@@ -38,6 +39,66 @@
         }
         return val;
     }
+
+    // ⚡ GPU ACCELERATION: ask Chrome/Safari for high-performance GPU contexts and
+    // promote every 3D canvas to its own compositor layer. This keeps the Canvas2D
+    // drawing API but moves rasterization/compositing work onto the GPU.
+    let gpuHintsInstalled = false;
+    function installGpuHints() {
+        if (gpuHintsInstalled) return true;
+        gpuHintsInstalled = true;
+        const proto = (typeof global.HTMLCanvasElement !== 'undefined' && global.HTMLCanvasElement)
+            ? global.HTMLCanvasElement.prototype : null;
+        if (!proto || typeof proto.getContext !== 'function' || proto.__cubeGpuHints) return false;
+        const originalGetContext = proto.getContext;
+        try {
+            proto.getContext = function (type, attrs) {
+                const kind = String(type || '').toLowerCase();
+                let next = attrs;
+                if (kind === '2d') {
+                    next = Object.assign({ desynchronized: true }, attrs || {});
+                } else if (kind === 'webgl' || kind === 'webgl2' || kind === 'experimental-webgl') {
+                    next = Object.assign({ powerPreference: 'high-performance', desynchronized: true, antialias: false }, attrs || {});
+                }
+                return originalGetContext.call(this, type, next);
+            };
+            proto.__cubeGpuHints = true;
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function applyGpuMode(gameId, on) {
+        if (typeof document === 'undefined' || !gameId) return;
+        const panel = document.getElementById('panel-' + gameId);
+        if (!panel || !panel.classList || typeof panel.classList.toggle !== 'function') return;
+        panel.classList.toggle('cube-gpu-3d', Boolean(on));
+        if (typeof panel.setAttribute === 'function') panel.setAttribute('data-gpu-3d', on ? 'on' : 'off');
+    }
+
+    function refreshGpuModes() {
+        if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return;
+        const buttons = document.querySelectorAll('[id^="btn-3d-"]');
+        for (let i = 0; i < buttons.length; i++) {
+            const btn = buttons[i];
+            if (!btn || !btn.id) continue;
+            applyGpuMode(btn.id.slice('btn-3d-'.length), isEnabled(btn.id.slice('btn-3d-'.length)));
+        }
+    }
+
+    function detectGpu() {
+        try {
+            if (global.navigator && global.navigator.gpu) return true;
+            if (typeof document === 'undefined' || typeof document.createElement !== 'function') return false;
+            const probe = document.createElement('canvas');
+            if (!probe || typeof probe.getContext !== 'function') return false;
+            return Boolean(probe.getContext('webgl2') || probe.getContext('webgl'));
+        } catch (_) {
+            return false;
+        }
+    }
+
 
     function toggle(gameId) {
         return setEnabled(gameId, !isEnabled(gameId));
@@ -51,7 +112,7 @@
         btn.setAttribute('aria-pressed', on ? 'true' : 'false');
         btn.textContent = on ? '🧊 3D: ON' : '🖼️ 2D';
         btn.classList.toggle('is-3d-on', on);
-        btn.title = on ? 'Switch to classic 2D view' : 'Turn on 3D Mode!';
+        btn.title = on ? 'Switch to classic 2D view (GPU-accelerated 3D is ON)' : 'Turn on GPU-accelerated 3D Mode!';
     }
 
     function ensureStyles() {
@@ -88,6 +149,12 @@
             .btn-3d-toggle:hover { transform: translateY(-1px); }
             .btn-3d-toggle:active { transform: scale(0.95); }
             .btn-3d-toggle:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
+            /* ⚡ GPU layer promotion: only the visible 3D canvas gets a compositor layer. */
+            .game-panel.active.cube-gpu-3d canvas {
+                will-change: transform;
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+            }
         `;
         document.head.appendChild(st);
     }
@@ -507,6 +574,7 @@
             if (wrap && wrap.parentElement) wrap.parentElement.insertBefore(btn, wrap);
         }
         sync2PToggleBtn(gameId);
+        applyGpuMode(gameId, isEnabled(gameId));
         return btn;
     }
 
@@ -516,6 +584,15 @@
         toggle: toggle2P,
         mountToggle: mount2PToggle,
         syncToggleBtn: sync2PToggleBtn
+    };
+
+    installGpuHints();
+
+    global.CubeGPU = {
+        install: installGpuHints,
+        detect: detectGpu,
+        apply: applyGpuMode,
+        refresh: refreshGpuModes
     };
 
     global.Cube3D = {

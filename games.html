@@ -30,8 +30,8 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync15"></script>
-    <script src="arcade-3d-fx.js?v=3"></script>
+    <script src="arcade-accounts.js?v=sync16"></script>
+    <script src="arcade-3d-fx.js?v=4"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -5300,6 +5300,104 @@
             font-family: 'DynaPuff', cursive;
             font-size: 0.78em;
             font-weight: 800;
+        }
+        .account-podium {
+            background: linear-gradient(180deg, rgba(30, 41, 59, 0.92), rgba(15, 23, 42, 0.96));
+            border: 1.5px solid rgba(250, 204, 21, 0.45);
+            border-radius: 16px;
+            padding: 12px 14px;
+            box-shadow: inset 0 0 22px rgba(250, 204, 21, 0.08);
+        }
+        .account-podium-title {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.95em;
+            font-weight: 800;
+            color: #fde047;
+            text-align: center;
+            margin-bottom: 8px;
+        }
+        .account-podium-bars {
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 10px;
+            min-height: 158px;
+        }
+        .account-podium-col {
+            flex: 1 1 0;
+            max-width: 130px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+        .account-podium-avatar {
+            font-size: 1.55em;
+            line-height: 1;
+        }
+        img.account-podium-avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(250, 204, 21, 0.6);
+        }
+        .account-podium-medal { font-size: 1.15em; line-height: 1; }
+        .account-podium-name {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.78em;
+            color: #f8fafc;
+            max-width: 118px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .account-podium-bar {
+            width: 100%;
+            min-height: 32px;
+            border-radius: 9px 9px 4px 4px;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 5px 3px 4px;
+            font-size: 0.74em;
+            font-weight: 900;
+            color: #0f172a;
+            border: 1px solid rgba(2, 6, 23, 0.5);
+            text-shadow: 0 1px 0 rgba(255, 255, 255, 0.24);
+        }
+        .account-podium-coins {
+            font-size: 0.78em;
+            font-weight: 800;
+            color: #fde047;
+        }
+        .account-podium-empty {
+            color: #94a3b8;
+            font-size: 0.86em;
+            text-align: center;
+            padding: 22px 6px;
+        }
+        .account-admin-panel {
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            border: 1.5px solid #f87171;
+            background: rgba(127, 29, 29, 0.24);
+            border-radius: 14px;
+            padding: 10px 12px;
+        }
+        .account-admin-title {
+            font-family: 'DynaPuff', cursive;
+            font-size: 0.92em;
+            font-weight: 800;
+            color: #fca5a5;
+        }
+        .account-admin-hint {
+            font-size: 0.8em;
+            color: #fecaca;
+        }
+        .account-admin-list {
+            max-height: 280px;
         }
         .account-signout-row {
             display: flex;
@@ -12168,7 +12266,7 @@
                 </div>
                 <div class="cc-controls-hint" style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.84em; max-width: 860px; line-height: 1.48;">
                     🎮 <strong>Minecraft+ Controls</strong>: <strong>▲▼◀▶ / WASD</strong> Walk • <strong>Tap Block</strong> Place / Toggle Pistons &amp; Sticky Pistons / Cycle Mob Spawners / Light Portals &amp; TNT • <strong>I / E</strong> Inventory, Wearable Armor &amp; 161-Block Search • <strong>G</strong> ⚡ God Mode (Summons 70m Cloud-Reaching Titan Mech!) • <strong>B</strong> 🤖 Mech Beam • <strong>H</strong> Home!<br>
-                    🌾 <strong>Breeding</strong>: hold <strong>🌾 Wheat</strong> and TAP a Cow/Sheep/Pig/Chicken to feed it (never hits!) — feed a second one in love to make a baby! Babies grow up in <strong>10 real minutes</strong>; next baby after <strong>1 real day</strong>. • 🌈 Place <strong>10 God Ore in a line</strong> on the ground to spawn a Mech! • 🌈⚔️ Dig up the ONE buried chest for the <strong>Rainbow Sword</strong> (Mech dies in 10 hits!) • 🏘️ Find <strong>Villages</strong> &amp; trade Emeralds with Villagers! • 🪑 <strong>Sit (Z)</strong> makes Mechs sit &amp; stay • 👻 <strong>Haunted Mode</strong> = scary ghosts &amp; goo! • 🐔🧟 Watch out for <strong>Chicken Jockeys</strong> at night! • 👑 OP Mode is bought <strong>once per account</strong> and syncs to all your phones (Mech eyes go rainbow!)
+                    🌾 <strong>Breeding</strong>: hold <strong>🌾 Wheat</strong> and TAP a Cow/Sheep/Pig/Chicken to feed it (never hits!) — feed a second one in love to make a baby! Babies grow up in <strong>10 real minutes</strong>; next baby after <strong>1 real day</strong>. • 🌈 <strong>Place God Ore</strong> on the ground to summon a <strong>Titan Mech</strong> (a line of 10 summons a bonus Mech!) • 🌈⚔️ Dig up the ONE buried chest for the <strong>Rainbow Sword</strong> (Mech dies in 10 hits!) • 🏘️ Find <strong>Villages</strong> &amp; trade Emeralds with Villagers! • 🪑 <strong>Sit (Z)</strong> makes Mechs sit &amp; stay • 👻 <strong>Haunted Mode</strong> = scary ghosts &amp; goo! • 🐔🧟 Watch out for <strong>Chicken Jockeys</strong> at night! • 👑 OP Mode is bought <strong>once per account</strong> and syncs to all your phones (Mech eyes go rainbow!)
                 </div>
                 <dialog id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-craft-title">
                     <div class="cc-craft-header">
@@ -16534,7 +16632,25 @@
                     <div id="account-list-heading-text" class="account-list-heading" style="margin: 0;">☁️ Cloud Database Accounts (tap to fill name &amp; unlock):</div>
                     <button id="btn-refresh-cloud-accounts" type="button" class="account-mini-btn" onclick="refreshCloudAccountSearch(true)" title="Search latest cloud database accounts across all devices">🔄 Refresh Cloud</button>
                 </div>
+
+                <!-- 🏆 TOP 3 RICHEST PLAYERS CHART -->
+                <div id="account-podium" class="account-podium" aria-label="Top 3 richest players chart">
+                    <div class="account-podium-title">🏆 RICHEST PLAYERS — 1st, 2nd &amp; 3rd Place</div>
+                    <div id="account-podium-bars" class="account-podium-bars"></div>
+                </div>
+
                 <div id="account-saved-list" class="account-list"></div>
+
+                <!-- 🛡️ HIDDEN ADMIN MODE: TYPE "admin" IN THE ACCOUNT NAME BOX TO UNLOCK -->
+                <div id="account-admin-panel" class="account-admin-panel" role="region" aria-label="Admin account deletion">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+                        <span class="account-admin-title">🛡️ ADMIN MODE — DELETE ACCOUNTS</span>
+                        <button id="btn-admin-lock" type="button" class="account-mini-btn danger" onclick="lockAccountAdmin()">🔒 Lock Admin</button>
+                    </div>
+                    <div class="account-admin-hint">⚠️ Deleting removes the account and its cloud backup for everyone. You must type the exact account name to confirm.</div>
+                    <div id="account-admin-status" class="account-msg" role="status" aria-live="polite"></div>
+                    <div id="account-admin-list" class="account-list account-admin-list"></div>
+                </div>
 
                 <div id="account-signout-row" class="account-signout-row" style="display: none;">
                     <button id="btn-account-signout" type="button" class="account-mini-btn" onclick="signOutAccount()">🚪 Sign Out (Play as Guest)</button>
@@ -19211,14 +19327,198 @@
         let accountSearchQuery = '';
         let accountSearchLoading = false;
         let accountSearchTimer = null;
+        let accountAdminUnlocked = false;
 
         function handleAccountSearchInput(val) {
-            accountSearchQuery = String(val || '').trim();
+            const typed = String(val || '').trim();
+            // 🛡️ SECRET ADMIN UNLOCK: typing "admin" in the account name box reveals account deletion.
+            if (typed.toLowerCase() === 'admin') {
+                unlockAccountAdmin();
+                return;
+            }
+            accountSearchQuery = typed;
             renderAccountModal();
             if (accountSearchTimer) clearTimeout(accountSearchTimer);
             accountSearchTimer = setTimeout(() => {
                 refreshCloudAccountSearch(false);
             }, 220);
+        }
+
+        function unlockAccountAdmin() {
+            accountAdminUnlocked = true;
+            accountSearchQuery = '';
+            const signInput = document.getElementById('account-signin-input');
+            if (signInput) signInput.value = '';
+            const pwInput = document.getElementById('account-signin-password');
+            if (pwInput) pwInput.value = '';
+            if (typeof cancelFaceScanSignIn === 'function') cancelFaceScanSignIn(false);
+            if (typeof cancelLegacyPasswordSetup === 'function') cancelLegacyPasswordSetup();
+            renderAccountModal();
+            const status = document.getElementById('account-admin-status');
+            if (status) {
+                status.className = 'account-msg success';
+                status.textContent = '🛡️ Admin mode unlocked. Pick any account below and press 🗑️ Delete Forever.';
+            }
+            playSfx('fanfare');
+            showToast('🛡️ Admin mode unlocked — delete accounts below!', '🔓');
+            refreshCloudAccountSearch(true);
+        }
+
+        function lockAccountAdmin() {
+            accountAdminUnlocked = false;
+            renderAccountModal();
+            const status = document.getElementById('account-admin-status');
+            if (status) { status.className = 'account-msg'; status.textContent = ''; }
+            playSfx('pause');
+            showToast('Admin mode locked.', '🔒');
+        }
+
+        function renderAccountPodium() {
+            const wrap = document.getElementById('account-podium-bars');
+            if (!wrap || typeof CubeAccounts === 'undefined' || typeof CubeAccounts.getCoinLeaderboard !== 'function') return;
+            wrap.replaceChildren();
+            const board = CubeAccounts.getCoinLeaderboard(3) || [];
+            if (!board.length) {
+                const empty = document.createElement('div');
+                empty.className = 'account-podium-empty';
+                empty.textContent = 'No accounts yet — make one to join the Richest Players chart!';
+                wrap.appendChild(empty);
+                return;
+            }
+            const medals = ['🥇', '🥈', '🥉'];
+            const maxCoins = Math.max(1, ...board.map(b => Number(b.coins) || 0));
+            // Classic podium order: 2nd, 1st, 3rd.
+            const order = board.length >= 3 ? [1, 0, 2] : board.map((_, i) => i);
+            order.forEach(idx => {
+                const entry = board[idx];
+                const col = document.createElement('div');
+                col.className = 'account-podium-col';
+                if (!entry) {
+                    const medal = document.createElement('div');
+                    medal.className = 'account-podium-medal';
+                    medal.textContent = medals[idx] || '—';
+                    const ph = document.createElement('div');
+                    ph.className = 'account-podium-name';
+                    ph.textContent = 'Empty spot';
+                    col.appendChild(medal); col.appendChild(ph);
+                    wrap.appendChild(col);
+                    return;
+                }
+                const medal = document.createElement('div');
+                medal.className = 'account-podium-medal';
+                medal.textContent = medals[idx] || `#${idx + 1}`;
+                const av = buildAvatarMediaNode(entry, 'account-podium-avatar');
+                const name = document.createElement('div');
+                name.className = 'account-podium-name';
+                name.textContent = entry.name + (entry.isActive ? ' (YOU)' : '');
+                name.title = entry.name;
+                const bar = document.createElement('div');
+                bar.className = 'account-podium-bar';
+                bar.style.height = `${Math.round(34 + ((Number(entry.coins) || 0) / maxCoins) * 78)}px`;
+                if (idx === 0) bar.style.background = 'linear-gradient(180deg, #fde047, #b45309)';
+                else if (idx === 1) bar.style.background = 'linear-gradient(180deg, #e2e8f0, #64748b)';
+                else bar.style.background = 'linear-gradient(180deg, #fdba74, #7c2d12)';
+                bar.textContent = `${(Number(entry.coins) || 0).toLocaleString()} 💰`;
+                const coins = document.createElement('div');
+                coins.className = 'account-podium-coins';
+                coins.textContent = `${idx + 1}${idx === 0 ? 'st' : idx === 1 ? 'nd' : 'rd'} Place`;
+                col.appendChild(medal);
+                col.appendChild(av);
+                col.appendChild(name);
+                col.appendChild(bar);
+                col.appendChild(coins);
+                wrap.appendChild(col);
+            });
+        }
+
+        function renderAdminAccountList() {
+            const list = document.getElementById('account-admin-list');
+            if (!list || typeof CubeAccounts === 'undefined') return;
+            list.replaceChildren();
+            const cachedCloud = typeof CubeAccounts.getCachedCloudDirectory === 'function' ? CubeAccounts.getCachedCloudDirectory() : [];
+            const all = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
+                ? CubeAccounts.mergeAndFilterAccounts('', cachedCloud)
+                : CubeAccounts.listAccounts();
+            if (!all.length) {
+                const empty = document.createElement('div');
+                empty.className = 'account-podium-empty';
+                empty.textContent = 'No accounts found. Press 🔄 Refresh Cloud to search again.';
+                list.appendChild(empty);
+                return;
+            }
+            all.forEach(acc => {
+                const card = document.createElement('div');
+                card.className = 'account-card' + (acc.isActive ? ' active' : '');
+                const info = document.createElement('div');
+                info.className = 'account-card-info';
+                const av = buildAvatarMediaNode(acc, 'acct-avatar-img-card');
+                if (av.tagName === 'SPAN') av.className = 'account-card-avatar';
+                const textWrap = document.createElement('div');
+                const nameEl = document.createElement('div');
+                nameEl.className = 'account-card-name';
+                nameEl.appendChild(document.createTextNode(acc.name));
+                if (acc.isActive) {
+                    const badge = document.createElement('span');
+                    badge.className = 'account-active-badge';
+                    badge.textContent = '✓ ACTIVE';
+                    nameEl.appendChild(badge);
+                }
+                const metaEl = document.createElement('div');
+                metaEl.className = 'account-card-meta';
+                metaEl.textContent = `💰 ${acc.coins} Coins • ⭐ ${acc.xp} XP • ${acc.isCloud ? '☁️ Cloud' : '📱 This device'}`;
+                textWrap.appendChild(nameEl);
+                textWrap.appendChild(metaEl);
+                info.appendChild(av);
+                info.appendChild(textWrap);
+                const actions = document.createElement('div');
+                actions.className = 'account-card-actions';
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'account-mini-btn danger';
+                delBtn.textContent = '🗑️ Delete Forever';
+                delBtn.title = `Permanently delete ${acc.name} from this device and the cloud`;
+                delBtn.addEventListener('click', () => adminDeleteAccount(acc.name));
+                actions.appendChild(delBtn);
+                card.appendChild(info);
+                card.appendChild(actions);
+                list.appendChild(card);
+            });
+        }
+
+        async function adminDeleteAccount(name) {
+            if (!accountAdminUnlocked || !name || typeof CubeAccounts === 'undefined') return;
+            const status = document.getElementById('account-admin-status');
+            const typed = (typeof prompt === 'function')
+                ? prompt(`PERMANENTLY DELETE "${name}"?\n\nThis erases the account and its cloud backup for everyone.\n\nType the exact account name to confirm:`, '')
+                : name;
+            if (typed === null) return;
+            if (String(typed).trim().toLowerCase() !== String(name).trim().toLowerCase()) {
+                if (status) { status.className = 'account-msg error'; status.textContent = '❌ Name did not match — nothing was deleted.'; }
+                showToast('Deletion cancelled — the name did not match.', '⚠️');
+                return;
+            }
+            const sure = (typeof confirm === 'function')
+                ? confirm(`Delete "${name}" FOREVER?\n\nThis cannot be undone.`)
+                : true;
+            if (!sure) return;
+            if (status) { status.className = 'account-msg'; status.style.color = '#fde68a'; status.textContent = `⏳ Deleting "${name}" from the cloud and this device...`; }
+            let res;
+            try {
+                res = await CubeAccounts.deleteAccountCloud(name);
+            } catch (e) {
+                res = { ok: false, error: String((e && e.message) || e) };
+            }
+            if (res && res.ok) {
+                const cloudNote = res.cloudDeleted ? 'Cloud backup deleted.' : (res.cloudError || 'Removed on this device only.');
+                if (status) { status.className = 'account-msg success'; status.style.color = ''; status.textContent = `✅ Deleted "${res.removedName}". ${cloudNote}`; }
+                showToast(`Deleted account "${res.removedName}".`, '🗑️');
+                if (res.wasActive) refreshArcadeForActiveAccount();
+                renderAccountModal();
+                refreshCloudAccountSearch(true);
+            } else {
+                if (status) { status.className = 'account-msg error'; status.style.color = ''; status.textContent = `❌ ${(res && res.error) ? res.error : 'Could not delete that account.'}`; }
+                showToast('Could not delete that account.', '⚠️');
+            }
         }
 
         async function refreshCloudAccountSearch(force) {
@@ -19257,6 +19557,19 @@
             const totalAccounts = typeof CubeAccounts.mergeAndFilterAccounts === 'function'
                 ? CubeAccounts.mergeAndFilterAccounts('', cachedCloud).length
                 : accounts.length;
+
+            // 🏆 Richest players chart + 🛡️ admin panel visibility
+            renderAccountPodium();
+            const adminPanel = document.getElementById('account-admin-panel');
+            if (adminPanel) adminPanel.style.display = accountAdminUnlocked ? 'flex' : 'none';
+            if (accountAdminUnlocked) {
+                renderAdminAccountList();
+                listEl.style.display = 'none';
+                if (headingEl) headingEl.style.display = 'none';
+            } else {
+                listEl.style.display = '';
+                if (headingEl) headingEl.style.display = '';
+            }
 
             const cloud = typeof CubeAccounts.getCloudStatus === 'function' ? CubeAccounts.getCloudStatus() : { enabled: false, state: 'idle' };
             if (countEl) {
@@ -19645,6 +19958,12 @@
             const submitBtn = document.getElementById('account-signin-submit');
             const typed = String(input ? input.value : '').trim();
             const typedPw = pwInput ? pwInput.value : '';
+
+            // 🛡️ SECRET ADMIN UNLOCK: typing "admin" and pressing Sign In opens account deletion.
+            if (typed.toLowerCase() === 'admin') {
+                unlockAccountAdmin();
+                return;
+            }
 
             // Pressing Sign In without a password immediately opens the live Face Scanner!
             if (!typedPw) {
@@ -40770,7 +41089,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=29"></script>
+    <script src="arcade-extra-games-k.js?v=30"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>

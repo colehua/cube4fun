@@ -435,7 +435,28 @@ try {
     const legacyF1 = makeFaceWithBg(52, 48, 70, true);
     assert.ok(legacyF1.ok && legacyF1.signature.includes('"v":1'), 'Legacy v1 extraction broken');
     assert.equal(CA.compareFaceSignatures(legacyF1.signature, makeFaceWithBg(52, 48, 70, true).signature).matched, true, 'Identical legacy v1 signatures must match');
-    pass('CubeAccounts: Face ID identify, stranger reject, password+face both-required guard, and background/legacy face checks verified');
+    // 🏆 Richest Players Top-3 chart + 🛡️ admin account deletion (type "admin")
+    assert.ok(typeof CA.getCoinLeaderboard === 'function', 'CubeAccounts must expose the Top-3 richest leaderboard');
+    assert.ok(typeof CA.deleteAccountCloud === 'function', 'CubeAccounts must expose cloud account deletion for Admin mode');
+    assert.equal((await CA.signInByNameAsync('Sam', 'sampassword')).ok, true, 'Sam must sign in to seed leaderboard coins');
+    sandbox.localStorage.setItem('cube_arcade_coins', '4321');
+    CA.saveActiveProgress({ skipPush: true });
+    CA.signOutToGuest();
+    const top3 = CA.getCoinLeaderboard(3);
+    assert.ok(top3.length >= 2, 'Richest chart must include local accounts');
+    assert.equal(top3[0].name, 'Sam', 'Sam must rank 1st with 4,321 coins');
+    assert.equal(top3[0].coins, 4321, 'Rank 1 must show the exact coin total');
+    assert.equal(top3[0].place, 1, 'Richest chart must label 1st place');
+    assert.ok(top3.every((row, i) => i === 0 || row.coins <= top3[i - 1].coins), 'Richest chart must sort by coins descending');
+    const delRes = await CA.deleteAccountCloud('Sam');
+    assert.equal(delRes.ok, true, 'Admin delete must remove an account');
+    assert.equal(delRes.removedName, 'Sam', 'Admin delete must report the removed account name');
+    assert.equal(CA.listAccounts().some(a => a.name === 'Sam'), false, 'Deleted account must disappear from the account list');
+    assert.equal(CA.getCoinLeaderboard(3).some(a => a.name === 'Sam'), false, 'Deleted account must disappear from the richest chart');
+    const acctHtmlSrc = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(acctHtmlSrc.includes('id="account-podium"') && acctHtmlSrc.includes('id="account-admin-panel"'), 'games.html must include the Richest Players chart and Admin panel');
+    assert.ok(acctHtmlSrc.includes('function unlockAccountAdmin') && acctHtmlSrc.includes('function adminDeleteAccount'), 'games.html must unlock Admin by typing admin and support account deletion');
+    pass('CubeAccounts: Face ID identify, stranger reject, password+face both-required guard, background/legacy face checks, Top-3 richest chart & admin account deletion verified');
 } catch (err) {
     fail('CubeAccounts VM smoke test', err);
 }
@@ -531,6 +552,35 @@ try {
     pass(`Cover Run (#180) + Cube3D: Hard sniper (${st.bulletSpeed} px/s), lead aim, and cover blocking (${st.shotsBlocked} blocked) verified`);
 } catch (err) {
     fail('Cover Run VM smoke test', err);
+}
+
+try {
+    // 4c2. GPU acceleration for every 3D mode (Canvas2D low-latency + WebGL high-performance)
+    const { sandbox } = makeBaseSandbox('holeio');
+    function FakeCanvas() {}
+    FakeCanvas.prototype.getContext = function (type, attrs) {
+        this.calls = this.calls || [];
+        this.calls.push({ type, attrs });
+        return { fake: true };
+    };
+    sandbox.HTMLCanvasElement = FakeCanvas;
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sandbox, { filename: 'arcade-3d-fx.js' });
+    assert.ok(sandbox.CubeGPU && typeof sandbox.CubeGPU.install === 'function', 'CubeGPU GPU accelerator API missing');
+    const gpuCanvas = new FakeCanvas();
+    gpuCanvas.getContext('2d');
+    gpuCanvas.getContext('webgl');
+    assert.equal(gpuCanvas.calls[0].attrs.desynchronized, true, '2D 3D-mode contexts must request desynchronized GPU compositing');
+    assert.equal(gpuCanvas.calls[1].attrs.powerPreference, 'high-performance', 'WebGL contexts must request the high-performance GPU');
+    assert.equal(gpuCanvas.calls[1].attrs.antialias, false, 'WebGL must default to no antialias for speed');
+    sandbox.CubeGPU.apply('holeio', true);
+    assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'on', '3D panel must be marked for GPU layer promotion');
+    sandbox.CubeGPU.apply('holeio', false);
+    assert.equal(sandbox.document.getElementById('panel-holeio').getAttribute('data-gpu-3d'), 'off', '2D mode must remove GPU layer promotion');
+    const fxSrc = fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8');
+    assert.ok(fxSrc.includes('.cube-gpu-3d canvas') && fxSrc.includes('will-change: transform'), '3D canvases must get a dedicated GPU compositor layer');
+    pass('3D GPU acceleration: desynchronized 2D, high-performance WebGL, and compositor layer promotion verified');
+} catch (err) {
+    fail('3D GPU acceleration VM test', err);
 }
 
 try {
@@ -1411,6 +1461,22 @@ try {
         assert.ok(lineSt.summonedMech && lineSt.summonedMech.role === 'summoned', 'A new Titan Mech must spawn from the 10-God-Ore line');
         assert.equal(reg._testGetBlock(gx, gy, gz), 0, 'The God Ore line blocks must be consumed by the ritual');
     }
+    // 🌈 Placing ONE God Ore block summons the Ultra Titan Mech right on that spot!
+    {
+        const stSingle = reg.getDebugState();
+        const sx = Math.floor(stSingle.player.x) - 30, sz = Math.floor(stSingle.player.z), sy = Math.floor(stSingle.player.y) + 2;
+        reg._testSetBlock(sx, sy - 1, sz, 3);
+        reg._testSetBlock(sx, sy + 1, sz, 0);
+        reg._testSetBlock(sx, sy, sz, 163);
+        assert.equal(reg._testCheckGodOreLine(sx, sy, sz), true, 'Placing one God Ore block must summon a Titan Mech');
+        const singleSt = reg.getDebugState();
+        assert.equal(singleSt.godOreLineSpawnCount, 2, 'Single God Ore summon must count exactly one more Mech');
+        assert.ok(singleSt.titanMech, 'A placed God Ore must summon the main Ultra Titan Mech');
+        assert.equal(singleSt.titanMech.role, 'follower', 'The summoned Mech must be the main Ultra Titan Mech');
+        assert.equal(singleSt.godMode, true, 'Placing God Ore must enable God Mode so the Mech can live');
+        assert.ok(Math.abs(singleSt.titanMech.x - (sx + 0.5)) < 2.5 && Math.abs(singleSt.titanMech.z - (sz + 0.5)) < 2.5, 'The Titan Mech must appear at the placed God Ore');
+        assert.equal(reg._testGetBlock(sx, sy, sz), 163, 'The placed God Ore block stays as a glowing summon pad');
+    }
     // 🏘️ VILLAGES & VILLAGERS: seeded villages with houses/paths, villagers wander & trade!
     {
         const vilSt0 = reg.getDebugState();
@@ -1512,7 +1578,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=29') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync15'), 'games.html must load bumped CubeCraft/Accounts cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=30') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=4'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
