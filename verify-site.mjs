@@ -638,8 +638,9 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 182, 'CubeCraft must have 182 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 162, 'CubeCraft must have 162 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 183, 'CubeCraft must have 183 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 163, 'CubeCraft must have 163 Minecraft-style blocks');
+    assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
     assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
     // Sample wide Overworld coordinates to verify new biomes (cherry, jungle, badlands, taiga, swamp, desert, snow, forest, plains) generate!
@@ -647,7 +648,7 @@ try {
     for (let x = -400; x <= 400; x += 25) for (let z = -400; z <= 400; z += 25) foundBiomes.add(Core.getBiomeAt(x, z, 2026));
     assert.ok(foundBiomes.size >= 8, `Overworld must generate at least 8 distinct biomes across map (got ${[...foundBiomes].join(',')})`);
     assert.ok(Core.ITEMS.flint_steel && Core.ITEMS.ender_pearl && Core.ITEMS.eye_ender && Core.ITEMS.bone && Core.ITEMS.gunpowder && Core.ITEMS.blaze_rod && Core.ITEMS.nether_star, 'CubeCraft must include Flint & Steel, Ender Pearl, Eye of Ender, Bone, Gunpowder, Blaze Rod & Nether Star');
-    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161) & Wither Skeleton Skull (162)');
+    assert.ok(Core.ITEMS.b_157 && Core.ITEMS.b_158 && Core.ITEMS.b_161 && Core.ITEMS.b_162 && Core.ITEMS.b_163 && Core.ITEMS.god_ore, 'CubeCraft must include Piston (157), Sticky Piston (158), Mob Spawner (161), Wither Skull (162) & Rainbow God Ore (163 / god_ore)');
     assert.ok(Core.ITEMS.gold_helmet && Core.ITEMS.iron_chestplate && Core.ITEMS.diamond_leggings && Core.ITEMS.netherite_boots, 'CubeCraft must include wearable Helmet, Chestplate, Leggings & Boots armor');
     assert.ok(Core.ITEMS.egg_creeper && Core.ITEMS.egg_warden && Core.ITEMS.egg_dragon && Core.ITEMS.egg_titan_mech && Core.ITEMS.egg_titan_mech.godOnly, 'CubeCraft must include Mob Spawn Eggs and God Mode Ultra Titan Mech Spawn Egg');
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
@@ -1074,12 +1075,67 @@ try {
     assert.equal(reg.getDebugState().titanMech, null, 'Destroyed Titan Mech must vanish until re-summoned');
     assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 1500 HP Mech');
     assert.equal(reg.getDebugState().titanMech.hp, 1500, 'Re-summoned Titan Mech from Spawn Egg must start at full 1500 HP');
-    // Mob Spawn Eggs spawn real mobs!
+    // Mob Spawn Eggs work reliably even via held-click & NEVER despawn on surface/daytime!
     const preMobCreepers = reg.getDebugState().zombies.filter(z => z.type === 'creeper').length;
-    assert.equal(reg._testUseSpawnEgg('egg_creeper'), true, 'Creeper Spawn Egg must spawn a Creeper');
+    assert.equal(reg._testClickHeldSpawnEgg('egg_creeper'), true, 'Clicking while holding Creeper Spawn Egg must spawn a Creeper immediately');
     assert.ok(reg.getDebugState().zombies.filter(z => z.type === 'creeper').length > preMobCreepers, 'Creeper count must increase after using Creeper Spawn Egg');
+    // Spawn-Egg Warden on the surface (y > 40) must NOT be deleted by syncAncientCityWarden!
+    reg._testMove(10.5, 75.0, 10.5, 0, 0);
+    reg._testSetGodMode(false); // Pause Mech auto-guard while testing Spawn Egg Warden survival on surface
+    assert.equal(reg._testClickHeldSpawnEgg('egg_warden'), true, 'Clicking while holding Warden Spawn Egg on surface must spawn a Warden');
+    for (let s = 0; s < 10; s++) reg._testStep(0.05);
+    assert.ok(reg.getDebugState().wardenCount >= 1, 'Egg-spawned Warden on surface MUST NOT be despawned by Ancient City check');
+    reg._testKillHostileType('warden');
+    reg._testSetGodMode(true);
+    // 🌈 SUPER-RARE RAINBOW GOD ORE (ONLY 10 IN ONE WORLD) + WILD MECH + BREEDING -> GROWING BABY MECH -> ALL 3 FOLLOW & PROTECT!
+    const famSt0 = reg.getDebugState();
+    assert.equal(famSt0.godOreTotal, 10, `There must be strictly 10 Rainbow God Ore blocks in one world (got ${famSt0.godOreTotal})`);
+    assert.equal(famSt0.godOreRemaining, 10, 'All 10 Rainbow God Ore blocks must be unmined initially');
+    assert.ok(famSt0.titanMech && famSt0.titanMech.role === 'follower', 'Primary Titan Mech must be a follower');
+    assert.ok(famSt0.wildMech && famSt0.wildMech.role === 'wild', 'A second Wild Titan Mech must spawn in a random distant spot');
+    assert.equal(famSt0.mechsFollowingCount, 1, 'Only 1 Mech must follow the player before breeding (Wild Mech does NOT follow!)');
+    const wildDist0 = Math.hypot(famSt0.wildMech.x - famSt0.player.x, famSt0.wildMech.z - famSt0.player.z);
+    assert.ok(wildDist0 >= 50, `Wild Titan Mech must spawn in a distant random spot >= 50 blocks away (got ${wildDist0.toFixed(1)})`);
+    const wildStartX = famSt0.wildMech.x, wildStartZ = famSt0.wildMech.z;
+    reg._testMove(famSt0.player.x + 60, 74, famSt0.player.z, 0, 0);
+    for (let s = 0; s < 20; s++) reg._testStep(0.1);
+    const wildAfterMove = reg.getDebugState().wildMech;
+    assert.ok(Math.hypot(wildAfterMove.x - wildStartX, wildAfterMove.z - wildStartZ) < 6, 'Wild Titan Mech must NOT follow the player before breeding');
+    // Mine 2 of the 10 Rainbow God Ores!
+    assert.equal(reg._testMineGodOre(0), true, 'Mining Rainbow God Ore #1 must succeed');
+    assert.equal(reg._testMineGodOre(1), true, 'Mining Rainbow God Ore #2 must succeed');
+    assert.equal(reg._testMineGodOre(0), false, 'Already-mined Rainbow God Ore spot must never respawn');
+    const oreSt = reg.getDebugState();
+    assert.equal(oreSt.godOreRemaining, 8, `Mining 2 of 10 God Ores must leave strictly 8 remaining (got ${oreSt.godOreRemaining})`);
+    assert.ok((oreSt.inv.god_ore || 0) >= 2, 'Mining 2 Rainbow God Ores must grant 2 god_ore items');
+    // Feed Rainbow God Ore to Follower Mech & Wild Mech -> BREEDS a Baby Little Mech!
+    assert.equal(reg._testFeedGodOre('follower'), true, 'Feeding Rainbow God Ore to Follower Mech must succeed');
+    assert.ok(reg.getDebugState().titanMech.inLove > 0, 'Follower Mech must enter Love Mode after eating God Ore');
+    assert.equal(reg._testFeedGodOre('wild'), true, 'Feeding Rainbow God Ore to Wild Mech must breed both Mechs!');
+    const bredSt = reg.getDebugState();
+    assert.equal(bredSt.mechBreedCount, 1, 'mechBreedCount must increment to 1 after breeding');
+    assert.equal(bredSt.wildMech.role, 'mate', 'Wild Mech must convert to bonded mate after breeding');
+    assert.ok(bredSt.babyMech && bredSt.babyMech.role === 'baby', 'A Baby Little Mech must be born after breeding');
+    assert.ok(bredSt.babyMech.effHeight < 25, `Newborn Baby Mech must start small (< 25 blocks, got ${bredSt.babyMech.effHeight})`);
+    assert.equal(bredSt.mechsFollowingCount, 3, 'ALL 3 Mechs (Follower + Former Wild + Baby) must now follow & protect you!');
+    // Baby Little Mech grows up over time to full 70+ block 1500 HP Titan Mech, and all 3 follow player!
+    const preGrowH = bredSt.babyMech.effHeight;
+    for (let s = 0; s < 130; s++) reg._testStep(0.5); // 65 seconds -> full growth!
+    const grownSt = reg.getDebugState();
+    assert.equal(grownSt.babyMech.grown, true, 'Baby Little Mech must grow up over time into a full Titan Mech');
+    assert.ok(grownSt.babyMech.effHeight >= 70 && grownSt.babyMech.effHeight > preGrowH * 3, `Grown Baby Mech must reach full 70+ block height (got ${grownSt.babyMech.effHeight})`);
+    assert.equal(grownSt.babyMech.maxHp, 1500, 'Fully grown Baby Mech must reach full 1500 maxHp');
+    // Move far away and prove ALL 3 Mechs follow you!
+    const targetFollowX = grownSt.player.x + 85, targetFollowZ = grownSt.player.z + 85;
+    reg._testMove(targetFollowX, 74, targetFollowZ, 0, 0);
+    for (let s = 0; s < 160; s++) reg._testStep(0.1);
+    const folSt = reg.getDebugState();
+    assert.ok(Math.hypot(folSt.titanMech.x - targetFollowX, folSt.titanMech.z - targetFollowZ) < 50, 'Follower Mech must follow player');
+    assert.ok(Math.hypot(folSt.wildMech.x - targetFollowX, folSt.wildMech.z - targetFollowZ) < 55, 'Bonded Partner (formerly Wild) Mech must follow player after breeding');
+    assert.ok(Math.hypot(folSt.babyMech.x - targetFollowX, folSt.babyMech.z - targetFollowZ) < 50, 'Grown Baby Mech must follow player');
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
     reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
+    reg._testSyncAncientCity();
     assert.equal(reg._testMechStrike(), true, 'Titan Mech Orbital Beam strike must fire');
     assert.ok(reg.getDebugState().mechBeamCount >= 1, 'Titan Mech strike must spawn a 3D plasma beam');
     assert.equal(reg.getDebugState().wardenCount, 0, 'God Mode Ultra Titan Mech MUST one-shot the 100 HP Warden!');
