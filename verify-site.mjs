@@ -1100,6 +1100,40 @@ try {
     assert.equal(reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true), true, '100,000x TNT Omega-Nuke Missile must fire & detonate');
     assert.ok(reg.getDebugState().lastMissileBlocksBlasted >= 80000, `100,000x TNT Omega-Nuke Missile (10x stronger!) must obliterate >= 80,000 blocks (got ${reg.getDebugState().lastMissileBlocksBlasted})`);
     assert.ok(reg.getDebugState().mechExplosionCount >= 1, 'Omega-Nuke must spawn 3D nuclear fireball/shockwave explosion effect');
+    // ⬛💥 10 MISSILES ON BEDROCK EXPLODES BEDROCK! (Hits 1..9 keep Bedrock intact; 10th hit shatters y=0 Bedrock!)
+    reg._testResetBedrockHits();
+    const brX = Math.floor(stRide2.player.x), brZ = Math.floor(stRide2.player.z);
+    for (let cy = 1; cy < Core.CH; cy++) reg._testSetBlock(brX, cy, brZ, 0);
+    reg._testSetBlock(brX, 0, brZ, 21); // Solid Bedrock floor at y=0
+    for (let h = 1; h <= 9; h++) {
+        reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true);
+        assert.equal(reg.getDebugState().bedrockMissileHits, h, `Missile hit #${h} on Bedrock must increment bedrockMissileHits to ${h}/10`);
+        assert.equal(reg._testGetBlock(brX, 0, brZ), 21, `Bedrock must stay intact on hit ${h}/10 before the 10th missile`);
+    }
+    reg._testFireMechMissile({ x: 0, y: -1, z: 0 }, true); // 10th missile -> BEDROCK EXPLODES!
+    assert.equal(reg.getDebugState().bedrockExplodedCount, 1, '10th missile on Bedrock MUST explode Bedrock!');
+    assert.ok(reg.getDebugState().lastBedrockBlocksExploded >= 100, `Exploding Bedrock must shatter >= 100 Bedrock blocks (got ${reg.getDebugState().lastBedrockBlocksExploded})`);
+    assert.equal(reg._testGetBlock(brX, 0, brZ), 0, 'Bedrock at y=0 MUST be blown away after 10 missile hits!');
+    // Original Mech Eyes restored!
+    assert.equal(reg.getDebugState().mechEyeStyle, 'original_visor', 'Titan Mech must restore original glowing crimson-white visor eyes from the beginning');
+    // Big, deep Titan Mech Footprints stamped into solid ground!
+    reg._testToggleRideMech(false); // Dismount FIRST so _testMove isn't overwritten by dismount position
+    const fpX = Math.floor(stRide2.titanMech.x) + 160, fpZ = Math.floor(stRide2.titanMech.z) + 160;
+    for (let dx = -18; dx <= 18; dx++) for (let dz = -18; dz <= 18; dz++) {
+        for (let y = 58; y <= 70; y++) reg._testSetBlock(fpX + dx, y, fpZ + dz, 3);
+        for (let y = 71; y <= 84; y++) reg._testSetBlock(fpX + dx, y, fpZ + dz, 0);
+    }
+    reg._testMove(fpX, 71, fpZ + 24, 0, 0); // yaw=0 looks along -Z, so +24 -> spawns Mech right on (fpX, 71, fpZ)!
+    reg._testUseSpawnEgg('egg_titan_mech');
+    const footC = reg._testGetMechFootPos();
+    const fcX = Math.floor(footC.x), fcY = Math.floor(reg.getDebugState().titanMech.y), fcZ = Math.floor(footC.z);
+    const preFp = reg.getDebugState().mechFootprintCount;
+    const fpBlocks = reg._testStampMechFootprint(-1);
+    assert.ok(fpBlocks >= 150, `Titan Mech footprint must be BIG and DEEP (>= 150 blocks indented, got ${fpBlocks})`);
+    assert.equal(reg.getDebugState().mechFootprintCount, preFp + 1, 'mechFootprintCount must increment when Mech stamps a footprint');
+    assert.equal(reg._testGetBlock(fcX, fcY - 2, fcZ), 0, 'Deep Mech footprint must indent at least 3 blocks deep into solid stone!');
+    // Restore position & clean up back to riding-exit verification flow
+    reg._testToggleRideMech(true);
     // Exit Mech cleanly & confirm clouds return and in-Mech Flying button hides!
     assert.equal(reg._testToggleMechBlade(false), false, 'Blade Mode must turn OFF cleanly');
     assert.equal(reg._testToggleRideMech(false), false, 'Exiting Mech cockpit must succeed');
@@ -1174,6 +1208,26 @@ try {
     const oreSt = reg.getDebugState();
     assert.equal(oreSt.godOreRemaining, 8, `Mining 2 of 10 God Ores must leave strictly 8 remaining (got ${oreSt.godOreRemaining})`);
     assert.ok((oreSt.inv.god_ore || 0) >= 2, 'Mining 2 Rainbow God Ores must grant 2 god_ore items');
+    // Holding Rainbow God Ore CANNOT mine blocks OR hit mobs — ONLY breeds Mechs!
+    const noMineX = Math.floor(reg.getDebugState().player.x) + 2, noMineY = Math.floor(reg.getDebugState().player.y) + 1, noMineZ = Math.floor(reg.getDebugState().player.z);
+    reg._testSetBlock(noMineX, noMineY, noMineZ, 3); // Stone block directly in front
+    reg._testMove(noMineX - 2, noMineY - 1, noMineZ, -Math.PI / 2, 0);
+    // Equip god_ore and verify mining & hitting mobs are strictly blocked!
+    reg._testGiveAndSelect('god_ore', 2);
+    CC.setMineHold(true);
+    for (let s = 0; s < 25; s++) reg._testStep(0.05);
+    CC.setMineHold(false);
+    CC.mine();
+    assert.equal(reg._testGetBlock(noMineX, noMineY, noMineZ), 3, 'Holding Rainbow God Ore MUST NOT mine blocks!');
+    assert.equal(reg.getDebugState().miningProgress, 0, 'Holding Rainbow God Ore must keep miningProgress at 0');
+    // Also prove holding Rainbow God Ore CANNOT hit/damage mobs!
+    assert.equal(reg._testUseSpawnEgg('egg_pig'), true, 'Pig Spawn Egg must spawn a Pig right in front of player');
+    reg._testGiveAndSelect('god_ore', 2);
+    const pigBefore = reg.getDebugState().animals[reg.getDebugState().animals.length - 1];
+    CC.mine();
+    const pigAfter = reg.getDebugState().animals[reg.getDebugState().animals.length - 1];
+    assert.equal(pigAfter.hp, pigBefore.hp, 'Holding Rainbow God Ore MUST NOT hit or damage mobs!');
+    assert.equal(pigAfter.hurt, 0, 'Holding Rainbow God Ore MUST NOT hurt mobs!');
     // Touch FIRST Mech with Rainbow God Ore -> Touch SECOND Mech with Rainbow God Ore -> AUTOMATICALLY BREEDS!
     assert.equal(reg._testTouchMechWithGodOre('follower'), true, 'Touching FIRST Mech while holding God Ore must activate Love Mode');
     assert.ok(reg.getDebugState().titanMech.inLove > 0, 'First Mech must enter Love Mode immediately on touch with God Ore');
