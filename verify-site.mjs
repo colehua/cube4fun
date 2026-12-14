@@ -999,11 +999,11 @@ try {
     assert.equal(reg.getDebugState().titanMech.flying, false, 'Pressing Mech on the ground MUST NOT make it fly');
     for (let s = 0; s < 10; s++) reg._testStep(0.05);
     assert.equal(reg.getDebugState().titanMech.flying, false, 'Grounded Mech must stay on the ground until Mech Fly (V) is pressed');
-    // Heart Weak Spot in middle of chest takes 5x CRITICAL DAMAGE!
-    const hpBeforeHeart = reg.getDebugState().titanMech.hp;
-    assert.equal(reg._testHitMechHeart(20), true, 'Hitting center chest Heart Weak Spot must succeed');
-    assert.equal(reg.getDebugState().titanMech.hp, hpBeforeHeart - 100, `Heart Weak Spot must deal 5x crit damage (-100 HP, got ${hpBeforeHeart} -> ${reg.getDebugState().titanMech.hp})`);
-    assert.equal(reg.getDebugState().lastHeartCrit, true, 'lastHeartCrit must be true after Heart Weak Spot hit');
+    // Weak spot has been DELETED — hitting anywhere on the Mech deals normal 1x damage (no 5x crit)!
+    const hpBeforeChestHit = reg.getDebugState().titanMech.hp;
+    assert.equal(reg.getDebugState().hasWeakSpot, false, 'Titan Mech weak spot must be deleted (hasWeakSpot === false)');
+    assert.equal(reg._testClickMechPart('heart'), true, 'Clicking center chest of Mech must deal normal 1x damage');
+    assert.equal(reg.getDebugState().titanMech.hp, hpBeforeChestHit - 20, `Center chest hit must deal normal 1x damage (-20 HP, NOT 5x crit; got ${hpBeforeChestHit} -> ${reg.getDebugState().titanMech.hp})`);
     // Stomp Instant-Death when grounded Mech steps on you!
     const preStomps = reg.getDebugState().mechStompCount;
     const footPos = reg._testGetMechFootPos();
@@ -1068,10 +1068,10 @@ try {
     assert.ok(reg.getDebugState().titanMech.flying && reg.getDebugState().titanMech.y > mechGroundY + 10, `Flying Titan Mech must soar into the sky (y=${reg.getDebugState().titanMech.y} vs ground ${mechGroundY})`);
     // Ultra Titan Mech takes real damage & updates its top Health Bar; lethal 1500+ damage destroys it; God Mode Mech Spawn Egg summons a fresh 1500 HP one!
     const preDmgHp = reg.getDebugState().titanMech.hp;
-    assert.equal(reg._testDamageTitanMech(60, false), true, 'Ultra Titan Mech must take body damage');
+    assert.equal(reg._testDamageTitanMech(60), true, 'Ultra Titan Mech must take body damage');
     assert.equal(reg.getDebugState().titanMech.hp, preDmgHp - 60, `Ultra Titan Mech HP must drop by 60 (${preDmgHp} -> ${preDmgHp - 60})`);
     assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'titan_mech' && b.hp === preDmgHp - 60), 'Top Mech Health Bar must update live after taking damage');
-    assert.equal(reg._testDamageTitanMech(1600, false), true, 'Lethal damage must destroy 1500 HP Ultra Titan Mech');
+    assert.equal(reg._testDamageTitanMech(1600), true, 'Lethal damage must destroy 1500 HP Ultra Titan Mech');
     assert.equal(reg.getDebugState().titanMech, null, 'Destroyed Titan Mech must vanish until re-summoned');
     assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Ultra Titan Mech Spawn Egg in God Mode must summon a fresh 1500 HP Mech');
     assert.equal(reg.getDebugState().titanMech.hp, 1500, 'Re-summoned Titan Mech from Spawn Egg must start at full 1500 HP');
@@ -1155,7 +1155,48 @@ try {
     for (let s = 0; s < 50; s++) reg._testStep(0.05);
     assert.ok(reg.getDebugState().hearts < 10, `Falling 11 blocks in Survival MUST deal fall damage (got hearts=${reg.getDebugState().hearts})`);
 
-    pass('CubeCraft 3D Minecraft+ (#123): 182 tiles, 162 blocks, 10 Biomes, Wither Skeletons -> Wither Boss, Ancient City Warden (Mech 1-shot!), Wood burns in Lava, Flint-only TNT, End-only Endermen & Real Fall Damage verified');
+    // 🗺️ MINECRAFT-STYLE MULTIPLE INFINITE WORLDS (Make Named Worlds, Save & Quit, Switch, Rename & Delete!)
+    const w1 = reg._testCreateWorld('Mech Kingdom', 'creative');
+    assert.ok(w1 && w1.id && w1.name === 'Mech Kingdom', 'Must create named world "Mech Kingdom"');
+    assert.equal(reg.getDebugState().worldName, 'Mech Kingdom', 'Active worldName must be "Mech Kingdom"');
+    assert.equal(reg.getDebugState().mode, 'creative', 'New world must apply chosen Creative mode');
+    reg._testSetBlock(6, 72, 6, 111); // Unique Block of Diamond marker in World 1
+    assert.equal(reg._testGetBlock(6, 72, 6), 111, 'Diamond marker must be placed in World 1');
+    const sq1 = reg._testSaveAndQuit();
+    assert.ok(sq1 && sq1.id === w1.id, 'Save & Quit must persist active world');
+    assert.equal(reg.getDebugState().paused, true, 'Save & Quit must pause gameplay cleanly');
+
+    const w2 = reg._testCreateWorld('Diamond Castle', 'survival');
+    assert.ok(w2 && w2.id !== w1.id && w2.seed !== w1.seed, 'Second named world must get unique ID & seed');
+    assert.equal(reg.getDebugState().worldName, 'Diamond Castle', 'Active worldName must switch to "Diamond Castle"');
+    assert.equal(reg.getDebugState().mode, 'survival', 'Second world must apply chosen Survival mode');
+    reg._testSetBlock(6, 72, 6, 112); // Unique Block of Emerald marker in World 2
+    CC.save();
+
+    const w3 = reg._testCreateWorld('Rainbow Valley', 'creative');
+    assert.ok(w3 && w3.id !== w2.id, 'Third named world must be created cleanly');
+    const allWorlds = reg._testListWorlds();
+    assert.ok(allWorlds.length >= 3, `Worlds list must hold all created worlds (got ${allWorlds.length})`);
+    assert.ok(allWorlds.some(w => w.name === 'Mech Kingdom') && allWorlds.some(w => w.name === 'Diamond Castle') && allWorlds.some(w => w.name === 'Rainbow Valley'), 'All 3 custom-named worlds must appear in the Worlds list');
+
+    // Load World 1 & World 2 independently and verify their names, modes & edited blocks are isolated!
+    assert.equal(reg._testLoadWorld(w1.id), true, 'Must load World 1 by ID');
+    assert.equal(reg.getDebugState().worldName, 'Mech Kingdom', 'Loading World 1 must restore its exact name');
+    assert.equal(reg.getDebugState().mode, 'creative', 'Loading World 1 must restore Creative mode');
+    assert.equal(reg._testGetBlock(6, 72, 6), 111, 'Loading World 1 must restore its unique Diamond block edit (111)');
+
+    assert.equal(reg._testLoadWorld(w2.id), true, 'Must load World 2 by ID');
+    assert.equal(reg.getDebugState().worldName, 'Diamond Castle', 'Loading World 2 must restore its exact name');
+    assert.equal(reg.getDebugState().mode, 'survival', 'Loading World 2 must restore Survival mode');
+    assert.equal(reg._testGetBlock(6, 72, 6), 112, 'Loading World 2 must restore its unique Emerald block edit (112)');
+
+    // Rename & Delete World 3!
+    assert.equal(reg._testRenameWorld(w3.id, 'Ultra Valley'), true, 'Must rename World 3');
+    assert.ok(reg._testListWorlds().some(w => w.id === w3.id && w.name === 'Ultra Valley'), 'Renamed world must appear with new name');
+    assert.equal(reg._testDeleteWorld(w3.id), true, 'Must delete World 3');
+    assert.ok(!reg._testListWorlds().some(w => w.id === w3.id), 'Deleted world must no longer appear in Worlds list');
+
+    pass('CubeCraft 3D Minecraft+ (#123): 183 tiles, 163 blocks, Multiple Infinite Worlds (Make/Name/Save&Quit/Switch/Rename/Delete), Mech No-Weak-Spot, God Ore (10/world), Wild+Baby Mech & Real Fall Damage verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }

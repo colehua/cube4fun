@@ -3931,6 +3931,79 @@
             outline: 3px solid #fde047;
             outline-offset: 2px;
         }
+        /* Minecraft-style Multiple Worlds Manager */
+        .cc-worlds-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 290px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .cc-world-card {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(148, 163, 184, 0.30);
+            background: rgba(30, 41, 59, 0.85);
+            color: #f8fafc;
+        }
+        .cc-world-card.active {
+            border-color: #4ade80;
+            background: rgba(20, 83, 45, 0.32);
+        }
+        .cc-world-info {
+            flex: 1 1 220px;
+            min-width: 0;
+        }
+        .cc-world-name {
+            font-weight: 900;
+            font-size: 1.02rem;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cc-world-active-badge {
+            font-size: 0.72rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(34, 197, 94, 0.22);
+            border: 1px solid #4ade80;
+            color: #86efac;
+        }
+        .cc-world-meta {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 2px;
+        }
+        .cc-world-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .cc-world-rename-form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+        .cc-world-rename-input {
+            flex: 1 1 160px;
+            min-block-size: 34px;
+            padding: 4px 9px;
+        }
+        .cc-world-del-btn {
+            border-color: rgba(248, 113, 113, 0.55);
+            color: #fecaca;
+        }
         .cc-creative-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
@@ -11770,9 +11843,11 @@
                         <button id="btn-cc-home" type="button" class="cc-tool-btn" onclick="CubeCraftActions.goHome()" title="Warp safely back to your Bed or Spawn Hills (H)">🏠 Home</button>
                     </div>
                     <span role="separator" aria-orientation="vertical"></span>
-                    <div role="group" aria-label="World Save">
-                        <button type="button" class="cc-tool-btn" onclick="CubeCraftActions.save()" title="Save your infinite 3D world & inventory to this device">💾 Save</button>
-                        <button id="btn-cc-new-world" type="button" class="cc-tool-btn" onclick="CubeCraftActions.newWorld()" title="Generate a brand-new Infinite 3D voxel world">🌍 New World</button>
+                    <div role="group" aria-label="Worlds and Save">
+                        <button id="btn-cc-worlds" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openWorlds()" title="View, play, rename, or delete ALL worlds you made!">🗺️ Worlds</button>
+                        <button id="btn-cc-make-world" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openMakeWorld()" title="Type a name and make a brand-new infinite 3D world!">🌍 Make World</button>
+                        <button id="btn-cc-save-quit" type="button" class="cc-tool-btn" onclick="CubeCraftActions.saveAndQuit()" title="Save your current world and quit to the Worlds Menu (just like Minecraft!)">💾 Save &amp; Quit</button>
+                        <button id="btn-cc-save" type="button" class="cc-tool-btn" onclick="CubeCraftActions.save()" title="Quick-save your current world to this device">💾 Save</button>
                     </div>
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
@@ -11866,6 +11941,33 @@
                         <div>
                             <div class="cc-craft-sec-label">🧰 Crafting Recipes (3×3 Grid • Tools, Pickaxes, Swords, 🧨 TNT &amp; House Blocks!)</div>
                             <div id="cc-craft-recipes" class="cc-craft-recipes"></div>
+                        </div>
+                    </div>
+                </dialog>
+                <dialog id="cubecraft-worlds-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-worlds-title">
+                    <div class="cc-craft-header">
+                        <h1 id="cc-worlds-title">🗺️ CubeCraft Worlds • Make Infinite Worlds!</h1>
+                        <form method="dialog">
+                            <button type="submit" value="close" class="cc-craft-close">✕ Close</button>
+                        </form>
+                    </div>
+                    <div class="cc-craft-body">
+                        <div>
+                            <div class="cc-craft-sec-label">🌍 Make a Brand-New World (Type any name you want!)</div>
+                            <form id="cc-make-world-form" class="cc-search-form">
+                                <label for="cc-new-world-name" class="cc-sr-only">World Name</label>
+                                <input id="cc-new-world-name" type="text" maxlength="40" class="cc-search-input" placeholder="Type your world name (e.g. Mech Kingdom, Diamond City)..." autocomplete="off">
+                                <label for="cc-new-world-mode" class="cc-sr-only">New World Mode</label>
+                                <select id="cc-new-world-mode" class="cc-tool-select" title="Choose Game Mode for your new world">
+                                    <option value="survival">⚔️ Survival</option>
+                                    <option value="creative">🎨 Creative</option>
+                                </select>
+                                <button id="btn-cc-create-world-submit" type="submit" class="cc-craft-btn">🌍 Make World</button>
+                            </form>
+                        </div>
+                        <div>
+                            <div class="cc-craft-sec-label">🗂️ All Worlds You Made (<span id="cc-worlds-count">0 worlds</span>) — Play, Rename, or Delete anytime!</div>
+                            <div id="cc-worlds-list" class="cc-worlds-list"></div>
                         </div>
                     </div>
                 </dialog>
@@ -40407,7 +40509,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=15"></script>
     <script src="arcade-extra-games-j.js?v=3"></script>
-    <script src="arcade-extra-games-k.js?v=22"></script>
+    <script src="arcade-extra-games-k.js?v=23"></script>
     <script src="arcade-extra-games-l.js?v=8"></script>
     <script src="arcade-extra-games-m.js?v=1"></script>
     <script src="arcade-extra-games-n.js?v=10"></script>

@@ -32,6 +32,7 @@
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
     const DAY_CYCLE_SEC = 180;
     const SAVE_KEY = 'cube_cubecraft_inf_v4';
+    const SAVE_WORLDS_KEY = 'cube_cubecraft_worlds_v1';
     const DIFF_KEY = 'cube_cubecraft_diff_v3';
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
@@ -2245,7 +2246,6 @@
         let mechLaserExplodeMode = 'auto'; // 'auto' (Mech decides!) | 'on' (always explode) | 'off' (never explode)
         let lastLaserExploded = false;
         let lastMissileBlocksBlasted = 0;
-        let lastHeartCrit = false;
         let lastBladeBlocksCut = 0;
         let mechStompCount = 0;
         let stompCd = 0;
@@ -2755,10 +2755,6 @@
             };
         }
 
-        function isMechLocalHeart(lx, ly, lz) {
-            return Math.abs(lx) <= 5.6 && ly >= 41.2 && ly <= 53.2 && lz >= 3.8 && lz <= 10.8;
-        }
-
         function isMechLocalRideHatch(lx, ly, lz) {
             return Math.abs(lx) <= 4.4 && ly >= 25.8 && ly <= 32.8 && lz >= 3.0 && lz <= 9.0;
         }
@@ -2776,9 +2772,6 @@
                     const loc = worldToMechLocal(tm, wx, wy, wz);
                     if (tm === titanMech && isMechLocalRideHatch(loc.lx, loc.ly, loc.lz)) {
                         return { mech: tm, part: 'ride_hatch', t, lx: loc.lx, ly: loc.ly, lz: loc.lz };
-                    }
-                    if (isMechLocalHeart(loc.lx, loc.ly, loc.lz)) {
-                        return { mech: tm, part: 'heart', t, lx: loc.lx, ly: loc.ly, lz: loc.lz };
                     }
                     if (!bodyHit && Math.abs(loc.lx) <= 13.5 && loc.ly >= 0 && loc.ly <= 74.5 && Math.abs(loc.lz) <= 9.5) {
                         bodyHit = { mech: tm, part: 'body', t, lx: loc.lx, ly: loc.ly, lz: loc.lz };
@@ -3445,18 +3438,15 @@
             return ridingMech;
         }
 
-        function damageTitanMech(dmg, sourceMsg = '💥 TITAN MECH HIT!', isHeartHit = false, targetMech = null) {
+        function damageTitanMech(dmg, sourceMsg = '💥 TITAN MECH HIT!', targetMech = null) {
             const tm = targetMech || titanMech;
             if (!tm || dmg <= 0) return false;
-            const mult = isHeartHit ? 5 : 1; // Middle chest Heart Weak Spot takes 5x CRITICAL DAMAGE!
-            const effDmg = Math.round(dmg * mult);
-            lastHeartCrit = Boolean(isHeartHit);
+            const effDmg = Math.round(dmg);
             tm.hp = Math.max(0, Math.round(tm.hp - effDmg));
-            tm.hurt = isHeartHit ? 0.65 : 0.42;
+            tm.hurt = 0.42;
             playCraftSfx('hurt');
-            if (isHeartHit) playCraftSfx('boom');
-            spawnBreakParticles(isHeartHit ? '#f43f5e' : '#ef4444', isHeartHit ? 22 : 12);
-            spawnBreakParticles(isHeartHit ? '#22d3ee' : '#facc15', isHeartHit ? 14 : 8);
+            spawnBreakParticles('#ef4444', 12);
+            spawnBreakParticles('#facc15', 8);
             if (tm.hp <= 0) {
                 playCraftSfx('boom');
                 spawnBreakParticles('#f97316', 28);
@@ -3479,9 +3469,6 @@
                     babyMech = null;
                     addPopup('🤖💥 BABY TITAN MECH DESTROYED!', '#ef4444');
                 }
-            } else if (isHeartHit) {
-                addPopup(`💥💔 HEART WEAK SPOT CRIT! 5× DMG! -${effDmg} HP (🤖 ${tm.hp}/${tm.maxHp})`, '#f43f5e');
-                announceStatus(`💥💔 CRITICAL HIT ON THE MECH'S CHEST HEART WEAK SPOT! 5× Damage (-${effDmg} HP, ${tm.hp}/${tm.maxHp} left)!`);
             } else {
                 addPopup(`${sourceMsg} -${effDmg} HP (🤖 ${tm.hp}/${tm.maxHp})`, '#fb923c');
             }
@@ -3854,7 +3841,7 @@
                         const mDmg = m.type === 'warden' ? 18 : (m.type === 'dragon' ? 15 : (m.type === 'wither' ? 14 : (m.type === 'creeper' ? 12 : 6)));
                         titanMech.enemyAtkCd = 2.0;
                         const meta = ANIMAL_META[m.type] || { icon: '⚔️', name: m.type };
-                        damageTitanMech(mDmg, `${meta.icon} ${meta.name.toUpperCase()} HIT MECH!`, false);
+                        damageTitanMech(mDmg, `${meta.icon} ${meta.name.toUpperCase()} HIT MECH!`, titanMech);
                         if (!titanMech) return;
                         break;
                     }
@@ -4475,7 +4462,7 @@
             jumpBtnHeld = false;
             Object.keys(keys).forEach(k => { keys[k] = false; });
             renderCraftDialog();
-            if (!dlg.open) dlg.showModal();
+            if (!dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
             if (mode === 'creative') {
                 const inp = dlg.querySelector('#cc-creative-search');
                 if (inp) { inp.focus(); inp.select(); }
@@ -4521,108 +4508,295 @@
         }
 
         // ---------------------------------------------------------------------
-        // 7. SPARSE INFINITE WORLD SAVE / LOAD & TRUE NEW WORLD GENERATOR
+        // 7. MINECRAFT-STYLE MULTIPLE INFINITE WORLDS (MAKE, SAVE & QUIT, LIST, RENAME, DELETE!)
         // ---------------------------------------------------------------------
-        function saveWorldToStorage() {
+        let currentWorldId = null;
+        let currentWorldName = 'My World 1';
+        let renamingWorldId = null;
+
+        function escapeWorldHtml(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeWorldName(raw, fallbackIdx = 1) {
+            const clean = String(raw || '').replace(/[\r\n\t]+/g, ' ').trim().slice(0, 40);
+            return clean || `World ${fallbackIdx}`;
+        }
+
+        function makeWorldId() {
+            return `w_${Date.now().toString(36)}_${Math.floor(Math.random() * 1e6).toString(36)}`;
+        }
+
+        function readWorldsStore() {
             try {
-                const editArr = Array.from(world.edits.entries()).slice(-5000);
-                localStorage.setItem(SAVE_KEY, JSON.stringify({
-                    seed: world.seed,
-                    edits: editArr,
-                    p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
-                    inv,
-                    equippedArmor,
-                    hotbar: survivalHotbar,
-                    creativeHotbar,
-                    mode,
-                    godMode,
-                    difficulty,
-                    isNight,
-                    dayPhase,
-                    hearts,
-                    hunger,
-                    armor,
-                    xp,
-                    xpLevel,
-                    homePos,
-                    weather,
-                    mined: blocksMined,
-                    placed: blocksPlaced,
-                    diamonds: diamondsFound,
-                    crafted: craftedCount
-                }));
-                announceStatus(`💾 Infinite CubeCraft world saved (${editArr.length} edited blocks)!`);
-                if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+                const raw = localStorage.getItem(SAVE_WORLDS_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.worlds)) {
+                        return { activeId: parsed.activeId || null, worlds: parsed.worlds };
+                    }
+                }
+                // Auto-migrate legacy single-world save so players never lose an existing world!
+                const legacyRaw = localStorage.getItem(SAVE_KEY);
+                if (legacyRaw) {
+                    const leg = JSON.parse(legacyRaw);
+                    if (leg && typeof leg.seed === 'number') {
+                        const mig = Object.assign({ id: 'w_legacy_1', name: 'My World 1', updatedAt: Date.now() }, leg);
+                        const store = { activeId: mig.id, worlds: [mig] };
+                        try { localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(store)); } catch (_) {}
+                        return store;
+                    }
+                }
+            } catch (_) {}
+            return { activeId: null, worlds: [] };
+        }
+
+        function writeWorldsStore(store) {
+            try {
+                localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(store));
+                return true;
             } catch (_) {
-                announceStatus('⚠️ Could not save world.');
+                // Graceful storage quota protection if someone creates dozens of heavily edited worlds!
+                try {
+                    const slim = {
+                        activeId: store.activeId,
+                        worlds: store.worlds.map(w => Object.assign({}, w, {
+                            edits: Array.isArray(w.edits) ? w.edits.slice(-1500) : [],
+                            netherEdits: Array.isArray(w.netherEdits) ? w.netherEdits.slice(-600) : [],
+                            endEdits: Array.isArray(w.endEdits) ? w.endEdits.slice(-600) : []
+                        }))
+                    };
+                    localStorage.setItem(SAVE_WORLDS_KEY, JSON.stringify(slim));
+                    return true;
+                } catch (_2) { return false; }
             }
+        }
+
+        function snapshotCurrentWorld() {
+            if (!currentWorldId) currentWorldId = makeWorldId();
+            const ow = worlds.overworld || world;
+            const editArr = Array.from(ow.edits.entries()).slice(-5000);
+            const netherEdits = worlds.nether ? Array.from(worlds.nether.edits.entries()).slice(-2000) : [];
+            const endEdits = worlds.end ? Array.from(worlds.end.edits.entries()).slice(-2000) : [];
+            const godOreMined = ow && Array.isArray(ow.godOreSpots) ? ow.godOreSpots.map(s => Boolean(s.mined)) : [];
+            return {
+                id: currentWorldId,
+                name: currentWorldName,
+                seed: ow.seed,
+                edits: editArr,
+                netherEdits,
+                endEdits,
+                godOreMined,
+                godOreFoundCount,
+                p: { x: player.x, y: player.y, z: player.z, yaw: player.yaw, pitch: player.pitch },
+                inv: Object.assign({}, inv),
+                equippedArmor: Object.assign({}, equippedArmor),
+                hotbar: survivalHotbar.slice(),
+                creativeHotbar: creativeHotbar.slice(),
+                selectedSlot,
+                mode,
+                godMode,
+                difficulty,
+                isNight,
+                dayPhase,
+                hearts,
+                hunger,
+                armor,
+                xp,
+                xpLevel,
+                homePos: homePos ? Object.assign({}, homePos) : null,
+                weather,
+                mined: blocksMined,
+                placed: blocksPlaced,
+                diamonds: diamondsFound,
+                crafted: craftedCount,
+                updatedAt: Date.now()
+            };
+        }
+
+        function saveWorldToStorage(silent = false) {
+            try {
+                const snap = snapshotCurrentWorld();
+                const store = readWorldsStore();
+                const idx = store.worlds.findIndex(w => w.id === snap.id);
+                if (idx >= 0) store.worlds[idx] = snap;
+                else store.worlds.unshift(snap);
+                store.activeId = snap.id;
+                writeWorldsStore(store);
+                try { localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch (_) {}
+                if (!silent) {
+                    addPopup(`💾 SAVED "${snap.name}"!`, '#4ade80');
+                    announceStatus(`💾 Saved world "${snap.name}" (${snap.edits.length} edited blocks)!`);
+                    if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+                }
+                return snap;
+            } catch (_) {
+                if (!silent) announceStatus('⚠️ Could not save world.');
+                return null;
+            }
+        }
+
+        function applyLoadedWorldRecord(d) {
+            if (!d || typeof d.seed !== 'number') return false;
+            releaseWorldVBOs(world);
+            dimension = 'overworld';
+            worlds = { overworld: createInfiniteWorld(d.seed, 'overworld'), nether: null, end: null };
+            world = worlds.overworld;
+            overworldReturnPos = null;
+            enderProjs = [];
+            primedTnts = [];
+            arrows = [];
+            portalCooldown = 0;
+            currentWorldId = d.id || makeWorldId();
+            currentWorldName = sanitizeWorldName(d.name, 1);
+
+            if (Array.isArray(d.edits)) {
+                for (const [k, v] of d.edits) world.edits.set(k, v);
+            }
+            if (Array.isArray(d.godOreMined) && Array.isArray(world.godOreSpots)) {
+                for (let i = 0; i < Math.min(d.godOreMined.length, world.godOreSpots.length); i++) {
+                    world.godOreSpots[i].mined = Boolean(d.godOreMined[i]);
+                }
+            }
+            godOreFoundCount = typeof d.godOreFoundCount === 'number' ? d.godOreFoundCount : 0;
+            if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
+                worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
+                for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
+            }
+            if (Array.isArray(d.endEdits) && d.endEdits.length > 0) {
+                worlds.end = createInfiniteWorld(d.seed + 999, 'end');
+                for (const [k, v] of d.endEdits) worlds.end.edits.set(k, v);
+            }
+
+            world.ensureAround(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5, gl, 25);
+            if (d.p) {
+                player.x = d.p.x; player.y = d.p.y; player.z = d.p.z;
+                player.yaw = d.p.yaw || -0.78; player.pitch = d.p.pitch || -0.14;
+                player.vx = 0; player.vy = 0; player.vz = 0;
+            } else {
+                const sy = world.groundHeight(0.5, 0.5) + 0.001;
+                player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+            }
+            inv = Object.create(null);
+            if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
+            survivalHotbar = (Array.isArray(d.hotbar) && d.hotbar.length === 9) ? d.hotbar.slice() : new Array(9).fill(null);
+            creativeHotbar = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.slice() : CREATIVE_DEFAULT_HOTBAR.slice();
+            if (typeof d.selectedSlot === 'number') selectedSlot = Math.max(0, Math.min(8, d.selectedSlot));
+            mode = (d.mode === 'creative') ? 'creative' : 'survival';
+            if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
+            if (typeof d.dayPhase === 'number' && Number.isFinite(d.dayPhase)) {
+                dayPhase = ((d.dayPhase % 1) + 1) % 1;
+                isNight = getSkyState(dayPhase).nightFactor >= 0.75;
+            } else if (typeof d.isNight === 'boolean') {
+                isNight = d.isNight;
+                dayPhase = isNight ? 0.68 : 0.16;
+            }
+            skyTargetPhase = null;
+            hearts = typeof d.hearts === 'number' ? Math.max(1, Math.min(MAX_HEARTS, d.hearts)) : MAX_HEARTS;
+            hunger = typeof d.hunger === 'number' ? Math.max(0, Math.min(MAX_HUNGER, d.hunger)) : MAX_HUNGER;
+            air = 10;
+            equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
+            if (d.equippedArmor && typeof d.equippedArmor === 'object') {
+                equippedArmor = {
+                    helmet: ITEMS[d.equippedArmor.helmet] ? d.equippedArmor.helmet : null,
+                    chestplate: ITEMS[d.equippedArmor.chestplate] ? d.equippedArmor.chestplate : null,
+                    leggings: ITEMS[d.equippedArmor.leggings] ? d.equippedArmor.leggings : null,
+                    boots: ITEMS[d.equippedArmor.boots] ? d.equippedArmor.boots : null
+                };
+            }
+            recomputeArmor();
+            if (typeof d.armor === 'number' && armor === 0) armor = Math.max(0, Math.min(20, d.armor));
+
+            titanMech = null; wildMech = null; babyMech = null; ridingMech = false;
+            mechBeams = []; mechMissiles = []; mechDestroyed = false;
+            scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
+            godMode = Boolean(d.godMode);
+            flyMode = godMode;
+            if (godMode) {
+                if (typeof world.enableGodOre === 'function') world.enableGodOre();
+                summonTitanMech(null, false);
+                spawnWildTitanMech();
+            }
+            xp = typeof d.xp === 'number' ? Math.max(0, d.xp) : 0;
+            xpLevel = typeof d.xpLevel === 'number' ? Math.max(0, d.xpLevel) : 0;
+            homePos = (d.homePos && typeof d.homePos.x === 'number') ? Object.assign({}, d.homePos) : null;
+            weather = (d.weather === 'rain') ? 'rain' : 'clear';
+            fallPeakY = player.y;
+            blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
+            diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
+            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
+            if (gl) {
+                for (const ch of world.chunks.values()) {
+                    const data = buildChunkMesh(world, ch);
+                    ch.vbo = gl.createBuffer();
+                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+                    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+                    ch.vertCount = data.length / 6;
+                    ch.dirty = false;
+                }
+            }
+            return true;
         }
 
         function tryLoadSavedWorld() {
             try {
-                const raw = localStorage.getItem(SAVE_KEY);
-                if (!raw) return false;
-                const d = JSON.parse(raw);
-                if (!d || typeof d.seed !== 'number') return false;
-                releaseWorldVBOs(world);
-                dimension = 'overworld';
-                worlds = { overworld: createInfiniteWorld(d.seed, 'overworld'), nether: null, end: null };
-                world = worlds.overworld;
-                overworldReturnPos = null;
-                enderProjs = [];
-                portalCooldown = 0;
-                if (Array.isArray(d.edits)) {
-                    for (const [k, v] of d.edits) world.edits.set(k, v);
-                }
-                if (d.p) {
-                    player.x = d.p.x; player.y = d.p.y; player.z = d.p.z;
-                    player.yaw = d.p.yaw || -0.78; player.pitch = d.p.pitch || -0.14;
-                }
-                if (d.inv && typeof d.inv === 'object') inv = Object.assign(Object.create(null), d.inv);
-                if (Array.isArray(d.hotbar) && d.hotbar.length === 9) survivalHotbar = d.hotbar.slice();
-                if (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) creativeHotbar = d.creativeHotbar.slice();
-                if (d.mode === 'creative' || d.mode === 'survival') mode = d.mode;
-                if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
-                if (typeof d.dayPhase === 'number' && Number.isFinite(d.dayPhase)) {
-                    dayPhase = ((d.dayPhase % 1) + 1) % 1;
-                    isNight = getSkyState(dayPhase).nightFactor >= 0.75;
-                } else if (typeof d.isNight === 'boolean') {
-                    isNight = d.isNight;
-                    dayPhase = isNight ? 0.68 : 0.16;
-                }
-                skyTargetPhase = null;
-                if (typeof d.hearts === 'number') hearts = Math.max(1, Math.min(MAX_HEARTS, d.hearts));
-                if (typeof d.hunger === 'number') hunger = Math.max(0, Math.min(MAX_HUNGER, d.hunger));
-                if (typeof d.armor === 'number') armor = Math.max(0, Math.min(20, d.armor));
-                if (d.equippedArmor && typeof d.equippedArmor === 'object') {
-                    equippedArmor = {
-                        helmet: ITEMS[d.equippedArmor.helmet] ? d.equippedArmor.helmet : null,
-                        chestplate: ITEMS[d.equippedArmor.chestplate] ? d.equippedArmor.chestplate : null,
-                        leggings: ITEMS[d.equippedArmor.leggings] ? d.equippedArmor.leggings : null,
-                        boots: ITEMS[d.equippedArmor.boots] ? d.equippedArmor.boots : null
-                    };
-                    recomputeArmor();
-                }
-                if (typeof d.godMode === 'boolean') { godMode = d.godMode; if (godMode) { flyMode = true; summonTitanMech(); } }
-                if (typeof d.xp === 'number') xp = Math.max(0, d.xp);
-                if (typeof d.xpLevel === 'number') xpLevel = Math.max(0, d.xpLevel);
-                if (d.homePos && typeof d.homePos.x === 'number') homePos = d.homePos;
-                if (d.weather === 'rain' || d.weather === 'clear') weather = d.weather;
-                fallPeakY = player.y;
-                blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
-                diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
-                world.ensureAround(player.x, player.z, gl, 25);
-                return true;
+                const store = readWorldsStore();
+                if (!store.worlds || store.worlds.length === 0) return false;
+                const rec = store.worlds.find(w => w.id === store.activeId) || store.worlds[0];
+                return applyLoadedWorldRecord(rec);
             } catch (_) { return false; }
         }
 
-        function generateFreshWorld() {
+        function loadWorldById(worldId) {
+            const store = readWorldsStore();
+            const rec = store.worlds.find(w => w.id === worldId);
+            if (!rec) return false;
+            if (active && currentWorldId && currentWorldId !== worldId) {
+                saveWorldToStorage(true);
+            }
             H_API.safeAudio();
             if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('cubecraft');
             Extra.pauseAll('cubecraft');
+            syncViewportSize();
+            applyLoadedWorldRecord(rec);
+            active = true; paused = false;
+            const freshStore = readWorldsStore();
+            freshStore.activeId = currentWorldId;
+            writeWorldsStore(freshStore);
+            spawnMobsAround(player.x, player.z);
+            if (worldsDlgEl && worldsDlgEl.open && typeof worldsDlgEl.close === 'function') worldsDlgEl.close();
+            playCraftSfx('portal');
+            addPopup(`🌍 LOADED "${currentWorldName}"!`, '#38bdf8');
+            announceStatus(`🌍 Loaded world "${currentWorldName}" (Seed #${rec.seed})!`);
+            const pBtn = document.getElementById('btn-cubecraft-pause');
+            if (pBtn) pBtn.textContent = '⏸️ Pause';
+            syncHUD();
+            render3D(); renderHUD();
+            return true;
+        }
+
+        function createNamedWorld(rawName = '', modeChoice = null, diffChoice = null) {
+            H_API.safeAudio();
+            if (typeof global.pauseAllActiveGames === 'function') global.pauseAllActiveGames('cubecraft');
+            Extra.pauseAll('cubecraft');
+            // Auto-save previous world first so creating infinite new worlds NEVER erases an older world!
+            if (active && currentWorldId) saveWorldToStorage(true);
+            const store = readWorldsStore();
             const oldSeed = world.seed;
+            const usedSeeds = new Set(store.worlds.map(w => w.seed));
             let newSeed = (Date.now() % 900000) + Math.floor(Math.random() * 99999) + 1;
-            if (newSeed === oldSeed) newSeed += 7919;
+            while (newSeed === oldSeed || usedSeeds.has(newSeed)) newSeed += 7919;
+
+            const chosenName = sanitizeWorldName(rawName, store.worlds.length + 1);
+            currentWorldId = makeWorldId();
+            currentWorldName = chosenName;
+            if (modeChoice === 'creative' || modeChoice === 'survival') mode = modeChoice;
+            if (diffChoice && DIFFICULTIES[diffChoice]) difficulty = diffChoice;
 
             releaseWorldVBOs(world);
             dimension = 'overworld';
@@ -4646,7 +4820,7 @@
 
             const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
             player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
-            active = true; paused = false;
+            active = true; paused = false; flyMode = false;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
@@ -4661,13 +4835,217 @@
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
-            try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
-            announceStatus(`🌍 Brand-new World #${newSeed} generated! Rolling hills, trees & grass — mine blocks to build your house!`);
-            addPopup(`🌍 NEW WORLD #${newSeed}!`, '#4ade80');
+            const savedRec = saveWorldToStorage(true);
+            if (worldsDlgEl && worldsDlgEl.open && typeof worldsDlgEl.close === 'function') worldsDlgEl.close();
+            playCraftSfx('levelup');
+            announceStatus(`🌍 Created new world "${currentWorldName}" (Seed #${newSeed})! Use 🗺️ Worlds to switch worlds anytime!`);
+            addPopup(`🌍 CREATED "${currentWorldName}"!`, '#4ade80');
             const pBtn = document.getElementById('btn-cubecraft-pause');
             if (pBtn) pBtn.textContent = '⏸️ Pause';
             syncHUD();
             render3D(); renderHUD();
+            return savedRec;
+        }
+
+        function generateFreshWorld(nameOverride = '') {
+            return createNamedWorld(nameOverride);
+        }
+
+        function renameSavedWorld(worldId, rawNewName) {
+            const store = readWorldsStore();
+            const rec = store.worlds.find(w => w.id === worldId);
+            if (!rec) return false;
+            const nextName = sanitizeWorldName(rawNewName, 1);
+            rec.name = nextName;
+            rec.updatedAt = Date.now();
+            if (worldId === currentWorldId) currentWorldName = nextName;
+            renamingWorldId = null;
+            writeWorldsStore(store);
+            renderWorldsDialog();
+            syncHUD();
+            renderHUD();
+            announceStatus(`✏️ Renamed world to "${nextName}"!`);
+            return true;
+        }
+
+        function deleteSavedWorld(worldId) {
+            const store = readWorldsStore();
+            const idx = store.worlds.findIndex(w => w.id === worldId);
+            if (idx < 0) return false;
+            const removed = store.worlds.splice(idx, 1)[0];
+            if (store.activeId === worldId) {
+                store.activeId = store.worlds[0] ? store.worlds[0].id : null;
+            }
+            writeWorldsStore(store);
+            if (worldId === currentWorldId) {
+                currentWorldId = null;
+                if (store.worlds.length > 0) {
+                    applyLoadedWorldRecord(store.worlds[0]);
+                    paused = true;
+                } else {
+                    currentWorldName = 'My World 1';
+                    paused = true;
+                }
+            }
+            if (renamingWorldId === worldId) renamingWorldId = null;
+            renderWorldsDialog();
+            syncHUD();
+            renderHUD();
+            announceStatus(`🗑️ Deleted world "${removed.name}".`);
+            return true;
+        }
+
+        function listSavedWorlds() {
+            const store = readWorldsStore();
+            return store.worlds.slice().sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        }
+
+        function renderWorldsDialog() {
+            const dlg = document.getElementById('cubecraft-worlds-dialog');
+            if (!dlg) return;
+            const listEl = dlg.querySelector('#cc-worlds-list');
+            const cntEl = dlg.querySelector('#cc-worlds-count');
+            const modeSel = dlg.querySelector('#cc-new-world-mode');
+            if (modeSel && !dlg.open) modeSel.value = mode;
+            const allW = listSavedWorlds();
+            if (cntEl) cntEl.textContent = `${allW.length} ${allW.length === 1 ? 'world' : 'worlds'}`;
+            if (!listEl) return;
+            if (allW.length === 0) {
+                listEl.innerHTML = '<div class="cc-inv-pill">🌍 No saved worlds yet! Type a name above and press <strong>🌍 Make World</strong>!</div>';
+                return;
+            }
+            listEl.innerHTML = allW.map(w => {
+                const isCur = w.id === currentWorldId;
+                const safeName = escapeWorldHtml(w.name || 'World');
+                const mTag = w.mode === 'creative' ? '🎨 Creative' : '⚔️ Survival';
+                const gTag = w.godMode ? ' • ⚡ God' : '';
+                const dInfo = DIFFICULTIES[w.difficulty] || DIFFICULTIES.normal;
+                const editsCnt = Array.isArray(w.edits) ? w.edits.length : 0;
+                const dateStr = w.updatedAt ? new Date(w.updatedAt).toLocaleDateString() : 'Saved';
+                const isRenaming = renamingWorldId === w.id;
+                const titleBlock = isRenaming
+                    ? `<form class="cc-world-rename-form" data-rename-form="${escapeWorldHtml(w.id)}"><input type="text" class="cc-search-input cc-world-rename-input" maxlength="40" value="${safeName}" aria-label="New world name"><button type="submit" class="cc-craft-btn">✅ Save</button><button type="button" class="cc-tool-btn" data-rename-cancel="1">Cancel</button></form>`
+                    : `<div class="cc-world-name">${safeName}${isCur ? ' <span class="cc-world-active-badge">🟢 CURRENT</span>' : ''}</div>`;
+                return `
+                    <div class="cc-world-card${isCur ? ' active' : ''}">
+                        <div class="cc-world-info">
+                            ${titleBlock}
+                            <div class="cc-world-meta">${mTag}${gTag} • ${dInfo.icon} ${dInfo.label} • Seed #${w.seed} • ${editsCnt} edits • ${dateStr}</div>
+                        </div>
+                        <div class="cc-world-actions">
+                            <button type="button" class="cc-craft-btn" data-world-play="${escapeWorldHtml(w.id)}">${isCur && active && !paused ? '▶ Resume' : '▶ Play'}</button>
+                            <button type="button" class="cc-tool-btn" data-world-rename="${escapeWorldHtml(w.id)}" title="Rename world">✏️ Rename</button>
+                            <button type="button" class="cc-tool-btn cc-world-del-btn" data-world-delete="${escapeWorldHtml(w.id)}" title="Delete world">🗑️ Delete</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-world-play]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-world-play');
+                    if (id === currentWorldId && active) {
+                        paused = false;
+                        if (dlg.open) dlg.close();
+                        const pBtn = document.getElementById('btn-cubecraft-pause');
+                        if (pBtn) pBtn.textContent = '⏸️ Pause';
+                        syncHUD(); render3D(); renderHUD();
+                    } else {
+                        loadWorldById(id);
+                    }
+                });
+            });
+            listEl.querySelectorAll('[data-world-rename]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    renamingWorldId = btn.getAttribute('data-world-rename');
+                    renderWorldsDialog();
+                    const rInp = listEl.querySelector('.cc-world-rename-input');
+                    if (rInp) { rInp.focus(); rInp.select(); }
+                });
+            });
+            listEl.querySelectorAll('[data-rename-cancel]').forEach(btn => {
+                btn.addEventListener('click', () => { renamingWorldId = null; renderWorldsDialog(); });
+            });
+            listEl.querySelectorAll('[data-rename-form]').forEach(frm => {
+                frm.addEventListener('submit', (ev) => {
+                    ev.preventDefault();
+                    const id = frm.getAttribute('data-rename-form');
+                    const inp = frm.querySelector('.cc-world-rename-input');
+                    renameSavedWorld(id, inp ? inp.value : '');
+                });
+            });
+            listEl.querySelectorAll('[data-world-delete]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    deleteSavedWorld(btn.getAttribute('data-world-delete'));
+                });
+            });
+        }
+
+        function openWorldsDialog(focusNewInput = false) {
+            const dlg = document.getElementById('cubecraft-worlds-dialog');
+            if (!dlg) return;
+            if (active && currentWorldId) saveWorldToStorage(true);
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
+                document.exitPointerLock();
+            }
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false;
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            clearDpadVisuals();
+            renamingWorldId = null;
+            renderWorldsDialog();
+            if (!dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
+            const nameInp = dlg.querySelector('#cc-new-world-name');
+            if (nameInp && focusNewInput) {
+                nameInp.value = '';
+                nameInp.focus();
+            }
+        }
+
+        function saveAndQuitToWorlds() {
+            const snap = saveWorldToStorage(true);
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
+                document.exitPointerLock();
+            }
+            paused = true;
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            clearDpadVisuals();
+            playCraftSfx('craft');
+            const pBtn = document.getElementById('btn-cubecraft-pause');
+            if (pBtn) pBtn.textContent = '▶ Resume';
+            if (snap) {
+                addPopup(`💾 SAVED "${snap.name}"!`, '#4ade80');
+                announceStatus(`💾 Saved "${snap.name}" & quit to Worlds Menu! Pick any world or type a name to make a new one!`);
+            }
+            renderHUD();
+            openWorldsDialog(false);
+            return snap;
+        }
+
+        const worldsDlgEl = document.getElementById('cubecraft-worlds-dialog');
+        if (worldsDlgEl) {
+            worldsDlgEl.addEventListener('close', () => { renamingWorldId = null; worldsDlgEl.returnValue = ''; });
+            if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
+                const outsideW = (e) => {
+                    const r = worldsDlgEl.getBoundingClientRect();
+                    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+                };
+                let downOutW = false;
+                worldsDlgEl.addEventListener('pointerdown', (e) => { downOutW = outsideW(e); });
+                worldsDlgEl.addEventListener('pointerup', (e) => { if (downOutW && outsideW(e)) worldsDlgEl.close(); });
+            }
+            const makeWorldForm = worldsDlgEl.querySelector('#cc-make-world-form');
+            if (makeWorldForm) {
+                makeWorldForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const inp = worldsDlgEl.querySelector('#cc-new-world-name');
+                    const mSel = worldsDlgEl.querySelector('#cc-new-world-mode');
+                    const rawN = inp ? inp.value : '';
+                    const mVal = mSel ? mSel.value : mode;
+                    if (inp) inp.value = '';
+                    createNamedWorld(rawN, mVal);
+                });
+            }
         }
 
         // ---------------------------------------------------------------------
@@ -6082,14 +6460,12 @@
                     continue;
                 }
                 if (titanMech) {
-                    const loc = worldToMechLocal(titanMech, ar.x, ar.y, ar.z);
-                    const hitHeart = isMechLocalHeart(loc.lx, loc.ly, loc.lz);
-                    const scM = titanMech.height / 70;
+                    const scM = getMechScale(titanMech);
                     const mechHitXZ = Math.hypot(ar.x - titanMech.x, ar.z - titanMech.z) < 12 * scM;
                     const mechHitY = ar.y >= titanMech.y && ar.y <= titanMech.y + titanMech.height;
-                    if (hitHeart || (mechHitXZ && mechHitY)) {
+                    if (mechHitXZ && mechHitY) {
                         const mDmg = ar.owner === 'warden' ? 18 : (ar.owner === 'wither' ? 14 : (ar.owner === 'blaze' ? 8 : (ar.owner === 'player' ? 10 : 6)));
-                        damageTitanMech(mDmg, ar.owner === 'player' ? '🏹 HIT TITAN MECH!' : '💥 PROJECTILE HIT MECH!', hitHeart);
+                        damageTitanMech(mDmg, ar.owner === 'player' ? '🏹 HIT TITAN MECH!' : '💥 PROJECTILE HIT MECH!', titanMech);
                         arrows.splice(i, 1);
                         continue;
                     }
@@ -6175,6 +6551,7 @@
             }
             if (paused) return;
             if (craftDlgEl && craftDlgEl.open) return;
+            if (worldsDlgEl && worldsDlgEl.open) return;
 
             // Continuous gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise cycle!
             if (skyTargetPhase !== null) {
@@ -6850,32 +7227,20 @@
                     M(-2.6, 27.5, 5.5, 5.2, 3.6, 0.9, tm === titanMech ? EMERALD : CYAN);
                     M(-1.1, 28.4, 6.1, 2.2, 1.8, 0.6, WHITE);
 
-                    // 4) Monstrous Broad-Shouldered Chest Torso + ULTRA-COOL MIDDLE CHEST HEART WEAK SPOT (5x CRIT!)
-                    const heartBeat = 0.78 + 0.22 * Math.sin(elapsed * (tm.bladeMode || hurtM ? 14.0 : 8.5));
+                    // 4) Monstrous Reinforced Armored Chest Torso (Solid Titanium Chestplate — NO weak spot!)
                     const rbHue = (elapsed * 2.2 + mi) % 6;
                     const rainbowHeart = [
                         0.55 + 0.45 * Math.sin(rbHue),
                         0.55 + 0.45 * Math.sin(rbHue + 2.09),
                         0.55 + 0.45 * Math.sin(rbHue + 4.18)
                     ];
-                    const HEART_CORE = isBaby ? rainbowHeart : [1.0 * heartBeat, 0.14 * heartBeat, 0.48 * heartBeat];
-                    const HEART_GLOW = [0.16 * heartBeat, 0.96 * heartBeat, 1.0];
+                    const HEART_CORE = isBaby ? rainbowHeart : CYAN;
                     M(-11.5, 32.5, -6.0, 23.0, 23.0, 12.0, COBALT);
                     M(-12.2, 42.0, -6.6, 24.4, 11.5, 13.2, STEEL);          // heavy upper chest armor
                     M(-11.0, 34.5,  5.6, 22.0, 4.0,  1.6, DARK);            // lower rib vents
-                    M(-11.4, 46.5,  6.2,  5.0,  1.6,  1.2, CYAN);           // left chest energy conduit
-                    M(  6.4, 46.5,  6.2,  5.0,  1.6,  1.2, CYAN);           // right chest energy conduit
-                    M( -1.0, 51.8,  6.2,  2.0,  3.8,  1.2, GOLD);           // upper crown conduit
-                    M( -1.0, 38.2,  6.2,  2.0,  3.8,  1.2, GOLD);           // lower power conduit
-                    M(-6.8,  41.6,  5.8, 13.6, 11.0,  1.6, DARK);           // armored heart recess
-                    M(-6.2,  42.2,  6.3, 12.4,  9.8,  1.4, GOLD);           // golden diamond crest frame
-                    M(-4.8,  43.4,  6.9,  9.6,  7.4,  1.3, HEART_GLOW);     // electric cyan plasma shield ring
-                    // Sculpted 3D Voxel Heart Core (two upper lobes + center crystal + lower pointed apex!)
-                    M(-3.6,  47.2,  7.7,  3.2,  2.8,  1.1, HEART_CORE);     // left upper heart lobe
-                    M( 0.4,  47.2,  7.7,  3.2,  2.8,  1.1, HEART_CORE);     // right upper heart lobe
-                    M(-3.0,  45.2,  7.8,  6.0,  2.6,  1.1, HEART_CORE);     // heart mid-chamber
-                    M(-1.8,  43.4,  7.8,  3.6,  2.0,  1.1, HEART_CORE);     // heart lower taper
-                    M(-1.2,  45.8,  8.4,  2.4,  2.2,  0.9, WHITE);          // blinding pulsing heartbeat core!
+                    M(-9.6,  42.6,  6.2, 19.2, 9.8,  1.5, STEEL);           // solid armored chest shield plate
+                    M(-7.4,  44.0,  7.0, 14.8, 7.0,  1.2, GOLD);            // gold armored chest crest trim
+                    M(-4.2,  45.4,  7.6,  8.4, 4.2,  1.0, isBaby ? rainbowHeart : CYAN); // sealed power core vent
 
                     // 5) Winged Jetpack Thrusters on Back + REALISTIC MULTI-LAYER FLICKERING JETPACK & FOOT FIRE!
                     M(-9.5,  37.0, -10.5, 6.5, 17.0, 4.8, DARK);
@@ -7405,7 +7770,7 @@
             const skyHud = getSkyState(dayPhase);
             const weatherTag = dimension === 'overworld' && weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
             const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : skyHud.label);
-            const coordTxt = `X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag} • ${diff.icon} ${diff.label}`;
+            const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
             hctx.font = '800 11px Outfit, monospace';
             const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 18;
@@ -7614,20 +7979,18 @@
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(hintTxt, hx2 + hw2 / 2, hy2 + 11, hw2 - 12);
                 hctx.restore();
-            } else if (hoveredMechPart === 'ride_hatch' || hoveredMechPart === 'heart') {
+            } else if (hoveredMechPart === 'ride_hatch') {
                 hctx.save();
-                const hintTxt = hoveredMechPart === 'ride_hatch'
-                    ? '🤖 CLICK GREEN PELVIS HATCH (OR PRESS X) TO RIDE TITAN MECH!'
-                    : '💔 CENTER CHEST HEART WEAK SPOT — 5× CRITICAL DAMAGE!';
+                const hintTxt = '🤖 CLICK GREEN PELVIS HATCH (OR PRESS X) TO RIDE TITAN MECH!';
                 hctx.font = '900 11px Outfit, sans-serif';
                 const hw2 = Math.min(W - 24, Math.ceil(hctx.measureText(hintTxt).width) + 22);
                 const hx2 = Math.max(12, Math.round(W / 2 - hw2 / 2));
                 const hy2 = Math.round(H / 2 + 24);
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
-                hctx.strokeStyle = hoveredMechPart === 'ride_hatch' ? '#22c55e' : '#f43f5e';
+                hctx.strokeStyle = '#22c55e';
                 hctx.lineWidth = 1.6;
                 hctx.beginPath(); hctx.roundRect(hx2, hy2, hw2, 22, 9); hctx.fill(); hctx.stroke();
-                hctx.fillStyle = hoveredMechPart === 'ride_hatch' ? '#86efac' : '#fda4af';
+                hctx.fillStyle = '#86efac';
                 hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(hintTxt, hx2 + hw2 / 2, hy2 + 11, hw2 - 12);
                 hctx.restore();
@@ -7893,6 +8256,11 @@
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
                 isNight = false; dayPhase = 0.16; skyTargetPhase = null;
                 resetSurvivalInventory();
+                if (!currentWorldId) {
+                    currentWorldId = makeWorldId();
+                    currentWorldName = 'My World 1';
+                    saveWorldToStorage(true);
+                }
             }
             spawnMobsAround(player.x, player.z);
             syncHUD();
@@ -8068,7 +8436,15 @@
             equipCreativeBlock,
             igniteAt: igniteTNT,
             save: saveWorldToStorage,
-            newWorld: generateFreshWorld
+            saveAndQuit: saveAndQuitToWorlds,
+            openWorlds: () => openWorldsDialog(false),
+            openMakeWorld: () => openWorldsDialog(true),
+            makeWorld: (name, m, d) => createNamedWorld(name, m, d),
+            loadWorld: (id) => loadWorldById(id),
+            renameWorld: (id, name) => renameSavedWorld(id, name),
+            deleteWorld: (id) => deleteSavedWorld(id),
+            listWorlds: listSavedWorlds,
+            newWorld: (name) => generateFreshWorld(name)
         };
 
         // Accessible roving-tabindex fallback for role="toolbar" ONLY when focusgroup unsupported
@@ -8102,6 +8478,7 @@
                 if (e.code === 'KeyE') { e.preventDefault(); craftDlgEl.close(); }
                 return;
             }
+            if (worldsDlgEl && worldsDlgEl.open) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
@@ -8288,7 +8665,7 @@
 
             // 0b) Clicking/tapping ANY Titan Mech on the ground NEVER makes it fly!
             // Holding 🌈 God Ore feeds the Mech to breed a growing Baby Mech!
-            // Tapping the glowing green lower-front Pelvis Hatch boards it; hitting its middle Heart Weak Spot deals 5x CRIT DMG!
+            // Tapping the glowing green lower-front Pelvis Hatch boards it; hitting body deals normal 1x damage (no weak spot).
             const mechHit = raycastTitanMech(ray, 88);
             if (mechHit) {
                 if (earlyHeldK === 'god_ore') {
@@ -8297,7 +8674,7 @@
                     toggleRideMech(true);
                 } else {
                     const toolDmg = Math.max(10, getHeldToolInfo().dmg || 10);
-                    damageTitanMech(toolDmg, '⚔️ HIT TITAN MECH!', mechHit.part === 'heart', mechHit.mech);
+                    damageTitanMech(toolDmg, '⚔️ HIT TITAN MECH!', mechHit.mech);
                 }
                 mineBtnHeld = false; mineAimPt = null; tapPending = null;
                 if (!locked) {
@@ -8548,8 +8925,7 @@
             _testUnequipArmor(slot) { return unequipArmorSlot(slot); },
             _testSetGodMode(on) { return toggleGodMode(Boolean(on)); },
             _testToggleMechFly(on) { return toggleMechFly(typeof on === 'boolean' ? on : undefined); },
-            _testDamageTitanMech(dmg, isHeart = false) { return damageTitanMech(dmg, '💥 TEST DAMAGE', Boolean(isHeart)); },
-            _testHitMechHeart(dmg = 20) { return damageTitanMech(dmg, '💔 TEST HEART HIT', true); },
+            _testDamageTitanMech(dmg) { return damageTitanMech(dmg, '💥 TEST DAMAGE', titanMech); },
             _testUseSpawnEgg(key) { return useSpawnEgg(key, null); },
             _testMechStrike() { return triggerMechStrike(); },
             _testFireMechMissile(ray = null, instant = true) { return fireMechMissile(ray, Boolean(instant)); },
@@ -8563,7 +8939,7 @@
             _testClickMechPart(part) {
                 if (!godMode || !titanMech) return false;
                 if (part === 'ride_hatch') return toggleRideMech(true);
-                return damageTitanMech(20, '⚔️ CLICKED MECH', part === 'heart');
+                return damageTitanMech(20, '⚔️ CLICKED MECH', titanMech);
             },
             _testGetMechFootPos() { return titanMech ? getMechFootWorldCenters(titanMech)[0] : null; },
             _testGetGodOreSpots() { return worlds.overworld ? worlds.overworld.godOreSpots.map(s => Object.assign({}, s)) : []; },
@@ -8589,6 +8965,12 @@
                 singleTapMine();
                 return true;
             },
+            _testCreateWorld(name, modeChoice, diffChoice) { return createNamedWorld(name, modeChoice, diffChoice); },
+            _testSaveAndQuit() { return saveAndQuitToWorlds(); },
+            _testLoadWorld(id) { return loadWorldById(id); },
+            _testRenameWorld(id, newName) { return renameSavedWorld(id, newName); },
+            _testDeleteWorld(id) { return deleteSavedWorld(id); },
+            _testListWorlds() { return listSavedWorlds().map(w => ({ id: w.id, name: w.name, seed: w.seed, mode: w.mode, editsCount: Array.isArray(w.edits) ? w.edits.length : 0 })); },
             _testSetDayPhase(p) {
                 dayPhase = ((p % 1) + 1) % 1;
                 skyTargetPhase = null;
@@ -8632,7 +9014,7 @@
                 mechLaserExplodeMode,
                 lastLaserExploded,
                 lastMissileBlocksBlasted,
-                lastHeartCrit,
+                hasWeakSpot: false,
                 lastBladeBlocksCut,
                 scannerAlertTimer: Number(scannerAlertTimer.toFixed(2)),
                 scannerTarget: scannerTarget ? Object.assign({}, scannerTarget) : null,
@@ -8652,6 +9034,9 @@
                 skyLight: Number(skyNow.light.toFixed(3)),
                 cloudY: CLOUD_Y,
                 seed: world.seed,
+                worldId: currentWorldId,
+                worldName: currentWorldName,
+                savedWorldCount: listSavedWorlds().length,
                 viewport: { W, H },
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
