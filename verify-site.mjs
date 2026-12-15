@@ -1370,7 +1370,23 @@ try {
     assert.equal(famSt0.rideableMechCount, 1, 'Only 1 Mech must be rideable before breeding (Wild Mech must be bred first)');
     assert.equal(reg._testClickMechPart('ride_hatch', 'wild'), false, 'Unbred Wild Mech must NOT be rideable before breeding');
     const wildDist0 = Math.hypot(famSt0.wildMech.x - famSt0.player.x, famSt0.wildMech.z - famSt0.player.z);
-    assert.ok(wildDist0 >= 50, `Wild Titan Mech must spawn in a distant random spot >= 50 blocks away (got ${wildDist0.toFixed(1)})`);
+    const folDist0 = Math.hypot(famSt0.titanMech.x - famSt0.player.x, famSt0.titanMech.z - famSt0.player.z);
+    assert.ok(folDist0 <= 40, `Follower Mech #1 must spawn right next to player <= 40 blocks (got ${folDist0.toFixed(1)})`);
+    assert.ok(wildDist0 >= 120, `Wild 2nd Titan Mech must spawn FAR away >= 120 blocks — NEVER right next to player (got ${wildDist0.toFixed(1)})`);
+    assert.ok(famSt0.wildMechTrailCount >= 8, `Wild 2nd Mech must leave a giant footprint trail >= 8 footprints (got ${famSt0.wildMechTrailCount})`);
+    assert.ok(famSt0.wildMechTrailStampedCount >= 3, `First footprints of Wild Mech trail must be carved near player right away (got ${famSt0.wildMechTrailStampedCount})`);
+    // 🦖⚡ GOD MODE GODZILLAS: same 150,000 HP power as Mech + 100,000x TNT (5,000,000 DMG) Atomic Mouth Laser!
+    assert.ok(famSt0.godzillaCount >= 2, `God Mode must spawn at least 2 Godzillas (got ${famSt0.godzillaCount})`);
+    assert.equal(famSt0.godzillas[0].maxHp, 150000, 'Godzilla must have exact same 150,000 HP power as the Ultra Titan Mech');
+    assert.ok(famSt0.godzillas[0].height >= 65, `Godzilla must be towering Kaiju height >= 65 blocks (got ${famSt0.godzillas[0].height})`);
+    const gzBlasted = reg._testFireGodzillaLaser(true);
+    const gzAfter = reg.getDebugState();
+    assert.ok(gzBlasted > 1000, `Godzilla Atomic Mouth Laser must carve a massive 100,000x TNT crater (> 1,000 blocks, got ${gzBlasted})`);
+    assert.equal(gzAfter.lastGodzillaLaserTnt, 100000, 'Godzilla Mouth Laser must have exact same 100,000x TNT power as Mech Missile');
+    assert.equal(gzAfter.lastGodzillaLaserDmg, 5000000, 'Godzilla Mouth Laser must deal exact same 5,000,000 DMG as Mech Missile');
+    assert.ok(gzAfter.godzillaLaserCount >= 1, 'godzillaLaserCount must increment when Godzilla fires its mouth laser');
+    assert.ok(Core.ITEMS.egg_godzilla && Core.ITEMS.egg_godzilla.godOnly === true, 'Godzilla Spawn Egg must exist and be godOnly');
+    assert.ok(Core.ITEMS.egg_kraken && Core.ITEMS.egg_kraken.spawnMob === 'kraken', 'Kraken Spawn Egg must exist');
     const wildStartX = famSt0.wildMech.x, wildStartZ = famSt0.wildMech.z;
     reg._testMove(famSt0.player.x + 60, 74, famSt0.player.z, 0, 0);
     for (let s = 0; s < 20; s++) reg._testStep(0.1);
@@ -1593,11 +1609,17 @@ try {
         assert.ok(reg.getDebugState().villagerCount >= 2, `Visiting a village must spawn its Villagers (got ${reg.getDebugState().villagerCount})`);
         assert.ok(reg._testSyncVillagers() >= 2, 'syncVillagers must keep village Villagers present');
     }
-    // 👻 HAUNTED MODE: ghosts spawn & fade; 🐔🧟 CHICKEN JOCKEY: baby zombie rides a chicken!
+    // 👻🏰 HAUNTED MODE: ghosts + towering Haunted Castles spawn; 🐔🧟 CHICKEN JOCKEY: baby zombie rides a chicken!
     {
         assert.equal(reg._testToggleHaunted(true), true, 'Haunted Mode must turn ON');
         assert.ok(reg._testSyncHauntedGhosts() >= 3, 'Haunted Mode must spawn at least 3 scary Ghosts');
-        assert.ok(reg.getDebugState().ghostCount >= 3, 'Ghosts must be live hostile mobs in Haunted Mode');
+        const hSt = reg.getDebugState();
+        assert.ok(hSt.ghostCount >= 3, 'Ghosts must be live hostile mobs in Haunted Mode');
+        assert.ok(hSt.hauntedCastleCount >= 3, `Haunted Mode must spawn at least 3 Haunted Castles (got ${hSt.hauntedCastleCount})`);
+        const hc0 = hSt.hauntedCastles[0];
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y, hc0.z), 43, 'Haunted Castle center floor must have haunted purple carpet');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z - 3), 16, 'Haunted Castle throne room must contain the Obsidian Haunted Throne');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z), 147, 'Haunted Castle interior must have an Enchanting Altar');
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
         assert.ok(reg._testSpawnChickenJockey() >= 1, 'A Chicken Jockey must spawn on demand');
@@ -1607,6 +1629,33 @@ try {
         assert.equal(reg._testKillHostileType('chicken_jockey'), true, 'Chicken Jockey must be defeatable');
         assert.equal(reg.getDebugState().chickenJockeyCount, 0, 'Chicken Jockey must be gone after defeat');
         assert.ok(reg.getDebugState().animals.filter(a => a.type === 'chicken').length >= chickensBefore + 1, 'The Jockeys Chicken must survive and run away after the rider is blasted');
+    }
+    // 🌊🦑 DEEP OCEAN BIOME + SUPER POWERFUL KRAKENS WITH FAST-DRAIN TENTACLE WRAP!
+    {
+        assert.ok(Core.OVERWORLD_BIOMES.includes('ocean'), 'Overworld biomes must include deep ocean');
+        const ozSt = reg.getDebugState();
+        assert.ok(ozSt.oceanZones && ozSt.oceanZones.length >= 1, 'Overworld must include a guaranteed Ocean Bay zone');
+        const oz = ozSt.oceanZones[0];
+        reg._testSetGodMode(false);
+        CC.setMode('survival');
+        reg._testUnequipArmor('helmet'); reg._testUnequipArmor('chestplate'); reg._testUnequipArmor('leggings'); reg._testUnequipArmor('boots');
+        reg._testSetHealthHunger(10, 10);
+        reg._testRegenArea(oz.x, oz.z, 20);
+        reg._testMove(oz.x + 0.5, Core.WATER_Y + 0.2, oz.z + 0.5, 0, 0);
+        assert.equal(reg._testGetBlock(oz.x, Core.WATER_Y, oz.z), 8, 'Deep Ocean zone must be filled with Water at WATER_Y');
+        assert.ok(reg._testSyncOceanKrakens() >= 1, 'Visiting the Ocean must spawn a super powerful Ocean Kraken');
+        const krSt0 = reg.getDebugState();
+        assert.ok(krSt0.krakenCount >= 1 && krSt0.krakens[0].maxHp >= 500, `Ocean Kraken must be super powerful >= 500 HP (got ${JSON.stringify(krSt0.krakens)})`);
+        // Tentacle Wrap grabs prey & drains health VERY fast!
+        assert.equal(reg._testKrakenWrapPlayer(), true, 'Kraken must be able to wrap the player in its tentacles');
+        assert.equal(reg.getDebugState().krakenWrappedPlayer, true, 'krakenWrappedPlayer must be true while wrapped');
+        for (let s = 0; s < 24; s++) reg._testStep(0.05); // 1.2 seconds wrapped -> multiple fast crush ticks!
+        const krSt1 = reg.getDebugState();
+        assert.ok(krSt1.hearts <= 7.5, `Kraken tentacle wrap must drain prey health FAST (expected <= 7.5 hearts after 1.2s, got ${krSt1.hearts})`);
+        // Struggling / jumping 4 times breaks free cleanly!
+        for (let st = 0; st < 4; st++) reg._testStruggleKrakenWrap();
+        assert.equal(reg.getDebugState().krakenWrappedPlayer, false, 'Struggling 4 times must break free from Kraken tentacles');
+        reg._testSetGodMode(true);
     }
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
     reg._testMove(ac.x + 0.5, ac.y + 0.5, ac.z + 2.5, 0, 0);
@@ -1679,7 +1728,8 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=31') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=5'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=32') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=5'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');

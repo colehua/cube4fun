@@ -26,7 +26,8 @@
     const CLOUD_Y = 132;    // Decorative cloud layer height (high above the 112-block world)
     const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
     const ANCIENT_CITY = { x: -40, y: 14, z: -40 }; // Deep Dark underground Ancient City — home of THE WARDEN!
-    const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom'];
+    const OCEAN_BAY = { x: 76, z: -16, r: 34 }; // Guaranteed scenic Deep Ocean Bay near spawn — home of the KRAKEN!
+    const OVERWORLD_BIOMES = ['forest', 'plains', 'desert', 'snow', 'cherry', 'jungle', 'badlands', 'taiga', 'swamp', 'mushroom', 'ocean'];
     const FLAMMABLE_BLOCKS = new Set([4, 5, 6, 17, 26, 29, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 127, 132, 149]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
@@ -345,7 +346,9 @@
         egg_titan_mech:      { name: 'Ultra Titan Mech Spawn Egg',icon: '🤖', spawnMob: 'titan_mech',      color: '#22d3ee', godOnly: true, tags: 'spawn egg ultra titan mech bot god mode fly big robot' },
         egg_villager:        { name: 'Villager Spawn Egg',        icon: '🥚', spawnMob: 'villager',        color: '#92400e', tags: 'spawn egg villager village trade emerald friend mob' },
         egg_ghost:           { name: 'Ghost Spawn Egg',           icon: '👻', spawnMob: 'ghost',           color: '#c084fc', tags: 'spawn egg ghost haunted scary spooky mob' },
-        egg_chicken_jockey:  { name: 'Chicken Jockey Spawn Egg',  icon: '🐔', spawnMob: 'chicken_jockey',  color: '#4ade80', tags: 'spawn egg chicken jockey baby zombie rides chicken scary fast mob' }
+        egg_chicken_jockey:  { name: 'Chicken Jockey Spawn Egg',  icon: '🐔', spawnMob: 'chicken_jockey',  color: '#4ade80', tags: 'spawn egg chicken jockey baby zombie rides chicken scary fast mob' },
+        egg_godzilla:        { name: 'Godzilla Spawn Egg',        icon: '🦖', spawnMob: 'godzilla',        color: '#22d3ee', godOnly: true, tags: 'spawn egg godzilla kaiju titan atomic laser mouth beam god mode boss monster' },
+        egg_kraken:          { name: 'Kraken Spawn Egg',          icon: '🦑', spawnMob: 'kraken',          color: '#be123c', tags: 'spawn egg kraken ocean sea monster tentacle wrap squid boss water' }
     };
 
     // Register every expanded Minecraft block (IDs 34..164) in ITEMS so ALL blocks are searchable & placeable!
@@ -1176,7 +1179,12 @@
 
     function getBiomeAt(wx, wz, seed) {
         // Guaranteed scenic rolling green hills & trees around spawn — build your own house!
-        if (Math.abs(wx) < 20 && Math.abs(wz) < 20) return 'forest';
+        if (Math.abs(wx) < 22 && Math.abs(wz) < 22) return 'forest';
+        // Guaranteed nearby Deep Ocean Bay (organic wavy shoreline) so Krakens & ocean swimming are always discoverable!
+        const bayWobble = (smoothNoise(wx * 0.06, wz * 0.06, seed + 419) - 0.5) * 10;
+        if (Math.hypot(wx - OCEAN_BAY.x, wz - OCEAN_BAY.z) < (OCEAN_BAY.r + bayWobble)) return 'ocean';
+        const sea = smoothNoise(wx * 0.011 + 55, wz * 0.011 - 63, seed + 419);
+        if (sea < 0.27 && Math.hypot(wx, wz) > 36) return 'ocean'; // Deep Open Ocean Seas!
         const temp = smoothNoise(wx * 0.014 + 31, wz * 0.014 - 19, seed + 101);
         const moist = smoothNoise(wx * 0.014 - 11, wz * 0.014 + 47, seed + 209);
         const exotic = smoothNoise(wx * 0.017 + 73, wz * 0.017 + 59, seed + 317);
@@ -1197,6 +1205,37 @@
         const dimension = (dim === 'nether' || dim === 'end') ? dim : 'overworld';
         const chunks = new Map();
         const edits = new Map();
+        const chunkEdits = new Map(); // Per-chunk index of edits so chunk streaming stays O(1) even with 40k+ edits!
+        const origEditsSet = edits.set.bind(edits);
+        const origEditsDel = edits.delete.bind(edits);
+        const origEditsClear = edits.clear.bind(edits);
+        edits.set = (k, val) => {
+            origEditsSet(k, val);
+            const p = String(k).split(',');
+            if (p.length === 3) {
+                const ex = parseInt(p[0], 10), ey = parseInt(p[1], 10), ez = parseInt(p[2], 10);
+                if (ey >= 0 && ey < CH) {
+                    const ck = floorDiv(ex, CS) + ',' + floorDiv(ez, CS);
+                    let ce = chunkEdits.get(ck);
+                    if (!ce) { ce = new Map(); chunkEdits.set(ck, ce); }
+                    ce.set(k, (ey * CS + (((ez % CS) + CS) % CS)) * CS + (((ex % CS) + CS) % CS));
+                }
+            }
+            return edits;
+        };
+        edits.delete = (k) => {
+            const ok = origEditsDel(k);
+            if (ok) {
+                const p = String(k).split(',');
+                if (p.length === 3) {
+                    const ck = floorDiv(parseInt(p[0], 10), CS) + ',' + floorDiv(parseInt(p[2], 10), CS);
+                    const ce = chunkEdits.get(ck);
+                    if (ce) ce.delete(k);
+                }
+            }
+            return ok;
+        };
+        edits.clear = () => { origEditsClear(); chunkEdits.clear(); };
         const fluidLevels = new Map(); // eKey -> 0 (source) or 1..7 (flowing)
         const fluidQueue = new Set();  // active fluid cells "x,y,z"
 
@@ -1238,14 +1277,363 @@
 
         // 🏘️ VILLAGES: 2 seeded surface villages per Overworld (flattened ground, houses, paths & lanterns!)
         const villages = (dimension === 'overworld') ? [0, 1].map((vi) => {
-            const ang = (vi * 2.4) + 0.8 + hash2(vi * 31, 7, seed + 777) * 1.2;
+            let ang = (vi * 2.4) + 0.8 + hash2(vi * 31, 7, seed + 777) * 1.2;
             const rad = 52 + vi * 38 + Math.floor(hash2(vi * 17, 41, seed + 778) * 22); // 52..130 blocks away!
-            const vx = Math.round(Math.cos(ang) * rad);
-            const vz = Math.round(Math.sin(ang) * rad);
+            let vx = Math.round(Math.cos(ang) * rad);
+            let vz = Math.round(Math.sin(ang) * rad);
+            // Keep villages strictly out of the Deep Ocean Bay so they sit on dry scenic land!
+            if (Math.hypot(vx - OCEAN_BAY.x, vz - OCEAN_BAY.z) < OCEAN_BAY.r + 18) {
+                ang += Math.PI * 0.72;
+                vx = Math.round(Math.cos(ang) * rad);
+                vz = Math.round(Math.sin(ang) * rad);
+            }
             const hN = fbm(vx, vz, seed);
             const vy = Math.max(WATER_Y + 2, Math.min(CH - 14, Math.round(WATER_Y + 1 + hN * 14)));
             return { id: vi, x: vx, y: vy, z: vz };
         }) : [];
+
+        // 🌊 OCEAN ZONES: guaranteed Deep Ocean Bay + open sea regions where powerful Krakens hunt!
+        const oceanZones = (dimension === 'overworld') ? [
+            { id: 0, x: OCEAN_BAY.x, z: OCEAN_BAY.z, r: OCEAN_BAY.r }
+        ] : [];
+
+        // 🏰👻 HAUNTED CASTLES: gothic dark-brick fortresses with 4 corner towers, eerie Jack o'Lanterns, slime drips & throne room in Haunted Mode!
+        let hauntedCastlesEnabled = false;
+        const hauntedCastles = [];
+
+        // 👣🤖 WILD MECH FOOTPRINT TRAIL: giant deep footprints marching from near player all the way to the distant Wild 2nd Mech!
+        let wildMechTrail = [];
+
+        function stampWildTrailInChunk(ch, fp) {
+            if (!ch || !fp || dimension !== 'overworld') return 0;
+            const baseX = ch.cx * CS, baseZ = ch.cz * CS;
+            const hw = 3.2, hl = 4.8, depth = 3;
+            const maxR = 7;
+            if (baseX + CS - 1 < fp.x - maxR || baseX > fp.x + maxR || baseZ + CS - 1 < fp.z - maxR || baseZ > fp.z + maxR) return 0;
+            const cosY = Math.cos(fp.yaw), sinY = Math.sin(fp.yaw);
+            const fcx = Math.floor(fp.x), fcz = Math.floor(fp.z);
+            const vox = ch.vox;
+            let carved = 0;
+            const xS = Math.max(baseX, fcx - maxR), xE = Math.min(baseX + CS - 1, fcx + maxR);
+            const zS = Math.max(baseZ, fcz - maxR), zE = Math.min(baseZ + CS - 1, fcz + maxR);
+            for (let wz = zS; wz <= zE; wz++) {
+                const clz = wz - baseZ;
+                for (let wx = xS; wx <= xE; wx++) {
+                    const clx = wx - baseX;
+                    const rx = (wx + 0.5) - fp.x, rz = (wz + 0.5) - fp.z;
+                    const lx = rx * cosY - rz * sinY;
+                    const lz = rx * sinY + rz * cosY;
+                    if (Math.abs(lx) > hw || Math.abs(lz) > hl) continue;
+                    // Find natural surface column height (skip air/water/trees to stamp cleanly into terrain!)
+                    let topY = -1;
+                    let hasWaterTop = false;
+                    for (let y = CH - 3; y >= 0; y--) {
+                        const bid = vox[(y * CS + clz) * CS + clx];
+                        if (bid === 0) continue;
+                        if (bid === 8) { hasWaterTop = true; continue; }
+                        if (bid === 4 || bid === 5 || bid === 26 || bid === 50 || bid === 51 || bid === 53 || bid === 54 || bid === 56 || bid === 60 || bid === 62 || bid === 63 || bid === 65) {
+                            // Clear overhanging tree foliage/trunk right above the giant footprint so trail is never hidden!
+                            vox[(y * CS + clz) * CS + clx] = 0;
+                            continue;
+                        }
+                        topY = y;
+                        break;
+                    }
+                    if (topY < 0) continue;
+                    const isBorder = Math.abs(lx) > hw * 0.72 || Math.abs(lz) > hl * 0.76;
+                    const isToeArrow = lz > hl * 0.45 && Math.abs(lx) < 1.15;
+                    if (hasWaterTop) {
+                        // Across lakes/oceans, leave crushed Cobbled Deepslate + glowing purple Amethyst stepping outline at water surface so trail stays followable!
+                        const rimY = Math.min(CH - 2, WATER_Y);
+                        if (isBorder) {
+                            vox[(rimY * CS + clz) * CS + clx] = (Math.abs(lz) > hl * 0.76 && Math.abs(lx) < 1.3) ? 115 : 92;
+                            carved++;
+                        }
+                        continue;
+                    }
+                    if (topY <= 3) {
+                        // Across a deep nuke crater down to Bedrock, imprint a visible crushed stone + glowing purple Amethyst boot outline right above Bedrock!
+                        const markY = Math.min(CH - 2, topY + 1);
+                        if (isBorder || isToeArrow) {
+                            vox[(markY * CS + clz) * CS + clx] = isToeArrow ? 115 : 92;
+                            carved++;
+                        }
+                        continue;
+                    }
+                    const colDepth = isBorder ? Math.max(1, depth - 1) : depth;
+                    for (let d = 0; d < colDepth; d++) {
+                        const by = topY - d;
+                        if (by <= 2) break;
+                        const idx = (by * CS + clz) * CS + clx;
+                        const id = vox[idx];
+                        if (id === 0 || id === 8 || id === 21 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue;
+                        vox[idx] = 0;
+                        carved++;
+                    }
+                    const floorY = Math.max(2, topY - colDepth);
+                    const fIdx = (floorY * CS + clz) * CS + clx;
+                    const fId = vox[fIdx];
+                    if (fId !== 0 && fId !== 8 && fId !== 21 && fId !== 25 && fId !== 153 && fId !== 154 && fId !== 155 && fId !== 156 && fId !== 163) {
+                        // Crushed dark Cobbled Deepslate boot floor + bright purple Amethyst toe-arrow marker pointing toward the Wild Mech!
+                        vox[fIdx] = isToeArrow ? 115 : 92;
+                    }
+                }
+            }
+            if (carved > 0) ch.dirty = true;
+            return carved;
+        }
+
+        function setWildMechTrail(points) {
+            wildMechTrail = Array.isArray(points) ? points.slice() : [];
+            if (dimension !== 'overworld') return 0;
+            let totalCarved = 0;
+            const dirtyCks = new Set();
+            for (const fp of wildMechTrail) {
+                const minCx = floorDiv(Math.floor(fp.x) - 7, CS), maxCx = floorDiv(Math.floor(fp.x) + 7, CS);
+                const minCz = floorDiv(Math.floor(fp.z) - 7, CS), maxCz = floorDiv(Math.floor(fp.z) + 7, CS);
+                for (let ccx = minCx; ccx <= maxCx; ccx++) {
+                    for (let ccz = minCz; ccz <= maxCz; ccz++) {
+                        const ch = chunks.get(cKey(ccx, ccz));
+                        if (ch) {
+                            const c = stampWildTrailInChunk(ch, fp);
+                            if (c > 0) {
+                                totalCarved += c;
+                                fp.stamped = true;
+                                dirtyCks.add(cKey(ccx, ccz));
+                            }
+                        }
+                    }
+                }
+            }
+            for (const ck of dirtyCks) {
+                const [ccx, ccz] = ck.split(',').map(Number);
+                for (const [ox, oz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                    const nb = chunks.get(cKey(ccx + ox, ccz + oz));
+                    if (nb) nb.dirty = true;
+                }
+            }
+            return totalCarved;
+        }
+
+        function buildHauntedCastleInChunk(ch, castle) {
+            if (!ch || !castle || dimension !== 'overworld') return false;
+            const baseX = ch.cx * CS, baseZ = ch.cz * CS;
+            if (baseX + CS <= castle.x - 10 || baseX > castle.x + 10 || baseZ + CS <= castle.z - 10 || baseZ > castle.z + 10) return false;
+            const cy = castle.y;
+            const vox = ch.vox;
+            const setW = (wx, wy, wz, id) => {
+                const lx = wx - baseX, lz = wz - baseZ;
+                if (lx < 0 || lx >= CS || lz < 0 || lz >= CS || wy < 1 || wy >= CH - 1) return;
+                const cur = vox[(wy * CS + lz) * CS + lx];
+                if (cur === 21 || cur === 163 || cur === 153 || cur === 154 || cur === 155 || cur === 156) return;
+                vox[(wy * CS + lz) * CS + lx] = id;
+            };
+            const pickStone = (wx, wy, wz) => {
+                const h = hash3(wx, wy, wz, seed + 6661);
+                if (h < 0.44) return 93;       // Deepslate Bricks
+                if (h < 0.68) return 83;       // Cracked Stone Bricks
+                if (h < 0.86) return 82;       // Mossy Stone Bricks
+                return 92;                     // Cobbled Deepslate
+            };
+            for (let rx = -9; rx <= 9; rx++) {
+                const wx = castle.x + rx;
+                if (wx < baseX || wx >= baseX + CS) continue;
+                for (let rz = -9; rz <= 9; rz++) {
+                    const wz = castle.z + rz;
+                    if (wz < baseZ || wz >= baseZ + CS) continue;
+                    const ax = Math.abs(rx), az = Math.abs(rz);
+                    // Solid stone foundation down 5 blocks so the Haunted Castle never floats on slopes!
+                    for (let dy = -5; dy <= -1; dy++) setW(wx, cy + dy, wz, dy === -1 ? 92 : 91);
+                    // Clear air above courtyard up to spire height
+                    for (let wy = cy + 1; wy <= cy + 22; wy++) setW(wx, wy, wz, 0);
+                    // Courtyard floor: cobbled deepslate, soul sand, sculk runes & purple haunted runner carpet!
+                    const isCarpet = ax <= 1 && rz >= -4 && rz <= 9;
+                    const fh = hash2(wx, wz, seed + 6671);
+                    setW(wx, cy, wz, isCarpet ? 43 : (fh < 0.16 ? 117 : (fh < 0.28 ? 150 : 92)));
+
+                    // 1) Four Towering Gothic Corner Turrets (rx/rz in +/-6..9, 17 blocks tall + Obsidian spires to +20!)
+                    const inTurret = ax >= 6 && az >= 6;
+                    if (inTurret) {
+                        const tEdge = ax === 6 || ax === 9 || az === 6 || az === 9;
+                        const tCenter = (ax === 7 || ax === 8) && (az === 7 || az === 8);
+                        for (let dy = 1; dy <= 16; dy++) {
+                            if (tEdge) {
+                                const isSpookyWin = (dy === 6 || dy === 7 || dy === 12 || dy === 13) && (ax === 7 || ax === 8 || az === 7 || az === 8);
+                                const isBand = (dy === 10 || dy === 15) && ((ax === 6 || ax === 9) && (az === 6 || az === 9));
+                                setW(wx, cy + dy, wz, isSpookyWin ? (dy === 12 ? 130 : 10) : (isBand ? 120 : pickStone(wx, cy + dy, wz)));
+                            } else if (dy === 9 || dy === 15) {
+                                setW(wx, cy + dy, wz, 61); // Dark Oak tower floors
+                            }
+                        }
+                        // Jagged battlements at dy = 17 + dark Obsidian corner spire!
+                        if (tEdge && ((rx + rz) & 1) === 0) setW(wx, cy + 17, wz, 93);
+                        if (tCenter) {
+                            setW(wx, cy + 17, wz, 16);
+                            setW(wx, cy + 18, wz, 16);
+                            if (ax === 7 && az === 7) {
+                                setW(wx, cy + 19, wz, 120); // Glowing purple Crying Obsidian pinnacle!
+                                setW(wx, cy + 20, wz, 130); // Spooky Jack o'Lantern turret beacon!
+                            }
+                        }
+                        continue;
+                    }
+
+                    // 2) Outer Curtain Fortress Walls (ax === 9 || az === 9, height 9 + battlements!)
+                    if (ax === 9 || az === 9) {
+                        const isFrontGate = rz === 9 && ax <= 2;
+                        const isGateFrame = rz === 9 && (ax === 3 || (ax <= 2 && false));
+                        for (let dy = 1; dy <= 9; dy++) {
+                            if (isFrontGate) {
+                                if (dy <= 5 || (dy === 6 && ax <= 1)) {
+                                    setW(wx, cy + dy, wz, 0); // Tall hollow arched castle gate!
+                                } else if (dy === 6 && ax === 2) {
+                                    setW(wx, cy + dy, wz, 134); // Disgusting green slime goo dripping from arch!
+                                } else if (dy === 7) {
+                                    setW(wx, cy + dy, wz, ax === 0 ? 130 : 120); // Glowing Jack o'Lantern + Crying Obsidian arch crown!
+                                } else {
+                                    setW(wx, cy + dy, wz, 16); // Obsidian gate parapet
+                                }
+                            } else if (isGateFrame) {
+                                setW(wx, cy + dy, wz, (dy === 3 || dy === 7) ? 130 : 16); // Gatepost Jack o'Lantern sconces!
+                            } else {
+                                const isSlit = (dy === 4 || dy === 5) && ((ax === 0 || az === 0 || ax === 4 || az === 4) && !(ax === 9 && az === 9));
+                                setW(wx, cy + dy, wz, isSlit ? 10 : pickStone(wx, cy + dy, wz));
+                            }
+                        }
+                        // Wall battlements & slime drips!
+                        if (((rx + rz) & 1) === 0) setW(wx, cy + 10, wz, 93);
+                        if (rz === 9 && (ax === 4 || ax === 5)) setW(wx, cy + 8, wz, 134); // Green goo wall drips!
+                        continue;
+                    }
+
+                    // 3) Central Tall Haunted Gothic Keep (rx = -5..5, rz = -5..4, height 13 + central spire to +21!)
+                    if (ax <= 5 && rz >= -5 && rz <= 4) {
+                        const kWall = ax === 5 || rz === -5 || rz === 4;
+                        const isKeepDoor = rz === 4 && ax <= 1;
+                        if (kWall) {
+                            for (let dy = 1; dy <= 12; dy++) {
+                                if (isKeepDoor && dy <= 4) {
+                                    setW(wx, cy + dy, wz, 0);
+                                } else if (isKeepDoor && dy === 5) {
+                                    setW(wx, cy + dy, wz, ax === 0 ? 120 : 16);
+                                } else if ((dy === 5 || dy === 6 || dy === 9 || dy === 10) && (ax === 0 || ax === 3 || rz === 0 || rz === -2)) {
+                                    setW(wx, cy + dy, wz, 10); // Tall gothic stained glass windows!
+                                } else {
+                                    setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
+                                }
+                            }
+                            if (((rx + rz) & 1) === 0) setW(wx, cy + 13, wz, 16);
+                        } else {
+                            // Keep ceiling & dark roof + looming central gothic bell-spire!
+                            setW(wx, cy + 12, wz, 61);
+                            if (ax <= 2 && rz >= -2 && rz <= 1) {
+                                const spireEdge = ax === 2 || rz === -2 || rz === 1;
+                                for (let dy = 13; dy <= 18; dy++) {
+                                    if (spireEdge) setW(wx, cy + dy, wz, (dy === 15 || dy === 16) && (ax === 0 || rz === 0) ? 130 : 16);
+                                }
+                                if (ax <= 1 && rz >= -1 && rz <= 0) {
+                                    setW(wx, cy + 19, wz, 120);
+                                    if (rx === 0 && rz === 0) {
+                                        setW(wx, cy + 20, wz, 16);
+                                        setW(wx, cy + 21, wz, 126); // Eerie pale Sea Lantern spire beacon!
+                                    }
+                                }
+                            }
+                            // Interior Haunted Throne Room details!
+                            if (rx === 0 && rz === -3) {
+                                setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 16); setW(wx, cy + 3, wz, 120); // Haunted Obsidian Throne!
+                            } else if (ax === 1 && rz === -3) {
+                                setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 130); // Flanking throne Jack o'Lanterns!
+                            } else if (rx === 0 && rz === 0) {
+                                setW(wx, cy + 1, wz, 147); // Spooky Enchanting Altar!
+                                setW(wx, cy + 10, wz, 126); // Hanging eerie chandelier!
+                                setW(wx, cy + 11, wz, 16);
+                            } else if (rx === 0 && rz === -1) {
+                                setW(wx, cy + 1, wz, 161); // Haunted Mob Spawner!
+                            } else if (ax === 4 && (rz === -3 || rz === -2 || rz === 1 || rz === 2)) {
+                                setW(wx, cy + 1, wz, 127); setW(wx, cy + 2, wz, 127); // Haunted Library Bookshelves!
+                            } else if (ax === 3 && rz === -4) {
+                                setW(wx, cy + 1, wz, 29); // Haunted Treasure Chests!
+                            } else if (ax === 4 && rz === -4) {
+                                setW(wx, cy + 1, wz, 137); setW(wx, cy + 2, wz, 137); setW(wx, cy + 3, wz, 137); // Creepy Bone Pillars!
+                            } else if (ax === 1 && rz === -2) {
+                                setW(wx, cy + 1, wz, 47); // Crimson throne dais rug!
+                            }
+                        }
+                    }
+                    // Courtyard eerie torch sconces!
+                    if (ax === 6 && rz === 5) { setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 30); }
+                }
+            }
+            ch.dirty = true;
+            return true;
+        }
+
+        function enableHauntedCastles(nearX = 0, nearZ = 0) {
+            if (dimension !== 'overworld') return hauntedCastles;
+            hauntedCastlesEnabled = true;
+            if (hauntedCastles.length === 0) {
+                const isSafeSpot = (cx0, cz0) => {
+                    if (Math.hypot(cx0, cz0) < 28) return false;
+                    if (Math.hypot(cx0 - nearX, cz0 - nearZ) < 28) return false;
+                    for (const v of villages) {
+                        if (Math.hypot(cx0 - v.x, cz0 - v.z) < 34) return false;
+                    }
+                    for (const hc of hauntedCastles) {
+                        if (Math.hypot(cx0 - hc.x, cz0 - hc.z) < 48) return false;
+                    }
+                    return true;
+                };
+                // Castle #0: immediate looming Haunted Castle ~42 blocks from player (so you see it right away!)
+                const specs = [
+                    { baseAng: 0.35, rad: 42 },
+                    { baseAng: 2.45, rad: 96 },
+                    { baseAng: 4.55, rad: 128 }
+                ];
+                for (let ci = 0; ci < specs.length; ci++) {
+                    let chosen = null;
+                    for (let step = 0; step < 12; step++) {
+                        const ang = specs[ci].baseAng + step * 0.52 + hash2(ci * 19, step * 7, seed + 6660) * 0.25;
+                        const rad = specs[ci].rad + (step > 4 ? 12 : 0);
+                        const bx = Math.round((ci === 0 ? nearX : 0) + Math.cos(ang) * rad);
+                        const bz = Math.round((ci === 0 ? nearZ : 0) + Math.sin(ang) * rad);
+                        if (isSafeSpot(bx, bz)) {
+                            const hN = fbm(bx, bz, seed);
+                            const by = Math.max(WATER_Y + 2, Math.min(CH - 26, Math.round(WATER_Y + 2 + hN * 12)));
+                            chosen = { id: ci, x: bx, y: by, z: bz, visited: false };
+                            break;
+                        }
+                    }
+                    if (!chosen) {
+                        const bx = Math.round(nearX + (ci + 1) * 44);
+                        const bz = Math.round(nearZ - (ci + 1) * 32);
+                        chosen = { id: ci, x: bx, y: WATER_Y + 5, z: bz, visited: false };
+                    }
+                    hauntedCastles.push(chosen);
+                }
+            }
+            // Stamp castles into any already-loaded overlapping chunks AND materialize Castle #0 immediately!
+            const dirtyCks = new Set();
+            for (let ci = 0; ci < hauntedCastles.length; ci++) {
+                const hc = hauntedCastles[ci];
+                const minCx = floorDiv(hc.x - 10, CS), maxCx = floorDiv(hc.x + 10, CS);
+                const minCz = floorDiv(hc.z - 10, CS), maxCz = floorDiv(hc.z + 10, CS);
+                for (let ccx = minCx; ccx <= maxCx; ccx++) {
+                    for (let ccz = minCz; ccz <= maxCz; ccz++) {
+                        const ch = getChunk(ccx, ccz, ci === 0); // Force-load Castle #0 immediately so it towers right in view!
+                        if (ch && buildHauntedCastleInChunk(ch, hc)) dirtyCks.add(cKey(ccx, ccz));
+                    }
+                }
+            }
+            for (const ck of dirtyCks) {
+                const [ccx, ccz] = ck.split(',').map(Number);
+                for (const [ox, oz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
+                    const nb = chunks.get(cKey(ccx + ox, ccz + oz));
+                    if (nb) nb.dirty = true;
+                }
+            }
+            return hauntedCastles;
+        }
 
         const cKey = (cx, cz) => cx + ',' + cz;
         const eKey = (x, y, z) => x + ',' + y + ',' + z;
@@ -1388,12 +1776,14 @@
                         const wz = baseZ + lz;
                         const biome = getBiomeAt(wx, wz, seed);
                         const n = fbm(wx, wz, seed);
-                        // High rolling surface hills (y = 62..84) tailored to all 10 Overworld biomes!
+                        // High rolling surface hills (y = 62..84) + Deep Ocean Seabeds (y = 48..56) across all 11 Overworld biomes!
                         const hillAmp = biome === 'snow' ? 22 : (biome === 'badlands' ? 18 : (biome === 'swamp' ? 6 : (biome === 'desert' ? 10 : 15)));
-                        let h = Math.round((biome === 'swamp' ? 61 : 62) + n * hillAmp);
+                        let h = biome === 'ocean'
+                            ? Math.round(48 + n * 8) // Deep 8..16-block ocean seabed beneath WATER_Y = 64!
+                            : Math.round((biome === 'swamp' ? 61 : 62) + n * hillAmp);
                         // Keep spawn point strictly above water on lush grassy hills
                         if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
-                        h = Math.max(56, Math.min(CH - 10, h));
+                        h = Math.max(46, Math.min(CH - 10, h));
 
                         for (let y = 0; y <= h; y++) {
                             // Authentic jagged Bedrock bottom (y=0 solid, y=1..2 speckled bedrock!)
@@ -1438,7 +1828,8 @@
                                 else if (biome === 'snow' && h > 76) setL(lx, y, lz, 3);
                                 else setL(lx, y, lz, 2);
                             } else {
-                                if (biome === 'badlands') setL(lx, y, lz, h >= 72 ? 138 : 97);      // Red Sand & Terracotta!
+                                if (biome === 'ocean') setL(lx, y, lz, hash2(wx, wz, seed + 431) < 0.28 ? 70 : (hash2(wx, wz, seed + 433) < 0.16 ? 69 : 7)); // Ocean floor Sand, Clay & Gravel!
+                                else if (biome === 'badlands') setL(lx, y, lz, h >= 72 ? 138 : 97);      // Red Sand & Terracotta!
                                 else if (biome === 'desert' || h <= WATER_Y + 1) setL(lx, y, lz, 7);
                                 else if (biome === 'snow' && h >= 73) setL(lx, y, lz, 18);
                                 else if (biome === 'taiga') setL(lx, y, lz, 72);                    // Podzol forest floor!
@@ -1449,6 +1840,15 @@
                         }
                         if (h < WATER_Y) {
                             for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
+                            // Underwater Prismarine & glowing Sea Lantern coral reef pillars in deep ocean!
+                            if (biome === 'ocean' && h <= WATER_Y - 7 && lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3) {
+                                const reefR = hash2(wx, wz, seed + 449);
+                                if (reefR < 0.011) {
+                                    setL(lx, h + 1, lz, 125);
+                                    setL(lx, h + 2, lz, 125);
+                                    setL(lx, h + 3, lz, reefR < 0.005 ? 126 : 125); // Glowing Sea Lanterns!
+                                }
+                            }
                         }
 
                         // Natural Wild Trees, Cherry Blossoms, Giant Jungle Canopies, Pine Taiga, Mushrooms & Cacti!
@@ -1769,16 +2169,25 @@
                 }
             }
 
-            // Re-apply saved sparse player edits in this chunk
-            for (const [k, val] of edits.entries()) {
-                const parts = k.split(',');
-                const ex = parseInt(parts[0], 10), ey = parseInt(parts[1], 10), ez = parseInt(parts[2], 10);
-                if (floorDiv(ex, CS) === cx && floorDiv(ez, CS) === cz) {
-                    setL(mod(ex, CS), ey, mod(ez, CS), val);
+            const chunk = { cx, cz, vox, vbo: null, vertCount: 0, dirty: true };
+            // 🏰👻 Stamp any overlapping Haunted Castles when Haunted Mode is active!
+            if (dimension === 'overworld' && hauntedCastlesEnabled && hauntedCastles.length > 0) {
+                for (const hc of hauntedCastles) buildHauntedCastleInChunk(chunk, hc);
+            }
+            // 👣🤖 Stamp any overlapping Wild Mech Footprint Trail craters as the player tracks it!
+            if (dimension === 'overworld' && wildMechTrail.length > 0) {
+                for (const fp of wildMechTrail) {
+                    if (stampWildTrailInChunk(chunk, fp) > 0) fp.stamped = true;
                 }
             }
-
-            const chunk = { cx, cz, vox, vbo: null, vertCount: 0, dirty: true };
+            // Re-apply saved sparse player edits last (O(1) per-chunk index!) so player-built blocks always win!
+            const ce = chunkEdits.get(cKey(cx, cz));
+            if (ce && ce.size > 0) {
+                for (const [k, idxVal] of ce.entries()) {
+                    const val = edits.get(k);
+                    if (val !== undefined) vox[idxVal] = val;
+                }
+            }
             chunks.set(cKey(cx, cz), chunk);
             const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
             for (const [dx, dz] of dirs) {
@@ -2118,12 +2527,28 @@
             return godOreSpots.filter(s => !s.mined);
         }
 
+        function estimateGroundY(wx, wz) {
+            if (dimension === 'nether') return 28;
+            if (dimension === 'end') return 40;
+            const bm = getBiomeAt(wx, wz, seed);
+            const n = fbm(wx, wz, seed);
+            if (bm === 'ocean') return WATER_Y;
+            const hillAmp = bm === 'snow' ? 22 : (bm === 'badlands' ? 18 : (bm === 'swamp' ? 6 : (bm === 'desert' ? 10 : 15)));
+            let h = Math.round((bm === 'swamp' ? 61 : 62) + n * hillAmp);
+            if (Math.abs(wx) < 6 && Math.abs(wz) < 6 && h < WATER_Y + 2) h = WATER_Y + 2;
+            return Math.max(WATER_Y + 1, Math.min(CH - 10, h + 1));
+        }
+
         return {
             seed, dimension, chunks, edits, craters, fluidLevels, fluidQueue,
             godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages,
+            oceanZones, hauntedCastles, enableHauntedCastles,
+            isHauntedCastlesEnabled: () => hauntedCastlesEnabled,
+            getWildMechTrail: () => wildMechTrail,
+            setWildMechTrail, stampWildTrailInChunk,
             isGodOreEnabled: () => godOreEnabled,
-            get, set, getChunk, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
-            groundHeight, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
+            get, set, getChunk, isChunkLoadedAt, ensureAround, getFluidLevel, stepFluids, enqueueFluidArea,
+            groundHeight, estimateGroundY, isMobFloorBlock, mobColumnGround, mobStepY, findSafeMobSpot,
             getBiomeAt: (x, z) => (dimension === 'nether' ? 'nether' : (dimension === 'end' ? 'end' : getBiomeAt(x, z, seed)))
         };
     }
@@ -2580,7 +3005,23 @@
             return opOwned;
         }
         let opMode = false;
-        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin']);
+        const GODZILLA_MAX_HP = TITAN_MECH_MAX_HP; // 🦖 Godzilla = EXACT same 150,000 HP titan power as the Ultra Titan Mech!
+        const GODZILLA_LASER_DMG = 5000000;        // ⚡ Atomic Mouth Laser = EXACT same 5,000,000 DMG & 100,000× TNT blast power as Mech Missile!
+        const GODZILLA_LASER_TNT = 100000;
+        const KRAKEN_MAX_HP = 500;                 // 🦑 Super powerful Ocean Kraken (5× The Warden!)
+        const KRAKEN_WRAP_TICK_SEC = 0.45;         // Tentacle wrap crushes prey health VERY fast!
+        const KRAKEN_WRAP_PLAYER_DMG = 1.5;        // 1.5 ❤️ every 0.45s (~3.3 ❤️/sec!)
+        const KRAKEN_WRAP_MOB_DPS = 18;            // Rapidly drains wrapped mob prey HP!
+        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken']);
+        let lastGodzillaLaserTnt = 0;
+        let lastGodzillaLaserDmg = 0;
+        let lastGodzillaLaserBlocksBlasted = 0;
+        let godzillaLaserCount = 0;
+        let krakenWrappedBy = null;                // Kraken mob currently wrapping the player in its tentacles!
+        let krakenStruggleCount = 0;
+        let krakenGrabImmunity = 0;
+        let krakenSyncT = 1.5;
+        let krakenWrapCount = 0;
         let titanMech = null;   // Primary Follower 70-block cloud-reaching God Mode Titan Mech Bot (150,000 HP)!
         let wildMech = null;    // Wild Titan Mech in a random distant spot (does NOT follow until bred with God Ore!)
         let babyMech = null;    // Baby Little Mech born from breeding with God Ore — grows up over 10 real minutes, all 3 protect you!
@@ -2976,6 +3417,7 @@
                 hearts = MAX_HEARTS;
                 hunger = MAX_HUNGER;
                 air = 10;
+                clearKrakenWrap();
                 const sp = getRespawnPoint();
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
@@ -3011,6 +3453,7 @@
             primedTnts = [];
             arrows = [];
             enderProjs = [];
+            clearKrakenWrap();
             clearMiningCracks();
             portalCooldown = 2.6;
 
@@ -3097,20 +3540,118 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'chicken_jockey');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken');
         }
 
-        // 👻 Haunted Mode toggle: ghosts stalk you, gooey particles drip & the screen feels haunted!
+        function clearKrakenWrap(grantImmunity = false) {
+            if (krakenWrappedBy && krakenWrappedBy.wrappedPrey === 'player') {
+                krakenWrappedBy.wrappedPrey = null;
+                krakenWrappedBy.wrapBreakCd = 3.2;
+            }
+            krakenWrappedBy = null;
+            krakenStruggleCount = 0;
+            if (grantImmunity) krakenGrabImmunity = 3.5;
+        }
+
+        function struggleKrakenWrap(boost = 1) {
+            if (!krakenWrappedBy) return false;
+            krakenStruggleCount += boost;
+            playCraftSfx('hit');
+            spawnBreakParticles('#f43f5e', 8);
+            if (krakenStruggleCount >= 4) {
+                clearKrakenWrap(true);
+                player.vy = Math.max(player.vy, 6.2);
+                addPopup('🦑💪 YOU BROKE FREE FROM THE KRAKEN TENTACLES!', '#4ade80');
+                announceStatus('🦑💪 You tore free from the Ocean Kraken\'s tentacles! Swim away or fight back!');
+                return true;
+            }
+            addPopup(`🦑 STRUGGLING FREE (${krakenStruggleCount}/4)... KEEP JUMPING / ATTACKING!`, '#fde047');
+            return false;
+        }
+
+        // 🦑 SUPER POWERFUL OCEAN KRAKENS: lurk in deep Ocean waters, wrap prey in writhing tentacles & crush health FAST!
+        function spawnSingleKraken(sx, sz, spawnedByEgg = false) {
+            const kr = {
+                type: 'kraken', face: 'normal', spawnedByEgg: Boolean(spawnedByEgg),
+                x: sx, y: WATER_Y - 1.4, z: sz,
+                homeX: sx, homeZ: sz,
+                yaw: Math.atan2(player.x - sx, player.z - sz),
+                hp: KRAKEN_MAX_HP, maxHp: KRAKEN_MAX_HP,
+                timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
+                biteCd: 0, shootCd: 0, tpCd: 0,
+                wrappedPrey: null, wrapTimer: 0, wrapTickCd: 0, wrapBreakCd: 0
+            };
+            mobs.push(kr);
+            return kr;
+        }
+
+        function syncOceanKrakens() {
+            if (dimension !== 'overworld') return mobs.filter(m => m.type === 'kraken').length;
+            let krakens = mobs.filter(m => m.type === 'kraken');
+            // Despawn natural distant Krakens > 125 blocks away (NEVER despawn egg-spawned Krakens!)
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                if (m.type === 'kraken' && !m.spawnedByEgg && Math.hypot(m.x - player.x, m.z - player.z) > 125) {
+                    if (krakenWrappedBy === m) clearKrakenWrap();
+                    mobs.splice(i, 1);
+                }
+            }
+            krakens = mobs.filter(m => m.type === 'kraken');
+            const naturalCount = krakens.filter(k => !k.spawnedByEgg).length;
+            if (naturalCount >= 2) return krakens.length;
+
+            // 1) Check guaranteed Deep Ocean Bay & nearby Ocean biome water!
+            const ozList = Array.isArray(world.oceanZones) ? world.oceanZones : [];
+            for (const oz of ozList) {
+                if (mobs.filter(m => m.type === 'kraken' && !m.spawnedByEgg).length >= 2) break;
+                const dOz = Math.hypot(player.x - oz.x, player.z - oz.z);
+                if (dOz < 92) {
+                    const alreadyHere = mobs.some(m => m.type === 'kraken' && Math.hypot(m.x - oz.x, m.z - oz.z) < oz.r + 12);
+                    if (!alreadyHere) {
+                        const kr = spawnSingleKraken(oz.x + 2.5, oz.z - 2.5, false);
+                        if (dOz < 60) {
+                            addPopup('🦑🌊 DANGER! A SUPER POWERFUL OCEAN KRAKEN EMERGED FROM THE DEEP!', '#fb7185');
+                            announceStatus('🦑🌊 WATCH OUT! A super powerful Ocean Kraken (500 HP) lurks in this Ocean — its tentacles wrap up prey and drain health FAST!');
+                        }
+                        if (kr) krakens.push(kr);
+                    }
+                }
+            }
+            // 2) Also spawn a Kraken if player explores ANY natural Ocean biome water!
+            if (mobs.filter(m => m.type === 'kraken' && !m.spawnedByEgg).length < 2) {
+                const pBiome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+                if (pBiome === 'ocean') {
+                    for (let attempt = 0; attempt < 8; attempt++) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const dist = 16 + Math.random() * 14;
+                        const kx = Math.floor(player.x + Math.cos(ang) * dist) + 0.5;
+                        const kz = Math.floor(player.z + Math.sin(ang) * dist) + 0.5;
+                        if (world.getBiomeAt(Math.floor(kx), Math.floor(kz)) !== 'ocean') continue;
+                        if (mobs.some(m => m.type === 'kraken' && Math.hypot(m.x - kx, m.z - kz) < 26)) continue;
+                        spawnSingleKraken(kx, kz, false);
+                        addPopup('🦑🌊 A GIANT OCEAN KRAKEN RISES FROM THE WAVES!', '#fb7185');
+                        announceStatus('🦑🌊 A giant Ocean Kraken (500 HP) surfaced in the ocean! Avoid its wrapping tentacles!');
+                        break;
+                    }
+                }
+            }
+            return mobs.filter(m => m.type === 'kraken').length;
+        }
+
+        // 👻🏰 Haunted Mode toggle: Haunted Castles rise across the land, ghosts stalk you, gooey green drips & spooky twilight!
         function toggleHauntedMode(forceState) {
             const want = typeof forceState === 'boolean' ? forceState : !hauntedMode;
             hauntedMode = want;
             if (!hauntedMode) {
                 mobs = mobs.filter(m => m.type !== 'ghost' || m.spawnedByEgg);
+            } else if (worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
+                worlds.overworld.enableHauntedCastles(player.x, player.z);
             }
             playCraftSfx(want ? 'portal' : 'place');
             if (want) {
-                addPopup('👻😱 HAUNTED MODE ON! GHOSTS ARE COMING...', '#c084fc');
-                announceStatus('👻😱 HAUNTED MODE ON! Pale ghosts float toward you in any dimension — your Titan Mech and weapons can blast them! Watch for gooey green surprises!');
+                const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
+                addPopup(`👻🏰 HAUNTED MODE ON! ${hcCount} HAUNTED CASTLES & GHOSTS APPEARED!`, '#c084fc');
+                announceStatus(`👻🏰 HAUNTED MODE ON! ${hcCount} towering Gothic Haunted Castles rose across the Overworld and pale Ghosts hunt you! Explore the nearest Haunted Castle if you dare!`);
                 spawnBreakParticles('#c084fc', 24);
                 spawnBreakParticles('#86efac', 16);
             } else {
@@ -3123,11 +3664,23 @@
         }
         function syncHauntedGhosts() {
             if (!hauntedMode) return 0;
+            // Check Haunted Castle discovery & ensure castles stay materialized in Overworld!
+            if (dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
+                for (const hc of worlds.overworld.hauntedCastles) {
+                    const dh = Math.hypot(player.x - hc.x, player.z - hc.z);
+                    if (dh < 34 && !hc.visited) {
+                        hc.visited = true;
+                        playCraftSfx('portal');
+                        addPopup('🏰👻 YOU ENTERED A HAUNTED CASTLE! EXPLORE THE THRONE ROOM!', '#c084fc');
+                        announceStatus('🏰👻 You discovered a towering Haunted Castle! Watch for Ghosts guarding the Obsidian Throne, Enchanting Altar & Treasure Chests!');
+                    }
+                }
+            }
             let ghosts = mobs.filter(m => m.type === 'ghost' && !m.spawnedByEgg);
-            if (ghosts.length > 5) {
-                // Keep at most 5 natural ghosts: remove the farthest extras!
+            if (ghosts.length > 6) {
+                // Keep at most 6 natural ghosts: remove the farthest extras!
                 ghosts.sort((a, b) => (Math.hypot(b.x - player.x, b.z - player.z) - Math.hypot(a.x - player.x, a.z - player.z)));
-                const drop = ghosts.slice(0, ghosts.length - 5);
+                const drop = ghosts.slice(0, ghosts.length - 6);
                 for (const g of drop) { const gi = mobs.indexOf(g); if (gi >= 0) mobs.splice(gi, 1); }
                 ghosts = mobs.filter(m => m.type === 'ghost' && !m.spawnedByEgg);
             }
@@ -3470,23 +4023,53 @@
             return titanMech;
         }
 
-        // Wild Titan Mech spawns in a random distant spot and DOES NOT follow you until you find & breed it with Rainbow God Ore!
+        // 👣🤖 Wild 2nd Titan Mech (does NOT follow you!) spawns FAR AWAY (148..192 blocks) — NEVER right next to you!
+        // Follow its giant deep 3D footprint trail starting near you all the way to its distant camp!
         function spawnWildTitanMech(posOverride = null) {
-            let wx, wz;
+            let wx, wz, trailAng;
+            const startX = player.x, startZ = player.z;
             if (posOverride && typeof posOverride.x === 'number') {
                 wx = posOverride.x;
                 wz = posOverride.z;
+                trailAng = Math.atan2(wz - startZ, wx - startX);
             } else {
-                const ang = Math.random() * Math.PI * 2;
-                const dist = 62 + Math.random() * 44; // Random distant spot (62..106 blocks away!)
-                wx = Math.round(player.x + Math.cos(ang) * dist) + 0.5;
-                wz = Math.round(player.z + Math.sin(ang) * dist) + 0.5;
+                // Spawn far behind/side away from the Follower Mech & far out of immediate view (148..192 blocks away!)
+                trailAng = Math.random() * Math.PI * 2;
+                const dist = 148 + Math.random() * 44; // Far away so ONLY the Follower Mech spawns next to you!
+                wx = Math.round(startX + Math.cos(trailAng) * dist) + 0.5;
+                wz = Math.round(startZ + Math.sin(trailAng) * dist) + 0.5;
             }
-            world.ensureAround(wx, wz, gl, 8);
-            const groundY = world.groundHeight(wx, wz);
+            const dx = wx - startX, dz = wz - startZ;
+            const totalDist = Math.hypot(dx, dz) || 1;
+            const ux = dx / totalDist, uz = dz / totalDist;
+            const rightX = -uz, rightZ = ux;
+            const trailYaw = Math.atan2(ux, uz);
+            // Build alternating Left / Right giant Mech footprints from 18 blocks near the player straight to the 2nd Mech!
+            const trailPts = [];
+            const stepLen = 13.0;
+            let sideIdx = 0;
+            for (let d = 18; d <= totalDist - 8; d += stepLen) {
+                const side = (sideIdx & 1) === 0 ? -1 : 1;
+                sideIdx++;
+                const jitter = Math.sin(sideIdx * 1.3) * 1.4;
+                const fx = startX + ux * d + rightX * (side * 5.2 + jitter);
+                const fz = startZ + uz * d + rightZ * (side * 5.2 + jitter);
+                trailPts.push({ x: fx, z: fz, yaw: trailYaw, side, stamped: false });
+            }
+            // Append 2 standing boot footprints right at the Wild Mech's distant camp so they stamp when the player arrives!
+            trailPts.push({ x: wx - rightX * 5.2, z: wz - rightZ * 5.2, yaw: trailYaw, side: -1, stamped: false });
+            trailPts.push({ x: wx + rightX * 5.2, z: wz + rightZ * 5.2, yaw: trailYaw, side: 1, stamped: false });
+            // Load ONLY the first 3-4 footprint chunks near the player (without evicting player's chunks!) so the trail starts visibly right around you!
+            for (let i = 0; i < Math.min(4, trailPts.length); i++) {
+                world.getChunk(Math.floor(trailPts[i].x / CS), Math.floor(trailPts[i].z / CS), true);
+            }
+            if (typeof world.setWildMechTrail === 'function') {
+                world.setWildMechTrail(trailPts);
+            }
+            const groundY = world.isChunkLoadedAt(wx, wz) ? world.groundHeight(wx, wz) : world.estimateGroundY(wx, wz);
             const height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(groundY, WATER_Y)));
             wildMech = {
-                role: 'wild', // Stays in its random home place and does NOT follow you until bred!
+                role: 'wild', // Stays in its distant camp and DOES NOT follow you until found via footprints & bred!
                 x: wx,
                 y: groundY,
                 z: wz,
@@ -3494,7 +4077,7 @@
                 homeZ: wz,
                 groundY,
                 flyAlt: 18,
-                yaw: Math.random() * Math.PI * 2,
+                yaw: trailYaw,
                 height,
                 hp: getEffectiveMechMaxHp(false),
                 maxHp: getEffectiveMechMaxHp(false),
@@ -3514,6 +4097,122 @@
                 sitting: false
             };
             return wildMech;
+        }
+
+        // 🦖⚡ GOD MODE GODZILLAS: same 150,000 HP titan power as the Mech + Missile-power (100,000× TNT, 5,000,000 DMG) Atomic Mouth Laser!
+        function spawnSingleGodzilla(gx, gz, spawnedByEgg = false) {
+            const groundY = world.isChunkLoadedAt(gx, gz) ? world.groundHeight(gx, gz) : world.estimateGroundY(gx, gz);
+            const maxHp = getEffectiveMechMaxHp(false);
+            const gzMob = {
+                type: 'godzilla', face: 'normal', spawnedByEgg: Boolean(spawnedByEgg),
+                x: gx, y: groundY, z: gz,
+                homeX: gx, homeZ: gz,
+                height: 68, // Towering ~70-block Kaiju matching the Ultra Titan Mech!
+                yaw: Math.atan2(player.x - gx, player.z - gz),
+                hp: maxHp, maxHp,
+                stride: 0,
+                timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
+                biteCd: 0, shootCd: 9.0, tpCd: 0,
+                chargeT: 0, laserActiveT: 0, jawOpen: 0,
+                provoked: false,
+                aimTx: gx, aimTy: groundY + 4, aimTz: gz + 30
+            };
+            mobs.push(gzMob);
+            return gzMob;
+        }
+
+        function spawnGodzillas() {
+            if (!godMode || dimension !== 'overworld') return mobs.filter(m => m.type === 'godzilla').length;
+            const existing = mobs.filter(m => m.type === 'godzilla' && !m.spawnedByEgg);
+            const spots = [
+                { ang: 1.9, dist: 92 },
+                { ang: -1.45, dist: 128 }
+            ];
+            for (let i = existing.length; i < 2; i++) {
+                const sp = spots[i % spots.length];
+                const ang = sp.ang + (Math.random() - 0.5) * 0.55;
+                const d = sp.dist + Math.random() * 18;
+                const gx = Math.round(player.x + Math.cos(ang) * d) + 0.5;
+                const gz = Math.round(player.z + Math.sin(ang) * d) + 0.5;
+                spawnSingleGodzilla(gx, gz, false);
+            }
+            return mobs.filter(m => m.type === 'godzilla').length;
+        }
+
+        function getGodzillaMouthPos(gz) {
+            const sc = (gz.height || 68) / 70;
+            const s = Math.sin(gz.yaw), c = Math.cos(gz.yaw);
+            const lx = 0, ly = 56.5 * sc, lz = 13.8 * sc;
+            return {
+                x: gz.x + lx * c + lz * s,
+                y: gz.y + ly,
+                z: gz.z - lx * s + lz * c
+            };
+        }
+
+        // 🦖🔥⚡ GODZILLA ATOMIC MOUTH LASER: EXACT same 100,000× TNT & 5,000,000 DMG power as the Titan Mech Missile!
+        function fireGodzillaAtomicLaser(gz, tx, ty, tz, instantImpact = false) {
+            if (!gz) return 0;
+            gz.yaw = Math.atan2(tx - gz.x, tz - gz.z);
+            gz.laserActiveT = 1.15;
+            gz.jawOpen = 1.0;
+            gz.chargeT = 0;
+            const mouth = getGodzillaMouthPos(gz);
+            // Colossal blazing multi-layer Atomic Blue/Cyan/White Mouth Laser beam!
+            mechBeams.push({ x0: mouth.x, y0: mouth.y, z0: mouth.z, x1: tx, y1: ty, z1: tz, life: 1.05, maxLife: 1.05, col: [0.16, 0.88, 1.0], radMult: 2.35 });
+            mechBeams.push({ x0: mouth.x, y0: mouth.y + 1.1, z0: mouth.z, x1: tx, y1: ty + 1.0, z1: tz, life: 0.90, maxLife: 0.90, col: [0.42, 0.65, 1.0], radMult: 1.65 });
+            mechBeams.push({ x0: mouth.x, y0: mouth.y - 0.8, z0: mouth.z, x1: tx, y1: ty - 0.8, z1: tz, life: 0.85, maxLife: 0.85, col: [0.85, 0.98, 1.0], radMult: 1.15 });
+            playCraftSfx('laser');
+            playCraftSfx('boom');
+            playCraftSfx('boom');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('heavy');
+
+            // EXACT SAME 100,000× TNT Omega-Nuke crater as the Titan Mech Missile (lag-free time-sliced chunks)!
+            const cx = Math.floor(tx), cy = Math.floor(ty), cz = Math.floor(tz);
+            const Rx = opMode ? 96 : 78;
+            const Ry = opMode ? 68 : 58;
+            const Rz = opMode ? 96 : 78;
+            const res = carveMegaCrater(cx, cy, cz, Rx, Ry, Rz, instantImpact ? 2 : 1, { instant: Boolean(instantImpact) });
+            const blown = res.blown;
+            const laserDmg = opPow(GODZILLA_LASER_DMG); // Exact same 5,000,000 DMG (or 5e24 OP) as Mech Missile!
+            const laserRad = opMode ? 400 : 240;
+            lastGodzillaLaserTnt = GODZILLA_LASER_TNT;
+            lastGodzillaLaserDmg = laserDmg;
+            lastGodzillaLaserBlocksBlasted = blown;
+            godzillaLaserCount++;
+
+            // Vaporize enemy mobs/bosses caught in Godzilla's Atomic Breath blast (excluding Godzilla itself!)
+            let zapped = 0;
+            for (let i = mobs.length - 1; i >= 0; i--) {
+                const m = mobs[i];
+                if (!m || m === gz || m.type === 'godzilla') continue;
+                if (!isHostileMob(m) && m.type !== 'dragon') continue;
+                if (Math.hypot(m.x - tx, m.y - ty, m.z - tz) < laserRad) {
+                    m.hp -= laserDmg;
+                    zapped++;
+                    if (m.hp <= 0) handleMobDeath(m, i);
+                }
+            }
+            // If targeting a Titan Mech in range, hit the Mech with massive Kaiju atomic power (Shield blocks 100%!)
+            for (const tm of getAllTitanMechs()) {
+                if (Math.hypot(tm.x - tx, tm.z - tz) < 42) {
+                    damageTitanMech(opPow(50000), '🦖⚡ GODZILLA ATOMIC MOUTH LASER!', tm);
+                }
+            }
+            // Colossal 3D Electric-Blue Atomic Fireball + Shockwave Rings!
+            spawnMechExplosion(tx, ty + 6, tz, opMode ? 64 : 52, [0.82, 0.98, 1.0], [0.14, 0.78, 1.0], 1.55);
+            spawnMechExplosion(tx, ty + 24, tz, opMode ? 48 : 38, [0.22, 0.92, 1.0], [0.35, 0.45, 1.0], 1.75);
+            const dPlayer = Math.hypot(tx - player.x, tz - player.z);
+            if (dPlayer < 140) {
+                nukeFlashTimer = Math.max(nukeFlashTimer, 0.36);
+                cameraShake = Math.max(cameraShake, dPlayer < 65 ? 1.15 : 0.65);
+                spawnBreakParticles('#22d3ee', 24);
+                spawnBreakParticles('#e0f2fe', 18);
+                addPopup(`🦖⚡ GODZILLA ATOMIC MOUTH LASER! 100,000× TNT (${blown.toLocaleString()} blocks blasted${zapped ? `, ${zapped} VAPORIZED` : ''})!`, '#22d3ee');
+                announceStatus(`🦖⚡ GODZILLA fired a 100,000× TNT Atomic Mouth Laser (${formatBigNum(laserDmg)} DMG — same power as the Mech Missile)!`);
+            }
+            syncHUD();
+            return blown;
         }
 
         function tryBreedTitanMechs() {
@@ -4718,6 +5417,7 @@
                     }
                 }
                 if (!chosen) chosen = rideable[0];
+                clearKrakenWrap();
                 ridingMech = true;
                 riddenMech = chosen;
                 if (chosen.sitting) chosen.sitting = false; // 🪑 Boarding a sitting Mech stands THAT Mech up so you can pilot it!
@@ -4870,6 +5570,44 @@
                 syncHUD();
                 return true;
             }
+            if (mType === 'godzilla') {
+                if (!godMode) {
+                    playCraftSfx('hit');
+                    addPopup('⚡ Turn ON God Mode (G) to use the 🦖 Godzilla Spawn Egg!', '#fde047');
+                    announceStatus('⚡ The 🦖 Godzilla Spawn Egg only works in ⚡ God Mode! Press God Mode (G) first!');
+                    return false;
+                }
+                const hLen = Math.hypot(ray.x, ray.z) || 1;
+                const gx = hit ? hit.hit.x + 0.5 : player.x + (ray.x / hLen) * 34;
+                const gz = hit ? hit.hit.z + 0.5 : player.z + (ray.z / hLen) * 34;
+                const gMob = spawnSingleGodzilla(gx, gz, true);
+                if (gMob) gMob.provoked = true;
+                playCraftSfx('boom');
+                playCraftSfx('laser');
+                spawnBreakParticles('#22d3ee', 26);
+                spawnBreakParticles('#4ade80', 18);
+                addPopup(`🦖🥚 GODZILLA SPAWNED! (${formatBigNum(getEffectiveMechMaxHp(false))} HP • 100,000× TNT ATOMIC LASER!)`, '#22d3ee');
+                announceStatus('🦖🥚 Summoned GODZILLA! Same power as the Ultra Titan Mech — watch out for its 100,000× TNT Atomic Mouth Laser!');
+                syncHUD();
+                return true;
+            }
+            if (mType === 'kraken') {
+                const hLen = Math.hypot(ray.x, ray.z) || 1;
+                const kx = hit ? hit.hit.x + 0.5 : player.x + (ray.x / hLen) * 10;
+                const kz = hit ? hit.hit.z + 0.5 : player.z + (ray.z / hLen) * 10;
+                const kr = spawnSingleKraken(kx, kz, true);
+                if (kr) {
+                    const gy = world.groundHeight(kx, kz);
+                    kr.y = world.get(Math.floor(kx), WATER_Y, Math.floor(kz)) === 8 ? WATER_Y - 1.4 : gy;
+                }
+                playCraftSfx('boom');
+                spawnBreakParticles('#be123c', 22);
+                spawnBreakParticles('#38bdf8', 16);
+                addPopup(`🦑🥚 OCEAN KRAKEN SPAWNED! (${KRAKEN_MAX_HP} HP • TENTACLE WRAP!)`, '#fb7185');
+                announceStatus(`🦑🥚 Summoned a super powerful Ocean Kraken (${KRAKEN_MAX_HP} HP)! Its tentacles wrap up prey and drain health fast!`);
+                syncHUD();
+                return true;
+            }
             if (mode === 'survival' && !godMode && !consumeItem(itemKey, 1)) return false;
             const useHit = hit || raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 24);
             let sx, sy, sz;
@@ -4928,15 +5666,17 @@
                     creativeHotbar[7] = 'egg_titan_mech';
                 }
                 summonTitanMech(null, false);
-                // Also spawn 1 Wild Titan Mech in a random distant spot (does NOT follow until found & bred with God Ore!)
+                // Spawn 2nd Wild Titan Mech FAR AWAY (never right next to you!) — follow its giant footprints to find it!
                 if (!wildMech && dimension === 'overworld') spawnWildTitanMech();
+                // Spawn colossal God Mode GODZILLAS (same 150,000 HP power as Mech + 100,000× TNT Atomic Mouth Laser!)
+                if (dimension === 'overworld') spawnGodzillas();
                 playCraftSfx('levelup');
                 playCraftSfx('laser');
                 spawnBreakParticles('#22d3ee', 28);
                 spawnBreakParticles('#facc15', 22);
                 const remOre = worlds.overworld ? worlds.overworld.getRemainingGodOre().length : MAX_GOD_ORE_PER_WORLD;
-                addPopup(`⚡ GOD MODE ON! 🤖 150,000 HP MECH + 🌈 ${remOre} RARE GOD ORE IN WORLD!`, '#fde047');
-                announceStatus(`⚡ GOD MODE ACTIVE! Your 150,000 HP Follower Mech guards you, a Wild Mech roams a random spot, and ONLY ${remOre} Rainbow God Ores exist in the world — mine them to BREED a growing Baby Mech!`);
+                addPopup(`⚡ GOD MODE ON! 🤖 MECH + 👣 FOLLOW FOOTPRINTS FOR 2ND MECH + 🦖 GODZILLAS!`, '#fde047');
+                announceStatus(`⚡ GOD MODE ACTIVE! Your Follower Mech spawned right next to you — follow the GIANT FOOTPRINTS to find the distant 2nd Mech, watch out for towering 🦖 GODZILLAS (150k HP + Atomic Mouth Laser!), and find ${remOre} Rainbow God Ores!`);
             } else {
                 if (ridingMech && riddenMech) toggleRideMech(false);
                 ridingMech = false;
@@ -4951,6 +5691,10 @@
                 mechBeams = [];
                 mechMissiles = [];
                 mechExplosions = [];
+                mobs = mobs.filter(m => m.type !== 'godzilla' || m.spawnedByEgg);
+                if (worlds.overworld && typeof worlds.overworld.setWildMechTrail === 'function') {
+                    worlds.overworld.setWildMechTrail([]);
+                }
                 cameraShake = 0;
                 scannerAlertTimer = 0;
                 scannerTarget = null;
@@ -5158,7 +5902,7 @@
                 if (cm.enemyAtkCd > 0) cm.enemyAtkCd = Math.max(0, cm.enemyAtkCd - dt);
                 if (cm.bladeSlashCd > 0) cm.bladeSlashCd = Math.max(0, cm.bladeSlashCd - dt);
 
-                const cgy = world.groundHeight(cm.x, cm.z);
+                const cgy = world.isChunkLoadedAt(cm.x, cm.z) ? world.groundHeight(cm.x, cm.z) : world.estimateGroundY(cm.x, cm.z);
                 cm.groundY = cgy;
                 cm.height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(cgy, WATER_Y)));
                 const cFlyBaseY = (isRiddenNow && (cm.flyAlt || 0) < 10) ? cgy : Math.max(cgy, dimension === 'overworld' ? WATER_Y : cgy);
@@ -5250,10 +5994,13 @@
                         const m = mobs[i];
                         if (!isHostileMob(m) && m.type !== 'dragon') continue;
                         const md = Math.hypot(m.x - cm.x, m.z - cm.z);
+                        if (m.type === 'godzilla' && !m.provoked && md > 58) continue;
+                        if (m.type === 'kraken' && !m.wrappedPrey && md > 46) continue;
                         if (md < bestD) { bestD = md; targetIdx = i; }
                     }
                     if (targetIdx >= 0) {
                         const hm = mobs[targetIdx];
+                        if (hm.type === 'godzilla') hm.provoked = true;
                         cm.fireCd = opMode ? 0.35 : 0.85;
                         cm.armSwing = 1.0;
                         cm.yaw = Math.atan2(hm.x - cm.x, hm.z - cm.z);
@@ -5392,7 +6139,7 @@
                     if (!isHostileMob(m) && m.type !== 'dragon') continue;
                     const md = Math.hypot(m.x - combatTm.x, m.z - combatTm.z);
                     if (md < 24) {
-                        const mDmg = m.type === 'warden' ? 18 : (m.type === 'dragon' ? 15 : (m.type === 'wither' ? 14 : (m.type === 'creeper' ? 12 : 6)));
+                        const mDmg = m.type === 'godzilla' ? 18000 : (m.type === 'kraken' ? 2500 : (m.type === 'warden' ? 18 : (m.type === 'dragon' ? 15 : (m.type === 'wither' ? 14 : (m.type === 'creeper' ? 12 : 6)))));
                         combatTm.enemyAtkCd = 2.0;
                         const meta = ANIMAL_META[m.type] || { icon: '⚔️', name: m.type };
                         damageTitanMech(mDmg, `${meta.icon} ${meta.name.toUpperCase()} HIT MECH!`, combatTm);
@@ -5410,10 +6157,13 @@
                         const m = mobs[i];
                         if (!isHostileMob(m) && m.type !== 'dragon') continue;
                         const md = Math.hypot(m.x - titanMech.x, m.z - titanMech.z);
+                        if (m.type === 'godzilla' && !m.provoked && md > 58) continue;
+                        if (m.type === 'kraken' && !m.wrappedPrey && md > 46) continue;
                         if (md < bestD) { bestD = md; targetIdx = i; }
                     }
                     if (targetIdx >= 0) {
                         const hm = mobs[targetIdx];
+                        if (hm.type === 'godzilla') hm.provoked = true;
                         titanMech.fireCd = opMode ? 0.35 : 0.85;
                         titanMech.armSwing = 1.0;
                         titanMech.yaw = Math.atan2(hm.x - titanMech.x, hm.z - titanMech.z);
@@ -5705,9 +6455,10 @@
                 dBtn.setAttribute('aria-disabled', mechDashCd > 0 ? 'true' : 'false');
                 dBtn.textContent = mechDashCd > 0 ? `💨 ${mechDashCd.toFixed(1)}s` : '💨 Dash';
             }
+            const compactSide = W < 540;
             const mBtn = document.getElementById('btn-cc-cockpit-missile');
             if (mBtn) {
-                mBtn.textContent = opMode ? '👑 10¹⁸× Nuke' : '🚀 100k Nuke';
+                mBtn.textContent = compactSide ? (opMode ? '👑 Nuke' : '🚀 Nuke') : (opMode ? '👑 10¹⁸× Nuke' : '🚀 100k Nuke');
             }
             const fBtn = document.getElementById('btn-cc-cockpit-fly');
             if (fBtn) {
@@ -5730,16 +6481,16 @@
                     const shortRole = ridingMech && riddenMech
                         ? (riddenMech.role === 'baby' ? 'Baby' : (riddenMech.role === 'mate' ? 'Partner' : 'Mech 1'))
                         : 'All 3';
-                    swBtn.textContent = ridingMech
-                        ? `🔄 Switch Mech (${idx + 1}/${rideable.length} ${shortRole})`
-                        : `🔄 Enter Any Mech (1-${rideable.length})`;
+                    swBtn.textContent = compactSide
+                        ? (ridingMech ? `🔄 ${idx + 1}/${rideable.length}` : `🔄 1-${rideable.length}`)
+                        : (ridingMech ? `🔄 ${idx + 1}/${rideable.length} ${shortRole}` : `🔄 Mech 1-${rideable.length}`);
                 }
             }
             const sitBtn = document.getElementById('btn-cc-cockpit-sit');
             if (sitBtn) {
                 const sitNow = isAnyMechSitting();
                 sitBtn.setAttribute('aria-pressed', sitNow ? 'true' : 'false');
-                sitBtn.textContent = sitNow ? '🪑 Stand Up!' : '🪑 Sit';
+                sitBtn.textContent = sitNow ? (compactSide ? '🪑 Up' : '🪑 Stand') : '🪑 Sit';
             }
         }
 
@@ -6366,6 +7117,11 @@
             animalBreedCount = typeof d.animalBreedCount === 'number' ? d.animalBreedCount : 0;
             babyAnimalBornCount = typeof d.babyAnimalBornCount === 'number' ? d.babyAnimalBornCount : 0;
             hauntedMode = Boolean(d.hauntedMode);
+            clearKrakenWrap();
+            krakenGrabImmunity = 0;
+            if (hauntedMode && worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
+                worlds.overworld.enableHauntedCastles(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5);
+            }
             if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
                 worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
                 for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
@@ -7076,7 +7832,9 @@
             blaze:    { icon: '🔥', name: 'Blaze',    cry: 'FWOOSH!', col: '#f97316', rad: 0.92, cy: 1.05 },
             wither:   { icon: '💀', name: 'The Wither', cry: 'WITHER!!', col: '#a855f7', rad: 1.65, cy: 1.45 },
             warden:   { icon: '🌌', name: 'The Warden', cry: 'SHRIEK!!', col: '#22d3ee', rad: 1.35, cy: 1.55 },
-            dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 }
+            dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 },
+            godzilla: { icon: '🦖', name: 'Godzilla', cry: 'SKREEEONK!!', col: '#22d3ee', rad: 14.0, cy: 34.0 },
+            kraken:   { icon: '🦑', name: 'Ocean Kraken', cry: 'GURGLE-ROAR!!', col: '#be123c', rad: 3.4, cy: 2.8 }
         };
 
         function shootPlayerBow(rayOverride = null) {
@@ -7106,6 +7864,14 @@
 
         function handleMobDeath(m, idx) {
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+            if (m.type === 'kraken') {
+                if (krakenWrappedBy === m) clearKrakenWrap();
+                if (m.wrappedPrey && typeof m.wrappedPrey === 'object') m.wrappedPrey.wrappedByKraken = null;
+                m.wrappedPrey = null;
+            }
+            for (const om of mobs) {
+                if (om.type === 'kraken' && om.wrappedPrey === m) om.wrappedPrey = null;
+            }
             mobs.splice(idx, 1);
             if (m.type === 'zombie') {
                 H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
@@ -7205,6 +7971,29 @@
                 spawnBreakParticles('#e9d5ff', 18);
                 addPopup('👻💥 GHOST BLASTED! +1 🟩 Slime Block +2 🌾 Wheat +30 💰 (YUCKY GOO!)', '#c084fc');
                 announceStatus('👻 You blasted a Haunted Ghost into yucky green goo! +1 Slime Block, +2 Wheat & +30 coins!');
+            } else if (m.type === 'godzilla') {
+                H_API.safeCoins(500, 'Godzilla Defeated!', 'cubecraft', true);
+                addItem('diamond', 4);
+                addItem('nether_star', 2);
+                awardXP(200);
+                playCraftSfx('levelup');
+                playCraftSfx('boom');
+                spawnMechExplosion(m.x, m.y + 24, m.z, 46, [0.82, 0.98, 1.0], [0.16, 0.85, 1.0], 1.65);
+                spawnBreakParticles('#22d3ee', 34);
+                spawnBreakParticles('#fde047', 26);
+                addPopup('🦖🏆 GODZILLA DEFEATED! +500 💰 +4 💎 +2 ⭐ Nether Stars +200 XP!', '#22d3ee');
+                announceStatus('🏆 LEGENDARY VICTORY! You defeated GODZILLA (150,000 HP)! Earned +500 Coins, +4 Diamonds & +2 Nether Stars!');
+            } else if (m.type === 'kraken') {
+                H_API.safeCoins(250, 'Ocean Kraken Defeated!', 'cubecraft', true);
+                addItem('b_125', 6);
+                addItem('b_126', 4);
+                addItem('diamond', 2);
+                awardXP(120);
+                playCraftSfx('levelup');
+                spawnBreakParticles('#be123c', 28);
+                spawnBreakParticles('#38bdf8', 24);
+                addPopup('🦑🏆 OCEAN KRAKEN DEFEATED! +250 💰 +6 Prismarine +4 Sea Lanterns +2 💎!', '#fb7185');
+                announceStatus('🏆 YOU DEFEATED THE SUPER POWERFUL OCEAN KRAKEN! Earned +250 Coins, Prismarine, Sea Lanterns & Diamonds!');
             } else if (m.type === 'villager') {
                 addItem('emerald', 1);
                 awardXP(2);
@@ -7254,9 +8043,11 @@
             for (let i = mobs.length - 1; i >= 0; i--) {
                 const m = mobs[i];
                 const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
+                const effMax = m.type === 'godzilla' ? Math.max(maxDist, 32) : (m.type === 'kraken' ? Math.max(maxDist, 10) : maxDist);
                 const mx = m.x - ex, my = (m.y + meta.cy + (m.hopY || 0)) - ey, mz = m.z - ez;
                 const t = mx * ray.x + my * ray.y + mz * ray.z;
-                if (t <= 0.1 || t >= bestT) continue;
+                if (t <= 0.1 || t >= effMax || t >= bestT && m.type !== 'godzilla') continue;
+                if (bestMob && t >= bestT) continue;
                 const px = mx - ray.x * t, py = my - ray.y * t, pz = mz - ray.z * t;
                 const perpDist = Math.hypot(px, py, pz);
                 if (perpDist <= meta.rad * getMobScale(m)) {
@@ -7378,9 +8169,12 @@
 
         function attackMobByRay(ray) {
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
+            if (krakenWrappedBy) struggleKrakenWrap(1);
             const hit = findMobOnRay(ray, 6.2);
             if (!hit) return false;
             const m = hit.mob;
+            if (m.type === 'godzilla') m.provoked = true;
+            if (m.type === 'kraken' && krakenWrappedBy === m) struggleKrakenWrap(1);
             const meta = ANIMAL_META[m.type] || ANIMAL_META.pig;
             const heldK = getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
@@ -7982,6 +8776,7 @@
 
         function requestJump() {
             if (!active || paused) return;
+            if (krakenWrappedBy) struggleKrakenWrap(1);
             jumpBufferTimer = 0.16;
         }
 
@@ -8002,6 +8797,13 @@
             // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
             syncVillagers();
+            if (krakenGrabImmunity > 0) krakenGrabImmunity = Math.max(0, krakenGrabImmunity - dt);
+            krakenSyncT -= dt;
+            if (krakenSyncT <= 0) {
+                krakenSyncT = 1.6;
+                syncOceanKrakens();
+            }
+            if (krakenWrappedBy && !mobs.includes(krakenWrappedBy)) clearKrakenWrap();
             // 🐔🧟 Rare night visitor: a Chicken Jockey may gallop in (only one at a time)!
             jockeySyncT -= dt;
             if (jockeySyncT <= 0) {
@@ -8128,7 +8930,253 @@
                     }
                     continue;
                 }
-                if (m.tpCd > 0) m.tpCd = Math.max(0, m.tpCd - dt);
+                if (m.type === 'godzilla') {
+                    // 🦖⚡ GOD MODE GODZILLA: towering 68-block Kaiju with 150,000 HP & Missile-power (100,000× TNT, 5,000,000 DMG) Atomic Mouth Laser!
+                    const gGy = world.isChunkLoadedAt(m.x, m.z) ? world.groundHeight(m.x, m.z) : world.estimateGroundY(m.x, m.z);
+                    m.y += (gGy - m.y) * Math.min(1, dt * 4.5);
+                    if (m.laserActiveT > 0) m.laserActiveT = Math.max(0, m.laserActiveT - dt);
+                    const targetJaw = (m.chargeT > 0 || m.laserActiveT > 0) ? 1.0 : 0.0;
+                    m.jawOpen = (m.jawOpen || 0) + (targetJaw - (m.jawOpen || 0)) * Math.min(1, dt * 6.0);
+                    if (!active || paused) continue;
+
+                    // Pick combat target: provoked or nearby Mech/Player (< 52m), OR nearby hostile mob (< 72m)!
+                    let targetObj = null, targetX = 0, targetY = 0, targetZ = 0, targetKind = 'none', bestTD = 72;
+                    const activeTm = getActiveMech();
+                    const dPlayer = Math.hypot(player.x - m.x, player.z - m.z);
+                    const dMech = activeTm ? Math.hypot(activeTm.x - m.x, activeTm.z - m.z) : Infinity;
+                    if (m.provoked || dMech < 52 || dPlayer < 52) {
+                        if (activeTm && dMech <= dPlayer + 22) {
+                            targetObj = activeTm; targetX = activeTm.x; targetY = activeTm.y + 22; targetZ = activeTm.z; targetKind = 'mech'; bestTD = dMech;
+                        } else {
+                            targetObj = player; targetX = player.x; targetY = player.y + 1.5; targetZ = player.z; targetKind = 'player'; bestTD = dPlayer;
+                        }
+                    } else {
+                        for (let hi = 0; hi < mobs.length; hi++) {
+                            const hm = mobs[hi];
+                            if (!hm || hm === m || hm.type === 'godzilla') continue;
+                            if (!isHostileMob(hm) && hm.type !== 'dragon') continue;
+                            const hd = Math.hypot(hm.x - m.x, hm.z - m.z);
+                            if (hd < bestTD) { bestTD = hd; targetObj = hm; targetX = hm.x; targetY = hm.y + 1.5; targetZ = hm.z; targetKind = 'mob'; }
+                        }
+                    }
+
+                    // If currently charging dorsal spines for Atomic Mouth Laser -> count down then BLAST!
+                    if (m.chargeT > 0) {
+                        m.chargeT -= dt;
+                        if (targetObj) {
+                            m.aimTx = targetX; m.aimTy = targetY; m.aimTz = targetZ;
+                            m.yaw = Math.atan2(targetX - m.x, targetZ - m.z);
+                        }
+                        if (m.chargeT <= 0) {
+                            m.shootCd = targetKind === 'mech' || targetKind === 'player' ? 11.5 : 14.0;
+                            fireGodzillaAtomicLaser(m, m.aimTx, m.aimTy, m.aimTz, false);
+                        }
+                        continue;
+                    }
+
+                    if (targetObj) {
+                        const dx = targetX - m.x, dz = targetZ - m.z, d = Math.hypot(dx, dz) || 1;
+                        m.yaw = Math.atan2(dx, dz);
+                        if (d > 26) {
+                            const spd = 9.5;
+                            m.x += (dx / d) * spd * dt;
+                            m.z += (dz / d) * spd * dt;
+                            m.stride = (m.stride || 0) + dt * 3.2;
+                        } else {
+                            m.stride = (m.stride || 0) + dt * 0.4;
+                            if (targetKind === 'mob' && m.biteCd <= 0) {
+                                m.biteCd = 1.6;
+                                targetObj.hp -= opPow(50000);
+                                targetObj.hurt = 0.5;
+                                playCraftSfx('boom');
+                                if (targetObj.hp <= 0) {
+                                    const tIdx = mobs.indexOf(targetObj);
+                                    if (tIdx >= 0) { handleMobDeath(targetObj, tIdx); if (tIdx < mi) mi--; }
+                                }
+                            }
+                        }
+                        // Charge up Atomic Mouth Laser (100,000× TNT, 5,000,000 DMG — same power as Mech Missile!)
+                        if (m.shootCd <= 0 && d < 120) {
+                            m.chargeT = 1.65;
+                            m.aimTx = targetX; m.aimTy = targetY; m.aimTz = targetZ;
+                            playCraftSfx('portal');
+                            if (dPlayer < 120) {
+                                addPopup('🦖⚡ GODZILLA IS CHARGING ITS ATOMIC MOUTH LASER! (100,000× TNT!)', '#22d3ee');
+                            }
+                        }
+                    } else {
+                        // Majestic Kaiju patrol around its territory!
+                        const hx = (m.homeX !== undefined ? m.homeX : m.x), hz = (m.homeZ !== undefined ? m.homeZ : m.z);
+                        if (m.timer <= 0) {
+                            m.timer = 4.5 + Math.random() * 4.0;
+                            const pa = Math.random() * Math.PI * 2;
+                            m.patrolX = hx + Math.cos(pa) * 24;
+                            m.patrolZ = hz + Math.sin(pa) * 24;
+                        }
+                        if (typeof m.patrolX === 'number') {
+                            const pdx = m.patrolX - m.x, pdz = m.patrolZ - m.z, pd = Math.hypot(pdx, pdz);
+                            if (pd > 3.5) {
+                                m.yaw = Math.atan2(pdx, pdz);
+                                m.x += (pdx / pd) * 5.2 * dt;
+                                m.z += (pdz / pd) * 5.2 * dt;
+                                m.stride = (m.stride || 0) + dt * 2.1;
+                            } else {
+                                m.stride = (m.stride || 0) + dt * 0.25;
+                            }
+                        }
+                    }
+                    continue;
+                }
+                if (m.type === 'kraken') {
+                    // 🦑🌊 SUPER POWERFUL OCEAN KRAKEN (500 HP): swims deep ocean, wraps prey in tentacles & drains health FAST!
+                    if (m.wrapBreakCd > 0) m.wrapBreakCd = Math.max(0, m.wrapBreakCd - dt);
+                    const inSeaHere = world.get(Math.floor(m.x), WATER_Y, Math.floor(m.z)) === 8;
+                    const baseKrY = inSeaHere ? (WATER_Y - 1.45) : Math.max(world.groundHeight(m.x, m.z) - 0.3, WATER_Y - 1.45);
+                    m.y = baseKrY + Math.sin(elapsed * 2.4 + m.x) * 0.38;
+                    if (!active || paused) continue;
+
+                    // Validate active wrapped prey
+                    if (m.wrappedPrey === 'player') {
+                        if (ridingMech || Math.hypot(player.x - m.x, player.z - m.z) > 16) {
+                            clearKrakenWrap();
+                        }
+                    } else if (m.wrappedPrey && !mobs.includes(m.wrappedPrey)) {
+                        m.wrappedPrey = null;
+                    }
+
+                    // 1) Actively wrapping & crushing prey with tentacles!
+                    if (m.wrappedPrey === 'player') {
+                        krakenWrappedBy = m;
+                        m.wrapTimer = (m.wrapTimer || 0) + dt;
+                        const dx = player.x - m.x, dz = player.z - m.z;
+                        m.yaw = Math.atan2(dx, dz);
+                        m.wrapTickCd = (m.wrapTickCd || 0) - dt;
+                        if (m.wrapTickCd <= 0) {
+                            m.wrapTickCd = KRAKEN_WRAP_TICK_SEC; // Crushes every 0.45s — health drops VERY fast!
+                            cameraShake = Math.max(cameraShake, 0.24);
+                            spawnBreakParticles('#be123c', 12);
+                            spawnBreakParticles('#38bdf8', 8);
+                            if (mode === 'survival' && !godMode && !opMode) {
+                                damagePlayer(KRAKEN_WRAP_PLAYER_DMG, '🦑💥 KRAKEN TENTACLE CRUSH!', true);
+                            } else {
+                                hurtFlash = 0.25;
+                                playCraftSfx('hurt');
+                                addPopup('🦑💥 KRAKEN TENTACLES SQUEEZING YOU! TAP JUMP / ATTACK TO BREAK FREE!', '#fb7185');
+                            }
+                        }
+                        continue;
+                    } else if (m.wrappedPrey && typeof m.wrappedPrey === 'object') {
+                        const prey = m.wrappedPrey;
+                        m.wrapTimer = (m.wrapTimer || 0) + dt;
+                        const holdX = m.x + Math.sin(m.yaw) * 3.1;
+                        const holdZ = m.z + Math.cos(m.yaw) * 3.1;
+                        const holdY = m.y + 2.3 + Math.sin(elapsed * 6.0) * 0.25;
+                        prey.x += (holdX - prey.x) * Math.min(1, dt * 8);
+                        prey.z += (holdZ - prey.z) * Math.min(1, dt * 8);
+                        prey.y += (holdY - prey.y) * Math.min(1, dt * 8);
+                        prey.wrappedByKraken = m;
+                        prey.hp -= KRAKEN_WRAP_MOB_DPS * dt; // Prey's health drops FAST in Kraken's tentacles!
+                        prey.hurt = 0.25;
+                        m.wrapTickCd = (m.wrapTickCd || 0) - dt;
+                        if (m.wrapTickCd <= 0) {
+                            m.wrapTickCd = 0.45;
+                            spawnBreakParticles('#be123c', 10);
+                            playCraftSfx('animal_hit');
+                        }
+                        if (prey.hp <= 0) {
+                            const pIdx = mobs.indexOf(prey);
+                            m.wrappedPrey = null;
+                            prey.wrappedByKraken = null;
+                            if (pIdx >= 0) {
+                                const pMeta = ANIMAL_META[prey.type] || { icon: '🐟', name: prey.type };
+                                handleMobDeath(prey, pIdx);
+                                if (pIdx < mi) mi--;
+                                if (Math.hypot(m.x - player.x, m.z - player.z) < 42) {
+                                    addPopup(`🦑💀 OCEAN KRAKEN CRUSHED ${pMeta.icon} ${pMeta.name.toUpperCase()} IN ITS TENTACLES!`, '#fb7185');
+                                }
+                            }
+                        }
+                        continue;
+                    }
+
+                    // 2) Hunting prey: surge toward Player in/near ocean water OR nearby swimming/shoreline mobs!
+                    const pdx = player.x - m.x, pdz = player.z - m.z, pd = Math.hypot(pdx, pdz);
+                    const canHuntPlayer = !ridingMech && krakenGrabImmunity <= 0 && m.wrapBreakCd <= 0 && pd < 18 && player.y <= WATER_Y + 4.5;
+                    if (canHuntPlayer) {
+                        m.yaw = Math.atan2(pdx, pdz);
+                        if (pd > 4.6) {
+                            const nx = m.x + (pdx / pd) * 5.6 * dt, nz = m.z + (pdz / pd) * 5.6 * dt;
+                            if (m.spawnedByEgg || world.get(Math.floor(nx), WATER_Y, Math.floor(nz)) === 8) {
+                                m.x = nx; m.z = nz;
+                            }
+                        } else {
+                            // 🦑 WRAP UP THE PLAYER IN TENTACLES!
+                            m.wrappedPrey = 'player';
+                            m.wrapTimer = 0;
+                            m.wrapTickCd = 0.20;
+                            krakenWrappedBy = m;
+                            krakenStruggleCount = 0;
+                            krakenWrapCount++;
+                            playCraftSfx('boom');
+                            spawnBreakParticles('#be123c', 18);
+                            spawnBreakParticles('#38bdf8', 14);
+                            addPopup('🦑🚨 THE KRAKEN WRAPPED YOU IN ITS TENTACLES! HEALTH DROPPING FAST!', '#ef4444');
+                            announceStatus('🦑🚨 THE OCEAN KRAKEN WRAPPED ITS TENTACLES AROUND YOU! Your health is going down fast — tap JUMP or ATTACK 4 times to break free!');
+                        }
+                        continue;
+                    }
+
+                    // Look for nearby mob prey (animals / monsters near ocean!)
+                    let bestPrey = null, bestPreyD = 22;
+                    for (const om of mobs) {
+                        if (!om || om === m || om.type === 'kraken' || om.type === 'godzilla' || om.type === 'dragon' || om.wrappedByKraken) continue;
+                        const od = Math.hypot(om.x - m.x, om.z - m.z);
+                        if (od < bestPreyD && om.y <= WATER_Y + 6) { bestPreyD = od; bestPrey = om; }
+                    }
+                    if (bestPrey && m.wrapBreakCd <= 0) {
+                        const bdx = bestPrey.x - m.x, bdz = bestPrey.z - m.z, bd = Math.hypot(bdx, bdz) || 1;
+                        m.yaw = Math.atan2(bdx, bdz);
+                        if (bd > 5.2) {
+                            const nx = m.x + (bdx / bd) * 4.8 * dt, nz = m.z + (bdz / bd) * 4.8 * dt;
+                            if (m.spawnedByEgg || world.get(Math.floor(nx), WATER_Y, Math.floor(nz)) === 8) {
+                                m.x = nx; m.z = nz;
+                            }
+                        } else {
+                            // 🦑 WRAP UP MOB PREY IN TENTACLES!
+                            m.wrappedPrey = bestPrey;
+                            bestPrey.wrappedByKraken = m;
+                            m.wrapTimer = 0;
+                            m.wrapTickCd = 0.25;
+                            krakenWrapCount++;
+                            playCraftSfx('animal_hit');
+                            spawnBreakParticles('#38bdf8', 12);
+                            if (pd < 42) {
+                                const bMeta = ANIMAL_META[bestPrey.type] || { icon: '🐾', name: bestPrey.type };
+                                addPopup(`🦑🌀 KRAKEN WRAPPED UP ${bMeta.icon} ${bMeta.name.toUpperCase()} IN ITS TENTACLES!`, '#fb7185');
+                            }
+                        }
+                        continue;
+                    }
+
+                    // Otherwise prowl smoothly through deep ocean water!
+                    if (m.timer <= 0) {
+                        m.timer = 2.6 + Math.random() * 3.0;
+                        const hx = (m.homeX !== undefined ? m.homeX : m.x), hz = (m.homeZ !== undefined ? m.homeZ : m.z);
+                        const dHome = Math.hypot(hx - m.x, hz - m.z);
+                        m.yaw = dHome > 20 ? Math.atan2(hx - m.x, hz - m.z) : (m.yaw + (Math.random() - 0.5) * 2.2);
+                    }
+                    const pnx = m.x + Math.sin(m.yaw) * 2.8 * dt, pnz = m.z + Math.cos(m.yaw) * 2.8 * dt;
+                    if (m.spawnedByEgg || world.get(Math.floor(pnx), WATER_Y, Math.floor(pnz)) === 8) {
+                        m.x = pnx; m.z = pnz;
+                    } else {
+                        m.yaw += Math.PI * 0.75;
+                    }
+                    continue;
+                }
+                if (m.wrappedByKraken && mobs.includes(m.wrappedByKraken) && m.wrappedByKraken.wrappedPrey === m) {
+                    continue; // Suspended inside Kraken tentacles — skip ground physics & despawn!
+                }
+                m.wrappedByKraken = null;
                 const maxMobDist = m.spawnedByEgg ? 68 : 36;
                 if (m.type !== 'villager' && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
                     const a = Math.random() * Math.PI * 2;
@@ -8638,6 +9686,21 @@
             let mx = (-sy * fwd + cy * str), mz = (-cy * fwd - sy * str);
             const mLen = Math.hypot(mx, mz);
             if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
+            // 🦑 If wrapped up in Ocean Kraken tentacles, player is gripped tight and pulled toward the Kraken!
+            if (krakenWrappedBy && mobs.includes(krakenWrappedBy) && krakenWrappedBy.wrappedPrey === 'player') {
+                mx *= 0.16;
+                mz *= 0.16;
+                const kdx = (krakenWrappedBy.x + Math.sin(krakenWrappedBy.yaw) * 3.0) - player.x;
+                const kdz = (krakenWrappedBy.z + Math.cos(krakenWrappedBy.yaw) * 3.0) - player.z;
+                const kd = Math.hypot(kdx, kdz);
+                if (kd > 0.4) {
+                    const pull = Math.min(kd, 4.8 * dt);
+                    const pnx = player.x + (kdx / kd) * pull;
+                    const pnz = player.z + (kdz / kd) * pull;
+                    if (!playerCollides(pnx, player.y, player.z)) player.x = pnx;
+                    if (!playerCollides(player.x, player.y, pnz)) player.z = pnz;
+                }
+            }
 
             // 🤖🎮 RIDING & PILOTING ANY OF YOUR 3 TITAN MECHS (Follower, Partner, or Baby/Grown)!
             const activeRideTm = (ridingMech && godMode && riddenMech && getAllTitanMechs().includes(riddenMech)) ? riddenMech : null;
@@ -9137,12 +10200,22 @@
             } else {
                 const undergroundDark = Math.max(0, Math.min(1, (48 - player.y) / 26));
                 const baseSky = skyState.sky;
-                sky = [
-                    baseSky[0] * (1 - undergroundDark * 0.85),
-                    baseSky[1] * (1 - undergroundDark * 0.85),
-                    baseSky[2] * (1 - undergroundDark * 0.85)
-                ];
-                skyLight = skyState.light;
+                if (hauntedMode) {
+                    // 👻🏰 Spooky gothic twilight-violet atmosphere for Haunted Mode & Haunted Castles!
+                    sky = [
+                        (baseSky[0] * 0.42 + 0.10) * (1 - undergroundDark * 0.85),
+                        (baseSky[1] * 0.30 + 0.04) * (1 - undergroundDark * 0.85),
+                        (baseSky[2] * 0.56 + 0.18) * (1 - undergroundDark * 0.85)
+                    ];
+                    skyLight = Math.min(skyState.light, 0.56);
+                } else {
+                    sky = [
+                        baseSky[0] * (1 - undergroundDark * 0.85),
+                        baseSky[1] * (1 - undergroundDark * 0.85),
+                        baseSky[2] * (1 - undergroundDark * 0.85)
+                    ];
+                    skyLight = skyState.light;
+                }
             }
 
             gl.viewport(0, 0, glCanvas.width, glCanvas.height);
@@ -9602,10 +10675,10 @@
                     pushBox(dynVerts, rx - segS * 0.5, ex.y - segS * 0.35, rz - segS * 0.5, segS, segS * 0.7, segS, ex.colRing);
                 }
             }
-            // Thick Blazing 3D Plasma Laser Beams from the Titan Mech!
+            // Thick Blazing 3D Plasma Laser Beams (Titan Mech + Godzilla Atomic Mouth Laser!)
             for (const bm of mechBeams) {
-                const segs = 14;
-                const rad = 0.55 * (bm.life / Math.max(0.01, bm.maxLife)) + 0.18;
+                const segs = bm.radMult ? 18 : 14;
+                const rad = (0.55 * (bm.life / Math.max(0.01, bm.maxLife)) + 0.18) * (bm.radMult || 1.0);
                 for (let s = 0; s <= segs; s++) {
                     const t = s / segs;
                     const bx = bm.x0 + (bm.x1 - bm.x0) * t;
@@ -9922,6 +10995,172 @@
                     B( 0.06, 0.26 + Math.cos(elapsed * 5 + m.z) * 0.05, -0.20, 0.22, 0.34, 0.40, gShade);
                     B(-0.20, 0.78,  0.26, 0.10, 0.16, 0.03, [0.45, 0.85, 0.35]);  // DISGUSTING green goo drip on chest!
                     B( 0.10, 0.66,  0.26, 0.08, 0.20, 0.03, [0.45, 0.85, 0.35]);
+                } else if (m.type === 'godzilla') {
+                    // 🦖⚡ COLOSSAL 68-BLOCK GODZILLA KAIJU: scaly titan, swaying tail, opening atomic jaw & glowing blue dorsal spines!
+                    const scG = (m.height || 68) / 70;
+                    const G = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y, m.z, m.yaw, lx * scG, ly * scG, lz * scG, sx * scG, sy * scG, sz * scG, col);
+                    const gSkin = hurtTint ? [1.0, 0.34, 0.34] : [0.13, 0.17, 0.19];
+                    const gDark = hurtTint ? [0.75, 0.20, 0.20] : [0.08, 0.10, 0.12];
+                    const gBelly = hurtTint ? [0.95, 0.48, 0.42] : [0.24, 0.29, 0.27];
+                    const gClaw = [0.90, 0.91, 0.84];
+                    const charging = (m.chargeT || 0) > 0;
+                    const firing = (m.laserActiveT || 0) > 0;
+                    const chargeProg = charging ? Math.max(0, Math.min(1, 1 - (m.chargeT / 1.65))) : (firing ? 1.0 : 0.0);
+                    const gEye = (charging || firing) ? [0.24, 0.98, 1.0] : [1.0, 0.80, 0.16];
+                    const stepL = Math.sin(m.stride || 0) * 1.9;
+                    const stepR = -stepL;
+                    const tailSway = Math.sin(elapsed * 2.1 + m.x) * 3.4;
+
+                    // 1) Massive Kaiju Feet & Claws + Muscular Thunder Thighs (y = 0..24)
+                    G(-10.8, 0, -5.0 + stepL, 8.0, 4.4, 11.5, gDark);
+                    G(  2.8, 0, -5.0 + stepR, 8.0, 4.4, 11.5, gDark);
+                    for (const cxOff of [-10.0, -7.4, -4.8]) G(cxOff, 0.2, 6.2 + stepL, 1.8, 2.2, 3.0, gClaw);
+                    for (const cxOff of [  3.6,  6.2,  8.8]) G(cxOff, 0.2, 6.2 + stepR, 1.8, 2.2, 3.0, gClaw);
+                    G(-10.2, 4.2, -4.4 + stepL * 0.7, 7.2, 11.5, 9.2, gSkin);
+                    G(  3.0, 4.2, -4.4 + stepR * 0.7, 7.2, 11.5, 9.2, gSkin);
+                    G(-11.4, 14.5, -5.8 + stepL * 0.4, 9.4, 12.5, 11.8, gSkin); // huge thunder thighs
+                    G(  2.0, 14.5, -5.8 + stepR * 0.4, 9.4, 12.5, 11.8, gSkin);
+
+                    // 2) Colossal Tapered Reptilian Torso & Armored Plated Belly (y = 22..52)
+                    G(-10.8, 22.0, -7.8, 21.6, 17.5, 16.2, gSkin);
+                    G( -9.2, 37.5, -6.4, 18.4, 14.5, 14.2, gSkin);
+                    G( -7.4, 23.0,  7.4, 14.8, 26.5,  2.4, gBelly); // ribbed kaiju chest plates!
+                    for (let rb = 0; rb < 5; rb++) G(-6.8, 25.0 + rb * 4.8, 9.3, 13.6, 1.4, 0.8, gDark);
+
+                    // 3) Sweeping 5-Segment Animated Kaiju Tail (lz = -8 .. -48)
+                    for (let ts = 0; ts < 5; ts++) {
+                        const tw = Math.max(2.6, 11.4 - ts * 2.1);
+                        const th = Math.max(2.4, 11.0 - ts * 2.0);
+                        const tl = 8.4;
+                        const sway = tailSway * ((ts + 1) * 0.32);
+                        const ty = Math.max(1.2, 15.0 - ts * 3.1);
+                        const tz = -15.5 - ts * 7.6;
+                        G(-tw * 0.5 + sway, ty, tz, tw, th, tl, ts % 2 === 0 ? gSkin : gDark);
+                    }
+
+                    // 4) Muscular Clawed Kaiju Arms
+                    G(-15.8, 36.5, -1.0, 5.6, 12.0, 6.2, gSkin);
+                    G( 10.2, 36.5, -1.0, 5.6, 12.0, 6.2, gSkin);
+                    G(-16.2, 34.0,  3.8, 5.2,  5.6, 8.8, gDark);
+                    G( 11.0, 34.0,  3.8, 5.2,  5.6, 8.8, gDark);
+                    for (const ac of [-15.8, -14.0, -12.2]) G(ac, 33.4, 12.2, 1.2, 2.2, 2.8, gClaw);
+                    for (const ac of [ 11.4,  13.2,  15.0]) G(ac, 33.4, 12.2, 1.2, 2.2, 2.8, gClaw);
+
+                    // 5) Thick Kaiju Neck, Fierce Sculpted Head & HINGED OPENING ATOMIC JAW (y = 50..68)
+                    G(-6.4, 50.0, -4.4, 12.8, 9.5, 11.2, gSkin);
+                    G(-6.0, 58.0, -3.6, 12.0, 8.6, 11.8, gSkin);         // cranium
+                    G(-5.0, 58.6,  7.4, 10.0, 5.4,  8.6, gSkin);         // upper snout!
+                    G(-5.4, 63.4,  1.2,  2.8, 2.2,  4.8, gDark);         // fierce brow ridges
+                    G( 2.6, 63.4,  1.2,  2.8, 2.2,  4.8, gDark);
+                    G(-5.2, 61.2,  6.8,  2.2, 1.8,  2.4, gEye);          // blazing Kaiju eyes!
+                    G( 3.0, 61.2,  6.8,  2.2, 1.8,  2.4, gEye);
+                    // Hinged lower jaw drops open when charging/firing the Atomic Mouth Laser!
+                    const jawDrop = (m.jawOpen || 0) * 3.8;
+                    G(-4.4, 55.2 - jawDrop,  5.8,  8.8, 3.0,  9.4, gDark);
+                    // Sharp white fangs along upper & lower jaws!
+                    for (let fx = -3.8; fx <= 3.0; fx += 2.2) {
+                        G(fx, 57.4, 14.2, 1.0, 1.5, 1.0, gClaw);
+                        G(fx, 57.6 - jawDrop, 13.6, 1.0, 1.4, 1.0, gClaw);
+                    }
+                    // Blazing Cyan-White Atomic Throat Glow inside open jaws!
+                    if (charging || firing) {
+                        const glowP = 0.78 + 0.22 * Math.sin(elapsed * 24.0);
+                        G(-3.2, 55.6 - jawDrop * 0.45, 7.2, 6.4, 3.0 + jawDrop * 0.6, 6.8, [0.22 * glowP, 0.96 * glowP, 1.0]);
+                        G(-2.0, 56.2 - jawDrop * 0.35, 9.5, 4.0, 2.0 + jawDrop * 0.4, 4.8, [0.92, 0.99, 1.0]);
+                    }
+
+                    // 6) ICONIC JAGGED DORSAL PLATES / SPINES (wave-pulse electric atomic blue tail-to-head when charging!)
+                    const spineDefs = [
+                        // [ly, lz, w, h, d] ordered from tail up to neck!
+                        [11.0, -34.0, 2.0, 5.2, 3.4],
+                        [15.0, -25.0, 2.4, 7.0, 4.0],
+                        [20.5, -16.0, 2.8, 8.8, 4.8],
+                        [27.0, -10.5, 3.2, 10.6, 5.6],
+                        [34.5, -10.0, 3.6, 12.2, 6.4],
+                        [42.0,  -9.2, 3.4, 11.0, 5.8],
+                        [49.0,  -7.8, 2.8,  9.0, 4.8],
+                        [55.5,  -6.2, 2.2,  6.6, 3.8],
+                        [61.5,  -4.8, 1.8,  4.6, 3.0]
+                    ];
+                    for (let si = 0; si < spineDefs.length; si++) {
+                        const [sly, slz, sw, sh, sd] = spineDefs[si];
+                        const frac = si / (spineDefs.length - 1);
+                        const lit = firing || (charging && chargeProg >= frac * 0.88);
+                        const spPulse = 0.80 + 0.20 * Math.sin(elapsed * 20.0 - si * 0.9);
+                        const spCol = lit ? [0.18 * spPulse, 0.92 * spPulse, 1.0] : [0.28, 0.34, 0.38];
+                        const spTip = lit ? [0.88, 0.99, 1.0] : [0.44, 0.50, 0.56];
+                        const tailSw = si < 3 ? tailSway * ((3 - si) * 0.30) : 0;
+                        // Center giant maple-leaf jagged dorsal fin + flanking side spines!
+                        G(-sw * 0.5 + tailSw, sly, slz - sd * 0.4, sw, sh, sd, spCol);
+                        G(-sw * 0.3 + tailSw, sly + sh * 0.72, slz - sd * 0.7, sw * 0.6, sh * 0.48, sd * 0.6, spTip);
+                        if (si >= 2 && si <= 6) {
+                            G(-sw * 1.55 + tailSw, sly + 1.0, slz - sd * 0.2, sw * 0.65, sh * 0.62, sd * 0.65, spCol);
+                            G( sw * 0.90 + tailSw, sly + 1.0, slz - sd * 0.2, sw * 0.65, sh * 0.62, sd * 0.65, spCol);
+                        }
+                    }
+                } else if (m.type === 'kraken') {
+                    // 🦑🌊 SUPER POWERFUL OCEAN KRAKEN: colossal abyssal head, golden eyes & 8 articulated writhing tentacles + live wrap coils!
+                    const kSkin = hurtTint ? [1.0, 0.38, 0.45] : [0.52, 0.09, 0.22];
+                    const kDark = hurtTint ? [0.85, 0.24, 0.30] : [0.30, 0.05, 0.18];
+                    const kGlow = [1.0, 0.80, 0.14];
+                    const kSuck = [0.96, 0.46, 0.68];
+                    const kBob = Math.sin(elapsed * 3.0 + m.x) * 0.22;
+                    // Bulbous giant Kraken mantle head + arrow side fins!
+                    B(-1.65, 2.2 + kBob, -1.85, 3.30, 3.80, 3.70, kSkin);
+                    B(-1.25, 5.8 + kBob, -1.45, 2.50, 1.90, 2.90, kDark);
+                    B(-0.80, 7.5 + kBob, -0.95, 1.60, 1.20, 1.90, kSkin);
+                    B(-2.90, 5.2 + kBob, -0.75, 1.40, 1.80, 1.50, kDark); // left mantle fin
+                    B( 1.50, 5.2 + kBob, -0.75, 1.40, 1.80, 1.50, kDark); // right mantle fin
+                    // Fierce glowing predatory golden eyes + menacing beak!
+                    B(-1.45, 3.1 + kBob,  1.80, 0.85, 0.72, 0.26, kGlow);
+                    B( 0.60, 3.1 + kBob,  1.80, 0.85, 0.72, 0.26, kGlow);
+                    B(-1.15, 3.2 + kBob,  2.02, 0.26, 0.52, 0.14, [0.05, 0.03, 0.06]); // slit pupils
+                    B( 0.88, 3.2 + kBob,  2.02, 0.26, 0.52, 0.14, [0.05, 0.03, 0.06]);
+                    B(-0.65, 1.7 + kBob,  1.50, 1.30, 0.80, 0.90, [0.10, 0.04, 0.08]); // dark beak mouth!
+
+                    // 8 Giant Articulated 5-Segment Writhing Tentacles with Pink Suction Cups!
+                    for (let ti = 0; ti < 8; ti++) {
+                        const baseAng = (ti / 8) * Math.PI * 2 + m.yaw;
+                        const waveP = elapsed * 3.8 + ti * 0.95;
+                        for (let seg = 0; seg < 5; seg++) {
+                            const frac = (seg + 1) / 5;
+                            const reach = 1.6 + seg * 1.45;
+                            const swayAng = baseAng + Math.sin(waveP - seg * 0.65) * 0.34;
+                            const tx = m.x + Math.sin(swayAng) * reach;
+                            const tz = m.z + Math.cos(swayAng) * reach;
+                            const ty = m.y + 1.8 + Math.sin(waveP * 1.15 - seg * 0.8) * (0.85 + seg * 0.22) - seg * 0.15;
+                            const thick = Math.max(0.36, 0.92 - frac * 0.50);
+                            pushBox(dynVerts, tx - thick * 0.5, ty - thick * 0.5, tz - thick * 0.5, thick, thick * 1.15, thick, seg % 2 === 0 ? kSkin : kDark);
+                            pushBox(dynVerts, tx - thick * 0.28, ty - thick * 0.58, tz - thick * 0.28, thick * 0.56, thick * 0.22, thick * 0.56, kSuck);
+                        }
+                    }
+
+                    // 🌀 LIVE 3D COILING WRAP TENTACLES physically wrapped around the Kraken's prey!
+                    if (m.wrappedPrey) {
+                        const px = m.wrappedPrey === 'player' ? player.x : m.wrappedPrey.x;
+                        const py = m.wrappedPrey === 'player' ? (player.y + 0.85) : (m.wrappedPrey.y + 0.75);
+                        const pz = m.wrappedPrey === 'player' ? player.z : m.wrappedPrey.z;
+                        // 2 thick reaching bridge tentacles from Kraken body -> Prey!
+                        for (let br = -1; br <= 1; br += 2) {
+                            for (let s = 1; s <= 6; s++) {
+                                const t = s / 6;
+                                const bx = m.x + (px - m.x) * t + Math.cos(m.yaw) * br * (1 - t) * 1.4;
+                                const by = (m.y + 2.0) + (py - (m.y + 2.0)) * t + Math.sin(t * Math.PI + elapsed * 6) * 0.45;
+                                const bz = m.z + (pz - m.z) * t - Math.sin(m.yaw) * br * (1 - t) * 1.4;
+                                pushBox(dynVerts, bx - 0.34, by - 0.34, bz - 0.34, 0.68, 0.68, 0.68, kSkin);
+                            }
+                        }
+                        // Tight constricting 3D spiral coils wrapping around the prey's torso!
+                        const coilR = m.wrappedPrey === 'player' ? 0.92 : 0.82;
+                        for (let cs = 0; cs < 14; cs++) {
+                            const ca = elapsed * 5.2 + cs * 0.92;
+                            const cy = py - 0.55 + (cs / 13) * 1.35;
+                            const cx = px + Math.cos(ca) * coilR;
+                            const cz = pz + Math.sin(ca) * coilR;
+                            pushBox(dynVerts, cx - 0.24, cy - 0.20, cz - 0.24, 0.48, 0.40, 0.48, cs % 2 === 0 ? kSkin : kDark);
+                            pushBox(dynVerts, cx - 0.12, cy - 0.22, cz - 0.12, 0.24, 0.12, 0.24, kSuck);
+                        }
+                    }
                 } else {
                     const skin = hurtTint ? [1.0, 0.35, 0.35] : [0.25, 0.78, 0.35];
                     B(-0.26, 1.28, -0.26, 0.52, 0.52, 0.52, skin);           // zombie head
@@ -10091,6 +11330,12 @@
                     bars.push({ kind: 'wither', label: '💀 THE WITHER', hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || 60, c1: '#4c1d95', c2: '#9333ea', border: '#c084fc' });
                 } else if (m.type === 'warden') {
                     bars.push({ kind: 'warden', label: '🌌 THE WARDEN', hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || 100, c1: '#0e7490', c2: '#22d3ee', border: '#67e8f9' });
+                } else if (m.type === 'godzilla' && Math.hypot(m.x - player.x, m.z - player.z) < 140) {
+                    const gTag = (m.chargeT || 0) > 0 ? '⚡ CHARGING ATOMIC LASER!' : ((m.laserActiveT || 0) > 0 ? '🔥 ATOMIC BREATH!' : '⚡ ATOMIC TITAN');
+                    bars.push({ kind: 'godzilla', label: `🦖 GODZILLA (${gTag})`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || GODZILLA_MAX_HP, c1: '#0284c7', c2: '#22d3ee', border: '#38bdf8' });
+                } else if (m.type === 'kraken' && Math.hypot(m.x - player.x, m.z - player.z) < 75) {
+                    const kTag = m.wrappedPrey ? '🌀 WRAPPING PREY!' : '🌊 DEEP SEA BOSS';
+                    bars.push({ kind: 'kraken', label: `🦑 OCEAN KRAKEN (${kTag})`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || KRAKEN_MAX_HP, c1: '#9f1239', c2: '#fb7185', border: '#fda4af' });
                 }
             }
             return bars;
@@ -10126,7 +11371,7 @@
             const bLabels = {
                 forest: '🌲 Forest', plains: '🌿 Plains', desert: '🏜️ Desert', snow: '🏔️ Snow',
                 cherry: '🌸 Cherry Grove', jungle: '🌴 Jungle', badlands: '🏜️ Badlands',
-                taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom',
+                taiga: '🌲 Taiga', swamp: '🐸 Swamp', mushroom: '🍄 Mushroom', ocean: '🌊 Ocean',
                 nether: '🔥 The Nether', end: '🌌 The End'
             };
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
@@ -10345,7 +11590,9 @@
             } else if (godMode && !ridingMech && getHeldItemKey() === 'god_ore' && wildMech && wildMech.role === 'wild') {
                 hctx.save();
                 const wd = Math.round(Math.hypot(wildMech.x - player.x, wildMech.z - player.z));
-                const gHint = `🌈 HOLDING GOD ORE (×${inv.god_ore || 0}) • 💜 Wild Mech: ${wd}m away (follow purple dot on radar to breed!)`;
+                const gHint = wd < 55
+                    ? `🌈 HOLDING GOD ORE (×${inv.god_ore || 0}) • 💜 Wild Mech spotted ${wd}m away — touch it to breed!`
+                    : `🌈 HOLDING GOD ORE (×${inv.god_ore || 0}) • 👣 Follow the giant Mech footprints to find the distant 2nd Mech!`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const gw2 = Math.min(W - 24, Math.ceil(hctx.measureText(gHint).width) + 22);
                 const gx2 = Math.max(12, Math.round(W / 2 - gw2 / 2));
@@ -10410,7 +11657,7 @@
                             hctx.fillStyle = eId === 123 ? '#e6e4a8' : '#1e1b4b';
                         } else {
                             const topId = world.get(px0 + dx, WATER_Y, pz0 + dz);
-                            const bmCols = { desert: '#eab308', badlands: '#c25e2c', snow: '#e2e8f0', taiga: '#166534', cherry: '#f9a8d4', jungle: '#16a34a', swamp: '#3f6212', mushroom: '#8b5cf6', forest: '#15803d', plains: '#4ade80' };
+                            const bmCols = { desert: '#eab308', badlands: '#c25e2c', snow: '#e2e8f0', taiga: '#166534', cherry: '#f9a8d4', jungle: '#16a34a', swamp: '#3f6212', mushroom: '#8b5cf6', forest: '#15803d', plains: '#4ade80', ocean: '#0284c7' };
                             hctx.fillStyle = topId === 8 ? '#0284c7' : (bmCols[bm] || '#4ade80');
                         }
                         hctx.fillRect(mx0 + 5 + (dx + rad) * cell, my0 + 5 + (dz + rad) * cell, cell * 2.1, cell * 2.1);
@@ -10422,16 +11669,42 @@
                 const hdz = Math.max(-rad, Math.min(rad, hp.z - player.z));
                 hctx.fillStyle = '#fde047';
                 hctx.fillRect(mx0 + 5 + (hdx + rad) * cell - 2.5, my0 + 5 + (hdz + rad) * cell - 2.5, 5, 5);
-                // Mobs on Mini-Map (Red = Night Monster, Cyan = Tamed Wolf, White = Animal)
+                // Mobs on Mini-Map (Cyan-Green = Godzilla, Crimson = Kraken, Red = Night Monster, Cyan = Tamed Wolf, White = Animal)
                 for (const m of mobs) {
                     const mdx = m.x - player.x, mdz = m.z - player.z;
+                    if (m.type === 'godzilla') {
+                        if (Math.abs(mdx) > rad * 4.5 || Math.abs(mdz) > rad * 4.5) continue;
+                        const gxM = Math.max(-rad, Math.min(rad, mdx)), gzM = Math.max(-rad, Math.min(rad, mdz));
+                        hctx.fillStyle = '#06b6d4';
+                        hctx.fillRect(mx0 + 5 + (gxM + rad) * cell - 3, my0 + 5 + (gzM + rad) * cell - 3, 6, 6);
+                        continue;
+                    }
+                    if (m.type === 'kraken') {
+                        if (Math.abs(mdx) > rad * 3.0 || Math.abs(mdz) > rad * 3.0) continue;
+                        const kxM = Math.max(-rad, Math.min(rad, mdx)), kzM = Math.max(-rad, Math.min(rad, mdz));
+                        hctx.fillStyle = '#e11d48';
+                        hctx.beginPath();
+                        hctx.arc(mx0 + 5 + (kxM + rad) * cell, my0 + 5 + (kzM + rad) * cell, 3.4, 0, Math.PI * 2);
+                        hctx.fill();
+                        continue;
+                    }
                     if (Math.abs(mdx) > rad || Math.abs(mdz) > rad) continue;
                     hctx.fillStyle = (isHostileMob(m) || m.angry) ? '#ef4444' : (m.tamed ? '#22d3ee' : '#f8fafc');
                     hctx.beginPath();
                     hctx.arc(mx0 + 5 + (mdx + rad) * cell, my0 + 5 + (mdz + rad) * cell, (isHostileMob(m) || m.angry) ? 2.6 : 1.9, 0, Math.PI * 2);
                     hctx.fill();
                 }
+                // 🏰👻 Haunted Castles on Mini-Map while Haunted Mode is ON!
+                if (hauntedMode && dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
+                    for (const hc of worlds.overworld.hauntedCastles) {
+                        const cdx = Math.max(-rad, Math.min(rad, hc.x - player.x));
+                        const cdz = Math.max(-rad, Math.min(rad, hc.z - player.z));
+                        hctx.fillStyle = '#a855f7';
+                        hctx.fillRect(mx0 + 5 + (cdx + rad) * cell - 2.5, my0 + 5 + (cdz + rad) * cell - 2.5, 5, 5);
+                    }
+                }
                 // Titan Mechs & Rare Rainbow God Ore pings on Mini-Map Radar!
+                // Hide unbred Wild 2nd Mech from radar until you follow its footprints within 55m!
                 if (godMode) {
                     const remOres = (worlds.overworld && dimension === 'overworld') ? worlds.overworld.getRemainingGodOre() : [];
                     for (const sp of remOres) {
@@ -10443,6 +11716,7 @@
                         hctx.fillRect(mx0 + 5 + (clampedX + rad) * cell - 2, my0 + 5 + (clampedZ + rad) * cell - 2, 4, 4);
                     }
                     for (const tmR of getAllTitanMechs()) {
+                        if (tmR.role === 'wild' && Math.hypot(tmR.x - player.x, tmR.z - player.z) >= 55) continue;
                         const tdx = Math.max(-rad, Math.min(rad, tmR.x - player.x));
                         const tdz = Math.max(-rad, Math.min(rad, tmR.z - player.z));
                         hctx.fillStyle = tmR.role === 'baby' ? '#f472b6' : (tmR === wildMech ? '#c084fc' : '#22d3ee');
@@ -10504,6 +11778,33 @@
             hctx.moveTo(W / 2, H / 2 - 9); hctx.lineTo(W / 2, H / 2 + 9);
             hctx.stroke();
             hctx.restore();
+
+            // 🦑🚨 KRAKEN TENTACLE WRAP SCREEN VIGNETTE + FLASHING BREAK-FREE BANNER!
+            if (krakenWrappedBy && mobs.includes(krakenWrappedBy) && krakenWrappedBy.wrappedPrey === 'player') {
+                hctx.save();
+                const pulseW = 0.55 + 0.35 * Math.sin(elapsed * 14.0);
+                hctx.strokeStyle = `rgba(190, 18, 60, ${pulseW})`;
+                hctx.lineWidth = 14;
+                hctx.strokeRect(7, 7, W - 14, H - 14);
+                // Stylized writhing purple-crimson tentacle bars gripping screen edges!
+                hctx.fillStyle = 'rgba(136, 19, 55, 0.72)';
+                for (let side = 0; side < 4; side++) {
+                    const yOff = H * (0.24 + side * 0.16) + Math.sin(elapsed * 10 + side) * 8;
+                    hctx.beginPath(); hctx.roundRect(-8, yOff, 34, 14, 7); hctx.fill();
+                    hctx.beginPath(); hctx.roundRect(W - 26, yOff + 6, 34, 14, 7); hctx.fill();
+                }
+                const wTxt = `🦑🚨 WRAPPED IN KRAKEN TENTACLES! TAP JUMP / ATTACK TO BREAK FREE (${krakenStruggleCount}/4)`;
+                hctx.font = '900 11px Outfit, sans-serif';
+                const ww = Math.min(W - 24, Math.ceil(hctx.measureText(wTxt).width) + 24);
+                const wx = Math.max(12, Math.round(W / 2 - ww / 2));
+                const wy = Math.round(H * 0.5 + 32);
+                hctx.fillStyle = 'rgba(136, 19, 55, 0.92)';
+                hctx.strokeStyle = '#fda4af'; hctx.lineWidth = 2;
+                hctx.beginPath(); hctx.roundRect(wx, wy, ww, 24, 10); hctx.fill(); hctx.stroke();
+                hctx.fillStyle = '#fef08a'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(wTxt, wx + ww / 2, wy + 12, ww - 12);
+                hctx.restore();
+            }
 
             // White blinding flash on 100,000x Omega-Nuke & 1,000,000x Mech Death Supernova!
             if (nukeFlashTimer > 0) {
@@ -11500,6 +12801,24 @@
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
             _testSyncVillagers() { return syncVillagers(); },
+            _testSyncOceanKrakens() { return syncOceanKrakens(); },
+            _testFireGodzillaLaser(instant = true) {
+                const gz = mobs.find(m => m.type === 'godzilla');
+                if (!gz) return 0;
+                const tx = gz.x + Math.sin(gz.yaw) * 32;
+                const tz = gz.z + Math.cos(gz.yaw) * 32;
+                const ty = world.groundHeight(tx, tz);
+                return fireGodzillaAtomicLaser(gz, tx, ty, tz, Boolean(instant));
+            },
+            _testKrakenWrapPlayer() {
+                let kr = mobs.find(m => m.type === 'kraken');
+                if (!kr) kr = spawnSingleKraken(player.x + 2.5, player.z + 2.5, true);
+                kr.x = player.x + 2.5; kr.z = player.z + 2.5; kr.y = player.y - 0.5;
+                kr.wrappedPrey = 'player'; kr.wrapTimer = 0; kr.wrapTickCd = 0.05; kr.wrapBreakCd = 0;
+                krakenWrappedBy = kr; krakenStruggleCount = 0; krakenGrabImmunity = 0; krakenWrapCount++;
+                return true;
+            },
+            _testStruggleKrakenWrap() { return struggleKrakenWrap(1); },
             _testSpawnChickenJockey() { return spawnChickenJockey() ? mobs.filter(m => m.type === 'chicken_jockey').length : 0; },
             _testResetAnimalBreedCooldown() { animalBreedReadyAt = 0; for (const mm of mobs) { mm.breedCooldownUntil = 0; } return true; },
             _testResetMechBreedCooldown() { mechBreedReadyAt = 0; return true; },
@@ -11650,6 +12969,22 @@
                 rainbowChest: (() => { const sp = worlds.overworld ? worlds.overworld.rainbowChestSpot : null; return sp ? { x: sp.x, y: sp.y, z: sp.z, opened: Boolean(sp.opened) } : null; })(),
                 rainbowSwordCount: inv.rainbow_sword || 0,
                 hauntedMode,
+                hauntedCastleCount: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0,
+                hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z })) : [],
+                wildMechTrailCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().length : 0,
+                wildMechTrailStampedCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().filter(f => f.stamped).length : 0,
+                wildMechTrail: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().map(f => ({ x: Number(f.x.toFixed(1)), z: Number(f.z.toFixed(1)), stamped: Boolean(f.stamped) })) : [],
+                godzillaCount: mobs.filter(mm => mm.type === 'godzilla').length,
+                godzillas: mobs.filter(mm => mm.type === 'godzilla').map(g => ({ x: Number(g.x.toFixed(1)), y: Number(g.y.toFixed(1)), z: Number(g.z.toFixed(1)), hp: g.hp, maxHp: g.maxHp, height: g.height })),
+                lastGodzillaLaserTnt,
+                lastGodzillaLaserDmg,
+                lastGodzillaLaserBlocksBlasted,
+                godzillaLaserCount,
+                krakenCount: mobs.filter(mm => mm.type === 'kraken').length,
+                krakens: mobs.filter(mm => mm.type === 'kraken').map(k => ({ x: Number(k.x.toFixed(1)), y: Number(k.y.toFixed(1)), z: Number(k.z.toFixed(1)), hp: k.hp, maxHp: k.maxHp, wrappedPrey: k.wrappedPrey === 'player' ? 'player' : (k.wrappedPrey ? k.wrappedPrey.type : null) })),
+                krakenWrappedPlayer: Boolean(krakenWrappedBy && mobs.includes(krakenWrappedBy) && krakenWrappedBy.wrappedPrey === 'player'),
+                krakenWrapCount,
+                oceanZones: (worlds.overworld && worlds.overworld.oceanZones) ? worlds.overworld.oceanZones.map(o => Object.assign({}, o)) : [],
                 ghostCount: mobs.filter(mm => mm.type === 'ghost').length,
                 chickenJockeyCount: mobs.filter(mm => mm.type === 'chicken_jockey').length,
                 villagerCount: mobs.filter(mm => mm.type === 'villager').length,
