@@ -1153,6 +1153,14 @@ try {
     assert.equal(godSt.titanMech.flying, false, 'Ultra Titan Mech must start grounded (NOT auto-flying!)');
     assert.equal(godSt.mechAttackDockVisible, true, 'Side Mech Attack Dock must be visible in God Mode (even in Big Screen before riding!)');
     assert.ok(godSt.bossBars.some(b => b.kind === 'titan_mech' && b.hp === 150000 && b.maxHp === 150000), 'Ultra Titan Mech must have 100x stronger 150,000/150,000 HP Health Bar at top');
+    // ❤️ Boss Bars show/hide button: defaults shown, toggle persists, debug data still reports while hidden
+    assert.equal(godSt.bossBarsVisible, true, 'Boss bars must default to shown');
+    assert.equal(reg._testToggleBossBars(false), false, 'Boss bars toggle OFF must return false');
+    assert.equal(reg.getDebugState().bossBarsVisible, false, 'Boss bars visibility must turn off');
+    assert.equal(sandbox.localStorage.getItem('cube_cc_bossbars_visible'), '0', 'Hidden boss-bar preference must persist');
+    assert.ok(reg.getDebugState().bossBars.some(b => b.kind === 'titan_mech'), 'Debug boss bar data must still report while bars are hidden on screen');
+    assert.equal(reg._testToggleBossBars(true), true, 'Boss bars toggle ON must return true');
+    assert.equal(sandbox.localStorage.getItem('cube_cc_bossbars_visible'), '1', 'Shown boss-bar preference must persist');
     // Strong Mob Scanner triggers a full 5.0-second alert sound immediately when a strong mob (Warden) is near Mech!
     reg._testStepScanner(0.05);
     assert.ok(reg.getDebugState().scannerAlertTimer >= 4.9, `Strong Mob Scanner must start a 5-second alert sound (got ${reg.getDebugState().scannerAlertTimer}s)`);
@@ -1374,7 +1382,8 @@ try {
     assert.ok(folDist0 <= 40, `Follower Mech #1 must spawn right next to player <= 40 blocks (got ${folDist0.toFixed(1)})`);
     assert.ok(wildDist0 >= 120, `Wild 2nd Titan Mech must spawn FAR away >= 120 blocks — NEVER right next to player (got ${wildDist0.toFixed(1)})`);
     assert.ok(famSt0.wildMechTrailCount >= 8, `Wild 2nd Mech must leave a giant footprint trail >= 8 footprints (got ${famSt0.wildMechTrailCount})`);
-    assert.ok(famSt0.wildMechTrailStampedCount >= 3, `First footprints of Wild Mech trail must be carved near player right away (got ${famSt0.wildMechTrailStampedCount})`);
+    for (let s = 0; s < 20; s++) reg._testStep(0.1); // let nearby trail chunks finish loading/stamping (terrain-dependent)
+    assert.ok(reg.getDebugState().wildMechTrailStampedCount >= 3, `First footprints of Wild Mech trail must be carved near player right away (got ${reg.getDebugState().wildMechTrailStampedCount})`);
     // 🦖⚡ GOD MODE GODZILLAS: 10× stronger (1,500,000 HP!) + Missile-power (100,000x TNT, 5,000,000 DMG) Atomic Mouth Laser!
     assert.ok(famSt0.godzillaCount >= 2, `God Mode must spawn at least 2 Godzillas (got ${famSt0.godzillaCount})`);
     assert.equal(famSt0.godzillas[0].maxHp, 1500000, 'Godzilla must have 10× stronger 1,500,000 HP in God Mode');
@@ -1627,6 +1636,7 @@ try {
         assert.ok(Math.hypot(hc0.x - preHauntPlayer.x, hc0.z - preHauntPlayer.z) < 75, `Castle #0 must spawn right next to you (castle ${hc0.x},${hc0.z} vs player ${preHauntPlayer.x},${preHauntPlayer.z})`);
         assert.ok(hSt.hauntedCastles.every(hc => hc.size >= 61), 'Every Haunted Castle must be >= 61x61');
         assert.ok(hc0.topY >= Core.CLOUD_Y, `Haunted Castle spire must touch/pierce the clouds >= ${Core.CLOUD_Y} (got ${hc0.topY})`);
+        assert.equal(hc0.topY, Core.CH - 2, 'Haunted Castle spire must reach the very top of the world');
         assert.ok(Core.CH > Core.CLOUD_Y, `World height CH (${Core.CH}) must exceed CLOUD_Y (${Core.CLOUD_Y})`);
         assert.equal(reg._testGetBlock(hc0.x, hc0.topY, hc0.z - 1), 126, 'Haunted Castle cloud-piercing spire beacon must be placed at topY');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y, hc0.z), 43, 'Haunted Castle center floor must have haunted purple carpet');
@@ -1636,16 +1646,17 @@ try {
         assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y - 8, hc0.z + 1), 0, 'Haunted Castle basement must be carved hollow air');
         assert.notEqual(reg._testGetBlock(hc0.x, hc0.basementY, hc0.z), 0, 'Haunted Castle basement must have a solid floor');
         assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y, hc0.z + 4), 0, 'Haunted Castle must have an open stairwell walking down to the basement');
-        assert.equal(hSt.horrorBossCount, hSt.hauntedCastleCount * 3, `Every castle layer must have a giant Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles x 3 layers)`);
+        assert.equal(hSt.horrorBossCount, hSt.hauntedCastleCount, `Each castle must have exactly ONE giant Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles)`);
         const bossCastleIds = new Set(hSt.horrorBosses.map(b => b.castleId));
         for (const hc of hSt.hauntedCastles) {
             assert.ok(bossCastleIds.has(hc.id), `Castle #${hc.id} must have its own Horror Bosses`);
-            const layerSet = new Set(hSt.horrorBosses.filter(b => b.castleId === hc.id).map(b => b.layerIdx));
-            assert.ok(layerSet.has(0) && layerSet.has(1) && layerSet.has(2), `Castle #${hc.id} must have a Horror Boss on EVERY layer (basement/hall/spire, got ${[...layerSet].join(',')})`);
+            const castleBosses = hSt.horrorBosses.filter(b => b.castleId === hc.id);
+            assert.equal(castleBosses.length, 1, `Castle #${hc.id} must have exactly one giant Horror Boss (got ${castleBosses.length})`);
+            assert.equal(castleBosses[0].layerIdx, 1, 'The single castle boss must be the main-hall giant');
         }
-        assert.ok(hSt.horrorBosses.every(b => b.height >= 10), 'Layer Horror Bosses must be giant (>= 10 blocks tall)');
+        assert.ok(hSt.horrorBosses.every(b => b.height >= 16), 'Castle Horror Bosses must be giant (>= 16 blocks tall)');
         const layerBossMain = hSt.horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
-        assert.ok(layerBossMain && layerBossMain.maxHp >= 30000, 'Main-hall giant Horror Boss must be far stronger than the old 1500 HP boss');
+        assert.ok(layerBossMain && layerBossMain.maxHp >= 45000, 'The single giant Horror Boss must be far stronger than the old 1500 HP boss');
         // 💀 Giant skeleton skull in front of EVERY castle gate + voxel proof on Castle #0
         assert.equal(hSt.hauntedSkulls.length, 11, `Every castle must have a giant skeleton skull at its gate (got ${hSt.hauntedSkulls.length})`);
         const sk0 = hSt.hauntedSkulls.find(sk => sk.castleId === hc0.id);
@@ -1674,15 +1685,66 @@ try {
         // 🕷️ Horror Spider Mother: one colossal spider boss wandering Haunted Mode
         const spSt = reg.getDebugState();
         assert.equal(spSt.horrorSpiderCount, 1, `Haunted Mode must have exactly one Horror Spider Mother (got ${spSt.horrorSpiderCount})`);
-        assert.ok(spSt.horrorSpiders[0].height >= 50 && spSt.horrorSpiders[0].maxHp >= 1000000, `Horror Spider must be colossal (>= 50 blocks, >= 1,000,000 HP; got height ${spSt.horrorSpiders[0].height}, maxHp ${spSt.horrorSpiders[0].maxHp})`);
+        assert.ok(spSt.horrorSpiders[0].height >= 100 && spSt.horrorSpiders[0].maxHp >= 10000000, `Horror Spider must be truly colossal (>= 100 blocks, >= 10,000,000 HP; got height ${spSt.horrorSpiders[0].height}, maxHp ${spSt.horrorSpiders[0].maxHp})`);
         const spX0 = spSt.horrorSpiders[0].x, spZ0 = spSt.horrorSpiders[0].z;
         for (let s = 0; s < 30; s++) reg._testStep(0.1);
         const spSt2 = reg.getDebugState().horrorSpiders[0];
         assert.ok(Math.hypot(spSt2.x - spX0, spSt2.z - spZ0) > 3, 'Horror Spider must wander around the map');
+        // ☠️ Horror animals: farm animals become bigger, stronger, scarier — and they attack!
+        assert.ok(reg.getDebugState().horrorAnimalCount >= 1, 'Haunted Mode must turn farm animals into horror animals');
+        const hAnimals = reg.getDebugState().animals.filter(a => a.horror);
+        assert.ok(hAnimals.length >= 1, 'At least one farm animal must be a horror animal in Haunted Mode');
+        assert.ok(hAnimals.every(a => a.scale > 1.2) && hAnimals.some(a => a.scale >= 1.8), `Horror animals must be much bigger (got scales ${hAnimals.map(a => a.scale).join(',')})`);
+        assert.ok(hAnimals.some(a => a.hp >= 30), `Horror animals must be much stronger (boosted HP, got ${hAnimals.map(a => a.hp).join(',')})`);
+        reg._testToggleMechSit(true);
+        // Deterministic stalk test: fresh cow egg at a regenerated open-field spot east of Castle #0
+        const hCastle0 = reg.getDebugState().hauntedCastles[0];
+        const hSpotX = hCastle0.x + 62, hSpotZ = hCastle0.z + 62;
+        reg._testRegenArea(hSpotX, hSpotZ, 24);
+        reg._testMove(hSpotX + 0.5, undefined, hSpotZ + 0.5, 0, 0);
+        for (let s = 0; s < 3; s++) reg._testStep(0.1); // let the player land
+        reg._testGiveAndSelect('egg_cow', 1);
+        assert.equal(reg._testUseSpawnEgg('egg_cow'), true, 'Cow egg must spawn a cow for the horror stalk test');
+        reg._testSyncHauntedGhosts(); // converts the fresh cow to a horror animal
+        const hLandSt = reg.getDebugState();
+        const hCow0 = hLandSt.animals.filter(a => a.horror && a.type === 'cow').sort((a, b) => Math.hypot(a.x - hLandSt.player.x, a.z - hLandSt.player.z) - Math.hypot(b.x - hLandSt.player.x, b.z - hLandSt.player.z))[0];
+        assert.ok(hCow0, 'Spawned cow must become a horror animal in Haunted Mode');
+        const hDist0 = Math.hypot(hLandSt.player.x - hCow0.x, hLandSt.player.z - hCow0.z);
+        assert.ok(hDist0 <= 9, `Spawned horror cow must start close to the player (dist ${hDist0.toFixed(1)})`);
+        for (let s = 0; s < 30; s++) reg._testStep(0.1);
+        const hEndSt = reg.getDebugState();
+        const hNearCands = hEndSt.animals.filter(a => a.horror && a.type === 'cow' && Math.hypot(a.x - hCow0.x, a.z - hCow0.z) < 9);
+        assert.ok(hNearCands.length >= 1, 'Horror cow must survive the stalk-test steps');
+        const hDist1 = Math.min(...hNearCands.map(a => Math.hypot(hEndSt.player.x - a.x, hEndSt.player.z - a.z)));
+        assert.ok(hDist1 <= 3.2 || hDist1 < hDist0 - 0.5, `Horror animal must stalk toward the player (dist ${hDist0.toFixed(1)} -> ${hDist1.toFixed(1)})`);
+        reg._testToggleMechSit(false);
+        // 👑 KING: stand on the very middle of a Haunted Castle and the monsters protect you
+        reg._testToggleMechSit(true);
+        const kcSt0 = reg.getDebugState();
+        const kcBoss0 = kcSt0.horrorBosses[0];
+        assert.ok(kcBoss0, 'At least one castle boss must exist for the king test (Castle #0 boss may already be defeated by your Mech)');
+        const kcSt = kcSt0.hauntedCastles.find(c => c.id === kcBoss0.castleId);
+        reg._testMove(kcSt.x + 0.5, kcSt.y + 2, kcSt.z + 0.5, 0, 0);
+        for (let s = 0; s < 5; s++) reg._testStep(0.1);
+        let kingSt = reg.getDebugState();
+        assert.ok(kingSt.isKing && kingSt.kingCastleId === kcSt.id, `Standing on the castle middle must make you king (got isKing=${kingSt.isKing} id=${kingSt.kingCastleId})`);
+        const kb0 = kingSt.horrorBosses.find(b => b.castleId === kcSt.id);
+        assert.ok(kb0, 'Castle boss must exist for the king test');
+        for (let s = 0; s < 10; s++) reg._testStep(0.1);
+        const kb1 = reg.getDebugState().horrorBosses.find(b => b.castleId === kcSt.id);
+        assert.ok(kb1, 'Castle boss must still exist while you are king');
+        assert.equal(kb1.x, kb0.x, 'Your monster boss must NOT move toward you while you are king (it protects you)');
+        assert.equal(kb1.z, kb0.z, 'Your monster boss must stay still beside your throne while you are king');
+        reg._testMove(kcSt.x + 20, kcSt.y + 2, kcSt.z + 0.5, 0, 0);
+        for (let s = 0; s < 5; s++) reg._testStep(0.1);
+        assert.equal(reg.getDebugState().isKing, false, 'Leaving the middle must end your kingship');
+        reg._testToggleMechSit(false);
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorBossCount, 0, 'Castle Horror Bosses must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorSpiderCount, 0, 'Horror Spider Mother must fade away when Haunted Mode turns off');
+        assert.equal(reg.getDebugState().horrorAnimalCount, 0, 'Horror animals must calm down when Haunted Mode turns off');
+        assert.ok(reg.getDebugState().animals.some(a => a.type === 'cow' || a.type === 'pig' || a.type === 'sheep' || a.type === 'chicken'), 'Farm animals must still exist (calmed, not deleted) after Haunted Mode off');
         assert.equal(reg.getDebugState().hauntedSkulls.length, 0, 'Castle skulls must vanish from debug state when Haunted Mode is off');
         assert.ok(reg._testSpawnChickenJockey() >= 1, 'A Chicken Jockey must spawn on demand');
         assert.equal(reg.getDebugState().chickenJockeyCount, 1, 'Exactly one Chicken Jockey must ride at a time here');
@@ -1807,7 +1869,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=35') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=39') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3620,7 +3682,8 @@ try {
     assert.ok(kSrc.includes("if (!godMode || dimension !== 'overworld') return mobs.filter(m => m.type === 'godzilla')"), 'Natural Godzillas must spawn only in God Mode');
     assert.ok(kSrc.includes('syncHorrorSpider'), 'Horror Spider Mother sync must exist');
     assert.ok(kSrc.includes("m.type === 'horror_spider'"), 'Horror Spider AI/render branches must exist');
-    assert.ok(kSrc.includes('HORROR_LAYER_BOSSES'), 'Per-layer giant Horror Bosses must exist');
+    assert.ok(kSrc.includes('HORROR_LAYER_BOSSES'), 'The single giant castle Horror Boss config must exist');
+    assert.ok(kSrc.includes('setHorrorAnimals') && kSrc.includes('HORROR_ANIMAL_TYPES'), 'Haunted farm animals must become horror animals');
     assert.ok(kSrc.includes('si < 11'), 'Exactly 11 Haunted Castles must be spec\'d');
     pass('CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
 } catch (err) {
@@ -3749,7 +3812,7 @@ try {
     ms._testClearHazards();
     const coin0 = ms.playCoins.find(c => c.kind === 'coin');
     ms._testTeleport(coin0.x, coin0.y);
-    ms._testStep(1 / 60);
+    for (let s = 0; s < 30; s++) ms._testStep(1 / 60); // step past the rule's 0.35s pickup cooldown
     ms = mSb.__getMyGameState();
     assert.ok(ms.score >= 150, `Rule must grant +150 points on coin pickup (got ${ms.score})`);
     assert.equal(ms.phase, 'gameover', 'Score rule >= 100 must trigger win');

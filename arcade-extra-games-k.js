@@ -20,10 +20,10 @@
     const H_API = Extra && Extra.helpers;
 
     const CS = 16;          // 16x16 Minecraft chunk width/depth
-    const CH = 148;         // Sky-high 148-block vertical world so colossal Haunted Castles pierce the clouds!
+    const CH = 176;         // Sky-high 176-block vertical world so colossal Haunted Castles pierce the clouds to the very ceiling!
     const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
     const WATER_Y = 64;     // Sea level (gives 60-80 blocks of deep Stone + Deepslate mining down to Bedrock!)
-    const CLOUD_Y = 132;    // Decorative cloud layer height (colossal Haunted Castle spires pierce right through!)
+    const CLOUD_Y = 160;    // Decorative cloud layer height (colossal Haunted Castle spires pierce right through!)
     const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
     const ANCIENT_CITY = { x: -40, y: 14, z: -40 }; // Deep Dark underground Ancient City — home of THE WARDEN!
     const OCEAN_BAY = { x: 76, z: -16, r: 34 }; // Guaranteed scenic Deep Ocean Bay near spawn — home of the KRAKEN!
@@ -1423,8 +1423,8 @@
             const R = castle.radius || 30; // 61x61 colossal gothic haunted castle!
             if (baseX + CS <= castle.x - (R + 1) || baseX > castle.x + (R + 1) || baseZ + CS <= castle.z - (R + 1) || baseZ > castle.z + (R + 18)) return false;
             const cy = castle.y;
-            const topY = castle.topY || Math.min(CH - 2, Math.max(cy + 64, CLOUD_Y + 8));
-            const spireH = Math.max(60, topY - cy); // Pierces straight into the clouds (CLOUD_Y = 132)!
+            const topY = castle.topY || (CH - 2); // 🏰 spire reaches the very top of the world!
+            const spireH = Math.max(60, topY - cy); // Pierces straight into the clouds (CLOUD_Y = 160)!
             const towerH = Math.max(48, Math.min(spireH - 4, (CLOUD_Y + 2) - cy));
             const baseFloorDy = -14; // Deep 14-block hollow Haunted Basement crypt!
             const vox = ch.vox;
@@ -1729,7 +1729,7 @@
                         if (isSafeSpot(bx, bz)) {
                             const hN = fbm(bx, bz, seed);
                             const by = Math.max(WATER_Y + 2, Math.min(WATER_Y + 12, Math.round(WATER_Y + 2 + hN * 10)));
-                            const topY = Math.min(CH - 2, Math.max(by + 64, CLOUD_Y + 8));
+                            const topY = CH - 2; // 🏰 spire reaches the very top of the world!
                             chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY, basementY: by - 14, visited: false, bossDefeated: false };
                             break;
                         }
@@ -1738,7 +1738,7 @@
                         const bx = Math.round(nearX + (ci + 1) * 52);
                         const bz = Math.round(nearZ - (ci + 1) * 42);
                         const by = WATER_Y + 4;
-                        chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY: Math.min(CH - 2, CLOUD_Y + 8), basementY: by - 14, visited: false, bossDefeated: false };
+                        chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY: CH - 2, basementY: by - 14, visited: false, bossDefeated: false };
                     }
                     hauntedCastles.push(chosen);
                 }
@@ -3114,6 +3114,9 @@
             const savedDiff = localStorage.getItem(DIFF_KEY);
             if (savedDiff && DIFFICULTIES[savedDiff]) difficulty = savedDiff;
         } catch (_) {}
+        let bossBarsVisible = true;
+        try { bossBarsVisible = localStorage.getItem('cube_cc_bossbars_visible') !== '0'; } catch (_) {}
+        let kingCastleId = -1, kingGuardT = 0, kingPopupT = 0; // 👑 set by standing on a Haunted Castle's very middle
         let dayPhase = 0.16, skyTargetPhase = null, isNight = false, flyMode = false, godMode = false;
         let selectedSlot = 0;
         let blocksMined = 0, blocksPlaced = 0, diamondsFound = 0, craftedCount = 0;
@@ -3146,11 +3149,9 @@
         const GODZILLA_LASER_TNT = 100000;
         const HORROR_BOSS_MAX_HP = 1500;           // ☠️ Terrifying Castle Horror Boss (guards every Haunted Castle!)
         const HORROR_BOSS_NAMES = ['👁️ THE NIGHTMARE REAPER', '🩸 THE DREAD PHANTOM', '☠️ THE HOLLOW KING'];
-        // ☠️ Giant Horror Boss on EVERY castle layer (basement crypt / throne hall / spire roof), each far bigger & stronger than the last!
+        // ☠️ ONE giant Horror Boss guards each Haunted Castle (in its throne hall) — no more boss per layer spam!
         const HORROR_LAYER_BOSSES = [
-            { layer: 'basement', title: '👁️ THE CRYPT KEEPER', height: 10, hp: 20000, dmgMul: 1.2 },
-            { layer: 'main', title: '🩸 THE DREAD PHANTOM', height: 16, hp: 30000, dmgMul: 1.9 },
-            { layer: 'spire', title: '☠️ THE NIGHTMARE REAPER', height: 20, hp: 45000, dmgMul: 2.6 }
+            { layer: 'main', title: '🩸 THE DREAD PHANTOM', height: 18, hp: 45000, dmgMul: 2.6 }
         ];
         const KRAKEN_MAX_HP = 500;                 // 🦑 Super powerful Ocean Kraken (only spawns in Haunted or God Mode!)
         const KRAKEN_WRAP_TICK_SEC = 0.45;         // Tentacle wrap crushes prey health VERY fast!
@@ -3806,6 +3807,34 @@
             return mobs.filter(m => m.type === 'kraken').length;
         }
 
+        // ☠️ Horror Animals: in Haunted Mode every farm animal becomes a bigger, stronger, scarier attacker!
+        const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken']);
+        function setHorrorAnimals(onHaunted) {
+            let converted = 0;
+            for (const m of mobs) {
+                if (!HORROR_ANIMAL_TYPES.has(m.type)) continue;
+                if (onHaunted && !m.horrorAnimal) {
+                    m.horrorAnimal = true;
+                    m._preHorrorFace = m.face;
+                    m.face = 'horror';
+                    m.baseMaxHp = m.maxHp || m.hp;
+                    const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : 12;
+                    m.maxHp = Math.max(80, Math.round((m.baseMaxHp || 10) * boost));
+                    m.hp = Math.min(m.maxHp, Math.max(m.hp, Math.round(m.maxHp * 0.6)));
+                    m.horrorScale = m.type === 'chicken' ? 2.6 : 2.0;
+                    m.biteCd = 0;
+                    converted++;
+                } else if (!onHaunted && m.horrorAnimal) {
+                    m.horrorAnimal = false;
+                    if (m._preHorrorFace) m.face = m._preHorrorFace;
+                    m.maxHp = m.baseMaxHp || m.maxHp;
+                    m.hp = Math.min(m.hp, m.maxHp);
+                    m.horrorScale = 1;
+                }
+            }
+            return converted;
+        }
+
         // 🕷️ The Horror Spider Mother: ONE colossal spider boss (bigger than the Mech!) wandering the whole map in Haunted Mode!
         function syncHorrorSpider() {
             if (!hauntedMode || dimension !== 'overworld') return 0;
@@ -3822,9 +3851,9 @@
                 const sy = Number.isFinite(spot.y) ? spot.y : player.y;
                 mobs.push({
                     type: 'horror_spider', face: 'angry', hauntedMob: true,
-                    bossName: '🕷️ THE HORROR SPIDER MOTHER', height: 55,
+                    bossName: '🕷️ THE HORROR SPIDER MOTHER', height: 132,
                     x: sx, y: sy, z: sz, yaw: Math.atan2(player.x - sx, player.z - sz),
-                    hp: 1500000, maxHp: 1500000,
+                    hp: 15000000, maxHp: 15000000,
                     timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
                     biteCd: 0, shootCd: 0, wanderX: sx, wanderZ: sz, wanderT: 12, moving: false
                 });
@@ -3833,20 +3862,19 @@
             return spiders.length;
         }
 
-        // Spawn (or top up) the giant Horror Boss on EVERY layer of this castle: basement crypt,
-        // throne hall and spire roof — each layer scaled to fit its room, each stronger than the last.
+        // Spawn (or top up) the ONE giant Horror Boss guarding this castle's throne hall.
         function spawnHorrorBossForCastle(hc) {
             if (!hc) return null;
             let first = null;
             for (let li = 0; li < HORROR_LAYER_BOSSES.length; li++) {
-                if (mobs.some(mm => mm.type === 'horror_boss' && mm.castleId === hc.id && mm.layerIdx === li)) continue;
+                if (mobs.some(mm => mm.type === 'horror_boss' && mm.castleId === hc.id && mm.layerIdx === 1)) continue;
                 const cfg = HORROR_LAYER_BOSSES[li];
                 const bx = hc.x + 0.5;
-                const bz = li === 0 ? hc.z + 0.5 : (li === 1 ? hc.z + 2.5 : hc.z - 0.5);
-                const by = li === 0 ? ((hc.basementY !== undefined ? hc.basementY : hc.y - 14) + 1) : (li === 1 ? hc.y + 1.0 : hc.y + 35);
+                const bz = hc.z + 2.5;
+                const by = hc.y + 1.0;
                 const boss = {
                     type: 'horror_boss', face: 'angry', hauntedMob: true, castleId: hc.id,
-                    layerIdx: li, layerName: cfg.layer, bossName: cfg.title, dmgMul: cfg.dmgMul, height: cfg.height,
+                    layerIdx: 1, layerName: cfg.layer, bossName: cfg.title, dmgMul: cfg.dmgMul, height: cfg.height,
                     x: bx, y: by, z: bz, homeX: bx, homeY: by, homeZ: bz, hoverBaseY: by + 0.6,
                     yaw: Math.atan2(player.x - bx, player.z - bz),
                     hp: cfg.hp, maxHp: cfg.hp,
@@ -3863,6 +3891,7 @@
         function toggleHauntedMode(forceState) {
             const want = typeof forceState === 'boolean' ? forceState : !hauntedMode;
             hauntedMode = want;
+            setHorrorAnimals(want);
             if (!hauntedMode) {
                 mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && !m.hauntedMob) || m.spawnedByEgg);
                 syncOceanKrakens();
@@ -3873,7 +3902,7 @@
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
                 addPopup(`☠️🏰 HAUNTED MODE ON! ${hcCount} COLOSSAL CLOUD-HIGH CASTLES & HORROR BOSSES AWOKE!`, '#ef4444');
-                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss on EVERY layer guards it — enter if you dare!`);
+                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss guards every castle — enter if you dare!`);
                 spawnBreakParticles('#dc2626', 26);
                 spawnBreakParticles('#c084fc', 24);
             } else {
@@ -3887,6 +3916,7 @@
         function syncHauntedGhosts() {
             if (!hauntedMode) return 0;
             syncHorrorSpider();
+            setHorrorAnimals(true); // newly spawned farm animals also turn horror while Haunted Mode is on
             // Check Haunted Castle discovery & guarantee 1 Horror Boss in EVERY un-cleared castle!
             if (dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
                 for (const hc of worlds.overworld.hauntedCastles) {
@@ -4227,8 +4257,8 @@
             }
             world.ensureAround(mx, mz, gl, 12);
             const groundY = world.groundHeight(mx, mz);
-            // Ultra-big height so its armored crown ALWAYS reaches into the clouds (CLOUD_Y = 132)!
-            const height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(groundY, WATER_Y)));
+            // Ultra-big height so its armored crown ALWAYS reaches into the clouds (CLOUD_Y = 160)!
+            const height = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(groundY, WATER_Y)));
             // NEVER auto-fly when summoned on the ground — only fly if explicitly requested via Mech Fly (V)!
             const startFly = Boolean(flyStart);
             mechDestroyed = false;
@@ -4306,7 +4336,7 @@
                 world.setWildMechTrail(trailPts);
             }
             const groundY = world.isChunkLoadedAt(wx, wz) ? world.groundHeight(wx, wz) : world.estimateGroundY(wx, wz);
-            const height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(groundY, WATER_Y)));
+            const height = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(groundY, WATER_Y)));
             wildMech = {
                 role: 'wild', // Stays in its distant camp and DOES NOT follow you until found via footprints & bred!
                 x: wx,
@@ -4471,7 +4501,7 @@
             const bz = (titanMech.z + wildMech.z) * 0.5;
             world.ensureAround(bx, bz, gl, 6);
             const bGroundY = world.groundHeight(bx, bz);
-            const bHeight = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(bGroundY, WATER_Y)));
+            const bHeight = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(bGroundY, WATER_Y)));
             babyMech = {
                 role: 'baby',
                 growth: 0.0,       // Starts as cute ~15-block Baby Little Mech, grows 0 -> 1 over 10 REAL minutes!
@@ -4628,7 +4658,7 @@
                 world.ensureAround(mid[0], mid[2], gl, 8);
                 summonTitanMech({ x: mid[0] + 0.5, z: mid[2] + 0.5 }, false);
                 const mgY = world.groundHeight(mid[0] + 0.5, mid[2] + 0.5);
-                const mHeight = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(mgY, WATER_Y)));
+                const mHeight = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(mgY, WATER_Y)));
                 summonedMech = {
                     role: 'summoned',
                     x: mid[0] + 0.5, y: mgY, z: mid[2] + 0.5,
@@ -6146,7 +6176,7 @@
 
                 const cgy = world.isChunkLoadedAt(cm.x, cm.z) ? world.groundHeight(cm.x, cm.z) : world.estimateGroundY(cm.x, cm.z);
                 cm.groundY = cgy;
-                cm.height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(cgy, WATER_Y)));
+                cm.height = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(cgy, WATER_Y)));
                 const cFlyBaseY = (isRiddenNow && (cm.flyAlt || 0) < 10) ? cgy : Math.max(cgy, dimension === 'overworld' ? WATER_Y : cgy);
                 const cTargetY = cm.flying
                     ? Math.max(cgy + 1.5, Math.min(CH + 90, cFlyBaseY + (cm.flyAlt !== undefined ? cm.flyAlt : 18))) + Math.sin(elapsed * 2.2) * 0.9
@@ -6291,7 +6321,7 @@
                     ? Math.max(gy + 1.5, Math.min(CH + 90, flyBaseY + (titanMech.flyAlt !== undefined ? titanMech.flyAlt : 18))) + Math.sin(elapsed * 2.2) * 0.9
                     : gy;
                 titanMech.y += (targetY - titanMech.y) * Math.min(1, dt * (titanMech.flying ? 5.2 : 5.4));
-                titanMech.height = Math.min(82, Math.max(70, (CLOUD_Y + 6) - Math.max(gy, WATER_Y)));
+                titanMech.height = Math.min(95, Math.max(70, (CLOUD_Y + 6) - Math.max(gy, WATER_Y)));
 
                 if (!titanIsRidden && titanMech.sitting) {
                     // 🪑 SITTING Follower Mech: stays put and does NOT follow — unsit to march again!
@@ -6676,6 +6706,7 @@
                 bBtn.setAttribute('aria-pressed', bOn ? 'true' : 'false');
                 bBtn.textContent = bOn ? '⚔️ Blade ON' : '⚔️ Blade';
             }
+            syncBossBarsBtn();
             const sBtn = document.getElementById('btn-cc-cockpit-shield');
             if (sBtn) {
                 if (mechShieldActiveTimer > 0) {
@@ -8344,9 +8375,13 @@
         // 🐮🌾 MINECRAFT-STYLE WHEAT BREEDING: feed Wheat (tap = feed, NEVER a hit!), two in-love adults make a baby!
         const BREEDABLE_ANIMALS = new Set(['cow', 'sheep', 'pig', 'chicken']);
         function getMobScale(m) {
-            if (!m || !m.isBaby) return 1;
-            const g = m.bornAt ? Math.max(0, Math.min(1, (Date.now() - m.bornAt) / (BABY_GROW_SECONDS * 1000))) : (m.growth || 0);
-            return 0.5 + 0.5 * g; // 🍼 babies start at half size and grow over 10 REAL minutes!
+            if (!m) return 1;
+            let sc = 1;
+            if (m.isBaby) {
+                const g = m.bornAt ? Math.max(0, Math.min(1, (Date.now() - m.bornAt) / (BABY_GROW_SECONDS * 1000))) : (m.growth || 0);
+                sc = 0.5 + 0.5 * g;
+            }
+            return sc * (m.horrorScale || 1); // ☠️ horror animals render 2-2.6x bigger! // 🍼 babies start at half size and grow over 10 REAL minutes!
         }
         function getMobGrowth(m) {
             if (!m || !m.isBaby) return 1;
@@ -9042,6 +9077,51 @@
             jumpBufferTimer = 0.16;
         }
 
+        // 👑 KING OF THE HAUNTED CASTLE: stand on the very middle (throne-hall or crypt center)
+        // and the monsters become your protectors — they will not touch you, and they strike your enemies!
+        function updateKingStatus(dt) {
+            if (!hauntedMode || dimension !== 'overworld' || !worlds.overworld || !Array.isArray(worlds.overworld.hauntedCastles)) { kingCastleId = -1; return; }
+            let found = -1;
+            for (const hc of worlds.overworld.hauntedCastles) {
+                const dx = player.x - (hc.x + 0.5), dz = player.z - (hc.z + 0.5);
+                if (dx * dx + dz * dz > 4) continue;
+                const baseY = (hc.basementY !== undefined ? hc.basementY : hc.y - 14);
+                if (Math.abs(player.y - (hc.y + 1)) <= 4 || Math.abs(player.y - (baseY + 1)) <= 4) { found = hc.id; break; }
+            }
+            if (found >= 0 && kingCastleId !== found) {
+                kingCastleId = found;
+                playCraftSfx('levelup');
+                addPopup('👑 YOU ARE THE KING OF THE HAUNTED CASTLE! The monsters will protect you!', '#facc15');
+                announceStatus('👑👑👑 KING! You stand on the very middle of the Haunted Castle — its monsters now guard YOU and strike your enemies! Step off the middle and the crown fades...');
+                spawnBreakParticles('#facc15', 26);
+                spawnBreakParticles('#a855f7', 18);
+            } else if (found < 0 && kingCastleId >= 0) {
+                kingCastleId = -1;
+                addPopup('👑💨 The crown fades... you are no longer king.', '#cbd5e1');
+                announceStatus('👑 The crown fades as you step off the castle middle. The monsters are wild again!');
+            }
+            if (kingCastleId < 0) return;
+            kingGuardT -= dt;
+            if (kingGuardT > 0) return;
+            kingGuardT = 0.9;
+            spawnBreakParticles('#facc15', 3);
+            let best = null, bestD = 26;
+            for (const om of mobs) {
+                if (!isHostileMob(om)) continue;
+                if (om.type === 'horror_boss' || om.type === 'ghost' || om.type === 'horror_spider') continue;
+                const od = Math.hypot(om.x - player.x, om.z - player.z);
+                if (od < bestD) { bestD = od; best = om; }
+            }
+            if (best) {
+                best.hp -= 450;
+                best.hurt = 0.42;
+                spawnBreakParticles('#a855f7', 16);
+                spawnBreakParticles('#facc15', 8);
+                kingPopupT -= 0.9;
+                if (kingPopupT <= 0) { kingPopupT = 4; addPopup('👑⚔️ Your monster guards strike!', '#c084fc'); }
+            }
+        }
+
         function updateMobs(dt) {
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
             // Authentic Minecraft natural health regen (Peaceful OR Survival when well-fed Hunger >= 8!)
@@ -9092,6 +9172,7 @@
                     cameraShake = Math.max(cameraShake, 0.12);
                 }
             }
+            updateKingStatus(dt);
 
             for (let mi = mobs.length - 1; mi >= 0; mi--) {
                 const m = mobs[mi];
@@ -9122,7 +9203,7 @@
                 m.timer -= dt;
                 // 🎨 Creative Stealth: in Creative Mode NO hostile mob notices, chases or attacks you.
                 // Hovering horrors just drift in place; ground hostiles wander slowly; giants idle.
-                if (mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) {
+                if ((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) {
                     if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
                     if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
                         const hb2 = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
@@ -9244,8 +9325,8 @@
                         m.z += (sdz / sd) * stepD;
                     }
                     const pdx2 = player.x - m.x, pdz2 = player.z - m.z, pd2 = Math.hypot(pdx2, pdz2);
-                    if (pd2 < 30) m.yaw = Math.atan2(pdx2, pdz2);
-                    if (pd2 < 17 && mode === 'survival' && !godMode && diff.dmg > 0 && m.biteCd <= 0) {
+                    if (pd2 < 60) m.yaw = Math.atan2(pdx2, pdz2);
+                    if (pd2 < 34 && mode === 'survival' && !godMode && diff.dmg > 0 && m.biteCd <= 0) {
                         m.biteCd = 1.5;
                         cameraShake = Math.max(cameraShake, 0.35);
                         damagePlayer(Math.max(6, diff.dmg * 6), '🕷️ HORROR SPIDER BITE!');
@@ -9690,6 +9771,60 @@
                         }
                     }
                 } else if (m.type === 'sheep' || m.type === 'pig' || m.type === 'cow' || m.type === 'chicken' || m.type === 'wolf') {
+                    if (m.horrorAnimal && mode !== 'creative') {
+                        if (kingCastleId >= 0) {
+                            // 👑 You are KING: horror animals guard you — attack your enemies instead of you!
+                            let foe = null, foeD = 20;
+                            for (const om of mobs) {
+                                if (!isHostileMob(om) || om.type === 'horror_boss' || om.type === 'ghost' || om.type === 'horror_spider') continue;
+                                const od2 = Math.hypot(om.x - player.x, om.z - player.z);
+                                if (od2 < foeD) { foeD = od2; foe = om; }
+                            }
+                            if (foe) {
+                                const fdx = foe.x - m.x, fdz = foe.z - m.z, fd = Math.hypot(fdx, fdz);
+                                if (fd > 0.3) {
+                                    m.yaw = Math.atan2(fdx, fdz);
+                                    if (fd > 1.9) {
+                                        const hSpd2 = (m.type === 'cow' ? 0.72 : m.type === 'chicken' ? 1.15 : 0.9) * 2.4;
+                                        const hnx2 = m.x + (fdx / fd) * hSpd2 * dt, hnz2 = m.z + (fdz / fd) * hSpd2 * dt;
+                                        const hny2 = world.mobStepY(hnx2, hnz2, m.y);
+                                        if (hny2 !== null) { m.x = hnx2; m.z = hnz2; m.y = hny2; }
+                                        else {
+                                            const fgy2 = world.isChunkLoadedAt(hnx2, hnz2) ? world.groundHeight(hnx2, hnz2) : world.estimateGroundY(hnx2, hnz2);
+                                            if (Number.isFinite(fgy2) && fgy2 <= m.y + 3.5 && fgy2 >= m.y - 6) { m.x = hnx2; m.z = hnz2; m.y = Math.max(fgy2, WATER_Y); }
+                                        }
+                                    } else if (m.biteCd <= 0) {
+                                        m.biteCd = 1.1;
+                                        foe.hp -= (m.type === 'cow' ? 120 : m.type === 'pig' ? 100 : m.type === 'sheep' ? 85 : 60);
+                                        foe.hurt = 0.42;
+                                        spawnBreakParticles('#a855f7', 8);
+                                    }
+                                }
+                                continue;
+                            }
+                        }
+                        // ☠️ HORROR ANIMAL: enraged giant farm beast that stalks and bites the player!
+                        const hdx2 = player.x - m.x, hdz2 = player.z - m.z, hd2 = Math.hypot(hdx2, hdz2);
+                        if (kingCastleId < 0 && hd2 > 0.3 && hd2 < 20 && Math.abs(player.y - m.y) < 6) {
+                            m.yaw = Math.atan2(hdx2, hdz2);
+                            if (hd2 > 1.9) {
+                                const hSpd = (m.type === 'cow' ? 0.72 : m.type === 'chicken' ? 1.15 : 0.9) * 2.4;
+                                const hnx = m.x + (hdx2 / hd2) * hSpd * dt, hnz = m.z + (hdz2 / hd2) * hSpd * dt;
+                                const hny = world.mobStepY(hnx, hnz, m.y);
+                                if (hny !== null) { m.x = hnx; m.z = hnz; m.y = hny; }
+                                else {
+                                    const fgy = world.isChunkLoadedAt(hnx, hnz) ? world.groundHeight(hnx, hnz) : world.estimateGroundY(hnx, hnz);
+                                    if (Number.isFinite(fgy) && fgy <= m.y + 3.5 && fgy >= m.y - 6) { m.x = hnx; m.z = hnz; m.y = Math.max(fgy, WATER_Y); }
+                                }
+                            } else if (m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                                m.biteCd = 1.1;
+                                cameraShake = Math.max(cameraShake, 0.18);
+                                const hDmg = (m.type === 'cow' ? 3 : m.type === 'pig' ? 2.5 : m.type === 'sheep' ? 2 : 1.5) * Math.max(1, diff.dmg);
+                                damagePlayer(hDmg, `☠️ HORROR ${m.type.toUpperCase()} ATTACK!`);
+                            }
+                            continue;
+                        }
+                    }
                     // ❤️ In-love farm animals seek each other out and breed when they meet (no hitting needed)!
                     let lovePartner = null, loveD = 20;
                     if ((m.inLove || 0) > 0 && !m.isBaby && BREEDABLE_ANIMALS.has(m.type)) {
@@ -9708,7 +9843,7 @@
                         if (ny2 !== null) { m.x = nx2; m.z = nz2; m.y = ny2; }
                     } else {
                     if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.2 + Math.random() * 3.2; m.yaw += (Math.random() - 0.5) * 2.1; }
-                    const baseSpd = m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9));
+                    const baseSpd = (m.type === 'wolf' ? 1.35 : (m.type === 'chicken' ? 1.15 : (m.type === 'cow' ? 0.72 : 0.9))) * (m.horrorAnimal ? 1.9 : 1);
                     const animalSpd = (m.fleeTimer > 0) ? baseSpd * 2.25 : baseSpd;
                     const nx = m.x + Math.sin(m.yaw) * animalSpd * dt, nz = m.z + Math.cos(m.yaw) * animalSpd * dt;
                     const ny = world.mobStepY(nx, nz, m.y);
@@ -10481,7 +10616,9 @@
 
         // Draw expressive normal OR hilarious goofy/dumb 3D faces onto the +Z front of any mob head!
         function pushAnimalFace(arr, cx, cy, cz, yaw, faceZ, headY, headH, faceType, isZombie) {
-            const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(arr, cx, cy, cz, yaw, lx, ly, lz, sx, sy, sz, col);
+            const fs = Math.max(0.6, headH / 0.44); // scale features with the head (horror animals are 2-2.6x!)
+            const midY0 = headY + headH * 0.56;
+            const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(arr, cx, cy, cz, yaw, lx * fs, midY0 + (ly - midY0) * fs, faceZ + (lz - faceZ) * fs, sx * fs, sy * fs, sz * fs, col);
             const WHT = [0.98, 0.99, 1.0], BLK = [0.06, 0.06, 0.09], PNK = [0.98, 0.35, 0.56], RED = [0.92, 0.14, 0.18];
             const midY = headY + headH * 0.56;
             if (isZombie) {
@@ -10492,7 +10629,17 @@
                 B(-0.11, headY + 0.08, faceZ, 0.22, 0.07, 0.03, [0.10, 0.28, 0.14]);
                 return;
             }
-            if (faceType === 'derp_cross') {
+            if (faceType === 'horror') {
+                // ☠️ Horror animal face: glowing red eyes, angry black brows & a jagged fanged snarl!
+                B(-0.18, midY, faceZ, 0.15, 0.12, 0.03, RED);
+                B( 0.06, midY, faceZ, 0.15, 0.12, 0.03, RED);
+                B(-0.24, midY + 0.13, faceZ, 0.20, 0.05, 0.03, BLK);
+                B( 0.10, midY + 0.13, faceZ, 0.20, 0.05, 0.03, BLK);
+                B(-0.13, headY + 0.06, faceZ, 0.26, 0.09, 0.03, [0.28, 0.04, 0.06]);
+                B(-0.10, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
+                B( 0.02, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
+                B(-0.04, headY + 0.10, faceZ + 0.01, 0.05, 0.09, 0.02, WHT);
+            } else if (faceType === 'derp_cross') {
                 // Cross-eyed derp + giant floppy pink tongue sticking out!
                 B(-0.19, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
                 B( 0.04, midY - 0.02, faceZ, 0.15, 0.14, 0.03, WHT);
@@ -11091,9 +11238,9 @@
                 const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx * mScale, ly * mScale, lz * mScale, sx * mScale, sy * mScale, sz * mScale, col);
                 const hurtTint = m.hurt > 0;
                 if (m.type === 'pig') {
-                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : [0.96, 0.64, 0.72];
-                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : [0.98, 0.72, 0.79];
-                    const pSnout = [0.94, 0.54, 0.64];
+                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : [0.96, 0.64, 0.72]);
+                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : [0.98, 0.72, 0.79]);
+                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : [0.94, 0.54, 0.64];
                     B(-0.34, 0.34, -0.44, 0.68, 0.56, 0.88, pBody);          // chubby pink body
                     B(-0.23, 0.52,  0.34, 0.46, 0.44, 0.42, pHead);          // head
                     B(-0.12, 0.56,  0.74, 0.24, 0.14, 0.09, pSnout);         // pig snout!
@@ -11105,10 +11252,10 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);
                     B(-0.28, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
                     B( 0.12, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.57 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false);
                 } else if (m.type === 'sheep') {
-                    const wool = hurtTint ? [1.0, 0.45, 0.45] : [0.96, 0.97, 0.99];
-                    const skin = [0.88, 0.74, 0.64];
+                    const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : [0.96, 0.97, 0.99]);
+                    const skin = m.horrorAnimal ? [0.33, 0.21, 0.17] : [0.88, 0.74, 0.64];
                     const hoof = [0.26, 0.22, 0.20];
                     B(-0.38, 0.36, -0.46, 0.76, 0.64, 0.92, wool);           // fluffy wool body
                     B(-0.24, 0.86,  0.34, 0.48, 0.14, 0.44, wool);           // fluffy wool hair tuft!
@@ -11119,10 +11266,10 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);
                     B(-0.28, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
                     B( 0.12, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.76 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.58 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false);
                 } else if (m.type === 'cow') {
-                    const brown = hurtTint ? [1.0, 0.35, 0.35] : [0.38, 0.24, 0.16];
-                    const patch = [0.95, 0.95, 0.96];
+                    const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : [0.38, 0.24, 0.16]);
+                    const patch = m.horrorAnimal ? [0.42, 0.35, 0.33] : [0.95, 0.95, 0.96];
                     const horn = [0.85, 0.82, 0.74];
                     const muzzle = [0.82, 0.72, 0.70];
                     B(-0.38, 0.42, -0.52, 0.76, 0.68, 1.04, brown);          // cow body
@@ -11136,7 +11283,7 @@
                     B( 0.15, 0.00, -0.38, 0.17, 0.44, 0.17, brown);
                     B(-0.32, 0.00,  0.22, 0.17, 0.44, 0.17, patch);
                     B( 0.15, 0.00,  0.22, 0.17, 0.44, 0.17, brown);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.84 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.66 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false);
                 } else if (m.type === 'chicken_jockey') {
                     // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
                     const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
@@ -11160,10 +11307,10 @@
                     B( 0.21, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching right arm!
                     B(-0.24, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]); // dangling purple legs on chicken sides!
                     B( 0.13, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.30 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                 } else if (m.type === 'chicken') {
-                    const white = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
-                    const beak = [0.98, 0.76, 0.16];
+                    const white = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : [0.98, 0.98, 1.0]);
+                    const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.98, 0.76, 0.16];
                     const red = [0.90, 0.16, 0.20];
                     B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, white);          // plump chicken body
                     B(-0.27, 0.30, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // wings
@@ -11173,7 +11320,7 @@
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
                     B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.42 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.30 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                 } else if (m.type === 'wolf') {
                     const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]);
                     const darkFur = m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64];
@@ -11853,6 +12000,22 @@
             hctx.restore();
         }
 
+        function toggleBossBarsVisibility(forceState) {
+            bossBarsVisible = (typeof forceState === 'boolean') ? forceState : !bossBarsVisible;
+            try { localStorage.setItem('cube_cc_bossbars_visible', bossBarsVisible ? '1' : '0'); } catch (_) {}
+            syncBossBarsBtn();
+            return bossBarsVisible;
+        }
+
+        function syncBossBarsBtn() {
+            try {
+                const b = document.getElementById('btn-cc-bossbars');
+                if (!b) return;
+                b.textContent = bossBarsVisible ? '❤️ Boss Bars: ON' : '🚫 Boss Bars: OFF';
+                b.setAttribute('aria-pressed', bossBarsVisible ? 'true' : 'false');
+            } catch (_) {}
+        }
+
         function getActiveBossBars() {
             const bars = [];
             if (titanMech && titanMech.hp > 0) {
@@ -11918,8 +12081,8 @@
                     bars.push({ kind: 'kraken', label: `🦑 OCEAN KRAKEN (${kTag})`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || KRAKEN_MAX_HP, c1: '#9f1239', c2: '#fb7185', border: '#fda4af' });
                 } else if (m.type === 'horror_boss' && Math.hypot(m.x - player.x, m.z - player.z) < 95) {
                     bars.push({ kind: 'horror_boss', label: `${m.bossName || '☠️ THE NIGHTMARE REAPER'} (CASTLE BOSS)`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || HORROR_BOSS_MAX_HP, c1: '#450a0a', c2: '#dc2626', border: '#f87171' });
-                } else if (m.type === 'horror_spider' && Math.hypot(m.x - player.x, m.z - player.z) < 170) {
-                    bars.push({ kind: 'horror_spider', label: '🕷️ HORROR SPIDER MOTHER', hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || 1500000, c1: '#2e1065', c2: '#7c3aed', border: '#c4b5fd' });
+                } else if (m.type === 'horror_spider' && Math.hypot(m.x - player.x, m.z - player.z) < 340) {
+                    bars.push({ kind: 'horror_spider', label: '🕷️ HORROR SPIDER MOTHER', hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || 15000000, c1: '#2e1065', c2: '#7c3aed', border: '#c4b5fd' });
                 }
             }
             return bars;
@@ -12063,7 +12226,7 @@
             }
 
             // 🏆 TOP-OF-SCREEN BOSS HEALTH BARS (Ultra Titan Mech, Ender Dragon, The Wither & The Warden!)
-            const bossBars = getActiveBossBars();
+            const bossBars = bossBarsVisible ? getActiveBossBars() : [];
             if (bossBars.length > 0) {
                 hctx.save();
                 const barW = Math.min(410, Math.max(240, W - 210));
@@ -12099,7 +12262,7 @@
                     barY += 28;
                 }
                 hctx.restore();
-            } else if (godMode) {
+            } else if (godMode && bossBarsVisible) {
                 hctx.save();
                 const gTxt = '⚡ GOD MODE • Use 🤖 Ultra Titan Mech Spawn Egg to summon a new Mech!';
                 hctx.font = '900 11px Outfit, sans-serif';
@@ -12668,6 +12831,7 @@
                 syncHUD();
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
+            toggleBossBars() { return toggleBossBarsVisibility(); },
             toggleNight() {
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
                 skyTargetPhase = wantNight ? 0.68 : 0.18;
@@ -13348,6 +13512,7 @@
             _testToggleMechFly(on) { return toggleMechFly(typeof on === 'boolean' ? on : undefined); },
             _testDamageTitanMech(dmg) { return damageTitanMech(dmg, '💥 TEST DAMAGE', titanMech); },
             _testHealMechs() { let healed = false; for (const m of [titanMech, wildMech, babyMech, summonedMech]) { if (m && m.maxHp > 0) { m.hp = m.maxHp; healed = true; } } return healed; },
+            _testToggleBossBars(v) { return toggleBossBarsVisibility(v); },
             _testUseSpawnEgg(key) { return useSpawnEgg(key, null); },
             _testMechStrike() { return triggerMechStrike(); },
             _testFireMechMissile(ray = null, instant = true) { return fireMechMissile(ray, Boolean(instant)); },
@@ -13603,6 +13768,8 @@
                 mechShieldReloadTimer: Number(mechShieldReloadTimer.toFixed(2)),
                 mechShieldBlocksCount,
                 mechDashCount,
+                bossBarsVisible,
+                isKing: kingCastleId >= 0, kingCastleId,
                 bossBars: getActiveBossBars().map(b => ({ kind: b.kind, label: b.label, hp: b.hp, maxHp: b.maxHp })),
                 mechBeamCount: mechBeams.length,
                 mechMissileCount: mechMissiles.length,
@@ -13674,8 +13841,9 @@
                     groundId: world.get(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)),
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
+                horrorAnimalCount: mobs.filter(mm => mm.horrorAnimal).length,
                 animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
-                    type: m.type, face: m.face, tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    type: m.type, face: m.face, horror: Boolean(m.horrorAnimal), tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, maxHp: m.maxHp, hurt: Number((m.hurt || 0).toFixed(2)),
                     isBaby: Boolean(m.isBaby), growth: Number(getMobGrowth(m).toFixed(3)), inLove: Number((m.inLove || 0).toFixed(1)), scale: Number(getMobScale(m).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),
