@@ -1690,6 +1690,13 @@ try {
         for (let s = 0; s < 30; s++) reg._testStep(0.1);
         const spSt2 = reg.getDebugState().horrorSpiders[0];
         assert.ok(Math.hypot(spSt2.x - spX0, spSt2.z - spZ0) > 3, 'Horror Spider must wander around the map');
+        // 🕷️ Face placement: all 8 eyes ON the head front rect, symmetric, protruding past the front face (the old centre-style boxes buried them)
+        const spFace = spSt2.face;
+        assert.ok(spFace && spFace.head && Array.isArray(spFace.eyes) && spFace.eyes.length === 8, `Horror Spider must expose 8 face eyes in debug state (got ${spFace && spFace.eyes && spFace.eyes.length})`);
+        assert.ok(spFace.eyes.every(e => e.x0 >= spFace.head.x0 && e.x1 <= spFace.head.x1 && e.y0 >= spFace.head.y0 && e.y1 <= spFace.head.y1), `All 8 Horror Spider eyes must lie ON the head front rect (head x[${spFace.head.x0},${spFace.head.x1}] y[${spFace.head.y0},${spFace.head.y1}], eyes ${JSON.stringify(spFace.eyes)})`);
+        assert.ok(spFace.eyeFrontZ > spFace.head.frontZ, `Horror Spider eyes must protrude past the head front (eyeFrontZ ${spFace.eyeFrontZ} > frontZ ${spFace.head.frontZ})`);
+        assert.ok(spFace.fangFrontZ > spFace.head.frontZ, `Horror Spider fangs must protrude past the head front (fangFrontZ ${spFace.fangFrontZ})`);
+        assert.ok(spFace.eyes.every(e => spFace.eyes.some(o => Math.abs(o.x0 + e.x1) < 0.01 && Math.abs(o.x1 + e.x0) < 0.01 && Math.abs(o.y0 - e.y0) < 0.01 && Math.abs(o.y1 - e.y1) < 0.01)), 'Horror Spider eyes must be mirror-symmetric about x=0');
         // ☠️ Horror animals: farm animals become bigger, stronger, scarier — and they attack!
         assert.ok(reg.getDebugState().horrorAnimalCount >= 1, 'Haunted Mode must turn farm animals into horror animals');
         const hAnimals = reg.getDebugState().animals.filter(a => a.horror);
@@ -1869,7 +1876,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=39') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=40') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3685,6 +3692,12 @@ try {
     assert.ok(kSrc.includes('HORROR_LAYER_BOSSES'), 'The single giant castle Horror Boss config must exist');
     assert.ok(kSrc.includes('setHorrorAnimals') && kSrc.includes('HORROR_ANIMAL_TYPES'), 'Haunted farm animals must become horror animals');
     assert.ok(kSrc.includes('si < 11'), 'Exactly 11 Haunted Castles must be spec\'d');
+    // 🕷️ Monster face audit: spider rebuilt in corner coords from SPIDER_HEAD; farm faces on their head fronts; no buried Godzilla/dragon eyes
+    assert.ok(!kSrc.includes('SB(0, 25, -7'), 'Horror Spider must not use the old centre-style body/face boxes that buried its face');
+    assert.ok(kSrc.includes('SPIDER_HEAD') && kSrc.includes('SPIDER_EYES') && kSrc.includes('SPIDER_EYE_FRONT_Z'), 'Horror Spider face must be built from the shared SPIDER_HEAD/SPIDER_EYES geometry');
+    assert.ok(kSrc.includes('0.74 * mScale, 0.52 * mScale, 0.44 * mScale') && kSrc.includes('0.82 * mScale, 0.64 * mScale, 0.46 * mScale') && kSrc.includes('0.40 * mScale, 0.48 * mScale, 0.34 * mScale'), 'Pig/Cow/Chicken face planes must sit on their head fronts (were buried inside the heads)');
+    assert.ok(kSrc.includes('64.2,  7.8,  2.2') && !kSrc.includes('61.2,  6.8,  2.2, 1.8,  2.4'), 'Godzilla eyes must sit on the cranium front above the snout (were buried inside it)');
+    assert.ok(kSrc.includes('1.42,  2.82, 0.24, 0.16, 0.22, dEye'), 'Ender Dragon eyes must protrude from the head front (were buried 0.03 inside it)');
     pass('CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
 } catch (err) {
     fail('CubeCraft shake/flash/glass/stealth check', err);

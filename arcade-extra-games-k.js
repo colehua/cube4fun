@@ -3835,6 +3835,23 @@
             return converted;
         }
 
+        // 🕷️ Horror Spider face geometry (LOCAL units, before the ~3.88x scale).
+        // pushLocalBox takes the CORNER (min x/y/z) of a box, NOT its centre — the old
+        // spider renderer was written centre-style, so its body sat ~30 blocks to one
+        // side and its eyes/fangs were buried inside (or floating beside) the head.
+        // Every rect below is the exact corner-rect that gets drawn, centred on x=0,
+        // with all 8 eyes ON the head front and protruding past it (eyeFrontZ > frontZ).
+        const SPIDER_HEAD = { x0: -5, y0: 17, x1: 5, y1: 25, frontZ: 20.5 };
+        const SPIDER_EYE_FRONT_Z = 20.85; // eyes start at 20.3 (embedded base) and protrude to here
+        const SPIDER_FANG_FRONT_Z = 21.8;
+        const SPIDER_EYES = [
+            // [centreX, centreY, w, h] — 4 symmetric pairs, all inside x[-5,5] y[17,25]
+            [-3.4, 23.2, 1.7, 1.3], [3.4, 23.2, 1.7, 1.3],   // main glowing pair
+            [-1.3, 24.3, 1.1, 1.0], [1.3, 24.3, 1.1, 1.0],   // upper-inner pair
+            [-3.2, 21.2, 0.9, 0.8], [3.2, 21.2, 0.9, 0.8],   // lower-outer pair
+            [-1.2, 20.4, 0.8, 0.7], [1.2, 20.4, 0.8, 0.7]    // lower-inner pair
+        ].map(([cx, cy, w, h]) => ({ x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 }));
+
         // 🕷️ The Horror Spider Mother: ONE colossal spider boss (bigger than the Mech!) wandering the whole map in Haunted Mode!
         function syncHorrorSpider() {
             if (!hauntedMode || dimension !== 'overworld') return 0;
@@ -11252,7 +11269,7 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.36, 0.16, pBody);
                     B(-0.28, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
                     B( 0.12, 0.00,  0.18, 0.16, 0.36, 0.16, pBody);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.57 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false); // face plane just inside head front (0.76) so features protrude, never buried
                 } else if (m.type === 'sheep') {
                     const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : [0.96, 0.97, 0.99]);
                     const skin = m.horrorAnimal ? [0.33, 0.21, 0.17] : [0.88, 0.74, 0.64];
@@ -11266,7 +11283,7 @@
                     B( 0.12, 0.00, -0.32, 0.16, 0.38, 0.16, hoof);
                     B(-0.28, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
                     B( 0.12, 0.00,  0.18, 0.16, 0.38, 0.16, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.58 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false); // head front is 0.76 — plane sits just inside it
                 } else if (m.type === 'cow') {
                     const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : [0.38, 0.24, 0.16]);
                     const patch = m.horrorAnimal ? [0.42, 0.35, 0.33] : [0.95, 0.95, 0.96];
@@ -11283,7 +11300,7 @@
                     B( 0.15, 0.00, -0.38, 0.17, 0.44, 0.17, brown);
                     B(-0.32, 0.00,  0.22, 0.17, 0.44, 0.17, patch);
                     B( 0.15, 0.00,  0.22, 0.17, 0.44, 0.17, brown);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.66 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false); // head front is 0.84 — plane sits just inside it
                 } else if (m.type === 'chicken_jockey') {
                     // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
                     const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
@@ -11307,7 +11324,9 @@
                     B( 0.21, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching right arm!
                     B(-0.24, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]); // dangling purple legs on chicken sides!
                     B( 0.13, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.30 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
+                    // Two real faces: the chicken's own (head front 0.42) and the baby-zombie rider's (head front 0.14).
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.12 * mScale, 0.92 * mScale, 0.28 * mScale, 'normal', true);
                 } else if (m.type === 'chicken') {
                     const white = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : [0.98, 0.98, 1.0]);
                     const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.98, 0.76, 0.16];
@@ -11320,7 +11339,7 @@
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
                     B(-0.12, 0.00, -0.02, 0.07, 0.25, 0.07, beak);           // legs
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.30 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false); // head front is 0.42 — plane sits just inside it
                 } else if (m.type === 'wolf') {
                     const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]);
                     const darkFur = m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64];
@@ -11458,8 +11477,8 @@
                     const pGold = [0.98, 0.82, 0.18];
                     B(-0.28, 1.28, -0.26, 0.56, 0.50, 0.52, pSkin);          // piglin head
                     B(-0.14, 1.32,  0.24, 0.28, 0.18, 0.12, [0.96, 0.56, 0.52]); // snout
-                    B(-0.16, 1.30,  0.30, 0.06, 0.10, 0.06, [0.98, 0.98, 0.96]); // left tusk!
-                    B( 0.10, 1.30,  0.30, 0.06, 0.10, 0.06, [0.98, 0.98, 0.96]); // right tusk!
+                    B(-0.16, 1.24,  0.30, 0.06, 0.16, 0.12, [0.98, 0.98, 0.96]); // left tusk (protrudes below+past the snout!)
+                    B( 0.10, 1.24,  0.30, 0.06, 0.16, 0.12, [0.98, 0.98, 0.96]); // right tusk!
                     B(-0.37, 1.42, -0.06, 0.10, 0.26, 0.16, pSkin);          // floppy left ear
                     B( 0.27, 1.42, -0.06, 0.10, 0.26, 0.16, pSkin);          // floppy right ear
                     B(-0.18, 1.54,  0.26, 0.10, 0.09, 0.03, [0.98, 0.98, 1.0]); // fierce eyes
@@ -11491,8 +11510,8 @@
                     const spA = elapsed * 3.5 + m.x;
                     B(Math.cos(spA) * 0.55 - 0.06, 1.6 + Math.sin(spA * 2) * 0.35, Math.sin(spA) * 0.55 - 0.06, 0.12, 0.12, 0.12, eEye);
                     if (hauntedMode) {
-                        B(-0.18, 2.34, 0.25, 0.36, 0.22, 0.05, [0.02, 0.01, 0.02]); // unhinged screaming mouth!
-                        B(-0.12, 2.40, 0.28, 0.24, 0.08, 0.03, [1.0, 0.08, 0.14]);
+                        B(-0.18, 2.36, 0.25, 0.36, 0.12, 0.05, [0.02, 0.01, 0.02]); // unhinged screaming mouth (below the eyes at 2.52, never covering them!)
+                        B(-0.12, 2.38, 0.28, 0.24, 0.08, 0.03, [1.0, 0.08, 0.14]);
                         for (let td = -1; td <= 1; td += 2) {
                             B(td * 0.42, 1.7 + Math.sin(elapsed * 6 + td) * 0.15, -0.35, 0.09, 0.95, 0.09, [0.04, 0.02, 0.05]);
                         }
@@ -11524,8 +11543,8 @@
                     B(-0.18, 1.75, -1.20, 0.36, 0.32, 2.40, dSpine);         // dorsal spine spikes
                     B(-0.55, 0.85,  1.60, 1.10, 0.85, 1.30, dBody);          // horned head
                     B(-0.38, 0.90,  2.85, 0.76, 0.50, 0.70, dBody);          // snout
-                    B(-0.48, 1.28,  2.65, 0.24, 0.16, 0.22, dEye);           // glowing purple eyes!
-                    B( 0.24, 1.28,  2.65, 0.24, 0.16, 0.22, dEye);
+                    B(-0.48, 1.42,  2.82, 0.24, 0.16, 0.22, dEye);           // glowing purple eyes (on head front 2.9, above snout top 1.4 — old z 2.65 was buried inside the head!)
+                    B( 0.24, 1.42,  2.82, 0.24, 0.16, 0.22, dEye);
                     B(-3.55, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // left flapping wing!
                     B( 0.70, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // right flapping wing!
                     B(-0.32, 0.75, -3.40, 0.64, 0.52, 1.85, dBody);          // segmented dragon tail
@@ -11655,35 +11674,40 @@
                         const sway = Math.sin(elapsed * 4.2 + ck * 1.3) * 0.16;
                         HB(-1.75 + ck * 0.68, -0.15 - (ck % 2) * 0.42 + sway, -0.85, 0.5, 1.15 + (ck % 2) * 0.55, 1.7, hVoid); // jagged torn cloak spikes
                     }
-                    HB(-0.95 + hTwitch, 6.85, 0.55, 0.8, 0.5, 0.1, hVoid); // cracked dark plate on the skull crown
+                    HB(-0.40 + hTwitch, 6.85, 0.55, 0.8, 0.5, 0.1, hVoid); // cracked dark plate centred on the skull crown
                 } else if (m.type === 'horror_spider') {
-                    // 🕷️ COLOSSAL HORROR SPIDER MOTHER: huge chitin body, 8 glowing eyes, venom fangs & 8 giant animated legs!
-                    const scS = (m.height || 55) / 34;
+                    // 🕷️ COLOSSAL HORROR SPIDER MOTHER: huge chitin body, 8 glowing eyes on the head front, venom fangs & 8 giant animated legs!
+                    // ⚠️ SB takes the box CORNER (min x/y/z) like every other monster — never its centre.
+                    const scS = (m.height || 132) / 34;
                     const SB = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y, m.z, m.yaw, lx * scS, ly * scS, lz * scS, sx * scS, sy * scS, sz * scS, col);
                     const sChitin = hurtTint ? [0.95, 0.3, 0.3] : [0.10, 0.07, 0.13];
                     const sDark = hurtTint ? [0.8, 0.22, 0.22] : [0.17, 0.12, 0.23];
                     const sEye = [1.0, 0.12 + 0.08 * Math.sin(elapsed * 6), 0.12];
                     const sBone = [0.9, 0.88, 0.8];
-                    SB(0, 25, -7, 17, 14, 19, sChitin);   // huge abdomen
-                    SB(0, 23, 7, 14, 11, 13, sDark);      // thorax
-                    SB(0, 21, 16, 10, 8, 9, sChitin);     // head
-                    SB(-3.4, 23.4, 20.4, 1.7, 1.3, 0.5, sEye); // 8 glowing eyes (4 pairs)
-                    SB(3.4, 23.4, 20.4, 1.7, 1.3, 0.5, sEye);
-                    SB(-1.3, 24.6, 20.6, 1.1, 1.0, 0.5, sEye);
-                    SB(1.3, 24.6, 20.6, 1.1, 1.0, 0.5, sEye);
-                    SB(-3.1, 21.4, 20.2, 0.9, 0.8, 0.5, sEye);
-                    SB(3.1, 21.4, 20.2, 0.9, 0.8, 0.5, sEye);
-                    SB(-1.2, 20.6, 20.5, 0.8, 0.7, 0.5, sEye);
-                    SB(1.2, 20.6, 20.5, 0.8, 0.7, 0.5, sEye);
-                    SB(-2.6, 18.4, 20.8, 1.1, 3.2, 1.1, sBone); // venom fangs
-                    SB(2.6, 18.4, 20.8, 1.1, 3.2, 1.1, sBone);
-                    SB(-2.6, 16.2, 21.4, 0.8, 1.8, 0.8, sBone);
-                    SB(2.6, 16.2, 21.4, 0.8, 1.8, 0.8, sBone);
-                    SB(0, 33.5, -7, 4.5, 3.5, 10, sDark); // abdomen shell plate
-                    for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3, 34.5, -14 + spk * 3.5, 1.2, 3.4, 1.2, sChitin); // back spikes
+                    SB(-8.5, 18, -16.5, 17, 14, 19, sChitin);  // huge abdomen (x -8.5..8.5, centred on the legs below)
+                    SB(-7, 17.5, 0.5, 14, 11, 13, sDark);     // thorax
+                    SB(SPIDER_HEAD.x0, SPIDER_HEAD.y0, 11.5, 10, 8, 9, sChitin); // head: x -5..5, y 17..25, front z = 20.5
+                    // 👁️ All 8 eyes sit ON the head front (SPIDER_EYES rects) and protrude past it (20.3 -> 20.85).
+                    for (const e of SPIDER_EYES) SB(e.x0, e.y0, SPIDER_HEAD.frontZ - 0.2, e.x1 - e.x0, e.y1 - e.y0, 0.55, sEye);
+                    // Angry chitin brow ridges over the main eye pair + dark mouth plate with bone teeth between the fangs.
+                    SB(-4.5, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
+                    SB(2.3, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
+                    SB(-1.9, 17.2, SPIDER_HEAD.frontZ - 0.2, 3.8, 2, 0.5, [0.16, 0.02, 0.05]); // mouth plate
+                    for (let tt = -1; tt <= 1; tt++) SB(tt * 1.2 - 0.22, 18.9, SPIDER_HEAD.frontZ + 0.25, 0.45, 0.7, 0.3, sBone); // bone teeth
+                    // Venom fangs hang from the lower head front (tips reach y 15.3, front z 21.8), flanked by clawed pedipalps.
+                    SB(-3.15, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
+                    SB(2.05, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
+                    SB(-3.0, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
+                    SB(2.2, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
+                    SB(-4.3, 19.8, 19.6, 0.7, 1.6, 1.4, sDark); // left pedipalp upper claw
+                    SB(3.6, 19.8, 19.6, 0.7, 1.6, 1.4, sDark);  // right pedipalp upper claw
+                    SB(-4.15, 17.6, 20.6, 0.55, 1.4, 1.15, sBone); // left pedipalp bone tip
+                    SB(3.6, 17.6, 20.6, 0.55, 1.4, 1.15, sBone);   // right pedipalp bone tip
+                    SB(-2.25, 31.75, -12, 4.5, 3.5, 10, sDark); // abdomen shell plate (centred on abdomen top)
+                    for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3 - 0.6, 32.8, -14 + spk * 3.5 - 0.6, 1.2, 3.4, 1.2, sChitin); // back spikes
                     const sPulse = 0.6 + 0.4 * Math.sin(elapsed * 5);
-                    SB(0, 17.5, -8, 6, 4.5, 8, [0.15 + 0.85 * sPulse * 0.6, 0.1, 0.18]); // glowing venom sac under the abdomen
-                    // 8 colossal walking legs (2 segments each), stepping in alternating waves!
+                    SB(-3, 15.25, -12, 6, 4.5, 8, [0.15 + 0.85 * sPulse * 0.6, 0.1, 0.18]); // glowing venom sac under the abdomen
+                    // 8 colossal walking legs (2 segments each), stepping in alternating waves! (segment boxes centred on the leg line)
                     const strideAmp = m.moving ? 3.4 : 0.5;
                     for (let side = -1; side <= 1; side += 2) {
                         for (let li3 = 0; li3 < 4; li3++) {
@@ -11695,11 +11719,11 @@
                             const foot = [side * 31, 1.2, hipZ + stepSwing + (li3 - 1.5) * 2];
                             for (let seg = 0; seg < 3; seg++) {
                                 const fA = seg / 3;
-                                SB(hip[0] + (knee[0] - hip[0]) * fA, hip[1] + (knee[1] - hip[1]) * fA, hip[2] + (knee[2] - hip[2]) * fA, 2.7, 2.7, 2.7, sDark);
+                                SB(hip[0] + (knee[0] - hip[0]) * fA - 1.35, hip[1] + (knee[1] - hip[1]) * fA - 1.35, hip[2] + (knee[2] - hip[2]) * fA - 1.35, 2.7, 2.7, 2.7, sDark);
                                 const fB = (seg + 1) / 3;
-                                SB(knee[0] + (foot[0] - knee[0]) * fB, knee[1] + (foot[1] - knee[1]) * fB, knee[2] + (foot[2] - knee[2]) * fB, 2.1, 2.1, 2.1, sChitin);
+                                SB(knee[0] + (foot[0] - knee[0]) * fB - 1.05, knee[1] + (foot[1] - knee[1]) * fB - 1.05, knee[2] + (foot[2] - knee[2]) * fB - 1.05, 2.1, 2.1, 2.1, sChitin);
                             }
-                            SB(foot[0], foot[1] + 0.6, foot[2], 3.2, 1.4, 3.2, sDark); // foot pad
+                            SB(foot[0] - 1.6, foot[1] - 0.1, foot[2] - 1.6, 3.2, 1.4, 3.2, sDark); // foot pad centred on the foot
                         }
                     }
                 } else if (m.type === 'godzilla') {
@@ -11757,10 +11781,12 @@
                     G(-6.4, 50.0, -4.4, 12.8, 9.5, 11.2, gSkin);
                     G(-6.0, 58.0, -3.6, 12.0, 8.6, 11.8, gSkin);         // cranium
                     G(-5.0, 58.6,  7.4, 10.0, 5.4,  8.6, gSkin);         // upper snout!
-                    G(-5.4, 63.4,  1.2,  2.8, 2.2,  4.8, gDark);         // fierce brow ridges
-                    G( 2.6, 63.4,  1.2,  2.8, 2.2,  4.8, gDark);
-                    G(-5.2, 61.2,  6.8,  2.2, 1.8,  2.4, gEye);          // blazing Kaiju eyes!
-                    G( 3.0, 61.2,  6.8,  2.2, 1.8,  2.4, gEye);
+                    // Eyes+brows sit ON the cranium front (z 8.2) ABOVE the snout (top y 64) and protrude past it —
+                    // the old boxes were inside the cranium/snout volume, so the eyes never showed at all.
+                    G(-5.2, 66.0,  7.9,  2.8,  0.6,  0.7, gDark);         // fierce brow ridges (cranium top is 66.6)
+                    G( 2.4, 66.0,  7.9,  2.8,  0.6,  0.7, gDark);
+                    G(-4.9, 64.2,  7.8,  2.2,  1.8,  1.0, gEye);          // blazing Kaiju eyes!
+                    G( 2.7, 64.2,  7.8,  2.2, 1.8,  1.0, gEye);
                     // Hinged lower jaw drops open when charging/firing the Atomic Mouth Laser!
                     const jawDrop = (m.jawOpen || 0) * 3.8;
                     G(-4.4, 55.2 - jawDrop,  5.8,  8.8, 3.0,  9.4, gDark);
@@ -11772,8 +11798,8 @@
                     // Blazing Cyan-White Atomic Throat Glow inside open jaws!
                     if (charging || firing) {
                         const glowP = 0.78 + 0.22 * Math.sin(elapsed * 24.0);
-                        G(-3.2, 55.6 - jawDrop * 0.45, 7.2, 6.4, 3.0 + jawDrop * 0.6, 6.8, [0.22 * glowP, 0.96 * glowP, 1.0]);
-                        G(-2.0, 56.2 - jawDrop * 0.35, 9.5, 4.0, 2.0 + jawDrop * 0.4, 4.8, [0.92, 0.99, 1.0]);
+                        G(-3.2, 55.6 - jawDrop * 0.45, 10.0, 6.4, 3.0 + jawDrop * 0.6, 6.8, [0.22 * glowP, 0.96 * glowP, 1.0]); // glow spills past jaw front (15.2) so the charge always shows
+                        G(-2.0, 56.2 - jawDrop * 0.35, 13.0, 4.0, 2.0 + jawDrop * 0.4, 4.8, [0.92, 0.99, 1.0]);
                     }
 
                     // 6) ICONIC JAGGED DORSAL PLATES / SPINES (wave-pulse electric atomic blue tail-to-head when charging!)
@@ -13733,7 +13759,7 @@
                 horrorBossCount: mobs.filter(mm => mm.type === 'horror_boss').length,
                 horrorBosses: mobs.filter(mm => mm.type === 'horror_boss').map(b => ({ castleId: b.castleId, layerIdx: b.layerIdx, layer: b.layerName, name: b.bossName, x: Number(b.x.toFixed(1)), y: Number(b.y.toFixed(1)), z: Number(b.z.toFixed(1)), hp: b.hp, maxHp: b.maxHp, height: b.height })),
                 horrorSpiderCount: mobs.filter(mm => mm.type === 'horror_spider').length,
-                horrorSpiders: mobs.filter(mm => mm.type === 'horror_spider').map(s => ({ name: s.bossName, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), z: Number(s.z.toFixed(1)), hp: s.hp, maxHp: s.maxHp, height: s.height, moving: Boolean(s.moving) })),
+                horrorSpiders: mobs.filter(mm => mm.type === 'horror_spider').map(s => ({ name: s.bossName, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), z: Number(s.z.toFixed(1)), hp: s.hp, maxHp: s.maxHp, height: s.height, moving: Boolean(s.moving), face: { head: SPIDER_HEAD, eyes: SPIDER_EYES, eyeFrontZ: SPIDER_EYE_FRONT_Z, fangFrontZ: SPIDER_FANG_FRONT_Z } })),
                 wildMechTrailCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().length : 0,
                 wildMechTrailStampedCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().filter(f => f.stamped).length : 0,
                 wildMechTrail: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().map(f => ({ x: Number(f.x.toFixed(1)), z: Number(f.z.toFixed(1)), stamped: Boolean(f.stamped) })) : [],
