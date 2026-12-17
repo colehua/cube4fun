@@ -1123,6 +1123,8 @@
             const ox = (idx % ATLAS_COLS) * 16;
             const oy = Math.floor(idx / ATLAS_COLS) * 16;
             for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+                // 🪟 Glass tile (11): leave the center fully transparent so you can see through glass (frame + shine streaks stay opaque)
+                if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) continue;
                 g.fillStyle = getAtlasPixelColor(idx, x, y);
                 g.fillRect(ox + x, oy + y, 1, 1);
             }
@@ -1418,8 +1420,8 @@
         function buildHauntedCastleInChunk(ch, castle) {
             if (!ch || !castle || dimension !== 'overworld') return false;
             const baseX = ch.cx * CS, baseZ = ch.cz * CS;
-            const R = castle.radius || 17; // 35x35 colossal gothic haunted castle!
-            if (baseX + CS <= castle.x - (R + 1) || baseX > castle.x + (R + 1) || baseZ + CS <= castle.z - (R + 1) || baseZ > castle.z + (R + 1)) return false;
+            const R = castle.radius || 30; // 61x61 colossal gothic haunted castle!
+            if (baseX + CS <= castle.x - (R + 1) || baseX > castle.x + (R + 1) || baseZ + CS <= castle.z - (R + 1) || baseZ > castle.z + (R + 18)) return false;
             const cy = castle.y;
             const topY = castle.topY || Math.min(CH - 2, Math.max(cy + 64, CLOUD_Y + 8));
             const spireH = Math.max(60, topY - cy); // Pierces straight into the clouds (CLOUD_Y = 132)!
@@ -1672,6 +1674,27 @@
                     }
                 }
             }
+            // 💀 Giant skeleton skull looming in front of the castle gate (hollow white-wool cranium, black eye sockets, toothy jaw!)
+            {
+                const sxC = castle.x + Math.round(R * 0.6), szC = castle.z + R + 10, syC = cy + 7;
+                for (let dx = -7; dx <= 7; dx++) for (let dy = -7; dy <= 8; dy++) for (let dz = -7; dz <= 7; dz++) {
+                    const wx = sxC + dx, wy = syC + dy, wz = szC + dz;
+                    const ex = dx / 7, ey = dy / 7.5, ez = dz / 6.5;
+                    const d2 = ex * ex + ey * ey + ez * ez;
+                    const shell = d2 <= 1.05 && d2 > 0.55;
+                    const eyeL = Math.hypot(dx + 3, dy - 1, dz - 5) < 2.3;
+                    const eyeR = Math.hypot(dx - 3, dy - 1, dz - 5) < 2.3;
+                    const nose = Math.abs(dx) <= 1 && dy >= -2 && dy <= 0 && dz >= 5;
+                    if ((eyeL || eyeR || nose) && dz >= 3) { setW(wx, wy, wz, 48); continue; }
+                    if (dy <= -4) {
+                        if (dz >= 4 && dy >= -6) { setW(wx, wy, wz, (Math.abs(dx) % 2 === 0) ? 33 : 0); continue; }
+                        if (d2 <= 1.2) setW(wx, wy, wz, 33);
+                        continue;
+                    }
+                    if (d2 <= 0.55) { setW(wx, wy, wz, 0); continue; }
+                    if (shell) setW(wx, wy, wz, hash3(wx, wy, wz, seed + 7701) < 0.07 ? 92 : 33);
+                }
+            }
             ch.dirty = true;
             return true;
         }
@@ -1687,16 +1710,15 @@
                         if (Math.hypot(cx0 - v.x, cz0 - v.z) < 42) return false;
                     }
                     for (const hc of hauntedCastles) {
-                        if (Math.hypot(cx0 - hc.x, cz0 - hc.z) < 88) return false;
+                        if (Math.hypot(cx0 - hc.x, cz0 - hc.z) < 105) return false;
                     }
                     return true;
                 };
-                // 3 Colossal 35x35 cloud-touching Haunted Castles (Castle #0 looms right nearby!)
-                const specs = [
-                    { baseAng: 0.35, rad: 48 },
-                    { baseAng: 2.45, rad: 112 },
-                    { baseAng: 4.55, rad: 152 }
-                ];
+                // 11 Colossal 61x61 cloud-touching Haunted Castles (Castle #0 looms right beside you!)
+                const specs = [{ baseAng: 0.35, rad: 48 }];
+                for (let si = 1; si < 11; si++) {
+                    specs.push({ baseAng: si * (Math.PI * 2 / 10) + 0.35, rad: 110 + (si % 3) * 72 + (si % 4) * 17 });
+                }
                 for (let ci = 0; ci < specs.length; ci++) {
                     let chosen = null;
                     for (let step = 0; step < 12; step++) {
@@ -1708,7 +1730,7 @@
                             const hN = fbm(bx, bz, seed);
                             const by = Math.max(WATER_Y + 2, Math.min(WATER_Y + 12, Math.round(WATER_Y + 2 + hN * 10)));
                             const topY = Math.min(CH - 2, Math.max(by + 64, CLOUD_Y + 8));
-                            chosen = { id: ci, x: bx, y: by, z: bz, radius: 17, size: 35, topY, basementY: by - 14, visited: false, bossDefeated: false };
+                            chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY, basementY: by - 14, visited: false, bossDefeated: false };
                             break;
                         }
                     }
@@ -1716,21 +1738,24 @@
                         const bx = Math.round(nearX + (ci + 1) * 52);
                         const bz = Math.round(nearZ - (ci + 1) * 42);
                         const by = WATER_Y + 4;
-                        chosen = { id: ci, x: bx, y: by, z: bz, radius: 17, size: 35, topY: Math.min(CH - 2, CLOUD_Y + 8), basementY: by - 14, visited: false, bossDefeated: false };
+                        chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY: Math.min(CH - 2, CLOUD_Y + 8), basementY: by - 14, visited: false, bossDefeated: false };
                     }
                     hauntedCastles.push(chosen);
                 }
             }
-            // Stamp colossal castles into any already-loaded overlapping chunks AND materialize Castle #0 immediately!
+            // Materialize Castle #0 (beside you) immediately; stamp the other 10 into already-loaded
+            // chunks only — they build themselves chunk-by-chunk as you explore (no huge load-time hitch).
             const dirtyCks = new Set();
             for (let ci = 0; ci < hauntedCastles.length; ci++) {
                 const hc = hauntedCastles[ci];
-                const span = (hc.radius || 17) + 1;
+                const span = (hc.radius || 30) + 18;
                 const minCx = floorDiv(hc.x - span, CS), maxCx = floorDiv(hc.x + span, CS);
                 const minCz = floorDiv(hc.z - span, CS), maxCz = floorDiv(hc.z + span, CS);
                 for (let ccx = minCx; ccx <= maxCx; ccx++) {
                     for (let ccz = minCz; ccz <= maxCz; ccz++) {
-                        const ch = getChunk(ccx, ccz, ci === 0);
+                        let ch = null;
+                        if (ci === 0) ch = getChunk(ccx, ccz, true);
+                        else if (chunks.has(cKey(ccx, ccz))) ch = chunks.get(cKey(ccx, ccz));
                         if (ch && buildHauntedCastleInChunk(ch, hc)) dirtyCks.add(cKey(ccx, ccz));
                     }
                 }
@@ -2915,7 +2940,7 @@
             const scale = Math.min(1, maxDim / Math.max(rect.width, rect.height));
             const tw = Math.max(320, Math.round(rect.width * scale));
             const th = Math.max(200, Math.round(rect.height * scale));
-            const changed = (Math.abs(tw - W) > 2 || Math.abs(th - H) > 2);
+            const changed = (Math.abs(tw - W) > 24 || Math.abs(th - H) > 24); // >24px hysteresis: scrollbars/URL-bar jiggle must not reset (flash) the GL canvas every frame
             if (changed) {
                 W = tw; H = th;
                 glCanvas.width = W; glCanvas.height = H;
@@ -3011,6 +3036,7 @@
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
+                   if (tex.a < 0.5) discard; // 🪟 transparent glass centers: see straight through (no depth written)
                    float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
                    float fFar = max(54.0, uFogFar);
                    vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.48, fFar, vDist));
@@ -3120,11 +3146,18 @@
         const GODZILLA_LASER_TNT = 100000;
         const HORROR_BOSS_MAX_HP = 1500;           // ☠️ Terrifying Castle Horror Boss (guards every Haunted Castle!)
         const HORROR_BOSS_NAMES = ['👁️ THE NIGHTMARE REAPER', '🩸 THE DREAD PHANTOM', '☠️ THE HOLLOW KING'];
+        // ☠️ Giant Horror Boss on EVERY castle layer (basement crypt / throne hall / spire roof), each far bigger & stronger than the last!
+        const HORROR_LAYER_BOSSES = [
+            { layer: 'basement', title: '👁️ THE CRYPT KEEPER', height: 10, hp: 20000, dmgMul: 1.2 },
+            { layer: 'main', title: '🩸 THE DREAD PHANTOM', height: 16, hp: 30000, dmgMul: 1.9 },
+            { layer: 'spire', title: '☠️ THE NIGHTMARE REAPER', height: 20, hp: 45000, dmgMul: 2.6 }
+        ];
         const KRAKEN_MAX_HP = 500;                 // 🦑 Super powerful Ocean Kraken (only spawns in Haunted or God Mode!)
         const KRAKEN_WRAP_TICK_SEC = 0.45;         // Tentacle wrap crushes prey health VERY fast!
         const KRAKEN_WRAP_PLAYER_DMG = 1.5;        // 1.5 ❤️ every 0.45s (~3.3 ❤️/sec!)
         const KRAKEN_WRAP_MOB_DPS = 18;            // Rapidly drains wrapped mob prey HP!
-        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken', 'horror_boss']);
+        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken', 'horror_boss', 'horror_spider']);
+        const CREATIVE_STEALTH_TYPES = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'blaze', 'wither', 'enderman', 'piglin', 'wither_skeleton', 'ghost', 'horror_boss', 'horror_spider', 'kraken', 'godzilla', 'warden', 'chicken_jockey']);
         let lastGodzillaLaserTnt = 0;
         let lastGodzillaLaserDmg = 0;
         let lastGodzillaLaserBlocksBlasted = 0;
@@ -3710,8 +3743,8 @@
 
         function syncOceanKrakens() {
             if (dimension !== 'overworld') return mobs.filter(m => m.type === 'kraken').length;
-            // 🦑 NO natural Krakens in normal CubeCraft — only in Haunted Mode or God Mode (spawn eggs always stay)!
-            const allowNaturalKrakens = Boolean(hauntedMode || godMode);
+            // 🦑 NO natural Krakens except in God Mode (spawn eggs always stay)! Not in normal, haunted or creative play.
+            const allowNaturalKrakens = Boolean(godMode);
             if (!allowNaturalKrakens) {
                 for (let i = mobs.length - 1; i >= 0; i--) {
                     const m = mobs[i];
@@ -3773,21 +3806,57 @@
             return mobs.filter(m => m.type === 'kraken').length;
         }
 
+        // 🕷️ The Horror Spider Mother: ONE colossal spider boss (bigger than the Mech!) wandering the whole map in Haunted Mode!
+        function syncHorrorSpider() {
+            if (!hauntedMode || dimension !== 'overworld') return 0;
+            let spiders = mobs.filter(m => m.type === 'horror_spider' && !m.spawnedByEgg);
+            while (spiders.length > 1) {
+                const extra = spiders.pop();
+                const xi = mobs.indexOf(extra);
+                if (xi >= 0) mobs.splice(xi, 1);
+            }
+            if (!spiders.length) {
+                const a = Math.random() * Math.PI * 2;
+                const spot = world.findSafeMobSpot(player.x, player.z, 70, 120, a);
+                const sx = spot.x, sz = spot.z;
+                const sy = Number.isFinite(spot.y) ? spot.y : player.y;
+                mobs.push({
+                    type: 'horror_spider', face: 'angry', hauntedMob: true,
+                    bossName: '🕷️ THE HORROR SPIDER MOTHER', height: 55,
+                    x: sx, y: sy, z: sz, yaw: Math.atan2(player.x - sx, player.z - sz),
+                    hp: 1500000, maxHp: 1500000,
+                    timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
+                    biteCd: 0, shootCd: 0, wanderX: sx, wanderZ: sz, wanderT: 12, moving: false
+                });
+                spiders = mobs.filter(m => m.type === 'horror_spider');
+            }
+            return spiders.length;
+        }
+
+        // Spawn (or top up) the giant Horror Boss on EVERY layer of this castle: basement crypt,
+        // throne hall and spire roof — each layer scaled to fit its room, each stronger than the last.
         function spawnHorrorBossForCastle(hc) {
             if (!hc) return null;
-            const title = HORROR_BOSS_NAMES[(hc.id || 0) % HORROR_BOSS_NAMES.length];
-            const bx = hc.x + 0.5, bz = hc.z + 2.5, by = hc.y + 1.0;
-            const boss = {
-                type: 'horror_boss', face: 'angry', hauntedMob: true, castleId: hc.id,
-                bossName: title, height: 7.5,
-                x: bx, y: by, z: bz, homeX: bx, homeY: by, homeZ: bz, hoverBaseY: by + 0.6,
-                yaw: Math.atan2(player.x - bx, player.z - bz),
-                hp: HORROR_BOSS_MAX_HP, maxHp: HORROR_BOSS_MAX_HP,
-                timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
-                biteCd: 0, shootCd: 1.8, tpCd: 5.0, warnedPlayer: false
-            };
-            mobs.push(boss);
-            return boss;
+            let first = null;
+            for (let li = 0; li < HORROR_LAYER_BOSSES.length; li++) {
+                if (mobs.some(mm => mm.type === 'horror_boss' && mm.castleId === hc.id && mm.layerIdx === li)) continue;
+                const cfg = HORROR_LAYER_BOSSES[li];
+                const bx = hc.x + 0.5;
+                const bz = li === 0 ? hc.z + 0.5 : (li === 1 ? hc.z + 2.5 : hc.z - 0.5);
+                const by = li === 0 ? ((hc.basementY !== undefined ? hc.basementY : hc.y - 14) + 1) : (li === 1 ? hc.y + 1.0 : hc.y + 35);
+                const boss = {
+                    type: 'horror_boss', face: 'angry', hauntedMob: true, castleId: hc.id,
+                    layerIdx: li, layerName: cfg.layer, bossName: cfg.title, dmgMul: cfg.dmgMul, height: cfg.height,
+                    x: bx, y: by, z: bz, homeX: bx, homeY: by, homeZ: bz, hoverBaseY: by + 0.6,
+                    yaw: Math.atan2(player.x - bx, player.z - bz),
+                    hp: cfg.hp, maxHp: cfg.hp,
+                    timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
+                    biteCd: 0, shootCd: 1.8 + li * 0.7, tpCd: 5.0 + li * 2, warnedPlayer: false
+                };
+                mobs.push(boss);
+                if (!first) first = boss;
+            }
+            return first;
         }
 
         // 👻🏰 Haunted Mode toggle: Colossal cloud-touching Haunted Castles (with basements & Horror Bosses), terrifying horror-movie monsters!
@@ -3804,7 +3873,7 @@
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
                 addPopup(`☠️🏰 HAUNTED MODE ON! ${hcCount} COLOSSAL CLOUD-HIGH CASTLES & HORROR BOSSES AWOKE!`, '#ef4444');
-                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 35×35 cloud-touching Haunted Castles with deep basements rose across the Overworld! Each castle is guarded by a terrifying Horror Boss — enter if you dare!`);
+                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss on EVERY layer guards it — enter if you dare!`);
                 spawnBreakParticles('#dc2626', 26);
                 spawnBreakParticles('#c084fc', 24);
             } else {
@@ -3817,6 +3886,7 @@
         }
         function syncHauntedGhosts() {
             if (!hauntedMode) return 0;
+            syncHorrorSpider();
             // Check Haunted Castle discovery & guarantee 1 Horror Boss in EVERY un-cleared castle!
             if (dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
                 for (const hc of worlds.overworld.hauntedCastles) {
@@ -3828,9 +3898,7 @@
                         addPopup(`☠️🏰 YOU ENTERED A COLOSSAL HAUNTED CASTLE! ${bTitle} WAITS INSIDE!`, '#ef4444');
                         announceStatus(`☠️🏰 You discovered a cloud-touching Haunted Castle! Beware ${bTitle} in the throne hall, and find the staircase down into the cursed basement!`);
                     }
-                    if (!hc.bossDefeated && !mobs.some(m => m.type === 'horror_boss' && m.castleId === hc.id)) {
-                        spawnHorrorBossForCastle(hc);
-                    }
+                    if (!hc.bossDefeated) spawnHorrorBossForCastle(hc);
                 }
             }
             let ghosts = mobs.filter(m => m.type === 'ghost' && !m.spawnedByEgg);
@@ -4758,10 +4826,12 @@
                 mechFootprintCount++;
                 lastFootprintBlocks = stamped;
                 const dPlayer = Math.hypot(ft.x - player.x, ft.z - player.z);
-                if (dPlayer < 45) {
-                    cameraShake = Math.max(cameraShake, 0.09 * sc);
-                    playCraftSfx('step');
+                // Your own follower/baby/mate Mech walking beside you must NOT shake your screen every step.
+                const isOwnMech = (tm === titanMech || tm === babyMech || tm.role === 'mate');
+                if (!isOwnMech && dPlayer < 26) {
+                    cameraShake = Math.max(cameraShake, 0.06 * sc);
                 }
+                if (dPlayer < 45) playCraftSfx('step');
             }
             return stamped;
         }
@@ -5980,7 +6050,7 @@
 
         function updateTitanMech(dt) {
             if (stompCd > 0) stompCd = Math.max(0, stompCd - dt);
-            if (cameraShake > 0) cameraShake = Math.max(0, cameraShake - dt * 1.4);
+            if (cameraShake > 0) { cameraShake = Math.max(0, cameraShake - dt * 2.4); if (cameraShake < 0.03) cameraShake = 0; }
             if (nukeFlashTimer > 0) nukeFlashTimer = Math.max(0, nukeFlashTimer - dt * 1.35);
             if (pendingCraterJobs.length > 0) drainPendingCraterJobs(8);
             for (let i = mechExplosions.length - 1; i >= 0; i--) {
@@ -8165,7 +8235,8 @@
                 awardXP(250);
                 if (worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles) && typeof m.castleId === 'number') {
                     const hc = worlds.overworld.hauntedCastles.find(c => c.id === m.castleId);
-                    if (hc) hc.bossDefeated = true;
+                    // Castle counts as defeated only when ALL THREE layer bosses are banished.
+                    if (hc && !mobs.some(mm => mm.type === 'horror_boss' && mm.castleId === hc.id && mm !== m)) hc.bossDefeated = true;
                 }
                 playCraftSfx('levelup');
                 playCraftSfx('boom');
@@ -9018,7 +9089,7 @@
                     ];
                     addPopup(spooky[Math.floor(Math.random() * spooky.length)], '#f87171');
                     spawnBreakParticles('#dc2626', 10);
-                    cameraShake = Math.max(cameraShake, 0.25);
+                    cameraShake = Math.max(cameraShake, 0.12);
                 }
             }
 
@@ -9049,6 +9120,26 @@
                     if (m.hopY <= 0) { m.hopY = 0; m.hopVy = 0; }
                 }
                 m.timer -= dt;
+                // 🎨 Creative Stealth: in Creative Mode NO hostile mob notices, chases or attacks you.
+                // Hovering horrors just drift in place; ground hostiles wander slowly; giants idle.
+                if (mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) {
+                    if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
+                    if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
+                        const hb2 = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
+                        m.y = hb2 + Math.sin(elapsed * 2.6 + m.x) * 0.5;
+                    } else if (m.type === 'kraken' || m.type === 'godzilla' || m.type === 'horror_spider') {
+                        // Giant bosses idle where they are (their renderers still animate). No stalking in Creative.
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.5 + Math.random() * 3; m.wanderAng = Math.random() * Math.PI * 2; }
+                        const wa2 = (typeof m.wanderAng === 'number') ? m.wanderAng : (m.yaw || 0);
+                        m.yaw = wa2;
+                        m.x += Math.sin(wa2) * 0.9 * dt;
+                        m.z += Math.cos(wa2) * 0.9 * dt;
+                        const gy2 = world.isChunkLoadedAt(Math.floor(m.x), Math.floor(m.z)) ? world.groundHeight(Math.floor(m.x), Math.floor(m.z)) : world.estimateGroundY(Math.floor(m.x), Math.floor(m.z));
+                        if (Number.isFinite(gy2)) m.y += (Math.max(gy2, WATER_Y) - m.y) * Math.min(1, dt * 6);
+                    }
+                    continue;
+                }
                 if (m.type === 'dragon') {
                     // Iconic circling Ender Dragon boss gliding above The End island!
                     m.orbitAng = (m.orbitAng || 0) + dt * 0.55;
@@ -9118,7 +9209,10 @@
                     const gdx = player.x - m.x, gdz = player.z - m.z, gd = Math.hypot(gdx, gdz);
                     if (gd > 0.3 && gd < 38) {
                         m.yaw = Math.atan2(gdx, gdz);
-                        if (gd < 7.0 && active && !paused) cameraShake = Math.max(cameraShake, 0.14);
+                        if (gd < 7.0 && active && !paused) {
+                            m.shiverCd = (m.shiverCd || 0) - dt;
+                            if (m.shiverCd <= 0) { m.shiverCd = 1.8; cameraShake = Math.max(cameraShake, 0.16); }
+                        }
                         if (gd > 2.0) {
                             m.x += (gdx / gd) * 3.0 * dt;
                             m.z += (gdz / gd) * 3.0 * dt;
@@ -9130,14 +9224,44 @@
                     }
                     continue;
                 }
+                if (m.type === 'horror_spider') {
+                    // 🕷️ Horror Spider Mother: lumbers around the whole map on 8 colossal legs, biting anything that gets close!
+                    const spGy = world.isChunkLoadedAt(m.x, m.z) ? world.groundHeight(m.x, m.z) : world.estimateGroundY(m.x, m.z);
+                    if (Number.isFinite(spGy)) m.y += (Math.max(spGy, WATER_Y) - m.y) * Math.min(1, dt * 3);
+                    if (typeof m.wanderX !== 'number' || (m.wanderT || 0) <= 0 || Math.hypot(m.wanderX - m.x, m.wanderZ - m.z) < 16) {
+                        const wa3 = Math.random() * Math.PI * 2, wr3 = 50 + Math.random() * 150;
+                        m.wanderX = player.x + Math.cos(wa3) * wr3;
+                        m.wanderZ = player.z + Math.sin(wa3) * wr3;
+                        m.wanderT = 14 + Math.random() * 8;
+                    }
+                    m.wanderT = (m.wanderT || 0) - dt;
+                    const sdx = m.wanderX - m.x, sdz = m.wanderZ - m.z, sd = Math.hypot(sdx, sdz);
+                    m.moving = sd > 4;
+                    if (sd > 4) {
+                        m.yaw = Math.atan2(sdx, sdz);
+                        const stepD = Math.min(sd, 10.5 * dt);
+                        m.x += (sdx / sd) * stepD;
+                        m.z += (sdz / sd) * stepD;
+                    }
+                    const pdx2 = player.x - m.x, pdz2 = player.z - m.z, pd2 = Math.hypot(pdx2, pdz2);
+                    if (pd2 < 30) m.yaw = Math.atan2(pdx2, pdz2);
+                    if (pd2 < 17 && mode === 'survival' && !godMode && diff.dmg > 0 && m.biteCd <= 0) {
+                        m.biteCd = 1.5;
+                        cameraShake = Math.max(cameraShake, 0.35);
+                        damagePlayer(Math.max(6, diff.dmg * 6), '🕷️ HORROR SPIDER BITE!');
+                    }
+                    continue;
+                }
                 if (m.type === 'horror_boss') {
-                    // ☠️ CASTLE HORROR BOSS: guards every Haunted Castle, stalks, shadow-blinks & hurls twin Nightmare Orbs!
+                    // ☠️ CASTLE HORROR BOSS: guards every castle layer, stalks, shadow-blinks & hurls twin Nightmare Orbs!
                     const hbBase = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : (m.homeY || m.y);
                     const bdx = player.x - m.x, bdz = player.z - m.z, bd = Math.hypot(bdx, bdz);
                     const homeD = Math.hypot(m.x - (m.homeX || m.x), m.z - (m.homeZ || m.z));
                     if (bd < 48 && Math.abs(player.y - hbBase) < 36) {
                         m.yaw = Math.atan2(bdx, bdz);
-                        m.hoverBaseY = hbBase + (Math.max((m.homeY || 64) - 12, player.y) - hbBase) * Math.min(1, dt * 0.9);
+                        let bossTargetY = Math.max((m.homeY || 64) - 12, player.y);
+                        if (typeof m.layerIdx === 'number') bossTargetY = Math.max((m.homeY || 64) - 2, Math.min((m.homeY || 64) + 16, bossTargetY)); // layer leash: basement/spire bosses stay on their layer
+                        m.hoverBaseY = hbBase + (bossTargetY - hbBase) * Math.min(1, dt * 0.9);
                         m.y = m.hoverBaseY + Math.sin(elapsed * 2.5 + (m.castleId || 0)) * 0.7;
                         if (bd < 28 && !m.warnedPlayer && active && !paused) {
                             m.warnedPlayer = true;
@@ -9152,7 +9276,7 @@
                         } else if (m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
                             m.biteCd = 1.25;
                             cameraShake = Math.max(cameraShake, 0.9);
-                            damagePlayer(Math.max(3.0, diff.dmg * 3.0), `🩸 ${m.bossName || 'NIGHTMARE REAPER'} SCYTHE SLASH!`);
+                            damagePlayer(Math.max(3.0, diff.dmg * 3.0 * (m.dmgMul || 1)), `🩸 ${m.bossName || 'NIGHTMARE REAPER'} SCYTHE SLASH!`);
                         }
                         // Shadow-blink lunge closer every ~6.5s when player tries to run
                         m.tpCd = (m.tpCd || 0) - dt;
@@ -9163,6 +9287,11 @@
                             spawnBreakParticles('#dc2626', 18);
                             cameraShake = Math.max(cameraShake, 0.55);
                             addPopup('👁️ IT BLINKED BEHIND YOU!!', '#f87171');
+                        }
+                        if (typeof m.layerIdx === 'number') {
+                            const LR = 38;
+                            m.x = Math.max((m.homeX || m.x) - LR, Math.min((m.homeX || m.x) + LR, m.x));
+                            m.z = Math.max((m.homeZ || m.z) - LR, Math.min((m.homeZ || m.z) + LR, m.z));
                         }
                         // Twin crimson Nightmare Orbs every 2.1s
                         if (m.shootCd <= 0 && bd < 38 && active && !paused && mode === 'survival' && !godMode && diff.dmg > 0) {
@@ -9176,7 +9305,7 @@
                                 arrows.push({
                                     x: m.x, y: m.y + 4.2, z: m.z,
                                     vx: vx * 19, vy: (bdy / len) * 19, vz: vz * 19,
-                                    owner: 'horror_boss', dmg: Math.max(2.5, diff.dmg * 2.5), life: 3.6
+                                    owner: 'horror_boss', dmg: Math.max(2.5, diff.dmg * 2.5 * (m.dmgMul || 1)), life: 3.6
                                 });
                             }
                             playCraftSfx('boom');
@@ -10468,8 +10597,8 @@
                 const undergroundDark = Math.max(0, Math.min(1, (48 - player.y) / 26));
                 const baseSky = skyState.sky;
                 if (hauntedMode) {
-                    // ☠️🏰 Dark blood-violet gothic horror-movie sky with eerie lightning flicker!
-                    const flashH = Math.sin(elapsed * 0.43) > 0.985 && Math.sin(elapsed * 37.0) > 0.2 ? 0.22 : 0;
+                    // ☠️🏰 Dark blood-violet gothic horror-movie sky with a smooth, infrequent lightning swell (never a strobe!)
+                    const flashH = Math.pow(Math.max(0, Math.sin(elapsed * 0.43)), 24) * 0.16;
                     sky = [
                         Math.min(1, (baseSky[0] * 0.26 + 0.09 + flashH) * (1 - undergroundDark * 0.85)),
                         Math.min(1, (baseSky[1] * 0.12 + 0.015 + flashH * 0.5) * (1 - undergroundDark * 0.85)),
@@ -10492,7 +10621,7 @@
 
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const bobY = active ? Math.abs(Math.sin(walkBob)) * 0.055 : 0;
-            const shakeMag = cameraShake > 0 ? cameraShake * 0.36 : 0;
+            const shakeMag = cameraShake > 0.03 ? Math.min(cameraShake, 1.25) * 0.30 : 0;
             const shX = shakeMag ? Math.sin(elapsed * 58) * shakeMag : 0;
             const shY = shakeMag ? Math.cos(elapsed * 73) * shakeMag * 0.7 : 0;
             const farClip = godMode ? Math.max(280.0, player.y * 2.0 + 210.0) : (hauntedMode ? Math.max(220.0, player.y * 1.9 + 150.0) : Math.max(125.0, player.y * 1.8 + 115.0));
@@ -11367,6 +11496,65 @@
                         HB(Math.cos(sa) * 2.6 - 0.32, 4.6 + Math.sin(sa * 2) * 0.5, Math.sin(sa) * 2.6 - 0.32, 0.64, 0.64, 0.64, hBone);
                         HB(Math.cos(sa) * 2.6 - 0.12, 4.8 + Math.sin(sa * 2) * 0.5, Math.sin(sa) * 2.6 + 0.30, 0.24, 0.20, 0.08, hRed);
                     }
+                    // 🩸 Extra horror detail: exposed spine, stringy hair, blood drips, long claws & a jagged torn cloak hem!
+                    for (let sv = 0; sv < 6; sv++) HB(-0.28, 4.9 - sv * 0.62, -1.78, 0.56, 0.30, 0.22, hBone); // spine vertebrae down the back
+                    for (let hs = 0; hs < 4; hs++) {
+                        const hx = (hs % 2 === 0 ? -1 : 1) * (0.95 + (hs > 1 ? 0.35 : 0));
+                        HB(hx + hTwitch + Math.sin(elapsed * 3.1 + hs * 1.7) * 0.10, 4.55, 0.10, 0.13, 1.9 + Math.sin(elapsed * 2.3 + hs) * 0.25, 0.13, hVoid); // stringy grave hair
+                    }
+                    for (let dr = 0; dr < 3; dr++) HB(-0.35 + dr * 0.35 + hTwitch, 5.02 - (0.35 + 0.28 * Math.abs(Math.sin(elapsed * 3.7 + dr * 2.1))), 0.94, 0.09, 0.55 + 0.4 * Math.abs(Math.sin(elapsed * 3.7 + dr * 2.1)), 0.09, hCrimson); // dripping blood
+                    for (let cl = 0; cl < 3; cl++) HB(-2.45 + cl * 0.28, 1.95, 1.55, 0.11, 0.75, 0.11, hBone); // long bone claws on the left hand
+                    for (let ck = 0; ck < 5; ck++) {
+                        const sway = Math.sin(elapsed * 4.2 + ck * 1.3) * 0.16;
+                        HB(-1.75 + ck * 0.68, -0.15 - (ck % 2) * 0.42 + sway, -0.85, 0.5, 1.15 + (ck % 2) * 0.55, 1.7, hVoid); // jagged torn cloak spikes
+                    }
+                    HB(-0.95 + hTwitch, 6.85, 0.55, 0.8, 0.5, 0.1, hVoid); // cracked dark plate on the skull crown
+                } else if (m.type === 'horror_spider') {
+                    // 🕷️ COLOSSAL HORROR SPIDER MOTHER: huge chitin body, 8 glowing eyes, venom fangs & 8 giant animated legs!
+                    const scS = (m.height || 55) / 34;
+                    const SB = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y, m.z, m.yaw, lx * scS, ly * scS, lz * scS, sx * scS, sy * scS, sz * scS, col);
+                    const sChitin = hurtTint ? [0.95, 0.3, 0.3] : [0.10, 0.07, 0.13];
+                    const sDark = hurtTint ? [0.8, 0.22, 0.22] : [0.17, 0.12, 0.23];
+                    const sEye = [1.0, 0.12 + 0.08 * Math.sin(elapsed * 6), 0.12];
+                    const sBone = [0.9, 0.88, 0.8];
+                    SB(0, 25, -7, 17, 14, 19, sChitin);   // huge abdomen
+                    SB(0, 23, 7, 14, 11, 13, sDark);      // thorax
+                    SB(0, 21, 16, 10, 8, 9, sChitin);     // head
+                    SB(-3.4, 23.4, 20.4, 1.7, 1.3, 0.5, sEye); // 8 glowing eyes (4 pairs)
+                    SB(3.4, 23.4, 20.4, 1.7, 1.3, 0.5, sEye);
+                    SB(-1.3, 24.6, 20.6, 1.1, 1.0, 0.5, sEye);
+                    SB(1.3, 24.6, 20.6, 1.1, 1.0, 0.5, sEye);
+                    SB(-3.1, 21.4, 20.2, 0.9, 0.8, 0.5, sEye);
+                    SB(3.1, 21.4, 20.2, 0.9, 0.8, 0.5, sEye);
+                    SB(-1.2, 20.6, 20.5, 0.8, 0.7, 0.5, sEye);
+                    SB(1.2, 20.6, 20.5, 0.8, 0.7, 0.5, sEye);
+                    SB(-2.6, 18.4, 20.8, 1.1, 3.2, 1.1, sBone); // venom fangs
+                    SB(2.6, 18.4, 20.8, 1.1, 3.2, 1.1, sBone);
+                    SB(-2.6, 16.2, 21.4, 0.8, 1.8, 0.8, sBone);
+                    SB(2.6, 16.2, 21.4, 0.8, 1.8, 0.8, sBone);
+                    SB(0, 33.5, -7, 4.5, 3.5, 10, sDark); // abdomen shell plate
+                    for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3, 34.5, -14 + spk * 3.5, 1.2, 3.4, 1.2, sChitin); // back spikes
+                    const sPulse = 0.6 + 0.4 * Math.sin(elapsed * 5);
+                    SB(0, 17.5, -8, 6, 4.5, 8, [0.15 + 0.85 * sPulse * 0.6, 0.1, 0.18]); // glowing venom sac under the abdomen
+                    // 8 colossal walking legs (2 segments each), stepping in alternating waves!
+                    const strideAmp = m.moving ? 3.4 : 0.5;
+                    for (let side = -1; side <= 1; side += 2) {
+                        for (let li3 = 0; li3 < 4; li3++) {
+                            const hipZ = 12 - li3 * 7;
+                            const phase = (li3 % 2 === 0 ? 0 : Math.PI) + (side > 0 ? Math.PI : 0);
+                            const stepSwing = Math.sin(elapsed * (m.moving ? 2.6 : 0.7) + phase) * strideAmp;
+                            const hip = [side * 7, 26, hipZ];
+                            const knee = [side * 21, 33 + Math.abs(stepSwing) * 0.7, hipZ + stepSwing * 0.6];
+                            const foot = [side * 31, 1.2, hipZ + stepSwing + (li3 - 1.5) * 2];
+                            for (let seg = 0; seg < 3; seg++) {
+                                const fA = seg / 3;
+                                SB(hip[0] + (knee[0] - hip[0]) * fA, hip[1] + (knee[1] - hip[1]) * fA, hip[2] + (knee[2] - hip[2]) * fA, 2.7, 2.7, 2.7, sDark);
+                                const fB = (seg + 1) / 3;
+                                SB(knee[0] + (foot[0] - knee[0]) * fB, knee[1] + (foot[1] - knee[1]) * fB, knee[2] + (foot[2] - knee[2]) * fB, 2.1, 2.1, 2.1, sChitin);
+                            }
+                            SB(foot[0], foot[1] + 0.6, foot[2], 3.2, 1.4, 3.2, sDark); // foot pad
+                        }
+                    }
                 } else if (m.type === 'godzilla') {
                     // 🦖⚡ COLOSSAL 68-BLOCK GODZILLA KAIJU: scaly titan, swaying tail, opening atomic jaw & glowing blue dorsal spines!
                     const scG = (m.height || 68) / 70;
@@ -11730,6 +11918,8 @@
                     bars.push({ kind: 'kraken', label: `🦑 OCEAN KRAKEN (${kTag})`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || KRAKEN_MAX_HP, c1: '#9f1239', c2: '#fb7185', border: '#fda4af' });
                 } else if (m.type === 'horror_boss' && Math.hypot(m.x - player.x, m.z - player.z) < 95) {
                     bars.push({ kind: 'horror_boss', label: `${m.bossName || '☠️ THE NIGHTMARE REAPER'} (CASTLE BOSS)`, hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || HORROR_BOSS_MAX_HP, c1: '#450a0a', c2: '#dc2626', border: '#f87171' });
+                } else if (m.type === 'horror_spider' && Math.hypot(m.x - player.x, m.z - player.z) < 170) {
+                    bars.push({ kind: 'horror_spider', label: '🕷️ HORROR SPIDER MOTHER', hp: Math.max(0, Math.ceil(m.hp)), maxHp: m.maxHp || 1500000, c1: '#2e1065', c2: '#7c3aed', border: '#c4b5fd' });
                 }
             }
             return bars;
@@ -13372,9 +13562,13 @@
                 rainbowSwordCount: inv.rainbow_sword || 0,
                 hauntedMode,
                 hauntedCastleCount: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0,
-                hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z, size: c.size || 35, radius: c.radius || 17, topY: c.topY || (c.y + 64), basementY: c.basementY !== undefined ? c.basementY : (c.y - 14), bossDefeated: Boolean(c.bossDefeated) })) : [],
+                hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z, size: c.size || 61, radius: c.radius || 30, topY: c.topY || (c.y + 64), basementY: c.basementY !== undefined ? c.basementY : (c.y - 14), bossDefeated: Boolean(c.bossDefeated) })) : [],
+                hauntedSkulls: (hauntedMode && worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => { const rr = c.radius || 30; return { castleId: c.id, x: c.x + Math.round(rr * 0.6), y: c.y + 7, z: c.z + rr + 10 }; }) : [],
+                cameraShake: Number(cameraShake.toFixed(3)),
                 horrorBossCount: mobs.filter(mm => mm.type === 'horror_boss').length,
-                horrorBosses: mobs.filter(mm => mm.type === 'horror_boss').map(b => ({ castleId: b.castleId, name: b.bossName, x: Number(b.x.toFixed(1)), y: Number(b.y.toFixed(1)), z: Number(b.z.toFixed(1)), hp: b.hp, maxHp: b.maxHp, height: b.height })),
+                horrorBosses: mobs.filter(mm => mm.type === 'horror_boss').map(b => ({ castleId: b.castleId, layerIdx: b.layerIdx, layer: b.layerName, name: b.bossName, x: Number(b.x.toFixed(1)), y: Number(b.y.toFixed(1)), z: Number(b.z.toFixed(1)), hp: b.hp, maxHp: b.maxHp, height: b.height })),
+                horrorSpiderCount: mobs.filter(mm => mm.type === 'horror_spider').length,
+                horrorSpiders: mobs.filter(mm => mm.type === 'horror_spider').map(s => ({ name: s.bossName, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), z: Number(s.z.toFixed(1)), hp: s.hp, maxHp: s.maxHp, height: s.height, moving: Boolean(s.moving) })),
                 wildMechTrailCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().length : 0,
                 wildMechTrailStampedCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().filter(f => f.stamped).length : 0,
                 wildMechTrail: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().map(f => ({ x: Number(f.x.toFixed(1)), z: Number(f.z.toFixed(1)), stamped: Boolean(f.stamped) })) : [],

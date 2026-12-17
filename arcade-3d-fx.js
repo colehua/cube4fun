@@ -837,6 +837,9 @@
     }
 
     function mountAllUniversal() {
+        // 🚫 Removed per user feedback: the CSS "paper on a table" tilt is not real 3D.
+        // Games without a bespoke Cube3D renderer now simply stay flat 2D (no fake 3D button).
+        return 0;
         if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return 0;
         ensureStyles();
         const panels = document.querySelectorAll('.game-panel[id^="panel-"]');
@@ -880,18 +883,13 @@
         applyUniversalStage(btn._u3dStage, btn, stageKey, isUniversalEnabled(stageKey));
     }
 
+    // 🚫 No fake paper-tilt 3D on GM2/GM3 pages either: if a game has no real 3D renderer, it stays flat 2D.
     function initGameMode2Page(initialId) {
-        if (typeof document === 'undefined') return null;
-        const stage = document.getElementById('gm2-stage-panel');
-        const host = document.querySelector('.gm2-hud-actions');
-        return mountExternalStage(stage, host, 'gm2_' + (initialId || 'orbit'), 'btn-3d-gm2');
+        return null;
     }
 
     function initGameMode3Page(initialId) {
-        if (typeof document === 'undefined') return null;
-        const stage = document.getElementById('gm3-stage-panel');
-        const host = document.querySelector('.gm3-hud-actions');
-        return mountExternalStage(stage, host, 'gm3_' + (initialId || 'vaultlaser'), 'btn-3d-gm3');
+        return null;
     }
 
     // Exact pointer-to-canvas coordinate converter that accounts for CSS 3D perspective stage tilt!

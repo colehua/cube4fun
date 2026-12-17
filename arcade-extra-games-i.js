@@ -5023,18 +5023,32 @@
             const bumpers = (cfg.bumpers || []).map(b => ({ ...b }));
             const spikes = cfg.spikes || [];
             const traj = [{ t: 0, x: px, y: py }];
-            let cutDone = false, tCut = null, landX = null, prevY = py, prevX = px, prevDx = px - (plan.ax || 0);
+            let cutDone = false, tCut = null, landX = null, prevY = py, prevX = px;
+            let planStep = 0;
+            const tCuts = [];
+            let prevDx = px - (plan.type === 'seq' ? plan.steps[0].ax : (plan.ax || 0));
             let result = 'timeout', minCubieD = Infinity;
             for (let f = 1; f <= 540; f++) {
                 const t = f * dt;
-                if (!cutDone) {
+                if (plan.type === 'seq') {
+                    if (planStep < plan.steps.length) {
+                        const stp = plan.steps[planStep];
+                        const dx = px - stp.ax;
+                        if (f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0))) {
+                            for (const r of ropes) if (stp.ids.includes(r.id)) r.cut = true;
+                            tCuts.push(t);
+                            planStep++;
+                            prevDx = px - (planStep < plan.steps.length ? plan.steps[planStep].ax : stp.ax);
+                        } else prevDx = dx;
+                    }
+                } else if (!cutDone) {
                     let doCut = false;
                     const dx = px - plan.ax;
                     if (plan.type === 'time' && t >= plan.t) doCut = true;
                     if (plan.type === 'bottom' && f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0))) doCut = true;
-                    if (doCut) { cutDone = true; tCut = t; for (const r of ropes) if (plan.ids.includes(r.id)) r.cut = true; }
+                    if (doCut) { cutDone = true; tCut = t; tCuts.push(t); for (const r of ropes) if (plan.ids.includes(r.id)) r.cut = true; }
                 }
-                prevDx = px - plan.ax;
+                if (plan.type !== 'seq') prevDx = px - plan.ax;
                 for (let s = 0; s < sub; s++) {
                     vy += 560 * sdt; vx *= airDrag;
                     px += vx * sdt; py += vy * sdt;
@@ -5059,7 +5073,7 @@
                 if (py > H + 40 || py < -60) { result = 'off'; break; }
                 prevY = py; prevX = px;
             }
-            return { result, traj, tCut, landX, minCubieD };
+            return { result, traj, tCut: tCuts.length ? tCuts[0] : tCut, tCuts, landX, minCubieD };
         }
 
         function ropeSig(st) {
@@ -5075,19 +5089,25 @@
         const ROPE_TITLES = {
             drop: 'Free Fall', dropBumper: 'Bumper Drop', pendulum: 'Pendulum Release',
             pendulumBumper: 'Ricochet Swing', pendulumSpike: 'Spike Gauntlet',
-            twin: 'Twin V Drop', twinBumper: 'Twin Ricochet', pendulumBumperSpike: 'Final Ricochet'
+            twin: 'Twin V Drop', twinBumper: 'Twin Ricochet', pendulumBumperSpike: 'Final Ricochet',
+            doublePendulum: 'Double Pendulum', doubleBumper: 'Double Bumper Drop'
         };
 
         function buildGeneratedStage(n, seen) {
             const rng = mulberry32(((n * 2654435761) >>> 0) ^ 0x5EED1000);
-            const band = n <= 300 ? 0 : n <= 550 ? 1 : n <= 800 ? 2 : 3;
             for (let attempt = 0; attempt < 14; attempt++) {
+                // Families are mixed at EVERY level (difficulty comes from angle/length/kick ranges),
+                // so levels never feel like the same template repeated after Level 12.
                 const famRoll = rng();
                 let family;
-                if (band === 0) family = famRoll < 0.5 ? 'drop' : 'dropBumper';
-                else if (band === 1) family = famRoll < 0.55 ? 'pendulum' : 'pendulumBumper';
-                else if (band === 2) family = famRoll < 0.5 ? 'twin' : 'pendulumSpike';
-                else family = famRoll < 0.4 ? 'twinBumper' : 'pendulumBumperSpike';
+                if (famRoll < 0.14) family = 'drop';
+                else if (famRoll < 0.27) family = 'dropBumper';
+                else if (famRoll < 0.43) family = 'pendulum';
+                else if (famRoll < 0.58) family = 'pendulumBumper';
+                else if (famRoll < 0.70) family = 'twin';
+                else if (famRoll < 0.82) family = 'pendulumSpike';
+                else if (famRoll < 0.92) family = 'doublePendulum';
+                else family = 'doubleBumper';
                 const ay = ri2(rng, 62, 118);
                 const len = ri2(rng, 102, 188);
                 const ax = ri2(rng, 150, 570);
@@ -5103,31 +5123,53 @@
                         { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)), id: 2 }
                     ];
                     plan = { type: 'time', t: 0.2, ids: [1, 2], ax: cx };
+                } else if (family === 'doublePendulum') {
+                    // Two ropes, cut in sequence at each swing's bottom crossing (real two-stage swing!)
+                    const halfP = ri2(rng, 45, 95);
+                    const ax1 = Math.max(55, ax - halfP), ax2 = Math.min(W - 55, ax + halfP);
+                    const dirSign = rng() < 0.5 ? -1 : 1;
+                    const ang = rr2(rng, 0.30, 0.85) * dirSign;
+                    const cx = Math.round(ax + Math.sin(ang) * len * 0.52);
+                    const cy = Math.round(ay + Math.cos(ang) * len * 0.80);
+                    candy = { x: cx, y: cy };
+                    ropes = [
+                        { ax: ax1, ay, len: Math.round(Math.hypot(cx - ax1, cy - ay)) + ri2(rng, 0, 18), id: 1 },
+                        { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)) + ri2(rng, 0, 18), id: 2 }
+                    ];
+                    plan = { type: 'seq', steps: [{ ax: ax1, ids: [1] }, { ax: ax2, ids: [2] }] };
                 } else if (family.startsWith('pendulum')) {
                     const dirSign = rng() < 0.5 ? -1 : 1;
-                    const ang = rr2(rng, 0.32, 0.92) * dirSign;
+                    const ang = rr2(rng, 0.30, 0.90 + Math.min(0.35, n / 2000)) * dirSign;
                     candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
                     ropes = [{ ax, ay, len, id: 1 }];
                     plan = { type: 'bottom', ax, ids: [1] };
                 } else {
-                    candy = { x: ax, y: ay + len };
+                    const hangOff = ri2(rng, -36, 36);
+                    candy = { x: ax + hangOff, y: ay + len };
                     ropes = [{ ax, ay, len, id: 1 }];
                     plan = { type: 'time', t: 0.2, ids: [1], ax };
                 }
+                const cutsOk = (s) => plan.type === 'seq' ? s.tCuts.length === plan.steps.length : (plan.type === 'bottom' ? s.tCut != null : true);
                 let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
-                if (sim.landX == null || (plan.type === 'bottom' && sim.tCut == null)) continue;
+                if (sim.landX == null || !cutsOk(sim)) continue;
                 let bumpers = [];
                 if (family.includes('Bumper')) {
-                    const fr = rr2(rng, 0.32, 0.55);
-                    const p = sim.traj[Math.min(sim.traj.length - 1, Math.floor(sim.traj.length * fr))];
-                    if (p.y > 356) continue;
-                    const br = ri2(rng, 26, 34);
-                    const bx = Math.round(p.x), by = Math.round(p.y + (CANDY_R + br) * 0.72);
-                    const dirToLand = sim.landX >= bx ? 1 : -1;
-                    bumpers = [{ x: bx, y: by, r: br, kickX: Math.round(dirToLand * rr2(rng, 150, 320)), kickY: -Math.round(rr2(rng, 170, 300)) }];
+                    const nBump = family === 'doubleBumper' ? 2 : 1;
+                    let placed = true;
+                    for (let bi = 0; bi < nBump; bi++) {
+                        const fr = rr2(rng, 0.30, 0.55);
+                        const p = sim.traj[Math.min(sim.traj.length - 1, Math.floor(sim.traj.length * fr))];
+                        if (p.y > 356) { placed = false; break; }
+                        const br = ri2(rng, 26, 34);
+                        const bx = Math.round(p.x), by = Math.round(p.y + (CANDY_R + br) * 0.72);
+                        const dirToLand = sim.landX >= bx ? 1 : -1;
+                        bumpers.push({ x: bx, y: by, r: br, kickX: Math.round(dirToLand * rr2(rng, 150, 320)), kickY: -Math.round(rr2(rng, 170, 300)) });
+                        sim = simRope({ candy, ropes, bumpers, spikes: [] }, { ...plan });
+                        if (sim.landX == null || !cutsOk(sim)) { placed = false; break; }
+                    }
+                    if (!placed) continue;
                 }
-                sim = simRope({ candy, ropes, bumpers, spikes: [] }, { ...plan });
-                if (sim.landX == null || (plan.type === 'bottom' && sim.tCut == null)) continue;
+                if (sim.landX == null || !cutsOk(sim)) continue;
                 const cubieX = Math.max(58, Math.min(W - 58, Math.round(sim.landX)));
                 let spikes = [];
                 if (family.includes('Spike')) {
@@ -5149,7 +5191,7 @@
                 }
                 if (!starsFar) continue;
                 const fin = simRope({ candy, ropes, bumpers, spikes, cubieX }, { ...plan });
-                if (fin.result !== 'win' || fin.tCut == null || fin.minCubieD > 34) continue;
+                if (fin.result !== 'win' || !cutsOk(fin) || fin.minCubieD > 34) continue;
                 let starsOk = true;
                 for (const s of stars) {
                     let minD = Infinity;
@@ -5162,7 +5204,7 @@
                     candy: { ...candy }, cubie: { x: cubieX, y: 422 },
                     ropes: ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len })),
                     stars,
-                    _solve: plan.type === 'bottom' ? [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }] : plan.ids.map(id => ({ t: 0.2, key: String(id) }))
+                    _solve: plan.type === 'seq' ? fin.tCuts.map((tt, idx2) => ({ t: Math.round(tt * 100) / 100, key: String(idx2 + 1) })) : plan.type === 'bottom' ? [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }] : plan.ids.map(id => ({ t: 0.2, key: String(id) }))
                 };
                 if (bumpers.length) st.bumpers = bumpers;
                 if (spikes.length) st.spikes = spikes;

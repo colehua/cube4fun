@@ -1616,13 +1616,16 @@ try {
     }
     // 👻🏰 HAUNTED MODE: ghosts + towering Haunted Castles spawn; 🐔🧟 CHICKEN JOCKEY: baby zombie rides a chicken!
     {
+        const preHauntPlayer = reg.getDebugState().player;
         assert.equal(reg._testToggleHaunted(true), true, 'Haunted Mode must turn ON');
         assert.ok(reg._testSyncHauntedGhosts() >= 3, 'Haunted Mode must spawn at least 3 scary Ghosts');
         const hSt = reg.getDebugState();
         assert.ok(hSt.ghostCount >= 3, 'Ghosts must be live hostile mobs in Haunted Mode');
-        assert.ok(hSt.hauntedCastleCount >= 3, `Haunted Mode must spawn at least 3 Haunted Castles (got ${hSt.hauntedCastleCount})`);
+        assert.equal(hSt.hauntedCastleCount, 11, `Haunted Mode must spawn exactly 11 Haunted Castles (got ${hSt.hauntedCastleCount})`);
         const hc0 = hSt.hauntedCastles[0];
-        assert.ok(hc0.size >= 35, `Haunted Castle must be massive >= 35x35 (got ${hc0.size})`);
+        assert.ok(hc0.size >= 61, `Haunted Castle must be massive >= 61x61 (got ${hc0.size})`);
+        assert.ok(Math.hypot(hc0.x - preHauntPlayer.x, hc0.z - preHauntPlayer.z) < 75, `Castle #0 must spawn right next to you (castle ${hc0.x},${hc0.z} vs player ${preHauntPlayer.x},${preHauntPlayer.z})`);
+        assert.ok(hSt.hauntedCastles.every(hc => hc.size >= 61), 'Every Haunted Castle must be >= 61x61');
         assert.ok(hc0.topY >= Core.CLOUD_Y, `Haunted Castle spire must touch/pierce the clouds >= ${Core.CLOUD_Y} (got ${hc0.topY})`);
         assert.ok(Core.CH > Core.CLOUD_Y, `World height CH (${Core.CH}) must exceed CLOUD_Y (${Core.CLOUD_Y})`);
         assert.equal(reg._testGetBlock(hc0.x, hc0.topY, hc0.z - 1), 126, 'Haunted Castle cloud-piercing spire beacon must be placed at topY');
@@ -1633,12 +1636,54 @@ try {
         assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y - 8, hc0.z + 1), 0, 'Haunted Castle basement must be carved hollow air');
         assert.notEqual(reg._testGetBlock(hc0.x, hc0.basementY, hc0.z), 0, 'Haunted Castle basement must have a solid floor');
         assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y, hc0.z + 4), 0, 'Haunted Castle must have an open stairwell walking down to the basement');
-        assert.ok(hSt.horrorBossCount >= hSt.hauntedCastleCount, `Every Haunted Castle must have a Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles)`);
+        assert.equal(hSt.horrorBossCount, hSt.hauntedCastleCount * 3, `Every castle layer must have a giant Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles x 3 layers)`);
         const bossCastleIds = new Set(hSt.horrorBosses.map(b => b.castleId));
-        for (const hc of hSt.hauntedCastles) assert.ok(bossCastleIds.has(hc.id), `Castle #${hc.id} must have its own Horror Boss`);
+        for (const hc of hSt.hauntedCastles) {
+            assert.ok(bossCastleIds.has(hc.id), `Castle #${hc.id} must have its own Horror Bosses`);
+            const layerSet = new Set(hSt.horrorBosses.filter(b => b.castleId === hc.id).map(b => b.layerIdx));
+            assert.ok(layerSet.has(0) && layerSet.has(1) && layerSet.has(2), `Castle #${hc.id} must have a Horror Boss on EVERY layer (basement/hall/spire, got ${[...layerSet].join(',')})`);
+        }
+        assert.ok(hSt.horrorBosses.every(b => b.height >= 10), 'Layer Horror Bosses must be giant (>= 10 blocks tall)');
+        const layerBossMain = hSt.horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
+        assert.ok(layerBossMain && layerBossMain.maxHp >= 30000, 'Main-hall giant Horror Boss must be far stronger than the old 1500 HP boss');
+        // 💀 Giant skeleton skull in front of EVERY castle gate + voxel proof on Castle #0
+        assert.equal(hSt.hauntedSkulls.length, 11, `Every castle must have a giant skeleton skull at its gate (got ${hSt.hauntedSkulls.length})`);
+        const sk0 = hSt.hauntedSkulls.find(sk => sk.castleId === hc0.id);
+        assert.ok(sk0 && sk0.z > hc0.z + hc0.radius, 'Skull must stand in front of the castle gate');
+        assert.equal(reg._testGetBlock(sk0.x - 3, sk0.y + 1, sk0.z + 5), 48, 'Castle skull eye socket must be black wool');
+        assert.equal(reg._testGetBlock(sk0.x, sk0.y - 5, sk0.z + 5), 33, 'Castle skull front tooth must be white wool');
+        // 🎨 Creative stealth: Horror Boss stalks in Survival, completely ignores the player in Creative
+        CC.setMode('survival');
+        assert.equal(reg.getDebugState().mode, 'survival', 'Boss stalk test must run in Survival Mode');
+        reg._testToggleMechSit(true); // parked Mechs must not shoot the boss mid-test
+        reg._testMove(layerBossMain.x + 8, layerBossMain.y + 1, layerBossMain.z + 0.5, 0, 0);
+        for (let s = 0; s < 10; s++) reg._testStep(0.1);
+        const bossSurv = reg.getDebugState().horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
+        assert.ok(bossSurv, 'Main-hall Horror Boss must still exist after 1s of Survival steps');
+        assert.ok(Math.hypot(bossSurv.x - layerBossMain.x, bossSurv.z - layerBossMain.z) > 1.5, `Horror Boss must stalk the player in Survival (boss ${layerBossMain.x},${layerBossMain.y},${layerBossMain.z} -> ${bossSurv.x},${bossSurv.y},${bossSurv.z} player ${reg.getDebugState().player.x},${reg.getDebugState().player.y},${reg.getDebugState().player.z})`);
+        CC.setMode('creative');
+        const bossCre0 = reg.getDebugState().horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
+        assert.ok(bossCre0, 'Main-hall Horror Boss must still exist when Creative begins');
+        for (let s = 0; s < 10; s++) reg._testStep(0.1);
+        const bossCre1 = reg.getDebugState().horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
+        assert.ok(bossCre1, 'Main-hall Horror Boss must still exist after Creative steps');
+        assert.equal(bossCre1.x, bossCre0.x, 'Horror Boss must NOT notice or move toward the player in Creative Mode');
+        assert.equal(bossCre1.z, bossCre0.z, 'Horror Boss must stay perfectly still in Creative Mode');
+        reg._testToggleMechSit(false);
+        CC.setMode('survival');
+        // 🕷️ Horror Spider Mother: one colossal spider boss wandering Haunted Mode
+        const spSt = reg.getDebugState();
+        assert.equal(spSt.horrorSpiderCount, 1, `Haunted Mode must have exactly one Horror Spider Mother (got ${spSt.horrorSpiderCount})`);
+        assert.ok(spSt.horrorSpiders[0].height >= 50 && spSt.horrorSpiders[0].maxHp >= 1000000, `Horror Spider must be colossal (>= 50 blocks, >= 1,000,000 HP; got height ${spSt.horrorSpiders[0].height}, maxHp ${spSt.horrorSpiders[0].maxHp})`);
+        const spX0 = spSt.horrorSpiders[0].x, spZ0 = spSt.horrorSpiders[0].z;
+        for (let s = 0; s < 30; s++) reg._testStep(0.1);
+        const spSt2 = reg.getDebugState().horrorSpiders[0];
+        assert.ok(Math.hypot(spSt2.x - spX0, spSt2.z - spZ0) > 3, 'Horror Spider must wander around the map');
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorBossCount, 0, 'Castle Horror Bosses must fade away when Haunted Mode turns off');
+        assert.equal(reg.getDebugState().horrorSpiderCount, 0, 'Horror Spider Mother must fade away when Haunted Mode turns off');
+        assert.equal(reg.getDebugState().hauntedSkulls.length, 0, 'Castle skulls must vanish from debug state when Haunted Mode is off');
         assert.ok(reg._testSpawnChickenJockey() >= 1, 'A Chicken Jockey must spawn on demand');
         assert.equal(reg.getDebugState().chickenJockeyCount, 1, 'Exactly one Chicken Jockey must ride at a time here');
         assert.ok(reg.getDebugState().zombies.some(z => z.type === 'chicken_jockey'), 'Chicken Jockey must be a hostile mob (Baby Zombie rider attacks!)');
@@ -1663,11 +1708,19 @@ try {
         // Normal CubeCraft (Haunted OFF, God OFF) must have NO natural Krakens!
         assert.equal(reg._testSyncOceanKrakens(), 0, 'Normal CubeCraft must NOT spawn natural Krakens in the Ocean');
         assert.equal(reg.getDebugState().krakenCount, 0, 'krakenCount must be 0 in normal CubeCraft');
-        // Turning Haunted Mode ON spawns the super powerful Ocean Kraken with tentacle wrap!
+        // Haunted Mode alone must NOT spawn Krakens — natural Krakens are God-Mode only!
         reg._testToggleHaunted(true);
-        assert.ok(reg._testSyncOceanKrakens() >= 1, 'Haunted Mode Ocean must spawn a super powerful Ocean Kraken');
+        assert.equal(reg._testSyncOceanKrakens(), 0, 'Haunted Mode must NOT spawn natural Krakens (God Mode only)');
+        assert.equal(reg.getDebugState().krakenCount, 0, 'krakenCount must stay 0 in Haunted Mode');
+        reg._testSetGodMode(true);
+        assert.ok(reg._testSyncOceanKrakens() >= 1, 'God Mode Ocean must spawn a super powerful Ocean Kraken');
         const krSt0 = reg.getDebugState();
-        assert.ok(krSt0.krakenCount >= 1 && krSt0.krakens[0].maxHp >= 500, `Ocean Kraken must be super powerful >= 500 HP (got ${JSON.stringify(krSt0.krakens)})`);
+        assert.ok(krSt0.krakens.some(k => k.maxHp >= 500), `Ocean Kraken must be super powerful >= 500 HP (got ${JSON.stringify(krSt0.krakens)})`);
+        assert.ok(krSt0.godzillaCount >= 1, 'God Mode must also spawn its natural Godzilla (Krakens/Godzillas are God-Mode creatures)');
+        reg._testSetGodMode(false);
+        assert.equal(reg._testSyncOceanKrakens(), 0, 'Turning God Mode OFF must clear natural Krakens');
+        // Spawn one with an egg for the wrap test below (eggs always work; natural ones are God-only)
+        assert.equal(reg._testUseSpawnEgg('egg_kraken'), true, 'Kraken Spawn Egg must spawn a Kraken in any mode');
         // Tentacle Wrap grabs prey & drains health VERY fast!
         assert.equal(reg._testKrakenWrapPlayer(), true, 'Kraken must be able to wrap the player in its tentacles');
         assert.equal(reg.getDebugState().krakenWrappedPlayer, true, 'krakenWrappedPlayer must be true while wrapped');
@@ -1678,7 +1731,8 @@ try {
         for (let st = 0; st < 4; st++) reg._testStruggleKrakenWrap();
         assert.equal(reg.getDebugState().krakenWrappedPlayer, false, 'Struggling 4 times must break free from Kraken tentacles');
         reg._testToggleHaunted(false);
-        assert.equal(reg.getDebugState().krakenCount, 0, 'Returning to normal CubeCraft must clear natural Krakens');
+        assert.equal(reg._testKillHostileType('kraken'), true, 'Egg Kraken must be defeatable after the wrap test');
+        assert.equal(reg.getDebugState().krakenCount, 0, 'All Krakens must be gone at the end of the Kraken test');
         reg._testSetGodMode(true);
     }
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
@@ -1753,7 +1807,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=34') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=7'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=35') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3177,12 +3231,13 @@ try {
     }
     // Replay all 295 generated levels (6-300) via their solver-proven _solution slides
     const allParkingLevels = pSb.ExtraArcadeGames.registry.parking.getLevels();
-    assert.equal(allParkingLevels.length, 300, `Parking Jam must have 300 levels (got ${allParkingLevels.length})`);
+    assert.ok(allParkingLevels.length >= 5 && allParkingLevels.length <= 6, `Parking Jam must load with only the 5 handcrafted lots (level 6 mints on the first clear; got ${allParkingLevels.length})`);
     const parkSig = (cars) => JSON.stringify(cars.map(c => [c.r, c.c, c.len, c.dir, c.hero ? 1 : 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]));
-    assert.equal(new Set(allParkingLevels.map(parkSig)).size, 300, 'All 300 Parking Jam layouts must be different');
+    assert.equal(new Set(allParkingLevels.map(parkSig)).size, allParkingLevels.length, 'All prebuilt Parking Jam layouts must be different');
     const solBands = [[], [], []];
-    for (let li = 5; li < allParkingLevels.length; li++) {
+    for (let li = 5; li < 300; li++) {
         const lvl = allParkingLevels[li];
+        assert.ok(lvl, `Parking level ${li + 1} must be minted for play (levels array length ${allParkingLevels.length})`);
         const sol = lvl._solution;
         assert.ok(Array.isArray(sol) && sol.length >= 3, `Parking Level ${li + 1} must carry a solution`);
         const hero0 = lvl.find(c => c.hero);
@@ -3210,6 +3265,44 @@ try {
     const bandAvg = (a) => a.reduce((sum, v) => sum + v, 0) / a.length;
     assert.ok(bandAvg(solBands[1]) > bandAvg(solBands[0]) && bandAvg(solBands[2]) > bandAvg(solBands[1]),
         `Parking difficulty must rise by band (got ${solBands.map((b) => bandAvg(b).toFixed(1)).join('/')})`);
+    assert.equal(new Set(allParkingLevels.map(parkSig)).size, allParkingLevels.length, 'Every minted Parking Jam layout (incl. on-demand tail) must be different');
+    // 🎚️ No one-move levels: BFS-optimal slide depth on sampled generated lots must clear the band floor (node-capped BFS; cap-hit counts as deep)
+    const bfsSlidesCapped = (carsIn, cap) => {
+        const heroIdx2 = carsIn.findIndex(c => c.hero);
+        const init2 = carsIn.map(c => c.dir === 'h' ? c.c : c.r);
+        const vis2 = new Set([init2.join(',')]);
+        const queue = [{ pos: init2, d: 0 }];
+        let nodes2 = 0;
+        for (let qi = 0; qi < queue.length; qi++) {
+            const cur = queue[qi];
+            if (cur.pos[heroIdx2] + carsIn[heroIdx2].len >= 6) return cur.d;
+            if (++nodes2 > cap) return Infinity;
+            const g2 = new Int8Array(36).fill(-1);
+            carsIn.forEach((car, ci3) => { for (let k = 0; k < car.len; k++) g2[(car.dir === 'v' ? cur.pos[ci3] + k : car.r) * 6 + (car.dir === 'h' ? cur.pos[ci3] + k : car.c)] = ci3; });
+            carsIn.forEach((car, ci3) => {
+                for (const dir3 of [-1, 1]) for (let dist3 = 1; dist3 < 6; dist3++) {
+                    const edge3 = dir3 > 0 ? cur.pos[ci3] + car.len - 1 + dist3 : cur.pos[ci3] - dist3;
+                    if (edge3 < 0 || edge3 >= 6) break;
+                    const rr3 = car.dir === 'v' ? edge3 : car.r; const cc3 = car.dir === 'h' ? edge3 : car.c;
+                    if (g2[rr3 * 6 + cc3] !== -1) break;
+                    const np3 = cur.pos.slice(); np3[ci3] = cur.pos[ci3] + dir3 * dist3;
+                    const key3 = np3.join(',');
+                    if (!vis2.has(key3)) { vis2.add(key3); queue.push({ pos: np3, d: cur.d + 1 }); }
+                }
+            });
+        }
+        return Infinity;
+    };
+    for (const sIdx of [5, 30, 79, 120, 179, 220, 299]) {
+        const lvN = sIdx + 1;
+        const minReq = 4; // every generated lot is BFS-proven to need at least 4 slides (never a one-move/one-car finish)
+        const opt = bfsSlidesCapped(allParkingLevels[sIdx], 300000);
+        assert.ok(opt >= minReq, `Parking Level ${lvN} optimal solution must need >= ${minReq} slides (got ${opt === Infinity ? 'deep (capped)' : opt})`);
+        const sampHero = allParkingLevels[sIdx].find(c => c.hero);
+        let sampBlockers = 0;
+        allParkingLevels[sIdx].forEach((car, ci9) => { if (car.hero) return; for (let k = 0; k < car.len; k++) { const cr9 = car.dir === 'v' ? car.r + k : car.r; const cc9 = car.dir === 'h' ? car.c + k : car.c; if (cr9 === 2 && cc9 >= sampHero.c + 2) { sampBlockers++; break; } } });
+        assert.ok(sampBlockers >= (lvN <= 80 ? 1 : 2), `Parking Level ${lvN} must start with ${lvN <= 80 ? 1 : 2}+ cars blocking the hero lane (got ${sampBlockers})`);
+    }
     assert.equal(Number(pGet('parking-level').textContent), 301, 'Replaying all Parking Jam solutions must advance past level 300');
     assert.ok(Number(pGet('parking-score').textContent) > 0, 'Parking Jam score must increase after clearing lots');
     assert.equal(pSb.localStorage.getItem('cube_prog_parking'), '301', 'Parking Jam must remember the level reached');
@@ -3415,23 +3508,58 @@ try {
         assert.equal(cSb.localStorage.getItem('cube_prog_colorsort'), '7', 'Color Sort must save the current level');
         cApi.start();
         assert.equal(cApi._testState().level, 7, 'Color Sort start must resume the saved level');
-        cApi.startRace2P();
-        let rs = cApi.getRaceState();
-        assert.ok(rs.mode && !rs.over, 'Race must start live');
-        assert.deepEqual(rs.p1.tubes, rs.p2.tubes, 'Both race players must receive the identical Level 1 board');
-        assert.ok(testSolve(rs.p1.tubes, 200000), 'Race Level 1 board must be solvable');
-        cApi._testSetRaceNearWin(2);
-        cApi.raceTap(2, 3); cApi.raceTap(2, 6);
-        cApi.raceTap(2, 4); cApi.raceTap(2, 3);
-        cApi.raceTap(2, 6); cApi.raceTap(2, 4);
-        rs = cApi.getRaceState();
-        assert.ok(rs.over && rs.winner === 2, 'Player 2 must win the race by clearing Level 20');
-        assert.equal(rs.coinsAwarded, 300, 'Race winner must be awarded 300 coins');
-        assert.equal(coinCalls.filter(n => n === 300).length, 1, 'Winner must be paid exactly once');
-        const p1Before = JSON.stringify(rs.p1.tubes);
-        cApi.raceTap(1, 0); cApi.raceTap(1, 1);
-        assert.equal(JSON.stringify(cApi.getRaceState().p1.tubes), p1Before, 'Race must stop accepting moves once won');
-        assert.equal(cApi.getRaceState().p1.level, 1, 'Losing player must not advance after the race ends');
+        // 🌐 Online Host/Join race: two clients driven through the real CubeJoin adapter
+        // (CubeJoin transport itself is covered in 4d; here we drive the colorsort adapter directly)
+        const mkColorClient = (coins) => {
+            const { sandbox: xSb, getEl: xGet } = makeBaseSandbox('colorsort');
+            const xCanvas = xGet('canvas-colorsort'); xCanvas.width = 640; xCanvas.height = 480;
+            const captured = {};
+            xSb.CubeJoin = {
+                registerOnline2P(id, ad) { captured.id = id; captured.adapter = ad; },
+                openLobby() {}, pushNow() {}
+            };
+            xSb.ExtraArcadeGames.helpers.safeCoins = (n) => { coins.push(n); return n; };
+            vm.runInContext(packDSrcS, xSb, { filename: 'arcade-extra-games-d.js' });
+            return { api: xSb.ExtraArcadeGames.registry.colorsort, adapter: captured.adapter, capturedId: captured.id };
+        };
+        const hCoin = [], gCoin = [];
+        const hostC = mkColorClient(hCoin);
+        const guestC = mkColorClient(gCoin);
+        assert.equal(hostC.capturedId, 'colorsort', 'Color Sort must register a CubeJoin online adapter');
+        assert.ok(hostC.adapter && hostC.adapter.allowLocal2P === false, 'Color Sort race must be online Host/Join only (no same-device split screen)');
+        hostC.adapter.onStartMatch({ role: 'host', peerName: 'Guest', code: 'TEST' });
+        guestC.adapter.onStartMatch({ role: 'guest', peerName: 'Host', code: 'TEST' });
+        const hostPack = hostC.adapter.packHostState();
+        assert.ok(hostPack.seed > 0, 'Host must publish the race seed');
+        assert.ok(!('level' in hostPack) && !('tubes' in hostPack) && !('score' in hostPack), 'Host state must NOT leak progress (hidden race)');
+        guestC.adapter.applyHostState(hostPack);
+        const hState0 = hostC.api._testOnlineState();
+        const gState0 = guestC.api._testOnlineState();
+        assert.equal(gState0.seed, hState0.seed, 'Guest must adopt the host race seed');
+        assert.equal(JSON.stringify(gState0.tubes), JSON.stringify(hState0.tubes), 'Host and Guest must get identical Level 1 boards from the shared seed');
+        assert.ok(testSolve(gState0.tubes, 200000), 'Online race Level 1 board must be solvable');
+        // Guest wins the race at Level 12 (host learns of it only via the win claim — progress stayed hidden)
+        guestC.api._testSetOnlineNearWin();
+        guestC.api._testTapTube(3); guestC.api._testTapTube(6);
+        guestC.api._testTapTube(4); guestC.api._testTapTube(3);
+        guestC.api._testTapTube(6); guestC.api._testTapTube(4);
+        const gWin = guestC.api._testOnlineState();
+        assert.ok(gWin.over && gWin.winner === 2 && gWin.level === 12, `Guest must win by clearing Level 12 (got over=${gWin.over} winner=${gWin.winner} level=${gWin.level})`);
+        assert.equal(gCoin.filter(n => n === 300).length, 1, 'Guest winner must be paid 300 coins exactly once');
+        assert.equal(hCoin.filter(n => n === 300).length, 0, 'Losing host must not be paid');
+        const guestInput = guestC.adapter.packGuestInput(2);
+        assert.ok(!('level' in guestInput) && !('tubes' in guestInput), 'Guest input must NOT leak progress either');
+        hostC.adapter.applyGuestInput(guestInput);
+        const hAfter = hostC.api._testOnlineState();
+        assert.ok(hAfter.over && hAfter.winner === 2, 'Host must stop the race the moment the guest claim arrives');
+        assert.equal(hCoin.filter(n => n === 300).length, 0, 'Host must not pay itself for the guest win');
+        // Race stops for the host too: taps no longer change the board
+        const hTubesBefore = JSON.stringify(hostC.api._testOnlineState().tubes);
+        hostC.api._testTapTube(0); hostC.api._testTapTube(1);
+        assert.equal(JSON.stringify(hostC.api._testOnlineState().tubes), hTubesBefore, 'Host board must freeze once the race is over');
+        // Guest seeing the host echo of its own win must not double-pay
+        guestC.adapter.applyHostState(hostC.adapter.packHostState());
+        assert.equal(gCoin.filter(n => n === 300).length, 1, 'Guest must not be paid twice');
     }
     // 3) CubeProgress: save/load + double-confirm Level 1 restart button
     {
@@ -3473,9 +3601,30 @@ try {
         btn.click();
         assert.equal(restarts, 1, 'Button must re-arm after a completed restart');
     }
-    pass('Parking secret 20s hold-delete (hero exempt), saved-level persistence (Parking Jam/Rope/Color Sort), double-confirm Level 1 restart, and Color Sort 2P race to Level 20 for 300 coins verified');
+    pass('Parking secret 20s hold-delete (hero exempt), saved-level persistence (Parking Jam/Rope/Color Sort), double-confirm Level 1 restart, and Color Sort online Host/Join race to Level 12 for 300 coins verified');
 } catch (err) {
     fail('Secret hold / saved levels / Color Sort race check', err);
+}
+
+// 4t. CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth & God-Mode-only natural bosses
+try {
+    const kSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
+    assert.ok(kSrc.includes('tex.a < 0.5') && kSrc.includes('discard'), 'Glass must be see-through via shader discard of transparent atlas pixels');
+    assert.ok(kSrc.includes("idx === 11 && x >= 2"), 'Glass atlas tile center must be left transparent');
+    assert.ok(kSrc.includes('isOwnMech'), 'Your own Mech footsteps must not shake the camera');
+    assert.ok(kSrc.includes('shiverCd'), 'Ghost proximity shake must pulse on a cooldown, not retrigger every frame');
+    assert.ok(kSrc.includes('Math.pow(Math.max(0, Math.sin(elapsed * 0.43)), 24)'), 'Haunted lightning must be a smooth swell, not a high-frequency strobe');
+    assert.ok(kSrc.includes('Math.abs(tw - W) > 24'), 'Viewport resizes must use hysteresis so the GL canvas is not reset by jitter');
+    assert.ok(kSrc.includes('CREATIVE_STEALTH_TYPES.has(m.type)'), 'Creative Mode must make hostile mobs ignore the player');
+    assert.ok(kSrc.includes('allowNaturalKrakens = Boolean(godMode)'), 'Natural Krakens must spawn only in God Mode');
+    assert.ok(kSrc.includes("if (!godMode || dimension !== 'overworld') return mobs.filter(m => m.type === 'godzilla')"), 'Natural Godzillas must spawn only in God Mode');
+    assert.ok(kSrc.includes('syncHorrorSpider'), 'Horror Spider Mother sync must exist');
+    assert.ok(kSrc.includes("m.type === 'horror_spider'"), 'Horror Spider AI/render branches must exist');
+    assert.ok(kSrc.includes('HORROR_LAYER_BOSSES'), 'Per-layer giant Horror Bosses must exist');
+    assert.ok(kSrc.includes('si < 11'), 'Exactly 11 Haunted Castles must be spec\'d');
+    pass('CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
+} catch (err) {
+    fail('CubeCraft shake/flash/glass/stealth check', err);
 }
 
 // 4r. Universal 3D Mode & Make Your Game complex command compiler regression
@@ -3520,15 +3669,15 @@ try {
     vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), uSb, { filename: 'arcade-3d-fx.js' });
     uSb.Cube3D.mountToggle('holeio', () => {});
     const mountedCnt = uSb.Cube3D.mountAllUniversal();
-    assert.equal(mountedCnt, 3, `mountAllUniversal must mount parking, 2048, and mega200 (skipping holeio, cubecraft, cinema; got ${mountedCnt})`);
+    assert.equal(mountedCnt, 0, `Universal paper-tilt must NOT auto-mount anymore (removed per user feedback; got ${mountedCnt})`);
+    assert.equal(createdById.has('btn-3d-parking'), false, 'No flat paper-tilt 3D button may be created for Parking Jam');
+    assert.equal(createdById.has('btn-3d-2048'), false, 'No flat paper-tilt 3D button may be created for 2048');
+    assert.equal(createdById.has('btn-3d-mega200'), false, 'No flat paper-tilt 3D button may be created for Mega 200');
     assert.equal(createdById.has('btn-3d-cubecraft'), false, 'Native WebGL CubeCraft must not get universal CSS 3D toggle');
     assert.equal(createdById.has('btn-3d-cinema'), false, 'CubeTube cinema panel must not get universal 3D toggle');
-    assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), false, 'Universal 3D must default OFF');
-    assert.equal(mkParking.p.getAttribute('data-u3d'), 'off');
-    createdById.get('btn-3d-parking').click();
-    assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), true, 'Clicking universal 3D button must enable 3D');
-    assert.equal(mkParking.p.getAttribute('data-u3d'), 'on');
-    assert.equal(mkParking.cv.getAttribute('data-u3d-target'), '1');
+    assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), false, 'Universal stage stays OFF and unmounted');
+    assert.equal(uSb.Cube3D.initGameMode2Page('orbit'), null, 'GM2 must not get a fake paper-tilt stage');
+    assert.equal(uSb.Cube3D.initGameMode3Page('vaultlaser'), null, 'GM3 must not get a fake paper-tilt stage');
     // Exact inverse perspective round-trip for Cube3D.getCanvasPoint (perspective 980, rotateX 15deg, scale 0.91, origin 50% 56%)
     const D = 980, rad = (15 * Math.PI) / 180, sc = 0.91, cosA = Math.cos(rad), sinA = Math.sin(rad);
     const cssW = 720, cssH = 480, ox = cssW * 0.5, oy = cssH * 0.56;
@@ -3607,7 +3756,7 @@ try {
     assert.equal(ms.won, true);
     regM.stop();
 
-    pass('Universal 3D Stage Mode (auto-mount, exclusions, GM2/GM3, exact CSS 3D inverse unproject) & Make Your Game complex command compiler (rules, spawners, repeat, formations, per-entity boss, undo/redo, safety wall) verified');
+    pass('No fake paper-tilt Universal 3D anywhere (real bespoke 3D modes unchanged, exact CSS 3D inverse still available internally) & Make Your Game complex command compiler (rules, spawners, repeat, formations, per-entity boss, undo/redo, safety wall) verified');
 } catch (err) {
     fail('Universal 3D Mode & Make Your Game complex command test', err);
 }

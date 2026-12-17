@@ -358,106 +358,173 @@
         function parkingSig(cars) { return JSON.stringify(cars.map(c => [c.r, c.c, c.len, c.dir, c.hero ? 1 : 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])); }
         const PARK_COLORS = ['#38bdf8', '#facc15', '#22c55e', '#a855f7', '#f97316', '#ec4899', '#06b6d4', '#84cc16', '#14b8a6', '#eab308', '#f43f5e'];
 
-        function genParkingLevel(lv, seen) {
-            const rng = mulberry32Park(((lv * 2654435761) >>> 0) ^ 0x9A7E3000);
-            const band = lv <= 80 ? 0 : lv <= 180 ? 1 : 2;
-            for (let attempt = 0; attempt < 30; attempt++) {
-                const heroC = Math.floor(rng() * 4); // 0..3, hero len 2 never starts at the exit
-                const cars = [{ r: 2, c: heroC, len: 2, dir: 'h', hero: true, col: '#ef4444' }];
-                const targetCars = (band === 0 ? 6 + Math.floor(rng() * 3) : band === 1 ? 8 + Math.floor(rng() * 4) : 10 + Math.floor(rng() * 4)) - (attempt > 18 ? 2 : 0);
-                let tries = 0;
-                while (cars.length < targetCars && tries++ < 400) {
-                    const len = rng() < 0.4 ? 3 : 2;
-                    const dir = rng() < 0.5 ? 'h' : 'v';
-                    const r = Math.floor(rng() * (dir === 'v' ? 7 - len : 6));
-                    const c = Math.floor(rng() * (dir === 'h' ? 7 - len : 6));
-                    const cells = [];
-                    for (let k = 0; k < len; k++) cells.push([dir === 'v' ? r + k : r, dir === 'h' ? c + k : c]);
-                    let ok = true;
-                    for (const [cr, cc] of cells) {
-                        if (cr === 2 && cc >= heroC) { ok = false; break; } // keep the hero exit lane clear pre-scramble
-                        for (const o of cars) {
-                            for (let k = 0; k < o.len; k++) {
-                                if ((o.dir === 'v' ? o.r + k : o.r) === cr && (o.dir === 'h' ? o.c + k : o.c) === cc) { ok = false; break; }
-                            }
-                            if (!ok) break;
+        // Depth-capped BFS optimal-slide check (expansion-counted, same neighbor order as verify):
+        // returns the shallowest solution depth within maxDepth, Infinity if none exists within
+        // maxDepth (proven deeper) or the expansion cap is hit first (exploded = deep, passes).
+        function parkingMinSolSlides(carsIn, maxDepth, nodeCap) {
+            const heroIdx = carsIn.findIndex(c => c.hero);
+            if (heroIdx < 0) return null;
+            const lens = carsIn.map(c => c.len);
+            const dirs = carsIn.map(c => c.dir);
+            const fixed = carsIn.map(c => (c.dir === 'h' ? c.r : c.c));
+            const initPos = carsIn.map(c => (c.dir === 'h' ? c.c : c.r));
+            const vis = new Set([initPos.join(',')]);
+            const queue = [{ pos: initPos, d: 0 }];
+            let nodes = 0;
+            for (let qi = 0; qi < queue.length; qi++) {
+                const cur = queue[qi];
+                if (cur.pos[heroIdx] + lens[heroIdx] >= N) return cur.d;
+                if (cur.d >= maxDepth) continue;
+                if (++nodes > nodeCap) return null;
+                const grid = new Int8Array(N * N).fill(-1);
+                for (let i = 0; i < carsIn.length; i++) {
+                    for (let k = 0; k < lens[i]; k++) {
+                        const rr = dirs[i] === 'v' ? cur.pos[i] + k : fixed[i];
+                        const cc = dirs[i] === 'h' ? cur.pos[i] + k : fixed[i];
+                        grid[rr * N + cc] = i;
+                    }
+                }
+                for (let i = 0; i < carsIn.length; i++) {
+                    for (const dir of [-1, 1]) {
+                        for (let dist = 1; dist < N; dist++) {
+                            const edge = dir > 0 ? cur.pos[i] + lens[i] - 1 + dist : cur.pos[i] - dist;
+                            if (edge < 0 || edge >= N) break;
+                            const rr = dirs[i] === 'v' ? edge : fixed[i];
+                            const cc = dirs[i] === 'h' ? edge : fixed[i];
+                            if (grid[rr * N + cc] !== -1) break;
+                            const np = cur.pos.slice();
+                            np[i] = cur.pos[i] + dir * dist;
+                            const key = np.join(',');
+                            if (!vis.has(key)) { vis.add(key); queue.push({ pos: np, d: cur.d + 1 }); }
+                        }
+                    }
+                }
+            }
+            return Infinity;
+        }
+
+        function placeParkCars(rng, targetCars, heroC) {
+            const cars = [{ r: 2, c: heroC, len: 2, dir: 'h', hero: true, col: '#ef4444' }];
+            let tries = 0;
+            while (cars.length < targetCars && tries++ < 400) {
+                const len = rng() < 0.4 ? 3 : 2;
+                const dir = rng() < 0.5 ? 'h' : 'v';
+                const r = Math.floor(rng() * (dir === 'v' ? 7 - len : 6));
+                const c = Math.floor(rng() * (dir === 'h' ? 7 - len : 6));
+                let ok = true;
+                for (let k = 0; k < len && ok; k++) {
+                    const cr = dir === 'v' ? r + k : r;
+                    const cc = dir === 'h' ? c + k : c;
+                    if (cr === 2 && cc >= heroC) { ok = false; break; }
+                    for (const o of cars) {
+                        for (let kk = 0; kk < o.len; kk++) {
+                            if ((o.dir === 'v' ? o.r + kk : o.r) === cr && (o.dir === 'h' ? o.c + kk : o.c) === cc) { ok = false; break; }
                         }
                         if (!ok) break;
                     }
-                    if (ok) cars.push({ r, c, len, dir, col: PARK_COLORS[Math.floor(rng() * PARK_COLORS.length)] });
                 }
-                if (cars.length < targetCars - 1) continue;
-                const scrambleTarget = Math.max(5, Math.round(4 + lv * 0.13 + rng() * 6));
-                const moves = [];
-                let lastIdx = -1, lastDir = 0, guard = 0;
-                while (moves.length < scrambleTarget && guard++ < scrambleTarget * 5) {
-                    const opts = [];
-                    for (let i = 1; i < cars.length; i++) {
-                        const car = cars[i];
-                        for (const dir of [-1, 1]) {
-                            const checkR = car.dir === 'v' ? (dir > 0 ? car.r + car.len : car.r - 1) : car.r;
-                            const checkC = car.dir === 'h' ? (dir > 0 ? car.c + car.len : car.c - 1) : car.c;
-                            if (checkR < 0 || checkR >= N || checkC < 0 || checkC >= N) continue;
-                            let free = true;
-                            for (let j = 0; j < cars.length && free; j++) {
-                                if (j === i) continue;
-                                const o = cars[j];
-                                for (let k = 0; k < o.len; k++) {
-                                    if ((o.dir === 'v' ? o.r + k : o.r) === checkR && (o.dir === 'h' ? o.c + k : o.c) === checkC) { free = false; break; }
-                                }
+                if (ok) cars.push({ r, c, len, dir, col: PARK_COLORS[Math.floor(rng() * PARK_COLORS.length)] });
+            }
+            return cars;
+        }
+
+        function scrambleParkCars(cars, rng, targetSteps) {
+            const moves = [];
+            let lastIdx = -1, lastDir = 0, guard = 0;
+            while (moves.length < targetSteps && guard++ < targetSteps * 5) {
+                const opts = [];
+                for (let i = 1; i < cars.length; i++) {
+                    const car = cars[i];
+                    for (const dir of [-1, 1]) {
+                        const checkR = car.dir === 'v' ? (dir > 0 ? car.r + car.len : car.r - 1) : car.r;
+                        const checkC = car.dir === 'h' ? (dir > 0 ? car.c + car.len : car.c - 1) : car.c;
+                        if (checkR < 0 || checkR >= N || checkC < 0 || checkC >= N) continue;
+                        let free = true;
+                        for (let j = 0; j < cars.length && free; j++) {
+                            if (j === i) continue;
+                            const o = cars[j];
+                            for (let k = 0; k < o.len; k++) {
+                                if ((o.dir === 'v' ? o.r + k : o.r) === checkR && (o.dir === 'h' ? o.c + k : o.c) === checkC) { free = false; break; }
                             }
-                            if (free) opts.push({ i, dir });
                         }
+                        if (free) opts.push({ i, dir });
                     }
-                    let cand = opts;
-                    if (opts.length > 1) {
-                        const f2 = opts.filter(o => !(o.i === lastIdx && o.dir === -lastDir));
-                        if (f2.length) cand = f2;
-                    }
-                    if (!cand.length) break;
-                    const pick = cand[Math.floor(rng() * cand.length)];
-                    const car = cars[pick.i];
-                    if (car.dir === 'h') car.c += pick.dir; else car.r += pick.dir;
-                    moves.push({ i: pick.i, dir: pick.dir });
-                    lastIdx = pick.i; lastDir = pick.dir;
                 }
-                if (moves.length < scrambleTarget * 0.7) continue;
-                // Hero lane must actually be blocked in the starting layout (not a free win).
-                const blocked = cars.some((car, i) => {
-                    if (i === 0) return false;
-                    for (let k = 0; k < car.len; k++) {
-                        const cr = car.dir === 'v' ? car.r + k : car.r;
-                        const cc = car.dir === 'h' ? car.c + k : car.c;
-                        if (cr === 2 && cc >= heroC + 2) return true;
-                    }
-                    return false;
-                });
-                if (!blocked) continue;
-                const sol = [];
-                for (let k = moves.length - 1; k >= 0; k--) {
-                    const m = { i: moves[k].i, dir: -moves[k].dir, d: 1 };
-                    const tail = sol[sol.length - 1];
-                    if (tail && tail.i === m.i && tail.dir === m.dir) tail.d++; else sol.push(m);
+                let cand = opts;
+                if (opts.length > 1) {
+                    const f2 = opts.filter(o => !(o.i === lastIdx && o.dir === -lastDir));
+                    if (f2.length) cand = f2;
                 }
-                sol.push({ i: 0, dir: 1, d: N - (heroC + 2) });
-                if (sol.length < Math.max(3, Math.floor(scrambleTarget * 0.35))) continue;
+                if (!cand.length) break;
+                const pick = cand[Math.floor(rng() * cand.length)];
+                const car = cars[pick.i];
+                if (car.dir === 'h') car.c += pick.dir; else car.r += pick.dir;
+                moves.push({ i: pick.i, dir: pick.dir });
+                lastIdx = pick.i; lastDir = pick.dir;
+            }
+            return moves;
+        }
+
+        function parkLaneBlockerCount(cars, heroC) {
+            let count = 0;
+            for (let i = 1; i < cars.length; i++) {
+                const car = cars[i];
+                for (let k = 0; k < car.len; k++) {
+                    const cr = car.dir === 'v' ? car.r + k : car.r;
+                    const cc = car.dir === 'h' ? car.c + k : car.c;
+                    if (cr === 2 && cc >= heroC + 2) { count++; break; }
+                }
+            }
+            return count;
+        }
+
+        function parkReverseSol(moves, heroC) {
+            const sol = [];
+            for (let k = moves.length - 1; k >= 0; k--) {
+                const m = { i: moves[k].i, dir: -moves[k].dir, d: 1 };
+                const tail = sol[sol.length - 1];
+                if (tail && tail.i === m.i && tail.dir === m.dir) tail.d++; else sol.push(m);
+            }
+            sol.push({ i: 0, dir: 1, d: N - (heroC + 2) });
+            return sol;
+        }
+
+        function genParkingLevel(lv, seen) {
+            const rng = mulberry32Park(((lv * 2654435761) >>> 0) ^ 0x9A7E3000);
+            const band = lv <= 80 ? 0 : lv <= 180 ? 1 : 2;
+            const bandMin = 4; // proven BFS-optimal slide floor for every generated lot (no 1-3 move shortcuts); difficulty rises via car count, lane blockers and scramble length
+            const tryBuild = (targetCars, scrambleTarget) => {
+                const heroC = Math.floor(rng() * 4);
+                const cars = placeParkCars(rng, targetCars, heroC);
+                if (cars.length < targetCars - 1) return null;
+                const moves = scrambleParkCars(cars, rng, scrambleTarget);
+                if (moves.length < scrambleTarget * 0.7) return null;
+                if (parkLaneBlockerCount(cars, heroC) < (band === 0 ? 1 : 2)) return null; // higher lots need at least two cars moved out of the hero lane
+                const sol = parkReverseSol(moves, heroC);
+                if (sol.length < 4) return null;
+                if (new Set(sol.map(m => m.i)).size < 3) return null;
+                const depth = parkingMinSolSlides(cars, bandMin - 1, 300000);
+                if (depth !== null && depth !== Infinity) return null; // shortcut exists below the floor
                 const sig = parkingSig(cars);
-                if (seen.has(sig)) continue;
+                if (seen.has(sig)) return null;
                 seen.add(sig);
                 const lvl = cars.map(c => ({ ...c }));
                 lvl._solution = sol;
                 return lvl;
+            };
+            for (let attempt = 0; attempt < 240; attempt++) {
+                const targetCars = band === 0 ? 6 + Math.floor(rng() * 3) : band === 1 ? 8 + Math.floor(rng() * 4) : 10 + Math.floor(rng() * 4);
+                const scrambleTarget = Math.min(80, Math.round(18 + lv * 0.12 + rng() * 14));
+                const lvl = tryBuild(targetCars, scrambleTarget);
+                if (lvl) return lvl;
+            }
+            // Fallback: longer scrambles from lane-clear placements until the depth floor is proven.
+            for (let fb = 0; fb < 400; fb++) {
+                const fbCars = Math.min(12, Math.max(5, 5 + Math.floor(lv / 60) + Math.floor(rng() * 3)));
+                const lvl = tryBuild(fbCars, 30 + Math.floor(rng() * 30));
+                if (lvl) return lvl;
             }
             return null;
-        }
-
-        {
-            const seen = new Set(LEVELS.map(l => parkingSig(l)));
-            for (let lv = 6; lv <= 300; lv++) {
-                const l = genParkingLevel(lv, seen);
-                if (!l) break;
-                LEVELS.push(l);
-            }
         }
 
         const SECRET_HOLD_MS = 20000;
@@ -2980,11 +3047,12 @@
             return pairSwapBoard(lv, rng);
         }
 
-        // ---- 2P Race to Level 20 (winner takes 300 coins) ----
-        const RACE_WIN_LEVEL = 20, RACE_WIN_COINS = 300;
-        const MODE_BTN = { x: 14, y: 12, w: 164, h: 38 };
-        let raceMode = false, raceOver = false, raceWinner = 0, raceCoins = 0, raceSeed = 0;
-        let race = { p1: null, p2: null };
+        // ---- 🌐 Online Host/Join Race to Level 12 (winner takes 300 coins) ----
+        // Hidden progress: boards and levels are NEVER synced between players — only the shared
+        // seed (so both get identical boards) and the final winner claim ever travel.
+        const RACE_WIN_LEVEL = 12, RACE_WIN_COINS = 300;
+        const MODE_BTN = { x: 14, y: 52, w: 196, h: 34 };
+        let onlineRace = false, onlineRole = 'none', onlineSeed = 0, onlineOver = false, onlineWinner = 0, onlinePaid = false, onlineClaimSeq = 0;
 
         function updateHud() {
             setElText('colorsort-score', score);
@@ -2996,7 +3064,7 @@
         function generateLevel(lv) {
             level = lv; moves = 0; selected = -1; history = [];
             tubes = scrambleTubes(lv, Math.random);
-            if (!raceMode) progSaveColor('colorsort', lv);
+            if (!onlineRace) progSaveColor('colorsort', lv);
             updateHud();
             draw();
         }
@@ -3015,6 +3083,7 @@
 
         function clickTube(idx) {
             if (!active || paused) return;
+            if (onlineRace && onlineOver) return; // 🏁 race finished: board is frozen for both players
             if (selected === -1) {
                 if (tubes[idx].length > 0) { selected = idx; safeSfx('brick'); draw(); }
                 return;
@@ -3031,6 +3100,7 @@
                 selected = -1;
                 safeSfx('score');
                 if (isSolved()) {
+                    if (onlineRace) { onlineSolvedLevel(); return; }
                     const pts = Math.max(100, 260 - moves * 4);
                     score += pts;
                     best = saveBestScore(BEST_KEY, score, 'colorsort-best');
@@ -3054,7 +3124,7 @@
             score = 0;
             const pBtn = document.getElementById('btn-colorsort-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
-            raceMode = false; raceOver = false;
+            onlineRace = false; onlineRole = 'none'; onlineSeed = 0; onlineOver = false; onlineWinner = 0; onlinePaid = false; onlineClaimSeq = 0;
             generateLevel(progLoadColor('colorsort', 1));
             safeSfx('fanfare');
         }
@@ -3074,120 +3144,47 @@
             }
         }
 
-        function raceBoard(lv, seed) {
-            return { tubes: scrambleTubes(lv, mulberry32Color(seed)), level: lv, moves: 0, selected: -1, history: [] };
+        function onlineBoardTubes(lv) {
+            return scrambleTubes(lv, mulberry32Color(onlineSeed * 1000 + lv));
         }
 
-        function startRace() {
-            raceMode = true; raceOver = false; raceWinner = 0; raceCoins = 0;
-            raceSeed = (Date.now() % 90000) + 1000;
-            race.p1 = raceBoard(1, raceSeed * 1000 + 1);
-            race.p2 = raceBoard(1, raceSeed * 1000 + 1); // identical boards: a fair race
-            active = true;
+        function initOnlineBoard() {
+            level = 1; moves = 0; selected = -1; history = [];
+            tubes = onlineBoardTubes(1);
+            updateHud();
+            draw();
+        }
+
+        function onlineSolvedLevel() {
+            if (level >= RACE_WIN_LEVEL) { claimOnlineWin(); return; }
+            level++;
+            tubes = onlineBoardTubes(level);
+            moves = 0; selected = -1; history = [];
+            updateHud();
+            draw();
+        }
+
+        function claimOnlineWin() {
+            if (onlineOver) return;
+            onlineOver = true;
+            onlineWinner = onlineRole === 'host' ? 1 : 2;
+            onlineClaimSeq++;
+            if (!onlinePaid) {
+                onlinePaid = true;
+                safeCoins(RACE_WIN_COINS, '🏆 Color Sort Online Race Winner!', 'colorsort', false);
+                safeConfetti(30);
+            }
             safeSfx('fanfare');
+            try { if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('colorsort'); } catch (_) {}
             draw();
         }
 
-        function exitRace() {
-            raceMode = false; raceOver = false; raceWinner = 0;
-            generateLevel(progLoadColor('colorsort', 1));
-        }
-
-        function winRace(p) {
-            raceOver = true; raceWinner = p; raceCoins += RACE_WIN_COINS;
-            safeCoins(RACE_WIN_COINS, `🏆 Color Sort 2P Race — Player ${p} wins!`, 'colorsort', false);
-            safeSfx('fanfare'); safeConfetti(30);
-            draw();
-        }
-
-        function raceTap(p, idx) {
-            if (!raceMode || raceOver || paused) return;
-            const b = p === 1 ? race.p1 : race.p2;
-            if (!b || idx < 0 || idx >= b.tubes.length) return;
-            if (b.selected === -1) {
-                if (b.tubes[idx].length > 0) { b.selected = idx; safeSfx('brick'); draw(); }
-                return;
-            }
-            if (b.selected === idx) { b.selected = -1; draw(); return; }
-            const src = b.tubes[b.selected], dst = b.tubes[idx];
-            const top = src[src.length - 1];
-            if (dst.length < 4 && (dst.length === 0 || dst[dst.length - 1] === top)) {
-                b.history.push(b.tubes.map(t => t.slice()));
-                while (src.length > 0 && src[src.length - 1] === top && dst.length < 4) dst.push(src.pop());
-                b.moves++;
-                b.selected = -1;
-                safeSfx('score');
-                if (isSolvedTubes(b.tubes)) {
-                    if (b.level >= RACE_WIN_LEVEL) { winRace(p); return; }
-                    b.level++;
-                    const nb = raceBoard(b.level, raceSeed * 1000 + b.level);
-                    b.tubes = nb.tubes; b.selected = -1; b.history = [];
-                }
-                draw();
-            } else {
-                b.selected = b.tubes[idx].length > 0 ? idx : -1;
-                safeSfx('bonk');
-                draw();
-            }
-        }
-
-        function getRaceTubeRect(p, i) {
-            const b = p === 1 ? race.p1 : race.p2;
-            const cnt = b ? b.tubes.length : 0;
-            const bx0 = p === 1 ? 12 : W / 2 + 12;
-            const bw = W / 2 - 24;
-            const tw = 28, th = 168;
-            const gap = cnt > 1 ? Math.max(2, Math.min(10, (bw - cnt * tw) / (cnt - 1))) : 6;
-            const totalW = cnt * tw + Math.max(0, cnt - 1) * gap;
-            const ox = bx0 + Math.max(0, (bw - totalW) / 2);
-            return { x: ox + i * (tw + gap), y: 150, w: tw, h: th };
-        }
-
-        function drawRaceBoards() {
-            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
-            ctx.fillStyle = '#fde047'; ctx.font = '900 16px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('👥 2P RACE — first to clear LEVEL 20 wins 300 coins!', W / 2 + 60, 32);
-            // Mode / New Race button (top-left)
-            ctx.fillStyle = raceOver ? '#16a34a' : '#7c3aed'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(MODE_BTN.x, MODE_BTN.y, MODE_BTN.w, MODE_BTN.h, 10); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText(raceOver ? '🏁 New Race' : '🚪 Exit Race', MODE_BTN.x + MODE_BTN.w / 2, MODE_BTN.y + 24);
-            for (const p of [1, 2]) {
-                const b = p === 1 ? race.p1 : race.p2;
-                if (!b) continue;
-                const bx0 = p === 1 ? 12 : W / 2 + 12;
-                ctx.fillStyle = p === 1 ? '#f87171' : '#60a5fa';
-                ctx.font = '900 15px DynaPuff, sans-serif'; ctx.textAlign = 'left';
-                ctx.fillText(`PLAYER ${p} ${p === 1 ? '🔴' : '🔵'} — Lv ${b.level}/20 • Moves ${b.moves}`, bx0, 92);
-                // Progress bar to Level 20
-                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(bx0, 102, W / 2 - 24, 12, 6); ctx.fill();
-                ctx.fillStyle = p === 1 ? '#ef4444' : '#3b82f6';
-                ctx.beginPath(); ctx.roundRect(bx0, 102, Math.max(8, (W / 2 - 24) * Math.min(1, b.level / RACE_WIN_LEVEL)), 12, 6); ctx.fill();
-                for (let i = 0; i < b.tubes.length; i++) {
-                    const rc = getRaceTubeRect(p, i);
-                    const lift = b.selected === i ? -14 : 0;
-                    ctx.fillStyle = 'rgba(30, 41, 59, 0.8)';
-                    ctx.strokeStyle = b.selected === i ? '#fde047' : '#94a3b8';
-                    ctx.lineWidth = b.selected === i ? 4 : 3;
-                    ctx.beginPath(); ctx.roundRect(rc.x, rc.y + lift, rc.w, rc.h, [5, 5, 18, 18]); ctx.fill(); ctx.stroke();
-                    const t = b.tubes[i];
-                    const slotH = rc.h / 4;
-                    for (let k = 0; k < t.length; k++) {
-                        const bh = slotH - 7;
-                        ctx.fillStyle = PALETTE[t[k]]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-                        ctx.beginPath(); ctx.roundRect(rc.x + 3, rc.y + lift + rc.h - 5 - (k + 1) * slotH, rc.w - 6, bh, 6); ctx.fill(); ctx.stroke();
-                    }
-                }
-            }
-            ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('P1 tap left board (keys 1–8) • P2 tap right board (keys Q W E R A S D F)', W / 2, H - 14);
-            if (raceOver) {
-                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 196, W, 92);
-                ctx.fillStyle = '#fde047'; ctx.font = '900 26px DynaPuff, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`🏆 PLAYER ${raceWinner} WINS 300 COINS!`, W / 2, 236);
-                ctx.font = '900 14px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
-                ctx.fillText('Race finished — tap 🏁 New Race to play again!', W / 2, 264);
-            }
+        function openRaceLobby() {
+            try {
+                if (global.CubeJoin && typeof global.CubeJoin.openLobby === 'function') { global.CubeJoin.openLobby('colorsort'); return; }
+            } catch (_) {}
+            setElText('colorsort-status', '🌐 Online race: tap the 🏠 Host / Join button on this game to host or join with a room code!');
+            safeSfx('bonk');
         }
 
         function getTubeRect(i) {
@@ -3199,20 +3196,15 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#22c55e') {
-            if (raceMode) {
-                drawRaceBoards();
-                if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
-                return;
-            }
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#fde047'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`🧪 COLOR SORT LEVEL ${level} • Moves: ${moves}`, 20, 42);
 
-            // 2P Race mode button (top-left)
+            // 🌐 Online race button (top-left): opens the Host/Join lobby (no stretched split-screen!)
             ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(MODE_BTN.x, 52, MODE_BTN.w, 34, 10); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.roundRect(MODE_BTN.x, MODE_BTN.y, MODE_BTN.w, MODE_BTN.h, 10); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('👥 2P Race • 300🪙', MODE_BTN.x + MODE_BTN.w / 2, 74);
+            ctx.fillText('👥 Online Race • 300🪙', MODE_BTN.x + MODE_BTN.w / 2, MODE_BTN.y + 22);
 
             // Undo & Restart buttons
             ctx.fillStyle = '#334155'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
@@ -3239,6 +3231,15 @@
             }
             ctx.fillStyle = '#94a3b8'; ctx.font = '700 14px Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('Tap one tube to lift its top Rubik color, then tap another tube to pour!', W / 2, H - 28);
+            if (onlineRace) {
+                ctx.fillStyle = 'rgba(46, 16, 101, 0.88)'; ctx.fillRect(0, 92, W, 36);
+                ctx.fillStyle = '#ffffff'; ctx.font = '900 14px Outfit, sans-serif'; ctx.textAlign = 'center';
+                const iWon = onlineWinner === (onlineRole === 'host' ? 1 : 2);
+                ctx.fillText(onlineOver
+                    ? (iWon ? '🏆 YOU WIN! +300 coins!' : '🏁 Race over — your rival reached Level 12 first!')
+                    : `🏁 Online Race — first to clear Level ${RACE_WIN_LEVEL} wins 300 coins! Rival progress is hidden 🤫`,
+                    W / 2, 115);
+            }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -3252,20 +3253,8 @@
             if (!active) { startColorsortGame(); return; }
             if (paused) { togglePauseColorsort(); return; }
             const pt = getCanvasPoint(canvas, e);
-            const modeRect = raceMode ? MODE_BTN : { x: MODE_BTN.x, y: 52, w: MODE_BTN.w, h: 34 };
-            if (pt.x >= modeRect.x && pt.x <= modeRect.x + modeRect.w && pt.y >= modeRect.y && pt.y <= modeRect.y + modeRect.h) {
-                if (!raceMode || raceOver) startRace(); else exitRace();
-                return;
-            }
-            if (raceMode) {
-                for (const p of [1, 2]) {
-                    const b = p === 1 ? race.p1 : race.p2;
-                    if (!b) continue;
-                    for (let i = 0; i < b.tubes.length; i++) {
-                        const rc = getRaceTubeRect(p, i);
-                        if (pt.x >= rc.x - 4 && pt.x <= rc.x + rc.w + 4 && pt.y >= rc.y - 24 && pt.y <= rc.y + rc.h + 8) { raceTap(p, i); return; }
-                    }
-                }
+            if (pt.x >= MODE_BTN.x && pt.x <= MODE_BTN.x + MODE_BTN.w && pt.y >= MODE_BTN.y && pt.y <= MODE_BTN.y + MODE_BTN.h) {
+                openRaceLobby();
                 return;
             }
             if (pt.y < 58 && pt.x > W - 224 && pt.x < W - 122) { undoMove(); return; }
@@ -3278,39 +3267,82 @@
             }
         });
 
-        global.addEventListener('keydown', (e) => {
-            if (!raceMode || !active || paused || isTypingTarget(e)) return;
-            const k = String(e.key || '');
-            if (k >= '1' && k <= '8') { raceTap(1, Number(k) - 1); return; }
-            const keyMap = { q: 0, w: 1, e: 2, r: 3, a: 4, s: 5, d: 6, f: 7 };
-            const lk = k.toLowerCase();
-            if (lk in keyMap) raceTap(2, keyMap[lk]);
-        });
-
         global.startColorsortGame = startColorsortGame;
         global.togglePauseColorsort = togglePauseColorsort;
         if (global.CubeProgress && typeof global.CubeProgress.register === 'function') {
             global.CubeProgress.register('colorsort', {
-                restart() { raceMode = false; raceOver = false; score = 0; active = true; paused = false; generateLevel(1); }
+                restart() { onlineRace = false; onlineRole = 'none'; onlineSeed = 0; onlineOver = false; onlineWinner = 0; onlinePaid = false; score = 0; active = true; paused = false; generateLevel(1); }
+            });
+        }
+        // 🌐 Online Host/Join race adapter: identical seeded boards, progress stays hidden,
+        // first player to clear Level 12 wins 300 coins and the race stops immediately for both.
+        if (global.CubeJoin && typeof global.CubeJoin.registerOnline2P === 'function') {
+            global.CubeJoin.registerOnline2P('colorsort', {
+                title: '🧪 Cube Color Sort Race',
+                desc: '🏁 Online race: both players get the SAME boards, but you can NOT see your rival\'s progress! First to clear Level 12 wins 300 coins — the race stops the moment someone wins!',
+                allowSolo: false,
+                allowLocal2P: false,
+                onStartMatch(ctxInfo) {
+                    onlineRace = true;
+                    onlineRole = (ctxInfo && ctxInfo.role === 'guest') ? 'guest' : 'host';
+                    onlineOver = false; onlineWinner = 0; onlinePaid = false; onlineClaimSeq = 0;
+                    active = true; paused = false;
+                    if (onlineRole === 'host') {
+                        onlineSeed = (Date.now() % 90000) + 1000;
+                        initOnlineBoard();
+                        try { if (typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('colorsort'); } catch (_) {}
+                    } else {
+                        onlineSeed = 0;
+                        level = 1; moves = 0; selected = -1; history = []; tubes = [];
+                        updateHud(); draw();
+                    }
+                    safeSfx('fanfare');
+                },
+                onStopMatch() {
+                    onlineRace = false; onlineRole = 'none'; onlineSeed = 0;
+                    onlineOver = false; onlineWinner = 0; onlinePaid = false; onlineClaimSeq = 0;
+                    active = false;
+                },
+                packHostState() {
+                    return { seed: onlineSeed, over: onlineOver, winner: onlineWinner };
+                },
+                applyHostState(st) {
+                    if (!st || onlineRole !== 'guest') return;
+                    if (typeof st.seed === 'number' && st.seed > 0 && onlineSeed !== st.seed) {
+                        onlineSeed = st.seed;
+                        initOnlineBoard();
+                    }
+                    if (st.over && !onlineOver) {
+                        onlineOver = true;
+                        onlineWinner = (typeof st.winner === 'number' && st.winner) ? st.winner : 1;
+                        selected = -1;
+                        draw();
+                    }
+                },
+                packGuestInput() {
+                    return { claimSeq: (onlineOver && onlineWinner === 2) ? onlineClaimSeq : 0 };
+                },
+                applyGuestInput(inp) {
+                    if (!inp || onlineRole !== 'host') return;
+                    if (inp.claimSeq > 0 && !onlineOver) {
+                        onlineOver = true;
+                        onlineWinner = 2;
+                        selected = -1;
+                        try { if (typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('colorsort'); } catch (_) {}
+                        draw();
+                    }
+                }
             });
         }
         registerGame('colorsort', {
             start: startColorsortGame, togglePause: togglePauseColorsort,
             stop() { active = false; paused = false; },
             isActive: () => active, isPaused: () => paused, renderIdle,
-            startRace2P: startRace,
-            exitRace2P: exitRace,
-            raceTap,
-            getRaceState: () => ({
-                mode: raceMode, over: raceOver, winner: raceWinner, coinsAwarded: raceCoins,
-                p1: race.p1 ? { level: race.p1.level, moves: race.p1.moves, selected: race.p1.selected, tubes: race.p1.tubes.map(t => t.slice()) } : null,
-                p2: race.p2 ? { level: race.p2.level, moves: race.p2.moves, selected: race.p2.selected, tubes: race.p2.tubes.map(t => t.slice()) } : null
-            }),
-            _testSetRaceNearWin(p) {
-                const b = p === 1 ? race.p1 : race.p2;
-                if (!b) return;
-                b.tubes = [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 4], [4, 4, 4, 3], [5, 5, 5, 5], [], []];
-                b.level = RACE_WIN_LEVEL; b.moves = 0; b.selected = -1; b.history = [];
+            _testOnlineState: () => ({ race: onlineRace, role: onlineRole, seed: onlineSeed, level, moves, over: onlineOver, winner: onlineWinner, paid: onlinePaid, tubes: tubes.map(t => t.slice()) }),
+            _testTapTube: (idx) => clickTube(idx),
+            _testSetOnlineNearWin() {
+                tubes = [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 4], [4, 4, 4, 3], [5, 5, 5, 5], [], []];
+                level = RACE_WIN_LEVEL; moves = 0; selected = -1; history = [];
                 draw();
             },
             _testGenerateLevel: generateLevel,
