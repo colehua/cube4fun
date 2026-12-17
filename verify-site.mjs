@@ -3056,6 +3056,182 @@ try {
     fail('Secret Game Mode 3 & Bot-Game Host/Join smoke test', err);
 }
 
+// 4q. Cube Parking Jam & Cut the Candy Rope — all-levels solvability regression
+try {
+    // 1) Cube Parking Jam: BFS-verify every level is valid & solvable, then replay via pointer drags in VM
+    const packDSrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
+    const pStart = packDSrc.indexOf('function initParkingGame()');
+    const pMatch = packDSrc.slice(pStart).match(/const LEVELS = (\[[\s\S]*?\n        \]);/);
+    assert.ok(pMatch, 'Must find Parking Jam LEVELS array');
+    const parkingLevels = vm.runInNewContext(pMatch[1]);
+    assert.ok(parkingLevels.length >= 5, `Expected >= 5 Parking Jam levels (got ${parkingLevels.length})`);
+
+    function bfsParking(cars) {
+        const N = 6;
+        const grid = Array.from({ length: N }, () => Array(N).fill(-1));
+        let heroIdx = -1;
+        cars.forEach((car, i) => {
+            if (car.hero) heroIdx = i;
+            for (let k = 0; k < car.len; k++) {
+                const r = car.dir === 'v' ? car.r + k : car.r;
+                const c = car.dir === 'h' ? car.c + k : car.c;
+                assert.ok(r >= 0 && r < N && c >= 0 && c < N, `Car ${i} out of bounds (${r},${c})`);
+                assert.equal(grid[r][c], -1, `Car ${i} overlaps car ${grid[r][c]} at (${r},${c})`);
+                grid[r][c] = i;
+            }
+        });
+        assert.ok(heroIdx >= 0 && cars[heroIdx].dir === 'h' && cars[heroIdx].r === 2, 'Hero must be horizontal on row 2');
+        const init = cars.map((c) => (c.dir === 'h' ? c.c : c.r));
+        const vis = new Set([init.join(',')]);
+        const q = [{ pos: init, slides: 0, steps: [] }];
+        for (let qi = 0; qi < q.length; qi++) {
+            const cur = q[qi];
+            if (cur.pos[heroIdx] + cars[heroIdx].len >= N) return { slides: cur.slides, steps: cur.steps };
+            const g = new Int8Array(36).fill(-1);
+            for (let i = 0; i < cars.length; i++) {
+                const car = cars[i], p = cur.pos[i];
+                for (let k = 0; k < car.len; k++) g[(car.dir === 'v' ? p + k : car.r) * 6 + (car.dir === 'h' ? p + k : car.c)] = i;
+            }
+            for (let i = 0; i < cars.length; i++) {
+                const car = cars[i], p = cur.pos[i];
+                for (const dir of [-1, 1]) {
+                    for (let d = 1; d < 6; d++) {
+                        const cp = dir > 0 ? p + car.len - 1 + d : p - d;
+                        if (cp < 0 || cp >= 6) break;
+                        const cr = car.dir === 'v' ? cp : car.r;
+                        const cc = car.dir === 'h' ? cp : car.c;
+                        if (g[cr * 6 + cc] !== -1) break;
+                        const np = cur.pos.slice(); np[i] = p + dir * d;
+                        const key = np.join(',');
+                        if (!vis.has(key)) {
+                            vis.add(key);
+                            q.push({ pos: np, slides: cur.slides + 1, steps: [...cur.steps, { i, dir, d }] });
+                        }
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    const parkingSols = parkingLevels.map((lvl, idx) => {
+        const sol = bfsParking(lvl);
+        assert.ok(sol, `Parking Jam Level ${idx + 1} must be solvable`);
+        return sol;
+    });
+
+    // Replay all 5 solutions via real pointer drags inside VM
+    const { sandbox: pSb, getEl: pGet } = makeBaseSandbox('parking');
+    const pCanvas = pGet('canvas-parking');
+    pCanvas.width = 540; pCanvas.height = 540;
+    const pCListeners = {};
+    const pWListeners = {};
+    pCanvas.addEventListener = (ev, fn) => { (pCListeners[ev] ||= []).push(fn); };
+    pSb.addEventListener = (ev, fn) => { (pWListeners[ev] ||= []).push(fn); };
+    pSb.removeEventListener = () => {};
+    vm.runInContext(packDSrc, pSb, { filename: 'arcade-extra-games-d.js' });
+    pSb.startParkingGame();
+    const CELL = 70, OX = (540 - 420) / 2, OY = 88;
+    const emitP = (map, ev, pt) => (map[ev] || []).forEach((fn) => fn({ ...pt, preventDefault() {} }));
+    for (let li = 0; li < parkingLevels.length; li++) {
+        assert.equal(Number(pGet('parking-level').textContent), li + 1, `Expected parking level ${li + 1}`);
+        const curPos = parkingLevels[li].map((c) => (c.dir === 'h' ? c.c : c.r));
+        for (const mv of parkingSols[li].steps) {
+            const car = parkingLevels[li][mv.i];
+            const startR = car.dir === 'v' ? curPos[mv.i] : car.r;
+            const startC = car.dir === 'h' ? curPos[mv.i] : car.c;
+            let x = OX + (startC + 0.5) * CELL;
+            let y = OY + (startR + 0.5) * CELL;
+            emitP(pCListeners, 'pointerdown', { x, y });
+            for (let s = 0; s < mv.d; s++) {
+                if (car.dir === 'h') x += mv.dir * CELL; else y += mv.dir * CELL;
+                emitP(pCListeners, 'pointermove', { x, y });
+            }
+            emitP(pWListeners, 'pointerup', { x, y });
+            curPos[mv.i] += mv.dir * mv.d;
+        }
+    }
+    assert.equal(Number(pGet('parking-level').textContent), parkingLevels.length + 1, 'Replaying all Parking Jam solutions must advance past final lot');
+    assert.ok(Number(pGet('parking-score').textContent) > 0, 'Parking Jam score must increase after clearing all lots');
+    // Verify pointercancel safely releases drag without throwing
+    emitP(pCListeners, 'pointerdown', { x: OX + 35, y: OY + 2.5 * CELL });
+    emitP(pCListeners, 'pointercancel', {});
+    assert.ok((pCListeners.pointercancel || []).length >= 1, 'Parking Jam must register pointercancel listener');
+
+    // 2) Cut the Candy Rope: clear all 12 stages in real VM across 30/60/120/144 FPS
+    const packISrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-i.js'), 'utf8');
+    const sharedPlans = [
+        [{ t: 0.20, key: '1' }],
+        [{ t: 1.62, key: '1' }],
+        [{ t: 0.20, key: '1' }, { t: 2.15, key: '2' }],
+        [{ t: 0.20, key: '1' }, { t: 2.60, key: ' ' }],
+        [{ t: 0.20, key: '1' }],
+        [{ t: 0.10, key: '1' }, { t: 0.20, key: '2' }, { t: 2.34, key: '3' }],
+        [{ t: 1.50, key: '1' }, { t: 2.60, key: '2' }],
+        [{ t: 2.98, key: '1' }],
+        [{ t: 0.20, key: '1' }, { t: 2.38, key: ' ' }],
+        [{ t: 0.20, key: '1' }],
+        [{ t: 1.50, key: '1' }, { t: 2.90, key: '2' }, { t: 3.42, key: '3' }],
+        [{ t: 0.10, key: '1' }, { t: 1.50, key: '2' }, { t: 1.90, key: '3' }, { t: 3.40, key: ' ' }]
+    ];
+    function runRopeAtFps(fps, plans) {
+        const { sandbox: rSb, getEl: rGet } = makeBaseSandbox('rope');
+        const rCanvas = rGet('canvas-rope');
+        rCanvas.width = 720; rCanvas.height = 480;
+        const rWListeners = {};
+        let now = 1000, rafCb = null, overlayTitle = '';
+        rSb.performance = { now: () => now };
+        rSb.requestAnimationFrame = (cb) => { rafCb = cb; return 1; };
+        rSb.cancelAnimationFrame = () => { rafCb = null; };
+        rSb.addEventListener = (ev, fn) => { (rWListeners[ev] ||= []).push(fn); };
+        rSb.removeEventListener = () => {};
+        rSb.ExtraArcadeGames.helpers.drawOverlay = (_c, _w, _h, title) => { overlayTitle = String(title || ''); };
+        vm.runInContext(packISrc, rSb, { filename: 'arcade-extra-games-i.js' });
+        const api = rSb.ExtraArcadeGames.registry.rope;
+        assert.ok(api, 'Cut the Candy Rope must register with the arcade');
+        api.start();
+        const dtMs = 1000 / fps;
+        let curStage = 1, stageStart = now;
+        let plan = plans[0].map((a) => ({ ...a, done: false }));
+        for (let step = 0; step < fps * 180 && rafCb; step++) {
+            const m = rGet('rope-stat2').textContent.match(/Stage (\d+)/);
+            if (m && Number(m[1]) !== curStage) {
+                curStage = Number(m[1]);
+                stageStart = now;
+                plan = plans[curStage - 1].map((a) => ({ ...a, done: false }));
+            }
+            const elapsed = (now - stageStart) / 1000;
+            assert.ok(elapsed <= 10, `Rope Stage ${curStage} stalled at ${fps} FPS`);
+            for (const a of plan) {
+                if (!a.done && elapsed >= a.t) {
+                    a.done = true;
+                    (rWListeners.keydown || []).forEach((fn) => fn({ key: a.key, target: { tagName: 'BODY' }, preventDefault() {} }));
+                }
+            }
+            now += dtMs;
+            const cb = rafCb; rafCb = null;
+            cb(now);
+        }
+        const starsMatch = rGet('rope-stat3').textContent.match(/(\d+)\/36/);
+        const stars = starsMatch ? Number(starsMatch[1]) : 0;
+        assert.equal(api.isActive(), false, `Rope must finish active loop at ${fps} FPS`);
+        assert.equal(curStage, 12, `Rope must reach stage 12 at ${fps} FPS`);
+        assert.ok(overlayTitle.includes('ALL 12 STAGES CLEARED'), `Rope must show victory overlay at ${fps} FPS (got "${overlayTitle}")`);
+        return { stars, score: Number(rGet('rope-score').textContent) };
+    }
+    for (const fps of [30, 60, 120, 144]) {
+        const res = runRopeAtFps(fps, sharedPlans);
+        assert.ok(res.stars >= 35, `Rope must earn >=35/36 stars at ${fps} FPS (got ${res.stars})`);
+        assert.ok(res.score >= 7000, `Rope must award grand score at ${fps} FPS (got ${res.score})`);
+    }
+    const plans36 = sharedPlans.map((p, i) => (i === 8 ? [{ t: 0.20, key: '1' }, { t: 2.32, key: ' ' }] : p));
+    assert.equal(runRopeAtFps(60, plans36).stars, 36, 'Rope must be 36/36 star-clearable at 60 FPS');
+
+    pass(`Cube Parking Jam (${parkingLevels.length}/${parkingLevels.length} lots BFS-solvable & pointer-replayed, Level 3 fixed in ${parkingSols[2].slides} slides) & Cut the Candy Rope (12/12 stages cleared at 30/60/120/144 FPS, 36/36 stars verified)`);
+} catch (err) {
+    fail('Parking Jam & Cut the Candy Rope solvability check', err);
+}
+
 // 5. Optional live HTTP server check (used by ./sync.sh preview)
 if (httpCheckUrl) {
     console.log(`\n[5/5] Verifying live HTTP preview at ${httpCheckUrl}...`);

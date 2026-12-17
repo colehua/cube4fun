@@ -4932,7 +4932,7 @@
                 candy: { x: 220, y: 178 },
                 cubie: { x: 468, y: 422 },
                 ropes: [{ ax: 220, ay: 68, len: 110 }],
-                bumpers: [{ x: 195, y: 318, r: 28, kickX: 300, kickY: -220 }],
+                bumpers: [{ x: 195, y: 318, r: 28, kickX: 250, kickY: -220 }],
                 stars: [{ x: 220, y: 248 }, { x: 340, y: 245 }, { x: 448, y: 325 }]
             },
             {
@@ -4948,15 +4948,15 @@
                 candy: { x: 110, y: 135 },
                 cubie: { x: 518, y: 422 },
                 ropes: [{ ax: 215, ay: 78, len: 120 }],
-                hooks: [{ ax: 425, ay: 95, r: 128, len: 124 }],
+                hooks: [{ ax: 385, ay: 95, r: 128, len: 124 }],
                 stars: [{ x: 255, y: 195 }, { x: 425, y: 218 }, { x: 510, y: 335 }]
             },
             {
                 name: '8. Wind Canyon',
-                candy: { x: 175, y: 200 },
+                candy: { x: 175, y: 272 },
                 cubie: { x: 500, y: 422 },
-                ropes: [{ ax: 175, ay: 82, len: 118 }],
-                fans: [{ x: 88, y: 278, dir: 1, range: 430 }],
+                ropes: [{ ax: 175, ay: 112, len: 160 }],
+                fans: [{ x: 88, y: 278, dir: 1, range: 480 }],
                 spikes: [{ x: 195, y: 392, w: 155 }],
                 stars: [{ x: 268, y: 280 }, { x: 395, y: 280 }, { x: 495, y: 348 }]
             },
@@ -4977,7 +4977,7 @@
                 ropes: [{ ax: 175, ay: 68, len: 108 }],
                 bumpers: [
                     { x: 150, y: 306, r: 28, kickX: 290, kickY: -260 },
-                    { x: 390, y: 278, r: 28, kickX: 220, kickY: -175 }
+                    { x: 390, y: 278, r: 28, kickX: 158, kickY: -175 }
                 ],
                 stars: [{ x: 175, y: 245 }, { x: 290, y: 210 }, { x: 518, y: 325 }]
             },
@@ -5100,18 +5100,21 @@
                 return;
             }
 
-            // Sub-stepped rope constraint physics for crisp taut swings
+            // Sub-stepped rope constraint physics for crisp taut swings (dt-normalized drag)
             const sub = 6;
             const sdt = dt / sub;
+            const dragScale = sdt * 360;
+            const bubbleDrag = Math.pow(0.992, dragScale);
+            const airDrag = Math.pow(0.999, dragScale);
             for (let s = 0; s < sub; s++) {
                 // Gravity or Bubble buoyancy
                 if (inBubble) {
                     candy.vy -= 145 * sdt;
                     candy.vy = clamp(candy.vy, -135, 90);
-                    candy.vx *= 0.992;
+                    candy.vx *= bubbleDrag;
                 } else {
                     candy.vy += 560 * sdt;
-                    candy.vx *= 0.999;
+                    candy.vx *= airDrag;
                 }
 
                 // Wind fans

@@ -318,7 +318,7 @@
                 { r: 2, c: 0, len: 2, dir: 'h', hero: true, col: '#ef4444' },
                 { r: 0, c: 2, len: 2, dir: 'v', col: '#38bdf8' },
                 { r: 2, c: 2, len: 2, dir: 'v', col: '#facc15' },
-                { r: 4, c: 0, len: 3, dir: 'h', col: '#22c55e' },
+                { r: 4, c: 0, len: 2, dir: 'h', col: '#22c55e' },
                 { r: 0, c: 4, len: 3, dir: 'v', col: '#a855f7' },
                 { r: 3, c: 3, len: 2, dir: 'h', col: '#f97316' },
                 { r: 1, c: 5, len: 3, dir: 'v', col: '#ec4899' },
@@ -517,16 +517,17 @@
             if (car.dir === 'h') {
                 const dx = pt.x - drag.startX;
                 if (Math.abs(dx) >= CELL * 0.55) {
-                    if (trySlideCar(drag.idx, Math.sign(dx))) drag.startX = pt.x;
+                    if (trySlideCar(drag.idx, Math.sign(dx)) && drag) drag.startX = pt.x;
                 }
             } else {
                 const dy = pt.y - drag.startY;
                 if (Math.abs(dy) >= CELL * 0.55) {
-                    if (trySlideCar(drag.idx, Math.sign(dy))) drag.startY = pt.y;
+                    if (trySlideCar(drag.idx, Math.sign(dy)) && drag) drag.startY = pt.y;
                 }
             }
         });
-        canvas.addEventListener('pointerup', () => { drag = null; });
+        global.addEventListener('pointerup', () => { drag = null; });
+        canvas.addEventListener('pointercancel', () => { drag = null; });
 
         global.startParkingGame = startParkingGame;
         global.togglePauseParking = togglePauseParking;
