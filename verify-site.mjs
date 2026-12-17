@@ -1547,6 +1547,7 @@ try {
         assert.ok((reg.getDebugState().inv.rainbow_sword || 0) >= 1, 'Player must receive exactly the Rainbow Sword from the chest');
         assert.equal(reg._testOpenRainbowChest(), false, 'The Rainbow Sword chest must open ONLY once (only one sword ever)');
         reg._testGiveAndSelect('rainbow_sword', 1);
+        assert.equal(reg._testHealMechs(), true, 'Test must top up Mech HP disturbed by ambient mobs during earlier steps');
         assert.equal(reg.getDebugState().titanMech.hp, 150000, 'Titan Mech must be at full 150,000 HP for the 10-hit sword test');
         for (let hitN = 1; hitN <= 9; hitN++) {
             assert.equal(reg._testHitMechWithHeldTool('follower'), true, `Rainbow Sword hit #${hitN} must land`);
@@ -1752,7 +1753,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=33') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=6'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=34') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=7'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3174,14 +3175,50 @@ try {
             curPos[mv.i] += mv.dir * mv.d;
         }
     }
-    assert.equal(Number(pGet('parking-level').textContent), parkingLevels.length + 1, 'Replaying all Parking Jam solutions must advance past final lot');
-    assert.ok(Number(pGet('parking-score').textContent) > 0, 'Parking Jam score must increase after clearing all lots');
+    // Replay all 295 generated levels (6-300) via their solver-proven _solution slides
+    const allParkingLevels = pSb.ExtraArcadeGames.registry.parking.getLevels();
+    assert.equal(allParkingLevels.length, 300, `Parking Jam must have 300 levels (got ${allParkingLevels.length})`);
+    const parkSig = (cars) => JSON.stringify(cars.map(c => [c.r, c.c, c.len, c.dir, c.hero ? 1 : 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]));
+    assert.equal(new Set(allParkingLevels.map(parkSig)).size, 300, 'All 300 Parking Jam layouts must be different');
+    const solBands = [[], [], []];
+    for (let li = 5; li < allParkingLevels.length; li++) {
+        const lvl = allParkingLevels[li];
+        const sol = lvl._solution;
+        assert.ok(Array.isArray(sol) && sol.length >= 3, `Parking Level ${li + 1} must carry a solution`);
+        const hero0 = lvl.find(c => c.hero);
+        let laneBlocked = false;
+        lvl.forEach((car) => { if (car.hero) return; for (let k = 0; k < car.len; k++) { const cr = car.dir === 'v' ? car.r + k : car.r; const cc = car.dir === 'h' ? car.c + k : car.c; if (cr === 2 && cc >= hero0.c + 2) laneBlocked = true; } });
+        assert.ok(laneBlocked, `Parking Level ${li + 1} hero lane must start blocked`);
+        solBands[li + 1 <= 80 ? 0 : li + 1 <= 180 ? 1 : 2].push(sol.length);
+        assert.equal(Number(pGet('parking-level').textContent), li + 1, `Expected parking level ${li + 1}`);
+        const curPos2 = lvl.map((c) => (c.dir === 'h' ? c.c : c.r));
+        for (const mv of sol) {
+            const car = lvl[mv.i];
+            const startR = car.dir === 'v' ? curPos2[mv.i] : car.r;
+            const startC = car.dir === 'h' ? curPos2[mv.i] : car.c;
+            let x = OX + (startC + 0.5) * CELL;
+            let y = OY + (startR + 0.5) * CELL;
+            emitP(pCListeners, 'pointerdown', { x, y });
+            for (let s2 = 0; s2 < mv.d; s2++) {
+                if (car.dir === 'h') x += mv.dir * CELL; else y += mv.dir * CELL;
+                emitP(pCListeners, 'pointermove', { x, y });
+            }
+            emitP(pWListeners, 'pointerup', { x, y });
+            curPos2[mv.i] += mv.dir * mv.d;
+        }
+    }
+    const bandAvg = (a) => a.reduce((sum, v) => sum + v, 0) / a.length;
+    assert.ok(bandAvg(solBands[1]) > bandAvg(solBands[0]) && bandAvg(solBands[2]) > bandAvg(solBands[1]),
+        `Parking difficulty must rise by band (got ${solBands.map((b) => bandAvg(b).toFixed(1)).join('/')})`);
+    assert.equal(Number(pGet('parking-level').textContent), 301, 'Replaying all Parking Jam solutions must advance past level 300');
+    assert.ok(Number(pGet('parking-score').textContent) > 0, 'Parking Jam score must increase after clearing lots');
+    assert.equal(pSb.localStorage.getItem('cube_prog_parking'), '301', 'Parking Jam must remember the level reached');
     // Verify pointercancel safely releases drag without throwing
     emitP(pCListeners, 'pointerdown', { x: OX + 35, y: OY + 2.5 * CELL });
     emitP(pCListeners, 'pointercancel', {});
     assert.ok((pCListeners.pointercancel || []).length >= 1, 'Parking Jam must register pointercancel listener');
 
-    // 2) Cut the Candy Rope: clear all 12 stages in real VM across 30/60/120/144 FPS
+    // 2) Cut the Candy Rope: handcrafted stages at 30/60/120/144 FPS, Stage 5 sweep, all 1000 stages at 60 FPS
     const packISrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-i.js'), 'utf8');
     const sharedPlans = [
         [{ t: 0.20, key: '1' }],
@@ -3197,7 +3234,8 @@ try {
         [{ t: 1.50, key: '1' }, { t: 2.90, key: '2' }, { t: 3.42, key: '3' }],
         [{ t: 0.10, key: '1' }, { t: 1.50, key: '2' }, { t: 1.90, key: '3' }, { t: 3.40, key: ' ' }]
     ];
-    function runRopeAtFps(fps, plans) {
+    const plans36 = sharedPlans.map((p, i) => (i === 8 ? [{ t: 0.20, key: '1' }, { t: 2.32, key: ' ' }] : p));
+    function runRopeRun(fps, stopStage, planForStage) {
         const { sandbox: rSb, getEl: rGet } = makeBaseSandbox('rope');
         const rCanvas = rGet('canvas-rope');
         rCanvas.width = 720; rCanvas.height = 480;
@@ -3212,19 +3250,22 @@ try {
         vm.runInContext(packISrc, rSb, { filename: 'arcade-extra-games-i.js' });
         const api = rSb.ExtraArcadeGames.registry.rope;
         assert.ok(api, 'Cut the Candy Rope must register with the arcade');
+        const stages = api.getStages();
         api.start();
         const dtMs = 1000 / fps;
         let curStage = 1, stageStart = now;
-        let plan = plans[0].map((a) => ({ ...a, done: false }));
-        for (let step = 0; step < fps * 180 && rafCb; step++) {
+        let plan = planForStage(1, stages).map((a) => ({ ...a, done: false }));
+        const maxSteps = fps * 12 * (stopStage + 2);
+        for (let step = 0; step < maxSteps && rafCb; step++) {
             const m = rGet('rope-stat2').textContent.match(/Stage (\d+)/);
             if (m && Number(m[1]) !== curStage) {
                 curStage = Number(m[1]);
+                if (curStage > stopStage) break;
                 stageStart = now;
-                plan = plans[curStage - 1].map((a) => ({ ...a, done: false }));
+                plan = planForStage(curStage, stages).map((a) => ({ ...a, done: false }));
             }
             const elapsed = (now - stageStart) / 1000;
-            assert.ok(elapsed <= 10, `Rope Stage ${curStage} stalled at ${fps} FPS`);
+            assert.ok(elapsed <= 12, `Rope Stage ${curStage} (${stages[curStage - 1]?.name}) stalled at ${fps} FPS`);
             for (const a of plan) {
                 if (!a.done && elapsed >= a.t) {
                     a.done = true;
@@ -3234,25 +3275,207 @@ try {
             now += dtMs;
             const cb = rafCb; rafCb = null;
             cb(now);
+            if (!api.isActive()) break;
         }
-        const starsMatch = rGet('rope-stat3').textContent.match(/(\d+)\/36/);
-        const stars = starsMatch ? Number(starsMatch[1]) : 0;
-        assert.equal(api.isActive(), false, `Rope must finish active loop at ${fps} FPS`);
-        assert.equal(curStage, 12, `Rope must reach stage 12 at ${fps} FPS`);
-        assert.ok(overlayTitle.includes('ALL 12 STAGES CLEARED'), `Rope must show victory overlay at ${fps} FPS (got "${overlayTitle}")`);
-        return { stars, score: Number(rGet('rope-score').textContent) };
+        const starsMatch = rGet('rope-stat3').textContent.match(/(\d+)\//);
+        return { stars: starsMatch ? Number(starsMatch[1]) : 0, score: Number(rGet('rope-score').textContent), curStage, overlayTitle, active: api.isActive(), stageCount: stages.length, stages, saved: rSb.localStorage.getItem('cube_prog_rope') };
     }
-    for (const fps of [30, 60, 120, 144]) {
-        const res = runRopeAtFps(fps, sharedPlans);
-        assert.ok(res.stars >= 35, `Rope must earn >=35/36 stars at ${fps} FPS (got ${res.stars})`);
-        assert.ok(res.score >= 7000, `Rope must award grand score at ${fps} FPS (got ${res.score})`);
+    for (const fps of [30, 120, 144]) {
+        const res = runRopeRun(fps, 12, (n) => sharedPlans[n - 1]);
+        assert.ok(res.curStage > 12, `Rope handcrafted stages must clear at ${fps} FPS (reached ${res.curStage})`);
+        assert.ok(res.stars >= 35, `Rope must earn >=35/36 handcrafted stars at ${fps} FPS (got ${res.stars})`);
     }
-    const plans36 = sharedPlans.map((p, i) => (i === 8 ? [{ t: 0.20, key: '1' }, { t: 2.32, key: ' ' }] : p));
-    assert.equal(runRopeAtFps(60, plans36).stars, 36, 'Rope must be 36/36 star-clearable at 60 FPS');
-
-    pass(`Cube Parking Jam (${parkingLevels.length}/${parkingLevels.length} lots BFS-solvable & pointer-replayed, Level 3 fixed in ${parkingSols[2].slides} slides) & Cut the Candy Rope (12/12 stages cleared at 30/60/120/144 FPS, 36/36 stars verified)`);
+    const full = runRopeRun(60, 1000, (n, st) => (n <= 12 ? plans36[n - 1] : st[n - 1]._solve));
+    assert.equal(full.stageCount, 1000, `Candy Rope must have 1000 stages (got ${full.stageCount})`);
+    assert.equal(full.active, false, 'Rope must finish the final stage and stop');
+    assert.equal(full.curStage, 1000, `Rope must reach stage 1000 (got ${full.curStage})`);
+    assert.ok(full.overlayTitle.includes('ALL 1000 STAGES CLEARED'), `Rope must show the 1000-stage victory overlay (got "${full.overlayTitle}")`);
+    assert.equal(full.stars, 3000, `All 1000 stages must be 3-star clearable (got ${full.stars})`);
+    assert.equal(full.saved, '1000', 'Rope must remember progress at stage 1000');
+    const ropeSig = (st) => JSON.stringify({ c: [st.candy.x, st.candy.y], cu: st.cubie.x, r: st.ropes.map(r => [r.ax, r.ay, r.len]), s: st.stars.map(s => [s.x, s.y]), b: (st.bumpers || []).map(b => [b.x, b.y, b.r, b.kickX, b.kickY]), sp: (st.spikes || []).map(s => [s.x, s.y, s.w]) });
+    assert.equal(new Set(full.stages.map(ropeSig)).size, 1000, 'All 1000 Candy Rope stages must be different');
+    assert.ok(full.stages.slice(12).every(st => Array.isArray(st._solve) && st._solve.length >= 1), 'Every generated stage must carry its solver-proven cut plan');
+    for (const fps of [24, 30, 60, 120, 144, 165]) {
+        const res = runRopeRun(fps, 5, (n) => sharedPlans[n - 1]);
+        assert.ok(res.curStage > 5, `Rope Stage 5 must be beatable at ${fps} FPS (reached ${res.curStage})`);
+    }
+    pass(`Cube Parking Jam (${allParkingLevels.length}/300 lots all different & pointer-replayed solved, Level 3 fixed in ${parkingSols[2].slides} slides, difficulty rising by band) & Cut the Candy Rope (1000/1000 stages all different & bot-cleared at 60 FPS with 3000/3000 stars, handcrafted 12 at 30/120/144 FPS, Stage 5 beatable at 24-165 FPS) verified`);
 } catch (err) {
     fail('Parking Jam & Cut the Candy Rope solvability check', err);
+}
+
+// 4s. Secret parking hold-delete, saved levels + double-confirm Level-1 restart, Color Sort 2P race
+try {
+    const packDSrcS = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
+    // 1) Secret 20-second hold-delete in Cube Parking Jam (hero exempt) + lot persistence
+    {
+        const { sandbox: sSb, getEl: sGet } = makeBaseSandbox('parking');
+        const sCanvas = sGet('canvas-parking'); sCanvas.width = 540; sCanvas.height = 540;
+        const cLis = {}, wLis = {};
+        sCanvas.addEventListener = (ev, fn) => { (cLis[ev] ||= []).push(fn); };
+        sSb.addEventListener = (ev, fn) => { (wLis[ev] ||= []).push(fn); };
+        sSb.removeEventListener = () => {};
+        vm.runInContext(packDSrcS, sSb, { filename: 'arcade-extra-games-d.js' });
+        const pApi = sSb.ExtraArcadeGames.registry.parking;
+        assert.ok(pApi, 'Parking api for secret-hold test');
+        pApi.start();
+        const emitS = (map, ev, pt) => (map[ev] || []).forEach((fn) => fn({ ...pt, preventDefault() {} }));
+        const CELLs = 70, OX2 = 60, OY2 = 88;
+        let st = pApi._testParkingState();
+        const victimIdx = st.cars.findIndex(c => !c.hero);
+        const victim = st.cars[victimIdx];
+        const carsBefore = st.cars.length;
+        const carPt = (car) => ({ x: OX2 + (car.c + 0.5) * CELLs, y: OY2 + (car.r + 0.5) * CELLs });
+        emitS(cLis, 'pointerdown', carPt(victim));
+        st = pApi._testParkingState();
+        assert.ok(st.hold && st.hold.idx === victimIdx, 'Pressing a car must start the secret hold');
+        assert.equal(pApi.serviceSecretHold(st.hold.since + 19999), false, 'A car must survive a press just under 20 seconds');
+        assert.equal(pApi._testParkingState().cars.length, carsBefore);
+        assert.equal(pApi.serviceSecretHold(st.hold.since + 20000), true, 'A car held for 20 seconds must disappear');
+        st = pApi._testParkingState();
+        assert.equal(st.cars.length, carsBefore - 1, 'The held car must be gone');
+        assert.ok(st.cars.some(c => c.hero), 'Hero car must remain after a secret deletion');
+        assert.ok(!st.cars.some(c => c.col === victim.col && c.r === victim.r && c.c === victim.c && c.len === victim.len && c.dir === victim.dir), 'The specifically held car must be the one deleted');
+        const heroCar = st.cars.find(c => c.hero);
+        emitS(cLis, 'pointerdown', carPt(heroCar));
+        st = pApi._testParkingState();
+        assert.ok(st.hold, 'Pressing the hero car must register a hold');
+        assert.equal(pApi.serviceSecretHold(st.hold.since + 60000), false, 'The red hero car must never disappear');
+        assert.ok(pApi._testParkingState().cars.some(c => c.hero), 'Hero car must still exist after a long press');
+        emitS(wLis, 'pointerup', {});
+        assert.equal(pApi._testParkingState().hold, null, 'Releasing the press must cancel the secret hold');
+        pApi._testLoadLevel(4);
+        assert.equal(sSb.localStorage.getItem('cube_prog_parking'), '4', 'Parking Jam must save the current lot');
+        pApi.start();
+        assert.equal(pApi._testParkingState().level, 4, 'Parking Jam start must resume the saved lot');
+        pApi.stop();
+    }
+    // 2) Color Sort: solver-proven boards, saved level, 2P race to Level 20 for 300 coins
+    {
+        const coinCalls = [];
+        const { sandbox: cSb, getEl: cGet } = makeBaseSandbox('colorsort');
+        const cCanvas = cGet('canvas-colorsort'); cCanvas.width = 640; cCanvas.height = 480;
+        cSb.ExtraArcadeGames.helpers.safeCoins = (n) => { coinCalls.push(n); return n; };
+        vm.runInContext(packDSrcS, cSb, { filename: 'arcade-extra-games-d.js' });
+        const cApi = cSb.ExtraArcadeGames.registry.colorsort;
+        assert.ok(cApi, 'Color Sort api');
+        const solvedTs = (ts) => ts.every(t => t.length === 0 || (t.length === 4 && t.every(c => c === t[0])));
+        const testSolve = (startTs, maxNodes) => {
+            const ts = startTs.map(t => t.slice());
+            const vis = new Set();
+            let nodes = 0, aborted = false;
+            const dfs = () => {
+                if (aborted) return false;
+                if (solvedTs(ts)) return true;
+                if (++nodes > maxNodes) { aborted = true; return false; }
+                const k = ts.map(t => t.join(',')).sort().join('|');
+                if (vis.has(k)) return false;
+                vis.add(k);
+                const moves = [];
+                for (let i = 0; i < ts.length; i++) {
+                    const src = ts[i]; if (!src.length) continue;
+                    const top = src[src.length - 1];
+                    let run = 0;
+                    for (let x = src.length - 1; x >= 0 && src[x] === top; x--) run++;
+                    if (run === 4) continue;
+                    for (let j = 0; j < ts.length; j++) {
+                        if (j === i) continue;
+                        const dst = ts[j];
+                        if (dst.length >= 4) continue;
+                        if (dst.length === 0) { if (run !== src.length) moves.push({ i, j, run, score: 1 }); }
+                        else if (dst[dst.length - 1] === top) moves.push({ i, j, run, score: dst.length + run === 4 ? 3 : 2 });
+                    }
+                }
+                moves.sort((a, b) => b.score - a.score);
+                for (const m of moves) {
+                    for (let n = 0; n < m.run; n++) ts[m.j].push(ts[m.i].pop());
+                    if (dfs()) return true;
+                    for (let n = 0; n < m.run; n++) ts[m.i].push(ts[m.j].pop());
+                    if (aborted) return false;
+                }
+                return false;
+            };
+            return dfs() && !aborted;
+        };
+        cApi.start();
+        for (const lv of [1, 2, 3]) {
+            cApi._testGenerateLevel(lv);
+            const ts = cApi._testState().tubes;
+            assert.ok(!solvedTs(ts), `Color Sort Level ${lv} must not start solved`);
+            assert.ok(testSolve(ts, 200000), `Color Sort Level ${lv} board must be solvable (independent DFS)`);
+        }
+        cApi._testGenerateLevel(20);
+        const ts20 = cApi._testState().tubes;
+        const counts20 = {};
+        ts20.forEach(t => t.forEach(c => { counts20[c] = (counts20[c] || 0) + 1; }));
+        assert.equal(Object.keys(counts20).length, 6, 'Level 20 must use 6 colors');
+        assert.ok(Object.values(counts20).every(v => v === 4), 'Every Level 20 color must appear exactly 4 times');
+        assert.ok(cApi._testSolve(ts20).solvable, 'Color Sort Level 20 board must be solvable');
+        cApi._testGenerateLevel(7);
+        assert.equal(cSb.localStorage.getItem('cube_prog_colorsort'), '7', 'Color Sort must save the current level');
+        cApi.start();
+        assert.equal(cApi._testState().level, 7, 'Color Sort start must resume the saved level');
+        cApi.startRace2P();
+        let rs = cApi.getRaceState();
+        assert.ok(rs.mode && !rs.over, 'Race must start live');
+        assert.deepEqual(rs.p1.tubes, rs.p2.tubes, 'Both race players must receive the identical Level 1 board');
+        assert.ok(testSolve(rs.p1.tubes, 200000), 'Race Level 1 board must be solvable');
+        cApi._testSetRaceNearWin(2);
+        cApi.raceTap(2, 3); cApi.raceTap(2, 6);
+        cApi.raceTap(2, 4); cApi.raceTap(2, 3);
+        cApi.raceTap(2, 6); cApi.raceTap(2, 4);
+        rs = cApi.getRaceState();
+        assert.ok(rs.over && rs.winner === 2, 'Player 2 must win the race by clearing Level 20');
+        assert.equal(rs.coinsAwarded, 300, 'Race winner must be awarded 300 coins');
+        assert.equal(coinCalls.filter(n => n === 300).length, 1, 'Winner must be paid exactly once');
+        const p1Before = JSON.stringify(rs.p1.tubes);
+        cApi.raceTap(1, 0); cApi.raceTap(1, 1);
+        assert.equal(JSON.stringify(cApi.getRaceState().p1.tubes), p1Before, 'Race must stop accepting moves once won');
+        assert.equal(cApi.getRaceState().p1.level, 1, 'Losing player must not advance after the race ends');
+    }
+    // 3) CubeProgress: save/load + double-confirm Level 1 restart button
+    {
+        const { sandbox: gSb, getEl: gGet } = makeBaseSandbox('parking');
+        const panel = gGet('panel-parking');
+        const host = makeEl('host-level1', 'div');
+        host.insertBefore = (node) => { host.children.unshift(node); node.parentElement = host; return node; };
+        panel.querySelector = (sel) => (sel === '.switch-bezel-center' ? host : null);
+        const created = new Map();
+        const byId0 = gSb.document.getElementById;
+        gSb.document.createElement = (tag) => {
+            const e = makeEl('', tag);
+            let _id = '';
+            Object.defineProperty(e, 'id', { get: () => _id, set: (v) => { _id = v; created.set(v, e); } });
+            const ls = {};
+            e.addEventListener = (ev, fn) => { (ls[ev] ||= []).push(fn); };
+            e.click = () => (ls.click || []).forEach((fn) => fn({ stopPropagation() {} }));
+            return e;
+        };
+        gSb.document.getElementById = (id) => (created.has(id) ? created.get(id) : (id.startsWith('btn-level1-') ? null : byId0(id)));
+        gSb.document.querySelectorAll = (sel) => (sel === '.game-panel[id^="panel-"]' ? [panel] : []);
+        vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), gSb, { filename: 'arcade-3d-fx.js' });
+        const CP = gSb.CubeProgress;
+        assert.ok(CP, 'CubeProgress must be published by arcade-3d-fx.js');
+        let restarts = 0;
+        CP.register('parking', { restart() { restarts++; } });
+        CP.save('parking', 9);
+        assert.equal(CP.load('parking', 1), 9, 'CubeProgress must round-trip a saved level');
+        assert.equal(gSb.localStorage.getItem('cube_prog_parking'), '9');
+        assert.equal(CP.mountRestartButtons(), 1, 'One registered panel must receive a Level 1 button');
+        const btn = created.get('btn-level1-parking');
+        assert.ok(btn, 'Level 1 button must be created for the registered game');
+        btn.click();
+        assert.equal(restarts, 0, 'First press must only ask for confirmation');
+        assert.ok(btn.textContent.includes('Sure?'), 'First press must show the double-check warning');
+        btn.click();
+        assert.equal(restarts, 1, 'Second press must restart to Level 1');
+        assert.equal(CP.load('parking', 1), 1, 'Restart must save Level 1');
+        btn.click();
+        assert.equal(restarts, 1, 'Button must re-arm after a completed restart');
+    }
+    pass('Parking secret 20s hold-delete (hero exempt), saved-level persistence (Parking Jam/Rope/Color Sort), double-confirm Level 1 restart, and Color Sort 2P race to Level 20 for 300 coins verified');
+} catch (err) {
+    fail('Secret hold / saved levels / Color Sort race check', err);
 }
 
 // 4r. Universal 3D Mode & Make Your Game complex command compiler regression

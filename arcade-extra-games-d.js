@@ -349,9 +349,135 @@
             ]
         ];
 
+        // ---- Levels 6-300: every layout different, rising difficulty, always solvable ----
+        // Built by reverse-scramble: park the cars where the hero can drive straight out, then slide
+        // the other cars out of the way with random legal slides. Reversing those slides (then driving
+        // the hero out) is a guaranteed solution, stored as _solution. Difficulty (car count + scramble
+        // length) rises with the level number, and no layout signature repeats.
+        function mulberry32Park(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        function parkingSig(cars) { return JSON.stringify(cars.map(c => [c.r, c.c, c.len, c.dir, c.hero ? 1 : 0]).sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2])); }
+        const PARK_COLORS = ['#38bdf8', '#facc15', '#22c55e', '#a855f7', '#f97316', '#ec4899', '#06b6d4', '#84cc16', '#14b8a6', '#eab308', '#f43f5e'];
+
+        function genParkingLevel(lv, seen) {
+            const rng = mulberry32Park(((lv * 2654435761) >>> 0) ^ 0x9A7E3000);
+            const band = lv <= 80 ? 0 : lv <= 180 ? 1 : 2;
+            for (let attempt = 0; attempt < 30; attempt++) {
+                const heroC = Math.floor(rng() * 4); // 0..3, hero len 2 never starts at the exit
+                const cars = [{ r: 2, c: heroC, len: 2, dir: 'h', hero: true, col: '#ef4444' }];
+                const targetCars = (band === 0 ? 6 + Math.floor(rng() * 3) : band === 1 ? 8 + Math.floor(rng() * 4) : 10 + Math.floor(rng() * 4)) - (attempt > 18 ? 2 : 0);
+                let tries = 0;
+                while (cars.length < targetCars && tries++ < 400) {
+                    const len = rng() < 0.4 ? 3 : 2;
+                    const dir = rng() < 0.5 ? 'h' : 'v';
+                    const r = Math.floor(rng() * (dir === 'v' ? 7 - len : 6));
+                    const c = Math.floor(rng() * (dir === 'h' ? 7 - len : 6));
+                    const cells = [];
+                    for (let k = 0; k < len; k++) cells.push([dir === 'v' ? r + k : r, dir === 'h' ? c + k : c]);
+                    let ok = true;
+                    for (const [cr, cc] of cells) {
+                        if (cr === 2 && cc >= heroC) { ok = false; break; } // keep the hero exit lane clear pre-scramble
+                        for (const o of cars) {
+                            for (let k = 0; k < o.len; k++) {
+                                if ((o.dir === 'v' ? o.r + k : o.r) === cr && (o.dir === 'h' ? o.c + k : o.c) === cc) { ok = false; break; }
+                            }
+                            if (!ok) break;
+                        }
+                        if (!ok) break;
+                    }
+                    if (ok) cars.push({ r, c, len, dir, col: PARK_COLORS[Math.floor(rng() * PARK_COLORS.length)] });
+                }
+                if (cars.length < targetCars - 1) continue;
+                const scrambleTarget = Math.max(5, Math.round(4 + lv * 0.13 + rng() * 6));
+                const moves = [];
+                let lastIdx = -1, lastDir = 0, guard = 0;
+                while (moves.length < scrambleTarget && guard++ < scrambleTarget * 5) {
+                    const opts = [];
+                    for (let i = 1; i < cars.length; i++) {
+                        const car = cars[i];
+                        for (const dir of [-1, 1]) {
+                            const checkR = car.dir === 'v' ? (dir > 0 ? car.r + car.len : car.r - 1) : car.r;
+                            const checkC = car.dir === 'h' ? (dir > 0 ? car.c + car.len : car.c - 1) : car.c;
+                            if (checkR < 0 || checkR >= N || checkC < 0 || checkC >= N) continue;
+                            let free = true;
+                            for (let j = 0; j < cars.length && free; j++) {
+                                if (j === i) continue;
+                                const o = cars[j];
+                                for (let k = 0; k < o.len; k++) {
+                                    if ((o.dir === 'v' ? o.r + k : o.r) === checkR && (o.dir === 'h' ? o.c + k : o.c) === checkC) { free = false; break; }
+                                }
+                            }
+                            if (free) opts.push({ i, dir });
+                        }
+                    }
+                    let cand = opts;
+                    if (opts.length > 1) {
+                        const f2 = opts.filter(o => !(o.i === lastIdx && o.dir === -lastDir));
+                        if (f2.length) cand = f2;
+                    }
+                    if (!cand.length) break;
+                    const pick = cand[Math.floor(rng() * cand.length)];
+                    const car = cars[pick.i];
+                    if (car.dir === 'h') car.c += pick.dir; else car.r += pick.dir;
+                    moves.push({ i: pick.i, dir: pick.dir });
+                    lastIdx = pick.i; lastDir = pick.dir;
+                }
+                if (moves.length < scrambleTarget * 0.7) continue;
+                // Hero lane must actually be blocked in the starting layout (not a free win).
+                const blocked = cars.some((car, i) => {
+                    if (i === 0) return false;
+                    for (let k = 0; k < car.len; k++) {
+                        const cr = car.dir === 'v' ? car.r + k : car.r;
+                        const cc = car.dir === 'h' ? car.c + k : car.c;
+                        if (cr === 2 && cc >= heroC + 2) return true;
+                    }
+                    return false;
+                });
+                if (!blocked) continue;
+                const sol = [];
+                for (let k = moves.length - 1; k >= 0; k--) {
+                    const m = { i: moves[k].i, dir: -moves[k].dir, d: 1 };
+                    const tail = sol[sol.length - 1];
+                    if (tail && tail.i === m.i && tail.dir === m.dir) tail.d++; else sol.push(m);
+                }
+                sol.push({ i: 0, dir: 1, d: N - (heroC + 2) });
+                if (sol.length < Math.max(3, Math.floor(scrambleTarget * 0.35))) continue;
+                const sig = parkingSig(cars);
+                if (seen.has(sig)) continue;
+                seen.add(sig);
+                const lvl = cars.map(c => ({ ...c }));
+                lvl._solution = sol;
+                return lvl;
+            }
+            return null;
+        }
+
+        {
+            const seen = new Set(LEVELS.map(l => parkingSig(l)));
+            for (let lv = 6; lv <= 300; lv++) {
+                const l = genParkingLevel(lv, seen);
+                if (!l) break;
+                LEVELS.push(l);
+            }
+        }
+
+        const SECRET_HOLD_MS = 20000;
+        function progLoadPark(id, def) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.load === 'function') return global.CubeProgress.load(id, def);
+                const v = parseInt(localStorage.getItem('cube_prog_' + id), 10);
+                return Number.isFinite(v) && v >= 1 ? v : def;
+            } catch (_) { return def; }
+        }
+        function progSavePark(id, v) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.save === 'function') global.CubeProgress.save(id, v);
+                else localStorage.setItem('cube_prog_' + id, String(v));
+            } catch (_) {}
+        }
+
         let active = false, paused = false;
         let score = 0, best = readBestScore(BEST_KEY), level = 1, moves = 0;
-        let cars = [], drag = null;
+        let cars = [], drag = null, hold = null, holdTimer = null;
 
         function updateHud() {
             setElText('parking-score', score);
@@ -361,11 +487,32 @@
         }
 
         function loadLevel(lv) {
-            level = lv; moves = 0; drag = null;
+            level = lv; moves = 0; drag = null; hold = null;
+            progSavePark('parking', level);
+            if (level > LEVELS.length) {
+                // Endless tail: mint a fresh, never-repeated lot for every level past 300.
+                const fresh = genParkingLevel(level, new Set(LEVELS.map(l => parkingSig(l))));
+                if (fresh) LEVELS.push(fresh);
+            }
             const tpl = LEVELS[(lv - 1) % LEVELS.length];
             cars = tpl.map(c => ({ ...c }));
             updateHud();
             draw();
+        }
+
+        // Quiet little secret: keep a finger on the same car, unmoved, for 20 seconds and it
+        // quietly drives away. The red hero car never vanishes.
+        function serviceSecretHold(nowTs) {
+            if (!active || paused || !hold) return false;
+            const car = cars[hold.idx];
+            if (!car || car.hero) return false;
+            if (car.r !== hold.r || car.c !== hold.c) { hold.since = nowTs; hold.r = car.r; hold.c = car.c; return false; }
+            if (nowTs - hold.since < SECRET_HOLD_MS) return false;
+            cars.splice(hold.idx, 1);
+            hold = null; drag = null;
+            safeSfx('brick');
+            draw();
+            return true;
         }
 
         function isOccupied(r, c, ignoreIdx) {
@@ -399,6 +546,7 @@
             }
             if (moved) {
                 moves++;
+                if (hold && hold.idx === idx) { hold.since = Date.now(); hold.r = car.r; hold.c = car.c; }
                 safeSfx('brick');
                 // Check win: Hero Red Car reached right edge (c + len === N)!
                 if (car.hero && car.c + car.len >= N) {
@@ -423,7 +571,8 @@
             score = 0;
             const pBtn = document.getElementById('btn-parking-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
-            loadLevel(1);
+            if (!holdTimer) holdTimer = setInterval(() => serviceSecretHold(Date.now()), 200);
+            loadLevel(progLoadPark('parking', 1));
             safeSfx('fanfare');
         }
 
@@ -469,8 +618,12 @@
             ctx.fillText('OUT', OX + BOARD + 14, OY + 2.5 * CELL + 4);
 
             // Draw Cube Cars
+            const heldIdx = (hold && !paused && cars[hold.idx] && !cars[hold.idx].hero) ? hold.idx : -1;
+            let carIdxDraw = -1;
             for (const car of cars) {
-                const x = OX + car.c * CELL + 5;
+                carIdxDraw++;
+                const tremble = carIdxDraw === heldIdx ? Math.sin(Date.now() / 45) * 1.6 : 0;
+                const x = OX + car.c * CELL + 5 + tremble;
                 const y = OY + car.r * CELL + 5;
                 const cw = (car.dir === 'h' ? car.len * CELL : CELL) - 10;
                 const ch = (car.dir === 'v' ? car.len * CELL : CELL) - 10;
@@ -490,7 +643,7 @@
         }
 
         function renderIdle() {
-            loadLevel(1);
+            loadLevel(progLoadPark('parking', 1));
             draw('🚗 CUBE PARKING JAM!', 'Drag blocking cars along their lanes to free the 🔴 Red Car out the EXIT!', '#ef4444');
         }
 
@@ -506,7 +659,7 @@
                 const car = cars[i];
                 const inH = car.dir === 'h' && r === car.r && c >= car.c && c < car.c + car.len;
                 const inV = car.dir === 'v' && c === car.c && r >= car.r && r < car.r + car.len;
-                if (inH || inV) { drag = { idx: i, startX: pt.x, startY: pt.y }; break; }
+                if (inH || inV) { drag = { idx: i, startX: pt.x, startY: pt.y }; hold = { idx: i, since: Date.now(), r: car.r, c: car.c }; break; }
             }
         });
         canvas.addEventListener('pointermove', (e) => {
@@ -526,15 +679,24 @@
                 }
             }
         });
-        global.addEventListener('pointerup', () => { drag = null; });
-        canvas.addEventListener('pointercancel', () => { drag = null; });
+        global.addEventListener('pointerup', () => { drag = null; hold = null; });
+        canvas.addEventListener('pointercancel', () => { drag = null; hold = null; });
 
         global.startParkingGame = startParkingGame;
         global.togglePauseParking = togglePauseParking;
+        if (global.CubeProgress && typeof global.CubeProgress.register === 'function') {
+            global.CubeProgress.register('parking', {
+                restart() { score = 0; active = true; paused = false; hold = null; loadLevel(1); }
+            });
+        }
         registerGame('parking', {
             start: startParkingGame, togglePause: togglePauseParking,
-            stop() { active = false; paused = false; },
+            stop() { active = false; paused = false; hold = null; if (holdTimer) { clearInterval(holdTimer); holdTimer = null; } },
             isActive: () => active, isPaused: () => paused, renderIdle,
+            getLevels: () => LEVELS,
+            serviceSecretHold,
+            _testParkingState: () => ({ level, moves, score, cars: cars.map(c => ({ ...c })), hold: hold ? { ...hold } : null }),
+            _testLoadLevel: loadLevel,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
     })();
@@ -2713,6 +2875,117 @@
         let score = 0, best = readBestScore(BEST_KEY), level = 1, moves = 0;
         let tubes = [], selected = -1, history = [];
 
+        function mulberry32Color(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        function progLoadColor(id, def) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.load === 'function') return global.CubeProgress.load(id, def);
+                const v = parseInt(localStorage.getItem('cube_prog_' + id), 10);
+                return Number.isFinite(v) && v >= 1 ? v : def;
+            } catch (_) { return def; }
+        }
+        function progSaveColor(id, v) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.save === 'function') global.CubeProgress.save(id, v);
+                else localStorage.setItem('cube_prog_' + id, String(v));
+            } catch (_) {}
+        }
+        function isSolvedTubes(ts) {
+            return ts.every(t => t.length === 0 || (t.length === 4 && t.every(c => c === t[0])));
+        }
+        // Every generated board is proven solvable before play: random boards must pass an internal
+        // DFS solver, and the fallback boards are built from split-swap pairs that are solvable by
+        // construction (pour the borrowed run to an empty tube, pour the partner run home, pour back).
+        function solveWaterSort(startTs, maxNodes) {
+            const ts = startTs.map(t => t.slice());
+            const vis = new Set();
+            let nodes = 0, aborted = false;
+            const keyOf = () => ts.map(t => t.join(',')).sort().join('|');
+            function dfs() {
+                if (aborted) return false;
+                if (isSolvedTubes(ts)) return true;
+                if (++nodes > maxNodes) { aborted = true; return false; }
+                const k = keyOf();
+                if (vis.has(k)) return false;
+                vis.add(k);
+                const moves = [];
+                for (let i = 0; i < ts.length; i++) {
+                    const src = ts[i];
+                    if (!src.length) continue;
+                    const top = src[src.length - 1];
+                    let run = 0;
+                    for (let x = src.length - 1; x >= 0 && src[x] === top; x--) run++;
+                    if (run === 4) continue; // completed tube stays locked
+                    for (let j = 0; j < ts.length; j++) {
+                        if (j === i) continue;
+                        const dst = ts[j];
+                        if (dst.length >= 4) continue;
+                        if (dst.length === 0) {
+                            if (run === src.length) continue; // whole-tube relocation is pointless
+                            moves.push({ i, j, run, score: 1 });
+                        } else if (dst[dst.length - 1] === top) {
+                            moves.push({ i, j, run, score: dst.length + run === 4 ? 3 : 2 });
+                        }
+                    }
+                }
+                moves.sort((a, b) => b.score - a.score);
+                for (const m of moves) {
+                    for (let n = 0; n < m.run; n++) ts[m.j].push(ts[m.i].pop());
+                    if (dfs()) return true;
+                    for (let n = 0; n < m.run; n++) ts[m.i].push(ts[m.j].pop());
+                    if (aborted) return false;
+                }
+                return false;
+            }
+            const ok = dfs();
+            return { solvable: ok && !aborted, nodes, aborted };
+        }
+
+        function pairSwapBoard(lv, rng) {
+            const colorsCount = Math.min(6, 3 + Math.floor((lv + 1) / 2));
+            const ts = [];
+            for (let c = 0; c < colorsCount; c++) ts.push([c, c, c, c]);
+            for (let i = 0; i + 1 < colorsCount; i += 2) {
+                const k = 1 + Math.floor(rng() * 3); // borrowed run length 1..3
+                const a = ts[i][0], b = ts[i + 1][0];
+                ts[i] = [...Array(4 - k).fill(a), ...Array(k).fill(b)];
+                ts[i + 1] = [...Array(4 - k).fill(b), ...Array(k).fill(a)];
+            }
+            ts.push([], []);
+            for (let i = ts.length - 1; i > 0; i--) {
+                const j = Math.floor(rng() * (i + 1));
+                [ts[i], ts[j]] = [ts[j], ts[i]];
+            }
+            return ts;
+        }
+
+        function scrambleTubes(lv, rng) {
+            const colorsCount = Math.min(6, 3 + Math.floor((lv + 1) / 2));
+            for (let attempt = 0; attempt < 8; attempt++) {
+                const pool = [];
+                for (let c = 0; c < colorsCount; c++) for (let k = 0; k < 4; k++) pool.push(c);
+                for (let i = pool.length - 1; i > 0; i--) {
+                    const j = Math.floor(rng() * (i + 1));
+                    [pool[i], pool[j]] = [pool[j], pool[i]];
+                }
+                const ts = [];
+                for (let i = 0; i < colorsCount; i++) ts.push(pool.slice(i * 4, i * 4 + 4));
+                ts.push([], []);
+                if (isSolvedTubes(ts)) continue;
+                if (solveWaterSort(ts, 60000).solvable) return ts;
+            }
+            for (let attempt = 0; attempt < 40; attempt++) {
+                const ts = pairSwapBoard(lv, rng);
+                if (!isSolvedTubes(ts)) return ts;
+            }
+            return pairSwapBoard(lv, rng);
+        }
+
+        // ---- 2P Race to Level 20 (winner takes 300 coins) ----
+        const RACE_WIN_LEVEL = 20, RACE_WIN_COINS = 300;
+        const MODE_BTN = { x: 14, y: 12, w: 164, h: 38 };
+        let raceMode = false, raceOver = false, raceWinner = 0, raceCoins = 0, raceSeed = 0;
+        let race = { p1: null, p2: null };
+
         function updateHud() {
             setElText('colorsort-score', score);
             setElText('colorsort-level', level);
@@ -2722,28 +2995,14 @@
 
         function generateLevel(lv) {
             level = lv; moves = 0; selected = -1; history = [];
-            const colorsCount = Math.min(6, 3 + Math.floor((lv + 1) / 2));
-            const pool = [];
-            for (let c = 0; c < colorsCount; c++) {
-                for (let k = 0; k < 4; k++) pool.push(c);
-            }
-            // Fisher-Yates shuffle ensuring not already solved
-            for (let tries = 0; tries < 10; tries++) {
-                for (let i = pool.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                }
-                tubes = [];
-                for (let i = 0; i < colorsCount; i++) tubes.push(pool.slice(i * 4, i * 4 + 4));
-                tubes.push([], []); // 2 empty helper tubes guarantee solvability!
-                if (!isSolved()) break;
-            }
+            tubes = scrambleTubes(lv, Math.random);
+            if (!raceMode) progSaveColor('colorsort', lv);
             updateHud();
             draw();
         }
 
         function isSolved() {
-            return tubes.every(t => t.length === 0 || (t.length === 4 && t.every(c => c === t[0])));
+            return isSolvedTubes(tubes);
         }
 
         function undoMove() {
@@ -2795,7 +3054,8 @@
             score = 0;
             const pBtn = document.getElementById('btn-colorsort-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
-            generateLevel(1);
+            raceMode = false; raceOver = false;
+            generateLevel(progLoadColor('colorsort', 1));
             safeSfx('fanfare');
         }
 
@@ -2814,6 +3074,122 @@
             }
         }
 
+        function raceBoard(lv, seed) {
+            return { tubes: scrambleTubes(lv, mulberry32Color(seed)), level: lv, moves: 0, selected: -1, history: [] };
+        }
+
+        function startRace() {
+            raceMode = true; raceOver = false; raceWinner = 0; raceCoins = 0;
+            raceSeed = (Date.now() % 90000) + 1000;
+            race.p1 = raceBoard(1, raceSeed * 1000 + 1);
+            race.p2 = raceBoard(1, raceSeed * 1000 + 1); // identical boards: a fair race
+            active = true;
+            safeSfx('fanfare');
+            draw();
+        }
+
+        function exitRace() {
+            raceMode = false; raceOver = false; raceWinner = 0;
+            generateLevel(progLoadColor('colorsort', 1));
+        }
+
+        function winRace(p) {
+            raceOver = true; raceWinner = p; raceCoins += RACE_WIN_COINS;
+            safeCoins(RACE_WIN_COINS, `🏆 Color Sort 2P Race — Player ${p} wins!`, 'colorsort', false);
+            safeSfx('fanfare'); safeConfetti(30);
+            draw();
+        }
+
+        function raceTap(p, idx) {
+            if (!raceMode || raceOver || paused) return;
+            const b = p === 1 ? race.p1 : race.p2;
+            if (!b || idx < 0 || idx >= b.tubes.length) return;
+            if (b.selected === -1) {
+                if (b.tubes[idx].length > 0) { b.selected = idx; safeSfx('brick'); draw(); }
+                return;
+            }
+            if (b.selected === idx) { b.selected = -1; draw(); return; }
+            const src = b.tubes[b.selected], dst = b.tubes[idx];
+            const top = src[src.length - 1];
+            if (dst.length < 4 && (dst.length === 0 || dst[dst.length - 1] === top)) {
+                b.history.push(b.tubes.map(t => t.slice()));
+                while (src.length > 0 && src[src.length - 1] === top && dst.length < 4) dst.push(src.pop());
+                b.moves++;
+                b.selected = -1;
+                safeSfx('score');
+                if (isSolvedTubes(b.tubes)) {
+                    if (b.level >= RACE_WIN_LEVEL) { winRace(p); return; }
+                    b.level++;
+                    const nb = raceBoard(b.level, raceSeed * 1000 + b.level);
+                    b.tubes = nb.tubes; b.selected = -1; b.history = [];
+                }
+                draw();
+            } else {
+                b.selected = b.tubes[idx].length > 0 ? idx : -1;
+                safeSfx('bonk');
+                draw();
+            }
+        }
+
+        function getRaceTubeRect(p, i) {
+            const b = p === 1 ? race.p1 : race.p2;
+            const cnt = b ? b.tubes.length : 0;
+            const bx0 = p === 1 ? 12 : W / 2 + 12;
+            const bw = W / 2 - 24;
+            const tw = 28, th = 168;
+            const gap = cnt > 1 ? Math.max(2, Math.min(10, (bw - cnt * tw) / (cnt - 1))) : 6;
+            const totalW = cnt * tw + Math.max(0, cnt - 1) * gap;
+            const ox = bx0 + Math.max(0, (bw - totalW) / 2);
+            return { x: ox + i * (tw + gap), y: 150, w: tw, h: th };
+        }
+
+        function drawRaceBoards() {
+            ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#fde047'; ctx.font = '900 16px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('👥 2P RACE — first to clear LEVEL 20 wins 300 coins!', W / 2 + 60, 32);
+            // Mode / New Race button (top-left)
+            ctx.fillStyle = raceOver ? '#16a34a' : '#7c3aed'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(MODE_BTN.x, MODE_BTN.y, MODE_BTN.w, MODE_BTN.h, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(raceOver ? '🏁 New Race' : '🚪 Exit Race', MODE_BTN.x + MODE_BTN.w / 2, MODE_BTN.y + 24);
+            for (const p of [1, 2]) {
+                const b = p === 1 ? race.p1 : race.p2;
+                if (!b) continue;
+                const bx0 = p === 1 ? 12 : W / 2 + 12;
+                ctx.fillStyle = p === 1 ? '#f87171' : '#60a5fa';
+                ctx.font = '900 15px DynaPuff, sans-serif'; ctx.textAlign = 'left';
+                ctx.fillText(`PLAYER ${p} ${p === 1 ? '🔴' : '🔵'} — Lv ${b.level}/20 • Moves ${b.moves}`, bx0, 92);
+                // Progress bar to Level 20
+                ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(bx0, 102, W / 2 - 24, 12, 6); ctx.fill();
+                ctx.fillStyle = p === 1 ? '#ef4444' : '#3b82f6';
+                ctx.beginPath(); ctx.roundRect(bx0, 102, Math.max(8, (W / 2 - 24) * Math.min(1, b.level / RACE_WIN_LEVEL)), 12, 6); ctx.fill();
+                for (let i = 0; i < b.tubes.length; i++) {
+                    const rc = getRaceTubeRect(p, i);
+                    const lift = b.selected === i ? -14 : 0;
+                    ctx.fillStyle = 'rgba(30, 41, 59, 0.8)';
+                    ctx.strokeStyle = b.selected === i ? '#fde047' : '#94a3b8';
+                    ctx.lineWidth = b.selected === i ? 4 : 3;
+                    ctx.beginPath(); ctx.roundRect(rc.x, rc.y + lift, rc.w, rc.h, [5, 5, 18, 18]); ctx.fill(); ctx.stroke();
+                    const t = b.tubes[i];
+                    const slotH = rc.h / 4;
+                    for (let k = 0; k < t.length; k++) {
+                        const bh = slotH - 7;
+                        ctx.fillStyle = PALETTE[t[k]]; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.roundRect(rc.x + 3, rc.y + lift + rc.h - 5 - (k + 1) * slotH, rc.w - 6, bh, 6); ctx.fill(); ctx.stroke();
+                    }
+                }
+            }
+            ctx.fillStyle = '#94a3b8'; ctx.font = '700 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('P1 tap left board (keys 1–8) • P2 tap right board (keys Q W E R A S D F)', W / 2, H - 14);
+            if (raceOver) {
+                ctx.fillStyle = 'rgba(2, 6, 23, 0.72)'; ctx.fillRect(0, 196, W, 92);
+                ctx.fillStyle = '#fde047'; ctx.font = '900 26px DynaPuff, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText(`🏆 PLAYER ${raceWinner} WINS 300 COINS!`, W / 2, 236);
+                ctx.font = '900 14px Outfit, sans-serif'; ctx.fillStyle = '#ffffff';
+                ctx.fillText('Race finished — tap 🏁 New Race to play again!', W / 2, 264);
+            }
+        }
+
         function getTubeRect(i) {
             const cnt = tubes.length;
             const tw = 56, th = 196, gap = Math.min(24, (W - 60 - cnt * tw) / Math.max(1, cnt - 1));
@@ -2823,9 +3199,20 @@
         }
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#22c55e') {
+            if (raceMode) {
+                drawRaceBoards();
+                if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
+                return;
+            }
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
             ctx.fillStyle = '#fde047'; ctx.font = '900 19px DynaPuff, sans-serif'; ctx.textAlign = 'left';
             ctx.fillText(`🧪 COLOR SORT LEVEL ${level} • Moves: ${moves}`, 20, 42);
+
+            // 2P Race mode button (top-left)
+            ctx.fillStyle = '#7c3aed'; ctx.strokeStyle = '#e9d5ff'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.roundRect(MODE_BTN.x, 52, MODE_BTN.w, 34, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ffffff'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('👥 2P Race • 300🪙', MODE_BTN.x + MODE_BTN.w / 2, 74);
 
             // Undo & Restart buttons
             ctx.fillStyle = '#334155'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
@@ -2856,7 +3243,7 @@
         }
 
         function renderIdle() {
-            generateLevel(1);
+            generateLevel(progLoadColor('colorsort', 1));
             draw('🧪 CUBE COLOR SORT!', 'Tap tubes to pour matching Rubik colors until each filled tube holds 1 pure color!', '#22c55e');
         }
 
@@ -2865,6 +3252,22 @@
             if (!active) { startColorsortGame(); return; }
             if (paused) { togglePauseColorsort(); return; }
             const pt = getCanvasPoint(canvas, e);
+            const modeRect = raceMode ? MODE_BTN : { x: MODE_BTN.x, y: 52, w: MODE_BTN.w, h: 34 };
+            if (pt.x >= modeRect.x && pt.x <= modeRect.x + modeRect.w && pt.y >= modeRect.y && pt.y <= modeRect.y + modeRect.h) {
+                if (!raceMode || raceOver) startRace(); else exitRace();
+                return;
+            }
+            if (raceMode) {
+                for (const p of [1, 2]) {
+                    const b = p === 1 ? race.p1 : race.p2;
+                    if (!b) continue;
+                    for (let i = 0; i < b.tubes.length; i++) {
+                        const rc = getRaceTubeRect(p, i);
+                        if (pt.x >= rc.x - 4 && pt.x <= rc.x + rc.w + 4 && pt.y >= rc.y - 24 && pt.y <= rc.y + rc.h + 8) { raceTap(p, i); return; }
+                    }
+                }
+                return;
+            }
             if (pt.y < 58 && pt.x > W - 224 && pt.x < W - 122) { undoMove(); return; }
             if (pt.y < 58 && pt.x >= W - 122) { generateLevel(level); safeSfx('brick'); return; }
             for (let i = 0; i < tubes.length; i++) {
@@ -2875,12 +3278,44 @@
             }
         });
 
+        global.addEventListener('keydown', (e) => {
+            if (!raceMode || !active || paused || isTypingTarget(e)) return;
+            const k = String(e.key || '');
+            if (k >= '1' && k <= '8') { raceTap(1, Number(k) - 1); return; }
+            const keyMap = { q: 0, w: 1, e: 2, r: 3, a: 4, s: 5, d: 6, f: 7 };
+            const lk = k.toLowerCase();
+            if (lk in keyMap) raceTap(2, keyMap[lk]);
+        });
+
         global.startColorsortGame = startColorsortGame;
         global.togglePauseColorsort = togglePauseColorsort;
+        if (global.CubeProgress && typeof global.CubeProgress.register === 'function') {
+            global.CubeProgress.register('colorsort', {
+                restart() { raceMode = false; raceOver = false; score = 0; active = true; paused = false; generateLevel(1); }
+            });
+        }
         registerGame('colorsort', {
             start: startColorsortGame, togglePause: togglePauseColorsort,
             stop() { active = false; paused = false; },
             isActive: () => active, isPaused: () => paused, renderIdle,
+            startRace2P: startRace,
+            exitRace2P: exitRace,
+            raceTap,
+            getRaceState: () => ({
+                mode: raceMode, over: raceOver, winner: raceWinner, coinsAwarded: raceCoins,
+                p1: race.p1 ? { level: race.p1.level, moves: race.p1.moves, selected: race.p1.selected, tubes: race.p1.tubes.map(t => t.slice()) } : null,
+                p2: race.p2 ? { level: race.p2.level, moves: race.p2.moves, selected: race.p2.selected, tubes: race.p2.tubes.map(t => t.slice()) } : null
+            }),
+            _testSetRaceNearWin(p) {
+                const b = p === 1 ? race.p1 : race.p2;
+                if (!b) return;
+                b.tubes = [[0, 0, 0, 0], [1, 1, 1, 1], [2, 2, 2, 2], [3, 3, 3, 4], [4, 4, 4, 3], [5, 5, 5, 5], [], []];
+                b.level = RACE_WIN_LEVEL; b.moves = 0; b.selected = -1; b.history = [];
+                draw();
+            },
+            _testGenerateLevel: generateLevel,
+            _testSolve: (ts) => solveWaterSort(ts, 200000),
+            _testState: () => ({ level, moves, score, tubes: tubes.map(t => t.slice()) }),
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
     })();

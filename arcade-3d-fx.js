@@ -677,6 +677,12 @@
                 transform: none;
                 box-shadow: none;
             }
+            /* ↺ Level 1 restart (double-confirm) */
+            .btn-level1-restart.is-armed {
+                background: #b91c1c !important;
+                color: #ffffff !important;
+                border-color: #fecaca !important;
+            }
         `;
         document.head.appendChild(st);
     }
@@ -1573,6 +1579,83 @@
         getBackend: () => gpuBackend,
         getStats
     };
+
+    // ---------------- Saved level progress + double-confirm Level-1 restart ----------------
+    const progressRegs = Object.create(null);
+    const CubeProgress = {
+        load(id, def) {
+            const fallback = def == null ? 1 : def;
+            try {
+                const v = parseInt(localStorage.getItem('cube_prog_' + id), 10);
+                return Number.isFinite(v) && v >= 1 ? v : fallback;
+            } catch (_) { return fallback; }
+        },
+        save(id, lv) {
+            try { localStorage.setItem('cube_prog_' + id, String(Math.max(1, parseInt(lv, 10) || 1))); } catch (_) {}
+        },
+        register(id, api) { if (id && api) progressRegs[id] = api; },
+        get(id) { return progressRegs[id] || null; },
+        restartLevel1(id) {
+            this.save(id, 1);
+            const r = progressRegs[id];
+            if (r && typeof r.restart === 'function') { try { r.restart(); } catch (_) {} }
+        },
+        mountRestartButtons() {
+            let mounted = 0;
+            try {
+                if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return 0;
+                ensureStyles();
+                const panels = document.querySelectorAll('.game-panel[id^="panel-"]');
+                for (let i = 0; i < panels.length; i++) {
+                    const panel = panels[i];
+                    if (!panel || !panel.id) continue;
+                    const pid = panel.id.slice('panel-'.length);
+                    if (!progressRegs[pid]) continue;
+                    if (typeof document.getElementById === 'function' && document.getElementById('btn-level1-' + pid)) continue;
+                    const host = findToggleHost(panel);
+                    if (!host) continue;
+                    const btn = document.createElement('button');
+                    if (!btn) continue;
+                    btn.type = 'button';
+                    btn.id = 'btn-level1-' + pid;
+                    btn.className = 'btn-3d-toggle btn-level1-restart';
+                    btn.textContent = '↺ Level 1';
+                    btn.title = 'Restart from Level 1 (press twice to confirm)';
+                    if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', 'false');
+                    if (typeof btn.addEventListener === 'function') {
+                        btn.addEventListener('click', (e) => {
+                            if (e && e.stopPropagation) e.stopPropagation();
+                            const armed = btn._level1ArmedUntil && Date.now() < btn._level1ArmedUntil;
+                            const disarm = () => {
+                                if (btn._level1Timer) clearTimeout(btn._level1Timer);
+                                btn._level1ArmedUntil = 0;
+                                btn.textContent = '↺ Level 1';
+                                if (btn.classList && btn.classList.remove) btn.classList.remove('is-armed');
+                                if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', 'false');
+                            };
+                            if (!armed) {
+                                btn._level1ArmedUntil = Date.now() + 4000;
+                                btn.textContent = '⚠️ Sure? Tap again = Level 1';
+                                if (btn.classList && btn.classList.add) btn.classList.add('is-armed');
+                                if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', 'true');
+                                btn._level1Timer = setTimeout(disarm, 4000);
+                                return;
+                            }
+                            disarm();
+                            CubeProgress.restartLevel1(pid);
+                        });
+                    }
+                    const firstBtn = typeof host.querySelector === 'function' ? host.querySelector('button') : null;
+                    if (firstBtn && typeof host.insertBefore === 'function') host.insertBefore(btn, firstBtn);
+                    else if (typeof host.appendChild === 'function') host.appendChild(btn);
+                    else continue;
+                    mounted++;
+                }
+            } catch (_) {}
+            return mounted;
+        }
+    };
+    global.CubeProgress = CubeProgress;
 
     global.Cube3D = {
         isEnabled,

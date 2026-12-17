@@ -4882,7 +4882,7 @@
 
     // =========================================================================
     // GAME 9: ✂️ CUT THE CANDY ROPE (rope)
-    // 12 handcrafted swinging pendulum physics stages! Slice ropes, ride bubbles & bounce bumpers!
+    // 1000 swinging pendulum physics stages (12 handcrafted + 988 generated & solver-proven, all different)!
     // =========================================================================
     (function initRopeGame() {
         const ID = 'rope';
@@ -4930,9 +4930,9 @@
             {
                 name: '5. Bumper Ricochet',
                 candy: { x: 220, y: 178 },
-                cubie: { x: 468, y: 422 },
+                cubie: { x: 498, y: 422 },
                 ropes: [{ ax: 220, ay: 68, len: 110 }],
-                bumpers: [{ x: 195, y: 318, r: 28, kickX: 250, kickY: -220 }],
+                bumpers: [{ x: 195, y: 318, r: 32, kickX: 250, kickY: -220 }],
                 stars: [{ x: 220, y: 248 }, { x: 340, y: 245 }, { x: 448, y: 325 }]
             },
             {
@@ -5006,6 +5006,204 @@
             }
         ];
 
+        // ---- Levels 13-1000: generated, all different, solver-proven at build time ----
+        // Each candidate is simulated with the exact engine physics (60 Hz, 6 substeps) using its
+        // intended solution (cut at t=0.20s for drops, cut at the pendulum bottom crossing for swings).
+        // Cubie/star/spike placement comes from that simulated trajectory, the level is re-simulated
+        // to a WIN collecting all 3 stars, and its geometry signature must be unique across all 1000.
+        function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+        function rr2(rng, lo, hi) { return lo + rng() * (hi - lo); }
+        function ri2(rng, lo, hi) { return Math.round(rr2(rng, lo, hi)); }
+
+        function simRope(cfg, plan) {
+            const dt = 1 / 60, sub = 6, sdt = dt / sub;
+            const airDrag = Math.pow(0.999, sdt * 360);
+            let px = cfg.candy.x, py = cfg.candy.y, vx = 0, vy = 0;
+            const ropes = cfg.ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len, id: r.id || 1, cut: false }));
+            const bumpers = (cfg.bumpers || []).map(b => ({ ...b }));
+            const spikes = cfg.spikes || [];
+            const traj = [{ t: 0, x: px, y: py }];
+            let cutDone = false, tCut = null, landX = null, prevY = py, prevX = px, prevDx = px - (plan.ax || 0);
+            let result = 'timeout', minCubieD = Infinity;
+            for (let f = 1; f <= 540; f++) {
+                const t = f * dt;
+                if (!cutDone) {
+                    let doCut = false;
+                    const dx = px - plan.ax;
+                    if (plan.type === 'time' && t >= plan.t) doCut = true;
+                    if (plan.type === 'bottom' && f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0))) doCut = true;
+                    if (doCut) { cutDone = true; tCut = t; for (const r of ropes) if (plan.ids.includes(r.id)) r.cut = true; }
+                }
+                prevDx = px - plan.ax;
+                for (let s = 0; s < sub; s++) {
+                    vy += 560 * sdt; vx *= airDrag;
+                    px += vx * sdt; py += vy * sdt;
+                    for (const r of ropes) {
+                        if (r.cut) continue;
+                        const dx = px - r.ax, dy = py - r.ay; const d = Math.hypot(dx, dy) || 0.001;
+                        if (d > r.len) { const nx = dx / d, ny = dy / d; px = r.ax + nx * r.len; py = r.ay + ny * r.len; const rv = vx * nx + vy * ny; if (rv > 0) { vx -= rv * nx; vy -= rv * ny; } }
+                    }
+                    if (px < CANDY_R + 6) { px = CANDY_R + 6; vx = Math.abs(vx) * 0.6; }
+                    if (px > W - CANDY_R - 6) { px = W - CANDY_R - 6; vx = -Math.abs(vx) * 0.6; }
+                }
+                for (const b of bumpers) {
+                    const dx = px - b.x, dy = py - b.y; const d = Math.hypot(dx, dy);
+                    if (d < CANDY_R + b.r) { const nx = dx / (d || 1), ny = dy / (d || 1); px = b.x + nx * (CANDY_R + b.r + 2); py = b.y + ny * (CANDY_R + b.r + 2); vx = b.kickX; vy = b.kickY; }
+                }
+                traj.push({ t, x: px, y: py });
+                if (cfg.cubieX != null) { const dc = Math.hypot(px - cfg.cubieX, py - 422); if (dc < minCubieD) minCubieD = dc; if (dc < 42) { result = 'win'; break; } }
+                let dead = false;
+                for (const sp of spikes) { if (px + CANDY_R - 4 > sp.x && px - CANDY_R + 4 < sp.x + sp.w && Math.abs(py - sp.y) < CANDY_R + 10) { dead = true; break; } }
+                if (dead) { result = 'spike'; break; }
+                if (landX == null && prevY < 422 && py >= 422 && vy > 0) { const fr = (422 - prevY) / Math.max(0.001, py - prevY); landX = prevX + (px - prevX) * fr; }
+                if (py > H + 40 || py < -60) { result = 'off'; break; }
+                prevY = py; prevX = px;
+            }
+            return { result, traj, tCut, landX, minCubieD };
+        }
+
+        function ropeSig(st) {
+            return JSON.stringify({
+                c: [st.candy.x, st.candy.y], cu: st.cubie.x,
+                r: st.ropes.map(r => [r.ax, r.ay, r.len]),
+                s: st.stars.map(s => [s.x, s.y]),
+                b: (st.bumpers || []).map(b => [b.x, b.y, b.r, b.kickX, b.kickY]),
+                sp: (st.spikes || []).map(s => [s.x, s.y, s.w])
+            });
+        }
+
+        const ROPE_TITLES = {
+            drop: 'Free Fall', dropBumper: 'Bumper Drop', pendulum: 'Pendulum Release',
+            pendulumBumper: 'Ricochet Swing', pendulumSpike: 'Spike Gauntlet',
+            twin: 'Twin V Drop', twinBumper: 'Twin Ricochet', pendulumBumperSpike: 'Final Ricochet'
+        };
+
+        function buildGeneratedStage(n, seen) {
+            const rng = mulberry32(((n * 2654435761) >>> 0) ^ 0x5EED1000);
+            const band = n <= 300 ? 0 : n <= 550 ? 1 : n <= 800 ? 2 : 3;
+            for (let attempt = 0; attempt < 14; attempt++) {
+                const famRoll = rng();
+                let family;
+                if (band === 0) family = famRoll < 0.5 ? 'drop' : 'dropBumper';
+                else if (band === 1) family = famRoll < 0.55 ? 'pendulum' : 'pendulumBumper';
+                else if (band === 2) family = famRoll < 0.5 ? 'twin' : 'pendulumSpike';
+                else family = famRoll < 0.4 ? 'twinBumper' : 'pendulumBumperSpike';
+                const ay = ri2(rng, 62, 118);
+                const len = ri2(rng, 102, 188);
+                const ax = ri2(rng, 150, 570);
+                let candy, ropes, plan;
+                if (family.startsWith('twin')) {
+                    const half = ri2(rng, 80, 140);
+                    const ax1 = Math.max(60, ax - half), ax2 = Math.min(W - 60, ax + half);
+                    const cx = ax + ri2(rng, -36, 36);
+                    const cy = Math.min(300, ay + Math.round(len * rr2(rng, 0.72, 0.9)));
+                    candy = { x: cx, y: cy };
+                    ropes = [
+                        { ax: ax1, ay, len: Math.round(Math.hypot(cx - ax1, cy - ay)), id: 1 },
+                        { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)), id: 2 }
+                    ];
+                    plan = { type: 'time', t: 0.2, ids: [1, 2], ax: cx };
+                } else if (family.startsWith('pendulum')) {
+                    const dirSign = rng() < 0.5 ? -1 : 1;
+                    const ang = rr2(rng, 0.32, 0.92) * dirSign;
+                    candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
+                    ropes = [{ ax, ay, len, id: 1 }];
+                    plan = { type: 'bottom', ax, ids: [1] };
+                } else {
+                    candy = { x: ax, y: ay + len };
+                    ropes = [{ ax, ay, len, id: 1 }];
+                    plan = { type: 'time', t: 0.2, ids: [1], ax };
+                }
+                let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
+                if (sim.landX == null || (plan.type === 'bottom' && sim.tCut == null)) continue;
+                let bumpers = [];
+                if (family.includes('Bumper')) {
+                    const fr = rr2(rng, 0.32, 0.55);
+                    const p = sim.traj[Math.min(sim.traj.length - 1, Math.floor(sim.traj.length * fr))];
+                    if (p.y > 356) continue;
+                    const br = ri2(rng, 26, 34);
+                    const bx = Math.round(p.x), by = Math.round(p.y + (CANDY_R + br) * 0.72);
+                    const dirToLand = sim.landX >= bx ? 1 : -1;
+                    bumpers = [{ x: bx, y: by, r: br, kickX: Math.round(dirToLand * rr2(rng, 150, 320)), kickY: -Math.round(rr2(rng, 170, 300)) }];
+                }
+                sim = simRope({ candy, ropes, bumpers, spikes: [] }, { ...plan });
+                if (sim.landX == null || (plan.type === 'bottom' && sim.tCut == null)) continue;
+                const cubieX = Math.max(58, Math.min(W - 58, Math.round(sim.landX)));
+                let spikes = [];
+                if (family.includes('Spike')) {
+                    const sw = ri2(rng, 90, 170);
+                    const sx = cubieX > W / 2 ? ri2(rng, 60, 150) : W - 60 - sw - ri2(rng, 0, 60);
+                    if (cubieX > sx - 70 && cubieX < sx + sw + 70) continue;
+                    spikes = [{ x: sx, y: 404, w: sw }];
+                }
+                const cutIdx = sim.traj.findIndex(p => p.t >= (sim.tCut || 0));
+                const flight = sim.traj.slice(Math.max(0, cutIdx));
+                if (flight.length < 12) continue;
+                const stars = [0.28, 0.52, 0.76].map(fr => {
+                    const p = flight[Math.floor(flight.length * fr)];
+                    return { x: Math.round(p.x), y: Math.round(Math.min(392, p.y)) };
+                });
+                let starsFar = true;
+                for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+                    if (Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y) < 44) starsFar = false;
+                }
+                if (!starsFar) continue;
+                const fin = simRope({ candy, ropes, bumpers, spikes, cubieX }, { ...plan });
+                if (fin.result !== 'win' || fin.tCut == null || fin.minCubieD > 34) continue;
+                let starsOk = true;
+                for (const s of stars) {
+                    let minD = Infinity;
+                    for (const p of fin.traj) { const d = Math.hypot(p.x - s.x, p.y - s.y); if (d < minD) minD = d; }
+                    if (minD > 30) { starsOk = false; break; }
+                }
+                if (!starsOk) continue;
+                const st = {
+                    name: `${n}. ${ROPE_TITLES[family]}`,
+                    candy: { ...candy }, cubie: { x: cubieX, y: 422 },
+                    ropes: ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len })),
+                    stars,
+                    _solve: plan.type === 'bottom' ? [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }] : plan.ids.map(id => ({ t: 0.2, key: String(id) }))
+                };
+                if (bumpers.length) st.bumpers = bumpers;
+                if (spikes.length) st.spikes = spikes;
+                const sig = ropeSig(st);
+                if (seen.has(sig)) continue;
+                seen.add(sig);
+                return st;
+            }
+            // Fallback: guaranteed straight-drop level, still simulated and signature-checked.
+            for (let k = 0; k < 400; k++) {
+                const ax = 100 + ((n * 53 + k * 7) % 520);
+                const ay = 62 + ((n * 29 + k * 11) % 34);
+                const len = 102 + ((n * 17 + k * 5) % 48);
+                const cy = ay + len;
+                const st = {
+                    name: `${n}. Free Fall`,
+                    candy: { x: ax, y: cy }, cubie: { x: ax, y: 422 },
+                    ropes: [{ ax, ay, len }],
+                    stars: [{ x: ax, y: cy + 52 }, { x: ax, y: cy + 104 }, { x: ax, y: Math.min(392, cy + 156) }],
+                    _solve: [{ t: 0.2, key: '1' }]
+                };
+                const sig = ropeSig(st);
+                if (seen.has(sig)) continue;
+                const fin = simRope({ candy: st.candy, ropes: st.ropes.map(r => ({ ...r, id: 1 })), bumpers: [], spikes: [], cubieX: ax }, { type: 'time', t: 0.2, ids: [1], ax });
+                if (fin.result !== 'win') continue;
+                seen.add(sig);
+                return st;
+            }
+            return null;
+        }
+
+        {
+            const seen = new Set();
+            for (const st of STAGES) seen.add(ropeSig(st));
+            for (let n = 13; n <= 1000; n++) {
+                const st = buildGeneratedStage(n, seen);
+                if (!st) break;
+                STAGES.push(st);
+            }
+        }
+
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), stageIdx = 0, totalStars = 0;
         let candy = null, ropes = [], stars = [], bubbles = [], bumpers = [], hooks = [], fans = [], spikes = [];
@@ -5014,8 +5212,26 @@
         let stateT = 0, inBubble = null;
         let slicing = false, slicePts = [], particles = [], popups = [], clock = 0;
 
+        function progLoad(id, def) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.load === 'function') return global.CubeProgress.load(id, def);
+                const v = parseInt(localStorage.getItem('cube_prog_' + id), 10);
+                return Number.isFinite(v) && v >= 1 ? v : def;
+            } catch (_) { return def; }
+        }
+        function progSave(id, v) {
+            try {
+                if (global.CubeProgress && typeof global.CubeProgress.save === 'function') global.CubeProgress.save(id, v);
+                else localStorage.setItem('cube_prog_' + id, String(v));
+            } catch (_) {}
+        }
+        function savedStageIdx() {
+            return Math.max(0, Math.min(STAGES.length - 1, progLoad(ID, 1) - 1));
+        }
+
         function loadStage(idx) {
-            stageIdx = idx;
+            stageIdx = Math.max(0, Math.min(STAGES.length - 1, idx));
+            progSave(ID, stageIdx + 1);
             const st = STAGES[stageIdx];
             candy = { x: st.candy.x, y: st.candy.y, vx: 0, vy: 0, rot: 0 };
             cubie = { x: st.cubie.x, y: st.cubie.y, state: 'wait' };
@@ -5030,7 +5246,7 @@
             stageState = 'PLAY';
             stateT = 0;
             slicePts = [];
-            setElText(ID + '-status', `✂️ ${st.name} — Swipe/click ropes to slice (or press 1/2/3)! Tap bubble to pop • [R] Retry`);
+            setElText(ID + '-status', `✂️ ${st.name} — Swipe/click ropes to slice (or press 1/2/3)! Tap bubble to pop • [R] Retry • [←/→] Stage`);
             updateHud();
         }
 
@@ -5079,7 +5295,7 @@
                     if (stageIdx + 1 < STAGES.length) {
                         loadStage(stageIdx + 1);
                     } else {
-                        // All 12 stages beaten!
+                        // All stages beaten!
                         active = false; paused = false;
                         if (raf) cancelAnimationFrame(raf);
                         score += 500;
@@ -5087,7 +5303,7 @@
                         safeCoins(35, '✂️ Candy Rope Grand Master!', ID, false);
                         safeConfetti(42);
                         updateHud();
-                        draw('🍬 ALL 12 STAGES CLEARED!', `Total Stars ⭐${totalStars}/${STAGES.length * 3} • Score ${score} • Best ${best}!`, '#facc15');
+                        draw(`🍬 ALL ${STAGES.length} STAGES CLEARED!`, `Total Stars ⭐${totalStars}/${STAGES.length * 3} • Score ${score} • Best ${best}!`, '#facc15');
                     }
                 }
                 return;
@@ -5491,7 +5707,7 @@
             active = true; paused = false;
             score = 0; totalStars = 0;
             particles = []; popups = [];
-            loadStage(0);
+            loadStage(savedStageIdx());
             setPauseBtn(ID, false);
             safeSfx('fanfare');
             lastTs = performance.now();
@@ -5512,9 +5728,9 @@
         }
 
         function renderIdle() {
-            if (!candy) loadStage(0);
+            if (!candy) loadStage(savedStageIdx());
             updateHud();
-            draw('✂️ CUT THE CANDY ROPE!', 'Swipe across ropes (or tap them) to collect 3 Stars & feed Hungry Cubie across 12 stages!', '#f59e0b');
+            draw('✂️ CUT THE CANDY ROPE!', `Swipe across ropes (or tap them) to collect 3 Stars & feed Hungry Cubie across ${STAGES.length} stages!`, '#f59e0b');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
@@ -5560,6 +5776,8 @@
             if (e.key === ' ' && !active) { e.preventDefault(); start(); return; }
             if (!active || paused) return;
             if (e.key === 'r' || e.key === 'R') { loadStage(stageIdx); return; }
+            if (e.key === 'ArrowRight') { e.preventDefault(); loadStage(Math.min(STAGES.length - 1, stageIdx + 1)); return; }
+            if (e.key === 'ArrowLeft') { e.preventDefault(); loadStage(Math.max(0, stageIdx - 1)); return; }
             if (e.key === ' ') { e.preventDefault(); popActiveBubble(); return; }
             const num = parseInt(e.key, 10);
             if (num >= 1 && num <= 9) {
@@ -5569,10 +5787,17 @@
         });
 
         bindPanelButtons(ID, start, togglePause);
+        if (global.CubeProgress && typeof global.CubeProgress.register === 'function') {
+            global.CubeProgress.register(ID, {
+                restart() { progSave(ID, 1); start(); }
+            });
+        }
         registerGame(ID, {
             start, togglePause,
             stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
             isActive: () => active, isPaused: () => paused, renderIdle,
+            getStages: () => STAGES,
+            loadStage,
             reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
         });
         renderIdle();

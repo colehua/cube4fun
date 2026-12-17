@@ -13157,6 +13157,7 @@
             _testResetBedrockHits() { bedrockMissileHits = 0; bedrockExplodedCount = 0; lastBedrockBlocksExploded = 0; return true; },
             _testToggleMechFly(on) { return toggleMechFly(typeof on === 'boolean' ? on : undefined); },
             _testDamageTitanMech(dmg) { return damageTitanMech(dmg, '💥 TEST DAMAGE', titanMech); },
+            _testHealMechs() { let healed = false; for (const m of [titanMech, wildMech, babyMech, summonedMech]) { if (m && m.maxHp > 0) { m.hp = m.maxHp; healed = true; } } return healed; },
             _testUseSpawnEgg(key) { return useSpawnEgg(key, null); },
             _testMechStrike() { return triggerMechStrike(); },
             _testFireMechMissile(ray = null, instant = true) { return fireMechMissile(ray, Boolean(instant)); },
