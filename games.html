@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync16"></script>
-    <script src="arcade-3d-fx.js?v=5"></script>
+    <script src="arcade-3d-fx.js?v=6"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -15167,7 +15167,7 @@
                     <h2 class="game-title-text">🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mygame-score">0</span></span>
-                        <span>MODE: <span id="mygame-level">🪙 Coin Catcher • ⏱45s</span></span>
+                        <span>MODE: <span id="mygame-level">🌌 Blank • ⏱60s</span></span>
                         <span>HEARTS: <span id="mygame-hp">❤️×3</span></span>
                         <span class="record-pill">🏆 BEST: <span id="mygame-best">0</span></span>
                     </div>
@@ -15204,7 +15204,7 @@
                 <div id="mygame-maker-controls" style="margin-top:8px; max-width:780px; margin-left:auto; margin-right:auto; background:rgba(15,23,42,0.92); border:2px solid #38bdf8; border-radius:14px; padding:10px 12px; color:#e2e8f0; font-size:0.85em;">
                     <div style="font-weight:900; color:#fde047; text-align:center; margin-bottom:6px;">💬 NATURAL COMMAND MAKER — type plain sentences or multi-step prompts just like chatting with an AI! (Safe: only edits YOUR game)</div>
                     <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;">
-                        <input id="mygame-command-input" type="text" maxlength="320" placeholder="Try: make me a giant red dragon with wings in lava, add 6 coins, a boss, and let me shoot fireballs!" autocomplete="off" style="flex:1; min-width:220px; font-size:1rem; padding:8px 10px; border-radius:10px;">
+                        <input id="mygame-command-input" type="text" maxlength="1000" placeholder="Try: add a giant red dragon boss with 20 hp that shoots fireballs, add 8 coins in a circle, and when score reaches 150 win!" autocomplete="off" style="flex:1; min-width:220px; font-size:1rem; padding:8px 10px; border-radius:10px;">
                         <button id="mygame-run-btn" type="button" style="font-size:1rem; font-weight:900; padding:8px 16px; background:#16a34a; color:#fff; border-radius:10px;">▶ RUN</button>
                         <button id="mygame-save-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">💾 Save</button>
                         <button id="mygame-reset-btn" type="button" style="font-size:0.95rem; font-weight:800; padding:8px 12px;">🌌 Blank (reset)</button>
@@ -15220,13 +15220,15 @@
                         <button type="button" class="mygame-cmd-chip" data-cmd="add portals" style="font-size:0.82rem; padding:5px 10px;">🌀 Portals</button>
                         <button type="button" class="mygame-cmd-chip" data-cmd="add a boss" style="font-size:0.82rem; padding:5px 10px;">👹 Add Boss</button>
                         <button type="button" class="mygame-cmd-chip" data-cmd="give me 5 hearts and coin magnet" style="font-size:0.82rem; padding:5px 10px;">🧲 5 Hearts + Magnet</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="add a giant red dragon boss with 15 hp that shoots fireballs and chases me; add 8 coins in a circle; give me a pet dog that collects coins; when I touch a coin give 25 points; if score reaches 200 win" style="font-size:0.82rem; padding:5px 10px; background:#312e81; color:#e0e7ff;">⚙️ Complex Boss + Rules</button>
                         <button type="button" class="mygame-cmd-chip" data-cmd="undo" style="font-size:0.82rem; padding:5px 10px;">↩️ Undo</button>
+                        <button type="button" class="mygame-cmd-chip" data-cmd="redo" style="font-size:0.82rem; padding:5px 10px;">↪️ Redo</button>
                         <button type="button" class="mygame-cmd-chip" data-cmd="play" style="font-size:0.82rem; padding:5px 10px; background:#16a34a; color:#fff; font-weight:900;">▶ Play!</button>
                         <button type="button" class="mygame-cmd-chip" data-cmd="help" style="font-size:0.82rem; padding:5px 10px;">❓ Help</button>
                     </div>
                     <div id="mygame-command-log" style="margin-top:8px; background:#020617; border:1px solid #334155; border-radius:10px; padding:8px 10px; height:104px; overflow-y:auto; white-space:pre-line; text-align:left; font-size:0.82em; color:#a5f3fc;">✨ Welcome to the Natural Command Game Maker!
 👇 Type plain English like: "make a giant red dragon with wings in lava, add 5 coins, and let me shoot fireballs" or "surprise me"!</div>
-                    <div style="text-align:center; margin-top:6px; color:#94a3b8;">💡 Try full sentences with commas &amp; "and": heroes (cat, dragon, ninja, wizard, alien, dino, knight, shark…), themes (space, lava, candy, ocean, haunted, pixel…), weapons (shoot lasers/fireballs/stars), gravity + platforms, portals, bosses, chasing enemies, magnet, invincible, <strong>undo</strong>, <strong>save</strong>, <strong>play</strong>!</div>
+                    <div style="text-align:center; margin-top:6px; color:#94a3b8;">💡 Try complex commands! <strong>Rules:</strong> "when I touch a coin give 50 points", "if score reaches 200 win" • <strong>Spawners:</strong> "spawn 2 zombies every 5 seconds", "rain stars" • <strong>Layouts:</strong> "8 coins in a circle", "3x3 grid of gems", "coin on every platform" • <strong>Entities:</strong> "giant red dragon boss with 20 hp that shoots fireballs", "turn coins into gems", "pet dog that collects coins" • <strong>Arena:</strong> "floor is lava", "finish flag at top right", "storm weather", "double jump", "stomp enemies", <strong>repeat 3 times</strong>, <strong>undo/redo</strong>! (↑/↓ for history)</div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
                     🎮 In YOUR game: <strong>WASD / Arrows / Drag</strong> Move (<strong>W/Up</strong> Jump in platformer) • <strong>F / Click</strong> Shoot weapon • <strong>Space / Shift</strong> Dash • 🪙 Collect everything you placed to WIN +30💰 • 🛡️ Safe maker: commands only edit YOUR game — never the website!
@@ -25110,6 +25112,7 @@
             document.addEventListener('visibilitychange', () => { if (document.hidden) resetRunnerPointerState(); });
 
             const toRunnerCanvasPt = (clientX, clientY) => {
+                if (window.Cube3D && runnerCanvas.classList && runnerCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(runnerCanvas, { clientX, clientY });
                 const rect = runnerCachedRect || runnerCanvas.getBoundingClientRect();
                 const scaleX = rect.width > 0 ? runnerCanvas.width / rect.width : 1;
                 const scaleY = rect.height > 0 ? runnerCanvas.height / rect.height : 1;
@@ -25906,9 +25909,9 @@
         const handleBreakerAim = (e) => {
             if (!breakerActive || breakerPaused) return;
             if (breakerPtrId !== null && e.pointerId !== breakerPtrId) return;
-            const rect = breakerRectCache || (breakerRectCache = bCanvas.getBoundingClientRect());
-            const scaleX = bCanvas.width / Math.max(1, rect.width);
-            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseX = (window.Cube3D && bCanvas.classList && bCanvas.classList.contains('cube-u3d-target'))
+                ? window.Cube3D.getCanvasPoint(bCanvas, e).x
+                : (() => { const rect = breakerRectCache || (breakerRectCache = bCanvas.getBoundingClientRect()); return (e.clientX - rect.left) * (bCanvas.width / Math.max(1, rect.width)); })();
             paddleX = Math.max(0, Math.min(bCanvas.width - paddleWidth, mouseX - paddleWidth / 2));
         };
         bCanvas.addEventListener('pointerenter', () => { breakerRectCache = bCanvas.getBoundingClientRect(); });
@@ -26250,9 +26253,9 @@
         const handleSpaceAim = (e) => {
             if (!spaceActive || spacePaused) return;
             if (spacePtrId !== null && e.pointerId !== spacePtrId) return;
-            const rect = spaceRectCache || (spaceRectCache = spCanvas.getBoundingClientRect());
-            const scaleX = spCanvas.width / Math.max(1, rect.width);
-            const mouseX = (e.clientX - rect.left) * scaleX;
+            const mouseX = (window.Cube3D && spCanvas.classList && spCanvas.classList.contains('cube-u3d-target'))
+                ? window.Cube3D.getCanvasPoint(spCanvas, e).x
+                : (() => { const rect = spaceRectCache || (spaceRectCache = spCanvas.getBoundingClientRect()); return (e.clientX - rect.left) * (spCanvas.width / Math.max(1, rect.width)); })();
             playerShipX = Math.max(20, Math.min(spCanvas.width - 20, mouseX));
         };
         spCanvas.addEventListener('pointerenter', () => { spaceRectCache = spCanvas.getBoundingClientRect(); });
@@ -29999,8 +30002,9 @@
             let catchPtrId = null, catchRect = null;
             window.addEventListener('blur', () => { catchPtrId = null; catchRect = null; });
             const moveCatchToClientX = (clientX) => {
-                const rect = catchRect || (catchRect = catchCanvas.getBoundingClientRect());
-                const px = ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width;
+                const px = (window.Cube3D && catchCanvas.classList && catchCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(catchCanvas, { clientX, clientY: catchCanvas.getBoundingClientRect().bottom - 20 }).x
+                    : (() => { const rect = catchRect || (catchRect = catchCanvas.getBoundingClientRect()); return ((clientX - rect.left) / (rect.width || 1)) * catchCanvas.width; })();
                 catchBasketX = Math.max(CATCH_BASKET_W / 2 + 6, Math.min(catchCanvas.width - CATCH_BASKET_W / 2 - 6, px));
             };
             catchCanvas.addEventListener('pointerdown', (e) => {
@@ -31941,16 +31945,18 @@
             let bubPtrId = null, bubRect = null;
             window.addEventListener('blur', () => { bubPtrId = null; bubRect = null; });
             const aimBubbleTo = (clientX, clientY) => {
-                const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect());
-                const bx = ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width;
-                const by = ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height;
+                const _bp = (window.Cube3D && bubbleCanvas.classList && bubbleCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(bubbleCanvas, { clientX, clientY })
+                    : (() => { const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect()); return { x: ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width, y: ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height }; })();
+                const bx = _bp.x, by = _bp.y;
                 const ang = Math.atan2(by - 396, bx - 320);
                 bubbleAimAngle = Math.max(-Math.PI + 0.18, Math.min(-0.18, ang < 0 ? ang : (bx < 320 ? -Math.PI + 0.18 : -0.18)));
             };
             const isBubbleSwitchHit = (clientX, clientY) => {
-                const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect());
-                const bx = ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width;
-                const by = ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height;
+                const _bp = (window.Cube3D && bubbleCanvas.classList && bubbleCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(bubbleCanvas, { clientX, clientY })
+                    : (() => { const rect = bubRect || (bubRect = bubbleCanvas.getBoundingClientRect()); return { x: ((clientX - rect.left) / (rect.width || 1)) * bubbleCanvas.width, y: ((clientY - rect.top) / (rect.height || 1)) * bubbleCanvas.height }; })();
+                const bx = _bp.x, by = _bp.y;
                 const sb = BUB_SWITCH_BTN;
                 const hitSwitchPill = (bx >= sb.x - 6 && bx <= sb.x + sb.w + 6 && by >= sb.y - 6 && by <= sb.y + sb.h + 6);
                 const hitNextBall = (Math.hypot(bx - 250, by - 404) <= 32);
@@ -32367,6 +32373,7 @@
             let dunkRect = null;
             window.addEventListener('blur', () => { dunkDrag.active = false; dunkDrag.ptrId = null; dunkRect = null; });
             const toDunkPt = (clientX, clientY) => {
+                if (window.Cube3D && dunkCanvas.classList && dunkCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(dunkCanvas, { clientX, clientY });
                 const rect = dunkRect || (dunkRect = dunkCanvas.getBoundingClientRect());
                 return {
                     x: ((clientX - rect.left) / (rect.width || 1)) * dunkCanvas.width,
@@ -32781,9 +32788,11 @@
             let dgPtrId = null, dgRect = null;
             window.addEventListener('blur', () => { dgPtrId = null; dgRect = null; });
             const glideDodgeTo = (clientX, clientY) => {
-                const rect = dgRect || (dgRect = dodgeCanvas.getBoundingClientRect());
-                dodgePlayer.tx = Math.max(22, Math.min(618, ((clientX - rect.left) / (rect.width || 1)) * dodgeCanvas.width));
-                dodgePlayer.ty = Math.max(22, Math.min(398, ((clientY - rect.top) / (rect.height || 1)) * dodgeCanvas.height));
+                const _dp = (window.Cube3D && dodgeCanvas.classList && dodgeCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(dodgeCanvas, { clientX, clientY })
+                    : (() => { const rect = dgRect || (dgRect = dodgeCanvas.getBoundingClientRect()); return { x: ((clientX - rect.left) / (rect.width || 1)) * dodgeCanvas.width, y: ((clientY - rect.top) / (rect.height || 1)) * dodgeCanvas.height }; })();
+                dodgePlayer.tx = Math.max(22, Math.min(618, _dp.x));
+                dodgePlayer.ty = Math.max(22, Math.min(398, _dp.y));
             };
             dodgeCanvas.addEventListener('pointerdown', (e) => {
                 dgRect = dodgeCanvas.getBoundingClientRect();
@@ -33113,9 +33122,10 @@
         if (balloonCanvas) {
             let balPtr = null, balRect = null;
             const handleBalPt = (clientX, clientY) => {
-                const rect = balRect || (balRect = balloonCanvas.getBoundingClientRect());
-                const bx = ((clientX - rect.left) / (rect.width || 1)) * balloonCanvas.width;
-                const by = ((clientY - rect.top) / (rect.height || 1)) * balloonCanvas.height;
+                const _bp = (window.Cube3D && balloonCanvas.classList && balloonCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(balloonCanvas, { clientX, clientY })
+                    : (() => { const rect = balRect || (balRect = balloonCanvas.getBoundingClientRect()); return { x: ((clientX - rect.left) / (rect.width || 1)) * balloonCanvas.width, y: ((clientY - rect.top) / (rect.height || 1)) * balloonCanvas.height }; })();
+                const bx = _bp.x, by = _bp.y;
                 balloonTrail.push({ x: bx, y: by, life: 8 });
                 if (balloonTrail.length > 12) balloonTrail.shift();
                 popBalloonAt(bx, by);
@@ -35388,6 +35398,7 @@
 
         if (pvzCanvas) {
             const getPvzCoords = (e) => {
+                if (window.Cube3D && pvzCanvas.classList && pvzCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(pvzCanvas, e);
                 const rect = pvzCanvas.getBoundingClientRect();
                 return {
                     x: (e.clientX - rect.left) * (pvzCanvas.width / rect.width),
@@ -38385,9 +38396,10 @@
 
         if (crushCanvas) {
             const cellAt = (e) => {
-                const rect = crushCanvas.getBoundingClientRect();
-                const x = (e.clientX - rect.left) * (crushCanvas.width / rect.width);
-                const y = (e.clientY - rect.top) * (crushCanvas.height / rect.height);
+                const _cp = (window.Cube3D && crushCanvas.classList && crushCanvas.classList.contains('cube-u3d-target'))
+                    ? window.Cube3D.getCanvasPoint(crushCanvas, e)
+                    : (() => { const rect = crushCanvas.getBoundingClientRect(); return { x: (e.clientX - rect.left) * (crushCanvas.width / rect.width), y: (e.clientY - rect.top) * (crushCanvas.height / rect.height) }; })();
+                const x = _cp.x, y = _cp.y;
                 return { r: Math.floor((y - CRUSH_PAD) / CRUSH_CELL), c: Math.floor((x - CRUSH_PAD) / CRUSH_CELL), x, y };
             };
             crushCanvas.addEventListener('pointerdown', (e) => {
@@ -39096,6 +39108,7 @@
 
         if (jumpCanvas) {
             const getJumpPt = (e) => {
+                if (window.Cube3D && jumpCanvas.classList && jumpCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(jumpCanvas, e);
                 const rect = jumpCanvas.getBoundingClientRect();
                 return {
                     x: (e.clientX - rect.left) * (jumpCanvas.width / rect.width),
@@ -39416,6 +39429,7 @@
 
         if (golfCanvas) {
             const gPt = (e) => {
+                if (window.Cube3D && golfCanvas.classList && golfCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(golfCanvas, e);
                 const rect = golfCanvas.getBoundingClientRect();
                 return { x: (e.clientX - rect.left) * (golfCanvas.width / rect.width), y: (e.clientY - rect.top) * (golfCanvas.height / rect.height) };
             };
@@ -40998,6 +41012,7 @@
 
         if (archeryCanvas) {
             const aPt = (e) => {
+                if (window.Cube3D && archeryCanvas.classList && archeryCanvas.classList.contains('cube-u3d-target')) return window.Cube3D.getCanvasPoint(archeryCanvas, e);
                 const rect = archeryCanvas.getBoundingClientRect();
                 return { x: (e.clientX - rect.left) * (archeryCanvas.width / rect.width), y: (e.clientY - rect.top) * (archeryCanvas.height / rect.height) };
             };
@@ -41163,7 +41178,7 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=24"></script>
+    <script src="arcade-extra-games-a.js?v=25"></script>
     <script src="arcade-extra-games-b.js?v=18"></script>
     <script src="arcade-extra-games-c.js?v=19"></script>
     <script src="arcade-extra-games-d.js?v=19"></script>
@@ -41173,21 +41188,24 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=16"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=32"></script>
+    <script src="arcade-extra-games-k.js?v=33"></script>
     <script src="arcade-extra-games-l.js?v=9"></script>
     <script src="arcade-extra-games-m.js?v=2"></script>
     <script src="arcade-extra-games-n.js?v=11"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
     <script src="arcade-extra-games-p.js?v=6"></script>
     <script src="arcade-extra-games-q.js?v=5"></script>
-    <script src="arcade-extra-games-r.js?v=5"></script>
+    <script src="arcade-extra-games-r.js?v=6"></script>
     <script src="arcade-extra-games-s.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
-    <script src="arcade-mega-200-engines-b.js?v=5"></script>
+    <script src="arcade-mega-200-engines-b.js?v=6"></script>
     <script>
         if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGamesPage === 'function') {
             window.CubeLikesHistory.initGamesPage();
+        }
+        if (window.Cube3D && typeof window.Cube3D.mountAllUniversal === 'function') {
+            window.Cube3D.mountAllUniversal();
         }
     </script>
 

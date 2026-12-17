@@ -3209,10 +3209,12 @@
     let viewOffY = 0;
 
     function resizeCanvas() {
-        const rect = canvas.getBoundingClientRect();
+        const host = canvas.parentElement || canvas;
+        const cssW = host.clientWidth || canvas.offsetWidth || canvas.getBoundingClientRect().width;
+        const cssH = host.clientHeight || canvas.offsetHeight || canvas.getBoundingClientRect().height;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
-        const tw = Math.max(320, Math.round(rect.width * dpr));
-        const th = Math.max(200, Math.round(rect.height * dpr));
+        const tw = Math.max(320, Math.round(cssW * dpr));
+        const th = Math.max(200, Math.round(cssH * dpr));
         if (canvas.width !== tw || canvas.height !== th) {
             canvas.width = tw;
             canvas.height = th;
@@ -3224,11 +3226,17 @@
     }
 
     function canvasPt(e) {
-        const rect = canvas.getBoundingClientRect();
-        const dprX = canvas.width / Math.max(1, rect.width);
-        const dprY = canvas.height / Math.max(1, rect.height);
-        const cx = (e.clientX - rect.left) * dprX;
-        const cy = (e.clientY - rect.top) * dprY;
+        let cx, cy;
+        if (window.Cube3D && typeof window.Cube3D.getCanvasPoint === 'function') {
+            const p = window.Cube3D.getCanvasPoint(canvas, e);
+            cx = p.x; cy = p.y;
+        } else {
+            const rect = canvas.getBoundingClientRect();
+            const dprX = canvas.width / Math.max(1, rect.width);
+            const dprY = canvas.height / Math.max(1, rect.height);
+            cx = (e.clientX - rect.left) * dprX;
+            cy = (e.clientY - rect.top) * dprY;
+        }
         return {
             x: (cx - viewOffX) / Math.max(0.001, viewScale),
             y: (cy - viewOffY) / Math.max(0.001, viewScale)
@@ -3311,6 +3319,13 @@
         else showReadyOverlay(meta);
         if (window.CubeLikesHistory && typeof window.CubeLikesHistory.syncGm2LikeButton === 'function') {
             window.CubeLikesHistory.syncGm2LikeButton(activeId);
+        }
+        if (window.Cube3D && typeof window.Cube3D.syncExternalStage === 'function') {
+            if (!document.getElementById('btn-3d-gm2') && typeof window.Cube3D.initGameMode2Page === 'function') {
+                window.Cube3D.initGameMode2Page(activeId);
+            } else {
+                window.Cube3D.syncExternalStage('btn-3d-gm2', 'gm2_' + activeId);
+            }
         }
         renderShelf();
     }

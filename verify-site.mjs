@@ -1375,9 +1375,13 @@ try {
     assert.ok(wildDist0 >= 120, `Wild 2nd Titan Mech must spawn FAR away >= 120 blocks — NEVER right next to player (got ${wildDist0.toFixed(1)})`);
     assert.ok(famSt0.wildMechTrailCount >= 8, `Wild 2nd Mech must leave a giant footprint trail >= 8 footprints (got ${famSt0.wildMechTrailCount})`);
     assert.ok(famSt0.wildMechTrailStampedCount >= 3, `First footprints of Wild Mech trail must be carved near player right away (got ${famSt0.wildMechTrailStampedCount})`);
-    // 🦖⚡ GOD MODE GODZILLAS: same 150,000 HP power as Mech + 100,000x TNT (5,000,000 DMG) Atomic Mouth Laser!
+    // 🦖⚡ GOD MODE GODZILLAS: 10× stronger (1,500,000 HP!) + Missile-power (100,000x TNT, 5,000,000 DMG) Atomic Mouth Laser!
     assert.ok(famSt0.godzillaCount >= 2, `God Mode must spawn at least 2 Godzillas (got ${famSt0.godzillaCount})`);
-    assert.equal(famSt0.godzillas[0].maxHp, 150000, 'Godzilla must have exact same 150,000 HP power as the Ultra Titan Mech');
+    assert.equal(famSt0.godzillas[0].maxHp, 1500000, 'Godzilla must have 10× stronger 1,500,000 HP in God Mode');
+    reg._testToggleOpMode(true);
+    assert.equal(reg.getDebugState().godzillas[0].maxHp, 1500000 * 1e18, 'OP Mode must scale existing Godzilla HP to 1.5e24');
+    reg._testToggleOpMode(false);
+    assert.equal(reg.getDebugState().godzillas[0].maxHp, 1500000, 'Turning OP Mode OFF must restore Godzilla HP to 1,500,000');
     assert.ok(famSt0.godzillas[0].height >= 65, `Godzilla must be towering Kaiju height >= 65 blocks (got ${famSt0.godzillas[0].height})`);
     const gzBlasted = reg._testFireGodzillaLaser(true);
     const gzAfter = reg.getDebugState();
@@ -1617,11 +1621,23 @@ try {
         assert.ok(hSt.ghostCount >= 3, 'Ghosts must be live hostile mobs in Haunted Mode');
         assert.ok(hSt.hauntedCastleCount >= 3, `Haunted Mode must spawn at least 3 Haunted Castles (got ${hSt.hauntedCastleCount})`);
         const hc0 = hSt.hauntedCastles[0];
+        assert.ok(hc0.size >= 35, `Haunted Castle must be massive >= 35x35 (got ${hc0.size})`);
+        assert.ok(hc0.topY >= Core.CLOUD_Y, `Haunted Castle spire must touch/pierce the clouds >= ${Core.CLOUD_Y} (got ${hc0.topY})`);
+        assert.ok(Core.CH > Core.CLOUD_Y, `World height CH (${Core.CH}) must exceed CLOUD_Y (${Core.CLOUD_Y})`);
+        assert.equal(reg._testGetBlock(hc0.x, hc0.topY, hc0.z - 1), 126, 'Haunted Castle cloud-piercing spire beacon must be placed at topY');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y, hc0.z), 43, 'Haunted Castle center floor must have haunted purple carpet');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z - 3), 16, 'Haunted Castle throne room must contain the Obsidian Haunted Throne');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z), 147, 'Haunted Castle interior must have an Enchanting Altar');
+        assert.ok(hc0.basementY <= hc0.y - 12, `Haunted Castle must have a deep basement <= cy-12 (got ${hc0.basementY} vs ${hc0.y})`);
+        assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y - 8, hc0.z + 1), 0, 'Haunted Castle basement must be carved hollow air');
+        assert.notEqual(reg._testGetBlock(hc0.x, hc0.basementY, hc0.z), 0, 'Haunted Castle basement must have a solid floor');
+        assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y, hc0.z + 4), 0, 'Haunted Castle must have an open stairwell walking down to the basement');
+        assert.ok(hSt.horrorBossCount >= hSt.hauntedCastleCount, `Every Haunted Castle must have a Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles)`);
+        const bossCastleIds = new Set(hSt.horrorBosses.map(b => b.castleId));
+        for (const hc of hSt.hauntedCastles) assert.ok(bossCastleIds.has(hc.id), `Castle #${hc.id} must have its own Horror Boss`);
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
+        assert.equal(reg.getDebugState().horrorBossCount, 0, 'Castle Horror Bosses must fade away when Haunted Mode turns off');
         assert.ok(reg._testSpawnChickenJockey() >= 1, 'A Chicken Jockey must spawn on demand');
         assert.equal(reg.getDebugState().chickenJockeyCount, 1, 'Exactly one Chicken Jockey must ride at a time here');
         assert.ok(reg.getDebugState().zombies.some(z => z.type === 'chicken_jockey'), 'Chicken Jockey must be a hostile mob (Baby Zombie rider attacks!)');
@@ -1643,7 +1659,12 @@ try {
         reg._testRegenArea(oz.x, oz.z, 20);
         reg._testMove(oz.x + 0.5, Core.WATER_Y + 0.2, oz.z + 0.5, 0, 0);
         assert.equal(reg._testGetBlock(oz.x, Core.WATER_Y, oz.z), 8, 'Deep Ocean zone must be filled with Water at WATER_Y');
-        assert.ok(reg._testSyncOceanKrakens() >= 1, 'Visiting the Ocean must spawn a super powerful Ocean Kraken');
+        // Normal CubeCraft (Haunted OFF, God OFF) must have NO natural Krakens!
+        assert.equal(reg._testSyncOceanKrakens(), 0, 'Normal CubeCraft must NOT spawn natural Krakens in the Ocean');
+        assert.equal(reg.getDebugState().krakenCount, 0, 'krakenCount must be 0 in normal CubeCraft');
+        // Turning Haunted Mode ON spawns the super powerful Ocean Kraken with tentacle wrap!
+        reg._testToggleHaunted(true);
+        assert.ok(reg._testSyncOceanKrakens() >= 1, 'Haunted Mode Ocean must spawn a super powerful Ocean Kraken');
         const krSt0 = reg.getDebugState();
         assert.ok(krSt0.krakenCount >= 1 && krSt0.krakens[0].maxHp >= 500, `Ocean Kraken must be super powerful >= 500 HP (got ${JSON.stringify(krSt0.krakens)})`);
         // Tentacle Wrap grabs prey & drains health VERY fast!
@@ -1655,6 +1676,8 @@ try {
         // Struggling / jumping 4 times breaks free cleanly!
         for (let st = 0; st < 4; st++) reg._testStruggleKrakenWrap();
         assert.equal(reg.getDebugState().krakenWrappedPlayer, false, 'Struggling 4 times must break free from Kraken tentacles');
+        reg._testToggleHaunted(false);
+        assert.equal(reg.getDebugState().krakenCount, 0, 'Returning to normal CubeCraft must clear natural Krakens');
         reg._testSetGodMode(true);
     }
     // Aim at the Warden in the Ancient City and fire ONE Titan Mech strike -> ONE-SHOTS the 100 HP Warden!
@@ -1729,7 +1752,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=32') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=5'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=33') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=6'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3230,6 +3253,140 @@ try {
     pass(`Cube Parking Jam (${parkingLevels.length}/${parkingLevels.length} lots BFS-solvable & pointer-replayed, Level 3 fixed in ${parkingSols[2].slides} slides) & Cut the Candy Rope (12/12 stages cleared at 30/60/120/144 FPS, 36/36 stars verified)`);
 } catch (err) {
     fail('Parking Jam & Cut the Candy Rope solvability check', err);
+}
+
+// 4r. Universal 3D Mode & Make Your Game complex command compiler regression
+try {
+    // 1) Universal 3D Stage Mode: auto-mount skips native/cubecraft/cinema, defaults OFF, toggles & unprojects accurately
+    const { sandbox: uSb, getEl: uGet } = makeBaseSandbox('parking');
+    const makePanelMock = (id, hasCanvas = true, hasDom = false) => {
+        const p = uGet('panel-' + id);
+        const host = makeEl('host-' + id, 'div');
+        const origInsert = host.replaceChildren;
+        host.insertBefore = (node) => { host.children.unshift(node); node.parentElement = host; return node; };
+        const cv = hasCanvas ? makeEl('canvas-' + id, 'canvas') : null;
+        const dom = hasDom ? makeEl('grid-' + id, 'div') : null;
+        p.querySelector = (sel) => {
+            if (sel === '.switch-bezel-center') return host;
+            if (sel === 'canvas') return cv;
+            if (sel.includes('grid-2048') || sel.includes('board-2048')) return dom;
+            return null;
+        };
+        p.querySelectorAll = (sel) => (sel === 'canvas' && cv ? [cv] : []);
+        return { p, host, cv, dom };
+    };
+    const mkNative = makePanelMock('holeio', true);
+    const mkParking = makePanelMock('parking', true);
+    const mk2048 = makePanelMock('2048', false, true);
+    const mkMega = makePanelMock('mega200', true);
+    const mkCubeCraft = makePanelMock('cubecraft', true);
+    const mkCinema = makePanelMock('cinema', false, false);
+    const byIdOrig = uSb.document.getElementById;
+    const createdById = new Map();
+    uSb.document.createElement = (tag) => {
+        const e = makeEl('', tag);
+        let _id = '';
+        Object.defineProperty(e, 'id', { get: () => _id, set: (v) => { _id = v; createdById.set(v, e); } });
+        const ls = {};
+        e.addEventListener = (ev, fn) => { (ls[ev] ||= []).push(fn); };
+        e.click = () => (ls.click || []).forEach((fn) => fn({ stopPropagation() {} }));
+        return e;
+    };
+    uSb.document.getElementById = (id) => (createdById.has(id) ? createdById.get(id) : (id.startsWith('btn-3d-') ? null : byIdOrig(id)));
+    uSb.document.querySelectorAll = (sel) => (sel === '.game-panel[id^="panel-"]' ? [mkNative.p, mkParking.p, mk2048.p, mkMega.p, mkCubeCraft.p, mkCinema.p] : []);
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), uSb, { filename: 'arcade-3d-fx.js' });
+    uSb.Cube3D.mountToggle('holeio', () => {});
+    const mountedCnt = uSb.Cube3D.mountAllUniversal();
+    assert.equal(mountedCnt, 3, `mountAllUniversal must mount parking, 2048, and mega200 (skipping holeio, cubecraft, cinema; got ${mountedCnt})`);
+    assert.equal(createdById.has('btn-3d-cubecraft'), false, 'Native WebGL CubeCraft must not get universal CSS 3D toggle');
+    assert.equal(createdById.has('btn-3d-cinema'), false, 'CubeTube cinema panel must not get universal 3D toggle');
+    assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), false, 'Universal 3D must default OFF');
+    assert.equal(mkParking.p.getAttribute('data-u3d'), 'off');
+    createdById.get('btn-3d-parking').click();
+    assert.equal(uSb.Cube3D.isUniversalEnabled('parking'), true, 'Clicking universal 3D button must enable 3D');
+    assert.equal(mkParking.p.getAttribute('data-u3d'), 'on');
+    assert.equal(mkParking.cv.getAttribute('data-u3d-target'), '1');
+    // Exact inverse perspective round-trip for Cube3D.getCanvasPoint (perspective 980, rotateX 15deg, scale 0.91, origin 50% 56%)
+    const D = 980, rad = (15 * Math.PI) / 180, sc = 0.91, cosA = Math.cos(rad), sinA = Math.sin(rad);
+    const cssW = 720, cssH = 480, ox = cssW * 0.5, oy = cssH * 0.56;
+    const project = (u, v) => {
+        const lx = u - ox, ly = v - oy;
+        const w = 1 - (sc * ly * sinA) / D;
+        return { x: 100 + ox + (sc * lx) / w, y: 50 + oy + (sc * ly * cosA) / w };
+    };
+    const pTop = project(ox, 0), pBotL = project(0, cssH), pBotR = project(cssW, cssH);
+    const mockTiltedCanvas = {
+        width: 720, height: 480, offsetWidth: cssW, offsetHeight: cssH,
+        classList: { contains: (c) => c === 'cube-u3d-target' },
+        getAttribute: () => '1',
+        getBoundingClientRect: () => ({ left: pBotL.x, right: pBotR.x, width: pBotR.x - pBotL.x, top: pTop.y, bottom: pBotL.y, height: pBotL.y - pTop.y })
+    };
+    for (const [u, v] of [[40, 30], [360, 240], [680, 440], [180, 90], [600, 120]]) {
+        const sp = project(u, v);
+        const out = uSb.Cube3D.getCanvasPoint(mockTiltedCanvas, { clientX: sp.x, clientY: sp.y });
+        assert.ok(Math.hypot(out.x - u, out.y - v) < 0.5, `getCanvasPoint round-trip failed for (${u},${v}) -> (${out.x.toFixed(2)},${out.y.toFixed(2)})`);
+    }
+    // Verify GM2 & GM3 load arcade-3d-fx.js
+    assert.ok(fs.readFileSync(path.join(ROOT, 'game-mode2.html'), 'utf8').includes('arcade-3d-fx.js'), 'game-mode2.html must load arcade-3d-fx.js');
+    assert.ok(fs.readFileSync(path.join(ROOT, 'game-mode3.html'), 'utf8').includes('arcade-3d-fx.js'), 'game-mode3.html must load arcade-3d-fx.js');
+
+    // 2) Make Your Game complex command compiler
+    const { sandbox: mSb } = makeBaseSandbox('mygame');
+    mSb.document.querySelectorAll = () => [];
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-r.js'), 'utf8'), mSb, { filename: 'arcade-extra-games-r.js' });
+    const regM = mSb.ExtraArcadeGames.registry.mygame;
+    regM.start();
+    const cmd = (s) => mSb.__getMyGameState()._testCommand(s);
+    assert.equal(cmd('modify the website'), false, 'Strengthened safety wall must reject modifying website');
+    assert.equal(cmd('fetch("https://example.com")'), false, 'Strengthened safety wall must reject fetch()');
+    assert.equal(cmd('add hero cat'), true);
+    const heroColBefore = mSb.__getMyGameState().character.color;
+    assert.equal(cmd('add a giant red dragon boss with 20 hp that shoots fireballs and chases me named Bowser'), true);
+    let ms = mSb.__getMyGameState();
+    assert.equal(ms.character.color, heroColBefore, 'Spawning a red boss must NOT recolor the hero');
+    const bowser = ms.worldHazardFull.find(h => h.boss);
+    assert.ok(bowser && bowser.hp === 20 && bowser.shoots === 'fireball' && bowser.ai === 'chase' && bowser.label === 'Bowser', `Boss attributes must parse cleanly (got ${JSON.stringify(bowser)})`);
+    assert.equal(cmd('no damage'), true);
+    assert.equal(mSb.__getMyGameState().invincible, true, '"no damage" must enable invincibility (not turn it off)');
+    assert.equal(cmd('add 8 coins in a circle'), true);
+    assert.equal(mSb.__getMyGameState().worldCoins, 8);
+    assert.equal(cmd('turn all coins into gems'), true);
+    assert.ok(mSb.__getMyGameState().worldCoinPositions.every(c => c.kind === 'gem'), 'turn all coins into gems must convert all 8 coins');
+    assert.equal(cmd('spawn 2 zombies every 2 seconds'), true);
+    assert.equal(cmd('rain stars'), true);
+    assert.equal(mSb.__getMyGameState().worldSpawners.length, 2, 'Both spawners must register');
+    assert.equal(cmd('repeat 3 times add a star'), true);
+    assert.equal(mSb.__getMyGameState().worldStars, 3, 'repeat 3 times must add 3 stars');
+    assert.equal(cmd('floor is lava; add a finish flag at top right; add a pet dog that collects coins; theme haunted; storm weather'), true);
+    ms = mSb.__getMyGameState();
+    assert.equal(ms.floorIsLava, true);
+    assert.ok(ms.worldGoal && ms.worldGoal.x > 500, 'Goal flag must be placed at top right');
+    assert.ok(ms.worldPets.length === 1 && ms.worldPets[0].behavior === 'collect', 'Collecting pet dog must be added');
+    assert.equal(ms.theme, 'haunted');
+    assert.equal(ms.weather, 'storm');
+    assert.equal(cmd('undo'), true);
+    assert.equal(mSb.__getMyGameState().theme, 'blank', 'Single undo must revert the entire multi-clause prompt');
+    assert.equal(cmd('redo'), true);
+    assert.equal(mSb.__getMyGameState().theme, 'haunted', 'Redo must restore the reverted multi-clause prompt');
+    assert.equal(cmd('when I touch a coin give 150 points'), true);
+    assert.equal(cmd('if score reaches 100 then win'), true);
+    assert.equal(mSb.__getMyGameState().worldRules.length, 2, 'Both if/when rules must compile');
+    assert.equal(cmd('add a coin'), true);
+    assert.equal(cmd('play'), true);
+    ms = mSb.__getMyGameState();
+    ms._testClearHazards();
+    const coin0 = ms.playCoins.find(c => c.kind === 'coin');
+    ms._testTeleport(coin0.x, coin0.y);
+    ms._testStep(1 / 60);
+    ms = mSb.__getMyGameState();
+    assert.ok(ms.score >= 150, `Rule must grant +150 points on coin pickup (got ${ms.score})`);
+    assert.equal(ms.phase, 'gameover', 'Score rule >= 100 must trigger win');
+    assert.equal(ms.won, true);
+    regM.stop();
+
+    pass('Universal 3D Stage Mode (auto-mount, exclusions, GM2/GM3, exact CSS 3D inverse unproject) & Make Your Game complex command compiler (rules, spawners, repeat, formations, per-entity boss, undo/redo, safety wall) verified');
+} catch (err) {
+    fail('Universal 3D Mode & Make Your Game complex command test', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

@@ -13,8 +13,19 @@
     'use strict';
 
     const PREF_PREFIX = 'cube_3d_mode_';
+    const U3D_PREFIX = 'cube_3d_stage_';
     const stateMap = Object.create(null);
+    const u3dStateMap = Object.create(null);
     const listeners = Object.create(null);
+    const nativeIds = new Set();
+    const UNIVERSAL_EXCLUDED = new Set(['', 'cinema', 'cubecraft']);
+    const U3D_D = 980;
+    const U3D_DEG = 15;
+    const U3D_RAD = (U3D_DEG * Math.PI) / 180;
+    const U3D_SCALE = 0.91;
+    const U3D_OY = 0.56;
+    const U3D_COS = Math.cos(U3D_RAD);
+    const U3D_SIN = Math.sin(U3D_RAD);
 
     function isEnabled(gameId) {
         if (gameId in stateMap) return stateMap[gameId];
@@ -615,11 +626,63 @@
                 -webkit-backface-visibility: hidden;
                 contain: layout paint;
             }
+            /* 🧊 Universal 3D Stage Mode (for every game without a bespoke Cube3D renderer) */
+            .game-panel.active.cube-u3d-on .switch-screen-unit,
+            .game-panel.active.cube-u3d-on .fs-canvas-fit,
+            .game-panel.active.cube-u3d-on .runner-canvas-container,
+            .game-panel.active.cube-u3d-on .stacker-container,
+            .gm2-stage-card.cube-u3d-on .gm2-viewport,
+            .gm3-stage-card.cube-u3d-on .gm3-viewport {
+                background: radial-gradient(ellipse at 50% 35%, rgba(56, 189, 248, 0.14), rgba(2, 6, 23, 0.94) 72%);
+            }
+            .game-panel.active.cube-u3d-on canvas.cube-u3d-target,
+            .gm2-stage-card.cube-u3d-on canvas.cube-u3d-target,
+            .gm3-stage-card.cube-u3d-on canvas.cube-u3d-target {
+                transform: perspective(980px) rotateX(15deg) scale(0.91) !important;
+                transform-origin: 50% 56% !important;
+                contain: none !important;
+                border-radius: 14px;
+                box-shadow:
+                    0 4px 0 #1e3a8a,
+                    0 8px 0 #172554,
+                    0 12px 0 #0f172a,
+                    0 16px 0 #020617,
+                    0 24px 36px rgba(2, 6, 23, 0.85),
+                    0 0 28px rgba(56, 189, 248, 0.35),
+                    inset 0 2px 0 rgba(255, 255, 255, 0.32);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            }
+            .game-panel.active.cube-u3d-on .cube-u3d-dom-target {
+                transform: perspective(980px) rotateX(15deg) scale(0.92);
+                transform-origin: 50% 56%;
+                transform-style: preserve-3d;
+                border-radius: 16px;
+                box-shadow:
+                    0 5px 0 #1e3a8a,
+                    0 10px 0 #0f172a,
+                    0 15px 0 #020617,
+                    0 24px 34px rgba(2, 6, 23, 0.82),
+                    0 0 24px rgba(56, 189, 248, 0.3);
+                transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+            }
+            .game-panel.active.cube-u3d-on .cube-u3d-dom-target > * {
+                transform: translateZ(10px);
+                box-shadow: 0 5px 0 rgba(2, 6, 23, 0.65), 0 8px 14px rgba(2, 6, 23, 0.45);
+            }
+            /* Preserve 3D card-flip transforms inside Memory Pairs */
+            #panel-pairs.cube-u3d-on .pairs-grid {
+                transform-style: preserve-3d;
+            }
+            #panel-pairs.cube-u3d-on .pairs-grid > * {
+                transform: none;
+                box-shadow: none;
+            }
         `;
         document.head.appendChild(st);
     }
 
     function mountToggle(gameId, onChange) {
+        if (gameId) nativeIds.add(gameId);
         if (onChange) {
             if (!listeners[gameId]) listeners[gameId] = [];
             listeners[gameId].push(onChange);
@@ -664,6 +727,206 @@
         syncToggleBtn(gameId);
         applyGpuMode(gameId, isEnabled(gameId));
         return btn;
+    }
+
+    // ---------------- Universal 3D Stage Mode (for every other game) ----------------
+    function isUniversalEnabled(storageKey) {
+        if (!storageKey) return false;
+        if (storageKey in u3dStateMap) return u3dStateMap[storageKey];
+        let val = false; // Default OFF for universal stage 3D (bespoke 3D games remain ON by default)
+        try {
+            const raw = localStorage.getItem(U3D_PREFIX + storageKey);
+            if (raw === '1' || raw === 'true') val = true;
+            else if (raw === '0' || raw === 'false') val = false;
+        } catch (_) {}
+        u3dStateMap[storageKey] = val;
+        return val;
+    }
+
+    function markUniversalTargets(stageEl, on) {
+        if (!stageEl || typeof stageEl.querySelectorAll !== 'function') return;
+        const canvases = stageEl.querySelectorAll('canvas');
+        if (canvases && canvases.length > 0) {
+            for (let i = 0; i < canvases.length; i++) {
+                const cv = canvases[i];
+                if (!cv || !cv.classList) continue;
+                const cid = cv.id ? String(cv.id).toLowerCase() : '';
+                if (cid.includes('hud') || cid.includes('face') || cid.includes('scan') || cid.includes('preview')) continue;
+                cv.classList.toggle('cube-u3d-target', Boolean(on));
+                if (typeof cv.setAttribute === 'function') cv.setAttribute('data-u3d-target', on ? '1' : '0');
+            }
+            return;
+        }
+        const domSel = '.board-2048-stage, .simon-grid, .reflex-grid, .blitz-card, .whack-grid, .pairs-grid';
+        const domEl = typeof stageEl.querySelector === 'function' ? stageEl.querySelector(domSel) : null;
+        if (domEl && domEl.classList) domEl.classList.toggle('cube-u3d-dom-target', Boolean(on));
+    }
+
+    function syncUniversalBtn(btn, on) {
+        if (!btn) return;
+        if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        btn.textContent = on ? '🧊 3D: ON' : '🖼️ 2D';
+        if (btn.classList && typeof btn.classList.toggle === 'function') btn.classList.toggle('is-3d-on', Boolean(on));
+        btn.title = on ? 'Switch back to flat 2D view' : 'Enable 3D Arcade Stage view!';
+    }
+
+    function applyUniversalStage(stageEl, btn, storageKey, on) {
+        const val = Boolean(on);
+        if (storageKey) {
+            u3dStateMap[storageKey] = val;
+            try { localStorage.setItem(U3D_PREFIX + storageKey, val ? '1' : '0'); } catch (_) {}
+        }
+        if (stageEl && stageEl.classList) {
+            stageEl.classList.toggle('cube-u3d-on', val);
+            stageEl.classList.toggle('cube-gpu-3d', val);
+            if (typeof stageEl.setAttribute === 'function') {
+                stageEl.setAttribute('data-u3d', val ? 'on' : 'off');
+                stageEl.setAttribute('data-gpu-3d', val ? 'on' : 'off');
+            }
+            markUniversalTargets(stageEl, val);
+        }
+        syncUniversalBtn(btn, val);
+        if (global.CubePlatform && global.CubePlatform.haptic) {
+            try { global.CubePlatform.haptic('light'); } catch (_) {}
+        }
+        return val;
+    }
+
+    function findToggleHost(panel) {
+        if (!panel || typeof panel.querySelector !== 'function') return null;
+        return panel.querySelector('.switch-bezel-center')
+            || panel.querySelector('.hopper-direct-toolbar-group')
+            || panel.querySelector('.sa-deck-controls')
+            || panel.querySelector('.switch-screen-bar')
+            || panel.querySelector('.sa-deck-header')
+            || panel.querySelector('.arcade-bezel-actions')
+            || panel.querySelector('.switch-bezel-actions')
+            || panel.querySelector('.fs-header-actions');
+    }
+
+    function mountExternalStage(stageEl, hostEl, initialKey, btnId) {
+        if (typeof document === 'undefined' || !stageEl || !hostEl) return null;
+        ensureStyles();
+        const id = btnId || 'btn-3d-ext';
+        let btn = document.getElementById(id);
+        let activeKey = initialKey || 'stage';
+        if (!btn) {
+            btn = document.createElement('button');
+            btn.type = 'button';
+            btn.id = id;
+            btn.className = 'btn-3d-toggle btn-3d-universal';
+            btn.addEventListener('click', (e) => {
+                if (e && e.stopPropagation) e.stopPropagation();
+                const next = !isUniversalEnabled(btn._u3dKey || activeKey);
+                applyUniversalStage(stageEl, btn, btn._u3dKey || activeKey, next);
+            });
+            const firstBtn = typeof hostEl.querySelector === 'function' ? hostEl.querySelector('button') : null;
+            if (firstBtn && typeof hostEl.insertBefore === 'function') hostEl.insertBefore(btn, firstBtn);
+            else if (typeof hostEl.appendChild === 'function') hostEl.appendChild(btn);
+        }
+        btn._u3dKey = activeKey;
+        btn._u3dStage = stageEl;
+        applyUniversalStage(stageEl, btn, activeKey, isUniversalEnabled(activeKey));
+        return btn;
+    }
+
+    function mountAllUniversal() {
+        if (typeof document === 'undefined' || typeof document.querySelectorAll !== 'function') return 0;
+        ensureStyles();
+        const panels = document.querySelectorAll('.game-panel[id^="panel-"]');
+        let mounted = 0;
+        for (let i = 0; i < panels.length; i++) {
+            const panel = panels[i];
+            if (!panel || !panel.id) continue;
+            const pid = panel.id.slice('panel-'.length);
+            if (UNIVERSAL_EXCLUDED.has(pid) || nativeIds.has(pid)) continue;
+            if (document.getElementById('btn-3d-' + pid)) continue;
+            const host = findToggleHost(panel);
+            if (!host) continue;
+            const hasStage = (typeof panel.querySelector === 'function') && (
+                panel.querySelector('canvas') ||
+                panel.querySelector('.board-2048-stage, .simon-grid, .reflex-grid, .blitz-card, .whack-grid, .pairs-grid')
+            );
+            if (!hasStage) continue;
+            const key = pid === 'mega200' && global.MegaArcade200 && typeof global.MegaArcade200.current === 'function' && global.MegaArcade200.current()
+                ? ('mega_' + global.MegaArcade200.current().id) : pid;
+            mountExternalStage(panel, host, key, 'btn-3d-' + pid);
+            mounted++;
+        }
+        return mounted;
+    }
+
+    function syncMega(megaGameId) {
+        if (typeof document === 'undefined' || !megaGameId) return;
+        const btn = document.getElementById('btn-3d-mega200');
+        const panel = document.getElementById('panel-mega200');
+        if (!btn || !panel) return;
+        const key = 'mega_' + megaGameId;
+        btn._u3dKey = key;
+        applyUniversalStage(panel, btn, key, isUniversalEnabled(key));
+    }
+
+    function syncExternalStage(btnId, stageKey) {
+        if (typeof document === 'undefined' || !btnId || !stageKey) return;
+        const btn = document.getElementById(btnId);
+        if (!btn || !btn._u3dStage) return;
+        btn._u3dKey = stageKey;
+        applyUniversalStage(btn._u3dStage, btn, stageKey, isUniversalEnabled(stageKey));
+    }
+
+    function initGameMode2Page(initialId) {
+        if (typeof document === 'undefined') return null;
+        const stage = document.getElementById('gm2-stage-panel');
+        const host = document.querySelector('.gm2-hud-actions');
+        return mountExternalStage(stage, host, 'gm2_' + (initialId || 'orbit'), 'btn-3d-gm2');
+    }
+
+    function initGameMode3Page(initialId) {
+        if (typeof document === 'undefined') return null;
+        const stage = document.getElementById('gm3-stage-panel');
+        const host = document.querySelector('.gm3-hud-actions');
+        return mountExternalStage(stage, host, 'gm3_' + (initialId || 'vaultlaser'), 'btn-3d-gm3');
+    }
+
+    // Exact pointer-to-canvas coordinate converter that accounts for CSS 3D perspective stage tilt!
+    function getCanvasPoint(canvas, e) {
+        const rect = canvas.getBoundingClientRect();
+        const cw = canvas.width || 1;
+        const ch = canvas.height || 1;
+        const clientX = e && typeof e.clientX === 'number' ? e.clientX : 0;
+        const clientY = e && typeof e.clientY === 'number' ? e.clientY : 0;
+        const isTilted = Boolean(
+            canvas && (
+                (canvas.classList && typeof canvas.classList.contains === 'function' && canvas.classList.contains('cube-u3d-target')) ||
+                (typeof canvas.getAttribute === 'function' && canvas.getAttribute('data-u3d-target') === '1')
+            )
+        );
+        if (!isTilted) {
+            return {
+                x: (clientX - rect.left) * (cw / (rect.width || 1)),
+                y: (clientY - rect.top) * (ch / (rect.height || 1))
+            };
+        }
+        // Closed-form exact ray-plane inverse for transform: perspective(980px) rotateX(15deg) scale(0.91); origin: 50% 56%
+        // Works for window/document pointermove, setPointerCapture, scroll/zoom, and headless VM tests!
+        const cssW = (canvas.offsetWidth > 0 ? canvas.offsetWidth : (canvas.clientWidth > 0 ? canvas.clientWidth : (rect.width / U3D_SCALE)));
+        const cssH = (canvas.offsetHeight > 0 ? canvas.offsetHeight : (canvas.clientHeight > 0 ? canvas.clientHeight : (rect.height / (U3D_SCALE * U3D_COS))));
+        const ox = cssW * 0.5;
+        const oy = cssH * U3D_OY;
+        const lyTop = -oy;
+        const syTop = (U3D_SCALE * lyTop * U3D_COS) / Math.max(0.05, 1 - (U3D_SCALE * lyTop * U3D_SIN) / U3D_D);
+        const cx = rect.left + rect.width * 0.5;
+        const cy = rect.top - syTop;
+        const sx = clientX - cx;
+        const sy = clientY - cy;
+        const denom = U3D_SCALE * (U3D_COS + (sy * U3D_SIN) / U3D_D);
+        const ly = denom > 0.05 ? sy / denom : sy / U3D_SCALE;
+        const w = 1 - (U3D_SCALE * ly * U3D_SIN) / U3D_D;
+        const lx = (sx * w) / U3D_SCALE;
+        return {
+            x: (lx + ox) * (cw / (cssW || 1)),
+            y: (ly + oy) * (ch / (cssH || 1))
+        };
     }
 
     // Fast hex color shade helper (#rrggbb -> shaded #rrggbb)
@@ -1317,6 +1580,15 @@
         toggle,
         mountToggle,
         syncToggleBtn,
+        mountAllUniversal,
+        mountExternalStage,
+        isUniversalEnabled,
+        syncMega,
+        syncExternalStage,
+        initGameMode2Page,
+        initGameMode3Page,
+        getCanvasPoint,
+        getNativeIds: () => Array.from(nativeIds),
         shade,
         makeTiltedCam,
         makeForwardCam,

@@ -2070,6 +2070,9 @@
             if (global.CubeLikesHistory && typeof global.CubeLikesHistory.syncMegaLikeButton === 'function') {
                 global.CubeLikesHistory.syncMegaLikeButton(g.id);
             }
+            if (global.Cube3D && typeof global.Cube3D.syncMega === 'function') {
+                global.Cube3D.syncMega(g.id);
+            }
             render();
             return true;
         }

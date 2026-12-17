@@ -1811,6 +1811,13 @@
             if (global.CubeLikesHistory && typeof global.CubeLikesHistory.syncGm3LikeButton === 'function') {
                 global.CubeLikesHistory.syncGm3LikeButton(activeId);
             }
+            if (global.Cube3D && typeof global.Cube3D.syncExternalStage === 'function') {
+                if (!document.getElementById('btn-3d-gm3') && typeof global.Cube3D.initGameMode3Page === 'function') {
+                    global.Cube3D.initGameMode3Page(activeId);
+                } else {
+                    global.Cube3D.syncExternalStage('btn-3d-gm3', 'gm3_' + activeId);
+                }
+            }
             renderShelf();
         }
 
@@ -1841,6 +1848,10 @@
         }
 
         function canvasPt(e) {
+            if (global.Cube3D && typeof global.Cube3D.getCanvasPoint === 'function') {
+                const p = global.Cube3D.getCanvasPoint(canvas, e);
+                return { x: p.x * (W / (canvas.width || 1)), y: p.y * (H / (canvas.height || 1)) };
+            }
             const r = canvas.getBoundingClientRect();
             return {
                 x: (e.clientX - r.left) * (W / (r.width || 1)),

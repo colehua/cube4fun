@@ -73,6 +73,9 @@
     }
 
     function getCanvasPoint(canvas, e) {
+        if (global.Cube3D && typeof global.Cube3D.getCanvasPoint === 'function') {
+            return global.Cube3D.getCanvasPoint(canvas, e);
+        }
         const rect = canvas.getBoundingClientRect();
         return {
             x: (e.clientX - rect.left) * (canvas.width / (rect.width || 1)),
