@@ -3901,7 +3901,7 @@
         // animal that animal turns horror too — the infection keeps spreading until every animal is horror!
         // Feed a 🌈🍎 Rainbow Apple (found in Haunted Castle chests) to an infected animal to cure it for good.
         const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken']);
-        const HORROR_TOUCH_DIST = 2.0; // horizontal centre distance that counts as touching (horror animals are 2-2.6x wide)
+        const HORROR_TOUCH_DIST = 2.3; // horizontal centre distance that counts as touching (horror animals are 2-2.6x wide, so bodies visibly overlap at this range)
         function infectAnimal(m) {
             if (!m || !HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) return false;
             m.horrorAnimal = true;
@@ -3940,6 +3940,8 @@
                 for (const m of mobs) if (calmAnimal(m)) calmed++;
                 return calmed;
             }
+            // NEVER add another horror animal if one already exists — the outbreak starts with EXACTLY ONE.
+            if (mobs.some(m => m.horrorAnimal)) return 0;
             // Seed exactly ONE infected animal: the farm animal nearest the player (cured animals are immune).
             let first = null, firstD = Infinity;
             for (const m of mobs) {
@@ -3968,6 +3970,9 @@
                         if (infectAnimal(m)) {
                             spread++;
                             const meta = ANIMAL_META[m.type] || {};
+                            spawnBreakParticles('#dc2626', 12);
+                            spawnBreakParticles('#a855f7', 8);
+                            playCraftSfx('hiss');
                             addPopup(`🦠☠️ TOUCHED! ${meta.icon || ''} ${String(meta.name || m.type).toUpperCase()} IS NOW INFECTED!`, '#f97316');
                         }
                         break;
@@ -6247,7 +6252,11 @@
                 hp: mHp, maxHp: mHp, timer: 1.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, fuse: 0, shootCd: 2.0, biteCd: 0, tpCd: 0
             };
             mobs.push(eggMob);
-            if (hauntedMode && infectAnimal(eggMob)) addPopup('☠️🦠 IT SPAWNS INFECTED IN HAUNTED MODE!', '#ef4444');
+            // ☠️ Haunted Mode outbreak starts with EXACTLY ONE horror animal — newly spawned
+            // farm animals stay normal until the infected horror animal touches them!
+            if (hauntedMode && HORROR_ANIMAL_TYPES.has(mType)) {
+                addPopup(`🥚 ${(ANIMAL_META[mType] || {}).icon || ''} SPAWNED NORMAL — HORROR TOUCH WILL INFECT IT!`, '#fde047');
+            }
             handSwing = 1.0;
             const meta = ANIMAL_META[mType] || { icon: '🥚', name: mType };
             playCraftSfx(mType === 'dragon' || mType === 'wither' || mType === 'warden' ? 'portal' : 'place');
@@ -14036,6 +14045,14 @@
             _testToggleOpMode(on) { return toggleOpMode(typeof on === 'boolean' ? on : undefined); },
             _testResetOpOwned() { opOwned = false; opMode = false; try { localStorage.removeItem(OP_OWNED_KEY); localStorage.removeItem(OP_OWNED_LEGACY_KEY); } catch (_) {} syncHUD(); return true; },
             _testRefreshOpOwnership() { return refreshOpOwnershipFromAccount(); },
+            _testResetMechLove() {
+                for (const m of [titanMech, wildMech, babyMech]) {
+                    if (!m) continue;
+                    m.inLove = 0;
+                    m.touchBreedCd = 0;
+                }
+                return true;
+            },
             _testTouchMechWithGodOre(which = 'follower') {
                 const m = which === 'wild' ? wildMech : (which === 'baby' ? babyMech : titanMech);
                 if (!m) return false;
@@ -14120,13 +14137,30 @@
                 return true;
             },
             // 🦠🦠 Place a healthy farm animal right next to a horror animal (touch = infection next sync)
-            _testPlaceAnimalNearHorror() {
+            _testPlaceAnimalNearHorror(eggSpawnedOnly = false) {
                 const h = mobs.find(mm => mm.horrorAnimal);
-                const n = mobs.find(mm => HORROR_ANIMAL_TYPES.has(mm.type) && !mm.horrorAnimal && !mm._curedHorror);
+                const n = mobs.find(mm => HORROR_ANIMAL_TYPES.has(mm.type) && !mm.horrorAnimal && !mm._curedHorror && (!eggSpawnedOnly || mm.spawnedByEgg));
                 if (!h || !n) return false;
                 n.x = h.x + 1.2; n.z = h.z; n.y = h.y;
                 return true;
             },
+            // 🦠 Bring an existing horror animal next to a freshly egg-spawned healthy farm animal near the player
+            _testBringHorrorToEggAnimal(type = 'cow') {
+                const h = mobs.find(mm => mm.horrorAnimal);
+                let n = null, nD = Infinity;
+                for (const mm of mobs) {
+                    if (!mm.spawnedByEgg || !HORROR_ANIMAL_TYPES.has(mm.type) || mm.horrorAnimal || mm._curedHorror) continue;
+                    if (type && mm.type !== type) continue;
+                    const d = Math.hypot(mm.x - player.x, mm.z - player.z);
+                    if (d < nD) { nD = d; n = mm; }
+                }
+                if (!h || !n) return false;
+                // Deterministic contact spot right next to the player (terrain raycast may spawn blocks away)
+                n.x = player.x + 3; n.z = player.z; n.y = player.y;
+                h.x = n.x + 1.2; h.z = n.z; h.y = n.y;
+                return true;
+            },
+            _testSeedHorror() { return setHorrorAnimals(true); },
             // Place a rainbow-cured (immune) animal next to a horror animal — touch must NOT reinfect it
             _testPlaceCuredNearHorror() {
                 const h = mobs.find(mm => mm.horrorAnimal);

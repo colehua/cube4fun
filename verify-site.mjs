@@ -1464,6 +1464,7 @@ try {
     assert.equal(pigAfter.hp, pigBefore.hp, 'Holding Rainbow God Ore MUST NOT hit or damage mobs!');
     assert.equal(pigAfter.hurt, 0, 'Holding Rainbow God Ore MUST NOT hurt mobs!');
     // Touch FIRST Mech with Rainbow God Ore -> Touch SECOND Mech with Rainbow God Ore -> AUTOMATICALLY BREEDS!
+    reg._testResetMechLove(); // clear any love auto-touch triggered incidentally during earlier movement checks
     assert.equal(reg._testTouchMechWithGodOre('follower'), true, 'Touching FIRST Mech while holding God Ore must activate Love Mode');
     assert.ok(reg.getDebugState().titanMech.inLove > 0, 'First Mech must enter Love Mode immediately on touch with God Ore');
     assert.equal(reg._testTouchMechWithGodOre('wild'), true, 'Touching SECOND Mech while holding God Ore must immediately breed both Mechs!');
@@ -1681,6 +1682,8 @@ try {
         }
         assert.ok(minCastleGap >= 300, `Haunted Castles must sit super far apart (closest pair only ${minCastleGap.toFixed(0)} blocks)`);
         assert.equal(hSt.horrorAnimalCount, 1, `Exactly ONE farm animal must start infected in Haunted Mode (got ${hSt.horrorAnimalCount})`);
+        assert.equal(reg._testSeedHorror(), 0, 'setHorrorAnimals must NEVER seed a second horror animal while one already exists');
+        assert.equal(reg.getDebugState().horrorAnimalCount, 1, 'Horror animal count must stay exactly 1 after a re-seed attempt');
         assert.ok(hc0.topY >= Core.CLOUD_Y, `Haunted Castle spire must touch/pierce the clouds >= ${Core.CLOUD_Y} (got ${hc0.topY})`);
         assert.equal(hc0.topY, Core.CH - 2, 'Haunted Castle spire must reach the very top of the world');
         assert.ok(Core.CH > Core.CLOUD_Y, `World height CH (${Core.CH}) must exceed CLOUD_Y (${Core.CLOUD_Y})`);
@@ -1805,12 +1808,17 @@ try {
         reg._testRegenArea(hSpotX, hSpotZ, 24);
         reg._testMove(hSpotX + 0.5, undefined, hSpotZ + 0.5, 0, 0);
         for (let s = 0; s < 3; s++) reg._testStep(0.1); // let the player land
+        const preEggHorror = reg.getDebugState().horrorAnimalCount;
         reg._testGiveAndSelect('egg_cow', 1);
         assert.equal(reg._testUseSpawnEgg('egg_cow'), true, 'Cow egg must spawn a cow for the horror stalk test');
-        reg._testSyncHauntedGhosts(); // converts the fresh cow to a horror animal
+        const eggSt = reg.getDebugState();
+        assert.equal(eggSt.horrorAnimalCount, preEggHorror, 'Spawning a farm animal in Haunted Mode must start it NORMAL (only one initial horror animal; touch spreads it)');
+        assert.ok(eggSt.animals.some(a => a.type === 'cow' && !a.horror && Math.hypot(a.x - eggSt.player.x, a.z - eggSt.player.z) < 12), 'Newly spawned cow must remain healthy until touched by a horror animal');
+        assert.equal(reg._testBringHorrorToEggAnimal('cow'), true, 'test must bring the horror animal into physical contact with the freshly spawned cow');
+        assert.ok(reg._testSyncInfection() >= 1, 'touching a horror animal must turn the fresh cow into a horror animal');
         const hLandSt = reg.getDebugState();
         const hCow0 = hLandSt.animals.filter(a => a.horror && a.type === 'cow').sort((a, b) => Math.hypot(a.x - hLandSt.player.x, a.z - hLandSt.player.z) - Math.hypot(b.x - hLandSt.player.x, b.z - hLandSt.player.z))[0];
-        assert.ok(hCow0, 'Spawned cow must become a horror animal in Haunted Mode');
+        assert.ok(hCow0, 'Spawned cow must become a horror animal after touching a horror animal');
         const hDist0 = Math.hypot(hLandSt.player.x - hCow0.x, hLandSt.player.z - hCow0.z);
         assert.ok(hDist0 <= 9, `Spawned horror cow must start close to the player (dist ${hDist0.toFixed(1)})`);
         for (let s = 0; s < 30; s++) reg._testStep(0.1);
@@ -2009,7 +2017,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=47') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync17') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=48') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync17') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3917,6 +3925,9 @@ try {
     assert.ok(kSrc.includes('stepDy6') && kSrc.includes('stepDy7') && kSrc.includes('PERIM'), 'Haunted Castle must have stairs 2nd->3rd, 3rd->roof/bell, and turret spirals');
     assert.ok(kSrc.includes('Math.hypot(cx0 - hc.x, cz0 - hc.z) < 420'), 'Haunted Castles must be spaced 420+ blocks apart');
     assert.ok(kSrc.includes('syncHorrorInfection') && kSrc.includes('tryCureWithRainbowApple') && kSrc.includes('rainbow_apple'), 'Horror infection must spread by touch and be curable with a Rainbow Apple');
+    assert.ok(kSrc.includes('if (mobs.some(m => m.horrorAnimal)) return 0;'), 'Haunted Mode must seed exactly ONE initial horror animal, never a second');
+    assert.ok(!kSrc.includes('IT SPAWNS INFECTED IN HAUNTED MODE'), 'Farm animals spawned in Haunted Mode must stay normal until touched by a horror animal');
+    assert.ok(kSrc.includes('const HORROR_TOUCH_DIST = 2.3;'), 'Horror animals must infect at visual body-contact range');
     assert.ok(kSrc.includes('ensureChestSlots') && kSrc.includes('cubecraft-chest-dialog') && kSrc.includes('data-chest-slot'), 'Chests must be Minecraft-style 27-square storage with castle loot');
     assert.ok(kSrc.includes('spiderMouthPos') && kSrc.includes("webbed === 'player'") && kSrc.includes('EATEN BY THE HORROR SPIDER MOTHER'), 'Horror Spider must web prey, pull it to her mouth, and eat it');
     assert.ok(kSrc.includes("setW(wx, cy + 8, wz, 33)") && kSrc.includes('hc.z - 2.5'), 'Castle Horror Boss must sit on the bloody skull throne');
@@ -4109,14 +4120,14 @@ try {
     const realismPath = path.join(ROOT, 'arcade-realism-fx.js');
     assert.ok(fs.existsSync(realismPath), 'arcade-realism-fx.js must exist');
     const realismSrc = fs.readFileSync(realismPath, 'utf8');
-    for (const needle of ['contrast(1.045)', 'saturate(1.075)', 'box-shadow: 0 14px 34px', '.game-panel canvas', '#gm2-canvas', '#gm3-canvas', 'games-picker-item', 'game-tab-btn', 'CubeRealism']) {
+    for (const needle of ['contrast(1.085)', 'saturate(1.16)', 'box-shadow: 0 14px 34px', '.game-panel canvas', '#gm2-canvas', '#gm3-canvas', 'games-picker-item', 'game-tab-btn', 'CubeRealism']) {
         assert.ok(realismSrc.includes(needle), `arcade-realism-fx.js must contain ${needle}`);
     }
     for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=1'), `${page} must load arcade-realism-fx.js?v=1`);
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=2'), `${page} must load arcade-realism-fx.js?v=2`);
     }
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v122"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v122');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v123"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v123');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4129,10 +4140,10 @@ try {
     };
     const rSandbox = { document: rDoc, window: {} };
     vm.runInNewContext(realismSrc, rSandbox, { filename: 'arcade-realism-fx.js' });
-    assert.equal(rSandbox.window.CubeRealism.version, 1, 'CubeRealism exposes version 1');
+    assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
-    assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.075)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v122) verified');
+    assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v123) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
