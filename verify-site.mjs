@@ -373,6 +373,36 @@ try {
     assert.ok(parsedTrait.moles.some((v) => v > 150), 'v4 mole map must detect permanent cheek mole');
     const traitDesc = CA.describeFaceTraits(baseTrait.signature);
     assert.ok(traitDesc && traitDesc.moleCount >= 1 && traitDesc.eyeLabel && traitDesc.hairLabel && traitDesc.profileHint && traitDesc.permanentTracked, 'describeFaceTraits must summarize mole, eye color, hair color, profile & permanent landmarks');
+    // ⭕ Circled-focus Face ID: user circles the face parts to focus on; the 8x8 focus mask persists in the signature and scoring uses it.
+    {
+        const FN = 48;
+        const focusBuf = new Uint8ClampedArray(FN * FN * 4);
+        for (let y = 0; y < FN; y++) for (let x = 0; x < FN; x++) {
+            const i = (y * FN + x) * 4;
+            const ex = (x - 23.5) / (FN * 0.44), ey = (y - 23.5) / (FN * 0.47);
+            if (ex * ex + ey * ey > 1) { focusBuf[i] = 240; focusBuf[i + 1] = 236; focusBuf[i + 2] = 226; focusBuf[i + 3] = 255; continue; }
+            let r = 225, g = 180, b = 148;
+            if (y < 12) { r = 40; g = 28; b = 20; }
+            const inEye = Math.hypot(x - 16, y - 18) < 3.4 || Math.hypot(x - 32, y - 18) < 3.4;
+            if (inEye) { r = 110; g = 62; b = 28; }
+            if (Math.hypot(x - 15, y - 27) < 2.2) { r = 60; g = 34; b = 22; }
+            focusBuf[i] = r; focusBuf[i + 1] = g; focusBuf[i + 2] = b; focusBuf[i + 3] = 255;
+        }
+        const focusGrid = new Array(64).fill(0);
+        for (let gy = 1; gy <= 5; gy++) for (let gx = 1; gx <= 5; gx++) focusGrid[gy * 8 + gx] = 1;
+        const focusSig = CA.extractFaceSignatureFromRGBA(focusBuf, FN, { focusGrid });
+        assert.ok(focusSig.ok, 'Focused face extraction must succeed');
+        const parsedFocus = JSON.parse(focusSig.signature).focus;
+        assert.ok(Array.isArray(parsedFocus) && parsedFocus.length === 64, 'Focused signature must persist the 64-cell 8x8 focus mask');
+        assert.equal(parsedFocus.reduce((a, b) => a + (b ? 1 : 0), 0), 25, 'Focused signature must keep exactly the 25 circled 8x8 cells');
+        const focusSelfCmp = CA.compareFaceSignatures(focusSig.signature, focusSig.signature);
+        assert.equal(focusSelfCmp.matched, true, 'Focused signature must match itself');
+        assert.ok(focusSelfCmp.percent >= 95, `Focused self-match must score very high (got ${focusSelfCmp.percent}%)`);
+        const normalFocusCmp = CA.compareFaceSignatures(focusSig.signature, CA.extractFaceSignatureFromRGBA(focusBuf, FN).signature);
+        assert.ok(Number.isFinite(normalFocusCmp.percent), 'Focused vs normal signature comparison must stay numeric');
+        const gamesHtmlSrcFaceUi = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+        assert.ok(gamesHtmlSrcFaceUi.includes('account-face-focus-canvas') && gamesHtmlSrcFaceUi.includes('faceFocusGridFromEllipses') && gamesHtmlSrcFaceUi.includes('Circle the parts'), 'games.html must let users circle the face parts Face ID focuses on');
+    }
     const makeFaceWithBg = (bgR, bgG, bgB, legacy) => {
         const N = 48;
         const buf = new Uint8ClampedArray(N * N * 4);
@@ -775,8 +805,8 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 184, 'CubeCraft must have 184 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 164, 'CubeCraft must have 164 Minecraft-style blocks');
+    assert.equal(Core.ATLAS_TILES, 185, 'CubeCraft must have 185 unique 16x16 pixel-art tiles');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 165, 'CubeCraft must have 165 Minecraft-style blocks');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
     assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
@@ -796,6 +826,7 @@ try {
     assert.ok(wheatSearch.includes('wheat') && wheatSearch.includes('b_164'), `Creative search "wheat" must find Wheat + Wheat Crop (got ${wheatSearch.join(',')})`);
     assert.ok(Core.searchCreativeItems('rainbow sword').includes('rainbow_sword'), 'Creative search "rainbow sword" must find the Rainbow Sword');
     assert.ok(Core.searchCreativeItems('villager').includes('egg_villager'), 'Creative search "villager" must find the Villager Spawn Egg');
+    assert.equal(Core.searchCreativeItems('bed')[0], 'b_27', `Creative search "bed" must give the Red Bed FIRST, not Bedrock (got ${Core.searchCreativeItems('bed').slice(0, 3).join(',')})`);
     assert.equal(Core.ITEMS.wool.blockId, 33, 'Wool must be a placeable block (ID 33), NOT a tool');
     assert.ok(!Core.ITEMS.wool.toolType, 'Wool must NEVER have a toolType');
     // All 16 Wool colors (IDs 33..48) must be classified as blocks in ITEMS and grouped with Blocks before any Tools in Creative Catalog
@@ -1567,6 +1598,13 @@ try {
         assert.equal(reg.getDebugState().titanMech, null, 'Titan Mech must DIE on exactly Rainbow Sword hit #10');
         assert.equal(reg._testUseSpawnEgg('egg_titan_mech'), true, 'Titan Mech Spawn Egg must summon a fresh Mech after sword test');
     }
+    // 🛏️ Beds are TWO blocks long: placing a bed creates head (27) + foot (165)
+    {
+        const bedHead = reg._testPlaceBedPair();
+        assert.ok(bedHead, 'bed pair placement helper must succeed');
+        assert.equal(reg._testGetBlock(bedHead.x, bedHead.y, bedHead.z), 27, 'bed head block (27) must be placed');
+        assert.equal(reg._testGetBlock(bedHead.x + 1, bedHead.y, bedHead.z), 165, 'bed foot block (165) must extend the bed to two blocks long');
+    }
     // 🌈🤖 10 GOD ORE IN A LINE on the ground spawns a Mech (and consumes the line)!
     {
         const stLine = reg.getDebugState();
@@ -1635,17 +1673,45 @@ try {
         assert.ok(hc0.size >= 61, `Haunted Castle must be massive >= 61x61 (got ${hc0.size})`);
         assert.ok(Math.hypot(hc0.x - preHauntPlayer.x, hc0.z - preHauntPlayer.z) < 75, `Castle #0 must spawn right next to you (castle ${hc0.x},${hc0.z} vs player ${preHauntPlayer.x},${preHauntPlayer.z})`);
         assert.ok(hSt.hauntedCastles.every(hc => hc.size >= 61), 'Every Haunted Castle must be >= 61x61');
+        // 🏰 Castles must sit SUPER far apart (not clustered near spawn)
+        let minCastleGap = Infinity;
+        for (let ci2 = 0; ci2 < hSt.hauntedCastles.length; ci2++) for (let cj2 = ci2 + 1; cj2 < hSt.hauntedCastles.length; cj2++) {
+            const ga = hSt.hauntedCastles[ci2], gb = hSt.hauntedCastles[cj2];
+            minCastleGap = Math.min(minCastleGap, Math.hypot(ga.x - gb.x, ga.z - gb.z));
+        }
+        assert.ok(minCastleGap >= 300, `Haunted Castles must sit super far apart (closest pair only ${minCastleGap.toFixed(0)} blocks)`);
+        assert.equal(hSt.horrorAnimalCount, 1, `Exactly ONE farm animal must start infected in Haunted Mode (got ${hSt.horrorAnimalCount})`);
         assert.ok(hc0.topY >= Core.CLOUD_Y, `Haunted Castle spire must touch/pierce the clouds >= ${Core.CLOUD_Y} (got ${hc0.topY})`);
         assert.equal(hc0.topY, Core.CH - 2, 'Haunted Castle spire must reach the very top of the world');
         assert.ok(Core.CH > Core.CLOUD_Y, `World height CH (${Core.CH}) must exceed CLOUD_Y (${Core.CLOUD_Y})`);
         assert.equal(reg._testGetBlock(hc0.x, hc0.topY, hc0.z - 1), 126, 'Haunted Castle cloud-piercing spire beacon must be placed at topY');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y, hc0.z), 43, 'Haunted Castle center floor must have haunted purple carpet');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z - 3), 16, 'Haunted Castle throne room must contain the Obsidian Haunted Throne');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 2, hc0.z - 3), 118, 'Bloody throne seat must be dark crimson');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z - 2), 118, 'Throne dais front edge must be blood-stained crimson');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 8, hc0.z - 4), 33, 'Throne backrest must be crowned with a white skull');
+        assert.equal(reg._testGetBlock(hc0.x, hc0.y + 8, hc0.z - 3), 48, 'Throne crown skull must have black eye blocks');
+        assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y + 4, hc0.z - 3), 33, 'Throne armrest must hold a skull');
+        assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y + 4, hc0.z - 2), 48, 'Armrest skull must have a black eye block');
         assert.equal(reg._testGetBlock(hc0.x, hc0.y + 1, hc0.z), 147, 'Haunted Castle interior must have an Enchanting Altar');
         assert.ok(hc0.basementY <= hc0.y - 12, `Haunted Castle must have a deep basement <= cy-12 (got ${hc0.basementY} vs ${hc0.y})`);
         assert.equal(reg._testGetBlock(hc0.x + 1, hc0.y - 8, hc0.z + 1), 0, 'Haunted Castle basement must be carved hollow air');
         assert.notEqual(reg._testGetBlock(hc0.x, hc0.basementY, hc0.z), 0, 'Haunted Castle basement must have a solid floor');
         assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y, hc0.z + 4), 0, 'Haunted Castle must have an open stairwell walking down to the basement');
+        // 🪜 Stairs to EVERY layer: ground->2nd, 2nd->3rd, 3rd->roof/bell, turret spirals
+        assert.equal(reg._testGetBlock(hc0.x - 8, hc0.y + 1, hc0.z + 5), 93, 'Ground->2nd stairwell first step must exist');
+        assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y + 13, hc0.z + 5), 93, '2nd->3rd stairwell first step must sit on the 2nd floor');
+        assert.equal(reg._testGetBlock(hc0.x + 8, hc0.y + 19, hc0.z - 1), 93, '2nd->3rd stairwell mid step must exist');
+        assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y + 24, hc0.z - 6), 93, '2nd->3rd top step must replace the 3rd slab');
+        assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y + 24, hc0.z - 5), 0, '2nd->3rd stairwell must carve an emerge hole in the 3rd slab');
+        assert.equal(reg._testGetBlock(hc0.x + 2, hc0.y + 25, hc0.z + 2), 93, '3rd->roof stairwell first step must sit on the 3rd floor');
+        assert.equal(reg._testGetBlock(hc0.x + 3, hc0.y + 34, hc0.z - 7), 93, '3rd->roof top step must replace the roof slab');
+        assert.equal(reg._testGetBlock(hc0.x + 2, hc0.y + 35, hc0.z - 5), 0, 'Bell tower door must be carved at roof level');
+        assert.equal(reg._testGetBlock(hc0.x + 25, hc0.y + 2, hc0.z + 27), 0, 'Corner turret ground door must be open');
+        assert.equal(reg._testGetBlock(hc0.x + 26, hc0.y + 1, hc0.z + 26), 93, 'Turret spiral stair step 1 must exist');
+        assert.equal(reg._testGetBlock(hc0.x + 26, hc0.y + 2, hc0.z + 27), 93, 'Turret spiral stair step 2 must exist');
+        assert.equal(reg._testGetBlock(hc0.x + 27, hc0.y + 12, hc0.z + 26), 93, 'Turret spiral top step must replace the floor slab at dy12');
+        assert.equal(reg._testGetBlock(hc0.x + 26, hc0.y + 13, hc0.z + 26), 93, 'Turret spiral must continue onto the next floor at dy13');
         assert.equal(hSt.horrorBossCount, hSt.hauntedCastleCount, `Each castle must have exactly ONE giant Horror Boss (${hSt.horrorBossCount} bosses for ${hSt.hauntedCastleCount} castles)`);
         const bossCastleIds = new Set(hSt.horrorBosses.map(b => b.castleId));
         for (const hc of hSt.hauntedCastles) {
@@ -1657,12 +1723,25 @@ try {
         assert.ok(hSt.horrorBosses.every(b => b.height >= 16), 'Castle Horror Bosses must be giant (>= 16 blocks tall)');
         const layerBossMain = hSt.horrorBosses.find(b => b.castleId === hc0.id && b.layerIdx === 1);
         assert.ok(layerBossMain && layerBossMain.maxHp >= 45000, 'The single giant Horror Boss must be far stronger than the old 1500 HP boss');
-        // 💀 Giant skeleton skull in front of EVERY castle gate + voxel proof on Castle #0
-        assert.equal(hSt.hauntedSkulls.length, 11, `Every castle must have a giant skeleton skull at its gate (got ${hSt.hauntedSkulls.length})`);
-        const sk0 = hSt.hauntedSkulls.find(sk => sk.castleId === hc0.id);
-        assert.ok(sk0 && sk0.z > hc0.z + hc0.radius, 'Skull must stand in front of the castle gate');
-        assert.equal(reg._testGetBlock(sk0.x - 3, sk0.y + 1, sk0.z + 5), 48, 'Castle skull eye socket must be black wool');
-        assert.equal(reg._testGetBlock(sk0.x, sk0.y - 5, sk0.z + 5), 33, 'Castle skull front tooth must be white wool');
+        assert.ok(Math.abs(layerBossMain.z - (hc0.z - 2.5)) < 1.6 && layerBossMain.y >= hc0.y + 3, `Castle Horror Boss must SIT on the bloody throne (boss at ${layerBossMain.x},${layerBossMain.y},${layerBossMain.z}, throne seat ${hc0.x},${hc0.y + 4},${hc0.z - 2.5})`);
+        // 💀 TWO giant skeleton skulls flanking EVERY castle entrance (left + right of the gate) + voxel proof on Castle #0
+        assert.equal(hSt.hauntedSkulls.length, 22, `Every castle must have TWO giant skeleton skulls at its gate (got ${hSt.hauntedSkulls.length})`);
+        const skL = hSt.hauntedSkulls.find(sk => sk.castleId === hc0.id && sk.side === -1);
+        const skR = hSt.hauntedSkulls.find(sk => sk.castleId === hc0.id && sk.side === 1);
+        assert.ok(skL && skR && skL.x === hc0.x - 15 && skR.x === hc0.x + 15 && skL.z === hc0.z + hc0.radius + 4 && skR.z === skL.z, `Castle #0 must have skulls left (${skL && skL.x}) and right (${skR && skR.x}) of its entrance`);
+        assert.equal(reg._testGetBlock(skL.x - 3, skL.y + 1, skL.z + 5), 48, 'Left skull eye socket must be black wool');
+        assert.equal(reg._testGetBlock(skR.x - 3, skR.y + 1, skR.z + 5), 48, 'Right skull eye socket must be black wool');
+        assert.equal(reg._testGetBlock(skL.x, skL.y - 4, skL.z + 5), 33, 'Left skull upper front tooth must be white wool');
+        // 💀 Realistic skull: eyes and nose are SEPARATED by bone (bridge between eyes, bone row above nose)
+        assert.equal(reg._testGetBlock(skL.x, skL.y + 1, skL.z + 5), 33, 'Bone bridge between the eye sockets must be white (eyes not connected)');
+        assert.notEqual(reg._testGetBlock(skL.x, skL.y - 1, skL.z + 5), 48, 'Bone between eyes and nose must not be black (nose not connected to eyes)');
+        assert.equal(reg._testGetBlock(skL.x, skL.y - 2, skL.z + 5), 48, 'Triangular nose cavity must be black wool');
+        assert.equal(reg._testGetBlock(skL.x, skL.y - 5, skL.z + 5), 48, 'Dark mouth line must sit between upper and lower teeth');
+        // 🏰 Middle tower way thicker: keep walls at ax13, bell chamber walls at ax7, spire tier at ax4
+        assert.notEqual(reg._testGetBlock(hc0.x + 13, hc0.y + 3, hc0.z), 0, 'Middle keep east wall must sit at ax13 (27-wide tower)');
+        assert.equal(reg._testGetBlock(hc0.x + 10, hc0.y + 3, hc0.z), 0, 'Old ax10 wall line must now be open interior');
+        assert.equal(reg._testGetBlock(hc0.x + 7, hc0.y + 41, hc0.z), 16, 'Bell tower east wall must sit at ax7 (15-wide chamber)');
+        assert.equal(reg._testGetBlock(hc0.x + 4, hc0.y + (Core.CH - 2 - hc0.y) - 10, hc0.z), 16, 'Spire tier wall must sit at ax4 (9-wide tier)');
         // 🎨 Creative stealth: Horror Boss stalks in Survival, completely ignores the player in Creative
         CC.setMode('survival');
         assert.equal(reg.getDebugState().mode, 'survival', 'Boss stalk test must run in Survival Mode');
@@ -1697,6 +1776,22 @@ try {
         assert.ok(spFace.eyeFrontZ > spFace.head.frontZ, `Horror Spider eyes must protrude past the head front (eyeFrontZ ${spFace.eyeFrontZ} > frontZ ${spFace.head.frontZ})`);
         assert.ok(spFace.fangFrontZ > spFace.head.frontZ, `Horror Spider fangs must protrude past the head front (fangFrontZ ${spFace.fangFrontZ})`);
         assert.ok(spFace.eyes.every(e => spFace.eyes.some(o => Math.abs(o.x0 + e.x1) < 0.01 && Math.abs(o.x1 + e.x0) < 0.01 && Math.abs(o.y0 - e.y0) < 0.01 && Math.abs(o.y1 - e.y1) < 0.01)), 'Horror Spider eyes must be mirror-symmetric about x=0');
+        // 🕸️ Web shot: spider snares the player, reels them to her mouth, and EATS them
+        {
+            CC.setMode('survival');
+            reg._testToggleMechSit(true);
+            const heartsBeforeWeb = reg.getDebugState().hearts;
+            assert.equal(reg._testSpiderWebSetup(), true, 'web test setup must place the player before the spider mouth');
+            let webbedPlayer = false;
+            for (let s = 0; s < 40 && !webbedPlayer; s++) { reg._testStep(0.1); webbedPlayer = reg.getDebugState().horrorSpiders[0].webbed === 'player'; }
+            assert.ok(webbedPlayer, 'Horror Spider must shoot a web and snare the player');
+            let eaten = false;
+            for (let s = 0; s < 250 && !eaten; s++) { reg._testStep(0.1); eaten = reg.getDebugState().horrorSpiders[0].webEatenCount >= 1; }
+            assert.ok(eaten, 'webbed player must be reeled into the mouth and eaten');
+            const heartsAfterWeb = reg.getDebugState().hearts;
+            assert.ok(heartsAfterWeb < heartsBeforeWeb || heartsAfterWeb === reg.getDebugState().maxHearts, `being eaten must hurt the player (hearts ${heartsBeforeWeb} -> ${heartsAfterWeb})`);
+            reg._testToggleMechSit(false);
+        }
         // ☠️ Horror animals: farm animals become bigger, stronger, scarier — and they attack!
         assert.ok(reg.getDebugState().horrorAnimalCount >= 1, 'Haunted Mode must turn farm animals into horror animals');
         const hAnimals = reg.getDebugState().animals.filter(a => a.horror);
@@ -1746,6 +1841,37 @@ try {
         for (let s = 0; s < 5; s++) reg._testStep(0.1);
         assert.equal(reg.getDebugState().isKing, false, 'Leaving the middle must end your kingship');
         reg._testToggleMechSit(false);
+        // 🦠 Infection spreads by touch, 🌈🍎 Rainbow Apple cures (immune), 📦 castle chests hold loot + storage
+        {
+            CC.setMode('survival');
+            const inf0 = reg.getDebugState().horrorAnimalCount;
+            assert.ok(inf0 >= 1, 'infection test needs a horror animal');
+            assert.equal(reg._testPlaceAnimalNearHorror(), true, 'test must place a healthy animal next to a horror animal');
+            assert.ok(reg._testSyncInfection() >= 1, 'touching a horror animal must infect the healthy one');
+            assert.ok(reg.getDebugState().horrorAnimalCount > inf0, 'infection count must grow after touch');
+            assert.ok(reg.getDebugState().animals.some(a => a.horror && a.scale > 1.2), 'newly infected animal must be a giant horror animal');
+            const chestPos = reg._testFindHauntedChest();
+            assert.ok(chestPos, 'a haunted castle chest block must exist in Castle #0');
+            const loot = reg._testChestSlots(chestPos.x, chestPos.y, chestPos.z);
+            assert.equal(loot.length, 27, 'chest must have 27 little squares');
+            assert.ok(loot.some(s => s && s.id === 'rainbow_apple'), 'haunted castle chest must contain a Rainbow Apple');
+            reg._testGiveAndSelect('bread', 3);
+            const breadBefore = (reg.getDebugState().inv.bread || 0);
+            const dep = reg._testDepositToChest(chestPos.x, chestPos.y, chestPos.z, 'bread', 2);
+            assert.ok(dep >= 1, 'depositing bread into a chest square must work');
+            const bSlot = reg._testChestSlots(chestPos.x, chestPos.y, chestPos.z).findIndex(s => s && s.id === 'bread');
+            assert.ok(bSlot >= 0, 'deposited bread must appear in a chest square');
+            assert.equal(reg._testTakeFromChest(chestPos.x, chestPos.y, chestPos.z, bSlot, 1), 1, 'taking 1 bread back out of the chest must work');
+            assert.ok((reg.getDebugState().inv.bread || 0) >= breadBefore - dep + 1, 'taken bread must return to the player inventory');
+            const horBefore = reg.getDebugState().horrorAnimalCount;
+            assert.equal(reg._testCureHorrorAnimal(), true, 'feeding a Rainbow Apple must cure a horror animal');
+            const curedSt = reg.getDebugState();
+            assert.equal(curedSt.horrorAnimalCount, horBefore - 1, 'cured animal must no longer be horror');
+            assert.ok(curedSt.animals.some(a => a.cured && !a.horror), 'cured animal must be normal again (and immune)');
+            assert.equal(reg._testPlaceCuredNearHorror(), true, 'test must place the cured animal next to a horror animal');
+            reg._testSyncInfection();
+            assert.ok(reg.getDebugState().animals.some(a => a.cured && !a.horror), 'cured animal must stay immune when a horror animal touches it');
+        }
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorBossCount, 0, 'Castle Horror Bosses must fade away when Haunted Mode turns off');
@@ -1760,6 +1886,12 @@ try {
         assert.equal(reg._testKillHostileType('chicken_jockey'), true, 'Chicken Jockey must be defeatable');
         assert.equal(reg.getDebugState().chickenJockeyCount, 0, 'Chicken Jockey must be gone after defeat');
         assert.ok(reg.getDebugState().animals.filter(a => a.type === 'chicken').length >= chickensBefore + 1, 'The Jockeys Chicken must survive and run away after the rider is blasted');
+        // 💀 Skeletons are in CubeCraft: spawn egg + night/spawner pools + bow shooter (egg-spawn proof here)
+        assert.ok(Core.ITEMS.egg_skeleton && Core.ITEMS.egg_skeleton.spawnMob === 'skeleton', 'CubeCraft must include the Skeleton Spawn Egg');
+        reg._testGiveAndSelect('egg_skeleton', 1);
+        assert.equal(reg._testUseSpawnEgg('egg_skeleton'), true, 'Skeleton egg must spawn a skeleton');
+        assert.ok(reg.getDebugState().zombies.some(z => z.type === 'skeleton'), 'Spawned skeleton must be a live hostile mob (bow shooter)');
+        assert.equal(reg._testKillHostileType('skeleton'), true, 'Skeleton must be defeatable');
     }
     // 🌊🦑 DEEP OCEAN BIOME + SUPER POWERFUL KRAKENS WITH FAST-DRAIN TENTACLE WRAP!
     {
@@ -1870,13 +2002,14 @@ try {
     // 🏠🌐 CUBECRAFT 3D HOST / JOIN ONLINE MULTIPLAYER (2P-4P SHARED WORLD!)
     const gamesHtmlSrc = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     assert.ok(gamesHtmlSrc.includes('id="btn-cj-cubecraft"'), 'games.html must include CubeCraft Host / Join button (#btn-cj-cubecraft)');
+    assert.ok(gamesHtmlSrc.includes('id="cubecraft-chest-dialog"'), 'games.html must include the Minecraft-style chest dialog (#cubecraft-chest-dialog)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-op"'), 'games.html must include CubeCraft OP button (#btn-cc-op)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-mech-fly"'), 'games.html must include dedicated In-Mech Flying button (#btn-cc-overlay-mech-fly)');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-cockpit-switch"') && gamesHtmlSrc.includes('id="btn-cc-mech-switch"'), 'games.html must include Switch Mech buttons for riding all 3 bred Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=40') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync16') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=47') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync17') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -2810,6 +2943,77 @@ try {
     fail('6 New Unique Games (#192–#197) VM smoke test', err);
 }
 
+// 4m2. 3 More Brand-New Completely Distinct Games (#198–#200 in arcade-extra-games-t.js)
+try {
+    const { sandbox } = makeBaseSandbox('mintdetective');
+    vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-t.js'), 'utf8'), sandbox, { filename: 'arcade-extra-games-t.js' });
+    const tIds = ['mintdetective', 'untangle', 'boomerang'];
+    for (const id of tIds) assert.ok(sandbox.ExtraArcadeGames.registry[id], `Game "${id}" must register`);
+
+    // #198 Mint Detective: load pans, weigh, accuse correctly, and move to next case
+    sandbox.ExtraArcadeGames.registry.mintdetective.start();
+    let md0 = sandbox.__getMintDetectiveState();
+    assert.equal(md0.caseIdx, 0, 'Mint Detective must start on Case 1');
+    md0._testPlace(0, 'left');
+    md0._testPlace(1, 'right');
+    const weighRes = md0._testWeigh();
+    assert.ok(['left', 'right', 'even'].includes(weighRes), 'Mint Detective weigh must return a valid balance result');
+    const md1 = sandbox.__getMintDetectiveState();
+    assert.equal(md1.weighUsed, 1, 'Mint Detective must track weighings used');
+    const solvedMsg = md1._testAccuse(md1.fakeId, md1.fakeHeavy);
+    assert.equal(solvedMsg, true, 'Mint Detective must accept the correct fake coin accusation');
+    const md2 = sandbox.__getMintDetectiveState();
+    assert.equal(md2.caseIdx, 1, 'Mint Detective must advance to Case 2');
+    assert.ok(md2.score >= 80, `Mint Detective must award case points (score=${md2.score})`);
+    sandbox.ExtraArcadeGames.registry.mintdetective.stop();
+
+    // #199 Untangle: solving a graph removes all crossings, awards points, and advances levels
+    sandbox.ExtraArcadeGames.registry.untangle.start();
+    const un0 = sandbox.__getUntangleState();
+    assert.ok(un0.edgeCount >= 5 && un0.nodeCount >= 5, 'Untangle must build graph nodes and edges');
+    const remaining = un0._testSolveCurrent();
+    assert.equal(remaining, 0, 'Untangle must report zero crossings when nodes are placed in planar solution');
+    const un1 = sandbox.__getUntangleState();
+    assert.ok(un1.score >= 100, `Untangle must award points for a solved graph (score=${un1.score})`);
+    un1._testStep(0.9);
+    const un2 = sandbox.__getUntangleState();
+    assert.equal(un2.levelIdx, 1, 'Untangle must advance to Level 2 after solving');
+    sandbox.ExtraArcadeGames.registry.untangle.stop();
+
+    // #200 Boomerang Blitz: curved throw hits a balloon, bomb penalizes time, finish saves result
+    sandbox.ExtraArcadeGames.registry.boomerang.start();
+    const bo0 = sandbox.__getBoomerangState();
+    assert.equal(bo0._testThrowAt(390, 120), true, 'Boomerang Blitz must launch a throw');
+    bo0._testStep(0.06);
+    const bo1 = sandbox.__getBoomerangState();
+    assert.ok(bo1.boomerang && bo1.boomerang.t > 0, 'Boomerang Blitz must fly on a curved return path');
+    bo1._testSpawn('normal', bo1.boomerang.x, bo1.boomerang.y);
+    bo1._testStep(0.02);
+    const bo2 = sandbox.__getBoomerangState();
+    assert.ok(bo2.hits >= 1 && bo2.score >= 10, `Boomerang Blitz must score a balloon hit (hits=${bo2.hits}, score=${bo2.score})`);
+    const tBefore = bo2.timeLeft;
+    bo2._testSpawn('bomb', bo2.boomerang.x, bo2.boomerang.y);
+    bo2._testStep(0.02);
+    const bo3 = sandbox.__getBoomerangState();
+    assert.ok(bo3.timeLeft <= tBefore - 3.5, 'Boomerang Blitz bomb must deduct ~4 seconds');
+    bo3._testFinish();
+    const bo4 = sandbox.__getBoomerangState();
+    assert.equal(bo4.gameOver, true, 'Boomerang Blitz must end when the timer reaches zero');
+    assert.equal(bo4.won, false, 'Boomerang Blitz under goal must not be marked won');
+    sandbox.ExtraArcadeGames.registry.boomerang.stop();
+
+    const swSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert.ok(swSrc.includes("./arcade-extra-games-t.js"), 'sw.js must precache arcade-extra-games-t.js');
+    const acctSrc = fs.readFileSync(path.join(ROOT, 'arcade-accounts.js'), 'utf8');
+    for (const k of ['cube_mintdetective_best', 'cube_untangle_best', 'cube_boomerang_best']) {
+        assert.ok(acctSrc.includes(k), `arcade-accounts.js must sync ${k}`);
+    }
+
+    pass('3 New Unique Games (#198–#200): Mint Detective, Untangle & Boomerang Blitz all verified');
+} catch (err) {
+    fail('3 New Unique Games (#198–#200) VM smoke test', err);
+}
+
 // 4n. 10 Upgraded Unique Mega Engines (35 total, 56 games) + "newest" Search Order (#1 -> #3 -> #2) + Secret 💰 Money Bag Coin Editor
 try {
     // Part A: All 56 Mega 200 games & 35 unique engines (including the 10 brand-new anti-clone engines)
@@ -2897,7 +3101,7 @@ try {
     const orderedNewest = pWin.getNewestPickerGamesOrdered();
     assert.equal(orderedNewest.length, 3, 'Searching "newest" must return the 3 newest games');
     assert.equal(orderedNewest.map(x => x.rankNum).join(','), '1,3,2', 'Searching "newest" must order results as 1st newest, 3rd newest, 2nd newest');
-    assert.equal(orderedNewest.map(x => x.gameId).join(','), 'alchemylab,orbitsling,railswitch', 'Top 3 newest games must be Alchemy Lab (#1), Gravity Slingshot (#3), Rail Switcher (#2)');
+    assert.equal(orderedNewest.map(x => x.gameId).join(','), 'mintdetective,boomerang,untangle', 'Top 3 newest games must be Mint Detective (#1), Boomerang Blitz (#3), Untangle (#2)');
 
     // Part C: Secret 💰 Money Bag opens Secret Game Mode 3 (game-mode3.html)
     assert.ok(gamesHtml.includes('id="secret-coin-bag-btn"') && gamesHtml.includes('href="game-mode3.html"'), 'Top bar 💰 money bag must open Secret Game Mode 3 (game-mode3.html)');
@@ -2908,7 +3112,7 @@ try {
     fail('Upgraded Mega engines / newest search / secret coin bag smoke test', err);
 }
 
-// 4o. Game Mode Likes & Play History (all 197 GM1 games + 6 GM2 games + cloud-sync merge)
+// 4o. Game Mode Likes & Play History (all 200 GM1 games + 6 GM2 games + cloud-sync merge)
 try {
     const gamesHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const gm2Html = fs.readFileSync(path.join(ROOT, 'game-mode2.html'), 'utf8');
@@ -3003,7 +3207,7 @@ try {
     assert.equal(LH.setLiked('m_orbit_strike', false, { silent: true }), false, 'setLiked(id, false) must unlike a game directly');
     assert.equal(LH.isLiked('m_orbit_strike'), false, 'Unliked game must no longer be in liked list');
 
-    pass('Game Mode Likes (with per-game Unlike button) & Play History (GM1 197 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
+    pass('Game Mode Likes (with per-game Unlike button) & Play History (GM1 200 games, dynamic Mega 200, GM2 6 games, dedup, clear & account sync) verified');
 } catch (err) {
     fail('Game Mode Likes & Play History smoke test', err);
 }
@@ -3457,6 +3661,14 @@ try {
     const ropeSig = (st) => JSON.stringify({ c: [st.candy.x, st.candy.y], cu: st.cubie.x, r: st.ropes.map(r => [r.ax, r.ay, r.len]), s: st.stars.map(s => [s.x, s.y]), b: (st.bumpers || []).map(b => [b.x, b.y, b.r, b.kickX, b.kickY]), sp: (st.spikes || []).map(s => [s.x, s.y, s.w]) });
     assert.equal(new Set(full.stages.map(ropeSig)).size, 1000, 'All 1000 Candy Rope stages must be different');
     assert.ok(full.stages.slice(12).every(st => Array.isArray(st._solve) && st._solve.length >= 1), 'Every generated stage must carry its solver-proven cut plan');
+    // 🚫 No free falls after Level 1: every generated stage needs a timed swing cut (never an instant t=0.2 drop),
+    // and bumpers ("boing things") must be a minority instead of dominating post-12 levels.
+    const genStages = full.stages.slice(12);
+    const freeFalls = genStages.filter(st => st._solve.length === 1 && st._solve[0].t <= 0.25).length;
+    assert.equal(freeFalls, 0, `No generated stage after Level 12 may be a free fall (found ${freeFalls})`);
+    const bumperStages = genStages.filter(st => (st.bumpers || []).length > 0).length;
+    assert.ok(bumperStages <= genStages.length * 0.45, `Bumper stages must be a minority after Level 12 (got ${bumperStages}/${genStages.length})`);
+    assert.ok(genStages.filter(st => !(st.bumpers || []).length).length >= genStages.length * 0.4, 'Most post-12 stages must be pure swing stages without bumpers');
     for (const fps of [24, 30, 60, 120, 144, 165]) {
         const res = runRopeRun(fps, 5, (n) => sharedPlans[n - 1]);
         assert.ok(res.curStage > 5, `Rope Stage 5 must be beatable at ${fps} FPS (reached ${res.curStage})`);
@@ -3698,6 +3910,22 @@ try {
     assert.ok(kSrc.includes('0.74 * mScale, 0.52 * mScale, 0.44 * mScale') && kSrc.includes('0.82 * mScale, 0.64 * mScale, 0.46 * mScale') && kSrc.includes('0.40 * mScale, 0.48 * mScale, 0.34 * mScale'), 'Pig/Cow/Chicken face planes must sit on their head fronts (were buried inside the heads)');
     assert.ok(kSrc.includes('64.2,  7.8,  2.2') && !kSrc.includes('61.2,  6.8,  2.2, 1.8,  2.4'), 'Godzilla eyes must sit on the cranium front above the snout (were buried inside it)');
     assert.ok(kSrc.includes('1.42,  2.82, 0.24, 0.16, 0.22, dEye'), 'Ender Dragon eyes must protrude from the head front (were buried 0.03 inside it)');
+    // 🕷️ Spider legs must be continuous chains (femur+tibia+tarsus), not the old 3 floating dots per segment
+    assert.ok(kSrc.includes('legPart(hip, knee') && kSrc.includes('legPart(knee, foot') && kSrc.includes('legPart(foot, toe'), 'Horror Spider legs must be continuous femur/tibia/tarsus chains');
+    assert.ok(!kSrc.includes('for (let seg = 0; seg < 3; seg++)'), 'Horror Spider legs must not use the old 3-dots-per-segment rendering');
+    assert.ok(kSrc.includes('* 0.55') && kSrc.includes('knee joint knob'), 'Spider leg boxes must step at <=55% of box size so neighbours always overlap');
+    assert.ok(kSrc.includes('stepDy6') && kSrc.includes('stepDy7') && kSrc.includes('PERIM'), 'Haunted Castle must have stairs 2nd->3rd, 3rd->roof/bell, and turret spirals');
+    assert.ok(kSrc.includes('Math.hypot(cx0 - hc.x, cz0 - hc.z) < 420'), 'Haunted Castles must be spaced 420+ blocks apart');
+    assert.ok(kSrc.includes('syncHorrorInfection') && kSrc.includes('tryCureWithRainbowApple') && kSrc.includes('rainbow_apple'), 'Horror infection must spread by touch and be curable with a Rainbow Apple');
+    assert.ok(kSrc.includes('ensureChestSlots') && kSrc.includes('cubecraft-chest-dialog') && kSrc.includes('data-chest-slot'), 'Chests must be Minecraft-style 27-square storage with castle loot');
+    assert.ok(kSrc.includes('spiderMouthPos') && kSrc.includes("webbed === 'player'") && kSrc.includes('EATEN BY THE HORROR SPIDER MOTHER'), 'Horror Spider must web prey, pull it to her mouth, and eat it');
+    assert.ok(kSrc.includes("setW(wx, cy + 8, wz, 33)") && kSrc.includes('hc.z - 2.5'), 'Castle Horror Boss must sit on the bloody skull throne');
+    assert.ok(kSrc.includes('placeGateSkull(castle.x - 15') && kSrc.includes('placeGateSkull(castle.x + 15'), 'Every castle entrance must have highlight skulls LEFT and RIGHT of the gate');
+    assert.ok(kSrc.includes('ax <= 13 && rz >= -12 && rz <= 10') && kSrc.includes('ax <= 7 && rz >= -8 && rz <= 5'), 'Middle tower (keep + bell chamber) must be way thicker');
+    assert.ok(kSrc.includes('placeBedPair') && kSrc.includes("id === 27 ? 165 : 27"), 'Beds must be placed and broken as two-block head+foot pairs');
+    assert.ok(kSrc.includes('words.includes(q)') && kSrc.includes('name.startsWith(q)'), 'Creative search must rank whole-word name matches (bed) above substrings (bedrock)');
+    assert.ok(kSrc.includes("spawnMob: 'skeleton'") && kSrc.includes("m.type === 'skeleton' && active"), 'CubeCraft skeletons must exist (spawn egg + bow-shooter AI)');
+    assert.ok(kSrc.includes('placeGateSkull') && kSrc.includes('eyeL') && kSrc.includes('bridge'), 'Gate skulls must have separated realistic eye sockets, nose, and bone bridge');
     pass('CubeCraft anti-shake/anti-flash fixes, see-through glass, Creative stealth, and God-Mode-only natural Krakens/Godzillas verified');
 } catch (err) {
     fail('CubeCraft shake/flash/glass/stealth check', err);
@@ -3835,6 +4063,78 @@ try {
     pass('No fake paper-tilt Universal 3D anywhere (real bespoke 3D modes unchanged, exact CSS 3D inverse still available internally) & Make Your Game complex command compiler (rules, spawners, repeat, formations, per-entity boss, undo/redo, safety wall) verified');
 } catch (err) {
     fail('Universal 3D Mode & Make Your Game complex command test', err);
+}
+
+// 4p. CubeTube 30 long-form voiced cartoon episodes (Ep 11-30 all 3+ minutes)
+try {
+    const ctHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const ctMatch = ctHtml.match(/const CUBETUBE_CACHE_V = '([^']+)';\s*const CUBETUBE_EPISODES = (\[[\s\S]*?\n        \]);/);
+    assert.ok(ctMatch, 'CUBETUBE_EPISODES array not found in games.html');
+    assert.equal(ctMatch[1], 'boys30', 'CUBETUBE_CACHE_V must be bumped to boys30 for the 30-episode library');
+    const ctEps = vm.runInNewContext('(' + ctMatch[2] + ')', { CUBETUBE_CACHE_V: ctMatch[1] });
+    assert.equal(ctEps.length, 30, `CubeTube library must have 30 episodes (got ${ctEps.length})`);
+    const ctTitles = new Set();
+    const ctDurSec = (s) => { const p = String(s).split(':').map(Number); return p.length === 2 ? p[0] * 60 + p[1] : 0; };
+    for (let i = 0; i < ctEps.length; i++) {
+        const ep = ctEps[i];
+        assert.equal(ep.num, i + 1, `Episode index ${i} must have num ${i + 1}`);
+        assert.ok(ep.title && ep.genre && ep.shortDesc && ep.fullDesc && ep.cast.length >= 3 && ep.scenes.length >= 5, `Episode ${ep.num} metadata incomplete`);
+        ctTitles.add(ep.title);
+        const srcBase = ep.src.split('?')[0], posterBase = ep.poster.split('?')[0], vttBase = ep.vtt.split('?')[0];
+        assert.ok(ep.src.includes(`v=${ctMatch[1]}`) && ep.poster.includes(`v=${ctMatch[1]}`) && ep.vtt.includes(`v=${ctMatch[1]}`), `Episode ${ep.num} assets must use cache buster ${ctMatch[1]}`);
+        for (const [label, rel, minBytes] of [['video', srcBase, ep.num >= 11 ? 3000000 : 100000], ['poster', posterBase, 5000], ['captions', vttBase, 500]]) {
+            const fp = path.join(ROOT, rel);
+            assert.ok(fs.existsSync(fp) && fs.statSync(fp).size >= minBytes, `Episode ${ep.num} ${label} missing or too small: ${rel}`);
+        }
+        const vttText = fs.readFileSync(path.join(ROOT, vttBase), 'utf8');
+        assert.ok(vttText.startsWith('WEBVTT') && /-->/.test(vttText), `Episode ${ep.num} VTT captions must be valid WEBVTT`);
+        if (ep.num >= 11) {
+            assert.ok(ctDurSec(ep.duration) >= 180, `Long-form Episode ${ep.num} must be at least 3:00 (got ${ep.duration})`);
+        }
+    }
+    assert.equal(ctTitles.size, 30, 'All 30 CubeTube episode titles must be unique');
+    for (const n of ['11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30']) {
+        assert.ok(ctHtml.includes(`id: 'ep${n}'`), `games.html must include CUBETUBE episode ep${n}`);
+    }
+    assert.ok(ctHtml.includes('30 VOICED EPS') && ctHtml.includes('WATCHED 0/30') && ctHtml.includes('EP 1 / 30') && ctHtml.includes('30 Connected Long Voiced Cartoons!'), 'games.html CubeTube UI copy must show 30 episodes');
+    assert.ok(ctHtml.includes('cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the new long-form episode assets');
+    assert.ok(ctHtml.includes('ep11: {') && ctHtml.includes('ep20: {') && ctHtml.includes('ep21: {') && ctHtml.includes('ep30: {'), 'CubeTube trivia must include ep11-ep30 questions');
+    pass('CubeTube 30 voiced episodes (Ep 11-30 long-form 3:15-3:59, posters, VTT captions, UI copy & trivia) verified');
+} catch (err) {
+    fail('CubeTube 30 long-form episodes verification', err);
+}
+
+// 4q. Visual Realism Polish for every game canvas & card
+try {
+    const realismPath = path.join(ROOT, 'arcade-realism-fx.js');
+    assert.ok(fs.existsSync(realismPath), 'arcade-realism-fx.js must exist');
+    const realismSrc = fs.readFileSync(realismPath, 'utf8');
+    for (const needle of ['contrast(1.045)', 'saturate(1.075)', 'box-shadow: 0 14px 34px', '.game-panel canvas', '#gm2-canvas', '#gm3-canvas', 'games-picker-item', 'game-tab-btn', 'CubeRealism']) {
+        assert.ok(realismSrc.includes(needle), `arcade-realism-fx.js must contain ${needle}`);
+    }
+    for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=1'), `${page} must load arcade-realism-fx.js?v=1`);
+    }
+    const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v122"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v122');
+    const injectedStyles = [];
+    const rootClasses = [];
+    const rDoc = {
+        readyState: 'complete',
+        documentElement: { classList: { add: (c) => rootClasses.push(c) } },
+        head: { appendChild: (n) => injectedStyles.push(n) },
+        getElementById: () => null,
+        createElement: () => ({ id: '', textContent: '' }),
+        addEventListener() {}
+    };
+    const rSandbox = { document: rDoc, window: {} };
+    vm.runInNewContext(realismSrc, rSandbox, { filename: 'arcade-realism-fx.js' });
+    assert.equal(rSandbox.window.CubeRealism.version, 1, 'CubeRealism exposes version 1');
+    assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
+    assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.075)'), 'Realism layer injects the filmic tone stylesheet');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v122) verified');
+} catch (err) {
+    fail('Visual Realism Polish verification', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

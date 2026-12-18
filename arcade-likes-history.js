@@ -1,6 +1,6 @@
 // =========================================================================
 // ❤️🕒 CUBE ARCADE — LIKED GAMES & PLAY HISTORY MODULE
-// Shared across Game Mode 1 (games.html — all 197 games) and
+// Shared across Game Mode 1 (games.html — all 200 games) and
 // Game Mode 2 (game-mode2.html — all 6 games).
 // Persists in localStorage and syncs across devices via CubeAccounts.
 // =========================================================================
@@ -103,7 +103,7 @@
     }
 
     // -----------------------------------------------------------------
-    // Game ID resolution & metadata catalog (all 197 GM1 + 6 GM2 games)
+    // Game ID resolution & metadata catalog (all 200 GM1 + 6 GM2 games)
     // -----------------------------------------------------------------
     function resolveGameId(rawId) {
         const id = String(rawId || '').trim();
@@ -1468,7 +1468,7 @@
     }
 
     // -----------------------------------------------------------------
-    // Automatic Play Detection (all 197 games in games.html!)
+    // Automatic Play Detection (all 200 games in games.html!)
     // -----------------------------------------------------------------
     function getActiveGameIdOnGamesPage() {
         if (typeof document === 'undefined') return '';

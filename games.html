@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="color-scheme" content="dark">
-    <meta name="description" content="Agent Cole's Cube Arcade — Play 197 unique Rubik's Cube arcade games (including Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft, Make Your Game & Battle... 2P–4P!) and watch 10 voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
+    <meta name="description" content="Agent Cole's Cube Arcade — Play 200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft, Make Your Game & Battle... 2P–4P!) and watch 30 long voiced CubeTube videos, earn unified coins, and unlock cube skins and upgrades.">
     <link rel="canonical" href="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Secret Game Mode — Agent Cole's Cube Arcade">
-    <meta property="og:description" content="197 unique Rubik's Cube arcade games (including Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft & Make Your Game!), 10 voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
+    <meta property="og:description" content="200 unique Rubik's Cube arcade games (including Mint Detective, Untangle, Boomerang Blitz, Magnet Flip, Shadow Heist, Beat Maker DJ, Gravity Slingshot, Rail Switcher, Alchemy Lab, CubeCraft 3D 152-block Minecraft & Make Your Game!), 30 long voiced cartoon episodes, unified coin bank, upgrade shop, and custom cube skins.">
     <meta property="og:url" content="https://colehua.github.io/cube4fun/games.html">
     <meta property="og:image" content="https://colehua.github.io/cube4fun/poster.jpg">
     <meta name="twitter:card" content="summary_large_image">
@@ -30,8 +30,9 @@
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
-    <script src="arcade-accounts.js?v=sync16"></script>
+    <script src="arcade-accounts.js?v=sync17"></script>
     <script src="arcade-3d-fx.js?v=8"></script>
+    <script src="arcade-realism-fx.js?v=1"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -8229,6 +8230,15 @@
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('alchemylab')">
                     ⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mintdetective')">
+                    ⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('untangle')">
+                    🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('boomerang')">
+                    🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mahjong')">
                     🀄 Tile Match <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
                 </button>
@@ -8285,23 +8295,26 @@
             <div class="game-tabs-quick-actions">
                 <button id="btn-liked-games" type="button" class="game-tabs-all-btn game-tabs-liked-btn" onclick="openLikedGamesDialog()" title="See every game you liked">❤️ Liked <span id="liked-games-count-badge" class="tabs-count-pill">0</span></button>
                 <button id="btn-history-games" type="button" class="game-tabs-all-btn game-tabs-history-btn" onclick="openHistoryGamesDialog()" title="See every game you played">🕒 History <span id="history-games-count-badge" class="tabs-count-pill">0</span></button>
-                <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 197 unique games by category">☰ All (197)</button>
+                <button id="btn-all-games-picker" type="button" class="game-tabs-all-btn" onclick="openGamesPickerDialog()" title="Browse all 200 unique games by category">☰ All (200)</button>
                 <button id="btn-make-game-quick" type="button" class="game-tabs-all-btn" onclick="switchGame('mygame')" title="🛠️ Make Your Game — type commands in plain English to build your own game!" style="background:linear-gradient(135deg,#16a34a,#0284c7); color:#fff; border-color:#86efac;">🛠️ MAKE GAME</button>
             </div>
         </div>
 
         <dialog id="games-picker-dialog" class="games-picker-dialog" closedby="any" aria-labelledby="games-picker-title">
             <div class="games-picker-head" style="flex-wrap: wrap; gap: 10px;">
-                <h2 id="games-picker-title">🎮 All 197 Unique Games &amp; 10 Videos</h2>
-                <input id="games-picker-search" type="search" placeholder="🔍 Search 197 unique games (Magnet Flip, Shadow Heist, Beat Maker, Alchemy, CubeCraft, Make Game)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
+                <h2 id="games-picker-title">🎮 All 200 Unique Games &amp; 20 Videos</h2>
+                <input id="games-picker-search" type="search" placeholder="🔍 Search 200 unique games (Mint Detective, Untangle, Boomerang, Magnet Flip, Shadow Heist, Alchemy, CubeCraft)..." oninput="filterGamesPickerDialog(this.value)" style="flex: 1 1 220px; max-width: 360px; padding: 8px 13px; border-radius: 999px; border: 1.5px solid rgba(56,189,248,0.55); background: rgba(15,23,42,0.92); color: #f8fafc; font-family: 'Outfit', sans-serif; font-size: max(1rem, 0.9em); outline: none;">
                 <form method="dialog" style="margin: 0;">
                     <button type="submit" value="close" class="deck-pause-btn" autofocus aria-label="Close game picker">✕ Close</button>
                 </form>
             </div>
             <div class="games-picker-body">
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">✨ Brand-New Unique Originals (6 Completely Different Games!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">✨ Brand-New Unique Originals (9 Completely Different Games!)</h3>
                     <div class="games-picker-grid">
+                        <button type="button" class="games-picker-item" data-game-id="mintdetective" data-added-date="2026-12-18" data-added-time="00:12:12" data-game-search="mintdetective mint detective balance scale counterfeit coin weigh heavy light deduction mystery case" onclick="pickGameFromDialog('mintdetective')"><span>⚖️ Mint Detective</span><span class="badge-best" style="background: linear-gradient(135deg, #fbbf24, #b45309);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="untangle" data-added-date="2026-12-18" data-added-time="00:12:11" data-game-search="untangle graph nodes edges crossings drag puzzle topology planarity zero lines web" onclick="pickGameFromDialog('untangle')"><span>🕸️ Untangle</span><span class="badge-best" style="background: linear-gradient(135deg, #22d3ee, #6366f1);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="boomerang" data-added-date="2026-12-18" data-added-time="00:12:10" data-game-search="boomerang blitz curved throw return combo balloon carnival arcade aim catch" onclick="pickGameFromDialog('boomerang')"><span>🪃 Boomerang Blitz</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-id="polarity" data-added-date="2026-12-12" data-added-time="23:31:00" data-game-search="polarity magnet flip north south magnetic physics repel attract puzzle chambers" onclick="pickGameFromDialog('polarity')"><span>🧲 Magnet Flip</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #3b82f6);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-id="shadowmaze" data-added-date="2026-12-12" data-added-time="23:32:00" data-game-search="shadowmaze shadow heist stealth flashlight raycast guard cone smoke bomb thief diamond mansion" onclick="pickGameFromDialog('shadowmaze')"><span>🔦 Shadow Heist</span><span class="badge-best" style="background: linear-gradient(135deg, #facc15, #ea580c);">NEW!</span></button>
                         <button type="button" class="games-picker-item" data-game-id="beatmaker" data-added-date="2026-12-12" data-added-time="23:33:00" data-game-search="beatmaker beat maker dj music drum machine sequencer synth synthwave studio challenge bpm" onclick="pickGameFromDialog('beatmaker')"><span>🎵 Beat Maker DJ</span><span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #ec4899);">NEW!</span></button>
@@ -8493,7 +8506,7 @@
                 <div>
                     <h3 class="games-picker-cat-title">🎬 CubeTube Theater</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('cinema')"><span>🎬 Videos (10 Eps)</span></button>
+                        <button type="button" class="games-picker-item" onclick="pickGameFromDialog('cinema')"><span>🎬 Videos (30 Eps)</span></button>
                     </div>
                 </div>
             </div>
@@ -8514,7 +8527,7 @@
                     <div class="lh-empty-icon" aria-hidden="true">❤️</div>
                     <div class="lh-empty-title">No liked games yet!</div>
                     <p class="lh-empty-desc">Press the Like button inside any game to save your favorites here.</p>
-                    <button type="button" class="lh-browse-btn" onclick="document.getElementById('liked-games-dialog').close(); openGamesPickerDialog();">☰ Browse All 197 Games</button>
+                    <button type="button" class="lh-browse-btn" onclick="document.getElementById('liked-games-dialog').close(); openGamesPickerDialog();">☰ Browse All 200 Games</button>
                 </div>
             </div>
         </dialog>
@@ -12174,7 +12187,7 @@
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.prevGame()" title="Previous Mega-200 Game">◀ Prev Game</button>
                     <button id="btn-mega200-random" type="button" class="cc-tool-btn" onclick="MegaArcade200.randomGame()" style="border-color:#a855f7;" title="Jump to a Random Curated Game">🎲 Random Game (56)</button>
                     <button type="button" class="cc-tool-btn" onclick="MegaArcade200.nextGame()" title="Next Mega-200 Game">Next Game ▶</button>
-                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 197 Unique Games">☰ All 197</button>
+                    <button type="button" class="cc-tool-btn" onclick="openGamesPickerDialog()" style="border-color:#38bdf8;" title="Search all 200 Unique Games">☰ All 200</button>
                 </div>
                 <div class="nintendo-switch-console no-switch-deck console-wide">
                     <div class="switch-screen-unit screen-flush">
@@ -12378,6 +12391,17 @@
                             <div class="cc-craft-sec-label">🧰 Crafting Recipes (3×3 Grid • Tools, Pickaxes, Swords, 🧨 TNT &amp; House Blocks!)</div>
                             <div id="cc-craft-recipes" class="cc-craft-recipes"></div>
                         </div>
+                    </div>
+                </dialog>
+                <dialog id="cubecraft-chest-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-chest-title">
+                    <div class="cc-craft-header">
+                        <h1 id="cc-chest-title">📦 Chest</h1>
+                        <form method="dialog">
+                            <button type="submit" value="close" class="cc-craft-close" autofocus>✕ Close</button>
+                        </form>
+                    </div>
+                    <div class="cc-craft-body">
+                        <div id="cc-chest-body"></div>
                     </div>
                 </dialog>
                 <dialog id="cubecraft-worlds-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-worlds-title">
@@ -15518,6 +15542,144 @@
                 </div>
             </div>
 
+            <!-- GAME 198: ⚖️ MINT DETECTIVE (MINTDETECTIVE) -->
+            <!-- ============================================== -->
+            <div id="panel-mintdetective" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="mintdetective-score">0</span></span>
+                        <span>CASE: <span id="mintdetective-stat2">Case 1/8 • ⚖️ 3 left</span></span>
+                        <span>TIMER: <span id="mintdetective-stat3">⏱ 150s • 🔍 No suspect</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="mintdetective-best">0</span></span>
+                    </div>
+                </div>
+                <div id="mintdetective-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #fbbf24; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    ⚖️ Tap coins to load LEFT / RIGHT pans, WEIGH, then accuse the fake coin HEAVY or LIGHT across 8 mint cases!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">COUNTERFEIT COIN SCALE • MINT DETECTIVE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-mintdetective-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('mintdetective')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-mintdetective-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('mintdetective')" title="Start / Restart ⚖️ Mint Detective">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-mintdetective" class="arcade-canvas" width="780" height="480" title="⚖️ Mint Detective"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    ⚖️ <strong>Click / Tap coins</strong> to cycle Table → Left pan → Right pan • <strong>WEIGH (W)</strong> compares total weight • <strong>HEAVY (H) / LIGHT (L)</strong> accuses the suspect • <strong>C</strong> clears pans • <strong>P</strong> pauses
+                </div>
+            </div>
+
+            <!-- GAME 199: 🕸️ UNTANGLE (UNTANGLE) -->
+            <!-- ============================================== -->
+            <div id="panel-untangle" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="untangle-score">0</span></span>
+                        <span>LEVEL: <span id="untangle-stat2">Level 1/12 • ✂️ 0 crossings</span></span>
+                        <span>TIMER: <span id="untangle-stat3">⏱ 150s • 🎯 0 moves</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="untangle-best">0</span></span>
+                    </div>
+                </div>
+                <div id="untangle-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #22d3ee; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🕸️ Drag the glowing nodes until ZERO lines cross across 12 handcrafted planar graphs!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">PLANAR GRAPH PUZZLE • UNTANGLE</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-untangle-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('untangle')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-untangle-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('untangle')" title="Start / Restart 🕸️ Untangle">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-untangle" class="arcade-canvas" width="780" height="480" title="🕸️ Untangle"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🕸️ <strong>Drag any glowing node</strong> until every edge has zero crossings • Crossing edges glow red with an ✕ marker • Solve all 12 graphs before the clock runs out!
+                </div>
+            </div>
+
+            <!-- GAME 200: 🪃 BOOMERANG BLITZ (BOOMERANG) -->
+            <!-- ============================================== -->
+            <div id="panel-boomerang" class="game-panel">
+                <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
+                    <h2 class="game-title-text">🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <div class="game-score-display">
+                        <span>SCORE: <span id="boomerang-score">0</span></span>
+                        <span>TIME: <span id="boomerang-stat2">⏱ 90s • 🎯 Goal 1200</span></span>
+                        <span>COMBO: <span id="boomerang-stat3">🔥 Combo x1 • 🪃 0 throws</span></span>
+                        <span class="record-pill">🏆 BEST: <span id="boomerang-best">0</span></span>
+                    </div>
+                </div>
+                <div id="boomerang-status" class="extra-game-status" style="font-family: 'DynaPuff', cursive; font-size: 0.96em; color: #f59e0b; min-height: 20px; margin: 0 0 6px 0; text-align: center;">
+                    🪃 Drag on the sky to aim, release to throw a curved boomerang, chain hits in ONE throw for combos &amp; catch bonuses!
+                </div>
+                <div class="nintendo-switch-console no-switch-deck console-wide">
+                    <div class="switch-screen-unit screen-flush">
+                        <div class="switch-bezel-bar">
+                            <div class="switch-bezel-left">
+                                <span class="switch-power-led" aria-hidden="true"></span>
+                                <span class="switch-bezel-label">FESTIVAL CURVED THROW • BOOMERANG BLITZ</span>
+                            </div>
+                            <div class="switch-bezel-center">
+                                <button id="btn-boomerang-pause" type="button" class="deck-pause-btn" onclick="ExtraArcadeGames.togglePause('boomerang')" title="Pause / Resume (P)">⏸️ Pause</button>
+                                <button id="btn-boomerang-start" type="button" class="switch-bezel-start-btn" onclick="ExtraArcadeGames.start('boomerang')" title="Start / Restart 🪃 Boomerang Blitz">
+                                    <span class="plus-symbol">▶</span> START
+                                </button>
+                            </div>
+                            <div class="switch-bezel-right">
+                                <button type="button" class="switch-fullscreen-btn" onclick="toggleSwitchFullscreen(this)" aria-label="Full screen" aria-pressed="false" title="Big Screen">
+                                    <svg class="fs-icon-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                                    <svg class="fs-icon-shrink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+                                    <span class="fs-btn-text">Big</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="fs-canvas-fit">
+                            <canvas id="canvas-boomerang" class="arcade-canvas" width="780" height="480" title="🪃 Boomerang Blitz"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
+                    🪃 <strong>Drag to aim, release to throw</strong> — the boomerang curves out and returns! Chain hits in one throw for x2–x8 combos, grab ★ gold balloons, avoid 💣 bombs (−4s) • <strong>Space</strong> auto-throws • <strong>P</strong> pauses
+                </div>
+            </div>
+
             <!-- GAME 106: 🀄 TILE MATCH ZEN -->
             <!-- ============================================== -->
             <div id="panel-mahjong" class="game-panel">
@@ -16270,15 +16432,15 @@
             </div>
 
             <!-- ============================================== -->
-            <!-- CUBETUBE CARTOON THEATER: 10 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
+            <!-- CUBETUBE CARTOON THEATER: 30 VOICED HD EPISODES (NON-SWITCH PLAYER) -->
             <!-- ============================================== -->
             <div id="panel-cinema" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 8px; padding: 10px 18px;">
                     <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 Videos: <span id="cinema-header-title" style="color: #fde047;">The Impossible Scramble</span></h2>
                     <div class="game-score-display" style="gap: 10px;">
                         <span class="record-pill" id="cinema-duration-pill">⏱️ 0:40 HD</span>
-                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 10 VOICED EPS</span>
-                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/10</span>
+                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 30 VOICED EPS</span>
+                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/30</span>
                     </div>
                 </div>
 
@@ -16291,14 +16453,14 @@
                                 <span>CUBETUBE PARTY THEATER • TALKING CARTOONS + SFX</span>
                             </div>
                             <div class="cubetube-topbar-right">
-                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 10</span>
+                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 30</span>
                             </div>
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=boys10" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=boys10">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=boys10" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys10" kind="captions" srclang="en" label="English">
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=boys30" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=boys30">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=boys30" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys30" kind="captions" srclang="en" label="English">
                                 Your browser does not support HTML5 video playback.
                             </video>
                             <div id="cinema-fx-overlay" class="cinema-fx-overlay" aria-hidden="true"></div>
@@ -16431,10 +16593,10 @@
                         <div id="ct-quiz-feedback" class="ct-quiz-feedback" aria-live="polite"></div>
                     </section>
 
-                    <!-- 10-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
+                    <!-- 20-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
                         <h3 class="cubetube-playlist-heading">
-                            <span>📺 Choose a Video (10 Connected Voiced Cartoons!)</span>
+                            <span>📺 Choose a Video (30 Connected Long Voiced Cartoons!)</span>
                             <span style="font-size: 0.78em; color: #fde047;">Finish each episode for +25 💰!</span>
                         </h3>
                         <div id="cubetube-playlist-grid" class="cubetube-playlist-grid"></div>
@@ -16594,7 +16756,12 @@
                 <div id="account-camera-prompt" class="account-form-label" style="font-size: 0.88em;">📸 Smile or hold up your cube!</div>
                 <div class="camera-viewfinder">
                     <video id="account-camera-video" autoplay playsinline muted></video>
+                    <canvas id="account-face-focus-canvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;pointer-events:none;" aria-label="Draw circles around the face parts Face ID should focus on"></canvas>
                     <div class="camera-oval-guide" aria-hidden="true"></div>
+                </div>
+                <div id="account-face-focus-tools" style="display:none;flex-direction:column;align-items:center;gap:4px;max-width:300px;text-align:center;">
+                    <div style="font-size:0.82em;color:#fde68a;">⭕ <strong>Circle the parts</strong> Face ID should focus on — drag circles around a mole, one eye, a scar… (or skip: whole face)</div>
+                    <button type="button" class="avatar-photo-btn subtle" onclick="clearFaceFocusCircles()">🧽 Clear Circles</button>
                 </div>
                 <div class="camera-controls-row">
                     <button id="btn-camera-snap-action" type="button" class="avatar-photo-btn camera" onclick="snapCameraPhoto()">📸 Snap Photo</button>
@@ -17665,6 +17832,9 @@
             { id: 'orbitsling', label: '☄️ Gravity Slingshot' },
             { id: 'railswitch', label: '🚂 Rail Switcher' },
             { id: 'alchemylab', label: '⚗️ Alchemy Lab' },
+            { id: 'mintdetective', label: '⚖️ Mint Detective' },
+            { id: 'untangle', label: '🕸️ Untangle' },
+            { id: 'boomerang', label: '🪃 Boomerang Blitz' },
             { id: 'mahjong', label: '🀄 Tile Match Zen' },
             { id: 'sudoku', label: '🔢 Mini Speed Sudoku' },
             { id: 'nonogram', label: '🖼️ Pixel Picross' },
@@ -18541,6 +18711,85 @@
             }
         }
 
+        // ⭕ Circled-focus drawing on the enrollment camera preview (Face ID focuses only on circled parts!)
+        let faceFocusEllipses = [];
+        let faceFocusCurrent = null;
+        function faceFocusGridFromEllipses() {
+            if (!faceFocusEllipses.length) return null;
+            const grid = new Array(64).fill(0);
+            for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) {
+                // Cell centre in extraction-crop coords (8x8 grid over the face core x 6..41, y 12..31 of a 48px crop)
+                const cu = (6 / 48) + ((gx + 0.5) / 8) * (35 / 48);
+                const cv = (12 / 48) + ((gy + 0.5) / 8) * (19 / 48);
+                for (const e of faceFocusEllipses) {
+                    const eu = (e.cx - 0.14) / 0.72, ev = (e.cy - 0.08) / 0.82; // preview -> crop (matches the 72%x82% face crop)
+                    const erx = Math.max(0.02, e.rx / 0.72), ery = Math.max(0.02, e.ry / 0.82);
+                    const du = (cu - eu) / erx, dv = (cv - ev) / ery;
+                    if (du * du + dv * dv <= 1) { grid[gy * 8 + gx] = 1; break; }
+                }
+            }
+            return grid.some(v => v === 1) ? grid : null;
+        }
+        function redrawFaceFocusCanvas() {
+            const c = document.getElementById('account-face-focus-canvas');
+            if (!c) return;
+            const ctx = c.getContext && c.getContext('2d');
+            if (!ctx) return;
+            if (c.width !== 420) { c.width = 420; c.height = 420; }
+            ctx.clearRect(0, 0, 420, 420);
+            const drawE = (e) => {
+                ctx.beginPath();
+                ctx.ellipse(e.cx * 420, e.cy * 420, Math.max(4, e.rx * 420), Math.max(4, e.ry * 420), 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(250,204,21,0.18)';
+                ctx.strokeStyle = '#facc15';
+                ctx.lineWidth = 5;
+                ctx.fill();
+                ctx.stroke();
+            };
+            faceFocusEllipses.forEach(drawE);
+            if (faceFocusCurrent) drawE(faceFocusCurrent);
+        }
+        function clearFaceFocusCircles() {
+            faceFocusEllipses = [];
+            faceFocusCurrent = null;
+            redrawFaceFocusCanvas();
+        }
+        function initFaceFocusDrawing(isFaceMode) {
+            const tools = document.getElementById('account-face-focus-tools');
+            if (tools) tools.style.display = isFaceMode ? 'flex' : 'none';
+            const c = document.getElementById('account-face-focus-canvas');
+            if (!c) return;
+            c.style.pointerEvents = isFaceMode ? 'auto' : 'none';
+            if (isFaceMode) { faceFocusEllipses = []; faceFocusCurrent = null; redrawFaceFocusCanvas(); }
+            if (c.dataset.focusBound === '1') return;
+            c.dataset.focusBound = '1';
+            const ptOf = (e) => {
+                const r = c.getBoundingClientRect();
+                return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / (r.width || 1))), y: Math.max(0, Math.min(1, (e.clientY - r.top) / (r.height || 1))) };
+            };
+            c.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                try { c.setPointerCapture(e.pointerId); } catch (err) {}
+                const p = ptOf(e);
+                faceFocusCurrent = { cx: p.x, cy: p.y, rx: 0.02, ry: 0.02 };
+                redrawFaceFocusCanvas();
+            });
+            c.addEventListener('pointermove', (e) => {
+                if (!faceFocusCurrent) return;
+                const p = ptOf(e);
+                faceFocusCurrent.rx = Math.max(0.02, Math.abs(p.x - faceFocusCurrent.cx));
+                faceFocusCurrent.ry = Math.max(0.02, Math.abs(p.y - faceFocusCurrent.cy));
+                redrawFaceFocusCanvas();
+            });
+            const finish = () => {
+                if (faceFocusCurrent && faceFocusCurrent.rx > 0.035 && faceFocusCurrent.ry > 0.035) faceFocusEllipses.push(faceFocusCurrent);
+                faceFocusCurrent = null;
+                redrawFaceFocusCanvas();
+            };
+            c.addEventListener('pointerup', finish);
+            c.addEventListener('pointercancel', finish);
+        }
+
         async function openCameraStudio(target) {
             currentPhotoTarget = target || 'create';
             const isFaceMode = currentPhotoTarget === 'face-create' || currentPhotoTarget === 'face-active';
@@ -18587,6 +18836,7 @@
                     box.classList.toggle('face-mode', isFaceMode);
                     box.classList.add('open');
                 }
+                initFaceFocusDrawing(isFaceMode);
                 setAccountMsg(msgId, '', '');
             } catch (err) {
                 setAccountMsg(msgId, 'Could not open live camera — opening photo picker instead...', '');
@@ -18615,7 +18865,7 @@
                 ? 'account-edit-photo-msg'
                 : (currentPhotoTarget === 'face-active' ? 'account-edit-face-msg' : 'account-create-msg');
             if (isFaceMode) {
-                const res = CubeAccounts.captureVideoToFaceEnrollment(video, cameraFacingMode !== 'environment');
+                const res = CubeAccounts.captureVideoToFaceEnrollment(video, cameraFacingMode !== 'environment', faceFocusGridFromEllipses());
                 if (!res.ok) {
                     playSfx('bonk');
                     setAccountMsg(msgId, res.error, 'error');
@@ -20345,7 +20595,7 @@
         // ==========================================
         // 2.8 CUBETUBE CARTOON THEATER (10 CONNECTED VOICED EPISODES + CROSS-DEVICE LIKES, HEARTS & COMMENTS)
         // ==========================================
-        const CUBETUBE_CACHE_V = 'boys10';
+        const CUBETUBE_CACHE_V = 'boys30';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -20545,6 +20795,406 @@
                     'Act 3: Hallway stomps! Mini-2×2 collapses the pillow fort onto Clock-Bot while fake-snoring "HONK... SHOOOO!"',
                     'Act 4: 7×7 Boss catches them with a flashlight — and smoothly "confiscates" the shiny turbo magnetic speedcube!',
                     'Act 5: 3:00 AM Twist — Cubie catches 7×7 Boss speedsolving in the pillow fort ("3 AM is technically BEFORE ten!!").'
+                ]
+            },
+            {
+                id: 'ep11',
+                num: 11,
+                title: 'The Cube Museum Heist: The 100-Sticker Mystery',
+                genre: '🏛️ Mystery Caper',
+                duration: '3:58',
+                src: `cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep11-museum-heist-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep11-museum-heist.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A midnight museum mystery! The Golden 1x1 vanishes, glitter leads to Devil Cube, and Detective Pyra sets a banana-peel trap.',
+                fullDesc: 'Movie-length special! Cubie, Mini-2x2, Clock-Bot and Curator 6x6 guard the legendary Golden 1x1 at the Cube Museum. When the lights go out and the tiny treasure vanishes, Detective Pyra follows glitter, pizza flour and a trail of sticky notes to a very familiar purple suspect. But the biggest twist is hiding in Cubie\'s pocket the whole time!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⏰ Clock-Bot', '🏛️ Curator 6x6', '🕵️ Detective Pyra', '😈 Devil Cube', '👨‍🍳 Chef Megaminx'],
+                scenes: [
+                    '0:00 — Act 1: Midnight at the Cube Museum: Golden 1x1 vanishes from the Cube Museum as Clock-Bot sounds the midnight alarm!',
+                    '0:51 — Act 2: the Glittery Clue: Glitter, banana peels and pizza flour lead the crew to Chef Megaminx\'s midnight cafeteria.',
+                    '1:34 — Act 3: Suspects and Sticky Notes: Detective Pyra finds a badly spelled sticky note under the pedestal — "definitely not Devil"!',
+                    '2:22 — Act 4: the Golden Trap: At the west gate, Devil slips on his own banana peel trap while Cubie reveals the real Golden 1x1 in his pocket!',
+                    '3:09 — Act 5: the Night Guard Pizza Party: Devil becomes the new night guard and everyone shares a midnight pizza — with zero stickers!'
+                ]
+            },
+            {
+                id: 'ep12',
+                num: 12,
+                title: 'Deep Sea Pearl Rescue: The Glowing Reef Mystery',
+                genre: '🌊 Ocean Adventure',
+                duration: '3:27',
+                src: `cube-ep12-deep-sea-pearl.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep12-deep-sea-pearl-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep12-deep-sea-pearl.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The Great Pearl vanishes beneath the waves! Follow shiny scales through the kelp forest to a submarine bakery and a very sleepy giant clam.',
+                fullDesc: 'The reef lights are fading and the Great Pearl is gone! Octo leads Cubie, Mini, Curator and a totally tubular Surfer through kelp forests, a submarine pizza bakery and a glowing bubble castle. With a giant sleepy clam, a hungry baby and Chef\'s seaweed pizza, the crew races to bring the light back before sunset.',
+                cast: ['🐙 Octo the Octopus', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '🛡️ Reef Guard', '👶 Baby Cube'],
+                scenes: [
+                    '0:00 — Act 1: the Pearl Is Gone: The Great Pearl vanishes from Coral Bubble Castle and the whole reef starts to dim!',
+                    '0:43 — Act 2: the Kelp Forest Clue: Surfer points to shiny scales and a glowing trail heading through the kelp forest.',
+                    '1:20 — Act 3: the Underwater Bakery: At Chef\'s submarine bakery, Reef Guard reveals a giant clam snapped up the pearl!',
+                    '2:03 — Act 4: the Clam and the Crown: The crew tip-toe into the Bubble Castle basement and win over the sleepy clam with seaweed pizza.',
+                    '2:45 — Act 5: the Reef Lights Up: The reef lights up again and the whole ocean celebrates with a deep-sea pizza party!'
+                ]
+            },
+            {
+                id: 'ep13',
+                num: 13,
+                title: 'Midnight Express to Dessert Canyon',
+                genre: '🚂 Runaway Train Comedy',
+                duration: '3:29',
+                src: `cube-ep13-midnight-express.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep13-midnight-express-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep13-midnight-express.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A chocolate train, a licorice brake and a pudding tunnel! Devil loosens the brake wheel, and the crew must save the caboose before dessert.',
+                fullDesc: 'All aboard the Midnight Express, a train made of chocolate and marshmallows heading to Dessert Canyon! When Devil loosens the licorice brake wheel, Cubie, Mini, Chef, Judge and the mysterious Boss7 must survive a pudding tunnel, a custard loop and a runaway caboose. It is a sweet, fast and completely bonkers midnight ride!',
+                cast: ['🚂 Conductor Guard', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '👨‍🍳 Chef Megaminx', '⚖️ Judge 3x3', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🏛️ Curator 6x6'],
+                scenes: [
+                    '0:00 — Act 1: All Aboard the Candy Express: All aboard the chocolate Midnight Express — where Chef\'s licorice brake wheel is loose!',
+                    '0:45 — Act 2: the Pudding Tunnel: A warm chocolate lava tunnel and a giant custard loop force the crew to fix the brakes fast.',
+                    '1:26 — Act 3: the Custard Loop: Official Dessert Judge orders them to pull the candy-cane emergency brake!',
+                    '2:05 — Act 4: the Runaway Caboose: Boss7 wakes up as the runaway caboose rolls toward the pudding river, and a licorice rope saves the day!',
+                    '2:50 — Act 5: Dessert Canyon Station: Dessert Canyon Station welcomes the on-time train with the biggest cake in candy history!'
+                ]
+            },
+            {
+                id: 'ep14',
+                num: 14,
+                title: 'Dino Museum After Dark: The Walking Fossil',
+                genre: '🦖 Prehistoric Mystery',
+                duration: '3:40',
+                src: `cube-ep14-dino-museum.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep14-dino-museum-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep14-dino-museum.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A museum T-Rex skeleton walks off its pedestal at midnight! Follow chocolate-chip crumbs to recover the Golden Ammonite.',
+                fullDesc: 'The Cube Museum\'s new Dinosaur Hall has a tiny problem: the T-Rex skeleton just walked away! Curator, Cubie, Mini and Professor 5x5 team up with a surprisingly chatty Dino to track down the missing Golden Ammonite, uncovering a cookie-dough trap and a glittery villain with a banana obsession.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🧑‍🏫 Professor 5x5', '🦖 Dino', '🏛️ Curator 6x6', '⏰ Clock-Bot', '⚖️ Judge 3x3', '🍪 Cookie Cube'],
+                scenes: [
+                    '0:00 — Act 1: the Bone That Walked Away: The museum\'s T-Rex skeleton walks right off its pedestal and heads for the snack bar!',
+                    '0:46 — Act 2: the Fossil in the Foyer: Dino introduces himself while Professor 5x5 spots chocolate-chip crumbs by the fossil vault.',
+                    '1:31 — Act 3: the Cookie Trail: Cookie reveals Devil sneaked off with the Golden Ammonite to trade it for bananas!',
+                    '2:10 — Act 4: the Dino Trap: Devil gets stuck in Cookie\'s extra-sticky cookie dough trap at the west gate.',
+                    '2:56 — Act 5: Museum Opening Night: The museum opens its Living Fossil Exhibit — with Dino as the star and cookies for everyone!'
+                ]
+            },
+            {
+                id: 'ep15',
+                num: 15,
+                title: 'The Time Loop Tuesday: Three O\'Clock Forever',
+                genre: '⏰ Time Travel Comedy',
+                duration: '3:28',
+                src: `cube-ep15-time-loop-tuesday.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep15-time-loop-tuesday-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep15-time-loop-tuesday.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Tuesday keeps resetting at exactly 3:00! A strawberry jelly bean is jamming the Clock Tower gear, and only Boss7\'s snoring can shake it loose.',
+                fullDesc: 'It is three o\'clock... again, and again, and again! Chronos and Clock-Bot discover that a strawberry jelly bean is jamming the giant Clock Tower gear, trapping everyone in an endless Tuesday. Cubie, Mini, Professor 5x5, Parity and a very grumpy Boss7 must reverse the gears, dodge a snoring earthquake and finally reach 3:01.',
+                cast: ['⏳ Chronos', '🟦 3x3 Cubie', '⏰ Clock-Bot', '⚡ 2x2 Mini-Cubie', '👑 Equality Cube', '🧑‍🏫 Professor 5x5', '🛡️ 7x7 Mega-Boss', '⚖️ Judge 3x3'],
+                scenes: [
+                    '0:00 — Act 1: Again at Three O\'Clock: Chronos and Clock-Bot realize it is three o\'clock for the fourth time — Tuesday is looping!',
+                    '0:44 — Act 2: the Jammed Gear: A strawberry jelly bean is jammed between the giant golden gear teeth, resetting time every loop.',
+                    '1:21 — Act 3: the Backwards Hour: Professor 5x5 explains the exact seven-second reverse-gear fix — if they can beat the reset.',
+                    '2:05 — Act 4: the Leap to Three Oh One: Boss7\'s world-class snoring shakes the jelly bean loose and Cubie pulls the lever to reach 3:01!',
+                    '2:47 — Act 5: Three Oh Two and Beyond: The future finally opens at three oh two, and Judge declares Tuesday legally ended!'
+                ]
+            },
+            {
+                id: 'ep16',
+                num: 16,
+                title: 'Cube Academy Field Trip to the Moon',
+                genre: '🚀 Space School Adventure',
+                duration: '3:42',
+                src: `cube-ep16-moon-field-trip.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep16-moon-field-trip-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep16-moon-field-trip.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A rocket, a mystery button and a baby stowaway! Cube Academy blasts off to the Moon and finds a lonely rover plus Boss7\'s secret cheese wheel.',
+                fullDesc: 'Cube Academy is going to space! Professor 5x5 leads Cubie, Mini, Cookie and a cookie-powered rocket to the Moon, where low gravity turns everything into a trampoline. When Baby sneaks aboard and discovers a broken moon rover, the class must team up with Surfer and a surprisingly homesick Boss7 to fix it with lunar cookies.',
+                cast: ['🧑‍🏫 Professor 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '🚀 Mission Guard', '🏄 Surfer Cube', '👶 Baby Cube', '🛡️ 7x7 Mega-Boss'],
+                scenes: [
+                    '0:00 — Act 1: the Field Trip Announcement: Professor 5x5 announces the Cube Academy field trip to the Moon, and Mini packs a lucky spoon.',
+                    '0:45 — Act 2: Blastoff Blues: Cubie presses a mystery button and Cookie\'s moon-cookie missiles bounce the rocket back on course!',
+                    '1:26 — Act 3: Landing on Luna: Low gravity turns the class into bouncing cubes — and Baby is found stowed away near a lost rover!',
+                    '2:13 — Act 4: the Moon Rover Mystery: Boss7 reveals his private moon crater and Cookie\'s lunar cookies power up the broken rover!',
+                    '2:53 — Act 5: Homeward Bound: The class lands safely at Cube Academy and plans a beach trip — with cookies delivered to the Moon on Tuesdays!'
+                ]
+            },
+            {
+                id: 'ep17',
+                num: 17,
+                title: 'Cubie\'s Got Talent: Backstage Panic',
+                genre: '🎤 Talent Show Musical',
+                duration: '3:22',
+                src: `cube-ep17-talent-show.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep17-talent-show-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep17-talent-show.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Ten minutes to showtime and the music sheet is gone! Unicycle chaos, a stolen sheet and a baby juggling bananas light up the big stage.',
+                fullDesc: 'The curtain is about to rise on Cube\'s Got Talent, but Devil has stolen the orchestra\'s magic music sheet and Mini cannot find her singing hat! Cubie must ride a runaway unicycle, Cookie conducts with a cookie, Baby juggles bananas, and the judges score the wildest talent show in cube history.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🎼 Maestro Cube', '🍪 Cookie Cube', '😈 Devil Cube', '⚖️ Judge 3x3', '👑 Equality Cube', '👶 Baby Cube'],
+                scenes: [
+                    '0:00 — Act 1: Ten Minutes to Showtime: With ten minutes to showtime, the magic music sheet and Mini\'s singing hat both vanish!',
+                    '0:45 — Act 2: the Mystery Backstage: A trail of purple glitter and half-eaten bananas leads straight to a very suspicious Devil.',
+                    '1:22 — Act 3: the Unicycle Rehearsal: Baby steals the show juggling bananas while Cubie chases a runaway unicycle across the stage!',
+                    '1:58 — Act 4: the Show Must Go On: Judge scores Devil\'s bouncing cape of doom a seven as the show goes gloriously off-script.',
+                    '2:41 — Act 5: the Grand Finale: Baby takes second place, Cubie wins first, and Mini finds her hat on Baby\'s head!'
+                ]
+            },
+            {
+                id: 'ep18',
+                num: 18,
+                title: 'The Great Pizza Kitchen Caper',
+                genre: '🍕 Kitchen Comedy',
+                duration: '3:15',
+                src: `cube-ep18-pizza-kitchen.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep18-pizza-kitchen-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep18-pizza-kitchen.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The secret pizza sauce recipe is gone and a giant dough ball is on the loose! Devil\'s disguise is terrible, and the secret ingredient is adorable.',
+                fullDesc: 'The Cube Museum cafe opens tonight, but Chef\'s secret pizza sauce recipe has vanished and a runaway dough ball is rolling straight for the oven! Cubie, Mini, Cookie and a very suspicious eggplant chase Devil through the kitchen, discover the recipe\'s adorable final ingredient, and bake the biggest pizza in cube history.',
+                cast: ['👨‍🍳 Chef Megaminx', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '😈 Devil Cube', '🏛️ Curator 6x6', '⚖️ Judge 3x3', '👮 Kitchen Guard'],
+                scenes: [
+                    '0:00 — Act 1: the Secret Sauce Recipe: Chef\'s secret pizza sauce recipe is missing on cafe opening day — and Chef spots a cape-shaped footprint!',
+                    '0:41 — Act 2: the Dough Plan: A "definitely an eggplant" Devil runs off with the recipe as a giant dough ball rolls toward the oven!',
+                    '1:19 — Act 3: the Great Dough Chase: The crew lassos the dough with mozzarella while Mini turns pepperoni into a trampoline!',
+                    '1:56 — Act 4: the Secret Ingredient: Devil accidentally memorized the secret recipe page: one drop of honey and a big hug!',
+                    '2:31 — Act 5: Pizza For Everyone: The giant welcome pizza is a hit and Devil is sentenced to washing dishes with a happy face!'
+                ]
+            },
+            {
+                id: 'ep19',
+                num: 19,
+                title: 'Detective Pyra and the Sticky Note Villain',
+                genre: '📝 Detective Comedy',
+                duration: '3:25',
+                src: `cube-ep19-sticky-notes.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep19-sticky-notes-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep19-sticky-notes.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Sticky notes everywhere! Every note says "definitely not Devil", and Detective Pyra follows the suspicious trail right to a honey-covered villain.',
+                fullDesc: 'Detective Pyra is back on the case when mysterious sticky notes appear all over the Cube Museum and cafe. Each note gives a clue, each clue points to Devil, and each note insists that Devil is definitely not involved. With help from Judge, Mini, Curator, Chef and Clock-Bot, Pyra solves the stickiest mystery in cube history.',
+                cast: ['🕵️ Detective Pyra', '😈 Devil Cube', '⚖️ Judge 3x3', '⚡ 2x2 Mini-Cubie', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '⏰ Clock-Bot', '🟦 3x3 Cubie'],
+                scenes: [
+                    '0:00 — Act 1: A Note on the Door: Detective Pyra finds a sticky note saying "nothing suspicious is happening — definitely not Devil."',
+                    '0:39 — Act 2: the Trail of Notes: A trail of hilariously helpful sticky notes leads from the museum dinosaur to the snack bar.',
+                    '1:24 — Act 3: the Cafe Interview: Chef discovers sticky notes appearing on all his hats while Devil dramatically confesses his scheme!',
+                    '2:03 — Act 4: the Sticky Note Trap: At the west gate, Devil steps into a honey-and-notes trap and admits he just wanted to be the hero.',
+                    '2:43 — Act 5: the Hero of Sticky Notes: The museum launches a sticky-notes exhibit and Devil becomes its official — and still suspicious — clue writer!'
+                ]
+            },
+            {
+                id: 'ep20',
+                num: 20,
+                title: 'The 20-Episode Anniversary Extravaganza',
+                genre: '🎉 Anniversary Party Special',
+                duration: '3:17',
+                src: `cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep20-anniversary-party-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep20-anniversary-party.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Twenty episodes of cubes, cookies and chaos! A missing gold star, a baby in a cookie box and every friend together for the grand finale.',
+                fullDesc: 'CubeTube celebrates its 20th episode with a giant studio party! Cubie, Mini, Devil, Judge, Clock-Bot, Parity, Boss7, Chef, Cookie, Baby, Surfer and Curator gather for songs, cookies and a seven-layer cake. But when the giant 20th Anniversary Gold Star vanishes, a very sleepy mystery unfolds — and Baby is wearing it as a hat.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '⏰ Clock-Bot', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '👨‍🍳 Chef Megaminx', '🍪 Cookie Cube', '👶 Baby Cube', '🏄 Surfer Cube', '🏛️ Curator 6x6'],
+                scenes: [
+                    '0:00 — Act 1: Twenty Episodes!: Cubie welcomes everyone to the CubeTube 20-Episode Anniversary Extravaganza!',
+                    '0:45 — Act 2: the Guest List: Boss7 guards the seven-layer cake while Chef, Parity, Cookie and Surfer arrive for the party.',
+                    '1:23 — Act 3: the Mystery of the Missing Star: The giant 20th Anniversary Gold Star is missing — until Baby reveals she found it in the cookie box!',
+                    '2:01 — Act 4: the Anniversary Show: The anniversary show goes live with Mini\'s new song and Judge\'s perfect score of twenty out of twenty.',
+                    '2:38 — Act 5: the Grand Party Finale: The whole CubeTube cast makes a wish for the next twenty episodes and thanks everyone for watching!'
+                ]
+            },
+            {
+                id: 'ep21',
+                num: 21,
+                title: 'The Crystal Cavern Quest: Secrets of the Glowing Deep',
+                genre: '💎 Fantasy Caving Adventure',
+                duration: '3:58',
+                src: `cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep21-crystal-cavern-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep21-crystal-cavern.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The Glow Crystal is missing from the cavern! Cubie, Mini and Detective Pyra follow glowing crumbs past a sleeping Boss7 and a very shiny suspect.',
+                fullDesc: 'Deep beneath the Cube Museum lies the Crystal Cavern, home of the Glow Crystal that keeps every torch lit. When the crystal vanishes, Curator sends Cubie, Mini, Detective Pyra and Chef Megaminx underground. Between glow-cookie trails, a giant sleeping Boss7 and Devil\'s sparkly backpack, the crew discovers the cavern\'s biggest secret is also its smallest thief.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🕵️ Detective Pyra', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🦖 Dino'],
+                scenes: [
+                    '0:00 — Act 1: the Lights Go Out: Curator discovers the Glow Crystal is gone and every torch beneath the Cube Museum goes dark!',
+                    '0:51 — Act 2: Glow Cookies and Shiny Rocks: Chef reveals his glowing cookie crumbs lead down the tunnel toward the crystal cavern.',
+                    '1:32 — Act 3: the Sleeping Guardian: Boss7 wakes from his nap to challenge the crew with a riddle and points toward a purple thief.',
+                    '2:20 — Act 4: the Cave Collapse Trap: Devil\'s treasure magnet traps him between shiny rocks while Cubie rescues the crystal and his backpack.',
+                    '3:08 — Act 5: A Brighter Museum: The Glow Crystal lights the cavern again and Chef serves glowing crystal cake to everyone!'
+                ]
+            },
+            {
+                id: 'ep22',
+                num: 22,
+                title: 'The Great Cube Space Race',
+                genre: '🏁 Space Racing Comedy',
+                duration: '3:55',
+                src: `cube-ep22-space-race.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep22-space-race-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep22-space-race.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Ready, set, orbit! Cube Academy enters the Moon Cup space race, but Boss7 cheats with rocket bananas while Surfer rides a comet.',
+                fullDesc: 'Professor 5x5 launches Cube Academy into the Great Space Race, a wild sprint from the schoolyard to the Moon Cup. Surfer Cube surfs a comet, Mini pilots a cookie-powered rocket and Boss7 straps a hundred bananas to his engine. When a rogue asteroid knocks the trophy off course, everyone must stop competing and fly together.',
+                cast: ['🧑‍🏫 Professor 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '🚀 Mission Guard', '⏰ Clock-Bot'],
+                scenes: [
+                    '0:00 — Act 1: Blast Off From Cube Academy: Professor 5x5 launches the Great Cube Space Race and Mini reveals her cookie-powered rocket.',
+                    '0:53 — Act 2: Race Across the Stars: Cubie and Surfer chase Boss7 across the stars as a giant asteroid knocks the Moon Cup loose!',
+                    '1:36 — Act 3: the Moon Cup Heist: Parity guards the Moon Cup while Boss7 slips on banana peels and nearly slides off the landing pad.',
+                    '2:24 — Act 4: Teamwork at the Asteroid: Mini, Surfer and Cubie combine magnet and comet-wave tricks to catch the trophy in orbit.',
+                    '3:07 — Act 5: the Moon Cup Celebration: Cube Academy wins the race together, and Boss7 is left floating in space with a floating banana!'
+                ]
+            },
+            {
+                id: 'ep23',
+                num: 23,
+                title: 'The Phantom of the Cube Theater',
+                genre: '🎭 Musical Mystery',
+                duration: '3:59',
+                src: `cube-ep23-phantom-stage.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep23-phantom-stage-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep23-phantom-stage.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A ghost is haunting the grand theater! Sheet music vanishes, lights flicker, and Maestro\'s big show may never go on.',
+                fullDesc: 'Opening night at the Cube Theater turns spooky when Maestro\'s music sheet disappears and a mystery phantom makes the curtains fly. Cubie, Mini and Cookie search backstage for clues while Devil tries to steal the spotlight. But the ghostly noises are coming from a very tiny hiding place, and the showstopper is the cutest twist yet.',
+                cast: ['🎼 Maestro Cube', '⚡ 2x2 Mini-Cubie', '🟦 3x3 Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '🍪 Cookie Cube', '👶 Baby Cube', '👑 Equality Cube'],
+                scenes: [
+                    '0:00 — Act 1: the Phantom Strikes: Maestro\'s grand finale music sheet floats away on opening night and the phantom strikes the theater!',
+                    '0:49 — Act 2: Backstage Clues: Purple glitter footprints lead the crew toward the locked prop closet where the music sheet waits.',
+                    '1:37 — Act 3: the Crown and the Curtain: Judge inspects the haunted theater while Devil insists he is innocent of the cookie-string prank.',
+                    '2:27 — Act 4: the Tiny Phantom Revealed: Baby giggles from behind the prop trunk and admits she is the tiny Phantom of the Cube Theater!',
+                    '3:11 — Act 5: the Show Goes On: Baby steals the show as the tiny phantom star while Devil lands the villain role he was born to play!'
+                ]
+            },
+            {
+                id: 'ep24',
+                num: 24,
+                title: 'Camping Chaos at Crystal Lake',
+                genre: '🏕️ Outdoor Camping Comedy',
+                duration: '3:43',
+                src: `cube-ep24-crystal-lake.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep24-crystal-lake-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep24-crystal-lake.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Campfire, marshmallows and a lake monster! Cubie and friends go camping, but their snacks keep vanishing at midnight.',
+                fullDesc: 'Cubie and his friends head to Crystal Lake for their first big camping trip. Chef plans a gourmet campfire dinner, Detective Pyra looks for the snack thief, and Surfer insists the lake is hiding a friendly monster. Between a tangled tent, disappearing marshmallows and a very sleepy giant, the camping trip becomes the wildest night under the stars.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '👨‍🍳 Chef Megaminx', '🕵️ Detective Pyra', '🏄 Surfer Cube', '🦖 Dino', '🚀 Mission Guard', '👶 Baby Cube'],
+                scenes: [
+                    '0:00 — Act 1: Camp Cubie: Chef counts forty-seven marshmallows instead of forty-eight as the very first camping mystery begins.',
+                    '0:46 — Act 2: the Tent Goes Wrong: Surfer goes night surfing while Mini\'s tent turns into a polka-dot kite over the deep lake.',
+                    '1:34 — Act 3: the Midnight Snack Thief: Dino steps out of the bushes with a trail of crumbs and admits eating Chef\'s entire basket of buns.',
+                    '2:15 — Act 4: the Stormy Night: Baby hides in Chef\'s cooking pot as a storm rolls in, and Dino anchors the tent with his giant tail.',
+                    '2:59 — Act 5: S\'Mores Under the Stars: The whole crew celebrates with giant s\'mores under the stars and promises to camp again next summer.'
+                ]
+            },
+            {
+                id: 'ep25',
+                num: 25,
+                title: 'The Sandwich Dragon of Sandwich Mountain',
+                genre: '🥪 Food Fantasy Adventure',
+                duration: '3:42',
+                src: `cube-ep25-sandwich-dragon.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep25-sandwich-dragon-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep25-sandwich-dragon.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A giant sandwich dragon is eating the kingdom\'s lunches! Chef and friends climb Sandwich Mountain to solve the hunger mystery.',
+                fullDesc: 'Every lunch in the kingdom has vanished, and the trail of lettuce leads straight up Sandwich Mountain. Chef Megaminx, Cubie, Mini and Cookie climb to meet the legendary Sandwich Dragon, who turns out to be Dino with a very big appetite. With Boss7 hogging the giant ingredients, the crew must build the biggest sandwich in history to save the day.',
+                cast: ['👨‍🍳 Chef Megaminx', '🦖 Dino', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🍪 Cookie Cube', '🚀 Mission Guard'],
+                scenes: [
+                    '0:00 — Act 1: Missing Lunches: Every lunch basket in the kingdom disappears overnight leaving a trail of lettuce and tomato slices.',
+                    '0:42 — Act 2: the Climb Up the Mayo Trail: The crew climbs the slippery mayo trail up Sandwich Mountain toward a snoring breadstick cave.',
+                    '1:29 — Act 3: the Hungry Secret: Dino reveals himself as the Sandwich Dragon wearing a lettuce cape and asks for help winning a contest.',
+                    '2:10 — Act 4: the Great Sandwich Contest: Chef leads the team to build the biggest sandwich ever while Devil\'s cape gets stuck in the mustard.',
+                    '2:56 — Act 5: Sandwich For Everyone: The giant sandwich feeds the whole kingdom and Dino promises to share his snacks from now on.'
+                ]
+            },
+            {
+                id: 'ep26',
+                num: 26,
+                title: 'The Clock Tower Countdown',
+                genre: '⏱️ Heist Thriller Comedy',
+                duration: '3:44',
+                src: `cube-ep26-clocktower.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep26-clocktower-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep26-clocktower.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The museum clock tower has stopped at midnight! Chronos and Clock-Bot have one hour to fix it before the whole city freezes.',
+                fullDesc: 'The great Clock Tower of the Cube Museum has jammed at midnight, and the city\'s bells are about to stop forever. Chronos and Clock-Bot team up with Detective Pyra to find the missing golden gear. The trail of clock oil leads to Devil, a giant magnet and one very sleepy Boss7, and the crew must race the countdown to restart time.',
+                cast: ['⏳ Chronos', '⏰ Clock-Bot', '🏛️ Curator 6x6', '🕵️ Detective Pyra', '😈 Devil Cube', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⚖️ Judge 3x3'],
+                scenes: [
+                    '0:00 — Act 1: Midnight Forever: The great Clock Tower stops at midnight and Chronos warns the crew they have one hour to fix it.',
+                    '0:46 — Act 2: the Golden Gear: Detective Pyra follows a trail of clock oil and sticky notes to a very shiny golden gear in Devil\'s workshop.',
+                    '1:32 — Act 3: the Magnet Mess: Devil\'s giant magnet pulls every metal object in the workshop into the air, including Mini\'s boot buckle.',
+                    '2:13 — Act 4: Restarting Time: Chronos, ClockBot and Cubie remove a banana peel and push the mainspring just in time for the bells!',
+                    '2:57 — Act 5: Time For Breakfast: Judge declares time officially restored as Devil discovers his magnet is still pulling café spoons.'
+                ]
+            },
+            {
+                id: 'ep27',
+                num: 27,
+                title: 'The Missing Crown of Cube Kingdom',
+                genre: '👑 Royal Mystery',
+                duration: '3:46',
+                src: `cube-ep27-missing-crown.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep27-missing-crown-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep27-missing-crown.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The royal crown vanishes on coronation morning! Equality Cube calls Detective Pyra, and every clue points to the shiniest suspect.',
+                fullDesc: 'The coronation of Queen Parity is hours away, but the golden royal crown has vanished from the palace vault. Detective Pyra, Cubie and Mini follow a trail of cookie crumbs and glitter through the throne room and royal gardens. With a suspicious sticky note from Devil and a very giggly discovery in the nursery, the kingdom gets its crown back just in time.',
+                cast: ['👑 Equality Cube', '🏛️ Curator 6x6', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '🚀 Mission Guard', '👶 Baby Cube'],
+                scenes: [
+                    '0:00 — Act 1: Coronation Panic: Parity discovers the royal crown is missing from the velvet pillow just two hours before her coronation.',
+                    '0:46 — Act 2: the Palace Clues: Detective Pyra and Curator follow cookie crumbs and purple feathers from the vault to the garden gate.',
+                    '1:32 — Act 3: the Suspect in Purple: Devil protests his innocence while the Mission Guard finds a crumb trail leading to the royal nursery.',
+                    '2:15 — Act 4: the Royal Nursery Clue: Baby reveals she borrowed the crown as a shiny hat for her teddy bear after sneaking in for cookies.',
+                    '2:58 — Act 5: the Coronation Parade: Parity is crowned queen with a sprinkle-covered crown and Baby gets her own cookie crown for the party.'
+                ]
+            },
+            {
+                id: 'ep28',
+                num: 28,
+                title: 'Robot Recess Rampage',
+                genre: '🤖 School Sci-Fi Comedy',
+                duration: '3:51',
+                src: `cube-ep28-robot-recess.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep28-robot-recess-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep28-robot-recess.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Professor 5x5\'s cleanup robot goes haywire during recess! Cubie, Mini and friends must stop it before the school bell rings.',
+                fullDesc: 'Recess at Cube Academy turns into a wild robot chase when Professor 5x5\'s new cleanup robot mistakes Cookie\'s crumbs for treasure and starts moping the whole schoolyard. Cubie, Mini, Surfer and Clock-Bot follow a trail of soap bubbles and flying mops to the moon lab, where one missing battery and a very hungry Boss7 save the day.',
+                cast: ['🧑‍🏫 Professor 5x5', '⏰ Clock-Bot', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '🏄 Surfer Cube', '🚀 Mission Guard', '🛡️ 7x7 Mega-Boss'],
+                scenes: [
+                    '0:00 — Act 1: Recess Revolution: Professor 5x5 unveils Broom-Bot 5000, which immediately chases Cookie across the schoolyard for crumbs.',
+                    '0:47 — Act 2: Mop Mayhem: Surfer\'s beach ball and Guard\'s barricade fail to stop the runaway mop from rolling toward the science wing.',
+                    '1:35 — Act 3: the Moon Lab Battery: The crew learns Broom-Bot is running on emergency power and has taken the spare battery to the moon lab.',
+                    '2:15 — Act 4: Boss7 and the Big Bubble: Boss7 wakes to find the robot on his roof, and Cubie pulls the emergency battery in the nick of time.',
+                    '3:04 — Act 5: Cleanup Crew: Broom-Bot ends up asleep, the bell rings on schedule, and Cookie hands out apology cookies to everyone.'
+                ]
+            },
+            {
+                id: 'ep29',
+                num: 29,
+                title: 'The Great Cube Bake-Off',
+                genre: '🧁 Cooking Competition',
+                duration: '3:44',
+                src: `cube-ep29-bake-off.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep29-bake-off-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep29-bake-off.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Flour, frosting and fierce rivalry! Chef and Cookie face off in the final bake-off, but the secret ingredient goes missing.',
+                fullDesc: 'The final of the Great Cube Bake-Off is about to begin, and Chef Megaminx is facing Cookie Cube in the ultimate frosting showdown. Judge 3x3 has a secret mystery ingredient, but someone swaps the sugar for salt and hides the recipe. With Mini as taster, Cubie as flour runner and Baby as the surprise secret helper, the tent fills with chaos and cake.',
+                cast: ['👨‍🍳 Chef Megaminx', '🍪 Cookie Cube', '⚡ 2x2 Mini-Cubie', '🟦 3x3 Cubie', '⚖️ Judge 3x3', '😈 Devil Cube', '👶 Baby Cube', '🏄 Surfer Cube'],
+                scenes: [
+                    '0:00 — Act 1: the Final Countdown: Chef and Cookie prepare for the Great Cube Bake-Off final with rainbow honey as the secret ingredient.',
+                    '0:47 — Act 2: the Missing Ingredient: Chef finds salt replacing sugar while Cookie discovers her honey is missing and a sticky note blames Devil.',
+                    '1:33 — Act 3: Baby\'S Surprise: Baby admits she mixed up all the recipe cards and played with a second jar of honey as a castle.',
+                    '2:18 — Act 4: the Great Frosting Showdown: Judge tastes both bakers\' creations as Chef\'s tower leans and Devil\'s honey cape burns like an oven mitt.',
+                    '3:01 — Act 5: the Winner Is Sweet: Cookie wins with rainbow honey cupcakes while Chef serves a giant cake for the whole audience.'
+                ]
+            },
+            {
+                id: 'ep30',
+                num: 30,
+                title: 'The 30-Episode Time Capsule Finale',
+                genre: '🎂 Anniversary Time Travel Special',
+                duration: '3:55',
+                src: `cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep30-time-capsule-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep30-time-capsule.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Thirty episodes, one giant time capsule! The whole CubeTube crew digs up their favorite memories, but Chronos sends the capsule spinning through time.',
+                fullDesc: 'CubeTube celebrates thirty episodes with a grand anniversary party and a time capsule full of favorite memories. When Chronos accidentally winds the capsule clock too far, the crew visits the museum heist, the Moon race, the lake campsite and the bake-off all over again. Finally, Baby adds the newest memory of all: a giant cookie star for thirty episodes.',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '👨‍🍳 Chef Megaminx', '🏛️ Curator 6x6', '🍪 Cookie Cube', '👶 Baby Cube', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '⏳ Chronos', '🏄 Surfer Cube'],
+                scenes: [
+                    '0:00 — Act 1: Thirty Episodes!: Cubie welcomes everyone to the 30-Episode Anniversary and the crew prepares a giant time capsule.',
+                    '0:45 — Act 2: Chronos and the Time Capsule: Chronos winds Clock-Bot\'s pocket watch one extra time, sending the whole party spinning into the past.',
+                    '1:32 — Act 3: Back Through the Memories: The time capsule bounces through favorite memories from the moon race to Sandwich Mountain and back.',
+                    '2:20 — Act 4: the Missing Memory: Baby reveals a golden cookie star for the empty memory box and promises never to wind the clock past midnight.',
+                    '3:08 — Act 5: Thank You For Watching: Chef\'s thirty-layer cake is declared legendary and Cubie thanks everyone for thirty wonderful adventures!'
                 ]
             }
         ];
@@ -21540,6 +22190,126 @@
                 opts: ['Clock-Bot', 'Babysitter 7×7 Mega-Boss!', 'WCA Judge'],
                 ans: 1,
                 winMsg: '🌙 Correct! "3 AM is technically BEFORE ten!!"'
+            },
+            ep11: {
+                q: 'What did Devil Cube actually grab when he stole from the Cube Museum while Cubie kept the real Golden 1x1?',
+                opts: ['A museum replica and a snack-bar coupon', 'A giant golden 7×7', 'Chef\'s secret midnight pizza', 'The museum\'s front door'],
+                ans: 0,
+                winMsg: '🕵️ Correct! Cubie had been polishing the real Golden 1x1 in his pocket all night!'
+            },
+            ep12: {
+                q: 'What did Chef Megaminx bake to convince the sleepy giant clam to return the Great Pearl?',
+                opts: ['A seaweed pizza with a tiny carrot crown', 'A bowl of glowing bubbles', 'A giant kelp cupcake', 'Ten chocolate chip cookies'],
+                ans: 0,
+                winMsg: '🌊 Correct! The giant clam loved pizza more than pearls!'
+            },
+            ep13: {
+                q: 'What did Boss7 ask the crew to throw him when the runaway caboose broke loose on the Midnight Express?',
+                opts: ['A stretchy licorice rope', 'A giant spoon', 'A chocolate anchor', 'A marshmallow ladder'],
+                ans: 0,
+                winMsg: '🍫 Correct! Licorice rope saves the caboose — and makes a tasty lollipop!'
+            },
+            ep14: {
+                q: 'How did Cookie and the crew capture Devil at the museum gate in the Dinosaur Hall mystery?',
+                opts: ['Extra-sticky cookie dough smeared on the doorknob', 'A giant banana peel', 'Glitter glue and a net', 'A dinosaur-shaped pizza trap'],
+                ans: 0,
+                winMsg: '🍪 Correct! Devil left the gate with cookie dough all over his cape!'
+            },
+            ep15: {
+                q: 'What sticky sweet was jamming the giant Clock Tower gear and trapping everyone in Tuesday?',
+                opts: ['A strawberry jelly bean', 'A lost marble', 'A stack of sticky notes', 'A piece of licorice'],
+                ans: 0,
+                winMsg: '🕰️ Correct! And Boss7\'s snoring shook it loose at three o\'clock!'
+            },
+            ep16: {
+                q: 'After Cubie pressed the mystery button, what did Cookie throw at the rocket controls to turn the ship around?',
+                opts: ['Moon-shaped chocolate-chip cookies', 'Moon rocks', 'Spare socks', 'A bowl of salad'],
+                ans: 0,
+                winMsg: '🚀 Correct! Cookie missiles saved the Cube Academy field trip!'
+            },
+            ep17: {
+                q: 'Who stole the orchestra\'s magic music sheet backstage at Cube\'s Got Talent?',
+                opts: ['Devil Cube', 'Baby Cube', 'Mini-Cubie', 'Cookie Cube'],
+                ans: 0,
+                winMsg: '🎤 Correct! Devil wanted a dramatic entrance as "The Great Disappearing Sheet"!'
+            },
+            ep18: {
+                q: 'What was the secret final ingredient on Chef\'s missing pizza recipe page?',
+                opts: ['One drop of honey and a big hug', 'Three extra onions', 'A spoonful of hot sauce', 'Rainbow sprinkles'],
+                ans: 0,
+                winMsg: '🍕 Correct! Devil accidentally memorized the whole adorable recipe!'
+            },
+            ep19: {
+                q: 'Why did Devil write all those "definitely not Devil" sticky notes across the Cube Museum?',
+                opts: ['He wanted to help solve the mystery and be the hero', 'He was allergic to bananas', 'He was secretly an eggplant', 'He wanted to steal the museum sign'],
+                ans: 0,
+                winMsg: '📝 Correct! He just cannot help being dramatic!'
+            },
+            ep20: {
+                q: 'Where did the missing 20th Anniversary Gold Star turn up during the CubeTube party?',
+                opts: ['On Baby\'s head as a hat — she found it in the cookie box', 'Under Boss7\'s pillow', 'Inside the seven-layer cake', 'In the popcorn machine'],
+                ans: 0,
+                winMsg: '🎉 Correct! Baby solved the grand mystery before Devil could announce it!'
+            },
+            ep21: {
+                q: 'What trail led the crew down toward the missing Glow Crystal in the Crystal Cavern?',
+                opts: ['Glowing cookie crumbs from Chef\'s rations', 'A trail of purple glitter', 'A map drawn by Boss7', 'Singing cave mushrooms'],
+                ans: 0,
+                winMsg: '💎 Correct! Chef\'s glow-cookie crumbs lit the way all the way to the cavern!'
+            },
+            ep22: {
+                q: 'What did Mini use to power her rocket in the Great Cube Space Race?',
+                opts: ['Cookies, sprinkles and one brave marshmallow', 'A hundred bananas', 'A giant golden gear', 'Rainbow honey'],
+                ans: 0,
+                winMsg: '🚀 Correct! Mini\'s cookie rocket was deliciously fast — after she borrowed Cubie\'s fuel!'
+            },
+            ep23: {
+                q: 'Who was the mysterious Phantom of the Cube Theater all along?',
+                opts: ['Baby Cube hiding backstage with the music sheet', 'Devil Cube in a dramatic cape', 'Boss7 looking for snacks', 'Curator testing the curtains'],
+                ans: 0,
+                winMsg: '🎭 Correct! Baby just wanted to dance in the show for cookies!'
+            },
+            ep24: {
+                q: 'Who ate Chef\'s entire basket of campfire buns at Crystal Lake?',
+                opts: ['Dino, the friendly lake dinosaur', 'A giant flying fish', 'Mini in her sleep', 'Baby in the cooking pot'],
+                ans: 0,
+                winMsg: '🏕️ Correct! Dino could not resist a midnight campfire snack!'
+            },
+            ep25: {
+                q: 'What was Dino wearing when he was revealed as the Sandwich Dragon?',
+                opts: ['A giant leafy lettuce cape', 'A crown of pickles', 'A mustard scarf', 'A breadstick helmet'],
+                ans: 0,
+                winMsg: '🥪 Correct! The lettuce cape made him look very tasty and very dragon-like!'
+            },
+            ep26: {
+                q: 'What was jammed inside the Clock Tower\'s golden gear before time could restart?',
+                opts: ['A banana peel', 'A sticky note', 'A cookie crumb', 'A purple feather'],
+                ans: 0,
+                winMsg: '⏱️ Correct! Even after all these years, Devil\'s banana peel still caused trouble!'
+            },
+            ep27: {
+                q: 'Who had the missing royal crown before Queen Parity\'s coronation?',
+                opts: ['Baby Cube, using it as a hat for her teddy bear', 'Devil Cube, hiding it under his cape', 'Boss7, using it as a snack bowl', 'Curator, locking it in the vault'],
+                ans: 0,
+                winMsg: '👑 Correct! Baby just wanted a shiny hat for her cookie party!'
+            },
+            ep28: {
+                q: 'Why did Broom-Bot 5000 chase Cookie across the schoolyard?',
+                opts: ['It mistook Cookie\'s crumbs for treasure', 'It wanted to eat Cookie\'s lunch', 'It was programmed to chase students', 'It was looking for Professor 5x5'],
+                ans: 0,
+                winMsg: '🤖 Correct! One tiny crumb turned recess into a giant cleanup chase!'
+            },
+            ep29: {
+                q: 'What was the secret mystery ingredient in the Great Cube Bake-Off final?',
+                opts: ['A giant jar of rainbow honey', 'Golden glitter sugar', 'A basket of fresh strawberries', 'Magic sprinkles from Boss7'],
+                ans: 0,
+                winMsg: '🧁 Correct! Cookie\'s rainbow honey cupcakes won the whole bake-off!'
+            },
+            ep30: {
+                q: 'What did Baby add to the empty memory box of the 30-Episode time capsule?',
+                opts: ['A golden cookie star for thirty episodes', 'A tiny stuffed dinosaur', 'A spare dramatic cape', 'A thirty-layer cake'],
+                ans: 0,
+                winMsg: '🎂 Correct! Baby made a brand-new memory and filled the time capsule!'
             }
         };
 
@@ -41187,17 +41957,18 @@
     <script src="arcade-extra-games-f.js?v=17"></script>
     <script src="arcade-extra-games-g.js?v=15"></script>
     <script src="arcade-extra-games-h.js?v=18"></script>
-    <script src="arcade-extra-games-i.js?v=18"></script>
+    <script src="arcade-extra-games-i.js?v=20"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=40"></script>
+    <script src="arcade-extra-games-k.js?v=47"></script>
     <script src="arcade-extra-games-l.js?v=9"></script>
     <script src="arcade-extra-games-m.js?v=2"></script>
     <script src="arcade-extra-games-n.js?v=11"></script>
     <script src="arcade-extra-games-o.js?v=6"></script>
     <script src="arcade-extra-games-p.js?v=6"></script>
     <script src="arcade-extra-games-q.js?v=5"></script>
-    <script src="arcade-extra-games-r.js?v=6"></script>
+    <script src="arcade-extra-games-r.js?v=7"></script>
     <script src="arcade-extra-games-s.js?v=1"></script>
+    <script src="arcade-extra-games-t.js?v=1"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=2"></script>
     <script src="arcade-mega-200-engines-b.js?v=6"></script>

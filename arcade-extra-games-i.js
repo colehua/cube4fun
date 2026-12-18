@@ -5008,7 +5008,7 @@
 
         // ---- Levels 13-1000: generated, all different, solver-proven at build time ----
         // Each candidate is simulated with the exact engine physics (60 Hz, 6 substeps) using its
-        // intended solution (cut at t=0.20s for drops, cut at the pendulum bottom crossing for swings).
+        // intended solution (cut at the pendulum bottom crossing / in sequence — NO free-fall drops after Level 1).
         // Cubie/star/spike placement comes from that simulated trajectory, the level is re-simulated
         // to a WIN collecting all 3 stars, and its geometry signature must be unique across all 1000.
         function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) | t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -5034,7 +5034,9 @@
                     if (planStep < plan.steps.length) {
                         const stp = plan.steps[planStep];
                         const dx = px - stp.ax;
-                        if (f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0))) {
+                        const bottomHit = f > 2 && ((prevDx > 0 && dx <= 0 && vx < 0) || (prevDx < 0 && dx >= 0 && vx > 0));
+                        const timedHit = stp.type === 'time' && t >= stp.t;
+                        if (timedHit || (!stp.type && bottomHit)) {
                             for (const r of ropes) if (stp.ids.includes(r.id)) r.cut = true;
                             tCuts.push(t);
                             planStep++;
@@ -5087,27 +5089,24 @@
         }
 
         const ROPE_TITLES = {
-            drop: 'Free Fall', dropBumper: 'Bumper Drop', pendulum: 'Pendulum Release',
-            pendulumBumper: 'Ricochet Swing', pendulumSpike: 'Spike Gauntlet',
-            twin: 'Twin V Drop', twinBumper: 'Twin Ricochet', pendulumBumperSpike: 'Final Ricochet',
-            doublePendulum: 'Double Pendulum', doubleBumper: 'Double Bumper Drop'
+            pendulum: 'Pendulum Release', pendulumBumper: 'Ricochet Swing', pendulumSpike: 'Spike Gauntlet',
+            twin: 'Twin Swing', doublePendulum: 'Double Pendulum', doublePendulumBumper: 'Double Ricochet'
         };
 
         function buildGeneratedStage(n, seen) {
             const rng = mulberry32(((n * 2654435761) >>> 0) ^ 0x5EED1000);
             for (let attempt = 0; attempt < 14; attempt++) {
-                // Families are mixed at EVERY level (difficulty comes from angle/length/kick ranges),
-                // so levels never feel like the same template repeated after Level 12.
+                // 🚫 NO free falls after Level 12: every generated family is a TIMED SWING
+                // (cut at the pendulum bottom / in sequence) — straight time-cut drops are gone,
+                // and bumpers appear on only a minority of levels instead of dominating.
                 const famRoll = rng();
                 let family;
-                if (famRoll < 0.14) family = 'drop';
-                else if (famRoll < 0.27) family = 'dropBumper';
-                else if (famRoll < 0.43) family = 'pendulum';
-                else if (famRoll < 0.58) family = 'pendulumBumper';
-                else if (famRoll < 0.70) family = 'twin';
-                else if (famRoll < 0.82) family = 'pendulumSpike';
-                else if (famRoll < 0.92) family = 'doublePendulum';
-                else family = 'doubleBumper';
+                if (famRoll < 0.28) family = 'pendulum';
+                else if (famRoll < 0.48) family = 'pendulumBumper';
+                else if (famRoll < 0.62) family = 'pendulumSpike';
+                else if (famRoll < 0.77) family = 'twin';
+                else if (famRoll < 0.90) family = 'doublePendulum';
+                else family = 'doublePendulumBumper';
                 const ay = ri2(rng, 62, 118);
                 const len = ri2(rng, 102, 188);
                 const ax = ri2(rng, 150, 570);
@@ -5122,13 +5121,14 @@
                         { ax: ax1, ay, len: Math.round(Math.hypot(cx - ax1, cy - ay)), id: 1 },
                         { ax: ax2, ay, len: Math.round(Math.hypot(cx - ax2, cy - ay)), id: 2 }
                     ];
-                    plan = { type: 'time', t: 0.2, ids: [1, 2], ax: cx };
-                } else if (family === 'doublePendulum') {
+                    // Twin SWING: cut rope 1 at 0.2s to START the swing on rope 2, then cut rope 2 at its bottom!
+                    plan = { type: 'seq', steps: [{ type: 'time', t: 0.2, ax: ax1, ids: [1] }, { ax: ax2, ids: [2] }] };
+                } else if (family.startsWith('doublePendulum')) {
                     // Two ropes, cut in sequence at each swing's bottom crossing (real two-stage swing!)
                     const halfP = ri2(rng, 45, 95);
                     const ax1 = Math.max(55, ax - halfP), ax2 = Math.min(W - 55, ax + halfP);
                     const dirSign = rng() < 0.5 ? -1 : 1;
-                    const ang = rr2(rng, 0.30, 0.85) * dirSign;
+                    const ang = rr2(rng, 0.50, 1.0) * dirSign; // wide, fast swings (super hard, never a drop)
                     const cx = Math.round(ax + Math.sin(ang) * len * 0.52);
                     const cy = Math.round(ay + Math.cos(ang) * len * 0.80);
                     candy = { x: cx, y: cy };
@@ -5139,22 +5139,25 @@
                     plan = { type: 'seq', steps: [{ ax: ax1, ids: [1] }, { ax: ax2, ids: [2] }] };
                 } else if (family.startsWith('pendulum')) {
                     const dirSign = rng() < 0.5 ? -1 : 1;
-                    const ang = rr2(rng, 0.30, 0.90 + Math.min(0.35, n / 2000)) * dirSign;
+                    // 😤 SUPER HARD swings: 0.55rad..1.32rad release angles, growing with level number
+                    const ang = rr2(rng, 0.55, 1.02 + Math.min(0.30, n / 1500)) * dirSign;
                     candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
                     ropes = [{ ax, ay, len, id: 1 }];
                     plan = { type: 'bottom', ax, ids: [1] };
                 } else {
-                    const hangOff = ri2(rng, -36, 36);
-                    candy = { x: ax + hangOff, y: ay + len };
+                    // Safety net (unreachable with current families): still a timed swing, never a drop
+                    const dirSign = rng() < 0.5 ? -1 : 1;
+                    const ang = rr2(rng, 0.55, 1.0) * dirSign;
+                    candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
                     ropes = [{ ax, ay, len, id: 1 }];
-                    plan = { type: 'time', t: 0.2, ids: [1], ax };
+                    plan = { type: 'bottom', ax, ids: [1] };
                 }
                 const cutsOk = (s) => plan.type === 'seq' ? s.tCuts.length === plan.steps.length : (plan.type === 'bottom' ? s.tCut != null : true);
                 let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
                 if (sim.landX == null || !cutsOk(sim)) continue;
                 let bumpers = [];
                 if (family.includes('Bumper')) {
-                    const nBump = family === 'doubleBumper' ? 2 : 1;
+                    const nBump = family === 'doublePendulumBumper' ? 2 : 1;
                     let placed = true;
                     for (let bi = 0; bi < nBump; bi++) {
                         const fr = rr2(rng, 0.30, 0.55);
@@ -5213,23 +5216,41 @@
                 seen.add(sig);
                 return st;
             }
-            // Fallback: guaranteed straight-drop level, still simulated and signature-checked.
+            // Fallback: guaranteed wide-swing pendulum level (still solver-proven, never a free fall).
             for (let k = 0; k < 400; k++) {
                 const ax = 100 + ((n * 53 + k * 7) % 520);
                 const ay = 62 + ((n * 29 + k * 11) % 34);
-                const len = 102 + ((n * 17 + k * 5) % 48);
-                const cy = ay + len;
+                const len = 120 + ((n * 17 + k * 5) % 48);
+                const ang = (0.72 + (k % 5) * 0.11) * (k % 2 ? -1 : 1);
+                const candy = { x: Math.round(ax + Math.sin(ang) * len), y: Math.round(ay + Math.cos(ang) * len) };
+                const ropes = [{ ax, ay, len, id: 1 }];
+                const plan = { type: 'bottom', ax, ids: [1] };
+                let sim = simRope({ candy, ropes, bumpers: [], spikes: [] }, { ...plan });
+                if (sim.landX == null || sim.tCut == null) continue;
+                const cubieX = Math.max(58, Math.min(W - 58, Math.round(sim.landX)));
+                const cutIdx = sim.traj.findIndex(p => p.t >= (sim.tCut || 0));
+                const flight = sim.traj.slice(Math.max(0, cutIdx));
+                if (flight.length < 12) continue;
+                const stars = [0.28, 0.52, 0.76].map(fr => {
+                    const p = flight[Math.floor(flight.length * fr)];
+                    return { x: Math.round(p.x), y: Math.round(Math.min(392, p.y)) };
+                });
+                let starsFar = true;
+                for (let i = 0; i < stars.length; i++) for (let j = i + 1; j < stars.length; j++) {
+                    if (Math.hypot(stars[i].x - stars[j].x, stars[i].y - stars[j].y) < 44) starsFar = false;
+                }
+                if (!starsFar) continue;
+                const fin = simRope({ candy, ropes, bumpers: [], spikes: [], cubieX }, { ...plan });
+                if (fin.result !== 'win' || fin.tCut == null) continue;
                 const st = {
-                    name: `${n}. Free Fall`,
-                    candy: { x: ax, y: cy }, cubie: { x: ax, y: 422 },
-                    ropes: [{ ax, ay, len }],
-                    stars: [{ x: ax, y: cy + 52 }, { x: ax, y: cy + 104 }, { x: ax, y: Math.min(392, cy + 156) }],
-                    _solve: [{ t: 0.2, key: '1' }]
+                    name: `${n}. Pendulum Release`,
+                    candy: { ...candy }, cubie: { x: cubieX, y: 422 },
+                    ropes: ropes.map(r => ({ ax: r.ax, ay: r.ay, len: r.len })),
+                    stars,
+                    _solve: [{ t: Math.round(fin.tCut * 100) / 100, key: '1' }]
                 };
                 const sig = ropeSig(st);
                 if (seen.has(sig)) continue;
-                const fin = simRope({ candy: st.candy, ropes: st.ropes.map(r => ({ ...r, id: 1 })), bumpers: [], spikes: [], cubieX: ax }, { type: 'time', t: 0.2, ids: [1], ax });
-                if (fin.result !== 'win') continue;
                 seen.add(sig);
                 return st;
             }

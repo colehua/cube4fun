@@ -597,12 +597,21 @@
                 const x = 50 + Math.random() * (W - 100);
                 const y = 92 + Math.random() * (GROUND_Y - 126);
                 const clearOfCoins = worldCoins.every(c => Math.hypot(x - c.x, y - c.y) > 34);
-                if (clearOfCoins && (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 76)) {
+                const clearOfGoal = !worldGoal || Math.hypot(x - worldGoal.x, y - worldGoal.y) > 80;
+                if (clearOfCoins && clearOfGoal && (!heroPlaced || Math.hypot(x - heroPos.x, y - heroPos.y) > 76)) {
                     worldCoins.push({ x, y, kind: k, phase: Math.random() * 7 });
                     return true;
                 }
             }
-            worldCoins.push({ x: 90 + Math.random() * (W - 180), y: 145 + Math.random() * 140, kind: k, phase: 0 });
+            for (let tries = 0; tries < 22; tries++) {
+                const x = 90 + Math.random() * (W - 180);
+                const y = 145 + Math.random() * 140;
+                if (!worldGoal || Math.hypot(x - worldGoal.x, y - worldGoal.y) > 80) {
+                    worldCoins.push({ x, y, kind: k, phase: 0 });
+                    return true;
+                }
+            }
+            worldCoins.push({ x: W / 2, y: 190, kind: k, phase: 0 });
             return true;
         }
         function spawnHazard(kind, isBoss, customIcon, customLabel, opts) {

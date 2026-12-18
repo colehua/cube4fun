@@ -217,6 +217,9 @@
         cube_orbitsling_best: '0',
         cube_railswitch_best: '0',
         cube_alchemylab_best: '0',
+        cube_mintdetective_best: '0',
+        cube_untangle_best: '0',
+        cube_boomerang_best: '0',
         cube_mahjong_best: '0',
         cube_sudoku_best: '0',
         cube_nonogram_best: '0',
@@ -676,7 +679,13 @@
     const MAX_AVATAR_PHOTO_CHARS = 90000;
     const MAX_FACE_SIGNATURE_CHARS = 4096;
     const CURRENT_FACE_SIG_VERSION = 4;
-    const FACE_MATCH_THRESHOLD = 0.54;
+    const FACE_MATCH_THRESHOLD = 0.60; // tightened from 0.54: a different person's face (e.g. a parent's) must NOT pass
+    let activeFocusGrid = null; // ⭕ enrolled circled-focus grid applied to the next verification extractions
+    function focusGridOfSignature(sigStr) {
+        const clean = sanitizeFaceSignature(sigStr);
+        if (!clean) return null;
+        try { const o = JSON.parse(clean); return (Array.isArray(o.focus) && o.focus.length === 64) ? o.focus : null; } catch (e) { return null; }
+    }
     const FACE_IDENTIFY_MARGIN = 0.03;
     // Live/photo verification retries the face crop at small offsets and zooms
     // and keeps the best score, so sitting a little closer, farther, or
@@ -731,6 +740,11 @@
             clean.profile = obj.profile.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
             clean.perm = obj.perm.map(function (n) { return Math.max(-500, Math.min(500, Math.round(Number(n) || 0))); });
         }
+        // ⭕ User-circled focus parts (8x8 grid over the face crop) — optional on any v3+ signature;
+        // when present, extraction + scoring focus ONLY on the circled cells.
+        if (Array.isArray(obj.focus) && obj.focus.length === 64) {
+            clean.focus = obj.focus.map(function (n) { return Number(n) ? 1 : 0; });
+        }
         const out = JSON.stringify(clean);
         return out.length <= MAX_FACE_SIGNATURE_CHARS ? out : '';
     }
@@ -780,6 +794,33 @@
         const coreCy = (coreYMin + coreYMax - 1) * 0.5;
         const coreRx = N * 0.36;
         const coreRy = (coreYMax - coreYMin) * 0.62;
+        const coreXMin = isV3 ? Math.max(0, Math.floor(cx - coreRx)) : 0;
+        const coreXMax = isV3 ? Math.min(N, Math.ceil(cx + coreRx)) : N;
+        const focusSpanX = Math.max(1, coreXMax - coreXMin);
+        const focusSpanY = Math.max(1, coreYMax - coreYMin);
+        // ⭕ Circled-focus mask (optional): only cells the user circled at enrollment count.
+        // The 8x8 grid is indexed over the same core region as lumGrid, so UI circles map 1:1
+        // onto the focused cells. Falls back to the full core if <80 pixels are circled.
+        const focusGrid = (isV3 && opts && Array.isArray(opts.focusGrid) && opts.focusGrid.length === 64)
+            ? opts.focusGrid.map(function (n) { return Number(n) ? 1 : 0; }) : null;
+        const focusCellOn = function (x, y) {
+            if (!focusGrid) return false;
+            const gx = Math.max(0, Math.min(7, Math.floor(((x - coreXMin) / focusSpanX) * 8)));
+            const gy = Math.max(0, Math.min(7, Math.floor(((y - coreYMin) / focusSpanY) * 8)));
+            return focusGrid[gy * 8 + gx] === 1;
+        };
+        let useFocus = false;
+        if (focusGrid) {
+            let fc = 0;
+            for (let y2 = coreYMin; y2 < coreYMax; y2++) {
+                const cdy2 = (y2 - coreCy) / coreRy;
+                for (let x2 = 0; x2 < N; x2++) {
+                    const cdx2 = (x2 - cx) / coreRx;
+                    if (cdx2 * cdx2 + cdy2 * cdy2 <= 1.0 && focusCellOn(x2, y2)) fc++;
+                }
+            }
+            useFocus = fc >= 80;
+        }
 
         let count = 0;
         let sumY = 0;
@@ -806,7 +847,7 @@
                 rawCb[idx] = cb;
                 rawCr[idx] = cr;
                 const inRegion = isV3
-                    ? (y >= coreYMin && y < coreYMax && (cdx * cdx + cdy * cdy <= 1.0))
+                    ? (y >= coreYMin && y < coreYMax && (cdx * cdx + cdy * cdy <= 1.0) && (!useFocus || focusCellOn(x, y)))
                     : (dx * dx + dy * dy <= 1.0);
                 if (inRegion) {
                     mask[idx] = 1;
@@ -877,8 +918,6 @@
         // In v3, maps the immutable mid-face core (coreYMin..coreYMax, coreX) cleanly
         // across all 8x8 cells for high spatial resolution on eyes, nose & cheeks!
         const lumGrid = new Array(64).fill(0);
-        const coreXMin = isV3 ? Math.max(0, Math.floor(cx - coreRx)) : 0;
-        const coreXMax = isV3 ? Math.min(N, Math.ceil(cx + coreRx)) : N;
         const gridYMin = isV3 ? coreYMin : 0;
         const gridYMax = isV3 ? coreYMax : N;
         const cellW8 = (coreXMax - coreXMin) / 8;
@@ -976,6 +1015,7 @@
             std: Math.round(stdY),
             skin: Math.round((skinCount / count) * 100)
         };
+        if (useFocus) sigObj.focus = focusGrid.slice(); // ⭕ remember the circled parts so scans focus identically
 
         if (isV3) {
             // 4) Permanent Eye Color Signature (12 dims: 6 per eye — Left + Right iris chroma
@@ -1216,7 +1256,9 @@
         const imgData = ctx.getImageData(0, 0, N, N);
         const extractOpts = variant && variant.legacy
             ? { legacy: true, version: 1 }
-            : (variant && variant.version ? { version: variant.version } : null);
+            : (variant && variant.version ? { version: variant.version } : {});
+        const fg = (variant && variant.focus) || activeFocusGrid;
+        if (fg) extractOpts.focusGrid = fg;
         return extractFaceSignatureFromRGBA(imgData.data, N, extractOpts);
     }
 
@@ -1317,6 +1359,11 @@
             }
             out.moles = moles;
         }
+        if (Array.isArray(sig.focus) && sig.focus.length === 64) {
+            const focus = new Array(64);
+            for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) focus[y * 8 + x] = sig.focus[y * 8 + (7 - x)];
+            out.focus = focus;
+        }
         if (Array.isArray(sig.hair) && sig.hair.length === 6) out.hair = sig.hair.slice();
         if (Array.isArray(sig.profile) && sig.profile.length === 6) out.profile = sig.profile.slice();
         if (Array.isArray(sig.perm) && sig.perm.length === 8) out.perm = sig.perm.slice();
@@ -1370,7 +1417,15 @@
 
     function scoreFacePair(a, b) {
         const clamp01 = function (v) { return Math.max(0, Math.min(1, v)); };
-        const rLum = clamp01(pearsonCorr(a.lum, b.lum));
+        let rLum = clamp01(pearsonCorr(a.lum, b.lum));
+        if (Array.isArray(a.focus) || Array.isArray(b.focus)) {
+            // ⭕ Focused signatures: correlate luminance only over circled cells (both sides)
+            const fa = [], fb = [];
+            for (let i = 0; i < 64 && i < a.lum.length && i < b.lum.length; i++) {
+                if ((!Array.isArray(a.focus) || a.focus[i]) && (!Array.isArray(b.focus) || b.focus[i])) { fa.push(a.lum[i]); fb.push(b.lum[i]); }
+            }
+            if (fa.length >= 8) rLum = clamp01(pearsonCorr(fa, fb));
+        }
         const rHog = clamp01(pearsonCorr(a.hog, b.hog));
         const rChr = clamp01(pearsonCorr(a.chr, b.chr));
         const vecSim = function (va, vb, scale) {
@@ -1448,12 +1503,12 @@
         };
     }
 
-    function captureVideoToFaceEnrollment(videoEl, mirror) {
+    function captureVideoToFaceEnrollment(videoEl, mirror, focusGrid) {
         if (!videoEl || !videoEl.videoWidth || !videoEl.videoHeight) {
             return { ok: false, error: 'Camera is still warming up — wait a moment and try again!' };
         }
         const shouldMirror = mirror !== false;
-        const sigRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror);
+        const sigRes = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, shouldMirror, focusGrid ? { focus: focusGrid } : null);
         if (!sigRes.ok) return sigRes;
         const photoRes = cropDrawToAvatarDataUrl(videoEl, videoEl.videoWidth, videoEl.videoHeight, 128, shouldMirror);
         if (!photoRes.ok) return photoRes;
@@ -1514,11 +1569,14 @@
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
         }
         const targetVer = faceSignatureVersion(refSig) || CURRENT_FACE_SIG_VERSION;
+        activeFocusGrid = focusGridOfSignature(refSig); // ⭕ scan only the parts circled at enrollment
         const liveSigs = extractFaceVariantSignatures(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, targetVer);
         if (!liveSigs.length) {
             const first = extractFaceSignatureFromSource(videoEl, videoEl.videoWidth, videoEl.videoHeight, mirror !== false, { version: targetVer, legacy: targetVer === 1 });
+            activeFocusGrid = null;
             return { ok: false, matched: false, score: 0, percent: 0, error: first.ok ? 'Could not read face clearly — center your face in the oval!' : first.error };
         }
+        activeFocusGrid = null;
         return bestFaceComparison(refSig, liveSigs);
     }
 
@@ -1527,12 +1585,15 @@
         if (!refSig) {
             return { ok: false, matched: false, score: 0, percent: 0, error: 'No reference face picture saved on this account.' };
         }
+        activeFocusGrid = focusGridOfSignature(refSig); // ⭕ photo verification focuses on the enrolled circles too
         const candRes = await processImageFileToFaceEnrollment(file);
         if (!candRes.ok) {
+            activeFocusGrid = null;
             return { ok: false, matched: false, score: 0, percent: 0, error: candRes.error };
         }
         const targetVer = faceSignatureVersion(refSig) || CURRENT_FACE_SIG_VERSION;
         const liveSigs = await extractFaceVariantSignaturesFromDataUrl(candRes.dataUrl, targetVer);
+        activeFocusGrid = null;
         if (!liveSigs.length) return compareFaceSignatures(refSig, candRes.signature);
         return bestFaceComparison(refSig, liveSigs);
     }

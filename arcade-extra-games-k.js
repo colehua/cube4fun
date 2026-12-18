@@ -38,7 +38,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 184; // 0..183 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 185; // 0..184 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -229,7 +229,8 @@
         { id: 161, item: 'b_161',  name: 'Mob Spawner',     icon: '⛓️', top: 180, side: 180, bot: 180, minTier: 1, toolType: 'pick', breakTime: 4.80, hardness: 'Hard', color: '#1e293b', emissive: true, spawner: true, xp: 18, tags: 'mob spawner cage dungeon blaze skeleton enderman piglin farm' },
         { id: 162, item: 'b_162',  name: 'Wither Skeleton Skull', icon: '💀', top: 181, side: 181, bot: 181, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Boss Relic', color: '#27272a', tags: 'wither skeleton skull head boss summon soul sand nether' },
         { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
-        { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' }
+        { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
+        { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -284,6 +285,7 @@
         cooked_chicken:{ name: 'Cooked Chicken', icon: '🍗', food: 3.5, hunger: 5, tameWolf: true, color: '#d97706', tags: 'chicken cooked meat food heal hunger eat' },
         apple:        { name: 'Apple (+2 ❤️)',    icon: '🍎', food: 2.0, hunger: 3, tameWolf: true, color: '#ef4444', tags: 'food heal health hunger eat fruit' },
         golden_apple: { name: 'Golden Apple',    icon: '🍏', food: 10,  hunger: 10, color: '#facc15', tags: 'golden apple super heal full food eat magic' },
+        rainbow_apple:{ name: 'Rainbow Apple',   icon: '🌈🍎', food: 10, hunger: 10, curesHorror: true, color: '#ec4899', tags: 'rainbow apple cure horror infected haunted castle chest magic heal' },
         bread:        { name: 'Bread',           icon: '🍞', food: 2.5, hunger: 5, color: '#d97706', tags: 'bread wheat food eat hunger heal' },
         melon_slice:  { name: 'Melon Slice',     icon: '🍉', food: 1.5, hunger: 2, color: '#ef4444', tags: 'melon fruit food eat hunger' },
         bow:          { name: 'Hunter Bow',      icon: '🏹', toolType: 'bow', tier: 2, speed: 1.0, dmg: 6, color: '#b45309', tags: 'bow shoot arrow ranged weapon' },
@@ -319,6 +321,7 @@
         rainbow_sword:{ name: 'Rainbow Sword',   icon: '🌈', toolType: 'sword', tier: 5, speed: 1.6, dmg: 15000, color: '#ec4899', rainbowSword: true, tags: 'rainbow sword treasure buried chest unique mech killer weapon mythic' },
         wheat:        { name: 'Wheat',           icon: '🌾', breedAnimal: true, color: '#eab308', tags: 'wheat breed cow sheep pig chicken farm love hearts baby hay' },
         b_164:        { name: 'Wheat Crop',      icon: '🌾', blockId: 164, breedAnimal: true, color: '#eab308', tags: 'wheat crop block farm plant golden breed cow sheep hay' },
+        b_165:        { name: 'Red Bed Foot',    icon: '🛏️', blockId: 165, color: '#dc2626', tags: 'bed foot sleep pair block' },
         flint_steel:  { name: 'Flint & Steel',   icon: '🔥', toolType: 'flint', tier: 1, speed: 1.0, dmg: 2, color: '#f97316', tags: 'flint steel fire lighter light nether portal tnt ignite tool' },
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
@@ -446,11 +449,24 @@
         const q = String(query || '').trim().toLowerCase();
         if (!q) return CREATIVE_CATALOG_KEYS.slice();
         const terms = q.split(/\s+/);
-        return CREATIVE_CATALOG_KEYS.filter(k => {
+        const matched = CREATIVE_CATALOG_KEYS.filter(k => {
             const it = ITEMS[k];
             const hay = `${it.name} ${it.tags || ''} ${k}`.toLowerCase();
             return terms.every(t => hay.includes(t));
         });
+        // 🏆 Rank by name quality so "bed" finds the Red Bed (whole-word match) BEFORE Bedrock (substring):
+        // exact name > name prefix > whole word in name > word prefix > substring anywhere. Catalog order breaks ties.
+        const scoreOf = (k) => {
+            const name = ITEMS[k].name.toLowerCase();
+            const words = name.split(/[^a-z0-9]+/).filter(Boolean);
+            if (name === q) return 0;
+            if (words.includes(q)) return 1; // whole word in name wins ("bed" -> Red Bed)
+            if (name.startsWith(q)) return 2; // ...before prefix-only matches ("bed" -> Bedrock)
+            if (words.some(w => w.startsWith(q))) return 3;
+            if (name.includes(q)) return 4;
+            return 5;
+        };
+        return matched.map((k, i) => [scoreOf(k), i, k]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2]);
     }
 
     // -------------------------------------------------------------------------
@@ -692,9 +708,11 @@
                 }
                 return (y % 4 === 0) ? '#64748b' : (n < 0.4 ? '#808b99' : '#94a3b8');
             }
-            case 34: { // Oak Chest Front: sturdy wooden crate with dark iron bands & shiny golden clasp!
+            case 34: { // Oak Chest Front: Minecraft-style plank SQUARES with dark iron bands & shiny golden clasp!
                 if (x === 0 || y === 0 || x === 15 || y === 15 || y === 5) return '#451a03';
                 if (x >= 6 && x <= 9 && y >= 4 && y <= 8) return (y === 6) ? '#fef08a' : '#eab308'; // golden lock!
+                if (x % 4 === 0 || y % 4 === 0) return '#7c4214'; // little square plank seams
+                if ((x % 4 === 2 && y % 4 === 2)) return '#e8b06a'; // stud highlights
                 return (y % 3 === 0) ? '#92400e' : '#c2782e';
             }
             case 35: { // Torch Lantern: iron-framed warm glowing golden-flame lantern block!
@@ -1107,6 +1125,12 @@
                         if (stalk && y >= 3) return (y === 3 && (x % 2 === 0)) ? '#fde047' : '#eab308'; // wheat heads!
                         if (!stalk && y >= 5 && n < 0.5) return '#ca8a04'; // leaf shadows
                         return n < 0.4 ? '#a16207' : (n < 0.75 ? '#854d0e' : '#713f12'); // tilled farm earth
+                    }
+                    case 184: { // 🛏️ Red Bed FOOT Top: quilted crimson blanket (no pillow) + oak footboard!
+                        if (x === 0 || x === 15 || y === 0 || y === 15) return '#7c2d12';
+                        if (y >= 13) return (x % 4 === 0) ? '#5b3413' : '#78350f'; // oak footboard with studs
+                        if (y === 12) return '#f8fafc'; // sheet trim
+                        return ((x + y) % 4 === 0) ? '#b91c1c' : '#dc2626'; // crimson quilt to the footboard
                     }
                     default: return '#ff00ff';
                 }
@@ -1533,6 +1557,23 @@
                                 setW(wx, cy + towerH + 1, wz, 130); // Cloud-piercing glowing corner beacon!
                             }
                         }
+                        // 🌀 Spiral staircase around the turret wall: 12 steps (1 rise each) climb one tower floor,
+                        // all the way up; ground door through the inner wall (ax=R-5, az=R-3).
+                        if (ax === R - 5 && az === R - 3) { for (let dy = 1; dy <= 3; dy++) setW(wx, cy + dy, wz, 0); }
+                        const tiu = ax - (R - 4), tiv = az - (R - 4);
+                        if (tiu >= 0 && tiu <= 3 && tiv >= 0 && tiv <= 3) {
+                            const PERIM = [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 3], [3, 2], [3, 1], [3, 0], [2, 0], [1, 0]];
+                            let pIdx = -1;
+                            for (let pi = 0; pi < 12; pi++) if (PERIM[pi][0] === tiu && PERIM[pi][1] === tiv) pIdx = pi;
+                            if (pIdx >= 0) {
+                                for (let lvl = 0; (lvl + 1) * 12 <= towerH - 6; lvl++) {
+                                    const sdy = lvl * 12 + 1 + pIdx;
+                                    setW(wx, cy + sdy, wz, 93);
+                                    setW(wx, cy + sdy + 1, wz, 0);
+                                    setW(wx, cy + sdy + 2, wz, 0);
+                                }
+                            }
+                        }
                         continue;
                     }
 
@@ -1572,10 +1613,10 @@
                         continue;
                     }
 
-                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (21x19, ax <= 10, rz = -10..8, height 34 + cloud-piercing spire!)
-                    if (ax <= 10 && rz >= -10 && rz <= 8) {
-                        const kWall = ax === 10 || rz === -10 || rz === 8;
-                        const isKeepDoor = rz === 8 && ax <= 2;
+                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (27x23 WIDE middle tower, ax <= 13, rz = -12..10, height 34 + cloud-piercing spire!)
+                    if (ax <= 13 && rz >= -12 && rz <= 10) {
+                        const kWall = ax === 13 || rz === -12 || rz === 10;
+                        const isKeepDoor = rz === 10 && ax <= 2;
                         if (kWall) {
                             for (let dy = 1; dy <= 34; dy++) {
                                 if (isKeepDoor && dy <= 7) {
@@ -1599,23 +1640,24 @@
                             // Grand double-height opening in center of 2nd floor so the Boss Throne Hall feels monumental!
                             if (ax <= 3 && rz >= -2 && rz <= 2) setW(wx, cy + 12, wz, 0);
 
-                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH, touches/pierces CLOUD_Y = 132!)
+                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — WAAAAY thicker:
+                            // bell chamber 15x14 (ax<=7, rz-8..5), spire tier 9x9, solid needle tip 5x5, same beacon on top!
                             const bellTop = Math.max(48, spireH - 14);
-                            if (ax <= 4 && rz >= -5 && rz <= 3) {
-                                const bEdge = ax === 4 || rz === -5 || rz === 3;
+                            if (ax <= 7 && rz >= -8 && rz <= 5) {
+                                const bEdge = ax === 7 || rz === -8 || rz === 5;
                                 for (let dy = 35; dy <= bellTop; dy++) {
                                     if (bEdge) {
-                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 1 || (rz >= -2 && rz <= 0));
+                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 3 || (rz >= -3 && rz <= 1));
                                         setW(wx, cy + dy, wz, isBellWin ? (dy === bellTop - 6 ? 130 : 0) : ((dy & 3) === 0 ? 120 : 16));
                                     }
                                 }
                                 if (bEdge && ((rx + rz) & 1) === 0) setW(wx, cy + bellTop + 1, wz, 16);
-                                if (ax <= 2 && rz >= -3 && rz <= 1) {
-                                    for (let dy = bellTop + 1; dy <= spireH - 5; dy++) {
-                                        if (ax === 2 || rz === -3 || rz === 1) setW(wx, cy + dy, wz, dy === spireH - 7 ? 120 : 16);
+                                if (ax <= 4 && rz >= -5 && rz <= 3) {
+                                    for (let dy = bellTop + 1; dy <= spireH - 6; dy++) {
+                                        if (ax === 4 || rz === -5 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
                                     }
                                 }
-                                if (ax <= 1 && rz >= -2 && rz <= 0) {
+                                if (ax <= 2 && rz >= -3 && rz <= 1) {
                                     for (let dy = spireH - 5; dy <= spireH - 2; dy++) setW(wx, cy + dy, wz, 16);
                                 }
                                 if (rx === 0 && rz === -1) {
@@ -1626,10 +1668,25 @@
                             }
 
                             // Interior Ground-Floor Grand Throne Hall (preserve exact test coords!)
-                            if (rx === 0 && rz === -3) {
-                                setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 16); setW(wx, cy + 3, wz, 16); setW(wx, cy + 4, wz, 120); // Giant Obsidian Throne!
-                            } else if (ax === 1 && rz === -3) {
-                                setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 130); setW(wx, cy + 3, wz, 120);
+                            if (ax <= 2 && rz >= -4 && rz <= -2) {
+                                // 🩸 BLOODY THRONE: deepslate dais, blood-red seat & dais edge, towering obsidian backrest,
+                                // white-wool SKULLS with black eye blocks crowning the backrest and both armrests!
+                                setW(wx, cy + 1, wz, 93); // dais platform
+                                if (rz === -2) setW(wx, cy + 1, wz, 118); // blood-stained dais front edge
+                                if (rx === 0 && rz === -3) {
+                                    setW(wx, cy + 1, wz, 16); // obsidian base (exact test coord preserved)
+                                    setW(wx, cy + 2, wz, 118); setW(wx, cy + 3, wz, 118); // bloody crimson seat — the Horror Boss SITS here
+                                } else if (ax === 1 && rz === -3) {
+                                    setW(wx, cy + 1, wz, 16); setW(wx, cy + 2, wz, 118); setW(wx, cy + 3, wz, 16); // armrests
+                                    setW(wx, cy + 4, wz, 33); // skull head atop the armrest
+                                } else if (ax === 1 && rz === -2) {
+                                    setW(wx, cy + 4, wz, 48); // skull eye block on its front face
+                                }
+                                if (rz === -4) {
+                                    for (let dy = 2; dy <= 7; dy++) setW(wx, cy + dy, wz, dy === 5 ? 118 : 16); // backrest + blood band
+                                    setW(wx, cy + 8, wz, 33); // skull crowning the backrest
+                                }
+                                if (rz === -3) setW(wx, cy + 8, wz, 48); // backrest skull eye blocks (front row)
                             } else if (rx === 0 && rz === 0) {
                                 setW(wx, cy + 1, wz, 147); // Spooky Enchanting Altar!
                                 setW(wx, cy + 20, wz, 126); // Giant hanging chandelier!
@@ -1644,8 +1701,6 @@
                                 setW(wx, cy + 1, wz, 29); // Grand Throne Hall Treasure Chests!
                             } else if (ax === 6 && (rz === -7 || rz === 5)) {
                                 for (let dy = 1; dy <= 11; dy++) setW(wx, cy + dy, wz, (dy % 3 === 0) ? 130 : 137); // Towering Bone Pillars!
-                            } else if (ax === 1 && rz === -2) {
-                                setW(wx, cy + 1, wz, 47); // Crimson throne dais rug!
                             }
                             // 2nd floor & 3rd floor spooky furnishings
                             if (ax === 5 && rz === -7) { setW(wx, cy + 13, wz, 29); setW(wx, cy + 25, wz, 29); }
@@ -1667,6 +1722,20 @@
                         for (let dy = stepDy + 1; dy <= Math.min(18, stepDy + 5); dy++) setW(wx, cy + dy, wz, 0);
                         setW(wx, cy + stepDy, wz, 93);
                     }
+                    // 6) 🪜 Stairwell 2nd -> 3rd Floor (rx = 7..8, rz = 5..-6 -> dy = 13..24, solid stair mass on the 2nd slab)
+                    if ((rx === 7 || rx === 8) && rz <= 5 && rz >= -6) {
+                        const stepDy6 = 18 - rz; // rz5->13 ... rz-6->24 (top step replaces the 3rd slab)
+                        for (let dy = 13; dy < stepDy6; dy++) setW(wx, cy + dy, wz, 93);
+                        setW(wx, cy + stepDy6, wz, 93);
+                        for (let dy = stepDy6 + 1; dy <= stepDy6 + 5; dy++) setW(wx, cy + dy, wz, 0); // headroom + emerge hole in 3rd slab
+                    }
+                    // 7) 🪜 Stairwell 3rd -> Roof & Bell Tower (rx = 2..3, rz = 2..-7 -> dy = 25..34; headroom carves the bell door)
+                    if ((rx === 2 || rx === 3) && rz <= 2 && rz >= -7) {
+                        const stepDy7 = 27 - rz; // rz2->25 ... rz-7->34 (top step replaces the roof slab)
+                        for (let dy = 25; dy < stepDy7; dy++) setW(wx, cy + dy, wz, 93);
+                        setW(wx, cy + stepDy7, wz, 93);
+                        for (let dy = stepDy7 + 1; dy <= stepDy7 + 5; dy++) setW(wx, cy + dy, wz, 0);
+                    }
 
                     // Courtyard eerie torch & bone pillars
                     if (ax === 12 && (rz === 12 || rz === 0 || rz === -12)) {
@@ -1674,26 +1743,43 @@
                     }
                 }
             }
-            // 💀 Giant skeleton skull looming in front of the castle gate (hollow white-wool cranium, black eye sockets, toothy jaw!)
+            // 💀 TWO giant skeleton skulls flanking the castle entrance — one LEFT, one RIGHT of the gate
+            // (hollow white-wool craniums, black eye sockets, toothy jaws; the gate path runs between them!)
             {
-                const sxC = castle.x + Math.round(R * 0.6), szC = castle.z + R + 10, syC = cy + 7;
-                for (let dx = -7; dx <= 7; dx++) for (let dy = -7; dy <= 8; dy++) for (let dz = -7; dz <= 7; dz++) {
-                    const wx = sxC + dx, wy = syC + dy, wz = szC + dz;
-                    const ex = dx / 7, ey = dy / 7.5, ez = dz / 6.5;
-                    const d2 = ex * ex + ey * ey + ez * ez;
-                    const shell = d2 <= 1.05 && d2 > 0.55;
-                    const eyeL = Math.hypot(dx + 3, dy - 1, dz - 5) < 2.3;
-                    const eyeR = Math.hypot(dx - 3, dy - 1, dz - 5) < 2.3;
-                    const nose = Math.abs(dx) <= 1 && dy >= -2 && dy <= 0 && dz >= 5;
-                    if ((eyeL || eyeR || nose) && dz >= 3) { setW(wx, wy, wz, 48); continue; }
-                    if (dy <= -4) {
-                        if (dz >= 4 && dy >= -6) { setW(wx, wy, wz, (Math.abs(dx) % 2 === 0) ? 33 : 0); continue; }
-                        if (d2 <= 1.2) setW(wx, wy, wz, 33);
-                        continue;
+                const placeGateSkull = (sxC, szC) => {
+                    const syC = cy + 7;
+                    for (let dx = -7; dx <= 7; dx++) for (let dy = -7; dy <= 8; dy++) for (let dz = -7; dz <= 7; dz++) {
+                        const wx = sxC + dx, wy = syC + dy, wz = szC + dz;
+                        // 💀 Realistic skull shaping: narrower tapered jaw, cheekbones, and SEPARATED features —
+                        // small round eye sockets (bone bridge between them), a lone triangular nose below, never connected!
+                        const jawTaper = dy <= -3 ? 1.3 : (dy <= -1 ? 1.12 : 1);
+                        const ex = (dx * jawTaper) / 7, ey = dy / 7.5, ez = (dz * (dy <= -3 ? 1.15 : 1)) / 6.5;
+                        const d2 = ex * ex + ey * ey + ez * ez;
+                        const cheek = Math.abs(dx) >= 5 && Math.abs(dz) >= 3 && dy >= -1 && dy <= 0;
+                        const shell = (d2 <= 1.05 || (cheek && d2 <= 1.3)) && d2 > 0.55;
+                        const eyeL = Math.hypot(dx + 3.2, (dy - 1.5) * 1.2, dz - 5.2) < 1.7; // dx -4..-2, dy 1..2 only
+                        const eyeR = Math.hypot(dx - 3.2, (dy - 1.5) * 1.2, dz - 5.2) < 1.7; // dx 2..4 — 3 bone columns between the eyes
+                        const nose = (dy === -2 && Math.abs(dx) <= 1 && dz >= 5) || (dy === -3 && dx === 0 && dz >= 5); // lone inverted-triangle nose cavity
+                        if ((eyeL || eyeR || nose) && dz >= 4) { setW(wx, wy, wz, 48); continue; }
+                        // Dark mouth line between upper teeth (dy-4) and lower teeth (dy-6, added in jaw branch below)
+                        if (dy === -5 && dz >= 5 && Math.abs(dx) <= 3) { setW(wx, wy, wz, 48); continue; }
+                        if (dy <= -4) {
+                            // Teeth rows: upper (dy-4) on even columns, lower (dy-6) offset on odd — mouth line sits between
+                            if (dz >= 4 && dy >= -6) { setW(wx, wy, wz, (((Math.abs(dx) % 2 === 0) !== (dy === -6)) ? 33 : 0)); continue; }
+                            if (d2 <= 1.2) setW(wx, wy, wz, 33);
+                            continue;
+                        }
+                        if (d2 <= 0.55) { setW(wx, wy, wz, 0); continue; }
+                        if (shell) {
+                            const bridge = dz >= 4 && dx === 0 && dy >= 0 && dy <= 3; // bone bridge between the eyes (never black)
+                            const brow = dz >= 4 && dy === 3; // brow ridge above the sockets
+                            const crack = dx === 2 && dz >= 3 && dy >= 4; // one dark crack stripe up the cranium
+                            setW(wx, wy, wz, (bridge || brow) ? 33 : (((crack || hash3(wx, wy, wz, seed + 7701) < 0.07) ? 92 : 33)));
+                        }
                     }
-                    if (d2 <= 0.55) { setW(wx, wy, wz, 0); continue; }
-                    if (shell) setW(wx, wy, wz, hash3(wx, wy, wz, seed + 7701) < 0.07 ? 92 : 33);
-                }
+                };
+                placeGateSkull(castle.x - 15, castle.z + R + 4); // ⬅️ LEFT skull (inner edge x-8, gate path stays open)
+                placeGateSkull(castle.x + 15, castle.z + R + 4); // ➡️ RIGHT skull
             }
             ch.dirty = true;
             return true;
@@ -1710,20 +1796,22 @@
                         if (Math.hypot(cx0 - v.x, cz0 - v.z) < 42) return false;
                     }
                     for (const hc of hauntedCastles) {
-                        if (Math.hypot(cx0 - hc.x, cz0 - hc.z) < 105) return false;
+                        if (Math.hypot(cx0 - hc.x, cz0 - hc.z) < 420) return false; // 🏰 castles sit SUPER far apart (61-wide castles, 420+ block gaps)
                     }
                     return true;
                 };
                 // 11 Colossal 61x61 cloud-touching Haunted Castles (Castle #0 looms right beside you!)
+                // The other 10 ride a golden-angle spiral (137.5deg steps, radius growing ~175/castle to ~2000):
+                // neighbouring castles end up 420+ blocks apart instead of clustered ~100 blocks from spawn.
                 const specs = [{ baseAng: 0.35, rad: 48 }];
                 for (let si = 1; si < 11; si++) {
-                    specs.push({ baseAng: si * (Math.PI * 2 / 10) + 0.35, rad: 110 + (si % 3) * 72 + (si % 4) * 17 });
+                    specs.push({ baseAng: 0.35 + si * 2.39996, rad: 280 + si * 175 + hash2(si * 31, 7, seed + 991) * 90 });
                 }
                 for (let ci = 0; ci < specs.length; ci++) {
                     let chosen = null;
-                    for (let step = 0; step < 12; step++) {
-                        const ang = specs[ci].baseAng + step * 0.52 + hash2(ci * 19, step * 7, seed + 6660) * 0.25;
-                        const rad = specs[ci].rad + (step > 4 ? 14 : 0);
+                    for (let step = 0; step < 40; step++) {
+                        const ang = specs[ci].baseAng + step * 0.41 + hash2(ci * 19, step * 7, seed + 6660) * 0.25;
+                        const rad = specs[ci].rad + step * 35;
                         const bx = Math.round((ci === 0 ? nearX : 0) + Math.cos(ang) * rad);
                         const bz = Math.round((ci === 0 ? nearZ : 0) + Math.sin(ang) * rad);
                         if (isSafeSpot(bx, bz)) {
@@ -1735,8 +1823,8 @@
                         }
                     }
                     if (!chosen) {
-                        const bx = Math.round(nearX + (ci + 1) * 52);
-                        const bz = Math.round(nearZ - (ci + 1) * 42);
+                        const bx = Math.round(nearX + (ci + 1) * 430);
+                        const bz = Math.round(nearZ - (ci + 1) * 340);
                         const by = WATER_Y + 4;
                         chosen = { id: ci, x: bx, y: by, z: bz, radius: 30, size: 61, topY: CH - 2, basementY: by - 14, visited: false, bossDefeated: false };
                     }
@@ -2238,7 +2326,7 @@
                         for (let ix = hx; ix < hx + hw; ix++) setW(ix, vy + 5, hz + Math.floor(hd / 2), 4); // roof ridge!
                         const cxm = hx + Math.floor(hw / 2), czm = hz + Math.floor(hd / 2);
                         setW(cxm, vy + 3, czm, 30); // glowing lantern inside!
-                        if (kind === 0) { setW(hx + 1, vy + 1, hz + 1, 29); setW(hx + hw - 2, vy + 1, hz + 1, 27); } // chest + bed house!
+                        if (kind === 0) { setW(hx + 1, vy + 1, hz + 1, 29); setW(hx + hw - 2, vy + 1, hz + 1, 27); setW(hx + hw - 3, vy + 1, hz + 1, 165); } // chest + two-block bed house!
                         else if (kind === 1) { setW(hx + 1, vy + 1, hz + 1, 17); setW(hx + hw - 2, vy + 1, hz + hd - 2, 28); } // crafting + furnace house!
                         else { setW(hx + 1, vy + 1, hz + 1, 127); } // bookshelf house!
                     };
@@ -3164,6 +3252,7 @@
         let lastGodzillaLaserBlocksBlasted = 0;
         let godzillaLaserCount = 0;
         let krakenWrappedBy = null;                // Kraken mob currently wrapping the player in its tentacles!
+        let spiderWebbedBy = null;                 // Horror Spider Mother currently reeling the player into her mouth!
         let krakenStruggleCount = 0;
         let krakenGrabImmunity = 0;
         let krakenSyncT = 1.5;
@@ -3575,6 +3664,7 @@
                 hunger = MAX_HUNGER;
                 air = 10;
                 clearKrakenWrap();
+                spiderWebbedBy = null;
                 const sp = getRespawnPoint();
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
@@ -3807,32 +3897,108 @@
             return mobs.filter(m => m.type === 'kraken').length;
         }
 
-        // ☠️ Horror Animals: in Haunted Mode every farm animal becomes a bigger, stronger, scarier attacker!
+        // ☠️ Horror Animals: ONE farm animal starts infected in Haunted Mode; when it touches another
+        // animal that animal turns horror too — the infection keeps spreading until every animal is horror!
+        // Feed a 🌈🍎 Rainbow Apple (found in Haunted Castle chests) to an infected animal to cure it for good.
         const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken']);
+        const HORROR_TOUCH_DIST = 2.0; // horizontal centre distance that counts as touching (horror animals are 2-2.6x wide)
+        function infectAnimal(m) {
+            if (!m || !HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) return false;
+            m.horrorAnimal = true;
+            if (!m._preHorrorFace) m._preHorrorFace = m.face;
+            m.face = 'horror';
+            m.baseMaxHp = m.baseMaxHp || m.maxHp || m.hp;
+            const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : 12;
+            m.maxHp = Math.max(80, Math.round(m.baseMaxHp * boost));
+            m.hp = Math.min(m.maxHp, Math.max(m.hp, Math.round(m.maxHp * 0.6)));
+            m.horrorScale = m.type === 'chicken' ? 2.6 : 2.0;
+            m.biteCd = 0;
+            m.fleeTimer = 0;
+            m.infectedAt = elapsed; // 3s grace: a brand-new infection cannot spread instantly
+            return true;
+        }
+        function calmAnimal(m) {
+            if (!m || !m.horrorAnimal) return false;
+            m.horrorAnimal = false;
+            if (m._preHorrorFace) m.face = m._preHorrorFace;
+            m.maxHp = m.baseMaxHp || m.maxHp;
+            m.hp = Math.min(m.hp, m.maxHp);
+            m.horrorScale = 1;
+            m.biteCd = 0;
+            m.fleeTimer = 0;
+            return true;
+        }
+        function cureAnimal(m) {
+            if (!calmAnimal(m)) return false;
+            m._curedHorror = true; // rainbow-apple cured animals are immune — horror touches cannot reinfect them
+            delete m._preHorrorFace;
+            return true;
+        }
         function setHorrorAnimals(onHaunted) {
-            let converted = 0;
+            if (!onHaunted) {
+                let calmed = 0;
+                for (const m of mobs) if (calmAnimal(m)) calmed++;
+                return calmed;
+            }
+            // Seed exactly ONE infected animal: the farm animal nearest the player (cured animals are immune).
+            let first = null, firstD = Infinity;
             for (const m of mobs) {
-                if (!HORROR_ANIMAL_TYPES.has(m.type)) continue;
-                if (onHaunted && !m.horrorAnimal) {
-                    m.horrorAnimal = true;
-                    m._preHorrorFace = m.face;
-                    m.face = 'horror';
-                    m.baseMaxHp = m.maxHp || m.hp;
-                    const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : 12;
-                    m.maxHp = Math.max(80, Math.round((m.baseMaxHp || 10) * boost));
-                    m.hp = Math.min(m.maxHp, Math.max(m.hp, Math.round(m.maxHp * 0.6)));
-                    m.horrorScale = m.type === 'chicken' ? 2.6 : 2.0;
-                    m.biteCd = 0;
-                    converted++;
-                } else if (!onHaunted && m.horrorAnimal) {
-                    m.horrorAnimal = false;
-                    if (m._preHorrorFace) m.face = m._preHorrorFace;
-                    m.maxHp = m.baseMaxHp || m.maxHp;
-                    m.hp = Math.min(m.hp, m.maxHp);
-                    m.horrorScale = 1;
+                if (!HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) continue;
+                const d = Math.hypot(m.x - player.x, m.z - player.z);
+                if (d < firstD) { firstD = d; first = m; }
+            }
+            if (first && infectAnimal(first)) {
+                const meta = ANIMAL_META[first.type] || {};
+                addPopup(`☠️🦠 ONE ${meta.icon || ''} ${String(meta.name || first.type).toUpperCase()} IS INFECTED! IT SPREADS BY TOUCH!`, '#ef4444');
+                announceStatus('☠️🦠 One farm animal is infected with horror! When it touches another animal, that one turns horror too — it keeps spreading! Cure one with a 🌈🍎 Rainbow Apple from a Haunted Castle chest!');
+                return 1;
+            }
+            return 0;
+        }
+        function syncHorrorInfection(forceGrace = false) {
+            if (!hauntedMode) return 0;
+            const horrors = mobs.filter(m => m.horrorAnimal);
+            if (!horrors.length) return setHorrorAnimals(true); // all cured/gone: seed one fresh infection
+            let spread = 0;
+            for (const m of mobs) {
+                if (!HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) continue;
+                for (const h of horrors) {
+                    if (!forceGrace && elapsed - (h.infectedAt || 0) < 3) continue; // just infected this tick — grace period, no instant chain
+                    if (Math.hypot(m.x - h.x, m.z - h.z) < HORROR_TOUCH_DIST && Math.abs(m.y - h.y) < 3) {
+                        if (infectAnimal(m)) {
+                            spread++;
+                            const meta = ANIMAL_META[m.type] || {};
+                            addPopup(`🦠☠️ TOUCHED! ${meta.icon || ''} ${String(meta.name || m.type).toUpperCase()} IS NOW INFECTED!`, '#f97316');
+                        }
+                        break;
+                    }
                 }
             }
-            return converted;
+            return spread;
+        }
+        function tryCureWithRainbowApple(m) {
+            if (!m || !BREEDABLE_ANIMALS.has(m.type)) return false;
+            const meta = ANIMAL_META[m.type] || ANIMAL_META.cow;
+            if (!m.horrorAnimal) {
+                addPopup(`🌈🍎 RAINBOW APPLES ONLY CURE INFECTED ANIMALS! THIS ${meta.name.toUpperCase()} IS FINE!`, '#facc15');
+                announceStatus(`🌈🍎 This ${meta.name} is not infected — save your Rainbow Apple for a horror animal (big, dark, red eyes)!`);
+                return true; // handled (never a hit, apple kept)
+            }
+            if (!consumeItem('rainbow_apple', 1)) {
+                addPopup('🌈🍎 YOU NEED A RAINBOW APPLE! FIND ONE IN A HAUNTED CASTLE CHEST!', '#ec4899');
+                announceStatus('🌈🍎 To cure a horror animal, hold a Rainbow Apple — Haunted Castle chests (throne hall & crypt) each hold one!');
+                return true;
+            }
+            cureAnimal(m);
+            m.inLove = 0;
+            handSwing = 1.0;
+            playCraftSfx('tame');
+            spawnBreakParticles('#ec4899', 18);
+            spawnBreakParticles('#4ade80', 14);
+            addPopup(`🌈🍎 CURED! ${meta.icon} ${meta.name.toUpperCase()} IS NORMAL AGAIN!`, '#4ade80');
+            announceStatus(`🌈🍎 You fed the Rainbow Apple to the infected ${meta.name}! It is normal again — and horror touches can never infect it now.`);
+            syncHUD();
+            return true;
         }
 
         // 🕷️ Horror Spider face geometry (LOCAL units, before the ~3.88x scale).
@@ -3851,6 +4017,17 @@
             [-3.2, 21.2, 0.9, 0.8], [3.2, 21.2, 0.9, 0.8],   // lower-outer pair
             [-1.2, 20.4, 0.8, 0.7], [1.2, 20.4, 0.8, 0.7]    // lower-inner pair
         ].map(([cx, cy, w, h]) => ({ x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 }));
+        // 🕷️ Mouth world position (head front centre, local z=20.5 / y=18 at spider scale) — webs shoot from here.
+        function spiderMouthPos(m) {
+            const sc = (m.height || 132) / 34;
+            const fz = SPIDER_HEAD.frontZ * sc;
+            return { x: m.x + Math.sin(m.yaw) * fz, y: m.y + 18 * sc, z: m.z + Math.cos(m.yaw) * fz, sc };
+        }
+        function clearSpiderWeb(silent = true) {
+            if (spiderWebbedBy && spiderWebbedBy.type === 'horror_spider') { spiderWebbedBy.webbed = null; spiderWebbedBy.webT = 0; }
+            spiderWebbedBy = null;
+            return silent;
+        }
 
         // 🕷️ The Horror Spider Mother: ONE colossal spider boss (bigger than the Mech!) wandering the whole map in Haunted Mode!
         function syncHorrorSpider() {
@@ -3872,7 +4049,8 @@
                     x: sx, y: sy, z: sz, yaw: Math.atan2(player.x - sx, player.z - sz),
                     hp: 15000000, maxHp: 15000000,
                     timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
-                    biteCd: 0, shootCd: 0, wanderX: sx, wanderZ: sz, wanderT: 12, moving: false
+                    biteCd: 0, shootCd: 0, wanderX: sx, wanderZ: sz, wanderT: 12, moving: false,
+                    webCd: 2.5, webbed: null, webT: 0, webEatenCount: 0
                 });
                 spiders = mobs.filter(m => m.type === 'horror_spider');
             }
@@ -3887,12 +4065,12 @@
                 if (mobs.some(mm => mm.type === 'horror_boss' && mm.castleId === hc.id && mm.layerIdx === 1)) continue;
                 const cfg = HORROR_LAYER_BOSSES[li];
                 const bx = hc.x + 0.5;
-                const bz = hc.z + 2.5;
-                const by = hc.y + 1.0;
+                const bz = hc.z - 2.5; // 🩸 seated on the bloody throne (seat blocks dy2-3 at rz-3)
+                const by = hc.y + 4.0;
                 const boss = {
                     type: 'horror_boss', face: 'angry', hauntedMob: true, castleId: hc.id,
                     layerIdx: 1, layerName: cfg.layer, bossName: cfg.title, dmgMul: cfg.dmgMul, height: cfg.height,
-                    x: bx, y: by, z: bz, homeX: bx, homeY: by, homeZ: bz, hoverBaseY: by + 0.6,
+                    x: bx, y: by, z: bz, homeX: bx, homeY: by, homeZ: bz, hoverBaseY: by + 0.2, // seated on the throne until disturbed
                     yaw: Math.atan2(player.x - bx, player.z - bz),
                     hp: cfg.hp, maxHp: cfg.hp,
                     timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0,
@@ -3919,7 +4097,7 @@
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
                 addPopup(`☠️🏰 HAUNTED MODE ON! ${hcCount} COLOSSAL CLOUD-HIGH CASTLES & HORROR BOSSES AWOKE!`, '#ef4444');
-                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss guards every castle — enter if you dare!`);
+                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss guards every castle — enter if you dare! One farm animal starts INFECTED: it spreads horror by touch until every animal is horror — cure animals with 🌈🍎 Rainbow Apples from castle chests!`);
                 spawnBreakParticles('#dc2626', 26);
                 spawnBreakParticles('#c084fc', 24);
             } else {
@@ -3933,7 +4111,7 @@
         function syncHauntedGhosts() {
             if (!hauntedMode) return 0;
             syncHorrorSpider();
-            setHorrorAnimals(true); // newly spawned farm animals also turn horror while Haunted Mode is on
+            syncHorrorInfection(); // 🦠 spread-by-touch (seeds one infection if none is alive)
             // Check Haunted Castle discovery & guarantee 1 Horror Boss in EVERY un-cleared castle!
             if (dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
                 for (const hc of worlds.overworld.hauntedCastles) {
@@ -4647,6 +4825,148 @@
             addPopup('🌈⚔️😲 YOU FOUND THE ONE RAINBOW SWORD! IT KILLS A MECH IN 10 HITS!', '#f472b6');
             announceStatus('🌈⚔️ LEGENDARY! You dug up the buried chest and claimed the ONLY Rainbow Sword in this world! Every Titan Mech takes exactly 10 sword hits to destroy (15,000 DMG each)! There is no second sword!');
             syncHUD();
+            return true;
+        }
+
+        // 📦 Storage chests (Minecraft-style): every Oak Chest (block 29) has 27 little squares you can
+        // put stuff into / take stuff out of. Haunted Castle chests come pre-filled with loot — including
+        // a 🌈🍎 Rainbow Apple in EVERY castle chest (throne hall, towers & crypt)!
+        let chestStore = {}; // "dim:x,y,z" -> Array(27) of {id, qty}|null
+        let openChestPos = null;
+        const CHEST_SLOTS = 27, CHEST_STACK_MAX = 64;
+        function chestKeyAt(x, y, z) { return dimension + ':' + x + ',' + y + ',' + z; }
+        function isInHauntedCastle(x, y, z) {
+            const list = (worlds.overworld && worlds.overworld.hauntedCastles) || [];
+            return list.some(hc => {
+                const r = (hc.radius || 30) + 2;
+                const y0 = (hc.basementY !== undefined ? hc.basementY : hc.y - 14) - 2;
+                const y1 = hc.topY || (hc.y + 64);
+                return Math.abs(x - hc.x) <= r && Math.abs(z - hc.z) <= r && y >= y0 && y <= y1;
+            });
+        }
+        function ensureChestSlots(x, y, z) {
+            const key = chestKeyAt(x, y, z);
+            const existing = chestStore[key];
+            if (Array.isArray(existing) && existing.length === CHEST_SLOTS) return existing;
+            const slots = new Array(CHEST_SLOTS).fill(null);
+            if (isInHauntedCastle(x, y, z)) {
+                let hs = 2166136261 >>> 0;
+                for (let ci2 = 0; ci2 < key.length; ci2++) hs = Math.imul(hs ^ key.charCodeAt(ci2), 16777619) >>> 0;
+                const rnd = () => { hs = (Math.imul(hs, 1103515245) + 12345) >>> 0; return hs / 4294967296; };
+                const used = new Set();
+                const put = (id, qty) => { if (!ITEMS[id]) return; let s; do { s = Math.floor(rnd() * CHEST_SLOTS); } while (used.has(s)); used.add(s); slots[s] = { id, qty }; };
+                put('rainbow_apple', 1); // 🌈🍎 the cure for horror infection — every castle chest!
+                put('gold', 2 + Math.floor(rnd() * 4));
+                put('iron', 1 + Math.floor(rnd() * 4));
+                put('bread', 2);
+                put('arrow', 8);
+                if (rnd() < 0.5) put('diamond', 1);
+                if (rnd() < 0.4) put('golden_apple', 1);
+                if (rnd() < 0.4) put('emerald', 2);
+            }
+            chestStore[key] = slots;
+            return slots;
+        }
+        function depositToChest(x, y, z, id, n) {
+            if (!id || !ITEMS[id] || n <= 0) return 0;
+            let want = n;
+            if (mode !== 'creative' && !opMode) want = Math.min(want, inv[id] || 0);
+            if (want <= 0) return 0;
+            const slots = ensureChestSlots(x, y, z);
+            let left = want;
+            for (let i = 0; i < CHEST_SLOTS && left > 0; i++) { // top up matching stacks first
+                const s = slots[i];
+                if (s && s.id === id && s.qty < CHEST_STACK_MAX) { const add = Math.min(left, CHEST_STACK_MAX - s.qty); s.qty += add; left -= add; }
+            }
+            for (let i = 0; i < CHEST_SLOTS && left > 0; i++) { // then empty squares
+                if (!slots[i]) { const add = Math.min(left, CHEST_STACK_MAX); slots[i] = { id, qty: add }; left -= add; }
+            }
+            const moved = want - left;
+            if (moved > 0 && mode !== 'creative' && !opMode) consumeItem(id, moved);
+            return moved;
+        }
+        function takeFromChest(x, y, z, slotIdx, n = 1) {
+            const slots = ensureChestSlots(x, y, z);
+            const s = slots[slotIdx];
+            if (!s || s.qty <= 0) return 0;
+            const taken = Math.min(n, s.qty);
+            s.qty -= taken;
+            if (s.qty <= 0) slots[slotIdx] = null;
+            addItem(s.id, taken);
+            return taken;
+        }
+        function takeAllFromChest(x, y, z) {
+            const slots = ensureChestSlots(x, y, z);
+            let total = 0;
+            for (let i = 0; i < CHEST_SLOTS; i++) if (slots[i]) total += takeFromChest(x, y, z, i, slots[i].qty);
+            return total;
+        }
+        function renderChestDialog() {
+            const dlg = document.getElementById('cubecraft-chest-dialog');
+            if (!dlg || !openChestPos) return;
+            const body = dlg.querySelector('#cc-chest-body');
+            if (!body) return;
+            const slots = ensureChestSlots(openChestPos.x, openChestPos.y, openChestPos.z);
+            const heldK = getHeldItemKey();
+            const heldIt = heldK ? ITEMS[heldK] : null;
+            const square = (i) => {
+                const s = slots[i];
+                const it = s ? ITEMS[s.id] : null;
+                const inner = it ? `<span style="font-size:23px;line-height:1;">${it.icon}</span>${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}` : '<span style="opacity:.22;font-size:18px;">·</span>';
+                const title = it ? `${it.name} ×${s.qty} — click to take 1` : 'Empty square — click to store 1 of your held item';
+                return `<button type="button" data-chest-slot="${i}" title="${title}" aria-label="${title}" style="position:relative;aspect-ratio:1;background:#2b1d0e;border:2px solid #000;border-radius:6px;box-shadow:inset 2px 2px 0 #6b4423,inset -2px -2px 0 #120a02;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;">${inner}</button>`;
+            };
+            let squares = '';
+            for (let i = 0; i < CHEST_SLOTS; i++) squares += square(i);
+            body.innerHTML =
+                `<p style="margin:0 0 8px;color:#e7c9a9;font-size:.92em;">📦 <strong>Chest</strong> — click a little square to <strong>take 1</strong> out, or click an empty/matching square to <strong>store 1</strong> of your held item. In your hands: <strong>${heldIt ? heldIt.icon + ' ' + heldIt.name : '(nothing — pick an item with 1-9 / tap the hotbar)'}</strong></p>` +
+                `<div style="display:grid;grid-template-columns:repeat(9,minmax(38px,48px));gap:5px;justify-content:center;">${squares}</div>` +
+                `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">` +
+                `<button type="button" data-chest-store-all class="cc-craft-btn">💾 Store ALL held item</button>` +
+                `<button type="button" data-chest-take-all class="cc-craft-btn">⬆️ Take EVERYTHING</button></div>`;
+            body.querySelectorAll('[data-chest-slot]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const i = Number(btn.getAttribute('data-chest-slot'));
+                    const s = slots[i];
+                    const held = getHeldItemKey();
+                    if (s && (!held || s.id !== held)) {
+                        takeFromChest(openChestPos.x, openChestPos.y, openChestPos.z, i, 1);
+                        playCraftSfx('place');
+                    } else if (held) {
+                        const moved = depositToChest(openChestPos.x, openChestPos.y, openChestPos.z, held, 1);
+                        if (moved > 0) playCraftSfx('place');
+                        else { addPopup('📦 CHEST IS FULL!', '#facc15'); }
+                    }
+                    renderChestDialog();
+                    syncHUD();
+                });
+            });
+            const storeAllBtn = body.querySelector('[data-chest-store-all]');
+            if (storeAllBtn) storeAllBtn.addEventListener('click', () => {
+                const held = getHeldItemKey();
+                if (held) depositToChest(openChestPos.x, openChestPos.y, openChestPos.z, held, (mode === 'creative' || opMode) ? CHEST_STACK_MAX : (inv[held] || 0));
+                renderChestDialog();
+                syncHUD();
+            });
+            const takeAllBtn = body.querySelector('[data-chest-take-all]');
+            if (takeAllBtn) takeAllBtn.addEventListener('click', () => {
+                takeAllFromChest(openChestPos.x, openChestPos.y, openChestPos.z);
+                playCraftSfx('levelup');
+                renderChestDialog();
+                syncHUD();
+            });
+        }
+        function openChestAt(x, y, z) {
+            openChestPos = { x, y, z };
+            ensureChestSlots(x, y, z);
+            playCraftSfx('place');
+            const dlg = document.getElementById('cubecraft-chest-dialog');
+            mineBtnHeld = false;
+            jumpBtnHeld = false;
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
+            renderChestDialog();
+            if (dlg && !dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
             return true;
         }
 
@@ -5918,14 +6238,16 @@
             const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy);
-            mobs.push({
+            const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
                 x: sx, y: spawnY, z: sz,
                 hoverBaseY: spawnY,
                 orbitAng: Math.random() * Math.PI * 2,
                 yaw: Math.atan2(player.x - sx, player.z - sz),
                 hp: mHp, maxHp: mHp, timer: 1.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, fuse: 0, shootCd: 2.0, biteCd: 0, tpCd: 0
-            });
+            };
+            mobs.push(eggMob);
+            if (hauntedMode && infectAnimal(eggMob)) addPopup('☠️🦠 IT SPAWNS INFECTED IN HAUNTED MODE!', '#ef4444');
             handSwing = 1.0;
             const meta = ANIMAL_META[mType] || { icon: '🥚', name: mType };
             playCraftSfx(mType === 'dragon' || mType === 'wither' || mType === 'warden' ? 'portal' : 'place');
@@ -7319,6 +7641,7 @@
                 godOreMined,
                 godOreFoundCount,
                 rainbowChestOpened,
+                chests: chestStore,
                 animalBreedReadyAt,
                 mechBreedReadyAt,
                 animalBreedCount,
@@ -7401,6 +7724,16 @@
             }
             godOreFoundCount = typeof d.godOreFoundCount === 'number' ? d.godOreFoundCount : 0;
             rainbowChestOpened = Boolean(d.rainbowChestOpened);
+            chestStore = {};
+            if (d.chests && typeof d.chests === 'object') {
+                for (const [ck, cv] of Object.entries(d.chests)) {
+                    if (!Array.isArray(cv)) continue;
+                    const clean = new Array(CHEST_SLOTS).fill(null);
+                    cv.slice(0, CHEST_SLOTS).forEach((s, i) => { if (s && ITEMS[s.id] && s.qty > 0) clean[i] = { id: s.id, qty: Math.min(CHEST_STACK_MAX, Math.floor(s.qty)) }; });
+                    chestStore[ck] = clean;
+                }
+            }
+            openChestPos = null;
             if (world.rainbowChestSpot) world.rainbowChestSpot.opened = rainbowChestOpened;
             animalBreedReadyAt = typeof d.animalBreedReadyAt === 'number' ? d.animalBreedReadyAt : 0;
             mechBreedReadyAt = typeof d.mechBreedReadyAt === 'number' ? d.mechBreedReadyAt : 0;
@@ -7563,7 +7896,7 @@
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false;
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
@@ -8496,6 +8829,10 @@
             if (isHoldingWheat() && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryFeedWheatToMob(m);
             }
+            // 🌈🍎 Holding a Rainbow Apple and tapping a farm animal CURES its horror infection — NEVER hits!
+            if (heldK === 'rainbow_apple' && BREEDABLE_ANIMALS.has(m.type)) {
+                return tryCureWithRainbowApple(m);
+            }
             // 🧑‍🌾 Villagers are friends: tap = talk/trade, never a hit! Emerald trades for Bread + Wheat!
             if (m.type === 'villager') {
                 m.hopVy = 3.4;
@@ -8615,6 +8952,16 @@
 
             world.set(x, y, z, 0);
             recordOnlineBlockEdit(x, y, z, 0);
+            // 🛏️ Breaking either half of a bed removes BOTH blocks (head 27 + foot 165)!
+            if (id === 27 || id === 165) {
+                const partnerId = id === 27 ? 165 : 27;
+                for (const [pdx, pdz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    if (world.get(x + pdx, y, z + pdz) === partnerId) {
+                        world.set(x + pdx, y, z + pdz, 0);
+                        recordOnlineBlockEdit(x + pdx, y, z + pdz, 0);
+                    }
+                }
+            }
             blocksMined += opMode ? 10 : 1;
             if (opMode) {
                 // OP Mode 10^18x Vein-Breaker + Bonus Treasures!
@@ -8844,6 +9191,22 @@
             stepProgressiveMining(0.24);
         }
 
+        // 🛏️ A bed is TWO blocks long: head (27, pillow) + foot (165) in the direction you face!
+        function bedFootCell(x, y, z) {
+            const fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw);
+            const dx = Math.abs(fx) > Math.abs(fz) ? Math.sign(fx) : 0;
+            const dz = dx ? 0 : Math.sign(fz);
+            return { x: x + dx, y, z: z + dz, dx, dz };
+        }
+        function placeBedPair(x, y, z) {
+            world.set(x, y, z, 27);
+            recordOnlineBlockEdit(x, y, z, 27);
+            const f = bedFootCell(x, y, z);
+            world.set(f.x, f.y, f.z, 165);
+            recordOnlineBlockEdit(f.x, f.y, f.z, 165);
+            return f;
+        }
+
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
             if (!active || paused) return false;
             const hit = hitOverride || targetHit;
@@ -8928,13 +9291,17 @@
             if (hit && hit.hit.id === 29 && isRainbowChestAt(hit.hit.x, hit.hit.y, hit.hit.z)) {
                 return openRainbowChest();
             }
-            // 2. Tapping / Right-clicking a Crafting Table or Chest opens Crafting/Backpack!
-            if (hit && (hit.hit.id === 17 || hit.hit.id === 29)) {
+            // 2a. Tapping a 📦 Chest opens its 27 little storage squares (put stuff in / take stuff out)!
+            if (hit && hit.hit.id === 29) {
+                return openChestAt(hit.hit.x, hit.hit.y, hit.hit.z);
+            }
+            // 2b. Tapping / Right-clicking a Crafting Table opens Crafting/Backpack!
+            if (hit && hit.hit.id === 17) {
                 openCraftDialog();
                 return true;
             }
             // 3. Tapping a Red Bed sets your Home Spawn, heals to full & sleeps straight to Sunrise at Night!
-            if (hit && hit.hit.id === 27) {
+            if (hit && (hit.hit.id === 27 || hit.hit.id === 165)) {
                 homePos = { x: hit.hit.x + 0.5, y: hit.hit.y + 1.001, z: hit.hit.z + 0.5 };
                 hearts = MAX_HEARTS;
                 hunger = MAX_HUNGER;
@@ -9038,9 +9405,19 @@
                 addPopup('🧱 Step back a bit to place here!', '#facc15');
                 return false;
             }
+            // 🛏️ Beds are two blocks long — refuse (without consuming) when the foot cell is blocked/unsupported!
+            if (heldIt.blockId === 27) {
+                const bf = bedFootCell(x, y, z);
+                if (world.get(bf.x, bf.y, bf.z) !== 0 || world.get(bf.x, bf.y - 1, bf.z) === 0) {
+                    addPopup('🛏️ A BED IS 2 BLOCKS LONG! CLEAR THE SPACE IN FRONT OF YOU!', '#facc15');
+                    announceStatus('🛏️ Beds take two blocks (head + foot) — the cell in front of you must be free with solid ground under it!');
+                    return false;
+                }
+            }
             if (!consumeItem(heldK, 1)) return false;
             handSwing = 1.0;
-            world.set(x, y, z, heldIt.blockId);
+            if (heldIt.blockId === 27) placeBedPair(x, y, z);
+            else world.set(x, y, z, heldIt.blockId);
             recordOnlineBlockEdit(x, y, z, heldIt.blockId);
             if (heldIt.blockId === 157 || heldIt.blockId === 158) {
                 recordPlacedPiston(x, y, z, heldIt.blockId === 158);
@@ -9222,6 +9599,7 @@
                 // Hovering horrors just drift in place; ground hostiles wander slowly; giants idle.
                 if ((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) {
                     if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
+                    if (m.type === 'horror_spider' && m.webbed === 'player') clearSpiderWeb();
                     if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
                         const hb2 = (typeof m.hoverBaseY === 'number') ? m.hoverBaseY : m.y;
                         m.y = hb2 + Math.sin(elapsed * 2.6 + m.x) * 0.5;
@@ -9334,15 +9712,84 @@
                     }
                     m.wanderT = (m.wanderT || 0) - dt;
                     const sdx = m.wanderX - m.x, sdz = m.wanderZ - m.z, sd = Math.hypot(sdx, sdz);
-                    m.moving = sd > 4;
-                    if (sd > 4) {
+                    m.moving = !m.webbed && sd > 4; // 🕸️ while reeling in prey she anchors still and faces it
+                    if (!m.webbed && sd > 4) {
                         m.yaw = Math.atan2(sdx, sdz);
                         const stepD = Math.min(sd, 10.5 * dt);
                         m.x += (sdx / sd) * stepD;
                         m.z += (sdz / sd) * stepD;
                     }
                     const pdx2 = player.x - m.x, pdz2 = player.z - m.z, pd2 = Math.hypot(pdx2, pdz2);
-                    if (pd2 < 60) m.yaw = Math.atan2(pdx2, pdz2);
+                    if (pd2 < 110) m.yaw = Math.atan2(pdx2, pdz2); // face prey within web range of her mouth (mouth sits ~80 ahead of centre)
+                    // 🕸️ WEB SHOT: snare prey with a strand from her mouth, reel it in, and EAT it at her fangs!
+                    {
+                        const mouth = spiderMouthPos(m);
+                        const EAT_R = 12; // blocks from mouth centre that count as "in the mouth"
+                        m.webCd = Math.max(0, (m.webCd || 0) - dt);
+                        if (m.webbed && m.webbed !== 'player' && !mobs.includes(m.webbed)) m.webbed = null; // prey died/removed
+                        if (m.webbed) {
+                            const isPlayerPrey = m.webbed === 'player';
+                            const prey = isPlayerPrey ? player : m.webbed;
+                            const preyY = prey.y + (isPlayerPrey ? 0.9 : 0.8);
+                            m.yaw = Math.atan2(prey.x - m.x, prey.z - m.z); // face the prey while reeling it in
+                            const wdx = mouth.x - prey.x, wdy = mouth.y - preyY, wdz = mouth.z - prey.z;
+                            const wDist = Math.hypot(wdx, wdy, wdz) || 1;
+                            m.webT -= dt;
+                            if (wDist < EAT_R) {
+                                // 🍽️ IN THE MOUTH — EATEN!
+                                m.webEatenCount = (m.webEatenCount || 0) + 1;
+                                spawnBreakParticles('#ef4444', 26);
+                                spawnBreakParticles('#ffffff', 16);
+                                cameraShake = Math.max(cameraShake, 0.8);
+                                playCraftSfx('boom');
+                                if (isPlayerPrey) {
+                                    if (spiderWebbedBy === m) spiderWebbedBy = null;
+                                    m.webbed = null; m.webT = 0; m.webCd = 4;
+                                    if (mode === 'survival' && !godMode && diff.dmg > 0) damagePlayer(Math.max(9, diff.dmg * 8), '🕷️ EATEN BY THE HORROR SPIDER MOTHER!');
+                                    addPopup('🕷️🍽️ THE SPIDER MOTHER ATE YOU!!', '#ef4444');
+                                } else {
+                                    prey.hp = 0; prey.hurt = 1;
+                                    addPopup(`🕷️🍽️ THE SPIDER MOTHER ATE THE ${String(prey.type || 'prey').toUpperCase()}!`, '#f97316');
+                                    m.webbed = null; m.webT = 0; m.webCd = 4;
+                                }
+                            } else if (m.webT <= 0) {
+                                // 💨 Web snapped after 6s of struggling — prey escapes (player pull slows while moving, below)
+                                if (isPlayerPrey && spiderWebbedBy === m) spiderWebbedBy = null;
+                                m.webbed = null; m.webCd = 4;
+                                addPopup('💨🕸️ YOU BROKE FREE OF THE WEB!', '#4ade80');
+                            } else if (!isPlayerPrey) {
+                                // Reel mob prey through the air toward the mouth (player reeling happens in the player update)
+                                const pull = Math.min(wDist, Math.max(10, wDist * 0.5) * dt);
+                                prey.x += (wdx / wDist) * pull;
+                                prey.y += (wdy / wDist) * pull;
+                                prey.z += (wdz / wDist) * pull;
+                            }
+                        } else if (m.webCd <= 0) {
+                            let target = null;
+                            // Range is measured from the MOUTH (which sits ~80 blocks in front of her centre at full scale)
+                            if (mode === 'survival' && Math.hypot(player.x - mouth.x, (player.y + 0.9) - mouth.y, player.z - mouth.z) < 85) target = 'player';
+                            else {
+                                let bestD = 70;
+                                for (const om of mobs) {
+                                    if (om === m || om.horrorAnimal || om.type === 'horror_spider' || om.type === 'horror_boss' || om.type === 'ghost' || om.hp <= 0) continue;
+                                    const od = Math.hypot(om.x - mouth.x, om.z - mouth.z);
+                                    if (od < bestD && Math.abs(om.y - mouth.y) < 40) { bestD = od; target = om; }
+                                }
+                            }
+                            if (target) {
+                                m.webbed = target; m.webT = 6; m.webCd = 5;
+                                if (target === 'player') {
+                                    spiderWebbedBy = m;
+                                    cameraShake = Math.max(cameraShake, 0.55);
+                                    playCraftSfx('hit');
+                                    addPopup('🕸️😱 WEBBED!! THE SPIDER MOTHER IS REELING YOU IN — STRUGGLE (MOVE!) TO SLOW HER!', '#ef4444');
+                                    announceStatus('🕸️ The Horror Spider Mother shot a web at you! She is pulling you toward her mouth to EAT you — move/struggle to slow the pull, or break the web within 6 seconds!');
+                                } else {
+                                    addPopup(`🕸️ THE SPIDER MOTHER WEBBED A ${String(target.type || 'prey').toUpperCase()}!`, '#f97316');
+                                }
+                            }
+                        }
+                    }
                     if (pd2 < 34 && mode === 'survival' && !godMode && diff.dmg > 0 && m.biteCd <= 0) {
                         m.biteCd = 1.5;
                         cameraShake = Math.max(cameraShake, 0.35);
@@ -9820,9 +10267,20 @@
                                 continue;
                             }
                         }
-                        // ☠️ HORROR ANIMAL: enraged giant farm beast that stalks and bites the player!
-                        const hdx2 = player.x - m.x, hdz2 = player.z - m.z, hd2 = Math.hypot(hdx2, hdz2);
-                        if (kingCastleId < 0 && hd2 > 0.3 && hd2 < 20 && Math.abs(player.y - m.y) < 6) {
+                        // ☠️ HORROR ANIMAL: stalks the player — but while you are far away it hunts HEALTHY animals to touch & infect them!
+                        const pdH = Math.hypot(player.x - m.x, player.z - m.z);
+                        let txH = player.x, tzH = player.z, targetIsPlayer = true;
+                        if (kingCastleId < 0 && pdH > 6) {
+                            let prey = null, preyD = 12;
+                            for (const om of mobs) {
+                                if (om === m || !HORROR_ANIMAL_TYPES.has(om.type) || om.horrorAnimal || om._curedHorror || Math.abs(om.y - m.y) >= 4) continue;
+                                const od = Math.hypot(om.x - m.x, om.z - m.z);
+                                if (od < preyD) { preyD = od; prey = om; }
+                            }
+                            if (prey) { txH = prey.x; tzH = prey.z; targetIsPlayer = false; }
+                        }
+                        const hdx2 = txH - m.x, hdz2 = tzH - m.z, hd2 = Math.hypot(hdx2, hdz2);
+                        if (kingCastleId < 0 && hd2 > 0.3 && hd2 < 20 && (targetIsPlayer ? Math.abs(player.y - m.y) < 6 : true)) {
                             m.yaw = Math.atan2(hdx2, hdz2);
                             if (hd2 > 1.9) {
                                 const hSpd = (m.type === 'cow' ? 0.72 : m.type === 'chicken' ? 1.15 : 0.9) * 2.4;
@@ -9833,7 +10291,7 @@
                                     const fgy = world.isChunkLoadedAt(hnx, hnz) ? world.groundHeight(hnx, hnz) : world.estimateGroundY(hnx, hnz);
                                     if (Number.isFinite(fgy) && fgy <= m.y + 3.5 && fgy >= m.y - 6) { m.x = hnx; m.z = hnz; m.y = Math.max(fgy, WATER_Y); }
                                 }
-                            } else if (m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
+                            } else if (targetIsPlayer && m.biteCd <= 0 && mode === 'survival' && !godMode && diff.dmg > 0) {
                                 m.biteCd = 1.1;
                                 cameraShake = Math.max(cameraShake, 0.18);
                                 const hDmg = (m.type === 'cow' ? 3 : m.type === 'pig' ? 2.5 : m.type === 'sheep' ? 2 : 1.5) * Math.max(1, diff.dmg);
@@ -10247,6 +10705,27 @@
                     const pnz = player.z + (kdz / kd) * pull;
                     if (!playerCollides(pnx, player.y, player.z)) player.x = pnx;
                     if (!playerCollides(player.x, player.y, pnz)) player.z = pnz;
+                }
+            }
+
+            // 🕸️🕷️ Webbed by the Horror Spider Mother: reeled through the air toward her mouth (moving/struggling slows the pull!)
+            if (spiderWebbedBy && mobs.includes(spiderWebbedBy) && spiderWebbedBy.webbed === 'player') {
+                mx *= 0.22;
+                mz *= 0.22;
+                const sm = spiderMouthPos(spiderWebbedBy);
+                const wdx2 = sm.x - player.x, wdy2 = (sm.y - 1) - player.y, wdz2 = sm.z - player.z;
+                const wd2 = Math.hypot(wdx2, wdy2, wdz2);
+                if (wd2 > 0.4) {
+                    const struggling = (keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD || keys.ArrowUp || keys.ArrowDown || keys.ArrowLeft || keys.ArrowRight || keys.Space);
+                    const pullSpd = Math.max(14, wd2 * 0.5) * (struggling ? 0.45 : 1);
+                    const pull2 = Math.min(wd2, pullSpd * dt);
+                    const pnx2 = player.x + (wdx2 / wd2) * pull2;
+                    const pnz2 = player.z + (wdz2 / wd2) * pull2;
+                    const pny2 = player.y + (wdy2 / wd2) * pull2;
+                    if (!playerCollides(pnx2, player.y, player.z)) player.x = pnx2;
+                    if (!playerCollides(player.x, player.y, pnz2)) player.z = pnz2;
+                    if (!playerCollides(player.x, pny2, player.z)) { player.y = pny2; player.vy = 0; }
+                    player.grounded = false;
                 }
             }
 
@@ -11707,8 +12186,19 @@
                     for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3 - 0.6, 32.8, -14 + spk * 3.5 - 0.6, 1.2, 3.4, 1.2, sChitin); // back spikes
                     const sPulse = 0.6 + 0.4 * Math.sin(elapsed * 5);
                     SB(-3, 15.25, -12, 6, 4.5, 8, [0.15 + 0.85 * sPulse * 0.6, 0.1, 0.18]); // glowing venom sac under the abdomen
-                    // 8 colossal walking legs (2 segments each), stepping in alternating waves! (segment boxes centred on the leg line)
+                    // 8 colossal walking legs like a real spider: thick femur up to a raised knee, tapering tibia down, flat tarsus toe on the ground.
+                    // Each part is a CONTINUOUS overlapping chain of boxes (step <= 55% of box size, so neighbours always touch —
+                    // the old 3-boxes-per-segment version left ~20-block gaps and read as floating dots).
                     const strideAmp = m.moving ? 3.4 : 0.5;
+                    const legPart = (a, b, s0, s1, col) => {
+                        const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) || 1;
+                        const steps = Math.max(2, Math.ceil(len / (((s0 + s1) / 2) * 0.55)));
+                        for (let si2 = 0; si2 <= steps; si2++) {
+                            const f = si2 / steps;
+                            const sz2 = s0 + (s1 - s0) * f;
+                            SB(a[0] + (b[0] - a[0]) * f - sz2 / 2, a[1] + (b[1] - a[1]) * f - sz2 / 2, a[2] + (b[2] - a[2]) * f - sz2 / 2, sz2, sz2, sz2, col);
+                        }
+                    };
                     for (let side = -1; side <= 1; side += 2) {
                         for (let li3 = 0; li3 < 4; li3++) {
                             const hipZ = 12 - li3 * 7;
@@ -11717,13 +12207,35 @@
                             const hip = [side * 7, 26, hipZ];
                             const knee = [side * 21, 33 + Math.abs(stepSwing) * 0.7, hipZ + stepSwing * 0.6];
                             const foot = [side * 31, 1.2, hipZ + stepSwing + (li3 - 1.5) * 2];
-                            for (let seg = 0; seg < 3; seg++) {
-                                const fA = seg / 3;
-                                SB(hip[0] + (knee[0] - hip[0]) * fA - 1.35, hip[1] + (knee[1] - hip[1]) * fA - 1.35, hip[2] + (knee[2] - hip[2]) * fA - 1.35, 2.7, 2.7, 2.7, sDark);
-                                const fB = (seg + 1) / 3;
-                                SB(knee[0] + (foot[0] - knee[0]) * fB - 1.05, knee[1] + (foot[1] - knee[1]) * fB - 1.05, knee[2] + (foot[2] - knee[2]) * fB - 1.05, 2.1, 2.1, 2.1, sChitin);
+                            const toe = [foot[0] + side * 2.0, 0.55, foot[2] + 5.0]; // tarsus lying flat on the ground, pointing forward
+                            legPart(hip, knee, 3.0, 2.3, sDark);   // femur: hip out+up to the raised knee
+                            legPart(knee, foot, 2.1, 1.15, sChitin); // tibia: tapering down to the foot
+                            legPart(foot, toe, 1.15, 0.65, sDark);   // tarsus toe flat on the ground
+                            SB(knee[0] - 1.55, knee[1] - 1.55, knee[2] - 1.55, 3.1, 3.1, 3.1, sDark); // knee joint knob
+                            SB(hip[0] - 1.7, hip[1] - 1.7, hip[2] - 1.7, 3.4, 3.4, 3.4, sDark);      // hip joint buried in the thorax side
+                        }
+                    }
+                    // 🕸️ Web strand from mouth to snared prey (sagging white silk, cocoon wraps at the prey)
+                    if (m.webbed) {
+                        const prey2 = m.webbed === 'player' ? player : m.webbed;
+                        if (prey2) {
+                            const wm2 = spiderMouthPos(m);
+                            const py2 = prey2.y + (m.webbed === 'player' ? 0.9 : 0.8);
+                            const wLen = Math.hypot(wm2.x - prey2.x, wm2.y - py2, wm2.z - prey2.z) || 1;
+                            const wCol = [0.96, 0.96, 0.98];
+                            const wSteps = 16;
+                            for (let wi = 1; wi <= wSteps; wi++) {
+                                const f2 = wi / wSteps;
+                                const sag = Math.sin(f2 * Math.PI) * wLen * 0.07;
+                                const bx2 = wm2.x + (prey2.x - wm2.x) * f2, by2 = wm2.y + (py2 - wm2.y) * f2 - sag, bz2 = wm2.z + (prey2.z - wm2.z) * f2;
+                                const wSz = 0.34 * scS * (1 - f2 * 0.3);
+                                pushBox(dynVerts, bx2 - wSz / 2, by2 - wSz / 2, bz2 - wSz / 2, wSz, wSz, wSz, wCol);
                             }
-                            SB(foot[0] - 1.6, foot[1] - 0.1, foot[2] - 1.6, 3.2, 1.4, 3.2, sDark); // foot pad centred on the foot
+                            for (let ci2 = 0; ci2 < 4; ci2++) { // silk wraps binding the prey
+                                const ca2 = elapsed * 3 + ci2 * 1.7;
+                                const wr2 = 0.75;
+                                pushBox(dynVerts, prey2.x + Math.cos(ca2) * wr2 - 0.3, py2 - 0.4 + ci2 * 0.35, prey2.z + Math.sin(ca2) * wr2 - 0.3, 0.6, 0.3, 0.6, wCol);
+                            }
                         }
                     }
                 } else if (m.type === 'godzilla') {
@@ -12758,7 +13270,7 @@
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false;
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null;
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
                 homePos = null; weather = 'clear'; fallPeakY = player.y;
@@ -13583,6 +14095,72 @@
             _testToggleMechSit(on) { return toggleMechSit(typeof on === 'boolean' ? on : undefined); },
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
+            _testSyncInfection() { return syncHorrorInfection(true); },
+            // 🛏️ Place a real two-block bed in front of the player (facing +x), returns the head cell
+            _testPlaceBedPair() {
+                player.yaw = -Math.PI / 2; // forward = +x
+                const gx = Math.floor(player.x) + 4, gz = Math.floor(player.z);
+                const gy = world.groundHeight(gx + 0.5, gz + 0.5);
+                world.set(gx, gy + 1, gz, 0);
+                world.set(gx + 1, gy + 1, gz, 0);
+                placeBedPair(gx, gy + 1, gz);
+                return { x: gx, y: gy + 1, z: gz };
+            },
+            // 🕸️ Stand the player in front of the Spider Mother's mouth with her web ready to shoot
+            _testSpiderWebSetup() {
+                const sp = mobs.find(mm => mm.type === 'horror_spider');
+                if (!sp) return false;
+                const mouth = spiderMouthPos(sp);
+                player.x = mouth.x + Math.sin(sp.yaw) * 22;
+                player.z = mouth.z + Math.cos(sp.yaw) * 22;
+                player.y = Math.max(player.y, mouth.y - 14);
+                player.vx = 0; player.vy = 0; player.vz = 0;
+                sp.webCd = 0; sp.webbed = null; sp.webT = 0;
+                if (spiderWebbedBy === sp) spiderWebbedBy = null;
+                return true;
+            },
+            // 🦠🦠 Place a healthy farm animal right next to a horror animal (touch = infection next sync)
+            _testPlaceAnimalNearHorror() {
+                const h = mobs.find(mm => mm.horrorAnimal);
+                const n = mobs.find(mm => HORROR_ANIMAL_TYPES.has(mm.type) && !mm.horrorAnimal && !mm._curedHorror);
+                if (!h || !n) return false;
+                n.x = h.x + 1.2; n.z = h.z; n.y = h.y;
+                return true;
+            },
+            // Place a rainbow-cured (immune) animal next to a horror animal — touch must NOT reinfect it
+            _testPlaceCuredNearHorror() {
+                const h = mobs.find(mm => mm.horrorAnimal);
+                const c = mobs.find(mm => mm._curedHorror && !mm.horrorAnimal);
+                if (!h || !c) return false;
+                c.x = h.x + 1.2; c.z = h.z; c.y = h.y;
+                return true;
+            },
+            // 🌈🍎 Feed a Rainbow Apple to a horror animal (real cure path, apple consumed in Survival)
+            _testCureHorrorAnimal(type) {
+                const target = mobs.find(mm => mm.horrorAnimal && (!type || mm.type === type)) || mobs.find(mm => mm.horrorAnimal);
+                if (!target) return false;
+                addItem('rainbow_apple', 3);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'rainbow_apple';
+                else survivalHotbar[selectedSlot] = 'rainbow_apple';
+                return tryCureWithRainbowApple(target);
+            },
+            // 📦 Find a real castle chest block (29) inside Castle #0's bounds
+            _testFindHauntedChest() {
+                const hc = (worlds.overworld && worlds.overworld.hauntedCastles || [])[0];
+                if (!hc) return null;
+                world.ensureAround(hc.x, hc.z, gl, 6);
+                for (let y = Math.max(1, hc.basementY - 2); y <= hc.topY; y++) {
+                    for (let x = hc.x - 32; x <= hc.x + 32; x++) {
+                        for (let z = hc.z - 32; z <= hc.z + 32; z++) {
+                            if (world.get(x, y, z) === 29) return { x, y, z };
+                        }
+                    }
+                }
+                return null;
+            },
+            _testChestSlots(x, y, z) { return ensureChestSlots(x, y, z).map(s => s ? Object.assign({}, s) : null); },
+            _testDepositToChest(x, y, z, id, n) { return depositToChest(x, y, z, id, n); },
+            _testTakeFromChest(x, y, z, slotIdx, n) { return takeFromChest(x, y, z, slotIdx, n); },
             _testSyncVillagers() { return syncVillagers(); },
             _testSyncOceanKrakens() { return syncOceanKrakens(); },
             _testFireGodzillaLaser(instant = true) {
@@ -13754,12 +14332,12 @@
                 hauntedMode,
                 hauntedCastleCount: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0,
                 hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z, size: c.size || 61, radius: c.radius || 30, topY: c.topY || (c.y + 64), basementY: c.basementY !== undefined ? c.basementY : (c.y - 14), bossDefeated: Boolean(c.bossDefeated) })) : [],
-                hauntedSkulls: (hauntedMode && worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => { const rr = c.radius || 30; return { castleId: c.id, x: c.x + Math.round(rr * 0.6), y: c.y + 7, z: c.z + rr + 10 }; }) : [],
+                hauntedSkulls: (hauntedMode && worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.flatMap(c => { const rr = c.radius || 30; return [{ castleId: c.id, side: -1, x: c.x - 15, y: c.y + 7, z: c.z + rr + 4 }, { castleId: c.id, side: 1, x: c.x + 15, y: c.y + 7, z: c.z + rr + 4 }]; }) : [],
                 cameraShake: Number(cameraShake.toFixed(3)),
                 horrorBossCount: mobs.filter(mm => mm.type === 'horror_boss').length,
                 horrorBosses: mobs.filter(mm => mm.type === 'horror_boss').map(b => ({ castleId: b.castleId, layerIdx: b.layerIdx, layer: b.layerName, name: b.bossName, x: Number(b.x.toFixed(1)), y: Number(b.y.toFixed(1)), z: Number(b.z.toFixed(1)), hp: b.hp, maxHp: b.maxHp, height: b.height })),
                 horrorSpiderCount: mobs.filter(mm => mm.type === 'horror_spider').length,
-                horrorSpiders: mobs.filter(mm => mm.type === 'horror_spider').map(s => ({ name: s.bossName, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), z: Number(s.z.toFixed(1)), hp: s.hp, maxHp: s.maxHp, height: s.height, moving: Boolean(s.moving), face: { head: SPIDER_HEAD, eyes: SPIDER_EYES, eyeFrontZ: SPIDER_EYE_FRONT_Z, fangFrontZ: SPIDER_FANG_FRONT_Z } })),
+                horrorSpiders: mobs.filter(mm => mm.type === 'horror_spider').map(s => ({ name: s.bossName, x: Number(s.x.toFixed(1)), y: Number(s.y.toFixed(1)), z: Number(s.z.toFixed(1)), hp: s.hp, maxHp: s.maxHp, height: s.height, moving: Boolean(s.moving), webbed: s.webbed === 'player' ? 'player' : (s.webbed ? s.webbed.type : null), webCd: Number((s.webCd || 0).toFixed(1)), webT: Number((s.webT || 0).toFixed(1)), webEatenCount: s.webEatenCount || 0, face: { head: SPIDER_HEAD, eyes: SPIDER_EYES, eyeFrontZ: SPIDER_EYE_FRONT_Z, fangFrontZ: SPIDER_FANG_FRONT_Z } })),
                 wildMechTrailCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().length : 0,
                 wildMechTrailStampedCount: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().filter(f => f.stamped).length : 0,
                 wildMechTrail: (worlds.overworld && typeof worlds.overworld.getWildMechTrail === 'function') ? worlds.overworld.getWildMechTrail().map(f => ({ x: Number(f.x.toFixed(1)), z: Number(f.z.toFixed(1)), stamped: Boolean(f.stamped) })) : [],
@@ -13868,8 +14446,11 @@
                     bodyId: world.get(Math.floor(m.x), Math.floor(m.y), Math.floor(m.z))
                 })),
                 horrorAnimalCount: mobs.filter(mm => mm.horrorAnimal).length,
+                curedAnimalCount: mobs.filter(mm => mm._curedHorror).length,
+                chestCount: Object.keys(chestStore).length,
+                openChest: openChestPos ? Object.assign({}, openChestPos) : null,
                 animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
-                    type: m.type, face: m.face, horror: Boolean(m.horrorAnimal), tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, maxHp: m.maxHp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    type: m.type, face: m.face, horror: Boolean(m.horrorAnimal), cured: Boolean(m._curedHorror), tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, maxHp: m.maxHp, hurt: Number((m.hurt || 0).toFixed(2)),
                     isBaby: Boolean(m.isBaby), growth: Number(getMobGrowth(m).toFixed(3)), inLove: Number((m.inLove || 0).toFixed(1)), scale: Number(getMobScale(m).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),

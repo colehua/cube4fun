@@ -1,0 +1,74 @@
+/* Cube4Fun Visual Realism Polish
+ * Applies a subtle, GPU-composited photographic tone, depth shadow and
+ * key-light sheen to every game canvas and every game card across the arcade.
+ * Pure CSS overlays/filters: zero layout changes and zero game-loop overhead.
+ */
+(function () {
+    'use strict';
+    if (typeof document === 'undefined') return;
+    var VERSION = 1;
+    var STYLE_ID = 'cube-realism-fx-style';
+    var CSS = [
+        '/* Realistic filmic tone + depth on every game canvas (active or dynamic) */',
+        'html.cube-realism-on .game-panel canvas,',
+        'html.cube-realism-on [id^="panel-"] canvas,',
+        'html.cube-realism-on #gm2-canvas,',
+        'html.cube-realism-on #gm3-canvas,',
+        'html.cube-realism-on #cosmic-arena-canvas {',
+        '  filter: contrast(1.045) saturate(1.075) brightness(1.012) hue-rotate(-1.2deg);',
+        '  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.18);',
+        '}',
+        'html.cube-realism-on .game-panel.active canvas,',
+        'html.cube-realism-on #gm2-canvas,',
+        'html.cube-realism-on #gm3-canvas,',
+        'html.cube-realism-on #cosmic-arena-canvas {',
+        '  filter: contrast(1.06) saturate(1.09) brightness(1.018) hue-rotate(-1.2deg);',
+        '}',
+        '/* Soft studio key-light and ambient bounce behind game arenas */',
+        'html.cube-realism-on .game-panel,',
+        'html.cube-realism-on .gm2-stage,',
+        'html.cube-realism-on .gm3-stage {',
+        '  background-image: radial-gradient(120% 80% at 18% 0%, rgba(255, 246, 220, 0.055), transparent 46%), radial-gradient(120% 90% at 85% 100%, rgba(56, 189, 248, 0.045), transparent 55%);',
+        '}',
+        '/* Tactile lifted cards for the game tabs and game picker */',
+        'html.cube-realism-on .games-picker-item,',
+        'html.cube-realism-on .game-tab-btn {',
+        '  background-image: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.02) 42%, rgba(0, 0, 0, 0.20));',
+        '  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 4px 10px rgba(0, 0, 0, 0.30);',
+        '  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);',
+        '}',
+        'html.cube-realism-on .games-picker-item > span:first-child,',
+        'html.cube-realism-on .game-tab-btn {',
+        '  -webkit-font-smoothing: antialiased;',
+        '}',
+        'html.cube-realism-on .games-picker-item > span:first-child {',
+        '  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)) saturate(1.08);',
+        '}'
+    ].join('\n');
+
+    function mount() {
+        try {
+            if (document.documentElement) document.documentElement.classList.add('cube-realism-on');
+            if (!document.getElementById(STYLE_ID)) {
+                var st = document.createElement('style');
+                st.id = STYLE_ID;
+                st.textContent = CSS;
+                (document.head || document.documentElement).appendChild(st);
+            }
+        } catch (_) {}
+    }
+
+    mount();
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', mount, { once: true });
+    }
+
+    try {
+        window.CubeRealism = {
+            version: VERSION,
+            enabled: true,
+            css: CSS,
+            refresh: mount
+        };
+    } catch (_) {}
+})();
