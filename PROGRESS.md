@@ -11,7 +11,7 @@
 - What to review: `arcade-extra-games-k.js`, `arcade-realism-fx.js`, `sw.js`, `verify-site.mjs`, the four HTML cache-buster bumps.
 - Blockers: None.
 
-Status: COMPLETE (pending git add/commit/push of this round)
+Status: COMPLETE
 Goal / Definition of done: Verify the in-flight polish (horror one-seed rule + realism v2), confirm BC rankings unchanged, commit and push to `origin/main`.
 
 Tasks:
@@ -21,8 +21,8 @@ Tasks:
 - [x] verify-site.mjs assertions updated (v2, one-horror, egg-normal)
 - [x] verify-site.mjs 27/27 pass
 - [x] BC rankings rechecked: no changes; bc-rankings.html untouched
-- [ ] git add . / commit / push origin/main
+- [x] git add . / commit / push origin/main (ebbf780)
 
 Log (newest first, one line each):
-- 2026-12-18: Verified in-flight polish (horror exactly-one seed + 3s grace, egg animals normal-until-touched, Visual Realism v2) — verify-site.mjs 27/27 pass; BC rankings for 2026HUAC01 rechecked across 36 endpoints: all 7 ranked rows unchanged, bc-rankings.html untouched; committing and pushing this round to origin/main.
+- 2026-12-18: Verified in-flight polish (horror exactly-one seed + 3s grace, egg animals normal-until-touched, Visual Realism v2) — verify-site.mjs 27/27 pass; BC rankings for 2026HUAC01 rechecked across 36 endpoints: all 7 ranked rows unchanged, bc-rankings.html untouched; committed ebbf780 and pushed to origin/main.
 - 2026-12-18: BC rankings checked (36 endpoints, 7 ranked, 0 diffs, 0 errors): no changes; shipped CubeCraft/spider/castle/chest/bed/rope + Face Scan focus/stricter + 3 new games #198–#200 + CubeTube ep11–ep30 (30 total, 3:42–3:59 new episodes) + arcade-realism-fx.js visual realism polish across GM1/GM2/GM3/Vault + Make Your Game goal-overlap coin fix; sw.js v122; verified offline 27/27 and live HTTP 28/28 (200 OK); pushed to origin/main.
