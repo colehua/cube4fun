@@ -806,7 +806,7 @@ try {
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
     assert.equal(Core.ATLAS_TILES, 185, 'CubeCraft must have 185 unique 16x16 pixel-art tiles');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 165, 'CubeCraft must have 165 Minecraft-style blocks');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 167, 'CubeCraft must have 167 Minecraft-style blocks (165 original + Oak Door 166/167 for haunted mode)');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
     assert.ok(Core.OVERWORLD_BIOMES && Core.OVERWORLD_BIOMES.length >= 10, 'CubeCraft must have at least 10 Overworld biomes');
@@ -2017,7 +2017,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=48') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync17') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=48') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -4076,14 +4076,14 @@ try {
     fail('Universal 3D Mode & Make Your Game complex command test', err);
 }
 
-// 4p. CubeTube 30 long-form voiced cartoon episodes (Ep 11-30 all 3+ minutes)
+// 4p. CubeTube 60 episodes (Ep 11-40 long-form 3+ min; Ep 41-60 five-minute walking problem-solving adventures)
 try {
     const ctHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const ctMatch = ctHtml.match(/const CUBETUBE_CACHE_V = '([^']+)';\s*const CUBETUBE_EPISODES = (\[[\s\S]*?\n        \]);/);
     assert.ok(ctMatch, 'CUBETUBE_EPISODES array not found in games.html');
-    assert.equal(ctMatch[1], 'boys30', 'CUBETUBE_CACHE_V must be bumped to boys30 for the 30-episode library');
+    assert.equal(ctMatch[1], 'boys60', 'CUBETUBE_CACHE_V must be bumped to boys60 for the 60-episode library');
     const ctEps = vm.runInNewContext('(' + ctMatch[2] + ')', { CUBETUBE_CACHE_V: ctMatch[1] });
-    assert.equal(ctEps.length, 30, `CubeTube library must have 30 episodes (got ${ctEps.length})`);
+    assert.equal(ctEps.length, 60, `CubeTube library must have 60 episodes (got ${ctEps.length})`);
     const ctTitles = new Set();
     const ctDurSec = (s) => { const p = String(s).split(':').map(Number); return p.length === 2 ? p[0] * 60 + p[1] : 0; };
     for (let i = 0; i < ctEps.length; i++) {
@@ -4093,24 +4093,33 @@ try {
         ctTitles.add(ep.title);
         const srcBase = ep.src.split('?')[0], posterBase = ep.poster.split('?')[0], vttBase = ep.vtt.split('?')[0];
         assert.ok(ep.src.includes(`v=${ctMatch[1]}`) && ep.poster.includes(`v=${ctMatch[1]}`) && ep.vtt.includes(`v=${ctMatch[1]}`), `Episode ${ep.num} assets must use cache buster ${ctMatch[1]}`);
-        for (const [label, rel, minBytes] of [['video', srcBase, ep.num >= 11 ? 3000000 : 100000], ['poster', posterBase, 5000], ['captions', vttBase, 500]]) {
+        for (const [label, rel, minBytes] of [['video', srcBase, ep.num >= 31 ? 500000 : (ep.num >= 11 ? 3000000 : 100000)], ['poster', posterBase, 5000], ['captions', vttBase, 500]]) {
             const fp = path.join(ROOT, rel);
             assert.ok(fs.existsSync(fp) && fs.statSync(fp).size >= minBytes, `Episode ${ep.num} ${label} missing or too small: ${rel}`);
         }
+        if (ep.num >= 31) {
+            const head = fs.readFileSync(path.join(ROOT, srcBase)).subarray(0, 16).toString('latin1');
+            assert.ok(head.includes('ftyp'), `Episode ${ep.num} video must be a real playable MP4 (ftyp header)`);
+        }
         const vttText = fs.readFileSync(path.join(ROOT, vttBase), 'utf8');
         assert.ok(vttText.startsWith('WEBVTT') && /-->/.test(vttText), `Episode ${ep.num} VTT captions must be valid WEBVTT`);
-        if (ep.num >= 11) {
+        if (ep.num >= 41) {
+            assert.ok(ctDurSec(ep.duration) >= 300, `Walking Episode ${ep.num} must be 5:00+ (got ${ep.duration})`);
+            const sceneText = ep.scenes.join(' ');
+            assert.ok(/Walk/.test(sceneText) && /Problem/.test(sceneText) && /Solution/.test(sceneText), `Episode ${ep.num} scenes must show walking + problem + solution`);
+            assert.ok(/PROBLEM|Problem/.test(vttText) && /SOLUTION/.test(vttText), `Episode ${ep.num} captions must narrate problem and solution`);
+        } else if (ep.num >= 11) {
             assert.ok(ctDurSec(ep.duration) >= 180, `Long-form Episode ${ep.num} must be at least 3:00 (got ${ep.duration})`);
         }
     }
-    assert.equal(ctTitles.size, 30, 'All 30 CubeTube episode titles must be unique');
-    for (const n of ['11', '12', '13', '14', '15', '16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26', '27', '28', '29', '30']) {
+    assert.equal(ctTitles.size, 60, 'All 60 CubeTube episode titles must be unique');
+    for (const n of ['11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59','60']) {
         assert.ok(ctHtml.includes(`id: 'ep${n}'`), `games.html must include CUBETUBE episode ep${n}`);
     }
-    assert.ok(ctHtml.includes('30 VOICED EPS') && ctHtml.includes('WATCHED 0/30') && ctHtml.includes('EP 1 / 30') && ctHtml.includes('30 Connected Long Voiced Cartoons!'), 'games.html CubeTube UI copy must show 30 episodes');
-    assert.ok(ctHtml.includes('cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the new long-form episode assets');
-    assert.ok(ctHtml.includes('ep11: {') && ctHtml.includes('ep20: {') && ctHtml.includes('ep21: {') && ctHtml.includes('ep30: {'), 'CubeTube trivia must include ep11-ep30 questions');
-    pass('CubeTube 30 voiced episodes (Ep 11-30 long-form 3:15-3:59, posters, VTT captions, UI copy & trivia) verified');
+    assert.ok(ctHtml.includes('60 EPS • EP41-60: 5-MIN WALKING ADVENTURES!') && ctHtml.includes('WATCHED 0/60') && ctHtml.includes('EP 1 / 60') && ctHtml.includes('60 Connected Long Cartoons'), 'games.html CubeTube UI copy must show 60 episodes');
+    assert.ok(ctHtml.includes('cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep40-grand-finale.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep41-desert-crossing.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep60-rainbow-falls.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the new long-form and walking episode assets');
+    assert.ok(ctHtml.includes('ep11: {') && ctHtml.includes('ep20: {') && ctHtml.includes('ep21: {') && ctHtml.includes('ep30: {') && ctHtml.includes('ep31: {') && ctHtml.includes('ep40: {') && ctHtml.includes('ep41: {') && ctHtml.includes('ep60: {'), 'CubeTube trivia must include ep11-ep60 questions');
+    pass('CubeTube 60 episodes (Ep 11-40 long-form, Ep 41-60 five-minute walking problem→solution adventures with real playable MP4s, posters, VTT & trivia) verified');
 } catch (err) {
     fail('CubeTube 30 long-form episodes verification', err);
 }
@@ -4127,7 +4136,7 @@ try {
         assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=2'), `${page} must load arcade-realism-fx.js?v=2`);
     }
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v123"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v123');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v124"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v124');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4143,9 +4152,234 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v123) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v124) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
+}
+
+// 4r. Suika Cube Merge — 12x12x12 max tier, side Shake/Delete (3 free uses each, then 300 coins)
+try {
+    const suikaHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(suikaHtml.includes('id="btn-suika-shake"') && suikaHtml.includes('onclick="shakeSuika()"'), 'Suika side Shake button must exist in games.html');
+    assert.ok(suikaHtml.includes('id="btn-suika-delete"') && suikaHtml.includes('onclick="toggleDeleteSuika()"'), 'Suika side Delete button must exist in games.html');
+    assert.ok(suikaHtml.includes('suika-side-rail') && suikaHtml.includes('12x12x12'), 'Suika side rail + 12x12x12 max copy must be in games.html');
+    assert.ok(suikaHtml.includes('arcade-extra-games-d.js?v=22'), 'games.html must load arcade-extra-games-d.js?v=22');
+
+    const packDSuika = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-d.js'), 'utf8');
+    const { sandbox: skSb, getEl: skGet } = makeBaseSandbox('suika');
+    const skCanvas = skGet('canvas-suika'); skCanvas.width = 480; skCanvas.height = 560;
+    const skLis = {};
+    skCanvas.addEventListener = (ev, fn) => { (skLis[ev] ||= []).push(fn); };
+    let skNow = 1000, skRafCb = null;
+    skSb.performance = { now: () => skNow };
+    skSb.requestAnimationFrame = (cb) => { skRafCb = cb; return 1; };
+    skSb.cancelAnimationFrame = () => { skRafCb = null; };
+    skSb.localStorage.setItem('cube_arcade_coins', '1000');
+    vm.runInContext(packDSuika, skSb, { filename: 'arcade-extra-games-d.js' });
+    const skApi = skSb.ExtraArcadeGames.registry.suika;
+    assert.ok(skApi && typeof skApi.shake === 'function' && typeof skApi.toggleDelete === 'function', 'Suika api must expose shake + toggleDelete');
+    const skLabels = skApi._testState().tierLabels;
+    assert.equal(skLabels.length, 12, `Suika must have exactly 12 tiers (got ${skLabels.length})`);
+    assert.equal(skLabels[0], '1x1');
+    assert.equal(skLabels[10], '11x11');
+    assert.equal(skLabels[11], '12x12x12', 'Suika max tier must be 12x12x12');
+
+    const skCoins = () => skSb.localStorage.getItem('cube_arcade_coins');
+    const skEmit = (ev, pt) => (skLis[ev] || []).forEach((fn) => fn({ ...pt, preventDefault() {} }));
+    skApi.start();
+    assert.equal(skApi._testState().shakeUses, 0);
+    assert.equal(skGet('suika-shake-cost').textContent, 'FREE • 3 left', 'Shake must start with 3 free uses');
+    assert.equal(skGet('suika-delete-cost').textContent, 'FREE • 3 left', 'Delete must start with 3 free uses');
+    // Shake with an empty jar: no charge, no use consumed
+    assert.equal(skApi.shake(), false, 'Shake on empty jar must refuse');
+    assert.equal(skApi._testState().shakeUses, 0);
+    assert.equal(skCoins(), '1000');
+    // Drop 3 cubes, then burn the 3 free shakes (velocities must change, coins untouched)
+    skApi._testDropAt(200); skApi._testDropAt(240); skApi._testDropAt(280);
+    assert.equal(skApi._testState().balls.length, 3);
+    for (let i = 1; i <= 3; i++) {
+        const before = JSON.stringify(skApi._testState().balls.map((b) => [b.vx, b.vy]));
+        assert.equal(skApi.shake(), true, `Free shake #${i} must succeed`);
+        const st = skApi._testState();
+        assert.equal(st.shakeUses, i, `Shake counter must be ${i} after free shake #${i}`);
+        assert.notEqual(JSON.stringify(st.balls.map((b) => [b.vx, b.vy])), before, `Shake #${i} must jostle cube velocities`);
+        assert.equal(skCoins(), '1000', `Free shake #${i} must not spend coins`);
+    }
+    assert.equal(skGet('suika-shake-cost').textContent, '300 💰', 'Shake button must show 300 coins after free uses');
+    // 4th shake costs 300 coins
+    assert.equal(skApi.shake(), true, 'Paid shake must succeed with enough coins');
+    assert.equal(skCoins(), '700', 'Paid shake must spend exactly 300 coins');
+    // Insufficient coins: shake refuses, nothing charged, velocities untouched
+    skSb.localStorage.setItem('cube_arcade_coins', '299');
+    const skVelBefore = JSON.stringify(skApi._testState().balls.map((b) => [b.vx, b.vy]));
+    assert.equal(skApi.shake(), false, 'Shake must refuse when coins < 300 after free uses');
+    assert.equal(skCoins(), '299');
+    assert.equal(JSON.stringify(skApi._testState().balls.map((b) => [b.vx, b.vy])), skVelBefore);
+    skSb.localStorage.setItem('cube_arcade_coins', '1000');
+    // Delete: arm, miss tap (no charge, stays armed), hit tap deletes the tapped cube FREE
+    assert.equal(skApi.toggleDelete(), true, 'Delete must arm');
+    assert.equal(skApi._testState().deleteArmed, true);
+    assert.equal(skGet('suika-delete-label').textContent, 'Cancel');
+    const skCount0 = skApi._testState().balls.length;
+    skEmit('pointerdown', { x: 70, y: 520 });
+    assert.equal(skApi._testState().deleteArmed, true, 'Tapping empty jar must keep delete armed');
+    assert.equal(skApi._testState().balls.length, skCount0, 'Miss tap must not delete or drop');
+    assert.equal(skApi._testState().deleteUses, 0, 'Miss tap must not consume a free delete');
+    const skFirst = skApi._testState().balls[0];
+    skEmit('pointerdown', { x: skFirst.x, y: skFirst.y });
+    assert.equal(skApi._testState().balls.length, skCount0 - 1, 'Tapping a cube in delete mode must delete exactly that cube');
+    assert.equal(skApi._testState().deleteUses, 1);
+    assert.equal(skApi._testState().deleteArmed, false, 'Delete must disarm after a successful deletion');
+    assert.equal(skCoins(), '1000', 'Free delete must not spend coins');
+    // Cancel via the button again: no charge
+    assert.equal(skApi.toggleDelete(), true);
+    assert.equal(skApi.toggleDelete(), false, 'Toggling Delete while armed must cancel');
+    assert.equal(skApi._testState().deleteUses, 1);
+    // Burn remaining free deletes, then verify paid delete + unaffordable arm refusal
+    skApi._testDropAt(160); skApi._testDropAt(320);
+    for (let i = 0; i < 2; i++) {
+        assert.equal(skApi.toggleDelete(), true);
+        const b = skApi._testState().balls[0];
+        skEmit('pointerdown', { x: b.x, y: b.y });
+    }
+    assert.equal(skApi._testState().deleteUses, 3, 'All 3 free deletes must be consumed');
+    assert.equal(skGet('suika-delete-cost').textContent, '300 💰', 'Delete button must show 300 coins after free uses');
+    assert.ok(skApi._testState().balls.length >= 1, 'Need a cube left for the paid delete');
+    assert.equal(skApi.toggleDelete(), true);
+    const skPaidTarget = skApi._testState().balls[0];
+    skEmit('pointerdown', { x: skPaidTarget.x, y: skPaidTarget.y });
+    assert.equal(skCoins(), '700', 'Paid delete must spend exactly 300 coins');
+    assert.equal(skApi._testState().deleteUses, 4);
+    skSb.localStorage.setItem('cube_arcade_coins', '100');
+    assert.equal(skApi.toggleDelete(), false, 'Delete must refuse to arm when coins < 300 after free uses');
+    assert.equal(skApi._testState().deleteArmed, false);
+    // Merge two 11x11 cubes into the 12x12x12 max tier
+    skApi._testPlaceBall(10, 200, 320);
+    skApi._testPlaceBall(10, 260, 320);
+    for (let f = 0; f < 25 && skRafCb; f++) {
+        skNow += 16;
+        const cb = skRafCb; skRafCb = null;
+        cb(skNow);
+    }
+    const skAfterMerge = skApi._testState();
+    assert.ok(skAfterMerge.merges >= 1, 'Overlapping 11x11 cubes must merge');
+    assert.ok(skAfterMerge.balls.some((b) => b.tier === 11), 'Merged cube must be the max 12x12x12 tier (index 11)');
+    assert.ok(skAfterMerge.score > 0, 'Merging to 12x12x12 must score');
+    // Restart resets free uses for the new run
+    skApi.start();
+    const skFresh = skApi._testState();
+    assert.equal(skFresh.shakeUses, 0);
+    assert.equal(skFresh.deleteUses, 0);
+    assert.equal(skFresh.balls.length, 0);
+    assert.equal(skGet('suika-shake-cost').textContent, 'FREE • 3 left');
+    assert.equal(skGet('suika-delete-cost').textContent, 'FREE • 3 left');
+    pass('Suika Cube Merge (12 tiers to 12x12x12 max, side Shake/Delete buttons, 3 free uses each then 300 coins, restart resets free uses) verified');
+} catch (err) {
+    fail('Suika Cube Merge 12x12x12 + Shake/Delete verification', err);
+}
+
+// 4t. Universal upgrades for EVERY game (Hint Sense / Time Bank Rush / XP Scholar / Chroma Skin + panel tray) & boring bar-game deletions (Tower Stacker, Squid Tug of War)
+try {
+    const upHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    for (const key of ['hintSense', 'timeBank', 'xpBoost', 'chromaSkin']) {
+        assert.ok(upHtml.includes(`${key}: {`), `UPGRADE_CONFIG must define universal upgrade ${key}`);
+        assert.ok(upHtml.includes(`${key}: 0`), `upgrade defaults must include ${key}: 0`);
+    }
+    assert.ok(upHtml.includes('hintSense: 0, timeBank: 0, xpBoost: 0, chromaSkin: 0'), 'universal upgrade defaults must be present');
+    assert.ok(upHtml.includes('installUniversalUpgradeTrays') && upHtml.includes('ensureUniversalUpgradeTray'), 'universal upgrade tray installer must exist');
+    assert.ok(upHtml.includes('tray-hint-btn') && upHtml.includes('tray-rush-btn') && upHtml.includes('tray-skin-btn'), 'every panel tray must have Hint/Rush/Skin buttons');
+    assert.ok(upHtml.includes('cube_rush_until'), 'Rush Time must persist via cube_rush_until');
+    assert.ok(upHtml.includes('getEffectiveUpgrades().xpBoost'), 'XP Scholar boost must read effective upgrades');
+    // Deleted boring press-the-bar-or-lose games: Tower Stacker (sliding bar) + Squid Tug of War (mash-or-drain)
+    for (const gone of ["switchGame('stacker')", "switchGame('tugwar')", 'id="panel-stacker"', 'id="panel-tugwar"', 'initStackerGrid', 'startTugwarGame', 'togglePauseStacker']) {
+        assert.ok(!upHtml.includes(gone), `games.html must not reference deleted bar game artifact: ${gone}`);
+    }
+    const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
+    assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=20') && upHtml.includes('arcade-extra-games-a.js?v=26'), 'cache-busters must be bumped for Pack A/C changes');
+
+    // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
+    {
+        const grab = (name) => {
+            const m = upHtml.match(new RegExp(`function ${name}\\b[\\s\\S]*?\\n        \\}\\n`));
+            assert.ok(m, `must extract ${name} from games.html`);
+            return m[0];
+        };
+        const { sandbox: uSb } = makeBaseSandbox('suika');
+        const uState = { coins: 0, xpToasts: [], coinToasts: [], xpStored: [] };
+        uSb.performance = { now: () => 1000 };
+        uSb.lastCoinChimeAt = 0;
+        uSb.currentActiveGameId = 'suika';
+        uSb.getEffectiveUpgrades = () => ({ multiplier: 0, lucky: 0, xpBoost: 0 });
+        uSb.getArcadeCoins = () => uState.coins;
+        uSb.setArcadeCoins = (v) => { uState.coins = v; };
+        uSb.recordArcadeCoinLedger = () => {};
+        uSb.playSfx = () => {};
+        uSb.showFloatingCoinToast = (amt, label) => uState.coinToasts.push([amt, label]);
+        uSb.addArcadeXP = (n) => uState.xpToasts.push(n);
+        vm.runInContext(grab('addArcadeCoins'), uSb, { filename: 'addArcadeCoins.js' });
+        uSb.addArcadeCoins(100, 'Test reward', {});
+        assert.equal(uState.coins, 100, 'Base coin reward must pay 100 without Rush');
+        uSb.localStorage.setItem('cube_rush_until', String(Date.now() + 60000));
+        uSb.addArcadeCoins(100, 'Test reward', {});
+        assert.equal(uState.coins, 300, 'Rush Time must double coin rewards (100 -> +200)');
+        assert.ok(uState.coinToasts.some(([, l]) => String(l).includes('RUSH 2X')), 'Rush toast must announce 2X');
+
+        const { sandbox: xSb2 } = makeBaseSandbox('suika');
+        let xBoost = 4;
+        xSb2.getEffectiveUpgrades = () => ({ xpBoost: xBoost });
+        xSb2.getArcadeXP = () => parseInt(xSb2.localStorage.getItem('cube_arcade_xp') || '0', 10) || 0;
+        xSb2.getArcadeRank = () => ({ rank: 1, title: 'Test' });
+        xSb2.updateXPDisplays = () => {};
+        xSb2.playSfx = () => {};
+        xSb2.triggerConfetti = () => {};
+        xSb2.showToast = () => {};
+        vm.runInContext(grab('addArcadeXP'), xSb2, { filename: 'addArcadeXP.js' });
+        xSb2.addArcadeXP(100);
+        assert.equal(xSb2.localStorage.getItem('cube_arcade_xp'), '200', 'XP Scholar Lv4 must double XP (+100% of 25%/level)');
+        xBoost = 0;
+        xSb2.addArcadeXP(100);
+        assert.equal(xSb2.localStorage.getItem('cube_arcade_xp'), '300', 'Without XP Scholar, XP must be +100');
+    }
+
+    // Behavioral: Chroma Skin recolors the shared cubie (Pack A drawMiniCubie), custom tier stickers respected
+    {
+        const packASrc = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-a.js'), 'utf8');
+        assert.ok(packASrc.includes('CHROMA_PALETTES') && packASrc.includes('getChromaSkin'), 'Pack A must define Chroma Skin palettes');
+        const { sandbox: aSb } = makeBaseSandbox('circle');
+        vm.runInContext(packASrc, aSb, { filename: 'arcade-extra-games-a.js' });
+        const drawCubie = aSb.ExtraArcadeGames.helpers.drawMiniCubie;
+        assert.equal(typeof drawCubie, 'function');
+        const rec = { fills: [], shadow: 0 };
+        const recCtx = new Proxy({}, {
+            get(t, p) {
+                if (p === 'fillStyle') return rec._f || '';
+                if (p === 'shadowBlur') return rec.shadow;
+                if (p === 'shadowColor') return rec._sc || '';
+                return () => {};
+            },
+            set(t, p, v) {
+                if (p === 'fillStyle') { rec._f = v; rec.fills.push(v); }
+                if (p === 'shadowBlur') rec.shadow = v;
+                if (p === 'shadowColor') rec._sc = v;
+                return true;
+            }
+        });
+        aSb.getEffectiveUpgrades = () => ({ chromaSkin: 2, cubeSkin: 'gold' });
+        drawCubie(recCtx, 50, 50, 40, {});
+        assert.ok(rec.fills.includes('#f59e0b'), 'Chroma Lv2 gold skin must recolor extra-game cubies');
+        assert.ok(rec.shadow >= 0, 'Chroma draw must not crash on shadow handling');
+        rec.fills = [];
+        drawCubie(recCtx, 50, 50, 40, { stickers: ['#123456', '#654321', '#abcdef', '#fedcba'] });
+        assert.ok(rec.fills.includes('#123456') && !rec.fills.includes('#f59e0b'), 'Custom stickers (e.g. Suika tiers) must win over Chroma skin');
+        aSb.getEffectiveUpgrades = () => ({ chromaSkin: 0, cubeSkin: 'gold' });
+        rec.fills = [];
+        drawCubie(recCtx, 50, 50, 40, {});
+        assert.ok(rec.fills.includes('#ef4444') && !rec.fills.includes('#f59e0b'), 'Without Chroma Skin, default cubie colours must be used');
+    }
+    pass('Universal Upgrades (Hint Sense tray + Time Bank Rush 2X + XP Scholar + Chroma Skin recoloring every extra game) & Tower Stacker/Tug of War deletion verified');
+} catch (err) {
+    fail('Universal upgrades + bar-game deletions verification', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

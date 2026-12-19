@@ -230,7 +230,9 @@
         { id: 162, item: 'b_162',  name: 'Wither Skeleton Skull', icon: '💀', top: 181, side: 181, bot: 181, minTier: 0, toolType: 'none', breakTime: 0.70, hardness: 'Boss Relic', color: '#27272a', tags: 'wither skeleton skull head boss summon soul sand nether' },
         { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
         { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
-        { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' }
+        { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' },
+        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#92400e', door: true, tags: 'door oak door open close house entrance haunted knock' },
+        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#92400e', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -375,6 +377,7 @@
         { id: 'furnace',     out: 'b_28',          qty: 1, cost: { b_14: 6 },               grid: ['🪨','🪨','🪨','🪨','','🪨','🪨','🪨','🪨'], tip: 'Place & tap to cook Steak & smelt blocks!' },
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
+        { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Place 2 🚪 Oak Doors stacked for a doorway! Tap to OPEN/CLOSE. In Haunted Mode... someone may KNOCK!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
         { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
         { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies, Creepers & Skeletons' },
@@ -2319,7 +2322,7 @@
                                 if (ix !== hx && ix !== hx + hw - 1 && iz !== hz && iz !== hz + hd - 1) continue;
                                 const isDoor = (iz === hz + hd - 1 && ix === hx + Math.floor(hw / 2) && wy <= vy + 2);
                                 const isWindow = (wy === vy + 2 && ((ix === hx || ix === hx + hw - 1) && iz > hz && iz < hz + hd - 1));
-                                setW(ix, wy, iz, isDoor ? 0 : (isWindow ? 10 : 6)); // walls with door gap & glass windows!
+                                setW(ix, wy, iz, isDoor ? 166 : (isWindow ? 10 : 6)); // walls with a real 🚪 Oak Door (tap to open!) & glass windows!
                             }
                         }
                         for (let ix = hx - 1; ix <= hx + hw; ix++) for (let iz = hz - 1; iz <= hz + hd; iz++) setW(ix, vy + 4, iz, 4); // log roof!
@@ -2677,7 +2680,8 @@
                 if (y < 2 || y >= CH - 2) continue;
                 const below = get(ix, y - 1, iz);
                 if (!isMobFloorBlock(below)) continue;
-                if (get(ix, y, iz) !== 0 || get(ix, y + 1, iz) !== 0) continue;
+                const footCell = get(ix, y, iz), headCell = get(ix, y + 1, iz);
+                if ((footCell !== 0 && footCell !== 167) || (headCell !== 0 && headCell !== 167)) continue; // open doorway (167) is walk-through air
                 if (hasTreeDirectlyUnder(ix, y - 1, iz)) continue;
                 if (!isMobFootprintClear(wx, y, wz, 0.26)) continue;
                 return y;
@@ -2824,7 +2828,7 @@
                 const wz = bz + lz;
                 for (let lx = 0; lx < CS; lx++) {
                     const id = vox[zOff + lx];
-                    if (id === 0) continue;
+                    if (id === 0 || id === 167) continue; // 167 = OPEN doorway (invisible gap, no mesh)
                     const def = BLOCKS[id];
                     if (!def) continue;
                     const wx = bx + lx;
@@ -3245,8 +3249,8 @@
         const KRAKEN_WRAP_TICK_SEC = 0.45;         // Tentacle wrap crushes prey health VERY fast!
         const KRAKEN_WRAP_PLAYER_DMG = 1.5;        // 1.5 ❤️ every 0.45s (~3.3 ❤️/sec!)
         const KRAKEN_WRAP_MOB_DPS = 18;            // Rapidly drains wrapped mob prey HP!
-        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken', 'horror_boss', 'horror_spider']);
-        const CREATIVE_STEALTH_TYPES = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'blaze', 'wither', 'enderman', 'piglin', 'wither_skeleton', 'ghost', 'horror_boss', 'horror_spider', 'kraken', 'godzilla', 'warden', 'chicken_jockey']);
+        const STRONG_MOB_TYPES = new Set(['warden', 'wither', 'dragon', 'wither_skeleton', 'blaze', 'enderman', 'creeper', 'piglin', 'godzilla', 'kraken', 'horror_boss', 'horror_spider', 'door_watcher']);
+        const CREATIVE_STEALTH_TYPES = new Set(['zombie', 'skeleton', 'creeper', 'spider', 'blaze', 'wither', 'enderman', 'piglin', 'wither_skeleton', 'ghost', 'horror_boss', 'horror_spider', 'kraken', 'godzilla', 'warden', 'chicken_jockey', 'door_watcher']);
         let lastGodzillaLaserTnt = 0;
         let lastGodzillaLaserDmg = 0;
         let lastGodzillaLaserBlocksBlasted = 0;
@@ -3272,6 +3276,13 @@
         let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
         let hauntedSyncT = 0;
         let hauntedMsgT = 0;
+        // 🚪👻 DOOR KNOCK EVENT: knock -> open to nothing -> knock again -> scary dude stares 2s -> chases!
+        let doorKnockStage = 0; // 0 idle, 1 knocked, 2 opened-nothing, 3 knocked again, 4 staring, 5 chasing
+        let doorKnockTimer = 0;
+        let doorKnockCooldown = 25;
+        let doorKnockKey = null;
+        let doorKnockPos = null;
+        let doorWatcher = null;
         let mechDestroyed = false;
         let ridingMech = false; // Pilot ANY friendly Titan Mech (Follower, Partner, or Baby/Grown) from its head cockpit!
         let riddenMech = null;  // Exact Mech object currently being piloted (titanMech, wildMech, or babyMech)
@@ -3587,6 +3598,22 @@
                 if (!ac) return;
                 if (ac.state === 'suspended') ac.resume().catch(() => {});
                 const t = ac.currentTime;
+                if (kind === 'knock') {
+                    // 🚪🚪🚪 Three dull wooden KNOCKS on a door (knock... knock... knock!)
+                    const ko = ac.createOscillator(), kg = ac.createGain();
+                    ko.type = 'triangle';
+                    kg.gain.setValueAtTime(0.001, t);
+                    for (const off of [0, 0.19, 0.38]) {
+                        ko.frequency.setValueAtTime(155, t + off);
+                        ko.frequency.exponentialRampToValueAtTime(62, t + off + 0.08);
+                        kg.gain.setValueAtTime(0.001, t + off);
+                        kg.gain.setValueAtTime(0.36, t + off + 0.012);
+                        kg.gain.exponentialRampToValueAtTime(0.001, t + off + 0.10);
+                    }
+                    ko.connect(kg); kg.connect(ac.destination);
+                    ko.start(t); ko.stop(t + 0.55);
+                    return;
+                }
                 if (kind === 'boom') {
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.55), ac.sampleRate);
                     const ch = buf.getChannelData(0);
@@ -3616,6 +3643,9 @@
                 else if (kind === 'laser') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(920, t); osc.frequency.exponentialRampToValueAtTime(110, t + 0.32); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34); }
                 else if (kind === 'scanner') { osc.type = 'square'; osc.frequency.setValueAtTime(980, t); osc.frequency.setValueAtTime(1420, t + 0.08); osc.frequency.setValueAtTime(980, t + 0.16); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); }
                 else if (kind === 'slash') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(1280, t); osc.frequency.exponentialRampToValueAtTime(190, t + 0.22); g.gain.setValueAtTime(0.14, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.24); }
+                else if (kind === 'dooropen') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(170, t); osc.frequency.linearRampToValueAtTime(430, t + 0.16); g.gain.setValueAtTime(0.055, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
+                else if (kind === 'doorclose') { osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.12); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); }
+                else if (kind === 'scare') { osc.type = 'triangle'; osc.frequency.setValueAtTime(392, t); osc.frequency.exponentialRampToValueAtTime(185, t + 0.45); g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.50); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.35);
             } catch (_) {}
@@ -3787,7 +3817,7 @@
         }
 
         function isHostileMob(m) {
-            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken');
+            return m && (m.type === 'zombie' || m.type === 'creeper' || m.type === 'skeleton' || m.type === 'wither_skeleton' || m.type === 'enderman' || m.type === 'piglin' || m.type === 'blaze' || m.type === 'wither' || m.type === 'warden' || m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'chicken_jockey' || m.type === 'godzilla' || m.type === 'kraken' || m.type === 'door_watcher');
         }
 
         function clearKrakenWrap(grantImmunity = false) {
@@ -4093,7 +4123,8 @@
             hauntedMode = want;
             setHorrorAnimals(want);
             if (!hauntedMode) {
-                mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && !m.hauntedMob) || m.spawnedByEgg);
+                resetDoorKnock(9999);
+                mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && m.type !== 'door_watcher' && !m.hauntedMob) || m.spawnedByEgg);
                 syncOceanKrakens();
             } else if (worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
                 worlds.overworld.enableHauntedCastles(player.x, player.z);
@@ -4102,7 +4133,7 @@
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
                 addPopup(`☠️🏰 HAUNTED MODE ON! ${hcCount} COLOSSAL CLOUD-HIGH CASTLES & HORROR BOSSES AWOKE!`, '#ef4444');
-                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss guards every castle — enter if you dare! One farm animal starts INFECTED: it spreads horror by touch until every animal is horror — cure animals with 🌈🍎 Rainbow Apples from castle chests!`);
+                announceStatus(`☠️🏰 HAUNTED MODE ON! ${hcCount} gigantic 61×61 cloud-touching Haunted Castles with deep basements rose across the Overworld! Every castle has a giant skeleton skull at its gate, and a giant Horror Boss guards every castle — enter if you dare! One farm animal starts INFECTED: it spreads horror by touch until every animal is horror — cure animals with 🌈🍎 Rainbow Apples from castle chests! And if you build a house with a 🚪 Oak Door... listen for KNOCKING at your door!`);
                 spawnBreakParticles('#dc2626', 26);
                 spawnBreakParticles('#c084fc', 24);
             } else {
@@ -8467,7 +8498,8 @@
             dragon:   { icon: '🐉', name: 'Ender Dragon', cry: 'ROAAAR!', col: '#a855f7', rad: 2.4, cy: 1.4 },
             godzilla: { icon: '🦖', name: 'Godzilla', cry: 'SKREEEONK!!', col: '#22d3ee', rad: 14.0, cy: 34.0 },
             kraken:   { icon: '🦑', name: 'Ocean Kraken', cry: 'GURGLE-ROAR!!', col: '#be123c', rad: 3.4, cy: 2.8 },
-            horror_boss: { icon: '☠️', name: 'Nightmare Reaper', cry: 'SHRIEEEEEEEK!!', col: '#dc2626', rad: 2.4, cy: 3.8 }
+            horror_boss: { icon: '☠️', name: 'Nightmare Reaper', cry: 'SHRIEEEEEEEK!!', col: '#dc2626', rad: 2.4, cy: 3.8 },
+            door_watcher: { icon: '🕴️', name: 'The Watcher', cry: '...', col: '#111827', rad: 0.85, cy: 1.55 }
         };
 
         function shootPlayerBow(rayOverride = null) {
@@ -8506,46 +8538,37 @@
                 if (om.type === 'kraken' && om.wrappedPrey === m) om.wrappedPrey = null;
             }
             mobs.splice(idx, 1);
+            if (m.type === 'door_watcher' && doorWatcher === m) resetDoorKnock(90); // 🕴️ Watcher banished — event over (no death text!) 
             if (m.type === 'zombie') {
-                H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', false);
+                H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', true);
                 addItem('iron', 1);
                 awardXP(10);
                 playCraftSfx('diamond');
-                addPopup('⚔️ ZOMBIE DEFEATED! +10 💰 +1 ⚙️ +10 XP', '#4ade80');
-                announceStatus('⚔️ Night Zombie defeated! +10 💰 +1 Iron +10 XP!');
             } else if (m.type === 'creeper') {
-                H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', false);
+                H_API.safeCoins(15, 'Creeper Defeated!', 'cubecraft', true);
                 addItem('gunpowder', 2);
                 addItem('coal', 1);
                 awardXP(14);
                 playCraftSfx('diamond');
-                addPopup('🧨 CREEPER DEFEATED! +2 💥 Gunpowder +15 💰', '#4ade80');
-                announceStatus('🧨 Creeper defeated! +2 💥 Gunpowder (craft TNT!) +1 Coal +15 💰!');
             } else if (m.type === 'skeleton') {
-                H_API.safeCoins(15, 'Skeleton Defeated!', 'cubecraft', false);
+                H_API.safeCoins(15, 'Skeleton Defeated!', 'cubecraft', true);
                 addItem('bone', 2);
                 addItem('arrow', 4);
                 awardXP(14);
                 playCraftSfx('diamond');
-                addPopup('💀 SKELETON DEFEATED! +2 🦴 Bone +4 ➶ +15 💰', '#4ade80');
-                announceStatus('💀 Skeleton defeated! +2 🦴 Bones (tame Wolves!) +4 Arrows +15 💰!');
             } else if (m.type === 'wither_skeleton') {
-                H_API.safeCoins(25, 'Wither Skeleton Defeated!', 'cubecraft', false);
+                H_API.safeCoins(25, 'Wither Skeleton Defeated!', 'cubecraft', true);
                 addItem('b_162', 1); // Guaranteed Wither Skeleton Skull drop so players can summon The Wither!
                 addItem('coal', 2);
                 addItem('bone', 1);
                 awardXP(22);
                 playCraftSfx('diamond');
-                addPopup('🖤💀 WITHER SKELETON! +1 Wither Skull +2 ⚫ +25 💰', '#e879f9');
-                announceStatus('💀 Wither Skeleton defeated! Dropped 💀 Wither Skeleton Skull! Place 3 on a Soul Sand T-shape to summon THE WITHER!');
             } else if (m.type === 'wither') {
                 H_API.safeCoins(120, 'The Wither Defeated!', 'cubecraft', true);
                 addItem('nether_star', 1);
                 awardXP(80);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#fef08a', 34);
-                addPopup('⭐ THE WITHER DEFEATED! +1 Nether Star +120 💰 +80 XP!', '#fde047');
-                announceStatus('🏆 YOU DEFEATED THE WITHER! Collected ⭐ Nether Star (craft a ✨ Beacon!) +120 💰!');
             } else if (m.type === 'warden') {
                 H_API.safeCoins(150, 'The Warden Defeated!', 'cubecraft', true);
                 addItem('b_150', 4);
@@ -8553,29 +8576,21 @@
                 awardXP(100);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#22d3ee', 34);
-                addPopup('🌌🏆 THE WARDEN DEFEATED! +150 💰 +2 💎 +4 Sculk!', '#22d3ee');
-                announceStatus('🏆 YOU DEFEATED THE WARDEN OF THE ANCIENT CITY! +150 Coins, +2 Diamonds & +100 XP!');
             } else if (m.type === 'piglin') {
-                H_API.safeCoins(15, 'Nether Piglin Defeated!', 'cubecraft', false);
+                H_API.safeCoins(15, 'Nether Piglin Defeated!', 'cubecraft', true);
                 addItem('gold', 2);
                 awardXP(14);
                 playCraftSfx('diamond');
-                addPopup('🐷⚔️ PIGLIN DEFEATED! +2 🪙 Gold +15 💰', '#facc15');
-                announceStatus('🐷 Nether Piglin defeated! +2 🪙 Gold Ingots +15 💰!');
             } else if (m.type === 'enderman') {
-                H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', false);
+                H_API.safeCoins(20, 'Enderman Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 2);
                 awardXP(18);
                 playCraftSfx('portal');
-                addPopup('👾 ENDERMAN DEFEATED! +2 🟣 Ender Pearls +20 💰', '#c084fc');
-                announceStatus('👾 Enderman defeated! +2 🟣 Ender Pearls +20 💰 +18 XP!');
             } else if (m.type === 'blaze') {
-                H_API.safeCoins(20, 'Blaze Defeated!', 'cubecraft', false);
+                H_API.safeCoins(20, 'Blaze Defeated!', 'cubecraft', true);
                 addItem('blaze_rod', 2);
                 awardXP(18);
                 playCraftSfx('diamond');
-                addPopup('🔥 BLAZE DEFEATED! +2 🔥 Blaze Rods +20 💰', '#fb923c');
-                announceStatus('🔥 Blaze defeated! +2 🔥 Blaze Rods (craft Eyes of Ender!) +20 💰!');
             } else if (m.type === 'dragon') {
                 H_API.safeCoins(100, 'Ender Dragon Defeated!', 'cubecraft', true);
                 addItem('ender_pearl', 6);
@@ -8583,27 +8598,21 @@
                 awardXP(60);
                 playCraftSfx('levelup');
                 spawnBreakParticles('#c084fc', 32);
-                addPopup('🐉 ENDER DRAGON DEFEATED! +100 💰 +6 🟣 +60 XP!', '#facc15');
-                announceStatus('🏆 YOU DEFEATED THE ENDER DRAGON! +100 Coins, Cube Trophy & Ender Pearls! Step in the Exit Portal to go home!');
             } else if (m.type === 'chicken_jockey') {
-                H_API.safeCoins(12, 'Chicken Jockey Defeated!', 'cubecraft', false);
+                H_API.safeCoins(12, 'Chicken Jockey Defeated!', 'cubecraft', true);
                 addItem('wheat', 3);
                 awardXP(16);
                 playCraftSfx('diamond');
-                addPopup('🐔🧟💥 JOCKEY DOWN! +3 🌾 Wheat +12 💰', '#4ade80');
-                announceStatus('🐔🧟 You blasted the Chicken Jockey! The Baby Zombie fled and its Chicken is running away happily!');
                 // The Chicken survives and runs off free (the Baby Zombie rider vanished in a puff)!
                 mobs.push({ type: 'chicken', face: 'normal', tamed: false, x: m.x + 1.2, y: m.y, z: m.z + 0.6, yaw: Math.random() * Math.PI * 2, hp: 3, maxHp: 3, timer: 1.2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 3.0, biteCd: 0 });
             } else if (m.type === 'ghost') {
-                H_API.safeCoins(30, 'Ghost Blasted!', 'cubecraft', false);
+                H_API.safeCoins(30, 'Ghost Blasted!', 'cubecraft', true);
                 addItem('b_134', 1);
                 addItem('wheat', 2);
                 awardXP(25);
                 playCraftSfx('diamond');
                 spawnBreakParticles('#86efac', 22);
                 spawnBreakParticles('#e9d5ff', 18);
-                addPopup('👻💥 GHOST BLASTED! +1 🟩 Slime Block +2 🌾 Wheat +30 💰 (YUCKY GOO!)', '#c084fc');
-                announceStatus('👻 You blasted a Haunted Ghost into yucky green goo! +1 Slime Block, +2 Wheat & +30 coins!');
             } else if (m.type === 'godzilla') {
                 H_API.safeCoins(500, 'Godzilla Defeated!', 'cubecraft', true);
                 addItem('diamond', 4);
@@ -8614,8 +8623,6 @@
                 spawnMechExplosion(m.x, m.y + 24, m.z, 46, [0.82, 0.98, 1.0], [0.16, 0.85, 1.0], 1.65);
                 spawnBreakParticles('#22d3ee', 34);
                 spawnBreakParticles('#fde047', 26);
-                addPopup('🦖🏆 GODZILLA DEFEATED! +500 💰 +4 💎 +2 ⭐ Nether Stars +200 XP!', '#22d3ee');
-                announceStatus('🏆 LEGENDARY VICTORY! You defeated GODZILLA (1,500,000 HP)! Earned +500 Coins, +4 Diamonds & +2 Nether Stars!');
             } else if (m.type === 'horror_boss') {
                 H_API.safeCoins(400, 'Castle Horror Boss Defeated!', 'cubecraft', true);
                 addItem('diamond', 4);
@@ -8633,8 +8640,6 @@
                 spawnBreakParticles('#dc2626', 32);
                 spawnBreakParticles('#c084fc', 26);
                 const bName = m.bossName || '☠️ NIGHTMARE REAPER';
-                addPopup(`🏆 ${bName} BANISHED! +400 💰 +4 💎 +1 ⭐ Nether Star +1 💀 Skull!`, '#fde047');
-                announceStatus(`🏆 YOU BANISHED ${bName}! Earned +400 Coins, +4 Diamonds, +1 Nether Star & +1 Wither Skull!`);
             } else if (m.type === 'kraken') {
                 H_API.safeCoins(250, 'Ocean Kraken Defeated!', 'cubecraft', true);
                 addItem('b_125', 6);
@@ -8644,38 +8649,26 @@
                 playCraftSfx('levelup');
                 spawnBreakParticles('#be123c', 28);
                 spawnBreakParticles('#38bdf8', 24);
-                addPopup('🦑🏆 OCEAN KRAKEN DEFEATED! +250 💰 +6 Prismarine +4 Sea Lanterns +2 💎!', '#fb7185');
-                announceStatus('🏆 YOU DEFEATED THE SUPER POWERFUL OCEAN KRAKEN! Earned +250 Coins, Prismarine, Sea Lanterns & Diamonds!');
             } else if (m.type === 'villager') {
                 addItem('emerald', 1);
                 awardXP(2);
-                addPopup('🧑‍🌾 VILLAGER FADED... +1 💚 Emerald', '#facc15');
-                announceStatus('🧑‍🌾 A Villager faded away and left 1 Emerald. A new Villager will move into the village soon!');
             } else if (m.type === 'sheep') {
-                H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', false);
+                H_API.safeCoins(2, 'Sheep Harvested!', 'cubecraft', true);
                 addItem('wool', 2);
                 addItem('raw_mutton', 2);
                 awardXP(3);
-                addPopup('🐑 BAA! +2 ⬜ White Wool +2 🍖 Raw Mutton', '#f8fafc');
-                announceStatus('🐑 Collected +2 White Wool blocks & +2 Raw Mutton food!');
             } else if (m.type === 'pig') {
-                H_API.safeCoins(2, 'Pig Harvested!', 'cubecraft', false);
+                H_API.safeCoins(2, 'Pig Harvested!', 'cubecraft', true);
                 addItem('raw_porkchop', 2);
                 awardXP(3);
-                addPopup('🐷 OINK! +2 🥓 Raw Porkchop +2 💰', '#fb7185');
-                announceStatus('🐷 Collected +2 Raw Porkchop food! (Press while holding food to eat, or cook in Furnace!)');
             } else if (m.type === 'chicken') {
-                H_API.safeCoins(2, 'Chicken Harvested!', 'cubecraft', false);
+                H_API.safeCoins(2, 'Chicken Harvested!', 'cubecraft', true);
                 addItem('raw_chicken', 2);
                 awardXP(3);
-                addPopup('🐔 CLUCK! +2 🍗 Raw Chicken +2 💰', '#fde047');
-                announceStatus('🐔 Collected +2 Raw Chicken food! (Press while holding food to eat, or cook in Furnace!)');
             } else {
-                H_API.safeCoins(2, `${meta.name} Harvested!`, 'cubecraft', false);
+                H_API.safeCoins(2, `${meta.name} Harvested!`, 'cubecraft', true);
                 addItem('raw_meat', 2);
                 awardXP(3);
-                addPopup(`${meta.icon} ${meta.cry} +2 🥩 Raw Beef +2 💰`, '#fb7185');
-                announceStatus(`${meta.icon} Collected +2 Raw Beef food (cook in Furnace for +4 ❤️!) & +2 💰!`);
             }
             if (!isHostileMob(m) && m.type !== 'dragon' && m.type !== 'villager' && m.type !== 'ghost' && dimension === 'overworld') {
                 const liveAnimals = mobs.filter(x => !isHostileMob(x)).length;
@@ -8687,7 +8680,6 @@
             }
             syncHUD();
         }
-
         function findMobOnRay(ray, maxDist = 6.2) {
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const ex = player.x, ey = player.y + (sneaking ? 1.32 : 1.52), ez = player.z;
@@ -8961,6 +8953,10 @@
 
             world.set(x, y, z, 0);
             recordOnlineBlockEdit(x, y, z, 0);
+            // 🚪 Breaking the haunted-event door ends the knock event (the Watcher is loose now!)
+            if ((id === 166 || id === 167) && doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1) {
+                resetDoorKnock(60);
+            }
             // 🛏️ Breaking either half of a bed removes BOTH blocks (head 27 + foot 165)!
             if (id === 27 || id === 165) {
                 const partnerId = id === 27 ? 165 : 27;
@@ -9216,6 +9212,161 @@
             return f;
         }
 
+        // 🚪 OAK DOOR (166 closed <-> 167 open doorway): tap to open/close, solid when closed!
+        function doorKeyOf(x, y, z) { return x + ',' + y + ',' + z; }
+
+        function toggleDoorAt(x, y, z) {
+            const id = world.get(x, y, z);
+            if (id !== 166 && id !== 167) return false;
+            const nowOpen = id === 166;
+            world.set(x, y, z, nowOpen ? 167 : 166);
+            recordOnlineBlockEdit(x, y, z, nowOpen ? 167 : 166);
+            playCraftSfx(nowOpen ? 'dooropen' : 'doorclose');
+            spawnBreakParticles('#b45309', 6);
+            addPopup(nowOpen ? '🚪 Door opened!' : '🚪 Door closed!', '#fbbf24');
+            onDoorToggled(x, y, z, nowOpen);
+            syncHUD();
+            return true;
+        }
+
+        function resetDoorKnock(cooldown) {
+            if (doorWatcher) { doorWatcher.doorFrozen = false; doorWatcher.doorChasing = true; doorWatcher = null; }
+            doorKnockStage = 0;
+            doorKnockTimer = 0;
+            doorKnockKey = null;
+            doorKnockPos = null;
+            doorKnockCooldown = typeof cooldown === 'number' ? cooldown : 60;
+        }
+
+        function findNearestClosedDoor(radius) {
+            const px = Math.floor(player.x), py = Math.floor(player.y), pz = Math.floor(player.z);
+            let best = null, bestD = Infinity;
+            for (let y = Math.max(1, py - 1); y <= py + 3; y++) {
+                for (let x = px - radius; x <= px + radius; x++) {
+                    for (let z = pz - radius; z <= pz + radius; z++) {
+                        if (world.get(x, y, z) !== 166) continue;
+                        const d = Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z);
+                        if (d < bestD) { bestD = d; best = { x, y, z }; }
+                    }
+                }
+            }
+            return bestD <= radius + 0.5 ? best : null;
+        }
+
+        function playDoorKnockSound() {
+            playCraftSfx('knock'); // 🚪 real wooden knock-knock-knock sound (not just text!)
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
+        }
+
+        function startDoorKnock() {
+            const found = findNearestClosedDoor(8);
+            if (!found) return false;
+            doorKnockPos = found;
+            doorKnockKey = doorKeyOf(found.x, found.y, found.z);
+            doorKnockStage = 1;
+            doorKnockTimer = 25; // player has 25s to open it before the knocking fades
+            playDoorKnockSound();
+            cameraShake = Math.max(cameraShake, 0.3);
+            addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
+            announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door... Tap your 🚪 Oak Door to open it!');
+            return true;
+        }
+
+        function spawnDoorWatcher(doorX, doorY, doorZ) {
+            let dx = (doorX + 0.5) - player.x, dz = (doorZ + 0.5) - player.z;
+            const dl = Math.hypot(dx, dz) || 1;
+            dx /= dl; dz /= dl;
+            const wx = doorX + 0.5 + dx * 2.3, wz = doorZ + 0.5 + dz * 2.3;
+            let wy = world.mobStepY(wx, wz, doorY);
+            if (wy === null || wy === undefined) wy = world.groundHeight(Math.floor(wx), Math.floor(wz)) + 1;
+            const watcher = {
+                type: 'door_watcher', face: 'scary', tamed: false,
+                x: wx, y: wy, z: wz, yaw: Math.atan2(player.x - wx, player.z - wz),
+                hp: 24, maxHp: 24, timer: 0, hurt: 0, shootCd: 0, biteCd: 0, tpCd: 0,
+                doorFrozen: true, doorChasing: false, hoverBaseY: wy
+            };
+            mobs.push(watcher);
+            doorWatcher = watcher;
+            doorKnockStage = 4;
+            doorKnockTimer = 2.0; // stares at you for exactly 2 seconds...
+            playCraftSfx('scare');
+            cameraShake = Math.max(cameraShake, 0.55);
+            spawnBreakParticles('#dc2626', 18);
+            addPopup('😱 Something is staring at you from the doorway...', '#f87171');
+            announceStatus('😱 A very scary tall dude is standing RIGHT THERE, staring straight at you... do not move...');
+            return watcher;
+        }
+
+        function onDoorToggled(x, y, z, nowOpen) {
+            if (!hauntedMode || !nowOpen) return;
+            const sameDoor = doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1;
+            if (!sameDoor) return;
+            if (doorKnockStage === 1) {
+                // Opened the first knock... nobody there. (toggleDoorAt already played the door sound)
+                doorKnockStage = 2;
+                doorKnockTimer = 6 + Math.random() * 4;
+                addPopup('🚪 You open the door... nobody is there. 🌑', '#e2e8f0');
+                announceStatus('🚪 You opened the door... but nobody is there. Just the cold, empty night.');
+            } else if (doorKnockStage === 3) {
+                // Opened the second knock... HE is there!
+                spawnDoorWatcher(x, y, z);
+            }
+        }
+
+        function updateDoorKnock(dt) {
+            if (!hauntedMode || !active || paused) return;
+            if (doorKnockCooldown > 0) doorKnockCooldown -= dt;
+            if (doorKnockStage === 0) {
+                if (doorKnockCooldown > 0) return;
+                doorKnockTimer -= dt;
+                if (doorKnockTimer > 0) return;
+                doorKnockTimer = 0.8;
+                if (Math.random() < 0.45) startDoorKnock();
+                return;
+            }
+            doorKnockTimer -= dt;
+            if (doorKnockStage === 1) {
+                if (doorKnockTimer <= 0) {
+                    resetDoorKnock(45);
+                    announceStatus('🌑 The knocking slowly fades away into the night...');
+                }
+            } else if (doorKnockStage === 2) {
+                if (doorKnockTimer <= 0) {
+                    doorKnockStage = 3;
+                    doorKnockTimer = 25;
+                    playDoorKnockSound();
+                    cameraShake = Math.max(cameraShake, 0.4);
+                    addPopup('🚪 Knock knock knock... AGAIN!', '#f87171');
+                    announceStatus('🚪 KNOCK KNOCK KNOCK... someone is at the door AGAIN! Open it?');
+                }
+            } else if (doorKnockStage === 3) {
+                if (doorKnockTimer <= 0) {
+                    resetDoorKnock(60);
+                    announceStatus('🌑 The knocking fades... but you feel watched.');
+                }
+            } else if (doorKnockStage === 4) {
+                if (doorWatcher) doorWatcher.yaw = Math.atan2(player.x - doorWatcher.x, player.z - doorWatcher.z);
+                if (doorKnockTimer <= 0) {
+                    if (doorWatcher) { doorWatcher.doorFrozen = false; doorWatcher.doorChasing = true; }
+                    doorKnockStage = 5;
+                    doorKnockTimer = 75;
+                    playCraftSfx('scare');
+                    cameraShake = Math.max(cameraShake, 0.85);
+                    addPopup('💀 IT MOVES!! RUN!!!', '#ef4444');
+                    announceStatus('💀 THE WATCHER IS CHASING YOU! Fight it or run — it will NOT stop!');
+                }
+            } else if (doorKnockStage === 5) {
+                if (!doorWatcher || !mobs.includes(doorWatcher)) { resetDoorKnock(90); return; }
+                if (doorKnockTimer <= 0) {
+                    const wi = mobs.indexOf(doorWatcher);
+                    if (wi >= 0) mobs.splice(wi, 1);
+                    spawnBreakParticles('#475569', 22);
+                    addPopup('🌫️ The Watcher melts into the shadows...', '#94a3b8');
+                    resetDoorKnock(120);
+                }
+            }
+        }
+
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
             if (!active || paused) return false;
             const hit = hitOverride || targetHit;
@@ -9308,6 +9459,10 @@
             if (hit && hit.hit.id === 17) {
                 openCraftDialog();
                 return true;
+            }
+            // 3a. Tapping an Oak Door (166 closed / 167 open) OPENS or CLOSES it!
+            if (hit && (hit.hit.id === 166 || hit.hit.id === 167)) {
+                return toggleDoorAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
             // 3. Tapping a Red Bed sets your Home Spawn, heals to full & sleeps straight to Sunrise at Night!
             if (hit && (hit.hit.id === 27 || hit.hit.id === 165)) {
@@ -9455,7 +9610,7 @@
         // ---------------------------------------------------------------------
         function isSolidAt(x, y, z) {
             const id = world.get(Math.floor(x), Math.floor(y), Math.floor(z));
-            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156;
+            return id !== 0 && id !== 8 && id !== 25 && id !== 153 && id !== 156 && id !== 167; // 167 = open doorway (walk-through)
         }
 
         function isSolidUnder(px, footY, pz) {
@@ -9574,6 +9729,7 @@
                     spawnBreakParticles('#dc2626', 10);
                     cameraShake = Math.max(cameraShake, 0.12);
                 }
+                updateDoorKnock(dt); // 🚪 knock... knock... (Haunted Mode door event)
             }
             updateKingStatus(dt);
 
@@ -9606,7 +9762,7 @@
                 m.timer -= dt;
                 // 🎨 Creative Stealth: in Creative Mode NO hostile mob notices, chases or attacks you.
                 // Hovering horrors just drift in place; ground hostiles wander slowly; giants idle.
-                if ((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) {
+                if (((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) && !(m.type === 'door_watcher' && m.doorFrozen)) {
                     if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
                     if (m.type === 'horror_spider' && m.webbed === 'player') clearSpiderWeb();
                     if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
@@ -10476,6 +10632,25 @@
                         const nx = m.x + Math.sin(m.yaw) * 1.15 * dt, nz = m.z + Math.cos(m.yaw) * 1.15 * dt;
                         const ny = world.mobStepY(nx, nz, m.y);
                         if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
+                    }
+                } else if (m.type === 'door_watcher' && active && !paused) {
+                    // 🕴️ THE WATCHER: frozen & staring for 2s after you open the door... then it CHASES you!
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    m.yaw = Math.atan2(dx, dz);
+                    if (!m.doorFrozen && d > 0.3 && d < 64) {
+                        const spd = diff.speed * 1.55;
+                        const nx = m.x + (dx / d) * spd * dt, nz = m.z + (dz / d) * spd * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null && ny !== undefined) { m.x = nx; m.z = nz; m.y = ny; }
+                        else {
+                            const ny2 = world.mobStepY(nx, nz, m.y + 1.05);
+                            if (ny2 !== null && ny2 !== undefined) { m.x = nx; m.z = nz; m.y = ny2; }
+                        }
+                    }
+                    if (!m.doorFrozen && d < 1.5 && Math.abs(player.y - m.y) < 2.2 && hurtCd <= 0 && mode === 'survival' && diff.dmg > 0) {
+                        hurtCd = diff.cd;
+                        cameraShake = Math.max(cameraShake, 0.5);
+                        damagePlayer(Math.max(1.5, diff.dmg * 1.8), '🖐️ THE WATCHER GRABBED YOU!');
                     }
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
@@ -12053,6 +12228,29 @@
                     B( 0.30, 0.92, -0.06, 0.14, 0.44, 0.18, vSkin);
                     B(-0.22, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]); // shoes
                     B( 0.04, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]);
+                } else if (m.type === 'door_watcher') {
+                    // 🕴️ THE WATCHER: impossibly tall pale dude in a black suit — huge hollow eyes, tiny red pupils, endless arms.
+                    // Absolutely motionless while it stares at you through your doorway (then it walks... fast).
+                    const wTwitch = (!m.doorFrozen && Math.sin(elapsed * 17 + m.x) > 0.8) ? (Math.sin(elapsed * 39) * 0.05) : 0;
+                    const wSkin = hurtTint ? [1.0, 0.4, 0.45] : [0.92, 0.90, 0.84];
+                    const wSuit = hurtTint ? [0.55, 0.12, 0.18] : [0.05, 0.05, 0.09];
+                    const wVoid = [0.01, 0.01, 0.02];
+                    const wRed = [1.0, 0.06, 0.10];
+                    const legSwing = m.doorFrozen ? 0 : Math.sin(elapsed * 9 + m.x) * 0.10;
+                    B(-0.20, 0.02, -0.13 + legSwing, 0.17, 0.95, 0.20, wSuit);              // long legs
+                    B( 0.05, 0.02, -0.13 - legSwing, 0.17, 0.95, 0.20, wSuit);
+                    B(-0.34, 0.95, -0.20, 0.68, 1.05, 0.40, wSuit);                        // tall black suit torso
+                    B(-0.05, 1.30,  0.20, 0.10, 0.55, 0.04, [0.75, 0.06, 0.10]);            // blood-red tie
+                    B(-0.52, 0.75, -0.08, 0.13, 1.35, 0.16, wSuit);                        // endless arms hanging past the knees
+                    B( 0.39, 0.75, -0.08, 0.13, 1.35, 0.16, wSuit);
+                    B(-0.54, 0.62, -0.10, 0.17, 0.22, 0.20, wSkin);                        // long pale hands
+                    B( 0.37, 0.62, -0.10, 0.17, 0.22, 0.20, wSkin);
+                    B(-0.27 + wTwitch, 2.02, -0.24, 0.54, 0.62, 0.48, wSkin);              // tall pale bald head, staring straight at you
+                    B(-0.19 + wTwitch, 2.34,  0.24, 0.15, 0.20, 0.04, wVoid);              // huge hollow eye sockets
+                    B( 0.05 + wTwitch, 2.34,  0.24, 0.15, 0.20, 0.04, wVoid);
+                    B(-0.13 + wTwitch, 2.42,  0.28, 0.05, 0.05, 0.03, wRed);               // tiny pinpoint crimson pupils (locked on YOU)
+                    B( 0.11 + wTwitch, 2.42,  0.28, 0.05, 0.05, 0.03, wRed);
+                    B(-0.13 + wTwitch, 2.08,  0.25, 0.26, 0.05, 0.03, wVoid);              // thin flat lipless mouth
                 } else if (m.type === 'ghost') {
                     // 👻☠️ TERRIFYING HORROR-MOVIE BANSHEE/WRAITH: twitching skull, bleeding void eyes, red pupils, unhinged fanged jaw & clawed arms!
                     const gPulse = 0.80 + 0.20 * Math.sin(elapsed * 5.2 + m.x);
@@ -12556,10 +12754,13 @@
 
         function syncBossBarsBtn() {
             try {
-                const b = document.getElementById('btn-cc-bossbars');
-                if (!b) return;
-                b.textContent = bossBarsVisible ? '❤️ Boss Bars: ON' : '🚫 Boss Bars: OFF';
-                b.setAttribute('aria-pressed', bossBarsVisible ? 'true' : 'false');
+                // Update BOTH the toolbar button and the big in-game overlay button (top-right over the canvas)
+                document.querySelectorAll('.cc-bossbars-toggle').forEach((b) => {
+                    b.textContent = bossBarsVisible
+                        ? (b.dataset.onText || '❤️ Boss Bars: ON')
+                        : (b.dataset.offText || '🚫 Boss Bars: OFF');
+                    b.setAttribute('aria-pressed', bossBarsVisible ? 'true' : 'false');
+                });
             } catch (_) {}
         }
 
@@ -14113,6 +14314,28 @@
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
             _testSyncInfection() { return syncHorrorInfection(true); },
+            // 🚪 Place a real two-high Oak Door doorway in front of the player (facing +x)
+            _testPlaceDoor() {
+                player.yaw = -Math.PI / 2; // forward = +x
+                const gx = Math.floor(player.x) + 3, gz = Math.floor(player.z);
+                const gy = world.groundHeight(gx + 0.5, gz + 0.5);
+                world.set(gx, gy + 1, gz, 166);
+                world.set(gx, gy + 2, gz, 166);
+                return { x: gx, y: gy + 1, z: gz };
+            },
+            _testForceDoorKnock() { return startDoorKnock(); },
+            _testTickDoorKnock(dt) { updateDoorKnock(typeof dt === 'number' ? dt : 0.1); },
+            _testToggleDoorAt(x, y, z) { return toggleDoorAt(x, y, z); },
+            _testDoorKnockState() {
+                return {
+                    stage: doorKnockStage,
+                    doorKey: doorKnockKey,
+                    watcherType: doorWatcher ? doorWatcher.type : null,
+                    watcherFrozen: doorWatcher ? Boolean(doorWatcher.doorFrozen) : null,
+                    watcherChasing: doorWatcher ? Boolean(doorWatcher.doorChasing) : null,
+                    watcherInMobs: doorWatcher ? mobs.includes(doorWatcher) : false
+                };
+            },
             // 🛏️ Place a real two-block bed in front of the player (facing +x), returns the head cell
             _testPlaceBedPair() {
                 player.yaw = -Math.PI / 2; // forward = +x

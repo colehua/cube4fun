@@ -53,24 +53,181 @@
         const JAR_L = 56, JAR_R = W - 56, JAR_B = H - 24, LINE_Y = 114;
         const TIERS = [
             { r: 16, col: '#ef4444', label: '1x1', pts: 10 },
-            { r: 21, col: '#f97316', label: '2x2', pts: 25 },
-            { r: 27, col: '#facc15', label: '3x3', pts: 55 },
-            { r: 34, col: '#22c55e', label: '4x4', pts: 110 },
-            { r: 41, col: '#06b6d4', label: '5x5', pts: 200 },
-            { r: 49, col: '#3b82f6', label: '6x6', pts: 350 },
-            { r: 58, col: '#a855f7', label: '7x7', pts: 560 },
-            { r: 68, col: '#ec4899', label: '🌈', pts: 1000 }
+            { r: 20, col: '#f97316', label: '2x2', pts: 25 },
+            { r: 24, col: '#facc15', label: '3x3', pts: 55 },
+            { r: 28, col: '#22c55e', label: '4x4', pts: 110 },
+            { r: 32, col: '#06b6d4', label: '5x5', pts: 200 },
+            { r: 37, col: '#3b82f6', label: '6x6', pts: 350 },
+            { r: 42, col: '#a855f7', label: '7x7', pts: 560 },
+            { r: 47, col: '#ec4899', label: '8x8', pts: 900 },
+            { r: 52, col: '#14b8a6', label: '9x9', pts: 1450 },
+            { r: 58, col: '#84cc16', label: '10x10', pts: 2300 },
+            { r: 64, col: '#f59e0b', label: '11x11', pts: 3600 },
+            { r: 70, col: '#fde047', label: '12x12x12', pts: 5600 }
         ];
+        const FREE_SIDE_USES = 3;
+        const SIDE_USE_COST = 300;
 
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), merges = 0;
-        let aimX = W / 2, curTier = 0, nextTier = 1, dropCd = 0, dangerT = 0;
+        let aimX = W / 2, aimY = 120, curTier = 0, nextTier = 1, dropCd = 0, dangerT = 0;
         let balls = [], popups = [];
+        let shakeUses = 0, deleteUses = 0, deleteArmed = false, shakeT = 0;
 
         function updateHud() {
             setElText('suika-score', score);
             setElText('suika-merges', merges);
             setElText('suika-best', best);
+            updateSideButtons();
+        }
+
+        function setSuikaStatus(msg) {
+            try { setElText('suika-status', msg); } catch (_) {}
+        }
+
+        function getSuikaCoins() {
+            try {
+                if (typeof global.getArcadeCoins === 'function') return Math.max(0, Math.floor(global.getArcadeCoins()) || 0);
+                const raw = localStorage.getItem('cube_arcade_coins');
+                if (raw === null) return 100;
+                const parsed = parseInt(raw, 10);
+                return Number.isFinite(parsed) ? Math.max(0, parsed) : 100;
+            } catch (_) { return 100; }
+        }
+
+        function spendSuikaCoins(amount) {
+            try {
+                if (typeof global.spendArcadeCoins === 'function') return !!global.spendArcadeCoins(amount);
+                const cur = getSuikaCoins();
+                if (cur < amount) return false;
+                localStorage.setItem('cube_arcade_coins', String(cur - amount));
+                return true;
+            } catch (_) { return false; }
+        }
+
+        function sideCostText(uses) {
+            return uses < FREE_SIDE_USES ? `FREE • ${FREE_SIDE_USES - uses} left` : `${SIDE_USE_COST} 💰`;
+        }
+
+        function updateSideButtons() {
+            try {
+                const dim = !active || paused;
+                const shakeBtn = document.getElementById('btn-suika-shake');
+                const deleteBtn = document.getElementById('btn-suika-delete');
+                if (shakeBtn) shakeBtn.classList.toggle('is-dim', dim);
+                if (deleteBtn) {
+                    deleteBtn.classList.toggle('is-dim', dim);
+                    deleteBtn.classList.toggle('armed', deleteArmed);
+                }
+                const shakeCost = document.getElementById('suika-shake-cost');
+                if (shakeCost) shakeCost.textContent = sideCostText(shakeUses);
+                const deleteCost = document.getElementById('suika-delete-cost');
+                if (deleteCost) deleteCost.textContent = deleteArmed ? 'Tap a cube ✖' : sideCostText(deleteUses);
+                const deleteLabel = document.getElementById('suika-delete-label');
+                if (deleteLabel) deleteLabel.textContent = deleteArmed ? 'Cancel' : 'Delete';
+            } catch (_) {}
+        }
+
+        // First 3 uses per run are free, then each use costs SIDE_USE_COST coins.
+        // kind: 'shake' | 'delete'. Returns true only when the use is paid for.
+        function tryChargeSideUse(kind) {
+            const uses = kind === 'shake' ? shakeUses : deleteUses;
+            if (uses < FREE_SIDE_USES) {
+                if (kind === 'shake') shakeUses++; else deleteUses++;
+                return true;
+            }
+            if (getSuikaCoins() < SIDE_USE_COST) {
+                setSuikaStatus(`💰 Need ${SIDE_USE_COST} coins for ${kind === 'shake' ? '🫨 Shake' : '🗑️ Delete'}! You have ${getSuikaCoins().toLocaleString()} 💰 — merge cubes to earn more!`);
+                safeSfx('warning');
+                return false;
+            }
+            if (!spendSuikaCoins(SIDE_USE_COST)) {
+                setSuikaStatus(`💰 Need ${SIDE_USE_COST} coins for ${kind === 'shake' ? '🫨 Shake' : '🗑️ Delete'}!`);
+                safeSfx('warning');
+                return false;
+            }
+            if (kind === 'shake') shakeUses++; else deleteUses++;
+            safeSfx('coin');
+            return true;
+        }
+
+        function ballAtPoint(x, y) {
+            let bestBall = null, bestScore = Infinity;
+            for (const b of balls) {
+                const d = Math.hypot(b.x - x, b.y - y);
+                if (d <= b.r + 8) {
+                    const s = d / Math.max(1, b.r);
+                    if (s < bestScore) { bestScore = s; bestBall = b; }
+                }
+            }
+            return bestBall;
+        }
+
+        function disarmDelete() {
+            deleteArmed = false;
+            try { if (canvas) canvas.style.cursor = ''; } catch (_) {}
+            updateSideButtons();
+        }
+
+        function shakeSuika() {
+            if (!active) { setSuikaStatus('▶ Press START first — then you can shake the jar!'); safeSfx('warning'); return false; }
+            if (paused) { setSuikaStatus('▶ Press Resume first — the jar is paused!'); return false; }
+            if (!balls.length) { setSuikaStatus('🍉 No cubes in the jar to shake yet — drop a cube first!'); safeSfx('warning'); return false; }
+            if (deleteArmed) disarmDelete();
+            if (!tryChargeSideUse('shake')) { updateSideButtons(); return false; }
+            shakeT = 0.45;
+            for (const b of balls) {
+                b.vx = Math.max(-430, Math.min(430, b.vx + (Math.random() - 0.5) * 580));
+                b.vy = Math.max(-380, b.vy - (80 + Math.random() * 180));
+            }
+            safeSfx('turbo');
+            const paid = shakeUses > FREE_SIDE_USES;
+            setSuikaStatus(paid ? `🫨 Shake! (-${SIDE_USE_COST} 💰)` : `🫨 Shake! (FREE • ${FREE_SIDE_USES - shakeUses} free shake${FREE_SIDE_USES - shakeUses === 1 ? '' : 's'} left)`);
+            updateSideButtons();
+            return true;
+        }
+
+        function toggleDeleteSuika() {
+            if (!active) { setSuikaStatus('▶ Press START first — then you can delete a cube!'); safeSfx('warning'); return false; }
+            if (paused) { setSuikaStatus('▶ Press Resume first — the jar is paused!'); return false; }
+            if (deleteArmed) {
+                disarmDelete();
+                setSuikaStatus('🗑️ Delete cancelled — no charge.');
+                return false;
+            }
+            if (!balls.length) { setSuikaStatus('🍉 No cubes in the jar to delete yet — drop a cube first!'); safeSfx('warning'); return false; }
+            if (deleteUses >= FREE_SIDE_USES && getSuikaCoins() < SIDE_USE_COST) {
+                setSuikaStatus(`💰 Need ${SIDE_USE_COST} coins to delete a cube! You have ${getSuikaCoins().toLocaleString()} 💰 — merge cubes to earn more!`);
+                safeSfx('warning');
+                return false;
+            }
+            deleteArmed = true;
+            try { canvas.style.cursor = 'crosshair'; } catch (_) {}
+            setSuikaStatus(deleteUses < FREE_SIDE_USES
+                ? `🗑️ Tap ANY cube in the jar to delete it — FREE (${FREE_SIDE_USES - deleteUses} free delete${FREE_SIDE_USES - deleteUses === 1 ? '' : 's'} left)! Tap Delete again to cancel.`
+                : `🗑️ Tap ANY cube in the jar to delete it for ${SIDE_USE_COST} 💰! Tap Delete again to cancel.`);
+            safeSfx('bonk');
+            updateSideButtons();
+            return true;
+        }
+
+        function tryDeleteAt(x, y) {
+            const b = ballAtPoint(x, y);
+            if (!b) {
+                setSuikaStatus('🗑️ Tap ON a cube to delete it — tap Delete again to cancel (no charge).');
+                safeSfx('warning');
+                return false;
+            }
+            if (!tryChargeSideUse('delete')) { disarmDelete(); return false; }
+            balls = balls.filter((o) => o !== b);
+            popups.push({ x: b.x, y: b.y - 10, text: `🗑️ ${TIERS[b.tier].label} deleted`, color: '#f87171', life: 42 });
+            safeSfx('explosion');
+            const paid = deleteUses > FREE_SIDE_USES;
+            const label = TIERS[b.tier].label;
+            disarmDelete();
+            setSuikaStatus(paid ? `🗑️ Deleted the ${label} cube! (-${SIDE_USE_COST} 💰)` : `🗑️ Deleted the ${label} cube! (FREE • ${FREE_SIDE_USES - deleteUses} free delete${FREE_SIDE_USES - deleteUses === 1 ? '' : 's'} left)`);
+            updateHud();
+            return true;
         }
 
         function pickSmallTier() { return Math.floor(Math.random() * 4); }
@@ -91,8 +248,11 @@
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('suika');
             active = true; paused = false;
-            score = 0; merges = 0; aimX = W / 2; curTier = 0; nextTier = 1; dropCd = 0; dangerT = 0;
+            score = 0; merges = 0; aimX = W / 2; aimY = 120; curTier = 0; nextTier = 1; dropCd = 0; dangerT = 0;
             balls = []; popups = [];
+            shakeUses = 0; deleteUses = 0; deleteArmed = false; shakeT = 0;
+            try { canvas.style.cursor = ''; } catch (_) {}
+            setSuikaStatus('🍉 Drop mini cubes into the glass jar — merge all the way up to the 🌈 12x12x12 Mega-Cube!');
             const pBtn = document.getElementById('btn-suika-pause');
             if (pBtn) { pBtn.classList.remove('paused'); pBtn.textContent = '⏸️ Pause'; }
             updateHud();
@@ -104,6 +264,7 @@
         function togglePauseSuika() {
             if (!active) return;
             paused = !paused;
+            updateSideButtons();
             const pBtn = document.getElementById('btn-suika-pause');
             if (paused) {
                 if (raf) cancelAnimationFrame(raf);
@@ -120,6 +281,7 @@
 
         function update(dt) {
             if (dropCd > 0) dropCd = Math.max(0, dropCd - dt);
+            if (shakeT > 0) shakeT = Math.max(0, shakeT - dt);
             const sub = 3, sdt = dt / sub;
             for (let s = 0; s < sub; s++) {
                 for (const b of balls) {
@@ -175,6 +337,8 @@
             if (overflowing) dangerT += dt; else dangerT = Math.max(0, dangerT - dt * 2);
             if (dangerT >= 2.2) {
                 active = false;
+                deleteArmed = false; shakeT = 0;
+                try { canvas.style.cursor = ''; } catch (_) {}
                 if (raf) cancelAnimationFrame(raf);
                 best = saveBestScore(BEST_KEY, score, 'suika-best');
                 const bon = Math.floor(score / 60);
@@ -194,6 +358,12 @@
 
         function draw(overlayTitle = '', overlaySub = '', accent = '#f97316') {
             ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, W, H);
+            ctx.save();
+            if (shakeT > 0) {
+                const amp = (shakeT / 0.45) * 9;
+                const nowMs = performance.now();
+                ctx.translate(Math.sin(nowMs / 16) * amp, Math.cos(nowMs / 21) * amp * 0.6);
+            }
             // Glass Jar walls
             ctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
             ctx.fillRect(JAR_L, LINE_Y - 12, JAR_R - JAR_L, JAR_B - LINE_Y + 12);
@@ -225,11 +395,41 @@
             // Physics Merged Cube Spheres
             for (const b of balls) {
                 const t = TIERS[b.tier];
+                const isMax = b.tier === TIERS.length - 1;
+                if (isMax) { ctx.shadowColor = '#facc15'; ctx.shadowBlur = 22; }
                 ctx.fillStyle = t.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.shadowBlur = 0; ctx.shadowColor = 'transparent';
                 drawMiniCubie(ctx, b.x, b.y, b.r * 1.15, { stickers: [t.col, '#ffffff', t.col, '#fde047'], face: b.tier >= 2 });
-                ctx.fillStyle = '#0f172a'; ctx.font = `900 ${Math.max(10, Math.floor(b.r * 0.42))}px Outfit, sans-serif`; ctx.textAlign = 'center';
+                const labelFs = Math.max(9, Math.min(Math.floor(b.r * 0.42), Math.floor((b.r * 2.6) / Math.max(1, t.label.length))));
+                ctx.fillStyle = '#0f172a'; ctx.font = `900 ${labelFs}px Outfit, sans-serif`; ctx.textAlign = 'center';
                 ctx.fillText(t.label, b.x, b.y + b.r * 0.68);
+            }
+
+            // Delete-mode reticle: ring the cube under the finger/mouse
+            if (active && deleteArmed && !overlayTitle) {
+                const target = ballAtPoint(aimX, aimY);
+                ctx.fillStyle = 'rgba(127, 29, 29, 0.88)';
+                ctx.beginPath(); ctx.roundRect(W / 2 - 138, 8, 276, 26, 13); ctx.fill();
+                ctx.fillStyle = '#fecaca'; ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center';
+                ctx.fillText('🗑️ TAP A CUBE TO DELETE IT', W / 2, 26);
+                if (target) {
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4; ctx.setLineDash([10, 7]);
+                    ctx.beginPath(); ctx.arc(target.x, target.y, target.r + 7, 0, Math.PI * 2); ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 5;
+                    const xr = Math.max(10, target.r * 0.4);
+                    ctx.beginPath();
+                    ctx.moveTo(target.x - xr, target.y - xr); ctx.lineTo(target.x + xr, target.y + xr);
+                    ctx.moveTo(target.x + xr, target.y - xr); ctx.lineTo(target.x - xr, target.y + xr);
+                    ctx.stroke();
+                } else {
+                    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(aimX - 12, aimY); ctx.lineTo(aimX + 12, aimY);
+                    ctx.moveTo(aimX, aimY - 12); ctx.lineTo(aimX, aimY + 12);
+                    ctx.stroke();
+                }
             }
 
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -237,6 +437,7 @@
                 ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 4; ctx.strokeText(pp.text, pp.x, pp.y);
                 ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y);
             }
+            ctx.restore();
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
 
@@ -252,34 +453,60 @@
 
         function renderIdle() {
             balls = []; updateHud();
-            draw('🍉 SUIKA CUBE MERGE!', 'Move finger/mouse to aim • Tap or Space to drop & merge up to 🌈 Mega-Cube!', '#f97316');
+            draw('🍉 SUIKA CUBE MERGE!', 'Move finger/mouse to aim • Tap or Space to drop & merge up to 🌈 12x12x12!', '#f97316');
         }
 
         canvas.addEventListener('pointerdown', (e) => {
             e.preventDefault();
             if (!active) { startSuikaGame(); return; }
             if (paused) { togglePauseSuika(); return; }
-            aimX = getCanvasPoint(canvas, e).x;
+            const pt = getCanvasPoint(canvas, e);
+            aimX = pt.x; aimY = pt.y;
+            if (deleteArmed) { tryDeleteAt(pt.x, pt.y); return; }
             dropCube();
         });
         canvas.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
-            aimX = getCanvasPoint(canvas, e).x;
+            const pt = getCanvasPoint(canvas, e);
+            aimX = pt.x; aimY = pt.y;
         });
         window.addEventListener('keydown', (e) => {
             if (!isPanelActive('suika') || isTypingTarget(e)) return;
             if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); aimX = Math.max(JAR_L + 16, aimX - 24); }
             if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); aimX = Math.min(JAR_R - 16, aimX + 24); }
-            if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); if (!active) startSuikaGame(); else dropCube(); }
+            if (e.key === ' ' || e.key === 'ArrowDown') { e.preventDefault(); if (!active) startSuikaGame(); else if (!deleteArmed) dropCube(); }
+            if (!e.repeat && (e.key === 's' || e.key === 'S')) { e.preventDefault(); shakeSuika(); }
+            if (!e.repeat && (e.key === 'x' || e.key === 'X' || e.key === 'Delete')) { e.preventDefault(); toggleDeleteSuika(); }
+            if (e.key === 'Escape' && deleteArmed) { disarmDelete(); setSuikaStatus('🗑️ Delete cancelled — no charge.'); }
         });
 
         global.startSuikaGame = startSuikaGame;
         global.togglePauseSuika = togglePauseSuika;
+        global.shakeSuika = shakeSuika;
+        global.toggleDeleteSuika = toggleDeleteSuika;
         registerGame('suika', {
             start: startSuikaGame, togglePause: togglePauseSuika,
-            stop() { active = false; paused = false; if (raf) cancelAnimationFrame(raf); },
+            shake: shakeSuika, toggleDelete: toggleDeleteSuika,
+            stop() {
+                active = false; paused = false; deleteArmed = false; shakeT = 0;
+                try { canvas.style.cursor = ''; } catch (_) {}
+                if (raf) cancelAnimationFrame(raf);
+                updateSideButtons();
+            },
             isActive: () => active, isPaused: () => paused, renderIdle,
-            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); }
+            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); },
+            _testState() {
+                return {
+                    active, paused, score, merges, shakeUses, deleteUses, deleteArmed,
+                    tierLabels: TIERS.map((t) => t.label),
+                    balls: balls.map((b) => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, tier: b.tier, r: b.r }))
+                };
+            },
+            _testDropAt(x) { aimX = x; dropCd = 0; dropCube(); },
+            _testPlaceBall(tier, x, y) {
+                const idx = Math.max(0, Math.min(TIERS.length - 1, tier | 0));
+                balls.push({ x, y, vx: 0, vy: 0, tier: idx, r: TIERS[idx].r, age: 1 });
+            }
         });
     })();
 

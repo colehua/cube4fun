@@ -110,13 +110,48 @@
         ctx.restore();
     }
 
+    // 🎨 Chroma Skin Engine palettes (mirror the shop cube skins in games.html).
+    // Applied only when a game passes no custom stickers, so tier colours stay readable.
+    const CHROMA_PALETTES = {
+        default: ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
+        gold: ['#f59e0b', '#fde68a', '#facc15', '#fff7cc'],
+        matrix: ['#052e16', '#16a34a', '#22c55e', '#14532d'],
+        void: ['#450a0a', '#ef4444', '#7f1d1d', '#fca5a5'],
+        emerald: ['#064e3b', '#34d399', '#10b981', '#a7f3d0'],
+        galaxy: ['#4c1d95', '#22d3ee', '#a855f7', '#67e8f9'],
+        diamond: ['#e0f2fe', '#7dd3fc', '#f0f9ff', '#38bdf8'],
+        lava: ['#292524', '#ea580c', '#f97316', '#fde68a'],
+        omega: ['#f59e0b', '#22d3ee', '#ec4899', '#facc15']
+    };
+    function getChromaSkin() {
+        try {
+            if (typeof global.getEffectiveUpgrades !== 'function') return null;
+            const eff = global.getEffectiveUpgrades();
+            const lvl = eff ? (eff.chromaSkin || 0) : 0;
+            if (!lvl) return null;
+            return { level: lvl, skin: eff.cubeSkin || 'default' };
+        } catch (_) { return null; }
+    }
+
     function drawMiniCubie(ctx, x, y, size, opts = {}) {
         const half = size / 2;
         const body = opts.body || '#1e293b';
-        const stickers = opts.stickers || ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
+        let stickers = opts.stickers || ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
+        const chroma = opts.stickers ? null : getChromaSkin();
+        if (chroma) {
+            if (chroma.level >= 3) {
+                const hue = Math.floor((performance.now() / 25) % 360);
+                stickers = [`hsl(${hue},90%,60%)`, `hsl(${(hue + 90) % 360},90%,65%)`, `hsl(${(hue + 180) % 360},90%,60%)`, `hsl(${(hue + 270) % 360},90%,65%)`];
+            } else if (CHROMA_PALETTES[chroma.skin]) {
+                stickers = CHROMA_PALETTES[chroma.skin];
+            }
+        }
         ctx.save();
         ctx.translate(x, y);
         if (opts.rot) ctx.rotate(opts.rot);
+        if (chroma && chroma.level >= 2) {
+            try { ctx.shadowColor = stickers[0]; ctx.shadowBlur = size * 0.45; } catch (_) {}
+        }
         ctx.fillStyle = body;
         ctx.strokeStyle = opts.stroke || '#0f172a';
         ctx.lineWidth = 2.5;
@@ -124,6 +159,7 @@
         ctx.roundRect(-half, -half, size, size, Math.max(4, size * 0.2));
         ctx.fill();
         ctx.stroke();
+        try { ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; } catch (_) {}
         const pad = size * 0.14;
         const cell = (size - pad * 3) / 2;
         for (let i = 0; i < 4; i++) {
