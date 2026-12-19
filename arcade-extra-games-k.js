@@ -1616,10 +1616,10 @@
                         continue;
                     }
 
-                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (27x23 WIDE middle tower, ax <= 13, rz = -12..10, height 34 + cloud-piercing spire!)
-                    if (ax <= 13 && rz >= -12 && rz <= 10) {
-                        const kWall = ax === 13 || rz === -12 || rz === 10;
-                        const isKeepDoor = rz === 10 && ax <= 2;
+                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (massively thick middle tower, ax <= 19, rz = -18..16, height 34 + cloud-piercing spire!)
+                    if (ax <= 19 && rz >= -18 && rz <= 16) {
+                        const kWall = ax >= 14 || rz <= -14 || rz >= 14; // Thick walls: outer boundary + inner buttresses
+                        const isKeepDoor = rz >= 14 && ax <= 2;
                         if (kWall) {
                             for (let dy = 1; dy <= 34; dy++) {
                                 if (isKeepDoor && dy <= 7) {
@@ -1630,6 +1630,15 @@
                                     setW(wx, cy + dy, wz, (dy === 27 && ax === 0) ? 130 : 10); // Giant gothic stained glass windows!
                                 } else if (dy === 12 || dy === 24 || dy === 34) {
                                     setW(wx, cy + dy, wz, 118); // Crimson horror trim belts!
+                                } else if (dy >= 7 && dy <= 27 && (ax % 3 === 0 || rz % 3 === 0)) {
+                                    // 🧱 Thickened wall sections with interior buttresses every 3 blocks
+                                    const innerX = ax >= 16 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
+                                    const innerZ = rz <= -16 ? rz + 13 : rz >= 14 ? rz - 13 : rz;
+                                    setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
+                                    // Add buttress columns at thickened positions
+                                    if (dy >= 3 && dy <= 31 && (innerX === 14 || innerX === 15 || innerZ === -14 || innerZ === -15)) {
+                                        setW(wx, cy + dy, wz, 92); // Deepslate bricks for buttresses
+                                    }
                                 } else {
                                     setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
                                 }
@@ -1643,24 +1652,24 @@
                             // Grand double-height opening in center of 2nd floor so the Boss Throne Hall feels monumental!
                             if (ax <= 3 && rz >= -2 && rz <= 2) setW(wx, cy + 12, wz, 0);
 
-                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — WAAAAY thicker:
-                            // bell chamber 15x14 (ax<=7, rz-8..5), spire tier 9x9, solid needle tip 5x5, same beacon on top!
+                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — massively thicker:
+                            // bell chamber expanded 22x18 (ax<=9, rz-11..8), spire tier 13x11, solid needle tip 7x7, same beacon on top!
                             const bellTop = Math.max(48, spireH - 14);
-                            if (ax <= 7 && rz >= -8 && rz <= 5) {
-                                const bEdge = ax === 7 || rz === -8 || rz === 5;
+                            if (ax <= 9 && rz >= -11 && rz <= 8) {
+                                const bEdge = ax === 9 || rz === -11 || rz === 8;
                                 for (let dy = 35; dy <= bellTop; dy++) {
                                     if (bEdge) {
-                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 3 || (rz >= -3 && rz <= 1));
+                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 4 || (rz >= -4 && rz <= 2));
                                         setW(wx, cy + dy, wz, isBellWin ? (dy === bellTop - 6 ? 130 : 0) : ((dy & 3) === 0 ? 120 : 16));
                                     }
                                 }
                                 if (bEdge && ((rx + rz) & 1) === 0) setW(wx, cy + bellTop + 1, wz, 16);
-                                if (ax <= 4 && rz >= -5 && rz <= 3) {
+                                if (ax <= 6 && rz >= -7 && rz <= 5) {
                                     for (let dy = bellTop + 1; dy <= spireH - 6; dy++) {
-                                        if (ax === 4 || rz === -5 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
+                                        if (ax === 6 || rz === -7 || rz === 5) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
                                     }
                                 }
-                                if (ax <= 2 && rz >= -3 && rz <= 1) {
+                                if (ax <= 3 && rz >= -4 && rz <= 2) {
                                     for (let dy = spireH - 5; dy <= spireH - 2; dy++) setW(wx, cy + dy, wz, 16);
                                 }
                                 if (rx === 0 && rz === -1) {
@@ -8605,6 +8614,11 @@
                 playCraftSfx('diamond');
                 // The Chicken survives and runs off free (the Baby Zombie rider vanished in a puff)!
                 mobs.push({ type: 'chicken', face: 'normal', tamed: false, x: m.x + 1.2, y: m.y, z: m.z + 0.6, yaw: Math.random() * Math.PI * 2, hp: 3, maxHp: 3, timer: 1.2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 3.0, biteCd: 0 });
+            } else if (m.type === 'spider') {
+                H_API.safeCoins(15, 'Spider Defeated!', 'cubecraft', true);
+                addItem('bone', 1);
+                awardXP(16);
+                playCraftSfx('diamond');
             } else if (m.type === 'ghost') {
                 H_API.safeCoins(30, 'Ghost Blasted!', 'cubecraft', true);
                 addItem('b_134', 1);
