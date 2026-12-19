@@ -3585,7 +3585,7 @@
         let worlds = { overworld: createInfiniteWorld(2026, 'overworld'), nether: null, end: null };
         let world = worlds.overworld;
         let overworldReturnPos = null;
-        let player = { x: 0.5, y: WATER_Y + 6 + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true };
+        let player = { x: 0.5, y: WATER_Y + 6 + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true, ridingSpider: null };
         let targetHit = null;
         let mobs = [];
         let arrows = [];     // 3D flying arrows { x, y, z, vx, vy, vz, owner: 'player'|'skeleton', dmg, life }
@@ -11187,6 +11187,55 @@
                 targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
             }
             hoveredMob = findMobOnRay(lookDir(), 5.5);
+            // 🕷️ SPIDER RIDING: climb onto normal spiders and control them from their back
+            if (hoveredMob && hoveredMob.mob.type === 'spider' && !player.ridingSpider) {
+                // Right-click to mount the spider
+                if (mineBtnHeld && !targetHit) {
+                    player.ridingSpider = hoveredMob.mob;
+                    player.ridingSpider.mountedBy = 'player';
+                    playCraftSfx('mount');
+                    announceStatus('🕷️ You climbed onto the spider! Use W/A/S/D to move it!');
+                }
+            } else if (player.ridingSpider) {
+                // Spider riding controls - move spider based on player input direction
+                const spider = player.ridingSpider;
+                const moveSpeed = 50;
+                // Forward: positive Z in player's direction
+                if (keys.W) {
+                    spider.vx = Math.max(-300, Math.min(300, spider.vx + moveSpeed * dt));
+                    spider.vz = Math.max(-300, Math.min(300, spider.vz - moveSpeed * dt));
+                }
+                // Backward
+                if (keys.S) {
+                    spider.vx = Math.max(-300, Math.min(300, spider.vx - moveSpeed * dt));
+                    spider.vz = Math.max(-300, Math.min(300, spider.vz + moveSpeed * dt));
+                }
+                // Left strafe
+                if (keys.A) {
+                    spider.vx = Math.max(-300, Math.min(300, spider.vx - moveSpeed * Math.cos(spider.yaw)));
+                    spider.vz = Math.max(-300, Math.min(300, spider.vz - moveSpeed * Math.sin(spider.yaw)));
+                }
+                // Right strafe
+                if (keys.D) {
+                    spider.vx = Math.max(-300, Math.min(300, spider.vx + moveSpeed * Math.cos(spider.yaw)));
+                    spider.vz = Math.max(-300, Math.min(300, spider.vz + moveSpeed * Math.sin(spider.yaw)));
+                }
+                // Apply friction to slow down naturally
+                spider.vx = spider.vx * 0.98;
+                spider.vz = spider.vz * 0.98;
+                // Update spider position
+                spider.x += spider.vx * dt;
+                spider.z += spider.vz * dt;
+                // Keep spider on ground surface
+                spider.y = world.groundHeight(spider.x + 0.5, spider.z + 0.5) + 0.5;
+                // Check if player dismounts (jump or right-click again)
+                if (keys.Space || mineBtnHeld) {
+                    player.ridingSpider = null;
+                    player.ridingSpider.mountedBy = null;
+                    playCraftSfx('dismount');
+                    announceStatus('🕷️ You dismounted the spider.');
+                }
+            }
             const mechLookHit = (godMode && !ridingMech && getAllTitanMechs().length > 0) ? raycastTitanMech(lookDir(), 84) : null;
             hoveredMechPart = mechLookHit ? mechLookHit.part : null;
             hoveredMechObj = mechLookHit ? mechLookHit.mech : null;
