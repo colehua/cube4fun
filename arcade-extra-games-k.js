@@ -88,7 +88,7 @@
         { id: 27, item: 'b_27',    name: 'Red Bed',        icon: '🛏️', top: 31, side: 32, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed sleep night spawn home heal house' },
         { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 15, side: 33, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
         { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
-        { id: 30, item: 'b_30',    name: 'Torch Lantern',  icon: '🔦', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#fde047', emissive: true, tags: 'torch light lantern bright cave night' },
+        { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#333333', emissive: true, tags: 'torch light bright cave night minecraft-style placeable on walls ceilings' },
         { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
         { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' },
         // --- ALL 16 MINECRAFT WOOL BLOCKS (IDs 33..48 — REAL BLOCKS, NEVER TOOLS!) ---
@@ -231,8 +231,8 @@
         { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
         { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
         { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' },
-        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#92400e', door: true, tags: 'door oak door open close house entrance haunted knock' },
-        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#92400e', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock' }
+        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#55332a', door: true, tags: 'door oak door open close house entrance haunted knock' },
+        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#55332a', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
