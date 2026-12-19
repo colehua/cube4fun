@@ -328,6 +328,7 @@
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
+        spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider eat teacher villager' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
         blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
         nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' },
@@ -9100,20 +9101,40 @@
             mineBtnHeld = false;
             handSwing = 1.0;
             const needFood = hearts < MAX_HEARTS || hunger < MAX_HUNGER;
-            if (mode === 'survival') {
+            if (mode === 'survival' || mode === 'creative') {
                 if (consumeItem(heldK, 1)) {
                     hearts = Math.min(MAX_HEARTS, Math.round((hearts + heldIt.food) * 2) / 2);
                     hunger = Math.min(MAX_HUNGER, hunger + (heldIt.hunger || 3));
                     playCraftSfx('craft');
                     spawnBreakParticles(heldIt.color || '#fb923c', 10);
-                    addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS} 🍗 ${Math.round(hunger)}/${MAX_HUNGER}`, '#4ade80');
-                    announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hearts: ${hearts}/${MAX_HEARTS}, Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.`);
+                    
+                    // 🕷️ Spider Potion: transform horror spiders into normal spiders when eaten (works in all modes)
+                    if (heldK === 'spider_potion') {
+                        const teachers = mobs.filter(m => m.type === 'villager');
+                        for (const teacher of teachers) {
+                            const nearbySpiders = mobs.filter(m => m.type === 'horror_spider' && Math.hypot(m.x - teacher.x, m.z - teacher.z) < 24);
+                            for (const spider of nearbySpiders) {
+                                spider.type = 'spider';
+                                spider.face = 'normal';
+                                spider.hauntedMob = false;
+                                spider.doorFrozen = false;
+                            }
+                        }
+                        const spiderMsg = mode === 'survival' 
+                            ? `🕷️ Spider Potion! Horror spiders transformed into normal spiders!`
+                            : `🕷️ Spider Potion eaten — horror spiders transformed!`;
+                        addPopup(spiderMsg, '#8b5cf6');
+                        announceStatus(spiderMsg);
+                    } else {
+                        addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS} 🍗 ${Math.round(hunger)}/${MAX_HUNGER}`, '#4ade80');
+                        announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hearts: ${hearts}/${MAX_HEARTS}, Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.`);
+                    }
                     syncHUD();
                     return true;
                 }
                 return false;
             }
-            // Creative mode (or infinite snack): still eats and NEVER mines!
+            // Should not reach here, but just in case:
             playCraftSfx('craft');
             spawnBreakParticles(heldIt.color || '#fb923c', 8);
             addPopup(`${heldIt.icon} NOM NOM! ATE ${heldIt.name.toUpperCase()}!${needFood ? '' : ' 😋'}`, '#4ade80');
@@ -9264,7 +9285,14 @@
                     }
                 }
             }
-            return bestD <= radius + 0.5 ? best : null;
+            const candidate = bestD <= radius + 0.5 ? best : null;
+            // 🚪 Only trigger if player is inside the door (within 2 blocks of the door center)
+            if (candidate) {
+                const cx = candidate.x + 0.5, cz = candidate.z + 0.5;
+                const pd = Math.hypot(px + 0.5 - cx, pz + 0.5 - cz);
+                if (pd > 2.0) return null; // Player is outside the house, don't trigger
+            }
+            return candidate;
         }
 
         function playDoorKnockSound() {
@@ -9273,6 +9301,7 @@
         }
 
         function startDoorKnock() {
+            // 🚪 Always try to find a closed Oak Door (166), regardless of position or mode
             const found = findNearestClosedDoor(8);
             if (!found) return false;
             doorKnockPos = found;
@@ -9312,13 +9341,14 @@
         }
 
         function onDoorToggled(x, y, z, nowOpen) {
-            if (!hauntedMode || !nowOpen) return;
             const sameDoor = doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1;
             if (!sameDoor) return;
+            // Always trigger the knock event sequence when opening a door that's part of a knock event
             if (doorKnockStage === 1) {
                 // Opened the first knock... nobody there. (toggleDoorAt already played the door sound)
                 doorKnockStage = 2;
                 doorKnockTimer = 6 + Math.random() * 4;
+                playDoorKnockSound();
                 addPopup('🚪 You open the door... nobody is there. 🌑', '#e2e8f0');
                 announceStatus('🚪 You opened the door... but nobody is there. Just the cold, empty night.');
             } else if (doorKnockStage === 3) {
@@ -9328,7 +9358,7 @@
         }
 
         function updateDoorKnock(dt) {
-            if (!hauntedMode || !active || paused) return;
+            if (!active || paused) return;
             if (doorKnockCooldown > 0) doorKnockCooldown -= dt;
             if (doorKnockStage === 0) {
                 if (doorKnockCooldown > 0) return;
