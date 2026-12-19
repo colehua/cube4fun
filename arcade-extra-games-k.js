@@ -1619,8 +1619,8 @@
 
                     // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (massively thick middle tower, ax <= 19, rz = -18..16, height 34 + cloud-piercing spire!)
                     if (ax <= 19 && rz >= -18 && rz <= 16) {
-                        const kWall = ax >= 14 || rz <= -14 || rz >= 14; // Thick walls: outer boundary + inner buttresses
-                        const isKeepDoor = rz >= 14 && ax <= 2;
+                        const kWall = ax >= 13 || rz <= -13 || rz >= 13; // Thick walls: outer boundary + inner buttresses (27-wide tower)
+                        const isKeepDoor = rz >= 13 && ax <= 2;
                         if (kWall) {
                             for (let dy = 1; dy <= 34; dy++) {
                                 if (isKeepDoor && dy <= 7) {
@@ -1633,11 +1633,11 @@
                                     setW(wx, cy + dy, wz, 118); // Crimson horror trim belts!
                                 } else if (dy >= 7 && dy <= 27 && (ax % 3 === 0 || rz % 3 === 0)) {
                                     // 🧱 Thickened wall sections with interior buttresses every 3 blocks
-                                    const innerX = ax >= 16 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
-                                    const innerZ = rz <= -16 ? rz + 13 : rz >= 14 ? rz - 13 : rz;
+                                    const innerX = ax >= 15 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
+                                    const innerZ = rz <= -15 ? rz + 13 : rz >= 13 ? rz - 13 : rz;
                                     setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
                                     // Add buttress columns at thickened positions
-                                    if (dy >= 3 && dy <= 31 && (innerX === 14 || innerX === 15 || innerZ === -14 || innerZ === -15)) {
+                                    if (dy >= 3 && dy <= 31 && (innerX === 13 || innerX === 14 || innerZ === -13 || innerZ === -14)) {
                                         setW(wx, cy + dy, wz, 92); // Deepslate bricks for buttresses
                                     }
                                 } else {
@@ -9364,31 +9364,52 @@
                 if (doorKnockCooldown > 0) return;
                 doorKnockTimer -= dt;
                 if (doorKnockTimer > 0) return;
-                doorKnockTimer = 0.8;
-                if (Math.random() < 0.45) startDoorKnock();
+                // First scheduled knock (5s after cooldown expires)
+                doorKnockTimer = 5.0;
+                doorKnockStage = 1;
+                doorKnockKnockCount = 1;
+                playDoorKnockSound();
+                cameraShake = Math.max(cameraShake, 0.3);
+                addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
+                announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door... Tap your 🚪 Oak Door to open it!');
                 return;
             }
             doorKnockTimer -= dt;
             if (doorKnockStage === 1) {
+                // First knock — wait 5s for second knock
                 if (doorKnockTimer <= 0) {
-                    resetDoorKnock(45);
-                    announceStatus('🌑 The knocking slowly fades away into the night...');
-                }
-            } else if (doorKnockStage === 2) {
-                if (doorKnockTimer <= 0) {
-                    doorKnockStage = 3;
-                    doorKnockTimer = 25;
+                    doorKnockKnockCount = 2;
+                    doorKnockTimer = 5.0;
                     playDoorKnockSound();
-                    cameraShake = Math.max(cameraShake, 0.4);
-                    addPopup('🚪 Knock knock knock... AGAIN!', '#f87171');
-                    announceStatus('🚪 KNOCK KNOCK KNOCK... someone is at the door AGAIN! Open it?');
+                    addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
+                    announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door AGAIN! Open it?');
                 }
-            } else if (doorKnockStage === 3) {
+                return;
+            }
+            if (doorKnockStage === 2) {
+                // Second knock — wait 5s for third knock
                 if (doorKnockTimer <= 0) {
-                    resetDoorKnock(60);
-                    announceStatus('🌑 The knocking fades... but you feel watched.');
+                    doorKnockKnockCount = 3;
+                    doorKnockTimer = 5.0;
+                    playDoorKnockSound();
+                    addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
+                    announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door AGAIN! This time... the door opens!');
                 }
-            } else if (doorKnockStage === 4) {
+                return;
+            }
+            if (doorKnockStage === 3) {
+                // Third knock — door breaks open, watcher spawns inside
+                if (doorKnockTimer <= 0) {
+                    // 🚪 Door breaks open, watcher spawns inside the house!
+                    spawnDoorWatcher(doorKnockPos.x, doorKnockPos.y, doorKnockPos.z);
+                    doorKnockStage = 4;
+                    doorKnockTimer = 10.0;
+                    addPopup('💀 THE WATCHER HAS ENTERED! FIGHT OR RUN!', '#ef4444');
+                    announceStatus('💀 THE WATCHER HAS ENTERED THE HOUSE! It will NOT stop until you defeat it!');
+                }
+                return;
+            }
+            if (doorKnockStage === 4) {
                 if (doorWatcher) doorWatcher.yaw = Math.atan2(player.x - doorWatcher.x, player.z - doorWatcher.z);
                 if (doorKnockTimer <= 0) {
                     if (doorWatcher) { doorWatcher.doorFrozen = false; doorWatcher.doorChasing = true; }
@@ -9407,6 +9428,12 @@
                     spawnBreakParticles('#475569', 22);
                     addPopup('🌫️ The Watcher melts into the shadows...', '#94a3b8');
                     resetDoorKnock(120);
+                    // 🕴️ Watcher banished from this house — can appear in a new house later
+                    doorKnockStage = 0;
+                    doorKnockKnockCount = 0;
+                    doorKnockTimer = 0;
+                    doorKnockCooldown = 300; // 5 min cooldown before appearing in a new house
+                    announceStatus('🕴️ The Watcher has been defeated and will not appear in this house again. Made a new house? It may appear there!');
                 }
             }
         }
