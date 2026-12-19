@@ -1619,8 +1619,8 @@
 
                     // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (massively thick middle tower, ax <= 19, rz = -18..16, height 34 + cloud-piercing spire!)
                     if (ax <= 19 && rz >= -18 && rz <= 16) {
-                        const kWall = ax >= 13 || rz <= -13 || rz >= 13; // Thick walls: outer boundary + inner buttresses (27-wide tower)
-                        const isKeepDoor = rz >= 13 && ax <= 2;
+                        const kWall = ax >= 14 || rz <= -14 || rz >= 14; // Thick walls: outer boundary + inner buttresses
+                        const isKeepDoor = rz >= 14 && ax <= 2;
                         if (kWall) {
                             for (let dy = 1; dy <= 34; dy++) {
                                 if (isKeepDoor && dy <= 7) {
@@ -1633,11 +1633,11 @@
                                     setW(wx, cy + dy, wz, 118); // Crimson horror trim belts!
                                 } else if (dy >= 7 && dy <= 27 && (ax % 3 === 0 || rz % 3 === 0)) {
                                     // 🧱 Thickened wall sections with interior buttresses every 3 blocks
-                                    const innerX = ax >= 15 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
-                                    const innerZ = rz <= -15 ? rz + 13 : rz >= 13 ? rz - 13 : rz;
+                                    const innerX = ax >= 16 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
+                                    const innerZ = rz <= -16 ? rz + 13 : rz >= 14 ? rz - 13 : rz;
                                     setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
                                     // Add buttress columns at thickened positions
-                                    if (dy >= 3 && dy <= 31 && (innerX === 13 || innerX === 14 || innerZ === -13 || innerZ === -14)) {
+                                    if (dy >= 3 && dy <= 31 && (innerX === 14 || innerX === 15 || innerZ === -14 || innerZ === -15)) {
                                         setW(wx, cy + dy, wz, 92); // Deepslate bricks for buttresses
                                     }
                                 } else {
@@ -1654,23 +1654,23 @@
                             if (ax <= 3 && rz >= -2 && rz <= 2) setW(wx, cy + 12, wz, 0);
 
                             // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — massively thicker:
-                            // bell chamber expanded 22x18 (ax<=9, rz-11..8), spire tier 13x11, solid needle tip 7x7, same beacon on top!
+                            // bell chamber 15x14 (ax<=7, rz-7..3), spire tier 9x9, solid needle tip 5x5, same beacon on top!
                             const bellTop = Math.max(48, spireH - 14);
-                            if (ax <= 9 && rz >= -11 && rz <= 8) {
-                                const bEdge = ax === 9 || rz === -11 || rz === 8;
+                            if (ax <= 7 && rz >= -7 && rz <= 3) {
+                                const bEdge = ax === 7 || rz === -7 || rz === 3;
                                 for (let dy = 35; dy <= bellTop; dy++) {
                                     if (bEdge) {
-                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 4 || (rz >= -4 && rz <= 2));
+                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 7 || (rz >= -7 && rz <= 3));
                                         setW(wx, cy + dy, wz, isBellWin ? (dy === bellTop - 6 ? 130 : 0) : ((dy & 3) === 0 ? 120 : 16));
                                     }
                                 }
                                 if (bEdge && ((rx + rz) & 1) === 0) setW(wx, cy + bellTop + 1, wz, 16);
-                                if (ax <= 6 && rz >= -7 && rz <= 5) {
+                                if (ax <= 7 && rz >= -7 && rz <= 3) {
                                     for (let dy = bellTop + 1; dy <= spireH - 6; dy++) {
-                                        if (ax === 6 || rz === -7 || rz === 5) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
+                                        if (ax === 7 || rz === -7 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
                                     }
                                 }
-                                if (ax <= 3 && rz >= -4 && rz <= 2) {
+                                if (ax <= 7 && rz >= -7 && rz <= 3) {
                                     for (let dy = spireH - 5; dy <= spireH - 2; dy++) setW(wx, cy + dy, wz, 16);
                                 }
                                 if (rx === 0 && rz === -1) {
