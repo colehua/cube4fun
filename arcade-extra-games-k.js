@@ -4136,9 +4136,6 @@
                 resetDoorKnock(9999);
                 mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && m.type !== 'door_watcher' && !m.hauntedMob) || m.spawnedByEgg);
                 syncOceanKrakens();
-            } else if (worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
-                worlds.overworld.enableHauntedCastles(player.x, player.z);
-            }
             playCraftSfx(want ? 'portal' : 'place');
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
@@ -7792,9 +7789,8 @@
             hauntedMode = Boolean(d.hauntedMode);
             clearKrakenWrap();
             krakenGrabImmunity = 0;
-            if (hauntedMode && worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
-                worlds.overworld.enableHauntedCastles(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5);
-            }
+            // Haunted castles are NOT generated in normal or god mode;
+            // they are only spawned when hauntedMode is explicitly toggled on.
             if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
                 worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
                 for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
