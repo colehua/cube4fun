@@ -38,7 +38,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 185; // 0..184 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 187; // 0..186 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -231,8 +231,8 @@
         { id: 163, item: 'god_ore', name: 'God Ore',              icon: '🌈', top: 182, side: 182, bot: 182, minTier: 0, toolType: 'pick', breakTime: 2.20, hardness: 'Mythic Rare (10/World)', color: '#ec4899', emissive: true, coinBonus: 25, xp: 40, godOnly: true, tags: 'god ore rainbow rare breed titan mech baby prism mythic' },
         { id: 164, item: 'b_164',  name: 'Wheat Crop',       icon: '🌾', top: 183, side: 183, bot: 2,   minTier: 0, toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#eab308', tags: 'wheat crop farm plant golden breed cow sheep hay' },
         { id: 165, item: 'b_27',  name: 'Red Bed Foot',     icon: '🛏️', top: 184, side: 32,  bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed foot sleep night spawn home house pair' },
-        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#55332a', door: true, tags: 'door oak door open close house entrance haunted knock' },
-        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 7,   bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#55332a', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock' }
+        { id: 166, item: 'b_166', name: 'Oak Door',         icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, tags: 'door oak door open close house entrance haunted knock two blocks tall' },
+        { id: 167, item: 'b_166', name: 'Open Oak Doorway', icon: '🚪', top: 7,   side: 185, bot: 7,   minTier: 0, toolType: 'axe',  breakTime: 1.00, hardness: 'Easy', color: '#8a5a2d', door: true, transparent: true, tags: 'door open doorway gap house entrance haunted knock two blocks tall' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -380,7 +380,7 @@
         { id: 'furnace',     out: 'b_28',          qty: 1, cost: { b_14: 6 },               grid: ['🪨','🪨','🪨','🪨','','🪨','🪨','🪨','🪨'], tip: 'Place & tap to cook Steak & smelt blocks!' },
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
-        { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Place 2 🚪 Oak Doors stacked for a doorway! Tap to OPEN/CLOSE. In Haunted Mode... someone may KNOCK!' },
+        { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Places a full 2-block-tall 🚪 Minecraft Oak Door! Tap either half to OPEN or CLOSE it. In Haunted Mode... someone may KNOCK!' },
         { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode (no respawn)!' },
         { id: 'horror_potion', out: 'horror_potion', qty: 1, cost: { bone: 1, gunpowder: 1 }, grid: ['','🦴','','','💥','','','🧪',''], tip: 'Drink near Spiders & Animals to turn normal Spiders into giant Horror Spiders and normal Animals into Horror Animals!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
@@ -1146,6 +1146,27 @@
                         if (y === 12) return '#f8fafc'; // sheet trim
                         return ((x + y) % 4 === 0) ? '#b91c1c' : '#dc2626'; // crimson quilt to the footboard
                     }
+                    case 185: { // 🚪 Oak Door BOTTOM Half: carved Minecraft wooden panels + iron hinge + brass doorknob!
+                        if (x === 0 || x === 15 || y === 15) return '#4a2b13';
+                        if (x <= 1 && y >= 11 && y <= 13) return '#475569'; // forged iron lower hinge
+                        if (x >= 12 && x <= 13 && y >= 0 && y <= 2) return (x === 12 && y === 1) ? '#fde047' : '#ca8a04'; // golden doorknob!
+                        if (x <= 2 || x >= 13 || y <= 1 || y >= 13 || (x >= 7 && x <= 8)) return (y % 4 === 0) ? '#6e4520' : '#8f5d2e'; // oak frame stiles
+                        if (x === 3 || x === 6 || x === 9 || x === 12 || y === 2 || y === 12) return '#5c3818'; // recessed panel bevel
+                        return (x % 2 === 0 && n < 0.45) ? '#a36e3a' : '#b88248'; // warm carved oak panels
+                    }
+                    case 186: { // 🚪 Oak Door TOP Half: classic Minecraft 4-pane upper wooden window lattice + iron top hinge!
+                        if (x === 0 || x === 15 || y === 0) return '#4a2b13';
+                        if (x <= 1 && y >= 3 && y <= 5) return '#475569'; // forged iron upper hinge
+                        if (x >= 12 && x <= 13 && y === 15) return '#ca8a04'; // doorknob join plate
+                        const inWinX = (x >= 3 && x <= 6) || (x >= 9 && x <= 12);
+                        const inWinY = (y >= 3 && y <= 6) || (y >= 9 && y <= 12);
+                        if (inWinX && inWinY) {
+                            if ((x === 4 && y === 4) || (x === 10 && y === 4) || (x === 4 && y === 10) || (x === 10 && y === 10)) return '#e0f2fe'; // glass glint
+                            return ((x + y) % 3 === 0) ? '#7dd3fc' : '#38bdf8'; // sky-lit Minecraft window panes
+                        }
+                        if (x === 2 || x === 7 || x === 8 || x === 13 || y === 2 || y === 7 || y === 8 || y === 13) return '#5c3818'; // crisp window frame mullions
+                        return (y % 4 === 0) ? '#6e4520' : '#966332'; // solid oak top frame
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1348,6 +1369,9 @@
 
         function stampWildTrailInChunk(ch, fp) {
             if (!ch || !fp || dimension !== 'overworld') return 0;
+            for (const v of villages) {
+                if (Math.abs(fp.x - v.x) <= 20 && Math.abs(fp.z - v.z) <= 20) return 0;
+            }
             const baseX = ch.cx * CS, baseZ = ch.cz * CS;
             const hw = 3.2, hl = 4.8, depth = 3;
             const maxR = 7;
@@ -2875,10 +2899,23 @@
                 const wz = bz + lz;
                 for (let lx = 0; lx < CS; lx++) {
                     const id = vox[zOff + lx];
-                    if (id === 0 || id === 167) continue; // 167 = OPEN doorway (invisible gap, no mesh)
+                    if (id === 0) continue;
                     const def = BLOCKS[id];
                     if (!def) continue;
                     const wx = bx + lx;
+                    const isDoorBlk = (id === 166 || id === 167);
+                    let doorTopHalf = false;
+                    if (isDoorBlk) {
+                        let baseDoorY = y;
+                        while (baseDoorY > 0) {
+                            const belowId = vox[((baseDoorY - 1) * CS + lz) * CS + lx];
+                            if (belowId !== 166 && belowId !== 167) break;
+                            baseDoorY--;
+                        }
+                        doorTopHalf = ((y - baseDoorY) % 2 === 1);
+                    }
+                    const openDoor = (id === 167);
+                    const openDoorWallX = openDoor && (isOpaqueAt(wx - 1, y, wz) || isOpaqueAt(wx + 1, y, wz));
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
                         const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
@@ -2890,13 +2927,17 @@
                         else if (nlx >= 0 && nlx < CS && nlz >= 0 && nlz < CS) nid = vox[(ny * CS + nlz) * CS + nlx];
                         else nid = world.get(wx + nxDir, ny, wz + nzDir);
 
-                        if (nid !== 0) {
+                        if (openDoor) {
+                            // Open Oak Door leaf (167): only cull the vertical join between its own bottom & top halves!
+                            if (nyDir !== 0 && nid === 167) continue;
+                        } else if (nid !== 0) {
                             const ndef = BLOCKS[nid];
                             if (ndef && (!ndef.transparent || nid === id)) continue;
                         }
                         if (y < minY) minY = y;
                         if (y + 1 > maxY) maxY = y + 1;
-                        const tile = def[f.tex];
+                        let tile = def[f.tex];
+                        if (isDoorBlk && f.tex === 'side') tile = doorTopHalf ? 186 : 185;
                         const tCol = tile % ATLAS_COLS;
                         const tRow = Math.floor(tile / ATLAS_COLS);
                         const u0 = (tCol + 0.015) / ATLAS_COLS;
@@ -2904,7 +2945,7 @@
                         const v0 = (tRow + 0.015) / ATLAS_ROWS;
                         const v1 = (tRow + 0.985) / ATLAS_ROWS;
                         const rawLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
-                        const baseLight = id === 166 ? rawLight * 0.56 : rawLight; // 🚪 Darker rich oak wood tone (#55332a) for Oak Doors!
+                        const baseLight = rawLight;
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
                         let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
@@ -2940,11 +2981,13 @@
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
                             const uv = QUAD_UV[vi];
+                            const xx = openDoor ? (wx + (openDoorWallX ? (p[0] ? 0.15 : 0.01) : (p[0] ? 0.99 : 0.01))) : (wx + p[0]);
                             const yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
+                            const zz = openDoor ? (wz + (openDoorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01))) : (wz + p[2]);
                             const aov = vi === 0 ? ao0 : (vi === 1 ? ao1 : (vi === 2 ? ao2 : ao3));
-                            buf[outLen++] = wx + p[0];
+                            buf[outLen++] = xx;
                             buf[outLen++] = yy;
-                            buf[outLen++] = wz + p[2];
+                            buf[outLen++] = zz;
                             buf[outLen++] = uv[0] === 0 ? u0 : u1;
                             buf[outLen++] = uv[1] === 0 ? v0 : v1;
                             buf[outLen++] = baseLight * aov;
@@ -7347,6 +7390,23 @@
             const hauntedOverlay = document.getElementById('cc-haunted-overlay');
             if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
 
+            // 🕷️🚪 Always show an unmissable on-screen + toolbar Get Off Spider button while riding or climbing a spider!
+            const onSpiderNow = Boolean((player.ridingSpider && mobs.includes(player.ridingSpider)) || (climbingSpider && mobs.includes(climbingSpider)));
+            const ovDismountBtn = document.getElementById('btn-cc-overlay-dismount');
+            if (ovDismountBtn) {
+                ovDismountBtn.hidden = !onSpiderNow;
+                if (onSpiderNow) {
+                    ovDismountBtn.textContent = player.ridingSpider ? '🕷️🚪 GET OFF SPIDER (X)' : '🕷️🚪 DROP OFF LEG (X)';
+                }
+            }
+            const barDismountBtn = document.getElementById('btn-cc-spider-dismount');
+            if (barDismountBtn) {
+                barDismountBtn.hidden = !onSpiderNow;
+                if (onSpiderNow) {
+                    barDismountBtn.textContent = player.ridingSpider ? '🕷️🚪 Get Off Spider (X / Shift)' : '🕷️🚪 Drop Off Leg (X / Shift)';
+                }
+            }
+
             const nightBtn = document.getElementById('btn-cc-night');
             if (nightBtn) nightBtn.textContent = isNight ? '☀️ Day' : '🌙 Night';
             const weatherBtn = document.getElementById('btn-cc-weather');
@@ -9082,8 +9142,18 @@
             const tool = getHeldToolInfo();
             const canHarvest = mode === 'creative' || tool.tier >= def.minTier;
 
+            // 🚪 Capture full 2-block-tall Oak Door partner before clearing this block so breaking either half removes BOTH halves!
+            const doorBreakYs = isDoorBlockId(id) ? getDoorPairYs(x, y, z) : null;
             world.set(x, y, z, 0);
             recordOnlineBlockEdit(x, y, z, 0);
+            if (doorBreakYs) {
+                for (const dy of doorBreakYs) {
+                    if (dy !== y && isDoorBlockId(world.get(x, dy, z))) {
+                        world.set(x, dy, z, 0);
+                        recordOnlineBlockEdit(x, dy, z, 0);
+                    }
+                }
+            }
             // 🚪 Breaking the haunted-event door ends the knock event (the Watcher is loose now!)
             if ((id === 166 || id === 167) && doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1) {
                 resetDoorKnock(60);
@@ -9435,19 +9505,40 @@
             return f;
         }
 
-        // 🚪 OAK DOOR (166 closed <-> 167 open doorway): tap to open/close, solid when closed!
+        // 🚪 TWO-BLOCK-TALL MINECRAFT OAK DOOR (166 closed <-> 167 open doorway): place 1 -> 2 blocks tall, tap either half to open/close BOTH!
         function doorKeyOf(x, y, z) { return x + ',' + y + ',' + z; }
+        function isDoorBlockId(id) { return id === 166 || id === 167; }
+        function getDoorPairYs(x, y, z) {
+            if (!isDoorBlockId(world.get(x, y, z))) return [y];
+            let baseY = y;
+            while (baseY > 1 && isDoorBlockId(world.get(x, baseY - 1, z))) baseY--;
+            if ((y - baseY) % 2 === 0) {
+                return (y + 1 < CH - 1 && isDoorBlockId(world.get(x, y + 1, z))) ? [y, y + 1] : [y];
+            }
+            return [y - 1, y];
+        }
+        function placeDoorPair(x, y, z) {
+            world.set(x, y, z, 166);
+            recordOnlineBlockEdit(x, y, z, 166);
+            world.set(x, y + 1, z, 166);
+            recordOnlineBlockEdit(x, y + 1, z, 166);
+            return { x, y, topY: y + 1, z };
+        }
 
         function toggleDoorAt(x, y, z) {
             const id = world.get(x, y, z);
-            if (id !== 166 && id !== 167) return false;
+            if (!isDoorBlockId(id)) return false;
             const nowOpen = id === 166;
-            world.set(x, y, z, nowOpen ? 167 : 166);
-            recordOnlineBlockEdit(x, y, z, nowOpen ? 167 : 166);
+            const nextId = nowOpen ? 167 : 166;
+            const pairYs = getDoorPairYs(x, y, z);
+            for (const py of pairYs) {
+                world.set(x, py, z, nextId);
+                recordOnlineBlockEdit(x, py, z, nextId);
+            }
             playCraftSfx(nowOpen ? 'dooropen' : 'doorclose');
             spawnBreakParticles('#b45309', 6);
             addPopup(nowOpen ? '🚪 Door opened!' : '🚪 Door closed!', '#fbbf24');
-            onDoorToggled(x, y, z, nowOpen);
+            onDoorToggled(x, pairYs[0], z, nowOpen);
             syncHUD();
             return true;
         }
@@ -9626,6 +9717,14 @@
             const baseY = sp.y + (sp.hopY || 0);
             return { x: sp.x + lx * c + lz * s, y: baseY + ly, z: sp.z - lx * s + lz * c };
         }
+        function getSpiderRiderSeat(sp) {
+            // Seated high & forward above the spider's crest so its head/spikes NEVER obstruct first-person vision!
+            if (sp.type === 'horror_spider') {
+                const scS = (sp.height || 132) / 34;
+                return spiderLocalToWorld(sp, 0, 38.0 * scS, 14.5 * scS);
+            }
+            return spiderLocalToWorld(sp, 0, 0.88, 0.16);
+        }
         function getSpiderLegPoint(sp, side, legIdx, tRaw) {
             const t = Math.max(0, Math.min(1, tRaw));
             const lerp3 = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
@@ -9635,7 +9734,7 @@
                 const foot = [side * 31, 1.2, hipZ + (legIdx - 1.5) * 2];
                 const knee = [side * 21, 33, hipZ];
                 const hip = [side * 7, 26, hipZ];
-                const back = [0, 32.8, -2];
+                const back = [0, 38.0, 14.5];
                 let p;
                 if (t < 0.5) p = lerp3(foot, knee, t / 0.5);
                 else if (t < 0.82) p = lerp3(knee, hip, (t - 0.5) / 0.32);
@@ -9645,14 +9744,16 @@
             const lz = 0.28 - legIdx * 0.24;
             const foot = [side * 0.78, 0.04, lz];
             const knee = [side * 0.66, 0.48, lz];
-            const back = [0, 0.74, -0.22];
+            const back = [0, 0.88, 0.16];
             const p = t < 0.55 ? lerp3(foot, knee, t / 0.55) : lerp3(knee, back, (t - 0.55) / 0.45);
             return spiderLocalToWorld(sp, p[0], p[1], p[2]);
         }
         function clearSpiderClimb(cooldown = 0.8) {
+            const wasClimbing = Boolean(climbingSpider);
             climbingSpider = null;
             climbingLegT = 0;
             if (cooldown > 0) spiderClimbCooldown = Math.max(spiderClimbCooldown, cooldown);
+            if (wasClimbing) syncHUD();
         }
         function findClimbableSpiderLeg(px, py, pz) {
             let best = null, bestD = Infinity;
@@ -9710,19 +9811,20 @@
             if (typeof sp.hopY !== 'number') sp.hopY = 0;
             if (typeof sp.hopVy !== 'number') sp.hopVy = 0;
             const isGiant = sp.type === 'horror_spider';
-            const scS = isGiant ? (sp.height || 132) / 34 : 1;
-            player.x = sp.x;
-            player.z = sp.z;
-            player.y = isGiant ? (sp.y + 32.8 * scS + (sp.hopY || 0)) : (sp.y + 0.72 + (sp.hopY || 0));
+            sp.yaw = player.yaw + Math.PI;
+            const seat = getSpiderRiderSeat(sp);
+            player.x = seat.x;
+            player.z = seat.z;
+            player.y = seat.y;
             fallPeakY = player.y;
             playCraftSfx('mount');
             spawnBreakParticles(isGiant ? '#dc2626' : '#8b5cf6', 14);
             addPopup(isGiant
-                ? '🕷️👑 CLIMBED ONTO THE GIANT HORROR SPIDER! WASD / D-Pad to control him, Space to leap, Shift / X to dismount!'
-                : '🕷️ RIDING SPIDER! WASD / D-Pad to steer, Space to jump, Shift / X to dismount!', '#c084fc');
+                ? '🕷️👑 CLIMBED ONTO THE GIANT HORROR SPIDER! WASD / D-Pad to control him, Space to leap, tap Get Off Spider or press X / Shift!'
+                : '🕷️ RIDING SPIDER! WASD / D-Pad to steer, Space to jump, tap Get Off Spider or press X / Shift!', '#c084fc');
             announceStatus(isGiant
-                ? '🕷️👑 You climbed up the Horror Spider\'s legs onto its back! Use WASD / D-Pad to control him, Space to leap, and Shift or X to dismount!'
-                : '🕷️ You climbed onto the Spider! Use WASD / D-Pad to ride, Space to jump, and Shift or X to dismount!');
+                ? '🕷️👑 You climbed up the Horror Spider\'s legs onto its back! Use WASD / D-Pad to control him, Space to leap, and tap Get Off Spider or press X / Shift to dismount!'
+                : '🕷️ You climbed onto the Spider! Use WASD / D-Pad to ride, Space to jump, and tap Get Off Spider or press X / Shift to dismount!');
             syncHUD();
             return true;
         }
@@ -9734,34 +9836,76 @@
             sp.mountedBy = null;
             sp.vx = 0;
             sp.vz = 0;
-            spiderClimbCooldown = 0.95;
+            spiderClimbCooldown = 2.2;
             if (isGiant) {
                 const scS = (sp.height || 132) / 34;
-                const off = 36 * scS;
+                const off = 44 * scS;
                 const tx = sp.x + Math.cos(player.yaw) * off;
                 const tz = sp.z - Math.sin(player.yaw) * off;
                 const gy = world.isChunkLoadedAt(tx, tz) ? world.groundHeight(tx, tz) : world.estimateGroundY(tx, tz);
                 player.x = tx;
                 player.z = tz;
-                player.y = (Number.isFinite(gy) ? gy : sp.y) + 0.05;
+                player.y = (Number.isFinite(gy) ? Math.max(gy, WATER_Y) : sp.y) + 0.05;
             } else {
-                // Place player safely next to the spider (or directly above ground if tight)
-                const dx = Math.cos(player.yaw) * 1.35, dz = -Math.sin(player.yaw) * 1.35;
-                if (!playerCollides(sp.x + dx, sp.y + 0.1, sp.z + dz)) {
-                    player.x = sp.x + dx;
-                    player.z = sp.z + dz;
+                // Place player safely clear of the spider's legs so they never immediately re-climb!
+                const dirs = [
+                    [Math.cos(player.yaw), -Math.sin(player.yaw)],
+                    [-Math.cos(player.yaw), Math.sin(player.yaw)],
+                    [Math.sin(player.yaw), Math.cos(player.yaw)],
+                    [-Math.sin(player.yaw), -Math.cos(player.yaw)]
+                ];
+                let placed = false;
+                for (const [ux, uz] of dirs) {
+                    const tx = sp.x + ux * 2.2, tz = sp.z + uz * 2.2;
+                    const gy = world.isChunkLoadedAt(tx, tz) ? world.groundHeight(tx, tz) : sp.y;
+                    const ty = Number.isFinite(gy) ? Math.max(gy, sp.y) + 0.05 : sp.y + 0.05;
+                    if (!playerCollides(tx, ty + 0.05, tz)) {
+                        player.x = tx;
+                        player.z = tz;
+                        player.y = ty;
+                        placed = true;
+                        break;
+                    }
                 }
-                player.y = sp.y + 0.05;
+                if (!placed) {
+                    player.x = sp.x;
+                    player.z = sp.z;
+                    player.y = sp.y + 1.15;
+                }
             }
+            player.vx = 0;
             player.vy = 0;
+            player.vz = 0;
             fallPeakY = player.y;
             if (!silent) {
                 playCraftSfx('dismount');
-                addPopup(isGiant ? '🕷️ Dismounted Giant Horror Spider!' : '🕷️ Dismounted Spider!', '#cbd5e1');
+                addPopup(isGiant ? '🕷️ Got off Giant Horror Spider!' : '🕷️ Got off Spider!', '#cbd5e1');
                 announceStatus(isGiant ? '🕷️ You climbed off the Giant Horror Spider.' : '🕷️ You climbed off the Spider.');
             }
             syncHUD();
             return true;
+        }
+        function exitSpiderAction() {
+            if (player.ridingSpider) return dismountSpider(false);
+            if (climbingSpider) {
+                const spC = climbingSpider;
+                const groundPt = getSpiderLegPoint(spC, climbingLegSide, climbingLegIdx, 0);
+                const dx = groundPt.x - spC.x, dz = groundPt.z - spC.z;
+                const dl = Math.hypot(dx, dz) || 1;
+                const pushOut = spC.type === 'horror_spider' ? 14 : 1.4;
+                player.x = groundPt.x + (dx / dl) * pushOut;
+                player.z = groundPt.z + (dz / dl) * pushOut;
+                const gyOff = world.isChunkLoadedAt(player.x, player.z) ? world.groundHeight(player.x, player.z) : world.estimateGroundY(player.x, player.z);
+                player.y = (Number.isFinite(gyOff) ? Math.max(gyOff, WATER_Y) : spC.y) + 0.05;
+                player.vx = 0; player.vy = 0; player.vz = 0;
+                fallPeakY = player.y;
+                clearSpiderClimb(2.0);
+                playCraftSfx('dismount');
+                addPopup('🕷️ Dropped off Spider leg!', '#cbd5e1');
+                announceStatus('🕷️ You dropped safely off the Spider leg.');
+                return true;
+            }
+            return false;
         }
 
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
@@ -9964,10 +10108,22 @@
                 }
                 return false;
             }
-            const { x, y, z } = hit.prev;
+            let { x, y, z } = hit.prev;
             if (y <= 0 || y >= CH - 1) return false;
+            // 🚪 Oak Doors are TWO blocks tall like in Minecraft — fit into a 2-high doorframe whether tapping floor or lintel!
+            if (heldIt.blockId === 166) {
+                if ((y + 1 >= CH - 1 || world.get(x, y + 1, z) !== 0) && y > 1 && world.get(x, y - 1, z) === 0) {
+                    y = y - 1;
+                }
+                if (y + 1 >= CH - 1 || world.get(x, y + 1, z) !== 0) {
+                    addPopup('🚪 AN OAK DOOR IS 2 BLOCKS TALL! CLEAR THE BLOCK ABOVE!', '#facc15');
+                    announceStatus('🚪 Oak Doors are 2 blocks tall like in Minecraft — leave 2 vertical blocks clear to place one!');
+                    return false;
+                }
+            }
+            const placeTopY = heldIt.blockId === 166 ? (y + 2) : (y + 1);
             if (Math.abs((x + 0.5) - player.x) < 0.76 && Math.abs((z + 0.5) - player.z) < 0.76 &&
-                (y + 1 > player.y + 0.04) && (y < player.y + 1.72)) {
+                (placeTopY > player.y + 0.04) && (y < player.y + 1.72)) {
                 addPopup('🧱 Step back a bit to place here!', '#facc15');
                 return false;
             }
@@ -9983,8 +10139,11 @@
             if (!consumeItem(heldK, 1)) return false;
             handSwing = 1.0;
             if (heldIt.blockId === 27) placeBedPair(x, y, z);
-            else world.set(x, y, z, heldIt.blockId);
-            recordOnlineBlockEdit(x, y, z, heldIt.blockId);
+            else if (heldIt.blockId === 166) placeDoorPair(x, y, z);
+            else {
+                world.set(x, y, z, heldIt.blockId);
+                recordOnlineBlockEdit(x, y, z, heldIt.blockId);
+            }
             if (heldIt.blockId === 157 || heldIt.blockId === 158) {
                 recordPlacedPiston(x, y, z, heldIt.blockId === 158);
             }
@@ -11445,10 +11604,10 @@
                         playCraftSfx('jump');
                     }
                     world.ensureAround(spider.x, spider.z, gl, 2);
-                    const scS = isGiant ? (spider.height || 132) / 34 : 1;
-                    player.x = spider.x;
-                    player.z = spider.z;
-                    player.y = isGiant ? (spider.y + 32.8 * scS + (spider.hopY || 0)) : (spider.y + 0.72 + (spider.hopY || 0));
+                    const seatNow = getSpiderRiderSeat(spider);
+                    player.x = seatNow.x;
+                    player.z = seatNow.z;
+                    player.y = seatNow.y;
                     player.vx = 0; player.vy = 0; player.vz = 0;
                     player.grounded = (spider.hopY || 0) <= 0.01;
                     fallPeakY = player.y;
@@ -11485,16 +11644,15 @@
                             addPopup(climbingSpider.type === 'horror_spider'
                                 ? '🕷️🪜 CLIMBING HORROR SPIDER\'S LEG! Hold W / Jump to climb onto its back!'
                                 : '🕷️🪜 CLIMBING SPIDER\'S LEG! Keep moving forward to ride it!', '#c084fc');
+                            syncHUD();
                         }
                     }
                 }
                 if (climbingSpider) {
                     if (!mobs.includes(climbingSpider) || (climbingSpider.type !== 'spider' && climbingSpider.type !== 'horror_spider')) {
                         clearSpiderClimb(0.5);
-                    } else if (keys.ShiftLeft || keys.ShiftRight) {
-                        clearSpiderClimb(0.9);
-                        fallPeakY = player.y;
-                        addPopup('🕷️ Dropped off Spider leg!', '#cbd5e1');
+                    } else if (keys.ShiftLeft || keys.ShiftRight || keys.KeyC) {
+                        exitSpiderAction();
                     } else {
                         const isGiantC = climbingSpider.type === 'horror_spider';
                         const climbRate = isGiantC ? 0.52 : 1.75;
@@ -12956,6 +13114,7 @@
                 } else if (m.type === 'horror_spider') {
                     // 🕷️ COLOSSAL HORROR SPIDER MOTHER: huge chitin body, 8 glowing eyes on the head front, venom fangs & 8 giant animated legs!
                     // ⚠️ SB takes the box CORNER (min x/y/z) like every other monster — never its centre.
+                    const ridingThisHorror = (m === player.ridingSpider);
                     const scS = (m.height || 132) / 34;
                     const SB = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + (m.hopY || 0), m.z, m.yaw, lx * scS, ly * scS, lz * scS, sx * scS, sy * scS, sz * scS, col);
                     const sChitin = hurtTint ? [0.95, 0.3, 0.3] : [0.10, 0.07, 0.13];
@@ -12964,25 +13123,28 @@
                     const sBone = [0.9, 0.88, 0.8];
                     SB(-8.5, 18, -16.5, 17, 14, 19, sChitin);  // huge abdomen (x -8.5..8.5, centred on the legs below)
                     SB(-7, 17.5, 0.5, 14, 11, 13, sDark);     // thorax
-                    SB(SPIDER_HEAD.x0, SPIDER_HEAD.y0, 11.5, 10, 8, 9, sChitin); // head: x -5..5, y 17..25, front z = 20.5
-                    // 👁️ All 8 eyes sit ON the head front (SPIDER_EYES rects) and protrude past it (20.3 -> 20.85).
-                    for (const e of SPIDER_EYES) SB(e.x0, e.y0, SPIDER_HEAD.frontZ - 0.2, e.x1 - e.x0, e.y1 - e.y0, 0.55, sEye);
-                    // Angry chitin brow ridges over the main eye pair + dark mouth plate with bone teeth between the fangs.
-                    SB(-4.5, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
-                    SB(2.3, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
-                    SB(-1.9, 17.2, SPIDER_HEAD.frontZ - 0.2, 3.8, 2, 0.5, [0.16, 0.02, 0.05]); // mouth plate
-                    for (let tt = -1; tt <= 1; tt++) SB(tt * 1.2 - 0.22, 18.9, SPIDER_HEAD.frontZ + 0.25, 0.45, 0.7, 0.3, sBone); // bone teeth
-                    // Venom fangs hang from the lower head front (tips reach y 15.3, front z 21.8), flanked by clawed pedipalps.
-                    SB(-3.15, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
-                    SB(2.05, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
-                    SB(-3.0, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
-                    SB(2.2, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
-                    SB(-4.3, 19.8, 19.6, 0.7, 1.6, 1.4, sDark); // left pedipalp upper claw
-                    SB(3.6, 19.8, 19.6, 0.7, 1.6, 1.4, sDark);  // right pedipalp upper claw
-                    SB(-4.15, 17.6, 20.6, 0.55, 1.4, 1.15, sBone); // left pedipalp bone tip
-                    SB(3.6, 17.6, 20.6, 0.55, 1.4, 1.15, sBone);   // right pedipalp bone tip
-                    SB(-2.25, 31.75, -12, 4.5, 3.5, 10, sDark); // abdomen shell plate (centred on abdomen top)
-                    for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3 - 0.6, 32.8, -14 + spk * 3.5 - 0.6, 1.2, 3.4, 1.2, sChitin); // back spikes
+                    if (!ridingThisHorror) {
+                        // Hide head, jaws & upper back spikes ONLY while the player is riding in first-person so the head NEVER blocks vision!
+                        SB(SPIDER_HEAD.x0, SPIDER_HEAD.y0, 11.5, 10, 8, 9, sChitin); // head: x -5..5, y 17..25, front z = 20.5
+                        // 👁️ All 8 eyes sit ON the head front (SPIDER_EYES rects) and protrude past it (20.3 -> 20.85).
+                        for (const e of SPIDER_EYES) SB(e.x0, e.y0, SPIDER_HEAD.frontZ - 0.2, e.x1 - e.x0, e.y1 - e.y0, 0.55, sEye);
+                        // Angry chitin brow ridges over the main eye pair + dark mouth plate with bone teeth between the fangs.
+                        SB(-4.5, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
+                        SB(2.3, 23.95, SPIDER_HEAD.frontZ - 0.25, 2.2, 0.55, 0.65, sDark);
+                        SB(-1.9, 17.2, SPIDER_HEAD.frontZ - 0.2, 3.8, 2, 0.5, [0.16, 0.02, 0.05]); // mouth plate
+                        for (let tt = -1; tt <= 1; tt++) SB(tt * 1.2 - 0.22, 18.9, SPIDER_HEAD.frontZ + 0.25, 0.45, 0.7, 0.3, sBone); // bone teeth
+                        // Venom fangs hang from the lower head front (tips reach y 15.3, front z 21.8), flanked by clawed pedipalps.
+                        SB(-3.15, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
+                        SB(2.05, 16.8, 20.25, 1.1, 3.2, 1.1, sBone);
+                        SB(-3.0, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
+                        SB(2.2, 15.3, 21.0, 0.8, 1.8, 0.8, sBone);
+                        SB(-4.3, 19.8, 19.6, 0.7, 1.6, 1.4, sDark); // left pedipalp upper claw
+                        SB(3.6, 19.8, 19.6, 0.7, 1.6, 1.4, sDark);  // right pedipalp upper claw
+                        SB(-4.15, 17.6, 20.6, 0.55, 1.4, 1.15, sBone); // left pedipalp bone tip
+                        SB(3.6, 17.6, 20.6, 0.55, 1.4, 1.15, sBone);   // right pedipalp bone tip
+                        SB(-2.25, 31.75, -12, 4.5, 3.5, 10, sDark); // abdomen shell plate (centred on abdomen top)
+                        for (let spk = 0; spk < 5; spk++) SB(-6 + spk * 3 - 0.6, 32.8, -14 + spk * 3.5 - 0.6, 1.2, 3.4, 1.2, sChitin); // back spikes
+                    }
                     const sPulse = 0.6 + 0.4 * Math.sin(elapsed * 5);
                     SB(-3, 15.25, -12, 6, 4.5, 8, [0.15 + 0.85 * sPulse * 0.6, 0.1, 0.18]); // glowing venom sac under the abdomen
                     // 8 colossal walking legs like a real spider: thick femur up to a raised knee, tapering tibia down, flat tarsus toe on the ground.
@@ -13039,18 +13201,22 @@
                     }
                 } else if (m.type === 'spider') {
                     // 🕷️ Normal Rideable Spider: dark charcoal Minecraft spider with 8 animated legs, glowing red eyes & purple saddle when tamed/ridden!
+                    const ridingThisSpider = (m === player.ridingSpider);
                     const spBlk = hurtTint ? [1.0, 0.32, 0.32] : [0.13, 0.12, 0.16];
                     const spChit = hurtTint ? [0.85, 0.25, 0.25] : [0.22, 0.20, 0.26];
                     const spEye = [1.0, 0.10, 0.14];
                     const legS = Math.sin(elapsed * (m.moving ? 14 : 3.5) + m.x) * (m.moving ? 0.18 : 0.04);
                     B(-0.34, 0.34, -0.78, 0.68, 0.44, 0.68, spBlk);   // rounded abdomen
                     B(-0.26, 0.38, -0.10, 0.52, 0.34, 0.46, spChit);  // thorax
-                    B(-0.24, 0.36,  0.34, 0.48, 0.36, 0.40, spBlk);   // head
-                    // Glowing crimson spider eyes on head front (z = 0.74)
-                    B(-0.19, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
-                    B( 0.08, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
-                    B(-0.14, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
-                    B( 0.06, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                    if (!ridingThisSpider) {
+                        // Hide head & eyes while mounted so the spider's head NEVER blocks the rider's view!
+                        B(-0.24, 0.36,  0.34, 0.48, 0.36, 0.40, spBlk);   // head
+                        // Glowing crimson spider eyes on head front (z = 0.74)
+                        B(-0.19, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
+                        B( 0.08, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
+                        B(-0.14, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                        B( 0.06, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                    }
                     if (m.tamed || m.mountedBy === 'player') {
                         B(-0.24, 0.72, -0.58, 0.48, 0.09, 0.46, [0.55, 0.30, 0.88]); // cozy rider saddle!
                     }
@@ -14304,7 +14470,11 @@
                     jumpBtnHeld = false;
                 }
             },
-            setFlyDownHold(on) { flyDownBtnHeld = Boolean(on); },
+            setFlyDownHold(on) {
+                flyDownBtnHeld = Boolean(on);
+                if (flyDownBtnHeld && (player.ridingSpider || climbingSpider)) exitSpiderAction();
+            },
+            dismountSpider: () => exitSpiderAction(),
             setMoveDir(fwd, str) {
                 dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
                 dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
@@ -14397,8 +14567,15 @@
             if (e.code === 'KeyI' && !e.repeat) { openCraftDialog(); return; }
             if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
             if (e.code === 'KeyV' && !e.repeat && godMode) { toggleMechFly(); return; }
+            if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC' || e.code === 'Escape') && !e.repeat) {
+                if (player.ridingSpider || climbingSpider) {
+                    if (e.code === 'Escape') e.preventDefault();
+                    exitSpiderAction();
+                    return;
+                }
+            }
             if (e.code === 'KeyX' && !e.repeat) {
-                if (player.ridingSpider) { dismountSpider(false); return; }
+                if (player.ridingSpider || climbingSpider) { exitSpiderAction(); return; }
                 const spLook = findMobOnRay(lookDir(), 6.0);
                 if (spLook && (spLook.mob.type === 'spider' || spLook.mob.type === 'horror_spider')) { mountSpider(spLook.mob); return; }
                 if (godMode) { toggleRideMech(); return; }
@@ -14977,14 +15154,27 @@
             _testToggleHaunted(on) { return toggleHauntedMode(typeof on === 'boolean' ? on : undefined); },
             _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
             _testSyncInfection() { return syncHorrorInfection(true); },
-            // 🚪 Place a real two-high Oak Door doorway in front of the player (facing +x)
+            // 🚪 Place a real two-block-tall Minecraft Oak Door in front of the player (facing +x)
             _testPlaceDoor() {
                 player.yaw = -Math.PI / 2; // forward = +x
                 const gx = Math.floor(player.x) + 3, gz = Math.floor(player.z);
                 const gy = world.groundHeight(gx + 0.5, gz + 0.5);
-                world.set(gx, gy + 1, gz, 166);
-                world.set(gx, gy + 2, gz, 166);
-                return { x: gx, y: gy + 1, z: gz };
+                world.set(gx, gy + 1, gz, 0);
+                world.set(gx, gy + 2, gz, 0);
+                placeDoorPair(gx, gy + 1, gz);
+                return { x: gx, y: gy + 1, topY: gy + 2, z: gz };
+            },
+            _testPlaceDoorAt(x, y, z) {
+                addItem('b_166', 1);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'b_166';
+                else survivalHotbar[selectedSlot] = 'b_166';
+                return placeOrUseAction({ hit: { x, y: y - 1, z, id: world.get(x, y - 1, z) || 1 }, prev: { x, y, z } }, false, null);
+            },
+            _testBreakBlockAt(x, y, z) {
+                const id = world.get(x, y, z);
+                if (!id) return false;
+                finishBreakingBlock({ x, y, z, id });
+                return true;
             },
             _testForceDoorKnock(requireInside = false) { return startDoorKnock(Boolean(requireInside)); },
             _testIsInsideHouse() { return isPlayerInsideHouse(); },
@@ -15002,7 +15192,11 @@
                 else survivalHotbar[selectedSlot] = 'horror_potion';
                 return eatHeldFood();
             },
-            _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
+            _testGetSpiderSeat(type) {
+                const sp = type ? mobs.find(mm => mm.type === type) : player.ridingSpider;
+                return sp ? getSpiderRiderSeat(sp) : null;
+            },
+            _testExitSpiderAction() { return exitSpiderAction(); },
             _testPlacePlayerAtSpiderLeg(type = 'horror_spider') {
                 const sp = mobs.find(mm => mm.type === type);
                 if (!sp) return false;
@@ -15446,10 +15640,14 @@
                 allowSolo: true,
                 allowLocal2P: false,
                 allowMultiCount: true,
-                onStartMatch(role, roster, matchId, mySlot) {
+                onStartMatch(ctxOrRole, rosterArg, matchIdArg, mySlotArg) {
+                    const isObj = Boolean(ctxOrRole && typeof ctxOrRole === 'object');
+                    const role = isObj ? ctxOrRole.role : ctxOrRole;
+                    const roster = isObj ? ctxOrRole.roster : rosterArg;
+                    const mySlot = isObj ? ctxOrRole.mySlot : mySlotArg;
                     onlineActive = true;
-                    onlineRole = role || 'host';
-                    onlineSlot = typeof mySlot === 'number' ? mySlot : (role === 'host' ? 0 : 1);
+                    onlineRole = (role === 'guest') ? 'guest' : 'host';
+                    onlineSlot = typeof mySlot === 'number' ? mySlot : (onlineRole === 'host' ? 0 : 1);
                     onlineRoster = Array.isArray(roster) ? roster.slice() : [];
                     remotePlayers = Object.create(null);
                     onlineEditLog = [];
@@ -15458,7 +15656,7 @@
                     guestAppliedCraters = 0;
                     pendingGuestEdits = [];
                     guestLocalSeq = 0;
-                    onlineSeedApplied = (role === 'host') ? world.seed : null;
+                    onlineSeedApplied = (onlineRole === 'host') ? world.seed : null;
                     for (const k of Object.keys(hostAppliedGuestSeq)) delete hostAppliedGuestSeq[k];
                     if (!active) {
                         if (global.ExtraArcadeGames && typeof global.ExtraArcadeGames.start === 'function') {

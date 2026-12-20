@@ -335,6 +335,7 @@
         let gameMode = 'normal';
         let botDiff = 'easy';            // easy | medium | hard | insane
         let roomCode = '';
+        let roomSessionId = '';
         let myName = 'Player';
         let userEditedName = false;
         let lastAutoFilledName = '';
@@ -632,15 +633,8 @@
                             try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
-                        // Cross-device clock skew must not let this device's
-                        // empty slot-clear (written seconds earlier, newer ts)
-                        // hide a guest's cloud join (older ts, other clock).
-                        const locIsEmptyClear = !!(locVal && !locVal.clientId && !locVal.left);
-                        if (locVal && !locIsEmptyClear && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
-                            parsed[fn] = locVal;
-                        } else {
-                            parsed[fn] = cloudVal || locVal;
-                        }
+                        // Trust live Firestore cloudVal over stale localStorage so cross-device clock skew never hides a guest join or host start!
+                        parsed[fn] = cloudVal || locVal;
                     }
                     return parsed;
                 }
@@ -1189,6 +1183,7 @@
                 ts: Date.now(),
                 status: 'waiting',
                 code: roomCode,
+                sessionId: roomSessionId,
                 gameMode: selectedHostMode,
                 targetPlayers: targetPlayers,
                 matchId: '',
@@ -1204,6 +1199,7 @@
                 ts: Date.now(),
                 status: matchWinnerSlot >= 0 ? 'finished' : 'playing',
                 code: roomCode,
+                sessionId: roomSessionId,
                 gameMode: gameMode,
                 targetPlayers: players.length,
                 matchId: currentMatchId,
@@ -1290,11 +1286,8 @@
                 if (!g || !g.clientId || g.left) continue;
                 if (kickedIds.includes(g.clientId)) continue;
                 if (seenIds.has(g.clientId)) continue;
-                // Guests heartbeat their slot every few seconds while waiting,
-                // so 10 minutes of silence means the guest really left. The
-                // old 2-minute expiry silently dropped friends who joined
-                // while the Host was not looking at the waiting room.
-                if (g.ts && (now - g.ts) > 600000) continue;
+                // Ignore stale slots from old sessions; never reject a valid join due to cross-device clock skew!
+                if (g.sessionId && roomSessionId && g.sessionId !== roomSessionId) continue;
                 seenIds.add(g.clientId);
                 next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}`, avatar: String(g.avatar || '').slice(0, 8) });
             }
@@ -1318,12 +1311,14 @@
                         try { global.showToast(`${newest.name} joined Battle... (${roster.length}/${targetPlayers})!`, '👥'); } catch (_) {}
                     }
                     syncLobbyUI();
-                    if (roster.length >= targetPlayers) {
-                        // AUTO-START as soon as all set players have joined!
-                        beginBattleArena('host', roster, '', selectedHostMode, targetPlayers);
-                        writeCloudField(roomCode, 'hostJson', packHostState());
-                        return;
-                    }
+                }
+                if (roster.length >= targetPlayers) {
+                    // AUTO-START as soon as all set players have joined!
+                    beginBattleArena('host', roster, '', selectedHostMode, targetPlayers);
+                    writeCloudField(roomCode, 'hostJson', packHostState());
+                    return;
+                }
+                if (nextSig !== prevSig) {
                     writeCloudField(roomCode, 'hostJson', packHostWaitingState());
                 }
                 return;
@@ -1366,25 +1361,25 @@
                         if (freeSlot > 0 && freeSlot !== mySlot) {
                             mySlot = freeSlot;
                             writeCloudField(roomCode, TEAM_META[mySlot].field, {
-                                ts: Date.now(), clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
+                                ts: Date.now(), sessionId: roomSessionId, clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
                                 matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                             });
                         }
                     }
                 }
-                // Heartbeat: refresh our slot timestamp every few seconds
-                // while waiting, so the Host never expires us as "gone" just
-                // because their window sat open a while.
+                // Heartbeat: refresh our slot every 2s while waiting so the Host always sees us quickly.
                 const hbNow = Date.now();
-                if (mySlot > 0 && TEAM_META[mySlot] && (hbNow - lastJoinHeartbeatTs) >= 4000) {
+                if (mySlot > 0 && TEAM_META[mySlot] && (hbNow - lastJoinHeartbeatTs) >= 2000) {
                     lastJoinHeartbeatTs = hbNow;
                     writeCloudField(roomCode, TEAM_META[mySlot].field, {
-                        ts: hbNow, clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
+                        ts: hbNow, sessionId: roomSessionId, clientId: myClientId, slot: mySlot, name: myName, avatar: getMyAvatarEmoji(),
                         matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                     });
                 }
                 if (h.status === 'playing' || h.status === 'finished') {
-                    const myEntry = Array.isArray(h.roster) ? h.roster.find(r => r.clientId === myClientId) : null;
+                    const myEntry = Array.isArray(h.roster)
+                        ? (h.roster.find(r => r.clientId === myClientId) || h.roster.find(r => r.slot === mySlot))
+                        : null;
                     if (myEntry) {
                         mySlot = myEntry.slot;
                         beginBattleArena('guest', h.roster, h.matchId, h.gameMode || gameMode, h.targetPlayers || h.roster.length, h.wallLayoutIdx, h.wallSeed);
@@ -1681,6 +1676,7 @@
                     return;
                 }
                 roomCode = clean;
+                roomSessionId = 'bs_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
                 role = 'host';
                 mySlot = 0;
                 gameMode = selectedHostMode;
@@ -1691,7 +1687,7 @@
                 uiView = 'host_waiting';
                 try { localStorage.removeItem(LOCAL_PREFIX + roomCode); } catch (_) {}
                 for (const fn of GUEST_FIELDS) {
-                    await writeCloudField(roomCode, fn, { clientId: '', ts: Date.now() });
+                    await writeCloudField(roomCode, fn, { clientId: '', sessionId: roomSessionId, ts: Date.now() });
                 }
                 await writeCloudField(roomCode, 'hostJson', packHostWaitingState());
                 safeSfx('score');
@@ -1779,6 +1775,7 @@
                 }
                 gameMode = sanitizeGameMode(h.gameMode);
                 targetPlayers = sanitizePlayerCount(h.targetPlayers || 2);
+                roomSessionId = h.sessionId || '';
                 const now = Date.now();
                 const existingRoster = Array.isArray(h.roster) ? h.roster : [{ slot: 0, clientId: h.hostId, name: h.hostName || 'Host' }];
 
@@ -1788,9 +1785,10 @@
                     const slotObj = existing[TEAM_META[s].field];
                     const inHostRoster = existingRoster.find(r => r.slot === s);
                     if (inHostRoster && inHostRoster.clientId === myClientId) { chosenSlot = s; break; }
-                    if (slotObj && slotObj.clientId === myClientId && !slotObj.left) { chosenSlot = s; break; }
+                    if (slotObj && slotObj.clientId === myClientId && !slotObj.left && (!roomSessionId || !slotObj.sessionId || slotObj.sessionId === roomSessionId)) { chosenSlot = s; break; }
+                    const slotSameSession = !roomSessionId || !slotObj || !slotObj.sessionId || slotObj.sessionId === roomSessionId;
                     const occupiedByOther = (inHostRoster && inHostRoster.clientId !== myClientId) ||
-                        (slotObj && slotObj.clientId && !slotObj.left && (now - (slotObj.ts || 0)) < 60000);
+                        (slotSameSession && slotObj && slotObj.clientId && !slotObj.left && Math.abs(now - (slotObj.ts || 0)) < 60000);
                     if (!occupiedByOther) { chosenSlot = s; break; }
                 }
                 if (chosenSlot < 0) {
@@ -1807,6 +1805,7 @@
 
                 await writeCloudField(roomCode, TEAM_META[chosenSlot].field, {
                     ts: Date.now(),
+                    sessionId: roomSessionId,
                     clientId: myClientId,
                     slot: chosenSlot,
                     name: myName,
@@ -1835,7 +1834,7 @@
                         } catch (_) {}
                         if (!confirmed && attempt === 0) {
                             await writeCloudField(roomCode, TEAM_META[chosenSlot].field, {
-                                ts: Date.now(), clientId: myClientId, slot: chosenSlot, name: myName,
+                                ts: Date.now(), sessionId: roomSessionId, clientId: myClientId, slot: chosenSlot, name: myName, avatar: getMyAvatarEmoji(),
                                 matchId: '', bullets: [], hitClaims: [], pickupClaims: [], bossSelfHits: []
                             });
                         }

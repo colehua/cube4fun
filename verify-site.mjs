@@ -735,13 +735,16 @@ try {
     assert.equal(hostSb.CubeJoin.getState().uiView, 'playing', 'Host must auto-start at 2/2');
     assert.equal(guestSb.CubeJoin.getState().uiView, 'playing', 'Guest must auto-start at 2/2');
 
-    // See-each-other presence: live bar chips carry avatar + name for BOTH players on both clients
+    // Floating top room-code/player-name bar must be removed so it never blocks game controls, while session roster keeps both players synced
+    const mpSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
+    assert.ok(!mpSrcCheck.includes("bar.id = 'cube-join-livebar'") && !mpSrcCheck.includes('ensureLiveBarDOM'), 'arcade-multiplayer.js must not inject the floating top #cube-join-livebar');
     for (const sb of [hostSb, guestSb]) {
-        const playersEl = sb.document.getElementById('cj-livebar-players');
-        const chips = ((playersEl && playersEl.children) || []).map(c => String(c.textContent || ''));
-        assert.ok(chips.length >= 2, `Live bar must show both players, got ${chips.length} chips: ${chips.join(' | ')}`);
-        assert.ok(chips.some(t => t.includes('Alex')), `Live bar must show the friend's name/avatar (Alex), got: ${chips.join(' | ')}`);
-        assert.ok(chips.every(t => t.includes('🎮')), `Every live-bar chip must carry a presence avatar, got: ${chips.join(' | ')}`);
+        const bodyKids = (sb.document.body && sb.document.body.children) || [];
+        assert.ok(!bodyKids.some(c => c && c.id === 'cube-join-livebar'), 'Floating top #cube-join-livebar must not be appended to document.body');
+        const sess = sb.CubeJoin.getSession('logbalance');
+        assert.ok(sess && Array.isArray(sess.roster) && sess.roster.length >= 2, 'Live session roster must track both players');
+        assert.ok(sess.roster.some(r => r.name === 'Alex'), 'Live session roster must carry friend name (Alex)');
+        assert.ok(sess.roster.every(r => Boolean(r.avatar)), 'Live session roster must carry presence avatars');
     }
 
     // Multiplayer only where it fits: mounting removes Host/Join from
@@ -785,7 +788,56 @@ try {
 
     hostSb.CubeJoin.leaveRoom(false);
     guestSb.CubeJoin.leaveRoom(false);
-    pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance Online 2P) + Red Light Firebase/HTML verified');
+
+    // Real-world regression: Host/Join with 1-hour cross-device clock skew AND CubeCraft 3D onStartMatch(matchCtx) object unpacking!
+    {
+        const skewStore = new Map();
+        const mkSkewClient = (gameId, clockOffsetMs, loadCubeCraft) => {
+            const { sandbox: sb } = makeBaseSandbox(gameId);
+            const RealDate = Date;
+            sb.Date = class extends RealDate {
+                static now() { return RealDate.now() + clockOffsetMs; }
+            };
+            sb.localStorage = {
+                getItem: (k) => (skewStore.has(k) ? skewStore.get(k) : null),
+                setItem: (k, v) => skewStore.set(k, String(v)),
+                removeItem: (k) => skewStore.delete(k)
+            };
+            sb.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
+            sb.HTMLElement = { prototype: {} };
+            sb.HTMLDialogElement = { prototype: {} };
+            sb.document.querySelectorAll = () => [];
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sb, { filename: 'arcade-3d-fx.js' });
+            vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sb, { filename: 'arcade-multiplayer.js' });
+            if (loadCubeCraft) {
+                vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8'), sb, { filename: 'arcade-extra-games-k.js' });
+            } else {
+                vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-o.js'), 'utf8'), sb, { filename: 'arcade-extra-games-o.js' });
+            }
+            return sb;
+        };
+        // Host clock 1 hour ahead of Guest clock — must NEVER drop Guest or get stuck waiting at 2/2!
+        const ccHost = mkSkewClient('cubecraft', 3600000, true);
+        const ccGuest = mkSkewClient('cubecraft', 0, true);
+        ccHost.CubeJoin.openLobby('cubecraft');
+        ccHost.CubeJoin.openHostSetup();
+        assert.equal(await ccHost.CubeJoin.setHostCode('DAD2P'), true);
+        assert.equal(ccHost.CubeJoin.getState().uiView, 'host_waiting');
+        ccGuest.CubeJoin.openLobby('cubecraft');
+        ccGuest.CubeJoin.openJoinSetup();
+        assert.equal(await ccGuest.CubeJoin.sendJoinRequest('DAD2P', 'Cole'), true);
+        await ccHost.CubeJoin._pollNow();
+        await ccGuest.CubeJoin._pollNow();
+        assert.equal(ccHost.CubeJoin.getState().uiView, 'playing', 'CubeCraft Host must auto-start at 2/2 even with 1h clock skew (no onStartMatch crash)');
+        assert.equal(ccGuest.CubeJoin.getState().uiView, 'playing', 'CubeCraft Guest must auto-start at 2/2 and never stay stuck on wait until all 2 players join');
+        const hostReg = ccHost.ExtraArcadeGames.registry.cubecraft;
+        const guestReg = ccGuest.ExtraArcadeGames.registry.cubecraft;
+        assert.equal(hostReg.getDebugState().onlineRole, 'host', 'CubeCraft Host onlineRole must be string "host", not matchCtx object');
+        assert.equal(guestReg.getDebugState().onlineRole, 'guest', 'CubeCraft Guest onlineRole must be string "guest", not matchCtx object');
+        ccHost.CubeJoin.leaveRoom(false);
+        ccGuest.CubeJoin.leaveRoom(false);
+    }
+    pass('Unified Battle-style CubeJoin: 2-client Host/Join/Error/Auto-Start (Log Balance + CubeCraft 3D with 1h clock-skew guard) + Red Light Firebase/HTML verified');
 } catch (err) {
     fail('Unified CubeJoin VM smoke test', err);
 }
@@ -805,7 +857,7 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 185, 'CubeCraft must have 185 unique 16x16 pixel-art tiles');
+    assert.equal(Core.ATLAS_TILES, 187, 'CubeCraft must have 187 unique 16x16 pixel-art tiles (incl. 2-block-tall Oak Door bottom/top)');
     assert.equal(Core.BLOCKS.filter(Boolean).length, 167, 'CubeCraft must have 167 Minecraft-style blocks (165 original + Oak Door 166/167 for haunted mode)');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
     assert.ok(Core.CH >= 96 && Core.WATER_Y >= 60, `CubeCraft world must be extra deep to Bedrock (CH=${Core.CH}, WATER_Y=${Core.WATER_Y})`);
@@ -1890,6 +1942,38 @@ try {
                 reg._testSetBlock(hx + dx, 70, hz + dz, 6);
                 for (let dy = 1; dy <= 5; dy++) reg._testSetBlock(hx + dx, 70 + dy, hz + dz, 0);
             }
+            // 🚪 TWO-BLOCK-TALL MINECRAFT OAK DOOR: placing 1 places BOTH bottom+top (2 blocks tall), tapping either opens/closes BOTH, breaking either removes BOTH!
+            {
+                const dx = hx - 2, dz = hz;
+                reg._testSetBlock(dx, 70, dz, 6);
+                reg._testSetBlock(dx, 71, dz, 0);
+                reg._testSetBlock(dx, 72, dz, 0);
+                reg._testSetBlock(dx, 73, dz, 6); // lintel right above the 2-block doorway
+                reg._testMove(hx + 0.5, 71.001, hz + 0.5, Math.PI / 2, 0);
+                assert.equal(reg._testPlaceDoorAt(dx, 71, dz), true, 'Placing 1 Oak Door must succeed in a 2-block-tall opening');
+                assert.equal(reg._testGetBlock(dx, 71, dz), 166, 'Oak Door bottom half must be placed at y');
+                assert.equal(reg._testGetBlock(dx, 72, dz), 166, 'Oak Door top half must automatically be placed at y+1 (2 blocks tall like Minecraft)');
+                // Tapping the TOP half opens BOTH halves together!
+                assert.equal(reg._testToggleDoorAt(dx, 72, dz), true, 'Tapping upper half of Oak Door must open it');
+                assert.equal(reg._testGetBlock(dx, 71, dz), 167, 'Opening upper half must also open bottom half');
+                assert.equal(reg._testGetBlock(dx, 72, dz), 167, 'Upper half must be open (167)');
+                // Tapping the BOTTOM half closes BOTH halves together!
+                assert.equal(reg._testToggleDoorAt(dx, 71, dz), true, 'Tapping lower half of open Oak Door must close it');
+                assert.equal(reg._testGetBlock(dx, 71, dz), 166, 'Closing lower half must close bottom half');
+                assert.equal(reg._testGetBlock(dx, 72, dz), 166, 'Closing lower half must also close upper half');
+                // Breaking the TOP half removes BOTH halves (no floating half-doors!)
+                assert.equal(reg._testBreakBlockAt(dx, 72, dz), true, 'Breaking top half of Oak Door must succeed');
+                assert.equal(reg._testGetBlock(dx, 71, dz), 0, 'Breaking top half of Oak Door must also remove bottom half');
+                assert.equal(reg._testGetBlock(dx, 72, dz), 0, 'Breaking top half must clear top half');
+                // Refuses to place when only 1 block of headroom is open (blocked above AND below)
+                reg._testSetBlock(dx, 72, dz, 6);
+                assert.equal(reg._testPlaceDoorAt(dx, 71, dz), false, 'Oak Door must refuse to place when headroom above is blocked (2 blocks required)');
+                reg._testSetBlock(dx, 72, dz, 0);
+                // Restore house wall
+                reg._testSetBlock(dx, 71, dz, 6);
+                reg._testSetBlock(dx, 72, dz, 6);
+                reg._testSetBlock(dx, 73, dz, 6);
+            }
             // Outdoors with just a door: must NOT count as inside a house!
             reg._testSetBlock(hx + 2, 71, hz, 166);
             reg._testSetBlock(hx + 2, 72, hz, 166);
@@ -1941,6 +2025,8 @@ try {
             CC.setMoveDir(0, 0);
             assert.equal(reg._testIsRidingSpider(), true, 'Walking up a normal Spider\'s legs must climb onto its back and mount it');
             assert.equal(reg._testSpiderClimbState().ridingType, 'spider', 'Player must be controlling the normal Spider');
+            const normSeat = reg._testGetSpiderSeat();
+            assert.ok(normSeat && normSeat.y >= reg.getDebugState().player.y - 0.1, 'Normal Spider rider seat must sit cleanly above the spider head');
             const rPreX = reg.getDebugState().player.x, rPreZ = reg.getDebugState().player.z;
             CC.setMoveDir(1, 0);
             for (let s = 0; s < 15; s++) reg._testStep(0.05);
@@ -1948,7 +2034,7 @@ try {
             const rPost = reg.getDebugState().player;
             assert.ok(Number.isFinite(rPost.x) && Number.isFinite(rPost.y) && Number.isFinite(rPost.z), 'Spider riding coordinates must stay finite (no NaN)');
             assert.ok(Math.hypot(rPost.x - rPreX, rPost.z - rPreZ) > 0.5, 'Steering a mounted Spider must move both Spider and player smoothly');
-            assert.equal(reg._testDismountSpider(), true, 'Dismounting Spider must succeed cleanly without crashing');
+            assert.equal(CC.dismountSpider(), true, 'CubeCraftActions.dismountSpider() must cleanly dismount normal Spider');
             assert.equal(reg._testIsRidingSpider(), false, 'Player must no longer be riding after dismount');
             // 🧪🩸 Horror Potion: turns normal Spiders into giant Horror Spiders & normal Animals into Horror Animals!
             assert.ok(Core.ITEMS.horror_potion && Core.ITEMS.horror_potion.infectsHorror, 'CubeCraft must define Horror Potion item');
@@ -1970,6 +2056,10 @@ try {
             assert.equal(sawMidClimb, true, 'Player must physically climb up the giant Horror Spider\'s leg');
             assert.equal(reg._testIsRidingSpider(), true, 'Reaching the top of the Horror Spider\'s leg must mount onto its back');
             assert.equal(reg._testSpiderClimbState().ridingType, 'horror_spider', 'Player must control the giant Horror Spider');
+            const gSp = reg.getDebugState().horrorSpiders[0];
+            const gSeat = reg._testGetSpiderSeat('horror_spider');
+            const gScale = (gSp.height || 132) / 34;
+            assert.ok(gSeat && gSeat.y >= gSp.y + 37.0 * gScale, 'Giant Horror Spider rider seat must sit high above its head, shell plate & back spikes so head never blocks vision');
             const gPreX = reg.getDebugState().player.x, gPreZ = reg.getDebugState().player.z;
             CC.setMoveDir(1, 0);
             for (let s = 0; s < 15; s++) reg._testStep(0.05);
@@ -1977,8 +2067,10 @@ try {
             const gPost = reg.getDebugState().player;
             assert.ok(Number.isFinite(gPost.x) && Number.isFinite(gPost.y) && Number.isFinite(gPost.z), 'Giant Horror Spider riding coordinates must stay finite');
             assert.ok(Math.hypot(gPost.x - gPreX, gPost.z - gPreZ) > 1.5, 'Controlling the giant Horror Spider must steer it smoothly');
-            assert.equal(reg._testDismountSpider(), true, 'Dismounting giant Horror Spider must land safely');
+            assert.equal(CC.dismountSpider(), true, 'CubeCraftActions.dismountSpider() must cleanly dismount giant Horror Spider');
             assert.equal(reg._testIsRidingSpider(), false, 'Player must no longer be riding after dismounting giant Horror Spider');
+            const gSpAfter = reg.getDebugState().horrorSpiders[0];
+            assert.ok(Math.hypot(reg.getDebugState().player.x - gSpAfter.x, reg.getDebugState().player.z - gSpAfter.z) > 38 * gScale, 'Dismounting giant Horror Spider must place player safely clear of leg climb range');
             // 🕷️ Normal Spider spawn egg + death drop (1 bone + XP + coins)
             CC.setMode('survival');
             const bonesPre = reg.getDebugState().inv.bone || 0;
@@ -2124,7 +2216,8 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=50') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=51') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -2731,31 +2824,52 @@ try {
     assert.equal(bd.players[0].layers, 7, 'Player 1 layers must be 5 + 3 stars - 1 sink');
     assert.equal(bd.players[1].layers, 9, 'Player 2 layers must be 5 + 5 stars - 1 sink');
 
-    // 🌐 Online 2P via CubeJoin: host/guest draw, sync, vote, and lava together
-    const sharedStoreBd = new Map();
-    const makeBdClient = () => {
+    // 🌐 Online 2P via CubeJoin (TWO SEPARATE DEVICES over cloud fetch — zero shared localStorage!):
+    // Daddy (Host) & Cole (Guest) keep exact names (never swapped!), rate each other cleanly, grow towers by points received, and carry ZERO stale votes into Level 2!
+    const bdCloudDocs = new Map();
+    const bdCloudFetch = async (url, init = {}) => {
+        const docId = decodeURIComponent(String(url).split('/documents/')[1].split('?')[0]);
+        if ((init.method || 'GET') === 'PATCH') {
+            const body = JSON.parse(init.body);
+            const cur = bdCloudDocs.get(docId) || { fields: {} };
+            Object.assign(cur.fields, body.fields);
+            bdCloudDocs.set(docId, cur);
+            return { ok: true, json: async () => cur };
+        }
+        const doc = bdCloudDocs.get(docId);
+        if (!doc) return { ok: false, status: 404, json: async () => ({}) };
+        return { ok: true, json: async () => doc };
+    };
+    const makeBdClient = (playerName) => {
         const ctxObj = makeBaseSandbox('bestdrawing');
         const sb = ctxObj.sandbox;
+        const ownStore = new Map();
         sb.localStorage = {
-            getItem: (k) => (sharedStoreBd.has(k) ? sharedStoreBd.get(k) : null),
-            setItem: (k, v) => sharedStoreBd.set(k, String(v)),
-            removeItem: (k) => sharedStoreBd.delete(k)
+            getItem: (k) => (ownStore.has(k) ? ownStore.get(k) : null),
+            setItem: (k, v) => ownStore.set(k, String(v)),
+            removeItem: (k) => ownStore.delete(k)
         };
         sb.CUBE_FIREBASE_CONFIG = { projectId: 'cube4fun-eefe2' };
         sb.document.querySelectorAll = () => [];
+        sb.fetch = bdCloudFetch;
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-3d-fx.js'), 'utf8'), sb, { filename: 'arcade-3d-fx.js' });
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8'), sb, { filename: 'arcade-multiplayer.js' });
         vm.runInContext(fs.readFileSync(path.join(ROOT, 'arcade-extra-games-q.js'), 'utf8'), sb, { filename: 'arcade-extra-games-q.js' });
+        if (playerName) {
+            const nInp = sb.document.getElementById('cj-name-input');
+            if (nInp) nInp.value = playerName;
+        }
         return sb;
     };
-    const hostBd = makeBdClient();
-    const guestBd = makeBdClient();
+    const hostBd = makeBdClient('Daddy');
+    const guestBd = makeBdClient('Cole');
     hostBd.CubeJoin.openLobby('bestdrawing');
     hostBd.CubeJoin.openHostSetup();
+    assert.equal(hostBd.document.getElementById('cj-host-name-input').value, 'Daddy', 'Host setup must preserve & display Host name Daddy');
     assert.equal(await hostBd.CubeJoin.setHostCode('DRAW77'), true, 'Best Drawing host code must set');
     guestBd.CubeJoin.openLobby('bestdrawing');
     guestBd.CubeJoin.openJoinSetup();
-    assert.equal(await guestBd.CubeJoin.sendJoinRequest('DRAW77', 'Alex'), true, 'Best Drawing guest must join');
+    assert.equal(await guestBd.CubeJoin.sendJoinRequest('DRAW77', 'Cole'), true, 'Best Drawing guest must join');
     await hostBd.CubeJoin._pollNow();
     await guestBd.CubeJoin._pollNow();
     assert.equal(hostBd.CubeJoin.getState().uiView, 'playing', 'Best Drawing host must auto-start online');
@@ -2763,6 +2877,13 @@ try {
     await guestBd.CubeJoin._pollNow();
     let gBd = guestBd.__getBestDrawingState();
     let hBd = hostBd.__getBestDrawingState();
+    // Exact player identity check — names must NEVER be swapped on either Host or Guest!
+    assert.equal(hBd.meIdx, 0, 'Host must be meIdx 0');
+    assert.equal(gBd.meIdx, 1, 'Guest must be meIdx 1');
+    assert.equal(hBd.players[0].name, 'Daddy', 'Host slot 0 name must be Daddy');
+    assert.equal(hBd.players[1].name, 'Cole', 'Host slot 1 name must be Cole');
+    assert.equal(gBd.players[0].name, 'Daddy', 'Guest slot 0 name must be Daddy (never swapped!)');
+    assert.equal(gBd.players[1].name, 'Cole', 'Guest slot 1 name must be Cole (never swapped!)');
     assert.equal(gBd.phase, 'draw', 'Online guest must mirror the draw phase');
     assert.equal(gBd.prompt, hBd.prompt, 'Online players must share the same prompt');
     assert.ok(gBd.prompt, 'Online prompt must sync from host');
@@ -2780,28 +2901,62 @@ try {
     gBd = guestBd.__getBestDrawingState();
     assert.equal(gBd.phase, 'vote', 'Online guest must mirror the vote phase');
     assert.equal(gBd.players[0].strokeCount, 1, 'Guest must receive the host drawing for the gallery');
-    assert.equal(gBd._testVote(1, 0, 4), true, 'Online guest must star-rate the host');
+    assert.equal(gBd.players[1].strokeCount, 1, 'Guest must keep its own drawing intact');
+    // Neither player can rate themselves; Guest rates Host (Daddy), Host rates Guest (Cole)!
+    assert.equal(gBd._testVote(1, 1, 5), false, 'Guest must NOT be allowed to rate themselves');
+    assert.equal(hBd._testVote(0, 0, 5), false, 'Host must NOT be allowed to rate themselves');
+    assert.equal(gBd._testVote(1, 0, 4), true, 'Online guest (Cole) must star-rate the host (Daddy)');
     // Stale host packet arriving before guest vote echoes back must NOT wipe guest's local vote
     gBd._applyHostState({ phase: 'vote', level: 1, prompt: hBd.prompt, timer: 28, votesBy: {} });
     assert.equal((guestBd.__getBestDrawingState().votesBy['1'] || {})['0'], 4, 'Stale host poll must not erase guest 5-star vote');
+    gBd._testConfirmVote(); // Guest taps ✅ DONE RATING
     guestBd.CubeJoin.pushNow('bestdrawing');
     await hostBd.CubeJoin._pollNow();
     hBd = hostBd.__getBestDrawingState();
     assert.equal((hBd.votesBy['1'] || {})['0'], 4, 'Host must receive the guest star vote');
-    assert.equal(hBd._testVote(0, 1, 5), true, 'Online host must star-rate the guest');
-    hBd._testStep(1 / 60);
+    assert.equal(hBd.phase, 'vote', 'Host must stay in vote phase until Host ALSO finishes rating');
+    assert.equal(hBd._testVote(0, 1, 5), true, 'Online host (Daddy) must star-rate the guest (Cole)');
+    // Stepping 3s BEFORE Host taps ✅ DONE RATING must NOT abruptly cut away mid-rating!
+    hBd._testStep(3.0);
+    assert.equal(hostBd.__getBestDrawingState().phase, 'vote', 'Host must NOT cut away abruptly while Host is still deciding stars before tapping DONE RATING');
+    hBd._testConfirmVote(); // Host taps ✅ DONE RATING -> both finished rating -> towers grow!
     hBd = hostBd.__getBestDrawingState();
-    assert.equal(hBd.phase, 'lava', 'Both online votes in must move the host to lava');
-    assert.equal(hBd.players[0].roundStars, 4, 'Online host must receive 4 stars');
-    assert.equal(hBd.players[1].roundStars, 5, 'Online guest must receive 5 stars');
-    assert.equal(hBd.players[0].preSinkLayers, 9, 'Online host layers must be 5 + 4 stars');
-    assert.equal(hBd.players[1].preSinkLayers, 10, 'Online guest layers must be 5 + 5 stars');
+    assert.equal(hBd.phase, 'lava', 'Once both players finish rating, host must advance to tower growth & lava');
+    assert.equal(hBd.players[0].beforeStarsLayers, 5, 'Host tower must grow starting from 5 base layers');
+    assert.equal(hBd.players[1].beforeStarsLayers, 5, 'Guest tower must grow starting from 5 base layers');
+    assert.equal(hBd.players[0].roundStars, 4, 'Online host (Daddy) must receive 4 stars from Cole');
+    assert.equal(hBd.players[1].roundStars, 5, 'Online guest (Cole) must receive 5 stars from Daddy');
+    assert.equal(hBd.players[0].preSinkLayers, 9, 'Online host tower must grow to 5 + 4 = 9 layers');
+    assert.equal(hBd.players[1].preSinkLayers, 10, 'Online guest tower must grow to 5 + 5 = 10 layers');
     hostBd.CubeJoin.pushNow('bestdrawing');
     await guestBd.CubeJoin._pollNow();
     gBd = guestBd.__getBestDrawingState();
-    assert.equal(gBd.phase, 'lava', 'Online guest must mirror the lava phase');
+    assert.equal(gBd.phase, 'lava', 'Online guest must mirror tower growth & lava phase');
+    assert.equal(gBd.players[0].beforeStarsLayers, 5, 'Guest must receive Host beforeStarsLayers for growth animation');
+    assert.equal(gBd.players[1].beforeStarsLayers, 5, 'Guest must receive own beforeStarsLayers for growth animation');
     assert.equal(gBd.players[0].totalStars, 4, 'Guest must see host total stars');
     assert.equal(gBd.players[1].totalStars, 5, 'Guest must see own total stars');
+    assert.equal(gBd.players[1].roundStars, 5, 'Guest must receive own roundStars (+5) for tower growth banner');
+    // Level 2: verify ZERO stale Level-1 votes or done flags leak into Level 2!
+    hBd._testForcePhaseEnd();
+    hostBd.CubeJoin.pushNow('bestdrawing');
+    await guestBd.CubeJoin._pollNow();
+    guestBd.CubeJoin.pushNow('bestdrawing');
+    await hostBd.CubeJoin._pollNow();
+    hBd = hostBd.__getBestDrawingState();
+    gBd = guestBd.__getBestDrawingState();
+    assert.equal(hBd.level, 2, 'Host must reach Level 2');
+    assert.equal(gBd.level, 2, 'Guest must reach Level 2');
+    assert.equal(hBd.phase, 'draw', 'Level 2 must start in draw phase (no stale guestDone auto-skip!)');
+    assert.equal(gBd.phase, 'draw', 'Guest Level 2 must start in draw phase');
+    hBd._testForcePhaseEnd(); // enter Level 2 vote
+    hostBd.CubeJoin.pushNow('bestdrawing');
+    await guestBd.CubeJoin._pollNow();
+    guestBd.CubeJoin.pushNow('bestdrawing');
+    await hostBd.CubeJoin._pollNow();
+    hBd = hostBd.__getBestDrawingState();
+    assert.equal(hBd.phase, 'vote', 'Level 2 must enter vote phase cleanly');
+    assert.equal(Object.keys(hBd.votesBy['1'] || {}).length, 0, 'Stale Level-1 Guest votes must NEVER leak into Level 2');
     hostBd.CubeJoin.leaveRoom(false);
     guestBd.CubeJoin.leaveRoom(false);
     pass('Best Drawing (#190): bot/local 2P-3P-5P paper timers, gallery star voting, stars-to-layers, per-level lava sink, 3D mode + online 2P sync verified');
@@ -4191,7 +4346,7 @@ try {
     const ctHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const ctMatch = ctHtml.match(/const CUBETUBE_CACHE_V = '([^']+)';\s*const CUBETUBE_EPISODES = (\[[\s\S]*?\n        \]);/);
     assert.ok(ctMatch, 'CUBETUBE_EPISODES array not found in games.html');
-    assert.equal(ctMatch[1], 'fun30', 'CUBETUBE_CACHE_V must be bumped to fun30 for the 30-episode library');
+    assert.equal(ctMatch[1], 'fun2d30', 'CUBETUBE_CACHE_V must be bumped to fun2d30 for the classic 2D 30-episode library');
     const ctEps = vm.runInNewContext('(' + ctMatch[2] + ')', { CUBETUBE_CACHE_V: ctMatch[1] });
     assert.equal(ctEps.length, 30, `CubeTube library must have 30 episodes (got ${ctEps.length})`);
     const ctTitles = new Set();
@@ -4246,7 +4401,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v127"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v127');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v128"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v128');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4262,7 +4417,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v127) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v128) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
@@ -4410,7 +4565,7 @@ try {
     }
     const packCSrcNow = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-c.js'), 'utf8');
     assert.ok(!packCSrcNow.includes('initTugwarGame'), 'Pack C must not contain the deleted Tug of War engine');
-    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=27'), 'cache-busters must be bumped for Pack A/C changes');
+    assert.ok(upHtml.includes('arcade-extra-games-c.js?v=21') && upHtml.includes('arcade-extra-games-a.js?v=28'), 'cache-busters must be bumped for Pack A/C changes');
 
     // Behavioral: Rush doubles coin rewards; XP Scholar multiplies XP (extracted real functions)
     {
@@ -4588,6 +4743,50 @@ try {
     pass('Universal Upgrades & Global Equipped Cube Skins (lava + all 10 shop skins active in EVERY game, 2D + 3D + Extra Packs + Mega 200 + GM2/GM3) verified');
 } catch (err) {
     fail('Universal upgrades + bar-game deletions verification', err);
+}
+
+// 4u. 4-Day Auto-Expiry for ALL "NEW" Badges across games.html & Mega 200
+try {
+    const ghNew = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const megaNew = fs.readFileSync(path.join(ROOT, 'arcade-mega-200-engines-b.js'), 'utf8');
+    assert.ok(ghNew.includes('arcade-mega-200-engines-b.js?v=8'), 'games.html must load bumped arcade-mega-200-engines-b.js?v=8');
+    for (const [name, src] of [['games.html', ghNew], ['arcade-mega-200-engines-b.js', megaNew]]) {
+        const over4 = [...src.matchAll(/data-new-days="(\d+)"/g)].filter(m => Number(m[1]) > 4);
+        assert.equal(over4.length, 0, `${name} must never have data-new-days > 4 (found ${over4.length})`);
+        const staticNew = [...src.matchAll(/<span class="badge-best"(?!.*badge-new-auto)[^>]*>[^<]*NEW[^<]*<\/span>/gi)];
+        assert.equal(staticNew.length, 0, `${name} must not have permanent static NEW badges outside .badge-new-auto (found ${staticNew.length})`);
+    }
+    assert.ok(megaNew.includes('window.refreshNewGameBadges()'), 'Mega 200 hydrator must call window.refreshNewGameBadges()');
+    const fnMatch = ghNew.match(/const NEW_BADGE_MAX_DAYS = 4;[\s\S]*?window\.refreshNewGameBadges = refreshNewGameBadges;/);
+    assert.ok(fnMatch, 'games.html must define NEW_BADGE_MAX_DAYS = 4 and refreshNewGameBadges');
+    const mkBadge = (date, time, days) => {
+        const attrs = { 'data-added-date': date, 'data-added-time': time, 'data-added-tz': 'America/Edmonton', 'data-new-days': String(days) };
+        return { hidden: false, title: '', getAttribute: (k) => attrs[k] ?? null };
+    };
+    const bFresh = mkBadge('2026-12-18', '12:00:00', 4);  // 2 days old at 2026-12-20 12:00 -> still NEW!
+    const bEdge = mkBadge('2026-12-16', '11:59:00', 4);   // 4 days + 1 min old -> expired!
+    const bTampered = mkBadge('2026-12-15', '12:00:00', 9); // 5 days old with data-new-days=9 -> still capped at 4 days & expired!
+    const nSb = {
+        window: {},
+        Date,
+        Number,
+        Math,
+        parseInt,
+        String,
+        document: { querySelectorAll: () => [bFresh, bEdge, bTampered] }
+    };
+    vm.createContext(nSb);
+    vm.runInContext(fnMatch[0], nSb, { filename: 'new-badges.js' });
+    const nowEpoch = Date.parse('2026-12-20T12:00:00-07:00');
+    const res = nSb.window.refreshNewGameBadges({ epochMilliseconds: nowEpoch });
+    assert.equal(bFresh.hidden, false, 'Item added 2 days ago must still show NEW badge');
+    assert.equal(bEdge.hidden, true, 'Item added 4 days + 1 minute ago must no longer be NEW');
+    assert.equal(bTampered.hidden, true, 'NEW badge max window must be strictly capped at 4 days even if attribute is higher');
+    assert.equal(res.visibleCount, 1, 'refreshNewGameBadges must report 1 visible fresh badge');
+    assert.equal(res.hiddenCount, 2, 'refreshNewGameBadges must report 2 hidden expired badges');
+    pass('4-Day Auto-Expiry for ALL NEW Badges (0 permanent NEW badges, 0 >4d timers, strict 4-day cap verified across tabs, picker, headers & Mega 200) verified');
+} catch (err) {
+    fail('4-Day NEW badge expiry verification', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

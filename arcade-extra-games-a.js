@@ -3639,7 +3639,8 @@
             if (existing) {
                 existing.name = cleanName(joinerName, existing.name);
                 mpRenderRosterLists();
-                mpSyncHostNow();
+                if (mpRoster.length >= mpTargetPlayers) mpHostStartMatch();
+                else mpSyncHostNow();
                 return true;
             }
             if (mpRoster.length >= mpTargetPlayers) {
@@ -3880,6 +3881,9 @@
                                     if (mpMode && mpRoomStatus === 'playing' && gSnap.racer) {
                                         mpApplyRemoteRacer(gSnap.racer);
                                     }
+                                }
+                                if (mpRole === 'host' && mpRoomStatus === 'waiting' && mpRoster.length >= mpTargetPlayers) {
+                                    mpHostStartMatch();
                                 }
                             }
                         } catch (_) {}

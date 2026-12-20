@@ -33,7 +33,7 @@
     <script src="arcade-accounts.js?v=sync18"></script>
     <script src="arcade-3d-fx.js?v=9"></script>
     <script src="arcade-realism-fx.js?v=3"></script>
-    <script src="arcade-multiplayer.js?v=6"></script>
+    <script src="arcade-multiplayer.js?v=7"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
     <style>
@@ -3740,6 +3740,33 @@
         }
         .cc-overlay-down[hidden] { display: none !important; }
         .cc-overlay-down:active { transform: scale(0.95); }
+        .cc-overlay-dismount {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 42px);
+            z-index: 15;
+            min-inline-size: 184px;
+            min-block-size: 42px;
+            padding: 8px 18px;
+            border-radius: 999px;
+            border: 2px solid #fca5a5;
+            background: linear-gradient(135deg, rgba(185, 28, 28, 0.94), rgba(126, 34, 206, 0.94));
+            color: #ffffff;
+            font-family: 'DynaPuff', 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+            box-shadow: 0 8px 24px rgba(2, 6, 23, 0.65), 0 0 18px rgba(239, 68, 68, 0.55);
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+        .cc-overlay-dismount[hidden] { display: none !important; }
+        .cc-overlay-dismount:active { transform: translateX(-50%) scale(0.95); }
+        .cc-overlay-dismount:focus-visible { outline: 3px solid #fde047; outline-offset: 2px; }
         .cc-overlay-mech-fly {
             position: absolute;
             right: calc(max(14px, env(safe-area-inset-right, 0px)) + 108px);
@@ -4011,6 +4038,13 @@
                 padding: 3px 6px !important;
                 font-size: 0.68rem !important;
                 border-radius: 9px !important;
+            }
+            .cc-overlay-dismount {
+                bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 44px) !important;
+                min-inline-size: 148px !important;
+                min-block-size: 36px !important;
+                padding: 5px 12px !important;
+                font-size: 0.76rem !important;
             }
         }
         /* 👻 HAUNTED MODE overlay: spooky purple vignette + DISGUSTING green goo drips (steady non-blinking layer, never blocks taps!) */
@@ -8001,7 +8035,7 @@
                     ⛷️ Alpine Downhill <span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">3D!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mazeescape')">
-                    👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span>
+                    👹 Maze Escape <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #22c55e, #a855f7);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('circle')">
                     ⭕ Stay in the Circle <span class="badge-best badge-new-auto" data-added-date="2026-12-03" data-added-time="20:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
@@ -8175,217 +8209,217 @@
                     ⚡ Notation Blitz
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('brawl')">
-                    🥊 Smash Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🥊 Smash Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('vampire')">
-                    🦇 Cube Survivors <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🦇 Cube Survivors <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('angry')">
-                    🐦 Cube Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🐦 Cube Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('jetpack')">
-                    🎒 Jetpack Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎒 Jetpack Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('fruit')">
-                    ⚔️ Fruit Slicer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚔️ Fruit Slicer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('billiards')">
-                    🎱 8-Ball Pool <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎱 8-Ball Pool <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sub')">
-                    🚤 Bumper Boats <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚤 Bumper Boats <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('climb')">
-                    ⛰️ Hill Climb <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⛰️ Hill Climb <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('laser')">
-                    🔦 Laser Quest <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔦 Laser Quest <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sumo')">
                     🤼 Sumo Ring <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('whip')">
-                    🕸️ Web Swing <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🕸️ Web Swing <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('baseball')">
-                    ⚾ Home Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚾ Home Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('boxing')">
-                    🥊 Punch-Out <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🥊 Punch-Out <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('skate')">
-                    🛹 Skate Park <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🛹 Skate Park <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('ski')">
-                    ⛷️ Ski Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⛷️ Ski Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('surf')">
-                    🏄 Wave Surfer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🏄 Wave Surfer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('tennis')">
                     🎾 Pro Tennis <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bmx')">
-                    🚲 BMX Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚲 BMX Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('f1')">
-                    🏁 Turbo F1 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🏁 Turbo F1 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('darts')">
-                    🎯 Pro Darts <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎯 Pro Darts <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('karate')">
-                    🥋 Timber Chop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🥋 Timber Chop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('curling')">
-                    🥌 Ice Curling <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🥌 Ice Curling <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('dodgeball')">
                     🔴 Dodgeball <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mech')">
-                    🤖 Kaiju Mech <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🤖 Kaiju Mech <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sniper')">
-                    🔭 Target Sniper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔭 Target Sniper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('zombie')">
-                    🧟 Zombie Horde <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧟 Zombie Horde <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('heli')">
-                    🚁 Gunship Rescue <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚁 Gunship Rescue <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('wizard')">
-                    🧙 Wizard Duel <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧙 Wizard Duel <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pirate')">
-                    🏴‍☠️ Pirate Ships <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🏴‍☠️ Pirate Ships <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('ninja')">
-                    🥷 Shadow Blade <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🥷 Shadow Blade <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bomber')">
-                    💣 Bomberman <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    💣 Bomberman <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('turret')">
-                    🛸 Missile Defense <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🛸 Missile Defense <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('brawler')">
-                    ⚔️ Dungeon Knight <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚔️ Dungeon Knight <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('gladiator')">
-                    🛡️ Colosseum <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🛡️ Colosseum <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('alien')">
-                    👽 UFO Abduction <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    👽 UFO Abduction <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mine')">
-                    🚩 Minesweeper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚩 Minesweeper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('connect4')">
                     🔴 Connect 4 <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('battleship')">
-                    ⚓ Battleship <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚓ Battleship <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('checkers')">
                     ♟️ Checkers <span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0284c7);">2P!</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('memory')">
-                    🗺️ Treasure Raid <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🗺️ Treasure Raid <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('pipes')">
-                    🔧 Pipe Plumber <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔧 Pipe Plumber <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('blocks')">
-                    🧩 Block Blast <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧩 Block Blast <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('wordle')">
-                    🔤 Word Dash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔤 Word Dash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('stuff')">
-                    🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bestdrawing')">
-                    🎨 Best Drawing <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎨 Best Drawing <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mygame')">
-                    🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('polarity')">
-                    🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('shadowmaze')">
-                    🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('beatmaker')">
-                    🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('orbitsling')">
-                    ☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('railswitch')">
-                    🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('alchemylab')">
-                    ⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mintdetective')">
-                    ⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('untangle')">
-                    🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('boomerang')">
-                    🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('mahjong')">
-                    🀄 Tile Match <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🀄 Tile Match <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sudoku')">
-                    🔢 Speed Sudoku <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🔢 Speed Sudoku <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('nonogram')">
-                    🖼️ Pixel Picross <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🖼️ Pixel Picross <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('tower')">
-                    🏗️ Sky Stacker <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🏗️ Sky Stacker <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('burger')">
-                    🍔 Burger Chef <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🍔 Burger Chef <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('sushi')">
-                    🍣 Sushi Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🍣 Sushi Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('lemonade')">
-                    🍋 Tycoon Stand <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🍋 Tycoon Stand <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('farm')">
-                    🚜 Harvest Farm <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🚜 Harvest Farm <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('claw')">
-                    🧸 Claw Machine <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🧸 Claw Machine <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('gravity')">
-                    🌌 Gravity Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🌌 Gravity Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('snakeio')">
-                    ⚡ Lightcycles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ⚡ Lightcycles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('piano')">
-                    🎹 Piano Tiles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🎹 Piano Tiles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('rope')">
-                    ✂️ Cut the Rope <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ✂️ Cut the Rope <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('stackjump')">
-                    🏔️ Helix Drop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    🏔️ Helix Drop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('draw')">
-                    ✏️ Draw Bridge <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    ✏️ Draw Bridge <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn" onclick="switchGame('bossrush')">
-                    👑 Boss Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>
+                    👑 Boss Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>
                 </button>
                 <button type="button" role="tab" aria-selected="false" class="game-tab-btn cinema-tab-btn" onclick="switchGame('cinema')">
                     🎬 Videos <span class="badge-best">10</span>
@@ -8410,116 +8444,116 @@
             </div>
             <div class="games-picker-body">
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">✨ Brand-New Unique Originals (9 Completely Different Games!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">✨ Unique Originals (9 Completely Different Games!) <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-id="mintdetective" data-added-date="2026-12-18" data-added-time="00:12:12" data-game-search="mintdetective mint detective balance scale counterfeit coin weigh heavy light deduction mystery case" onclick="pickGameFromDialog('mintdetective')"><span>⚖️ Mint Detective</span><span class="badge-best" style="background: linear-gradient(135deg, #fbbf24, #b45309);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="untangle" data-added-date="2026-12-18" data-added-time="00:12:11" data-game-search="untangle graph nodes edges crossings drag puzzle topology planarity zero lines web" onclick="pickGameFromDialog('untangle')"><span>🕸️ Untangle</span><span class="badge-best" style="background: linear-gradient(135deg, #22d3ee, #6366f1);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="boomerang" data-added-date="2026-12-18" data-added-time="00:12:10" data-game-search="boomerang blitz curved throw return combo balloon carnival arcade aim catch" onclick="pickGameFromDialog('boomerang')"><span>🪃 Boomerang Blitz</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="polarity" data-added-date="2026-12-12" data-added-time="23:31:00" data-game-search="polarity magnet flip north south magnetic physics repel attract puzzle chambers" onclick="pickGameFromDialog('polarity')"><span>🧲 Magnet Flip</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #3b82f6);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="shadowmaze" data-added-date="2026-12-12" data-added-time="23:32:00" data-game-search="shadowmaze shadow heist stealth flashlight raycast guard cone smoke bomb thief diamond mansion" onclick="pickGameFromDialog('shadowmaze')"><span>🔦 Shadow Heist</span><span class="badge-best" style="background: linear-gradient(135deg, #facc15, #ea580c);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="beatmaker" data-added-date="2026-12-12" data-added-time="23:33:00" data-game-search="beatmaker beat maker dj music drum machine sequencer synth synthwave studio challenge bpm" onclick="pickGameFromDialog('beatmaker')"><span>🎵 Beat Maker DJ</span><span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #ec4899);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="orbitsling" data-added-date="2026-12-12" data-added-time="23:34:00" data-game-search="orbitsling gravity slingshot planet black hole space orbit trajectory probe physics stars" onclick="pickGameFromDialog('orbitsling')"><span>☄️ Gravity Slingshot</span><span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #6366f1);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="railswitch" data-added-date="2026-12-12" data-added-time="23:35:00" data-game-search="railswitch rail switcher train railway track junction station strategy dispatch" onclick="pickGameFromDialog('railswitch')"><span>🚂 Rail Switcher</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #16a34a);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-id="alchemylab" data-added-date="2026-12-12" data-added-time="23:36:00" data-game-search="alchemylab alchemy lab potion cauldron mix elements fire water earth air lightning shadow wizard craft discovery" onclick="pickGameFromDialog('alchemylab')"><span>⚗️ Alchemy Lab</span><span class="badge-best" style="background: linear-gradient(135deg, #8b5cf6, #10b981);">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="mintdetective" data-added-date="2026-12-18" data-added-time="00:12:12" data-game-search="mintdetective mint detective balance scale counterfeit coin weigh heavy light deduction mystery case" onclick="pickGameFromDialog('mintdetective')"><span>⚖️ Mint Detective</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #fbbf24, #b45309);" data-added-date="2026-12-18" data-added-time="00:12:12" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="untangle" data-added-date="2026-12-18" data-added-time="00:12:11" data-game-search="untangle graph nodes edges crossings drag puzzle topology planarity zero lines web" onclick="pickGameFromDialog('untangle')"><span>🕸️ Untangle</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #22d3ee, #6366f1);" data-added-date="2026-12-18" data-added-time="00:12:11" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="boomerang" data-added-date="2026-12-18" data-added-time="00:12:10" data-game-search="boomerang blitz curved throw return combo balloon carnival arcade aim catch" onclick="pickGameFromDialog('boomerang')"><span>🪃 Boomerang Blitz</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f59e0b, #ef4444);" data-added-date="2026-12-18" data-added-time="00:12:10" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="polarity" data-added-date="2026-12-12" data-added-time="23:31:00" data-game-search="polarity magnet flip north south magnetic physics repel attract puzzle chambers" onclick="pickGameFromDialog('polarity')"><span>🧲 Magnet Flip</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #ef4444, #3b82f6);" data-added-date="2026-12-12" data-added-time="23:31:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="shadowmaze" data-added-date="2026-12-12" data-added-time="23:32:00" data-game-search="shadowmaze shadow heist stealth flashlight raycast guard cone smoke bomb thief diamond mansion" onclick="pickGameFromDialog('shadowmaze')"><span>🔦 Shadow Heist</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #facc15, #ea580c);" data-added-date="2026-12-12" data-added-time="23:32:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="beatmaker" data-added-date="2026-12-12" data-added-time="23:33:00" data-game-search="beatmaker beat maker dj music drum machine sequencer synth synthwave studio challenge bpm" onclick="pickGameFromDialog('beatmaker')"><span>🎵 Beat Maker DJ</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #a855f7, #ec4899);" data-added-date="2026-12-12" data-added-time="23:33:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="orbitsling" data-added-date="2026-12-12" data-added-time="23:34:00" data-game-search="orbitsling gravity slingshot planet black hole space orbit trajectory probe physics stars" onclick="pickGameFromDialog('orbitsling')"><span>☄️ Gravity Slingshot</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #06b6d4, #6366f1);" data-added-date="2026-12-12" data-added-time="23:34:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="railswitch" data-added-date="2026-12-12" data-added-time="23:35:00" data-game-search="railswitch rail switcher train railway track junction station strategy dispatch" onclick="pickGameFromDialog('railswitch')"><span>🚂 Rail Switcher</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f59e0b, #16a34a);" data-added-date="2026-12-12" data-added-time="23:35:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-id="alchemylab" data-added-date="2026-12-12" data-added-time="23:36:00" data-game-search="alchemylab alchemy lab potion cauldron mix elements fire water earth air lightning shadow wizard craft discovery" onclick="pickGameFromDialog('alchemylab')"><span>⚗️ Alchemy Lab</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #8b5cf6, #10b981);" data-added-date="2026-12-12" data-added-time="23:36:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
                     </div>
                 </div>
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest & Physics Chaos (NEW!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #f97316;">💥 Smash Fest &amp; Physics Chaos</h3>
                     <div class="games-picker-grid">
                         <button type="button" class="games-picker-item" data-game-search="smashfest smash fest cannon smash fest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('smashfest')"><span>💥 Smash Fest Cannon</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">HOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="cubecraft 3d minecraft voxel craft blocks build mine creative survival sandbox" onclick="pickGameFromDialog('cubecraft')"><span>⛏️ CubeCraft 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #16a34a, #0ea5e9);">3D!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="battle multiplayer 2p 3p 4p host join set code auto start arena fight pvp 3d" onclick="pickGameFromDialog('battle')"><span>⚔️ Battle... (2P–4P Multiplayer!)</span><span class="badge-best" style="background: linear-gradient(135deg, #ec4899, #8b5cf6);">2P–4P!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="logbalance log balance minecraft blocks weight seesaw lava 2p bot countdown coop" onclick="pickGameFromDialog('logbalance')"><span>🪵 Log Balance (Minecraft 2P + Bot!)</span><span class="badge-best" style="background: linear-gradient(135deg, #b45309, #ea580c);">2P + BOT!</span></button>
                         <button type="button" class="games-picker-item" data-game-search="coverrun cover run sniper gun npc cars walls block shots finish line easy normal hard 3d dash" onclick="pickGameFromDialog('coverrun')"><span>🎯 Cover Run (Sniper 3D)</span><span class="badge-best" style="background: linear-gradient(135deg, #ef4444, #f59e0b);">3D!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="trainescape train roof chase boxcar parkour jump duck bridge barrel 3d" onclick="pickGameFromDialog('trainescape')"><span>🚂 Train Roof Chase 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="floorislava floor is lava room sofa table furniture keys escape 3d" onclick="pickGameFromDialog('floorislava')"><span>🌋 Floor Is Lava Room 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="siegecatapult castle catapult siege boulder fireball cluster bomb demolition 3d" onclick="pickGameFromDialog('siegecatapult')"><span>🏰 Castle Catapult 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #f59e0b);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="ufoabduct ufo tractor beam flying saucer alien cow farm abduct 3d" onclick="pickGameFromDialog('ufoabduct')"><span>🛸 UFO Tractor Beam 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #22c55e);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="pirateship pirate sea battle galleon ship cannon island treasure 3d" onclick="pickGameFromDialog('pirateship')"><span>⛵ Pirate Sea Battle 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #0284c7, #f59e0b);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="snowboard alpine downhill ski slalom gate ramp trick snow mountain 3d" onclick="pickGameFromDialog('snowboard')"><span>⛷️ Alpine Downhill 3D</span><span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="angry cube slingshot cube slingshot 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('angry')"><span>🐦 Cube Slingshot</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="jetpack cube jetpack joyride jetpack run 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('jetpack')"><span>🎒 Cube Jetpack Joyride</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="fruit cube fruit slicer fruit slicer 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('fruit')"><span>⚔️ Cube Fruit Slicer</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="billiards cube 8-ball pool 8-ball pool 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('billiards')"><span>🎱 Cube 8-Ball Pool</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="sub cube bumper boats bumper boats 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('sub')"><span>🚤 Cube Bumper Boats</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="climb hill climb cube hill climb 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('climb')"><span>⛰️ Hill Climb Cube</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="laser laser mirror quest laser quest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('laser')"><span>🔦 Laser Mirror Quest</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="sumo cube sumo ring sumo ring 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('sumo')"><span>🤼 Cube Sumo Ring</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="whip web swing hero web swing 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('whip')"><span>🕸️ Web Swing Hero</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="trainescape train roof chase boxcar parkour jump duck bridge barrel 3d" onclick="pickGameFromDialog('trainescape')"><span>🚂 Train Roof Chase 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f59e0b, #dc2626);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="floorislava floor is lava room sofa table furniture keys escape 3d" onclick="pickGameFromDialog('floorislava')"><span>🌋 Floor Is Lava Room 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f97316, #ef4444);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="siegecatapult castle catapult siege boulder fireball cluster bomb demolition 3d" onclick="pickGameFromDialog('siegecatapult')"><span>🏰 Castle Catapult 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #a855f7, #f59e0b);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="ufoabduct ufo tractor beam flying saucer alien cow farm abduct 3d" onclick="pickGameFromDialog('ufoabduct')"><span>🛸 UFO Tractor Beam 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #06b6d4, #22c55e);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="pirateship pirate sea battle galleon ship cannon island treasure 3d" onclick="pickGameFromDialog('pirateship')"><span>⛵ Pirate Sea Battle 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #0284c7, #f59e0b);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="snowboard alpine downhill ski slalom gate ramp trick snow mountain 3d" onclick="pickGameFromDialog('snowboard')"><span>⛷️ Alpine Downhill 3D</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #38bdf8, #6366f1);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="mazeescape maze escape monster chase exit easy medium hard goo slime labyrinth" onclick="pickGameFromDialog('mazeescape')"><span>👹 Maze Escape</span><span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #22c55e, #a855f7);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="brawl cube smash arena smash arena 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('brawl')"><span>🥊 Cube Smash Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="vampire cube survivors cube survivors 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('vampire')"><span>🦇 Cube Survivors</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="angry cube slingshot cube slingshot 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('angry')"><span>🐦 Cube Slingshot</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="jetpack cube jetpack joyride jetpack run 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('jetpack')"><span>🎒 Cube Jetpack Joyride</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="fruit cube fruit slicer fruit slicer 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('fruit')"><span>⚔️ Cube Fruit Slicer</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="billiards cube 8-ball pool 8-ball pool 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('billiards')"><span>🎱 Cube 8-Ball Pool</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="sub cube bumper boats bumper boats 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('sub')"><span>🚤 Cube Bumper Boats</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="climb hill climb cube hill climb 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('climb')"><span>⛰️ Hill Climb Cube</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="laser laser mirror quest laser quest 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('laser')"><span>🔦 Laser Mirror Quest</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="sumo cube sumo ring sumo ring 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('sumo')"><span>🤼 Cube Sumo Ring</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="whip web swing hero web swing 💥 smash fest & physics chaos (new!)" onclick="pickGameFromDialog('whip')"><span>🕸️ Web Swing Hero</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                     </div>
                 </div>
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">🏆 Pro Sports, Stunts & Racing (NEW!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #38bdf8;">🏆 Pro Sports, Stunts &amp; Racing</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-search="baseball home run derby home run 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('baseball')"><span>⚾ Home Run Derby</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="boxing cube punch-out punch-out 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('boxing')"><span>🥊 Cube Punch-Out</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="skate neon skate park skate park 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('skate')"><span>🛹 Neon Skate Park</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="ski avalanche ski rush ski rush 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('ski')"><span>⛷️ Avalanche Ski Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="surf mega wave surfer wave surfer 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('surf')"><span>🏄 Mega Wave Surfer</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="tennis grand slam tennis pro tennis 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('tennis')"><span>🎾 Grand Slam Tennis</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="bmx stunt bike flip bmx flip 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('bmx')"><span>🚲 Stunt Bike Flip</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="f1 turbo f1 circuit turbo f1 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('f1')"><span>🏁 Turbo F1 Circuit</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="darts pro 501 darts pro darts 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('darts')"><span>🎯 Pro 501 Darts</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="karate timber chop blitz timber chop 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('karate')"><span>🥋 Timber Chop Blitz</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="curling ice curling clash ice curling 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('curling')"><span>🥌 Ice Curling Clash</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="dodgeball hyper dodgeball dodgeball 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('dodgeball')"><span>🔴 Hyper Dodgeball</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="baseball home run derby home run 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('baseball')"><span>⚾ Home Run Derby</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="boxing cube punch-out punch-out 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('boxing')"><span>🥊 Cube Punch-Out</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="skate neon skate park skate park 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('skate')"><span>🛹 Neon Skate Park</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="ski avalanche ski rush ski rush 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('ski')"><span>⛷️ Avalanche Ski Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="surf mega wave surfer wave surfer 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('surf')"><span>🏄 Mega Wave Surfer</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="tennis grand slam tennis pro tennis 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('tennis')"><span>🎾 Grand Slam Tennis</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="bmx stunt bike flip bmx flip 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('bmx')"><span>🚲 Stunt Bike Flip</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="f1 turbo f1 circuit turbo f1 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('f1')"><span>🏁 Turbo F1 Circuit</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="darts pro 501 darts pro darts 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('darts')"><span>🎯 Pro 501 Darts</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="karate timber chop blitz timber chop 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('karate')"><span>🥋 Timber Chop Blitz</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="curling ice curling clash ice curling 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('curling')"><span>🥌 Ice Curling Clash</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="dodgeball hyper dodgeball dodgeball 🏆 pro sports, stunts & racing (new!)" onclick="pickGameFromDialog('dodgeball')"><span>🔴 Hyper Dodgeball</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                     </div>
                 </div>
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #f43f5e;">⚔️ Bosses, Shooters & Roguelikes (NEW!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #f43f5e;">⚔️ Bosses, Shooters &amp; Roguelikes</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-search="mech kaiju mech battle kaiju mech ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('mech')"><span>🤖 Kaiju Mech Battle</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="sniper rooftop target sniper target sniper ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('sniper')"><span>🔭 Rooftop Target Sniper</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="zombie zombie mall horde zombie horde ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('zombie')"><span>🧟 Zombie Mall Horde</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="heli gunship rescue gunship rescue ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('heli')"><span>🚁 Gunship Rescue</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="wizard spellcaster duel wizard duel ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('wizard')"><span>🧙 Spellcaster Duel</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="pirate pirate broadside pirate ships ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('pirate')"><span>🏴‍☠️ Pirate Broadside</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="ninja shadow dash blade shadow blade ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('ninja')"><span>🥷 Shadow Dash Blade</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="bomber cube bomberman bomberman ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('bomber')"><span>💣 Cube Bomberman</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="turret missile command missile defense ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('turret')"><span>🛸 Missile Command</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="brawler dungeon knight dungeon knight ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('brawler')"><span>⚔️ Dungeon Knight</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="gladiator colosseum arena colosseum ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('gladiator')"><span>🛡️ Colosseum Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="alien ufo abduction ufo abduction ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('alien')"><span>👽 UFO Abduction</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="mech kaiju mech battle kaiju mech ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('mech')"><span>🤖 Kaiju Mech Battle</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="sniper rooftop target sniper target sniper ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('sniper')"><span>🔭 Rooftop Target Sniper</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="zombie zombie mall horde zombie horde ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('zombie')"><span>🧟 Zombie Mall Horde</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="heli gunship rescue gunship rescue ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('heli')"><span>🚁 Gunship Rescue</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="wizard spellcaster duel wizard duel ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('wizard')"><span>🧙 Spellcaster Duel</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="pirate pirate broadside pirate ships ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('pirate')"><span>🏴‍☠️ Pirate Broadside</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="ninja shadow dash blade shadow blade ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('ninja')"><span>🥷 Shadow Dash Blade</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="bomber cube bomberman bomberman ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('bomber')"><span>💣 Cube Bomberman</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="turret missile command missile defense ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('turret')"><span>🛸 Missile Command</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="brawler dungeon knight dungeon knight ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('brawler')"><span>⚔️ Dungeon Knight</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="gladiator colosseum arena colosseum ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('gladiator')"><span>🛡️ Colosseum Arena</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="alien ufo abduction ufo abduction ⚔️ bosses, shooters & roguelikes (new!)" onclick="pickGameFromDialog('alien')"><span>👽 UFO Abduction</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                     </div>
                 </div>
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #a855f7;">🧠 Brain, Board & Strategy Hits (NEW!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #a855f7;">🧠 Brain, Board &amp; Strategy Hits</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-search="mine cube minesweeper minesweeper 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('mine')"><span>🚩 Cube Minesweeper</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="connect4 cube connect 4 connect 4 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('connect4')"><span>🔴 Cube Connect 4</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="battleship naval battleship battleship 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('battleship')"><span>⚓ Naval Battleship</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="checkers turbo checkers checkers 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('checkers')"><span>♟️ Turbo Checkers</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="memory treasure grid raid treasure raid 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('memory')"><span>🗺️ Treasure Grid Raid</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="pipes neon pipe plumber pipe plumber 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('pipes')"><span>🔧 Neon Pipe Plumber</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="blocks block blast 8×8 block blast 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('blocks')"><span>🧩 Block Blast 8×8</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="wordle cube word dash word dash 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('wordle')"><span>🔤 Cube Word Dash</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="stuff giant color arena forbidden color touch die respawn 1 minute survival 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('stuff')"><span>🧩 Stuff</span><span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="best drawing drawing draw paper timer star vote stars layers lava tower sink multiplayer bot bots 2player 3player 5player local online 2p 3p 5p 🎉 viral party, tycoon & adventure hits (new!)" onclick="pickGameFromDialog('bestdrawing')"><span>🎨 Best Drawing</span><span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="make game make your game maker create custom game design your own game character creator studio my game diy 🎉 viral party, tycoon & adventure hits (new!)" onclick="pickGameFromDialog('mygame')"><span>🛠️ Make Your Game</span><span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="mahjong tile match zen tile match 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('mahjong')"><span>🀄 Tile Match Zen</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="sudoku mini speed sudoku speed sudoku 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('sudoku')"><span>🔢 Mini Speed Sudoku</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="nonogram pixel picross pixel picross 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('nonogram')"><span>🖼️ Pixel Picross</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="tower physics bridge stack sky stacker 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('tower')"><span>🏗️ Physics Bridge Stack</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="mine cube minesweeper minesweeper 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('mine')"><span>🚩 Cube Minesweeper</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="connect4 cube connect 4 connect 4 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('connect4')"><span>🔴 Cube Connect 4</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="battleship naval battleship battleship 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('battleship')"><span>⚓ Naval Battleship</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="checkers turbo checkers checkers 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('checkers')"><span>♟️ Turbo Checkers</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="memory treasure grid raid treasure raid 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('memory')"><span>🗺️ Treasure Grid Raid</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="pipes neon pipe plumber pipe plumber 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('pipes')"><span>🔧 Neon Pipe Plumber</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="blocks block blast 8×8 block blast 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('blocks')"><span>🧩 Block Blast 8×8</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="wordle cube word dash word dash 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('wordle')"><span>🔤 Cube Word Dash</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="stuff giant color arena forbidden color touch die respawn 1 minute survival 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('stuff')"><span>🧩 Stuff</span><span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="best drawing drawing draw paper timer star vote stars layers lava tower sink multiplayer bot bots 2player 3player 5player local online 2p 3p 5p 🎉 viral party, tycoon & adventure hits (new!)" onclick="pickGameFromDialog('bestdrawing')"><span>🎨 Best Drawing</span><span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="make game make your game maker create custom game design your own game character creator studio my game diy 🎉 viral party, tycoon & adventure hits (new!)" onclick="pickGameFromDialog('mygame')"><span>🛠️ Make Your Game</span><span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="mahjong tile match zen tile match 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('mahjong')"><span>🀄 Tile Match Zen</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="sudoku mini speed sudoku speed sudoku 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('sudoku')"><span>🔢 Mini Speed Sudoku</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="nonogram pixel picross pixel picross 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('nonogram')"><span>🖼️ Pixel Picross</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="tower physics bridge stack sky stacker 🧠 brain, board & strategy hits (new!)" onclick="pickGameFromDialog('tower')"><span>🏗️ Physics Bridge Stack</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                     </div>
                 </div>
                 <div class="games-picker-section">
-                    <h3 class="games-picker-cat-title" style="color: #22c55e;">🎉 Viral Party, Tycoon & Adventure (NEW!)</h3>
+                    <h3 class="games-picker-cat-title" style="color: #22c55e;">🎉 Viral Party, Tycoon &amp; Adventure</h3>
                     <div class="games-picker-grid">
-                        <button type="button" class="games-picker-item" data-game-search="burger burger chef stack burger chef 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('burger')"><span>🍔 Burger Chef Stack</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="sushi conveyor sushi rush sushi rush 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('sushi')"><span>🍣 Conveyor Sushi Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="lemonade tycoon stand empire tycoon stand 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('lemonade')"><span>🍋 Tycoon Stand Empire</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="farm speed harvest farm harvest farm 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('farm')"><span>🚜 Speed Harvest Farm</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="claw neon claw machine claw machine 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('claw')"><span>🧸 Neon Claw Machine</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="gravity gravity flip run gravity flip 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('gravity')"><span>🌌 Gravity Flip Run</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="snakeio tron lightcycles lightcycles 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('snakeio')"><span>⚡ Tron Lightcycles</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="piano neon piano tiles piano tiles 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('piano')"><span>🎹 Neon Piano Tiles</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="rope cut the candy rope cut the rope 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('rope')"><span>✂️ Cut the Candy Rope</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="stackjump helix spiral drop helix drop 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('stackjump')"><span>🏔️ Helix Spiral Drop</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="draw draw-a-bridge draw bridge 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('draw')"><span>✏️ Draw-a-Bridge</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
-                        <button type="button" class="games-picker-item" data-game-search="bossrush mega cube boss rush boss rush 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('bossrush')"><span>👑 Mega Cube Boss Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="burger burger chef stack burger chef 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('burger')"><span>🍔 Burger Chef Stack</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="sushi conveyor sushi rush sushi rush 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('sushi')"><span>🍣 Conveyor Sushi Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="lemonade tycoon stand empire tycoon stand 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('lemonade')"><span>🍋 Tycoon Stand Empire</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="farm speed harvest farm harvest farm 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('farm')"><span>🚜 Speed Harvest Farm</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="claw neon claw machine claw machine 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('claw')"><span>🧸 Neon Claw Machine</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="gravity gravity flip run gravity flip 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('gravity')"><span>🌌 Gravity Flip Run</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="snakeio tron lightcycles lightcycles 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('snakeio')"><span>⚡ Tron Lightcycles</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="piano neon piano tiles piano tiles 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('piano')"><span>🎹 Neon Piano Tiles</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="rope cut the candy rope cut the rope 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('rope')"><span>✂️ Cut the Candy Rope</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="stackjump helix spiral drop helix drop 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('stackjump')"><span>🏔️ Helix Spiral Drop</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="draw draw-a-bridge draw bridge 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('draw')"><span>✏️ Draw-a-Bridge</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
+                        <button type="button" class="games-picker-item" data-game-search="bossrush mega cube boss rush boss rush 🎉 viral party, tycoon & adventure (new!)" onclick="pickGameFromDialog('bossrush')"><span>👑 Mega Cube Boss Rush</span><span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></button>
                     </div>
                 </div>
                 <div>
@@ -12172,6 +12206,7 @@
                         <button id="btn-cc-god" type="button" class="cc-tool-btn cc-tool-god" aria-pressed="false" onclick="CubeCraftActions.toggleGodMode()" title="⚡ God Mode (G): Follower Mech spawns next to you, follow giant footprints to find the distant 2nd Mech, plus towering 🦖 Godzillas with Atomic Mouth Lasers!">⚡ God Mode</button>
                         <button id="btn-cc-op" type="button" class="cc-tool-btn cc-tool-op" aria-pressed="false" onclick="CubeCraftActions.toggleOpMode()" title="👑 OP MODE (Costs 999,999 💰 coins, ONCE per account — synced to all your phones!): Makes ALL weapons, mining, Mech health &amp; abilities 1,000,000,000,000,000,000× BETTER and Mech eyes RAINBOW!">👑 OP (999,999 💰)</button>
                         <button id="btn-cc-haunted" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleHaunted()" title="👻🏰 HAUNTED MODE: Towering Haunted Castles rise across the world, pale Ghosts hunt you, and yucky green goo drips everywhere!">👻 Haunted Mode</button>
+                        <button id="btn-cc-spider-dismount" type="button" class="cc-tool-btn" hidden style="border-color:#fca5a5;background:linear-gradient(135deg,#b91c1c,#7e22ce);color:#fff;" onclick="CubeCraftActions.dismountSpider()" title="Get off the Spider right away (X / Shift / C / Esc)!">🕷️🚪 Get Off Spider (X / Shift)</button>
                         <button id="btn-cc-mech-ride" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleRideMech()" title="Ride &amp; Pilot ANY of your friendly Titan Mechs (X) — or click its glowing green lower-front pelvis hatch!">🤖 Ride Mech (X)</button>
                         <button id="btn-cc-mech-switch" type="button" class="cc-tool-btn cc-tool-god" hidden onclick="CubeCraftActions.switchRideMech()" title="Switch cockpit between ALL 3 bred Titan Mechs: Follower, Partner &amp; Baby/Grown (])!">🔄 Switch Mech (1-3)</button>
                         <button id="btn-cc-mech-fly" type="button" class="cc-tool-btn cc-tool-god" hidden aria-pressed="false" onclick="CubeCraftActions.toggleMechFly()" title="Toggle Ultra Titan Mech Hyper-Jetpack Flight ON/OFF (V)!">🚀 Mech Fly (V)</button>
@@ -12248,6 +12283,7 @@
                                 <button id="btn-cc-overlay-bossbars" type="button" class="cc-overlay-bossbars cc-bossbars-toggle" data-on-text="❤️ Bars: ON" data-off-text="🚫 Bars: OFF" aria-pressed="true" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleBossBars()" title="Show or hide the strong monster health bars at the top!">❤️ Bars: ON</button>
                                 <button id="btn-cc-overlay-mech-fly" type="button" class="cc-overlay-mech-fly" hidden aria-pressed="false" oncontextmenu="return false" onclick="event.stopPropagation(); CubeCraftActions.toggleMechFly()" title="Flying Button inside Mech: press to Fly ON/OFF (V / F)!">🚀 FLYING</button>
                                 <button id="btn-cc-overlay-down" type="button" class="cc-overlay-down" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setFlyDownHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setFlyDownHold(false)" onpointerleave="CubeCraftActions.setFlyDownHold(false)" onpointercancel="CubeCraftActions.setFlyDownHold(false)" onclick="event.stopPropagation();" title="Hold to Fly Down (Shift / C)">⬇️ DOWN</button>
+                                <button id="btn-cc-overlay-dismount" type="button" class="cc-overlay-dismount" hidden oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.dismountSpider()" onclick="event.stopPropagation(); CubeCraftActions.dismountSpider()" title="Get off the Spider right now (X / Shift / C / Esc)">🕷️🚪 GET OFF SPIDER (X)</button>
                                 <button id="btn-cc-overlay-jump" type="button" class="cc-overlay-jump" oncontextmenu="return false" onpointerdown="event.preventDefault(); event.stopPropagation(); CubeCraftActions.setJumpHold(true)" onpointerup="event.stopPropagation(); CubeCraftActions.setJumpHold(false)" onpointerleave="CubeCraftActions.setJumpHold(false)" onpointercancel="CubeCraftActions.setJumpHold(false)" onclick="event.stopPropagation(); CubeCraftActions.jump()" title="Jump (Space) • Double-click to Fly in Creative!">⬆️ JUMP</button>
                                 <div id="cc-mech-cockpit-dock" class="cc-mech-cockpit-dock" hidden role="toolbar" focusgroup="toolbar wrap" aria-label="Titan Mech Attack and Pilot Controls" aria-controls="canvas-cubecraft" oncontextmenu="return false">
                                     <div class="cc-mech-dock-col cc-mech-dock-left" role="group" aria-label="Mech Pilot and Mobility Controls">
@@ -12604,7 +12640,7 @@
 
             <div id="panel-trainescape" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚂 Train Roof Chase <span class="badge-best" style="background: linear-gradient(135deg, #f59e0b, #dc2626);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">🚂 Train Roof Chase <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f59e0b, #dc2626);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="trainescape-score">0</span></span>
                         <span>DISTANCE: <span id="trainescape-stat2">0m</span></span>
@@ -12648,7 +12684,7 @@
 
             <div id="panel-floorislava" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🌋 Floor Is Lava Room <span class="badge-best" style="background: linear-gradient(135deg, #f97316, #ef4444);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">🌋 Floor Is Lava Room <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #f97316, #ef4444);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="floorislava-score">0</span></span>
                         <span>ROOM: <span id="floorislava-stat2">Room 1 • 🔑 0/3</span></span>
@@ -12692,7 +12728,7 @@
 
             <div id="panel-siegecatapult" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏰 Castle Catapult Siege <span class="badge-best" style="background: linear-gradient(135deg, #a855f7, #f59e0b);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">🏰 Castle Catapult Siege <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #a855f7, #f59e0b);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="siegecatapult-score">0</span></span>
                         <span>AMMO: <span id="siegecatapult-stat2">Castle 1 • 🪨 ×5</span></span>
@@ -12736,7 +12772,7 @@
 
             <div id="panel-ufoabduct" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛸 UFO Tractor Beam Rush <span class="badge-best" style="background: linear-gradient(135deg, #06b6d4, #22c55e);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">🛸 UFO Tractor Beam Rush <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #06b6d4, #22c55e);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="ufoabduct-score">0</span></span>
                         <span>BEAMED: <span id="ufoabduct-stat2">🐄 0 Beamed</span></span>
@@ -12780,7 +12816,7 @@
 
             <div id="panel-pirateship" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛵ Pirate Sea Battle <span class="badge-best" style="background: linear-gradient(135deg, #0284c7, #f59e0b);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">⛵ Pirate Sea Battle <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #0284c7, #f59e0b);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="pirateship-score">0</span></span>
                         <span>SUNK: <span id="pirateship-stat2">🏴‍☠️ 0 Sunk</span></span>
@@ -12824,7 +12860,7 @@
 
             <div id="panel-snowboard" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛷️ Alpine Downhill 3D <span class="badge-best" style="background: linear-gradient(135deg, #38bdf8, #6366f1);">NEW 3D!</span></h2>
+                    <h2 class="game-title-text">⛷️ Alpine Downhill 3D <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #38bdf8, #6366f1);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW 3D!</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="snowboard-score">0</span></span>
                         <span>GATES: <span id="snowboard-stat2">🚩 0 Gates</span></span>
@@ -12868,7 +12904,7 @@
 
             <div id="panel-mazeescape" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">👹 Maze Escape <span class="badge-best" style="background: linear-gradient(135deg, #22c55e, #a855f7);">NEW!</span></h2>
+                    <h2 class="game-title-text">👹 Maze Escape <span class="badge-best badge-new-auto" style="background: linear-gradient(135deg, #22c55e, #a855f7);" data-added-date="2026-12-07" data-added-time="18:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></h2>
                     <div class="game-score-display">
                         <span>ESCAPED: <span id="mazeescape-score">0</span></span>
                         <span>LEVEL: <span id="mazeescape-stat2">1</span></span>
@@ -12974,7 +13010,7 @@
             <!-- ============================================== -->
             <div id="panel-brawl" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🥊 Cube Smash Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🥊 Cube Smash Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="brawl-score">0</span></span>
                         <span>KOs: <span id="brawl-stat2">1</span></span>
@@ -13021,7 +13057,7 @@
             <!-- ============================================== -->
             <div id="panel-vampire" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🦇 Cube Survivors <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🦇 Cube Survivors <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="vampire-score">0</span></span>
                         <span>LVL: <span id="vampire-stat2">1</span></span>
@@ -13068,7 +13104,7 @@
             <!-- ============================================== -->
             <div id="panel-angry" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🐦 Cube Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🐦 Cube Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="angry-score">0</span></span>
                         <span>STAGE: <span id="angry-stat2">1</span></span>
@@ -13115,7 +13151,7 @@
             <!-- ============================================== -->
             <div id="panel-jetpack" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎒 Cube Jetpack Joyride <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎒 Cube Jetpack Joyride <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="jetpack-score">0</span></span>
                         <span>DIST: <span id="jetpack-stat2">1</span></span>
@@ -13162,7 +13198,7 @@
             <!-- ============================================== -->
             <div id="panel-fruit" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚔️ Cube Fruit Slicer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚔️ Cube Fruit Slicer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="fruit-score">0</span></span>
                         <span>COMBO: <span id="fruit-stat2">1</span></span>
@@ -13209,7 +13245,7 @@
             <!-- ============================================== -->
             <div id="panel-billiards" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎱 Cube 8-Ball Pool <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎱 Cube 8-Ball Pool <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="billiards-score">0</span></span>
                         <span>RACK: <span id="billiards-stat2">1</span></span>
@@ -13256,7 +13292,7 @@
             <!-- ============================================== -->
             <div id="panel-sub" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚤 Cube Bumper Boats <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚤 Cube Bumper Boats <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="sub-score">0</span></span>
                         <span>WAVE: <span id="sub-stat2">1</span></span>
@@ -13303,7 +13339,7 @@
             <!-- ============================================== -->
             <div id="panel-climb" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛰️ Hill Climb Cube <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⛰️ Hill Climb Cube <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="climb-score">0</span></span>
                         <span>DIST: <span id="climb-stat2">1</span></span>
@@ -13350,7 +13386,7 @@
             <!-- ============================================== -->
             <div id="panel-laser" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔦 Laser Mirror Quest <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔦 Laser Mirror Quest <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="laser-score">0</span></span>
                         <span>STAGE: <span id="laser-stat2">1</span></span>
@@ -13397,7 +13433,7 @@
             <!-- ============================================== -->
             <div id="panel-sumo" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🤼 Cube Sumo Ring <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🤼 Cube Sumo Ring <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="sumo-score">0</span></span>
                         <span>ROUND: <span id="sumo-stat2">1</span></span>
@@ -13444,7 +13480,7 @@
             <!-- ============================================== -->
             <div id="panel-whip" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🕸️ Web Swing Hero <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🕸️ Web Swing Hero <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="whip-score">0</span></span>
                         <span>RINGS: <span id="whip-stat2">1</span></span>
@@ -13491,7 +13527,7 @@
             <!-- ============================================== -->
             <div id="panel-baseball" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚾ Home Run Derby <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚾ Home Run Derby <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="baseball-score">0</span></span>
                         <span>STREAK: <span id="baseball-stat2">1</span></span>
@@ -13538,7 +13574,7 @@
             <!-- ============================================== -->
             <div id="panel-boxing" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🥊 Cube Punch-Out <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🥊 Cube Punch-Out <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="boxing-score">0</span></span>
                         <span>BOUT: <span id="boxing-stat2">1</span></span>
@@ -13585,7 +13621,7 @@
             <!-- ============================================== -->
             <div id="panel-skate" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛹 Neon Skate Park <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🛹 Neon Skate Park <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="skate-score">0</span></span>
                         <span>COMBO: <span id="skate-stat2">1</span></span>
@@ -13632,7 +13668,7 @@
             <!-- ============================================== -->
             <div id="panel-ski" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⛷️ Avalanche Ski Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⛷️ Avalanche Ski Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="ski-score">0</span></span>
                         <span>GATES: <span id="ski-stat2">1</span></span>
@@ -13679,7 +13715,7 @@
             <!-- ============================================== -->
             <div id="panel-surf" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏄 Mega Wave Surfer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🏄 Mega Wave Surfer <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="surf-score">0</span></span>
                         <span>TRICKS: <span id="surf-stat2">1</span></span>
@@ -13726,7 +13762,7 @@
             <!-- ============================================== -->
             <div id="panel-tennis" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎾 Grand Slam Tennis <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎾 Grand Slam Tennis <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="tennis-score">0</span></span>
                         <span>MATCH: <span id="tennis-stat2">1</span></span>
@@ -13773,7 +13809,7 @@
             <!-- ============================================== -->
             <div id="panel-bmx" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚲 Stunt Bike Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚲 Stunt Bike Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="bmx-score">0</span></span>
                         <span>FLIPS: <span id="bmx-stat2">1</span></span>
@@ -13820,7 +13856,7 @@
             <!-- ============================================== -->
             <div id="panel-f1" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏁 Turbo F1 Circuit <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🏁 Turbo F1 Circuit <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="f1-score">0</span></span>
                         <span>LAP: <span id="f1-stat2">1</span></span>
@@ -13867,7 +13903,7 @@
             <!-- ============================================== -->
             <div id="panel-darts" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎯 Pro 501 Darts <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎯 Pro 501 Darts <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="darts-score">0</span></span>
                         <span>ROUND: <span id="darts-stat2">1</span></span>
@@ -13914,7 +13950,7 @@
             <!-- ============================================== -->
             <div id="panel-karate" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🥋 Timber Chop Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🥋 Timber Chop Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="karate-score">0</span></span>
                         <span>COMBO: <span id="karate-stat2">1</span></span>
@@ -13961,7 +13997,7 @@
             <!-- ============================================== -->
             <div id="panel-curling" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🥌 Ice Curling Clash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🥌 Ice Curling Clash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="curling-score">0</span></span>
                         <span>END: <span id="curling-stat2">1</span></span>
@@ -14008,7 +14044,7 @@
             <!-- ============================================== -->
             <div id="panel-dodgeball" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔴 Hyper Dodgeball <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔴 Hyper Dodgeball <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="dodgeball-score">0</span></span>
                         <span>ROUND: <span id="dodgeball-stat2">1</span></span>
@@ -14055,7 +14091,7 @@
             <!-- ============================================== -->
             <div id="panel-mech" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🤖 Kaiju Mech Battle <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🤖 Kaiju Mech Battle <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mech-score">0</span></span>
                         <span>BOSS: <span id="mech-stat2">1</span></span>
@@ -14102,7 +14138,7 @@
             <!-- ============================================== -->
             <div id="panel-sniper" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔭 Rooftop Target Sniper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔭 Rooftop Target Sniper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="sniper-score">0</span></span>
                         <span>STREAK: <span id="sniper-stat2">1</span></span>
@@ -14149,7 +14185,7 @@
             <!-- ============================================== -->
             <div id="panel-zombie" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧟 Zombie Mall Horde <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧟 Zombie Mall Horde <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="zombie-score">0</span></span>
                         <span>WAVE: <span id="zombie-stat2">1</span></span>
@@ -14196,7 +14232,7 @@
             <!-- ============================================== -->
             <div id="panel-heli" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚁 Gunship Rescue <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚁 Gunship Rescue <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="heli-score">0</span></span>
                         <span>SAVED: <span id="heli-stat2">1</span></span>
@@ -14243,7 +14279,7 @@
             <!-- ============================================== -->
             <div id="panel-wizard" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧙 Spellcaster Duel <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧙 Spellcaster Duel <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="wizard-score">0</span></span>
                         <span>WAVE: <span id="wizard-stat2">1</span></span>
@@ -14290,7 +14326,7 @@
             <!-- ============================================== -->
             <div id="panel-pirate" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏴‍☠️ Pirate Broadside <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🏴‍☠️ Pirate Broadside <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="pirate-score">0</span></span>
                         <span>WAVE: <span id="pirate-stat2">1</span></span>
@@ -14337,7 +14373,7 @@
             <!-- ============================================== -->
             <div id="panel-ninja" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🥷 Shadow Dash Blade <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🥷 Shadow Dash Blade <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="ninja-score">0</span></span>
                         <span>STAGE: <span id="ninja-stat2">1</span></span>
@@ -14384,7 +14420,7 @@
             <!-- ============================================== -->
             <div id="panel-bomber" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">💣 Cube Bomberman <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">💣 Cube Bomberman <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="bomber-score">0</span></span>
                         <span>STAGE: <span id="bomber-stat2">1</span></span>
@@ -14431,7 +14467,7 @@
             <!-- ============================================== -->
             <div id="panel-turret" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛸 Missile Command <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🛸 Missile Command <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="turret-score">0</span></span>
                         <span>WAVE: <span id="turret-stat2">1</span></span>
@@ -14478,7 +14514,7 @@
             <!-- ============================================== -->
             <div id="panel-brawler" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚔️ Dungeon Knight <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚔️ Dungeon Knight <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="brawler-score">0</span></span>
                         <span>ROOM: <span id="brawler-stat2">1</span></span>
@@ -14525,7 +14561,7 @@
             <!-- ============================================== -->
             <div id="panel-gladiator" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛡️ Colosseum Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🛡️ Colosseum Arena <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="gladiator-score">0</span></span>
                         <span>ROUND: <span id="gladiator-stat2">1</span></span>
@@ -14572,7 +14608,7 @@
             <!-- ============================================== -->
             <div id="panel-alien" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">👽 UFO Abduction <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">👽 UFO Abduction <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="alien-score">0</span></span>
                         <span>BEAMED: <span id="alien-stat2">1</span></span>
@@ -14619,7 +14655,7 @@
             <!-- ============================================== -->
             <div id="panel-mine" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚩 Cube Minesweeper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚩 Cube Minesweeper <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mine-score">0</span></span>
                         <span>STAGE: <span id="mine-stat2">1</span></span>
@@ -14666,7 +14702,7 @@
             <!-- ============================================== -->
             <div id="panel-connect4" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔴 Cube Connect 4 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔴 Cube Connect 4 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="connect4-score">0</span></span>
                         <span>TIER: <span id="connect4-stat2">1</span></span>
@@ -14713,7 +14749,7 @@
             <!-- ============================================== -->
             <div id="panel-battleship" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚓ Naval Battleship <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚓ Naval Battleship <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="battleship-score">0</span></span>
                         <span>SUNK: <span id="battleship-stat2">1</span></span>
@@ -14760,7 +14796,7 @@
             <!-- ============================================== -->
             <div id="panel-checkers" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">♟️ Turbo Checkers <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">♟️ Turbo Checkers <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="checkers-score">0</span></span>
                         <span>KINGS: <span id="checkers-stat2">1</span></span>
@@ -14807,7 +14843,7 @@
             <!-- ============================================== -->
             <div id="panel-memory" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🗺️ Treasure Grid Raid <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🗺️ Treasure Grid Raid <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="memory-score">0</span></span>
                         <span>MULT: <span id="memory-stat2">1</span></span>
@@ -14854,7 +14890,7 @@
             <!-- ============================================== -->
             <div id="panel-pipes" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔧 Neon Pipe Plumber <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔧 Neon Pipe Plumber <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="pipes-score">0</span></span>
                         <span>STAGE: <span id="pipes-stat2">1</span></span>
@@ -14901,7 +14937,7 @@
             <!-- ============================================== -->
             <div id="panel-blocks" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧩 Block Blast 8×8 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧩 Block Blast 8×8 <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="blocks-score">0</span></span>
                         <span>COMBO: <span id="blocks-stat2">1</span></span>
@@ -14948,7 +14984,7 @@
             <!-- ============================================== -->
             <div id="panel-wordle" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔤 Cube Word Dash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔤 Cube Word Dash <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="wordle-score">0</span></span>
                         <span>STREAK: <span id="wordle-stat2">1</span></span>
@@ -15010,7 +15046,7 @@
             <!-- ============================================== -->
             <div id="panel-stuff" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧩 Stuff <span class="badge-best badge-new-auto" data-added-date="2026-12-10" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="stuff-score">0</span></span>
                         <span>FORBIDDEN: <span id="stuff-level">--</span></span>
@@ -15059,7 +15095,7 @@
             <!-- ============================================== -->
             <div id="panel-bestdrawing" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎨 Best Drawing <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎨 Best Drawing <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="bestdrawing-score">0</span></span>
                         <span>LEVEL: <span id="bestdrawing-level">Level 1 • 🌋 Sink 1</span></span>
@@ -15108,7 +15144,7 @@
                         <button type="button" class="bd-star-btn" data-star="3" aria-label="Rate 3 stars" aria-pressed="false" style="font-size:1rem; font-weight:900; padding:8px 14px; border-radius:10px; border:2px solid #f59e0b; background:rgba(30,41,59,0.95); color:#fde047; cursor:pointer; touch-action:manipulation;">★★★ 3</button>
                         <button type="button" class="bd-star-btn" data-star="4" aria-label="Rate 4 stars" aria-pressed="false" style="font-size:1rem; font-weight:900; padding:8px 14px; border-radius:10px; border:2px solid #f59e0b; background:rgba(30,41,59,0.95); color:#fde047; cursor:pointer; touch-action:manipulation;">★★★★ 4</button>
                         <button type="button" class="bd-star-btn" data-star="5" aria-label="Rate 5 stars" aria-pressed="false" style="font-size:1rem; font-weight:900; padding:8px 14px; border-radius:10px; border:2px solid #f59e0b; background:rgba(30,41,59,0.95); color:#fde047; cursor:pointer; touch-action:manipulation;">★★★★★ 5</button>
-                        <button id="bestdrawing-rank-done" type="button" style="font-size:0.95rem; font-weight:900; padding:8px 16px; border-radius:10px; border:2px solid #86efac; background:#16a34a; color:#ffffff; cursor:pointer; touch-action:manipulation;">✅ DONE VOTING</button>
+                        <button id="bestdrawing-rank-done" type="button" style="font-size:0.95rem; font-weight:900; padding:8px 16px; border-radius:10px; border:2px solid #86efac; background:#16a34a; color:#ffffff; cursor:pointer; touch-action:manipulation;">✅ DONE RATING</button>
                     </div>
                 </div>
                 <div style="margin-top: 6px; text-align: center; color: #94a3b8; font-size: 0.85em; max-width: 780px; line-height: 1.45;">
@@ -15121,7 +15157,7 @@
             <!-- ============================================== -->
             <div id="panel-mygame" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🛠️ Make Your Game <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="21:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mygame-score">0</span></span>
                         <span>MODE: <span id="mygame-level">🌌 Blank • ⏱60s</span></span>
@@ -15197,7 +15233,7 @@
             <!-- ============================================== -->
             <div id="panel-polarity" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧲 Magnet Flip <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="polarity-score">0</span></span>
                         <span>CHAMBER: <span id="polarity-stat2">Level 1/8 • 🔴 NORTH</span></span>
@@ -15244,7 +15280,7 @@
             <!-- ============================================== -->
             <div id="panel-shadowmaze" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔦 Shadow Heist <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="shadowmaze-score">0</span></span>
                         <span>FLOOR: <span id="shadowmaze-stat2">Floor 1/5 • 💨×2</span></span>
@@ -15291,7 +15327,7 @@
             <!-- ============================================== -->
             <div id="panel-beatmaker" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎵 Beat Maker DJ <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="beatmaker-score">0</span></span>
                         <span>TEMPO: <span id="beatmaker-stat2">120 BPM • ▶ PLAYING</span></span>
@@ -15338,7 +15374,7 @@
             <!-- ============================================== -->
             <div id="panel-orbitsling" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">☄️ Gravity Slingshot <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="orbitsling-score">0</span></span>
                         <span>SYSTEM: <span id="orbitsling-stat2">System 1/6 • Shots 0</span></span>
@@ -15385,7 +15421,7 @@
             <!-- ============================================== -->
             <div id="panel-railswitch" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚂 Rail Switcher <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="railswitch-score">0</span></span>
                         <span>TRAINS: <span id="railswitch-stat2">🚂 Delivered 0</span></span>
@@ -15432,7 +15468,7 @@
             <!-- ============================================== -->
             <div id="panel-alchemylab" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚗️ Alchemy Lab <span class="badge-best badge-new-auto" data-added-date="2026-12-12" data-added-time="23:30:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="alchemylab-score">0</span></span>
                         <span>DISCOVERED: <span id="alchemylab-stat2">📖 0/21 • ⏱90s</span></span>
@@ -15478,7 +15514,7 @@
             <!-- ============================================== -->
             <div id="panel-mintdetective" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚖️ Mint Detective <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:10:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mintdetective-score">0</span></span>
                         <span>CASE: <span id="mintdetective-stat2">Case 1/8 • ⚖️ 3 left</span></span>
@@ -15524,7 +15560,7 @@
             <!-- ============================================== -->
             <div id="panel-untangle" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🕸️ Untangle <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:11:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="untangle-score">0</span></span>
                         <span>LEVEL: <span id="untangle-stat2">Level 1/12 • ✂️ 0 crossings</span></span>
@@ -15570,7 +15606,7 @@
             <!-- ============================================== -->
             <div id="panel-boomerang" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🪃 Boomerang Blitz <span class="badge-best badge-new-auto" data-added-date="2026-12-18" data-added-time="00:12:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="boomerang-score">0</span></span>
                         <span>TIME: <span id="boomerang-stat2">⏱ 90s • 🎯 Goal 1200</span></span>
@@ -15616,7 +15652,7 @@
             <!-- ============================================== -->
             <div id="panel-mahjong" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🀄 Tile Match Zen <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🀄 Tile Match Zen <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="mahjong-score">0</span></span>
                         <span>PAIRS: <span id="mahjong-stat2">1</span></span>
@@ -15663,7 +15699,7 @@
             <!-- ============================================== -->
             <div id="panel-sudoku" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🔢 Mini Speed Sudoku <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🔢 Mini Speed Sudoku <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="sudoku-score">0</span></span>
                         <span>SOLVED: <span id="sudoku-stat2">1</span></span>
@@ -15710,7 +15746,7 @@
             <!-- ============================================== -->
             <div id="panel-nonogram" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🖼️ Pixel Picross <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🖼️ Pixel Picross <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="nonogram-score">0</span></span>
                         <span>PUZZLE: <span id="nonogram-stat2">1</span></span>
@@ -15757,7 +15793,7 @@
             <!-- ============================================== -->
             <div id="panel-tower" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏗️ Physics Bridge Stack <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🏗️ Physics Bridge Stack <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="tower-score">0</span></span>
                         <span>FLOORS: <span id="tower-stat2">1</span></span>
@@ -15804,7 +15840,7 @@
             <!-- ============================================== -->
             <div id="panel-burger" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🍔 Burger Chef Stack <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🍔 Burger Chef Stack <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="burger-score">0</span></span>
                         <span>ORDERS: <span id="burger-stat2">1</span></span>
@@ -15851,7 +15887,7 @@
             <!-- ============================================== -->
             <div id="panel-sushi" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🍣 Conveyor Sushi Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🍣 Conveyor Sushi Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="sushi-score">0</span></span>
                         <span>SERVED: <span id="sushi-stat2">1</span></span>
@@ -15898,7 +15934,7 @@
             <!-- ============================================== -->
             <div id="panel-lemonade" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🍋 Tycoon Stand Empire <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🍋 Tycoon Stand Empire <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="lemonade-score">0</span></span>
                         <span>DAY: <span id="lemonade-stat2">1</span></span>
@@ -15945,7 +15981,7 @@
             <!-- ============================================== -->
             <div id="panel-farm" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🚜 Speed Harvest Farm <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🚜 Speed Harvest Farm <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="farm-score">0</span></span>
                         <span>TRUCKS: <span id="farm-stat2">1</span></span>
@@ -15992,7 +16028,7 @@
             <!-- ============================================== -->
             <div id="panel-claw" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🧸 Neon Claw Machine <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🧸 Neon Claw Machine <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="claw-score">0</span></span>
                         <span>PRIZES: <span id="claw-stat2">1</span></span>
@@ -16039,7 +16075,7 @@
             <!-- ============================================== -->
             <div id="panel-gravity" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🌌 Gravity Flip Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🌌 Gravity Flip Run <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="gravity-score">0</span></span>
                         <span>DIST: <span id="gravity-stat2">1</span></span>
@@ -16086,7 +16122,7 @@
             <!-- ============================================== -->
             <div id="panel-snakeio" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">⚡ Tron Lightcycles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">⚡ Tron Lightcycles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="snakeio-score">0</span></span>
                         <span>ROUND: <span id="snakeio-stat2">1</span></span>
@@ -16133,7 +16169,7 @@
             <!-- ============================================== -->
             <div id="panel-piano" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🎹 Neon Piano Tiles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🎹 Neon Piano Tiles <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="piano-score">0</span></span>
                         <span>COMBO: <span id="piano-stat2">1</span></span>
@@ -16180,7 +16216,7 @@
             <!-- ============================================== -->
             <div id="panel-rope" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">✂️ Cut the Candy Rope <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">✂️ Cut the Candy Rope <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="rope-score">0</span></span>
                         <span>STAGE: <span id="rope-stat2">1</span></span>
@@ -16227,7 +16263,7 @@
             <!-- ============================================== -->
             <div id="panel-stackjump" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">🏔️ Helix Spiral Drop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">🏔️ Helix Spiral Drop <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="stackjump-score">0</span></span>
                         <span>FLOOR: <span id="stackjump-stat2">1</span></span>
@@ -16274,7 +16310,7 @@
             <!-- ============================================== -->
             <div id="panel-draw" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">✏️ Draw-a-Bridge <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">✏️ Draw-a-Bridge <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="draw-score">0</span></span>
                         <span>STAGE: <span id="draw-stat2">1</span></span>
@@ -16321,7 +16357,7 @@
             <!-- ============================================== -->
             <div id="panel-bossrush" class="game-panel">
                 <div class="game-header-bar header-stacked" style="margin-bottom: 6px;">
-                    <h2 class="game-title-text">👑 Mega Cube Boss Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span></h2>
+                    <h2 class="game-title-text">👑 Mega Cube Boss Rush <span class="badge-best badge-new-auto" data-added-date="2026-12-05" data-added-time="14:45:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span></h2>
                     <div class="game-score-display">
                         <span>SCORE: <span id="bossrush-score">0</span></span>
                         <span>BOSS: <span id="bossrush-stat2">1</span></span>
@@ -16390,9 +16426,9 @@
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=fun30" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=fun30">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=fun30" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=fun30" kind="captions" srclang="en" label="English">
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=fun2d30" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=fun2d30">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=fun2d30" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=fun2d30" kind="captions" srclang="en" label="English">
                                 Your browser does not support HTML5 video playback.
                             </video>
                             <div id="cinema-fx-overlay" class="cinema-fx-overlay" aria-hidden="true"></div>
@@ -16528,7 +16564,7 @@
                     <!-- 20-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
                         <h3 class="cubetube-playlist-heading">
-                            <span>📺 Choose a Video (30 Fun Connected Cartoons — Ep11-30 are brand-new 5-min comedy adventures!)</span>
+                            <span>📺 Choose a Video (30 Fun Connected Cartoons — Ep11-30 are 5-min comedy adventures!) <span class="badge-best badge-new-auto" data-added-date="2026-12-20" data-added-time="14:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></span>
                             <span style="font-size: 0.78em; color: #fde047;">Finish each episode for +25 💰!</span>
                         </h3>
                         <div id="cubetube-playlist-grid" class="cubetube-playlist-grid"></div>
@@ -17301,6 +17337,7 @@
         }
 
         function openGamesPickerDialog() {
+            if (typeof window.refreshNewGameBadges === 'function') window.refreshNewGameBadges();
             const dlg = document.getElementById('games-picker-dialog');
             if (!dlg) return;
             if (typeof dlg.showModal === 'function') {
@@ -20660,7 +20697,7 @@
         // ==========================================
         // 2.8 CUBETUBE CARTOON THEATER (10 CONNECTED VOICED EPISODES + CROSS-DEVICE LIKES, HEARTS & COMMENTS)
         // ==========================================
-        const CUBETUBE_CACHE_V = 'fun30';
+        const CUBETUBE_CACHE_V = 'fun2d30';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -34612,6 +34649,8 @@
             return typeof Temporal !== 'undefined';
         }
 
+        const NEW_BADGE_MAX_DAYS = 4;
+
         function refreshNewGameBadges(overrideNowZdt = null) {
             const badges = document.querySelectorAll('.badge-new-auto[data-added-date]');
             let visibleCount = 0;
@@ -34620,27 +34659,38 @@
                 const dateStr = badge.getAttribute('data-added-date') || '2026-11-29';
                 const timeStr = badge.getAttribute('data-added-time') || '13:00:00';
                 const tz = badge.getAttribute('data-added-tz') || 'America/Edmonton';
-                const maxDays = parseInt(badge.getAttribute('data-new-days') || '4', 10);
+                const rawDays = parseInt(badge.getAttribute('data-new-days') || String(NEW_BADGE_MAX_DAYS), 10);
+                // After 4 days a new item is never marked NEW anymore!
+                const maxDays = Math.min(NEW_BADGE_MAX_DAYS, (Number.isFinite(rawDays) && rawDays > 0) ? rawDays : NEW_BADGE_MAX_DAYS);
                 let isExpired = false;
-                let tooltip = 'New game!';
+                let tooltip = 'New!';
+                let handledTemporal = false;
 
                 if (typeof Temporal !== 'undefined') {
                     try {
-                        const now = overrideNowZdt || Temporal.Now.zonedDateTimeISO(tz);
+                        const now = (overrideNowZdt && typeof overrideNowZdt.until === 'function')
+                            ? overrideNowZdt
+                            : ((overrideNowZdt && typeof overrideNowZdt.epochMilliseconds === 'number')
+                                ? Temporal.Instant.fromEpochMilliseconds(overrideNowZdt.epochMilliseconds).toZonedDateTimeISO(tz)
+                                : Temporal.Now.zonedDateTimeISO(tz));
                         const added = Temporal.PlainDate.from(dateStr).toPlainDateTime(timeStr).toZonedDateTime(tz);
                         const expires = added.add({ days: maxDays });
                         const remaining = now.until(expires, { largestUnit: 'day', smallestUnit: 'minute' });
                         isExpired = remaining.sign <= 0;
                         if (!isExpired && typeof remaining.toLocaleString === 'function') {
-                            tooltip = `New game! Badge disappears in ${remaining.toLocaleString(undefined, { style: 'short' })}`;
+                            tooltip = `New! Badge disappears in ${remaining.toLocaleString(undefined, { style: 'short' })}`;
                         }
+                        handledTemporal = true;
                     } catch (_) {
-                        isExpired = false;
+                        handledTemporal = false;
                     }
-                } else {
-                    // Offline-safe fallback if dynamic polyfill failed to load
+                }
+                if (!handledTemporal) {
+                    // Offline-safe fallback if dynamic polyfill has not loaded yet
                     const addedMs = Date.parse(`${dateStr}T${timeStr}-07:00`);
-                    const nowMs = Date.now();
+                    const nowMs = (overrideNowZdt && typeof overrideNowZdt.epochMilliseconds === 'number')
+                        ? overrideNowZdt.epochMilliseconds
+                        : Date.now();
                     if (!Number.isNaN(addedMs)) {
                         isExpired = (nowMs - addedMs) >= maxDays * 86400000;
                     }
@@ -34654,6 +34704,8 @@
         }
         window.refreshNewGameBadges = refreshNewGameBadges;
 
+        // Run immediately so expired NEW badges never even flash before Temporal loads!
+        refreshNewGameBadges();
         (async () => {
             await ensureTemporalAvailable();
             refreshNewGameBadges();
@@ -41870,7 +41922,7 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=27"></script>
+    <script src="arcade-extra-games-a.js?v=28"></script>
     <script src="arcade-extra-games-b.js?v=19"></script>
     <script src="arcade-extra-games-c.js?v=21"></script>
     <script src="arcade-extra-games-d.js?v=24"></script>
@@ -41880,19 +41932,19 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=50"></script>
+    <script src="arcade-extra-games-k.js?v=51"></script>
     <script src="arcade-extra-games-l.js?v=10"></script>
     <script src="arcade-extra-games-m.js?v=3"></script>
-    <script src="arcade-extra-games-n.js?v=12"></script>
+    <script src="arcade-extra-games-n.js?v=13"></script>
     <script src="arcade-extra-games-o.js?v=7"></script>
     <script src="arcade-extra-games-p.js?v=6"></script>
-    <script src="arcade-extra-games-q.js?v=5"></script>
+    <script src="arcade-extra-games-q.js?v=6"></script>
     <script src="arcade-extra-games-r.js?v=7"></script>
     <script src="arcade-extra-games-s.js?v=2"></script>
     <script src="arcade-extra-games-t.js?v=2"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
     <script src="arcade-mega-200-engines-a.js?v=3"></script>
-    <script src="arcade-mega-200-engines-b.js?v=7"></script>
+    <script src="arcade-mega-200-engines-b.js?v=8"></script>
     <script>
         if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGamesPage === 'function') {
             window.CubeLikesHistory.initGamesPage();

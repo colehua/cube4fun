@@ -2201,7 +2201,7 @@
                     btn.setAttribute('aria-selected', 'false');
                     btn.className = 'game-tab-btn';
                     btn.setAttribute('onclick', `switchGame('${g.id}')`);
-                    btn.innerHTML = `${g.icon} ${g.name} <span class="badge-best badge-new-auto" data-added-date="2026-12-06" data-added-time="12:00:00" data-added-tz="America/Edmonton" data-new-days="7">NEW</span>`;
+                    btn.innerHTML = `${g.icon} ${g.name} <span class="badge-best badge-new-auto" data-added-date="2026-12-06" data-added-time="12:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW</span>`;
                     frag.appendChild(btn);
                 }
                 if (cinemaTab) tabBar.insertBefore(frag, cinemaTab); else tabBar.appendChild(frag);
@@ -2216,12 +2216,15 @@
                     if (!list.length) continue;
                     const sec = document.createElement('div');
                     sec.className = 'games-picker-section';
-                    sec.innerHTML = `<h3 class="games-picker-cat-title" style="color:${cat.color};">${cat.title} (${list.length})</h3><div class="games-picker-grid">${list.map(g => `<button type="button" class="games-picker-item" data-game-search="${(g.id + ' ' + g.name + ' ' + g.desc + ' ' + cat.title).toLowerCase().replace(/"/g, '')}" onclick="pickGameFromDialog('${g.id}')"><span>${g.icon} ${g.name}</span><span class="badge-best" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);">NEW!</span></button>`).join('')}</div>`;
+                    sec.innerHTML = `<h3 class="games-picker-cat-title" style="color:${cat.color};">${cat.title} (${list.length})</h3><div class="games-picker-grid">${list.map(g => `<button type="button" class="games-picker-item" data-game-search="${(g.id + ' ' + g.name + ' ' + g.desc + ' ' + cat.title).toLowerCase().replace(/"/g, '')}" onclick="pickGameFromDialog('${g.id}')"><span>${g.icon} ${g.name}</span><span class="badge-best badge-new-auto" style="background:linear-gradient(135deg,${g.accent},#0ea5e9);" data-added-date="2026-12-06" data-added-time="12:00:00" data-added-tz="America/Edmonton" data-new-days="4">NEW!</span></button>`).join('')}</div>`;
                     frag.appendChild(sec);
                 }
                 const firstSec = pickerBody.querySelector('.games-picker-section');
                 if (firstSec && firstSec.nextSibling) pickerBody.insertBefore(frag, firstSec.nextSibling);
                 else pickerBody.appendChild(frag);
+            }
+            if (typeof window !== 'undefined' && typeof window.refreshNewGameBadges === 'function') {
+                window.refreshNewGameBadges();
             }
         }
 

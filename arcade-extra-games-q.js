@@ -73,6 +73,8 @@
         let bannerText = '', bannerSub = '', bannerUntil = 0;
         let lastOnlineLevel = 1;
         let hostDone = false, guestDone = false;
+        let hostVoteDone = false, guestVoteDone = false;
+        let onlineBothVotedAt = -99;
         let menuMode = 'bot', menuCount = 2;
         let lastStarHits = [];
         let selectedVoteTarget = -1;
@@ -612,7 +614,7 @@
             return {
                 name, avatar, kind, idx,
                 color: PLAYER_COLORS[idx % PLAYER_COLORS.length],
-                layers: BASE_LAYERS, totalStars: 0, roundStars: 0, preSinkLayers: BASE_LAYERS,
+                layers: BASE_LAYERS, totalStars: 0, roundStars: 0, beforeStarsLayers: BASE_LAYERS, preSinkLayers: BASE_LAYERS,
                 alive: true, drawing: [], quality: kind === 'bot' ? 0.35 + Math.random() * 0.6 : 0.6,
                 voteAt: 0, votedDone: false
             };
@@ -631,6 +633,8 @@
             phaseTimer = mode === 'local' ? DRAW_LOCAL_SECS : DRAW_SECS;
             votesBy = {};
             hostDone = false; guestDone = false;
+            hostVoteDone = false; guestVoteDone = false;
+            onlineBothVotedAt = -99;
             warned10 = false;
             curStroke = null; strokePointerId = null;
             for (const p of players) {
@@ -671,16 +675,29 @@
         }
         function startOnlineMatch(ctxInfo) {
             mode = 'online';
-            onlineRole = (ctxInfo && ctxInfo.role) || 'host';
+            onlineRole = (ctxInfo && ctxInfo.role === 'guest') ? 'guest' : 'host';
             meIdx = onlineRole === 'guest' ? 1 : 0;
-            level = 1; prompt = ''; prevPrompt = '';
+            level = 1; lastOnlineLevel = 1; prompt = ''; prevPrompt = '';
             winnerIdx = -1; coinsAwarded = false;
-            const roster = (ctxInfo && ctxInfo.roster) || [];
-            const hostEntry = roster.find(r => r.slot === 0) || { name: 'Host' };
-            const guestEntry = roster.find(r => r.slot === 1) || { name: 'Player 2' };
+            hostDone = false; guestDone = false;
+            hostVoteDone = false; guestVoteDone = false;
+            onlineBothVotedAt = -99;
+            votesBy = {}; selectedVoteTarget = -1; hoverStar = null; votePop = null;
+            const roster = (ctxInfo && Array.isArray(ctxInfo.roster)) ? ctxInfo.roster : [];
+            const hostEntry = roster.find(r => r.slot === 0) || roster[0] || null;
+            const guestEntry = roster.find(r => r.slot === 1) || roster.find(r => r.slot > 0) || roster[1] || null;
+            const myRealName = (ctxInfo && ctxInfo.myName) ? String(ctxInfo.myName).trim() : '';
+            const peerRealName = (ctxInfo && ctxInfo.peerName) ? String(ctxInfo.peerName).trim() : '';
+            // Always bind Host (slot 0) to Host's real name and Guest (slot 1) to Guest's real name — NEVER swap them!
+            const hostName = onlineRole === 'host'
+                ? (myRealName || (hostEntry && hostEntry.name) || 'Host')
+                : ((hostEntry && hostEntry.name) || peerRealName || 'Host');
+            const guestName = onlineRole === 'guest'
+                ? (myRealName || (guestEntry && guestEntry.name) || 'Player 2')
+                : ((guestEntry && guestEntry.name) || peerRealName || 'Player 2');
             players = [
-                makePlayer(hostEntry.name || 'Host', '🔵', 'online', 0),
-                makePlayer(guestEntry.name || 'Player 2', '🔴', 'online', 1)
+                makePlayer(hostName, '🔵', 'online', 0),
+                makePlayer(guestName, '🔴', 'online', 1)
             ];
             if (onlineRole === 'host') {
                 pickPrompt();
@@ -688,7 +705,9 @@
             } else {
                 phase = 'draw'; phaseTimer = DRAW_SECS; phaseElapsed = 0;
             }
-            updateHud(`🌐 Online Best Drawing (${onlineRole === 'host' ? 'you are 🔵 Host' : 'you are 🔴 Guest'}) — draw “${prompt || '...'}”!`);
+            const meP = players[meIdx];
+            const rivalP = players[meIdx === 0 ? 1 : 0];
+            updateHud(`🌐 Online Best Drawing — You are ${meP.avatar} ${meP.name} vs ${rivalP.avatar} ${rivalP.name}! Draw “${prompt || '...'}”!`);
         }
         function drawerPlayer() {
             if (mode === 'local') return players[drawOrder[drawerPos]];
@@ -738,12 +757,17 @@
             const targetEl = document.getElementById('bestdrawing-rank-target');
             if (targetEl && target) {
                 const vp = players[voter];
-                const whoPrefix = mode === 'local' && vp ? `${vp.avatar} ${vp.name}: ` : '';
-                targetEl.textContent = `${whoPrefix}Rate ${target.avatar} ${target.name} (${ratedCount}/${rivals.length} ranked)`;
+                const whoPrefix = (mode === 'local' || mode === 'online') && vp ? `${vp.avatar} ${vp.name} (YOU): ` : '';
+                targetEl.textContent = `${whoPrefix}Rate ${target.avatar} ${target.name}'s drawing (${ratedCount}/${rivals.length} ranked)`;
             }
             const capEl = document.getElementById('bestdrawing-rank-caption');
             if (capEl) {
-                capEl.textContent = curRating > 0 ? STAR_RANK_LABELS[curRating] : 'Tap 1 to 5 stars!';
+                const myDoneOnline = mode === 'online' && ((onlineRole === 'host' && hostVoteDone) || (onlineRole === 'guest' && guestVoteDone));
+                if (myDoneOnline && target) {
+                    capEl.textContent = `✅ Rated ${target.name} ${curRating}⭐ — waiting for ${target.name} to finish!`;
+                } else {
+                    capEl.textContent = curRating > 0 ? `${STAR_RANK_LABELS[curRating]} • Tap ✅ DONE RATING!` : 'Tap 1 to 5 stars!';
+                }
             }
             const rivalsEl = document.getElementById('bestdrawing-rank-rivals');
             if (rivalsEl && typeof document.createElement === 'function') {
@@ -776,8 +800,13 @@
             }
             const doneBtn = document.getElementById('bestdrawing-rank-done');
             if (doneBtn) {
-                if (unratedCount === 0) {
-                    doneBtn.textContent = mode === 'local' && players[voter] ? `✅ ${players[voter].name} DONE` : '✅ DONE VOTING';
+                const myDoneOnline = mode === 'online' && ((onlineRole === 'host' && hostVoteDone) || (onlineRole === 'guest' && guestVoteDone));
+                if (myDoneOnline && target) {
+                    doneBtn.textContent = `⏳ WAITING FOR ${target.name.toUpperCase()}...`;
+                    doneBtn.style.background = '#0284c7';
+                    doneBtn.style.borderColor = '#7dd3fc';
+                } else if (unratedCount === 0) {
+                    doneBtn.textContent = mode === 'local' && players[voter] ? `✅ ${players[voter].name} DONE` : '✅ DONE RATING';
                     doneBtn.style.background = '#16a34a';
                     doneBtn.style.borderColor = '#86efac';
                 } else {
@@ -813,6 +842,9 @@
             phaseElapsed = 0;
             phaseTimer = VOTE_SECS;
             votesBy = {};
+            hostVoteDone = false;
+            guestVoteDone = false;
+            onlineBothVotedAt = -99;
             selectedVoteTarget = -1;
             hoverStar = null;
             lastHumanVoteAt = -99;
@@ -825,16 +857,28 @@
             }
             ensureSelectedVoteTarget();
             safeSfx('fanfare');
-            showBanner('⭐ 5-STAR RANKING!', 'Tap 1–5 stars to rank every rival drawing — stars become layers!', 1900);
+            const myRival = mode === 'online' ? players[meIdx === 0 ? 1 : 0] : null;
+            showBanner(
+                '⭐ 5-STAR RATING!',
+                myRival
+                    ? `Rate ${myRival.avatar} ${myRival.name}'s drawing 1–5⭐, then tap ✅ DONE RATING!`
+                    : 'Tap 1–5 stars to rank every rival drawing — stars become tower layers!',
+                2100
+            );
             playTone(587, 0.14, 'triangle', 0.15);
             setTimeout(() => playTone(880, 0.18, 'triangle', 0.15), 130);
             if (mode === 'local') {
                 const v = players[voterOrder[0]];
-                updateHud(`⭐ 5-STAR RANKING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+                updateHud(`⭐ 5-STAR RATING! ${v.avatar} ${v.name} rates every drawing 1–5⭐!`);
+            } else if (myRival) {
+                updateHud(`⭐ RATE ${myRival.avatar} ${myRival.name}'S DRAWING (1–5⭐), then tap ✅ DONE RATING so both towers grow!`);
             } else {
                 updateHud(`⭐ 5-STAR RANKING! Tap 1–5⭐ on the star bar or under each drawing — stars become layers!`);
             }
             syncStarRankerDOM();
+            if (mode === 'online' && onlineRole === 'host' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('bestdrawing');
+            }
         }
         function castVote(voterIdx, targetIdx, stars) {
             if (phase !== 'vote') return false;
@@ -848,6 +892,12 @@
                 votePop = { targetIdx, star: stars, until: Date.now() + 900 };
                 const nextUnrated = nextUnratedRival(voterIdx);
                 selectedVoteTarget = nextUnrated ? nextUnrated.idx : targetIdx;
+                // Allow changing your mind before confirming; reset confirmation so tapping a new star doesn't snap away instantly
+                if (mode === 'online') {
+                    if (onlineRole === 'host') hostVoteDone = false;
+                    else if (onlineRole === 'guest') guestVoteDone = false;
+                    onlineBothVotedAt = -99;
+                }
             }
             safeSfx('coin');
             playTone(460 + stars * 95, 0.11, 'triangle', 0.14);
@@ -855,7 +905,11 @@
             if (mode === 'online' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
                 global.CubeJoin.pushNow('bestdrawing');
             }
-            updateHud();
+            if (mode === 'online' && voterIdx === meIdx) {
+                updateHud(`⭐ Selected ${stars}★ for ${target.avatar} ${target.name}! Tap ✅ DONE RATING when ready!`);
+            } else {
+                updateHud();
+            }
             syncStarRankerDOM();
             return true;
         }
@@ -891,14 +945,21 @@
                     const nr = nextUnratedRival(meIdx);
                     if (nr) selectedVoteTarget = nr.idx;
                     playTone(330, 0.12, 'sine', 0.13);
-                    showBanner('⭐ RANK YOUR RIVAL FIRST!', nr ? `Tap 1–5 stars below for ${nr.avatar} ${nr.name}!` : 'Tap 1–5 stars!', 1800);
+                    showBanner('⭐ RATE YOUR FRIEND FIRST!', nr ? `Tap 1–5 stars below for ${nr.avatar} ${nr.name}!` : 'Tap 1–5 stars!', 1800);
                     syncStarRankerDOM();
                     draw();
                     return;
                 }
+                const rivalP = players[meIdx === 0 ? 1 : 0];
+                const myStars = (votesBy[meIdx] && rivalP) ? (votesBy[meIdx][rivalP.idx] || 0) : 0;
+                if (onlineRole === 'host') hostVoteDone = true;
+                else if (onlineRole === 'guest') guestVoteDone = true;
+                if (onlineRole === 'host' && allVotesIn() && hostVoteDone && guestVoteDone) {
+                    finishVotePhase();
+                } else {
+                    updateHud(`✅ You gave ${rivalP ? rivalP.name : 'your friend'} ${myStars}⭐! Waiting for ${rivalP ? rivalP.name : 'your friend'} to finish rating...`);
+                }
                 if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') global.CubeJoin.pushNow('bestdrawing');
-                if (onlineRole === 'host' && allVotesIn()) finishVotePhase();
-                else updateHud('✅ Your 5-star ranking is sent! Waiting for your friend...');
                 syncStarRankerDOM();
                 draw();
             }
@@ -944,6 +1005,7 @@
             if (phase !== 'vote') return;
             for (const p of players) {
                 p.roundStars = 0;
+                p.beforeStarsLayers = p.layers;
                 if (!p.alive) continue;
                 for (const voterKey of Object.keys(votesBy)) {
                     const s = votesBy[voterKey][p.idx];
@@ -963,10 +1025,15 @@
             hoverStar = null;
             selectedVoteTarget = -1;
             syncStarRankerDOM();
-            safeSfx('warning');
-            showBanner('🌋 LAVA TIME!', `⭐ Stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`, 2800);
-            playTone(196, 0.3, 'sawtooth', 0.14);
-            updateHud(`🌋 Level ${level}: stars became layers! Lava sinks ${sinkFor(level)} layer${sinkFor(level) > 1 ? 's' : ''}...`);
+            safeSfx('fanfare');
+            const myGain = me ? me.roundStars : 0;
+            showBanner('⭐ TOWERS GROWING!', `You got +${myGain} points! Watch your tower grow, then lava sinks ${sinkFor(level)}!`, 2900);
+            playTone(587, 0.18, 'triangle', 0.15);
+            setTimeout(() => playTone(880, 0.22, 'triangle', 0.15), 160);
+            updateHud(`⭐ Level ${level}: You got +${myGain} points — your tower grows +${myGain} layers, then lava sinks ${sinkFor(level)}!`);
+            if (mode === 'online' && onlineRole === 'host' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('bestdrawing');
+            }
         }
         function finishLavaPhase() {
             const sink = sinkFor(level);
@@ -998,6 +1065,9 @@
             setupDrawPhase();
             showBanner(`🏁 LEVEL ${level}!`, `✏️ Draw: ${prompt} — lava will sink ${sinkFor(level)} layers!`, 2600);
             updateHud(`🏁 Level ${level}! 🌋 Lava will sink ${sinkFor(level)} layers this time! Draw “${prompt}”!`);
+            if (mode === 'online' && onlineRole === 'host' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('bestdrawing');
+            }
         }
         function awardCoinsOnce() {
             if (coinsAwarded) return;
@@ -1027,6 +1097,9 @@
             const w = players[winnerIdx];
             safeSfx('fanfare');
             updateHud(`🏆 ${w ? `${w.avatar} ${w.name} wins Best Drawing!` : 'Match over!'} Last one standing wins!`);
+            if (mode === 'online' && onlineRole === 'host' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('bestdrawing');
+            }
         }
         // Live-commit strokes: the stroke object is pushed into the player's
         // drawing the moment drawing starts, so NO interruption (timer end,
@@ -1075,7 +1148,11 @@
                     // Brief 1.1s star-glow reveal after your last vote (or instant via DONE VOTING)
                     if (allVotesIn() && (phaseElapsed - lastHumanVoteAt) >= 1.1) { finishVotePhase(); return; }
                 } else if (mode === 'online' && onlineRole === 'host') {
-                    if (allVotesIn()) { finishVotePhase(); return; }
+                    // Finish cleanly as soon as BOTH players have rated each other AND tapped ✅ DONE RATING (or when the timer hits 0).
+                    if (allVotesIn() && hostVoteDone && guestVoteDone) {
+                        finishVotePhase();
+                        return;
+                    }
                 } else if (mode === 'local') {
                     if (phaseTimer <= 0) { advanceLocalVoter(); return; }
                 }
@@ -1177,7 +1254,8 @@
             BRUSH_SIZES.forEach((s, i) => btns.push({ id: 'size-' + i, kind: 'size', i, cx: 420 + i * 36, cy: 398, r: 13 }));
             btns.push({ id: 'undo', kind: 'rect', x: 516, y: 380, w: 64, h: 32, label: '↩ Undo' });
             btns.push({ id: 'clear', kind: 'rect', x: 516, y: 418, w: 64, h: 32, label: '🗑 Clear' });
-            btns.push({ id: 'done', kind: 'rect', x: 682, y: 388, w: 88, h: 66, label: mode === 'local' ? '✅ DONE' : '✅ DONE!' });
+            const myDrawDoneOnline = mode === 'online' && ((onlineRole === 'host' && hostDone) || (onlineRole === 'guest' && guestDone));
+            btns.push({ id: 'done', kind: 'rect', x: 682, y: 388, w: 88, h: 66, label: myDrawDoneOnline ? '⏳ WAIT' : (mode === 'local' ? '✅ DONE' : '✅ DONE!'), waiting: myDrawDoneOnline });
             return btns;
         }
         function drawToolbar() {
@@ -1198,9 +1276,9 @@
                     ctx.fillStyle = '#0f172a';
                     ctx.beginPath(); ctx.arc(b.cx, b.cy, BRUSH_SIZES[b.i] / 2, 0, Math.PI * 2); ctx.fill();
                 } else {
-                    ctx.fillStyle = b.id === 'done' ? '#16a34a' : 'rgba(30,41,59,0.95)';
+                    ctx.fillStyle = b.id === 'done' ? (b.waiting ? '#0284c7' : '#16a34a') : 'rgba(30,41,59,0.95)';
                     rRect(ctx, b.x, b.y, b.w, b.h, 10); ctx.fill();
-                    ctx.strokeStyle = b.id === 'done' ? '#86efac' : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
+                    ctx.strokeStyle = b.id === 'done' ? (b.waiting ? '#7dd3fc' : '#86efac') : '#64748b'; ctx.lineWidth = 2; ctx.stroke();
                     ctx.fillStyle = '#ffffff';
                     ctx.font = `900 ${b.id === 'done' ? 15 : 12}px Outfit, sans-serif`;
                     ctx.fillText(b.label, b.x + b.w / 2, b.y + b.h / 2);
@@ -1340,24 +1418,26 @@
             if (isSelected) {
                 ctx.save();
                 ctx.fillStyle = '#facc15';
-                rRect(ctx, tile.x + tile.w - 86, tile.y + 8, 78, 18, 9); ctx.fill();
+                rRect(ctx, tile.x + tile.w - 94, tile.y + 8, 86, 18, 9); ctx.fill();
                 ctx.fillStyle = '#0f172a';
                 ctx.font = '900 10px Outfit, sans-serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                ctx.fillText('⭐ RANKING', tile.x + tile.w - 47, tile.y + 17);
+                ctx.fillText('⭐ RATE THIS', tile.x + tile.w - 51, tile.y + 17);
                 ctx.restore();
             }
 
             // High-contrast nameplate row (always on dark card backdrop, NEVER on white paper)
             const nameY = paperArea.y + paperArea.h + (isCompact ? 13 : 19);
+            const isMineCard = (p.idx === meIdx && mode !== 'local') || (mode === 'local' && p.idx === voter);
+            const displayName = `${p.avatar} ${p.name}${isMineCard ? ' (YOU)' : ''}`;
             ctx.save();
             ctx.textBaseline = 'middle';
             ctx.textAlign = 'left';
-            ctx.fillStyle = '#ffffff';
+            ctx.fillStyle = isMineCard ? '#7dd3fc' : '#ffffff';
             ctx.font = `900 ${isCompact ? 12 : 14}px Outfit, sans-serif`;
-            ctx.fillText(`${p.avatar} ${p.name}`, tile.x + 12, nameY);
-            // Live star count pill on right
-            const totalS = liveStars(p.idx);
+            ctx.fillText(displayName, tile.x + 12, nameY);
+            // Live star count pill on right (in online 2P hide rival's secret vote on YOUR card until both finish so rating is fair and never confusing!)
+            const totalS = (mode === 'online' && !canRate) ? null : liveStars(p.idx);
             const pillW = isCompact ? 46 : 54, pillH = isCompact ? 18 : 21;
             const pillX = tile.x + tile.w - pillW - 10, pillY = nameY - pillH / 2;
             ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
@@ -1366,13 +1446,14 @@
             ctx.textAlign = 'center';
             ctx.fillStyle = '#fde047';
             ctx.font = `900 ${isCompact ? 11 : 12}px Outfit, sans-serif`;
-            ctx.fillText(`⭐ ${totalS}`, pillX + pillW / 2, nameY + 0.5);
+            ctx.fillText(totalS === null ? '⭐ ?' : `⭐ ${totalS}`, pillX + pillW / 2, nameY + 0.5);
             ctx.restore();
 
             // Card footer: YOUR DRAWING badge OR interactive 5-star vector ranking bar
             if (showStarsRow) {
                 const starY = tile.y + tile.h - (isCompact ? 18 : 25);
                 if (!canRate) {
+                    const otherP = mode === 'online' ? players[p.idx === 0 ? 1 : 0] : null;
                     ctx.save();
                     const bx = tile.x + 10, bw = tile.w - 20, bh = isCompact ? 24 : 30;
                     ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
@@ -1381,7 +1462,12 @@
                     ctx.fillStyle = '#7dd3fc';
                     ctx.font = `800 ${isCompact ? 11 : 12}px Outfit, sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-                    ctx.fillText(tile.w >= 280 ? '🧑‍🎨 YOUR DRAWING — others rank you!' : '🧑‍🎨 YOUR DRAWING', tile.x + tile.w / 2, starY);
+                    ctx.fillText(
+                        tile.w >= 280
+                            ? (otherP ? `🧑‍🎨 YOUR DRAWING — ${otherP.name} rates you!` : '🧑‍🎨 YOUR DRAWING — others rank you!')
+                            : '🧑‍🎨 YOUR DRAWING',
+                        tile.x + tile.w / 2, starY
+                    );
                     ctx.restore();
                 } else {
                     // Clicking the drawing paper selects this rival in the big bottom 5-star dock
@@ -1456,7 +1542,7 @@
             ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
             ctx.fillStyle = '#fde047';
             ctx.font = '900 11px Outfit, sans-serif';
-            ctx.fillText('⭐ 5-STAR RANKING', 28, 407);
+            ctx.fillText(mode === 'online' && vp ? `⭐ YOU: ${vp.avatar} ${vp.name}` : '⭐ 5-STAR RANKING', 28, 407);
             ctx.fillStyle = '#ffffff';
             ctx.font = '900 15px Outfit, sans-serif';
             ctx.fillText(target ? `Rate ${target.avatar} ${target.name}` : 'All ranked!', 28, 430);
@@ -1524,18 +1610,21 @@
                 }
             }
 
-            // Right block: Working DONE VOTING button
+            // Right block: Working DONE RATING button
+            const myDoneOnline = mode === 'online' && ((onlineRole === 'host' && hostVoteDone) || (onlineRole === 'guest' && guestVoteDone));
             const doneRect = { x: 590, y: 404, w: 164, h: 54 };
-            ctx.fillStyle = unratedCount === 0 ? '#16a34a' : '#334155';
+            ctx.fillStyle = myDoneOnline ? '#0284c7' : (unratedCount === 0 ? '#16a34a' : '#334155');
             rRect(ctx, doneRect.x, doneRect.y, doneRect.w, doneRect.h, 12); ctx.fill();
-            ctx.strokeStyle = unratedCount === 0 ? '#86efac' : '#f59e0b';
+            ctx.strokeStyle = myDoneOnline ? '#7dd3fc' : (unratedCount === 0 ? '#86efac' : '#f59e0b');
             ctx.lineWidth = 2.4; ctx.stroke();
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 14px Outfit, sans-serif';
+            ctx.font = `900 ${myDoneOnline ? 12 : 14}px Outfit, sans-serif`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            const doneLabel = unratedCount === 0
-                ? (mode === 'local' ? `✅ ${vp ? vp.name : ''} DONE` : '✅ DONE VOTING')
-                : `⭐ RATE ${unratedCount} LEFT`;
+            const doneLabel = myDoneOnline
+                ? `⏳ WAITING...`
+                : (unratedCount === 0
+                    ? (mode === 'local' ? `✅ ${vp ? vp.name : ''} DONE` : '✅ DONE RATING')
+                    : `⭐ RATE ${unratedCount} LEFT`);
             ctx.fillText(doneLabel, doneRect.x + doneRect.w / 2, doneRect.y + doneRect.h / 2);
             lastStarHits.push({
                 rect: doneRect,
@@ -1560,10 +1649,14 @@
             }
         }
 
-        // ---------------- Lava phase drawing ----------------
+        // ---------------- Lava phase drawing (Stage 1: GROW towers by star points! Stage 2: Lava sinks!) ----------------
         function drawLava() {
             const sink = sinkFor(level);
-            const prog = clamp(phaseElapsed / LAVA_SECS, 0, 1);
+            const GROW_SECS = 3.2;
+            const isGrowingStage = phaseElapsed < GROW_SECS;
+            const growRaw = clamp(phaseElapsed / 2.4, 0, 1);
+            const growEase = 1 - Math.pow(1 - growRaw, 3);
+            const sinkProg = isGrowingStage ? 0 : clamp((phaseElapsed - GROW_SECS) / Math.max(0.5, LAVA_SECS - GROW_SECS), 0, 1);
             const n = Math.max(1, players.length);
             ctx.save();
             if (is3D() && global.Cube3D) {
@@ -1589,14 +1682,26 @@
                 players.forEach((p, i) => {
                     const cx = (i + 0.5) * (W / n);
                     const tw = Math.min(64, W / n - 34);
-                    const sinkPx = p.alive ? sink * layerH * prog : 0;
+                    const baseL = typeof p.beforeStarsLayers === 'number' ? p.beforeStarsLayers : Math.max(0, p.preSinkLayers - (p.roundStars || 0));
+                    const addedL = p.alive ? (p.roundStars || 0) * growEase : 0;
+                    const curVisibleLayers = p.alive ? (baseL + addedL) : p.layers;
+                    const sinkPx = p.alive ? sink * layerH * sinkProg : 0;
                     const z0 = 10 - sinkPx;
-                    const towerH = Math.max(0, (p.alive ? p.preSinkLayers : p.layers)) * layerH;
-                    if (p.alive && towerH > 0) {
-                        C3.drawBox(ctx, cam, cx - tw / 2, 330 - 34, cx + tw / 2, 330 + 34, z0, z0 + towerH, p.color, {
+                    const baseH = Math.max(0, baseL) * layerH;
+                    const addedH = Math.max(0, addedL) * layerH;
+                    const towerH = Math.max(0, curVisibleLayers) * layerH;
+                    if (p.alive && baseH > 0) {
+                        C3.drawBox(ctx, cam, cx - tw / 2, 330 - 34, cx + tw / 2, 330 + 34, z0, z0 + baseH, p.color, {
                             top: C3.shade(p.color, 1.2), front: p.color, side: C3.shade(p.color, 0.7), stroke: 'rgba(2,6,23,0.5)', lw: 1.2
                         });
-                        // layer stripes on the front face
+                    }
+                    if (p.alive && addedH > 0.2) {
+                        // Newly grown star-point layers glow golden as your tower grows upward!
+                        C3.drawBox(ctx, cam, cx - tw / 2, 330 - 34, cx + tw / 2, 330 + 34, z0 + baseH, z0 + baseH + addedH, '#facc15', {
+                            top: '#fef08a', front: '#facc15', side: '#ca8a04', stroke: 'rgba(2,6,23,0.5)', lw: 1.2
+                        });
+                    }
+                    if (p.alive && towerH > 0) {
                         for (let li = 1; li < Math.floor(towerH / layerH); li++) {
                             const a = cam.project(cx - tw / 2, 330 + 34, z0 + li * layerH);
                             const b = cam.project(cx + tw / 2, 330 + 34, z0 + li * layerH);
@@ -1604,21 +1709,34 @@
                         }
                     }
                     const topP = cam.project(cx, 330, z0 + towerH + 14);
-                    towerLabels.push({ p, topP });
+                    towerLabels.push({ p, topP, shownLayers: Math.max(0, Math.round(curVisibleLayers - sink * sinkProg)) });
                 });
                 if (GPU) GPU.endScene(ctx);
                 for (const tl of towerLabels) {
-                    const { p, topP } = tl;
+                    const { p, topP, shownLayers } = tl;
+                    const isMeT = p.idx === meIdx && mode !== 'local';
                     ctx.font = `${Math.round(30 * topP.s)}px sans-serif`;
                     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                     ctx.fillText(p.alive ? p.avatar : '💀', topP.x, topP.y);
-                    ctx.font = '900 12px Outfit, sans-serif'; ctx.fillStyle = '#fff';
+                    ctx.font = '900 12px Outfit, sans-serif'; ctx.fillStyle = isMeT ? '#7dd3fc' : '#fff';
                     ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 4;
-                    ctx.fillText(`${p.name}`, topP.x, topP.y - 24);
+                    ctx.fillText(`${p.name}${isMeT ? ' (YOU)' : ''}`, topP.x, topP.y - 24);
                     ctx.fillStyle = '#fde047';
-                    ctx.fillText(p.alive ? `🧱 ${Math.max(0, Math.round(p.preSinkLayers - sink * prog))} ⭐+${p.roundStars}` : '🌋 SUNK!', topP.x, topP.y - 40);
+                    ctx.fillText(p.alive ? `🧱 ${shownLayers}  ⭐+${p.roundStars}` : '🌋 SUNK!', topP.x, topP.y - 40);
                     ctx.shadowBlur = 0;
                 }
+                const meP3d = myPlayer();
+                ctx.fillStyle = 'rgba(12, 18, 38, 0.88)';
+                rRect(ctx, 18, H - 42, W - 190, 32, 9); ctx.fill();
+                ctx.strokeStyle = isGrowingStage ? '#facc15' : '#f97316'; ctx.lineWidth = 1.8; ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.font = '900 13px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText(
+                    isGrowingStage
+                        ? `⭐ YOUR TOWER GREW +${meP3d ? meP3d.roundStars : 0} LAYERS FROM RATING POINTS!`
+                        : `🌋 LAVA SINKS ${sink} LAYER${sink > 1 ? 'S' : ''} — CAN YOU SURVIVE?`,
+                    18 + (W - 190) / 2, H - 26
+                );
             } else {
                 const lavaY = H - 54;
                 const maxLayers = Math.max(5, ...players.map(p => Math.max(p.preSinkLayers, p.layers, 1)));
@@ -1626,24 +1744,32 @@
                 players.forEach((p, i) => {
                     const cx = (i + 0.5) * (W / n);
                     const tw = Math.min(92, W / n - 26);
-                    const sinkPx = p.alive ? sink * layerH * prog : 0;
-                    const towerH = Math.max(0, (p.alive ? p.preSinkLayers : p.layers)) * layerH;
+                    const baseL = typeof p.beforeStarsLayers === 'number' ? p.beforeStarsLayers : Math.max(0, p.preSinkLayers - (p.roundStars || 0));
+                    const addedL = p.alive ? (p.roundStars || 0) * growEase : 0;
+                    const curVisibleLayers = p.alive ? (baseL + addedL) : p.layers;
+                    const sinkPx = p.alive ? sink * layerH * sinkProg : 0;
+                    const towerH = Math.max(0, curVisibleLayers) * layerH;
                     const topY = lavaY - towerH + sinkPx;
-                    // tower blocks
-                    for (let li = 0; li < Math.floor(towerH / layerH); li++) {
+                    const totalBlocks = Math.floor(curVisibleLayers);
+                    const baseBlocks = Math.floor(baseL);
+                    for (let li = 0; li < totalBlocks; li++) {
                         const by = lavaY - (li + 1) * layerH + sinkPx;
-                        ctx.fillStyle = li % 2 ? C3Shade(p.color, 0.82) : p.color;
+                        const isNewStarBlock = li >= baseBlocks;
+                        ctx.fillStyle = isNewStarBlock
+                            ? (li % 2 ? '#eab308' : '#facc15')
+                            : (li % 2 ? C3Shade(p.color, 0.82) : p.color);
                         ctx.fillRect(cx - tw / 2, by, tw, layerH - 1);
                         ctx.strokeStyle = 'rgba(2,6,23,0.35)'; ctx.lineWidth = 1;
                         ctx.strokeRect(cx - tw / 2, by, tw, layerH - 1);
                     }
+                    const isMeT = p.idx === meIdx && mode !== 'local';
                     ctx.font = '34px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                     ctx.fillText(p.alive ? p.avatar : '💀', cx, topY - 22);
-                    ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = '#fff';
+                    ctx.font = '900 13px Outfit, sans-serif'; ctx.fillStyle = isMeT ? '#7dd3fc' : '#fff';
                     ctx.shadowColor = 'rgba(0,0,0,0.7)'; ctx.shadowBlur = 4;
-                    ctx.fillText(p.name, cx, topY - 46);
+                    ctx.fillText(`${p.name}${isMeT ? ' (YOU)' : ''}`, cx, topY - 46);
                     ctx.fillStyle = '#fde047';
-                    const shownLayers = p.alive ? Math.max(0, Math.round(p.preSinkLayers - sink * prog)) : 0;
+                    const shownLayers = p.alive ? Math.max(0, Math.round(curVisibleLayers - sink * sinkProg)) : 0;
                     ctx.fillText(p.alive ? `🧱${shownLayers}  ⭐+${p.roundStars}` : '🌋 SUNK!', cx, topY - 62);
                     ctx.shadowBlur = 0;
                 });
@@ -1656,22 +1782,32 @@
                 for (let i = 0; i < 16; i++) {
                     const bx = (i * 97 + animT * 24) % W;
                     const by = lavaY + 8 + (i * 31) % 34;
-                    ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 3) * 2, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(bx, by, 3 + (i % 4) * 2, 0, Math.PI * 2); ctx.fill();
                 }
+                const meP = myPlayer();
                 ctx.fillStyle = '#fff';
                 ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
-                ctx.fillText(`🌋 LAVA SINKS ${sink} LAYER${sink > 1 ? 'S' : ''} — CAN YOU SURVIVE?`, W / 2, lavaY + 24);
+                ctx.fillText(
+                    isGrowingStage
+                        ? `⭐ YOUR TOWER GREW +${meP ? meP.roundStars : 0} LAYERS FROM RATING POINTS!`
+                        : `🌋 LAVA SINKS ${sink} LAYER${sink > 1 ? 'S' : ''} — CAN YOU SURVIVE?`,
+                    W / 2, lavaY + 24
+                );
             }
-            // Skip button — drawn in BOTH 2D and 3D (never an invisible tap zone), bottom-right so it never covers the lava text
-            const skip = { x: W - 158, y: H - 42, w: 140, h: 32 };
-            ctx.fillStyle = 'rgba(12,18,38,0.9)';
-            rRect(ctx, skip.x, skip.y, skip.w, skip.h, 9); ctx.fill();
-            ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
-            ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('🌋 SINK NOW ▶▶', skip.x + skip.w / 2, skip.y + 16);
+            // Skip button — drawn for solo/local/host in BOTH 2D and 3D (hidden on online Guest since Host drives phase)
+            if (!(mode === 'online' && onlineRole === 'guest')) {
+                const skip = { x: W - 158, y: H - 42, w: 140, h: 32 };
+                ctx.fillStyle = 'rgba(12,18,38,0.9)';
+                rRect(ctx, skip.x, skip.y, skip.w, skip.h, 9); ctx.fill();
+                ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2; ctx.stroke();
+                ctx.fillStyle = '#fff'; ctx.font = '900 13px Outfit, sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+                ctx.fillText('🌋 SINK NOW ▶▶', skip.x + skip.w / 2, skip.y + 16);
+                lastStarHits = [{ rect: skip, targetIdx: -2, star: 0, done: false, x: skip.x + skip.w / 2, y: skip.y + skip.h / 2 }];
+            } else {
+                lastStarHits = [];
+            }
             ctx.restore();
-            lastStarHits = [{ rect: skip, targetIdx: -2, star: 0, done: false, x: skip.x + skip.w / 2, y: skip.y + skip.h / 2 }];
         }
         function C3Shade(hex, mult) {
             if (global.Cube3D && global.Cube3D.shade) return global.Cube3D.shade(hex, mult);
@@ -1746,14 +1882,16 @@
             ctx.fillText(w ? w.avatar : '🎨', W / 2, 138);
             ctx.fillStyle = '#ffffff';
             ctx.font = '900 22px Outfit, sans-serif';
-            ctx.fillText(w ? `${w.name} WINS!` : 'MATCH OVER!', W / 2, 180);
+            const wIsMe = w && w.idx === meIdx && mode !== 'local';
+            ctx.fillText(w ? `${w.name}${wIsMe ? ' (YOU)' : ''} WINS!` : 'MATCH OVER!', W / 2, 180);
             const standings = players.slice().sort((a, b) =>
                 (b.alive - a.alive) || (b.totalStars - a.totalStars) || (b.preSinkLayers - a.preSinkLayers));
             const medals = ['🥇', '🥈', '🥉', '4.', '5.'];
             ctx.font = '800 14px Outfit, sans-serif';
             standings.forEach((p, i) => {
-                ctx.fillStyle = i === 0 ? '#fde047' : '#cbd5e1';
-                ctx.fillText(`${medals[i] || (i + 1) + '.'} ${p.avatar} ${p.name} — ⭐${p.totalStars} stars • ${p.alive ? '🧱' + p.layers + ' layers left' : '🌋 sunk at level ' + level}`, W / 2, 214 + i * 26);
+                const isMeS = p.idx === meIdx && mode !== 'local';
+                ctx.fillStyle = i === 0 ? '#fde047' : (isMeS ? '#7dd3fc' : '#cbd5e1');
+                ctx.fillText(`${medals[i] || (i + 1) + '.'} ${p.avatar} ${p.name}${isMeS ? ' (YOU)' : ''} — ⭐${p.totalStars} stars • ${p.alive ? '🧱' + p.layers + ' layers left' : '🌋 sunk at level ' + level}`, W / 2, 214 + i * 26);
             });
             for (const b of [{ id: 'again', x: 180, y: 368, w: 190, h: 48 }, { id: 'menu', x: 410, y: 368, w: 190, h: 48 }]) {
                 ctx.fillStyle = b.id === 'again' ? '#16a34a' : 'rgba(30,41,59,0.95)';
@@ -1777,12 +1915,16 @@
                 drawMenu();
             } else if (phase === 'draw') {
                 const dp = drawerPlayer();
-                const who = mode === 'local' ? `${dp ? dp.avatar + ' ' + dp.name : ''} drawing:` : '✏️ Draw:';
+                const who = mode === 'local'
+                    ? `${dp ? dp.avatar + ' ' + dp.name : ''} drawing:`
+                    : (mode === 'online' && dp ? `✏️ ${dp.avatar} ${dp.name} (YOU):` : '✏️ Draw:');
                 drawTopStrip(`${who} ${prompt}`, `⏱ ${Math.max(0, Math.ceil(phaseTimer))}s`);
                 drawPaperPhase();
             } else if (phase === 'vote') {
                 const voter = players[currentVoterIdx()];
-                const who = mode === 'local' ? `${voter ? voter.avatar + ' ' + voter.name : ''} 5-star ranking:` : '⭐ 5-Star Ranking:';
+                const who = mode === 'local'
+                    ? `${voter ? voter.avatar + ' ' + voter.name : ''} 5-star ranking:`
+                    : (mode === 'online' && voter ? `⭐ ${voter.avatar} ${voter.name} (YOU) rating:` : '⭐ 5-Star Ranking:');
                 drawTopStrip(`${who} ${prompt}`, `⏱ ${Math.max(0, Math.ceil(phaseTimer))}s`);
                 drawGallery();
             } else if (phase === 'lava') {
@@ -1833,6 +1975,14 @@
             draw();
         }
         function start() {
+            if (mode === 'online' && onlineRole !== 'none' && global.CubeJoin && typeof global.CubeJoin.isOnlineActive === 'function' && global.CubeJoin.isOnlineActive('bestdrawing')) {
+                // Never reset an active Online 2P match back to Bot mode if the player taps the bezel Start button!
+                paused = false;
+                setPauseBtn('bestdrawing', false);
+                lastTs = performance.now();
+                if (!raf) raf = requestAnimationFrame(loop);
+                return;
+            }
             safeAudio();
             if (raf) cancelAnimationFrame(raf);
             pauseOthers('bestdrawing');
@@ -2077,7 +2227,9 @@
         function packPlayersMeta() {
             return players.map(p => ({
                 name: p.name, avatar: p.avatar, layers: p.layers, alive: p.alive,
-                totalStars: p.totalStars, roundStars: p.roundStars, preSinkLayers: p.preSinkLayers
+                totalStars: p.totalStars, roundStars: p.roundStars,
+                beforeStarsLayers: typeof p.beforeStarsLayers === 'number' ? p.beforeStarsLayers : p.layers,
+                preSinkLayers: p.preSinkLayers
             }));
         }
         function packHostState() {
@@ -2085,9 +2237,12 @@
             return {
                 phase, level, prompt,
                 timer: Number(Math.max(0, phaseTimer).toFixed(1)),
+                phaseElapsed: Number(phaseElapsed.toFixed(2)),
                 sink: sinkFor(level),
                 players: packPlayersMeta(),
                 votesBy: JSON.parse(JSON.stringify(votesBy)),
+                hostVoteDone: Boolean(hostVoteDone),
+                guestVoteDone: Boolean(guestVoteDone),
                 winnerIdx,
                 drawings: sendDrawings ? players.map(p => p.drawing) : null,
                 hostName: players[0] ? players[0].name : 'Host',
@@ -2103,32 +2258,47 @@
             if (typeof st.level === 'number') level = st.level;
             if (typeof st.prompt === 'string' && st.prompt) prompt = st.prompt;
             if (typeof st.timer === 'number') phaseTimer = st.timer;
-            if (phaseChanged) {
-                phaseElapsed = 0;
-                curStroke = null; strokePointerId = null; // live stroke stays in the drawing (already pushed)
-                if (phase === 'vote') {
-                    selectedVoteTarget = -1;
-                    hoverStar = null;
-                    ensureSelectedVoteTarget();
-                }
-            }
-            // Clear drawings ONLY on a genuine new level — never on a same-level phase flicker
+            if (typeof st.hostVoteDone === 'boolean') hostVoteDone = st.hostVoteDone;
+            // Clear drawings, done flags & old votes cleanly on every genuine new level!
             if (levelChanged) {
                 lastOnlineLevel = st.level;
-                players.forEach(p => { p.drawing = []; });
+                guestDone = false;
+                guestVoteDone = false;
+                hostVoteDone = false;
+                votesBy = {};
+                players.forEach(p => { p.drawing = []; p.roundStars = 0; });
             }
             if (Array.isArray(st.players)) {
                 st.players.forEach((mp, i) => {
                     const p = players[i];
                     if (!p) return;
-                    if (mp.name) p.name = mp.name;
+                    // Update rival's name from Host; NEVER overwrite Guest's own name with Host's name!
+                    if (mp.name && i !== meIdx) p.name = mp.name;
                     if (mp.avatar) p.avatar = mp.avatar;
                     if (typeof mp.layers === 'number') p.layers = mp.layers;
                     if (typeof mp.totalStars === 'number') p.totalStars = mp.totalStars;
                     if (typeof mp.roundStars === 'number') p.roundStars = mp.roundStars;
+                    if (typeof mp.beforeStarsLayers === 'number') p.beforeStarsLayers = mp.beforeStarsLayers;
                     if (typeof mp.preSinkLayers === 'number') p.preSinkLayers = mp.preSinkLayers;
                     p.alive = mp.alive !== false;
                 });
+            }
+            if (phaseChanged) {
+                phaseElapsed = (typeof st.phaseElapsed === 'number' && phase === 'lava') ? st.phaseElapsed : 0;
+                curStroke = null; strokePointerId = null; // live stroke stays in the drawing (already pushed)
+                if (phase === 'vote') {
+                    guestVoteDone = false;
+                    votesBy = {};
+                    selectedVoteTarget = -1;
+                    hoverStar = null;
+                    votePop = null;
+                    ensureSelectedVoteTarget();
+                } else if (phase === 'lava') {
+                    const meP = myPlayer();
+                    showBanner('⭐ TOWERS GROWING!', `You got +${meP ? meP.roundStars : 0} points! Watch your tower grow!`, 2800);
+                }
+            } else if (phase === 'lava' && typeof st.phaseElapsed === 'number' && Math.abs(st.phaseElapsed - phaseElapsed) > 0.7) {
+                phaseElapsed = st.phaseElapsed;
             }
             if (st.votesBy && typeof st.votesBy === 'object') {
                 // Preserve local guest votes cast on the same level/vote phase before Host echoes them back
@@ -2138,12 +2308,16 @@
                 if (myLocalVotes) {
                     if (!votesBy[meIdx]) votesBy[meIdx] = {};
                     for (const k of Object.keys(myLocalVotes)) {
-                        if (typeof votesBy[meIdx][k] !== 'number') votesBy[meIdx][k] = myLocalVotes[k];
+                        votesBy[meIdx][k] = myLocalVotes[k];
                     }
                 }
             }
             if (Array.isArray(st.drawings)) {
-                st.drawings.forEach((d, i) => { if (players[i] && Array.isArray(d)) players[i].drawing = d; });
+                // Receive Host's drawing for the gallery; NEVER overwrite Guest's own local drawing with a stale/empty Host copy!
+                st.drawings.forEach((d, i) => {
+                    if (!players[i] || !Array.isArray(d)) return;
+                    if (i !== meIdx || players[i].drawing.length === 0) players[i].drawing = d;
+                });
             }
             if (typeof st.winnerIdx === 'number') winnerIdx = st.winnerIdx;
             if (phase === 'gameover' && winnerIdx >= 0) {
@@ -2156,17 +2330,39 @@
         }
         function packGuestInput() {
             const me = myPlayer();
+            const myVotes = (phase === 'vote' && meIdx >= 0 && votesBy[meIdx]) ? votesBy[meIdx] : {};
             return {
-                drawing: me ? me.drawing : [],
-                votes: (meIdx >= 0 ? votesBy[meIdx] : {}) || {},
-                done: guestDone
+                level,
+                phase,
+                name: me ? me.name : '',
+                drawing: (phase === 'draw' || phase === 'vote') && me ? me.drawing : [],
+                votes: myVotes,
+                voteLevel: phase === 'vote' ? level : 0,
+                done: phase === 'draw' ? guestDone : false,
+                voteDone: phase === 'vote' ? guestVoteDone : false
             };
         }
         function applyGuestInput(inp) {
             if (!inp || mode !== 'online' || onlineRole !== 'host') return;
-            if (Array.isArray(inp.drawing) && players[1]) players[1].drawing = inp.drawing;
-            if (inp.votes && typeof inp.votes === 'object') votesBy[1] = inp.votes;
-            if (inp.done) guestDone = true;
+            if (inp.name && players[1] && String(inp.name).trim()) {
+                players[1].name = String(inp.name).trim();
+            }
+            const sameLevel = (typeof inp.level !== 'number' || inp.level === level);
+            if (sameLevel && (phase === 'draw' || phase === 'vote')) {
+                if (Array.isArray(inp.drawing) && players[1]) {
+                    if (phase === 'draw') players[1].drawing = inp.drawing;
+                    else if (inp.drawing.length > 0 && (phaseElapsed < 3.0 || players[1].drawing.length === 0)) players[1].drawing = inp.drawing;
+                }
+                if (phase === 'draw' && inp.done) guestDone = true;
+            }
+            const validVoteLevel = (typeof inp.voteLevel === 'number')
+                ? (inp.voteLevel === level)
+                : sameLevel;
+            if (phase === 'vote' && validVoteLevel && inp.votes && typeof inp.votes === 'object') {
+                const hasValidStar = Object.keys(inp.votes).some(k => typeof inp.votes[k] === 'number' && inp.votes[k] >= 1 && inp.votes[k] <= 5);
+                if (hasValidStar) votesBy[1] = Object.assign({}, inp.votes);
+                if (inp.voteDone) guestVoteDone = true;
+            }
         }
 
         // ---------------- Test/debug hook ----------------
@@ -2177,7 +2373,7 @@
             baseLayers: BASE_LAYERS, sink: sinkFor(level),
             players: players.map(p => ({
                 name: p.name, kind: p.kind, avatar: p.avatar, layers: p.layers, alive: p.alive,
-                totalStars: p.totalStars, roundStars: p.roundStars, preSinkLayers: p.preSinkLayers,
+                totalStars: p.totalStars, roundStars: p.roundStars, beforeStarsLayers: p.beforeStarsLayers, preSinkLayers: p.preSinkLayers,
                 strokeCount: p.drawing.length, pointCount: p.drawing.reduce((a, s) => a + s.pts.length, 0),
                 quality: Math.round(drawingQuality(p.drawing) * 100) / 100
             })),
@@ -2215,6 +2411,7 @@
             _testExtendStroke(x, y, pid) { extendStroke({ x, y }, pid); draw(); },
             _testEndStroke(pid) { if (pid === undefined || strokePointerId === null || pid === strokePointerId) commitStroke(); draw(); },
             _testVote(voterIdx, targetIdx, stars) { const ok = castVote(voterIdx, targetIdx, stars); draw(); return ok; },
+            _testConfirmVote() { handleVoteDoneClick(); draw(); },
             _testForcePhaseEnd() {
                 if (phase === 'draw') finishDrawPhase();
                 else if (phase === 'vote') {

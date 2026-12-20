@@ -50,6 +50,7 @@
         selectedPlayerCount: 2,
         targetPlayers: 2,
         roomCode: '',
+        roomSessionId: '',
         myName: 'Player',
         myAvatar: '🎮',
         lastJoinHeartbeatTs: 0,
@@ -207,19 +208,23 @@
                 const next = q.pending;
                 q.pending = null;
                 if (typeof fetch !== 'function') continue;
-                try {
                     const payload = {
                         fields: {
                             [next.fieldName]: { stringValue: JSON.stringify(next.objVal) },
                             updatedAt: { integerValue: String(Date.now()) }
                         }
                     };
-                    await fetch(roomDocUrl(next.gameId, next.code, [next.fieldName, 'updatedAt']), {
-                        method: 'PATCH',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                } catch (_) {}
+                    for (let attempt = 0; attempt < 3; attempt++) {
+                        try {
+                            const res = await fetch(roomDocUrl(next.gameId, next.code, [next.fieldName, 'updatedAt']), {
+                                method: 'PATCH',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            });
+                            if (res && res.ok) break;
+                        } catch (_) {}
+                        if (attempt < 2) await new Promise(r => setTimeout(r, 320));
+                    }
             }
         } finally {
             q.busy = false;
@@ -251,14 +256,8 @@
                             try { cloudVal = JSON.parse(f[fn].stringValue); } catch (_) {}
                         }
                         const locVal = (local && local[fn]) || null;
-                        // Cross-device clock skew must not let this device's
-                        // empty slot-clear hide a guest's cloud join.
-                        const locIsEmptyClear = !!(locVal && !locVal.clientId && !locVal.left);
-                        if (locVal && !locIsEmptyClear && (!cloudVal || (locVal.ts || 0) > (cloudVal.ts || 0))) {
-                            parsed[fn] = locVal;
-                        } else {
-                            parsed[fn] = cloudVal || locVal;
-                        }
+                        // When Firestore returns a live value, trust cloudVal over stale localStorage so cross-device clock skew or old sessions never mask a real join or match start!
+                        parsed[fn] = cloudVal || locVal;
                     }
                     return parsed;
                 }
@@ -277,8 +276,7 @@
         st.textContent = `
             .battle-lobby-overlay[hidden],
             .battle-card [hidden],
-            .cube-join-modal[hidden],
-            .cube-join-livebar[hidden] {
+            .cube-join-modal[hidden] {
                 display: none !important;
             }
             .cube-join-modal {
@@ -330,77 +328,6 @@
             .cube-join-bezel-btn.is-local2p {
                 background: linear-gradient(135deg, #7c3aed, #2563eb);
                 border-color: #c4b5fd;
-            }
-            .cube-join-livebar {
-                position: fixed;
-                top: max(10px, env(safe-area-inset-top));
-                left: 50%;
-                transform: translateX(-50%);
-                z-index: 9700;
-                display: flex;
-                flex-wrap: wrap;
-                align-items: center;
-                justify-content: center;
-                gap: 8px;
-                max-width: min(94vw, 760px);
-                padding: 7px 12px;
-                border-radius: 14px;
-                background: rgba(15, 23, 42, 0.94);
-                border: 2px solid rgba(56, 189, 248, 0.75);
-                box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-                color: #f8fafc;
-                font-family: 'Outfit', sans-serif;
-                font-size: 0.82rem;
-                font-weight: 800;
-            }
-            .cube-join-livebar-code {
-                padding: 2px 8px;
-                border-radius: 8px;
-                background: rgba(56, 189, 248, 0.18);
-                border: 1px dashed #38bdf8;
-                color: #fde047;
-                font-family: 'Outfit', monospace;
-                letter-spacing: 0.08em;
-            }
-            .cube-join-livebar-players {
-                display: inline-flex;
-                flex-wrap: wrap;
-                align-items: center;
-                gap: 6px;
-            }
-            .cube-join-livebar-chip {
-                display: inline-flex;
-                align-items: center;
-                gap: 4px;
-                padding: 3px 8px;
-                border-radius: 999px;
-                background: rgba(30, 41, 59, 0.9);
-                border: 1px solid rgba(148, 163, 184, 0.45);
-                font-size: 0.78rem;
-            }
-            .cube-join-livebar-chip.is-me {
-                border-color: #fde047;
-                color: #fef08a;
-            }
-            .cube-join-livebar-btn {
-                border: 1.5px solid rgba(148, 163, 184, 0.55);
-                background: rgba(30, 41, 59, 0.95);
-                color: #ffffff;
-                border-radius: 9px;
-                padding: 4px 10px;
-                font-family: 'DynaPuff', 'Outfit', sans-serif;
-                font-size: 0.76rem;
-                font-weight: 800;
-                cursor: pointer;
-            }
-            .cube-join-livebar-btn.rematch {
-                background: linear-gradient(135deg, #16a34a, #22c55e);
-                border-color: #bbf7d0;
-            }
-            .cube-join-livebar-btn.leave {
-                background: rgba(220, 38, 38, 0.35);
-                border-color: #f87171;
-                color: #fecaca;
             }
             .cube-join-code-copy {
                 cursor: pointer;
@@ -494,8 +421,12 @@
                         <button id="btn-cj-players-4" type="button" class="battle-mode-pill players-pill" aria-pressed="false">👥 4 Players</button>
                     </div>
                     <p id="cj-host-count-note" class="battle-mode-desc">2 Players • Auto-starts as soon as all players join!</p>
-                    <label for="cj-host-code-input" class="cc-sr-only">Set room code</label>
-                    <input id="cj-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off" style="margin-top: 6px;">
+                    <div class="battle-input-stack" style="margin-top: 6px;">
+                        <label for="cj-host-name-input" class="cc-sr-only">Your player name</label>
+                        <input id="cj-host-name-input" type="text" class="battle-input battle-input-name" placeholder="Your Name (e.g. Daddy)" maxlength="20" autocomplete="off">
+                        <label for="cj-host-code-input" class="cc-sr-only">Set room code</label>
+                        <input id="cj-host-code-input" type="text" class="battle-input" placeholder="e.g. CUBE99" maxlength="12" autocomplete="off">
+                    </div>
                     <div class="battle-btn-row">
                         <button id="btn-cj-set-code" type="button" class="battle-btn battle-btn-host">✅ Set Code</button>
                         <button id="btn-cj-random-code" type="button" class="battle-btn" style="min-inline-size:96px;">🎲 Random</button>
@@ -563,7 +494,11 @@
             if (clean) { S.myName = clean; saveCustomNameIfGuest(clean); }
         };
         on('cj-name-input', 'input', onNameEdit);
+        on('cj-host-name-input', 'input', onNameEdit);
         on('cj-join-name-input', 'input', onNameEdit);
+        on('cj-host-name-input', 'keydown', (e) => {
+            if (e.key === 'Enter') { const c = byId('cj-host-code-input'); if (c) c.focus(); }
+        });
         on('cj-join-name-input', 'keydown', (e) => {
             if (e.key === 'Enter') { const c = byId('cj-join-code-input'); if (c) c.focus(); }
         });
@@ -632,47 +567,18 @@
         return ov;
     }
 
-    function ensureLiveBarDOM() {
-        if (typeof document === 'undefined') return null;
-        ensureStyles();
-        let bar = document.getElementById('cube-join-livebar');
-        if (bar) return bar;
-        bar = document.createElement('div');
-        bar.id = 'cube-join-livebar';
-        bar.className = 'cube-join-livebar';
-        bar.hidden = true;
-        bar.innerHTML = `
-            <span class="cj-live-dot" aria-hidden="true" title="Live sync active"></span>
-            <span id="cj-livebar-game">🌐 ROOM</span>
-            <span id="cj-livebar-code" class="cube-join-livebar-code" title="Click to copy code" style="cursor:pointer;">----</span>
-            <span id="cj-livebar-players" class="cube-join-livebar-players"></span>
-            <button id="btn-cj-live-rematch" type="button" class="cube-join-livebar-btn rematch">🔄 Rematch</button>
-            <button id="btn-cj-live-leave" type="button" class="cube-join-livebar-btn leave">🚪 Leave</button>
-        `;
-        document.body.appendChild(bar);
-        const liveCodeEl = document.getElementById('cj-livebar-code');
-        if (liveCodeEl) {
-            liveCodeEl.addEventListener('click', () => {
-                if (!S.roomCode) return;
-                try {
-                    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(S.roomCode).catch(() => {});
-                    }
-                } catch (_) {}
-                showNotice(`Copied room code "${S.roomCode}"!`, '📋');
-            });
-        }
-        const rmBtn = document.getElementById('btn-cj-live-rematch');
-        if (rmBtn) rmBtn.addEventListener('click', () => CubeJoin.rematch());
-        const lvBtn = document.getElementById('btn-cj-live-leave');
-        if (lvBtn) lvBtn.addEventListener('click', () => CubeJoin.leaveRoom(false));
-        return bar;
+    // Top floating room-code/player-name bar intentionally removed so it never blocks game toolbars or HUD controls.
+    function renderLiveBar() {
+        if (typeof document === 'undefined') return;
+        const staleBar = document.getElementById('cube-join-livebar');
+        if (staleBar && typeof staleBar.remove === 'function') staleBar.remove();
     }
 
     function getNameInputs() {
         if (typeof document === 'undefined') return [];
         return [
             document.getElementById('cj-name-input'),
+            document.getElementById('cj-host-name-input'),
             document.getElementById('cj-join-name-input')
         ].filter(Boolean);
     }
@@ -692,13 +598,19 @@
             force = true;
         }
         const preferred = accName || readSavedCustomName();
+        let existingTyped = '';
         for (const inp of getNameInputs()) {
             const cur = cleanPlayerName(inp.value);
+            if (cur) existingTyped = existingTyped || cur;
             const isStaleAuto = !cur || cur === S.lastAutoFilledName || (accName && isGenericPlayerName(cur));
-            if (force || !S.userEditedName || isStaleAuto) inp.value = preferred;
+            if (preferred && (force || !S.userEditedName || isStaleAuto)) {
+                inp.value = preferred;
+            } else if (force && !preferred && isStaleAuto && cur === S.lastAutoFilledName) {
+                inp.value = '';
+            }
         }
         S.lastAutoFilledName = preferred;
-        S.myName = preferred || 'Player';
+        S.myName = preferred || existingTyped || 'Player';
         S.myAvatar = getMyAvatarEmoji();
     }
 
@@ -868,57 +780,6 @@
         });
     }
 
-    function renderLiveBar() {
-        const bar = ensureLiveBarDOM();
-        if (!bar) return;
-        const show = S.uiView === 'playing' && Boolean(S.roomCode) && S.role !== 'none';
-        bar.hidden = !show;
-        if (!show) return;
-
-        const gameEl = document.getElementById('cj-livebar-game');
-        const codeEl = document.getElementById('cj-livebar-code');
-        const playersEl = document.getElementById('cj-livebar-players');
-        const rematchBtn = document.getElementById('btn-cj-live-rematch');
-
-        if (gameEl) gameEl.textContent = `${S.gameTitle}`;
-        if (codeEl) codeEl.textContent = S.roomCode;
-        if (rematchBtn) {
-            if (S.role === 'host') {
-                rematchBtn.textContent = S.rematchVotes > 0 ? `🔄 Rematch (${S.rematchVotes}🔔)` : '🔄 Rematch';
-                rematchBtn.hidden = false;
-            } else {
-                rematchBtn.textContent = S.myWantRematchId === S.matchId ? '⏳ Rematch Sent' : '🔄 Rematch';
-                rematchBtn.hidden = false;
-            }
-        }
-        if (playersEl) {
-            playersEl.replaceChildren();
-            const entries = S.roster.map((r) => {
-                const scObj = S.liveScores[r.slot];
-                return {
-                    slot: r.slot,
-                    name: r.name,
-                    avatar: r.avatar || '',
-                    isMe: r.clientId === myClientId,
-                    score: scObj && typeof scObj.score === 'number' ? scObj.score : null
-                };
-            });
-            if (S.mode === 'score') {
-                entries.sort((a, b) => (b.score || 0) - (a.score || 0));
-            }
-            const medals = ['🥇', '🥈', '🥉', ''];
-            entries.forEach((entry, idx) => {
-                const tm = TEAM_META[entry.slot] || TEAM_META[0];
-                const chip = document.createElement('span');
-                chip.className = 'cube-join-livebar-chip' + (entry.isMe ? ' is-me' : '');
-                const scoreTxt = S.mode === 'score' && entry.score !== null ? ` • ${entry.score}` : '';
-                const rankTxt = S.mode === 'score' && entries.length >= 2 ? (medals[idx] ? medals[idx] + ' ' : '') : '';
-                chip.textContent = `${rankTxt}${entry.avatar || tm.emoji} ${entry.name}${entry.isMe ? ' (YOU)' : ''}${scoreTxt}`;
-                playersEl.appendChild(chip);
-            });
-        }
-    }
-
     function mountOverlayContainer(ov, adapter) {
         if (!ov || typeof document === 'undefined') return;
         const panel = getPanelForGame(S.gameId);
@@ -1078,6 +939,7 @@
             status: 'waiting',
             gameId: S.gameId,
             code: S.roomCode,
+            sessionId: S.roomSessionId,
             targetPlayers: S.targetPlayers,
             matchId: '',
             hostId: myClientId,
@@ -1089,14 +951,16 @@
 
     function packHostPlayingState() {
         const adapter = online2PAdapters[S.gameId];
-        const gameState = (S.mode === 'online2p' && adapter && typeof adapter.packHostState === 'function')
-            ? adapter.packHostState()
-            : null;
+        let gameState = null;
+        if (S.mode === 'online2p' && adapter && typeof adapter.packHostState === 'function') {
+            try { gameState = adapter.packHostState(); } catch (_) { gameState = null; }
+        }
         return {
             ts: Date.now(),
             status: 'playing',
             gameId: S.gameId,
             code: S.roomCode,
+            sessionId: S.roomSessionId,
             targetPlayers: S.roster.length,
             matchId: S.matchId,
             hostId: myClientId,
@@ -1129,16 +993,13 @@
     function hostRebuildRosterFromRoom(room) {
         const next = [{ slot: 0, clientId: myClientId, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji() }];
         const seenIds = new Set([myClientId]);
-        const now = Date.now();
         for (let s = 1; s < S.targetPlayers; s++) {
             const g = room[TEAM_META[s].field];
             if (!g || !g.clientId || g.left) continue;
             if (S.kickedIds.includes(g.clientId)) continue;
             if (seenIds.has(g.clientId)) continue;
-            // Guests heartbeat their slot while waiting (see join_waiting
-            // branch), so 10 minutes of silence means they really left. The
-            // old 2-minute expiry made waiting friends silently vanish.
-            if (g.ts && (now - g.ts) > 600000) continue;
+            // Ignore slots left over from a previous room session; NEVER drop a matching-session join due to cross-device clock skew!
+            if (g.sessionId && S.roomSessionId && g.sessionId !== S.roomSessionId) continue;
             seenIds.add(g.clientId);
             next.push({ slot: s, clientId: g.clientId, name: cleanPlayerName(g.name) || `Player ${s + 1}`, avatar: String(g.avatar || '').slice(0, 8) });
         }
@@ -1182,10 +1043,14 @@
         };
 
         const adapter = online2PAdapters[S.gameId];
-        if (S.mode === 'online2p' && adapter && typeof adapter.onStartMatch === 'function') {
-            adapter.onStartMatch(matchCtx);
-        } else {
-            triggerGameStartForScoreRoom(S.gameId);
+        try {
+            if (S.mode === 'online2p' && adapter && typeof adapter.onStartMatch === 'function') {
+                adapter.onStartMatch(matchCtx);
+            } else {
+                triggerGameStartForScoreRoom(S.gameId);
+            }
+        } catch (err) {
+            try { console.error('[CubeJoin] onStartMatch error:', err); } catch (_) {}
         }
 
         // Start fast match polling & state sync!
@@ -1238,10 +1103,12 @@
                     showNotice(`${newest.name} joined ${S.gameTitle} (${S.roster.length}/${S.targetPlayers})!`, '👥');
                 }
                 syncLobbyUI();
-                if (S.roster.length >= S.targetPlayers) {
-                    beginJoinedMatch('host', S.roster, '');
-                    return;
-                }
+            }
+            if (S.roster.length >= S.targetPlayers) {
+                beginJoinedMatch('host', S.roster, '');
+                return;
+            }
+            if (nextSig !== prevSig) {
                 writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostWaitingState());
             }
             return;
@@ -1256,6 +1123,7 @@
                 stopTimers();
                 S.role = 'none';
                 S.roomCode = '';
+                S.roomSessionId = '';
                 S.uiView = 'join_setup';
                 syncLobbyUI();
                 return;
@@ -1267,6 +1135,7 @@
                 syncLobbyUI();
                 return;
             }
+            if (h.sessionId && !S.roomSessionId) S.roomSessionId = h.sessionId;
             if (h.targetPlayers) S.targetPlayers = sanitizePlayerCount(h.targetPlayers, S.allowMultiCount);
             if (Array.isArray(h.roster)) {
                 S.roster = h.roster.slice();
@@ -1282,23 +1151,27 @@
                     if (freeSlot > 0 && freeSlot !== S.mySlot) {
                         S.mySlot = freeSlot;
                         writeCloudField(S.gameId, S.roomCode, TEAM_META[S.mySlot].field, {
-                            ts: Date.now(), clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
+                            ts: Date.now(), sessionId: S.roomSessionId, clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
                         });
+                    }
+                    if (S.mySlot > 0 && !taken.has(S.mySlot)) {
+                        S.roster.push({ slot: S.mySlot, clientId: myClientId, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji() });
+                        S.roster.sort((a, b) => a.slot - b.slot);
                     }
                 }
             }
-            // Heartbeat: refresh our slot every few seconds while waiting so
-            // the Host never expires us as "gone" just because their lobby
-            // sat open a while (you stay visible to each other in any game).
+            // Heartbeat: refresh our slot every 2s while waiting so the Host always sees us quickly even after a network blip.
             const hbNow = Date.now();
-            if (S.mySlot > 0 && (hbNow - (S.lastJoinHeartbeatTs || 0)) >= 4000) {
+            if (S.mySlot > 0 && (hbNow - (S.lastJoinHeartbeatTs || 0)) >= 2000) {
                 S.lastJoinHeartbeatTs = hbNow;
                 writeCloudField(S.gameId, S.roomCode, TEAM_META[S.mySlot].field, {
-                    ts: hbNow, clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
+                    ts: hbNow, sessionId: S.roomSessionId, clientId: myClientId, slot: S.mySlot, name: S.myName, avatar: S.myAvatar || getMyAvatarEmoji(), matchId: ''
                 });
             }
             if (h.status === 'playing' && h.matchId) {
-                const myEntry = Array.isArray(h.roster) ? h.roster.find(r => r.clientId === myClientId) : null;
+                const myEntry = Array.isArray(h.roster)
+                    ? (h.roster.find(r => r.clientId === myClientId) || h.roster.find(r => r.slot === S.mySlot))
+                    : null;
                 if (myEntry) {
                     S.mySlot = myEntry.slot;
                     beginJoinedMatch('guest', h.roster, h.matchId);
@@ -1508,7 +1381,10 @@
             safeAudio();
             syncNameInputsFromAccount(false);
             const nameInp = document.getElementById('cj-name-input');
-            S.myName = resolvePlayerName(nameInp, 'Host');
+            const hostNameInp = document.getElementById('cj-host-name-input');
+            const resolved = resolvePlayerName(hostNameInp || nameInp, '');
+            if (hostNameInp) hostNameInp.value = resolved;
+            S.myName = resolved || 'Host';
             if (!isGenericPlayerName(S.myName)) saveCustomNameIfGuest(S.myName);
             S.role = 'host';
             S.mySlot = 0;
@@ -1519,7 +1395,8 @@
             S.uiView = 'host_setup';
             syncLobbyUI();
             const codeInp = document.getElementById('cj-host-code-input');
-            if (codeInp) codeInp.focus();
+            if (!resolved && hostNameInp) hostNameInp.focus();
+            else if (codeInp) codeInp.focus();
         },
 
         randomHostCode() {
@@ -1531,11 +1408,18 @@
             safeSfx('tick');
         },
 
-        async setHostCode(explicitCode) {
+        async setHostCode(explicitCode, explicitName) {
             safeAudio();
+            const hostNameInp = document.getElementById('cj-host-name-input');
             const nameInp = document.getElementById('cj-name-input');
-            S.myName = resolvePlayerName(nameInp, 'Host');
-            if (!isGenericPlayerName(S.myName)) saveCustomNameIfGuest(S.myName);
+            const resolvedName = explicitName !== undefined
+                ? cleanPlayerName(explicitName)
+                : resolvePlayerName(hostNameInp || nameInp, 'Host');
+            S.myName = resolvedName || 'Host';
+            if (!isGenericPlayerName(S.myName)) {
+                syncBothNameInputs(S.myName, null);
+                saveCustomNameIfGuest(S.myName);
+            }
             const codeInp = document.getElementById('cj-host-code-input');
             const clean = sanitizeCode(explicitCode !== undefined ? explicitCode : (codeInp ? codeInp.value : ''));
             if (clean.length < 2) {
@@ -1545,6 +1429,7 @@
             }
             if (codeInp) codeInp.value = clean;
             S.roomCode = clean;
+            S.roomSessionId = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
             S.role = 'host';
             S.mySlot = 0;
             S.targetPlayers = sanitizePlayerCount(S.selectedPlayerCount, S.allowMultiCount);
@@ -1555,7 +1440,7 @@
 
             try { localStorage.removeItem(LOCAL_PREFIX + roomKey(S.gameId, S.roomCode)); } catch (_) {}
             for (const fn of GUEST_FIELDS) {
-                await writeCloudField(S.gameId, S.roomCode, fn, { clientId: '', ts: Date.now() });
+                await writeCloudField(S.gameId, S.roomCode, fn, { clientId: '', sessionId: S.roomSessionId, ts: Date.now() });
             }
             await writeCloudField(S.gameId, S.roomCode, 'hostJson', packHostWaitingState());
             safeSfx('score');
@@ -1661,6 +1546,7 @@
             }
 
             S.targetPlayers = sanitizePlayerCount(h.targetPlayers || 2, S.allowMultiCount);
+            S.roomSessionId = h.sessionId || '';
             const now = Date.now();
             const existingRoster = Array.isArray(h.roster) ? h.roster : [{ slot: 0, clientId: h.hostId, name: h.hostName || 'Host' }];
 
@@ -1669,14 +1555,16 @@
                 const slotObj = existing[TEAM_META[s].field];
                 const inHostRoster = existingRoster.find(r => r.slot === s);
                 if (inHostRoster && inHostRoster.clientId === myClientId) { chosenSlot = s; break; }
-                if (slotObj && slotObj.clientId === myClientId && !slotObj.left) { chosenSlot = s; break; }
+                if (slotObj && slotObj.clientId === myClientId && !slotObj.left && (!S.roomSessionId || !slotObj.sessionId || slotObj.sessionId === S.roomSessionId)) { chosenSlot = s; break; }
+                const slotSameSession = !S.roomSessionId || !slotObj || !slotObj.sessionId || slotObj.sessionId === S.roomSessionId;
                 const occupiedByOther = (inHostRoster && inHostRoster.clientId !== myClientId) ||
-                    (slotObj && slotObj.clientId && !slotObj.left && (now - (slotObj.ts || 0)) < 60000);
+                    (slotSameSession && slotObj && slotObj.clientId && !slotObj.left && Math.abs(now - (slotObj.ts || 0)) < 60000);
                 if (!occupiedByOther) { chosenSlot = s; break; }
             }
             if (chosenSlot < 0) {
                 S.lastError = `❌ Room "${S.roomCode}" is already full (${S.targetPlayers}/${S.targetPlayers} players)!`;
                 S.roomCode = '';
+                S.roomSessionId = '';
                 safeSfx('bonk');
                 syncLobbyUI();
                 return false;
@@ -1692,6 +1580,7 @@
 
             await writeCloudField(S.gameId, S.roomCode, TEAM_META[chosenSlot].field, {
                 ts: Date.now(),
+                sessionId: S.roomSessionId,
                 clientId: myClientId,
                 slot: chosenSlot,
                 name: S.myName,
@@ -1701,7 +1590,7 @@
             S.lastJoinHeartbeatTs = Date.now();
             safeSfx('score');
             stopTimers();
-            S.pollTimer = setInterval(pollRoomTick, 280);
+            S.pollTimer = setInterval(pollRoomTick, 260);
             return true;
         },
 
