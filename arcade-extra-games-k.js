@@ -329,6 +329,7 @@
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
         spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider cure ride eat' },
+        horror_potion: { name: 'Horror Potion',   icon: '🧪', food: 1.0, hunger: 1, infectsHorror: true, color: '#dc2626', tags: 'potion horror transform giant spider horror animal monster dark evil brew drink' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
         blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
         nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' },
@@ -380,7 +381,8 @@
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Place 2 🚪 Oak Doors stacked for a doorway! Tap to OPEN/CLOSE. In Haunted Mode... someone may KNOCK!' },
-        { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode!' },
+        { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode (no respawn)!' },
+        { id: 'horror_potion', out: 'horror_potion', qty: 1, cost: { bone: 1, gunpowder: 1 }, grid: ['','🦴','','','💥','','','🧪',''], tip: 'Drink near Spiders & Animals to turn normal Spiders into giant Horror Spiders and normal Animals into Horror Animals!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
         { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
         { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies, Creepers & Skeletons' },
@@ -3341,6 +3343,12 @@
         let godzillaLaserCount = 0;
         let krakenWrappedBy = null;                // Kraken mob currently wrapping the player in its tentacles!
         let spiderWebbedBy = null;                 // Horror Spider Mother currently reeling the player into her mouth!
+        let horrorSpiderCured = false;             // Set true when Spider Potion cures the Horror Spider Mother — prevents respawn!
+        let climbingSpider = null;                 // Spider (normal or giant Horror Spider) whose legs the player is currently climbing!
+        let climbingLegSide = 1;                   // -1 (left legs) | +1 (right legs)
+        let climbingLegIdx = 0;                    // 0..3 leg index
+        let climbingLegT = 0;                      // 0 (foot) -> 1 (top of back -> mounts!)
+        let spiderClimbCooldown = 0;               // Brief cooldown after dismounting/dropping off a spider leg
         let krakenStruggleCount = 0;
         let krakenGrabImmunity = 0;
         let krakenSyncT = 1.5;
@@ -3782,6 +3790,8 @@
                 air = 10;
                 clearKrakenWrap();
                 spiderWebbedBy = null;
+                clearSpiderClimb(0.5);
+                if (player.ridingSpider) dismountSpider(true);
                 const sp = getRespawnPoint();
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
@@ -4018,19 +4028,25 @@
         // animal that animal turns horror too — the infection keeps spreading until every animal is horror!
         // Feed a 🌈🍎 Rainbow Apple (found in Haunted Castle chests) to an infected animal to cure it for good.
         const HORROR_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken']);
+        const HORROR_POTION_ANIMAL_TYPES = new Set(['cow', 'pig', 'sheep', 'chicken', 'wolf']);
         const HORROR_TOUCH_DIST = 2.3; // horizontal centre distance that counts as touching (horror animals are 2-2.6x wide, so bodies visibly overlap at this range)
-        function infectAnimal(m) {
-            if (!m || !HORROR_ANIMAL_TYPES.has(m.type) || m.horrorAnimal || m._curedHorror) return false;
+        function infectAnimal(m, opts = null) {
+            const force = Boolean(opts && opts.force);
+            const allowWolf = Boolean(opts && opts.allowWolf);
+            const okType = m && (HORROR_ANIMAL_TYPES.has(m.type) || (allowWolf && HORROR_POTION_ANIMAL_TYPES.has(m.type)));
+            if (!okType || m.horrorAnimal || (!force && m._curedHorror)) return false;
+            if (force) m._curedHorror = false;
             m.horrorAnimal = true;
             if (!m._preHorrorFace) m._preHorrorFace = m.face;
             m.face = 'horror';
             m.baseMaxHp = m.baseMaxHp || m.maxHp || m.hp;
-            const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : 12;
+            const boost = m.type === 'cow' ? 20 : m.type === 'pig' ? 18 : m.type === 'sheep' ? 16 : (m.type === 'wolf' ? 14 : 12);
             m.maxHp = Math.max(80, Math.round(m.baseMaxHp * boost));
             m.hp = Math.min(m.maxHp, Math.max(m.hp, Math.round(m.maxHp * 0.6)));
             m.horrorScale = m.type === 'chicken' ? 2.6 : 2.0;
             m.biteCd = 0;
             m.fleeTimer = 0;
+            if (m.type === 'wolf') { m.tamed = false; m.angry = true; }
             m.infectedAt = elapsed; // 3s grace: a brand-new infection cannot spread instantly
             return true;
         }
@@ -4154,7 +4170,8 @@
         // 🕷️ The Horror Spider Mother: ONE colossal spider boss (bigger than the Mech!) wandering the whole map in Haunted Mode!
         function syncHorrorSpider() {
             if (!hauntedMode || dimension !== 'overworld') return 0;
-            let spiders = mobs.filter(m => m.type === 'horror_spider' && !m.spawnedByEgg);
+            if (horrorSpiderCured) return mobs.filter(m => m.type === 'horror_spider').length;
+            let spiders = mobs.filter(m => m.type === 'horror_spider' && !m.spawnedByEgg && !m.spawnedByPotion);
             while (spiders.length > 1) {
                 const extra = spiders.pop();
                 const xi = mobs.indexOf(extra);
@@ -4210,6 +4227,9 @@
             hauntedMode = want;
             setHorrorAnimals(want);
             if (!hauntedMode) {
+                horrorSpiderCured = false;
+                if (climbingSpider && climbingSpider.type === 'horror_spider') clearSpiderClimb(0.4);
+                if (player.ridingSpider && player.ridingSpider.type === 'horror_spider') dismountSpider(true);
                 resetDoorKnock(9999);
                 mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && m.type !== 'door_watcher' && !m.hauntedMob) || m.spawnedByEgg);
                 if (worlds.overworld && typeof worlds.overworld.disableHauntedCastles === 'function') {
@@ -4983,6 +5003,7 @@
                 const put = (id, qty) => { if (!ITEMS[id]) return; let s; do { s = Math.floor(rnd() * CHEST_SLOTS); } while (used.has(s)); used.add(s); slots[s] = { id, qty }; };
                 put('rainbow_apple', 1); // 🌈🍎 the cure for horror infection — every castle chest!
                 put('spider_potion', 1); // 🟣🕷️ transforms Horror Spiders into rideable normal Spiders!
+                put('horror_potion', 1); // 🧪🩸 transforms normal Spiders into giant Horror Spiders & normal Animals into Horror Animals!
                 put('gold', 2 + Math.floor(rnd() * 4));
                 put('iron', 1 + Math.floor(rnd() * 4));
                 put('bread', 2);
@@ -7871,6 +7892,8 @@
             animalBreedCount = typeof d.animalBreedCount === 'number' ? d.animalBreedCount : 0;
             babyAnimalBornCount = typeof d.babyAnimalBornCount === 'number' ? d.babyAnimalBornCount : 0;
             hauntedMode = Boolean(d.hauntedMode);
+            horrorSpiderCured = false;
+            clearSpiderClimb(0);
             clearKrakenWrap();
             krakenGrabImmunity = 0;
             // Haunted castles are NOT generated in normal or god mode;
@@ -8029,7 +8052,7 @@
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null; doorKnockDoneHouses.clear(); resetDoorKnock(25);
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; horrorSpiderCured = false; clearSpiderClimb(0); chestStore = {}; openChestPos = null; doorKnockDoneHouses.clear(); resetDoorKnock(25);
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
@@ -8577,6 +8600,7 @@
             chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
             spider:   { icon: '🕷️', name: 'Spider',   cry: 'HISS!',  col: '#334155', rad: 0.95, cy: 0.55 },
+            horror_spider: { icon: '🕷️', name: 'Horror Spider Mother', cry: 'SKREEE!!', col: '#7c3aed', rad: 22.0, cy: 24.0 },
             villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
             ghost:    { icon: '👻', name: 'Ghost',    cry: 'WAILLL!', col: '#e9d5ff', rad: 0.9, cy: 1.25 },
             chicken_jockey: { icon: '🐔', name: 'Chicken Jockey', cry: 'CLUCK-GRRR!', col: '#4ade80', rad: 0.95, cy: 0.95 },
@@ -8635,6 +8659,7 @@
                 m.mountedBy = null;
                 player.ridingSpider = null;
             }
+            if (climbingSpider === m) clearSpiderClimb(0.4);
             mobs.splice(idx, 1);
             if (m.type === 'door_watcher' && doorWatcher === m) {
                 if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
@@ -9199,16 +9224,19 @@
                     playCraftSfx('craft');
                     spawnBreakParticles(heldIt.color || '#fb923c', 10);
                     
-                    // 🕷️ Spider Potion: transform Horror Spiders into normal rideable Spiders (works in ALL modes: Survival, Creative, God & Haunted!)
+                    // 🕷️ Spider Potion: transform Horror Spiders into normal rideable Spiders (NO new Horror Spider respawns!)
                     if (heldK === 'spider_potion') {
                         let transformed = 0;
                         for (const spider of mobs) {
                             if (spider.type !== 'horror_spider') continue;
                             if (Math.hypot(spider.x - player.x, spider.z - player.z) > 260) continue;
                             if (spiderWebbedBy === spider) clearSpiderWeb(true);
+                            if (climbingSpider === spider) clearSpiderClimb(0.4);
                             spider.type = 'spider';
                             spider.face = 'normal';
                             spider.hauntedMob = false;
+                            spider.spawnedByPotion = false;
+                            delete spider.bossName;
                             spider.tamed = true;
                             spider.doorFrozen = false;
                             spider.webbed = null;
@@ -9218,15 +9246,73 @@
                             spider.maxHp = 8;
                             spider.vx = 0;
                             spider.vz = 0;
-                            spider.mountedBy = null;
                             spider.y = world.groundHeight(spider.x, spider.z);
+                            if (player.ridingSpider === spider) {
+                                player.x = spider.x;
+                                player.z = spider.z;
+                                player.y = spider.y + 0.72;
+                                fallPeakY = player.y;
+                            } else {
+                                spider.mountedBy = null;
+                            }
                             transformed++;
                         }
+                        if (transformed > 0) horrorSpiderCured = true;
                         const spiderMsg = transformed > 0
-                            ? `🕷️ Spider Potion! Transformed ${transformed} Horror Spider${transformed > 1 ? 's' : ''} into normal rideable Spider${transformed > 1 ? 's' : ''}!`
+                            ? `🕷️ Spider Potion! Transformed ${transformed} Horror Spider${transformed > 1 ? 's' : ''} into normal rideable Spider${transformed > 1 ? 's' : ''} — no new Horror Spider will respawn!`
                             : `🟣 Drank Spider Potion! (Use near a Horror Spider to turn it into a rideable normal Spider!)`;
                         addPopup(spiderMsg, '#8b5cf6');
                         announceStatus(spiderMsg);
+                    } else if (heldK === 'horror_potion') {
+                        // 🧪🩸 Horror Potion: turns normal Spiders into giant Horror Spiders AND normal Animals into Horror Animals!
+                        let spidersGrown = 0;
+                        let animalsCorrupted = 0;
+                        for (const m of mobs) {
+                            if (Math.hypot(m.x - player.x, m.z - player.z) > 160) continue;
+                            if (m.type === 'spider') {
+                                if (player.ridingSpider === m) dismountSpider(true);
+                                if (climbingSpider === m) clearSpiderClimb(0.6);
+                                m.type = 'horror_spider';
+                                m.face = 'angry';
+                                m.hauntedMob = true;
+                                m.spawnedByPotion = true;
+                                m.bossName = '🕷️ THE HORROR SPIDER MOTHER';
+                                m.height = 132;
+                                m.hp = 15000000;
+                                m.maxHp = 15000000;
+                                m.tamed = false;
+                                m.mountedBy = null;
+                                m.biteCd = 0;
+                                m.shootCd = 0;
+                                m.wanderX = m.x;
+                                m.wanderZ = m.z;
+                                m.wanderT = 10;
+                                m.moving = false;
+                                m.webCd = 3.5;
+                                m.webbed = null;
+                                m.webT = 0;
+                                m.webEatenCount = 0;
+                                m.y = Math.max(world.groundHeight(m.x, m.z), WATER_Y);
+                                spidersGrown++;
+                            } else if (HORROR_POTION_ANIMAL_TYPES.has(m.type) && !m.horrorAnimal) {
+                                if (infectAnimal(m, { force: true, allowWolf: true })) {
+                                    animalsCorrupted++;
+                                }
+                            }
+                        }
+                        playCraftSfx('portal');
+                        playCraftSfx('hiss');
+                        spawnBreakParticles('#dc2626', 22);
+                        spawnBreakParticles('#7c3aed', 16);
+                        cameraShake = Math.max(cameraShake, 0.35);
+                        const parts = [];
+                        if (spidersGrown > 0) parts.push(`${spidersGrown} Giant Horror Spider${spidersGrown > 1 ? 's' : ''}`);
+                        if (animalsCorrupted > 0) parts.push(`${animalsCorrupted} Horror Animal${animalsCorrupted > 1 ? 's' : ''}`);
+                        const horrorMsg = parts.length
+                            ? `🧪☠️ Horror Potion! Mutated ${parts.join(' & ')}!`
+                            : `🧪 Drank Horror Potion! (Use near normal Spiders or Animals to turn them into Horror Monsters!)`;
+                        addPopup(horrorMsg, '#ef4444');
+                        announceStatus(horrorMsg);
                     } else {
                         addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS} 🍗 ${Math.round(hunger)}/${MAX_HUNGER}`, '#4ade80');
                         announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hearts: ${hearts}/${MAX_HEARTS}, Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.`);
@@ -9534,10 +9620,88 @@
             }
         }
 
-        // 🕷️ SPIDER RIDING: safely mount & dismount normal spiders on desktop and phone!
+        // 🕷️ SPIDER LEG CLIMBING & RIDING: climb up a spider's legs onto its back and control him (works for BOTH normal Spiders & giant Horror Spiders!)
+        function spiderLocalToWorld(sp, lx, ly, lz) {
+            const s = Math.sin(sp.yaw || 0), c = Math.cos(sp.yaw || 0);
+            const baseY = sp.y + (sp.hopY || 0);
+            return { x: sp.x + lx * c + lz * s, y: baseY + ly, z: sp.z - lx * s + lz * c };
+        }
+        function getSpiderLegPoint(sp, side, legIdx, tRaw) {
+            const t = Math.max(0, Math.min(1, tRaw));
+            const lerp3 = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+            if (sp.type === 'horror_spider') {
+                const scS = (sp.height || 132) / 34;
+                const hipZ = 12 - legIdx * 7;
+                const foot = [side * 31, 1.2, hipZ + (legIdx - 1.5) * 2];
+                const knee = [side * 21, 33, hipZ];
+                const hip = [side * 7, 26, hipZ];
+                const back = [0, 32.8, -2];
+                let p;
+                if (t < 0.5) p = lerp3(foot, knee, t / 0.5);
+                else if (t < 0.82) p = lerp3(knee, hip, (t - 0.5) / 0.32);
+                else p = lerp3(hip, back, (t - 0.82) / 0.18);
+                return spiderLocalToWorld(sp, p[0] * scS, p[1] * scS, p[2] * scS);
+            }
+            const lz = 0.28 - legIdx * 0.24;
+            const foot = [side * 0.78, 0.04, lz];
+            const knee = [side * 0.66, 0.48, lz];
+            const back = [0, 0.74, -0.22];
+            const p = t < 0.55 ? lerp3(foot, knee, t / 0.55) : lerp3(knee, back, (t - 0.55) / 0.45);
+            return spiderLocalToWorld(sp, p[0], p[1], p[2]);
+        }
+        function clearSpiderClimb(cooldown = 0.8) {
+            climbingSpider = null;
+            climbingLegT = 0;
+            if (cooldown > 0) spiderClimbCooldown = Math.max(spiderClimbCooldown, cooldown);
+        }
+        function findClimbableSpiderLeg(px, py, pz) {
+            let best = null, bestD = Infinity;
+            for (const m of mobs) {
+                if (m.type !== 'spider' && m.type !== 'horror_spider') continue;
+                if (m.hp <= 0 || m === player.ridingSpider) continue;
+                if (m.type === 'horror_spider') {
+                    const maxRange = ((m.height || 132) / 34) * 38;
+                    if (Math.hypot(px - m.x, pz - m.z) > maxRange) continue;
+                    for (let side = -1; side <= 1; side += 2) {
+                        for (let li = 0; li < 4; li++) {
+                            for (const sampleT of [0.0, 0.14, 0.28, 0.44]) {
+                                const pt = getSpiderLegPoint(m, side, li, sampleT);
+                                const hd = Math.hypot(px - pt.x, pz - pt.z);
+                                const vd = Math.abs(py - pt.y);
+                                if (hd < 9.5 && vd < 15.0 && hd < bestD) {
+                                    bestD = hd;
+                                    best = { spider: m, side, legIdx: li, t: sampleT, pt };
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    const hdCenter = Math.hypot(px - m.x, pz - m.z);
+                    if (hdCenter > 1.75 || Math.abs(py - m.y) > 1.45) continue;
+                    for (let side = -1; side <= 1; side += 2) {
+                        for (let li = 0; li < 4; li++) {
+                            const pt = getSpiderLegPoint(m, side, li, 0.15);
+                            const hd = Math.hypot(px - pt.x, pz - pt.z);
+                            if (hd < 1.35 && hd < bestD) {
+                                bestD = hd;
+                                const initT = Math.max(0.05, Math.min(0.55, (py - m.y) / 0.78));
+                                best = { spider: m, side, legIdx: li, t: initT, pt };
+                            }
+                        }
+                    }
+                }
+            }
+            return best;
+        }
         function mountSpider(sp) {
-            if (!sp || sp.type !== 'spider' || !mobs.includes(sp)) return false;
+            if (!sp || (sp.type !== 'spider' && sp.type !== 'horror_spider') || !mobs.includes(sp)) return false;
             if (ridingMech) toggleRideMech(false);
+            clearSpiderClimb(0);
+            if (sp.type === 'horror_spider') {
+                if (spiderWebbedBy === sp) clearSpiderWeb(true);
+                sp.webbed = null;
+                sp.webT = 0;
+            }
             player.ridingSpider = sp;
             sp.mountedBy = 'player';
             sp.tamed = true;
@@ -9545,33 +9709,56 @@
             sp.vz = 0;
             if (typeof sp.hopY !== 'number') sp.hopY = 0;
             if (typeof sp.hopVy !== 'number') sp.hopVy = 0;
+            const isGiant = sp.type === 'horror_spider';
+            const scS = isGiant ? (sp.height || 132) / 34 : 1;
+            player.x = sp.x;
+            player.z = sp.z;
+            player.y = isGiant ? (sp.y + 32.8 * scS + (sp.hopY || 0)) : (sp.y + 0.72 + (sp.hopY || 0));
+            fallPeakY = player.y;
             playCraftSfx('mount');
-            spawnBreakParticles('#8b5cf6', 10);
-            addPopup('🕷️ RIDING SPIDER! WASD / D-Pad to steer, Space to jump, Shift / X to dismount!', '#c084fc');
-            announceStatus('🕷️ You climbed onto the Spider! Use WASD / D-Pad to ride, Space to jump, and Shift or X to dismount!');
+            spawnBreakParticles(isGiant ? '#dc2626' : '#8b5cf6', 14);
+            addPopup(isGiant
+                ? '🕷️👑 CLIMBED ONTO THE GIANT HORROR SPIDER! WASD / D-Pad to control him, Space to leap, Shift / X to dismount!'
+                : '🕷️ RIDING SPIDER! WASD / D-Pad to steer, Space to jump, Shift / X to dismount!', '#c084fc');
+            announceStatus(isGiant
+                ? '🕷️👑 You climbed up the Horror Spider\'s legs onto its back! Use WASD / D-Pad to control him, Space to leap, and Shift or X to dismount!'
+                : '🕷️ You climbed onto the Spider! Use WASD / D-Pad to ride, Space to jump, and Shift or X to dismount!');
             syncHUD();
             return true;
         }
         function dismountSpider(silent = false) {
             const sp = player.ridingSpider;
             if (!sp) return false;
+            const isGiant = sp.type === 'horror_spider';
             player.ridingSpider = null;
             sp.mountedBy = null;
             sp.vx = 0;
             sp.vz = 0;
-            // Place player safely next to the spider (or directly above ground if tight)
-            const dx = Math.cos(player.yaw) * 1.15, dz = -Math.sin(player.yaw) * 1.15;
-            if (!playerCollides(sp.x + dx, sp.y + 0.1, sp.z + dz)) {
-                player.x = sp.x + dx;
-                player.z = sp.z + dz;
+            spiderClimbCooldown = 0.95;
+            if (isGiant) {
+                const scS = (sp.height || 132) / 34;
+                const off = 36 * scS;
+                const tx = sp.x + Math.cos(player.yaw) * off;
+                const tz = sp.z - Math.sin(player.yaw) * off;
+                const gy = world.isChunkLoadedAt(tx, tz) ? world.groundHeight(tx, tz) : world.estimateGroundY(tx, tz);
+                player.x = tx;
+                player.z = tz;
+                player.y = (Number.isFinite(gy) ? gy : sp.y) + 0.05;
+            } else {
+                // Place player safely next to the spider (or directly above ground if tight)
+                const dx = Math.cos(player.yaw) * 1.35, dz = -Math.sin(player.yaw) * 1.35;
+                if (!playerCollides(sp.x + dx, sp.y + 0.1, sp.z + dz)) {
+                    player.x = sp.x + dx;
+                    player.z = sp.z + dz;
+                }
+                player.y = sp.y + 0.05;
             }
-            player.y = sp.y + 0.05;
             player.vy = 0;
             fallPeakY = player.y;
             if (!silent) {
                 playCraftSfx('dismount');
-                addPopup('🕷️ Dismounted Spider!', '#cbd5e1');
-                announceStatus('🕷️ You climbed off the Spider.');
+                addPopup(isGiant ? '🕷️ Dismounted Giant Horror Spider!' : '🕷️ Dismounted Spider!', '#cbd5e1');
+                announceStatus(isGiant ? '🕷️ You climbed off the Giant Horror Spider.' : '🕷️ You climbed off the Spider.');
             }
             syncHUD();
             return true;
@@ -9620,10 +9807,10 @@
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
-            // 0aab. 🕷️ Tapping / Right-clicking a normal Spider climbs onto its back to ride it!
+            // 0aab. 🕷️ Tapping / Right-clicking a normal Spider (or giant Horror Spider) climbs onto its back to ride & control it!
             if (!player.ridingSpider && (!heldIt || (!heldIt.spawnMob && !heldIt.food && !heldIt.toolType))) {
                 const spHit = findMobOnRay(aimRay, 6.0);
-                if (spHit && spHit.mob.type === 'spider') return mountSpider(spHit.mob);
+                if (spHit && (spHit.mob.type === 'spider' || spHit.mob.type === 'horror_spider')) return mountSpider(spHit.mob);
             }
             // 0aa. Tapping / Right-clicking a Piston (157) or Sticky Piston (158) extends/retracts it!
             if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
@@ -10081,9 +10268,18 @@
                     continue;
                 }
                 if (m.type === 'horror_spider') {
+                    // 🕷️ Controlled by player riding on its back!
+                    if (m === player.ridingSpider) {
+                        continue;
+                    }
                     // 🕷️ Horror Spider Mother: lumbers around the whole map on 8 colossal legs, biting anything that gets close!
                     const spGy = world.isChunkLoadedAt(m.x, m.z) ? world.groundHeight(m.x, m.z) : world.estimateGroundY(m.x, m.z);
                     if (Number.isFinite(spGy)) m.y += (Math.max(spGy, WATER_Y) - m.y) * Math.min(1, dt * 3);
+                    if (m === climbingSpider) {
+                        // Hold steadier while player climbs her leg onto her back!
+                        m.moving = false;
+                        continue;
+                    }
                     if (typeof m.wanderX !== 'number' || (m.wanderT || 0) <= 0 || Math.hypot(m.wanderX - m.x, m.wanderZ - m.z) < 16) {
                         const wa3 = Math.random() * Math.PI * 2, wr3 = 50 + Math.random() * 150;
                         m.wanderX = player.x + Math.cos(wa3) * wr3;
@@ -10868,9 +11064,9 @@
                         damagePlayer(Math.max(1.5, diff.dmg * 1.8), '🖐️ THE WATCHER GRABBED YOU!');
                     }
                 } else if (m.type === 'spider' && active && !paused) {
-                    // 🕷️ Normal Spider: rideable when mounted/tamed; calm wander in daytime, agile hunter at night in Survival!
-                    if (m === player.ridingSpider) {
-                        continue; // Steered directly by the player!
+                    // 🕷️ Normal Spider: rideable when mounted/tamed; holds steady while you climb its legs onto its back!
+                    if (m === player.ridingSpider || m === climbingSpider) {
+                        continue; // Steered directly by the player (or steady while climbing legs)!
                     }
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (!m.tamed && isNight && mode === 'survival' && !godMode && diff.dmg > 0 && d > 0.4 && d < 20) {
@@ -11191,56 +11387,162 @@
                 return;
             }
 
-            // 🕷️ SPIDER RIDING: steer your mounted normal spider cleanly in look direction (WASD / Arrows / D-Pad / Joystick + Space jump + Shift/X dismount!)
+            if (spiderClimbCooldown > 0) spiderClimbCooldown = Math.max(0, spiderClimbCooldown - dt);
+
+            // 🕷️ SPIDER RIDING: steer your mounted Spider (normal OR giant Horror Spider!) in look direction (WASD / Arrows / D-Pad / Joystick + Space jump + Shift/X dismount!)
             if (player.ridingSpider) {
                 const spider = player.ridingSpider;
-                if (!mobs.includes(spider) || spider.type !== 'spider') {
+                if (!mobs.includes(spider) || (spider.type !== 'spider' && spider.type !== 'horror_spider')) {
                     dismountSpider(true);
                 } else if (keys.ShiftLeft || keys.ShiftRight) {
                     dismountSpider(false);
                 } else {
+                    const isGiant = spider.type === 'horror_spider';
                     spider.yaw = player.yaw + Math.PI;
-                    const spiderSpd = 8.4 * opSpdMult;
+                    const spiderSpd = (isGiant ? 22.0 : 8.4) * opSpdMult;
                     if (mLen > 0.01) {
                         const dirX = (-sy * fwd + cy * str) / mLen;
                         const dirZ = (-cy * fwd - sy * str) / mLen;
                         const snx = spider.x + dirX * spiderSpd * dt;
                         const snz = spider.z + dirZ * spiderSpd * dt;
-                        const sny = world.mobStepY(snx, snz, spider.y);
-                        if (sny !== null && sny !== undefined) {
+                        if (isGiant) {
                             spider.x = snx;
                             spider.z = snz;
-                            spider.y = sny;
+                            const gyG = world.isChunkLoadedAt(snx, snz) ? world.groundHeight(snx, snz) : world.estimateGroundY(snx, snz);
+                            if (Number.isFinite(gyG)) spider.y = Math.max(gyG, WATER_Y);
                         } else {
-                            const snyX = world.mobStepY(snx, spider.z, spider.y);
-                            if (snyX !== null && snyX !== undefined) { spider.x = snx; spider.y = snyX; }
-                            const snyZ = world.mobStepY(spider.x, snz, spider.y);
-                            if (snyZ !== null && snyZ !== undefined) { spider.z = snz; spider.y = snyZ; }
+                            let sny = world.mobStepY(snx, snz, spider.y);
+                            if (sny === null || sny === undefined) sny = world.mobStepY(snx, snz, spider.y + 1);
+                            if (sny !== null && sny !== undefined) {
+                                spider.x = snx;
+                                spider.z = snz;
+                                spider.y = sny;
+                            } else {
+                                const snyX = world.mobStepY(snx, spider.z, spider.y);
+                                if (snyX !== null && snyX !== undefined) { spider.x = snx; spider.y = snyX; }
+                                const snyZ = world.mobStepY(spider.x, snz, spider.y);
+                                if (snyZ !== null && snyZ !== undefined) { spider.z = snz; spider.y = snyZ; }
+                                // Fallback for agile spider crossing water/slopes/tree edges so rider never gets stuck
+                                if ((snyX === null || snyX === undefined) && (snyZ === null || snyZ === undefined)) {
+                                    const gyF = world.isChunkLoadedAt(snx, snz) ? world.groundHeight(snx, snz) : world.estimateGroundY(snx, snz);
+                                    const targetY = Number.isFinite(gyF) ? Math.max(gyF, WATER_Y) : spider.y;
+                                    if (Math.abs(targetY - spider.y) <= 2.5) {
+                                        spider.x = snx;
+                                        spider.z = snz;
+                                        spider.y = targetY;
+                                    }
+                                }
+                            }
                         }
                         spider.moving = true;
-                        walkBob += dt * 11;
+                        walkBob += dt * (isGiant ? 6.5 : 11);
                     } else {
                         spider.moving = false;
                     }
                     const holdingJumpS = Boolean(keys.Space || jumpBtnHeld);
                     if (holdingJumpS && (spider.hopY || 0) <= 0.01) {
-                        spider.hopVy = 7.6;
+                        spider.hopVy = isGiant ? 16.0 : 7.6;
                         playCraftSfx('jump');
                     }
                     world.ensureAround(spider.x, spider.z, gl, 2);
+                    const scS = isGiant ? (spider.height || 132) / 34 : 1;
                     player.x = spider.x;
                     player.z = spider.z;
-                    player.y = spider.y + 0.72 + (spider.hopY || 0);
+                    player.y = isGiant ? (spider.y + 32.8 * scS + (spider.hopY || 0)) : (spider.y + 0.72 + (spider.hopY || 0));
                     player.vx = 0; player.vy = 0; player.vz = 0;
                     player.grounded = (spider.hopY || 0) <= 0.01;
                     fallPeakY = player.y;
-                    targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, lookDir().x, lookDir().y, lookDir().z, 7.5);
-                    hoveredMob = findMobOnRay(lookDir(), 5.5);
+                    targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, lookDir().x, lookDir().y, lookDir().z, isGiant ? 160 : 7.5);
+                    hoveredMob = findMobOnRay(lookDir(), isGiant ? 42 : 5.5);
                     updateArrows(dt);
                     updateEnderProjs(dt);
                     stepMobSpawners(dt);
                     updateMobs(dt);
                     return;
+                }
+            }
+
+            // 🕷️🪜 SPIDER LEG CLIMBING: walk up a Spider's (or giant Horror Spider's) legs onto its back to mount & control him!
+            {
+                const holdingJumpC = Boolean(keys.Space || jumpBtnHeld);
+                if (!climbingSpider && !ridingMech && !flyMode && spiderClimbCooldown <= 0 && (mLen > 0.05 || holdingJumpC)) {
+                    const legHit = findClimbableSpiderLeg(player.x, player.y, player.z);
+                    if (legHit) {
+                        let movingToward = holdingJumpC;
+                        if (!movingToward && mLen > 0.05) {
+                            const toX = legHit.spider.x - player.x, toZ = legHit.spider.z - player.z;
+                            const toLen = Math.hypot(toX, toZ) || 1;
+                            const mvLen = Math.hypot(mx, mz) || 1;
+                            const dot = (mx / mvLen) * (toX / toLen) + (mz / mvLen) * (toZ / toLen);
+                            movingToward = dot > -0.25;
+                        }
+                        if (movingToward) {
+                            climbingSpider = legHit.spider;
+                            climbingLegSide = legHit.side;
+                            climbingLegIdx = legHit.legIdx;
+                            climbingLegT = legHit.t;
+                            playCraftSfx('step');
+                            addPopup(climbingSpider.type === 'horror_spider'
+                                ? '🕷️🪜 CLIMBING HORROR SPIDER\'S LEG! Hold W / Jump to climb onto its back!'
+                                : '🕷️🪜 CLIMBING SPIDER\'S LEG! Keep moving forward to ride it!', '#c084fc');
+                        }
+                    }
+                }
+                if (climbingSpider) {
+                    if (!mobs.includes(climbingSpider) || (climbingSpider.type !== 'spider' && climbingSpider.type !== 'horror_spider')) {
+                        clearSpiderClimb(0.5);
+                    } else if (keys.ShiftLeft || keys.ShiftRight) {
+                        clearSpiderClimb(0.9);
+                        fallPeakY = player.y;
+                        addPopup('🕷️ Dropped off Spider leg!', '#cbd5e1');
+                    } else {
+                        const isGiantC = climbingSpider.type === 'horror_spider';
+                        const climbRate = isGiantC ? 0.52 : 1.75;
+                        const climbingUp = fwd > 0.08 || holdingJumpC || (mLen > 0.08 && fwd >= -0.05);
+                        const climbingDown = fwd < -0.15 && !holdingJumpC;
+                        if (climbingUp) {
+                            climbingLegT += climbRate * dt;
+                            footstepCd -= dt;
+                            if (footstepCd <= 0) { footstepCd = 0.24; playCraftSfx('step'); }
+                        } else if (climbingDown) {
+                            climbingLegT -= climbRate * dt;
+                        }
+                        if (climbingLegT <= -0.04) {
+                            const groundPt = getSpiderLegPoint(climbingSpider, climbingLegSide, climbingLegIdx, 0);
+                            player.x = groundPt.x;
+                            player.z = groundPt.z;
+                            const gyOff = world.isChunkLoadedAt(player.x, player.z) ? world.groundHeight(player.x, player.z) : world.estimateGroundY(player.x, player.z);
+                            player.y = (Number.isFinite(gyOff) ? gyOff : climbingSpider.y) + 0.05;
+                            fallPeakY = player.y;
+                            clearSpiderClimb(0.75);
+                        } else if (climbingLegT >= 1.0) {
+                            const spMount = climbingSpider;
+                            climbingSpider = null;
+                            climbingLegT = 0;
+                            mountSpider(spMount);
+                            updateArrows(dt);
+                            updateEnderProjs(dt);
+                            stepMobSpawners(dt);
+                            updateMobs(dt);
+                            return;
+                        } else {
+                            const pt = getSpiderLegPoint(climbingSpider, climbingLegSide, climbingLegIdx, climbingLegT);
+                            player.x = pt.x;
+                            player.y = pt.y;
+                            player.z = pt.z;
+                            player.vx = 0; player.vy = 0; player.vz = 0;
+                            player.grounded = false;
+                            fallPeakY = player.y;
+                            world.ensureAround(player.x, player.z, gl, 2);
+                            targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, lookDir().x, lookDir().y, lookDir().z, 7.5);
+                            hoveredMob = findMobOnRay(lookDir(), 5.5);
+                            updateArrows(dt);
+                            updateEnderProjs(dt);
+                            stepMobSpawners(dt);
+                            updateMobs(dt);
+                            return;
+                        }
+                    }
                 }
             }
 
@@ -12294,30 +12596,30 @@
                     B( 0.05, 0.00, -0.02, 0.07, 0.25, 0.07, beak);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false); // head front is 0.42 — plane sits just inside it
                 } else if (m.type === 'wolf') {
-                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]);
-                    const darkFur = m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64];
+                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]));
+                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64]);
                     const nose = [0.12, 0.12, 0.15];
                     B(-0.24, 0.34, -0.42, 0.48, 0.40, 0.82, fur);           // sleek wolf body
                     B(-0.26, 0.38,  0.08, 0.52, 0.42, 0.28, darkFur);       // fluffy chest mane
-                    if (m.tamed) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
+                    if (m.tamed && !m.horrorAnimal) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
                     B(-0.20, 0.46,  0.34, 0.40, 0.38, 0.36, fur);           // head
-                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, m.angry ? darkFur : fur); // muzzle
+                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, (m.angry || m.horrorAnimal) ? darkFur : fur); // muzzle
                     B(-0.06, 0.56,  0.84, 0.12, 0.08, 0.04, nose);          // black nose
                     B(-0.19, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);       // pointed ears!
                     B( 0.08, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);
-                    B(-0.07, m.angry ? 0.62 : 0.56, -0.72, 0.14, 0.14, 0.34, darkFur); // wagging / bristled tail
+                    B(-0.07, (m.angry || m.horrorAnimal) ? 0.62 : 0.56, -0.72, 0.14, 0.14, 0.34, darkFur); // wagging / bristled tail
                     B(-0.20, 0.00, -0.34, 0.13, 0.36, 0.13, fur);           // 4 legs
                     B( 0.07, 0.00, -0.34, 0.13, 0.36, 0.13, fur);
                     B(-0.20, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
                     B( 0.07, 0.00,  0.18, 0.13, 0.36, 0.13, fur);
-                    if (m.angry) {
-                        // Iconic Minecraft Angry Wolf glowing red eyes + furrowed brow!
+                    if (m.angry || m.horrorAnimal) {
+                        // Iconic Minecraft Angry / Horror Wolf glowing red eyes + furrowed brow!
                         B(-0.16, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
                         B( 0.06, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
                         B(-0.17, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
                         B( 0.05, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
                     } else {
-                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70, 0.46, 0.38, 'normal', false);
+                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70 * mScale, 0.46 * mScale, 0.38 * mScale, 'normal', false);
                     }
                 } else if (m.type === 'creeper') {
                     const swellFlash = (m.fuse || 0) > 0 && Math.floor(elapsed * 16) % 2 === 0;
@@ -12655,7 +12957,7 @@
                     // 🕷️ COLOSSAL HORROR SPIDER MOTHER: huge chitin body, 8 glowing eyes on the head front, venom fangs & 8 giant animated legs!
                     // ⚠️ SB takes the box CORNER (min x/y/z) like every other monster — never its centre.
                     const scS = (m.height || 132) / 34;
-                    const SB = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y, m.z, m.yaw, lx * scS, ly * scS, lz * scS, sx * scS, sy * scS, sz * scS, col);
+                    const SB = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + (m.hopY || 0), m.z, m.yaw, lx * scS, ly * scS, lz * scS, sx * scS, sy * scS, sz * scS, col);
                     const sChitin = hurtTint ? [0.95, 0.3, 0.3] : [0.10, 0.07, 0.13];
                     const sDark = hurtTint ? [0.8, 0.22, 0.22] : [0.17, 0.12, 0.23];
                     const sEye = [1.0, 0.12 + 0.08 * Math.sin(elapsed * 6), 0.12];
@@ -13360,18 +13662,36 @@
                 hctx.restore();
             }
 
-            if (player.ridingSpider && mobs.includes(player.ridingSpider)) {
+            if (climbingSpider && mobs.includes(climbingSpider)) {
                 hctx.save();
-                const spTxt = '🕷️ RIDING SPIDER • WASD / D-Pad Move • Space Jump • Shift / X Dismount';
+                const pctC = Math.max(0, Math.min(100, Math.round(climbingLegT * 100)));
+                const spTxtC = `🕷️🪜 CLIMBING ${climbingSpider.type === 'horror_spider' ? 'HORROR SPIDER' : 'SPIDER'}'S LEGS (${pctC}%) • Hold W / Jump to climb onto back • Shift Drop Off`;
+                hctx.font = '800 10.5px Outfit, sans-serif';
+                const spwC = Math.min(W - 20, Math.ceil(hctx.measureText(spTxtC).width) + 22);
+                const spxC = Math.max(10, Math.round(W / 2 - spwC / 2));
+                const spyC = H - 30;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+                hctx.strokeStyle = '#c084fc';
+                hctx.lineWidth = 1.6;
+                hctx.beginPath(); hctx.roundRect(spxC, spyC, spwC, 22, 9); hctx.fill(); hctx.stroke();
+                hctx.fillStyle = '#f3e8ff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(spTxtC, spxC + spwC / 2, spyC + 11, spwC - 12);
+                hctx.restore();
+            } else if (player.ridingSpider && mobs.includes(player.ridingSpider)) {
+                hctx.save();
+                const isGiantR = player.ridingSpider.type === 'horror_spider';
+                const spTxt = isGiantR
+                    ? '🕷️👑 CONTROLLING GIANT HORROR SPIDER • WASD / D-Pad Steer • Space Giant Leap • Shift / X Dismount'
+                    : '🕷️ RIDING SPIDER • WASD / D-Pad Move • Space Jump • Shift / X Dismount';
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const spw = Math.min(W - 20, Math.ceil(hctx.measureText(spTxt).width) + 22);
                 const spx = Math.max(10, Math.round(W / 2 - spw / 2));
                 const spy = H - 30;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
-                hctx.strokeStyle = '#a855f7';
+                hctx.strokeStyle = isGiantR ? '#ef4444' : '#a855f7';
                 hctx.lineWidth = 1.6;
                 hctx.beginPath(); hctx.roundRect(spx, spy, spw, 22, 9); hctx.fill(); hctx.stroke();
-                hctx.fillStyle = '#e9d5ff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillStyle = isGiantR ? '#fecaca' : '#e9d5ff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(spTxt, spx + spw / 2, spy + 11, spw - 12);
                 hctx.restore();
             }
@@ -13706,8 +14026,10 @@
                 } else if (hm.type === 'wolf' && heldIt0 && heldIt0.tameWolf) {
                     txt = `🐺 Wild Wolf  •  Click with ${heldIt0.icon} to TAME!`;
                     bg = 'rgba(14, 116, 144, 0.86)';
-                } else if (hm.type === 'spider' && !player.ridingSpider) {
-                    txt = `🕷️ Spider (${hm.hp} ❤️)  •  Tap / R-Click / X to RIDE!`;
+                } else if ((hm.type === 'spider' || hm.type === 'horror_spider') && !player.ridingSpider) {
+                    txt = hm.type === 'horror_spider'
+                        ? `🕷️ Horror Spider Mother • Walk up its LEGS to climb & control, or drink 🟣 Spider Potion!`
+                        : `🕷️ Spider (${hm.hp} ❤️)  •  Climb its legs or Tap / X to RIDE!`;
                     bg = 'rgba(88, 28, 135, 0.88)';
                 }
                 hctx.save();
@@ -14078,7 +14400,7 @@
             if (e.code === 'KeyX' && !e.repeat) {
                 if (player.ridingSpider) { dismountSpider(false); return; }
                 const spLook = findMobOnRay(lookDir(), 6.0);
-                if (spLook && spLook.mob.type === 'spider') { mountSpider(spLook.mob); return; }
+                if (spLook && (spLook.mob.type === 'spider' || spLook.mob.type === 'horror_spider')) { mountSpider(spLook.mob); return; }
                 if (godMode) { toggleRideMech(); return; }
             }
             if (e.code === 'KeyZ' && !e.repeat && godMode) { toggleMechSit(); return; } // 🪑 Sit / Stand all Mechs!
@@ -14674,8 +14996,39 @@
                 else survivalHotbar[selectedSlot] = 'spider_potion';
                 return eatHeldFood();
             },
+            _testDrinkHorrorPotion() {
+                addItem('horror_potion', 1);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'horror_potion';
+                else survivalHotbar[selectedSlot] = 'horror_potion';
+                return eatHeldFood();
+            },
+            _testSyncHauntedGhosts() { return syncHauntedGhosts(); },
+            _testPlacePlayerAtSpiderLeg(type = 'horror_spider') {
+                const sp = mobs.find(mm => mm.type === type);
+                if (!sp) return false;
+                const foot = getSpiderLegPoint(sp, 1, 0, 0.05);
+                player.x = foot.x;
+                player.y = foot.y;
+                player.z = foot.z;
+                player.vx = 0; player.vy = 0; player.vz = 0;
+                flyMode = false;
+                spiderClimbCooldown = 0;
+                clearSpiderClimb(0);
+                // Face inward toward the spider center so W / moveDir(1,0) climbs straight up the leg!
+                player.yaw = Math.atan2(-(sp.x - player.x), -(sp.z - player.z));
+                return true;
+            },
+            _testSpiderClimbState() {
+                return {
+                    climbing: Boolean(climbingSpider && mobs.includes(climbingSpider)),
+                    climbingType: climbingSpider ? climbingSpider.type : null,
+                    legT: Number(climbingLegT.toFixed(2)),
+                    ridingType: player.ridingSpider ? player.ridingSpider.type : null,
+                    horrorSpiderCured
+                };
+            },
             _testMountSpider() {
-                const sp = mobs.find(mm => mm.type === 'spider');
+                const sp = mobs.find(mm => mm.type === 'spider' || mm.type === 'horror_spider');
                 return sp ? mountSpider(sp) : false;
             },
             _testDismountSpider() { return dismountSpider(false); },

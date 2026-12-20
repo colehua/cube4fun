@@ -1094,13 +1094,14 @@
                 ctx.restore();
             }
 
-            // Fluttering Scarf Trail
+            // Fluttering Scarf Trail (matches equipped Cube Skin!)
+            const orbSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             ctx.save();
             ctx.lineCap = 'round';
             ctx.lineJoin = 'round';
-            ctx.strokeStyle = boostTimer > 0 ? '#38bdf8' : '#fb7185';
+            ctx.strokeStyle = orbSk ? orbSk.border : (boostTimer > 0 ? '#38bdf8' : '#fb7185');
             ctx.lineWidth = 6;
-            ctx.shadowColor = boostTimer > 0 ? '#38bdf8' : '#f43f5e';
+            ctx.shadowColor = orbSk ? orbSk.glow : (boostTimer > 0 ? '#38bdf8' : '#f43f5e');
             ctx.shadowBlur = 12;
             ctx.beginPath();
             scarf.forEach((pt, i) => i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
@@ -1125,18 +1126,22 @@
             ctx.fillStyle = '#f8fafc';
             roundRectPath(ctx, -20, 8, 40, 7, 4);
             ctx.fill();
-            ctx.fillStyle = '#38bdf8';
+            ctx.fillStyle = orbSk ? orbSk.primary : '#38bdf8';
             ctx.fillRect(-14, 14, 28, 3);
             // Cube surfer body
-            const bodyGrad = ctx.createLinearGradient(-12, -16, 12, 8);
-            bodyGrad.addColorStop(0, '#38bdf8');
-            bodyGrad.addColorStop(1, '#6366f1');
-            ctx.fillStyle = bodyGrad;
-            roundRectPath(ctx, -12, -16, 24, 24, 6);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.65)';
-            ctx.lineWidth = 1.6;
-            ctx.stroke();
+            if (orbSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(ctx, 0, -4, 24, { grid: 2, radius: 5, lineWidth: 1.8 });
+            } else {
+                const bodyGrad = ctx.createLinearGradient(-12, -16, 12, 8);
+                bodyGrad.addColorStop(0, '#38bdf8');
+                bodyGrad.addColorStop(1, '#6366f1');
+                ctx.fillStyle = bodyGrad;
+                roundRectPath(ctx, -12, -16, 24, 24, 6);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            }
             // Expressive visor eyes
             ctx.fillStyle = '#0f172a';
             roundRectPath(ctx, -3, -11, 13, 8, 3);
@@ -1610,21 +1615,26 @@
                 ctx.restore();
             }
 
-            // Plasma Balls
+            // Plasma Balls (uses equipped Cube Skin!)
+            const prSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             for (const bl of balls) {
                 ctx.save();
                 bl.trail.forEach((pt, idx) => {
-                    ctx.fillStyle = `rgba(56, 189, 248, ${(idx + 1) / (bl.trail.length * 2.4)})`;
+                    ctx.fillStyle = prSk ? prSk.trail : `rgba(56, 189, 248, ${(idx + 1) / (bl.trail.length * 2.4)})`;
                     ctx.beginPath();
                     ctx.arc(pt[0], pt[1], 4 + idx * 0.5, 0, Math.PI * 2);
                     ctx.fill();
                 });
-                ctx.fillStyle = '#ffffff';
-                ctx.shadowColor = '#38bdf8';
-                ctx.shadowBlur = 12;
-                ctx.beginPath();
-                ctx.arc(bl.x, bl.y, 8, 0, Math.PI * 2);
-                ctx.fill();
+                if (prSk && window.CubeSkin) {
+                    window.CubeSkin.drawCube2D(ctx, bl.x, bl.y, 17, { grid: 2, shape: 'circle', lineWidth: 1.8 });
+                } else {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.shadowColor = '#38bdf8';
+                    ctx.shadowBlur = 12;
+                    ctx.beginPath();
+                    ctx.arc(bl.x, bl.y, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
                 ctx.restore();
             }
 
@@ -2324,23 +2334,27 @@
                 ctx.fill();
             }
 
-            // Bouncy Cube Hero
+            // Bouncy Cube Hero (uses equipped Cube Skin!)
             const hx = hero.x - camX;
             ctx.save();
             ctx.translate(hx, hero.y);
             ctx.rotate(hero.rot);
             ctx.scale(2 - hero.squash, hero.squash);
-            const hg = ctx.createLinearGradient(-18, -18, 18, 18);
-            hg.addColorStop(0, '#fb7185');
-            hg.addColorStop(1, '#f97316');
-            ctx.fillStyle = hg;
-            ctx.shadowColor = 'rgba(249, 115, 22, 0.55)';
-            ctx.shadowBlur = 14;
-            roundRectPath(ctx, -18, -18, 36, 36, 10);
-            ctx.fill();
-            ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-            ctx.lineWidth = 2;
-            ctx.stroke();
+            if (window.CubeSkin && window.CubeSkin.isCustom()) {
+                window.CubeSkin.drawCube2D(ctx, 0, 0, 36, { grid: 2, radius: 9, lineWidth: 2.2 });
+            } else {
+                const hg = ctx.createLinearGradient(-18, -18, 18, 18);
+                hg.addColorStop(0, '#fb7185');
+                hg.addColorStop(1, '#f97316');
+                ctx.fillStyle = hg;
+                ctx.shadowColor = 'rgba(249, 115, 22, 0.55)';
+                ctx.shadowBlur = 14;
+                roundRectPath(ctx, -18, -18, 36, 36, 10);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+            }
             // Cute expressive eyes
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
@@ -2686,17 +2700,21 @@
                 ctx.restore();
             }
 
-            // Explorer Probe Cube
+            // Explorer Probe Cube (uses equipped Cube Skin!)
             ctx.save();
             ctx.translate(px, py);
-            ctx.fillStyle = '#ffffff';
-            ctx.shadowColor = '#4ade80';
-            ctx.shadowBlur = 16;
-            roundRectPath(ctx, -10, -10, 20, 20, 6);
-            ctx.fill();
-            ctx.fillStyle = '#22c55e';
-            roundRectPath(ctx, -5, -5, 10, 10, 3);
-            ctx.fill();
+            if (window.CubeSkin && window.CubeSkin.isCustom()) {
+                window.CubeSkin.drawCube2D(ctx, 0, 0, 22, { grid: 2, radius: 5, lineWidth: 2 });
+            } else {
+                ctx.fillStyle = '#ffffff';
+                ctx.shadowColor = '#4ade80';
+                ctx.shadowBlur = 16;
+                roundRectPath(ctx, -10, -10, 20, 20, 6);
+                ctx.fill();
+                ctx.fillStyle = '#22c55e';
+                roundRectPath(ctx, -5, -5, 10, 10, 3);
+                ctx.fill();
+            }
             ctx.restore();
         }
 

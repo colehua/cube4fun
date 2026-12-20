@@ -110,50 +110,103 @@
         ctx.restore();
     }
 
-    // 🎨 Chroma Skin Engine palettes (mirror the shop cube skins in games.html).
-    // Applied only when a game passes no custom stickers, so tier colours stay readable.
+    // 🎨 Unified Cube Skin & Chroma Aura Engine for EVERY extra game!
+    // Uses global.CubeSkin (arcade-3d-fx.js) with built-in fallback palettes so any
+    // equipped skin (lava, gold, rainbow, matrix, void, emerald, galaxy, diamond, omega)
+    // automatically shows up across all games (no Chroma upgrade required!).
     const CHROMA_PALETTES = {
         default: ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
         gold: ['#f59e0b', '#fde68a', '#facc15', '#fff7cc'],
-        matrix: ['#052e16', '#16a34a', '#22c55e', '#14532d'],
-        void: ['#450a0a', '#ef4444', '#7f1d1d', '#fca5a5'],
-        emerald: ['#064e3b', '#34d399', '#10b981', '#a7f3d0'],
-        galaxy: ['#4c1d95', '#22d3ee', '#a855f7', '#67e8f9'],
-        diamond: ['#e0f2fe', '#7dd3fc', '#f0f9ff', '#38bdf8'],
-        lava: ['#292524', '#ea580c', '#f97316', '#fde68a'],
-        omega: ['#f59e0b', '#22d3ee', '#ec4899', '#facc15']
+        matrix: ['#14532d', '#22c55e', '#16a34a', '#86efac'],
+        void: ['#4c0519', '#e11d48', '#881337', '#fb7185'],
+        emerald: ['#047857', '#34d399', '#10b981', '#a7f3d0'],
+        galaxy: ['#4c1d95', '#38bdf8', '#a855f7', '#ec4899'],
+        diamond: ['#0284c7', '#bae6fd', '#38bdf8', '#ffffff'],
+        lava: ['#450a0a', '#ea580c', '#f97316', '#fde047'],
+        omega: ['#00f0ff', '#ffd700', '#ff007f', '#a855f7']
+    };
+    const CHROMA_BODIES = {
+        default: ['#1e293b', '#00f0ff'],
+        gold: ['#78350f', '#ffd700'],
+        matrix: ['#022c22', '#22c55e'],
+        void: ['#18041d', '#f43f5e'],
+        emerald: ['#064e3b', '#34d399'],
+        galaxy: ['#1e1b4b', '#a855f7'],
+        diamond: ['#0c4a6e', '#7dd3fc'],
+        lava: ['#3b0a0a', '#f97316'],
+        omega: ['#0f172a', '#ffd700']
     };
     function getChromaSkin() {
         try {
-            if (typeof global.getEffectiveUpgrades !== 'function') return null;
-            const eff = global.getEffectiveUpgrades();
-            const lvl = eff ? (eff.chromaSkin || 0) : 0;
-            if (!lvl) return null;
-            return { level: lvl, skin: eff.cubeSkin || 'default' };
+            if (global.CubeSkin && typeof global.CubeSkin.getPalette === 'function') {
+                const pal = global.CubeSkin.getPalette();
+                if (!pal.isCustom && !pal.chromaLevel) return null;
+                return { level: pal.chromaLevel || 0, skin: pal.id, palette: pal };
+            }
+            let skinId = 'default';
+            let lvl = 0;
+            if (typeof global.getArcadeUpgrades === 'function') {
+                const u = global.getArcadeUpgrades();
+                if (u && u.cubeSkin) skinId = u.cubeSkin;
+            }
+            if (typeof global.getEffectiveUpgrades === 'function') {
+                const eff = global.getEffectiveUpgrades();
+                if (eff) {
+                    if (eff.cubeSkin && skinId === 'default') skinId = eff.cubeSkin;
+                    lvl = eff.chromaSkin || 0;
+                }
+            }
+            if (skinId === 'default' && !lvl) return null;
+            return { level: lvl, skin: skinId, palette: null };
         } catch (_) { return null; }
     }
 
     function drawMiniCubie(ctx, x, y, size, opts = {}) {
         const half = size / 2;
-        const body = opts.body || '#1e293b';
+        let body = opts.body || '#1e293b';
+        let stroke = opts.stroke || '#0f172a';
         let stickers = opts.stickers || ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
-        const chroma = opts.stickers ? null : getChromaSkin();
+        const wantsSkin = (opts.useSkin === true) || (opts.useSkin !== false && !opts.stickers);
+        const chroma = wantsSkin ? getChromaSkin() : null;
+        let activePal = null;
         if (chroma) {
-            if (chroma.level >= 3) {
-                const hue = Math.floor((performance.now() / 25) % 360);
-                stickers = [`hsl(${hue},90%,60%)`, `hsl(${(hue + 90) % 360},90%,65%)`, `hsl(${(hue + 180) % 360},90%,60%)`, `hsl(${(hue + 270) % 360},90%,65%)`];
-            } else if (CHROMA_PALETTES[chroma.skin]) {
+            if (chroma.palette) {
+                activePal = chroma.palette;
+                if (activePal.isCustom) {
+                    stickers = activePal.stickers4;
+                    body = activePal.body;
+                    if (!opts.stroke || opts.useSkin === true) stroke = activePal.border;
+                }
+            } else if (chroma.skin === 'rainbow') {
+                const hue = Math.floor(((global.performance ? performance.now() : Date.now()) / 22) % 360);
+                stickers = [`hsl(${hue},95%,58%)`, `hsl(${(hue + 90) % 360},95%,62%)`, `hsl(${(hue + 180) % 360},95%,58%)`, `hsl(${(hue + 270) % 360},95%,62%)`];
+                body = '#0f172a';
+                if (!opts.stroke || opts.useSkin === true) stroke = `hsl(${(hue + 30) % 360},100%,65%)`;
+            } else if (chroma.skin !== 'default' && CHROMA_PALETTES[chroma.skin]) {
                 stickers = CHROMA_PALETTES[chroma.skin];
+                const bd = CHROMA_BODIES[chroma.skin];
+                if (bd) {
+                    body = bd[0];
+                    if (!opts.stroke || opts.useSkin === true) stroke = bd[1];
+                }
+            }
+            if (!activePal && chroma.level >= 3 && chroma.skin === 'default') {
+                const hue = Math.floor(((global.performance ? performance.now() : Date.now()) / 25) % 360);
+                stickers = [`hsl(${hue},90%,60%)`, `hsl(${(hue + 90) % 360},90%,65%)`, `hsl(${(hue + 180) % 360},90%,60%)`, `hsl(${(hue + 270) % 360},90%,65%)`];
             }
         }
         ctx.save();
         ctx.translate(x, y);
         if (opts.rot) ctx.rotate(opts.rot);
-        if (chroma && chroma.level >= 2) {
-            try { ctx.shadowColor = stickers[0]; ctx.shadowBlur = size * 0.45; } catch (_) {}
+        if (chroma && (chroma.level >= 1 || chroma.skin === 'lava' || chroma.skin === 'omega' || chroma.skin === 'rainbow')) {
+            try {
+                const glowCol = (activePal && activePal.glow) ? activePal.glow : stickers[1] || stickers[0];
+                ctx.shadowColor = glowCol;
+                ctx.shadowBlur = chroma.level >= 2 ? size * 0.5 : (chroma.level >= 1 ? size * 0.36 : size * 0.24);
+            } catch (_) {}
         }
         ctx.fillStyle = body;
-        ctx.strokeStyle = opts.stroke || '#0f172a';
+        ctx.strokeStyle = stroke;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.roundRect(-half, -half, size, size, Math.max(4, size * 0.2));
@@ -167,6 +220,9 @@
             const cx = -half + pad + (i % 2) * (cell + pad);
             const cy = -half + pad + Math.floor(i / 2) * (cell + pad);
             ctx.fillRect(cx, cy, cell, cell);
+        }
+        if (activePal && activePal.isCustom && global.CubeSkin && typeof global.CubeSkin.drawSpecialFx === 'function') {
+            global.CubeSkin.drawSpecialFx(ctx, half, size, activePal);
         }
         if (opts.face !== false) {
             const look = opts.lookX || 0;
@@ -1060,7 +1116,8 @@
                     if (ac.isPlayer) {
                         const isMe = onlineRole !== 'guest';
                         const pts = C3.drawRubikCube3D(ctx, cam, player.x, player.y, 7 + player.z, isMe ? 30 : 26, {
-                            outline: player.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : '#facc15')
+                            useSkin: isMe,
+                            outline: player.outSec > 0.02 ? '#ef4444' : (isMe ? undefined : '#facc15')
                         });
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
                         const tagY = Math.min(pts.tBL.y, pts.tBR.y) - 10;
@@ -1071,8 +1128,9 @@
                         const isMe = onlineRole === 'guest' && rv.humanSlot === onlineSlot;
                         const isHuman = rv.humanSlot > 0;
                         const pts = C3.drawRubikCube3D(ctx, cam, rv.x, rv.y, 7 + rv.z, isMe ? 30 : (isHuman ? 26 : 23), {
+                            useSkin: isMe,
                             topColors: rv.palette, frontColors: rv.palette,
-                            outline: rv.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : (isHuman ? '#facc15' : '#0f172a'))
+                            outline: rv.outSec > 0.02 ? '#ef4444' : (isMe ? undefined : (isHuman ? '#facc15' : '#0f172a'))
                         });
                         const tagX = (pts.tBL.x + pts.tBR.x) * 0.5;
                         const tagY = Math.min(pts.tBL.y, pts.tBR.y) - (isHuman ? 10 : 6);
@@ -1271,8 +1329,9 @@
                 ctx.fillStyle = 'rgba(0,0,0,0.34)';
                 ctx.beginPath(); ctx.ellipse(rv.x, rv.y + sz * 0.48, sz * 0.5, sz * 0.22, 0, 0, Math.PI * 2); ctx.fill();
                 drawMiniCubie(ctx, rv.x, rv.y - rv.z, sz, {
+                    useSkin: isMe,
                     stickers: rv.palette,
-                    stroke: rv.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : (isHuman ? '#facc15' : '#0f172a'))
+                    stroke: rv.outSec > 0.02 ? '#ef4444' : (isMe ? undefined : (isHuman ? '#facc15' : '#0f172a'))
                 });
                 const lbl = isMe ? 'YOU' : (isHuman ? ('👥 ' + rv.name) : rv.name);
                 const tw = Math.max(isMe ? 40 : 56, lbl.length * 6.5 + 12);
@@ -1291,7 +1350,8 @@
                 ctx.fillStyle = 'rgba(0,0,0,0.42)';
                 ctx.beginPath(); ctx.ellipse(player.x, player.y + 14, 15, 6.5, 0, 0, Math.PI * 2); ctx.fill();
                 drawMiniCubie(ctx, player.x, player.y - player.z, sz, {
-                    stroke: player.outSec > 0.02 ? '#ef4444' : (isMe ? '#38bdf8' : '#facc15'),
+                    useSkin: isMe,
+                    stroke: player.outSec > 0.02 ? '#ef4444' : (isMe ? undefined : '#facc15'),
                     lookX: Math.max(-2.5, Math.min(2.5, player.vx * 0.5))
                 });
                 const lbl = isMe ? 'YOU' : ('👥 ' + hostName);
@@ -2194,12 +2254,13 @@
                     }
 
                     const hC = 18, y0 = pFootY, y1 = pFootY + 36;
-                    const topPal = ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
-                    const botPal = ['#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff'];
-                    const backPal = ['#ef4444', '#ffffff', '#22c55e', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ef4444', '#38bdf8'];
-                    const frontPal = ['#f97316', '#facc15', '#f97316', '#fde047', '#ffffff', '#fde047', '#f97316', '#facc15', '#f97316'];
-                    const rightPal = ['#38bdf8', '#2563eb', '#38bdf8', '#ffffff', '#38bdf8', '#facc15', '#2563eb', '#38bdf8', '#2563eb'];
-                    const leftPal = ['#22c55e', '#16a34a', '#22c55e', '#facc15', '#22c55e', '#ffffff', '#16a34a', '#22c55e', '#16a34a'];
+                    const obbySk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                    const topPal = obbySk ? obbySk.stickers9 : ['#facc15', '#facc15', '#ffffff', '#facc15', '#fde047', '#facc15', '#ffffff', '#facc15', '#facc15'];
+                    const botPal = obbySk ? obbySk.stickers9 : ['#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff', '#e2e8f0', '#ffffff'];
+                    const backPal = obbySk ? obbySk.stickers9 : ['#ef4444', '#ffffff', '#22c55e', '#38bdf8', '#facc15', '#f97316', '#22c55e', '#ef4444', '#38bdf8'];
+                    const frontPal = obbySk ? obbySk.stickers9 : ['#f97316', '#facc15', '#f97316', '#fde047', '#ffffff', '#fde047', '#f97316', '#facc15', '#f97316'];
+                    const rightPal = obbySk ? obbySk.stickers9 : ['#38bdf8', '#2563eb', '#38bdf8', '#ffffff', '#38bdf8', '#facc15', '#2563eb', '#38bdf8', '#2563eb'];
+                    const leftPal = obbySk ? obbySk.stickers9 : ['#22c55e', '#16a34a', '#22c55e', '#facc15', '#22c55e', '#ffffff', '#16a34a', '#22c55e', '#16a34a'];
 
                     if (ey < y0) drawRubikFace({ x: -hC, y: y0, z: -hC }, { x: hC, y: y0, z: -hC }, { x: hC, y: y0, z: hC }, { x: -hC, y: y0, z: hC }, botPal, false);
                     if (ex < -hC) drawRubikFace({ x: -hC, y: y1, z: hC }, { x: -hC, y: y1, z: -hC }, { x: -hC, y: y0, z: -hC }, { x: -hC, y: y0, z: hC }, leftPal, false);
@@ -2842,11 +2903,13 @@
                     if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
                     ents.push({ kind: 'orb', y: sy, sx, sy, o });
                 }
+                const slithSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
                 const addWormEnts = (w, isPlayer) => {
                     for (let i = w.segs.length - 1; i >= 1; i--) {
                         const s = w.segs[i], sx = s.x - camX, sy = s.y - camY;
                         if (sx < -60 || sx > W + 60 || sy < -60 || sy > H + 60) continue;
-                        ents.push({ kind: 'seg', y: sy, sx, sy, col: w.color, r: isPlayer ? 12 : 10.5 });
+                        const segCol = (isPlayer && slithSk) ? slithSk.stickers4[i % 4] : w.color;
+                        ents.push({ kind: 'seg', y: sy, sx, sy, col: segCol, r: isPlayer ? 12 : 10.5 });
                     }
                     const hx = w.x - camX, hy = w.y - camY;
                     if (hx >= -70 && hx <= W + 70 && hy >= -70 && hy <= H + 70) {
@@ -2876,6 +2939,7 @@
                     } else {
                         const sz = e.isPlayer ? 25 : 21;
                         C3.drawRubikCube3D(ctx, cam, e.sx, e.sy, 0, sz, {
+                            useSkin: e.isPlayer,
                             topColors: [e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color],
                             frontColors: [e.w.color, '#fde047', e.w.color, '#ffffff', e.w.color, '#ffffff', e.w.color, '#fde047', e.w.color]
                         });
@@ -2918,19 +2982,21 @@
             }
 
             // Draw worms (bots then player)
+            const slithSk2 = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
             const drawWorm = (w, isPlayer) => {
                 for (let i = w.segs.length - 1; i >= 1; i--) {
                     const s = w.segs[i];
                     const sx = s.x - camX, sy = s.y - camY;
                     if (sx < -25 || sx > W + 25 || sy < -25 || sy > H + 25) continue;
                     const r = isPlayer ? 11 : 10;
-                    ctx.fillStyle = w.color;
-                    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+                    ctx.fillStyle = (isPlayer && slithSk2) ? slithSk2.stickers4[i % 4] : w.color;
+                    ctx.strokeStyle = (isPlayer && slithSk2) ? slithSk2.border : '#0f172a'; ctx.lineWidth = 2;
                     ctx.beginPath(); ctx.roundRect(sx - r, sy - r, r * 2, r * 2, 6); ctx.fill(); ctx.stroke();
                 }
                 const hx = w.x - camX, hy = w.y - camY;
                 if (hx >= -35 && hx <= W + 35 && hy >= -35 && hy <= H + 35) {
                     drawMiniCubie(ctx, hx, hy, isPlayer ? 28 : 24, {
+                        useSkin: isPlayer,
                         stickers: [w.color, '#ffffff', w.color, '#fde047'],
                         rot: w.angle
                     });
@@ -4876,10 +4942,12 @@
                         const sz = Math.max(14, (mr.isMe ? 58 : 50) * bp.s);
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
-                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, mr.body, {
-                            top: mr.col, side: mr.dark, front: mr.body
+                        const rlSkMp = (mr.isMe && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSkMp ? rlSkMp.body : mr.body, {
+                            top: rlSkMp ? rlSkMp.primary : mr.col, side: rlSkMp ? rlSkMp.side : mr.dark, front: rlSkMp ? rlSkMp.body : mr.body
                         });
                         drawMiniCubie(ctx, bp.x, bp.y, sz, {
+                            useSkin: mr.isMe,
                             body: mr.body,
                             stickers: [mr.col, '#ffffff', mr.col, '#facc15'],
                             stroke: mr.moving ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
@@ -4921,11 +4989,12 @@
                         const sz = Math.max(24, 58 * bp.s);
                         ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
                         ctx.beginPath(); ctx.ellipse(fp.x, fp.y, sz * 0.56, sz * 0.20, 0, 0, Math.PI * 2); ctx.fill();
-                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, '#0f172a', {
-                            top: '#facc15', side: '#22c55e', front: '#0f172a'
+                        const rlSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                        C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.24, sz * 0.20, rlSk ? rlSk.body : '#0f172a', {
+                            top: rlSk ? rlSk.primary : '#facc15', side: rlSk ? rlSk.side : '#22c55e', front: rlSk ? rlSk.body : '#0f172a'
                         });
                         drawMiniCubie(ctx, bp.x, bp.y, sz, {
-                            stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
+                            stroke: holding ? '#22c55e' : (light === 'RED' ? '#38bdf8' : (rlSk ? rlSk.border : '#0f172a')),
                             face: false
                         });
                         ctx.fillStyle = '#0284c7';
@@ -5035,6 +5104,7 @@
                         if (!mr.alive || mr.x < camX - 50 || mr.x > camX + W + 50) continue;
                         const bob = mr.moving ? Math.sin(animT * 18 + mr.phase) * 3.5 : 0;
                         drawMiniCubie(ctx, mr.x, mr.y + bob, mr.isMe ? 34 : 30, {
+                            useSkin: mr.isMe,
                             body: mr.body,
                             stickers: [mr.col, '#ffffff', mr.col, '#facc15'],
                             stroke: mr.moving ? '#22c55e' : (light === 'RED' ? '#38bdf8' : '#0f172a'),
@@ -5641,7 +5711,8 @@
                             C3.drawRect(ctx, hp.x - 18, hp.y, 36 * (en.hp / en.maxHp), 5, '#ef4444', null);
                         }
                     } else if (player.invuln <= 0 || Math.floor(player.invuln * 16) % 2 === 0) {
-                        drawTank3D(player.x, player.y, player.turret, '#22c55e', 34);
+                        const tSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                        drawTank3D(player.x, player.y, player.turret, tSk ? tSk.primary : '#22c55e', 34);
                     }
                 }
                 for (const b of bullets) {
@@ -5709,7 +5780,8 @@
                 }
             }
             if (player.invuln <= 0 || Math.floor(player.invuln * 16) % 2 === 0) {
-                drawTank(player.x, player.y, player.angle, player.turret, '#22c55e', 34);
+                const tSk2 = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                drawTank(player.x, player.y, player.angle, player.turret, tSk2 ? tSk2.primary : '#22c55e', 34);
             }
 
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -7486,6 +7558,7 @@
                     });
                 }
                 drawMiniCubie(ctx, p.x, p.y - 4, sz, {
+                    useSkin: isMe,
                     stickers: isMe ? ['#38bdf8', '#facc15', '#22c55e', '#ffffff'] : ['#ef4444', '#f97316', '#fde047', '#dc2626'],
                     stroke: p.kickAnim > 0 ? '#fde047' : '#0f172a',
                     lookX: isMe ? 2.5 : -2.5

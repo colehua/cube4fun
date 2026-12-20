@@ -692,7 +692,7 @@
             // Chef Cubie + Tray + Current Stacked Burger
             const squish = Math.sin(trayBounce * Math.PI) * 5;
             const chefY = COUNTER_Y + 12;
-            drawMiniCubie(ctx, trayX, chefY, 34, { stickers: ['#ffffff', '#38bdf8', '#fde047', '#ffffff'], lookX: clamp(trayVx * 0.01, -3, 3) });
+            drawMiniCubie(ctx, trayX, chefY, 34, { useSkin: true, stickers: ['#ffffff', '#38bdf8', '#fde047', '#ffffff'], lookX: clamp(trayVx * 0.01, -3, 3) });
             // Chef hat
             ctx.fillStyle = '#ffffff';
             ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
@@ -1723,7 +1723,7 @@
             const sy = 250;
 
             // Vendor Cubie behind counter
-            drawMiniCubie(ctx, sx, sy + 20 + Math.sin(clock * 4) * 2, 38, { stickers: ['#fde047', '#f59e0b', '#22c55e', '#fde047'] });
+            drawMiniCubie(ctx, sx, sy + 20 + Math.sin(clock * 4) * 2, 38, { useSkin: true, stickers: ['#fde047', '#f59e0b', '#22c55e', '#fde047'] });
 
             // Wooden poles
             ctx.fillStyle = owned.mega ? '#f59e0b' : '#92400e';
@@ -3629,7 +3629,7 @@
             const sy = (1 - flipSquash * 0.18) * (gDir < 0 ? -1 : 1);
             ctx.scale(sx, sy);
             if (invulnT <= 0 || Math.floor(clock * 20) % 2 === 0) {
-                drawMiniCubie(ctx, 0, 0, 34, { stickers: [th.rail, '#ffffff', '#fde047', '#38bdf8'], lookX: 3 });
+                drawMiniCubie(ctx, 0, 0, 34, { useSkin: true, stickers: [th.rail, '#ffffff', '#fde047', '#38bdf8'], lookX: 3 });
                 // Thruster flame
                 ctx.fillStyle = '#fb923c';
                 ctx.beginPath();
@@ -5685,7 +5685,7 @@
             const cBob = Math.sin(clock * 5) * 2.5;
             ctx.fillStyle = 'rgba(120,53,15,0.2)';
             ctx.beginPath(); ctx.ellipse(cubie.x, cubie.y + 30, 34, 8, 0, 0, Math.PI * 2); ctx.fill();
-            drawMiniCubie(ctx, cubie.x, cubie.y + cBob, 56, { stickers: ['#22c55e', '#4ade80', '#38bdf8', '#facc15'], face: true });
+            drawMiniCubie(ctx, cubie.x, cubie.y + cBob, 56, { useSkin: true, stickers: ['#22c55e', '#4ade80', '#38bdf8', '#facc15'], face: true });
             // Expressive mouth!
             ctx.fillStyle = '#7f1d1d';
             if (cubie.state === 'open') {
@@ -5988,11 +5988,15 @@
                     ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
                 }
             }
-            // Bouncing ball at front of pillar (sin(0)=0, cos(0)=1 -> y + 34)
+            // Bouncing ball at front of pillar (uses equipped Cube Skin!)
             const by = ball.y - camY + 34;
-            ctx.fillStyle = streak >= 3 ? '#f97316' : '#fde047';
-            ctx.beginPath(); ctx.arc(W / 2, by, 14, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, W / 2, by, 28, { grid: 2, shape: 'circle', stroke: streak >= 3 ? '#f97316' : undefined, lineWidth: 2.5 });
+            } else {
+                ctx.fillStyle = streak >= 3 ? '#f97316' : '#fde047';
+                ctx.beginPath(); ctx.arc(W / 2, by, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+            }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#f97316');
@@ -6144,7 +6148,7 @@
             for (const seg of lines) { ctx.beginPath(); ctx.moveTo(seg.x1, seg.y1); ctx.lineTo(seg.x2, seg.y2); ctx.stroke(); }
             // Rover Cubie
             ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.rot);
-            drawMiniCubie(ctx, 0, -4, 30, { body: '#0284c7', stickers: ['#fde047', '#ef4444', '#22c55e', '#ffffff'] });
+            drawMiniCubie(ctx, 0, -4, 30, { useSkin: true, body: '#0284c7', stickers: ['#fde047', '#ef4444', '#22c55e', '#ffffff'] });
             ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(-11, 14, 7, 0, Math.PI * 2); ctx.arc(11, 14, 7, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
             // Buttons: GO + CLEAR
@@ -6349,7 +6353,7 @@
             for (const s of pShots) { ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(s.x, s.y, 5, 0, Math.PI * 2); ctx.fill(); }
             for (const b of bShots) { ctx.fillStyle = b.col; ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, Math.PI * 2); ctx.fill(); }
             if (!(p.inv > 0 && Math.floor(p.inv * 18) % 2 === 0)) {
-                drawMiniCubie(ctx, p.x, p.y, 32, { body: p.dashT > 0 ? '#fde047' : '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
+                drawMiniCubie(ctx, p.x, p.y, 32, { useSkin: true, body: p.dashT > 0 ? '#fde047' : '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
             }
             // Super Charge pill
             ctx.fillStyle = '#1e293b'; ctx.fillRect(18, H - 30, 150, 16);

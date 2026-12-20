@@ -895,8 +895,9 @@
                             C3.drawEllipse(ctx, fp.x, fp.y, 24 * fp.s, 9 * fp.s, inCoverNow ? 'rgba(34, 197, 94, 0.36)' : 'rgba(15, 23, 42, 0.40)', null);
                             const bp = cam.project(player.x, 22 + runBob, 160);
                             const sz = Math.max(26, 44 * bp.s);
-                            C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.22, sz * 0.18, '#0f172a', {
-                                top: '#facc15', side: '#22c55e', front: '#0f172a'
+                            const crSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                            C3.drawObbyBox3D(ctx, bp.x - sz * 0.5, bp.y - sz * 0.5, sz, sz, sz * 0.22, sz * 0.18, crSk ? crSk.body : '#0f172a', {
+                                top: crSk ? crSk.primary : '#facc15', side: crSk ? crSk.side : '#22c55e', front: crSk ? crSk.body : '#0f172a'
                             });
                             if (GPU && GPU.flush) GPU.flush(ctx);
                             drawMiniCubie(ctx, bp.x, bp.y, sz, {

@@ -778,6 +778,7 @@
                 rr(ctx, 10, -34, 18, 16, 4); ctx.fill();
                 // Mech Rubik Torso
                 drawMiniCubie(ctx, 0, -6, 38, {
+                    useSkin: true,
                     body: '#0f172a',
                     stickers: ['#3b82f6', '#facc15', '#ef4444', '#22c55e'],
                     stroke: '#38bdf8', lookX: 2.5
@@ -1957,6 +1958,7 @@
                 rr(ctx, 8, -4, 20, 8, 3); ctx.fill();
                 ctx.restore();
                 drawMiniCubie(ctx, player.x, player.y, 32, {
+                    useSkin: true,
                     body: '#0f172a', stickers: ['#3b82f6', '#facc15', '#ef4444', '#ffffff'],
                     stroke: WEAPONS[player.weapon].col
                 });
@@ -2531,6 +2533,7 @@
                 ctx.beginPath(); ctx.moveTo(-18, 18); ctx.lineTo(22, 18); ctx.stroke();
                 // Fuselage Cubie + Cockpit Glass
                 drawMiniCubie(ctx, 0, 0, 30, {
+                    useSkin: true,
                     body: '#0f172a', stickers: ['#22c55e', '#facc15', '#3b82f6', '#ef4444'], stroke: '#38bdf8', face: false
                 });
                 ctx.fillStyle = '#38bdf8';
@@ -3058,6 +3061,7 @@
             // Wizard Hero + Pointy Hat
             if (wiz && (wiz.invuln <= 0 || Math.floor(wiz.invuln * 16) % 2 === 0)) {
                 drawMiniCubie(ctx, wiz.x, wiz.y, 32, {
+                    useSkin: true,
                     body: '#1e3a8a', stickers: ['#38bdf8', '#facc15', '#a855f7', '#60a5fa'], stroke: '#fde047'
                 });
                 // Pointy wizard hat!
@@ -3544,7 +3548,7 @@
             ctx.beginPath();
             ctx.ellipse(2, 0, 7, 15, 0, 0, Math.PI * 2); ctx.fill();
             if (isPlayer) {
-                drawMiniCubie(ctx, -4, 0, 14, { stickers: ['#ef4444', '#facc15', '#3b82f6', '#22c55e'], face: false });
+                drawMiniCubie(ctx, -4, 0, 14, { useSkin: true, stickers: ['#ef4444', '#facc15', '#3b82f6', '#22c55e'], face: false });
             }
             ctx.restore();
         }
@@ -4181,6 +4185,7 @@
             // Shadow Ninja Cubie
             if (ninja && (ninja.invuln <= 0 || Math.floor(ninja.invuln * 16) % 2 === 0)) {
                 drawMiniCubie(ctx, ninja.x, ninja.y, 30, {
+                    useSkin: true,
                     body: '#020617', stickers: ['#22d3ee', '#0ea5e9', '#38bdf8', '#1e293b'], stroke: '#22d3ee'
                 });
                 // Crimson ninja headband
@@ -4807,6 +4812,7 @@
                 if (bot.alive === false) continue;
                 const isMe = onlineRole === 'guest' && bot.humanSlot === onlineSlot;
                 drawMiniCubie(ctx, bot.x, bot.y, bot.humanSlot > 0 ? 34 : 32, {
+                    useSkin: isMe,
                     body: '#0f172a', stickers: [bot.col, '#fde047', bot.col, '#ffffff'], stroke: isMe ? '#38bdf8' : (bot.humanSlot > 0 ? '#facc15' : bot.col)
                 });
                 if (bot.shield > 0) {
@@ -4826,6 +4832,7 @@
             // Player Bomber Cubie
             if (me && me.alive !== false && (me.invuln <= 0 || Math.floor(me.invuln * 14) % 2 === 0)) {
                 drawMiniCubie(ctx, me.x, me.y, 34, {
+                    useSkin: onlineRole !== 'guest',
                     body: '#0f172a', stickers: ['#38bdf8', '#facc15', '#22c55e', '#ef4444'], stroke: '#f8fafc'
                 });
                 if (me.shield > 0) {
@@ -5661,7 +5668,7 @@
                 ctx.restore();
             }
             if (!(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
-                drawMiniCubie(ctx, p.x, p.y, 34, { body: '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
+                drawMiniCubie(ctx, p.x, p.y, 34, { useSkin: true, body: '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
             }
             for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x - pt.r / 2, pt.y - pt.r / 2, pt.r, pt.r); }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -5865,7 +5872,7 @@
                 ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 5; ctx.beginPath(); ctx.arc(p.x, p.y, 32, 0, Math.PI * 2); ctx.stroke();
             }
             if (!(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
-                drawMiniCubie(ctx, p.x, p.y, 34, { body: '#0284c7', stickers: ['#fde047', '#38bdf8', '#ffffff', '#ef4444'] });
+                drawMiniCubie(ctx, p.x, p.y, 34, { useSkin: true, body: '#0284c7', stickers: ['#fde047', '#38bdf8', '#ffffff', '#ef4444'] });
             }
             // On-canvas Parry button for mobile
             ctx.fillStyle = p.parryCd > 0 ? 'rgba(30,41,59,0.75)' : 'rgba(2,132,199,0.9)';

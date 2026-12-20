@@ -247,7 +247,8 @@
                                 const pp = cam.project(px, py + hC * 0.55, 155);
                                 const sz = Math.max(20, 44 * pp.s);
                                 const shH = duckT > 0 ? sz * 0.55 : sz;
-                                C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, '#0f172a', { top: '#facc15', side: '#22c55e', front: '#0f172a' });
+                                const trSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                                C3.drawObbyBox3D(ctx, pp.x - sz * 0.5, pp.y - shH * 0.5, sz, shH, 10, 8, trSk ? trSk.body : '#0f172a', { top: trSk ? trSk.primary : '#facc15', side: trSk ? trSk.side : '#22c55e', front: trSk ? trSk.body : '#0f172a' });
                                 if (GPU) GPU.flush(ctx);
                                 drawMiniCubie(ctx, pp.x, pp.y, Math.min(sz, shH), { stroke: duckT > 0 ? '#38bdf8' : '#fde047', face: false });
                             }

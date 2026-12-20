@@ -503,15 +503,19 @@
                     ctx.restore();
                 }
 
-                // Player vault thief cube
+                // Player vault thief cube (uses equipped Cube Skin!)
                 ctx.save();
                 ctx.translate(player.x, player.y);
                 if (player.invT > 0 && Math.floor(player.invT * 14) % 2 === 0) ctx.globalAlpha = 0.45;
-                ctx.fillStyle = player.dashT > 0 ? '#38bdf8' : '#22c55e';
-                ctx.shadowColor = player.dashT > 0 ? '#38bdf8' : '#4ade80';
-                ctx.shadowBlur = 16;
-                ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+                if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                    global.CubeSkin.drawCube2D(ctx, 0, 0, player.r * 2, { grid: 2, radius: 6, stroke: player.dashT > 0 ? '#38bdf8' : undefined, lineWidth: 2.5 });
+                } else {
+                    ctx.fillStyle = player.dashT > 0 ? '#38bdf8' : '#22c55e';
+                    ctx.shadowColor = player.dashT > 0 ? '#38bdf8' : '#4ade80';
+                    ctx.shadowBlur = 16;
+                    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+                }
                 ctx.fillStyle = '#0f172a';
                 ctx.fillRect(-7, -5, 5, 5); ctx.fillRect(2, -5, 5, 5);
                 ctx.restore();
@@ -778,13 +782,17 @@
                 ctx.stroke();
                 ctx.restore();
 
-                // Pinballs
+                // Pinballs (uses equipped Cube Skin!)
                 for (const b of balls) {
                     ctx.save();
-                    ctx.fillStyle = '#e0f2fe';
-                    ctx.shadowColor = '#38bdf8';
-                    ctx.shadowBlur = 14;
-                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                    if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                        global.CubeSkin.drawCube2D(ctx, b.x, b.y, b.r * 2.1, { grid: 2, shape: 'circle', lineWidth: 2 });
+                    } else {
+                        ctx.fillStyle = '#e0f2fe';
+                        ctx.shadowColor = '#38bdf8';
+                        ctx.shadowBlur = 14;
+                        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+                    }
                     ctx.restore();
                 }
 
@@ -1026,17 +1034,22 @@
                     ctx.restore();
                 }
 
-                // Cyber-Dragon
+                // Cyber-Dragon (uses equipped Cube Skin!)
+                const drSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
                 ctx.save();
                 ctx.translate(dragon.x, dragon.y);
                 if (dragon.invT > 0 && Math.floor(dragon.invT * 14) % 2 === 0) ctx.globalAlpha = 0.45;
-                ctx.fillStyle = '#10b981';
-                ctx.shadowColor = '#34d399'; ctx.shadowBlur = 16;
+                ctx.fillStyle = drSk ? drSk.primary : '#10b981';
+                ctx.shadowColor = drSk ? drSk.glow : '#34d399'; ctx.shadowBlur = 16;
                 ctx.beginPath();
                 ctx.moveTo(28, 0); ctx.lineTo(-18, -18); ctx.lineTo(-8, 0); ctx.lineTo(-18, 18); ctx.closePath();
                 ctx.fill();
-                ctx.fillStyle = '#fde047';
-                ctx.beginPath(); ctx.arc(10, -4, 4, 0, Math.PI * 2); ctx.fill();
+                if (drSk && global.CubeSkin) {
+                    global.CubeSkin.drawCube2D(ctx, -1, 0, 16, { grid: 2, radius: 3, lineWidth: 1.5 });
+                } else {
+                    ctx.fillStyle = '#fde047';
+                    ctx.beginPath(); ctx.arc(10, -4, 4, 0, Math.PI * 2); ctx.fill();
+                }
                 ctx.restore();
 
                 // Mega-Flame meter
@@ -1224,11 +1237,16 @@
                     ctx.save();
                     ctx.translate(p.x, p.y);
                     ctx.rotate(heading);
-                    ctx.fillStyle = col;
-                    if (isMe) { ctx.shadowColor = col; ctx.shadowBlur = 16; }
+                    const daSk = (isMe && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                    ctx.fillStyle = daSk ? daSk.primary : col;
+                    if (isMe) { ctx.shadowColor = daSk ? daSk.glow : col; ctx.shadowBlur = 16; }
                     ctx.beginPath(); ctx.roundRect(-16, -9, 32, 18, 5); ctx.fill();
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(-3, -6, 10, 12);
+                    if (daSk && global.CubeSkin) {
+                        global.CubeSkin.drawCube2D(ctx, 0, 0, 14, { grid: 2, radius: 2, lineWidth: 1.4 });
+                    } else {
+                        ctx.fillStyle = '#0f172a';
+                        ctx.fillRect(-3, -6, 10, 12);
+                    }
                     ctx.restore();
                 };
                 for (const r of rivals) drawCar(r.ang, r.rOff, r.col, false);
@@ -1608,10 +1626,14 @@
                 ctx.save();
                 ctx.translate(p.x, p.y);
                 if (p.invT > 0 && Math.floor(p.invT * 14) % 2 === 0) ctx.globalAlpha = 0.45;
-                ctx.fillStyle = p.dashT > 0 ? '#fde047' : '#38bdf8';
-                ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
-                ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
-                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+                if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                    global.CubeSkin.drawCube2D(ctx, 0, 0, 34, { grid: 2, radius: 7, stroke: p.dashT > 0 ? '#fde047' : undefined, lineWidth: 2.5, face: true });
+                } else {
+                    ctx.fillStyle = p.dashT > 0 ? '#fde047' : '#38bdf8';
+                    ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
+                    ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.fill();
+                    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+                }
                 ctx.restore();
             }
         };

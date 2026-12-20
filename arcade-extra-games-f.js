@@ -685,6 +685,7 @@
             }
 
             drawMiniCubie(ctx, bx, by, 44, {
+                useSkin: true,
                 body: '#0f172a',
                 stickers: ['#22c55e', '#facc15', '#38bdf8', '#ef4444'],
                 rot: swingT > 0 ? 0.15 : -0.05,
@@ -1212,6 +1213,7 @@
             ctx.save();
             ctx.globalAlpha = player.hurtT > 0 ? 0.55 : 0.9;
             drawMiniCubie(ctx, px, py, 76, {
+                useSkin: true,
                 body: '#0e7490',
                 stickers: ['#22d3ee', '#38bdf8', '#fde047', '#4ade80'],
                 rot: player.dodge * 0.22,
@@ -1903,6 +1905,7 @@
 
                 // Cubie Skater
                 drawMiniCubie(ctx, 0, -8, 36, {
+                    useSkin: true,
                     body: '#0f172a',
                     stickers: ['#22d3ee', '#f472b6', '#fde047', '#4ade80'],
                     lookX: 2.5
@@ -2304,6 +2307,7 @@
             rrect(ctx, 7, -18, 6, 40, 3); ctx.fill();
 
             drawMiniCubie(ctx, 0, 0, 30, {
+                useSkin: true,
                 body: '#0f172a',
                 stickers: ['#ef4444', '#38bdf8', '#facc15', '#ffffff']
             });
@@ -2846,6 +2850,7 @@
                 ctx.stroke();
 
                 drawMiniCubie(ctx, 0, -6, 34, {
+                    useSkin: true,
                     body: '#0f172a',
                     stickers: ['#22d3ee', '#fde047', '#4ade80', '#f43f5e'],
                     lookX: 2.4
@@ -3378,6 +3383,7 @@
             ctx.ellipse(34, -20 - (me.swingT > 0 ? 14 : 0), 10, 7, -0.3, 0, Math.PI * 2);
             ctx.stroke();
             drawMiniCubie(ctx, 0, 0, 36, {
+                useSkin: true,
                 body: '#0f172a',
                 stickers: ['#22d3ee', '#4ade80', '#fde047', '#3b82f6']
             });
@@ -4005,6 +4011,7 @@
 
                 // Cubie Rider
                 drawMiniCubie(ctx, -3, -22, 28, {
+                    useSkin: true,
                     body: '#0f172a',
                     stickers: ['#fde047', '#22d3ee', '#f472b6', '#4ade80'],
                     lookX: 2
@@ -4542,11 +4549,13 @@
                 ctx.fillStyle = '#020617';
                 ctx.fillRect(-12, -12, 8, 4); ctx.fillRect(-12, 8, 8, 4);
                 ctx.fillRect(5, -11, 7, 4); ctx.fillRect(5, 7, 7, 4);
-                // Sleek Chassis
+                // Sleek Chassis (uses equipped Cube Skin for player F1 car!)
+                const isMyCar = onlineRole !== 'none' ? (c.humanSlot === onlineSlot) : !!c.isPlayer;
+                const f1Sk = (isMyCar && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
                 rrect(ctx, -14, -7, 28, 14, 5);
-                ctx.fillStyle = c.col;
+                ctx.fillStyle = f1Sk ? f1Sk.primary : c.col;
                 ctx.fill();
-                ctx.strokeStyle = c.isPlayer ? '#fde047' : '#0f172a';
+                ctx.strokeStyle = f1Sk ? f1Sk.border : (c.isPlayer ? '#fde047' : '#0f172a');
                 ctx.lineWidth = c.isPlayer ? 2 : 1.2;
                 ctx.stroke();
                 // Cockpit visor
@@ -4978,7 +4987,7 @@
             }
             // Karate Cubie
             const px = W / 2 + side * 98 + (chopAnim > 0 ? -side * 22 : 0);
-            drawMiniCubie(ctx, px, H - 94, 48, { body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] });
+            drawMiniCubie(ctx, px, H - 94, 48, { useSkin: true, body: '#ef4444', stickers: ['#ffffff', '#fde047', '#ef4444', '#1e293b'] });
             ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText('◀ TAP LEFT', 120, H - 24); ctx.fillText('TAP RIGHT ▶', W - 120, H - 24);
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.font = '900 18px Outfit, sans-serif'; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -5579,7 +5588,7 @@
             ctx.beginPath(); ctx.moveTo(W / 2, 18); ctx.lineTo(W / 2, H - 18); ctx.stroke(); ctx.setLineDash([]);
             for (const a of allies) {
                 if (!a.alive) continue;
-                drawMiniCubie(ctx, a.x, a.y, a.player ? 38 : 30, { body: a.player ? '#0284c7' : '#38bdf8', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
+                drawMiniCubie(ctx, a.x, a.y, a.player ? 38 : 30, { useSkin: !!a.player, body: a.player ? '#0284c7' : '#38bdf8', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
                 if (a.hasBall) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(a.x + 18, a.y, 9, 0, Math.PI * 2); ctx.fill(); }
                 if (twoP && a.player) { ctx.fillStyle = '#7dd3fc'; ctx.font = '900 11px Outfit, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('P1', a.x, a.y - 25); }
             }

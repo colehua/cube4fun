@@ -2735,6 +2735,7 @@
 
             const headCol = flash ? '#ffffff' : teamLight;
             C3.drawRubikCube3D(ctx, cam, pl.x, pl.y, 27 + bob, 17, {
+                useSkin: isMe && !flash,
                 height: 15, shadow: false,
                 topColors: [headCol, '#ffffff', headCol, '#fde047', headCol, '#fde047', headCol, '#ffffff', headCol],
                 frontColors: [headCol, '#0f172a', headCol, '#0f172a', '#fde047', '#0f172a', headCol, '#ffffff', headCol]

@@ -1661,6 +1661,7 @@
                     ctx.beginPath(); ctx.arc(f.x, f.y, f.size * 0.72 + f.charge * 10, 0, Math.PI * 2); ctx.stroke();
                 }
                 drawMiniCubie(ctx, f.x, f.y, f.size, {
+                    useSkin: !!f.isPlayer,
                     stickers: f.stickers,
                     lookX: f.facing * 2.5,
                     rot: clamp(f.vx * 0.0008, -0.35, 0.35),
@@ -2261,6 +2262,7 @@
                     });
                 }
                 drawMiniCubie(ctx, p.x, p.y, 30, {
+                    useSkin: !(p.hurtCd > 0.3),
                     stickers: p.hurtCd > 0.3 ? ['#ef4444', '#ffffff', '#ef4444', '#ffffff'] : ['#22c55e', '#3b82f6', '#facc15', '#ef4444'],
                     stroke: '#ffffff'
                 });
@@ -2575,8 +2577,8 @@
             for (const pg of pigs) {
                 drawMiniCubie(ctx, pg.x, pg.y, pg.r * 2, { body: '#22c55e', stickers: ['#4ade80', '#16a34a', '#86efac', '#15803d'] });
             }
-            if (bird) drawMiniCubie(ctx, bird.x, bird.y, bird.r * 2, { body: bird.col, stickers: ['#ef4444', '#fde047', '#ffffff', bird.col] });
-            for (const ex of extras) drawMiniCubie(ctx, ex.x, ex.y, ex.r * 2, { body: ex.col, stickers: ['#38bdf8', '#ffffff', '#0284c7', '#fde047'] });
+            if (bird) drawMiniCubie(ctx, bird.x, bird.y, bird.r * 2, { useSkin: true, body: bird.col, stickers: ['#ef4444', '#fde047', '#ffffff', bird.col] });
+            for (const ex of extras) drawMiniCubie(ctx, ex.x, ex.y, ex.r * 2, { useSkin: true, body: ex.col, stickers: ['#38bdf8', '#ffffff', '#0284c7', '#fde047'] });
             for (const pt of parts) { ctx.fillStyle = pt.col; ctx.fillRect(pt.x, pt.y, pt.r, pt.r); }
             ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
@@ -2762,7 +2764,7 @@
                 }
             }
             if (!(inv > 0 && Math.floor(inv * 16) % 2 === 0)) {
-                drawMiniCubie(ctx, p.x, p.y, mech ? 44 : 34, { body: mech ? '#facc15' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ef4444', '#ffffff'] });
+                drawMiniCubie(ctx, p.x, p.y, mech ? 44 : 34, { useSkin: true, body: mech ? '#facc15' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ef4444', '#ffffff'] });
             }
             if (ot) drawOverlay(ctx, W, H, ot, os, oc || '#38bdf8');
         }
@@ -3344,7 +3346,7 @@
                 const isMe = onlineRole === 'guest' && b.humanSlot === onlineSlot;
                 ctx.fillStyle = b.boostT > 0 ? '#fde047' : (isMe ? '#38bdf8' : b.col);
                 ctx.beginPath(); ctx.arc(b.x, b.y, b.r + (b.humanSlot > 0 ? 4 : 3), 0, Math.PI * 2); ctx.fill();
-                drawMiniCubie(ctx, b.x, b.y, b.humanSlot > 0 ? 28 : 26, { body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
+                drawMiniCubie(ctx, b.x, b.y, b.humanSlot > 0 ? 28 : 26, { useSkin: isMe, body: b.col, stickers: ['#fde047', '#ef4444', '#ffffff', '#0f172a'] });
                 if (b.humanSlot > 0) {
                     const lbl = isMe ? `YOU ${'❤️'.repeat(Math.max(0, b.hp))}` : `👥 ${b.name}`;
                     ctx.font = '900 10px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -3356,7 +3358,7 @@
             }
             if (p.hp > 0 && !(p.inv > 0 && Math.floor(p.inv * 16) % 2 === 0)) {
                 ctx.fillStyle = p.boostT > 0 ? '#fde047' : '#38bdf8'; ctx.beginPath(); ctx.arc(p.x, p.y, 25, 0, Math.PI * 2); ctx.fill();
-                drawMiniCubie(ctx, p.x, p.y, 28, { body: '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
+                drawMiniCubie(ctx, p.x, p.y, 28, { useSkin: onlineRole !== 'guest', body: '#0284c7', stickers: ['#00f0ff', '#fde047', '#22c55e', '#ffffff'] });
                 if (onlineRole !== 'none') {
                     const isMe = onlineRole === 'host';
                     const hName = (onlineRoster[0] && onlineRoster[0].name) ? String(onlineRoster[0].name).slice(0, 10) : 'Host';
@@ -3595,7 +3597,7 @@
                 ctx.fillText(it.fuel ? '⛽' : '🪙', it.x, it.y + 8);
             }
             ctx.save(); ctx.translate(car.x, car.y); ctx.rotate(car.ang);
-            drawMiniCubie(ctx, 0, -14, 34, { body: '#f59e0b', stickers: ['#fde047', '#ef4444', '#ffffff', '#0284c7'] });
+            drawMiniCubie(ctx, 0, -14, 34, { useSkin: true, body: '#f59e0b', stickers: ['#fde047', '#ef4444', '#ffffff', '#0284c7'] });
             ctx.fillStyle = '#0f172a'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(-18, 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             ctx.beginPath(); ctx.arc(18, 12, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -4019,7 +4021,7 @@
                     ctx.fillText('P2 (Arrows+Enter)', f.x, f.y - 30);
                 }
             }
-            drawMiniCubie(ctx, p.x, p.y, p.r * 2, { body: p.slamT > 0 ? '#fde047' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
+            drawMiniCubie(ctx, p.x, p.y, p.r * 2, { useSkin: true, body: p.slamT > 0 ? '#fde047' : '#0284c7', stickers: ['#38bdf8', '#fde047', '#ffffff', '#22c55e'] });
             if (twoP) {
                 ctx.fillStyle = '#7dd3fc'; ctx.font = '900 12px Outfit, sans-serif'; ctx.textAlign = 'center';
                 ctx.fillText('P1 (WASD+Space)', p.x, p.y - 30);
@@ -4301,7 +4303,7 @@
                 ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 3;
                 ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(anchor.x, anchor.y); ctx.stroke();
             }
-            drawMiniCubie(ctx, p.x, p.y, 32, { body: '#ef4444', stickers: ['#3b82f6', '#ef4444', '#ffffff', '#0f172a'] });
+            drawMiniCubie(ctx, p.x, p.y, 32, { useSkin: true, body: '#ef4444', stickers: ['#3b82f6', '#ef4444', '#ffffff', '#0f172a'] });
             ctx.font = '900 17px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of pops) { ctx.fillStyle = pp.col; ctx.fillText(pp.txt, pp.x, pp.y); }
             ctx.restore();

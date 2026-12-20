@@ -1064,18 +1064,22 @@
             // shadow
             ctx.fillStyle = 'rgba(2, 6, 23, 0.45)';
             ctx.beginPath(); ctx.ellipse(px, HAND.y + 26, 34, 10, 0, 0, Math.PI * 2); ctx.fill();
-            // body cube
+            // body cube (uses equipped Cube Skin!)
+            const bmSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
             ctx.save();
             ctx.translate(px, py);
             ctx.rotate(aiming ? clamp((aimX - px) / 420, -0.32, 0.32) : 0);
             rRect(-26, -34, 52, 52, 12);
-            ctx.fillStyle = '#1d4ed8'; ctx.fill();
-            ctx.lineWidth = 4; ctx.strokeStyle = '#0f172a'; ctx.stroke();
+            ctx.fillStyle = bmSk ? bmSk.body : '#1d4ed8'; ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = bmSk ? bmSk.border : '#0f172a'; ctx.stroke();
             // stickers
-            const cols = ['#ef4444', '#facc15', '#22c55e', '#f97316'];
+            const cols = bmSk ? bmSk.stickers4 : ['#ef4444', '#facc15', '#22c55e', '#f97316'];
             for (let i = 0; i < 4; i++) {
                 rRect(-20 + (i % 2) * 23, -29 + Math.floor(i / 2) * 23, 19, 19, 4);
                 ctx.fillStyle = cols[i]; ctx.fill();
+            }
+            if (bmSk && global.CubeSkin) {
+                ctx.save(); ctx.translate(0, -8); global.CubeSkin.drawSpecialFx(ctx, 24, 48, bmSk); ctx.restore();
             }
             // eyes
             ctx.fillStyle = '#fff';

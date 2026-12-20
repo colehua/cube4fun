@@ -50,6 +50,8 @@
 
         const W = canvas.width, H = canvas.height;
         const BEST_KEY = 'cube_suika_best';
+        const SHAKE_USES_KEY = 'cube_suika_shake_uses';
+        const DELETE_USES_KEY = 'cube_suika_delete_uses';
         const JAR_L = 56, JAR_R = W - 56, JAR_B = H - 24, LINE_Y = 114;
         const TIERS = [
             { r: 16, col: '#ef4444', label: '1x1', pts: 10 },
@@ -68,11 +70,28 @@
         const FREE_SIDE_USES = 3;
         const SIDE_USE_COST = 300;
 
+        function readSideUses(key) {
+            try {
+                const v = parseInt(localStorage.getItem(key) || '0', 10);
+                return Number.isFinite(v) && v > 0 ? v : 0;
+            } catch (_) { return 0; }
+        }
+        function saveSideUses(key, val) {
+            const clean = Math.max(0, Math.floor(val || 0));
+            try { localStorage.setItem(key, String(clean)); } catch (_) {}
+            try {
+                if (typeof global.CubeAccounts !== 'undefined' && typeof global.CubeAccounts.saveActiveProgress === 'function') {
+                    global.CubeAccounts.saveActiveProgress();
+                }
+            } catch (_) {}
+            return clean;
+        }
+
         let active = false, paused = false, raf = null, lastTs = 0;
         let score = 0, best = readBestScore(BEST_KEY), merges = 0;
         let aimX = W / 2, aimY = 120, curTier = 0, nextTier = 1, dropCd = 0, dangerT = 0;
         let balls = [], popups = [];
-        let shakeUses = 0, deleteUses = 0, deleteArmed = false, shakeT = 0;
+        let shakeUses = readSideUses(SHAKE_USES_KEY), deleteUses = readSideUses(DELETE_USES_KEY), deleteArmed = false, shakeT = 0;
 
         function updateHud() {
             setElText('suika-score', score);
@@ -128,12 +147,13 @@
             } catch (_) {}
         }
 
-        // First 3 uses per run are free, then each use costs SIDE_USE_COST coins.
+        // First 3 uses are free (persisted across game switches/restarts), then each use costs SIDE_USE_COST coins.
         // kind: 'shake' | 'delete'. Returns true only when the use is paid for.
         function tryChargeSideUse(kind) {
             const uses = kind === 'shake' ? shakeUses : deleteUses;
             if (uses < FREE_SIDE_USES) {
-                if (kind === 'shake') shakeUses++; else deleteUses++;
+                if (kind === 'shake') { shakeUses++; saveSideUses(SHAKE_USES_KEY, shakeUses); }
+                else { deleteUses++; saveSideUses(DELETE_USES_KEY, deleteUses); }
                 return true;
             }
             if (getSuikaCoins() < SIDE_USE_COST) {
@@ -146,7 +166,8 @@
                 safeSfx('warning');
                 return false;
             }
-            if (kind === 'shake') shakeUses++; else deleteUses++;
+            if (kind === 'shake') { shakeUses++; saveSideUses(SHAKE_USES_KEY, shakeUses); }
+            else { deleteUses++; saveSideUses(DELETE_USES_KEY, deleteUses); }
             safeSfx('coin');
             return true;
         }
@@ -250,7 +271,9 @@
             active = true; paused = false;
             score = 0; merges = 0; aimX = W / 2; aimY = 120; curTier = 0; nextTier = 1; dropCd = 0; dangerT = 0;
             balls = []; popups = [];
-            shakeUses = 0; deleteUses = 0; deleteArmed = false; shakeT = 0;
+            shakeUses = Math.max(shakeUses, readSideUses(SHAKE_USES_KEY));
+            deleteUses = Math.max(deleteUses, readSideUses(DELETE_USES_KEY));
+            deleteArmed = false; shakeT = 0;
             try { canvas.style.cursor = ''; } catch (_) {}
             setSuikaStatus('🍉 Drop mini cubes into the glass jar — merge all the way up to the 🌈 12x12x12 Mega-Cube!');
             const pBtn = document.getElementById('btn-suika-pause');
@@ -452,6 +475,12 @@
         }
 
         function renderIdle() {
+            if (active) {
+                updateHud();
+                if (paused) draw('⏸️ SUIKA MERGE PAUSED', 'Press P or Resume to keep merging!');
+                else draw();
+                return;
+            }
             balls = []; updateHud();
             draw('🍉 SUIKA CUBE MERGE!', 'Move finger/mouse to aim • Tap or Space to drop & merge up to 🌈 12x12x12!', '#f97316');
         }
@@ -494,7 +523,12 @@
                 updateSideButtons();
             },
             isActive: () => active, isPaused: () => paused, renderIdle,
-            reloadBest() { best = readBestScore(BEST_KEY); updateHud(); },
+            reloadBest() {
+                best = readBestScore(BEST_KEY);
+                shakeUses = readSideUses(SHAKE_USES_KEY);
+                deleteUses = readSideUses(DELETE_USES_KEY);
+                updateHud();
+            },
             _testState() {
                 return {
                     active, paused, score, merges, shakeUses, deleteUses, deleteArmed,
@@ -1363,11 +1397,15 @@
             for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 4, 0, Math.PI * 2); ctx.fill(); }
             for (const sp of sparks) { ctx.fillStyle = '#fb923c'; ctx.fillRect(sp.x - 2, sp.y - 2, 4, 4); }
 
-            // Zero-G Ship
+            // Zero-G Ship (uses equipped Cube Skin!)
             if (ship.invuln <= 0 || Math.floor(ship.invuln * 12) % 2 === 0) {
+                const astSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
                 ctx.save(); ctx.translate(ship.x, ship.y); ctx.rotate(ship.a);
-                ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+                ctx.fillStyle = astSk ? astSk.primary : '#38bdf8'; ctx.strokeStyle = astSk ? astSk.border : '#ffffff'; ctx.lineWidth = 2.5;
                 ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(-14, -12); ctx.lineTo(-8, 0); ctx.lineTo(-14, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+                if (astSk && global.CubeSkin) {
+                    global.CubeSkin.drawCube2D(ctx, -2, 0, 12, { grid: 2, radius: 2, lineWidth: 1.2 });
+                }
                 ctx.restore();
             }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
@@ -2005,7 +2043,7 @@
             }
             // Player Dig Dug Cubie
             if (me.invuln <= 0 || Math.floor(me.invuln * 12) % 2 === 0) {
-                drawMiniCubie(ctx, me.x, me.y, 26, { stickers: ['#38bdf8', '#ffffff', '#38bdf8', '#facc15'], stroke: '#fde047' });
+                drawMiniCubie(ctx, me.x, me.y, 26, { useSkin: true, stickers: ['#38bdf8', '#ffffff', '#38bdf8', '#facc15'], stroke: '#fde047' });
             }
             // Pump button (bottom-right)
             ctx.fillStyle = '#0ea5e9'; ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5;
@@ -2273,13 +2311,18 @@
                 const col = frightT > 0 ? '#2563eb' : g.col;
                 drawMiniCubie(ctx, g.x, g.y, CELL * 0.72, { body: col, stickers: [col, '#ffffff', col, '#ffffff'], stroke: frightT > 0 ? '#93c5fd' : '#ffffff' });
             }
-            // Pac-Cubie
-            ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+            // Pac-Cubie (uses equipped Cube Skin!)
+            const pacSk = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+            ctx.fillStyle = pacSk ? pacSk.primary : '#facc15'; ctx.strokeStyle = pacSk ? pacSk.border : '#fef08a'; ctx.lineWidth = 2.5;
             const mouth = 0.25 + Math.abs(Math.sin(performance.now() * 0.015)) * 0.45;
             const ang = Math.atan2(pac.dr, pac.dc);
             ctx.beginPath(); ctx.moveTo(pac.x, pac.y);
             ctx.arc(pac.x, pac.y, CELL * 0.38, ang + mouth, ang + Math.PI * 2 - mouth);
             ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (pacSk) {
+                ctx.fillStyle = pacSk.secondary;
+                ctx.beginPath(); ctx.arc(pac.x + Math.cos(ang - 1.1) * CELL * 0.16, pac.y + Math.sin(ang - 1.1) * CELL * 0.16, 3, 0, Math.PI * 2); ctx.fill();
+            }
 
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }
@@ -2535,7 +2578,7 @@
             ctx.fillStyle = '#ffffff'; ctx.fillRect(NET_X - 5, NET_TOP, 10, SAND_Y - NET_TOP);
             ctx.fillStyle = '#ef4444'; ctx.fillRect(NET_X - 7, NET_TOP, 14, 14);
 
-            drawMiniCubie(ctx, me.x, me.y, me.r * 1.9, { stickers: ['#38bdf8', '#fde047', '#22c55e', '#ffffff'], lookX: 2.5 });
+            drawMiniCubie(ctx, me.x, me.y, me.r * 1.9, { useSkin: true, stickers: ['#38bdf8', '#fde047', '#22c55e', '#ffffff'], lookX: 2.5 });
             drawMiniCubie(ctx, ai.x, ai.y, ai.r * 1.9, { stickers: ['#f43f5e', '#f97316', '#fde047', '#ec4899'], lookX: -2.5 });
 
             if (is2P()) {
@@ -2890,8 +2933,12 @@
             }
 
             for (const b of balls) {
-                ctx.fillStyle = b.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
-                ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                    global.CubeSkin.drawCube2D(ctx, b.x, b.y, b.r * 2.1, { grid: 2, shape: 'circle', lineWidth: 2 });
+                } else {
+                    ctx.fillStyle = b.col; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                }
             }
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (const pp of popups) { ctx.fillStyle = pp.color; ctx.fillText(pp.text, pp.x, pp.y); }
@@ -3100,7 +3147,7 @@
             ctx.save(); ctx.translate(ski.x, ski.y); ctx.scale(scale, scale);
             ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(18, 18); ctx.lineTo(-18, 18); ctx.closePath(); ctx.fill(); ctx.stroke();
-            drawMiniCubie(ctx, 0, 2, 22, { stickers: ['#38bdf8', '#facc15', '#ec4899', '#22c55e'] });
+            drawMiniCubie(ctx, 0, 2, 22, { useSkin: true, stickers: ['#38bdf8', '#facc15', '#ec4899', '#22c55e'] });
             ctx.restore();
 
             ctx.font = '900 15px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -3792,7 +3839,7 @@
                 const flap = Math.sin(performance.now() * 0.018) * 16;
                 ctx.fillStyle = '#f59e0b';
                 ctx.beginPath(); ctx.moveTo(me.x - 10, me.y); ctx.lineTo(me.x - 32, me.y - 24 + flap); ctx.lineTo(me.x + 8, me.y - 12); ctx.closePath(); ctx.fill();
-                drawMiniCubie(ctx, me.x, me.y, 34, { body: '#b45309', stickers: ['#facc15', '#f97316', '#ef4444', '#fde047'], stroke: '#fef08a', lookX: 2.5 });
+                drawMiniCubie(ctx, me.x, me.y, 34, { useSkin: true, body: '#b45309', stickers: ['#facc15', '#f97316', '#ef4444', '#fde047'], stroke: '#fef08a', lookX: 2.5 });
             }
             if (overlayTitle) drawOverlay(ctx, W, H, overlayTitle, overlaySub, accent);
         }

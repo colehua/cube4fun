@@ -747,18 +747,23 @@
             ctx.fillStyle = isP1 ? '#1e3a8a' : '#7f1d1d';
             ctx.fillRect(-7, -10, 6, 10);
             ctx.fillRect(1, -10, 6, 10);
-            ctx.fillStyle = isP1 ? '#0ea5e9' : '#f43f5e';
+            const mcSk = (isP1 && global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+            ctx.fillStyle = mcSk ? mcSk.body : (isP1 ? '#0ea5e9' : '#f43f5e');
             ctx.fillRect(-8, -24, 16, 14);
-            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+            ctx.strokeStyle = mcSk ? mcSk.border : '#0f172a'; ctx.lineWidth = 1.5;
             ctx.strokeRect(-8, -24, 16, 14);
-            ctx.fillStyle = isP1 ? '#f5cba7' : '#fde2c4';
-            ctx.fillRect(-8, -39, 16, 15);
-            ctx.fillStyle = isP1 ? '#451a03' : '#b45309';
-            ctx.fillRect(-8, -39, 16, 5);
+            if (mcSk && global.CubeSkin) {
+                global.CubeSkin.drawCube2D(ctx, 0, -31.5, 16, { grid: 2, radius: 2, lineWidth: 1.5 });
+            } else {
+                ctx.fillStyle = isP1 ? '#f5cba7' : '#fde2c4';
+                ctx.fillRect(-8, -39, 16, 15);
+                ctx.fillStyle = isP1 ? '#451a03' : '#b45309';
+                ctx.fillRect(-8, -39, 16, 5);
+                ctx.strokeRect(-8, -39, 16, 15);
+            }
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(isP1 ? 0 : -6, -32, 3, 3);
             ctx.fillRect(isP1 ? 4 : -2, -32, 3, 3);
-            ctx.strokeRect(-8, -39, 16, 15);
             ctx.fillStyle = isP1 ? '#38bdf8' : '#fb7185';
             ctx.font = '900 11px DynaPuff, Outfit, sans-serif';
             ctx.textAlign = 'center';

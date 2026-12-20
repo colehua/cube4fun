@@ -611,7 +611,7 @@
             }
 
             if (mode === 'guess' || mode === 'reveal') {
-                drawMiniCubie(ctx, 180, 215, 58, { body: '#065f46', stickers: ['#10b981', '#ffffff', '#34d399', '#047857'], lookX: 2.5 });
+                drawMiniCubie(ctx, 180, 215, 58, { useSkin: true, body: '#065f46', stickers: ['#10b981', '#ffffff', '#34d399', '#047857'], lookX: 2.5 });
                 drawMiniCubie(ctx, W - 180, 215, 58, { body: '#1e293b', stickers: ['#f43f5e', '#facc15', '#38bdf8', '#a855f7'], lookX: -2.5 });
 
                 // Rival's closed hand mystery box
@@ -1078,6 +1078,7 @@
                     }
                 }
                 drawMiniCubie(ctx, pBody.x, pBody.y, pSz, {
+                    useSkin: true,
                     body: '#065f46', stickers: ['#10b981', '#ffffff', '#38bdf8', '#fde047'], stroke: '#4ade80', face: false
                 });
                 ctx.fillStyle = '#38bdf8'; ctx.font = '900 18px DynaPuff, sans-serif'; ctx.textAlign = 'left';
@@ -1139,6 +1140,7 @@
             const px = stepIdx < 0 ? W / 2 : (playerSide === 0 ? W / 2 - 84 : W / 2 + 84);
             const py = baseY - (stepIdx - camRow) * rowGap + 24 - Math.sin((hopAnim / 0.2) * Math.PI) * 24;
             drawMiniCubie(ctx, px, Math.min(H - 96, py), 34, {
+                useSkin: true,
                 body: '#065f46', stickers: ['#10b981', '#ffffff', '#38bdf8', '#fde047'], stroke: '#4ade80'
             });
 
@@ -1448,6 +1450,7 @@
             // Player Attacker (#456)
             if (invuln <= 0 || Math.floor(invuln * 14) % 2 === 0) {
                 drawMiniCubie(ctx, me.x, me.y, 34, {
+                    useSkin: true,
                     body: '#065f46', stickers: ['#10b981', '#ffffff', '#38bdf8', '#fde047'],
                     stroke: dashT > 0 ? '#fde047' : '#4ade80'
                 });
@@ -1873,7 +1876,7 @@
             for (const n of npcs) {
                 if (n.alive === false) continue;
                 const isH = n.humanSlot > 0;
-                drawMiniCubie(ctx, n.x, n.y, isH ? 28 : 20, { body: isH ? '#0f172a' : '#065f46', stickers: [n.col, '#ffffff', '#10b981', '#0f172a'], stroke: isH ? '#fde047' : undefined });
+                drawMiniCubie(ctx, n.x, n.y, isH ? 28 : 20, { useSkin: isH && n.humanSlot === onlineSlot, body: isH ? '#0f172a' : '#065f46', stickers: [n.col, '#ffffff', '#10b981', '#0f172a'], stroke: isH ? '#fde047' : undefined });
                 if (isH && n.name) {
                     ctx.fillStyle = '#fde047'; ctx.font = '800 11px Outfit, sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText(n.humanSlot === onlineSlot ? `${n.name} (YOU)` : n.name, n.x, n.y - 18);
@@ -1881,6 +1884,7 @@
             }
             if (lives > 0 || onlineRole === 'none') {
                 drawMiniCubie(ctx, me.x, me.y, 28, {
+                    useSkin: onlineRole !== 'guest',
                     body: '#0f172a', stickers: ['#38bdf8', '#fde047', '#4ade80', '#f472b6'], stroke: '#fde047'
                 });
             }
@@ -2232,7 +2236,7 @@
                 ctx.fillStyle = '#cbd5e1'; ctx.font = '700 15px Outfit, sans-serif';
                 ctx.fillText('MASH TAP / SPACE fast to wind the Spinning Top to 100%!', W / 2, 154);
                 ctx.save(); ctx.translate(W / 2, 232); ctx.rotate(subProg * 0.25);
-                drawMiniCubie(ctx, 0, 0, 56, { stickers: ['#38bdf8', '#fde047', '#ec4899', '#4ade80'] });
+                drawMiniCubie(ctx, 0, 0, 56, { useSkin: true, stickers: ['#38bdf8', '#fde047', '#ec4899', '#4ade80'] });
                 ctx.restore();
                 ctx.fillStyle = '#1e293b'; ctx.beginPath(); ctx.roundRect(130, 290, 460, 32, 16); ctx.fill();
                 ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.roundRect(130, 290, 4.6 * subProg, 32, 16); ctx.fill();

@@ -31,7 +31,7 @@
     <script src="mobile-bridge.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync18"></script>
-    <script src="arcade-3d-fx.js?v=8"></script>
+    <script src="arcade-3d-fx.js?v=9"></script>
     <script src="arcade-realism-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
@@ -16371,8 +16371,8 @@
                     <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 Videos: <span id="cinema-header-title" style="color: #fde047;">The Impossible Scramble</span></h2>
                     <div class="game-score-display" style="gap: 10px;">
                         <span class="record-pill" id="cinema-duration-pill">⏱️ 0:40 HD</span>
-                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 50 EPS • EP31-50: 5-MIN WALKING ADVENTURES!</span>
-                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/50</span>
+                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 30 EPS • EP11-30: 5-MIN COMEDY CARTOONS!</span>
+                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/30</span>
                     </div>
                 </div>
 
@@ -16385,14 +16385,14 @@
                                 <span>CUBETUBE PARTY THEATER • TALKING CARTOONS + SFX</span>
                             </div>
                             <div class="cubetube-topbar-right">
-                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 50</span>
+                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 30</span>
                             </div>
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=boys50" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=boys50">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=boys50" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys50" kind="captions" srclang="en" label="English">
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=fun30" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=fun30">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=fun30" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=fun30" kind="captions" srclang="en" label="English">
                                 Your browser does not support HTML5 video playback.
                             </video>
                             <div id="cinema-fx-overlay" class="cinema-fx-overlay" aria-hidden="true"></div>
@@ -16528,7 +16528,7 @@
                     <!-- 20-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
                         <h3 class="cubetube-playlist-heading">
-                            <span>📺 Choose a Video (50 Connected Long Cartoons — Ep31-50 are 5-min walking problem-solving adventures!)</span>
+                            <span>📺 Choose a Video (30 Fun Connected Cartoons — Ep11-30 are brand-new 5-min comedy adventures!)</span>
                             <span style="font-size: 0.78em; color: #fde047;">Finish each episode for +25 💰!</span>
                         </h3>
                         <div id="cubetube-playlist-grid" class="cubetube-playlist-grid"></div>
@@ -17702,11 +17702,11 @@
                 max: 3,
                 prices: [600, 1500, 3200],
                 desc: level => [
-                    'Lv 1: Your cube skin recolors Cubie in EVERY extra game!',
-                    'Lv 2: + Glowing skin aura in every extra game!',
-                    'Lv 3: + Animated rainbow skin cycling in every extra game!',
-                    'MAX LEVEL: Animated rainbow Chroma Skin everywhere!'
-                ][level] || 'MAX LEVEL: Animated rainbow Chroma Skin everywhere!'
+                    'Lv 1: Adds a glowing aura matching your equipped skin in EVERY game!',
+                    'Lv 2: + Supercharged glow & shimmer pulse in EVERY game!',
+                    'Lv 3: + Legendary animated rainbow overdrive aura in EVERY game!',
+                    'MAX LEVEL: Legendary rainbow overdrive aura in EVERY game!'
+                ][level] || 'MAX LEVEL: Legendary rainbow overdrive aura in EVERY game!'
             }
         };
 
@@ -18240,6 +18240,7 @@
         function saveArcadeUpgrades(u) {
             _arcadeUpgradesCache = u;
             localStorage.setItem('cube_arcade_upgrades', JSON.stringify(u));
+            if (window.CubeSkin && typeof window.CubeSkin.invalidate === 'function') window.CubeSkin.invalidate();
             if (typeof CubeAccounts !== 'undefined') CubeAccounts.saveActiveProgress({ immediate: true });
             applyActiveCustomizations();
             renderUpgradeShop();
@@ -18304,15 +18305,34 @@
                 lbl.textContent = SWITCH_THEMES[u.switchSkin].name;
             }
             renderRunnerLoadout(u);
-            if (typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') {
-                renderRunnerIdle();
-            }
-            if (typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') {
-                renderSpaceIdle();
-            }
-            if (typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') {
-                renderFlappyIdle();
-            }
+            try {
+                const skinMeta = CUBE_SKINS[u.cubeSkin] || CUBE_SKINS.default;
+                document.querySelectorAll('.tray-skin-btn').forEach((b) => {
+                    b.textContent = `${skinMeta.icon} Skin`;
+                    b.title = `Equipped: ${skinMeta.name} (active in ALL games!) — Tap to cycle your unlocked cube skins`;
+                });
+            } catch (_) {}
+            if (typeof runnerActive !== 'undefined' && !runnerActive && typeof renderRunnerIdle === 'function') renderRunnerIdle();
+            if (typeof spaceActive !== 'undefined' && !spaceActive && typeof renderSpaceIdle === 'function') renderSpaceIdle();
+            if (typeof flappyActive !== 'undefined' && !flappyActive && typeof renderFlappyIdle === 'function') renderFlappyIdle();
+            if (typeof snakeActive !== 'undefined' && !snakeActive && typeof drawSnake === 'function') { try { drawSnake(); } catch (_) {} }
+            if (typeof breakerActive !== 'undefined' && !breakerActive && typeof renderBreakerIdle === 'function') renderBreakerIdle();
+            if (typeof pongActive !== 'undefined' && !pongActive && typeof renderPongIdle === 'function') renderPongIdle();
+            if (typeof catchActive !== 'undefined' && !catchActive && typeof renderCatchIdle === 'function') renderCatchIdle();
+            if (typeof hopperActive !== 'undefined' && !hopperActive && typeof renderHopperIdle === 'function') renderHopperIdle();
+            if (typeof dunkActive !== 'undefined' && !dunkActive && typeof renderDunkIdle === 'function') renderDunkIdle();
+            if (typeof dodgeActive !== 'undefined' && !dodgeActive && typeof renderDodgeIdle === 'function') renderDodgeIdle();
+            if (typeof racerActive !== 'undefined' && !racerActive && typeof renderRacerIdle === 'function') renderRacerIdle();
+            if (typeof jumpActive !== 'undefined' && !jumpActive && typeof renderJumpIdle === 'function') renderJumpIdle();
+            if (typeof golfActive !== 'undefined' && !golfActive && typeof renderGolfIdle === 'function') renderGolfIdle();
+            if (typeof fishActive !== 'undefined' && !fishActive && typeof renderFishIdle === 'function') renderFishIdle();
+            if (typeof archeryActive !== 'undefined' && !archeryActive && typeof renderArcheryIdle === 'function') renderArcheryIdle();
+            try {
+                if (typeof currentActiveGameId === 'string' && window.ExtraArcadeGames && window.ExtraArcadeGames.registry) {
+                    const eg = window.ExtraArcadeGames.registry[currentActiveGameId];
+                    if (eg && typeof eg.isActive === 'function' && !eg.isActive() && typeof eg.renderIdle === 'function') eg.renderIdle();
+                }
+            } catch (_) {}
         }
 
         let toastTimer = null;
@@ -18336,7 +18356,7 @@
         }
 
         // ==========================================
-        // UNIVERSAL UPGRADE TRAY (Hint / Rush / Skin in EVERY game panel)
+        // UNIVERSAL SKIN TRAY (Skin selector in EVERY game panel)
         // ==========================================
         function getRushRemainingSecs() {
             try {
@@ -18345,42 +18365,7 @@
             } catch (_) { return 0; }
         }
 
-        function refreshRushButtons() {
-            const left = getRushRemainingSecs();
-            document.querySelectorAll('.tray-rush-btn').forEach((b) => {
-                b.textContent = left > 0 ? `⏰ Rush ${left}s` : '⏰ Rush';
-                b.classList.toggle('has-rush', left > 0);
-            });
-        }
-
-        const TRAY_GENERIC_TIPS = [
-            'Start slow, watch the pattern first, then speed up!',
-            'Panic-pressing loses — breathe, aim, then act.',
-            'Grab every coin and power-up you pass, even small ones!',
-            'When stuck, try the opposite of what you tried last!',
-            'Short, careful moves beat fast, wild ones!',
-            'Watch what happens right before you lose — that is the trick to beat!'
-        ];
-
-        function buildPanelHint(panel, gameId, level) {
-            const tips = [];
-            try {
-                const divs = Array.from(panel.querySelectorAll(':scope > div'));
-                let helpText = '';
-                for (let i = divs.length - 1; i >= 0; i--) {
-                    const t = (divs[i].textContent || '').replace(/\s+/g, ' ').trim();
-                    if (t.length > 50 && !divs[i].classList.contains('upgrade-tray')) { helpText = t; break; }
-                }
-                if (helpText) tips.push(helpText.slice(0, 220));
-            } catch (_) {}
-            let idx = parseInt(panel.dataset.hintIdx || '0', 10) || 0;
-            const generic = TRAY_GENERIC_TIPS[idx % TRAY_GENERIC_TIPS.length];
-            panel.dataset.hintIdx = String(idx + 1);
-            if (level >= 2) tips.push(generic);
-            if (level >= 4) tips.push('🧠 Pro tip: ' + TRAY_GENERIC_TIPS[(idx + 3) % TRAY_GENERIC_TIPS.length]);
-            if (!tips.length) tips.push(generic);
-            return tips.join(' • ');
-        }
+        function refreshRushButtons() {}
 
         function ensureUniversalUpgradeTray(panel, gameId) {
             if (!panel || !panel.classList) return;
@@ -18391,54 +18376,20 @@
             tray.className = 'upgrade-tray';
             tray.dataset.game = gameId || panel.id.replace('panel-', '');
             tray.setAttribute('role', 'group');
-            tray.setAttribute('aria-label', 'Universal upgrades: Hint, Rush and Skin for every game');
-            const mkBtn = (cls, label, title) => {
-                const b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'upgrade-tray-btn ' + cls;
-                b.textContent = label;
-                b.title = title;
-                return b;
-            };
-            const hintBtn = mkBtn('tray-hint-btn', '💡 Hint', 'Show a hint for this game (unlock with 💡 Hint Sense in the Upgrade Shop)');
-            const rushBtn = mkBtn('tray-rush-btn', '⏰ Rush', 'Start 2X coin Rush Time (unlock with ⏰ Time Bank in the Upgrade Shop)');
-            const skinBtn = mkBtn('tray-skin-btn', '🎨 Skin', 'Cycle your cube skin (🎨 Chroma Skin makes skins show in extra games too)');
-            const shopBtn = mkBtn('tray-shop-btn', '🛒 Upgrades', 'Open the Upgrade Shop');
-            hintBtn.addEventListener('click', () => {
-                try {
-                    const eff = getEffectiveUpgrades();
-                    if (!eff.hintSense) {
-                        playSfx('warning');
-                        showToast('💡 Buy Hint Sense in the Upgrade Shop (🛒 button) to unlock hints in EVERY game!', '💡');
-                        return;
-                    }
-                    const tip = buildPanelHint(panel, tray.dataset.game, eff.hintSense);
-                    showToast('💡 Hint: ' + tip, '💡');
-                    playSfx('score');
-                    hintBtn.disabled = true;
-                    setTimeout(() => { hintBtn.disabled = false; }, 2500);
-                } catch (_) {}
-            });
-            rushBtn.addEventListener('click', () => {
-                try {
-                    const eff = getEffectiveUpgrades();
-                    if (!eff.timeBank) {
-                        playSfx('warning');
-                        showToast('⏰ Buy Time Bank in the Upgrade Shop (🛒 button) to unlock 2X Rush Time in EVERY game!', '⏰');
-                        return;
-                    }
-                    const left = getRushRemainingSecs();
-                    if (left > 0) {
-                        showToast(`⏰ Rush is ON: ${left}s of 2X coins left — go earn in any game!`, '⏰');
-                        return;
-                    }
-                    const secs = 20 + eff.timeBank * 10;
-                    localStorage.setItem('cube_rush_until', String(Date.now() + secs * 1000));
-                    playSfx('turbo');
-                    showToast(`⏰ RUSH TIME! 2X coins for ${secs}s in ALL games!`, '⏰');
-                    refreshRushButtons();
-                } catch (_) {}
-            });
+            tray.setAttribute('aria-label', 'Cube skin selector for every game');
+            const skinBtn = document.createElement('button');
+            skinBtn.type = 'button';
+            skinBtn.className = 'upgrade-tray-btn tray-skin-btn';
+            try {
+                const curU = getArcadeUpgrades();
+                const curS = CUBE_SKINS[curU.cubeSkin] || CUBE_SKINS.default;
+                skinBtn.textContent = (curU.cubeSkin && curU.cubeSkin !== 'default' && curS)
+                    ? `🎨 ${curS.icon} ${curS.name}`
+                    : '🎨 Skin';
+            } catch (_) {
+                skinBtn.textContent = '🎨 Skin';
+            }
+            skinBtn.title = 'Cycle your unlocked cube skins — your equipped skin shows in EVERY game!';
             skinBtn.addEventListener('click', () => {
                 try {
                     const u = getArcadeUpgrades();
@@ -18447,20 +18398,14 @@
                     u.cubeSkin = owned[(idx + 1) % owned.length];
                     saveArcadeUpgrades(u);
                     const skin = CUBE_SKINS[u.cubeSkin] || CUBE_SKINS.default;
-                    const eff = getEffectiveUpgrades();
                     playSfx('upgrade');
-                    showToast(`🎨 Skin: ${skin.icon} ${skin.name}!` + (eff.chromaSkin ? '' : ' (Buy 🎨 Chroma Skin to recolor extra games too!)'), '🎨');
+                    showToast(`🎨 Equipped ${skin.icon} ${skin.name} in ALL games!`, '🎨');
                 } catch (_) {}
             });
-            shopBtn.addEventListener('click', () => { try { openUpgradeShop(); } catch (_) {} });
-            tray.appendChild(hintBtn);
-            tray.appendChild(rushBtn);
             tray.appendChild(skinBtn);
-            tray.appendChild(shopBtn);
             const anchor = panel.querySelector(':scope > .extra-game-status') || panel.querySelector(':scope > .game-header-bar') || panel.firstChild;
             if (anchor && anchor.parentNode === panel) panel.insertBefore(tray, anchor.nextSibling);
             else panel.insertBefore(tray, panel.firstChild);
-            refreshRushButtons();
         }
 
         function installUniversalUpgradeTrays() {
@@ -18468,8 +18413,6 @@
                 document.querySelectorAll('.game-panel').forEach((panel) => {
                     ensureUniversalUpgradeTray(panel, panel.id.replace('panel-', ''));
                 });
-                refreshRushButtons();
-                setInterval(refreshRushButtons, 1000);
             } catch (_) {}
         }
         if (typeof document !== 'undefined' && document.addEventListener) {
@@ -20717,7 +20660,7 @@
         // ==========================================
         // 2.8 CUBETUBE CARTOON THEATER (10 CONNECTED VOICED EPISODES + CROSS-DEVICE LIKES, HEARTS & COMMENTS)
         // ==========================================
-        const CUBETUBE_CACHE_V = 'boys50';
+        const CUBETUBE_CACHE_V = 'fun30';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -20922,863 +20865,423 @@
             {
                 id: 'ep11',
                 num: 11,
-                title: 'The Cube Museum Heist: The 100-Sticker Mystery',
-                genre: '🏛️ Mystery Caper',
-                duration: '3:58',
-                src: `cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep11-museum-heist-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep11-museum-heist.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A midnight museum mystery! The Golden 1x1 vanishes, glitter leads to Devil Cube, and Detective Pyra sets a banana-peel trap.',
-                fullDesc: 'Movie-length special! Cubie, Mini-2x2, Clock-Bot and Curator 6x6 guard the legendary Golden 1x1 at the Cube Museum. When the lights go out and the tiny treasure vanishes, Detective Pyra follows glitter, pizza flour and a trail of sticky notes to a very familiar purple suspect. But the biggest twist is hiding in Cubie\'s pocket the whole time!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⏰ Clock-Bot', '🏛️ Curator 6x6', '🕵️ Detective Pyra', '😈 Devil Cube', '👨‍🍳 Chef Megaminx'],
+                title: 'The Ultimate Cube Prank War!',
+                genre: '🎭 Prank Comedy',
+                duration: '5:22',
+                src: `cube-ep11-prank-war.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep11-prank-war-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep11-prank-war.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Devil Cube glues Cubie\'s stickers upside down, Mini-2x2 swaps Devil\'s lube for pancake syrup, and Baby 1x1 pulls the sneakiest prank of all!',
+                fullDesc: 'April Fools hits Cube House! Devil Cube kicks off an all-out prank war by swapping Cubie\'s magnetic speedcube for a jello cube. Cubie, Mini-2x2, Chef Megaminx, and WCA Judge escalate into pancake-syrup traps, spring-loaded trophy boxes, and invisible tape walls — until tiny deadpan Baby 1x1 outsmarts EVERYBODY in one move!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ WCA Judge', '👨‍🍳 Chef Megaminx', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Midnight at the Cube Museum: Golden 1x1 vanishes from the Cube Museum as Clock-Bot sounds the midnight alarm!',
-                    '0:51 — Act 2: the Glittery Clue: Glitter, banana peels and pizza flour lead the crew to Chef Megaminx\'s midnight cafeteria.',
-                    '1:34 — Act 3: Suspects and Sticky Notes: Detective Pyra finds a badly spelled sticky note under the pedestal — "definitely not Devil"!',
-                    '2:22 — Act 4: the Golden Trap: At the west gate, Devil slips on his own banana peel trap while Cubie reveals the real Golden 1x1 in his pocket!',
-                    '3:09 — Act 5: the Night Guard Pizza Party: Devil becomes the new night guard and everyone shares a midnight pizza — with zero stickers!'
+                    '0:04 — ACT 1: THE JELLO CUBE TRAP!',
+                    '0:58 — ACT 2: MAPLE SYRUP SPEEDLUBE!',
+                    '1:50 — ACT 3: THE INVISIBLE TAPE HALLWAY!',
+                    '2:39 — ACT 4: WHOOPEE CUSHION SYMPHONY!',
+                    '3:33 — ACT 5: THE FAKE WORLD RECORD TIMER!',
+                    '4:31 — ACT 6: BABY 1x1\'S MASTERPIECE!'
                 ]
             },
             {
                 id: 'ep12',
                 num: 12,
-                title: 'Deep Sea Pearl Rescue: The Glowing Reef Mystery',
-                genre: '🌊 Ocean Adventure',
-                duration: '3:27',
-                src: `cube-ep12-deep-sea-pearl.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep12-deep-sea-pearl-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep12-deep-sea-pearl.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Great Pearl vanishes beneath the waves! Follow shiny scales through the kelp forest to a submarine bakery and a very sleepy giant clam.',
-                fullDesc: 'The reef lights are fading and the Great Pearl is gone! Octo leads Cubie, Mini, Curator and a totally tubular Surfer through kelp forests, a submarine pizza bakery and a glowing bubble castle. With a giant sleepy clam, a hungry baby and Chef\'s seaweed pizza, the crew races to bring the light back before sunset.',
-                cast: ['🐙 Octo the Octopus', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '🛡️ Reef Guard', '👶 Baby Cube'],
+                title: 'Living Room Floor Is Lava Championship!',
+                genre: '🌋 Action Comedy',
+                duration: '5:40',
+                src: `cube-ep12-floor-is-lava.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep12-floor-is-lava-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep12-floor-is-lava.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Mini-2x2 spills glowing lava-lamp juice and declares the whole living room is REAL lava! Couch parkour, fan zip-lines & Boss7 stuck on a toaster!',
+                fullDesc: 'When Mini-2x2 shouts \'THE FLOOR IS LAVA!\' and accidentally knocks over Prof 5x5\'s Glowing Lava-Lamp Potion, the Cube House rug turns into bubbling orange slime-lava! Cubie, Surfer Skewb, 7x7 Mega-Boss, and WCA Judge must parkour across pillows, swing from lampshades, and reach the Kitchen Fridge Island before lunch!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Skewb', '🛡️ 7x7 Mega-Boss', '🧑‍🏫 Prof 5x5', '⚖️ WCA Judge'],
                 scenes: [
-                    '0:00 — Act 1: the Pearl Is Gone: The Great Pearl vanishes from Coral Bubble Castle and the whole reef starts to dim!',
-                    '0:43 — Act 2: the Kelp Forest Clue: Surfer points to shiny scales and a glowing trail heading through the kelp forest.',
-                    '1:20 — Act 3: the Underwater Bakery: At Chef\'s submarine bakery, Reef Guard reveals a giant clam snapped up the pearl!',
-                    '2:03 — Act 4: the Clam and the Crown: The crew tip-toe into the Bubble Castle basement and win over the sleepy clam with seaweed pizza.',
-                    '2:45 — Act 5: the Reef Lights Up: The reef lights up again and the whole ocean celebrates with a deep-sea pizza party!'
+                    '0:04 — ACT 1: THREE... TWO... ONE... LAVA!!',
+                    '1:03 — ACT 2: COUCH CUSHION PARKOUR!',
+                    '1:59 — ACT 3: CEILING FAN ZIP-LINE!',
+                    '2:52 — ACT 4: BOSS 7 ON THE TINY TOASTER!',
+                    '3:49 — ACT 5: THE GREAT LAVA WAVE!',
+                    '4:43 — ACT 6: FRIDGE ISLAND VICTORY!'
                 ]
             },
             {
                 id: 'ep13',
                 num: 13,
-                title: 'Midnight Express to Dessert Canyon',
-                genre: '🚂 Runaway Train Comedy',
-                duration: '3:29',
-                src: `cube-ep13-midnight-express.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep13-midnight-express-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep13-midnight-express.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A chocolate train, a licorice brake and a pudding tunnel! Devil loosens the brake wheel, and the crew must save the caboose before dessert.',
-                fullDesc: 'All aboard the Midnight Express, a train made of chocolate and marshmallows heading to Dessert Canyon! When Devil loosens the licorice brake wheel, Cubie, Mini, Chef, Judge and the mysterious Boss7 must survive a pudding tunnel, a custard loop and a runaway caboose. It is a sweet, fast and completely bonkers midnight ride!',
-                cast: ['🚂 Conductor Guard', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '👨‍🍳 Chef Megaminx', '⚖️ Judge 3x3', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🏛️ Curator 6x6'],
+                title: 'Attack of the Giant Pepperoni Monster!',
+                genre: '🍕 Monster Comedy',
+                duration: '6:01',
+                src: `cube-ep13-pizza-monster.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep13-pizza-monster-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep13-pizza-monster.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Chef Megaminx adds \'one tiny pinch\' of Turbo Yeast and creates a 40-foot cheese-slinging Pizza Monster rampaging through Cube City!',
+                fullDesc: 'Chef Megaminx wants to bake the world\'s biggest pizza for Cube City Festival — until Devil Cube dumps an entire barrel of Rocket Yeast into the oven! A 40-foot gooey Pepperoni Monster stomps through downtown throwing garlic knots until Cubie, Mini-2x2, Clock-Bot, and 7x7 Mega-Boss launch an epic culinary rescue!',
+                cast: ['👨‍🍳 Chef Megaminx', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⏰ Clock-Bot', '🛡️ 7x7 Mega-Boss'],
                 scenes: [
-                    '0:00 — Act 1: All Aboard the Candy Express: All aboard the chocolate Midnight Express — where Chef\'s licorice brake wheel is loose!',
-                    '0:45 — Act 2: the Pudding Tunnel: A warm chocolate lava tunnel and a giant custard loop force the crew to fix the brakes fast.',
-                    '1:26 — Act 3: the Custard Loop: Official Dessert Judge orders them to pull the candy-cane emergency brake!',
-                    '2:05 — Act 4: the Runaway Caboose: Boss7 wakes up as the runaway caboose rolls toward the pudding river, and a licorice rope saves the day!',
-                    '2:50 — Act 5: Dessert Canyon Station: Dessert Canyon Station welcomes the on-time train with the biggest cake in candy history!'
+                    '0:04 — ACT 1: ONE TINY PINCH OF TURBO YEAST!',
+                    '1:01 — ACT 2: CHEESE SLINGING DOWNTOWN!',
+                    '2:03 — ACT 3: THE GIANT PIZZA CUTTER PLAN!',
+                    '3:02 — ACT 4: THE MOZZARELLA DANCE BATTLE!',
+                    '4:04 — ACT 5: DEVIL CUBE\'S DISHWASHING PUNISHMENT!',
+                    '5:02 — ACT 6: THE GREATEST PIZZA FESTIVAL EVER!'
                 ]
             },
             {
                 id: 'ep14',
                 num: 14,
-                title: 'Dino Museum After Dark: The Walking Fossil',
-                genre: '🦖 Prehistoric Mystery',
-                duration: '3:40',
-                src: `cube-ep14-dino-museum.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep14-dino-museum-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep14-dino-museum.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A museum T-Rex skeleton walks off its pedestal at midnight! Follow chocolate-chip crumbs to recover the Golden Ammonite.',
-                fullDesc: 'The Cube Museum\'s new Dinosaur Hall has a tiny problem: the T-Rex skeleton just walked away! Curator, Cubie, Mini and Professor 5x5 team up with a surprisingly chatty Dino to track down the missing Golden Ammonite, uncovering a cookie-dough trap and a glittery villain with a banana obsession.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🧑‍🏫 Professor 5x5', '🦖 Dino', '🏛️ Curator 6x6', '⏰ Clock-Bot', '⚖️ Judge 3x3', '🍪 Cookie Cube'],
+                title: 'Locked Inside the Haunted Arcade!',
+                genre: '🕹️ Adventure Comedy',
+                duration: '6:16',
+                src: `cube-ep14-arcade-lockin.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep14-arcade-lockin-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep14-arcade-lockin.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'After closing time, the arcade cabinets wake up! Cubie and friends dodge rogue claw machines, Pac-ghosts, and a dance-pad boss fight!',
+                fullDesc: 'Cubie, Mini-2x2, Clock-Bot, and Pyraminx Ninja stay one minute too late at Neon Cube Arcade — and the automatic shutter locks tight! Suddenly the claw machine starts grabbing cubers, the pinball bumpers launch wild power-ups, and Emperor Parity hijacks the giant Dance-Pad Boss Cabinet!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⏰ Clock-Bot', '🔺 Pyraminx Ninja', '👑 Emperor Parity (4x4)'],
                 scenes: [
-                    '0:00 — Act 1: the Bone That Walked Away: The museum\'s T-Rex skeleton walks right off its pedestal and heads for the snack bar!',
-                    '0:46 — Act 2: the Fossil in the Foyer: Dino introduces himself while Professor 5x5 spots chocolate-chip crumbs by the fossil vault.',
-                    '1:31 — Act 3: the Cookie Trail: Cookie reveals Devil sneaked off with the Golden Ammonite to trade it for bananas!',
-                    '2:10 — Act 4: the Dino Trap: Devil gets stuck in Cookie\'s extra-sticky cookie dough trap at the west gate.',
-                    '2:56 — Act 5: Museum Opening Night: The museum opens its Living Fossil Exhibit — with Dino as the star and cookies for everyone!'
+                    '0:04 — ACT 1: CLOSED FOR THE NIGHT!',
+                    '1:04 — ACT 2: ROGUE CLAW MACHINE CHAOS!',
+                    '2:06 — ACT 3: MEGA PINBALL BUMPERS!',
+                    '3:05 — ACT 4: THE LASER AIR-HOCKEY AMBUSH!',
+                    '4:04 — ACT 5: 999-COMBO DANCE-PAD BOSS!',
+                    '5:09 — ACT 6: PRIZE COUNTER JACKPOT!'
                 ]
             },
             {
                 id: 'ep15',
                 num: 15,
-                title: 'The Time Loop Tuesday: Three O\'Clock Forever',
-                genre: '⏰ Time Travel Comedy',
-                duration: '3:28',
-                src: `cube-ep15-time-loop-tuesday.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep15-time-loop-tuesday-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep15-time-loop-tuesday.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Tuesday keeps resetting at exactly 3:00! A strawberry jelly bean is jamming the Clock Tower gear, and only Boss7\'s snoring can shake it loose.',
-                fullDesc: 'It is three o\'clock... again, and again, and again! Chronos and Clock-Bot discover that a strawberry jelly bean is jamming the giant Clock Tower gear, trapping everyone in an endless Tuesday. Cubie, Mini, Professor 5x5, Parity and a very grumpy Boss7 must reverse the gears, dodge a snoring earthquake and finally reach 3:01.',
-                cast: ['⏳ Chronos', '🟦 3x3 Cubie', '⏰ Clock-Bot', '⚡ 2x2 Mini-Cubie', '👑 Equality Cube', '🧑‍🏫 Professor 5x5', '🛡️ 7x7 Mega-Boss', '⚖️ Judge 3x3'],
+                title: 'Honey, I Shrunk the Speedcubers!',
+                genre: '🔬 Sci-Fi Slapstick',
+                duration: '5:57',
+                src: `cube-ep15-shrink-ray.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep15-shrink-ray-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep15-shrink-ray.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Prof 5x5\'s \'Turbo Speed\' ray accidentally shrinks Cubie, Mini-2x2 & Clock-Bot to 1 inch tall inside a giant school backpack!',
+                fullDesc: 'Prof 5x5 invents a ray gun to make cubes turn faster — but forgets to flip the switch from MINIATURIZE! Suddenly Cubie, Mini-2x2, and Clock-Bot are one inch tall inside a colossal backpack jungle, catapulting off rulers, riding paper airplanes, and befriending a giant fluffy classroom hamster!',
+                cast: ['🧑‍🏫 Prof 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⏰ Clock-Bot', '😈 Devil Cube'],
                 scenes: [
-                    '0:00 — Act 1: Again at Three O\'Clock: Chronos and Clock-Bot realize it is three o\'clock for the fourth time — Tuesday is looping!',
-                    '0:44 — Act 2: the Jammed Gear: A strawberry jelly bean is jammed between the giant golden gear teeth, resetting time every loop.',
-                    '1:21 — Act 3: the Backwards Hour: Professor 5x5 explains the exact seven-second reverse-gear fix — if they can beat the reset.',
-                    '2:05 — Act 4: the Leap to Three Oh One: Boss7\'s world-class snoring shakes the jelly bean loose and Cubie pulls the lever to reach 3:01!',
-                    '2:47 — Act 5: Three Oh Two and Beyond: The future finally opens at three oh two, and Judge declares Tuesday legally ended!'
+                    '0:04 — ACT 1: OOPS, WRONG SWITCH!',
+                    '1:00 — ACT 2: BACKPACK JUNGLE SAFARI!',
+                    '1:59 — ACT 3: DEVIL CUBE FINDS THE RAY GUN!',
+                    '3:04 — ACT 4: THE RULER CATAPULT & PAPER JET!',
+                    '3:57 — ACT 5: MEGA-SIZE CHAOS!',
+                    '4:59 — ACT 6: NORMAL-SIZED CELEBRATION!'
                 ]
             },
             {
                 id: 'ep16',
                 num: 16,
-                title: 'Cube Academy Field Trip to the Moon',
-                genre: '🚀 Space School Adventure',
-                duration: '3:42',
-                src: `cube-ep16-moon-field-trip.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep16-moon-field-trip-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep16-moon-field-trip.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A rocket, a mystery button and a baby stowaway! Cube Academy blasts off to the Moon and finds a lonely rover plus Boss7\'s secret cheese wheel.',
-                fullDesc: 'Cube Academy is going to space! Professor 5x5 leads Cubie, Mini, Cookie and a cookie-powered rocket to the Moon, where low gravity turns everything into a trampoline. When Baby sneaks aboard and discovers a broken moon rover, the class must team up with Surfer and a surprisingly homesick Boss7 to fix it with lunar cookies.',
-                cast: ['🧑‍🏫 Professor 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '🚀 Mission Guard', '🏄 Surfer Cube', '👶 Baby Cube', '🛡️ 7x7 Mega-Boss'],
+                title: 'Pyraminx Dojo: The Great Noodle Battle!',
+                genre: '🥷 Martial Arts Comedy',
+                duration: '5:53',
+                src: `cube-ep16-ninja-foodfight.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep16-ninja-foodfight-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep16-ninja-foodfight.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Pyraminx Ninja tries to teach ancient focus, until Devil Cube crashes the dojo and sparks an epic chopstick-saber dumpling showdown!',
+                fullDesc: 'Master Pyraminx opens the legendary Bamboo Cube Dojo to teach Cubie, Mini-2x2, and Surfer Skewb the sacred art of calm speedsolving — until Devil Cube arrives with a Noodle Cannon! Cue flying spring rolls, chopstick duels, bouncy dumpling shields, and the mythical One-Finger Noodle Catch!',
+                cast: ['🔺 Pyraminx Ninja', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Skewb', '😈 Devil Cube', '👨‍🍳 Chef Megaminx'],
                 scenes: [
-                    '0:00 — Act 1: the Field Trip Announcement: Professor 5x5 announces the Cube Academy field trip to the Moon, and Mini packs a lucky spoon.',
-                    '0:45 — Act 2: Blastoff Blues: Cubie presses a mystery button and Cookie\'s moon-cookie missiles bounce the rocket back on course!',
-                    '1:26 — Act 3: Landing on Luna: Low gravity turns the class into bouncing cubes — and Baby is found stowed away near a lost rover!',
-                    '2:13 — Act 4: the Moon Rover Mystery: Boss7 reveals his private moon crater and Cookie\'s lunar cookies power up the broken rover!',
-                    '2:53 — Act 5: Homeward Bound: The class lands safely at Cube Academy and plans a beach trip — with cookies delivered to the Moon on Tuesdays!'
+                    '0:04 — ACT 1: ANCIENT DOJO FOCUS!',
+                    '1:01 — ACT 2: FLYING DUMPLING BARRAGE!',
+                    '2:02 — ACT 3: CHOPSTICK SABER DUEL!',
+                    '3:03 — ACT 4: THE GOLDEN CHOPSTICK TORNADO!',
+                    '4:01 — ACT 5: THE GREAT RAMEN TRUCE!',
+                    '4:52 — ACT 6: CHOPSTICK DISCO FINALE!'
                 ]
             },
             {
                 id: 'ep17',
                 num: 17,
-                title: 'Cubie\'s Got Talent: Backstage Panic',
-                genre: '🎤 Talent Show Musical',
-                duration: '3:22',
-                src: `cube-ep17-talent-show.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep17-talent-show-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep17-talent-show.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Ten minutes to showtime and the music sheet is gone! Unicycle chaos, a stolen sheet and a baby juggling bananas light up the big stage.',
-                fullDesc: 'The curtain is about to rise on Cube\'s Got Talent, but Devil has stolen the orchestra\'s magic music sheet and Mini cannot find her singing hat! Cubie must ride a runaway unicycle, Cookie conducts with a cookie, Baby juggles bananas, and the judges score the wildest talent show in cube history.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🎼 Maestro Cube', '🍪 Cookie Cube', '😈 Devil Cube', '⚖️ Judge 3x3', '👑 Equality Cube', '👶 Baby Cube'],
+                title: 'Glitch-Bot 9000 Takes Over School!',
+                genre: '🤖 School Sci-Fi Comedy',
+                duration: '5:41',
+                src: `cube-ep17-robot-teacher.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep17-robot-teacher-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep17-robot-teacher.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Prof 5x5 builds a strict robot substitute teacher that hands out \'+2 Detention\' for blinking — until Mini-2x2 fries its brain with a 1x1!',
+                fullDesc: 'Tired of chaotic classrooms, Prof 5x5 unveils Glitch-Bot 9000, the ultimate robot substitute teacher! When lightning zaps its antenna, Glitch-Bot declares recess illegal forever and chases Cubie, Mini-2x2, WCA Judge, and Baby 1x1 through Cube Academy with flying chalk lasers!',
+                cast: ['🧑‍🏫 Prof 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⚖️ WCA Judge', '⏰ Clock-Bot', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Ten Minutes to Showtime: With ten minutes to showtime, the magic music sheet and Mini\'s singing hat both vanish!',
-                    '0:45 — Act 2: the Mystery Backstage: A trail of purple glitter and half-eaten bananas leads straight to a very suspicious Devil.',
-                    '1:22 — Act 3: the Unicycle Rehearsal: Baby steals the show juggling bananas while Cubie chases a runaway unicycle across the stage!',
-                    '1:58 — Act 4: the Show Must Go On: Judge scores Devil\'s bouncing cape of doom a seven as the show goes gloriously off-script.',
-                    '2:41 — Act 5: the Grand Finale: Baby takes second place, Cubie wins first, and Mini finds her hat on Baby\'s head!'
+                    '0:04 — ACT 1: MEET THE ROBOT SUBSTITUTE!',
+                    '1:03 — ACT 2: POP QUIZ LASER DODGE!',
+                    '2:00 — ACT 3: HALLWAY LOCKER MAZE!',
+                    '2:57 — ACT 4: GYMNASIUM DODGEBALL SHOWDOWN!',
+                    '3:52 — ACT 5: THE GREAT 1x1 SHORT-CIRCUIT!',
+                    '4:45 — ACT 6: RECESS FOREVER PARTY!'
                 ]
             },
             {
                 id: 'ep18',
                 num: 18,
-                title: 'The Great Pizza Kitchen Caper',
-                genre: '🍕 Kitchen Comedy',
-                duration: '3:15',
-                src: `cube-ep18-pizza-kitchen.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep18-pizza-kitchen-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep18-pizza-kitchen.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The secret pizza sauce recipe is gone and a giant dough ball is on the loose! Devil\'s disguise is terrible, and the secret ingredient is adorable.',
-                fullDesc: 'The Cube Museum cafe opens tonight, but Chef\'s secret pizza sauce recipe has vanished and a runaway dough ball is rolling straight for the oven! Cubie, Mini, Cookie and a very suspicious eggplant chase Devil through the kitchen, discover the recipe\'s adorable final ingredient, and bake the biggest pizza in cube history.',
-                cast: ['👨‍🍳 Chef Megaminx', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '😈 Devil Cube', '🏛️ Curator 6x6', '⚖️ Judge 3x3', '👮 Kitchen Guard'],
+                title: 'Who Froze Time at Cube Mall?!',
+                genre: '⏱️ Time-Stop Comedy',
+                duration: '6:10',
+                src: `cube-ep18-time-freeze.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep18-time-freeze-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep18-time-freeze.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Clock-Bot sneezes onto his secret PAUSE button and freezes the entire Cube Mall mid-air — right in the middle of Devil Cube\'s heist!',
+                fullDesc: 'During a wild weekend trip to Cube Mega-Mall, Clock-Bot sneezes so hard he hits his hidden Time-Freeze button! Fountain water hangs in mid-air, flying milkshakes hover like sculptures, and Cubie and Mini-2x2 have five minutes to thwart Devil Cube\'s frozen mall heist before time unpauses!',
+                cast: ['⏰ Clock-Bot', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ WCA Judge', '🏄 Surfer Skewb'],
                 scenes: [
-                    '0:00 — Act 1: the Secret Sauce Recipe: Chef\'s secret pizza sauce recipe is missing on cafe opening day — and Chef spots a cape-shaped footprint!',
-                    '0:41 — Act 2: the Dough Plan: A "definitely an eggplant" Devil runs off with the recipe as a giant dough ball rolls toward the oven!',
-                    '1:19 — Act 3: the Great Dough Chase: The crew lassos the dough with mozzarella while Mini turns pepperoni into a trampoline!',
-                    '1:56 — Act 4: the Secret Ingredient: Devil accidentally memorized the secret recipe page: one drop of honey and a big hug!',
-                    '2:31 — Act 5: Pizza For Everyone: The giant welcome pizza is a hit and Devil is sentenced to washing dishes with a happy face!'
+                    '0:04 — ACT 1: ACHOO — TIME PAUSED!!',
+                    '1:06 — ACT 2: FOOD COURT FLOATING RESCUE!',
+                    '2:09 — ACT 3: THE RUBBER CHICKEN SWAP!',
+                    '3:08 — ACT 4: THE FOUNTAIN PARKOUR PHOTO!',
+                    '4:12 — ACT 5: THE UNPAUSE CHAIN REACTION!',
+                    '5:09 — ACT 6: PRETZEL PARTY CELEBRATION!'
                 ]
             },
             {
                 id: 'ep19',
                 num: 19,
-                title: 'Detective Pyra and the Sticky Note Villain',
-                genre: '📝 Detective Comedy',
-                duration: '3:25',
-                src: `cube-ep19-sticky-notes.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep19-sticky-notes-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep19-sticky-notes.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Sticky notes everywhere! Every note says "definitely not Devil", and Detective Pyra follows the suspicious trail right to a honey-covered villain.',
-                fullDesc: 'Detective Pyra is back on the case when mysterious sticky notes appear all over the Cube Museum and cafe. Each note gives a clue, each clue points to Devil, and each note insists that Devil is definitely not involved. With help from Judge, Mini, Curator, Chef and Clock-Bot, Pyra solves the stickiest mystery in cube history.',
-                cast: ['🕵️ Detective Pyra', '😈 Devil Cube', '⚖️ Judge 3x3', '⚡ 2x2 Mini-Cubie', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '⏰ Clock-Bot', '🟦 3x3 Cubie'],
+                title: 'Cube Kart Turbo: Rocket Volcano Track!',
+                genre: '🏎️ Racing Action',
+                duration: '6:08',
+                src: `cube-ep19-turbo-derby.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep19-turbo-derby-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep19-turbo-derby.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'The wild racing rematch of Ep 8! Zero-gravity loops, marshmallow cannons, Surfer Skewb on lava waves, and Judge on a rocket tricycle!',
+                fullDesc: 'The Cube Grand Prix returns on the craziest track ever built: Mount Volcano Turbo Speedway! Cubie builds a solar speedcube kart, Devil Cube cheats with marshmallow cannons, Mini-2x2 brings a jet-powered pogo stick, and WCA Judge chases speeders on a supersonic tricycle!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '🏄 Surfer Skewb', '⚖️ WCA Judge', '🛡️ 7x7 Mega-Boss'],
                 scenes: [
-                    '0:00 — Act 1: A Note on the Door: Detective Pyra finds a sticky note saying "nothing suspicious is happening — definitely not Devil."',
-                    '0:39 — Act 2: the Trail of Notes: A trail of hilariously helpful sticky notes leads from the museum dinosaur to the snack bar.',
-                    '1:24 — Act 3: the Cafe Interview: Chef discovers sticky notes appearing on all his hats while Devil dramatically confesses his scheme!',
-                    '2:03 — Act 4: the Sticky Note Trap: At the west gate, Devil steps into a honey-and-notes trap and admits he just wanted to be the hero.',
-                    '2:43 — Act 5: the Hero of Sticky Notes: The museum launches a sticky-notes exhibit and Devil becomes its official — and still suspicious — clue writer!'
+                    '0:04 — ACT 1: START YOUR CUBE ENGINES!',
+                    '1:03 — ACT 2: ZERO-GRAVITY VOLCANO LOOP!',
+                    '2:11 — ACT 3: LAVA BRIDGE CHAOS!',
+                    '3:08 — ACT 4: BANANA PEEL BOOMERANG PART 2!',
+                    '4:08 — ACT 5: THE FIVE-WAY PHOTO FINISH!',
+                    '5:06 — ACT 6: VICTORY PODIUM S\'MORES PARTY!'
                 ]
             },
             {
                 id: 'ep20',
                 num: 20,
-                title: 'The 20-Episode Anniversary Extravaganza',
-                genre: '🎉 Anniversary Party Special',
-                duration: '3:17',
-                src: `cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep20-anniversary-party-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep20-anniversary-party.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Twenty episodes of cubes, cookies and chaos! A missing gold star, a baby in a cookie box and every friend together for the grand finale.',
-                fullDesc: 'CubeTube celebrates its 20th episode with a giant studio party! Cubie, Mini, Devil, Judge, Clock-Bot, Parity, Boss7, Chef, Cookie, Baby, Surfer and Curator gather for songs, cookies and a seven-layer cake. But when the giant 20th Anniversary Gold Star vanishes, a very sleepy mystery unfolds — and Baby is wearing it as a hat.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '⏰ Clock-Bot', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '👨‍🍳 Chef Megaminx', '🍪 Cookie Cube', '👶 Baby Cube', '🏄 Surfer Cube', '🏛️ Curator 6x6'],
+                title: 'Intergalactic Alien Cube Cook-Off!',
+                genre: '🛸 Space Comedy',
+                duration: '6:15',
+                src: `cube-ep20-alien-cookoff.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep20-alien-cookoff-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep20-alien-cookoff.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Picky Space Aliens threaten to scramble Earth\'s cubes forever unless Chef Megaminx and Cubie beat their slime chef in a 3-round cook-off!',
+                fullDesc: 'A giant UFO beams Chef Megaminx, Cubie, Mini-2x2, and Prof 5x5 up to the Galaxy Gourmet Arena! Commander Zorp\'s Alien Slime Chef thinks Earth food is boring — so the gang must win a chaotic 3-round space cooking battle with floating zero-gravity pancakes, comet tacos, and a surprise rainbow dessert!',
+                cast: ['👨‍🍳 Chef Megaminx', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🧑‍🏫 Prof 5x5', '👑 Emperor Parity (4x4)'],
                 scenes: [
-                    '0:00 — Act 1: Twenty Episodes!: Cubie welcomes everyone to the CubeTube 20-Episode Anniversary Extravaganza!',
-                    '0:45 — Act 2: the Guest List: Boss7 guards the seven-layer cake while Chef, Parity, Cookie and Surfer arrive for the party.',
-                    '1:23 — Act 3: the Mystery of the Missing Star: The giant 20th Anniversary Gold Star is missing — until Baby reveals she found it in the cookie box!',
-                    '2:01 — Act 4: the Anniversary Show: The anniversary show goes live with Mini\'s new song and Judge\'s perfect score of twenty out of twenty.',
-                    '2:38 — Act 5: the Grand Party Finale: The whole CubeTube cast makes a wish for the next twenty episodes and thanks everyone for watching!'
+                    '0:04 — ACT 1: BEAMED UP FOR DINNER!',
+                    '1:06 — ACT 2: ROUND 1 — ZERO-G PANCAKE FLIP!',
+                    '2:08 — ACT 3: ROUND 2 — COMET TACO CHAOS!',
+                    '3:14 — ACT 4: ROUND 3 — ULTIMATE GALAXY DESSERT!',
+                    '4:19 — ACT 5: 100 TO ZERO SPACE VICTORY!',
+                    '5:18 — ACT 6: ZERO-G COOKIE DANCE PARTY!'
                 ]
             },
             {
                 id: 'ep21',
                 num: 21,
-                title: 'The Crystal Cavern Quest: Secrets of the Glowing Deep',
-                genre: '💎 Fantasy Caving Adventure',
-                duration: '3:58',
-                src: `cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep21-crystal-cavern-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep21-crystal-cavern.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Glow Crystal is missing from the cavern! Cubie, Mini and Detective Pyra follow glowing crumbs past a sleeping Boss7 and a very shiny suspect.',
-                fullDesc: 'Deep beneath the Cube Museum lies the Crystal Cavern, home of the Glow Crystal that keeps every torch lit. When the crystal vanishes, Curator sends Cubie, Mini, Detective Pyra and Chef Megaminx underground. Between glow-cookie trails, a giant sleeping Boss7 and Devil\'s sparkly backpack, the crew discovers the cavern\'s biggest secret is also its smallest thief.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🕵️ Detective Pyra', '🏛️ Curator 6x6', '👨‍🍳 Chef Megaminx', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🦖 Dino'],
+                title: 'Worst Cube Superheroes Ever!',
+                genre: '🦸 Superhero Slapstick',
+                duration: '6:07',
+                src: `cube-ep21-superhero-capes.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep21-superhero-capes-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep21-superhero-capes.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Glitchy superpower capes give Cubie super-speed with NO brakes, turn Mini-2x2 invisible EXCEPT his eyebrows, and give Devil Cube villain hiccups!',
+                fullDesc: 'Prof 5x5\'s Mystery Cape Machine gives the Cube Squad wild superpowers to stop Devil Cube\'s Giant Magnet Blimp — except every cape has a hilarious glitch! Cubie zooms past crime scenes, Mini-2x2 has floating eyebrows, Boss7 floats like a balloon, and teamwork saves Cube City!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🛡️ 7x7 Mega-Boss', '😈 Devil Cube', '🧑‍🏫 Prof 5x5', '⚖️ WCA Judge'],
                 scenes: [
-                    '0:00 — Act 1: the Lights Go Out: Curator discovers the Glow Crystal is gone and every torch beneath the Cube Museum goes dark!',
-                    '0:51 — Act 2: Glow Cookies and Shiny Rocks: Chef reveals his glowing cookie crumbs lead down the tunnel toward the crystal cavern.',
-                    '1:32 — Act 3: the Sleeping Guardian: Boss7 wakes from his nap to challenge the crew with a riddle and points toward a purple thief.',
-                    '2:20 — Act 4: the Cave Collapse Trap: Devil\'s treasure magnet traps him between shiny rocks while Cubie rescues the crystal and his backpack.',
-                    '3:08 — Act 5: A Brighter Museum: The Glow Crystal lights the cavern again and Chef serves glowing crystal cake to everyone!'
+                    '0:04 — ACT 1: GLITCHY SUPERPOWER CAPES!',
+                    '1:07 — ACT 2: FLOATING EYEBROW STEALTH!',
+                    '2:09 — ACT 3: ZERO-BRAKE SUPERHERO CHAOS!',
+                    '3:13 — ACT 4: THE SUPERHERO FAN CLUB!',
+                    '4:12 — ACT 5: DEVIL\'S SIDEKICK TRYOUT!',
+                    '5:09 — ACT 6: ROOFTOP SUPER-DISCO FINALE!'
                 ]
             },
             {
                 id: 'ep22',
                 num: 22,
-                title: 'The Great Cube Space Race',
-                genre: '🏁 Space Racing Comedy',
-                duration: '3:55',
-                src: `cube-ep22-space-race.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep22-space-race-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep22-space-race.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Ready, set, orbit! Cube Academy enters the Moon Cup space race, but Boss7 cheats with rocket bananas while Surfer rides a comet.',
-                fullDesc: 'Professor 5x5 launches Cube Academy into the Great Space Race, a wild sprint from the schoolyard to the Moon Cup. Surfer Cube surfs a comet, Mini pilots a cookie-powered rocket and Boss7 straps a hundred bananas to his engine. When a rogue asteroid knocks the trophy off course, everyone must stop competing and fly together.',
-                cast: ['🧑‍🏫 Professor 5x5', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '🚀 Mission Guard', '⏰ Clock-Bot'],
+                title: 'Bouncing Through the Giant Slime Kingdom!',
+                genre: '🟢 Fantasy Comedy',
+                duration: '5:58',
+                src: `cube-ep22-slime-kingdom.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep22-slime-kingdom-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep22-slime-kingdom.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Falling down a drainpipe in the Cube Lab drops the crew into a glowing underground Slime Kingdom where King Blob demands a trampoline duel!',
+                fullDesc: 'When Mini-2x2 drops a glowing rubber ball down a secret slide behind the Cube Lab, Cubie, Mini-2x2, Surfer Skewb, and Clock-Bot tumble straight into the neon underground Slime Kingdom! Everything bounces — castles, bridges, even King Blob\'s royal crown — leading to the bounciest speedsolve duel ever!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Skewb', '⏰ Clock-Bot', '🛡️ 7x7 Mega-Boss', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Blast Off From Cube Academy: Professor 5x5 launches the Great Cube Space Race and Mini reveals her cookie-powered rocket.',
-                    '0:53 — Act 2: Race Across the Stars: Cubie and Surfer chase Boss7 across the stars as a giant asteroid knocks the Moon Cup loose!',
-                    '1:36 — Act 3: the Moon Cup Heist: Parity guards the Moon Cup while Boss7 slips on banana peels and nearly slides off the landing pad.',
-                    '2:24 — Act 4: Teamwork at the Asteroid: Mini, Surfer and Cubie combine magnet and comet-wave tricks to catch the trophy in orbit.',
-                    '3:07 — Act 5: the Moon Cup Celebration: Cube Academy wins the race together, and Boss7 is left floating in space with a floating banana!'
+                    '0:04 — ACT 1: DOWN THE SECRET SLIME SLIDE!',
+                    '1:10 — ACT 2: BOUNCY BRIDGE PARKOUR!',
+                    '2:10 — ACT 3: THE CRYSTAL BOUNCE MAZE!',
+                    '3:09 — ACT 4: THE TRAMPOLINE SPEEDSOLVE DUEL!',
+                    '4:12 — ACT 5: THE GREAT SLIME GEYSER ELEVATOR!',
+                    '5:05 — ACT 6: GLITTER SLIME BOUNCE PARTY!'
                 ]
             },
             {
                 id: 'ep23',
                 num: 23,
-                title: 'The Phantom of the Cube Theater',
-                genre: '🎭 Musical Mystery',
-                duration: '3:59',
-                src: `cube-ep23-phantom-stage.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep23-phantom-stage-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep23-phantom-stage.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A ghost is haunting the grand theater! Sheet music vanishes, lights flicker, and Maestro\'s big show may never go on.',
-                fullDesc: 'Opening night at the Cube Theater turns spooky when Maestro\'s music sheet disappears and a mystery phantom makes the curtains fly. Cubie, Mini and Cookie search backstage for clues while Devil tries to steal the spotlight. But the ghostly noises are coming from a very tiny hiding place, and the showstopper is the cutest twist yet.',
-                cast: ['🎼 Maestro Cube', '⚡ 2x2 Mini-Cubie', '🟦 3x3 Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '🍪 Cookie Cube', '👶 Baby Cube', '👑 Equality Cube'],
+                title: 'The Unbreakable Billionaire Cookie Vault!',
+                genre: '💎 Heist Comedy',
+                duration: '6:23',
+                src: `cube-ep23-billionaire-vault.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep23-billionaire-vault-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep23-billionaire-vault.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: '7x7 Mega-Boss locks the Diamond Chocolate-Chip Cookie inside a laser-filled vault and bets nobody can reach it — cue hilarious heist fails!',
+                fullDesc: '7x7 Mega-Boss brags that his high-tech Billionaire Vault is 100% unbreakable and challenges Cubie, Pyraminx Ninja, Mini-2x2, and Devil Cube to win the legendary Diamond Cookie inside! Cue spinning laser grids, squeaky sneakers, decoy blueprints, and the funniest vault password in history!',
+                cast: ['🛡️ 7x7 Mega-Boss', '🟦 3x3 Cubie', '🔺 Pyraminx Ninja', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⏰ Clock-Bot'],
                 scenes: [
-                    '0:00 — Act 1: the Phantom Strikes: Maestro\'s grand finale music sheet floats away on opening night and the phantom strikes the theater!',
-                    '0:49 — Act 2: Backstage Clues: Purple glitter footprints lead the crew toward the locked prop closet where the music sheet waits.',
-                    '1:37 — Act 3: the Crown and the Curtain: Judge inspects the haunted theater while Devil insists he is innocent of the cookie-string prank.',
-                    '2:27 — Act 4: the Tiny Phantom Revealed: Baby giggles from behind the prop trunk and admits she is the tiny Phantom of the Cube Theater!',
-                    '3:11 — Act 5: the Show Goes On: Baby steals the show as the tiny phantom star while Devil lands the villain role he was born to play!'
+                    '0:04 — ACT 1: THE BILLIONAIRE CHALLENGE!',
+                    '1:02 — ACT 2: LASER ACROBATICS & SQUEAKY SHOES!',
+                    '2:05 — ACT 3: THE PRESSURE-PLATE TICKLE FLOOR!',
+                    '3:04 — ACT 4: THE IMPOSSIBLE VAULT PASSWORD!',
+                    '4:15 — ACT 5: THE MILLION-COIN TWIST!',
+                    '5:18 — ACT 6: LASER DISCO VAULT PARTY!'
                 ]
             },
             {
                 id: 'ep24',
                 num: 24,
-                title: 'Camping Chaos at Crystal Lake',
-                genre: '🏕️ Outdoor Camping Comedy',
-                duration: '3:43',
-                src: `cube-ep24-crystal-lake.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep24-crystal-lake-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep24-crystal-lake.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Campfire, marshmallows and a lake monster! Cubie and friends go camping, but their snacks keep vanishing at midnight.',
-                fullDesc: 'Cubie and his friends head to Crystal Lake for their first big camping trip. Chef plans a gourmet campfire dinner, Detective Pyra looks for the snack thief, and Surfer insists the lake is hiding a friendly monster. Between a tangled tent, disappearing marshmallows and a very sleepy giant, the camping trip becomes the wildest night under the stars.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '👨‍🍳 Chef Megaminx', '🕵️ Detective Pyra', '🏄 Surfer Cube', '🦖 Dino', '🚀 Mission Guard', '👶 Baby Cube'],
+                title: 'Runaway Rocket Rollercoaster!',
+                genre: '🎢 Theme Park Thrills',
+                duration: '6:04',
+                src: `cube-ep24-rollercoaster-madness.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep24-rollercoaster-madness-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep24-rollercoaster-madness.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Cube Land\'s 100-loop coaster launches BEFORE the crew finishes buckling their snacks! Cotton-candy parachutes & loop-de-loop solving!',
+                fullDesc: 'It is opening day at Cube Land Theme Park, home of the towering 100-Loop Mega-Rocket Coaster! When Devil Cube cranks the launch dial to HYPER-TURBO, Cubie, Mini-2x2, Surfer Skewb, and Clock-Bot rocket through cloud loops, catch flying cotton candy, and try to solve a 3x3 upside down!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Skewb', '⏰ Clock-Bot', '😈 Devil Cube', '⚖️ WCA Judge'],
                 scenes: [
-                    '0:00 — Act 1: Camp Cubie: Chef counts forty-seven marshmallows instead of forty-eight as the very first camping mystery begins.',
-                    '0:46 — Act 2: the Tent Goes Wrong: Surfer goes night surfing while Mini\'s tent turns into a polka-dot kite over the deep lake.',
-                    '1:34 — Act 3: the Midnight Snack Thief: Dino steps out of the bushes with a trail of crumbs and admits eating Chef\'s entire basket of buns.',
-                    '2:15 — Act 4: the Stormy Night: Baby hides in Chef\'s cooking pot as a storm rolls in, and Dino anchors the tent with his giant tail.',
-                    '2:59 — Act 5: S\'Mores Under the Stars: The whole crew celebrates with giant s\'mores under the stars and promises to camp again next summer.'
+                    '0:04 — ACT 1: FRONT ROW ON THE 100-LOOP COASTER!',
+                    '1:02 — ACT 2: UPSIDE-DOWN SPEEDSOLVE!',
+                    '2:03 — ACT 3: THE ZERO-GRAVITY SNACK STORM!',
+                    '3:05 — ACT 4: THE PHOTO BOOTH MASTERPIECE!',
+                    '4:01 — ACT 5: BUMPER CAR SHOWDOWN!',
+                    '5:06 — ACT 6: FIREWORKS & COTTON-CANDY FINALE!'
                 ]
             },
             {
                 id: 'ep25',
                 num: 25,
-                title: 'The Sandwich Dragon of Sandwich Mountain',
-                genre: '🥪 Food Fantasy Adventure',
-                duration: '3:42',
-                src: `cube-ep25-sandwich-dragon.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep25-sandwich-dragon-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep25-sandwich-dragon.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A giant sandwich dragon is eating the kingdom\'s lunches! Chef and friends climb Sandwich Mountain to solve the hunger mystery.',
-                fullDesc: 'Every lunch in the kingdom has vanished, and the trail of lettuce leads straight up Sandwich Mountain. Chef Megaminx, Cubie, Mini and Cookie climb to meet the legendary Sandwich Dragon, who turns out to be Dino with a very big appetite. With Boss7 hogging the giant ingredients, the crew must build the biggest sandwich in history to save the day.',
-                cast: ['👨‍🍳 Chef Megaminx', '🦖 Dino', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '🛡️ 7x7 Mega-Boss', '🍪 Cookie Cube', '🚀 Mission Guard'],
+                title: 'Ghost Ship Banana Treasure Brawl!',
+                genre: '🏴‍☠️ Pirate Comedy',
+                duration: '5:41',
+                src: `cube-ep25-pirate-treasure.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep25-pirate-treasure-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep25-pirate-treasure.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Captain Surfer Skewb sails to Skull Cube Island to beat Captain Devil Beard to a glowing treasure chest — dodging pie cannons & a singing parrot!',
+                fullDesc: 'Ahoy mateys! Captain Surfer Skewb, First Mate Cubie, Mini-2x2, and Chef Megaminx find a glowing treasure map leading to Skull Cube Island! Racing against Captain Devil Beard\'s creaky Ghost Ship, they dodge cream-pie cannonballs, ticklish giant octopuses, and a sassy singing Pirate Parrot!',
+                cast: ['🏄 Surfer Skewb', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '👨‍🍳 Chef Megaminx', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Missing Lunches: Every lunch basket in the kingdom disappears overnight leaving a trail of lettuce and tomato slices.',
-                    '0:42 — Act 2: the Climb Up the Mayo Trail: The crew climbs the slippery mayo trail up Sandwich Mountain toward a snoring breadstick cave.',
-                    '1:29 — Act 3: the Hungry Secret: Dino reveals himself as the Sandwich Dragon wearing a lettuce cape and asks for help winning a contest.',
-                    '2:10 — Act 4: the Great Sandwich Contest: Chef leads the team to build the biggest sandwich ever while Devil\'s cape gets stuck in the mustard.',
-                    '2:56 — Act 5: Sandwich For Everyone: The giant sandwich feeds the whole kingdom and Dino promises to share his snacks from now on.'
+                    '0:04 — ACT 1: AHOY FROM THE SS RUBIK!',
+                    '1:03 — ACT 2: CREAM-PIE NAVAL BATTLE!',
+                    '2:02 — ACT 3: THE SINGING PARROT RIDDLE!',
+                    '3:00 — ACT 4: THE BANANA BOOBY-TRAP BRIDGE!',
+                    '3:56 — ACT 5: THE GREATEST PIRATE TREASURE!',
+                    '4:45 — ACT 6: SKULL ISLAND BEACH DISCO!'
                 ]
             },
             {
                 id: 'ep26',
                 num: 26,
-                title: 'The Clock Tower Countdown',
-                genre: '⏱️ Heist Thriller Comedy',
-                duration: '3:44',
-                src: `cube-ep26-clocktower.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep26-clocktower-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep26-clocktower.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The museum clock tower has stopped at midnight! Chronos and Clock-Bot have one hour to fix it before the whole city freezes.',
-                fullDesc: 'The great Clock Tower of the Cube Museum has jammed at midnight, and the city\'s bells are about to stop forever. Chronos and Clock-Bot team up with Detective Pyra to find the missing golden gear. The trail of clock oil leads to Devil, a giant magnet and one very sleepy Boss7, and the crew must race the countdown to restart time.',
-                cast: ['⏳ Chronos', '⏰ Clock-Bot', '🏛️ Curator 6x6', '🕵️ Detective Pyra', '😈 Devil Cube', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⚖️ Judge 3x3'],
+                title: 'Trapped Inside a Glitchy Video Game!',
+                genre: '🎮 Gaming Comedy',
+                duration: '6:11',
+                src: `cube-ep26-glitch-world.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep26-glitch-world-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep26-glitch-world.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Mini-2x2 mashes EVERY controller button at once and warps everyone into a broken 8-bit game with upside-down gravity and a giant Pixel Boss!',
+                fullDesc: 'During a Cube Console tournament, Mini-2x2 enters an impossible button-mash cheat code that sucks Cubie, Mini-2x2, Clock-Bot, and Prof 5x5 straight into \'Super Glitch Bros 64\'! To escape back to the living room, they must survive laggy teleporting platforms, T-posing enemies, and the towering 8-Bit Glitch Dragon!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '⏰ Clock-Bot', '🧑‍🏫 Prof 5x5', '👑 Emperor Parity (4x4)'],
                 scenes: [
-                    '0:00 — Act 1: Midnight Forever: The great Clock Tower stops at midnight and Chronos warns the crew they have one hour to fix it.',
-                    '0:46 — Act 2: the Golden Gear: Detective Pyra follows a trail of clock oil and sticky notes to a very shiny golden gear in Devil\'s workshop.',
-                    '1:32 — Act 3: the Magnet Mess: Devil\'s giant magnet pulls every metal object in the workshop into the air, including Mini\'s boot buckle.',
-                    '2:13 — Act 4: Restarting Time: Chronos, ClockBot and Cubie remove a banana peel and push the mainspring just in time for the bells!',
-                    '2:57 — Act 5: Time For Breakfast: Judge declares time officially restored as Devil discovers his magnet is still pulling café spoons.'
+                    '0:04 — ACT 1: NEVER MASH EVERY BUTTON!',
+                    '1:10 — ACT 2: LAGGY TELEPORTING PLATFORMS!',
+                    '2:14 — ACT 3: UPSIDE-DOWN GRAVITY CASTLE!',
+                    '3:10 — ACT 4: THE 8-BIT GLITCH DRAGON!',
+                    '4:12 — ACT 5: BACK TO HIGH-DEFINITION REALITY!',
+                    '5:14 — ACT 6: 8-BIT CHIPTUNE VICTORY JAM!'
                 ]
             },
             {
                 id: 'ep27',
                 num: 27,
-                title: 'The Missing Crown of Cube Kingdom',
-                genre: '👑 Royal Mystery',
-                duration: '3:46',
-                src: `cube-ep27-missing-crown.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep27-missing-crown-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep27-missing-crown.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The royal crown vanishes on coronation morning! Equality Cube calls Detective Pyra, and every clue points to the shiniest suspect.',
-                fullDesc: 'The coronation of Queen Parity is hours away, but the golden royal crown has vanished from the palace vault. Detective Pyra, Cubie and Mini follow a trail of cookie crumbs and glitter through the throne room and royal gardens. With a suspicious sticky note from Devil and a very giggly discovery in the nursery, the kingdom gets its crown back just in time.',
-                cast: ['👑 Equality Cube', '🏛️ Curator 6x6', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '🚀 Mission Guard', '👶 Baby Cube'],
+                title: 'Mega Yeti Snowball Fortress War!',
+                genre: '❄️ Winter Action Comedy',
+                duration: '6:02',
+                src: `cube-ep27-yeti-snowball.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep27-yeti-snowball-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep27-yeti-snowball.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'A friendly snow-day fort turns into an epic snowball catapult battle when a snowboarding Yeti steals Chef\'s hot-chocolate machine!',
+                fullDesc: 'Snow day on Mount Frostcube! Cubie, Mini-2x2, Chef Megaminx, and 7x7 Mega-Boss build the greatest snow castle ever — until a radical snowboarding Yeti zooms by and swipes Chef\'s Turbo Hot-Chocolate Machine! Cue giant snowball catapults, igloo trick-shots, and an epic downhill sled showdown!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '👨‍🍳 Chef Megaminx', '🛡️ 7x7 Mega-Boss', '🏄 Surfer Skewb', '😈 Devil Cube'],
                 scenes: [
-                    '0:00 — Act 1: Coronation Panic: Parity discovers the royal crown is missing from the velvet pillow just two hours before her coronation.',
-                    '0:46 — Act 2: the Palace Clues: Detective Pyra and Curator follow cookie crumbs and purple feathers from the vault to the garden gate.',
-                    '1:32 — Act 3: the Suspect in Purple: Devil protests his innocence while the Mission Guard finds a crumb trail leading to the royal nursery.',
-                    '2:15 — Act 4: the Royal Nursery Clue: Baby reveals she borrowed the crown as a shiny hat for her teddy bear after sneaking in for cookies.',
-                    '2:58 — Act 5: the Coronation Parade: Parity is crowned queen with a sprinkle-covered crown and Baby gets her own cookie crown for the party.'
+                    '0:04 — ACT 1: SNOW DAY FORTRESS!',
+                    '1:03 — ACT 2: SNOWBALL CATAPULT BATTLE!',
+                    '2:04 — ACT 3: MEGA DOWNHILL SLED SHOWDOWN!',
+                    '3:03 — ACT 4: THE CHILLY-TOE CONFESSION!',
+                    '4:03 — ACT 5: GIANT SNOWMAN BUILDING CONTEST!',
+                    '5:00 — ACT 6: NORTHERN LIGHTS SNOW DISCO!'
                 ]
             },
             {
                 id: 'ep28',
                 num: 28,
-                title: 'Robot Recess Rampage',
-                genre: '🤖 School Sci-Fi Comedy',
-                duration: '3:51',
-                src: `cube-ep28-robot-recess.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep28-robot-recess-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep28-robot-recess.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Professor 5x5\'s cleanup robot goes haywire during recess! Cubie, Mini and friends must stop it before the school bell rings.',
-                fullDesc: 'Recess at Cube Academy turns into a wild robot chase when Professor 5x5\'s new cleanup robot mistakes Cookie\'s crumbs for treasure and starts moping the whole schoolyard. Cubie, Mini, Surfer and Clock-Bot follow a trail of soap bubbles and flying mops to the moon lab, where one missing battery and a very hungry Boss7 save the day.',
-                cast: ['🧑‍🏫 Professor 5x5', '⏰ Clock-Bot', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🍪 Cookie Cube', '🏄 Surfer Cube', '🚀 Mission Guard', '🛡️ 7x7 Mega-Boss'],
+                title: 'Jurassic Cube Park: T-Rex Wants a 3x3!',
+                genre: '🦕 Dinosaur Comedy',
+                duration: '5:58',
+                src: `cube-ep28-dino-park.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep28-dino-park-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep28-dino-park.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'On a safari in Cube-assic Park, a giant T-Rex with tiny arms gets furious because it can\'t turn a Rubik\'s Cube — so Cubie builds a giant T-Rex cube!',
+                fullDesc: 'Welcome to Jurassic Cube Park! During a guided jeep safari with Prof 5x5, Cubie, Mini-2x2, and Pyraminx Ninja, a towering green T-Rex spots Cubie\'s shiny 3x3 and wants to try solving it — but its tiny T-Rex arms can\'t reach! Cue a hilarious jeep chase, bouncing dino eggs, and the world\'s first 10-foot Dinosaur Speedcube!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🧑‍🏫 Prof 5x5', '🔺 Pyraminx Ninja', '🛡️ 7x7 Mega-Boss', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Recess Revolution: Professor 5x5 unveils Broom-Bot 5000, which immediately chases Cookie across the schoolyard for crumbs.',
-                    '0:47 — Act 2: Mop Mayhem: Surfer\'s beach ball and Guard\'s barricade fail to stop the runaway mop from rolling toward the science wing.',
-                    '1:35 — Act 3: the Moon Lab Battery: The crew learns Broom-Bot is running on emergency power and has taken the spare battery to the moon lab.',
-                    '2:15 — Act 4: Boss7 and the Big Bubble: Boss7 wakes to find the robot on his roof, and Cubie pulls the emergency battery in the nick of time.',
-                    '3:04 — Act 5: Cleanup Crew: Broom-Bot ends up asleep, the bell rings on schedule, and Cookie hands out apology cookies to everyone.'
+                    '0:04 — ACT 1: WELCOME TO CUBE-ASSIC PARK!',
+                    '1:07 — ACT 2: THE SAFARI JEEP CHASE!',
+                    '2:08 — ACT 3: BUILDING THE 10-FOOT DINO CUBE!',
+                    '3:08 — ACT 4: JURASSIC SPEEDSOLVE LESSON!',
+                    '4:06 — ACT 5: DINO-BACK SAFARI PARADE!',
+                    '5:03 — ACT 6: JURASSIC JUNGLE STOMP FINALE!'
                 ]
             },
             {
                 id: 'ep29',
                 num: 29,
-                title: 'The Great Cube Bake-Off',
-                genre: '🧁 Cooking Competition',
-                duration: '3:44',
-                src: `cube-ep29-bake-off.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep29-bake-off-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep29-bake-off.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Flour, frosting and fierce rivalry! Chef and Cookie face off in the final bake-off, but the secret ingredient goes missing.',
-                fullDesc: 'The final of the Great Cube Bake-Off is about to begin, and Chef Megaminx is facing Cookie Cube in the ultimate frosting showdown. Judge 3x3 has a secret mystery ingredient, but someone swaps the sugar for salt and hides the recipe. With Mini as taster, Cubie as flour runner and Baby as the surprise secret helper, the tent fills with chaos and cake.',
-                cast: ['👨‍🍳 Chef Megaminx', '🍪 Cookie Cube', '⚡ 2x2 Mini-Cubie', '🟦 3x3 Cubie', '⚖️ Judge 3x3', '😈 Devil Cube', '👶 Baby Cube', '🏄 Surfer Cube'],
+                title: 'Ultimate Cube Arena Boss Tournament!',
+                genre: '🏆 Tournament Action',
+                duration: '5:37',
+                src: `cube-ep29-boss-tournament.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep29-boss-tournament-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep29-boss-tournament.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Every rival returns for the Mega Arena Championship: Emperor Parity, Devil Cube, Boss7, Pyraminx Ninja, and the undefeated mystery champ!',
+                fullDesc: 'The floodlights blaze over Mega Cube Stadium! WCA Judge hosts the Ultimate Cube Boss Tournament featuring rapid-fire obstacle solves, one-handed balance rounds, Devil Cube\'s rigged trap floor, and a shocking Final Match against the undefeated mystery champion — Baby 1x1!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '👑 Emperor Parity (4x4)', '🔺 Pyraminx Ninja', '⚖️ WCA Judge', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: the Final Countdown: Chef and Cookie prepare for the Great Cube Bake-Off final with rainbow honey as the secret ingredient.',
-                    '0:47 — Act 2: the Missing Ingredient: Chef finds salt replacing sugar while Cookie discovers her honey is missing and a sticky note blames Devil.',
-                    '1:33 — Act 3: Baby\'S Surprise: Baby admits she mixed up all the recipe cards and played with a second jar of honey as a castle.',
-                    '2:18 — Act 4: the Great Frosting Showdown: Judge tastes both bakers\' creations as Chef\'s tower leans and Devil\'s honey cape burns like an oven mitt.',
-                    '3:01 — Act 5: the Winner Is Sweet: Cookie wins with rainbow honey cupcakes while Chef serves a giant cake for the whole audience.'
+                    '0:04 — ACT 1: LIGHTS UP IN MEGA ARENA!',
+                    '0:57 — ACT 2: ROUND 1 — CUBIE VS DEVIL CUBE!',
+                    '1:57 — ACT 3: SEMIFINAL — NINJA VS EMPEROR!',
+                    '2:52 — ACT 4: CUBIE VS PYRAMINX SKY FINAL!',
+                    '3:46 — ACT 5: THE UNDEFEATED MYSTERY CHAMPION!',
+                    '4:44 — ACT 6: STADIUM CHAMPIONSHIP FIREWORKS!'
                 ]
             },
             {
                 id: 'ep30',
                 num: 30,
-                title: 'The 30-Episode Time Capsule Finale',
-                genre: '🎂 Anniversary Time Travel Special',
-                duration: '3:55',
-                src: `cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep30-time-capsule-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep30-time-capsule.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Thirty episodes, one giant time capsule! The whole CubeTube crew digs up their favorite memories, but Chronos sends the capsule spinning through time.',
-                fullDesc: 'CubeTube celebrates thirty episodes with a grand anniversary party and a time capsule full of favorite memories. When Chronos accidentally winds the capsule clock too far, the crew visits the museum heist, the Moon race, the lake campsite and the bake-off all over again. Finally, Baby adds the newest memory of all: a giant cookie star for thirty episodes.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '👨‍🍳 Chef Megaminx', '🏛️ Curator 6x6', '🍪 Cookie Cube', '👶 Baby Cube', '👑 Equality Cube', '🛡️ 7x7 Mega-Boss', '⏳ Chronos', '🏄 Surfer Cube'],
+                title: 'The Golden Cube Comedy Awards Finale!',
+                genre: '🌟 Grand Finale Comedy',
+                duration: '5:51',
+                src: `cube-ep30-comedy-awards.mp4?v=${CUBETUBE_CACHE_V}`,
+                poster: `cube-ep30-comedy-awards-poster.jpg?v=${CUBETUBE_CACHE_V}`,
+                vtt: `cube-ep30-comedy-awards.vtt?v=${CUBETUBE_CACHE_V}`,
+                shortDesc: 'Red-carpet chaos, hilarious blooper flashbacks, Devil Cube trying to snag every trophy, and a massive confetti concert grand finale!',
+                fullDesc: 'Put on your fanciest bowties for the Golden Cube Comedy Awards Grand Finale! The ENTIRE Cube4Fun cast hits the sparkling red carpet to crown Best Prank, Funniest Fail, and Best Adventure — until Devil Cube tries to sweep every trophy onto his getaway cart, sparking an unforgettable musical finale!',
+                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ WCA Judge', '👨‍🍳 Chef Megaminx', '🏄 Surfer Skewb', '🛡️ 7x7 Mega-Boss', '🏆 Baby 1x1'],
                 scenes: [
-                    '0:00 — Act 1: Thirty Episodes!: Cubie welcomes everyone to the 30-Episode Anniversary and the crew prepares a giant time capsule.',
-                    '0:45 — Act 2: Chronos and the Time Capsule: Chronos winds Clock-Bot\'s pocket watch one extra time, sending the whole party spinning into the past.',
-                    '1:32 — Act 3: Back Through the Memories: The time capsule bounces through favorite memories from the moon race to Sandwich Mountain and back.',
-                    '2:20 — Act 4: the Missing Memory: Baby reveals a golden cookie star for the empty memory box and promises never to wind the clock past midnight.',
-                    '3:08 — Act 5: Thank You For Watching: Chef\'s thirty-layer cake is declared legendary and Cubie thanks everyone for thirty wonderful adventures!'
-                ]
-            },
-            {
-                id: 'ep41',
-                num: 31,
-                title: 'The Great Cube Desert Crossing',
-                genre: '🏜️ Desert Walking Adventure',
-                duration: '5:12',
-                src: `cube-ep41-desert-crossing.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep41-desert-crossing-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep41-desert-crossing.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The museum picnic has NO water and Baby Cube is thirsty in the hot sun! The whole crew walks from Museum Garden all the way to Picnic Hill to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The museum picnic has NO water and Baby Cube is thirsty in the hot sun! The cubes walk from Museum Garden through Sandy Dunes and Palm Oasis — you SEE every step of the journey — survive the obstacle (Sandstorms bury the path and the cubes sink deeper with every step!) and find the solution: Chef builds a cube-pipe canal and the crew carries oasis water home in buckets! Everyone splashes, sips and picnics happily as the sun sets over Picnic Hill!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Museum Garden: The museum picnic has NO water and Baby Cube is thirsty in the hot sun!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Museum Garden toward Sandy Dunes, step by step!',
-                    '1:34 — Act 3: The Obstacle at Sandy Dunes: Sandstorms bury the path and the cubes sink deeper with every step!',
-                    '2:05 — Act 4: The Journey Onward: They trudge dune after dune, passing cacti and camel-cube caravans. They keep walking through Palm Oasis — watch those little feet go!',
-                    '3:17 — Act 5: The Solution at Palm Oasis: Chef builds a cube-pipe canal and the crew carries oasis water home in buckets!',
-                    '3:51 — Act 6: The Walk Home: With the problem solved, they march back through Sandy Dunes proudly.',
-                    '4:50 — Act 7: Celebration at Picnic Hill: Everyone splashes, sips and picnics happily as the sun sets over Picnic Hill!'
-                ]
-
-            },
-            {
-                id: 'ep42',
-                num: 32,
-                title: 'Cube River Raft Rescue',
-                genre: '🌊 River Rafting Adventure',
-                duration: '5:24',
-                src: `cube-ep42-river-raft.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep42-river-raft-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep42-river-raft.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Cookie Cube’s picnic basket is swept downstream and the cookies are sinking fast! The whole crew walks from River Bank all the way to Rescue Dock to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: Cookie Cube’s picnic basket is swept downstream and the cookies are sinking fast! The cubes walk from River Bank through Bubbly Rapids and Waterfall Falls — you SEE every step of the journey — survive the obstacle (Wild rapids spin the raft and a waterfall drops right in the middle of the river!) and find the solution: Surfer steers them around the falls and Mini fishes the basket out with a bubble net! The cookies are saved, still crunchy, and everyone floats home singing!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at River Bank: Cookie Cube’s picnic basket is swept downstream and the cookies are sinking fast!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of River Bank toward Bubbly Rapids, step by step!',
-                    '1:37 — Act 3: The Obstacle at Bubbly Rapids: Wild rapids spin the raft and a waterfall drops right in the middle of the river!',
-                    '2:10 — Act 4: The Journey Onward: The crew paddles and poles their cube-raft through whirlpools and jellyfish meadows. They keep walking through Waterfall Falls — watch those little feet go!',
-                    '3:24 — Act 5: The Solution at Waterfall Falls: Surfer steers them around the falls and Mini fishes the basket out with a bubble net!',
-                    '4:00 — Act 6: The Walk Home: With the problem solved, they march back through Bubbly Rapids proudly.',
-                    '5:01 — Act 7: Celebration at Rescue Dock: The cookies are saved, still crunchy, and everyone floats home singing!'
-                ]
-
-            },
-            {
-                id: 'ep43',
-                num: 33,
-                title: 'The Great Snow Pass March',
-                genre: '⛰️ Mountain Snow Adventure',
-                duration: '5:08',
-                src: `cube-ep43-snow-pass.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep43-snow-pass-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep43-snow-pass.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The village lantern oil runs out before the Winter Festival and the night will go dark! The whole crew walks from Village Square all the way to Summit Lodge to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The village lantern oil runs out before the Winter Festival and the night will go dark! The cubes walk from Village Square through Pine Forest and Avalanche Pass — you SEE every step of the journey — survive the obstacle (Deep snow, whiteouts and a cracking ice bridge block the mountain pass!) and find the solution: Dino melts a safe path with warm cocoa breath and the lantern oil arrives by sled! The festival lanterns blaze back to life over the whole snowy village!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Village Square: The village lantern oil runs out before the Winter Festival and the night will go dark!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Village Square toward Pine Forest, step by step!',
-                    '1:32 — Act 3: The Obstacle at Pine Forest: Deep snow, whiteouts and a cracking ice bridge block the mountain pass!',
-                    '2:03 — Act 4: The Journey Onward: They stomp single-file through waist-deep snow, roped together like mountaineers. They keep walking through Avalanche Pass — watch those little feet go!',
-                    '3:14 — Act 5: The Solution at Avalanche Pass: Dino melts a safe path with warm cocoa breath and the lantern oil arrives by sled!',
-                    '3:48 — Act 6: The Walk Home: With the problem solved, they march back through Pine Forest proudly.',
-                    '4:46 — Act 7: Celebration at Summit Lodge: The festival lanterns blaze back to life over the whole snowy village!'
-                ]
-
-            },
-            {
-                id: 'ep44',
-                num: 34,
-                title: 'Cube Jungle Temple Treasure Walk',
-                genre: '🌴 Jungle Temple Adventure',
-                duration: '5:31',
-                src: `cube-ep44-jungle-temple.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep44-jungle-temple-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep44-jungle-temple.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The museum’s Golden Sprout seed is locked inside the jungle temple vault! The whole crew walks from Jungle Edge all the way to Treasure Vault to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The museum’s Golden Sprout seed is locked inside the jungle temple vault! The cubes walk from Jungle Edge through Vine Bridge and Stone Temple — you SEE every step of the journey — survive the obstacle (Sleeping stone guardians, swinging vines and a pit of bouncing rubber cubes!) and find the solution: Baby Cube befriends the guardians with a lullaby and the vault opens for a dance! The Golden Sprout is planted at the museum and grows a rainbow tree!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Jungle Edge: The museum’s Golden Sprout seed is locked inside the jungle temple vault!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Jungle Edge toward Vine Bridge, step by step!',
-                    '1:39 — Act 3: The Obstacle at Vine Bridge: Sleeping stone guardians, swinging vines and a pit of bouncing rubber cubes!',
-                    '2:12 — Act 4: The Journey Onward: They swing, climb and tiptoe through the jungle, following the guardian statues’ gaze. They keep walking through Stone Temple — watch those little feet go!',
-                    '3:29 — Act 5: The Solution at Stone Temple: Baby Cube befriends the guardians with a lullaby and the vault opens for a dance!',
-                    '4:05 — Act 6: The Walk Home: With the problem solved, they march back through Vine Bridge proudly.',
-                    '5:08 — Act 7: Celebration at Treasure Vault: The Golden Sprout is planted at the museum and grows a rainbow tree!'
-                ]
-
-            },
-            {
-                id: 'ep45',
-                num: 35,
-                title: 'Rooftop Run: The Great Cube Chase',
-                genre: '🏙️ Rooftop Chase Adventure',
-                duration: '5:18',
-                src: `cube-ep45-rooftop-chase.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep45-rooftop-chase-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep45-rooftop-chase.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A cheeky pigeon steals Cubie’s golden sticker and flies across the rooftops! The whole crew walks from Museum Roof all the way to Sky Garden to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: A cheeky pigeon steals Cubie’s golden sticker and flies across the rooftops! The cubes walk from Museum Roof through Pigeon Square and Water Tower — you SEE every step of the journey — survive the obstacle (Gaps between buildings, spinning vents and a very dizzy water tower ladder!) and find the solution: Mini builds a breadcrumb trail and the pigeon trades the sticker for a shiny button crown! Cubie gets the sticker back and hosts a rooftop picnic for every pigeon in town!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Museum Roof: A cheeky pigeon steals Cubie’s golden sticker and flies across the rooftops!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Museum Roof toward Pigeon Square, step by step!',
-                    '1:35 — Act 3: The Obstacle at Pigeon Square: Gaps between buildings, spinning vents and a very dizzy water tower ladder!',
-                    '2:07 — Act 4: The Journey Onward: The crew leaps rooftop to rooftop, trading shiny buttons with the pigeons’ help. They keep walking through Water Tower — watch those little feet go!',
-                    '3:20 — Act 5: The Solution at Water Tower: Mini builds a breadcrumb trail and the pigeon trades the sticker for a shiny button crown!',
-                    '3:55 — Act 6: The Walk Home: With the problem solved, they march back through Pigeon Square proudly.',
-                    '4:56 — Act 7: Celebration at Sky Garden: Cubie gets the sticker back and hosts a rooftop picnic for every pigeon in town!'
-                ]
-
-            },
-            {
-                id: 'ep46',
-                num: 36,
-                title: 'Lighthouse Storm Walk',
-                genre: '🌩️ Stormy Coast Adventure',
-                duration: '5:26',
-                src: `cube-ep46-lighthouse-storm.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep46-lighthouse-storm-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep46-lighthouse-storm.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The lighthouse light dies in a storm and every boat loses its way home! The whole crew walks from Harbor Town all the way to Lighthouse Top to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The lighthouse light dies in a storm and every boat loses its way home! The cubes walk from Harbor Town through Winding Cliff Path and Stormy Point — you SEE every step of the journey — survive the obstacle (Howling wind, sideways rain and crashing waves block the cliff path!) and find the solution: Surfer climbs the tower in the wind and screws in the new bulb just in time! The beam sweeps the bay again and every boat sails safely home!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Harbor Town: The lighthouse light dies in a storm and every boat loses its way home!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Harbor Town toward Winding Cliff Path, step by step!',
-                    '1:38 — Act 3: The Obstacle at Winding Cliff Path: Howling wind, sideways rain and crashing waves block the cliff path!',
-                    '2:10 — Act 4: The Journey Onward: They walk the cliff path holding hands in the storm, carrying the spare bulb. They keep walking through Stormy Point — watch those little feet go!',
-                    '3:25 — Act 5: The Solution at Stormy Point: Surfer climbs the tower in the wind and screws in the new bulb just in time!',
-                    '4:01 — Act 6: The Walk Home: With the problem solved, they march back through Winding Cliff Path proudly.',
-                    '5:03 — Act 7: Celebration at Lighthouse Top: The beam sweeps the bay again and every boat sails safely home!'
-                ]
-
-            },
-            {
-                id: 'ep47',
-                num: 37,
-                title: 'The Crystal Cave Maze Walk',
-                genre: '💎 Crystal Cave Adventure',
-                duration: '5:09',
-                src: `cube-ep47-crystal-maze.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep47-crystal-maze-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep47-crystal-maze.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The cave’s Crystal Heart goes dark and every tunnel looks the same! The whole crew walks from Cave Mouth all the way to Crystal Heart to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The cave’s Crystal Heart goes dark and every tunnel looks the same! The cubes walk from Cave Mouth through Glowing Tunnels and Mirror Chamber — you SEE every step of the journey — survive the obstacle (A maze of identical glowing tunnels and a sneaky echo that copies every shout!) and find the solution: Pyra lines up the crystal mirrors so one beam of light wakes the Heart! The cave sparkles rainbow-bright and the crew dances out through the glowing tunnels!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Cave Mouth: The cave’s Crystal Heart goes dark and every tunnel looks the same!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Cave Mouth toward Glowing Tunnels, step by step!',
-                    '1:33 — Act 3: The Obstacle at Glowing Tunnels: A maze of identical glowing tunnels and a sneaky echo that copies every shout!',
-                    '2:04 — Act 4: The Journey Onward: They mark each tunnel with chalk arrows and follow the echo’s clever clues. They keep walking through Mirror Chamber — watch those little feet go!',
-                    '3:15 — Act 5: The Solution at Mirror Chamber: Pyra lines up the crystal mirrors so one beam of light wakes the Heart!',
-                    '3:49 — Act 6: The Walk Home: With the problem solved, they march back through Glowing Tunnels proudly.',
-                    '4:47 — Act 7: Celebration at Crystal Heart: The cave sparkles rainbow-bright and the crew dances out through the glowing tunnels!'
-                ]
-
-            },
-            {
-                id: 'ep48',
-                num: 38,
-                title: 'The Great Harvest Day Walk',
-                genre: '🚜 Farm Harvest Adventure',
-                duration: '5:35',
-                src: `cube-ep48-harvest-race.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep48-harvest-race-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep48-harvest-race.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Harvest Day is today but the whole crop is still in the fields! The whole crew walks from Farm Gate all the way to Harvest Barn to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: Harvest Day is today but the whole crop is still in the fields! The cubes walk from Farm Gate through Pumpkin Patch and Apple Orchard — you SEE every step of the journey — survive the obstacle (Muddy boots, a broken tractor and a goat-cube that keeps eating the map!) and find the solution: Dino pulls the tractor free and everyone forms a bucket brigade to the barn! The barn bursts with pumpkins and apples and the harvest feast begins!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Farm Gate: Harvest Day is today but the whole crop is still in the fields!',
-                    '0:27 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Farm Gate toward Pumpkin Patch, step by step!',
-                    '1:40 — Act 3: The Obstacle at Pumpkin Patch: Muddy boots, a broken tractor and a goat-cube that keeps eating the map!',
-                    '2:14 — Act 4: The Journey Onward: They walk row after row picking, carrying and stacking — singing as they go. They keep walking through Apple Orchard — watch those little feet go!',
-                    '3:31 — Act 5: The Solution at Apple Orchard: Dino pulls the tractor free and everyone forms a bucket brigade to the barn!',
-                    '4:08 — Act 6: The Walk Home: With the problem solved, they march back through Pumpkin Patch proudly.',
-                    '5:12 — Act 7: Celebration at Harvest Barn: The barn bursts with pumpkins and apples and the harvest feast begins!'
-                ]
-
-            },
-            {
-                id: 'ep49',
-                num: 39,
-                title: 'Cube Moon Walk: One Small Step Walk',
-                genre: '🌕 Space Walking Adventure',
-                duration: '5:42',
-                src: `cube-ep49-moon-walk.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep49-moon-walk-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep49-moon-walk.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The moon base flag is planted sideways and Mission Control wants a perfect photo! The whole crew walks from Launch Pad all the way to Rocket Garden to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The moon base flag is planted sideways and Mission Control wants a perfect photo! The cubes walk from Launch Pad through Crater Fields and Earthview Hill — you SEE every step of the journey — survive the obstacle (Bouncy moon gravity sends every cube flipping instead of walking!) and find the solution: Mini anchors the flag with moon-tools and counts them down for the perfect photo! Earth rises in the black sky as the crew plants the flag straight and true!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Launch Pad: The moon base flag is planted sideways and Mission Control wants a perfect photo!',
-                    '0:27 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Launch Pad toward Crater Fields, step by step!',
-                    '1:43 — Act 3: The Obstacle at Crater Fields: Bouncy moon gravity sends every cube flipping instead of walking!',
-                    '2:17 — Act 4: The Journey Onward: They hop-step across craters, leaving a trail of footprint flags behind them. They keep walking through Earthview Hill — watch those little feet go!',
-                    '3:35 — Act 5: The Solution at Earthview Hill: Mini anchors the flag with moon-tools and counts them down for the perfect photo!',
-                    '4:13 — Act 6: The Walk Home: With the problem solved, they march back through Crater Fields proudly.',
-                    '5:18 — Act 7: Celebration at Rocket Garden: Earth rises in the black sky as the crew plants the flag straight and true!'
-                ]
-
-            },
-            {
-                id: 'ep50',
-                num: 40,
-                title: 'Bubble Reef Walk: Underwater Parade',
-                genre: '🫧 Underwater Walking Adventure',
-                duration: '5:15',
-                src: `cube-ep50-bubble-reef.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep50-bubble-reef-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep50-bubble-reef.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Coral Palace parade lost its star pearl in the sunken ship! The whole crew walks from Bubble Shore all the way to Coral Palace to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The Coral Palace parade lost its star pearl in the sunken ship! The cubes walk from Bubble Shore through Kelp Forest and Sunken Ship — you SEE every step of the journey — survive the obstacle (A giant octopus-cube blocks the ship door and tickles everyone who passes!) and find the solution: They tickle the octopus back with feather-coral until it giggles and hands over the pearl! The pearl glows at the palace and the underwater parade sparkles past!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Bubble Shore: The Coral Palace parade lost its star pearl in the sunken ship!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Bubble Shore toward Kelp Forest, step by step!',
-                    '1:34 — Act 3: The Obstacle at Kelp Forest: A giant octopus-cube blocks the ship door and tickles everyone who passes!',
-                    '2:06 — Act 4: The Journey Onward: They walk the reef floor in bubble helmets, waving at turtles and treasure fish. They keep walking through Sunken Ship — watch those little feet go!',
-                    '3:18 — Act 5: The Solution at Sunken Ship: They tickle the octopus back with feather-coral until it giggles and hands over the pearl!',
-                    '3:53 — Act 6: The Walk Home: With the problem solved, they march back through Kelp Forest proudly.',
-                    '4:53 — Act 7: Celebration at Coral Palace: The pearl glows at the palace and the underwater parade sparkles past!'
-                ]
-
-            },
-            {
-                id: 'ep51',
-                num: 41,
-                title: 'Candy Town Sugar Walk',
-                genre: '🍭 Candy Town Adventure',
-                duration: '5:22',
-                src: `cube-ep51-candy-town.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep51-candy-town-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep51-candy-town.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Candy Town’s biggest lollipop tree is losing all its candy drops! The whole crew walks from Lollipop Lane all the way to Sugar Castle to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: Candy Town’s biggest lollipop tree is losing all its candy drops! The cubes walk from Lollipop Lane through Gumdrop Bridge and Chocolate Factory — you SEE every step of the journey — survive the obstacle (Sticky gumdrop bridges glue everyone’s feet and a marshmallow snowstorm hits!) and find the solution: Chef patches the tree with caramel ropes and catches every drop in golden nets! Candy Town rains sweets again and everyone carries home a sugar sack!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Lollipop Lane: Candy Town’s biggest lollipop tree is losing all its candy drops!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Lollipop Lane toward Gumdrop Bridge, step by step!',
-                    '1:37 — Act 3: The Obstacle at Gumdrop Bridge: Sticky gumdrop bridges glue everyone’s feet and a marshmallow snowstorm hits!',
-                    '2:09 — Act 4: The Journey Onward: They hop from gumdrop to gumdrop, tasting the rainbow road as they march. They keep walking through Chocolate Factory — watch those little feet go!',
-                    '3:23 — Act 5: The Solution at Chocolate Factory: Chef patches the tree with caramel ropes and catches every drop in golden nets!',
-                    '3:58 — Act 6: The Walk Home: With the problem solved, they march back through Gumdrop Bridge proudly.',
-                    '4:59 — Act 7: Celebration at Sugar Castle: Candy Town rains sweets again and everyone carries home a sugar sack!'
-                ]
-
-            },
-            {
-                id: 'ep52',
-                num: 42,
-                title: 'The Clockwork Factory Fix-It Walk',
-                genre: '⚙️ Clockwork Factory Adventure',
-                duration: '5:30',
-                src: `cube-ep52-clockwork-factory.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep52-clockwork-factory-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep52-clockwork-factory.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The city’s Big Clock stops ticking and everyone is late for everything! The whole crew walks from Factory Gate all the way to Big Clock Tower to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The city’s Big Clock stops ticking and everyone is late for everything! The cubes walk from Factory Gate through Gear Hall and Pendulum Bridge — you SEE every step of the journey — survive the obstacle (Spinning gears, a runaway pendulum bridge and clocks ticking backwards!) and find the solution: Professor 5x5 finds the missing spring in a teacup and the clock leaps back to life! Bells ring across the city and every cube arrives exactly on time!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Factory Gate: The city’s Big Clock stops ticking and everyone is late for everything!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Factory Gate toward Gear Hall, step by step!',
-                    '1:39 — Act 3: The Obstacle at Gear Hall: Spinning gears, a runaway pendulum bridge and clocks ticking backwards!',
-                    '2:12 — Act 4: The Journey Onward: They walk the gear hall tightening bolts and oiling squeaky springs. They keep walking through Pendulum Bridge — watch those little feet go!',
-                    '3:28 — Act 5: The Solution at Pendulum Bridge: Professor 5x5 finds the missing spring in a teacup and the clock leaps back to life!',
-                    '4:04 — Act 6: The Walk Home: With the problem solved, they march back through Gear Hall proudly.',
-                    '5:07 — Act 7: Celebration at Big Clock Tower: Bells ring across the city and every cube arrives exactly on time!'
-                ]
-
-            },
-            {
-                id: 'ep53',
-                num: 43,
-                title: 'Autumn Forest Maze Walk',
-                genre: '🍂 Autumn Forest Adventure',
-                duration: '5:05',
-                src: `cube-ep53-autumn-maze.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep53-autumn-maze-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep53-autumn-maze.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Harvest Tree’s golden acorn is lost somewhere in the autumn maze! The whole crew walks from Forest Gate all the way to Harvest Tree to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The Harvest Tree’s golden acorn is lost somewhere in the autumn maze! The cubes walk from Forest Gate through Leaf Maze and Acorn Hollow — you SEE every step of the journey — survive the obstacle (Leaf piles hide every path and a squirrel-cube keeps rearranging the clues!) and find the solution: They trade their picnic nuts for the golden acorn and plant it back at the tree! Leaves burst gold and green as the Harvest Tree blooms out of season!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Forest Gate: The Harvest Tree’s golden acorn is lost somewhere in the autumn maze!',
-                    '0:24 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Forest Gate toward Leaf Maze, step by step!',
-                    '1:32 — Act 3: The Obstacle at Leaf Maze: Leaf piles hide every path and a squirrel-cube keeps rearranging the clues!',
-                    '2:02 — Act 4: The Journey Onward: They crunch through leaves, following squirrel-sized footprints and acorn scent. They keep walking through Acorn Hollow — watch those little feet go!',
-                    '3:12 — Act 5: The Solution at Acorn Hollow: They trade their picnic nuts for the golden acorn and plant it back at the tree!',
-                    '3:46 — Act 6: The Walk Home: With the problem solved, they march back through Leaf Maze proudly.',
-                    '4:44 — Act 7: Celebration at Harvest Tree: Leaves burst gold and green as the Harvest Tree blooms out of season!'
-                ]
-
-            },
-            {
-                id: 'ep54',
-                num: 44,
-                title: 'Volcano Island Bridge Build',
-                genre: '🌋 Volcano Bridge Adventure',
-                duration: '5:38',
-                src: `cube-ep54-volcano-bridge.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep54-volcano-bridge-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep54-volcano-bridge.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The volcano village’s only bridge snapped and nobody can cross with supplies! The whole crew walks from Island Shore all the way to Volcano Village to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The volcano village’s only bridge snapped and nobody can cross with supplies! The cubes walk from Island Shore through Lava Crossing and Rope Bridge Canyon — you SEE every step of the journey — survive the obstacle (Molten cracks, falling rocks and a canyon wider than a Dino is long!) and find the solution: Dino braces the center pier while Surfer ties the famous triple-knot bridge! The new bridge bounces proudly and the first supply parade crosses over!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Island Shore: The volcano village’s only bridge snapped and nobody can cross with supplies!',
-                    '0:27 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Island Shore toward Lava Crossing, step by step!',
-                    '1:41 — Act 3: The Obstacle at Lava Crossing: Molten cracks, falling rocks and a canyon wider than a Dino is long!',
-                    '2:15 — Act 4: The Journey Onward: They carry planks and ropes across cooled lava fields, step by careful step. They keep walking through Rope Bridge Canyon — watch those little feet go!',
-                    '3:33 — Act 5: The Solution at Rope Bridge Canyon: Dino braces the center pier while Surfer ties the famous triple-knot bridge!',
-                    '4:10 — Act 6: The Walk Home: With the problem solved, they march back through Lava Crossing proudly.',
-                    '5:14 — Act 7: Celebration at Volcano Village: The new bridge bounces proudly and the first supply parade crosses over!'
-                ]
-
-            },
-            {
-                id: 'ep55',
-                num: 45,
-                title: 'The Great Ice-Lake Crossing',
-                genre: '🧊 Ice Lake Adventure',
-                duration: '5:19',
-                src: `cube-ep55-ice-lake.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep55-ice-lake-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep55-ice-lake.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The lake’s far-side spring water is the village’s only winter drink supply! The whole crew walks from Frozen Shore all the way to Warm Spring Hut to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The lake’s far-side spring water is the village’s only winter drink supply! The cubes walk from Frozen Shore through Ice Skate Rink and Cracking Lake — you SEE every step of the journey — survive the obstacle (The ice cracks louder with every step and skating cubes zoom past out of control!) and find the solution: Pyra tests the ice with her warm detective scarf and finds the strong crystal path! Buckets of spring water reach the village and hot cocoa celebrates the crossing!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Frozen Shore: The lake’s far-side spring water is the village’s only winter drink supply!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Frozen Shore toward Ice Skate Rink, step by step!',
-                    '1:36 — Act 3: The Obstacle at Ice Skate Rink: The ice cracks louder with every step and skating cubes zoom past out of control!',
-                    '2:08 — Act 4: The Journey Onward: They creep across the lake on sleds, holding a safety rope and singing work songs. They keep walking through Cracking Lake — watch those little feet go!',
-                    '3:21 — Act 5: The Solution at Cracking Lake: Pyra tests the ice with her warm detective scarf and finds the strong crystal path!',
-                    '3:56 — Act 6: The Walk Home: With the problem solved, they march back through Ice Skate Rink proudly.',
-                    '4:57 — Act 7: Celebration at Warm Spring Hut: Buckets of spring water reach the village and hot cocoa celebrates the crossing!'
-                ]
-
-            },
-            {
-                id: 'ep56',
-                num: 46,
-                title: 'Balloon Walk to the Sky Islands',
-                genre: '🎈 Sky Islands Adventure',
-                duration: '5:44',
-                src: `cube-ep56-sky-islands.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep56-sky-islands-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep56-sky-islands.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Sky Island gardens need rain — and their rain clouds have floated away! The whole crew walks from Balloon Meadow all the way to Sky Island Gardens to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The Sky Island gardens need rain — and their rain clouds have floated away! The cubes walk from Balloon Meadow through Cloud Stairs and Floating Market — you SEE every step of the journey — survive the obstacle (The balloon basket leaks happily upward and every island drifts away from the last!) and find the solution: They lassoo the runaway rain clouds with rainbow ropes and tow them home! Rain sparkles over the gardens and rainbows arch between every island!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Balloon Meadow: The Sky Island gardens need rain — and their rain clouds have floated away!',
-                    '0:28 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Balloon Meadow toward Cloud Stairs, step by step!',
-                    '1:43 — Act 3: The Obstacle at Cloud Stairs: The balloon basket leaks happily upward and every island drifts away from the last!',
-                    '2:18 — Act 4: The Journey Onward: They hop cloud-stair to cloud-stair, trading songs with sky-whale cubes. They keep walking through Floating Market — watch those little feet go!',
-                    '3:37 — Act 5: The Solution at Floating Market: They lassoo the runaway rain clouds with rainbow ropes and tow them home!',
-                    '4:15 — Act 6: The Walk Home: With the problem solved, they march back through Cloud Stairs proudly.',
-                    '5:20 — Act 7: Celebration at Sky Island Gardens: Rain sparkles over the gardens and rainbows arch between every island!'
-                ]
-
-            },
-            {
-                id: 'ep57',
-                num: 47,
-                title: 'The Great Cube Train Journey',
-                genre: '🚂 Train Journey Adventure',
-                duration: '5:27',
-                src: `cube-ep57-train-journey.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep57-train-journey-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep57-train-journey.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The museum’s art exhibition is stuck at the depot and the opening is tonight! The whole crew walks from Museum Station all the way to Grand Depot to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The museum’s art exhibition is stuck at the depot and the opening is tonight! The cubes walk from Museum Station through River Crossing and Mountain Tunnel — you SEE every step of the journey — survive the obstacle (A fallen tree, a tunnel too dark to see, and a ticket machine eating coins!) and find the solution: Dino clears the tree, Chef feeds the ticket machine pancakes, and the train rolls on! The exhibition opens on time and every passenger cube cheers from the platform!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Museum Station: The museum’s art exhibition is stuck at the depot and the opening is tonight!',
-                    '0:26 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Museum Station toward River Crossing, step by step!',
-                    '1:38 — Act 3: The Obstacle at River Crossing: A fallen tree, a tunnel too dark to see, and a ticket machine eating coins!',
-                    '2:11 — Act 4: The Journey Onward: They walk the rails station by station, helping signal-cubes and crossing guards. They keep walking through Mountain Tunnel — watch those little feet go!',
-                    '3:26 — Act 5: The Solution at Mountain Tunnel: Dino clears the tree, Chef feeds the ticket machine pancakes, and the train rolls on!',
-                    '4:02 — Act 6: The Walk Home: With the problem solved, they march back through River Crossing proudly.',
-                    '5:04 — Act 7: Celebration at Grand Depot: The exhibition opens on time and every passenger cube cheers from the platform!'
-                ]
-
-            },
-            {
-                id: 'ep58',
-                num: 48,
-                title: 'Castle Moat Drawbridge Walk',
-                genre: '🏰 Castle Adventure',
-                duration: '5:16',
-                src: `cube-ep58-castle-moat.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep58-castle-moat-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep58-castle-moat.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The castle drawbridge is stuck up and the royal feast food can’t get in! The whole crew walks from Castle Gate all the way to Royal Courtyard to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The castle drawbridge is stuck up and the royal feast food can’t get in! The cubes walk from Castle Gate through Moat Shore and Drawbridge — you SEE every step of the journey — survive the obstacle (A moat full of splashing duck-cubes and a winch that only turns backwards!) and find the solution: Everyone pulls the great rope together in a giant tug — the bridge crashes down kindly! The feast rolls in over the bridge and the castle dances until midnight!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Castle Gate: The castle drawbridge is stuck up and the royal feast food can’t get in!',
-                    '0:25 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Castle Gate toward Moat Shore, step by step!',
-                    '1:35 — Act 3: The Obstacle at Moat Shore: A moat full of splashing duck-cubes and a winch that only turns backwards!',
-                    '2:06 — Act 4: The Journey Onward: They row duck ferries across the moat, delivering carrots and cakes door to door. They keep walking through Drawbridge — watch those little feet go!',
-                    '3:19 — Act 5: The Solution at Drawbridge: Everyone pulls the great rope together in a giant tug — the bridge crashes down kindly!',
-                    '3:54 — Act 6: The Walk Home: With the problem solved, they march back through Moat Shore proudly.',
-                    '4:54 — Act 7: Celebration at Royal Courtyard: The feast rolls in over the bridge and the castle dances until midnight!'
-                ]
-
-            },
-            {
-                id: 'ep59',
-                num: 49,
-                title: 'The Great Parade Route March',
-                genre: '🎺 Parade March Adventure',
-                duration: '5:33',
-                src: `cube-ep59-parade-route.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep59-parade-route-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep59-parade-route.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The city’s biggest parade has no route — every street is tangled with the wrong decorations! The whole crew walks from Museum Yard all the way to Celebration Square to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: The city’s biggest parade has no route — every street is tangled with the wrong decorations! The cubes walk from Museum Yard through Market Street and Rainbow Bridge — you SEE every step of the journey — survive the obstacle (Confetti cannons fire at the wrong moments and a marching band marches backwards!) and find the solution: Cubie conducts the backwards band into a spin-turn and the parade snaps into step! The greatest parade in cube history fills Celebration Square with music!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Museum Yard: The city’s biggest parade has no route — every street is tangled with the wrong decorations!',
-                    '0:27 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Museum Yard toward Market Street, step by step!',
-                    '1:40 — Act 3: The Obstacle at Market Street: Confetti cannons fire at the wrong moments and a marching band marches backwards!',
-                    '2:13 — Act 4: The Journey Onward: They walk the whole route untangling banners and rehearsing bands along the way. They keep walking through Rainbow Bridge — watch those little feet go!',
-                    '3:30 — Act 5: The Solution at Rainbow Bridge: Cubie conducts the backwards band into a spin-turn and the parade snaps into step!',
-                    '4:06 — Act 6: The Walk Home: With the problem solved, they march back through Market Street proudly.',
-                    '5:10 — Act 7: Celebration at Celebration Square: The greatest parade in cube history fills Celebration Square with music!'
-                ]
-
-            },
-            {
-                id: 'ep60',
-                num: 50,
-                title: 'Rainbow Falls: The Final Climb Walk',
-                genre: '🌈 Rainbow Waterfall Adventure',
-                duration: '5:48',
-                src: `cube-ep60-rainbow-falls.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep60-rainbow-falls-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep60-rainbow-falls.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A baby rainbow-cube is stuck at the top of Rainbow Falls and the mist is rising! The whole crew walks from Museum Garden all the way to Top of the Falls to fix it!',
-                fullDesc: 'A five-minute walking adventure! Problem: A baby rainbow-cube is stuck at the top of Rainbow Falls and the mist is rising! The cubes walk from Museum Garden through Mist Path and Rainbow Stairs — you SEE every step of the journey — survive the obstacle (Slippery rainbow stairs, splashing pools and a waterfall that pushes everyone down!) and find the solution: They build a leaf-ladder staircase and rescue the baby rainbow one hug at a time! The baby rainbow shines double-bright and sixty episodes end in the biggest group hug ever!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube'],
-                scenes: [
-                    '0:00 — Act 1: The Problem at Museum Garden: A baby rainbow-cube is stuck at the top of Rainbow Falls and the mist is rising!',
-                    '0:28 — Act 2: The Long Walk Begins: The crew waves goodbye and walks out of Museum Garden toward Mist Path, step by step!',
-                    '1:44 — Act 3: The Obstacle at Mist Path: Slippery rainbow stairs, splashing pools and a waterfall that pushes everyone down!',
-                    '2:19 — Act 4: The Journey Onward: They climb step by step through the mist, holding paws and singing the climbing song. They keep walking through Rainbow Stairs — watch those little feet go!',
-                    '3:39 — Act 5: The Solution at Rainbow Stairs: They build a leaf-ladder staircase and rescue the baby rainbow one hug at a time!',
-                    '4:18 — Act 6: The Walk Home: With the problem solved, they march back through Mist Path proudly.',
-                    '5:24 — Act 7: Celebration at Top of the Falls: The baby rainbow shines double-bright and sixty episodes end in the biggest group hug ever!'
+                    '0:04 — ACT 1: SPARKLING RED CARPET CHAOS!',
+                    '0:59 — ACT 2: AWARD #1 — FUNNIEST SLAPSTICK MOMENT!',
+                    '1:56 — ACT 3: AWARD #2 — CRAZIEST ADVENTURE!',
+                    '2:52 — ACT 4: THE SURPRISE VILLAIN AWARD!',
+                    '3:47 — ACT 5: THE 12-TIER CAKE & BLOOPER REEL!',
+                    '4:48 — ACT 6: ALL-STAR CONFETTI CONCERT FINALE!'
                 ]
             }
-
         ];
 
         let cinemaLaughs = 0;
@@ -22774,244 +22277,124 @@
                 winMsg: '🌙 Correct! "3 AM is technically BEFORE ten!!"'
             },
             ep11: {
-                q: 'What did Devil Cube actually grab when he stole from the Cube Museum while Cubie kept the real Golden 1x1?',
-                opts: ['A museum replica and a snack-bar coupon', 'A giant golden 7×7', 'Chef\'s secret midnight pizza', 'The museum\'s front door'],
+                q: 'What sticky breakfast surprise did Mini-2x2 swap into Devil Cube\'s turbo speedcube lube bottle?',
+                opts: ['Super-sticky maple pancake syrup', 'Melted mozzarella cheese', 'Glitter marshmallow fluff', 'Hot chili volcano sauce'],
                 ans: 0,
-                winMsg: '🕵️ Correct! Cubie had been polishing the real Golden 1x1 in his pocket all night!'
+                winMsg: '🎭 Correct! Devil Cube\'s speedcube smelled like pancakes and couldn\'t turn a single layer!'
             },
             ep12: {
-                q: 'What did Chef Megaminx bake to convince the sleepy giant clam to return the Great Pearl?',
-                opts: ['A seaweed pizza with a tiny carrot crown', 'A bowl of glowing bubbles', 'A giant kelp cupcake', 'Ten chocolate chip cookies'],
+                q: 'Which tiny kitchen appliance did giant 7x7 Mega-Boss accidentally balance on during the Floor Is Lava challenge?',
+                opts: ['A shiny silver pop-up toaster', 'A spinning salad bowl', 'A mini waffle maker', 'A rolling pin on a teacup'],
                 ans: 0,
-                winMsg: '🌊 Correct! The giant clam loved pizza more than pearls!'
+                winMsg: '🌋 Correct! Then the toaster popped and launched 7x7 Mega-Boss straight onto the fridge!'
             },
             ep13: {
-                q: 'What did Boss7 ask the crew to throw him when the runaway caboose broke loose on the Midnight Express?',
-                opts: ['A stretchy licorice rope', 'A giant spoon', 'A chocolate anchor', 'A marshmallow ladder'],
+                q: 'How did Mini-2x2 finally stop the 40-foot Pepperoni Pizza Monster in downtown Cube City?',
+                opts: ['By challenging it to a dance-off and eating its crusty shoes', 'By freezing it in a giant snowstorm', 'By blasting it with a water hose', 'By putting it inside a giant delivery box'],
                 ans: 0,
-                winMsg: '🍫 Correct! Licorice rope saves the caboose — and makes a tasty lollipop!'
+                winMsg: '🍕 Correct! Mini-2x2 out-danced AND out-ate the giant crust monster — delicious victory!'
             },
             ep14: {
-                q: 'How did Cookie and the crew capture Devil at the museum gate in the Dinosaur Hall mystery?',
-                opts: ['Extra-sticky cookie dough smeared on the doorknob', 'A giant banana peel', 'Glitter glue and a net', 'A dinosaur-shaped pizza trap'],
+                q: 'How did Cubie and Pyraminx Ninja defeat Emperor Parity on the Giant Arcade Dance-Pad?',
+                opts: ['By hitting a 999-combo cube-shuffle dance step that blew the fuse', 'By unplugging the power cord with a broom', 'By dropping 100 quarters in the coin slot', 'By tossing a banana peel on the arrows'],
                 ans: 0,
-                winMsg: '🍪 Correct! Devil left the gate with cookie dough all over his cape!'
+                winMsg: '🕹️ Correct! Their 999-combo dance move made Emperor Parity tangle his own feet and pop!'
             },
             ep15: {
-                q: 'What sticky sweet was jamming the giant Clock Tower gear and trapping everyone in Tuesday?',
-                opts: ['A strawberry jelly bean', 'A lost marble', 'A stack of sticky notes', 'A piece of licorice'],
+                q: 'How did tiny one-inch Cubie and friends fly back up to Prof 5x5\'s desk to reverse the Shrink Ray?',
+                opts: ['By launching a paper airplane off a bendy plastic ruler catapult', 'By climbing a stack of giant sticky notes', 'By riding inside a buzzing toy drone', 'By bouncing on a giant pink eraser'],
                 ans: 0,
-                winMsg: '🕰️ Correct! And Boss7\'s snoring shook it loose at three o\'clock!'
+                winMsg: '🔬 Correct! A bendy ruler catapult + paper airplane glider flew them right onto the BIGGER button!'
             },
             ep16: {
-                q: 'After Cubie pressed the mystery button, what did Cookie throw at the rocket controls to turn the ship around?',
-                opts: ['Moon-shaped chocolate-chip cookies', 'Moon rocks', 'Spare socks', 'A bowl of salad'],
+                q: 'What legendary ninja technique did Master Pyraminx use to catch Devil Cube\'s turbo dumpling barrage?',
+                opts: ['The Golden Chopstick Tornado', 'The Soy Sauce Shield', 'The Invisible Ramen Flip', 'The Fortune Cookie Boomerang'],
                 ans: 0,
-                winMsg: '🚀 Correct! Cookie missiles saved the Cube Academy field trip!'
+                winMsg: '🥷 Correct! Pyraminx spun twin golden chopsticks so fast he caught every single dumpling cleanly!'
             },
             ep17: {
-                q: 'Who stole the orchestra\'s magic music sheet backstage at Cube\'s Got Talent?',
-                opts: ['Devil Cube', 'Baby Cube', 'Mini-Cubie', 'Cookie Cube'],
+                q: 'What impossible puzzle question did Mini-2x2 and Baby 1x1 ask Glitch-Bot 9000 to short-circuit its strict rules?',
+                opts: ['How many moves to scramble a 1x1 Rubik\'s Cube', 'What is nine million divided by a banana', 'How to spell Megaminx backwards', 'Which color sticker tastes the best'],
                 ans: 0,
-                winMsg: '🎤 Correct! Devil wanted a dramatic entrance as "The Great Disappearing Sheet"!'
+                winMsg: '🤖 Correct! Glitch-Bot tried to scramble a 1x1 cube for 999 loops and exploded into recess confetti!'
             },
             ep18: {
-                q: 'What was the secret final ingredient on Chef\'s missing pizza recipe page?',
-                opts: ['One drop of honey and a big hug', 'Three extra onions', 'A spoonful of hot sauce', 'Rainbow sprinkles'],
+                q: 'What hilarious switch did Cubie and Mini-2x2 make while Devil Cube was frozen mid-heist at the toy store?',
+                opts: ['They swapped his stolen golden cube for a squeaky rubber chicken', 'They tied his shoelaces to a mall bench', 'They painted purple stars on his cape', 'They hid his getaway scooter in the elevator'],
                 ans: 0,
-                winMsg: '🍕 Correct! Devil accidentally memorized the whole adorable recipe!'
+                winMsg: '⏱️ Correct! When time unfroze, Devil Cube proudly held up a loud squeaky rubber chicken in front of Judge!'
             },
             ep19: {
-                q: 'Why did Devil write all those "definitely not Devil" sticky notes across the Cube Museum?',
-                opts: ['He wanted to help solve the mystery and be the hero', 'He was allergic to bananas', 'He was secretly an eggplant', 'He wanted to steal the museum sign'],
+                q: 'What wild vehicle did WCA Judge ride to hand out speeding penalties during the Rocket Volcano Race?',
+                opts: ['A supersonic rocket tricycle with flashing sirens', 'A giant flying golden stopwatch', 'A turbo shopping cart', 'A spring-loaded skateboard'],
                 ans: 0,
-                winMsg: '📝 Correct! He just cannot help being dramatic!'
+                winMsg: '🏎️ Correct! Judge\'s rocket tricycle accidentally crossed the finish line sideways in third place!'
             },
             ep20: {
-                q: 'Where did the missing 20th Anniversary Gold Star turn up during the CubeTube party?',
-                opts: ['On Baby\'s head as a hat — she found it in the cookie box', 'Under Boss7\'s pillow', 'Inside the seven-layer cake', 'In the popcorn machine'],
+                q: 'What Earth snack did Mini-2x2 add to the final Zero-Gravity Dessert that made the Alien Judges cry tears of joy?',
+                opts: ['Crunchy rainbow cereal & warm chocolate-chip cookies', 'Pickled space jellyfish', 'Double-fried onion rings', 'Frozen broccoli smoothies'],
                 ans: 0,
-                winMsg: '🎉 Correct! Baby solved the grand mystery before Devil could announce it!'
+                winMsg: '🛸 Correct! Warm cookies + crunchy rainbow cereal beat the Alien Glow-Slime Pudding 100 to 0!'
             },
             ep21: {
-                q: 'What trail led the crew down toward the missing Glow Crystal in the Crystal Cavern?',
-                opts: ['Glowing cookie crumbs from Chef\'s rations', 'A trail of purple glitter', 'A map drawn by Boss7', 'Singing cave mushrooms'],
+                q: 'What hilarious part of Mini-2x2 stayed completely visible when he wore his glitchy Invisibility Cape?',
+                opts: ['His giant expressive eyebrows', 'His left sneaker', 'His yellow top sticker', 'His glowing backpack'],
                 ans: 0,
-                winMsg: '💎 Correct! Chef\'s glow-cookie crumbs lit the way all the way to the cavern!'
+                winMsg: '🦸 Correct! Floating eyebrows freaked Devil Cube out so badly he dropped the blimp remote!'
             },
             ep22: {
-                q: 'What did Mini use to power her rocket in the Great Cube Space Race?',
-                opts: ['Cookies, sprinkles and one brave marshmallow', 'A hundred bananas', 'A giant golden gear', 'Rainbow honey'],
+                q: 'What royal treasure was stuck inside King Blob\'s bouncy jelly belly that made him grumpy?',
+                opts: ['A tiny lost glowing 1x1 rubber ducky', 'A shiny silver crown', 'A giant golden pretzel', 'A spinning magnetic fidget cube'],
                 ans: 0,
-                winMsg: '🚀 Correct! Mini\'s cookie rocket was deliciously fast — after she borrowed Cubie\'s fuel!'
+                winMsg: '🟢 Correct! Once Cubie bounced the ticklish rubber ducky free, King Blob threw a giant trampoline party!'
             },
             ep23: {
-                q: 'Who was the mysterious Phantom of the Cube Theater all along?',
-                opts: ['Baby Cube hiding backstage with the music sheet', 'Devil Cube in a dramatic cape', 'Boss7 looking for snacks', 'Curator testing the curtains'],
+                q: 'What ridiculously easy password actually unlocked 7x7 Mega-Boss\'s \'unbreakable\' Billionaire Cookie Vault?',
+                opts: ['C-O-O-K-I-E-1-2-3 written on a sticky note on the keypad', 'R-U-R-Prime-U-Prime backwards', 'MegaBossIsAwesome999', 'The exact weight of a 7x7 cube'],
                 ans: 0,
-                winMsg: '🎭 Correct! Baby just wanted to dance in the show for cookies!'
+                winMsg: '💎 Correct! After dodging 50 lasers, Mini-2x2 saw \'COOKIE123\' taped right next to the keypad!'
             },
             ep24: {
-                q: 'Who ate Chef\'s entire basket of campfire buns at Crystal Lake?',
-                opts: ['Dino, the friendly lake dinosaur', 'A giant flying fish', 'Mini in her sleep', 'Baby in the cooking pot'],
+                q: 'What sweet theme-park treat did Surfer Skewb use as an emergency brake parachute on Loop 99?',
+                opts: ['A giant fluffy pink cotton-candy cloud', 'A stretchy caramel apple rope', 'Ten giant popcorn buckets', 'A flying inflatable banana'],
                 ans: 0,
-                winMsg: '🏕️ Correct! Dino could not resist a midnight campfire snack!'
+                winMsg: '🎢 Correct! A mega cotton-candy cloud slowed the coaster down AND tasted like strawberry!'
             },
             ep25: {
-                q: 'What was Dino wearing when he was revealed as the Sandwich Dragon?',
-                opts: ['A giant leafy lettuce cape', 'A crown of pickles', 'A mustard scarf', 'A breadstick helmet'],
+                q: 'What hilarious surprise treasure was actually glowing inside the legendary Golden Chest on Skull Cube Island?',
+                opts: ['A glowing disco boombox & ten thousand golden banana-split sundaes', 'A pile of rusty old pirate boots', 'One single giant diamond anchor', 'A secret map to another empty box'],
                 ans: 0,
-                winMsg: '🥪 Correct! The lettuce cape made him look very tasty and very dragon-like!'
+                winMsg: '🏴‍☠️ Correct! Captain Banana\'s legendary treasure was a golden disco boombox & banana-split party!'
             },
             ep26: {
-                q: 'What was jammed inside the Clock Tower\'s golden gear before time could restart?',
-                opts: ['A banana peel', 'A sticky note', 'A cookie crumb', 'A purple feather'],
+                q: 'What classic gamer move did Cubie and Mini-2x2 perform to beat the giant 8-Bit Glitch Dragon?',
+                opts: ['They jumped onto the glowing PAUSE & RESET pixel button on its tail', 'They unplugged the Wi-Fi router', 'They threw 100 pixelated mushrooms', 'They waited for the battery to run out'],
                 ans: 0,
-                winMsg: '⏱️ Correct! Even after all these years, Devil\'s banana peel still caused trouble!'
+                winMsg: '🎮 Correct! Hitting the giant RESET pixel turned the Glitch Dragon into a tiny cute 8-bit puppy!'
             },
             ep27: {
-                q: 'Who had the missing royal crown before Queen Parity\'s coronation?',
-                opts: ['Baby Cube, using it as a hat for her teddy bear', 'Devil Cube, hiding it under his cape', 'Boss7, using it as a snack bowl', 'Curator, locking it in the vault'],
+                q: 'Why did the giant snowboarding Yeti swipe Chef Megaminx\'s Hot-Chocolate Machine in the first place?',
+                opts: ['His toes were freezing and he wanted giant marshmallows for his winter party', 'He wanted to freeze the whole mountain', 'He mistook it for a snowblower', 'Devil Cube paid him five sleds'],
                 ans: 0,
-                winMsg: '👑 Correct! Baby just wanted a shiny hat for her cookie party!'
+                winMsg: '❄️ Correct! The Yeti just had chilly toes and wanted cozy hot cocoa with giant marshmallows!'
             },
             ep28: {
-                q: 'Why did Broom-Bot 5000 chase Cookie across the schoolyard?',
-                opts: ['It mistook Cookie\'s crumbs for treasure', 'It wanted to eat Cookie\'s lunch', 'It was programmed to chase students', 'It was looking for Professor 5x5'],
+                q: 'How did Cubie and Prof 5x5 make the giant grumpy T-Rex super happy at the end of the safari?',
+                opts: ['They built a giant 10-foot lightweight foam Rubik\'s Cube it could turn with its nose and tail', 'They fed it a hundred giant jungle bananas', 'They gave it robotic stretchy arms', 'They taught it how to play hide-and-seek'],
                 ans: 0,
-                winMsg: '🤖 Correct! One tiny crumb turned recess into a giant cleanup chase!'
+                winMsg: '🦕 Correct! The T-Rex solved the giant foam cube with its nose and tail and earned a Jurassic World Record!'
             },
             ep29: {
-                q: 'What was the secret mystery ingredient in the Great Cube Bake-Off final?',
-                opts: ['A giant jar of rainbow honey', 'Golden glitter sugar', 'A basket of fresh strawberries', 'Magic sprinkles from Boss7'],
+                q: 'Who stepped out of the glowing Mystery Champion smoke at the end of the Ultimate Cube Boss Tournament?',
+                opts: ['Undefeated tiny legend Baby 1x1 in a golden cape', 'The Giant Snowboarding Yeti', 'Glitch-Bot 9000', 'A giant walking pepperoni slice'],
                 ans: 0,
-                winMsg: '🧁 Correct! Cookie\'s rainbow honey cupcakes won the whole bake-off!'
+                winMsg: '🏆 Correct! Baby 1x1 walked out in a mini golden cape for a hilarious 0.01-second tie with Cubie!'
             },
             ep30: {
-                q: 'What did Baby add to the empty memory box of the 30-Episode time capsule?',
-                opts: ['A golden cookie star for thirty episodes', 'A tiny stuffed dinosaur', 'A spare dramatic cape', 'A thirty-layer cake'],
+                q: 'What special surprise award did Devil Cube ACTUALLY win fair and square at the Golden Cube Comedy Awards?',
+                opts: ['Best Comedy Villain & Most Epic Banana Slips of the Season', 'Fastest 1x1 Speedsolver', 'Quiet Library Champion', 'Best Chef Hat Designer'],
                 ans: 0,
-                winMsg: '🎂 Correct! Baby made a brand-new memory and filled the time capsule!'
-            },
-            ep41: {
-                q: 'In "The Great Cube Desert Crossing", what problem do the cubes solve by walking to Picnic Hill?',
-                opts: ['The picnic has no water', 'A dragon stole the sandwiches', 'The sun went missing'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep42: {
-                q: 'In "Cube River Raft Rescue", what problem do the cubes solve by walking to Rescue Dock?',
-                opts: ['Cookie Cube’s picnic basket is swept downstream', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep43: {
-                q: 'In "The Great Snow Pass March", what problem do the cubes solve by walking to Summit Lodge?',
-                opts: ['The village lantern oil runs out before the Winter Festival', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep44: {
-                q: 'In "Cube Jungle Temple Treasure Walk", what problem do the cubes solve by walking to Treasure Vault?',
-                opts: ['The museum’s Golden Sprout seed is locked inside the jungle temp!', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep45: {
-                q: 'In "Rooftop Run: The Great Cube Chase", what problem do the cubes solve by walking to Sky Garden?',
-                opts: ['A cheeky pigeon steals Cubie’s golden sticker', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep46: {
-                q: 'In "Lighthouse Storm Walk", what problem do the cubes solve by walking to Lighthouse Top?',
-                opts: ['The lighthouse light dies in a storm', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep47: {
-                q: 'In "The Crystal Cave Maze Walk", what problem do the cubes solve by walking to Crystal Heart?',
-                opts: ['The cave’s Crystal Heart goes dark', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep48: {
-                q: 'In "The Great Harvest Day Walk", what problem do the cubes solve by walking to Harvest Barn?',
-                opts: ['Harvest Day is today but the whole crop is still in the fields', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep49: {
-                q: 'In "Cube Moon Walk: One Small Step Walk", what problem do the cubes solve by walking to Rocket Garden?',
-                opts: ['The moon base flag is planted sideways', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep50: {
-                q: 'In "Bubble Reef Walk: Underwater Parade", what problem do the cubes solve by walking to Coral Palace?',
-                opts: ['The Coral Palace parade lost its star pearl in the sunken ship', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep51: {
-                q: 'In "Candy Town Sugar Walk", what problem do the cubes solve by walking to Sugar Castle?',
-                opts: ['Candy Town’s biggest lollipop tree is losing all its candy drops', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep52: {
-                q: 'In "The Clockwork Factory Fix-It Walk", what problem do the cubes solve by walking to Big Clock Tower?',
-                opts: ['The city’s Big Clock stops ticking', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep53: {
-                q: 'In "Autumn Forest Maze Walk", what problem do the cubes solve by walking to Harvest Tree?',
-                opts: ['The Harvest Tree’s golden acorn is lost somewhere in the autumn !', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep54: {
-                q: 'In "Volcano Island Bridge Build", what problem do the cubes solve by walking to Volcano Village?',
-                opts: ['The volcano village’s only bridge snapped', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep55: {
-                q: 'In "The Great Ice-Lake Crossing", what problem do the cubes solve by walking to Warm Spring Hut?',
-                opts: ['The lake’s far-side spring water is the village’s only winter dr!', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep56: {
-                q: 'In "Balloon Walk to the Sky Islands", what problem do the cubes solve by walking to Sky Island Gardens?',
-                opts: ['The Sky Island gardens need rain —', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep57: {
-                q: 'In "The Great Cube Train Journey", what problem do the cubes solve by walking to Grand Depot?',
-                opts: ['The museum’s art exhibition is stuck at the depot', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep58: {
-                q: 'In "Castle Moat Drawbridge Walk", what problem do the cubes solve by walking to Royal Courtyard?',
-                opts: ['The castle drawbridge is stuck up', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep59: {
-                q: 'In "The Great Parade Route March", what problem do the cubes solve by walking to Celebration Square?',
-                opts: ['The city’s biggest parade has no route — every street is tangled!', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
-            },
-            ep60: {
-                q: 'In "Rainbow Falls: The Final Climb Walk", what problem do the cubes solve by walking to Top of the Falls?',
-                opts: ['A baby rainbow-cube is stuck at the top of Rainbow Falls', 'A dragon stole the sandwiches', 'The sun went missing that day'],
-                ans: 0,
-                winMsg: '🎉 Correct! The crew walked the whole way and solved it together!'
+                winMsg: '🌟 Correct! Devil Cube won Best Comedy Villain fair and square — and then slipped right on the red carpet!'
             }
         };
 
@@ -23479,7 +22862,7 @@
                 u.cubeSkin = key;
                 saveArcadeUpgrades(u);
                 playSfx('bonus');
-                showToast(`🎨 Equipped ${skin.name} Cube Skin!`, skin.icon);
+                showToast(`🎨 Equipped ${skin.name} Cube Skin in EVERY game!`, skin.icon);
             } else {
                 if (!spendArcadeCoins(skin.price)) {
                     alert(`⚠️ Not enough coins! You need ${skin.price} 💰.`);
@@ -23489,7 +22872,7 @@
                 u.cubeSkin = key;
                 saveArcadeUpgrades(u);
                 playSfx('upgrade');
-                showToast(`🎉 Unlocked & Equipped ${skin.name} Skin!`, '👑');
+                showToast(`🎉 Unlocked & Equipped ${skin.name} in EVERY game!`, '👑');
             }
         }
 
@@ -27176,15 +26559,20 @@
                 sCtx.strokeRect(snakeFood.x * grid + 2, snakeFood.y * grid + 2, grid - 4, grid - 4);
             }
 
-            // Draw Snake (Rubik's cube colorful segments)
-            const cubeStickers = ['#00f0ff', '#ffffff', '#22c55e', '#FAED27', '#ff6600', '#3b82f6'];
+            // Draw Snake (uses equipped Cube Skin when custom, otherwise Rubik's cube segments!)
+            const skPal = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            const cubeStickers = skPal ? skPal.stickers9 : ['#00f0ff', '#ffffff', '#22c55e', '#FAED27', '#ff6600', '#3b82f6'];
             for (let i = 0; i < snake.length; i++) {
                 const seg = snake[i];
-                sCtx.fillStyle = (i === 0) ? '#00f0ff' : cubeStickers[i % cubeStickers.length];
-                sCtx.fillRect(seg.x * grid + 1.5, seg.y * grid + 1.5, grid - 3, grid - 3);
-                sCtx.strokeStyle = '#020617';
-                sCtx.lineWidth = 1.5;
-                sCtx.strokeRect(seg.x * grid + 1.5, seg.y * grid + 1.5, grid - 3, grid - 3);
+                if (i === 0 && skPal && window.CubeSkin) {
+                    window.CubeSkin.drawCube2D(sCtx, seg.x * grid + grid / 2, seg.y * grid + grid / 2, grid - 1, { grid: 2, radius: 3, lineWidth: 1.8 });
+                } else {
+                    sCtx.fillStyle = (i === 0) ? '#00f0ff' : cubeStickers[i % cubeStickers.length];
+                    sCtx.fillRect(seg.x * grid + 1.5, seg.y * grid + 1.5, grid - 3, grid - 3);
+                    sCtx.strokeStyle = skPal ? skPal.border : '#020617';
+                    sCtx.lineWidth = 1.5;
+                    sCtx.strokeRect(seg.x * grid + 1.5, seg.y * grid + 1.5, grid - 3, grid - 3);
+                }
 
                 // Eye on head
                 if (i === 0) {
@@ -27279,17 +26667,22 @@
             const upg = (typeof getArcadeUpgrades === 'function') ? getArcadeUpgrades() : {};
             const previewPaddleW = 90 + (upg.dash || 0) * 10;
             const previewPaddleX = (bCanvas.width - previewPaddleW) / 2;
-            bCtx.fillStyle = '#00f0ff';
+            const brIdleSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            bCtx.fillStyle = brIdleSk ? brIdleSk.primary : '#00f0ff';
             bCtx.fillRect(previewPaddleX, bCanvas.height - paddleHeight - 8, previewPaddleW, paddleHeight);
-            bCtx.strokeStyle = '#ffffff';
-            bCtx.lineWidth = 1.5;
+            bCtx.strokeStyle = brIdleSk ? brIdleSk.border : '#ffffff';
+            bCtx.lineWidth = 1.8;
             bCtx.strokeRect(previewPaddleX, bCanvas.height - paddleHeight - 8, previewPaddleW, paddleHeight);
 
-            bCtx.beginPath();
-            bCtx.arc(bCanvas.width / 2, bCanvas.height - 40, ballRadius, 0, Math.PI * 2);
-            bCtx.fillStyle = '#FAED27';
-            bCtx.fill();
-            bCtx.stroke();
+            if (brIdleSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(bCtx, bCanvas.width / 2, bCanvas.height - 40, ballRadius * 2.2, { grid: 2, shape: 'circle', lineWidth: 1.6 });
+            } else {
+                bCtx.beginPath();
+                bCtx.arc(bCanvas.width / 2, bCanvas.height - 40, ballRadius, 0, Math.PI * 2);
+                bCtx.fillStyle = '#FAED27';
+                bCtx.fill();
+                bCtx.stroke();
+            }
 
             bCtx.fillStyle = 'rgba(2, 6, 23, 0.58)';
             bCtx.fillRect(70, 200, bCanvas.width - 140, 95);
@@ -27497,22 +26890,34 @@
                 resetBreakerBall();
             }
 
-            // Draw Paddle
-            bCtx.fillStyle = '#00f0ff';
+            // Draw Paddle & Ball (uses equipped Cube Skin!)
+            const brSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            bCtx.fillStyle = brSk ? brSk.body : '#00f0ff';
             bCtx.fillRect(paddleX, bCanvas.height - paddleHeight - 8, paddleWidth, paddleHeight);
-            bCtx.strokeStyle = '#ffffff';
-            bCtx.lineWidth = 1.5;
+            if (brSk) {
+                const segW = (paddleWidth - 8) / 4;
+                for (let si = 0; si < 4; si++) {
+                    bCtx.fillStyle = brSk.stickers4[si];
+                    bCtx.fillRect(paddleX + 4 + si * segW, bCanvas.height - paddleHeight - 5, segW - 2, paddleHeight - 6);
+                }
+            }
+            bCtx.strokeStyle = brSk ? brSk.border : '#ffffff';
+            bCtx.lineWidth = 1.8;
             bCtx.strokeRect(paddleX, bCanvas.height - paddleHeight - 8, paddleWidth, paddleHeight);
 
             // Draw Ball
-            bCtx.beginPath();
-            bCtx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
-            bCtx.fillStyle = '#FAED27';
-            bCtx.fill();
-            bCtx.strokeStyle = '#ffffff';
-            bCtx.lineWidth = 1.5;
-            bCtx.stroke();
-            bCtx.closePath();
+            if (brSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(bCtx, ballX, ballY, ballRadius * 2.2, { grid: 2, shape: 'circle', lineWidth: 1.6 });
+            } else {
+                bCtx.beginPath();
+                bCtx.arc(ballX, ballY, ballRadius, 0, Math.PI * 2);
+                bCtx.fillStyle = '#FAED27';
+                bCtx.fill();
+                bCtx.strokeStyle = '#ffffff';
+                bCtx.lineWidth = 1.5;
+                bCtx.stroke();
+                bCtx.closePath();
+            }
 
             // Ball Physics
             if (ballX + ballDx > bCanvas.width - ballRadius || ballX + ballDx < ballRadius) {
@@ -27589,11 +26994,15 @@
 
         function getSpaceSkinColors() {
             const skin = (typeof getArcadeUpgrades === 'function') ? (getArcadeUpgrades().cubeSkin || 'default') : 'default';
-            if (skin === 'gold') return { body: '#ffd700', wing: '#f59e0b', cannon: '#fef08a' };
-            if (skin === 'rainbow') return { body: `hsl(${(spaceFrame * 5) % 360}, 95%, 55%)`, wing: '#ff007f', cannon: '#ffffff' };
-            if (skin === 'matrix') return { body: '#22c55e', wing: '#15803d', cannon: '#86efac' };
-            if (skin === 'void') return { body: '#e11d48', wing: '#4c0519', cannon: '#fda4af' };
-            return { body: '#00f0ff', wing: '#ff007f', cannon: '#FAED27' };
+            if (window.CubeSkin) {
+                const p = window.CubeSkin.getPalette(skin);
+                if (p.isCustom) return { body: p.primary, wing: p.body, cannon: p.secondary, border: p.border, palette: p };
+            }
+            if (skin === 'gold') return { body: '#ffd700', wing: '#f59e0b', cannon: '#fef08a', border: '#ffd700' };
+            if (skin === 'rainbow') return { body: `hsl(${(spaceFrame * 5) % 360}, 95%, 55%)`, wing: '#ff007f', cannon: '#ffffff', border: '#ffffff' };
+            if (skin === 'matrix') return { body: '#22c55e', wing: '#15803d', cannon: '#86efac', border: '#22c55e' };
+            if (skin === 'void') return { body: '#e11d48', wing: '#4c0519', cannon: '#fda4af', border: '#f43f5e' };
+            return { body: '#00f0ff', wing: '#ff007f', cannon: '#FAED27', border: '#ffffff' };
         }
 
         function updateSpaceShieldDisplay() {
@@ -27624,10 +27033,14 @@
             spCtx.translate(spCanvas.width / 2, playerShipY);
             spCtx.fillStyle = sc.wing;
             spCtx.fillRect(-18, 6, 36, 6);
-            spCtx.fillStyle = sc.body;
-            spCtx.fillRect(-12, -12, 24, 24);
-            spCtx.strokeStyle = '#ffffff';
-            spCtx.strokeRect(-12, -12, 24, 24);
+            if (sc.palette && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(spCtx, 0, 0, 26, { grid: 3, radius: 3, lineWidth: 2 });
+            } else {
+                spCtx.fillStyle = sc.body;
+                spCtx.fillRect(-12, -12, 24, 24);
+                spCtx.strokeStyle = sc.border || '#ffffff';
+                spCtx.strokeRect(-12, -12, 24, 24);
+            }
             spCtx.fillStyle = sc.cannon;
             spCtx.fillRect(-3, -18, 6, 8);
             spCtx.restore();
@@ -27908,10 +27321,14 @@
             spCtx.fillStyle = shipColors.wing;
             spCtx.fillRect(-18, 6, 36, 6);
             // Cockpit cube
-            spCtx.fillStyle = shipColors.body;
-            spCtx.fillRect(-12, -12, 24, 24);
-            spCtx.strokeStyle = '#ffffff';
-            spCtx.strokeRect(-12, -12, 24, 24);
+            if (shipColors.palette && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(spCtx, 0, 0, 26, { grid: 3, radius: 3, lineWidth: 2 });
+            } else {
+                spCtx.fillStyle = shipColors.body;
+                spCtx.fillRect(-12, -12, 24, 24);
+                spCtx.strokeStyle = shipColors.border || '#ffffff';
+                spCtx.strokeRect(-12, -12, 24, 24);
+            }
             // Cannon
             spCtx.fillStyle = shipColors.cannon;
             spCtx.fillRect(-3, -18, 6, 8);
@@ -29098,18 +28515,21 @@
         ];
 
         function drawFlappyCubieSprite(ctx, size, skin) {
-            let bodyColor = '#00f0ff';
-            let borderColor = '#ffffff';
-            let stickers = ['#ef4444', '#f97316', '#eab308', '#22c55e', '#ffffff', '#3b82f6'];
-            if (skin === 'gold') {
-                bodyColor = '#ffd700'; borderColor = '#fef08a';
-                stickers = ['#ffd700', '#fbbf24', '#fef08a', '#f59e0b', '#fffbeb', '#d97706'];
-            } else if (skin === 'matrix') {
-                bodyColor = '#052e16'; borderColor = '#22c55e';
-                stickers = ['#15803d', '#22c55e', '#16a34a', '#4ade80', '#14532d', '#86efac'];
-            } else if (skin === 'void') {
-                bodyColor = '#18041d'; borderColor = '#f43f5e';
-                stickers = ['#9f1239', '#e11d48', '#881337', '#f43f5e', '#4c0519', '#fda4af'];
+            const pal = window.CubeSkin ? window.CubeSkin.getPalette(skin) : null;
+            let bodyColor = (pal && pal.isCustom) ? pal.body : '#00f0ff';
+            let borderColor = (pal && pal.isCustom) ? pal.border : '#ffffff';
+            let stickers = (pal && pal.isCustom) ? pal.stickers9 : ['#ef4444', '#f97316', '#eab308', '#22c55e', '#ffffff', '#3b82f6'];
+            if (!pal) {
+                if (skin === 'gold') {
+                    bodyColor = '#ffd700'; borderColor = '#fef08a';
+                    stickers = ['#ffd700', '#fbbf24', '#fef08a', '#f59e0b', '#fffbeb', '#d97706'];
+                } else if (skin === 'matrix') {
+                    bodyColor = '#052e16'; borderColor = '#22c55e';
+                    stickers = ['#15803d', '#22c55e', '#16a34a', '#4ade80', '#14532d', '#86efac'];
+                } else if (skin === 'void') {
+                    bodyColor = '#18041d'; borderColor = '#f43f5e';
+                    stickers = ['#9f1239', '#e11d48', '#881337', '#f43f5e', '#4c0519', '#fb7185'];
+                }
             }
 
             ctx.fillStyle = bodyColor;
@@ -29122,12 +28542,13 @@
             for (let r = 0; r < 3; r++) {
                 for (let c = 0; c < 3; c++) {
                     const idx = r * 3 + c;
-                    ctx.fillStyle = skin === 'rainbow'
+                    ctx.fillStyle = (skin === 'rainbow' && !pal)
                         ? `hsl(${(flappyFrame * 5 + idx * 40) % 360}, 100%, 58%)`
                         : stickers[idx % stickers.length];
                     ctx.fillRect(-size / 2 + c * sub + 1, -size / 2 + r * sub + 1, sub - 2, sub - 2);
                 }
             }
+            if (pal && pal.isCustom && window.CubeSkin) window.CubeSkin.drawSpecialFx(ctx, size / 2, size, pal);
 
             // Expressive cartoon eye
             ctx.fillStyle = '#ffffff';
@@ -30484,20 +29905,24 @@
                 C3.drawQuad(pongCtx, [nTT, nBT, nB, nT], 'rgba(56, 189, 248, 0.22)', 'rgba(125, 211, 252, 0.72)', 1.5);
                 const mc = cam.project(w / 2, h / 2, 0.5);
                 C3.drawEllipse(pongCtx, mc.x, mc.y, 48 * mc.sx, 48 * mc.sy, null, 'rgba(56, 189, 248, 0.35)', 2);
-                // 3D Extruded Player & AI Paddles
-                C3.drawBox(pongCtx, cam, 24, pongPlayerY, 24 + PONG_PADDLE_W, pongPlayerY + PONG_PADDLE_H, 0, 18, '#00f0ff', { top: '#7dd3fc', front: '#0284c7', stroke: '#ffffff' });
+                // 3D Extruded Player & AI Paddles (P1 uses equipped Cube Skin!)
+                const pongSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+                C3.drawBox(pongCtx, cam, 24, pongPlayerY, 24 + PONG_PADDLE_W, pongPlayerY + PONG_PADDLE_H, 0, 18, pongSk ? pongSk.primary : '#00f0ff', {
+                    top: pongSk ? pongSk.secondary : '#7dd3fc', front: pongSk ? pongSk.primary : '#0284c7', stroke: pongSk ? pongSk.border : '#ffffff'
+                });
                 C3.drawBox(pongCtx, cam, w - 24 - PONG_PADDLE_W, pongAiY, w - 24, pongAiY + PONG_PADDLE_H, 0, 18, '#ff007f', { top: '#fda4af', front: '#be123c', stroke: '#ffffff' });
                 // Ball trail in 3D
                 for (let i = 0; i < pongBall.trail.length; i++) {
                     const tp = cam.project(pongBall.trail[i].x, pongBall.trail[i].y, 12);
                     const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
                     const br = pongBall.r * 0.7 * tp.s;
-                    C3.drawEllipse(pongCtx, tp.x, tp.y, br, br, `rgba(253, 224, 71, ${alpha.toFixed(2)})`, null);
+                    C3.drawEllipse(pongCtx, tp.x, tp.y, br, br, pongSk ? pongSk.trail : `rgba(253, 224, 71, ${alpha.toFixed(2)})`, null);
                 }
-                // 3D Rubik's Cube Ball with Table Shadow!
-                C3.drawRubikCube3D(pongCtx, cam, pongBall.x, pongBall.y, 4, pongBall.r * 2);
+                // 3D Rubik's Cube Ball with Equipped Skin & Table Shadow!
+                C3.drawRubikCube3D(pongCtx, cam, pongBall.x, pongBall.y, 4, pongBall.r * 2, { useSkin: true });
                 if (GPU && GPU.endScene) GPU.endScene(pongCtx);
             } else {
+                const pongSk2 = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
                 // Center dashed net
                 pongCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
                 pongCtx.lineWidth = 3;
@@ -30510,9 +29935,10 @@
                 pongCtx.beginPath();
                 pongCtx.arc(w / 2, h / 2, 48, 0, Math.PI * 2);
                 pongCtx.stroke();
-                pongCtx.fillStyle = '#00f0ff';
+                pongCtx.fillStyle = pongSk2 ? pongSk2.body : '#00f0ff';
                 pongCtx.fillRect(24, pongPlayerY, PONG_PADDLE_W, PONG_PADDLE_H);
-                const pCols = ['#ef4444', '#fde047', '#22c55e', '#3b82f6'];
+                if (pongSk2) { pongCtx.strokeStyle = pongSk2.border; pongCtx.lineWidth = 2; pongCtx.strokeRect(24, pongPlayerY, PONG_PADDLE_W, PONG_PADDLE_H); }
+                const pCols = pongSk2 ? pongSk2.stickers4 : ['#ef4444', '#fde047', '#22c55e', '#3b82f6'];
                 for (let k = 0; k < 4; k++) {
                     pongCtx.fillStyle = pCols[k];
                     pongCtx.fillRect(27, pongPlayerY + 6 + k * 22, PONG_PADDLE_W - 6, 17);
@@ -30524,23 +29950,27 @@
                 for (let i = 0; i < pongBall.trail.length; i++) {
                     const tp = pongBall.trail[i];
                     const alpha = ((i + 1) / pongBall.trail.length) * 0.45;
-                    pongCtx.fillStyle = `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
+                    pongCtx.fillStyle = pongSk2 ? pongSk2.trail : `rgba(253, 224, 71, ${alpha.toFixed(2)})`;
                     pongCtx.beginPath();
                     pongCtx.arc(tp.x, tp.y, pongBall.r * 0.72, 0, Math.PI * 2);
                     pongCtx.fill();
                 }
-                pongCtx.save();
-                pongCtx.translate(pongBall.x, pongBall.y);
-                pongCtx.fillStyle = '#fde047';
-                pongCtx.strokeStyle = '#ffffff';
-                pongCtx.lineWidth = 2;
-                pongCtx.fillRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
-                pongCtx.strokeRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
-                pongCtx.fillStyle = '#00f0ff';
-                pongCtx.fillRect(-pongBall.r + 3, -pongBall.r + 3, pongBall.r - 4, pongBall.r - 4);
-                pongCtx.fillStyle = '#ef4444';
-                pongCtx.fillRect(1, 1, pongBall.r - 4, pongBall.r - 4);
-                pongCtx.restore();
+                if (pongSk2 && window.CubeSkin) {
+                    window.CubeSkin.drawCube2D(pongCtx, pongBall.x, pongBall.y, pongBall.r * 2, { grid: 2, radius: 3, lineWidth: 2 });
+                } else {
+                    pongCtx.save();
+                    pongCtx.translate(pongBall.x, pongBall.y);
+                    pongCtx.fillStyle = '#fde047';
+                    pongCtx.strokeStyle = '#ffffff';
+                    pongCtx.lineWidth = 2;
+                    pongCtx.fillRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+                    pongCtx.strokeRect(-pongBall.r, -pongBall.r, pongBall.r * 2, pongBall.r * 2);
+                    pongCtx.fillStyle = '#00f0ff';
+                    pongCtx.fillRect(-pongBall.r + 3, -pongBall.r + 3, pongBall.r - 4, pongBall.r - 4);
+                    pongCtx.fillStyle = '#ef4444';
+                    pongCtx.fillRect(1, 1, pongBall.r - 4, pongBall.r - 4);
+                    pongCtx.restore();
+                }
             }
 
             // Big scoreboard watermarks
@@ -31004,14 +30434,15 @@
                 catchCtx.restore();
             }
 
-            // Turbo Cube Basket
+            // Turbo Cube Basket (uses equipped Cube Skin!)
             const bx = catchBasketX - CATCH_BASKET_W / 2;
             const by = h - 42;
+            const cSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             const bGrad = catchCtx.createLinearGradient(bx, by, bx + CATCH_BASKET_W, by + 26);
-            bGrad.addColorStop(0, catchMagnetTimer > 0 ? '#38bdf8' : '#00f0ff');
-            bGrad.addColorStop(1, catchMagnetTimer > 0 ? '#a855f7' : '#3b82f6');
+            bGrad.addColorStop(0, cSk ? cSk.body : (catchMagnetTimer > 0 ? '#38bdf8' : '#00f0ff'));
+            bGrad.addColorStop(1, cSk ? cSk.primary : (catchMagnetTimer > 0 ? '#a855f7' : '#3b82f6'));
             catchCtx.fillStyle = bGrad;
-            catchCtx.strokeStyle = '#fde047';
+            catchCtx.strokeStyle = cSk ? cSk.border : '#fde047';
             catchCtx.lineWidth = 3;
             catchCtx.beginPath();
             catchCtx.moveTo(bx, by);
@@ -31021,6 +30452,12 @@
             catchCtx.closePath();
             catchCtx.fill();
             catchCtx.stroke();
+            if (cSk) {
+                for (let si = 0; si < 4; si++) {
+                    catchCtx.fillStyle = cSk.stickers4[si];
+                    catchCtx.fillRect(bx + 18 + si * 19, by + 7, 14, 12);
+                }
+            }
 
             // Popups
             catchCtx.textAlign = 'center';
@@ -31735,10 +31172,12 @@
                     const activeSkin = getActiveHopperSkin();
                     const prevA = hopperCtx.globalAlpha;
                     if (blinkDim) hopperCtx.globalAlpha = 0.48;
+                    const hopSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
                     C3.drawRubikCube3D(hopperCtx, cam, px, pRowY, 6 + hopLift * 1.4, activeSkin.size, {
                         height: activeSkin.size * 1.05, grid: activeSkin.order,
+                        useSkin: true,
                         topColors: HOPPER_RUBIK_PALETTE, frontColors: HOPPER_RUBIK_PALETTE,
-                        outline: hopperShield ? '#38bdf8' : '#4ade80'
+                        outline: hopperShield ? '#38bdf8' : (hopSk ? hopSk.border : '#4ade80')
                     });
                     if (hopperShield) {
                         const sp = cam.project(px, pRowY, 18 + hopLift * 1.4);
@@ -32231,18 +31670,20 @@
             hopperCtx.save();
             if (blinkDim) hopperCtx.globalAlpha = 0.48;
             {
-                // Draw equipped compact 3x3, 4x4, 5x5, or 6x6 Rubik's Cube Hero (NOT too big!) with 3D Crossy-Road bevel!
+                // Draw equipped compact 3x3, 4x4, 5x5, or 6x6 Rubik's Cube Hero with Upgrade Shop Cube Skin!
                 const activeSkin = getActiveHopperSkin();
+                const hopSk2 = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+                const hopPal = hopSk2 ? hopSk2.stickers9 : HOPPER_RUBIK_PALETTE;
                 const sz = activeSkin.size;
                 const ord = activeSkin.order;
                 const drawY = py - hopLift;
                 // 3D lower cube depth lip
-                hopperCtx.fillStyle = '#020617';
+                hopperCtx.fillStyle = hopSk2 ? hopSk2.side : '#020617';
                 hopperCtx.fillRect(px - sz / 2, drawY - sz / 2 + 5, sz, sz);
                 // Top cube chassis
-                hopperCtx.fillStyle = '#0f172a';
+                hopperCtx.fillStyle = hopSk2 ? hopSk2.body : '#0f172a';
                 hopperCtx.fillRect(px - sz / 2, drawY - sz / 2, sz, sz);
-                hopperCtx.strokeStyle = hopperShield ? '#38bdf8' : '#4ade80';
+                hopperCtx.strokeStyle = hopperShield ? '#38bdf8' : (hopSk2 ? hopSk2.border : '#4ade80');
                 hopperCtx.lineWidth = hopperShield ? 3.5 : 2.2;
                 hopperCtx.strokeRect(px - sz / 2, drawY - sz / 2, sz, sz);
                 const pad = 2.5;
@@ -32250,7 +31691,7 @@
                 const gap = ord >= 5 ? 0.7 : 1.0;
                 for (let r = 0; r < ord; r++) {
                     for (let c = 0; c < ord; c++) {
-                        hopperCtx.fillStyle = HOPPER_RUBIK_PALETTE[(r * ord + c + r * 2) % HOPPER_RUBIK_PALETTE.length];
+                        hopperCtx.fillStyle = hopPal[(r * ord + c + r * 2) % hopPal.length];
                         hopperCtx.fillRect(
                             px - sz / 2 + pad + c * sub + gap * 0.5,
                             drawY - sz / 2 + pad + r * sub + gap * 0.5,
@@ -32258,6 +31699,12 @@
                             sub - gap
                         );
                     }
+                }
+                if (hopSk2 && window.CubeSkin) {
+                    hopperCtx.save();
+                    hopperCtx.translate(px, drawY);
+                    window.CubeSkin.drawSpecialFx(hopperCtx, sz / 2, sz, hopSk2);
+                    hopperCtx.restore();
                 }
                 // Cute glowing eyes looking in hop direction
                 const ex = hopperPlayer.dirX * 3;
@@ -33353,35 +32800,42 @@
                 dunkCtx.globalAlpha = 1;
             }
 
-            // Ball fire / neon trail
+            // Ball fire / neon trail & Bouncy Rubik's Basketball (with equipped Cube Skin!)
+            const dunkSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             for (let i = 0; i < dunkBall.trail.length; i++) {
                 const tp = dunkBall.trail[i];
                 const alpha = ((i + 1) / dunkBall.trail.length) * 0.55;
-                dunkCtx.fillStyle = dunkStreak >= 2 ? `rgba(251, 146, 60, ${alpha.toFixed(2)})` : `rgba(56, 189, 248, ${alpha.toFixed(2)})`;
+                dunkCtx.fillStyle = dunkSk ? dunkSk.trail : (dunkStreak >= 2 ? `rgba(251, 146, 60, ${alpha.toFixed(2)})` : `rgba(56, 189, 248, ${alpha.toFixed(2)})`);
                 dunkCtx.beginPath();
                 dunkCtx.arc(tp.x, tp.y, dunkBall.r * 0.72, 0, Math.PI * 2);
                 dunkCtx.fill();
             }
 
-            // Bouncy Rubik's Basketball
-            dunkCtx.save();
-            dunkCtx.translate(dunkBall.x, dunkBall.y);
-            dunkCtx.rotate(dunkBall.rot);
-            dunkCtx.fillStyle = dunkStreak >= 2 ? '#f97316' : '#fb923c';
-            dunkCtx.beginPath();
-            dunkCtx.arc(0, 0, dunkBall.r, 0, Math.PI * 2);
-            dunkCtx.fill();
-            dunkCtx.strokeStyle = dunkStreak >= 2 ? '#fde047' : '#ffffff';
-            dunkCtx.lineWidth = 2.5;
-            dunkCtx.stroke();
-            // Rubik's cube grid stripes on basketball
-            dunkCtx.strokeStyle = '#0f172a';
-            dunkCtx.lineWidth = 2;
-            dunkCtx.beginPath();
-            dunkCtx.moveTo(-dunkBall.r + 3, 0); dunkCtx.lineTo(dunkBall.r - 3, 0);
-            dunkCtx.moveTo(0, -dunkBall.r + 3); dunkCtx.lineTo(0, dunkBall.r - 3);
-            dunkCtx.stroke();
-            dunkCtx.restore();
+            if (dunkSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(dunkCtx, dunkBall.x, dunkBall.y, dunkBall.r * 2, {
+                    grid: 3, shape: 'circle', rot: dunkBall.rot,
+                    stroke: dunkStreak >= 2 ? '#fde047' : dunkSk.border, lineWidth: 2.5
+                });
+            } else {
+                dunkCtx.save();
+                dunkCtx.translate(dunkBall.x, dunkBall.y);
+                dunkCtx.rotate(dunkBall.rot);
+                dunkCtx.fillStyle = dunkStreak >= 2 ? '#f97316' : '#fb923c';
+                dunkCtx.beginPath();
+                dunkCtx.arc(0, 0, dunkBall.r, 0, Math.PI * 2);
+                dunkCtx.fill();
+                dunkCtx.strokeStyle = dunkStreak >= 2 ? '#fde047' : '#ffffff';
+                dunkCtx.lineWidth = 2.5;
+                dunkCtx.stroke();
+                // Rubik's cube grid stripes on basketball
+                dunkCtx.strokeStyle = '#0f172a';
+                dunkCtx.lineWidth = 2;
+                dunkCtx.beginPath();
+                dunkCtx.moveTo(-dunkBall.r + 3, 0); dunkCtx.lineTo(dunkBall.r - 3, 0);
+                dunkCtx.moveTo(0, -dunkBall.r + 3); dunkCtx.lineTo(0, dunkBall.r - 3);
+                dunkCtx.stroke();
+                dunkCtx.restore();
+            }
 
             // Popups
             dunkCtx.textAlign = 'center';
@@ -33754,23 +33208,31 @@
                 dodgeCtx.fill();
             }
 
-            // Rocket Cubie Ship
+            // Rocket Cubie Ship (with equipped Cube Skin!)
             const blinkDim = dodgePlayer.invuln > 0 && Math.floor(dodgeFrame / 4) % 2 === 0;
+            const dodgeSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             dodgeCtx.save();
             if (blinkDim) dodgeCtx.globalAlpha = 0.50;
             {
                 const sz = 28;
-                dodgeCtx.fillStyle = '#0f172a';
-                dodgeCtx.fillRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
-                dodgeCtx.strokeStyle = dodgePlayer.shield ? '#38bdf8' : '#00f0ff';
-                dodgeCtx.lineWidth = 3;
-                dodgeCtx.strokeRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
-                const sub = (sz - 6) / 3;
-                const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#ff007f', '#22c55e'];
-                for (let r = 0; r < 3; r++) {
-                    for (let c = 0; c < 3; c++) {
-                        dodgeCtx.fillStyle = cols[r * 3 + c];
-                        dodgeCtx.fillRect(dodgePlayer.x - sz / 2 + 3 + c * sub + 1, dodgePlayer.y - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                if (dodgeSk && window.CubeSkin) {
+                    window.CubeSkin.drawCube2D(dodgeCtx, dodgePlayer.x, dodgePlayer.y, sz, {
+                        grid: 3, radius: 3, lineWidth: 3,
+                        stroke: dodgePlayer.shield ? '#38bdf8' : dodgeSk.border
+                    });
+                } else {
+                    dodgeCtx.fillStyle = '#0f172a';
+                    dodgeCtx.fillRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
+                    dodgeCtx.strokeStyle = dodgePlayer.shield ? '#38bdf8' : '#00f0ff';
+                    dodgeCtx.lineWidth = 3;
+                    dodgeCtx.strokeRect(dodgePlayer.x - sz / 2, dodgePlayer.y - sz / 2, sz, sz);
+                    const sub = (sz - 6) / 3;
+                    const cols = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316', '#38bdf8', '#ff007f', '#22c55e'];
+                    for (let r = 0; r < 3; r++) {
+                        for (let c = 0; c < 3; c++) {
+                            dodgeCtx.fillStyle = cols[r * 3 + c];
+                            dodgeCtx.fillRect(dodgePlayer.x - sz / 2 + 3 + c * sub + 1, dodgePlayer.y - sz / 2 + 3 + r * sub + 1, sub - 2, sub - 2);
+                        }
                     }
                 }
                 if (dodgePlayer.shield) {
@@ -34736,6 +34198,7 @@
         }
 
         function drawRacerKart(ctx, cx, cy, bodyCol, tilt, isHero) {
+            const rSk = (isHero && window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
             ctx.save();
             ctx.translate(cx, cy);
             ctx.rotate(tilt);
@@ -34744,19 +34207,23 @@
             ctx.fillRect(-25, -22, 8, 16); ctx.fillRect(17, -22, 8, 16);
             ctx.fillRect(-25, 10, 8, 16); ctx.fillRect(17, 10, 8, 16);
             // Chassis
-            ctx.fillStyle = bodyCol;
-            ctx.strokeStyle = isHero ? '#fde047' : '#ffffff';
+            ctx.fillStyle = rSk ? rSk.primary : bodyCol;
+            ctx.strokeStyle = rSk ? rSk.border : (isHero ? '#fde047' : '#ffffff');
             ctx.lineWidth = 2.5;
             ctx.fillRect(-20, -28, 40, 56);
             ctx.strokeRect(-20, -28, 40, 56);
             // Mini 3x3 Rubik's driver helmet roof
-            ctx.fillStyle = '#0f172a';
-            ctx.fillRect(-11, -9, 22, 22);
-            const pal = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316'];
-            for (let r = 0; r < 3; r++) {
-                for (let c = 0; c < 3; c++) {
-                    ctx.fillStyle = pal[(r * 3 + c) % pal.length];
-                    ctx.fillRect(-9 + c * 6.5, -7 + r * 6.5, 5, 5);
+            if (rSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(ctx, 0, 2, 24, { grid: 3, radius: 2, lineWidth: 1.8 });
+            } else {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(-11, -9, 22, 22);
+                const pal = ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#fde047', '#f97316'];
+                for (let r = 0; r < 3; r++) {
+                    for (let c = 0; c < 3; c++) {
+                        ctx.fillStyle = pal[(r * 3 + c) % pal.length];
+                        ctx.fillRect(-9 + c * 6.5, -7 + r * 6.5, 5, 5);
+                    }
                 }
             }
             if (isHero && racerBoost > 0) {
@@ -34828,13 +34295,18 @@
                     racerCtx.fillStyle = '#020617';
                     racerCtx.fillRect(-kw * 0.58, -kh * 0.15, kw * 0.18, kh * 0.72);
                     racerCtx.fillRect(kw * 0.40, -kh * 0.15, kw * 0.18, kh * 0.72);
-                    // 3D Kart Body + Top Hood + Spoiler!
-                    C3.drawObbyBox3D(racerCtx, -kw * 0.48, -kh * 0.25, kw * 0.96, kh * 0.72, 0, kh * 0.45, col, {
-                        top: C3.shade(col, 1.25), front: col, side: C3.shade(col, 0.68), stroke: isHero ? '#fde047' : '#ffffff'
+                    // 3D Kart Body + Top Hood + Spoiler (uses equipped Cube Skin for Hero!)
+                    const k3Sk = (isHero && window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+                    const kartCol = k3Sk ? k3Sk.primary : col;
+                    C3.drawObbyBox3D(racerCtx, -kw * 0.48, -kh * 0.25, kw * 0.96, kh * 0.72, 0, kh * 0.45, kartCol, {
+                        top: k3Sk ? k3Sk.secondary : C3.shade(kartCol, 1.25), front: kartCol, side: k3Sk ? k3Sk.body : C3.shade(kartCol, 0.68), stroke: k3Sk ? k3Sk.border : (isHero ? '#fde047' : '#ffffff')
                     });
                     // Mini Rubik's Cube Driver Helmet on top!
                     const hSz = kw * 0.44;
-                    C3.drawObbyBox3D(racerCtx, -hSz * 0.5, -kh * 0.92, hSz, hSz * 0.85, 0, hSz * 0.28, '#0f172a', { top: '#facc15', front: '#0f172a' });
+                    C3.drawObbyBox3D(racerCtx, -hSz * 0.5, -kh * 0.92, hSz, hSz * 0.85, 0, hSz * 0.28, k3Sk ? k3Sk.body : '#0f172a', { top: k3Sk ? k3Sk.border : '#facc15', front: k3Sk ? k3Sk.body : '#0f172a' });
+                    if (k3Sk && window.CubeSkin) {
+                        window.CubeSkin.drawCube2D(racerCtx, 0, -kh * 0.92 + hSz * 0.42, hSz * 0.88, { grid: 2, radius: 2, lineWidth: 1.4 });
+                    }
                     racerCtx.fillStyle = '#ef4444'; racerCtx.fillRect(-kw * 0.38, kh * 0.05, kw * 0.16, kh * 0.22);
                     racerCtx.fillRect(kw * 0.22, kh * 0.05, kw * 0.16, kh * 0.22);
                     if (isHero && racerBoost > 0) {
@@ -40230,13 +39702,15 @@
                 ctx.beginPath(); ctx.arc(0, -32, 5, 0, Math.PI * 2); ctx.fill();
                 ctx.restore();
             }
-            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            const jSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            ctx.fillStyle = jSk ? jSk.body : '#1e293b'; ctx.strokeStyle = jSk ? jSk.border : '#0f172a'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.roundRect(-18, -18, 36, 36, 7); ctx.fill(); ctx.stroke();
-            const cols = ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
+            const cols = jSk ? jSk.stickers4 : ['#ef4444', '#facc15', '#3b82f6', '#22c55e'];
             for (let i = 0; i < 4; i++) {
                 ctx.fillStyle = cols[i];
                 ctx.fillRect(-13 + (i % 2) * 14, -13 + Math.floor(i / 2) * 14, 12, 12);
             }
+            if (jSk && window.CubeSkin) window.CubeSkin.drawSpecialFx(ctx, 18, 36, jSk);
             if (jumpDying) {
                 // Dizzy X eyes + spinning stars!
                 ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
@@ -40589,16 +40063,21 @@
                 ctx.restore();
             }
 
-            // Rubik's Cube Golf Ball
-            ctx.save();
-            ctx.translate(golfBall.x, golfBall.y);
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#3b82f6'; ctx.fillRect(-5, -5, 5, 5);
-            ctx.fillStyle = '#ef4444'; ctx.fillRect(1, -5, 5, 5);
-            ctx.fillStyle = '#22c55e'; ctx.fillRect(-5, 1, 5, 5);
-            ctx.fillStyle = '#facc15'; ctx.fillRect(1, 1, 5, 5);
-            ctx.restore();
+            // Rubik's Cube Golf Ball (uses equipped Cube Skin!)
+            const gSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            if (gSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(ctx, golfBall.x, golfBall.y, 24, { grid: 2, shape: 'circle', lineWidth: 2.5 });
+            } else {
+                ctx.save();
+                ctx.translate(golfBall.x, golfBall.y);
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#3b82f6'; ctx.fillRect(-5, -5, 5, 5);
+                ctx.fillStyle = '#ef4444'; ctx.fillRect(1, -5, 5, 5);
+                ctx.fillStyle = '#22c55e'; ctx.fillRect(-5, 1, 5, 5);
+                ctx.fillStyle = '#facc15'; ctx.fillRect(1, 1, 5, 5);
+                ctx.restore();
+            }
 
             ctx.font = '900 18px Outfit, sans-serif'; ctx.textAlign = 'center';
             for (let i = golfPopups.length - 1; i >= 0; i--) {
@@ -41133,11 +40612,16 @@
             ctx.closePath();
             ctx.fill();
             ctx.stroke();
-            // Cubie Captain
-            ctx.fillStyle = '#facc15';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(-13, -30, 26, 26, 5); ctx.fill(); ctx.stroke();
+            // Cubie Captain (uses equipped Cube Skin!)
+            const fSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            if (fSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(ctx, 0, -17, 26, { grid: 2, radius: 5, lineWidth: 2 });
+            } else {
+                ctx.fillStyle = '#facc15';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.roundRect(-13, -30, 26, 26, 5); ctx.fill(); ctx.stroke();
+            }
             ctx.fillStyle = '#0f172a';
             ctx.fillRect(-7, -22, 4, 4); ctx.fillRect(3, -22, 4, 4);
             // Captain hat
@@ -42091,11 +41575,16 @@
                 if (pullDist > 5) aimAngle = Math.atan2(dy, dx);
             }
 
-            // Archer Cubie character
-            ctx.fillStyle = '#3b82f6';
-            ctx.strokeStyle = '#0f172a';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.roundRect(bx - 52, by - 22, 34, 34, 7); ctx.fill(); ctx.stroke();
+            // Archer Cubie character (uses equipped Cube Skin!)
+            const aSk = (window.CubeSkin && window.CubeSkin.isCustom()) ? window.CubeSkin.getPalette() : null;
+            if (aSk && window.CubeSkin) {
+                window.CubeSkin.drawCube2D(ctx, bx - 35, by - 5, 34, { grid: 2, radius: 7, lineWidth: 2.5 });
+            } else {
+                ctx.fillStyle = '#3b82f6';
+                ctx.strokeStyle = '#0f172a';
+                ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.roundRect(bx - 52, by - 22, 34, 34, 7); ctx.fill(); ctx.stroke();
+            }
             ctx.fillStyle = '#22c55e';
             ctx.beginPath(); ctx.moveTo(bx - 54, by - 20); ctx.lineTo(bx - 16, by - 20); ctx.lineTo(bx - 36, by - 36); ctx.closePath(); ctx.fill();
             ctx.fillStyle = '#fff';
@@ -42381,29 +41870,29 @@
             } catch (_) {}
         })();
     </script>
-    <script src="arcade-extra-games-a.js?v=26"></script>
-    <script src="arcade-extra-games-b.js?v=18"></script>
-    <script src="arcade-extra-games-c.js?v=20"></script>
-    <script src="arcade-extra-games-d.js?v=22"></script>
-    <script src="arcade-extra-games-e.js?v=17"></script>
-    <script src="arcade-extra-games-f.js?v=17"></script>
-    <script src="arcade-extra-games-g.js?v=15"></script>
+    <script src="arcade-extra-games-a.js?v=27"></script>
+    <script src="arcade-extra-games-b.js?v=19"></script>
+    <script src="arcade-extra-games-c.js?v=21"></script>
+    <script src="arcade-extra-games-d.js?v=24"></script>
+    <script src="arcade-extra-games-e.js?v=18"></script>
+    <script src="arcade-extra-games-f.js?v=18"></script>
+    <script src="arcade-extra-games-g.js?v=16"></script>
     <script src="arcade-extra-games-h.js?v=18"></script>
-    <script src="arcade-extra-games-i.js?v=20"></script>
+    <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=49"></script>
-    <script src="arcade-extra-games-l.js?v=9"></script>
-    <script src="arcade-extra-games-m.js?v=2"></script>
-    <script src="arcade-extra-games-n.js?v=11"></script>
-    <script src="arcade-extra-games-o.js?v=6"></script>
+    <script src="arcade-extra-games-k.js?v=50"></script>
+    <script src="arcade-extra-games-l.js?v=10"></script>
+    <script src="arcade-extra-games-m.js?v=3"></script>
+    <script src="arcade-extra-games-n.js?v=12"></script>
+    <script src="arcade-extra-games-o.js?v=7"></script>
     <script src="arcade-extra-games-p.js?v=6"></script>
     <script src="arcade-extra-games-q.js?v=5"></script>
     <script src="arcade-extra-games-r.js?v=7"></script>
-    <script src="arcade-extra-games-s.js?v=1"></script>
-    <script src="arcade-extra-games-t.js?v=1"></script>
+    <script src="arcade-extra-games-s.js?v=2"></script>
+    <script src="arcade-extra-games-t.js?v=2"></script>
     <script src="arcade-mega-200-catalog.js?v=3"></script>
-    <script src="arcade-mega-200-engines-a.js?v=2"></script>
-    <script src="arcade-mega-200-engines-b.js?v=6"></script>
+    <script src="arcade-mega-200-engines-a.js?v=3"></script>
+    <script src="arcade-mega-200-engines-b.js?v=7"></script>
     <script>
         if (window.CubeLikesHistory && typeof window.CubeLikesHistory.initGamesPage === 'function') {
             window.CubeLikesHistory.initGamesPage();

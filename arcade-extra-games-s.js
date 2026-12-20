@@ -299,12 +299,18 @@
             ctx.font = '22px sans-serif'; ctx.fillText(unlocked ? '🌀' : '🔒', lv.exit.x, lv.exit.y);
             // Sparks
             for (const sp of sparks) { ctx.fillStyle = sp.col; ctx.fillRect(sp.x - 2, sp.y - 2, 5, 5); }
-            // Player cube
+            // Player cube (shows equipped Cube Skin inside while keeping N/S polarity border clear!)
             const pc = player.pole > 0 ? '#ef4444' : '#38bdf8';
-            ctx.fillStyle = pc;
-            rRect(player.x - player.r, player.y - player.r, player.r * 2, player.r * 2, 7); ctx.fill();
-            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, player.x, player.y, player.r * 2, { grid: 2, radius: 7, stroke: pc, lineWidth: 3.2 });
+            } else {
+                ctx.fillStyle = pc;
+                rRect(player.x - player.r, player.y - player.r, player.r * 2, player.r * 2, 7); ctx.fill();
+                ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5; ctx.stroke();
+            }
             ctx.fillStyle = '#ffffff'; ctx.font = '900 16px Outfit, sans-serif'; ctx.textAlign = 'center';
+            ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3;
+            ctx.strokeText(player.pole > 0 ? 'N' : 'S', player.x, player.y + 1);
             ctx.fillText(player.pole > 0 ? 'N' : 'S', player.x, player.y + 1);
 
             if (wonAll) H_API.drawOverlay(ctx, W, H, '🏆 MAGNET MASTER!', `All ${LEVELS.length} chambers cleared! Score ${score} — Tap to play again!`, '#4ade80');
@@ -616,8 +622,12 @@
                 ctx.strokeStyle = '#fef2f2'; ctx.lineWidth = 2; ctx.stroke();
                 ctx.font = '15px sans-serif'; ctx.fillText('👮', g.x, g.y + 1);
             }
-            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(thief.x, thief.y, thief.r, 0, Math.PI * 2); ctx.fill();
-            ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, thief.x, thief.y, thief.r * 2.1, { grid: 2, radius: 6, lineWidth: 2.5, face: true });
+            } else {
+                ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(thief.x, thief.y, thief.r, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2.5; ctx.stroke();
+            }
             ctx.font = '15px sans-serif'; ctx.fillText('🥷', thief.x, thief.y + 1);
 
             // Top strip
@@ -1077,7 +1087,11 @@
                 ctx.stroke();
             }
             const rx = rocket ? rocket.x : sy.start.x, ry = rocket ? rocket.y : sy.start.y;
-            ctx.font = '24px sans-serif'; ctx.fillText('🚀', rx, ry);
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, rx, ry, 24, { grid: 2, radius: 5, lineWidth: 2.2 });
+            } else {
+                ctx.font = '24px sans-serif'; ctx.fillText('🚀', rx, ry);
+            }
 
             // Top bar
             ctx.fillStyle = 'rgba(12,18,38,0.9)'; ctx.fillRect(0, 0, W, 46);

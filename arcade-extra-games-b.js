@@ -778,10 +778,14 @@
             drawFlipper(flipL, flipL.pressed ? '#fde047' : '#38bdf8');
             drawFlipper(flipR, flipR.pressed ? '#fde047' : '#f472b6');
 
-            // Pinball
-            ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
-            ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ball.x - 3, ball.y - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+            // Pinball (uses equipped Cube Skin!)
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, ball.x, ball.y, ball.r * 2.1, { grid: 2, shape: 'circle', lineWidth: 2.2 });
+            } else {
+                ctx.fillStyle = '#e2e8f0'; ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+                ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ball.x - 3, ball.y - 3, 3.5, 0, Math.PI * 2); ctx.fill();
+            }
 
             // Bottom touch hint labels
             ctx.fillStyle = 'rgba(255,255,255,0.45)'; ctx.font = '800 12px Outfit, sans-serif'; ctx.textAlign = 'center';
@@ -1414,6 +1418,7 @@
             ctx.strokeStyle = isBoss ? '#fef08a' : '#38bdf8'; ctx.lineWidth = 5;
             ctx.beginPath(); ctx.arc(0, 0, WHEEL_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             drawMiniCubie(ctx, 0, 0, 82, {
+                useSkin: !isBoss,
                 stickers: isBoss ? ['#fde047', '#ef4444', '#f97316', '#fde047'] : ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
                 face: isBoss
             });
@@ -1790,8 +1795,8 @@
             ctx.beginPath(); ctx.moveTo(-16, 12); ctx.lineTo(16, 12); ctx.lineTo(0, 38); ctx.closePath(); ctx.fill(); ctx.stroke();
             ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
             ctx.beginPath(); ctx.moveTo(-11, 18); ctx.lineTo(11, 18); ctx.moveTo(-6, 26); ctx.lineTo(6, 26); ctx.stroke();
-            // Yellow Cube Drill Cabin
-            drawMiniCubie(ctx, 0, -4, 34, { stickers: ['#facc15', '#f59e0b', '#38bdf8', '#facc15'], stroke: '#fde047' });
+            // Yellow Cube Drill Cabin (uses equipped Cube Skin!)
+            drawMiniCubie(ctx, 0, -4, 34, { useSkin: true, stickers: ['#facc15', '#f59e0b', '#38bdf8', '#facc15'], stroke: '#fde047' });
             ctx.restore();
 
             for (const sp of sparks) {

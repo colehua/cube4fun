@@ -1290,6 +1290,311 @@
         return { tBL, tBR, tFR, tFL, bFL, bFR };
     }
 
+    // =========================================================================
+    // 🎨 CUBESKIN — UNIFIED EQUIPPED CUBE SKIN ENGINE FOR EVERY GAME
+    // Reads the active cubeSkin from Upgrade Shop (games.html / localStorage)
+    // so every owned & equipped skin (Molten Magma lava, Gold, Rainbow, Matrix,
+    // Void, Emerald, Galaxy, Diamond, Omega, Neon Cyan) shows up in EVERY game!
+    // =========================================================================
+    const SKIN_UPGRADES_KEY = 'cube_arcade_upgrades';
+    const CUBE_SKIN_DEFS = {
+        default: {
+            body: '#0f172a', side: '#1e293b', border: '#00f0ff',
+            primary: '#00f0ff', secondary: '#fde047', glow: '#38bdf8',
+            trail: 'rgba(56, 189, 248, 0.55)',
+            stickers4: ['#ef4444', '#facc15', '#3b82f6', '#22c55e'],
+            stickers9: ['#ef4444', '#ffffff', '#3b82f6', '#22c55e', '#FAED27', '#f97316', '#ff007f', '#00f0ff', '#ffffff']
+        },
+        gold: {
+            body: '#78350f', side: '#451a03', border: '#ffd700',
+            primary: '#ffd700', secondary: '#fef08a', glow: '#facc15',
+            trail: 'rgba(250, 204, 21, 0.60)',
+            stickers4: ['#f59e0b', '#fde68a', '#facc15', '#fff7cc'],
+            stickers9: ['#ffd700', '#fbbf24', '#fef08a', '#f59e0b', '#fffbeb', '#d97706', '#fde047', '#fbbf24', '#ffd700']
+        },
+        matrix: {
+            body: '#022c22', side: '#052e16', border: '#22c55e',
+            primary: '#22c55e', secondary: '#86efac', glow: '#22c55e',
+            trail: 'rgba(34, 197, 94, 0.58)',
+            stickers4: ['#14532d', '#22c55e', '#16a34a', '#86efac'],
+            stickers9: ['#15803d', '#22c55e', '#16a34a', '#4ade80', '#14532d', '#86efac', '#22c55e', '#15803d', '#4ade80']
+        },
+        void: {
+            body: '#18041d', side: '#2e0619', border: '#f43f5e',
+            primary: '#e11d48', secondary: '#fda4af', glow: '#f43f5e',
+            trail: 'rgba(244, 63, 94, 0.58)',
+            stickers4: ['#4c0519', '#e11d48', '#881337', '#fb7185'],
+            stickers9: ['#9f1239', '#e11d48', '#881337', '#f43f5e', '#4c0519', '#fb7185', '#be123c', '#fda4af', '#f43f5e']
+        },
+        emerald: {
+            body: '#064e3b', side: '#022c22', border: '#34d399',
+            primary: '#10b981', secondary: '#a7f3d0', glow: '#34d399',
+            trail: 'rgba(16, 185, 129, 0.58)',
+            stickers4: ['#047857', '#34d399', '#10b981', '#a7f3d0'],
+            stickers9: ['#047857', '#10b981', '#34d399', '#6ee7b7', '#ecfdf5', '#34d399', '#059669', '#10b981', '#a7f3d0']
+        },
+        galaxy: {
+            body: '#1e1b4b', side: '#0f0c29', border: '#a855f7',
+            primary: '#7c3aed', secondary: '#38bdf8', glow: '#a855f7',
+            trail: 'rgba(168, 85, 247, 0.58)',
+            stickers4: ['#4c1d95', '#38bdf8', '#a855f7', '#ec4899'],
+            stickers9: ['#312e81', '#6366f1', '#a855f7', '#ec4899', '#38bdf8', '#c084fc', '#4338ca', '#7c3aed', '#f472b6']
+        },
+        diamond: {
+            body: '#0c4a6e', side: '#082f49', border: '#7dd3fc',
+            primary: '#38bdf8', secondary: '#f0f9ff', glow: '#7dd3fc',
+            trail: 'rgba(125, 211, 252, 0.62)',
+            stickers4: ['#0284c7', '#bae6fd', '#38bdf8', '#ffffff'],
+            stickers9: ['#0284c7', '#38bdf8', '#7dd3fc', '#bae6fd', '#ffffff', '#e0f2fe', '#0ea5e9', '#7dd3fc', '#f0f9ff']
+        },
+        lava: {
+            body: '#3b0a0a', side: '#1c0707', border: '#f97316',
+            primary: '#ea580c', secondary: '#fde047', glow: '#f97316',
+            trail: 'rgba(249, 115, 22, 0.64)',
+            stickers4: ['#450a0a', '#ea580c', '#f97316', '#fde047'],
+            stickers9: ['#7f1d1d', '#dc2626', '#f97316', '#facc15', '#fef08a', '#ea580c', '#991b1b', '#f97316', '#ef4444']
+        },
+        omega: {
+            body: '#0f172a', side: '#1e1b4b', border: '#ffd700',
+            primary: '#00f0ff', secondary: '#ff007f', glow: '#ffd700',
+            trail: 'rgba(0, 240, 255, 0.60)',
+            stickers4: ['#00f0ff', '#ffd700', '#ff007f', '#a855f7'],
+            stickers9: ['#00f0ff', '#ffd700', '#ff007f', '#a855f7', '#ffffff', '#00f0ff', '#ff007f', '#ffd700', '#22c55e']
+        }
+    };
+
+    function hslToHex(h, s, l) {
+        const rgb = hslToRgb(h, s, l);
+        const r = Math.max(0, Math.min(255, Math.round(rgb[0] * 255)));
+        const g = Math.max(0, Math.min(255, Math.round(rgb[1] * 255)));
+        const b = Math.max(0, Math.min(255, Math.round(rgb[2] * 255)));
+        return '#' + ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1);
+    }
+
+    let _skinStoreCache = null;
+    let _skinStoreRaw = null;
+    function readSkinStoreFallback() {
+        try {
+            const raw = global.localStorage ? global.localStorage.getItem(SKIN_UPGRADES_KEY) : null;
+            if (raw === _skinStoreRaw && _skinStoreCache) return _skinStoreCache;
+            _skinStoreRaw = raw;
+            _skinStoreCache = raw ? JSON.parse(raw) : {};
+            return _skinStoreCache || {};
+        } catch (_) {
+            return {};
+        }
+    }
+    if (typeof global.addEventListener === 'function') {
+        try {
+            global.addEventListener('storage', (e) => {
+                if (!e || !e.key || e.key === SKIN_UPGRADES_KEY) {
+                    _skinStoreCache = null;
+                    _skinStoreRaw = null;
+                }
+            });
+        } catch (_) {}
+    }
+
+    function getSkinNowMs() {
+        try {
+            return (global.performance && typeof global.performance.now === 'function')
+                ? global.performance.now()
+                : Date.now();
+        } catch (_) { return 0; }
+    }
+
+    function getActiveSkinId() {
+        try {
+            if (typeof global.getArcadeUpgrades === 'function') {
+                const u = global.getArcadeUpgrades();
+                if (u && typeof u.cubeSkin === 'string' && u.cubeSkin) return u.cubeSkin;
+            }
+            if (typeof global.getEffectiveUpgrades === 'function') {
+                const eff = global.getEffectiveUpgrades();
+                if (eff && typeof eff.cubeSkin === 'string' && eff.cubeSkin) return eff.cubeSkin;
+            }
+        } catch (_) {}
+        const stored = readSkinStoreFallback();
+        return (stored && typeof stored.cubeSkin === 'string' && stored.cubeSkin) ? stored.cubeSkin : 'default';
+    }
+
+    function getActiveChromaLevel() {
+        try {
+            if (typeof global.getEffectiveUpgrades === 'function') {
+                const eff = global.getEffectiveUpgrades();
+                if (eff && typeof eff.chromaSkin === 'number') return eff.chromaSkin;
+            }
+        } catch (_) {}
+        const stored = readSkinStoreFallback();
+        if (!stored || stored.powerupsEnabled === false) return 0;
+        if (Array.isArray(stored.disabledUpgrades) && stored.disabledUpgrades.includes('chromaSkin')) return 0;
+        return Number(stored.chromaSkin) || 0;
+    }
+
+    function buildRainbowPalette(chromaLevel) {
+        const hue = Math.floor((getSkinNowMs() / 22) % 360);
+        const s4 = [
+            hslToHex(hue, 0.95, 0.58),
+            hslToHex((hue + 90) % 360, 0.95, 0.62),
+            hslToHex((hue + 180) % 360, 0.95, 0.58),
+            hslToHex((hue + 270) % 360, 0.95, 0.62)
+        ];
+        const s9 = [];
+        for (let i = 0; i < 9; i++) s9.push(hslToHex((hue + i * 40) % 360, 0.95, 0.58));
+        const border = hslToHex((hue + 30) % 360, 1.0, 0.65);
+        return {
+            id: 'rainbow',
+            isCustom: true,
+            body: '#0f172a',
+            side: '#1e1b4b',
+            border,
+            primary: s4[0],
+            secondary: s4[1],
+            glow: border,
+            trail: s4[0],
+            stickers4: s4,
+            stickers9: s9,
+            chromaLevel
+        };
+    }
+
+    function getSkinPalette(overrideId) {
+        const rawId = overrideId || getActiveSkinId() || 'default';
+        const chromaLevel = getActiveChromaLevel();
+        if (rawId === 'rainbow') return buildRainbowPalette(chromaLevel);
+        const def = CUBE_SKIN_DEFS[rawId] || CUBE_SKIN_DEFS.default;
+        const id = CUBE_SKIN_DEFS[rawId] ? rawId : 'default';
+        const isCustom = id !== 'default';
+        let border = def.border;
+        let glow = def.glow;
+        if (chromaLevel >= 3) {
+            const hue = Math.floor((getSkinNowMs() / 22) % 360);
+            glow = hslToHex(hue, 1.0, 0.62);
+            if (!isCustom) border = glow;
+        }
+        return {
+            id,
+            isCustom,
+            body: def.body,
+            side: def.side,
+            border,
+            primary: def.primary,
+            secondary: def.secondary,
+            glow,
+            trail: def.trail,
+            stickers4: def.stickers4,
+            stickers9: def.stickers9,
+            chromaLevel
+        };
+    }
+
+    function drawSkinSpecialFx(ctx, half, size, pal) {
+        const now = getSkinNowMs();
+        if (pal.id === 'lava') {
+            // Pulsing glowing magma ember veins on obsidian seams
+            const pulse = 0.55 + 0.45 * Math.sin(now * 0.008);
+            ctx.strokeStyle = `rgba(253, 224, 71, ${(0.45 + pulse * 0.45).toFixed(2)})`;
+            ctx.lineWidth = Math.max(1, size * 0.045);
+            ctx.beginPath();
+            ctx.moveTo(-half * 0.72, 0); ctx.lineTo(half * 0.72, 0);
+            ctx.moveTo(0, -half * 0.72); ctx.lineTo(0, half * 0.72);
+            ctx.stroke();
+        } else if (pal.id === 'gold' && Math.floor(now / 360) % 2 === 0) {
+            ctx.fillStyle = '#ffffff';
+            const g = Math.max(2, size * 0.11);
+            ctx.fillRect(-half * 0.68, -half * 0.68, g, g);
+            ctx.fillRect(half * 0.34, -half * 0.38, g * 0.8, g * 0.8);
+        } else if (pal.id === 'diamond' && Math.floor(now / 320) % 2 === 0) {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+            const g = Math.max(2, size * 0.12);
+            ctx.fillRect(-half * 0.62, -half * 0.62, g, g * 0.55);
+            ctx.fillRect(half * 0.25, half * 0.25, g * 0.7, g * 0.7);
+        } else if (pal.id === 'omega') {
+            const pulse = 0.45 + 0.55 * Math.sin(now * 0.009);
+            ctx.strokeStyle = `rgba(255, 215, 0, ${pulse.toFixed(2)})`;
+            ctx.lineWidth = Math.max(1.2, size * 0.055);
+            ctx.strokeRect(-half + 1.5, -half + 1.5, size - 3, size - 3);
+        }
+    }
+
+    function drawCube2D(ctx, x, y, size, opts) {
+        const o = opts || {};
+        const pal = getSkinPalette(o.skinId);
+        const grid = o.grid || 3;
+        const half = size / 2;
+        const radius = o.radius !== undefined ? o.radius : Math.max(3, size * 0.16);
+        const stickers = grid <= 2 ? pal.stickers4 : pal.stickers9;
+        const stroke = o.stroke || pal.border;
+        const glowOn = pal.chromaLevel >= 1 || pal.id === 'lava' || pal.id === 'omega' || pal.id === 'rainbow';
+
+        ctx.save();
+        ctx.translate(x, y);
+        if (o.rot) ctx.rotate(o.rot);
+        if (glowOn) {
+            try {
+                ctx.shadowColor = pal.glow;
+                ctx.shadowBlur = pal.chromaLevel >= 2 ? size * 0.5 : (pal.chromaLevel >= 1 ? size * 0.36 : size * 0.24);
+            } catch (_) {}
+        }
+        ctx.fillStyle = o.body || pal.body;
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = o.lineWidth || Math.max(1.8, size * 0.075);
+        ctx.beginPath();
+        if (o.shape === 'circle') {
+            ctx.arc(0, 0, half, 0, Math.PI * 2);
+        } else if (typeof ctx.roundRect === 'function' && radius > 0) {
+            ctx.roundRect(-half, -half, size, size, radius);
+        } else {
+            ctx.rect(-half, -half, size, size);
+        }
+        ctx.fill();
+        ctx.stroke();
+        try { ctx.shadowBlur = 0; ctx.shadowColor = 'transparent'; } catch (_) {}
+
+        const inner = o.shape === 'circle' ? size * 0.68 : size;
+        const iHalf = inner / 2;
+        const pad = Math.max(1.5, inner * (grid >= 4 ? 0.07 : 0.11));
+        const gap = Math.max(1, inner * (grid >= 4 ? 0.035 : 0.055));
+        const cell = (inner - pad * 2 - gap * (grid - 1)) / grid;
+        for (let r = 0; r < grid; r++) {
+            for (let c = 0; c < grid; c++) {
+                ctx.fillStyle = stickers[(r * grid + c) % stickers.length];
+                const sx = -iHalf + pad + c * (cell + gap);
+                const sy = -iHalf + pad + r * (cell + gap);
+                ctx.fillRect(sx, sy, cell, cell);
+            }
+        }
+        drawSkinSpecialFx(ctx, iHalf, inner, pal);
+
+        if (o.face === true) {
+            const lx = o.lookX || 0;
+            const ly = o.lookY || 0;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(-size * 0.18, -size * 0.08, Math.max(2.2, size * 0.11), 0, Math.PI * 2);
+            ctx.arc(size * 0.18, -size * 0.08, Math.max(2.2, size * 0.11), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath();
+            ctx.arc(-size * 0.18 + lx, -size * 0.08 + ly, Math.max(1.2, size * 0.055), 0, Math.PI * 2);
+            ctx.arc(size * 0.18 + lx, -size * 0.08 + ly, Math.max(1.2, size * 0.055), 0, Math.PI * 2);
+            ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    const CubeSkin = {
+        PALETTES: CUBE_SKIN_DEFS,
+        getId: getActiveSkinId,
+        getChromaLevel: getActiveChromaLevel,
+        isCustom: () => getActiveSkinId() !== 'default',
+        getPalette: getSkinPalette,
+        invalidate() { _skinStoreCache = null; _skinStoreRaw = null; },
+        drawSpecialFx: drawSkinSpecialFx,
+        drawCube2D
+    };
+    global.CubeSkin = CubeSkin;
+
     // Draw a crisp 3D Rubik's Cube character/block with 3x3 stickers on top & front faces!
     const RUBIK_TOP = ['#facc15', '#ef4444', '#38bdf8', '#4ade80', '#ffffff', '#f97316', '#38bdf8', '#facc15', '#ef4444'];
     const RUBIK_FRONT = ['#ef4444', '#ffffff', '#22c55e', '#f97316', '#38bdf8', '#facc15', '#22c55e', '#ef4444', '#ffffff'];
@@ -1298,20 +1603,30 @@
         const o = opts || {};
         const hs = size * 0.5;
         const h = o.height || (size * 0.66);
+        const wantsSkin = (o.useSkin === true) || (o.useSkin !== false && !o.topColors && !o.frontColors);
+        const skin = wantsSkin ? getSkinPalette(o.skinId) : null;
+        const applyCustomSkin = !!(skin && skin.isCustom);
+
         if (o.shadow !== false) drawShadow(ctx, cam, wx, wy, hs * 1.15, hs * 0.95, 0.36);
 
-        const baseCol = o.tint || '#0f172a';
+        if (skin && (skin.chromaLevel >= 1 || skin.id === 'lava' || skin.id === 'omega')) {
+            const auraPt = cam.project(wx, wy, Math.max(0.5, wz));
+            const auraR = hs * (skin.chromaLevel >= 2 ? 1.55 : 1.32);
+            drawEllipse(ctx, auraPt.x, auraPt.y, auraR * auraPt.sx, auraR * auraPt.sy, null, skin.glow, skin.chromaLevel >= 2 ? 2.6 : 1.8);
+        }
+
+        const baseCol = applyCustomSkin ? skin.body : (o.tint || '#0f172a');
         const pts = drawBox(ctx, cam, wx - hs, wy - hs, wx + hs, wy + hs, wz, wz + h, baseCol, {
-            top: o.frame || '#0f172a',
-            front: o.frame || '#0f172a',
-            side: o.sideTint || '#1e293b',
-            stroke: o.outline || '#020617',
-            lw: 1.4
+            top: applyCustomSkin ? skin.body : (o.frame || '#0f172a'),
+            front: applyCustomSkin ? skin.body : (o.frame || '#0f172a'),
+            side: applyCustomSkin ? skin.side : (o.sideTint || '#1e293b'),
+            stroke: o.outline || (applyCustomSkin ? skin.border : '#020617'),
+            lw: applyCustomSkin ? 1.8 : 1.4
         });
 
         const n = o.grid || 3;
-        const topPal = o.topColors || RUBIK_TOP;
-        const frontPal = o.frontColors || RUBIK_FRONT;
+        const topPal = applyCustomSkin ? skin.stickers9 : (o.topColors || RUBIK_TOP);
+        const frontPal = applyCustomSkin ? skin.stickers9 : (o.frontColors || RUBIK_FRONT);
 
         const bilerp = (q, u, v) => ({
             x: (1 - u) * (1 - v) * q[0].x + u * (1 - v) * q[1].x + u * v * q[2].x + (1 - u) * v * q[3].x,

@@ -193,8 +193,10 @@
                 ctx.fillStyle = '#2dd4bf'; ctx.beginPath(); ctx.arc(p.x + Math.cos(da) * 44, p.y + Math.sin(da) * 44, 6, 0, Math.PI * 2); ctx.fill();
             }
             ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a);
-            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.5;
+            const mSk1 = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+            ctx.fillStyle = mSk1 ? mSk1.primary : S.game.accent; ctx.strokeStyle = mSk1 ? mSk1.border : '#ffffff'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.moveTo(20, 0); ctx.lineTo(-14, -13); ctx.lineTo(-8, 0); ctx.lineTo(-14, 13); ctx.closePath(); ctx.fill(); ctx.stroke();
+            if (mSk1 && global.CubeSkin) global.CubeSkin.drawCube2D(ctx, -2, 0, 14, { grid: 2, radius: 2, lineWidth: 1.4 });
             ctx.restore();
             if (c.pierce && p.charge > 0.1) {
                 ctx.fillStyle = '#22d3ee'; ctx.fillRect(p.x - 24, p.y + 24, 48 * Math.min(1, p.charge / 1.5), 6);
@@ -326,9 +328,11 @@
                 }
             }
             const sc = 1 + car.jumpZ * 0.008;
+            const mSk2 = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
             ctx.save(); ctx.translate(car.x, car.y - car.jumpZ * 0.4); ctx.scale(sc, sc); ctx.rotate(clamp(car.vx * 0.0012, -0.35, 0.35));
-            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5;
+            ctx.fillStyle = mSk2 ? mSk2.primary : S.game.accent; ctx.strokeStyle = mSk2 ? mSk2.border : '#fff'; ctx.lineWidth = 2.5;
             ctx.beginPath(); ctx.roundRect(-16, -24, 32, 48, 8); ctx.fill(); ctx.stroke();
+            if (mSk2 && global.CubeSkin) global.CubeSkin.drawCube2D(ctx, 0, 0, 22, { grid: 2, radius: 4, lineWidth: 1.6 });
             ctx.restore();
         }
     };
@@ -482,8 +486,12 @@
             for (const g of S.gems) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(g.x, g.y, 9, 0, Math.PI * 2); ctx.fill(); }
             for (const h of S.hazards) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
             if (c.lavaRise) { ctx.fillStyle = 'rgba(239,68,68,0.85)'; ctx.fillRect(0, S.lavaY, W, H - S.lavaY + 40); }
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.roundRect(S.p.x - 14, S.p.y - 16, 28, 32, 7); ctx.fill(); ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, S.p.x, S.p.y, 30, { grid: 2, radius: 7, lineWidth: 2.5, face: true });
+            } else {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.roundRect(S.p.x - 14, S.p.y - 16, 28, 32, 7); ctx.fill(); ctx.stroke();
+            }
         }
     };
 
@@ -1123,8 +1131,12 @@
             if (S.boom) { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(S.boom.x, S.boom.y, 12, 0, Math.PI * 2); ctx.fill(); }
             for (const b of S.projs) { ctx.fillStyle = b.friendly ? '#2dd4bf' : '#fb7185'; ctx.beginPath(); ctx.arc(b.x, b.y, 6, 0, Math.PI * 2); ctx.fill(); }
             for (const e of S.enemies) { ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(e.x, e.y, 15, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke(); }
-            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, p.x, p.y, 32, { grid: 2, radius: 7, lineWidth: 2.5, face: true });
+            } else {
+                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(p.x, p.y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
         }
     };
 
@@ -1202,8 +1214,12 @@
                 if (tg.tnt) { ctx.fillStyle = '#fff'; ctx.font = '900 12px Outfit'; ctx.textAlign = 'center'; ctx.fillText('TNT', tg.x, tg.y + 4); }
             }
             const bx = S.ball ? S.ball.x : (S.drag ? S.drag.x : a.x), by = S.ball ? S.ball.y : (S.drag ? S.drag.y : a.y);
-            ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, bx, by, 24, { grid: 2, shape: 'circle', lineWidth: 2.5 });
+            } else {
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = S.game.accent; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(bx, by, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
         }
     };
 
@@ -1290,10 +1306,17 @@
                 if (st === 'airhockey' || st === 'spinpong' || st === 'volley' || st === 'penalty') {
                     ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.roundRect(S.aiX - 55, 26, 110, 16, 8); ctx.fill();
                 }
-                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+                const mSkP = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+                ctx.fillStyle = mSkP ? mSkP.primary : S.game.accent; ctx.strokeStyle = mSkP ? mSkP.border : '#fff'; ctx.lineWidth = 2;
                 ctx.beginPath(); ctx.roundRect(S.px - 60, S.py - 8, 120, 16, 8); ctx.fill(); ctx.stroke();
             }
-            for (const b of S.balls) { ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill(); }
+            for (const b of S.balls) {
+                if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                    global.CubeSkin.drawCube2D(ctx, b.x, b.y, 22, { grid: 2, shape: 'circle', lineWidth: 2 });
+                } else {
+                    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, Math.PI * 2); ctx.fill();
+                }
+            }
         }
     };
 
@@ -1522,7 +1545,8 @@
                     ctx.fillRect(c * 41 + 2, r * 40 + 2, 37, 36);
                 }
             }
-            ctx.strokeStyle = S.game.accent; ctx.lineWidth = st === 'worm' ? 14 : 6; ctx.lineCap = 'round';
+            const mSkTr = (global.CubeSkin && global.CubeSkin.isCustom()) ? global.CubeSkin.getPalette() : null;
+            ctx.strokeStyle = mSkTr ? mSkTr.primary : S.game.accent; ctx.lineWidth = st === 'worm' ? 14 : 6; ctx.lineCap = 'round';
             ctx.beginPath(); S.p.trail.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
             if (st === 'tron') {
                 ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 6;
@@ -1530,7 +1554,11 @@
             } else {
                 for (const o of S.orbs) { ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(o.x, o.y, 9, 0, Math.PI * 2); ctx.fill(); }
             }
-            ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 12, 0, Math.PI * 2); ctx.fill();
+            if (mSkTr && global.CubeSkin) {
+                global.CubeSkin.drawCube2D(ctx, S.p.x, S.p.y, 24, { grid: 2, radius: 5, lineWidth: 2 });
+            } else {
+                ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 12, 0, Math.PI * 2); ctx.fill();
+            }
         }
     };
 
@@ -1661,8 +1689,12 @@
                 }
                 ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(g.x, g.y, 15, 0, Math.PI * 2); ctx.fill();
             }
-            ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (global.CubeSkin && global.CubeSkin.isCustom()) {
+                global.CubeSkin.drawCube2D(ctx, S.p.x, S.p.y, 28, { grid: 2, radius: 6, lineWidth: 2.5, face: true });
+            } else {
+                ctx.fillStyle = S.game.accent; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.arc(S.p.x, S.p.y, 14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            }
         }
     };
 
