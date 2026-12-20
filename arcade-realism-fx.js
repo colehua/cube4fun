@@ -44,6 +44,14 @@
         '}',
         'html.cube-realism-on .games-picker-item > span:first-child {',
         '  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.45)) saturate(1.08);',
+        '}',
+        '/* Keep CubeCraft stacked WebGL2 + 2D HUD canvases free of CSS filters to prevent Windows DWM/Intel Arc MPO blinking (tone grade runs inside CubeCraft shader) */',
+        'html.cube-realism-on #panel-cubecraft canvas,',
+        'html.cube-realism-on #panel-cubecraft.active canvas,',
+        'html.cube-realism-on #canvas-cubecraft,',
+        'html.cube-realism-on #canvas-cubecraft-hud {',
+        '  filter: none !important;',
+        '  box-shadow: none !important;',
         '}'
     ].join('\n');
 

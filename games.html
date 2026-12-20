@@ -32,7 +32,7 @@
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync18"></script>
     <script src="arcade-3d-fx.js?v=8"></script>
-    <script src="arcade-realism-fx.js?v=2"></script>
+    <script src="arcade-realism-fx.js?v=3"></script>
     <script src="arcade-multiplayer.js?v=6"></script>
     <script src="arcade-likes-history.js?v=3"></script>
     <script src="arcade-admin.js?v=1" defer></script>
@@ -3592,6 +3592,7 @@
         }
         .cc-stage-wrap {
             position: relative;
+            isolation: isolate;
             container: cc-stage / inline-size;
             width: 100%;
             max-width: 780px;
@@ -3608,8 +3609,13 @@
             height: 100%;
             display: block;
             touch-action: none;
+            filter: none !important;
+            box-shadow: none !important;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
         }
-        #canvas-cubecraft-hud { pointer-events: none; }
+        #canvas-cubecraft { z-index: 1; }
+        #canvas-cubecraft-hud { z-index: 2; pointer-events: none; }
         /* Always-visible 4-way Front / Back / Left / Right Movement Pad (never disappears when untouched!) */
         .cc-dpad {
             position: absolute;
@@ -3841,9 +3847,7 @@
             padding: 4px 5px;
             border-radius: 9px;
             border: 1.5px solid rgba(56, 189, 248, 0.78);
-            background: rgba(2, 6, 23, 0.74);
-            backdrop-filter: blur(4px);
-            -webkit-backdrop-filter: blur(4px);
+            background: rgba(2, 6, 23, 0.88);
             color: #f8fafc;
             font-family: 'Outfit', sans-serif;
             font-size: 0.70rem;
@@ -4009,27 +4013,20 @@
                 border-radius: 9px !important;
             }
         }
-        /* 👻 HAUNTED MODE overlay: spooky purple vignette + DISGUSTING green goo drips (never blocks taps!) */
+        /* 👻 HAUNTED MODE overlay: spooky purple vignette + DISGUSTING green goo drips (steady non-blinking layer, never blocks taps!) */
         #cc-haunted-overlay {
             position: absolute;
             inset: 0;
             z-index: 8;
             pointer-events: none;
+            opacity: 0.90;
             background:
                 radial-gradient(ellipse at 18% -4%, rgba(74, 222, 128, 0.34) 0 44px, transparent 74px),
                 radial-gradient(ellipse at 84% -2%, rgba(74, 222, 128, 0.28) 0 60px, transparent 92px),
                 radial-gradient(ellipse at 50% 108%, rgba(132, 204, 22, 0.30) 0 70px, transparent 110px),
                 radial-gradient(ellipse at center, transparent 52%, rgba(24, 8, 48, 0.62) 100%);
-            animation: ccHauntedPulse 3.2s ease-in-out infinite;
         }
         #cc-haunted-overlay[hidden] { display: none !important; }
-        @keyframes ccHauntedPulse {
-            0%, 100% { opacity: 0.82; }
-            50% { opacity: 1; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            #cc-haunted-overlay { animation: none; }
-        }
         @container cc-stage (inline-size < 460px) {
             .cc-dpad {
                 left: max(8px, env(safe-area-inset-left, 0px));
@@ -16374,8 +16371,8 @@
                     <h2 class="game-title-text" style="font-size: 1.5em; margin: 0;">🎬 Videos: <span id="cinema-header-title" style="color: #fde047;">The Impossible Scramble</span></h2>
                     <div class="game-score-display" style="gap: 10px;">
                         <span class="record-pill" id="cinema-duration-pill">⏱️ 0:40 HD</span>
-                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 60 EPS • EP41-60: 5-MIN WALKING ADVENTURES!</span>
-                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/60</span>
+                        <span class="record-pill" style="border-color: #38bdf8;">🎙️ 50 EPS • EP31-50: 5-MIN WALKING ADVENTURES!</span>
+                        <span class="record-pill" id="cinema-watched-pill" style="border-color: #22c55e;">🏆 WATCHED 0/50</span>
                     </div>
                 </div>
 
@@ -16388,14 +16385,14 @@
                                 <span>CUBETUBE PARTY THEATER • TALKING CARTOONS + SFX</span>
                             </div>
                             <div class="cubetube-topbar-right">
-                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 60</span>
+                                <span class="cubetube-ep-pill" id="cubetube-topbar-ep">EP 1 / 50</span>
                             </div>
                         </div>
 
                         <div class="cinema-video-shell">
-                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=boys60" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=boys60">
-                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=boys60" type="video/mp4">
-                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys60" kind="captions" srclang="en" label="English">
+                            <video id="cube-comedy-video" class="cinema-video-el" src="cube-comedy.mp4?v=boys50" controls playsinline loading="lazy" preload="metadata" width="1280" height="720" poster="cube-comedy-poster.jpg?v=boys50">
+                                <source id="cube-comedy-source" src="cube-comedy.mp4?v=boys50" type="video/mp4">
+                                <track id="cube-comedy-track" src="cube-comedy.vtt?v=boys50" kind="captions" srclang="en" label="English">
                                 Your browser does not support HTML5 video playback.
                             </video>
                             <div id="cinema-fx-overlay" class="cinema-fx-overlay" aria-hidden="true"></div>
@@ -16531,7 +16528,7 @@
                     <!-- 20-EPISODE CONNECTED PLAYLIST GRID (SEMANTIC ARTICLE CARDS) -->
                     <section class="cubetube-playlist-section" aria-label="CubeTube Episode Playlist">
                         <h3 class="cubetube-playlist-heading">
-                            <span>📺 Choose a Video (60 Connected Long Cartoons — Ep41-60 are 5-min walking problem-solving adventures!)</span>
+                            <span>📺 Choose a Video (50 Connected Long Cartoons — Ep31-50 are 5-min walking problem-solving adventures!)</span>
                             <span style="font-size: 0.78em; color: #fde047;">Finish each episode for +25 💰!</span>
                         </h3>
                         <div id="cubetube-playlist-grid" class="cubetube-playlist-grid"></div>
@@ -20720,7 +20717,7 @@
         // ==========================================
         // 2.8 CUBETUBE CARTOON THEATER (10 CONNECTED VOICED EPISODES + CROSS-DEVICE LIKES, HEARTS & COMMENTS)
         // ==========================================
-        const CUBETUBE_CACHE_V = 'boys60';
+        const CUBETUBE_CACHE_V = 'boys50';
         const CUBETUBE_EPISODES = [
             {
                 id: 'ep1',
@@ -21323,218 +21320,8 @@
                 ]
             },
             {
-                id: 'ep31',
-                num: 31,
-                title: 'The Great Cube Cloud Climb',
-                genre: '🧗 Fantasy Climbing Adventure',
-                duration: '3:41',
-                src: `cube-ep31-cloud-climb.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep31-cloud-climb-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep31-cloud-climb.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A beanstalk of giant scrambled cubes reaches the clouds! Cubie, Mini and Surfer race to the top before the whole tower unravels.',
-                fullDesc: 'High above the Cube Museum, a mysterious beanstalk made of giant scrambled cubes grows straight into the clouds. Cubie, Mini-2×2, Surfer Cube and Chef Megaminx climb to rescue a sky-bound Baby Cube, dodging wobbly cube-planks, a sleeping cloud-sheep, and a summit guarded by a riddle-speaking 7×7 Boss7!',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🏄 Surfer Cube', '👨‍🍳 Chef Megaminx', '👶 Baby Cube', '🛡️ 7x7 Mega-Boss', '🐑 Cloud-Sheep Cube'],
-                scenes: [
-                    '0:00 — Act 1: the Beanstalk Appears: A towering stalk of giant scrambled cubes sprouts from the museum roof and climbs into the clouds!',
-                    '0:50 — Act 2: Wobbly Planks: The crew climbs shaky cube-planks while Chef tosses moon-cookies for energy!',
-                    '1:32 — Act 3: the Cloud-Sheep: A giant fluffy cloud-sheep baaaas and knocks Mini off course — Cubie catches him mid-air!',
-                    '2:08 — Act 4: the Summit Riddle: Boss7 blocks the peak with a scrambled riddle: "What has corners but never walks?"',
-                    '2:55 — Act 5: Cloud Landing: Baby is safe at the top, the beanstalk folds into a rainbow slide, and everyone rides down laughing!'
-                ]
-
-            },
-            {
-                id: 'ep32',
-                num: 32,
-                title: 'The Mirror Dimension Cube Heist',
-                genre: '🪞 Sci-Fi Mirror Mystery',
-                duration: '3:27',
-                src: `cube-ep32-mirror-dimension.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep32-mirror-dimension-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep32-mirror-dimension.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Cubie steps through a mirror into a backward world where everything is reversed — and Mirror-Devil steals the Golden Sticker!',
-                fullDesc: 'While testing Professor 5×5’s new Mirror Portal, Cubie accidentally crosses into the Mirror Dimension, where left is right, up is down, and every cube speaks backwards! Mirror-Devil Cube snatches the museum’s Golden Sticker, and Cubie must team up with his own mirror-reflection to retrieve it before the portal closes forever.',
-                cast: ['🟦 3x3 Cubie', '🪞 Mirror Cubie', '😈 Mirror-Devil Cube', '🧑‍🏫 Professor 5x5', '⏰ Clock-Bot', '🔺 Pyraminx Ninja'],
-                scenes: [
-                    '0:00 — Act 1: the Mirror Portal: Professor 5×5 activates the Mirror Portal and Cubie steps into a backward-reflection world!',
-                    '0:44 — Act 2: Everything Reversed: In the mirror world, clocks run backward and Cubie’s reflection talks in reverse!',
-                    '1:21 — Act 3: the Golden Sticker Theft: Mirror-Devil snatches the Golden Sticker and vanishes into a backwards alley!',
-                    '1:56 — Act 4: the Backwards Chase: Cubie and Mirror-Cubie chase Mirror-Devil, solving mirror-algorithms to open sealed doors!',
-                    '2:43 — Act 5: Portal Closes: The Golden Sticker is recovered and Cubie leaps back just as the Mirror Portal flickers shut!'
-                ]
-
-            },
-            {
-                id: 'ep33',
-                num: 33,
-                title: 'The Sock Puppet Cube Theater',
-                genre: '🧦 Puppet Show Comedy',
-                duration: '3:19',
-                src: `cube-ep33-sock-puppet.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep33-sock-puppet-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep33-sock-puppet.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Baby Cube puts on a sock-puppet play with mismatched cube-puppets, but the puppets come to life and steal the show — and the cookies!',
-                fullDesc: 'It’s rainy day at the Cube Museum, so Baby Cube stages a sock-puppet theater with cube-shaped puppets. But when Chef’s cookie jar mysteriously empties and the puppets start talking for real, Cubie, Mini and Detective Pyra discover the “puppets” are tiny sock-cube critters on a cookie heist of their own!',
-                cast: ['👶 Baby Cube', '🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🕵️ Detective Pyra', '🍪 Cookie Cube', '👨‍🍳 Chef Megaminx', '🧦 Sock-Puppet Critters'],
-                scenes: [
-                    '0:00 — Act 1: Rainy Day Theater: Baby Cube hangs a sheet and debuts her sock-puppet cube show for the museum crew!',
-                    '0:42 — Act 2: Puppets Come Alive: The sock-puppet cubes blink, wave, and demand better scripts — and more cookies!',
-                    '1:19 — Act 3: the Cookie Jar Caper: Chef’s cookie jar empties mid-show and crumbs lead straight behind the puppet curtain!',
-                    '1:53 — Act 4: the Critter Heist: Detective Pyra catches the sock-cube critters stuffing cookies into a tiny sock-sack!',
-                    '2:40 — Act 5: the Grand Finale: The critters get their own mini-show and everyone shares cookie-puppet tea!'
-                ]
-
-            },
-            {
-                id: 'ep34',
-                num: 34,
-                title: 'The Midnight Cube Market Mystery',
-                genre: '🏮 Night Market Mystery',
-                duration: '3:33',
-                src: `cube-ep34-midnight-market.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep34-midnight-market-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep34-midnight-market.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'A lantern-lit night market opens under the museum — but a glowing cube goes missing and every stall is a suspect.',
-                fullDesc: 'The Midnight Cube Market opens under lanterns, selling glow-cubes, spicy cub-nachos, and puzzle-buns. When the market’s centerpiece Glow-Cube vanishes, Cubie, Mini, Detective Pyra and Surfer weave through food stalls, follow a trail of chili powder, and unmask a sticky-fingered raccoon-cube in a tiny mask.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🕵️ Detective Pyra', '🏄 Surfer Cube', '🏮 Market Guard', '🍪 Cookie Cube', '🦝 Raccoon-Cube Thief'],
-                scenes: [
-                    '0:00 — Act 1: Lanterns Lit: The Midnight Cube Market glows open with stalls, music, and the famous Glow-Cube centerpiece!',
-                    '0:48 — Act 2: the Glow-Cube Vanishes: The lights flicker and the Glow-Cube is gone — Detective Pyra is on the case!',
-                    '1:29 — Act 3: Chili Powder Clue: A trail of red chili powder leads from the main stall to the spicy cub-nachos cart!',
-                    '2:04 — Act 4: the Masked Suspect: A raccoon-cube in a tiny mask is caught red-handed with the Glow-Cube in a noodle bowl!',
-                    '2:48 — Act 5: Market Celebration: The Glow-Cube is restored and the market throws a lantern parade for everyone!'
-                ]
-
-            },
-            {
-                id: 'ep35',
-                num: 35,
-                title: 'Cube Volcano Rescue: Lava Flow!',
-                genre: '🌋 Volcano Adventure',
-                duration: '3:52',
-                src: `cube-ep35-volcano-rescue.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep35-volcano-rescue-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep35-volcano-rescue.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Cube Volcano rumbles and Baby is trapped on Lava Island! Cubie, Dino and Surfer launch a rescue before the eruption.',
-                fullDesc: 'The dormant Cube Volcano begins to rumble, stranding Baby Cube on Lava Island with only a surfboard and a lucky spoon. Cubie, Dino the lake dinosaur, Surfer Cube, and Professor 5×5 launch a daring rescue across lava rivers, ash clouds, and erupting geysers to bring Baby home before the big blow.',
-                cast: ['🟦 3x3 Cubie', '👶 Baby Cube', '🦖 Dino', '🏄 Surfer Cube', '🧑‍🏫 Professor 5x5', '🌋 Volcano Guard', '🍪 Cookie Cube'],
-                scenes: [
-                    '0:00 — Act 1: the Rumble Begins: The Cube Volcano shakes and Baby is spotted alone on Lava Island!',
-                    '0:51 — Act 2: Lava River Crossing: Cubie and Dino surf a cooled lava slab across a glowing river!',
-                    '1:37 — Act 3: Ash Cloud Climb: Professor 5×5 reads the eruption signs while Surfer paddles through smoke!',
-                    '2:18 — Act 4: the Geyser Gauntlet: Erupting geysers launch the crew skyward — and Baby waves from the island!',
-                    '3:00 — Act 5: Rescue and Return: Baby is scooped up just as the volcano erupts a harmless glitter-lava fountain!'
-                ]
-
-            },
-            {
-                id: 'ep36',
-                num: 36,
-                title: 'The Invisible Cube Caper',
-                genre: '👻 Invisible Mystery Comedy',
-                duration: '3:21',
-                src: `cube-ep36-invisible-cube.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep36-invisible-cube-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep36-invisible-cube.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'An invisibility potion turns Cubie invisible right before the museum inspection — and only his floating hat gives him away.',
-                fullDesc: 'Cookie Cube mixes an invisibility potion that accidentally splashes Cubie, turning him see-through moments before the WCA Judge’s surprise museum inspection! With only his floating hat and voice to give him away, Cubie must solve the inspection, avoid bumping into exhibits, and find the antidote before he stays invisible forever.',
-                cast: ['🟦 3x3 Cubie', '🍪 Cookie Cube', '⚖️ Judge 3x3', '⚡ 2x2 Mini-Cubie', '🧑‍🏫 Professor 5x5', '👨‍🍳 Chef Megaminx', '🎩 Floating Hat'],
-                scenes: [
-                    '0:00 — Act 1: the Potion Splash: Cookie’s invisibility potion splashes Cubie — poof, he’s invisible!',
-                    '0:45 — Act 2: Floating Hat: Cubie’s hat floats alone while his voice echoes — the Judge arrives any minute!',
-                    '1:22 — Act 3: Inspection Panic: Cubie sneaks through the museum, tipping over displays to prove he’s there!',
-                    '1:57 — Act 4: the Antidote Search: Professor 5×5 hunts for the cure while Cubie avoids a very confused Judge!',
-                    '2:45 — Act 5: Back in Sight: The antidote works, Cubie is visible again, and the Judge gives the museum a perfect score!'
-                ]
-
-            },
-            {
-                id: 'ep37',
-                num: 37,
-                title: 'Cube Academy Snow Day: Avalanche!',
-                genre: '❄️ Snow Day Comedy',
-                duration: '3:38',
-                src: `cube-ep37-snow-day.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep37-snow-day-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep37-snow-day.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Cube Academy gets a giant snow day, but a runaway snow-cube avalanche buries the school — and the hot cocoa machine!',
-                fullDesc: 'A record snowstorm blankets Cube Academy and declares a snow day! Cubie, Mini, Pyraminx and Baby build the biggest snow-cube fort ever — until a rumbling avalanche of snow-cubes buries the school and the hot cocoa machine. The class must dig out, reboot the cocoa, and save the Snow Cube King before recess ends.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '🔺 Pyraminx Ninja', '👶 Baby Cube', '🧑‍🏫 Professor 5x5', '❄️ Snow Cube King', '🍪 Cookie Cube'],
-                scenes: [
-                    '0:00 — Act 1: Snow Day Declared: Cube Academy is buried in snow and Professor 5×5 announces the best snow day ever!',
-                    '0:49 — Act 2: the Snow-Cube Fort: The class builds a towering snow-cube fort with a cocoa fountain!',
-                    '1:30 — Act 3: the Avalanche: A rumble shakes the hill and a wave of snow-cubes buries the school and cocoa machine!',
-                    '2:06 — Act 4: the Dig-Out: The class shovels snow-cubes and Pyraminx uses his corners to lever the cocoa machine free!',
-                    '2:55 — Act 5: the Snow Cube King: The Snow Cube King is freed, cocoa flows again, and recess is saved!'
-                ]
-
-            },
-            {
-                id: 'ep38',
-                num: 38,
-                title: 'The Golden Rubik Crown Quest',
-                genre: '👑 Fantasy Crown Quest',
-                duration: '3:46',
-                src: `cube-ep38-golden-crown.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep38-golden-crown-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep38-golden-crown.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'The Golden Rubik Crown is hidden in the Crystal Caverns and Devil wants it — Cubie, Dino and Curator brave glowing caves to claim it first.',
-                fullDesc: 'Legend says the Golden Rubik Crown grants one perfect solve, and it’s hidden deep in the Crystal Caverns. Cubie, Dino, Curator 6×6 and Detective Pyra venture through glowing crystal tunnels, cross a singing bridge, and outwit Devil’s booby traps to crown the rightful puzzle monarch.',
-                cast: ['🟦 3x3 Cubie', '🦖 Dino', '🏛️ Curator 6x6', '🕵️ Detective Pyra', '😈 Devil Cube', '👑 Golden Rubik Crown', '💎 Crystal Guardian'],
-                scenes: [
-                    '0:00 — Act 1: the Crown Legend: Curator reveals the Golden Rubik Crown is hidden in the Crystal Caverns!',
-                    '0:52 — Act 2: Glowing Tunnels: The crew walks crystal tunnels that light up with every correct cube turn!',
-                    '1:33 — Act 3: the Singing Bridge: Dino’s roar harmonizes with the bridge, opening the path to the crown chamber!',
-                    '2:10 — Act 4: Devil’s Trap: Devil springs a sticky-cube trap but Detective Pyra spots the glitter giveaway!',
-                    '2:56 — Act 5: the Rightful Monarch: Cubie places the crown on Dino — the best solve is friendship!'
-                ]
-
-            },
-            {
-                id: 'ep39',
-                num: 39,
-                title: 'CubeTube News: Breaking Scramble!',
-                genre: '📺 Newsroom Comedy',
-                duration: '3:16',
-                src: `cube-ep39-news-break.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep39-news-break-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep39-news-break.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Live on CubeTube News, the anchor-cubes report a city-wide scramble — every cube in town is twisted and only Baby can report the weather!',
-                fullDesc: 'It’s breaking news at CubeTube News HQ: every cube in the city has been scrambled overnight! Anchor-cubes Cubie and Clock-Bot scramble to report live while Reporter Mini chases the story, Weather-Baby predicts “partly scrambled with a chance of solves,” and Chef’s studio kitchen keeps catching on camera.',
-                cast: ['🟦 3x3 Cubie', '⏰ Clock-Bot', '⚡ 2x2 Mini-Cubie', '👶 Baby Cube', '👨‍🍳 Chef Megaminx', '📺 News-Guy 7x7', '🎤 Weather-Baby'],
-                scenes: [
-                    '0:00 — Act 1: Breaking News: The newsroom buzzes — every cube in town is scrambled overnight!',
-                    '0:43 — Act 2: Live Report: Cubie and Clock-Bot anchor while cubes twist behind them on the screen!',
-                    '1:19 — Act 3: the Field Report: Mini-2×2 bounces through the scrambled streets interviewing confused cubes!',
-                    '1:52 — Act 4: Weather with Baby: Baby forecasts “partly scrambled, high of solves!” using a snow globe!',
-                    '2:35 — Act 5: the Great Unscramble: The news team solves the city-wide scramble live on air!'
-                ]
-
-            },
-            {
-                id: 'ep40',
-                num: 40,
-                title: 'The 40-Episode Grand Finale: All Cubes Unite!',
-                genre: '🎂 Anniversary Grand Finale',
-                duration: '3:59',
-                src: `cube-ep40-grand-finale.mp4?v=${CUBETUBE_CACHE_V}`,
-                poster: `cube-ep40-grand-finale-poster.jpg?v=${CUBETUBE_CACHE_V}`,
-                vtt: `cube-ep40-grand-finale.vtt?v=${CUBETUBE_CACHE_V}`,
-                shortDesc: 'Forty episodes, one giant party! The whole CubeTube cast reunites for a mega celebration, but Chronos winds time backward — and everyone must solve together.',
-                fullDesc: 'CubeTube turns forty! Every character from the series — Cubie, Mini, Devil, Judge, Boss7, Chef, Cookie, Baby, Surfer, Chronos, Dino and more — gathers for a mega anniversary party. When Chronos accidentally winds the party clock backward, the whole cast must combine their signature moves in one giant cooperative solve to restore time and save the celebration.',
-                cast: ['🟦 3x3 Cubie', '⚡ 2x2 Mini-Cubie', '😈 Devil Cube', '⚖️ Judge 3x3', '🛡️ 7x7 Mega-Boss', '👨‍🍳 Chef Megaminx', '🍪 Cookie Cube', '👶 Baby Cube', '🏄 Surfer Cube', '⏳ Chronos', '🦖 Dino', '🏛️ Curator 6x6'],
-                scenes: [
-                    '0:00 — Act 1: Forty Episodes!: Cubie welcomes the entire cast to the 40-Episode Grand Finale party!',
-                    '0:51 — Act 2: the Mega Party: Chef’s forty-layer cake, Cookie’s cookie fountain, and Baby’s confetti cannon!',
-                    '1:32 — Act 3: Chronos Winds Back: Chronos bumps the party clock and time spins backward — decorations un-hang!',
-                    '2:09 — Act 4: All Cubes Unite: Every cast member combines their signature move in one giant cooperative solve!',
-                    '3:05 — Act 5: Time Restored: The party clock snaps forward, the celebration explodes, and Cubie thanks everyone for forty adventures!'
-                ]
-
-            },
-            {
                 id: 'ep41',
-                num: 41,
+                num: 31,
                 title: 'The Great Cube Desert Crossing',
                 genre: '🏜️ Desert Walking Adventure',
                 duration: '5:12',
@@ -21557,7 +21344,7 @@
             },
             {
                 id: 'ep42',
-                num: 42,
+                num: 32,
                 title: 'Cube River Raft Rescue',
                 genre: '🌊 River Rafting Adventure',
                 duration: '5:24',
@@ -21580,7 +21367,7 @@
             },
             {
                 id: 'ep43',
-                num: 43,
+                num: 33,
                 title: 'The Great Snow Pass March',
                 genre: '⛰️ Mountain Snow Adventure',
                 duration: '5:08',
@@ -21603,7 +21390,7 @@
             },
             {
                 id: 'ep44',
-                num: 44,
+                num: 34,
                 title: 'Cube Jungle Temple Treasure Walk',
                 genre: '🌴 Jungle Temple Adventure',
                 duration: '5:31',
@@ -21626,7 +21413,7 @@
             },
             {
                 id: 'ep45',
-                num: 45,
+                num: 35,
                 title: 'Rooftop Run: The Great Cube Chase',
                 genre: '🏙️ Rooftop Chase Adventure',
                 duration: '5:18',
@@ -21649,7 +21436,7 @@
             },
             {
                 id: 'ep46',
-                num: 46,
+                num: 36,
                 title: 'Lighthouse Storm Walk',
                 genre: '🌩️ Stormy Coast Adventure',
                 duration: '5:26',
@@ -21672,7 +21459,7 @@
             },
             {
                 id: 'ep47',
-                num: 47,
+                num: 37,
                 title: 'The Crystal Cave Maze Walk',
                 genre: '💎 Crystal Cave Adventure',
                 duration: '5:09',
@@ -21695,7 +21482,7 @@
             },
             {
                 id: 'ep48',
-                num: 48,
+                num: 38,
                 title: 'The Great Harvest Day Walk',
                 genre: '🚜 Farm Harvest Adventure',
                 duration: '5:35',
@@ -21718,7 +21505,7 @@
             },
             {
                 id: 'ep49',
-                num: 49,
+                num: 39,
                 title: 'Cube Moon Walk: One Small Step Walk',
                 genre: '🌕 Space Walking Adventure',
                 duration: '5:42',
@@ -21741,7 +21528,7 @@
             },
             {
                 id: 'ep50',
-                num: 50,
+                num: 40,
                 title: 'Bubble Reef Walk: Underwater Parade',
                 genre: '🫧 Underwater Walking Adventure',
                 duration: '5:15',
@@ -21764,7 +21551,7 @@
             },
             {
                 id: 'ep51',
-                num: 51,
+                num: 41,
                 title: 'Candy Town Sugar Walk',
                 genre: '🍭 Candy Town Adventure',
                 duration: '5:22',
@@ -21787,7 +21574,7 @@
             },
             {
                 id: 'ep52',
-                num: 52,
+                num: 42,
                 title: 'The Clockwork Factory Fix-It Walk',
                 genre: '⚙️ Clockwork Factory Adventure',
                 duration: '5:30',
@@ -21810,7 +21597,7 @@
             },
             {
                 id: 'ep53',
-                num: 53,
+                num: 43,
                 title: 'Autumn Forest Maze Walk',
                 genre: '🍂 Autumn Forest Adventure',
                 duration: '5:05',
@@ -21833,7 +21620,7 @@
             },
             {
                 id: 'ep54',
-                num: 54,
+                num: 44,
                 title: 'Volcano Island Bridge Build',
                 genre: '🌋 Volcano Bridge Adventure',
                 duration: '5:38',
@@ -21856,7 +21643,7 @@
             },
             {
                 id: 'ep55',
-                num: 55,
+                num: 45,
                 title: 'The Great Ice-Lake Crossing',
                 genre: '🧊 Ice Lake Adventure',
                 duration: '5:19',
@@ -21879,7 +21666,7 @@
             },
             {
                 id: 'ep56',
-                num: 56,
+                num: 46,
                 title: 'Balloon Walk to the Sky Islands',
                 genre: '🎈 Sky Islands Adventure',
                 duration: '5:44',
@@ -21902,7 +21689,7 @@
             },
             {
                 id: 'ep57',
-                num: 57,
+                num: 47,
                 title: 'The Great Cube Train Journey',
                 genre: '🚂 Train Journey Adventure',
                 duration: '5:27',
@@ -21925,7 +21712,7 @@
             },
             {
                 id: 'ep58',
-                num: 58,
+                num: 48,
                 title: 'Castle Moat Drawbridge Walk',
                 genre: '🏰 Castle Adventure',
                 duration: '5:16',
@@ -21948,7 +21735,7 @@
             },
             {
                 id: 'ep59',
-                num: 59,
+                num: 49,
                 title: 'The Great Parade Route March',
                 genre: '🎺 Parade March Adventure',
                 duration: '5:33',
@@ -21971,7 +21758,7 @@
             },
             {
                 id: 'ep60',
-                num: 60,
+                num: 50,
                 title: 'Rainbow Falls: The Final Climb Walk',
                 genre: '🌈 Rainbow Waterfall Adventure',
                 duration: '5:48',
@@ -23106,66 +22893,6 @@
                 ans: 0,
                 winMsg: '🎂 Correct! Baby made a brand-new memory and filled the time capsule!'
             },
-            ep31: {
-                q: 'What does the crew climb to reach Baby in the Great Cube Cloud Climb?',
-                opts: ['A giant beanstalk made of scrambled cubes', 'A rocket ship', 'A rainbow slide up'], 
-                ans: 0,
-                winMsg: '🧗 Correct! The cloud beanstalk of cubes leads straight to Baby!'
-            },
-            ep32: {
-                q: 'In the Mirror Dimension, what is reversed along with left and right?',
-                opts: ['Only the weather', 'Clocks run backward and cubes speak backwards!', 'Nothing at all'], 
-                ans: 1,
-                winMsg: '🪞 Correct! The whole mirror world is backwards!'
-            },
-            ep33: {
-                q: 'What do the sock-puppet cube critters steal in The Sock Puppet Cube Theater?',
-                opts: ['The museum key', 'Chef’s cookies from the cookie jar!', 'The Golden Sticker'], 
-                ans: 1,
-                winMsg: '🍪 Correct! The sock-cube critters want cookies, not crowns!'
-            },
-            ep34: {
-                q: 'What trail leads Detective Pyra to the missing Glow-Cube at the Midnight Cube Market?',
-                opts: ['A trail of purple glitter', 'A trail of red chili powder!', 'A banana peel path'], 
-                ans: 1,
-                winMsg: '🌶️ Correct! The chili powder leads straight to the raccoon-cube thief!'
-            },
-            ep35: {
-                q: 'What does Baby have when Cubie rescues her from Lava Island?',
-                opts: ['A surfboard and a lucky spoon!', 'A snow cone', 'A rubber ducky'], 
-                ans: 0,
-                winMsg: '🌋 Correct! Baby waited with her surfboard and lucky spoon!'
-            },
-            ep36: {
-                q: 'After the invisibility potion, what gives away invisible Cubie’s location?',
-                opts: ['His footprints', 'His floating hat and voice!', 'A bright glow'], 
-                ans: 1,
-                winMsg: '🎩 Correct! Only the floating hat betrays him!'
-            },
-            ep37: {
-                q: 'What does Pyraminx use to lever the hot cocoa machine out of the snow?',
-                opts: ['A shovel', 'His skewer corners!', 'A giant spoon'], 
-                ans: 1,
-                winMsg: '❄️ Correct! Pyraminx’s corners are perfect levers!'
-            },
-            ep38: {
-                q: 'Who does Cubie place the Golden Rubik Crown on at the end of the quest?',
-                opts: ['Devil Cube', 'Dino the friendly dinosaur!', 'Professor 5×5'], 
-                ans: 1,
-                winMsg: '👑 Correct! Dino is crowned the puzzle monarch!'
-            },
-            ep39: {
-                q: 'What does Baby predict for the weather on CubeTube News?',
-                opts: ['Sunny and warm', 'Partly scrambled with a chance of solves!', 'Snow'], 
-                ans: 1,
-                winMsg: '📺 Correct! Baby’s weather report is the best segment!'
-            },
-            ep40: {
-                q: 'What does the whole cast do together to restore time in the 40-Episode Grand Finale?',
-                opts: ['Take a nap', 'One giant cooperative solve!', 'Eat the whole cake'], 
-                ans: 1,
-                winMsg: '🎂 Correct! Forty cubes, one solve, one big celebration!'
-            },
             ep41: {
                 q: 'In "The Great Cube Desert Crossing", what problem do the cubes solve by walking to Picnic Hill?',
                 opts: ['The picnic has no water', 'A dragon stole the sandwiches', 'The sun went missing'],
@@ -23299,7 +23026,8 @@
             } catch (_) { cinemaQuizClaimed = new Set(); }
             try {
                 const wArr = JSON.parse(localStorage.getItem('cube_cinema_watched') || '[]');
-                cinemaWatchedSet = new Set(Array.isArray(wArr) ? wArr : []);
+                const validEpIds = new Set(CUBETUBE_EPISODES.map(e => e.id));
+                cinemaWatchedSet = new Set((Array.isArray(wArr) ? wArr : []).filter(id => validEpIds.has(id)));
                 for (const id of cinemaWatchedSet) cinemaRewardsClaimed.add(id);
             } catch (_) { cinemaWatchedSet = new Set(); }
             updateCinemaWatchedPill();
@@ -42663,7 +42391,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=20"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=48"></script>
+    <script src="arcade-extra-games-k.js?v=49"></script>
     <script src="arcade-extra-games-l.js?v=9"></script>
     <script src="arcade-extra-games-m.js?v=2"></script>
     <script src="arcade-extra-games-n.js?v=11"></script>

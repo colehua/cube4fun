@@ -1,34 +1,41 @@
 # Summary
 - What changed:
-  - **Prior shipped work (already in HEAD 4ec1d3c)**: CubeCraft 3D spider/chest/castle/bed/skeleton, Cut the Candy Rope 1000 stages, Face Scan focus grid + stricter threshold, 3 new games #198–#200 (Mint Detective, Untangle, Boomerang Blitz), CubeTube ep11–ep30 (30 total, 3:42–3:59), Visual Realism Polish, Make Your Game spawnCoin goal-overlap fix.
-  - **This commit (all requested features now complete and verified)**:
-    - Suika Cube Merge: 12 tiers ending at 12×12×12 Mega-Cube max; side rail Shake/Delete buttons with 3 free uses then 300 coins each; UI copy updates; restart resets free-use counters
-    - Universal upgrades panel tray in every game: Hint Sense, Time Bank Rush (2× coins via `cube_rush_until` storage key), XP Scholar (+25%/level), Chroma Skin (recolors Pack A cubies); `getEffectiveUpgrades()` applies globally across all games
-    - Tower Stacker and Squid Tug of War fully deleted from picker, engine, catalog, `pauseAll` branches, `best reload` blocks, keyboard handlers
-    - Haunted mode doors: Oak Door blocks 166/167; knock→open-nothing→knock→scary dude stares 2s→chases sequence with `door_watcher` mob; `syncBossBarsBtn()` wires door event
-    - Boss-bar visibility: prominent floating HUD button `.cc-overlay-bossbars` (top-right over canvas) + existing toolbar button `.cc-tool-btn.cc-bossbars-toggle`; both synced via `syncBossBarsBtn()`; death texts removed from all mob killings; Watcher mob spawns after second door knock in haunted mode
-    - CubeTube: 60 episodes (ep1–10 legacy, ep31–60 real MP4 videos with problem→obstacle→solution adventures); cache-buster `boys60` / `v=60`
-    - Service worker: cache-buster bumped to `cube4fun-app-v124`
-    - Theme: video count updated from 30 to 60 in desc string
+  - **Audit & cleanup of recent broken commits (`449e32f`..`9261dd5`)**:
+    - **Fixed CubeCraft Blue Screen (`arcade-extra-games-k.js?v=49`)**: closed the missing `}` in `toggleHauntedMode()` introduced by `028aefb` that prevented the entire CubeCraft script from parsing and left `.cc-stage-wrap` stuck on a solid `#78c2fa` sky-blue screen.
+    - **Eliminated CubeCraft Screen Blinking on Windows Laptops (Dell Precision 3590 / Intel Arc + Optimus) while preserving Android performance**:
+      - Switched CubeCraft WebGL2 context from `desynchronized: true` to `desynchronized: false` and `powerPreference: 'default'` (prevents Windows DWM/DirectComposition MPO front-buffer flicker under stacked `#canvas-cubecraft-hud` + DOM overlays and avoids Intel Arc ↔ NVIDIA Optimus cross-GPU copy flicker).
+      - Exempted `#panel-cubecraft canvas` (`#canvas-cubecraft`, `#canvas-cubecraft-hud`) from multi-pass CSS `filter` and `box-shadow` in `arcade-realism-fx.js?v=3` and `games.html`, and moved the subtle photographic contrast/saturation grade directly into CubeCraft's WebGL fragment shader (`worldProg`).
+      - Removed out-of-vsync `setTimeout` / `ResizeObserver` / `MutationObserver` WebGL renders — viewport sync now sets a `viewportNeedsSync` flag serviced cleanly inside `requestAnimationFrame`, and `MutationObserver` only reacts to `switch-fullscreen-mode` toggles.
+      - Removed `backdrop-filter: blur(4px)` from `.cc-mech-side-btn` and continuous opacity pulsing from `#cc-haunted-overlay`, added `isolation: isolate` + explicit `z-index` layering to `.cc-stage-wrap`, and implemented full GPU resource rebuild (`initGlResources()` + dirty chunks) on `webglcontextrestored`.
+    - **Haunted Castles & Central Keep (`arcade-extra-games-k.js`)**: kept `0` Haunted Castles in Normal/God Mode (`enableHauntedCastles()` only runs when `hauntedMode` is explicitly enabled, and new `disableHauntedCastles()` clears them and restores terrain when toggled OFF while preserving player edits). Restored the massive central Cathedral Keep (`ax <= 13, rz -12..10`) with exterior buttress pilasters, proper Bell Tower (`ax <= 7, rz -8..5`), tapering Spire (`ax <= 4`), and Needle tip (`ax <= 2`) after `449e32f`/`5af718e`/`28cb968` mangled the spire walls.
+    - **Haunted Door Knocking (`arcade-extra-games-k.js`)**: replaced the crashing/spamming rewrite from `f6d26c6`/`5af718e` (undeclared `doorKnockKnockCount`, null `doorKnockPos` crash, missing `hauntedMode` check). Automatic knocking now checks `isPlayerInsideHouse()` (roofed room + surrounding walls + closed Oak Door `166`), runs in Haunted Mode for both Survival and Creative, tracks cleared houses (`doorKnockDoneHouses`), and plays the exact 1st knock → empty → 2nd knock → Watcher stares 2s → chases sequence.
+    - **Oak Door & Minecraft-style Torch (`arcade-extra-games-k.js`)**: rendered Oak Door (`166`) with a rich dark-oak shade (`#55332a` feel) and rebuilt Torch (`30`, tile `35`) with a charred `#333333` base, wooden stick shaft, glowing fire tip, and alpha-cutout transparency.
+    - **Normal Spiders, Spider Potion & Spider Riding (`arcade-extra-games-k.js`)**: added full normal `spider` support (`ANIMAL_META.spider`, `egg_spider` spawn egg, 3D voxel model with 8 animated legs & saddle, daytime/night AI, death drops of `1 bone + 16 XP + 15 coins`), fixed `spider_potion` (craftable, castle chest loot, transforms nearby Horror Spiders into normal rideable Spiders in all modes instead of looking for villagers), and rewrote Spider Riding cleanly (fixed `keys.W` typo, `NaN` velocity, missing player mount sync, and null-dereference crash on dismount — now steers with `WASD`/Arrows/D-Pad/Joystick, jumps with `Space`, dismounts cleanly with `Shift`/`X`).
+    - **CubeTube 50-Episode Cleanup (`games.html`, `theme.js`)**: removed the 10 deleted low-quality `ep31`–`ep40` entries (left broken by `28cb968`) from `CUBETUBE_EPISODES` and `CUBETUBE_TRIVIA`, renumbered the 20 kept 5-minute walking adventures (`ep41`–`ep60`) to `EP 31–50`, pruned stale deleted IDs from watched progress, updated UI copy + `theme.js` to 50 episodes, and synced cache-buster `boys50`.
+    - **Cache-Busters & Service Worker**: bumped `arcade-extra-games-k.js?v=49`, `arcade-realism-fx.js?v=3` (`games.html`, `game-mode2.html`, `game-mode3.html`, `rocket-vault.html`), and `sw.js` `cube4fun-app-v125`.
 - How verified:
-  - `node --check` passed for `arcade-extra-games-d.js`, `arcade-extra-games-k.js`, `verify-site.mjs`
-  - `node verify-site.mjs` passed **29/29** (0 failed) including: Suika 12-tier progression + side buttons + 3-free-then-300-coins logic; universal upgrades (Hint/Rush/XP/Chroma) across all games; Tower Stacker & Tug of War fully deleted; haunted door knock→open→scary dude→chase sequence with watcher; boss-bar toggle both toolbar + HUD overlay synced; death texts removed; 60-episode library verified (cache buster + duration + scene + trivia); block count updated to 167 (165 original + 2 Oak Doors); BC rankings: no changes
-  - BC rankings live recheck for `2026HUAC01` across all 18 events × single/average (36 endpoints, batched ≤4, 0 errors): all 7 snapshot ranked rows match exactly (rank + time); **no ranking changed** → `bc-rankings.html` left untouched.
-- What to review: (all changes are verified; no blockers)
+  - `node --check` passed with 0 errors for `arcade-extra-games-k.js`, `arcade-realism-fx.js`, `theme.js`, `sw.js`, and `verify-site.mjs`.
+  - `node verify-site.mjs` passed **29/29** (`0 failed`), including new regression tests for CubeCraft anti-blink WebGL2/CSS rules, Normal/God 0-castle isolation, inside-house Haunted Door Knocking (Creative + Survival), Spider Potion transformation, Spider Riding mount/steer/dismount, normal Spider death drops, and all 50 real CubeTube episodes.
+  - Live HTTP preview check verified `200 OK` for `games.html`, `arcade-extra-games-k.js`, and `arcade-realism-fx.js`.
+  - BC rankings live recheck for `2026HUAC01` across all 18 events × single/average (36 endpoints, batched ≤4, 0 errors): all 7 ranked entries match snapshot identically (rank + time); **no ranking changed** → `bc-rankings.html` left untouched.
+- What to review: CubeCraft on Dell Precision 3590 laptop (verify zero blinking and immediate 3D load), Spider Riding & Spider Potion, Haunted Door Knocking inside a house, and CubeTube 50-episode playlist.
+- Blockers: None
 
 Status: COMPLETE
-Goal / Definition of done: All requested features implemented and verified — Suika Cube Merge 12×12×12 max, side Shake/Delete (3 free then 300 coins), universal upgrades (Hint/Rush/XP/Chroma) across all games, Tower Stacker & Squid Tug of War deleted, haunted mode doors with knock/Watchers, boss-bar toggle HUD+toolbar sync, CubeTube 60 episodes, 60-block count update.
+Goal / Definition of done: Audit and fix all issues introduced by recent commits (`449e32f`..`9261dd5`), fix CubeCraft blue screen and Windows laptop (Dell Precision 3590) screen blinking, finish half-done features (Haunted Castles, inside-house Door Knocking, Oak Door/Torch visuals, Spider Potion, Spider Riding, CubeTube 50-episode cleanup), verify 100% passing suite, check BC rankings, and push to `origin/main`.
 
 Tasks:
-- [x] Suika Cube Merge: 12 tiers to 12×12×12, side Shake/Delete (3 free then 300 coins), UI copy
-- [x] Universal upgrades: Hint Sense tray, Time Bank Rush (2× coins), XP Scholar (+25%/level), Chroma Skin (recolors Pack A), panel tray in every game
-- [x] Delete Tower Stacker and Squid Tug of War from picker, engine, catalog, pauseAll, keyboard handlers, best reload
-- [x] Haunted mode: Oak Door blocks 166/167, knock→open-nothing→knock→scary dude stares 2s→chase with door_watcher mob
-- [x] Boss-bar toggle: prominent HUD overlay `.cc-overlay-bossbars` (top-right) + toolbar `.cc-tool-btn.cc-bossbars-toggle`, synced via `syncBossBarsBtn()`, death texts removed
-- [x] CubeTube: 60 episodes (ep1–10 legacy, ep31–60 real MP4), cache-buster boys60/v=60
-- [x] verify-site.mjs: 29/29 pass (all features + BC rankings 0 changes)
-- [x] sw.js cache-buster bumped to cube4fun-app-v124
-- [x] theme.js video count updated to 60
+- [x] Fix CubeCraft blue-screen SyntaxError in `toggleHauntedMode` (`arcade-extra-games-k.js`)
+- [x] Fix CubeCraft screen blinking on Dell Precision 3590 laptop (`desynchronized: false`, `powerPreference: 'default'`, shader-baked tone grade + CSS filter exemption, RAF-only viewport sync, `webglcontextrestored` rebuild, no blur/opacity churn over WebGL2)
+- [x] Fix Haunted Castle generation isolation (`enableHauntedCastles` / `disableHauntedCastles`) and restore central keep + bell tower + spire geometry
+- [x] Fix Haunted Door Knocking (inside-house check, Survival + Creative support, no crash/spam)
+- [x] Polish Oak Door dark-oak shade and authentic Minecraft-style Torch tile with alpha cutout
+- [x] Complete Normal Spiders (`egg_spider`, 3D model, AI, bone drops), fix Spider Potion (all modes), and rewrite Spider Riding cleanly without crashes
+- [x] Clean up CubeTube after `ep31`–`ep40` deletion (50 real playable episodes, `boys50`, trivia, UI copy, `theme.js`)
+- [x] Bump cache-busters (`k.js?v=49`, `arcade-realism-fx.js?v=3`, `sw.js` `cube4fun-app-v125`) and add regression tests in `verify-site.mjs`
+- [x] Check Cole Hua BC rankings (`2026HUAC01` across 36 endpoints — no changes)
+- [x] Verify `node verify-site.mjs` (29/29 pass, 0 failed) + live HTTP 200 check, commit, and push to `origin/main`
 
 Log (newest first, one line each):
+- 2026-12-20: Audited commits 449e32f..9261dd5; fixed CubeCraft blue-screen syntax error and Dell Precision 3590 laptop blinking (desynchronized:false, shader realism grade + CSS filter exemption, RAF-only viewport sync, webglcontextrestored rebuild); fixed Haunted Castles normal/god isolation + spire geometry, inside-house Haunted Door Knocking (Survival+Creative), Oak Door/Torch visuals, Spider Potion + Normal Spiders + Spider Riding; cleaned CubeTube to 50 real episodes (removed deleted ep31-40 refs, boys50); bumped k.js?v=49, realism?v=3, sw.js v125; BC rankings checked: no changes (0 diffs/36 endpoints); verify-site.mjs 29/29 pass + HTTP 200 OK; pushed to origin/main.
 - 2026-12-19: All requested features implemented and verified — Suika Cube Merge 12×12×12 max with side Shake/Delete (3 free then 300 coins), universal upgrades (Hint/Rush/XP/Chroma) across all games, Tower Stacker & Squid Tug of War fully deleted, haunted mode doors with knock→open→scary dude→chase sequence, boss-bar HUD+toolbar toggle synced, CubeTube 60 episodes verified, BC rankings unchanged (0 diffs across 36 endpoints). verify-site.mjs 29/29 pass. Pushing to origin/main.

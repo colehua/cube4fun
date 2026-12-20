@@ -88,7 +88,7 @@
         { id: 27, item: 'b_27',    name: 'Red Bed',        icon: '🛏️', top: 31, side: 32, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 0.70, hardness: 'Easy',       color: '#dc2626', tags: 'bed sleep night spawn home heal house' },
         { id: 28, item: 'b_28',    name: 'Furnace',        icon: '🔥', top: 15, side: 33, bot: 15, minTier: 1,  toolType: 'pick', breakTime: 2.80, hardness: 'Medium',     color: '#fb923c', emissive: true, tags: 'furnace smelt cook oven steak stone house' },
         { id: 29, item: 'b_29',    name: 'Oak Chest',      icon: '📦', top: 7,  side: 34, bot: 7,  minTier: 0,  toolType: 'axe',  breakTime: 1.45, hardness: 'Medium',     color: '#b45309', tags: 'chest storage box loot house' },
-        { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#333333', emissive: true, tags: 'torch light bright cave night minecraft-style placeable on walls ceilings' },
+        { id: 30, item: 'b_30',    name: 'Torch',          icon: '🔥', top: 35, side: 35, bot: 35, minTier: 0,  toolType: 'none', breakTime: 0.35, hardness: 'Super Easy', color: '#333333', emissive: true, transparent: true, tags: 'torch light bright cave night minecraft-style placeable on walls ceilings' },
         { id: 31, item: 'b_31',    name: 'Stone Bricks',   icon: '🏰', top: 36, side: 36, bot: 36, minTier: 1,  toolType: 'pick', breakTime: 3.60, hardness: 'Hard',       color: '#94a3b8', tags: 'stone bricks castle fortress house build' },
         { id: 32, item: 'b_32',    name: 'Warp Portal',    icon: '🌀', top: 37, side: 37, bot: 37, minTier: 3,  toolType: 'pick', breakTime: 3.20, hardness: 'Magic',      color: '#c084fc', emissive: true, tags: 'portal nether warp teleport magic purple' },
         // --- ALL 16 MINECRAFT WOOL BLOCKS (IDs 33..48 — REAL BLOCKS, NEVER TOOLS!) ---
@@ -328,7 +328,7 @@
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
-        spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider eat teacher villager' },
+        spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider cure ride eat' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
         blaze_rod:    { name: 'Blaze Rod',       icon: '🔥', color: '#f59e0b', tags: 'blaze rod nether fire eye ender craft item' },
         nether_star:  { name: 'Nether Star',     icon: '⭐', color: '#fef08a', tags: 'nether star wither boss drop beacon craft item' },
@@ -354,7 +354,8 @@
         egg_ghost:           { name: 'Ghost Spawn Egg',           icon: '👻', spawnMob: 'ghost',           color: '#c084fc', tags: 'spawn egg ghost haunted scary spooky mob' },
         egg_chicken_jockey:  { name: 'Chicken Jockey Spawn Egg',  icon: '🐔', spawnMob: 'chicken_jockey',  color: '#4ade80', tags: 'spawn egg chicken jockey baby zombie rides chicken scary fast mob' },
         egg_godzilla:        { name: 'Godzilla Spawn Egg',        icon: '🦖', spawnMob: 'godzilla',        color: '#22d3ee', godOnly: true, tags: 'spawn egg godzilla kaiju titan atomic laser mouth beam god mode boss monster' },
-        egg_kraken:          { name: 'Kraken Spawn Egg',          icon: '🦑', spawnMob: 'kraken',          color: '#be123c', tags: 'spawn egg kraken ocean sea monster tentacle wrap squid boss water' }
+        egg_kraken:          { name: 'Kraken Spawn Egg',          icon: '🦑', spawnMob: 'kraken',          color: '#be123c', tags: 'spawn egg kraken ocean sea monster tentacle wrap squid boss water' },
+        egg_spider:          { name: 'Spider Spawn Egg',          icon: '🕷️', spawnMob: 'spider',          color: '#334155', tags: 'spawn egg spider normal ride mount pet mob' }
     };
 
     // Register every expanded Minecraft block (IDs 34..164) in ITEMS so ALL blocks are searchable & placeable!
@@ -379,6 +380,7 @@
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
         { id: 'bed',         out: 'b_27',          qty: 1, cost: { wool: 2, b_6: 3 },       grid: ['','','','⬜','⬜','⬜','🧱','🧱','🧱'], tip: 'Tap at Night to SLEEP to Sunrise & set Home!' },
         { id: 'oak_door',    out: 'b_166',         qty: 1, cost: { b_6: 3 },                grid: ['🧱','🧱','','🧱','🧱','','🧱','🧱',''], tip: 'Place 2 🚪 Oak Doors stacked for a doorway! Tap to OPEN/CLOSE. In Haunted Mode... someone may KNOCK!' },
+        { id: 'spider_potion', out: 'spider_potion', qty: 1, cost: { bone: 1, apple: 1 },   grid: ['','🦴','','','🍎','','','🟣',''], tip: 'Drink to transform Horror Spiders into normal rideable Spiders in ANY mode!' },
         { id: 'wood_pick',   out: 'wood_pick',     qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','🧱','','🥢','','','🥢',''], tip: 'Tier 1: Harvests Stone & Coal Ore!' },
         { id: 'wood_axe',    out: 'wood_axe',      qty: 1, cost: { b_6: 3, stick: 2 },      grid: ['🧱','🧱','','🧱','🥢','','','🥢',''], tip: 'Chops Trees & Planks 2.8x faster!' },
         { id: 'wood_sword',  out: 'wood_sword',    qty: 1, cost: { b_6: 2, stick: 1 },      grid: ['','🧱','','','🧱','','','🥢',''], tip: '3 DMG vs Zombies, Creepers & Skeletons' },
@@ -719,14 +721,20 @@
                 if ((x % 4 === 2 && y % 4 === 2)) return '#e8b06a'; // stud highlights
                 return (y % 3 === 0) ? '#92400e' : '#c2782e';
             }
-            case 35: { // Torch Lantern: iron-framed warm glowing golden-flame lantern block!
-                if (x === 0 || y === 0 || x === 15 || y === 15) return '#334155';
-                if (x === 1 || y === 1 || x === 14 || y === 14) return '#64748b';
-                const d = Math.hypot(x - 7.5, y - 7.5);
-                if (d < 2.6) return '#ffffff';
-                if (d < 4.5) return '#fef08a';
-                if (d < 6.4) return '#f59e0b';
-                return '#78350f';
+            case 35: { // Minecraft-style Torch: dark charred oak base (#333333), wooden stick shaft & blazing glowing flame tip!
+                if (y >= 2 && y <= 6 && x >= 5 && x <= 10) {
+                    const df = Math.hypot(x - 7.5, y - 4.3);
+                    if (df < 1.5) return '#ffffff';
+                    if (df < 2.4) return '#fef08a';
+                    if (df < 3.2) return '#fb923c';
+                    return '#dc2626';
+                }
+                if (x >= 6 && x <= 9 && y >= 7 && y <= 15) {
+                    if (y >= 13) return (x === 6 || x === 9) ? '#262626' : '#333333'; // dark charred Minecraft torch base
+                    if (x === 6 || x === 9) return '#52341b';
+                    return (y % 2 === 0) ? '#7c4e29' : '#6b4222';
+                }
+                return '#1e1b18';
             }
             case 36: { // Stone Bricks: crisp beveled castle masonry with clean mortar joints!
                 const r = Math.floor(y / 4);
@@ -1153,6 +1161,8 @@
             for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
                 // 🪟 Glass tile (11): leave the center fully transparent so you can see through glass (frame + shine streaks stay opaque)
                 if (idx === 11 && x >= 2 && x <= 13 && y >= 2 && y <= 13 && !(x + y === 6 || x + y === 7 || x + y === 21)) continue;
+                // 🔥 Minecraft-style Torch tile (35): alpha-cutout around the torch stick & flame tip
+                if (idx === 35 && !((x >= 6 && x <= 9 && y >= 7 && y <= 15) || (x >= 5 && x <= 10 && y >= 2 && y <= 6 && Math.hypot(x - 7.5, y - 4.3) < 3.3))) continue;
                 g.fillStyle = getAtlasPixelColor(idx, x, y);
                 g.fillRect(ox + x, oy + y, 1, 1);
             }
@@ -1617,10 +1627,14 @@
                         continue;
                     }
 
-                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (massively thick middle tower, ax <= 19, rz = -18..16, height 34 + cloud-piercing spire!)
-                    if (ax <= 19 && rz >= -18 && rz <= 16) {
-                        const kWall = ax >= 14 || rz <= -14 || rz >= 14; // Thick walls: outer boundary + inner buttresses
-                        const isKeepDoor = rz >= 14 && ax <= 2;
+                    // 3) Colossal Central 3-Story Gothic Haunted Cathedral Keep (27x23 WIDE middle tower, ax <= 13, rz = -12..10, height 34 + exterior buttresses + cloud-piercing spire!)
+                    if ((ax === 14 && rz >= -12 && rz <= 10 && rz % 4 === 0) || (ax <= 13 && (rz === -13 || rz === 11) && ax % 4 === 0 && !(rz === 11 && ax <= 2))) {
+                        // 🧱 Heavy gothic exterior buttress pilasters reinforcing the massive keep tower!
+                        for (let dy = 1; dy <= 31; dy++) setW(wx, cy + dy, wz, (dy === 12 || dy === 24) ? 118 : 92);
+                    }
+                    if (ax <= 13 && rz >= -12 && rz <= 10) {
+                        const kWall = ax === 13 || rz === -12 || rz === 10;
+                        const isKeepDoor = rz === 10 && ax <= 2;
                         if (kWall) {
                             for (let dy = 1; dy <= 34; dy++) {
                                 if (isKeepDoor && dy <= 7) {
@@ -1631,15 +1645,6 @@
                                     setW(wx, cy + dy, wz, (dy === 27 && ax === 0) ? 130 : 10); // Giant gothic stained glass windows!
                                 } else if (dy === 12 || dy === 24 || dy === 34) {
                                     setW(wx, cy + dy, wz, 118); // Crimson horror trim belts!
-                                } else if (dy >= 7 && dy <= 27 && (ax % 3 === 0 || rz % 3 === 0)) {
-                                    // 🧱 Thickened wall sections with interior buttresses every 3 blocks
-                                    const innerX = ax >= 16 ? ax - 13 : ax <= 3 ? ax + 13 : ax;
-                                    const innerZ = rz <= -16 ? rz + 13 : rz >= 14 ? rz - 13 : rz;
-                                    setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
-                                    // Add buttress columns at thickened positions
-                                    if (dy >= 3 && dy <= 31 && (innerX === 14 || innerX === 15 || innerZ === -14 || innerZ === -15)) {
-                                        setW(wx, cy + dy, wz, 92); // Deepslate bricks for buttresses
-                                    }
                                 } else {
                                     setW(wx, cy + dy, wz, pickStone(wx, cy + dy, wz));
                                 }
@@ -1653,24 +1658,24 @@
                             // Grand double-height opening in center of 2nd floor so the Boss Throne Hall feels monumental!
                             if (ax <= 3 && rz >= -2 && rz <= 2) setW(wx, cy + 12, wz, 0);
 
-                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — massively thicker:
-                            // bell chamber 15x14 (ax<=7, rz-7..3), spire tier 9x9, solid needle tip 5x5, same beacon on top!
+                            // Soaring Central Cathedral Bell-Tower & Cloud-Piercing Spire (dy = 35..spireH) — WAAAAY thicker:
+                            // bell chamber 15x14 (ax<=7, rz-8..5), spire tier 9x9, solid needle tip 5x5, same beacon on top!
                             const bellTop = Math.max(48, spireH - 14);
-                            if (ax <= 7 && rz >= -7 && rz <= 3) {
-                                const bEdge = ax === 7 || rz === -7 || rz === 3;
+                            if (ax <= 7 && rz >= -8 && rz <= 5) {
+                                const bEdge = ax === 7 || rz === -8 || rz === 5;
                                 for (let dy = 35; dy <= bellTop; dy++) {
                                     if (bEdge) {
-                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 7 || (rz >= -7 && rz <= 3));
+                                        const isBellWin = (dy >= bellTop - 9 && dy <= bellTop - 3) && (ax <= 3 || (rz >= -3 && rz <= 1));
                                         setW(wx, cy + dy, wz, isBellWin ? (dy === bellTop - 6 ? 130 : 0) : ((dy & 3) === 0 ? 120 : 16));
                                     }
                                 }
                                 if (bEdge && ((rx + rz) & 1) === 0) setW(wx, cy + bellTop + 1, wz, 16);
-                                if (ax <= 7 && rz >= -7 && rz <= 3) {
+                                if (ax <= 4 && rz >= -5 && rz <= 3) {
                                     for (let dy = bellTop + 1; dy <= spireH - 6; dy++) {
-                                        if (ax === 7 || rz === -7 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
+                                        if (ax === 4 || rz === -5 || rz === 3) setW(wx, cy + dy, wz, dy === spireH - 8 ? 120 : 16);
                                     }
                                 }
-                                if (ax <= 7 && rz >= -7 && rz <= 3) {
+                                if (ax <= 2 && rz >= -3 && rz <= 1) {
                                     for (let dy = spireH - 5; dy <= spireH - 2; dy++) setW(wx, cy + dy, wz, 16);
                                 }
                                 if (rx === 0 && rz === -1) {
@@ -1866,6 +1871,36 @@
                 for (const [ox, oz] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
                     const nb = chunks.get(cKey(ccx + ox, ccz + oz));
                     if (nb) nb.dirty = true;
+                }
+            }
+            return hauntedCastles;
+        }
+
+        function disableHauntedCastles() {
+            hauntedCastlesEnabled = false;
+            if (dimension !== 'overworld' || hauntedCastles.length === 0) return hauntedCastles;
+            const prevCastles = hauntedCastles.slice();
+            hauntedCastles.length = 0;
+            const regenCks = new Set();
+            for (const hc of prevCastles) {
+                const span = (hc.radius || 30) + 18;
+                const minCx = floorDiv(hc.x - span, CS), maxCx = floorDiv(hc.x + span, CS);
+                const minCz = floorDiv(hc.z - span, CS), maxCz = floorDiv(hc.z + span, CS);
+                for (let ccx = minCx; ccx <= maxCx; ccx++) {
+                    for (let ccz = minCz; ccz <= maxCz; ccz++) {
+                        const ck = cKey(ccx, ccz);
+                        if (chunks.has(ck)) regenCks.add(ck);
+                    }
+                }
+            }
+            for (const ck of regenCks) {
+                const oldCh = chunks.get(ck);
+                const [ccx, ccz] = ck.split(',').map(Number);
+                const fresh = generateChunk(ccx, ccz);
+                if (oldCh) {
+                    fresh.vbo = oldCh.vbo;
+                    fresh.vao = oldCh.vao;
+                    fresh.dirty = true;
                 }
             }
             return hauntedCastles;
@@ -2779,7 +2814,7 @@
         return {
             seed, dimension, chunks, edits, craters, fluidLevels, fluidQueue,
             godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages,
-            oceanZones, hauntedCastles, enableHauntedCastles,
+            oceanZones, hauntedCastles, enableHauntedCastles, disableHauntedCastles,
             isHauntedCastlesEnabled: () => hauntedCastlesEnabled,
             getWildMechTrail: () => wildMechTrail,
             setWildMechTrail, stampWildTrailInChunk,
@@ -2866,7 +2901,8 @@
                         const u1 = (tCol + 0.985) / ATLAS_COLS;
                         const v0 = (tRow + 0.015) / ATLAS_ROWS;
                         const v1 = (tRow + 0.985) / ATLAS_ROWS;
-                        const baseLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
+                        const rawLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
+                        const baseLight = id === 166 ? rawLight * 0.56 : rawLight; // 🚪 Darker rich oak wood tone (#55332a) for Oak Doors!
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
                         let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
@@ -3013,9 +3049,19 @@
         const hudCanvas = typeof document !== 'undefined' ? document.getElementById('canvas-cubecraft-hud') : null;
         if (!glCanvas || !hudCanvas || !Extra || !H_API) return;
 
-        // ⚡ GPU-ACCELERATED WEBGL2 (with WebGL1 fallback): zero-copy swapchain (preserveDrawingBuffer: false),
-        // VAOs, cached shader locations, 6-plane frustum culling & persistent bufferSubData streaming!
-        const glOpts = { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'high-performance', desynchronized: true };
+        // ⚡ GPU-ACCELERATED WEBGL2 (with WebGL1 fallback): synchronized DWM-safe swapchain (desynchronized: false
+        // prevents Windows laptop Intel Arc / Optimus MPO screen blinking under the stacked 2D HUD & DOM overlays!),
+        // zero-copy preserveDrawingBuffer: false, VAOs, cached shader locations & 6-plane frustum culling!
+        const glOpts = {
+            antialias: false,
+            alpha: false,
+            depth: true,
+            stencil: false,
+            premultipliedAlpha: false,
+            preserveDrawingBuffer: false,
+            powerPreference: 'default',
+            desynchronized: false
+        };
         let gl = glCanvas.getContext('webgl2', glOpts);
         let isWebGL2 = Boolean(gl && typeof gl.createVertexArray === 'function');
         if (!gl) {
@@ -3025,20 +3071,20 @@
         const hctx = hudCanvas.getContext('2d', { alpha: true, desynchronized: false });
         const stageWrap = glCanvas.parentElement;
         let gpuContextLost = false;
-        if (typeof glCanvas.addEventListener === 'function') {
-            glCanvas.addEventListener('webglcontextlost', (e) => { if (e && e.preventDefault) e.preventDefault(); gpuContextLost = true; }, false);
-            glCanvas.addEventListener('webglcontextrestored', () => { gpuContextLost = false; }, false);
-        }
+        let viewportNeedsSync = true;
+        let lastFullscreenCls = Boolean(document.body && document.body.classList && document.body.classList.contains('switch-fullscreen-mode'));
 
         let W = hudCanvas.width || 780;
         let H = hudCanvas.height || 480;
 
-        // Dynamic Viewport & Big Screen Resolution Sync (so Big Screen ALWAYS fills 100% cleanly without clipping or blanking!)
+        // Dynamic Viewport & Big Screen Resolution Sync — runs strictly inside requestAnimationFrame
+        // (NEVER out-of-vsync from setTimeout/ResizeObserver!) so preserveDrawingBuffer:false never flashes!
         function syncViewportSize(forceRender = false) {
+            viewportNeedsSync = false;
             if (!stageWrap) return;
             const rect = stageWrap.getBoundingClientRect();
             if (rect.width < 120 || rect.height < 80) return;
-            const maxDim = document.body.classList.contains('switch-fullscreen-mode') ? 1360 : 920;
+            const maxDim = (document.body && document.body.classList && document.body.classList.contains('switch-fullscreen-mode')) ? 1360 : 920;
             const scale = Math.min(1, maxDim / Math.max(rect.width, rect.height));
             const tw = Math.max(320, Math.round(rect.width * scale));
             const th = Math.max(200, Math.round(rect.height * scale));
@@ -3054,16 +3100,19 @@
             }
         }
         const scheduleViewportSync = () => {
-            syncViewportSize(true);
-            requestAnimationFrame(() => syncViewportSize(true));
-            setTimeout(() => syncViewportSize(true), 120);
-            setTimeout(() => syncViewportSize(true), 320);
+            viewportNeedsSync = true;
         };
         if (typeof ResizeObserver !== 'undefined' && stageWrap) {
-            new ResizeObserver(() => syncViewportSize(true)).observe(stageWrap);
+            new ResizeObserver(() => { viewportNeedsSync = true; }).observe(stageWrap);
         }
         if (typeof MutationObserver !== 'undefined' && document.body) {
-            new MutationObserver(() => scheduleViewportSync()).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+            new MutationObserver(() => {
+                const nowFs = Boolean(document.body && document.body.classList && document.body.classList.contains('switch-fullscreen-mode'));
+                if (nowFs !== lastFullscreenCls) {
+                    lastFullscreenCls = nowFs;
+                    viewportNeedsSync = true;
+                }
+            }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
         }
         window.addEventListener('resize', scheduleViewportSync);
         window.addEventListener('orientationchange', scheduleViewportSync);
@@ -3121,7 +3170,8 @@
         }
 
         const atlasCanvas = buildTextureAtlasCanvas();
-        if (gl) {
+        function initGlResources() {
+            if (!gl) return;
             if (!isWebGL2 && typeof gl.getExtension === 'function') {
                 vaoExt = gl.getExtension('OES_vertex_array_object');
                 gl.__cubeVaoExt = vaoExt;
@@ -3138,10 +3188,14 @@
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
-                   if (tex.a < 0.5) discard; // 🪟 transparent glass centers: see straight through (no depth written)
+                   if (tex.a < 0.5) discard; // 🪟 transparent glass & torch cutout centers: see straight through (no depth written)
                    float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
                    float fFar = max(54.0, uFogFar);
                    vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.48, fFar, vDist));
+                   // Subtle in-shader filmic realism grade (replaces CSS filter over WebGL2 to prevent Windows laptop MPO blinking!)
+                   float luma = dot(col, vec3(0.299, 0.587, 0.114));
+                   col = mix(vec3(luma), col, 1.12);
+                   col = clamp((col - 0.5) * 1.06 + 0.51, 0.0, 1.0);
                    gl_FragColor = vec4(col, 1.0);
                  }`
             );
@@ -3206,6 +3260,26 @@
             gl.enable(gl.DEPTH_TEST);
             gl.enable(gl.CULL_FACE);
             gl.cullFace(gl.BACK);
+        }
+        initGlResources();
+        if (typeof glCanvas.addEventListener === 'function') {
+            glCanvas.addEventListener('webglcontextlost', (e) => {
+                if (e && e.preventDefault) e.preventDefault();
+                gpuContextLost = true;
+            }, false);
+            glCanvas.addEventListener('webglcontextrestored', () => {
+                gpuContextLost = false;
+                initGlResources();
+                for (const dimW of [worlds.overworld, worlds.nether, worlds.end]) {
+                    if (!dimW || !dimW.chunks) continue;
+                    for (const ch of dimW.chunks.values()) {
+                        ch.vbo = null;
+                        ch.vao = null;
+                        ch.dirty = true;
+                    }
+                }
+                viewportNeedsSync = true;
+            }, false);
         }
 
         // Player & Game State
@@ -3293,6 +3367,7 @@
         let doorKnockKey = null;
         let doorKnockPos = null;
         let doorWatcher = null;
+        const doorKnockDoneHouses = new Set();
         let mechDestroyed = false;
         let ridingMech = false; // Pilot ANY friendly Titan Mech (Follower, Partner, or Baby/Grown) from its head cockpit!
         let riddenMech = null;  // Exact Mech object currently being piloted (titanMech, wildMech, or babyMech)
@@ -3656,6 +3731,8 @@
                 else if (kind === 'dooropen') { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(170, t); osc.frequency.linearRampToValueAtTime(430, t + 0.16); g.gain.setValueAtTime(0.055, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 else if (kind === 'doorclose') { osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(140, t + 0.12); g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.15); }
                 else if (kind === 'scare') { osc.type = 'triangle'; osc.frequency.setValueAtTime(392, t); osc.frequency.exponentialRampToValueAtTime(185, t + 0.45); g.gain.setValueAtTime(0.13, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.50); }
+                else if (kind === 'mount') { osc.type = 'triangle'; osc.frequency.setValueAtTime(260, t); osc.frequency.exponentialRampToValueAtTime(520, t + 0.12); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.14); }
+                else if (kind === 'dismount') { osc.type = 'triangle'; osc.frequency.setValueAtTime(420, t); osc.frequency.exponentialRampToValueAtTime(210, t + 0.11); g.gain.setValueAtTime(0.09, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.13); }
                 else { osc.type = 'sawtooth'; osc.frequency.setValueAtTime(150, t); osc.frequency.exponentialRampToValueAtTime(52, t + 0.18); g.gain.setValueAtTime(0.10, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.20); }
                 osc.connect(g); g.connect(ac.destination); osc.start(t); osc.stop(t + 0.35);
             } catch (_) {}
@@ -4135,7 +4212,13 @@
             if (!hauntedMode) {
                 resetDoorKnock(9999);
                 mobs = mobs.filter(m => (m.type !== 'ghost' && m.type !== 'horror_boss' && m.type !== 'door_watcher' && !m.hauntedMob) || m.spawnedByEgg);
+                if (worlds.overworld && typeof worlds.overworld.disableHauntedCastles === 'function') {
+                    worlds.overworld.disableHauntedCastles();
+                }
                 syncOceanKrakens();
+            } else if (worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
+                worlds.overworld.enableHauntedCastles(player.x, player.z);
+            }
             playCraftSfx(want ? 'portal' : 'place');
             if (want) {
                 const hcCount = (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0;
@@ -4899,6 +4982,7 @@
                 const used = new Set();
                 const put = (id, qty) => { if (!ITEMS[id]) return; let s; do { s = Math.floor(rnd() * CHEST_SLOTS); } while (used.has(s)); used.add(s); slots[s] = { id, qty }; };
                 put('rainbow_apple', 1); // 🌈🍎 the cure for horror infection — every castle chest!
+                put('spider_potion', 1); // 🟣🕷️ transforms Horror Spiders into rideable normal Spiders!
                 put('gold', 2 + Math.floor(rnd() * 4));
                 put('iron', 1 + Math.floor(rnd() * 4));
                 put('bread', 2);
@@ -6278,7 +6362,7 @@
                 world.ensureAround(sx, sz, gl, 2);
                 sy = world.groundHeight(sx, sz);
             }
-            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
+            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, blaze: 8, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy);
             const eggMob = {
@@ -7790,7 +7874,10 @@
             clearKrakenWrap();
             krakenGrabImmunity = 0;
             // Haunted castles are NOT generated in normal or god mode;
-            // they are only spawned when hauntedMode is explicitly toggled on.
+            // they are ONLY generated when hauntedMode is explicitly enabled.
+            if (hauntedMode && worlds.overworld && typeof worlds.overworld.enableHauntedCastles === 'function') {
+                worlds.overworld.enableHauntedCastles(d.p ? d.p.x : 0.5, d.p ? d.p.z : 0.5);
+            }
             if (Array.isArray(d.netherEdits) && d.netherEdits.length > 0) {
                 worlds.nether = createInfiniteWorld(d.seed + 666, 'nether');
                 for (const [k, v] of d.netherEdits) worlds.nether.edits.set(k, v);
@@ -7804,10 +7891,10 @@
             if (d.p) {
                 player.x = d.p.x; player.y = d.p.y; player.z = d.p.z;
                 player.yaw = d.p.yaw || -0.78; player.pitch = d.p.pitch || -0.14;
-                player.vx = 0; player.vy = 0; player.vz = 0;
+                player.vx = 0; player.vy = 0; player.vz = 0; player.ridingSpider = null;
             } else {
                 const sy = world.groundHeight(0.5, 0.5) + 0.001;
-                player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+                player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
             }
             inv = Object.create(null);
             if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
@@ -7936,13 +8023,13 @@
             }
 
             const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
-            player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+            player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
             active = true; paused = false; flyMode = false;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
             hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
-            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null;
+            godOreFoundCount = 0; mechBreedCount = 0; godOreLineSpawnCount = 0; animalBreedCount = 0; babyAnimalBornCount = 0; animalBreedReadyAt = 0; mechBreedReadyAt = 0; rainbowChestOpened = false; hauntedMode = false; chestStore = {}; openChestPos = null; doorKnockDoneHouses.clear(); resetDoorKnock(25);
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
@@ -8489,6 +8576,7 @@
             sheep:    { icon: '🐑', name: 'Sheep',    cry: 'BAA!',   col: '#f8fafc', rad: 0.88, cy: 0.64 },
             chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
+            spider:   { icon: '🕷️', name: 'Spider',   cry: 'HISS!',  col: '#334155', rad: 0.95, cy: 0.55 },
             villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
             ghost:    { icon: '👻', name: 'Ghost',    cry: 'WAILLL!', col: '#e9d5ff', rad: 0.9, cy: 1.25 },
             chicken_jockey: { icon: '🐔', name: 'Chicken Jockey', cry: 'CLUCK-GRRR!', col: '#4ade80', rad: 0.95, cy: 0.95 },
@@ -8543,8 +8631,15 @@
             for (const om of mobs) {
                 if (om.type === 'kraken' && om.wrappedPrey === m) om.wrappedPrey = null;
             }
+            if (player.ridingSpider === m) {
+                m.mountedBy = null;
+                player.ridingSpider = null;
+            }
             mobs.splice(idx, 1);
-            if (m.type === 'door_watcher' && doorWatcher === m) resetDoorKnock(90); // 🕴️ Watcher banished — event over (no death text!) 
+            if (m.type === 'door_watcher' && doorWatcher === m) {
+                if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
+                resetDoorKnock(90); // 🕴️ Watcher banished — event over (no death text!)
+            }
             if (m.type === 'zombie') {
                 H_API.safeCoins(10, 'Night Zombie Defeated!', 'cubecraft', true);
                 addItem('iron', 1);
@@ -9104,21 +9199,32 @@
                     playCraftSfx('craft');
                     spawnBreakParticles(heldIt.color || '#fb923c', 10);
                     
-                    // 🕷️ Spider Potion: transform horror spiders into normal spiders when eaten (works in all modes)
+                    // 🕷️ Spider Potion: transform Horror Spiders into normal rideable Spiders (works in ALL modes: Survival, Creative, God & Haunted!)
                     if (heldK === 'spider_potion') {
-                        const teachers = mobs.filter(m => m.type === 'villager');
-                        for (const teacher of teachers) {
-                            const nearbySpiders = mobs.filter(m => m.type === 'horror_spider' && Math.hypot(m.x - teacher.x, m.z - teacher.z) < 24);
-                            for (const spider of nearbySpiders) {
-                                spider.type = 'spider';
-                                spider.face = 'normal';
-                                spider.hauntedMob = false;
-                                spider.doorFrozen = false;
-                            }
+                        let transformed = 0;
+                        for (const spider of mobs) {
+                            if (spider.type !== 'horror_spider') continue;
+                            if (Math.hypot(spider.x - player.x, spider.z - player.z) > 260) continue;
+                            if (spiderWebbedBy === spider) clearSpiderWeb(true);
+                            spider.type = 'spider';
+                            spider.face = 'normal';
+                            spider.hauntedMob = false;
+                            spider.tamed = true;
+                            spider.doorFrozen = false;
+                            spider.webbed = null;
+                            spider.webT = 0;
+                            spider.height = 1.0;
+                            spider.hp = 8;
+                            spider.maxHp = 8;
+                            spider.vx = 0;
+                            spider.vz = 0;
+                            spider.mountedBy = null;
+                            spider.y = world.groundHeight(spider.x, spider.z);
+                            transformed++;
                         }
-                        const spiderMsg = mode === 'survival' 
-                            ? `🕷️ Spider Potion! Horror spiders transformed into normal spiders!`
-                            : `🕷️ Spider Potion eaten — horror spiders transformed!`;
+                        const spiderMsg = transformed > 0
+                            ? `🕷️ Spider Potion! Transformed ${transformed} Horror Spider${transformed > 1 ? 's' : ''} into normal rideable Spider${transformed > 1 ? 's' : ''}!`
+                            : `🟣 Drank Spider Potion! (Use near a Horror Spider to turn it into a rideable normal Spider!)`;
                         addPopup(spiderMsg, '#8b5cf6');
                         announceStatus(spiderMsg);
                     } else {
@@ -9269,26 +9375,43 @@
             doorKnockCooldown = typeof cooldown === 'number' ? cooldown : 60;
         }
 
-        function findNearestClosedDoor(radius) {
+        function isPlayerInsideHouse() {
+            const px = Math.floor(player.x), py = Math.floor(player.y), pz = Math.floor(player.z);
+            let hasRoof = false;
+            for (let dy = 2; dy <= 8; dy++) {
+                const id = world.get(px, py + dy, pz);
+                if (id !== 0 && id !== 8 && id !== 25 && id !== 167 && id !== 30) { hasRoof = true; break; }
+            }
+            if (!hasRoof) return false;
+            let wallDirs = 0;
+            for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                for (let step = 1; step <= 8; step++) {
+                    const id1 = world.get(px + dx * step, py + 1, pz + dz * step);
+                    const id0 = world.get(px + dx * step, py, pz + dz * step);
+                    if ((id1 !== 0 && id1 !== 8 && id1 !== 25 && id1 !== 30) || (id0 !== 0 && id0 !== 8 && id0 !== 25 && id0 !== 30)) {
+                        wallDirs++;
+                        break;
+                    }
+                }
+            }
+            return wallDirs >= 2;
+        }
+
+        function findNearestClosedDoor(radius, requireInside = false) {
+            if (requireInside && !isPlayerInsideHouse()) return null;
             const px = Math.floor(player.x), py = Math.floor(player.y), pz = Math.floor(player.z);
             let best = null, bestD = Infinity;
             for (let y = Math.max(1, py - 1); y <= py + 3; y++) {
                 for (let x = px - radius; x <= px + radius; x++) {
                     for (let z = pz - radius; z <= pz + radius; z++) {
                         if (world.get(x, y, z) !== 166) continue;
+                        if (requireInside && doorKnockDoneHouses.has(doorKeyOf(x, y, z))) continue;
                         const d = Math.hypot(x + 0.5 - player.x, z + 0.5 - player.z);
                         if (d < bestD) { bestD = d; best = { x, y, z }; }
                     }
                 }
             }
-            const candidate = bestD <= radius + 0.5 ? best : null;
-            // 🚪 Only trigger if player is inside the door (within 2 blocks of the door center)
-            if (candidate) {
-                const cx = candidate.x + 0.5, cz = candidate.z + 0.5;
-                const pd = Math.hypot(px + 0.5 - cx, pz + 0.5 - cz);
-                if (pd > 2.0) return null; // Player is outside the house, don't trigger
-            }
-            return candidate;
+            return bestD <= radius + 0.5 ? best : null;
         }
 
         function playDoorKnockSound() {
@@ -9296,9 +9419,8 @@
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
         }
 
-        function startDoorKnock() {
-            // 🚪 Always try to find a closed Oak Door (166), regardless of position or mode
-            const found = findNearestClosedDoor(8);
+        function startDoorKnock(requireInside = false) {
+            const found = findNearestClosedDoor(8, requireInside);
             if (!found) return false;
             doorKnockPos = found;
             doorKnockKey = doorKeyOf(found.x, found.y, found.z);
@@ -9337,14 +9459,13 @@
         }
 
         function onDoorToggled(x, y, z, nowOpen) {
+            if (!hauntedMode || !nowOpen) return;
             const sameDoor = doorKnockPos && x === doorKnockPos.x && z === doorKnockPos.z && Math.abs(y - doorKnockPos.y) <= 1;
             if (!sameDoor) return;
-            // Always trigger the knock event sequence when opening a door that's part of a knock event
             if (doorKnockStage === 1) {
                 // Opened the first knock... nobody there. (toggleDoorAt already played the door sound)
                 doorKnockStage = 2;
                 doorKnockTimer = 6 + Math.random() * 4;
-                playDoorKnockSound();
                 addPopup('🚪 You open the door... nobody is there. 🌑', '#e2e8f0');
                 announceStatus('🚪 You opened the door... but nobody is there. Just the cold, empty night.');
             } else if (doorKnockStage === 3) {
@@ -9354,58 +9475,38 @@
         }
 
         function updateDoorKnock(dt) {
-            if (!active || paused) return;
+            // Works in both Survival & Creative while Haunted Mode is active, and ONLY triggers automatically inside a house with a door!
+            if (!hauntedMode || !active || paused) return;
             if (doorKnockCooldown > 0) doorKnockCooldown -= dt;
             if (doorKnockStage === 0) {
                 if (doorKnockCooldown > 0) return;
                 doorKnockTimer -= dt;
                 if (doorKnockTimer > 0) return;
-                // First scheduled knock (5s after cooldown expires)
-                doorKnockTimer = 5.0;
-                doorKnockStage = 1;
-                doorKnockKnockCount = 1;
-                playDoorKnockSound();
-                cameraShake = Math.max(cameraShake, 0.3);
-                addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
-                announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door... Tap your 🚪 Oak Door to open it!');
+                doorKnockTimer = 1.2;
+                if (Math.random() < 0.45) startDoorKnock(true);
                 return;
             }
             doorKnockTimer -= dt;
             if (doorKnockStage === 1) {
-                // First knock — wait 5s for second knock
                 if (doorKnockTimer <= 0) {
-                    doorKnockKnockCount = 2;
-                    doorKnockTimer = 5.0;
+                    resetDoorKnock(45);
+                    announceStatus('🌑 The knocking slowly fades away into the night...');
+                }
+            } else if (doorKnockStage === 2) {
+                if (doorKnockTimer <= 0) {
+                    doorKnockStage = 3;
+                    doorKnockTimer = 25;
                     playDoorKnockSound();
-                    addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
-                    announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door AGAIN! Open it?');
+                    cameraShake = Math.max(cameraShake, 0.4);
+                    addPopup('🚪 Knock knock knock... AGAIN!', '#f87171');
+                    announceStatus('🚪 KNOCK KNOCK KNOCK... someone is at the door AGAIN! Open it?');
                 }
-                return;
-            }
-            if (doorKnockStage === 2) {
-                // Second knock — wait 5s for third knock
+            } else if (doorKnockStage === 3) {
                 if (doorKnockTimer <= 0) {
-                    doorKnockKnockCount = 3;
-                    doorKnockTimer = 5.0;
-                    playDoorKnockSound();
-                    addPopup('🚪 KNOCK KNOCK KNOCK!', '#fde047');
-                    announceStatus('🚪 KNOCK KNOCK KNOCK! Someone is at your door AGAIN! This time... the door opens!');
+                    resetDoorKnock(60);
+                    announceStatus('🌑 The knocking fades... but you feel watched.');
                 }
-                return;
-            }
-            if (doorKnockStage === 3) {
-                // Third knock — door breaks open, watcher spawns inside
-                if (doorKnockTimer <= 0) {
-                    // 🚪 Door breaks open, watcher spawns inside the house!
-                    spawnDoorWatcher(doorKnockPos.x, doorKnockPos.y, doorKnockPos.z);
-                    doorKnockStage = 4;
-                    doorKnockTimer = 10.0;
-                    addPopup('💀 THE WATCHER HAS ENTERED! FIGHT OR RUN!', '#ef4444');
-                    announceStatus('💀 THE WATCHER HAS ENTERED THE HOUSE! It will NOT stop until you defeat it!');
-                }
-                return;
-            }
-            if (doorKnockStage === 4) {
+            } else if (doorKnockStage === 4) {
                 if (doorWatcher) doorWatcher.yaw = Math.atan2(player.x - doorWatcher.x, player.z - doorWatcher.z);
                 if (doorKnockTimer <= 0) {
                     if (doorWatcher) { doorWatcher.doorFrozen = false; doorWatcher.doorChasing = true; }
@@ -9417,21 +9518,63 @@
                     announceStatus('💀 THE WATCHER IS CHASING YOU! Fight it or run — it will NOT stop!');
                 }
             } else if (doorKnockStage === 5) {
-                if (!doorWatcher || !mobs.includes(doorWatcher)) { resetDoorKnock(90); return; }
+                if (!doorWatcher || !mobs.includes(doorWatcher)) {
+                    if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
+                    resetDoorKnock(90);
+                    return;
+                }
                 if (doorKnockTimer <= 0) {
                     const wi = mobs.indexOf(doorWatcher);
                     if (wi >= 0) mobs.splice(wi, 1);
+                    if (doorKnockKey) doorKnockDoneHouses.add(doorKnockKey);
                     spawnBreakParticles('#475569', 22);
                     addPopup('🌫️ The Watcher melts into the shadows...', '#94a3b8');
                     resetDoorKnock(120);
-                    // 🕴️ Watcher banished from this house — can appear in a new house later
-                    doorKnockStage = 0;
-                    doorKnockKnockCount = 0;
-                    doorKnockTimer = 0;
-                    doorKnockCooldown = 300; // 5 min cooldown before appearing in a new house
-                    announceStatus('🕴️ The Watcher has been defeated and will not appear in this house again. Made a new house? It may appear there!');
                 }
             }
+        }
+
+        // 🕷️ SPIDER RIDING: safely mount & dismount normal spiders on desktop and phone!
+        function mountSpider(sp) {
+            if (!sp || sp.type !== 'spider' || !mobs.includes(sp)) return false;
+            if (ridingMech) toggleRideMech(false);
+            player.ridingSpider = sp;
+            sp.mountedBy = 'player';
+            sp.tamed = true;
+            sp.vx = 0;
+            sp.vz = 0;
+            if (typeof sp.hopY !== 'number') sp.hopY = 0;
+            if (typeof sp.hopVy !== 'number') sp.hopVy = 0;
+            playCraftSfx('mount');
+            spawnBreakParticles('#8b5cf6', 10);
+            addPopup('🕷️ RIDING SPIDER! WASD / D-Pad to steer, Space to jump, Shift / X to dismount!', '#c084fc');
+            announceStatus('🕷️ You climbed onto the Spider! Use WASD / D-Pad to ride, Space to jump, and Shift or X to dismount!');
+            syncHUD();
+            return true;
+        }
+        function dismountSpider(silent = false) {
+            const sp = player.ridingSpider;
+            if (!sp) return false;
+            player.ridingSpider = null;
+            sp.mountedBy = null;
+            sp.vx = 0;
+            sp.vz = 0;
+            // Place player safely next to the spider (or directly above ground if tight)
+            const dx = Math.cos(player.yaw) * 1.15, dz = -Math.sin(player.yaw) * 1.15;
+            if (!playerCollides(sp.x + dx, sp.y + 0.1, sp.z + dz)) {
+                player.x = sp.x + dx;
+                player.z = sp.z + dz;
+            }
+            player.y = sp.y + 0.05;
+            player.vy = 0;
+            fallPeakY = player.y;
+            if (!silent) {
+                playCraftSfx('dismount');
+                addPopup('🕷️ Dismounted Spider!', '#cbd5e1');
+                announceStatus('🕷️ You climbed off the Spider.');
+            }
+            syncHUD();
+            return true;
         }
 
         function placeOrUseAction(hitOverride = null, showHints = true, screenPt = null) {
@@ -9476,6 +9619,11 @@
             if (isHoldingWheat()) {
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
+            }
+            // 0aab. 🕷️ Tapping / Right-clicking a normal Spider climbs onto its back to ride it!
+            if (!player.ridingSpider && (!heldIt || (!heldIt.spawnMob && !heldIt.food && !heldIt.toolType))) {
+                const spHit = findMobOnRay(aimRay, 6.0);
+                if (spHit && spHit.mob.type === 'spider') return mountSpider(spHit.mob);
             }
             // 0aa. Tapping / Right-clicking a Piston (157) or Sticky Piston (158) extends/retracts it!
             if (hit && (hit.hit.id === 157 || hit.hit.id === 158)) {
@@ -9827,9 +9975,9 @@
                     if (m.hopY <= 0) { m.hopY = 0; m.hopVy = 0; }
                 }
                 m.timer -= dt;
-                // 🎨 Creative Stealth: in Creative Mode NO hostile mob notices, chases or attacks you.
+                // 🎨 Creative Stealth: in Creative Mode NO hostile mob notices, chases or attacks you (door_watcher still plays its scare sequence without damaging you in Creative).
                 // Hovering horrors just drift in place; ground hostiles wander slowly; giants idle.
-                if (((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type)) || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) && !(m.type === 'door_watcher' && m.doorFrozen)) {
+                if (((mode === 'creative' && CREATIVE_STEALTH_TYPES.has(m.type) && m.type !== 'door_watcher') || (kingCastleId >= 0 && (m.type === 'horror_boss' || m.type === 'ghost' || m.type === 'horror_spider'))) && !(m.type === 'door_watcher' && m.doorFrozen) && m !== player.ridingSpider) {
                     if (m.type === 'kraken' && m.wrappedPrey === 'player') clearKrakenWrap();
                     if (m.type === 'horror_spider' && m.webbed === 'player') clearSpiderWeb();
                     if (m.type === 'ghost' || m.type === 'horror_boss' || m.type === 'wither' || m.type === 'blaze') {
@@ -10719,6 +10867,28 @@
                         cameraShake = Math.max(cameraShake, 0.5);
                         damagePlayer(Math.max(1.5, diff.dmg * 1.8), '🖐️ THE WATCHER GRABBED YOU!');
                     }
+                } else if (m.type === 'spider' && active && !paused) {
+                    // 🕷️ Normal Spider: rideable when mounted/tamed; calm wander in daytime, agile hunter at night in Survival!
+                    if (m === player.ridingSpider) {
+                        continue; // Steered directly by the player!
+                    }
+                    const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
+                    if (!m.tamed && isNight && mode === 'survival' && !godMode && diff.dmg > 0 && d > 0.4 && d < 20) {
+                        m.yaw = Math.atan2(dx, dz);
+                        const spd = diff.speed * 1.25;
+                        const nx = m.x + (dx / d) * spd * dt, nz = m.z + (dz / d) * spd * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; }
+                        if (d < 1.45 && Math.abs(player.y - m.y) < 1.8 && hurtCd <= 0) {
+                            hurtCd = diff.cd;
+                            damagePlayer(Math.max(1.0, diff.dmg), '🕷️ SPIDER BITE!');
+                        }
+                    } else {
+                        if (m.timer <= 0) { m.timer = 2.0 + Math.random() * 2.5; m.yaw += (Math.random() - 0.5) * 1.8; }
+                        const nx = m.x + Math.sin(m.yaw) * 1.5 * dt, nz = m.z + Math.cos(m.yaw) * 1.5 * dt;
+                        const ny = world.mobStepY(nx, nz, m.y);
+                        if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
+                    }
                 } else if (m.type === 'zombie' && active && !paused) {
                     const dx = player.x - m.x, dz = player.z - m.z, d = Math.hypot(dx, dz);
                     if (d > 0.3 && d < 24) {
@@ -11021,6 +11191,59 @@
                 return;
             }
 
+            // 🕷️ SPIDER RIDING: steer your mounted normal spider cleanly in look direction (WASD / Arrows / D-Pad / Joystick + Space jump + Shift/X dismount!)
+            if (player.ridingSpider) {
+                const spider = player.ridingSpider;
+                if (!mobs.includes(spider) || spider.type !== 'spider') {
+                    dismountSpider(true);
+                } else if (keys.ShiftLeft || keys.ShiftRight) {
+                    dismountSpider(false);
+                } else {
+                    spider.yaw = player.yaw + Math.PI;
+                    const spiderSpd = 8.4 * opSpdMult;
+                    if (mLen > 0.01) {
+                        const dirX = (-sy * fwd + cy * str) / mLen;
+                        const dirZ = (-cy * fwd - sy * str) / mLen;
+                        const snx = spider.x + dirX * spiderSpd * dt;
+                        const snz = spider.z + dirZ * spiderSpd * dt;
+                        const sny = world.mobStepY(snx, snz, spider.y);
+                        if (sny !== null && sny !== undefined) {
+                            spider.x = snx;
+                            spider.z = snz;
+                            spider.y = sny;
+                        } else {
+                            const snyX = world.mobStepY(snx, spider.z, spider.y);
+                            if (snyX !== null && snyX !== undefined) { spider.x = snx; spider.y = snyX; }
+                            const snyZ = world.mobStepY(spider.x, snz, spider.y);
+                            if (snyZ !== null && snyZ !== undefined) { spider.z = snz; spider.y = snyZ; }
+                        }
+                        spider.moving = true;
+                        walkBob += dt * 11;
+                    } else {
+                        spider.moving = false;
+                    }
+                    const holdingJumpS = Boolean(keys.Space || jumpBtnHeld);
+                    if (holdingJumpS && (spider.hopY || 0) <= 0.01) {
+                        spider.hopVy = 7.6;
+                        playCraftSfx('jump');
+                    }
+                    world.ensureAround(spider.x, spider.z, gl, 2);
+                    player.x = spider.x;
+                    player.z = spider.z;
+                    player.y = spider.y + 0.72 + (spider.hopY || 0);
+                    player.vx = 0; player.vy = 0; player.vz = 0;
+                    player.grounded = (spider.hopY || 0) <= 0.01;
+                    fallPeakY = player.y;
+                    targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, lookDir().x, lookDir().y, lookDir().z, 7.5);
+                    hoveredMob = findMobOnRay(lookDir(), 5.5);
+                    updateArrows(dt);
+                    updateEnderProjs(dt);
+                    stepMobSpawners(dt);
+                    updateMobs(dt);
+                    return;
+                }
+            }
+
             // Gentle dynamic Weather cycle (Clear <-> Rain/Snow!)
             weatherTimer -= dt;
             if (weatherTimer <= 0) {
@@ -11187,55 +11410,6 @@
                 targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
             }
             hoveredMob = findMobOnRay(lookDir(), 5.5);
-            // 🕷️ SPIDER RIDING: climb onto normal spiders and control them from their back
-            if (hoveredMob && hoveredMob.mob.type === 'spider' && !player.ridingSpider) {
-                // Right-click to mount the spider
-                if (mineBtnHeld && !targetHit) {
-                    player.ridingSpider = hoveredMob.mob;
-                    player.ridingSpider.mountedBy = 'player';
-                    playCraftSfx('mount');
-                    announceStatus('🕷️ You climbed onto the spider! Use W/A/S/D to move it!');
-                }
-            } else if (player.ridingSpider) {
-                // Spider riding controls - move spider based on player input direction
-                const spider = player.ridingSpider;
-                const moveSpeed = 50;
-                // Forward: positive Z in player's direction
-                if (keys.W) {
-                    spider.vx = Math.max(-300, Math.min(300, spider.vx + moveSpeed * dt));
-                    spider.vz = Math.max(-300, Math.min(300, spider.vz - moveSpeed * dt));
-                }
-                // Backward
-                if (keys.S) {
-                    spider.vx = Math.max(-300, Math.min(300, spider.vx - moveSpeed * dt));
-                    spider.vz = Math.max(-300, Math.min(300, spider.vz + moveSpeed * dt));
-                }
-                // Left strafe
-                if (keys.A) {
-                    spider.vx = Math.max(-300, Math.min(300, spider.vx - moveSpeed * Math.cos(spider.yaw)));
-                    spider.vz = Math.max(-300, Math.min(300, spider.vz - moveSpeed * Math.sin(spider.yaw)));
-                }
-                // Right strafe
-                if (keys.D) {
-                    spider.vx = Math.max(-300, Math.min(300, spider.vx + moveSpeed * Math.cos(spider.yaw)));
-                    spider.vz = Math.max(-300, Math.min(300, spider.vz + moveSpeed * Math.sin(spider.yaw)));
-                }
-                // Apply friction to slow down naturally
-                spider.vx = spider.vx * 0.98;
-                spider.vz = spider.vz * 0.98;
-                // Update spider position
-                spider.x += spider.vx * dt;
-                spider.z += spider.vz * dt;
-                // Keep spider on ground surface
-                spider.y = world.groundHeight(spider.x + 0.5, spider.z + 0.5) + 0.5;
-                // Check if player dismounts (jump or right-click again)
-                if (keys.Space || mineBtnHeld) {
-                    player.ridingSpider = null;
-                    player.ridingSpider.mountedBy = null;
-                    playCraftSfx('dismount');
-                    announceStatus('🕷️ You dismounted the spider.');
-                }
-            }
             const mechLookHit = (godMode && !ridingMech && getAllTitanMechs().length > 0) ? raycastTitanMech(lookDir(), 84) : null;
             hoveredMechPart = mechLookHit ? mechLookHit.part : null;
             hoveredMechObj = mechLookHit ? mechLookHit.mech : null;
@@ -12561,6 +12735,34 @@
                             }
                         }
                     }
+                } else if (m.type === 'spider') {
+                    // 🕷️ Normal Rideable Spider: dark charcoal Minecraft spider with 8 animated legs, glowing red eyes & purple saddle when tamed/ridden!
+                    const spBlk = hurtTint ? [1.0, 0.32, 0.32] : [0.13, 0.12, 0.16];
+                    const spChit = hurtTint ? [0.85, 0.25, 0.25] : [0.22, 0.20, 0.26];
+                    const spEye = [1.0, 0.10, 0.14];
+                    const legS = Math.sin(elapsed * (m.moving ? 14 : 3.5) + m.x) * (m.moving ? 0.18 : 0.04);
+                    B(-0.34, 0.34, -0.78, 0.68, 0.44, 0.68, spBlk);   // rounded abdomen
+                    B(-0.26, 0.38, -0.10, 0.52, 0.34, 0.46, spChit);  // thorax
+                    B(-0.24, 0.36,  0.34, 0.48, 0.36, 0.40, spBlk);   // head
+                    // Glowing crimson spider eyes on head front (z = 0.74)
+                    B(-0.19, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
+                    B( 0.08, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
+                    B(-0.14, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                    B( 0.06, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                    if (m.tamed || m.mountedBy === 'player') {
+                        B(-0.24, 0.72, -0.58, 0.48, 0.09, 0.46, [0.55, 0.30, 0.88]); // cozy rider saddle!
+                    }
+                    // 8 jointed spider legs (4 left, 4 right)
+                    for (let side = -1; side <= 1; side += 2) {
+                        for (let li = 0; li < 4; li++) {
+                            const lz = 0.28 - li * 0.24;
+                            const sw = (li % 2 === 0 ? legS : -legS) * side;
+                            const x1 = side > 0 ? 0.26 : -0.70;
+                            const x2 = side > 0 ? 0.62 : -0.82;
+                            B(x1, 0.42, lz + sw * 0.5, 0.44, 0.10, 0.10, spChit);
+                            B(x2, 0.02, lz + sw,       0.14, 0.44, 0.10, spBlk);
+                        }
+                    }
                 } else if (m.type === 'godzilla') {
                     // 🦖⚡ COLOSSAL 68-BLOCK GODZILLA KAIJU: scaly titan, swaying tail, opening atomic jaw & glowing blue dorsal spines!
                     const scG = (m.height || 68) / 70;
@@ -13158,6 +13360,21 @@
                 hctx.restore();
             }
 
+            if (player.ridingSpider && mobs.includes(player.ridingSpider)) {
+                hctx.save();
+                const spTxt = '🕷️ RIDING SPIDER • WASD / D-Pad Move • Space Jump • Shift / X Dismount';
+                hctx.font = '800 10.5px Outfit, sans-serif';
+                const spw = Math.min(W - 20, Math.ceil(hctx.measureText(spTxt).width) + 22);
+                const spx = Math.max(10, Math.round(W / 2 - spw / 2));
+                const spy = H - 30;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+                hctx.strokeStyle = '#a855f7';
+                hctx.lineWidth = 1.6;
+                hctx.beginPath(); hctx.roundRect(spx, spy, spw, 22, 9); hctx.fill(); hctx.stroke();
+                hctx.fillStyle = '#e9d5ff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(spTxt, spx + spw / 2, spy + 11, spw - 12);
+                hctx.restore();
+            }
             // 🤖🎮 RIDING MECH COCKPIT PILOT BANNER, SHIELD GLOW & CROSSHAIR PROMPT!
             if (ridingMech && riddenMech) {
                 if (mechShieldActiveTimer > 0) {
@@ -13489,6 +13706,9 @@
                 } else if (hm.type === 'wolf' && heldIt0 && heldIt0.tameWolf) {
                     txt = `🐺 Wild Wolf  •  Click with ${heldIt0.icon} to TAME!`;
                     bg = 'rgba(14, 116, 144, 0.86)';
+                } else if (hm.type === 'spider' && !player.ridingSpider) {
+                    txt = `🕷️ Spider (${hm.hp} ❤️)  •  Tap / R-Click / X to RIDE!`;
+                    bg = 'rgba(88, 28, 135, 0.88)';
                 }
                 hctx.save();
                 hctx.font = '800 12px Outfit, sans-serif';
@@ -13592,7 +13812,7 @@
             const loaded = tryLoadSavedWorld();
             if (!loaded) {
                 world.ensureAround(0.5, 0.5, gl, 25);
-                player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true };
+                player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
@@ -13855,7 +14075,12 @@
             if (e.code === 'KeyI' && !e.repeat) { openCraftDialog(); return; }
             if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
             if (e.code === 'KeyV' && !e.repeat && godMode) { toggleMechFly(); return; }
-            if (e.code === 'KeyX' && !e.repeat && godMode) { toggleRideMech(); return; }
+            if (e.code === 'KeyX' && !e.repeat) {
+                if (player.ridingSpider) { dismountSpider(false); return; }
+                const spLook = findMobOnRay(lookDir(), 6.0);
+                if (spLook && spLook.mob.type === 'spider') { mountSpider(spLook.mob); return; }
+                if (godMode) { toggleRideMech(); return; }
+            }
             if (e.code === 'KeyZ' && !e.repeat && godMode) { toggleMechSit(); return; } // 🪑 Sit / Stand all Mechs!
             if (e.code === 'BracketRight' && !e.repeat && godMode && getRideableMechs().length > 1) { switchRideMech(); return; }
             if (e.code === 'KeyN' && !e.repeat && godMode) { fireMechMissile(); return; }
@@ -14237,7 +14462,7 @@
             const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
             lastTs = ts;
             if (H_API.isPanelActive('cubecraft')) {
-                syncViewportSize();
+                if (viewportNeedsSync) syncViewportSize(false);
                 update(dt);
                 render3D();
                 renderHUD();
@@ -14439,9 +14664,23 @@
                 world.set(gx, gy + 2, gz, 166);
                 return { x: gx, y: gy + 1, z: gz };
             },
-            _testForceDoorKnock() { return startDoorKnock(); },
+            _testForceDoorKnock(requireInside = false) { return startDoorKnock(Boolean(requireInside)); },
+            _testIsInsideHouse() { return isPlayerInsideHouse(); },
             _testTickDoorKnock(dt) { updateDoorKnock(typeof dt === 'number' ? dt : 0.1); },
             _testToggleDoorAt(x, y, z) { return toggleDoorAt(x, y, z); },
+            _testDrinkSpiderPotion() {
+                addItem('spider_potion', 1);
+                if (mode === 'creative') creativeHotbar[selectedSlot] = 'spider_potion';
+                else survivalHotbar[selectedSlot] = 'spider_potion';
+                return eatHeldFood();
+            },
+            _testMountSpider() {
+                const sp = mobs.find(mm => mm.type === 'spider');
+                return sp ? mountSpider(sp) : false;
+            },
+            _testDismountSpider() { return dismountSpider(false); },
+            _testIsRidingSpider() { return Boolean(player.ridingSpider && mobs.includes(player.ridingSpider)); },
+            _testNormalSpiderCount() { return mobs.filter(mm => mm.type === 'spider').length; },
             _testDoorKnockState() {
                 return {
                     stage: doorKnockStage,
@@ -14770,6 +15009,7 @@
                 gpuBackend: gl ? (isWebGL2 ? 'webgl2' : 'webgl') : 'none',
                 vaoEnabled,
                 preserveDrawingBuffer: false,
+                desynchronized: false,
                 frustumCulling: true,
                 chunksDrawn: lastChunksDrawn,
                 chunksCulled: lastChunksCulled,

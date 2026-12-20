@@ -1640,10 +1640,11 @@ try {
         assert.ok(Math.abs(singleSt.titanMech.x - (sx + 0.5)) < 2.5 && Math.abs(singleSt.titanMech.z - (sz + 0.5)) < 2.5, 'The Titan Mech must appear at the placed God Ore');
         assert.equal(reg._testGetBlock(sx, sy, sz), 163, 'The placed God Ore block stays as a glowing summon pad');
     }
-    // 🚀 Verify CubeCraft GPU engine configuration (preserveDrawingBuffer: false, frustum culling, GPU telemetry)
+    // 🚀 Verify CubeCraft GPU engine configuration (preserveDrawingBuffer: false, desynchronized: false anti-blink, frustum culling, GPU telemetry)
     {
         const gpuSt = reg.getDebugState();
         assert.equal(gpuSt.preserveDrawingBuffer, false, 'CubeCraft WebGL must use preserveDrawingBuffer: false for zero-copy GPU swapchain flip');
+        assert.equal(gpuSt.desynchronized, false, 'CubeCraft WebGL must use desynchronized: false so Windows Intel Arc / Optimus laptops never blink under stacked HUD overlays');
         assert.equal(gpuSt.frustumCulling, true, 'CubeCraft must enable 6-plane View-Projection chunk frustum culling');
         assert.ok(typeof gpuSt.gpuBackend === 'string' && typeof gpuSt.vaoEnabled === 'boolean', 'CubeCraft debug state must expose gpuBackend and vaoEnabled telemetry');
     }
@@ -1662,8 +1663,9 @@ try {
         assert.ok(reg.getDebugState().villagerCount >= 2, `Visiting a village must spawn its Villagers (got ${reg.getDebugState().villagerCount})`);
         assert.ok(reg._testSyncVillagers() >= 2, 'syncVillagers must keep village Villagers present');
     }
-    // 👻🏰 HAUNTED MODE: ghosts + towering Haunted Castles spawn; 🐔🧟 CHICKEN JOCKEY: baby zombie rides a chicken!
+    // 👻🏰 HAUNTED MODE: ghosts + towering Haunted Castles spawn ONLY when Haunted Mode is ON (0 castles in Normal/God mode!); 🐔🧟 CHICKEN JOCKEY!
     {
+        assert.equal(reg.getDebugState().hauntedCastleCount, 0, 'Normal/God mode must have 0 Haunted Castles before Haunted Mode is explicitly enabled');
         const preHauntPlayer = reg.getDebugState().player;
         assert.equal(reg._testToggleHaunted(true), true, 'Haunted Mode must turn ON');
         assert.ok(reg._testSyncHauntedGhosts() >= 3, 'Haunted Mode must spawn at least 3 scary Ghosts');
@@ -1880,7 +1882,75 @@ try {
             reg._testSyncInfection();
             assert.ok(reg.getDebugState().animals.some(a => a.cured && !a.horror), 'cured animal must stay immune when a horror animal touches it');
         }
+        // 🚪👻 HAUNTED DOOR KNOCKING (inside house with Oak Door, works in Creative & Survival) + 🟣🕷️ SPIDER POTION + SPIDER RIDING!
+        {
+            const hx = 140, hz = 140;
+            reg._testRegenArea(hx, hz, 12);
+            for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) {
+                reg._testSetBlock(hx + dx, 70, hz + dz, 6);
+                for (let dy = 1; dy <= 5; dy++) reg._testSetBlock(hx + dx, 70 + dy, hz + dz, 0);
+            }
+            // Outdoors with just a door: must NOT count as inside a house!
+            reg._testSetBlock(hx + 2, 71, hz, 166);
+            reg._testSetBlock(hx + 2, 72, hz, 166);
+            reg._testMove(hx + 0.5, 71.001, hz + 0.5, -Math.PI / 2, 0);
+            assert.equal(reg._testIsInsideHouse(), false, 'Open field with a standalone door must NOT count as inside a house');
+            assert.equal(reg._testForceDoorKnock(true), false, 'Automatic door knock must NOT trigger when player is outside a house');
+            // Build walls + roof around the player to form a real house with an Oak Door!
+            for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                reg._testSetBlock(hx + dx, 74, hz + dz, 6); // solid roof
+                const edge = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+                if (edge && !(dx === 2 && dz === 0)) {
+                    for (let dy = 1; dy <= 3; dy++) reg._testSetBlock(hx + dx, 70 + dy, hz + dz, 6);
+                }
+            }
+            CC.setMode('creative'); // Door knock sequence must work in Creative mode too!
+            assert.equal(reg._testIsInsideHouse(), true, 'Roofed enclosed room with Oak Door must count as inside a house');
+            assert.equal(reg._testForceDoorKnock(true), true, 'Door knock MUST trigger inside a house with an Oak Door');
+            assert.equal(reg._testDoorKnockState().stage, 1, '1st knock must enter stage 1');
+            assert.equal(reg._testToggleDoorAt(hx + 2, 71, hz), true, 'Opening knocked door must succeed');
+            assert.equal(reg._testDoorKnockState().stage, 2, 'Opening 1st knock must advance to stage 2 (nobody there)');
+            for (let s = 0; s < 110; s++) reg._testTickDoorKnock(0.1); // 11s -> triggers 2nd knock (stage 3)
+            assert.equal(reg._testDoorKnockState().stage, 3, '2nd knock must enter stage 3 after 6-10s');
+            reg._testSetBlock(hx + 2, 71, hz, 166); // close door before opening 2nd knock
+            assert.equal(reg._testToggleDoorAt(hx + 2, 71, hz), true, 'Opening 2nd knocked door must succeed');
+            const stW1 = reg._testDoorKnockState();
+            assert.equal(stW1.stage, 4, 'Opening 2nd knock must spawn The Watcher (stage 4 staring)');
+            assert.equal(stW1.watcherType, 'door_watcher', 'Watcher mob must spawn on 2nd knock');
+            assert.equal(stW1.watcherFrozen, true, 'Watcher must stare motionless for 2 seconds first');
+            for (let s = 0; s < 25; s++) reg._testTickDoorKnock(0.1); // 2.5s -> chases!
+            const stW2 = reg._testDoorKnockState();
+            assert.equal(stW2.stage, 5, 'Watcher must advance to stage 5 chasing after 2s stare');
+            assert.equal(stW2.watcherChasing, true, 'Watcher must chase after staring');
+            assert.equal(reg._testKillHostileType('door_watcher'), true, 'Watcher must be defeatable');
+            // 🟣🕷️ Spider Potion transforms Horror Spider Mother into a normal rideable Spider in all modes!
+            assert.ok(reg.getDebugState().horrorSpiderCount >= 1, 'Horror Spider must exist before Spider Potion test');
+            const hsPos = reg.getDebugState().horrorSpiders[0];
+            reg._testMove(hsPos.x + 8, hsPos.y + 1, hsPos.z + 8, 0, 0);
+            assert.equal(reg._testDrinkSpiderPotion(), true, 'Drinking Spider Potion must succeed in Creative/Survival');
+            assert.equal(reg.getDebugState().horrorSpiderCount, 0, 'Spider Potion must transform nearby Horror Spider into a normal Spider');
+            assert.ok(reg._testNormalSpiderCount() >= 1, 'A normal rideable Spider must exist after Spider Potion');
+            // 🕷️ Spider Riding: mount, steer cleanly with finite coords (no NaN!), and dismount without crashing!
+            assert.equal(reg._testMountSpider(), true, 'Mounting normal Spider must succeed');
+            assert.equal(reg._testIsRidingSpider(), true, 'Player must be riding the Spider');
+            const rPreX = reg.getDebugState().player.x, rPreZ = reg.getDebugState().player.z;
+            CC.setMoveDir(1, 0);
+            for (let s = 0; s < 15; s++) reg._testStep(0.05);
+            CC.setMoveDir(0, 0);
+            const rPost = reg.getDebugState().player;
+            assert.ok(Number.isFinite(rPost.x) && Number.isFinite(rPost.y) && Number.isFinite(rPost.z), 'Spider riding coordinates must stay finite (no NaN)');
+            assert.ok(Math.hypot(rPost.x - rPreX, rPost.z - rPreZ) > 0.5, 'Steering a mounted Spider must move both Spider and player smoothly');
+            assert.equal(reg._testDismountSpider(), true, 'Dismounting Spider must succeed cleanly without crashing');
+            assert.equal(reg._testIsRidingSpider(), false, 'Player must no longer be riding after dismount');
+            // 🕷️ Normal Spider spawn egg + death drop (1 bone + XP + coins)
+            CC.setMode('survival');
+            const bonesPre = reg.getDebugState().inv.bone || 0;
+            assert.equal(reg._testUseSpawnEgg('egg_spider'), true, 'Spider Spawn Egg must spawn a normal Spider');
+            assert.equal(reg._testKillAnimalType('spider'), true, 'Defeating a normal Spider must succeed');
+            assert.ok((reg.getDebugState().inv.bone || 0) >= bonesPre + 1, 'Defeating a normal Spider must drop at least 1 Bone');
+        }
         assert.equal(reg._testToggleHaunted(false), false, 'Haunted Mode must turn OFF');
+        assert.equal(reg.getDebugState().hauntedCastleCount, 0, 'Turning Haunted Mode OFF must remove Haunted Castles from Normal/God mode');
         assert.equal(reg.getDebugState().ghostCount, 0, 'Ghosts must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorBossCount, 0, 'Castle Horror Bosses must fade away when Haunted Mode turns off');
         assert.equal(reg.getDebugState().horrorSpiderCount, 0, 'Horror Spider Mother must fade away when Haunted Mode turns off');
@@ -2017,7 +2087,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=48') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=49') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=8'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
         const { sandbox: osb } = makeBaseSandbox('cubecraft');
@@ -3904,6 +3974,9 @@ try {
     assert.ok(kSrc.includes('shiverCd'), 'Ghost proximity shake must pulse on a cooldown, not retrigger every frame');
     assert.ok(kSrc.includes('Math.pow(Math.max(0, Math.sin(elapsed * 0.43)), 24)'), 'Haunted lightning must be a smooth swell, not a high-frequency strobe');
     assert.ok(kSrc.includes('Math.abs(tw - W) > 24'), 'Viewport resizes must use hysteresis so the GL canvas is not reset by jitter');
+    assert.ok(kSrc.includes('desynchronized: false') && !kSrc.includes('desynchronized: true'), 'CubeCraft WebGL must use desynchronized: false to eliminate Windows laptop blinking');
+    assert.ok(!kSrc.includes('setTimeout(() => syncViewportSize'), 'CubeCraft must never render WebGL out-of-vsync from setTimeout');
+    assert.ok(kSrc.includes('initGlResources()') && kSrc.includes('webglcontextrestored'), 'CubeCraft must rebuild GPU resources cleanly on webglcontextrestored');
     assert.ok(kSrc.includes('CREATIVE_STEALTH_TYPES.has(m.type)'), 'Creative Mode must make hostile mobs ignore the player');
     assert.ok(kSrc.includes('allowNaturalKrakens = Boolean(godMode)'), 'Natural Krakens must spawn only in God Mode');
     assert.ok(kSrc.includes("if (!godMode || dimension !== 'overworld') return mobs.filter(m => m.type === 'godzilla')"), 'Natural Godzillas must spawn only in God Mode');
@@ -4076,14 +4149,14 @@ try {
     fail('Universal 3D Mode & Make Your Game complex command test', err);
 }
 
-// 4p. CubeTube 60 episodes (Ep 11-40 long-form 3+ min; Ep 41-60 five-minute walking problem-solving adventures)
+// 4p. CubeTube 50 episodes (Ep 1-10 originals, Ep 11-30 long-form 3+ min, Ep 31-50 five-minute walking problem-solving adventures; low-quality ep31-40 removed)
 try {
     const ctHtml = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
     const ctMatch = ctHtml.match(/const CUBETUBE_CACHE_V = '([^']+)';\s*const CUBETUBE_EPISODES = (\[[\s\S]*?\n        \]);/);
     assert.ok(ctMatch, 'CUBETUBE_EPISODES array not found in games.html');
-    assert.equal(ctMatch[1], 'boys60', 'CUBETUBE_CACHE_V must be bumped to boys60 for the 60-episode library');
+    assert.equal(ctMatch[1], 'boys50', 'CUBETUBE_CACHE_V must be bumped to boys50 for the 50-episode library');
     const ctEps = vm.runInNewContext('(' + ctMatch[2] + ')', { CUBETUBE_CACHE_V: ctMatch[1] });
-    assert.equal(ctEps.length, 60, `CubeTube library must have 60 episodes (got ${ctEps.length})`);
+    assert.equal(ctEps.length, 50, `CubeTube library must have 50 episodes (got ${ctEps.length})`);
     const ctTitles = new Set();
     const ctDurSec = (s) => { const p = String(s).split(':').map(Number); return p.length === 2 ? p[0] * 60 + p[1] : 0; };
     for (let i = 0; i < ctEps.length; i++) {
@@ -4103,7 +4176,7 @@ try {
         }
         const vttText = fs.readFileSync(path.join(ROOT, vttBase), 'utf8');
         assert.ok(vttText.startsWith('WEBVTT') && /-->/.test(vttText), `Episode ${ep.num} VTT captions must be valid WEBVTT`);
-        if (ep.num >= 41) {
+        if (ep.num >= 31) {
             assert.ok(ctDurSec(ep.duration) >= 300, `Walking Episode ${ep.num} must be 5:00+ (got ${ep.duration})`);
             const sceneText = ep.scenes.join(' ');
             assert.ok(/Walk/.test(sceneText) && /Problem/.test(sceneText) && /Solution/.test(sceneText), `Episode ${ep.num} scenes must show walking + problem + solution`);
@@ -4112,16 +4185,19 @@ try {
             assert.ok(ctDurSec(ep.duration) >= 180, `Long-form Episode ${ep.num} must be at least 3:00 (got ${ep.duration})`);
         }
     }
-    assert.equal(ctTitles.size, 60, 'All 60 CubeTube episode titles must be unique');
-    for (const n of ['11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','31','32','33','34','35','36','37','38','39','40','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59','60']) {
+    assert.equal(ctTitles.size, 50, 'All 50 CubeTube episode titles must be unique');
+    for (const n of ['11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28','29','30','41','42','43','44','45','46','47','48','49','50','51','52','53','54','55','56','57','58','59','60']) {
         assert.ok(ctHtml.includes(`id: 'ep${n}'`), `games.html must include CUBETUBE episode ep${n}`);
     }
-    assert.ok(ctHtml.includes('60 EPS • EP41-60: 5-MIN WALKING ADVENTURES!') && ctHtml.includes('WATCHED 0/60') && ctHtml.includes('EP 1 / 60') && ctHtml.includes('60 Connected Long Cartoons'), 'games.html CubeTube UI copy must show 60 episodes');
-    assert.ok(ctHtml.includes('cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep40-grand-finale.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep41-desert-crossing.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep60-rainbow-falls.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire the new long-form and walking episode assets');
-    assert.ok(ctHtml.includes('ep11: {') && ctHtml.includes('ep20: {') && ctHtml.includes('ep21: {') && ctHtml.includes('ep30: {') && ctHtml.includes('ep31: {') && ctHtml.includes('ep40: {') && ctHtml.includes('ep41: {') && ctHtml.includes('ep60: {'), 'CubeTube trivia must include ep11-ep60 questions');
-    pass('CubeTube 60 episodes (Ep 11-40 long-form, Ep 41-60 five-minute walking problem→solution adventures with real playable MP4s, posters, VTT & trivia) verified');
+    for (const delN of ['31','32','33','34','35','36','37','38','39','40']) {
+        assert.ok(!ctHtml.includes(`id: 'ep${delN}'`), `games.html must not reference deleted low-quality episode ep${delN}`);
+    }
+    assert.ok(ctHtml.includes('50 EPS • EP31-50: 5-MIN WALKING ADVENTURES!') && ctHtml.includes('WATCHED 0/50') && ctHtml.includes('EP 1 / 50') && ctHtml.includes('50 Connected Long Cartoons'), 'games.html CubeTube UI copy must show 50 episodes');
+    assert.ok(ctHtml.includes('cube-ep11-museum-heist.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep20-anniversary-party.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep21-crystal-cavern.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep30-time-capsule.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep41-desert-crossing.mp4?v=${CUBETUBE_CACHE_V}') && ctHtml.includes('cube-ep60-rainbow-falls.mp4?v=${CUBETUBE_CACHE_V}'), 'games.html must wire all kept long-form and walking episode assets');
+    assert.ok(ctHtml.includes('ep11: {') && ctHtml.includes('ep20: {') && ctHtml.includes('ep21: {') && ctHtml.includes('ep30: {') && ctHtml.includes('ep41: {') && ctHtml.includes('ep60: {'), 'CubeTube trivia must include all kept episodes');
+    pass('CubeTube 50 episodes (Ep 1-10 originals, Ep 11-30 long-form, Ep 31-50 five-minute walking problem→solution adventures with real playable MP4s, posters, VTT & trivia; deleted low-quality ep31-40 cleanly removed) verified');
 } catch (err) {
-    fail('CubeTube 30 long-form episodes verification', err);
+    fail('CubeTube 50 episodes verification', err);
 }
 
 // 4q. Visual Realism Polish for every game canvas & card
@@ -4133,10 +4209,11 @@ try {
         assert.ok(realismSrc.includes(needle), `arcade-realism-fx.js must contain ${needle}`);
     }
     for (const page of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=2'), `${page} must load arcade-realism-fx.js?v=2`);
+        assert.ok(fs.readFileSync(path.join(ROOT, page), 'utf8').includes('arcade-realism-fx.js?v=3'), `${page} must load arcade-realism-fx.js?v=3`);
     }
+    assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v124"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v124');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v125"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v125');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4152,7 +4229,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, wired across GM1/GM2/GM3/Vault & sw.js v124) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v125) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
