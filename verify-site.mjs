@@ -1028,17 +1028,24 @@ try {
     assert.ok(reg.getDebugState().hunger > 5, 'Pressing Mine while holding food must eat it and restore hunger immediately');
     assert.equal(reg.getDebugState().hearts, 6, 'Eating food in Survival must NOT insta-heal — it heals slowly over time!');
     assert.ok(reg.getDebugState().foodHealPool > 0, 'Eating food while hurt must queue slow food healing');
-    // Faster Survival hunger drain + ONLY eating food heals (slowly!) when hurt!
+    // Exact 5-minute (300s) Survival hunger drain (-1 hunger every 5 mins) + ONLY eating food heals (slowly!) when hurt!
     {
         CC.setMode('survival');
+        reg._testSetDayPhase(0.16); // Daytime so night mobs cannot interfere during 5-minute hunger test
         reg._testSetHealthHunger(5, 10);
-        // Step 12 seconds WITHOUT eating food (even at full hunger 10!): NO auto-heal, AND hunger drains faster!
-        for (let s = 0; s < 120; s++) reg._testStep(0.1);
-        const stNoFood = reg.getDebugState();
-        assert.equal(stNoFood.hearts, 5, 'In Survival, hurt player must NOT auto-heal without eating food (even at full hunger)');
-        assert.ok(stNoFood.hunger <= 9.5, `Survival hunger bar must drain noticeably faster (10 -> ${stNoFood.hunger} in 12s)`);
+        assert.equal(reg.getDebugState().hungerDrainSeconds, 300, 'Survival hunger drain interval must be exact 300s (5 minutes)');
+        // Step 4 min 59 sec (299s) WITHOUT eating food: NO auto-heal AND hunger must still be 10!
+        for (let s = 0; s < 1495; s++) reg._testStep(0.2);
+        const st4m59 = reg.getDebugState();
+        assert.equal(st4m59.hearts, 5, 'In Survival, hurt player must NOT auto-heal without eating food');
+        assert.equal(st4m59.hunger, 10, `Hunger must NOT drop before 5 full minutes (at 299s got ${st4m59.hunger})`);
+        // Step 1 more second -> exact 5 minutes (300s): hunger drops by exact 1 (10 -> 9)!
+        for (let s = 0; s < 5; s++) reg._testStep(0.2);
+        const st5m = reg.getDebugState();
+        assert.equal(st5m.hunger, 9, `At exact 5 minutes (300s), hunger must drop by 1 (10 -> ${st5m.hunger})`);
+        assert.equal(st5m.hearts, 5, 'Hurt player must STILL have 0 passive regen without eating food');
         // Now eat food -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
-        const hPreEat = stNoFood.hearts;
+        const hPreEat = st5m.hearts;
         reg._testGiveAndSelect('steak', 2);
         CC.mine();
         assert.equal(reg.getDebugState().hearts, hPreEat, 'Eating food must NOT heal instantly on the same frame');
@@ -2242,9 +2249,11 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=56') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=57') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer, and Rainbow Outfit Upgrades + Level Selector');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
+    assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CubeCraft Inventory dialog');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
@@ -2445,6 +2454,138 @@ try {
         assert.equal(hostSkinSeenByGuest.shirt, 'shirt_purple', 'Guest must see Host Purple Shirt in 3D');
         assert.equal(hostSkinSeenByGuest.pants, 'pants_blue', 'Guest must see Host Blue Long Pants in 3D');
         assert.equal(hostSkinSeenByGuest.shoes, 'shoes_red', 'Guest must see Host Red Sneakers in 3D');
+
+        // ✅ "Done" button saves drawn face to Face Collection, resets canvas clean, and lets you make another & another & another!
+        const done1 = ccHost.sb.CubeCraftActions.finishCustomFace();
+        assert.equal(done1.ok && done1.count === 1, true, 'Pressing Done must save Face #1 to your Face Collection');
+        assert.equal(done1.grid, drawnGrid, 'Saved Face #1 must preserve exact 64-char pixel drawing');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().face, done1.id, 'Pressing Done must equip the newly saved face right away');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().customFace, '0'.repeat(64), 'Pressing Done must clear the drawing canvas so you can draw another one immediately');
+        // Draw Face #2 -> press Done
+        assert.equal(ccHost.sb.CubeCraftActions.fillCustomFace('d'), true, 'Must draw Face #2 after clicking Done');
+        assert.equal(ccHost.sb.CubeCraftActions.setCustomFacePixel(1, 2, '2'), true, 'Painting pixel on Face #2 must work');
+        const grid2 = ccHost.sb.CubeCraftActions.getWardrobeState().customFace;
+        const done2 = ccHost.sb.CubeCraftActions.finishCustomFace('Robot King');
+        assert.equal(done2.ok && done2.count === 2 && done2.name === 'Robot King', true, 'Pressing Done a 2nd time must add Face #2 to collection');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().customFace, '0'.repeat(64), 'Canvas must reset clean again after Face #2');
+        // Draw Face #3 -> press Done
+        assert.equal(ccHost.sb.CubeCraftActions.fillCustomFace('8'), true, 'Must draw Face #3 after clicking Done');
+        assert.equal(ccHost.sb.CubeCraftActions.setCustomFacePixel(4, 4, '3'), true, 'Painting pixel on Face #3 must work');
+        const grid3 = ccHost.sb.CubeCraftActions.getWardrobeState().customFace;
+        const done3 = ccHost.sb.CubeCraftActions.finishCustomFace();
+        assert.equal(done3.ok && done3.count === 3, true, 'Pressing Done a 3rd time must add Face #3 to collection');
+        const colState = ccHost.sb.CubeCraftActions.getWardrobeState();
+        assert.equal(colState.customFaces.length, 3, 'All 3 custom faces must stay saved in the Face Collection');
+        assert.equal(colState.customFaces[0].grid, drawnGrid, 'Face #1 grid must remain unchanged');
+        assert.equal(colState.customFaces[1].grid, grid2, 'Face #2 grid must remain unchanged');
+        assert.equal(colState.customFaces[2].grid, grid3, 'Face #3 grid must remain unchanged');
+        // Switch back to saved Face #1 for free AND verify 3D online sync sends Face #1's exact grid!
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('faces', done1.id).ok, true, 'Must switch back to saved Face #1 anytime');
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].skin.customFace, drawnGrid, '3D online sync must show the exact selected saved Face #1');
+        assert.equal(ccHost.sb.CubeCraftActions.deleteCustomFace(done2.id), true, 'Must delete a saved custom face cleanly');
+        assert.equal(ccHost.sb.CubeCraftActions.getWardrobeState().customFaces.length, 2, 'Collection count must drop to 2 after deleting Face #2');
+
+        // 📐 CUSTOM ?x? SQUARE FRAME PICKER FOR FACE DRAWER (4x4 less detail <-> 16x16 / 32x32 high detail + typed "?x?" parsing + 3D sync!)
+        {
+            const fCC = ccHost.sb.CubeCraftActions;
+            assert.equal(fCC.setCustomFaceGridSize('2x2').ok, false, 'Sizes smaller than 4x4 must be rejected');
+            assert.equal(fCC.setCustomFaceGridSize('99x99').ok, false, 'Sizes larger than 32x32 must be rejected');
+            assert.equal(fCC.setCustomFaceGridSize('banana').ok, false, 'Invalid frame text must be rejected');
+            // Type "16x16" for MORE details!
+            const sz16 = fCC.setCustomFaceGridSize('16x16');
+            assert.equal(sz16.ok && sz16.size === 16 && sz16.pixels === 256, true, 'Typing "16x16" must resize Face Drawer to exact 16x16 (256 squares)');
+            assert.equal(fCC.getWardrobeState().customFaceSize, 16, 'Wardrobe must track active 16x16 face frame size');
+            assert.equal(fCC.setCustomFacePixel(15, 14, '6'), true, 'Painting high-detail pixel at (15,14) on 16x16 frame must work');
+            assert.equal(fCC.setCustomFacePixel(16, 0, '6'), false, 'Out-of-bounds pixel (16,0) on 16x16 frame must be rejected');
+            const hiResGrid = fCC.getWardrobeState().customFace;
+            assert.equal(hiResGrid.length, 256, '16x16 custom face must be exact 256 chars');
+            assert.equal(hiResGrid[14 * 16 + 15], '6', 'High-detail pixel (15,14) must be saved as Red (6)');
+            const doneHi = fCC.finishCustomFace('Ultra 16x16');
+            assert.equal(doneHi.ok && doneHi.size === 16 && doneHi.grid === hiResGrid, true, 'Done must save 16x16 high-detail face cleanly');
+            assert.equal(fCC.getWardrobeState().customFace.length, 256, 'Fresh canvas after Done must stay at chosen 16x16 size');
+            // Verify 3D online sync carries exact 16x16 custom face (256 chars) cleanly!
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].skin.customFace, hiResGrid, '3D online sync must transmit exact 16x16 high-detail face');
+            // Type "4×4" for LESS details (chunky retro 16-square frame!)
+            const sz4 = fCC.setCustomFaceGridSize('4×4');
+            assert.equal(sz4.ok && sz4.size === 4 && sz4.pixels === 16, true, 'Typing "4×4" must resize Face Drawer to exact 4x4 (16 squares)');
+            assert.equal(fCC.setCustomFacePixel(3, 3, 'a'), true, 'Painting pixel (3,3) on 4x4 frame must work');
+            assert.equal(fCC.setCustomFacePixel(4, 0, 'a'), false, 'Out-of-bounds pixel (4,0) on 4x4 frame must be rejected');
+            const lowResGrid = fCC.getWardrobeState().customFace;
+            assert.equal(lowResGrid.length, 16, '4x4 custom face must be exact 16 chars');
+            const doneLow = fCC.finishCustomFace('Chunky 4x4');
+            assert.equal(doneLow.ok && doneLow.size === 4 && doneLow.grid === lowResGrid, true, 'Done must save 4x4 low-detail face cleanly');
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].skin.customFace, lowResGrid, '3D online sync must transmit exact 4x4 face too');
+            // Type plain number "12" (without x) -> sets 12x12 cleanly, test Undo + Edit saved face, then restore 8x8!
+            assert.equal(fCC.setCustomFaceGridSize('12').size, 12, 'Typing plain number "12" must set 12x12 square frame');
+            assert.equal(fCC.undoCustomFace(), true, 'Face Drawer Undo must restore previous 4x4 frame cleanly');
+            assert.equal(fCC.getWardrobeState().customFaceSize, 4, 'After Undo, Face Drawer must be back at 4x4');
+            assert.equal(fCC.editCustomFace(doneHi.id), true, 'Editing saved 16x16 face must load it back into the editor');
+            assert.equal(fCC.getWardrobeState().customFaceSize, 16, 'Loaded 16x16 face must restore 16x16 frame size');
+            assert.equal(fCC.setCustomFaceGridSize(8).size, 8, 'Restoring classic 8x8 square frame must work');
+        }
+
+        // ✂️🎨 CUSTOM OUTFIT DESIGNER: Design your own Shirt, Pants (Long Pants or Shorts!) & Shoes + click Done to save unlimited designs + 3D Online sync!
+        {
+            const hostCC = ccHost.sb.CubeCraftActions;
+            const coinsBeforeDesign = ccHost.sb.localStorage.getItem('cube_arcade_coins');
+            // 1) Design Custom Shirt -> click Done
+            assert.equal(hostCC.setOutfitDesignerSlot('shirt'), true, 'Must switch outfit designer to Shirt');
+            assert.equal(hostCC.fillCustomOutfit('shirt', '6'), true, 'Must fill custom shirt canvas with Red');
+            assert.equal(hostCC.setCustomOutfitPixel('shirt', 3, 3, '8'), true, 'Must paint gold star center on custom shirt');
+            assert.equal(hostCC.setCustomOutfitPixel('shirt', 4, 3, '8'), true, 'Must paint gold star pixel on custom shirt');
+            const shirtGrid1 = hostCC.getWardrobeState().customDrafts.shirt;
+            const doneSh1 = hostCC.finishCustomOutfit('shirt', 'Fire Tee');
+            assert.equal(doneSh1.ok && doneSh1.count === 1 && doneSh1.name === 'Fire Tee', true, 'Saving custom Shirt via Done must succeed');
+            assert.equal(hostCC.getWardrobeState().shirt, doneSh1.id, 'Saved custom Shirt must auto-equip');
+            assert.equal(doneSh1.grid, shirtGrid1, 'Saved custom Shirt must preserve exact 64-char pixel design');
+            // 2) Design Custom Pants (Shorts style!) -> click Done, then design a 2nd Long Pants -> click Done
+            assert.equal(hostCC.setOutfitDesignerSlot('pants'), true, 'Must switch outfit designer to Pants');
+            assert.equal(hostCC.setCustomPantsStyle('shorts'), 'shorts', 'Must select Shorts style for custom Pants');
+            assert.equal(hostCC.fillCustomOutfit('pants', '9'), true, 'Must fill custom shorts with Green');
+            assert.equal(hostCC.setCustomOutfitPixel('pants', 2, 2, '3'), true, 'Must paint white stripe on custom shorts');
+            const pantsGrid1 = hostCC.getWardrobeState().customDrafts.pants;
+            const donePa1 = hostCC.finishCustomOutfit('pants', 'Jungle Shorts');
+            assert.equal(donePa1.ok && donePa1.count === 1 && donePa1.style === 'shorts', true, 'Saving custom Shorts via Done must preserve shorts style');
+            assert.equal(hostCC.setCustomPantsStyle('long'), 'long', 'Must switch to Long Pants style for 2nd design');
+            assert.equal(hostCC.fillCustomOutfit('pants', 'c'), true, 'Must fill 2nd custom pants with Purple');
+            const donePa2 = hostCC.finishCustomOutfit('pants', 'Galaxy Jeans');
+            assert.equal(donePa2.ok && donePa2.count === 2 && donePa2.style === 'long', true, 'Saving 2nd custom Long Pants must add to collection');
+            // 3) Design Custom Shoes -> click Done
+            assert.equal(hostCC.setOutfitDesignerSlot('shoes'), true, 'Must switch outfit designer to Shoes');
+            assert.equal(hostCC.fillCustomOutfit('shoes', 'a'), true, 'Must fill custom shoes with Cyan');
+            assert.equal(hostCC.setCustomOutfitPixel('shoes', 4, 5, '8'), true, 'Must paint gold lightning bolt on custom shoes');
+            const shoesGrid1 = hostCC.getWardrobeState().customDrafts.shoes;
+            const doneSo1 = hostCC.finishCustomOutfit('shoes', 'Turbo Kicks');
+            assert.equal(doneSo1.ok && doneSo1.count === 1 && doneSo1.name === 'Turbo Kicks', true, 'Saving custom Shoes via Done must succeed');
+            assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), coinsBeforeDesign, 'Designing custom Shirt, Pants & Shoes must be FREE (0 coins)');
+            // Switch back to Jungle Shorts and verify live 3D online sync carries exact customShirt, customPants, customPantsStyle & customShoes!
+            assert.equal(hostCC.selectSkin('pants', donePa1.id).ok, true, 'Must switch back to saved Jungle Shorts anytime');
+            ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+            const syncedOutfit = ccGuest.reg.getDebugState().remotePlayers['0'].skin;
+            assert.equal(syncedOutfit.shirt, 'shirt_custom', 'Guest must see Host custom Shirt');
+            assert.equal(syncedOutfit.customShirt, shirtGrid1, 'Guest must receive exact 64-char custom Shirt design');
+            assert.equal(syncedOutfit.pants, 'pants_custom', 'Guest must see Host custom Pants');
+            assert.equal(syncedOutfit.customPants, pantsGrid1, 'Guest must receive exact 64-char custom Shorts design');
+            assert.equal(syncedOutfit.customPantsStyle, 'shorts', 'Guest must receive exact Shorts style');
+            assert.equal(syncedOutfit.shoes, 'shoes_custom', 'Guest must see Host custom Shoes');
+            assert.equal(syncedOutfit.customShoes, shoesGrid1, 'Guest must receive exact 64-char custom Shoes design');
+            // Upgrade check: Custom Outfit ?x? frame (16x16), Undo & Edit saved outfit!
+            assert.equal(hostCC.setCustomOutfitGridSize('shirt', '16x16').size, 16, 'Outfit Designer must support 16x16 high-detail Shirt frame');
+            assert.equal(hostCC.setCustomOutfitPixel('shirt', 14, 15, '8'), true, 'Painting (14,15) on 16x16 Shirt must work');
+            assert.equal(hostCC.undoCustomOutfit('shirt'), true, 'Outfit Designer Undo must step back cleanly');
+            assert.equal(hostCC.editCustomOutfit('shirt', doneSh1.id), true, 'Editing saved Fire Tee must load it into the designer');
+            assert.equal(hostCC.setCustomOutfitGridSize('shirt', 8).size, 8, 'Restoring Shirt frame to 8x8 must work');
+            // Delete 2nd custom pants cleanly & restore normal non-custom outfit before Rainbow tests
+            assert.equal(hostCC.deleteCustomOutfit('pants', donePa2.id), true, 'Must delete saved custom Pants cleanly');
+            assert.equal(hostCC.getWardrobeState().customOutfits.pants.length, 1, 'Custom Pants count must drop to 1 after deletion');
+            assert.equal(hostCC.selectSkin('shirts', 'shirt_purple').ok, true, 'Must switch cleanly from custom Shirt back to preset Shirt');
+            assert.equal(hostCC.selectSkin('pants', 'pants_blue').ok, true, 'Must switch cleanly from custom Pants back to preset Pants');
+            assert.equal(hostCC.selectSkin('shoes', 'shoes_red').ok, true, 'Must switch cleanly from custom Shoes back to preset Shoes');
+        }
+
         ccHost.ad.onStopMatch();
         ccGuest.ad.onStopMatch();
 
@@ -2552,7 +2693,165 @@ try {
         assert.equal(rbCC.getRainbowStats().speedMult, 1.0, 'Non-rainbow shoes must never get Rainbow Shoes speed boost');
     }
 
-    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe & Multiple Infinite Worlds verified');
+    // 🎒 MINECRAFT-STYLE INVENTORY OVERFLOW + HOTBAR SWITCHING (Survival & Creative + Save/Load!)
+    {
+        CC.setMode('survival');
+        reg._testResetInventory();
+        const firstNine = ['b_1', 'b_2', 'b_3', 'b_4', 'b_6', 'coal', 'iron', 'gold', 'apple'];
+        for (let i = 0; i < firstNine.length; i++) {
+            const r = reg._testAddItem(firstNine[i], 2);
+            assert.equal(r.zone, 'hotbar', `Item #${i + 1} (${firstNine[i]}) must fit into bottom hotbar slot ${i}`);
+            assert.equal(r.idx, i, `Item #${i + 1} must fill slot ${i}`);
+            assert.equal(r.overflowed, false, 'Items 1..9 must not overflow when hotbar has space');
+        }
+        assert.equal(CC.getInventoryState().bagUsed, 0, 'Inventory bag must still be empty at 9/9 hotbar items');
+        // Picking up more of an item already on the hotbar stacks without overflowing
+        const stackHot = reg._testAddItem('b_1', 5);
+        assert.equal(stackHot.zone, 'hotbar', 'Stacking existing hotbar item must stay in hotbar');
+        assert.equal(CC.getInventoryState().inv.b_1, 7, 'Existing hotbar item count must stack to 7');
+        assert.equal(CC.getInventoryState().bagUsed, 0, 'Stacking existing hotbar item must NOT use an inventory slot');
+
+        // Hotbar is FULL (9/9) -> 10th, 11th, 12th items MUST overflow into the Inventory Bag without overwriting hotbar!
+        const ov1 = reg._testAddItem('diamond', 3);
+        const ov2 = reg._testAddItem('emerald', 2);
+        const ov3 = reg._testAddItem('b_22', 1);
+        assert.equal(ov1.zone, 'bag', '10th item must overflow into Inventory Bag');
+        assert.equal(ov1.overflowed, true, '10th item must report overflowed=true');
+        assert.equal(ov2.zone, 'bag', '11th item must overflow into Inventory Bag');
+        assert.equal(ov3.zone, 'bag', '12th item must overflow into Inventory Bag');
+        let invSt = CC.getInventoryState();
+        assert.deepEqual(invSt.hotbar, firstNine, 'Overflowing items must NEVER overwrite existing 9 bottom hotbar slots');
+        assert.equal(invSt.bag[0], 'diamond', 'First overflow item must go into Inventory slot 0');
+        assert.equal(invSt.bag[1], 'emerald', 'Second overflow item must go into Inventory slot 1');
+        assert.equal(invSt.bag[2], 'b_22', 'Third overflow item must go into Inventory slot 2');
+        assert.equal(invSt.bagUsed, 3, 'Inventory bag must report 3 occupied slots');
+        assert.ok(invSt.bagCapacity >= 27, 'Inventory bag must have at least 27 Minecraft-style slots');
+        // Stacking more of an item already in the Inventory Bag keeps it in that bag slot
+        const stackBag = reg._testAddItem('diamond', 4);
+        assert.equal(stackBag.zone, 'bag', 'More Diamonds must stack into existing Inventory slot');
+        assert.equal(CC.getInventoryState().inv.diamond, 7, 'Diamond count in Inventory must stack to 7');
+        assert.equal(CC.getInventoryState().bagUsed, 3, 'Stacking into Inventory must not duplicate slots');
+
+        // Switch an Inventory item (diamond @ bag[0]) with a Bottom Hotbar item (b_3 @ hotbar[2])!
+        const sw1 = CC.swapInventorySlots('bag', 0, 'hotbar', 2);
+        assert.equal(sw1.ok && sw1.changed, true, 'Switching Inventory item with Hotbar item must succeed');
+        invSt = CC.getInventoryState();
+        assert.equal(invSt.hotbar[2], 'diamond', 'Diamond must move from Inventory into Hotbar slot 3');
+        assert.equal(invSt.bag[0], 'b_3', 'Stone (b_3) must switch from Hotbar slot 3 into Inventory slot 1');
+        assert.equal(invSt.inv.diamond, 7, 'Diamond stack count must stay intact after switching');
+        assert.equal(invSt.inv.b_3, 2, 'Stone stack count must stay intact after switching');
+
+        // Move a Hotbar item (apple @ hotbar[8]) into an EMPTY Inventory slot (bag[5]), freeing hotbar slot 9!
+        const swEmpty = CC.swapInventorySlots('hotbar', 8, 'bag', 5);
+        assert.equal(swEmpty.ok && swEmpty.changed, true, 'Moving Hotbar item into empty Inventory slot must succeed');
+        invSt = CC.getInventoryState();
+        assert.equal(invSt.hotbar[8], null, 'Hotbar slot 9 must become empty after moving Apple to Inventory');
+        assert.equal(invSt.bag[5], 'apple', 'Apple must land in exact Inventory slot 6');
+        assert.equal(invSt.bagUsed, 4, 'Inventory bag must now have 4 items');
+
+        // Picking up a new item while Hotbar has an open slot fills that open Hotbar slot first!
+        const fitBack = reg._testAddItem('wool', 2);
+        assert.equal(fitBack.zone, 'hotbar', 'New item must fill the open Hotbar slot first');
+        assert.equal(fitBack.idx, 8, 'New item must fill empty Hotbar slot 9');
+        assert.equal(fitBack.overflowed, false, 'Must not overflow when Hotbar has an empty slot');
+
+        // Rearrange two Hotbar slots (slot 1 <-> slot 3)
+        assert.equal(CC.swapInventorySlots('hotbar', 0, 'hotbar', 2).ok, true, 'Must switch two Hotbar slots');
+        assert.equal(CC.getInventoryState().hotbar[0], 'diamond', 'Diamond must move to Hotbar slot 1');
+        assert.equal(CC.getInventoryState().hotbar[2], 'b_1', 'Grass must move to Hotbar slot 3');
+
+        // Quick-Move (Shift-Click / Quick Switch) from Inventory -> Hotbar & Hotbar -> Inventory
+        CC.selectSlot(0);
+        const qm1 = CC.quickMoveInventorySlot('bag', 1); // emerald -> hotbar[0] (swaps diamond -> bag[1])
+        assert.equal(qm1.ok && qm1.changed, true, 'Quick-move from Inventory to full Hotbar must switch cleanly');
+        invSt = CC.getInventoryState();
+        assert.equal(invSt.hotbar[0], 'emerald', 'Emerald must quick-switch into selected Hotbar slot 1');
+        assert.equal(invSt.bag[1], 'diamond', 'Displaced Diamond must move into Inventory slot 2');
+        const qm2 = CC.quickMoveInventorySlot('hotbar', 0); // emerald -> first empty bag slot
+        assert.equal(qm2.ok && qm2.changed, true, 'Quick-move from Hotbar to Inventory must succeed');
+        invSt = CC.getInventoryState();
+        assert.equal(invSt.hotbar[0], null, 'Hotbar slot 1 must become empty after quick-moving to Inventory');
+        assert.ok(invSt.bag.includes('emerald'), 'Emerald must move into Inventory Bag');
+
+        // Consuming the last count of an item in the Inventory clears it from the Inventory Bag cleanly
+        assert.equal(reg._testConsumeItem('b_22', 1), true, 'Must consume TNT (b_22) stored in Inventory');
+        assert.equal(CC.getInventoryState().bag.includes('b_22'), false, 'Depleted item must be removed from Inventory Bag');
+
+        // Tidy Bag compacts gaps in Inventory Backpack without touching Hotbar!
+        const tidyCount = CC.tidyInventoryBag();
+        assert.ok(tidyCount >= 2, 'Tidy Bag must report compacted items');
+        assert.equal(CC.getInventoryState().bag[0] !== null && CC.getInventoryState().bag[1] !== null, true, 'Tidy Bag must compact Inventory items to the front slots');
+
+        // Save & reload preserves BOTH Hotbar AND Inventory Bag slot layouts!
+        const snapBeforeSave = CC.getInventoryState();
+        const savedInvWorld = CC.save(true);
+        assert.ok(savedInvWorld && Array.isArray(savedInvWorld.survivalBag), 'Saved world must persist survivalBag');
+        assert.equal(reg._testLoadWorld(savedInvWorld.id), true, 'Reloading saved world must succeed');
+        const snapAfterLoad = CC.getInventoryState();
+        assert.deepEqual(snapAfterLoad.hotbar, snapBeforeSave.hotbar, 'Reloaded world must keep exact Hotbar slots');
+        assert.deepEqual(snapAfterLoad.bag, snapBeforeSave.bag, 'Reloaded world must keep exact Inventory Bag slots');
+
+        // Creative Mode: full 9-slot Hotbar overflows displaced block into Creative Inventory Bag + switching works!
+        CC.setMode('creative');
+        CC.selectSlot(0);
+        const oldCreativeSlot0 = CC.getInventoryState().hotbar[0];
+        assert.equal(CC.equipCreativeBlock('b_29'), true, 'Creative equip Oak Chest must succeed');
+        let cSt = CC.getInventoryState();
+        assert.equal(cSt.hotbar[0], 'b_29', 'Oak Chest must equip in Creative Hotbar slot 1');
+        assert.ok(cSt.bag.includes(oldCreativeSlot0), `Displaced Creative block (${oldCreativeSlot0}) must move safely into Creative Inventory Bag`);
+        assert.equal(CC.equipCreativeBlock('b_166', { toBag: true }), true, 'Creative +Bag must send Oak Door straight into Creative Inventory');
+        cSt = CC.getInventoryState();
+        assert.ok(cSt.bag.includes('b_166'), 'Oak Door must appear in Creative Inventory Bag');
+        const doorBagIdx = cSt.bag.indexOf('b_166');
+        const oldSlot1 = cSt.hotbar[1];
+        assert.equal(CC.swapInventorySlots('bag', doorBagIdx, 'hotbar', 1).ok, true, 'Creative Hotbar <-> Inventory switch must succeed');
+        cSt = CC.getInventoryState();
+        assert.equal(cSt.hotbar[1], 'b_166', 'Oak Door must switch into Creative Hotbar slot 2');
+        assert.equal(cSt.bag[doorBagIdx], oldSlot1, 'Old Creative Hotbar slot 2 block must switch into Creative Inventory');
+        assert.equal(CC.clearCreativeSlot('hotbar', 1), true, 'Creative Clear Slot must empty Hotbar slot 2');
+        assert.equal(CC.getInventoryState().hotbar[1], null, 'Cleared Creative Hotbar slot 2 must be null');
+    }
+
+    // 🌊 SLIGHTLY SEE-THROUGH WATER + NO RANDOM SEA LANTERNS UNDER THE SEA!
+    {
+        assert.ok(Core.WATER_SURFACE_ALPHA >= 0.55 && Core.WATER_SURFACE_ALPHA <= 0.85, `Water alpha must be slightly see-through (0.55..0.85, got ${Core.WATER_SURFACE_ALPHA})`);
+        const wOcean = Core.createInfiniteWorld(2026, 'overworld');
+        const oz = wOcean.oceanZones[0];
+        let seaLanternsUnderSea = 0;
+        let oceanWaterBlocks = 0;
+        const ozCx = Math.floor(oz.x / Core.CS), ozCz = Math.floor(oz.z / Core.CS);
+        let waterMeshFloats = 0;
+        let opaqueSeabedFloats = 0;
+        for (let dcx = -2; dcx <= 2; dcx++) {
+            for (let dcz = -2; dcz <= 2; dcz++) {
+                const ch = wOcean.getChunk(ozCx + dcx, ozCz + dcz, true);
+                const opaqueMesh = Core.buildChunkMesh(wOcean, ch);
+                opaqueSeabedFloats += opaqueMesh.length;
+                if (ch.waterMesh) waterMeshFloats += ch.waterMesh.length;
+                for (let lx = 0; lx < Core.CS; lx++) {
+                    for (let lz = 0; lz < Core.CS; lz++) {
+                        for (let y = Core.WATER_Y - 22; y <= Core.WATER_Y; y++) {
+                            const bid = ch.vox[(y * Core.CS + lz) * Core.CS + lx];
+                            if (bid === 8) oceanWaterBlocks++;
+                            if (bid === 126) seaLanternsUnderSea++;
+                        }
+                    }
+                }
+            }
+        }
+        assert.ok(oceanWaterBlocks > 500, `Ocean Bay chunks must contain substantial sea water (got ${oceanWaterBlocks})`);
+        assert.equal(seaLanternsUnderSea, 0, `Ocean must NEVER randomly generate Sea Lanterns (126) under the sea (found ${seaLanternsUnderSea})`);
+        assert.ok(waterMeshFloats > 0 && waterMeshFloats % 6 === 0, `Ocean chunks must emit separate semi-transparent waterMesh vertices (got ${waterMeshFloats})`);
+        assert.ok(opaqueSeabedFloats > 0, 'Ocean chunks must still emit opaque seabed vertices visible through translucent water');
+        // Dive under water in the live engine and verify eyeInWater + translucent render pass succeed with zero errors
+        reg._testMove(oz.x + 0.5, Core.WATER_Y - 3.5, oz.z + 0.5, 0, -0.2);
+        reg._testStep(0.05);
+        const uwSt = reg.getDebugState();
+        assert.equal(uwSt.eyeInWater, true, 'Diving below WATER_Y in Ocean Bay must set eyeInWater=true');
+        assert.equal(uwSt.waterAlpha, Core.WATER_SURFACE_ALPHA, 'Debug state must expose translucent waterAlpha');
+    }
+
+    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe, Inventory Overflow & Hotbar Switching, Translucent Water & Multiple Infinite Worlds verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -4698,7 +4997,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v132"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v132');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v133"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v133');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4714,7 +5013,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v132) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v133) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }

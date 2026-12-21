@@ -23,6 +23,7 @@
     const CH = 176;         // Sky-high 176-block vertical world so colossal Haunted Castles pierce the clouds to the very ceiling!
     const VIEW_RAD = 2;     // 5x5 active chunks = 80x80 streaming infinitely!
     const WATER_Y = 64;     // Sea level (gives 60-80 blocks of deep Stone + Deepslate mining down to Bedrock!)
+    const WATER_SURFACE_ALPHA = 0.72; // Slightly see-through water (~28% translucent so underwater sand, rocks & mobs show softly!)
     const CLOUD_Y = 160;    // Decorative cloud layer height (colossal Haunted Castle spires pierce right through!)
     const STRONGHOLD = { x: 40, y: 18, z: 40 }; // Deep underground Overworld Stronghold with End Portal Room!
     const ANCIENT_CITY = { x: -40, y: 14, z: -40 }; // Deep Dark underground Ancient City — home of THE WARDEN!
@@ -2137,13 +2138,13 @@
                         }
                         if (h < WATER_Y) {
                             for (let y = h + 1; y <= WATER_Y; y++) setL(lx, y, lz, 8);
-                            // Underwater Prismarine & glowing Sea Lantern coral reef pillars in deep ocean!
+                            // Natural underwater Prismarine rock outcrops in deep ocean (NO random Sea Lanterns under the sea!)
                             if (biome === 'ocean' && h <= WATER_Y - 7 && lx >= 2 && lx <= CS - 3 && lz >= 2 && lz <= CS - 3) {
                                 const reefR = hash2(wx, wz, seed + 449);
                                 if (reefR < 0.011) {
                                     setL(lx, h + 1, lz, 125);
                                     setL(lx, h + 2, lz, 125);
-                                    setL(lx, h + 3, lz, reefR < 0.005 ? 126 : 125); // Glowing Sea Lanterns!
+                                    setL(lx, h + 3, lz, 125);
                                 }
                             }
                         }
@@ -2466,7 +2467,7 @@
                 }
             }
 
-            const chunk = { cx, cz, vox, vbo: null, vertCount: 0, dirty: true };
+            const chunk = { cx, cz, vox, vbo: null, vao: null, vertCount: 0, waterVbo: null, waterVao: null, waterVertCount: 0, waterMesh: null, dirty: true };
             // 🏰👻 Stamp any overlapping Haunted Castles when Haunted Mode is active!
             if (dimension === 'overworld' && hauntedCastlesEnabled && hauntedCastles.length > 0) {
                 for (const hc of hauntedCastles) buildHauntedCastleInChunk(chunk, hc);
@@ -2690,10 +2691,16 @@
                 if (Math.abs(ch.cx - pcx) > VIEW_RAD + 2 || Math.abs(ch.cz - pcz) > VIEW_RAD + 2) {
                     if (gl) {
                         if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
+                        if (ch.waterVbo) { gl.deleteBuffer(ch.waterVbo); ch.waterVbo = null; }
                         if (ch.vao) {
                             if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch.vao);
                             else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch.vao);
                             ch.vao = null;
+                        }
+                        if (ch.waterVao) {
+                            if (typeof gl.deleteVertexArray === 'function') gl.deleteVertexArray(ch.waterVao);
+                            else if (gl.__cubeVaoExt && typeof gl.__cubeVaoExt.deleteVertexArrayOES === 'function') gl.__cubeVaoExt.deleteVertexArrayOES(ch.waterVao);
+                            ch.waterVao = null;
                         }
                     }
                     chunks.delete(k);
@@ -2875,9 +2882,19 @@
         grown.set(chunkMeshScratch);
         chunkMeshScratch = grown;
     }
+    let waterMeshScratch = new Float32Array(8192 * 6);
+    function ensureWaterScratch(needed) {
+        if (needed <= waterMeshScratch.length) return;
+        let cap = waterMeshScratch.length;
+        while (cap < needed) cap *= 2;
+        const grown = new Float32Array(cap);
+        grown.set(waterMeshScratch);
+        waterMeshScratch = grown;
+    }
 
     function buildChunkMesh(world, ch) {
         let outLen = 0;
+        let waterOutLen = 0;
         let minY = CH, maxY = 0;
         const vox = ch.vox;
         const bx = ch.cx * CS, bz = ch.cz * CS;
@@ -2945,7 +2962,11 @@
                         const v0 = (tRow + 0.015) / ATLAS_ROWS;
                         const v1 = (tRow + 0.985) / ATLAS_ROWS;
                         const rawLight = def.emissive ? 1.22 : (y < 36 ? f.light * (0.68 + (y / 36) * 0.32) : f.light);
-                        const baseLight = rawLight;
+                        // Gentle underwater depth attenuation on submerged solid faces so shallow seabeds & objects stay slightly visible through translucent water!
+                        const subWaterShade = (!def.emissive && !def.transparent && nid === 8)
+                            ? Math.max(0.58, 1.0 - Math.max(0, WATER_Y - y) * 0.032)
+                            : 1.0;
+                        const baseLight = rawLight * subWaterShade;
                         // Smooth 4-corner Minecraft Vertex Ambient Occlusion (AO) for rich crisp 3D depth!
                         const fx = wx + nxDir, fy = ny, fz = wz + nzDir;
                         let ao0 = 1, ao1 = 1, ao2 = 1, ao3 = 1;
@@ -2971,12 +2992,19 @@
                                 if (vi === 0) ao0 = av; else if (vi === 1) ao1 = av; else if (vi === 2) ao2 = av; else ao3 = av;
                             }
                         }
+                        const isWaterBlk = (id === 8);
                         const isLiquid = (id === 8 || id === 25);
                         const liquidTopH = isLiquid
                             ? (world.get(wx, y + 1, wz) === id ? 1.0 : Math.max(0.20, 0.88 - (world.getFluidLevel ? world.getFluidLevel(wx, y, wz) : 0) * 0.095))
                             : 1.0;
-                        ensureChunkScratch(outLen + 36);
-                        const buf = chunkMeshScratch;
+                        let buf;
+                        if (isWaterBlk) {
+                            ensureWaterScratch(waterOutLen + 36);
+                            buf = waterMeshScratch;
+                        } else {
+                            ensureChunkScratch(outLen + 36);
+                            buf = chunkMeshScratch;
+                        }
                         for (let qi = 0; qi < 6; qi++) {
                             const vi = QUAD_IDX[qi];
                             const p = f.v[vi];
@@ -2985,12 +3013,21 @@
                             const yy = (isLiquid && p[1] === 1) ? y + liquidTopH : y + p[1];
                             const zz = openDoor ? (wz + (openDoorWallX ? (p[2] ? 0.99 : 0.01) : (p[2] ? 0.15 : 0.01))) : (wz + p[2]);
                             const aov = vi === 0 ? ao0 : (vi === 1 ? ao1 : (vi === 2 ? ao2 : ao3));
-                            buf[outLen++] = xx;
-                            buf[outLen++] = yy;
-                            buf[outLen++] = zz;
-                            buf[outLen++] = uv[0] === 0 ? u0 : u1;
-                            buf[outLen++] = uv[1] === 0 ? v0 : v1;
-                            buf[outLen++] = baseLight * aov;
+                            if (isWaterBlk) {
+                                buf[waterOutLen++] = xx;
+                                buf[waterOutLen++] = yy;
+                                buf[waterOutLen++] = zz;
+                                buf[waterOutLen++] = uv[0] === 0 ? u0 : u1;
+                                buf[waterOutLen++] = uv[1] === 0 ? v0 : v1;
+                                buf[waterOutLen++] = baseLight * aov;
+                            } else {
+                                buf[outLen++] = xx;
+                                buf[outLen++] = yy;
+                                buf[outLen++] = zz;
+                                buf[outLen++] = uv[0] === 0 ? u0 : u1;
+                                buf[outLen++] = uv[1] === 0 ? v0 : v1;
+                                buf[outLen++] = baseLight * aov;
+                            }
                         }
                     }
                 }
@@ -2998,6 +3035,7 @@
         }
         ch.minY = minY <= maxY ? minY : 0;
         ch.maxY = minY <= maxY ? maxY : CH;
+        ch.waterMesh = waterOutLen > 0 ? waterMeshScratch.slice(0, waterOutLen) : null;
         return chunkMeshScratch.slice(0, outLen);
     }
 
@@ -3082,7 +3120,7 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
+        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES,
         createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, getBiomeAt
     };
 
@@ -3211,6 +3249,28 @@
             gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
             gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
             ch.vertCount = data.length / 6;
+            const wData = ch.waterMesh;
+            if (wData && wData.length > 0) {
+                if (!ch.waterVbo) ch.waterVbo = gl.createBuffer();
+                if (vaoEnabled && !ch.waterVao && wLoc) {
+                    ch.waterVao = createGpuVao();
+                    bindGpuVao(ch.waterVao);
+                    gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
+                    gl.enableVertexAttribArray(wLoc.aPos);
+                    gl.enableVertexAttribArray(wLoc.aUv);
+                    gl.enableVertexAttribArray(wLoc.aLight);
+                    gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                    gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+                    gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+                    bindGpuVao(null);
+                }
+                gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
+                gl.bufferData(gl.ARRAY_BUFFER, wData, gl.STATIC_DRAW);
+                ch.waterVertCount = wData.length / 6;
+            } else {
+                ch.waterVertCount = 0;
+            }
+            ch.waterMesh = null;
             ch.dirty = false;
         }
 
@@ -3229,19 +3289,19 @@
                  uniform mat4 uProj; uniform mat4 uView;
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; gl_Position = uProj * mv; }`,
-                `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar;
+                `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
                  varying vec2 vUv; varying float vLight; varying float vDist;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
                    if (tex.a < 0.5) discard; // 🪟 transparent glass & torch cutout centers: see straight through (no depth written)
                    float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
-                   float fFar = max(54.0, uFogFar);
-                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.48, fFar, vDist));
+                   float fFar = max(14.0, uFogFar);
+                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.42, fFar, vDist));
                    // Subtle in-shader filmic realism grade (replaces CSS filter over WebGL2 to prevent Windows laptop MPO blinking!)
                    float luma = dot(col, vec3(0.299, 0.587, 0.114));
                    col = mix(vec3(luma), col, 1.12);
                    col = clamp((col - 0.5) * 1.06 + 0.51, 0.0, 1.0);
-                   gl_FragColor = vec4(col, 1.0);
+                   gl_FragColor = vec4(col, uAlpha);
                  }`
             );
             colorProg = makeP(
@@ -3256,6 +3316,7 @@
                 uFog: gl.getUniformLocation(worldProg, 'uFog'),
                 uSkyLight: gl.getUniformLocation(worldProg, 'uSkyLight'),
                 uFogFar: gl.getUniformLocation(worldProg, 'uFogFar'),
+                uAlpha: gl.getUniformLocation(worldProg, 'uAlpha'),
                 uAtlas: gl.getUniformLocation(worldProg, 'uAtlas'),
                 aPos: gl.getAttribLocation(worldProg, 'aPos'),
                 aUv: gl.getAttribLocation(worldProg, 'aUv'),
@@ -3320,6 +3381,9 @@
                     for (const ch of dimW.chunks.values()) {
                         ch.vbo = null;
                         ch.vao = null;
+                        ch.waterVbo = null;
+                        ch.waterVao = null;
+                        ch.waterVertCount = 0;
                         ch.dirty = true;
                     }
                 }
@@ -3562,12 +3626,81 @@
             'shorts_orange', 'shorts_brown', 'shorts_green',
             'shoes_black', 'shoes_brown', 'shoes_white'
         ];
-        function sanitizeFaceGrid(raw) {
-            if (typeof raw !== 'string') return DEFAULT_CUSTOM_FACE_GRID;
-            const clean = raw.toLowerCase().replace(/[^0-9a-f]/g, '');
-            if (clean.length === 64) return clean;
+        const FACE_GRID_MIN = 4;
+        const FACE_GRID_MAX = 32;
+        function detectGridSize(raw) {
+            if (typeof raw !== 'string') return 8;
+            const len = raw.length;
+            const s = Math.round(Math.sqrt(len));
+            if (s >= FACE_GRID_MIN && s <= FACE_GRID_MAX && s * s === len) return s;
+            return 8;
+        }
+        function resampleFaceGrid(raw, targetSize) {
+            const dst = Math.max(FACE_GRID_MIN, Math.min(FACE_GRID_MAX, Math.floor(Number(targetSize) || 8)));
+            const srcGrid = sanitizeFaceGrid(raw);
+            const src = detectGridSize(srcGrid);
+            if (src === dst) return srcGrid;
+            let out = '';
+            for (let r = 0; r < dst; r++) {
+                const sr = Math.min(src - 1, Math.floor((r * src) / dst));
+                for (let c = 0; c < dst; c++) {
+                    const sc = Math.min(src - 1, Math.floor((c * src) / dst));
+                    out += srcGrid[sr * src + sc] || '0';
+                }
+            }
+            return out;
+        }
+        function sanitizeFaceGrid(raw, targetSize = null) {
+            const clean = typeof raw === 'string' ? raw.toLowerCase().replace(/[^0-9a-f]/g, '') : '';
+            if (targetSize !== null && targetSize !== undefined) {
+                const dst = Math.max(FACE_GRID_MIN, Math.min(FACE_GRID_MAX, Math.floor(Number(targetSize) || 8)));
+                const need = dst * dst;
+                if (clean.length === need) return clean;
+                const oldS = Math.round(Math.sqrt(clean.length));
+                if (oldS >= FACE_GRID_MIN && oldS <= FACE_GRID_MAX && oldS * oldS === clean.length) {
+                    let out = '';
+                    for (let r = 0; r < dst; r++) {
+                        const sr = Math.min(oldS - 1, Math.floor((r * oldS) / dst));
+                        for (let c = 0; c < dst; c++) {
+                            const sc = Math.min(oldS - 1, Math.floor((c * oldS) / dst));
+                            out += clean[sr * oldS + sc] || '0';
+                        }
+                    }
+                    return out;
+                }
+                if (clean.length > need) return clean.slice(0, need);
+                return (clean + '0'.repeat(need)).slice(0, need);
+            }
+            if (!clean.length) return DEFAULT_CUSTOM_FACE_GRID;
+            const s = Math.round(Math.sqrt(clean.length));
+            if (s >= FACE_GRID_MIN && s <= FACE_GRID_MAX && s * s === clean.length) return clean;
             if (clean.length > 64) return clean.slice(0, 64);
             return (clean + DEFAULT_CUSTOM_FACE_GRID).slice(0, 64);
+        }
+        function parseSquareFrameSize(input) {
+            if (typeof input === 'number' && Number.isFinite(input)) {
+                const n = Math.floor(input);
+                return (n >= FACE_GRID_MIN && n <= FACE_GRID_MAX) ? n : null;
+            }
+            const raw = String(input || '').trim().toLowerCase();
+            if (!raw) return null;
+            const m = raw.match(/^(\d{1,2})(?:\s*[x×]\s*(\d{1,2}))?$/);
+            if (!m) return null;
+            const n = parseInt(m[1], 10);
+            if (!Number.isFinite(n) || n < FACE_GRID_MIN || n > FACE_GRID_MAX) return null;
+            return n;
+        }
+        function sampleFaceSkinHex(gridStr) {
+            const g = sanitizeFaceGrid(gridStr);
+            const s = detectGridSize(g);
+            const idx = Math.floor(s * 0.5) * s + Math.floor(s * 0.375);
+            return FACE_PALETTE_MAP[g[idx]] || '#f2c7a3';
+        }
+        function sampleFaceHairHex(gridStr) {
+            const g = sanitizeFaceGrid(gridStr);
+            const s = detectGridSize(g);
+            const idx = Math.floor(s * 0.375);
+            return FACE_PALETTE_MAP[g[idx]] || '#2b1d12';
         }
         function findWardrobeItem(cat, id) {
             const list = WARDROBE_CATALOG[cat] || [];
@@ -3587,6 +3720,23 @@
             let face = 'face_classic', shirt = 'shirt_blue', pants = 'shorts_orange', shoes = 'shoes_black';
             let customFaceUnlocked = false;
             let customFace = DEFAULT_CUSTOM_FACE_GRID;
+            let customFaceSize = 8;
+            let customFaces = [];
+            let nextCustomFaceNum = 1;
+            const DEFAULT_OUTFIT_DRAFTS = {
+                shirt: 'b'.repeat(64),
+                pants: 'b'.repeat(64),
+                shoes: '4'.repeat(64)
+            };
+            const customDrafts = {
+                shirt: DEFAULT_OUTFIT_DRAFTS.shirt,
+                pants: DEFAULT_OUTFIT_DRAFTS.pants,
+                shoes: DEFAULT_OUTFIT_DRAFTS.shoes
+            };
+            const customOutfitSizes = { shirt: 8, pants: 8, shoes: 8 };
+            let customDraftPantsStyle = 'long'; // 'long' | 'shorts'
+            const customOutfits = { shirts: [], pants: [], shoes: [] };
+            const nextCustomOutfitNum = { shirt: 1, pants: 1, shoes: 1 };
             const rainbowUpgrades = {
                 shirt: { maxLevel: 1, activeLevel: 1 },
                 pants: { maxLevel: 1, activeLevel: 1 },
@@ -3599,11 +3749,65 @@
                     if (Array.isArray(parsed.owned)) parsed.owned.forEach(id => { if (typeof id === 'string') owned.add(id); });
                     if (parsed.customFaceUnlocked === true) customFaceUnlocked = true;
                     if (typeof parsed.customFace === 'string') customFace = sanitizeFaceGrid(parsed.customFace);
+                    const pSize = parseSquareFrameSize(parsed.customFaceSize);
+                    customFaceSize = pSize || detectGridSize(customFace);
+                    customFace = sanitizeFaceGrid(customFace, customFaceSize);
+                    if (Array.isArray(parsed.customFaces)) {
+                        const seenCf = new Set();
+                        for (const cf of parsed.customFaces) {
+                            if (!cf || typeof cf.id !== 'string' || !cf.id.startsWith('face_custom_') || seenCf.has(cf.id)) continue;
+                            seenCf.add(cf.id);
+                            const cleanName = (typeof cf.name === 'string' && cf.name.trim()) ? cf.name.trim().slice(0, 24) : `My Face #${customFaces.length + 1}`;
+                            const gCf = sanitizeFaceGrid(cf.grid);
+                            customFaces.push({ id: cf.id, name: cleanName, grid: gCf, size: detectGridSize(gCf) });
+                        }
+                    }
+                    const parsedNext = Math.floor(Number(parsed.nextCustomFaceNum));
+                    nextCustomFaceNum = Math.max(customFaces.length + 1, Number.isFinite(parsedNext) && parsedNext >= 1 ? parsedNext : 1);
+                    if (parsed.customDrafts && typeof parsed.customDrafts === 'object') {
+                        for (const sk of ['shirt', 'pants', 'shoes']) {
+                            if (typeof parsed.customDrafts[sk] === 'string') customDrafts[sk] = sanitizeFaceGrid(parsed.customDrafts[sk]);
+                        }
+                    }
+                    for (const sk of ['shirt', 'pants', 'shoes']) {
+                        const pSz = parsed.customOutfitSizes && parseSquareFrameSize(parsed.customOutfitSizes[sk]);
+                        customOutfitSizes[sk] = pSz || detectGridSize(customDrafts[sk]);
+                        customDrafts[sk] = sanitizeFaceGrid(customDrafts[sk], customOutfitSizes[sk]);
+                    }
+                    if (parsed.customDraftPantsStyle === 'shorts' || parsed.customDraftPantsStyle === 'long') {
+                        customDraftPantsStyle = parsed.customDraftPantsStyle;
+                    }
+                    if (parsed.customOutfits && typeof parsed.customOutfits === 'object') {
+                        for (const [cat, slotKey, pfx, defLbl] of [
+                            ['shirts', 'shirt', 'shirt_custom_', 'My Shirt'],
+                            ['pants', 'pants', 'pants_custom_', 'My Pants'],
+                            ['shoes', 'shoes', 'shoes_custom_', 'My Shoes']
+                        ]) {
+                            const arr = parsed.customOutfits[cat];
+                            if (!Array.isArray(arr)) continue;
+                            const seenId = new Set();
+                            for (const it of arr) {
+                                if (!it || typeof it.id !== 'string' || !it.id.startsWith(pfx) || seenId.has(it.id)) continue;
+                                seenId.add(it.id);
+                                const g = sanitizeFaceGrid(it.grid);
+                                const nm = (typeof it.name === 'string' && it.name.trim()) ? it.name.trim().slice(0, 24) : `${defLbl} #${customOutfits[cat].length + 1}`;
+                                const entry = { id: it.id, name: nm, grid: g, size: detectGridSize(g), hex: dominantGridHex(g) };
+                                if (cat === 'pants') entry.style = (it.style === 'shorts') ? 'shorts' : 'long';
+                                customOutfits[cat].push(entry);
+                            }
+                            const pNext = parsed.nextCustomOutfitNum && Math.floor(Number(parsed.nextCustomOutfitNum[slotKey]));
+                            nextCustomOutfitNum[slotKey] = Math.max(customOutfits[cat].length + 1, Number.isFinite(pNext) && pNext >= 1 ? pNext : 1);
+                        }
+                    }
                     if (parsed.face === 'face_custom' && customFaceUnlocked) face = 'face_custom';
+                    else if (typeof parsed.face === 'string' && customFaceUnlocked && customFaces.some(cf => cf.id === parsed.face)) face = parsed.face;
                     else if (parsed.face && owned.has(parsed.face) && WARDROBE_CATALOG.faces.some(f => f.id === parsed.face)) face = parsed.face;
-                    if (parsed.shirt && owned.has(parsed.shirt) && WARDROBE_CATALOG.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
-                    if (parsed.pants && owned.has(parsed.pants) && WARDROBE_CATALOG.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
-                    if (parsed.shoes && owned.has(parsed.shoes) && WARDROBE_CATALOG.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
+                    if (parsed.shirt === 'shirt_custom' || (typeof parsed.shirt === 'string' && customOutfits.shirts.some(s => s.id === parsed.shirt))) shirt = parsed.shirt;
+                    else if (parsed.shirt && owned.has(parsed.shirt) && WARDROBE_CATALOG.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
+                    if (parsed.pants === 'pants_custom' || (typeof parsed.pants === 'string' && customOutfits.pants.some(p => p.id === parsed.pants))) pants = parsed.pants;
+                    else if (parsed.pants && owned.has(parsed.pants) && WARDROBE_CATALOG.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
+                    if (parsed.shoes === 'shoes_custom' || (typeof parsed.shoes === 'string' && customOutfits.shoes.some(s => s.id === parsed.shoes))) shoes = parsed.shoes;
+                    else if (parsed.shoes && owned.has(parsed.shoes) && WARDROBE_CATALOG.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
                     if (parsed.rainbowUpgrades && typeof parsed.rainbowUpgrades === 'object') {
                         for (const slot of ['shirt', 'pants', 'shoes']) {
                             const rec = parsed.rainbowUpgrades[slot];
@@ -3617,15 +3821,97 @@
                     }
                 }
             } catch (_) {}
-            return { face, customFaceUnlocked, customFace, shirt, pants, shoes, owned, rainbowUpgrades };
+            return { face, customFaceUnlocked, customFace, customFaceSize, customFaces, nextCustomFaceNum, customDrafts, customOutfitSizes, customDraftPantsStyle, customOutfits, nextCustomOutfitNum, shirt, pants, shoes, owned, rainbowUpgrades };
+        }
+        function dominantGridHex(gridStr, fallback = '#2563eb') {
+            const g = sanitizeFaceGrid(gridStr);
+            const counts = Object.create(null);
+            let bestCh = g[0] || 'b', bestN = 0;
+            for (let i = 0; i < g.length; i++) {
+                const ch = g[i];
+                const n = (counts[ch] = (counts[ch] || 0) + 1);
+                if (n > bestN) { bestN = n; bestCh = ch; }
+            }
+            return FACE_PALETTE_MAP[bestCh] || fallback;
+        }
+        function closestPaletteIdxForHex(hex) {
+            const rgb = hexToRgb01(hex || '#2563eb');
+            let best = 'b', bestD = 99;
+            for (const c of FACE_PALETTE) {
+                const cr = hexToRgb01(c.hex);
+                const d = (rgb[0] - cr[0]) ** 2 + (rgb[1] - cr[1]) ** 2 + (rgb[2] - cr[2]) ** 2;
+                if (d < bestD) { bestD = d; best = c.idx; }
+            }
+            return best;
         }
         const wardrobe = loadWardrobeState();
+        function findSavedCustomFace(id) {
+            if (!id || !Array.isArray(wardrobe.customFaces)) return null;
+            return wardrobe.customFaces.find(cf => cf.id === id) || null;
+        }
+        function outfitCatForSlot(slot) {
+            return slot === 'shirt' ? 'shirts' : (slot === 'pants' ? 'pants' : 'shoes');
+        }
+        function findSavedCustomOutfit(slot, id) {
+            const cat = outfitCatForSlot(slot);
+            const list = wardrobe.customOutfits && wardrobe.customOutfits[cat];
+            if (!id || !Array.isArray(list)) return null;
+            return list.find(it => it.id === id) || null;
+        }
+        function getActiveOutfitPiece(slot) {
+            const cat = outfitCatForSlot(slot);
+            const curId = wardrobe[slot];
+            if (curId === `${slot}_custom`) {
+                const g = sanitizeFaceGrid(wardrobe.customDrafts[slot]);
+                const base = {
+                    id: `${slot}_custom`,
+                    name: slot === 'shirt' ? 'Shirt Draft' : (slot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'Shorts Draft' : 'Pants Draft') : 'Shoes Draft'),
+                    hex: dominantGridHex(g),
+                    rainbow: false,
+                    grid: g,
+                    isCustom: true
+                };
+                if (slot === 'pants') base.style = wardrobe.customDraftPantsStyle === 'shorts' ? 'shorts' : 'long';
+                return base;
+            }
+            const saved = findSavedCustomOutfit(slot, curId);
+            if (saved) {
+                const g = sanitizeFaceGrid(saved.grid);
+                const out = { id: saved.id, name: saved.name, hex: dominantGridHex(g), rainbow: false, grid: g, isCustom: true };
+                if (slot === 'pants') out.style = saved.style === 'shorts' ? 'shorts' : 'long';
+                return out;
+            }
+            const preset = findWardrobeItem(cat, curId);
+            return Object.assign({ grid: null, isCustom: false }, preset);
+        }
         function saveWardrobeState() {
             try {
                 const payload = JSON.stringify({
                     face: wardrobe.face,
                     customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
-                    customFace: sanitizeFaceGrid(wardrobe.customFace),
+                    customFace: sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize),
+                    customFaceSize: wardrobe.customFaceSize || 8,
+                    customFaces: Array.isArray(wardrobe.customFaces)
+                        ? wardrobe.customFaces.map(cf => { const gCf = sanitizeFaceGrid(cf.grid); return { id: cf.id, name: cf.name, grid: gCf, size: detectGridSize(gCf) }; })
+                        : [],
+                    nextCustomFaceNum: wardrobe.nextCustomFaceNum || 1,
+                    customDrafts: {
+                        shirt: sanitizeFaceGrid(wardrobe.customDrafts.shirt, wardrobe.customOutfitSizes.shirt),
+                        pants: sanitizeFaceGrid(wardrobe.customDrafts.pants, wardrobe.customOutfitSizes.pants),
+                        shoes: sanitizeFaceGrid(wardrobe.customDrafts.shoes, wardrobe.customOutfitSizes.shoes)
+                    },
+                    customOutfitSizes: {
+                        shirt: wardrobe.customOutfitSizes.shirt || 8,
+                        pants: wardrobe.customOutfitSizes.pants || 8,
+                        shoes: wardrobe.customOutfitSizes.shoes || 8
+                    },
+                    customDraftPantsStyle: wardrobe.customDraftPantsStyle === 'shorts' ? 'shorts' : 'long',
+                    customOutfits: {
+                        shirts: (wardrobe.customOutfits.shirts || []).map(s => { const g = sanitizeFaceGrid(s.grid); return { id: s.id, name: s.name, grid: g, size: detectGridSize(g) }; }),
+                        pants: (wardrobe.customOutfits.pants || []).map(p => { const g = sanitizeFaceGrid(p.grid); return { id: p.id, name: p.name, grid: g, size: detectGridSize(g), style: p.style === 'shorts' ? 'shorts' : 'long' }; }),
+                        shoes: (wardrobe.customOutfits.shoes || []).map(s => { const g = sanitizeFaceGrid(s.grid); return { id: s.id, name: s.name, grid: g, size: detectGridSize(g) }; })
+                    },
+                    nextCustomOutfitNum: Object.assign({ shirt: 1, pants: 1, shoes: 1 }, wardrobe.nextCustomOutfitNum),
                     shirt: wardrobe.shirt,
                     pants: wardrobe.pants,
                     shoes: wardrobe.shoes,
@@ -3672,39 +3958,64 @@
             };
         }
         function getActiveFaceInfo() {
-            if (wardrobe.face === 'face_custom' && wardrobe.customFaceUnlocked) {
-                const g = sanitizeFaceGrid(wardrobe.customFace);
-                const headHex = FACE_PALETTE_MAP[g[35]] || '#f2c7a3';
-                const hairHex = FACE_PALETTE_MAP[g[3]] || '#2b1d12';
-                return { id: 'face_custom', name: 'My Drawn Face', grid: g, headHex, hairHex, isCustom: true };
+            if (wardrobe.customFaceUnlocked) {
+                if (wardrobe.face === 'face_custom') {
+                    const g = sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize);
+                    return { id: 'face_custom', name: 'My Drawn Face', grid: g, size: detectGridSize(g), headHex: sampleFaceSkinHex(g), hairHex: sampleFaceHairHex(g), isCustom: true };
+                }
+                const savedCf = findSavedCustomFace(wardrobe.face);
+                if (savedCf) {
+                    const g = sanitizeFaceGrid(savedCf.grid);
+                    return { id: savedCf.id, name: savedCf.name, grid: g, size: detectGridSize(g), headHex: sampleFaceSkinHex(g), hairHex: sampleFaceHairHex(g), isCustom: true };
+                }
             }
             const f = findWardrobeItem('faces', wardrobe.face);
-            return { id: f.id, name: f.name, grid: f.grid, headHex: f.headHex || '#f2c7a3', hairHex: f.hairHex || '#2b1d12', isCustom: false };
+            return { id: f.id, name: f.name, grid: f.grid, size: detectGridSize(f.grid), headHex: f.headHex || '#f2c7a3', hairHex: f.hairHex || '#2b1d12', isCustom: false };
         }
         function getMyWardrobePayload() {
-            const payload = { face: wardrobe.face, shirt: wardrobe.shirt, pants: wardrobe.pants, shoes: wardrobe.shoes };
-            if (wardrobe.face === 'face_custom' && wardrobe.customFaceUnlocked) {
-                payload.customFace = sanitizeFaceGrid(wardrobe.customFace);
+            const activeF = getActiveFaceInfo();
+            const activeSh = getActiveOutfitPiece('shirt');
+            const activePa = getActiveOutfitPiece('pants');
+            const activeSo = getActiveOutfitPiece('shoes');
+            const payload = {
+                face: activeF.isCustom ? 'face_custom' : wardrobe.face,
+                shirt: activeSh.isCustom ? 'shirt_custom' : wardrobe.shirt,
+                pants: activePa.isCustom ? 'pants_custom' : wardrobe.pants,
+                shoes: activeSo.isCustom ? 'shoes_custom' : wardrobe.shoes
+            };
+            if (activeF.isCustom && wardrobe.customFaceUnlocked) payload.customFace = sanitizeFaceGrid(activeF.grid);
+            if (activeSh.isCustom && activeSh.grid) payload.customShirt = sanitizeFaceGrid(activeSh.grid);
+            if (activePa.isCustom && activePa.grid) {
+                payload.customPants = sanitizeFaceGrid(activePa.grid);
+                payload.customPantsStyle = activePa.style === 'shorts' ? 'shorts' : 'long';
             }
+            if (activeSo.isCustom && activeSo.grid) payload.customShoes = sanitizeFaceGrid(activeSo.grid);
             return payload;
         }
         function resolveSkinColors(skinObj, fallbackSlot = 0) {
             const palCols = [[0.22, 0.74, 0.97], [0.98, 0.45, 0.14], [0.24, 0.86, 0.48], [0.76, 0.36, 0.98]];
-            const sh = skinObj && skinObj.shirt ? findWardrobeItem('shirts', skinObj.shirt) : null;
-            const pa = skinObj && skinObj.pants ? findWardrobeItem('pants', skinObj.pants) : null;
-            const so = skinObj && skinObj.shoes ? findWardrobeItem('shoes', skinObj.shoes) : null;
-            let shirtRgb = sh ? hexToRgb01(sh.hex) : palCols[Number(fallbackSlot) % palCols.length];
+            const minGridChars = FACE_GRID_MIN * FACE_GRID_MIN;
+            const hasCustomShirt = Boolean(skinObj && skinObj.shirt === 'shirt_custom' && typeof skinObj.customShirt === 'string' && skinObj.customShirt.length >= minGridChars);
+            const hasCustomPants = Boolean(skinObj && skinObj.pants === 'pants_custom' && typeof skinObj.customPants === 'string' && skinObj.customPants.length >= minGridChars);
+            const hasCustomShoes = Boolean(skinObj && skinObj.shoes === 'shoes_custom' && typeof skinObj.customShoes === 'string' && skinObj.customShoes.length >= minGridChars);
+            const sh = (!hasCustomShirt && skinObj && skinObj.shirt) ? findWardrobeItem('shirts', skinObj.shirt) : null;
+            const pa = (!hasCustomPants && skinObj && skinObj.pants) ? findWardrobeItem('pants', skinObj.pants) : null;
+            const so = (!hasCustomShoes && skinObj && skinObj.shoes) ? findWardrobeItem('shoes', skinObj.shoes) : null;
+            const shirtGrid = hasCustomShirt ? sanitizeFaceGrid(skinObj.customShirt) : null;
+            const pantsGrid = hasCustomPants ? sanitizeFaceGrid(skinObj.customPants) : null;
+            const shoesGrid = hasCustomShoes ? sanitizeFaceGrid(skinObj.customShoes) : null;
+            let shirtRgb = shirtGrid ? hexToRgb01(dominantGridHex(shirtGrid)) : (sh ? hexToRgb01(sh.hex) : palCols[Number(fallbackSlot) % palCols.length]);
             if (sh && sh.rainbow) {
                 const t = elapsed * 2.2;
                 shirtRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
             }
-            let pantsRgb = pa ? hexToRgb01(pa.hex) : [0.16, 0.24, 0.44];
+            let pantsRgb = pantsGrid ? hexToRgb01(dominantGridHex(pantsGrid)) : (pa ? hexToRgb01(pa.hex) : [0.16, 0.24, 0.44]);
             if (pa && pa.rainbow) {
                 const t = elapsed * 2.2 + 1.4;
                 pantsRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
             }
-            const isShorts = pa ? (pa.style === 'shorts') : false;
-            let shoesRgb = so ? hexToRgb01(so.hex) : [0.08, 0.10, 0.14];
+            const isShorts = hasCustomPants ? (skinObj.customPantsStyle === 'shorts') : (pa ? (pa.style === 'shorts') : false);
+            let shoesRgb = shoesGrid ? hexToRgb01(dominantGridHex(shoesGrid)) : (so ? hexToRgb01(so.hex) : [0.08, 0.10, 0.14]);
             if (so && so.rainbow) {
                 const t = elapsed * 2.2 + 2.8;
                 shoesRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
@@ -3712,10 +4023,10 @@
             let faceGrid = WARDROBE_CATALOG.faces[0].grid;
             let headRgb = [0.95, 0.78, 0.64];
             let hairRgb = [0.18, 0.12, 0.08];
-            if (skinObj && skinObj.face === 'face_custom' && typeof skinObj.customFace === 'string' && skinObj.customFace.length >= 64) {
+            if (skinObj && skinObj.face === 'face_custom' && typeof skinObj.customFace === 'string' && skinObj.customFace.length >= FACE_GRID_MIN * FACE_GRID_MIN) {
                 faceGrid = sanitizeFaceGrid(skinObj.customFace);
-                headRgb = hexToRgb01(FACE_PALETTE_MAP[faceGrid[35]] || '#f2c7a3');
-                hairRgb = hexToRgb01(FACE_PALETTE_MAP[faceGrid[3]] || '#2b1d12');
+                headRgb = hexToRgb01(sampleFaceSkinHex(faceGrid));
+                hairRgb = hexToRgb01(sampleFaceHairHex(faceGrid));
             } else if (skinObj && skinObj.face) {
                 const fa = findWardrobeItem('faces', skinObj.face);
                 if (fa) {
@@ -3724,7 +4035,7 @@
                     hairRgb = hexToRgb01(fa.hairHex || '#2b1d12');
                 }
             }
-            return { shirtRgb, pantsRgb, isShorts, shoesRgb, faceGrid, headRgb, hairRgb };
+            return { shirtRgb, shirtGrid, pantsRgb, pantsGrid, isShorts, shoesRgb, shoesGrid, faceGrid, headRgb, hairRgb };
         }
 
         // Online 2P-4P Shared World Multiplayer State (CubeJoin Battle-style Host / Join!)
@@ -4008,6 +4319,7 @@
         let weather = 'clear', weatherTimer = 95;
         let hurtCd = 0, hurtFlash = 0, regenTimer = 0, foodHealPool = 0, handSwing = 0, elapsed = 0;
         const FOOD_HEAL_INTERVAL = 2.5; // Slow food-only healing in Survival (+0.5 heart every 2.5s)
+        const HUNGER_DRAIN_SECONDS = 300; // Exact Survival hunger drain: -1 hunger every 5 minutes (300 seconds)
         let walkBob = 0, footstepCd = 0, fallPeakY = WATER_Y + 8, airDrainT = 0;
         let portalCooldown = 0, waterTickT = 0, lavaTickT = 0;
         const DOUBLE_JUMP_MS = 380;
@@ -4025,23 +4337,158 @@
             miningDecayGrace = 0;
         }
 
-        // Survival & Creative Inventories (Survival starts 100% EMPTY!)
+        // Survival & Creative Inventories (9-slot Bottom Hotbar + 27-slot Minecraft-style Inventory Backpack!)
+        // When the 9-slot Hotbar is full, new blocks/items overflow into the Inventory Bag and can be switched freely!
+        const INV_BAG_SLOTS = 27;
         let inv = Object.create(null);
         let survivalHotbar = new Array(9).fill(null);
+        let survivalBag = new Array(INV_BAG_SLOTS).fill(null);
         let creativeHotbar = CREATIVE_DEFAULT_HOTBAR.slice();
+        let creativeBag = new Array(INV_BAG_SLOTS).fill(null);
+        let invSelectedSlot = null; // null | { zone: 'hotbar' | 'bag', idx: number }
+        let lastOverflowToastAt = 0;
+
+        function ensureBagCapacity(bag) {
+            if (!Array.isArray(bag)) return;
+            while (bag.length < INV_BAG_SLOTS) bag.push(null);
+            while (bag.length % 9 !== 0) bag.push(null);
+            while (bag.length > INV_BAG_SLOTS) {
+                let rowEmpty = true;
+                for (let i = bag.length - 9; i < bag.length; i++) {
+                    if (bag[i]) { rowEmpty = false; break; }
+                }
+                if (!rowEmpty) break;
+                bag.length -= 9;
+            }
+        }
+
+        function countBagItems(bag) {
+            if (!Array.isArray(bag)) return 0;
+            let n = 0;
+            for (let i = 0; i < bag.length; i++) {
+                if (bag[i] && ITEMS[bag[i]]) n++;
+            }
+            return n;
+        }
+
+        function putItemInBag(bag, itemKey) {
+            if (!Array.isArray(bag) || !itemKey || !ITEMS[itemKey]) return -1;
+            const existing = bag.indexOf(itemKey);
+            if (existing >= 0) return existing;
+            ensureBagCapacity(bag);
+            const empty = bag.indexOf(null);
+            if (empty >= 0) {
+                bag[empty] = itemKey;
+                return empty;
+            }
+            const nextIdx = bag.length;
+            for (let i = 0; i < 9; i++) bag.push(null);
+            bag[nextIdx] = itemKey;
+            return nextIdx;
+        }
+
+        function placeItemInHotbarSlot(hotbar, bag, slotIdx, itemKey, keepDisplaced = true) {
+            if (!Array.isArray(hotbar) || !Array.isArray(bag) || !itemKey || !ITEMS[itemKey]) return -1;
+            const target = Math.max(0, Math.min(8, Number(slotIdx) || 0));
+            const prev = hotbar[target] || null;
+            if (prev === itemKey) {
+                for (let i = 0; i < bag.length; i++) if (bag[i] === itemKey) bag[i] = null;
+                ensureBagCapacity(bag);
+                return target;
+            }
+            const otherHot = hotbar.indexOf(itemKey);
+            if (otherHot >= 0) {
+                hotbar[target] = itemKey;
+                hotbar[otherHot] = prev;
+                for (let i = 0; i < bag.length; i++) if (bag[i] === itemKey) bag[i] = null;
+                ensureBagCapacity(bag);
+                return target;
+            }
+            const bagIdx = bag.indexOf(itemKey);
+            if (bagIdx >= 0) {
+                hotbar[target] = itemKey;
+                const keepPrev = Boolean(keepDisplaced && prev && ITEMS[prev] && (hotbar === creativeHotbar || (inv[prev] || 0) > 0));
+                bag[bagIdx] = keepPrev ? prev : null;
+                ensureBagCapacity(bag);
+                return target;
+            }
+            hotbar[target] = itemKey;
+            if (keepDisplaced && prev && prev !== itemKey && ITEMS[prev] && (hotbar === creativeHotbar || (inv[prev] || 0) > 0)) {
+                putItemInBag(bag, prev);
+            }
+            ensureBagCapacity(bag);
+            return target;
+        }
+
+        function reconcileSurvivalInventory() {
+            const seen = new Set();
+            for (let i = 0; i < 9; i++) {
+                const k = survivalHotbar[i];
+                if (!k || !ITEMS[k] || !(inv[k] > 0) || seen.has(k)) survivalHotbar[i] = null;
+                else seen.add(k);
+            }
+            ensureBagCapacity(survivalBag);
+            for (let i = 0; i < survivalBag.length; i++) {
+                const k = survivalBag[i];
+                if (!k || !ITEMS[k] || !(inv[k] > 0) || seen.has(k)) survivalBag[i] = null;
+                else seen.add(k);
+            }
+            for (const [k, c] of Object.entries(inv)) {
+                if (c > 0 && ITEMS[k] && !seen.has(k)) {
+                    putItemInBag(survivalBag, k);
+                    seen.add(k);
+                }
+            }
+            ensureBagCapacity(survivalBag);
+        }
+
+        function reconcileCreativeInventory() {
+            const seen = new Set();
+            for (let i = 0; i < 9; i++) {
+                const k = creativeHotbar[i];
+                if (!k || !ITEMS[k] || seen.has(k)) creativeHotbar[i] = null;
+                else seen.add(k);
+            }
+            ensureBagCapacity(creativeBag);
+            for (let i = 0; i < creativeBag.length; i++) {
+                const k = creativeBag[i];
+                if (!k || !ITEMS[k] || seen.has(k)) creativeBag[i] = null;
+                else seen.add(k);
+            }
+            ensureBagCapacity(creativeBag);
+        }
 
         function resetSurvivalInventory() {
             inv = Object.create(null);
             survivalHotbar = new Array(9).fill(null);
+            survivalBag = new Array(INV_BAG_SLOTS).fill(null);
+            invSelectedSlot = null;
         }
 
-        function addItem(itemKey, count = 1) {
-            if (!itemKey || !ITEMS[itemKey] || count <= 0) return;
+        function addItem(itemKey, count = 1, opts = null) {
+            if (!itemKey || !ITEMS[itemKey] || count <= 0) return { zone: null, idx: -1, overflowed: false };
             inv[itemKey] = (inv[itemKey] || 0) + count;
-            if (!survivalHotbar.includes(itemKey)) {
-                const empty = survivalHotbar.indexOf(null);
-                if (empty >= 0) survivalHotbar[empty] = itemKey;
+            const hotIdx = survivalHotbar.indexOf(itemKey);
+            if (hotIdx >= 0) return { zone: 'hotbar', idx: hotIdx, overflowed: false };
+            const existingBagIdx = survivalBag.indexOf(itemKey);
+            if (existingBagIdx >= 0) return { zone: 'bag', idx: existingBagIdx, overflowed: false };
+            const empty = survivalHotbar.indexOf(null);
+            if (empty >= 0) {
+                survivalHotbar[empty] = itemKey;
+                return { zone: 'hotbar', idx: empty, overflowed: false };
             }
+            // Bottom 9-slot Hotbar is FULL -> overflow into the Inventory Bag!
+            const bagIdx = putItemInBag(survivalBag, itemKey);
+            if (mode === 'survival' && !(opts && opts.silent)) {
+                const it = ITEMS[itemKey];
+                const now = performance.now();
+                if (now - lastOverflowToastAt > 350) {
+                    lastOverflowToastAt = now;
+                    addPopup(`🎒 Hotbar full! ${it.icon} ${it.name} → Inventory`, '#38bdf8');
+                }
+                announceStatus(`🎒 Hotbar full! ${it.icon} ${it.name} went into your Inventory (Slot ${bagIdx + 1}). Open 🎒 Bag (I) to switch it with your Hotbar!`);
+            }
+            return { zone: 'bag', idx: bagIdx, overflowed: true };
         }
 
         function consumeItem(itemKey, count = 1) {
@@ -4052,12 +4499,116 @@
                 delete inv[itemKey];
                 const idx = survivalHotbar.indexOf(itemKey);
                 if (idx >= 0) survivalHotbar[idx] = null;
+                const bagIdx = survivalBag.indexOf(itemKey);
+                if (bagIdx >= 0) survivalBag[bagIdx] = null;
+                ensureBagCapacity(survivalBag);
             }
             return true;
         }
 
         function activeHotbarList() {
             return mode === 'creative' ? creativeHotbar : survivalHotbar;
+        }
+
+        function activeBagList() {
+            return mode === 'creative' ? creativeBag : survivalBag;
+        }
+
+        function swapInventorySlots(fromZone, fromIdx, toZone, toIdx) {
+            if (mode === 'creative') reconcileCreativeInventory();
+            else reconcileSurvivalInventory();
+            const hotbar = activeHotbarList();
+            const bag = activeBagList();
+            const fromArr = fromZone === 'hotbar' ? hotbar : (fromZone === 'bag' ? bag : null);
+            const toArr = toZone === 'hotbar' ? hotbar : (toZone === 'bag' ? bag : null);
+            const fi = Math.floor(Number(fromIdx));
+            const ti = Math.floor(Number(toIdx));
+            if (!fromArr || !toArr || !Number.isFinite(fi) || !Number.isFinite(ti)) return { ok: false, reason: 'invalid_slot' };
+            if (fi < 0 || fi >= fromArr.length || ti < 0 || ti >= toArr.length) return { ok: false, reason: 'out_of_bounds' };
+            if (fromZone === toZone && fi === ti) return { ok: true, changed: false, fromItem: fromArr[fi], toItem: toArr[ti] };
+            const a = fromArr[fi] || null;
+            const b = toArr[ti] || null;
+            if (!a && !b) return { ok: true, changed: false, fromItem: null, toItem: null };
+            fromArr[fi] = b;
+            toArr[ti] = a;
+            ensureBagCapacity(bag);
+            playCraftSfx('place');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('light');
+            const itA = a ? ITEMS[a] : null;
+            const itB = b ? ITEMS[b] : null;
+            if (itA && itB) {
+                announceStatus(`🔄 Switched ${itA.icon} ${itA.name} with ${itB.icon} ${itB.name}!`);
+            } else if (itA) {
+                announceStatus(`🎒 Moved ${itA.icon} ${itA.name} to ${toZone === 'hotbar' ? `Hotbar Slot ${ti + 1}` : `Inventory Slot ${ti + 1}`}!`);
+            } else if (itB) {
+                announceStatus(`🎒 Moved ${itB.icon} ${itB.name} to ${fromZone === 'hotbar' ? `Hotbar Slot ${fi + 1}` : `Inventory Slot ${fi + 1}`}!`);
+            }
+            syncHUD();
+            const dlg = document.getElementById('cubecraft-craft-dialog');
+            if (dlg && dlg.open) renderCraftDialog();
+            return { ok: true, changed: true, fromItem: fromArr[fi], toItem: toArr[ti] };
+        }
+
+        function quickMoveInventorySlot(zone, idx) {
+            if (mode === 'creative') reconcileCreativeInventory();
+            else reconcileSurvivalInventory();
+            const hotbar = activeHotbarList();
+            const bag = activeBagList();
+            const i = Math.floor(Number(idx));
+            if (zone === 'bag') {
+                if (i < 0 || i >= bag.length || !bag[i]) return { ok: false, reason: 'empty' };
+                const emptyHot = hotbar.indexOf(null);
+                const targetSlot = emptyHot >= 0 ? emptyHot : selectedSlot;
+                const res = swapInventorySlots('bag', i, 'hotbar', targetSlot);
+                selectedSlot = targetSlot;
+                syncHUD();
+                const dlg = document.getElementById('cubecraft-craft-dialog');
+                if (dlg && dlg.open) renderCraftDialog();
+                return res;
+            }
+            if (zone === 'hotbar') {
+                if (i < 0 || i >= 9 || !hotbar[i]) return { ok: false, reason: 'empty' };
+                ensureBagCapacity(bag);
+                let emptyBag = bag.indexOf(null);
+                if (emptyBag < 0) {
+                    emptyBag = bag.length;
+                    for (let n = 0; n < 9; n++) bag.push(null);
+                }
+                return swapInventorySlots('hotbar', i, 'bag', emptyBag);
+            }
+            return { ok: false, reason: 'invalid_zone' };
+        }
+
+        function clearCreativeSlot(zone, idx) {
+            if (mode !== 'creative') return false;
+            const arr = zone === 'hotbar' ? creativeHotbar : (zone === 'bag' ? creativeBag : null);
+            const i = Math.floor(Number(idx));
+            if (!arr || i < 0 || i >= arr.length || !arr[i]) return false;
+            const it = ITEMS[arr[i]];
+            arr[i] = null;
+            ensureBagCapacity(creativeBag);
+            invSelectedSlot = null;
+            playCraftSfx('place');
+            if (it) announceStatus(`🗑️ Cleared ${it.name} from ${zone === 'hotbar' ? `Hotbar Slot ${i + 1}` : `Inventory Slot ${i + 1}`}.`);
+            syncHUD();
+            const dlg = document.getElementById('cubecraft-craft-dialog');
+            if (dlg && dlg.open) renderCraftDialog();
+            return true;
+        }
+        function tidyInventoryBag() {
+            if (mode === 'creative') reconcileCreativeInventory();
+            else reconcileSurvivalInventory();
+            const bag = activeBagList();
+            const items = bag.filter(k => k && ITEMS[k]);
+            for (let i = 0; i < bag.length; i++) bag[i] = i < items.length ? items[i] : null;
+            ensureBagCapacity(bag);
+            invSelectedSlot = null;
+            playCraftSfx('place');
+            announceStatus(`✨ Tidied your Inventory Backpack (${items.length} item${items.length === 1 ? '' : 's'})!`);
+            syncHUD();
+            const dlg = document.getElementById('cubecraft-craft-dialog');
+            if (dlg && dlg.open) renderCraftDialog();
+            return items.length;
         }
 
         function getHeldItemKey() {
@@ -4232,6 +4783,9 @@
             for (const ch of w.chunks.values()) {
                 if (ch.vbo) { gl.deleteBuffer(ch.vbo); ch.vbo = null; }
                 if (ch.vao) { deleteGpuVao(ch.vao); ch.vao = null; }
+                if (ch.waterVbo) { gl.deleteBuffer(ch.waterVbo); ch.waterVbo = null; }
+                if (ch.waterVao) { deleteGpuVao(ch.waterVao); ch.waterVao = null; }
+                ch.waterVertCount = 0;
                 ch.dirty = true;
             }
         }
@@ -5391,14 +5945,14 @@
             if (!sp || sp.opened) return false;
             sp.opened = true;
             rainbowChestOpened = true;
-            addItem('rainbow_sword', 1);
-            if (mode === 'creative' && !creativeHotbar.includes('rainbow_sword')) creativeHotbar[selectedSlot] = 'rainbow_sword';
-            else if (mode !== 'creative') {
+            addItem('rainbow_sword', 1, { silent: true });
+            if (mode === 'creative') {
+                if (!creativeHotbar.includes('rainbow_sword')) placeItemInHotbarSlot(creativeHotbar, creativeBag, selectedSlot, 'rainbow_sword');
+                selectedSlot = creativeHotbar.indexOf('rainbow_sword');
+            } else {
                 const sSlot = survivalHotbar.indexOf('rainbow_sword');
                 if (sSlot >= 0) selectedSlot = sSlot;
-                else survivalHotbar[selectedSlot] = 'rainbow_sword';
-            } else {
-                selectedSlot = creativeHotbar.indexOf('rainbow_sword');
+                else placeItemInHotbarSlot(survivalHotbar, survivalBag, selectedSlot, 'rainbow_sword');
             }
             playCraftSfx('levelup');
             playCraftSfx('diamond');
@@ -6863,7 +7417,7 @@
                 // Automatically grant the 🤖 Ultra Titan Mech Spawn Egg in God Mode!
                 addItem('egg_titan_mech', 1);
                 if (mode === 'creative' && !creativeHotbar.includes('egg_titan_mech')) {
-                    creativeHotbar[7] = 'egg_titan_mech';
+                    placeItemInHotbarSlot(creativeHotbar, creativeBag, 7, 'egg_titan_mech');
                 }
                 summonTitanMech(null, false);
                 // Spawn 2nd Wild Titan Mech FAR AWAY (never right next to you!) — follow its giant footprints to find it!
@@ -7615,6 +8169,20 @@
                     btn.title = `Slot ${idx + 1} (Empty — Mine blocks to collect!)`;
                 }
             });
+            const bagUsed = countBagItems(activeBagList());
+            const hotbarInvBtn = document.getElementById('btn-cc-hotbar-inv');
+            if (hotbarInvBtn) {
+                hotbarInvBtn.textContent = bagUsed > 0 ? `🎒 Bag (${bagUsed})` : '🎒 Bag';
+                if (hotbarInvBtn.classList) hotbarInvBtn.classList.toggle('has-items', bagUsed > 0);
+                hotbarInvBtn.title = bagUsed > 0
+                    ? `Open Inventory (I): ${bagUsed} item${bagUsed === 1 ? '' : 's'} waiting in your Inventory — tap to switch with your Hotbar!`
+                    : 'Open Inventory (I): extra blocks go here when your Hotbar is full! Switch items with your Hotbar!';
+            }
+            const toolInvBtn = document.getElementById('btn-cc-inventory');
+            if (toolInvBtn) {
+                toolInvBtn.textContent = bagUsed > 0 ? `🎒 Inventory (${bagUsed})` : '🎒 Inventory (I)';
+                if (toolInvBtn.classList) toolInvBtn.classList.toggle('has-items', bagUsed > 0);
+            }
         }
 
         function syncCockpitDockUI() {
@@ -7911,21 +8479,21 @@
                 renderCraftDialog();
                 return true;
             }
-            addItem(r.out, r.qty);
+            const addRes = addItem(r.out, r.qty, { silent: true });
             craftedCount++;
             awardXP(3);
-            const idx = survivalHotbar.indexOf(r.out);
-            if (idx >= 0 && mode === 'survival') selectedSlot = idx;
+            if (mode === 'survival' && addRes && addRes.zone === 'hotbar' && addRes.idx >= 0) selectedSlot = addRes.idx;
             playCraftSfx('craft');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
-            announceStatus(`⚒️ Crafted ${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}!`);
-            addPopup(`⚒️ +${r.qty} ${outIt.icon} ${outIt.name}!`, '#4ade80');
+            const bagSuffix = (mode === 'survival' && addRes && addRes.zone === 'bag') ? ' → 🎒 Inventory (Hotbar full!)' : '';
+            announceStatus(`⚒️ Crafted ${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}${bagSuffix}!`);
+            addPopup(`⚒️ +${r.qty} ${outIt.icon} ${outIt.name}${bagSuffix}!`, '#4ade80');
             syncHUD();
             renderCraftDialog();
             return true;
         }
 
-        function equipCreativeBlock(itemKey) {
+        function equipCreativeBlock(itemKey, opts = null) {
             if (!ITEMS[itemKey]) return false;
             const it = ITEMS[itemKey];
             if (it.armor) {
@@ -7933,14 +8501,55 @@
                 renderCraftDialog();
                 return true;
             }
+            reconcileCreativeInventory();
+            if (opts && opts.toBag) {
+                const hi = creativeHotbar.indexOf(itemKey);
+                if (hi >= 0) creativeHotbar[hi] = null;
+                const bi = putItemInBag(creativeBag, itemKey);
+                playCraftSfx('place');
+                announceStatus(`🎒 Added ${it.icon} ${it.name} to Inventory Slot ${bi + 1}!`);
+                addPopup(`🎒 ${it.icon} ${it.name} → Inventory`, '#38bdf8');
+                syncHUD();
+                renderCraftDialog();
+                return true;
+            }
+            if (invSelectedSlot && invSelectedSlot.zone === 'bag') {
+                const bi = invSelectedSlot.idx;
+                const hi = creativeHotbar.indexOf(itemKey);
+                if (hi >= 0) creativeHotbar[hi] = null;
+                const prevIdx = creativeBag.indexOf(itemKey);
+                if (prevIdx >= 0 && prevIdx !== bi) creativeBag[prevIdx] = null;
+                const prevInTarget = creativeBag[bi];
+                creativeBag[bi] = itemKey;
+                if (prevInTarget && prevInTarget !== itemKey) putItemInBag(creativeBag, prevInTarget);
+                invSelectedSlot = null;
+                playCraftSfx('place');
+                announceStatus(`🎒 Put ${it.icon} ${it.name} into Inventory Slot ${bi + 1}!`);
+                addPopup(`🎒 ${it.icon} ${it.name} → Inventory`, '#38bdf8');
+                syncHUD();
+                renderCraftDialog();
+                return true;
+            }
             const existing = creativeHotbar.indexOf(itemKey);
             if (existing >= 0) {
                 selectedSlot = existing;
+                announceStatus(`🎨 Selected ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
             } else {
-                creativeHotbar[selectedSlot] = itemKey;
+                const emptyHot = creativeHotbar.indexOf(null);
+                if (emptyHot >= 0) {
+                    const oldB = creativeBag.indexOf(itemKey);
+                    if (oldB >= 0) creativeBag[oldB] = null;
+                    creativeHotbar[emptyHot] = itemKey;
+                    selectedSlot = emptyHot;
+                    announceStatus(`🎨 Placed ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
+                } else {
+                    const displaced = creativeHotbar[selectedSlot];
+                    placeItemInHotbarSlot(creativeHotbar, creativeBag, selectedSlot, itemKey);
+                    const dispName = displaced && displaced !== itemKey && ITEMS[displaced] ? ` (${ITEMS[displaced].name} → 🎒 Inventory)` : '';
+                    announceStatus(`🎨 Equipped ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!${dispName}`);
+                }
             }
             playCraftSfx('place');
-            announceStatus(`🎨 Equipped ${it.icon} ${it.name} in Hotbar Slot ${selectedSlot + 1}!`);
             addPopup(`🎨 ${it.icon} ${it.name}`, '#38bdf8');
             syncHUD();
             renderCraftDialog();
@@ -7961,15 +8570,19 @@
             grid.innerHTML = matches.map(k => {
                 const it = ITEMS[k];
                 const isHeld = held === k;
+                const inBag = creativeBag.includes(k);
                 const kind = it.blockId ? 'Block' : (it.spawnMob ? (it.godOnly ? '⚡ God Egg' : 'Spawn Egg') : (it.food ? 'Food' : (it.toolType ? 'Tool' : (it.armor ? 'Armor' : 'Item'))));
                 return `
-                    <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
-                        <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
-                        <span class="cc-cat-meta">
-                            <span class="cc-cat-name">${it.name}</span>
-                            <span class="cc-cat-kind">${kind} • ∞</span>
-                        </span>
-                    </button>
+                    <div class="cc-cat-card-wrap">
+                        <button type="button" class="cc-cat-card${isHeld ? ' active' : ''}" data-cat-equip="${k}">
+                            <span class="cc-cat-icon" style="background:${it.color || '#334155'}">${it.icon}</span>
+                            <span class="cc-cat-meta">
+                                <span class="cc-cat-name">${it.name}</span>
+                                <span class="cc-cat-kind">${kind} • ∞${inBag ? ' • 🎒' : ''}</span>
+                            </span>
+                        </button>
+                        ${it.armor ? '' : `<button type="button" class="cc-cat-bag-btn" data-cat-bag="${k}" title="Put ${it.name} into your Inventory Bag">+🎒</button>`}
+                    </div>
                 `;
             }).join('');
             grid.querySelectorAll('[data-cat-equip]').forEach(btn => {
@@ -7977,6 +8590,57 @@
                     equipCreativeBlock(btn.getAttribute('data-cat-equip'));
                 });
             });
+            grid.querySelectorAll('[data-cat-bag]').forEach(btn => {
+                btn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    equipCreativeBlock(btn.getAttribute('data-cat-bag'), { toBag: true });
+                });
+            });
+        }
+
+        function handleInventorySlotClick(zone, idx, shiftKey = false) {
+            if (shiftKey) {
+                invSelectedSlot = null;
+                quickMoveInventorySlot(zone, idx);
+                return;
+            }
+            const arr = zone === 'hotbar' ? activeHotbarList() : activeBagList();
+            const itemKey = arr[idx] || null;
+            if (!invSelectedSlot) {
+                invSelectedSlot = { zone, idx };
+                if (zone === 'hotbar') {
+                    selectedSlot = idx;
+                    syncHUD();
+                }
+                renderCraftDialog();
+                return;
+            }
+            if (invSelectedSlot.zone === zone && invSelectedSlot.idx === idx) {
+                invSelectedSlot = null;
+                if (zone === 'hotbar') {
+                    selectedSlot = idx;
+                    syncHUD();
+                }
+                renderCraftDialog();
+                return;
+            }
+            const fromArr = invSelectedSlot.zone === 'hotbar' ? activeHotbarList() : activeBagList();
+            if (!fromArr[invSelectedSlot.idx] && !itemKey) {
+                invSelectedSlot = { zone, idx };
+                if (zone === 'hotbar') {
+                    selectedSlot = idx;
+                    syncHUD();
+                }
+                renderCraftDialog();
+                return;
+            }
+            const prevSel = invSelectedSlot;
+            invSelectedSlot = null;
+            swapInventorySlots(prevSel.zone, prevSel.idx, zone, idx);
+            if (zone === 'hotbar') selectedSlot = idx;
+            else if (prevSel.zone === 'hotbar') selectedSlot = prevSel.idx;
+            syncHUD();
+            renderCraftDialog();
         }
 
         function renderCraftDialog() {
@@ -8056,9 +8720,9 @@
                             if (mode === 'creative') {
                                 equipCreativeBlock(k);
                             } else {
-                                addItem(k, 16);
+                                addItem(k, 16, { silent: true });
                                 let slot = survivalHotbar.indexOf(k);
-                                if (slot < 0) { survivalHotbar[selectedSlot] = k; slot = selectedSlot; }
+                                if (slot < 0) { placeItemInHotbarSlot(survivalHotbar, survivalBag, selectedSlot, k); slot = selectedSlot; }
                                 selectedSlot = slot;
                                 syncHUD();
                             }
@@ -8077,37 +8741,151 @@
                 renderCreativeCatalog(inp ? inp.value : '');
             }
             if (invBox) {
-                const entries = Object.entries(inv).filter(([, c]) => c > 0);
-                if (entries.length === 0) {
-                    invBox.innerHTML = `<span class="cc-inv-pill">${mode === 'creative' ? '🎒 Creative Mode: Search any of the 161 blocks, Pistons, Spawners, or Armor above to equip!' : '🎒 Inventory is empty! Mine trees, stone, ores, or defeat mobs to collect items!'}</span>`;
-                } else {
-                    invBox.innerHTML = entries.map(([k, c]) => {
-                        const it = ITEMS[k];
-                        if (!it) return '';
-                        const activeCls = getHeldItemKey() === k ? ' active' : '';
-                        const actionLabel = it.armor ? 'Wear' : `×${c}`;
-                        return `<button type="button" class="cc-inv-pill${activeCls}" data-equip="${k}">${it.icon} ${it.name} <strong>${actionLabel}</strong></button>`;
-                    }).join('');
-                    invBox.querySelectorAll('[data-equip]').forEach(b => {
-                        b.addEventListener('click', () => {
-                            const k = b.getAttribute('data-equip');
-                            if (ITEMS[k] && ITEMS[k].armor) {
-                                equipArmorPiece(k, mode === 'survival');
-                                renderCraftDialog();
-                                return;
-                            }
-                            if (mode === 'creative') {
-                                equipCreativeBlock(k);
-                                return;
-                            }
-                            let slot = survivalHotbar.indexOf(k);
-                            if (slot < 0) { survivalHotbar[selectedSlot] = k; slot = selectedSlot; }
-                            selectedSlot = slot;
-                            syncHUD();
-                            renderCraftDialog();
-                        });
-                    });
+                if (mode === 'creative') reconcileCreativeInventory();
+                else reconcileSurvivalInventory();
+                const hotbar = activeHotbarList();
+                const bag = activeBagList();
+                const bagUsed = countBagItems(bag);
+                const hotUsed = hotbar.filter(k => k && ITEMS[k]).length;
+                if (invSelectedSlot) {
+                    const selArr = invSelectedSlot.zone === 'hotbar' ? hotbar : bag;
+                    if (invSelectedSlot.idx < 0 || invSelectedSlot.idx >= selArr.length) invSelectedSlot = null;
                 }
+                const pickedKey = invSelectedSlot
+                    ? ((invSelectedSlot.zone === 'hotbar' ? hotbar : bag)[invSelectedSlot.idx] || null)
+                    : null;
+                const pickedIt = pickedKey ? ITEMS[pickedKey] : null;
+                const renderSlotCell = (zone, idx, itemKey) => {
+                    const it = itemKey ? ITEMS[itemKey] : null;
+                    const isPicked = Boolean(invSelectedSlot && invSelectedSlot.zone === zone && invSelectedSlot.idx === idx);
+                    const isTarget = Boolean(invSelectedSlot && !isPicked);
+                    const isHeld = zone === 'hotbar' && idx === selectedSlot;
+                    const cnt = it ? (mode === 'creative' ? '∞' : (inv[itemKey] || 0)) : 0;
+                    const showCnt = Boolean(it && (mode === 'creative' || !it.toolType || cnt > 1));
+                    const shortName = it ? it.name.split(' ')[0] : '';
+                    const slotLabel = zone === 'hotbar' ? `Hotbar Slot ${idx + 1}` : `Inventory Slot ${idx + 1}`;
+                    const titleText = it
+                        ? `${slotLabel}: ${it.name}${mode === 'survival' ? ` (×${cnt})` : ' (∞)'} — Tap to pick up & switch, Shift+Click to quick-move, or drag & drop!`
+                        : `${slotLabel}: Empty — Tap after picking an item to move it here!`;
+                    const cls = [
+                        'cc-slot-cell',
+                        zone === 'hotbar' ? 'cc-slot-hotbar' : 'cc-slot-bag',
+                        it ? 'is-filled' : 'is-empty',
+                        isHeld ? 'is-held' : '',
+                        isPicked ? 'is-picked' : '',
+                        isTarget ? 'is-target' : ''
+                    ].filter(Boolean).join(' ');
+                    return `<button type="button" class="${cls}" data-inv-zone="${zone}" data-inv-idx="${idx}" draggable="${it ? 'true' : 'false'}" title="${titleText}" aria-label="${titleText}" aria-pressed="${isPicked ? 'true' : 'false'}">`
+                        + (zone === 'hotbar' ? `<span class="cc-slot-num">${idx + 1}</span>` : '')
+                        + (it
+                            ? `<span class="cc-slot-ico" style="background:${it.color || 'rgba(51,65,85,0.7)'}">${it.icon}</span><span class="cc-slot-name">${shortName}</span>${showCnt ? `<span class="cc-slot-cnt">${mode === 'creative' ? '∞' : cnt}</span>` : ''}`
+                            : `<span class="cc-slot-empty-dot">·</span>`)
+                        + `</button>`;
+                };
+                let barHtml = '';
+                if (invSelectedSlot) {
+                    const srcLabel = invSelectedSlot.zone === 'hotbar' ? `Hotbar #${invSelectedSlot.idx + 1}` : `Inventory #${invSelectedSlot.idx + 1}`;
+                    const labelHtml = pickedIt
+                        ? `🔄 Moving <strong>${pickedIt.icon} ${pickedIt.name}</strong> (${srcLabel}) — tap ANY Hotbar or Inventory slot to <strong>SWITCH</strong>!`
+                        : `⬜ Selected empty <strong>${srcLabel}</strong> — tap any item to move it here!`;
+                    const quickBtn = pickedIt
+                        ? `<button type="button" class="cc-inv-act-btn is-accent" data-inv-quick="${invSelectedSlot.zone}:${invSelectedSlot.idx}">${invSelectedSlot.zone === 'bag' ? '⬇️ Move to Hotbar' : '⬆️ Move to Inventory'}</button>`
+                        : '';
+                    const wearBtn = (pickedIt && pickedIt.armor)
+                        ? `<button type="button" class="cc-inv-act-btn is-wear" data-inv-wear="${pickedKey}">🛡️ Wear Armor</button>`
+                        : '';
+                    const clearBtn = (mode === 'creative' && pickedIt)
+                        ? `<button type="button" class="cc-inv-act-btn is-danger" data-inv-clear="${invSelectedSlot.zone}:${invSelectedSlot.idx}">🗑️ Clear</button>`
+                        : '';
+                    barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar is-active"><span class="cc-inv-swap-msg">${labelHtml}</span><span class="cc-inv-swap-btns">${quickBtn}${wearBtn}${clearBtn}<button type="button" class="cc-inv-act-btn" data-inv-cancel>✕ Cancel</button></span></div>`;
+                } else {
+                    const tip = bagUsed > 0
+                        ? `🎒 <strong>${bagUsed} item${bagUsed === 1 ? '' : 's'}</strong> in your Inventory! Tap any block in your Inventory, then tap a Hotbar slot (1–9) to <strong>SWITCH</strong> them (or drag &amp; drop!).`
+                        : (hotUsed >= 9
+                            ? `🎒 Your 9-slot Bottom Hotbar is <strong>FULL (9/9)</strong>! Any new blocks you pick up go into your Inventory below — tap any two slots to <strong>SWITCH</strong>!`
+                            : `👆 When your 9-slot Bottom Hotbar is full, extra blocks go into your <strong>Inventory</strong> below! Tap any two slots (or drag &amp; drop) to <strong>SWITCH</strong> them!`);
+                    const tidyBtn = bagUsed > 1
+                        ? `<span class="cc-inv-swap-btns"><button id="btn-cc-inv-tidy" type="button" class="cc-inv-act-btn is-accent" data-inv-tidy>✨ Tidy Bag</button></span>`
+                        : '';
+                    barHtml = `<div id="cc-inv-swap-bar" class="cc-inv-swap-bar"><span class="cc-inv-swap-msg">${tip}</span>${tidyBtn}</div>`;
+                }
+                const bagCells = bag.map((k, i) => renderSlotCell('bag', i, k)).join('');
+                const hotbarCells = hotbar.map((k, i) => renderSlotCell('hotbar', i, k)).join('');
+                invBox.innerHTML = `
+                    <div class="cc-inv-board">
+                        ${barHtml}
+                        <div class="cc-inv-sub-label">🎒 Inventory Backpack (${bagUsed} / ${bag.length} slots — overflow items go here when Hotbar is full!)</div>
+                        <div id="cc-inv-bag-grid" class="cc-inv-grid" role="grid" aria-label="CubeCraft Inventory Backpack">${bagCells}</div>
+                        <div class="cc-inv-sub-label cc-inv-hotbar-label">⬇️ Bottom Hotbar (${hotUsed} / 9 slots) — tap a slot to switch with your Inventory!</div>
+                        <div id="cc-inv-hotbar-grid" class="cc-inv-grid cc-inv-hotbar-grid" role="grid" aria-label="CubeCraft Bottom Hotbar">${hotbarCells}</div>
+                    </div>
+                `;
+                let dragSrc = null;
+                invBox.querySelectorAll('.cc-slot-cell').forEach(btn => {
+                    const zone = btn.getAttribute('data-inv-zone');
+                    const idx = Number(btn.getAttribute('data-inv-idx'));
+                    btn.addEventListener('click', (ev) => {
+                        handleInventorySlotClick(zone, idx, Boolean(ev && ev.shiftKey));
+                    });
+                    btn.addEventListener('dragstart', (ev) => {
+                        dragSrc = { zone, idx };
+                        if (ev.dataTransfer) {
+                            ev.dataTransfer.effectAllowed = 'move';
+                            try { ev.dataTransfer.setData('text/plain', `${zone}:${idx}`); } catch (_) {}
+                        }
+                    });
+                    btn.addEventListener('dragover', (ev) => {
+                        ev.preventDefault();
+                        if (ev.dataTransfer) ev.dataTransfer.dropEffect = 'move';
+                        if (btn.classList) btn.classList.add('is-dragover');
+                    });
+                    btn.addEventListener('dragleave', () => {
+                        if (btn.classList) btn.classList.remove('is-dragover');
+                    });
+                    btn.addEventListener('drop', (ev) => {
+                        ev.preventDefault();
+                        if (btn.classList) btn.classList.remove('is-dragover');
+                        let src = dragSrc;
+                        if (!src && ev.dataTransfer) {
+                            try {
+                                const raw = ev.dataTransfer.getData('text/plain') || '';
+                                const parts = raw.split(':');
+                                if (parts.length === 2) src = { zone: parts[0], idx: Number(parts[1]) };
+                            } catch (_) {}
+                        }
+                        dragSrc = null;
+                        if (!src) return;
+                        invSelectedSlot = null;
+                        swapInventorySlots(src.zone, src.idx, zone, idx);
+                        if (zone === 'hotbar') selectedSlot = idx;
+                        syncHUD();
+                        renderCraftDialog();
+                    });
+                });
+                const quickEl = invBox.querySelector('[data-inv-quick]');
+                if (quickEl) quickEl.addEventListener('click', () => {
+                    const [z, iStr] = quickEl.getAttribute('data-inv-quick').split(':');
+                    invSelectedSlot = null;
+                    quickMoveInventorySlot(z, Number(iStr));
+                });
+                const wearEl = invBox.querySelector('[data-inv-wear]');
+                if (wearEl) wearEl.addEventListener('click', () => {
+                    invSelectedSlot = null;
+                    equipArmorPiece(wearEl.getAttribute('data-inv-wear'), mode === 'survival');
+                    renderCraftDialog();
+                });
+                const clearEl = invBox.querySelector('[data-inv-clear]');
+                if (clearEl) clearEl.addEventListener('click', () => {
+                    const [z, iStr] = clearEl.getAttribute('data-inv-clear').split(':');
+                    clearCreativeSlot(z, Number(iStr));
+                });
+                const cancelEl = invBox.querySelector('[data-inv-cancel]');
+                if (cancelEl) cancelEl.addEventListener('click', () => {
+                    invSelectedSlot = null;
+                    renderCraftDialog();
+                });
+                const tidyEl = invBox.querySelector('[data-inv-tidy]');
+                if (tidyEl) tidyEl.addEventListener('click', () => tidyInventoryBag());
             }
             if (recBox) {
                 recBox.innerHTML = RECIPES.map(r => {
@@ -8140,7 +8918,7 @@
             }
         }
 
-        function openCraftDialog() {
+        function openCraftDialog(focusTarget = 'inventory') {
             const dlg = document.getElementById('cubecraft-craft-dialog');
             if (!dlg) return;
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
@@ -8148,19 +8926,23 @@
             }
             mineBtnHeld = false;
             jumpBtnHeld = false;
+            invSelectedSlot = null;
             Object.keys(keys).forEach(k => { keys[k] = false; });
             renderCraftDialog();
             if (!dlg.open && typeof dlg.showModal === 'function') dlg.showModal();
-            if (mode === 'creative') {
+            const body = dlg.querySelector('.cc-craft-body');
+            if (mode === 'creative' && focusTarget === 'craft') {
                 const inp = dlg.querySelector('#cc-creative-search');
                 if (inp) { inp.focus(); inp.select(); }
+            } else if (body) {
+                body.scrollTop = 0;
             }
         }
 
         // Dialog light-dismiss Safari fallback + IME-safe Creative Search Enter handling
         const craftDlgEl = document.getElementById('cubecraft-craft-dialog');
         if (craftDlgEl) {
-            craftDlgEl.addEventListener('close', () => { craftDlgEl.returnValue = ''; });
+            craftDlgEl.addEventListener('close', () => { craftDlgEl.returnValue = ''; invSelectedSlot = null; });
             if (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype)) {
                 const outside = (e) => {
                     const r = craftDlgEl.getBoundingClientRect();
@@ -8293,7 +9075,9 @@
                 inv: Object.assign({}, inv),
                 equippedArmor: Object.assign({}, equippedArmor),
                 hotbar: survivalHotbar.slice(),
+                survivalBag: survivalBag.slice(),
                 creativeHotbar: creativeHotbar.slice(),
+                creativeBag: creativeBag.slice(),
                 selectedSlot,
                 mode,
                 godMode,
@@ -8416,7 +9200,12 @@
             inv = Object.create(null);
             if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
             survivalHotbar = (Array.isArray(d.hotbar) && d.hotbar.length === 9) ? d.hotbar.slice() : new Array(9).fill(null);
+            survivalBag = Array.isArray(d.survivalBag) ? d.survivalBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
             creativeHotbar = (Array.isArray(d.creativeHotbar) && d.creativeHotbar.length === 9) ? d.creativeHotbar.slice() : CREATIVE_DEFAULT_HOTBAR.slice();
+            creativeBag = Array.isArray(d.creativeBag) ? d.creativeBag.slice() : new Array(INV_BAG_SLOTS).fill(null);
+            invSelectedSlot = null;
+            reconcileSurvivalInventory();
+            reconcileCreativeInventory();
             if (typeof d.selectedSlot === 'number') selectedSlot = Math.max(0, Math.min(8, d.selectedSlot));
             mode = (d.mode === 'creative') ? 'creative' : 'survival';
             if (d.difficulty && DIFFICULTIES[d.difficulty]) difficulty = d.difficulty;
@@ -8749,28 +9538,124 @@
         let faceDrawTool = 'paint'; // 'paint' | 'erase'
         let faceDrawPointerDown = false;
         let faceDrawWired = false;
+        const faceUndoStack = [];
+        let outfitDesignSlot = 'shirt'; // 'shirt' | 'pants' | 'shoes'
+        let outfitDrawColorIdx = '8';   // vibrant Gold Yellow default brush for designing clothes!
+        let outfitDrawTool = 'paint';   // 'paint' | 'erase'
+        let outfitDrawPointerDown = false;
+        let outfitDrawWired = false;
+        const outfitUndoStacks = { shirt: [], pants: [], shoes: [] };
+        const STUDIO_UNDO_MAX = 25;
+        const OUTFIT_BASE_COLOR = { shirt: 'b', pants: 'b', shoes: '4' };
+        function pushFaceUndo() {
+            const snap = { grid: sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize), size: wardrobe.customFaceSize || 8 };
+            const top = faceUndoStack[faceUndoStack.length - 1];
+            if (top && top.grid === snap.grid && top.size === snap.size) return;
+            faceUndoStack.push(snap);
+            if (faceUndoStack.length > STUDIO_UNDO_MAX) faceUndoStack.shift();
+        }
+        function undoCustomFace() {
+            if (!wardrobe.customFaceUnlocked || faceUndoStack.length === 0) return false;
+            const prev = faceUndoStack.pop();
+            wardrobe.customFaceSize = prev.size || detectGridSize(prev.grid);
+            wardrobe.customFace = sanitizeFaceGrid(prev.grid, wardrobe.customFaceSize);
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            playCraftSfx('place');
+            setSkinsMessage(`↩️ Undid last Face step (${wardrobe.customFaceSize}×${wardrobe.customFaceSize})!`, '#7dd3fc');
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+        function editCustomFace(faceId) {
+            if (!wardrobe.customFaceUnlocked) return unlockFaceDrawer();
+            const savedCf = findSavedCustomFace(faceId);
+            if (!savedCf) return false;
+            pushFaceUndo();
+            const g = sanitizeFaceGrid(savedCf.grid);
+            wardrobe.customFaceSize = detectGridSize(g);
+            wardrobe.customFace = g;
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            playCraftSfx('place');
+            setSkinsMessage(`✏️ Loaded "${savedCf.name}" (${wardrobe.customFaceSize}×${wardrobe.customFaceSize}) onto the drawing canvas! Edit & click Done to save!`, '#7dd3fc');
+            renderSkinsDialog();
+            return true;
+        }
+        function pushOutfitUndo(slot) {
+            const st = outfitUndoStacks[slot];
+            if (!st) return;
+            const sz = wardrobe.customOutfitSizes[slot] || 8;
+            const snap = { grid: sanitizeFaceGrid(wardrobe.customDrafts[slot], sz), size: sz };
+            const top = st[st.length - 1];
+            if (top && top.grid === snap.grid && top.size === snap.size) return;
+            st.push(snap);
+            if (st.length > STUDIO_UNDO_MAX) st.shift();
+        }
+        function undoCustomOutfit(slotArg) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const st = outfitUndoStacks[slot];
+            if (!st || st.length === 0) return false;
+            const prev = st.pop();
+            wardrobe.customOutfitSizes[slot] = prev.size || detectGridSize(prev.grid);
+            wardrobe.customDrafts[slot] = sanitizeFaceGrid(prev.grid, wardrobe.customOutfitSizes[slot]);
+            wardrobe[slot] = `${slot}_custom`;
+            saveWardrobeState();
+            playCraftSfx('place');
+            setSkinsMessage(`↩️ Undid last ${slot} design step (${wardrobe.customOutfitSizes[slot]}×${wardrobe.customOutfitSizes[slot]})!`, '#7dd3fc');
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+        function editCustomOutfit(slotArg, itemId) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const saved = findSavedCustomOutfit(slot, itemId);
+            if (!saved) return false;
+            pushOutfitUndo(slot);
+            const g = sanitizeFaceGrid(saved.grid);
+            outfitDesignSlot = slot;
+            wardrobe.customOutfitSizes[slot] = detectGridSize(g);
+            wardrobe.customDrafts[slot] = g;
+            if (slot === 'pants' && saved.style) wardrobe.customDraftPantsStyle = saved.style === 'shorts' ? 'shorts' : 'long';
+            wardrobe[slot] = `${slot}_custom`;
+            saveWardrobeState();
+            playCraftSfx('place');
+            setSkinsMessage(`✏️ Loaded "${saved.name}" (${wardrobe.customOutfitSizes[slot]}×${wardrobe.customOutfitSizes[slot]}) into the designer! Edit & click Done to save!`, '#7dd3fc');
+            renderSkinsDialog();
+            return true;
+        }
 
-        function drawFaceGrid2D(ctx2, x, y, size, grid64, withGridLines = false) {
+        function drawGridRect2D(ctx2, x, y, w, h, gridStr, withGridLines = false) {
             if (!ctx2) return;
-            const g = sanitizeFaceGrid(grid64);
-            const cell = size / 8;
-            for (let r = 0; r < 8; r++) {
-                for (let col = 0; col < 8; col++) {
-                    const ch = g[r * 8 + col];
-                    ctx2.fillStyle = FACE_PALETTE_MAP[ch] || '#f2c7a3';
-                    ctx2.fillRect(x + col * cell, y + r * cell, Math.ceil(cell), Math.ceil(cell));
+            const g = sanitizeFaceGrid(gridStr);
+            const S = detectGridSize(g);
+            const cw = w / S, ch = h / S;
+            for (let r = 0; r < S; r++) {
+                for (let col = 0; col < S; col++) {
+                    const chCode = g[r * S + col];
+                    ctx2.fillStyle = FACE_PALETTE_MAP[chCode] || '#f2c7a3';
+                    ctx2.fillRect(x + col * cw, y + r * ch, Math.ceil(cw) + 0.5, Math.ceil(ch) + 0.5);
                 }
             }
             if (withGridLines) {
-                ctx2.strokeStyle = 'rgba(15, 23, 42, 0.28)';
-                ctx2.lineWidth = 1;
-                for (let i = 1; i < 8; i++) {
+                ctx2.strokeStyle = S > 16 ? 'rgba(15, 23, 42, 0.20)' : 'rgba(15, 23, 42, 0.28)';
+                ctx2.lineWidth = S > 20 ? 0.65 : 1;
+                for (let i = 1; i < S; i++) {
                     ctx2.beginPath();
-                    ctx2.moveTo(x + i * cell, y); ctx2.lineTo(x + i * cell, y + size);
-                    ctx2.moveTo(x, y + i * cell); ctx2.lineTo(x + size, y + i * cell);
+                    ctx2.moveTo(x + i * cw, y); ctx2.lineTo(x + i * cw, y + h);
+                    ctx2.moveTo(x, y + i * ch); ctx2.lineTo(x + w, y + i * ch);
                     ctx2.stroke();
                 }
             }
+        }
+        function drawFaceGrid2D(ctx2, x, y, size, gridStr, withGridLines = false) {
+            drawGridRect2D(ctx2, x, y, size, size, gridStr, withGridLines);
         }
         function renderFaceDrawCanvas() {
             const cv = document.getElementById('cc-face-draw-canvas');
@@ -8780,15 +9665,68 @@
             c.clearRect(0, 0, cv.width, cv.height);
             drawFaceGrid2D(c, 0, 0, cv.width, wardrobe.customFace, true);
         }
+        function setCustomFaceGridSize(sizeInput) {
+            if (!wardrobe.customFaceUnlocked) return unlockFaceDrawer();
+            const nextSize = parseSquareFrameSize(sizeInput);
+            if (!nextSize) {
+                playCraftSfx('hit');
+                const msg = `📐 Type a square frame size from ${FACE_GRID_MIN}×${FACE_GRID_MIN} to ${FACE_GRID_MAX}×${FACE_GRID_MAX} (e.g. 4x4, 8x8, 12x12, 16x16, or 32x32)!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'invalid_size', min: FACE_GRID_MIN, max: FACE_GRID_MAX };
+            }
+            pushFaceUndo();
+            wardrobe.customFace = resampleFaceGrid(wardrobe.customFace, nextSize);
+            wardrobe.customFaceSize = nextSize;
+            saveWardrobeState();
+            playCraftSfx('place');
+            const detailWord = nextSize > 8 ? 'MORE details!' : (nextSize < 8 ? 'chunky retro pixels!' : 'classic 8×8!');
+            const msg = `📐 Face square frame set to ${nextSize}×${nextSize} (${nextSize * nextSize} squares — ${detailWord})`;
+            setSkinsMessage(msg, '#7dd3fc');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (wardrobe.face === 'face_custom' && onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, size: nextSize, pixels: nextSize * nextSize, grid: wardrobe.customFace };
+        }
+        function applyFaceGridSizeFromInput() {
+            const inp = document.getElementById('cc-face-size-input');
+            const rawVal = inp && typeof inp.value === 'string' ? inp.value : '';
+            const res = setCustomFaceGridSize(rawVal);
+            if (res && res.ok && inp) inp.value = `${res.size}x${res.size}`;
+            return res;
+        }
+        function toggleFaceSizePanel(forceOpen) {
+            const panel = document.getElementById('cc-face-size-panel');
+            const btn = document.getElementById('btn-cc-face-size-toggle');
+            if (!panel) return false;
+            const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : Boolean(panel.hidden);
+            panel.hidden = !nextOpen;
+            if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            if (nextOpen) {
+                const inp = document.getElementById('cc-face-size-input');
+                if (inp) {
+                    const s = wardrobe.customFaceSize || 8;
+                    if (!inp.value) inp.value = `${s}x${s}`;
+                    if (typeof inp.focus === 'function') inp.focus();
+                    if (typeof inp.select === 'function') inp.select();
+                }
+            }
+            return nextOpen;
+        }
         function setCustomFacePixel(col, row, colorIdx = null) {
             if (!wardrobe.customFaceUnlocked) return false;
+            const S = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
             const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
-            if (cx < 0 || cx > 7 || ry < 0 || ry > 7) return false;
+            if (cx < 0 || cx >= S || ry < 0 || ry >= S) return false;
             const idx = String(colorIdx !== null ? colorIdx : (faceDrawTool === 'erase' ? '0' : faceDrawColorIdx)).toLowerCase();
             if (!FACE_PALETTE_MAP[idx]) return false;
-            const cur = sanitizeFaceGrid(wardrobe.customFace);
-            const pos = ry * 8 + cx;
+            const cur = sanitizeFaceGrid(wardrobe.customFace, S);
+            const pos = ry * S + cx;
             if (cur[pos] === idx) return true;
+            if (!faceDrawPointerDown) pushFaceUndo();
             wardrobe.customFace = cur.slice(0, pos) + idx + cur.slice(pos + 1);
             wardrobe.face = 'face_custom';
             saveWardrobeState();
@@ -8800,9 +9738,12 @@
             }
             return true;
         }
-        function setCustomFaceGrid(grid64) {
+        function setCustomFaceGrid(gridStr) {
             if (!wardrobe.customFaceUnlocked) return false;
-            wardrobe.customFace = sanitizeFaceGrid(grid64);
+            pushFaceUndo();
+            const cleaned = sanitizeFaceGrid(gridStr);
+            wardrobe.customFaceSize = detectGridSize(cleaned);
+            wardrobe.customFace = cleaned;
             wardrobe.face = 'face_custom';
             saveWardrobeState();
             renderSkinsDialog();
@@ -8815,20 +9756,78 @@
             if (!wardrobe.customFaceUnlocked) return false;
             const idx = String(colorIdx !== null ? colorIdx : faceDrawColorIdx).toLowerCase();
             if (!FACE_PALETTE_MAP[idx]) return false;
-            return setCustomFaceGrid(idx.repeat(64));
+            const S = wardrobe.customFaceSize || 8;
+            return setCustomFaceGrid(idx.repeat(S * S));
         }
         function clearCustomFace() {
             if (!wardrobe.customFaceUnlocked) return false;
-            setSkinsMessage('↩️ Reset your drawing canvas to blank skin!', '#7dd3fc');
-            return setCustomFaceGrid('0'.repeat(64));
+            const S = wardrobe.customFaceSize || 8;
+            setSkinsMessage(`↩️ Reset your ${S}×${S} drawing canvas to blank skin!`, '#7dd3fc');
+            return setCustomFaceGrid('0'.repeat(S * S));
         }
         function copyPresetToCustomFace() {
             if (!wardrobe.customFaceUnlocked) return false;
-            const srcFace = wardrobe.face === 'face_custom'
-                ? WARDROBE_CATALOG.faces[0]
-                : findWardrobeItem('faces', wardrobe.face);
-            setSkinsMessage(`📋 Copied ${srcFace.name} to your drawing canvas!`, '#7dd3fc');
-            return setCustomFaceGrid(srcFace.grid);
+            const S = wardrobe.customFaceSize || 8;
+            const savedCf = findSavedCustomFace(wardrobe.face);
+            const srcFace = savedCf
+                ? savedCf
+                : (wardrobe.face === 'face_custom' ? WARDROBE_CATALOG.faces[0] : findWardrobeItem('faces', wardrobe.face));
+            setSkinsMessage(`📋 Copied ${srcFace.name} onto your ${S}×${S} drawing canvas!`, '#7dd3fc');
+            return setCustomFaceGrid(resampleFaceGrid(srcFace.grid, S));
+        }
+        function finishCustomFace(optionalName = '') {
+            if (!wardrobe.customFaceUnlocked) {
+                return unlockFaceDrawer();
+            }
+            const nameInp = document.getElementById('cc-face-name-input');
+            const rawName = (typeof optionalName === 'string' && optionalName.trim())
+                ? optionalName.trim()
+                : (nameInp && typeof nameInp.value === 'string' ? nameInp.value.trim() : '');
+            const num = Math.max(1, Number(wardrobe.nextCustomFaceNum) || (wardrobe.customFaces.length + 1));
+            const id = `face_custom_${num}`;
+            const name = (rawName || `My Face #${num}`).slice(0, 24);
+            const S = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
+            const grid = sanitizeFaceGrid(wardrobe.customFace, S);
+            wardrobe.nextCustomFaceNum = num + 1;
+            wardrobe.customFaces.push({ id, name, grid, size: S });
+            wardrobe.face = id;
+            // Reset the drawing canvas to a fresh blank skin at your chosen ?x? size so you can immediately draw another one!
+            wardrobe.customFace = '0'.repeat(S * S);
+            if (nameInp) nameInp.value = '';
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const msg = `✅ Saved "${name}" (${S}×${S}) to your Face Collection (${wardrobe.customFaces.length} saved)! Draw another face & click Done anytime!`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup(`🎨 SAVED ${name.toUpperCase()}!`, '#4ade80');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, id, name, grid, size: S, equipped: id, count: wardrobe.customFaces.length };
+        }
+        function deleteCustomFace(faceId) {
+            if (!wardrobe.customFaceUnlocked || !Array.isArray(wardrobe.customFaces)) return false;
+            const idx = wardrobe.customFaces.findIndex(cf => cf.id === faceId);
+            if (idx < 0) return false;
+            const removed = wardrobe.customFaces.splice(idx, 1)[0];
+            if (wardrobe.face === faceId) {
+                const fallback = wardrobe.customFaces.length > 0 ? wardrobe.customFaces[wardrobe.customFaces.length - 1].id : 'face_classic';
+                wardrobe.face = fallback;
+            }
+            saveWardrobeState();
+            playCraftSfx('place');
+            const msg = `🗑️ Removed "${removed.name}" from your Face Collection.`;
+            setSkinsMessage(msg, '#cbd5e1');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
         }
         function equipCustomFace() {
             if (!wardrobe.customFaceUnlocked) {
@@ -8892,14 +9891,16 @@
                 if (!wardrobe.customFaceUnlocked) return;
                 const r = cv.getBoundingClientRect();
                 if (!r || !r.width || !r.height) return;
-                const col = Math.floor(((e.clientX - r.left) / r.width) * 8);
-                const row = Math.floor(((e.clientY - r.top) / r.height) * 8);
-                if (col >= 0 && col < 8 && row >= 0 && row < 8) {
+                const S = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
+                const col = Math.floor(((e.clientX - r.left) / r.width) * S);
+                const row = Math.floor(((e.clientY - r.top) / r.height) * S);
+                if (col >= 0 && col < S && row >= 0 && row < S) {
                     setCustomFacePixel(col, row);
                 }
             };
             cv.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
+                if (wardrobe.customFaceUnlocked) pushFaceUndo();
                 faceDrawPointerDown = true;
                 if (cv.setPointerCapture && e.pointerId !== undefined) {
                     try { cv.setPointerCapture(e.pointerId); } catch (_) {}
@@ -8935,15 +9936,300 @@
             if (btnFill) btnFill.addEventListener('click', () => { fillCustomFace(); playCraftSfx('place'); });
             if (btnCopy) btnCopy.addEventListener('click', () => { copyPresetToCustomFace(); playCraftSfx('place'); });
             if (btnClear) btnClear.addEventListener('click', () => { clearCustomFace(); playCraftSfx('place'); });
+            const sizeForm = document.getElementById('cc-face-size-form');
+            if (sizeForm) {
+                sizeForm.addEventListener('submit', (ev) => {
+                    ev.preventDefault();
+                    applyFaceGridSizeFromInput();
+                });
+            }
+        }
+
+        // 🎨 Custom Shirt, Pants & Shoes Designer Studio (FREE — design & click Done to save unlimited pieces!)
+        function normalizeOutfitSlot(slot) {
+            if (slot === 'shirt' || slot === 'pants' || slot === 'shoes') return slot;
+            return outfitDesignSlot;
+        }
+        function renderOutfitDrawCanvas() {
+            const cv = document.getElementById('cc-outfit-draw-canvas');
+            if (!cv || typeof cv.getContext !== 'function') return;
+            const c = cv.getContext('2d');
+            if (!c) return;
+            c.clearRect(0, 0, cv.width, cv.height);
+            drawGridRect2D(c, 0, 0, cv.width, cv.height, wardrobe.customDrafts[outfitDesignSlot], true);
+        }
+        function setOutfitDesignerSlot(slot) {
+            if (slot !== 'shirt' && slot !== 'pants' && slot !== 'shoes') return false;
+            outfitDesignSlot = slot;
+            renderSkinsDialog();
+            return true;
+        }
+        function setCustomPantsStyle(style) {
+            wardrobe.customDraftPantsStyle = (style === 'shorts') ? 'shorts' : 'long';
+            saveWardrobeState();
+            renderSkinsPreview();
+            renderSkinsDialog();
+            if (wardrobe.pants === 'pants_custom' && onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return wardrobe.customDraftPantsStyle;
+        }
+        function setCustomOutfitGridSize(slotArg, sizeInput) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const nextSize = parseSquareFrameSize(sizeInput);
+            if (!nextSize) {
+                playCraftSfx('hit');
+                const msg = `📐 Type a square frame size from ${FACE_GRID_MIN}×${FACE_GRID_MIN} to ${FACE_GRID_MAX}×${FACE_GRID_MAX} (e.g. 4x4, 8x8, 16x16, or 32x32)!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'invalid_size', min: FACE_GRID_MIN, max: FACE_GRID_MAX };
+            }
+            pushOutfitUndo(slot);
+            wardrobe.customDrafts[slot] = resampleFaceGrid(wardrobe.customDrafts[slot], nextSize);
+            wardrobe.customOutfitSizes[slot] = nextSize;
+            saveWardrobeState();
+            playCraftSfx('place');
+            const lbl = slot === 'shirt' ? 'Shirt' : (slot === 'pants' ? 'Pants' : 'Shoes');
+            const detailWord = nextSize > 8 ? 'MORE details!' : (nextSize < 8 ? 'chunky retro pixels!' : 'classic 8×8!');
+            const msg = `📐 ${lbl} square frame set to ${nextSize}×${nextSize} (${nextSize * nextSize} squares — ${detailWord})`;
+            setSkinsMessage(msg, '#7dd3fc');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (wardrobe[slot] === `${slot}_custom` && onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, slot, size: nextSize, pixels: nextSize * nextSize, grid: wardrobe.customDrafts[slot] };
+        }
+        function applyOutfitGridSizeFromInput() {
+            const inp = document.getElementById('cc-outfit-size-input');
+            const rawVal = inp && typeof inp.value === 'string' ? inp.value : '';
+            const res = setCustomOutfitGridSize(outfitDesignSlot, rawVal);
+            if (res && res.ok && inp) inp.value = `${res.size}x${res.size}`;
+            return res;
+        }
+        function toggleOutfitSizePanel(forceOpen) {
+            const panel = document.getElementById('cc-outfit-size-panel');
+            const btn = document.getElementById('btn-cc-outfit-size-toggle');
+            if (!panel) return false;
+            const nextOpen = (typeof forceOpen === 'boolean') ? forceOpen : Boolean(panel.hidden);
+            panel.hidden = !nextOpen;
+            if (btn) btn.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+            if (nextOpen) {
+                const inp = document.getElementById('cc-outfit-size-input');
+                if (inp) {
+                    const s = wardrobe.customOutfitSizes[outfitDesignSlot] || 8;
+                    if (!inp.value) inp.value = `${s}x${s}`;
+                    if (typeof inp.focus === 'function') inp.focus();
+                    if (typeof inp.select === 'function') inp.select();
+                }
+            }
+            return nextOpen;
+        }
+        function setCustomOutfitPixel(slotArg, col, row, colorIdx = null) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const S = wardrobe.customOutfitSizes[slot] || detectGridSize(wardrobe.customDrafts[slot]);
+            const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
+            if (cx < 0 || cx >= S || ry < 0 || ry >= S) return false;
+            const eraseIdx = OUTFIT_BASE_COLOR[slot] || 'b';
+            const idx = String(colorIdx !== null ? colorIdx : (outfitDrawTool === 'erase' ? eraseIdx : outfitDrawColorIdx)).toLowerCase();
+            if (!FACE_PALETTE_MAP[idx]) return false;
+            const cur = sanitizeFaceGrid(wardrobe.customDrafts[slot], S);
+            const pos = ry * S + cx;
+            if (cur[pos] === idx) return true;
+            if (!outfitDrawPointerDown) pushOutfitUndo(slot);
+            wardrobe.customDrafts[slot] = cur.slice(0, pos) + idx + cur.slice(pos + 1);
+            wardrobe[slot] = `${slot}_custom`;
+            saveWardrobeState();
+            renderOutfitDrawCanvas();
+            renderSkinsPreview();
+            const thumb = document.querySelector(`[data-skin-id="${slot}_custom"] canvas`);
+            if (thumb && typeof thumb.getContext === 'function') {
+                drawGridRect2D(thumb.getContext('2d'), 0, 0, thumb.width, thumb.height, wardrobe.customDrafts[slot], false);
+            }
+            return true;
+        }
+        function setCustomOutfitGrid(slotArg, gridStr) {
+            const slot = normalizeOutfitSlot(slotArg);
+            pushOutfitUndo(slot);
+            const cleaned = sanitizeFaceGrid(gridStr);
+            wardrobe.customOutfitSizes[slot] = detectGridSize(cleaned);
+            wardrobe.customDrafts[slot] = cleaned;
+            wardrobe[slot] = `${slot}_custom`;
+            saveWardrobeState();
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+        function fillCustomOutfit(slotArg, colorIdx = null) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const idx = String(colorIdx !== null ? colorIdx : outfitDrawColorIdx).toLowerCase();
+            if (!FACE_PALETTE_MAP[idx]) return false;
+            const S = wardrobe.customOutfitSizes[slot] || 8;
+            return setCustomOutfitGrid(slot, idx.repeat(S * S));
+        }
+        function clearCustomOutfit(slotArg) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const S = wardrobe.customOutfitSizes[slot] || 8;
+            const baseIdx = OUTFIT_BASE_COLOR[slot] || 'b';
+            const label = slot === 'shirt' ? 'Shirt' : (slot === 'pants' ? 'Pants' : 'Shoes');
+            setSkinsMessage(`↩️ Reset your ${S}×${S} ${label} design canvas!`, '#7dd3fc');
+            return setCustomOutfitGrid(slot, baseIdx.repeat(S * S));
+        }
+        function copyCurrentToCustomOutfit(slotArg) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const S = wardrobe.customOutfitSizes[slot] || 8;
+            const activePiece = getActiveOutfitPiece(slot);
+            const grid = activePiece.grid ? resampleFaceGrid(activePiece.grid, S) : closestPaletteIdxForHex(activePiece.hex).repeat(S * S);
+            if (slot === 'pants' && activePiece.style) wardrobe.customDraftPantsStyle = activePiece.style === 'shorts' ? 'shorts' : 'long';
+            setSkinsMessage(`📋 Copied ${activePiece.name} onto your ${S}×${S} designer canvas!`, '#7dd3fc');
+            return setCustomOutfitGrid(slot, grid);
+        }
+        function equipCustomOutfit(slotArg) {
+            const slot = normalizeOutfitSlot(slotArg);
+            wardrobe[slot] = `${slot}_custom`;
+            saveWardrobeState();
+            playCraftSfx('place');
+            const label = slot === 'shirt' ? 'Shirt' : (slot === 'pants' ? 'Pants' : 'Shoes');
+            const msg = `🎨 Wearing your custom ${label} draft!`;
+            setSkinsMessage(msg, '#4ade80');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, equipped: `${slot}_custom`, cost: 0 };
+        }
+        function finishCustomOutfit(slotArg = null, optionalName = '') {
+            const slot = normalizeOutfitSlot(slotArg);
+            const cat = outfitCatForSlot(slot);
+            const nameInp = document.getElementById('cc-outfit-name-input');
+            const rawName = (typeof optionalName === 'string' && optionalName.trim())
+                ? optionalName.trim()
+                : (nameInp && typeof nameInp.value === 'string' ? nameInp.value.trim() : '');
+            const num = Math.max(1, Number(wardrobe.nextCustomOutfitNum[slot]) || (wardrobe.customOutfits[cat].length + 1));
+            const id = `${slot}_custom_${num}`;
+            const defTitle = slot === 'shirt' ? 'My Shirt' : (slot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'My Shorts' : 'My Pants') : 'My Shoes');
+            const name = (rawName || `${defTitle} #${num}`).slice(0, 24);
+            const S = wardrobe.customOutfitSizes[slot] || detectGridSize(wardrobe.customDrafts[slot]);
+            const grid = sanitizeFaceGrid(wardrobe.customDrafts[slot], S);
+            const entry = { id, name, grid, size: S, hex: dominantGridHex(grid) };
+            if (slot === 'pants') entry.style = wardrobe.customDraftPantsStyle === 'shorts' ? 'shorts' : 'long';
+            wardrobe.nextCustomOutfitNum[slot] = num + 1;
+            wardrobe.customOutfits[cat].push(entry);
+            wardrobe[slot] = id;
+            // Reset draft canvas cleanly at your chosen ?x? size so you can immediately design another one!
+            wardrobe.customDrafts[slot] = (OUTFIT_BASE_COLOR[slot] || 'b').repeat(S * S);
+            if (nameInp) nameInp.value = '';
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const count = wardrobe.customOutfits[cat].length;
+            const msg = `✅ Saved "${name}" (${S}×${S}) to your ${slot === 'shirt' ? 'Shirts' : (slot === 'pants' ? 'Pants' : 'Shoes')} (${count} saved)! Design another & click Done anytime!`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup(`🎨 SAVED ${name.toUpperCase()}!`, '#4ade80');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, slot, id, name, grid, size: S, style: entry.style || null, equipped: id, count };
+        }
+        function deleteCustomOutfit(slotArg, itemId) {
+            const slot = normalizeOutfitSlot(slotArg);
+            const cat = outfitCatForSlot(slot);
+            const list = wardrobe.customOutfits[cat];
+            if (!Array.isArray(list)) return false;
+            const idx = list.findIndex(it => it.id === itemId);
+            if (idx < 0) return false;
+            const removed = list.splice(idx, 1)[0];
+            if (wardrobe[slot] === itemId) {
+                wardrobe[slot] = list.length > 0 ? list[list.length - 1].id : (slot === 'shirt' ? 'shirt_blue' : (slot === 'pants' ? 'shorts_orange' : 'shoes_black'));
+            }
+            saveWardrobeState();
+            playCraftSfx('place');
+            setSkinsMessage(`🗑️ Removed "${removed.name}" from your custom designs.`, '#cbd5e1');
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+        function wireOutfitDrawEditor() {
+            if (outfitDrawWired) return;
+            const cv = document.getElementById('cc-outfit-draw-canvas');
+            if (!cv) return;
+            outfitDrawWired = true;
+            const paintAtEvent = (e) => {
+                const r = cv.getBoundingClientRect();
+                if (!r || !r.width || !r.height) return;
+                const S = wardrobe.customOutfitSizes[outfitDesignSlot] || detectGridSize(wardrobe.customDrafts[outfitDesignSlot]);
+                const col = Math.floor(((e.clientX - r.left) / r.width) * S);
+                const row = Math.floor(((e.clientY - r.top) / r.height) * S);
+                if (col >= 0 && col < S && row >= 0 && row < S) {
+                    setCustomOutfitPixel(outfitDesignSlot, col, row);
+                }
+            };
+            cv.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                pushOutfitUndo(outfitDesignSlot);
+                outfitDrawPointerDown = true;
+                if (cv.setPointerCapture && e.pointerId !== undefined) {
+                    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                paintAtEvent(e);
+            });
+            cv.addEventListener('pointermove', (e) => {
+                if (!outfitDrawPointerDown) return;
+                e.preventDefault();
+                paintAtEvent(e);
+            });
+            const endPaint = () => {
+                if (!outfitDrawPointerDown) return;
+                outfitDrawPointerDown = false;
+                if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                    global.CubeJoin.pushNow('cubecraft');
+                }
+            };
+            cv.addEventListener('pointerup', endPaint);
+            cv.addEventListener('pointercancel', endPaint);
+
+            const btnPaint = document.getElementById('btn-cc-outfit-paint');
+            const btnErase = document.getElementById('btn-cc-outfit-erase');
+            const btnFill = document.getElementById('btn-cc-outfit-fill');
+            const btnCopy = document.getElementById('btn-cc-outfit-copy');
+            const btnClear = document.getElementById('btn-cc-outfit-clear');
+            const syncToolBtns = () => {
+                if (btnPaint) btnPaint.classList.toggle('is-active', outfitDrawTool === 'paint');
+                if (btnErase) btnErase.classList.toggle('is-active', outfitDrawTool === 'erase');
+            };
+            if (btnPaint) btnPaint.addEventListener('click', () => { outfitDrawTool = 'paint'; syncToolBtns(); });
+            if (btnErase) btnErase.addEventListener('click', () => { outfitDrawTool = 'erase'; syncToolBtns(); });
+            if (btnFill) btnFill.addEventListener('click', () => { fillCustomOutfit(outfitDesignSlot); playCraftSfx('place'); });
+            if (btnCopy) btnCopy.addEventListener('click', () => { copyCurrentToCustomOutfit(outfitDesignSlot); playCraftSfx('place'); });
+            if (btnClear) btnClear.addEventListener('click', () => { clearCustomOutfit(outfitDesignSlot); playCraftSfx('place'); });
+            const oSizeForm = document.getElementById('cc-outfit-size-form');
+            if (oSizeForm) {
+                oSizeForm.addEventListener('submit', (ev) => {
+                    ev.preventDefault();
+                    applyOutfitGridSizeFromInput();
+                });
+            }
         }
 
         function renderSkinsPreview() {
             const cv = document.getElementById('cc-skin-preview-canvas');
             const sumEl = document.getElementById('cc-skin-summary');
             const fa = getActiveFaceInfo();
-            const sh = findWardrobeItem('shirts', wardrobe.shirt);
-            const pa = findWardrobeItem('pants', wardrobe.pants);
-            const so = findWardrobeItem('shoes', wardrobe.shoes);
+            const sh = getActiveOutfitPiece('shirt');
+            const pa = getActiveOutfitPiece('pants');
+            const so = getActiveOutfitPiece('shoes');
             if (sumEl) {
                 sumEl.textContent = `${fa.isCustom ? '🎨' : '🙂'} ${fa.name} • 👕 ${sh.name} • ${pa.style === 'shorts' ? '🩳' : '👖'} ${pa.name} • 👟 ${so.name}`;
             }
@@ -8972,34 +10258,41 @@
                 c.lineWidth = 2;
                 c.strokeRect(x, y, w, h);
             };
+            const gridBox = (x, y, w, h, grid64) => {
+                drawGridRect2D(c, x, y, w, h, grid64, false);
+                c.strokeStyle = 'rgba(2, 6, 23, 0.55)';
+                c.lineWidth = 2;
+                c.strokeRect(x, y, w, h);
+            };
             // Head with live 8x8 selected or custom drawn face!
             drawFaceGrid2D(c, 68, 22, 44, fa.grid, false);
             c.strokeStyle = 'rgba(2, 6, 23, 0.55)';
             c.lineWidth = 2;
             c.strokeRect(68, 22, 44, 44);
-            // Torso + Arms (Shirt!)
+            // Torso + Arms (Shirt — renders custom 8x8 pixel design when designed!)
             const sFill = fillShirt();
-            box(66, 68, 48, 56, sFill);
+            if (sh.grid) gridBox(66, 68, 48, 56, sh.grid);
+            else box(66, 68, 48, 56, sFill);
             box(46, 68, 18, 44, sFill);
             box(116, 68, 18, 44, sFill);
             box(46, 112, 18, 14, skinCol); // hands
             box(116, 112, 18, 14, skinCol);
-            // Shorts OR Long Pants (supports Rainbow Pants!)
+            // Shorts OR Long Pants (renders custom 8x8 pixel design when designed!)
             const pFill = fillPants();
             if (pa.style === 'shorts') {
-                box(66, 126, 22, 30, pFill);
-                box(92, 126, 22, 30, pFill);
+                if (pa.grid) { gridBox(66, 126, 22, 30, pa.grid); gridBox(92, 126, 22, 30, pa.grid); }
+                else { box(66, 126, 22, 30, pFill); box(92, 126, 22, 30, pFill); }
                 // Bare lower legs below shorts!
                 box(67, 156, 20, 22, skinCol);
                 box(93, 156, 20, 22, skinCol);
             } else {
-                box(66, 126, 22, 52, pFill);
-                box(92, 126, 22, 52, pFill);
+                if (pa.grid) { gridBox(66, 126, 22, 52, pa.grid); gridBox(92, 126, 22, 52, pa.grid); }
+                else { box(66, 126, 22, 52, pFill); box(92, 126, 22, 52, pFill); }
             }
-            // Shoes (supports Rainbow Shoes + sole + laces!)
+            // Shoes (renders custom 8x8 pixel design when designed!)
             const soFill = fillShoes();
-            box(64, 178, 25, 19, soFill);
-            box(91, 178, 25, 19, soFill);
+            if (so.grid) { gridBox(64, 178, 25, 19, so.grid); gridBox(91, 178, 25, 19, so.grid); }
+            else { box(64, 178, 25, 19, soFill); box(91, 178, 25, 19, soFill); }
             c.fillStyle = 'rgba(255, 255, 255, 0.55)';
             c.fillRect(70, 183, 13, 3); c.fillRect(97, 183, 13, 3);
             c.fillStyle = 'rgba(2, 6, 23, 0.65)';
@@ -9015,6 +10308,43 @@
         function selectOrBuyWardrobeItem(category, itemId) {
             if (category === 'faces' && itemId === 'face_custom') {
                 return wardrobe.customFaceUnlocked ? equipCustomFace() : unlockFaceDrawer();
+            }
+            if (category === 'faces' && typeof itemId === 'string' && itemId.startsWith('face_custom_')) {
+                if (!wardrobe.customFaceUnlocked) return unlockFaceDrawer();
+                const savedCf = findSavedCustomFace(itemId);
+                if (!savedCf) return { ok: false, reason: 'not_found' };
+                wardrobe.face = savedCf.id;
+                saveWardrobeState();
+                playCraftSfx('place');
+                const msg = `🎨 Equipped "${savedCf.name}" from your Face Collection!`;
+                setSkinsMessage(msg, '#4ade80');
+                announceStatus(msg);
+                renderSkinsDialog();
+                renderHUD();
+                if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                    global.CubeJoin.pushNow('cubecraft');
+                }
+                return { ok: true, purchased: false, equipped: savedCf.id, cost: 0 };
+            }
+            if ((category === 'shirts' || category === 'pants' || category === 'shoes') && typeof itemId === 'string') {
+                const oSlot = category === 'shirts' ? 'shirt' : (category === 'pants' ? 'pants' : 'shoes');
+                if (itemId === `${oSlot}_custom`) return equipCustomOutfit(oSlot);
+                if (itemId.startsWith(`${oSlot}_custom_`)) {
+                    const savedO = findSavedCustomOutfit(oSlot, itemId);
+                    if (!savedO) return { ok: false, reason: 'not_found' };
+                    wardrobe[oSlot] = savedO.id;
+                    saveWardrobeState();
+                    playCraftSfx('place');
+                    const msg = `🎨 Equipped your custom "${savedO.name}"!`;
+                    setSkinsMessage(msg, '#4ade80');
+                    announceStatus(msg);
+                    renderSkinsDialog();
+                    renderHUD();
+                    if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                        global.CubeJoin.pushNow('cubecraft');
+                    }
+                    return { ok: true, purchased: false, equipped: savedO.id, cost: 0 };
+                }
             }
             const list = WARDROBE_CATALOG[category];
             if (!list) return { ok: false, reason: 'invalid_category' };
@@ -9257,14 +10587,25 @@
             renderSkinsPreview();
             renderRainbowUpgradesSection();
 
-            // 1. Render Selectable Faces Grid (including My Drawn Face card!)
+            // 1. Render Selectable Faces Grid (including ALL saved custom faces from your collection + live drawing canvas!)
             const facesGrid = document.getElementById('cc-skins-faces-grid');
+            const faceCountBadge = document.getElementById('cc-face-collection-count');
+            if (faceCountBadge) {
+                const nSaved = Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.length : 0;
+                faceCountBadge.textContent = nSaved > 0 ? ` • 🎨 ${nSaved} Drawn Face${nSaved === 1 ? '' : 's'} Saved!` : '';
+            }
             if (facesGrid && typeof document.createElement === 'function') {
                 facesGrid.innerHTML = '';
-                const faceEntries = WARDROBE_CATALOG.faces.slice();
+                const faceEntries = [];
                 if (wardrobe.customFaceUnlocked) {
-                    faceEntries.unshift({ id: 'face_custom', name: '🎨 My Drawn Face', cost: 0, grid: wardrobe.customFace, isCustom: true });
+                    if (Array.isArray(wardrobe.customFaces)) {
+                        for (const cf of wardrobe.customFaces) {
+                            faceEntries.push({ id: cf.id, name: `🎨 ${cf.name}`, cost: 0, grid: cf.grid, isCustom: true, isSavedCustom: true });
+                        }
+                    }
+                    faceEntries.push({ id: 'face_custom', name: '🖌️ Drawing Pad', cost: 0, grid: wardrobe.customFace, isCustom: true, isSavedCustom: false });
                 }
+                for (const preset of WARDROBE_CATALOG.faces) faceEntries.push(preset);
                 for (const item of faceEntries) {
                     const owned = item.isCustom ? wardrobe.customFaceUnlocked : wardrobe.owned.has(item.id);
                     const equipped = wardrobe.face === item.id;
@@ -9274,18 +10615,45 @@
                     btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
                     btn.setAttribute('data-skin-cat', 'faces');
                     btn.setAttribute('data-skin-id', item.id);
+                    if (item.isSavedCustom) {
+                        const editBtn = document.createElement('span');
+                        editBtn.className = 'cc-skin-card-edit';
+                        editBtn.setAttribute('role', 'button');
+                        editBtn.setAttribute('tabindex', '0');
+                        editBtn.title = `Edit ${item.name} in Face Drawer`;
+                        editBtn.setAttribute('aria-label', `Edit ${item.name}`);
+                        editBtn.textContent = '✏️';
+                        editBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            editCustomFace(item.id);
+                        });
+                        btn.appendChild(editBtn);
+                        const delBtn = document.createElement('span');
+                        delBtn.className = 'cc-skin-card-del';
+                        delBtn.setAttribute('role', 'button');
+                        delBtn.setAttribute('tabindex', '0');
+                        delBtn.title = `Delete ${item.name}`;
+                        delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+                        delBtn.textContent = '✕';
+                        delBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            deleteCustomFace(item.id);
+                        });
+                        btn.appendChild(delBtn);
+                    }
                     const thumb = document.createElement('canvas');
-                    thumb.width = 32; thumb.height = 32;
+                    thumb.width = 64; thumb.height = 64;
                     thumb.className = 'cc-skin-face-thumb';
                     if (typeof thumb.getContext === 'function') {
-                        drawFaceGrid2D(thumb.getContext('2d'), 0, 0, 32, item.grid, false);
+                        drawFaceGrid2D(thumb.getContext('2d'), 0, 0, 64, item.grid, false);
                     }
                     const nm = document.createElement('span');
                     nm.className = 'cc-skin-name';
                     nm.textContent = item.name;
                     const tag = document.createElement('span');
                     tag.className = 'cc-skin-tag';
-                    tag.textContent = equipped ? '✅ Equipped' : (owned ? 'Free / Owned' : `💰 ${item.cost}`);
+                    const itemSz = item.isCustom ? detectGridSize(item.grid) : 8;
+                    tag.textContent = equipped ? '✅ Equipped' : (item.isSavedCustom ? `My Face • ${itemSz}×${itemSz}` : (item.isCustom ? `Draft • ${itemSz}×${itemSz}` : (owned ? 'Free / Owned' : `💰 ${item.cost}`)));
                     btn.appendChild(thumb);
                     btn.appendChild(nm);
                     btn.appendChild(tag);
@@ -9301,6 +10669,15 @@
             if (editorWrap) editorWrap.hidden = !wardrobe.customFaceUnlocked;
             if (wardrobe.customFaceUnlocked) {
                 wireFaceDrawEditor();
+                const curFaceSz = wardrobe.customFaceSize || detectGridSize(wardrobe.customFace);
+                const szToggleBtn = document.getElementById('btn-cc-face-size-toggle');
+                if (szToggleBtn) szToggleBtn.textContent = `📐 ?×? Frame (${curFaceSz}×${curFaceSz})`;
+                const szCurLabel = document.getElementById('cc-face-size-current');
+                if (szCurLabel) szCurLabel.textContent = `Current: ${curFaceSz}×${curFaceSz} (${curFaceSz * curFaceSz} squares)`;
+                document.querySelectorAll('[data-face-size]').forEach((chip) => {
+                    const chipSz = Number(chip.getAttribute('data-face-size'));
+                    if (chip.classList) chip.classList.toggle('is-active', chipSz === curFaceSz);
+                });
                 const palEl = document.getElementById('cc-face-palette');
                 if (palEl && typeof document.createElement === 'function') {
                     palEl.innerHTML = '';
@@ -9327,7 +10704,62 @@
                 renderFaceDrawCanvas();
             }
 
-            // 3. Render Shirts, Shorts/Long Pants & Shoes Grids
+            // 2b. Render Custom Shirt, Pants & Shoes Designer Studio (FREE!)
+            wireOutfitDrawEditor();
+            const curOutfitSz = wardrobe.customOutfitSizes[outfitDesignSlot] || detectGridSize(wardrobe.customDrafts[outfitDesignSlot]);
+            const oSzToggleBtn = document.getElementById('btn-cc-outfit-size-toggle');
+            if (oSzToggleBtn) oSzToggleBtn.textContent = `📐 ?×? Frame (${curOutfitSz}×${curOutfitSz})`;
+            const oSzCurLabel = document.getElementById('cc-outfit-size-current');
+            if (oSzCurLabel) oSzCurLabel.textContent = `Current: ${curOutfitSz}×${curOutfitSz} (${curOutfitSz * curOutfitSz} squares)`;
+            document.querySelectorAll('[data-outfit-size]').forEach((chip) => {
+                const chipSz = Number(chip.getAttribute('data-outfit-size'));
+                if (chip.classList) chip.classList.toggle('is-active', chipSz === curOutfitSz);
+            });
+            for (const [btnId, slotKey] of [['btn-cc-design-shirt', 'shirt'], ['btn-cc-design-pants', 'pants'], ['btn-cc-design-shoes', 'shoes']]) {
+                const tb = document.getElementById(btnId);
+                if (tb) {
+                    const act = outfitDesignSlot === slotKey;
+                    tb.classList.toggle('is-active', act);
+                    tb.setAttribute('aria-pressed', act ? 'true' : 'false');
+                }
+            }
+            const pantsStyleRow = document.getElementById('cc-outfit-pants-style-row');
+            if (pantsStyleRow) pantsStyleRow.hidden = (outfitDesignSlot !== 'pants');
+            const pLongBtn = document.getElementById('btn-cc-design-pants-long');
+            const pShortBtn = document.getElementById('btn-cc-design-pants-shorts');
+            if (pLongBtn) pLongBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle !== 'shorts');
+            if (pShortBtn) pShortBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle === 'shorts');
+            const outfitPalEl = document.getElementById('cc-outfit-palette');
+            if (outfitPalEl && typeof document.createElement === 'function') {
+                outfitPalEl.innerHTML = '';
+                for (const col of FACE_PALETTE) {
+                    const sw = document.createElement('button');
+                    sw.type = 'button';
+                    sw.className = 'cc-face-swatch' + (outfitDrawTool === 'paint' && outfitDrawColorIdx === col.idx ? ' is-active' : '');
+                    sw.style.background = col.hex;
+                    sw.title = col.name;
+                    sw.setAttribute('aria-label', col.name);
+                    sw.setAttribute('data-outfit-color', col.idx);
+                    sw.addEventListener('click', () => {
+                        outfitDrawColorIdx = col.idx;
+                        outfitDrawTool = 'paint';
+                        const bp = document.getElementById('btn-cc-outfit-paint');
+                        const be = document.getElementById('btn-cc-outfit-erase');
+                        if (bp) bp.classList.add('is-active');
+                        if (be) be.classList.remove('is-active');
+                        renderSkinsDialog();
+                    });
+                    outfitPalEl.appendChild(sw);
+                }
+            }
+            const outfitHintEl = document.getElementById('cc-outfit-designer-hint');
+            if (outfitHintEl) {
+                const lbl = outfitDesignSlot === 'shirt' ? 'Shirt' : (outfitDesignSlot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'Shorts' : 'Long Pants') : 'Shoes');
+                outfitHintEl.innerHTML = `Drawing your custom <strong>${lbl}</strong> — tap or drag on the grid, then click <strong>✅ Done</strong> to save &amp; design another!`;
+            }
+            renderOutfitDrawCanvas();
+
+            // 3. Render Shirts, Shorts/Long Pants & Shoes Grids (Saved Custom Designs first + Preset Catalog!)
             const grids = [
                 ['shirts', 'cc-skins-shirts-grid', 'shirt'],
                 ['pants', 'cc-skins-pants-grid', 'pants'],
@@ -9337,8 +10769,23 @@
                 const grid = document.getElementById(gridId);
                 if (!grid || typeof document.createElement !== 'function') continue;
                 grid.innerHTML = '';
-                for (const item of WARDROBE_CATALOG[cat]) {
-                    const owned = wardrobe.owned.has(item.id);
+                const savedList = (wardrobe.customOutfits && Array.isArray(wardrobe.customOutfits[cat])) ? wardrobe.customOutfits[cat] : [];
+                const combined = [];
+                for (const cu of savedList) {
+                    combined.push({ id: cu.id, name: `🎨 ${cu.name}`, grid: cu.grid, style: cu.style, hex: cu.hex, cost: 0, isCustom: true, isSavedCustom: true });
+                }
+                combined.push({
+                    id: `${slotKey}_custom`,
+                    name: slotKey === 'shirt' ? '🖌️ Shirt Draft' : (slotKey === 'pants' ? '🖌️ Pants Draft' : '🖌️ Shoes Draft'),
+                    grid: wardrobe.customDrafts[slotKey],
+                    style: slotKey === 'pants' ? wardrobe.customDraftPantsStyle : undefined,
+                    cost: 0,
+                    isCustom: true,
+                    isSavedCustom: false
+                });
+                for (const preset of WARDROBE_CATALOG[cat]) combined.push(preset);
+                for (const item of combined) {
+                    const owned = item.isCustom ? true : wardrobe.owned.has(item.id);
                     const equipped = wardrobe[slotKey] === item.id;
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -9346,18 +10793,58 @@
                     btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
                     btn.setAttribute('data-skin-cat', cat);
                     btn.setAttribute('data-skin-id', item.id);
-                    const sw = document.createElement('span');
-                    sw.className = 'cc-skin-swatch';
-                    sw.style.background = item.rainbow
-                        ? 'linear-gradient(135deg,#ef4444,#facc15,#22c55e,#38bdf8,#c084fc)'
-                        : item.hex;
+                    if (item.isSavedCustom) {
+                        const editBtn = document.createElement('span');
+                        editBtn.className = 'cc-skin-card-edit';
+                        editBtn.setAttribute('role', 'button');
+                        editBtn.setAttribute('tabindex', '0');
+                        editBtn.title = `Edit ${item.name} in Outfit Designer`;
+                        editBtn.setAttribute('aria-label', `Edit ${item.name}`);
+                        editBtn.textContent = '✏️';
+                        editBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            editCustomOutfit(slotKey, item.id);
+                        });
+                        btn.appendChild(editBtn);
+                        const delBtn = document.createElement('span');
+                        delBtn.className = 'cc-skin-card-del';
+                        delBtn.setAttribute('role', 'button');
+                        delBtn.setAttribute('tabindex', '0');
+                        delBtn.title = `Delete ${item.name}`;
+                        delBtn.setAttribute('aria-label', `Delete ${item.name}`);
+                        delBtn.textContent = '✕';
+                        delBtn.addEventListener('click', (ev) => {
+                            ev.stopPropagation();
+                            deleteCustomOutfit(slotKey, item.id);
+                        });
+                        btn.appendChild(delBtn);
+                    }
+                    if (item.isCustom && item.grid) {
+                        const thumb = document.createElement('canvas');
+                        thumb.width = 64; thumb.height = 64;
+                        thumb.className = 'cc-skin-face-thumb';
+                        if (typeof thumb.getContext === 'function') {
+                            drawGridRect2D(thumb.getContext('2d'), 0, 0, 64, 64, item.grid, false);
+                        }
+                        btn.appendChild(thumb);
+                    } else {
+                        const sw = document.createElement('span');
+                        sw.className = 'cc-skin-swatch';
+                        sw.style.background = item.rainbow
+                            ? 'linear-gradient(135deg,#ef4444,#facc15,#22c55e,#38bdf8,#c084fc)'
+                            : item.hex;
+                        btn.appendChild(sw);
+                    }
                     const nm = document.createElement('span');
                     nm.className = 'cc-skin-name';
                     nm.textContent = item.name;
                     const tag = document.createElement('span');
                     tag.className = 'cc-skin-tag';
-                    tag.textContent = equipped ? '✅ Equipped' : (owned ? 'Free / Owned' : `💰 ${item.cost}`);
-                    btn.appendChild(sw);
+                    const oSz = item.isCustom && item.grid ? detectGridSize(item.grid) : 8;
+                    const customLbl = item.isSavedCustom
+                        ? `${slotKey === 'pants' ? (item.style === 'shorts' ? 'Shorts' : 'Pants') : 'Design'} • ${oSz}×${oSz}`
+                        : `Draft • ${oSz}×${oSz}`;
+                    tag.textContent = equipped ? '✅ Equipped' : (item.isCustom ? customLbl : (owned ? 'Free / Owned' : `💰 ${item.cost}`));
                     btn.appendChild(nm);
                     btn.appendChild(tag);
                     btn.addEventListener('click', () => selectOrBuyWardrobeItem(cat, item.id));
@@ -10402,7 +11889,7 @@
                 godOreFoundCount++;
                 addItem('god_ore', 1);
                 if (mode === 'creative') {
-                    if (!creativeHotbar.includes('god_ore')) creativeHotbar[selectedSlot] = 'god_ore';
+                    if (!creativeHotbar.includes('god_ore')) placeItemInHotbarSlot(creativeHotbar, creativeBag, selectedSlot, 'god_ore');
                     else selectedSlot = creativeHotbar.indexOf('god_ore');
                 } else {
                     const gSlot = survivalHotbar.indexOf('god_ore');
@@ -12932,15 +14419,13 @@
                 syncHUD();
             }
 
-            // Faster Survival Hunger drain (walking, sprinting, or staying active drains hunger cleanly down to 0!)
+            // Survival Hunger drain: exact -1 hunger every 5 minutes (300 seconds)!
             if (mode === 'survival') {
-                const movingNow = mLen > 0.05;
-                const drainRate = wantSprint ? 3.2 : (movingNow ? 1.6 : 0.9);
-                hungerDrainT += dt * drainRate;
-                if (hungerDrainT >= 8.0) {
-                    hungerDrainT = 0;
+                hungerDrainT += dt;
+                while (hungerDrainT + 1e-6 >= HUNGER_DRAIN_SECONDS) {
+                    hungerDrainT = Math.max(0, hungerDrainT - HUNGER_DRAIN_SECONDS);
                     if (hunger > 0) {
-                        hunger = Math.max(0, Number((hunger - 0.5).toFixed(2)));
+                        hunger = Math.max(0, Number((hunger - 1).toFixed(2)));
                         syncHUD();
                     }
                 }
@@ -13417,18 +14902,25 @@
                 }
             }
 
-            gl.viewport(0, 0, glCanvas.width, glCanvas.height);
-            gl.clearColor(sky[0], sky[1], sky[2], 1.0);
-            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-
             const sneaking = Boolean((keys.ShiftLeft || keys.ShiftRight) && !flyMode && active);
             const bobY = active ? Math.abs(Math.sin(walkBob)) * 0.055 : 0;
             const shakeMag = cameraShake > 0.03 ? Math.min(cameraShake, 1.25) * 0.30 : 0;
             const shX = shakeMag ? Math.sin(elapsed * 58) * shakeMag : 0;
             const shY = shakeMag ? Math.cos(elapsed * 73) * shakeMag * 0.7 : 0;
+            const eyeY = player.y + (sneaking ? 1.32 : 1.52) + bobY + shY;
+            const eyeInWater = world.get(Math.floor(player.x), Math.floor(eyeY), Math.floor(player.z)) === 8;
+            if (eyeInWater) {
+                const uwL = Math.max(0.38, skyLight);
+                sky = [0.05 * uwL, 0.29 * uwL, 0.49 * uwL];
+            }
+
+            gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+            gl.clearColor(sky[0], sky[1], sky[2], 1.0);
+            gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+
             const farClip = godMode ? Math.max(280.0, player.y * 2.0 + 210.0) : (hauntedMode ? Math.max(220.0, player.y * 1.9 + 150.0) : Math.max(125.0, player.y * 1.8 + 115.0));
             const proj = mat4Perspective(fovCur * Math.PI / 180, glCanvas.width / glCanvas.height, 0.12, farClip);
-            const view = mat4ViewFPS(player.x + shX, player.y + (sneaking ? 1.32 : 1.52) + bobY + shY, player.z, player.yaw, player.pitch);
+            const view = mat4ViewFPS(player.x + shX, eyeY, player.z, player.yaw, player.pitch);
             extractFrustumPlanes(proj, view, vpMat16, frustumPlanes24);
 
             fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
@@ -13437,7 +14929,8 @@
             gl.uniformMatrix4fv(wLoc.uView, false, view);
             gl.uniform3fv(wLoc.uFog, fogVec3);
             gl.uniform1f(wLoc.uSkyLight, skyLight);
-            gl.uniform1f(wLoc.uFogFar, godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : Math.max(54.0, player.y + 42.0)));
+            gl.uniform1f(wLoc.uFogFar, eyeInWater ? 24.0 : (godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : Math.max(54.0, player.y + 42.0))));
+            gl.uniform1f(wLoc.uAlpha, 1.0);
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(wLoc.uAtlas, 0);
@@ -13465,10 +14958,13 @@
                     if (uploaded >= 2 && tUp0 && (performance.now() - tUp0) > 4.0) break;
                 }
             }
-            // Draw ONLY visible chunks inside the 6-plane camera frustum (skips ~70% off-screen GPU work!)
+            // Pass 1: Draw ONLY visible opaque chunks inside the 6-plane camera frustum (skips ~70% off-screen GPU work!)
             let drawn = 0, culled = 0;
+            const visibleWaterChunks = [];
             for (const ch of world.chunks.values()) {
-                if (!ch.vbo || ch.vertCount <= 0) continue;
+                const hasOpaque = Boolean(ch.vbo && ch.vertCount > 0);
+                const hasWater = Boolean(ch.waterVbo && ch.waterVertCount > 0);
+                if (!hasOpaque && !hasWater) continue;
                 const bx0 = ch.cx * CS, bz0 = ch.cz * CS;
                 const by0 = (typeof ch.minY === 'number') ? ch.minY : 0;
                 const by1 = (typeof ch.maxY === 'number') ? ch.maxY : CH;
@@ -13476,6 +14972,8 @@
                     culled++;
                     continue;
                 }
+                if (hasWater) visibleWaterChunks.push(ch);
+                if (!hasOpaque) continue;
                 if (vaoEnabled && ch.vao) {
                     bindGpuVao(ch.vao);
                 } else {
@@ -13570,46 +15068,66 @@
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
-                    const { shirtRgb: shirt, pantsRgb: pants, isShorts, shoesRgb: shoes, faceGrid, headRgb, hairRgb } = resolveSkinColors(rp.skin, Number(sk));
+                    const { shirtRgb: shirt, shirtGrid, pantsRgb: pants, pantsGrid, isShorts, shoesRgb: shoes, shoesGrid, faceGrid, headRgb, hairRgb } = resolveSkinColors(rp.skin, Number(sk));
                     const skin = headRgb || [0.95, 0.78, 0.64];
                     const hurtP = (rp.hurt || 0) > 0;
                     const tintP = (col) => hurtP ? [Math.min(1, col[0] * 0.42 + 0.58), col[1] * 0.30, col[2] * 0.30] : col;
                     const R = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, lx, ly, lz, sx, sy, sz, tintP(col));
+                    const pushPixelPatch3D = (gridStr, x0, topY, zPos, width, height, depth) => {
+                        const g = sanitizeFaceGrid(gridStr);
+                        const gS = detectGridSize(g);
+                        const pw = width / gS, ph = height / gS;
+                        for (let r = 0; r < gS; r++) {
+                            let c0 = 0;
+                            while (c0 < gS) {
+                                const ch = g[r * gS + c0];
+                                let c1 = c0 + 1;
+                                while (c1 < gS && g[r * gS + c1] === ch) c1++;
+                                const pCol = hexToRgb01(FACE_PALETTE_MAP[ch] || '#2563eb');
+                                R(x0 + c0 * pw, topY - (r + 1) * ph, zPos, (c1 - c0) * pw, ph, depth, pCol);
+                                c0 = c1;
+                            }
+                        }
+                    };
                     const stride = rp.moving ? Math.sin(elapsed * 8 + Number(sk) * 2) * 0.15 : 0;
-                    // Shoes (bottom footwear)
+                    // Shoes (bottom footwear + custom pixel design when equipped!)
                     R(-0.23, 0.00, -0.11 + stride, 0.21, 0.18, 0.25, shoes);    // left shoe
                     R( 0.02, 0.00, -0.11 - stride, 0.21, 0.18, 0.25, shoes);    // right shoe
-                    // Shorts (upper leg shorts + bare lower shins) OR Full-Length Long Pants!
+                    if (shoesGrid) {
+                        pushPixelPatch3D(shoesGrid, -0.23, 0.18, 0.132 + stride, 0.21, 0.18, 0.02);
+                        pushPixelPatch3D(shoesGrid,  0.02, 0.18, 0.132 - stride, 0.21, 0.18, 0.02);
+                    }
+                    // Shorts (upper leg shorts + bare lower shins) OR Full-Length Long Pants (+ custom pixel design!)
                     if (isShorts) {
                         R(-0.22, 0.18, -0.10 + stride, 0.19, 0.20, 0.20, skin); // left lower leg
                         R( 0.03, 0.18, -0.10 - stride, 0.19, 0.20, 0.20, skin); // right lower leg
                         R(-0.23, 0.38, -0.11 + stride, 0.21, 0.32, 0.22, pants); // left short
                         R( 0.02, 0.38, -0.11 - stride, 0.21, 0.32, 0.22, pants); // right short
+                        if (pantsGrid) {
+                            pushPixelPatch3D(pantsGrid, -0.23, 0.70, 0.102 + stride, 0.21, 0.32, 0.02);
+                            pushPixelPatch3D(pantsGrid,  0.02, 0.70, 0.102 - stride, 0.21, 0.32, 0.02);
+                        }
                     } else {
                         R(-0.23, 0.18, -0.11 + stride, 0.21, 0.52, 0.22, pants); // left long pant
                         R( 0.02, 0.18, -0.11 - stride, 0.21, 0.52, 0.22, pants); // right long pant
+                        if (pantsGrid) {
+                            pushPixelPatch3D(pantsGrid, -0.23, 0.70, 0.102 + stride, 0.21, 0.52, 0.02);
+                            pushPixelPatch3D(pantsGrid,  0.02, 0.70, 0.102 - stride, 0.21, 0.52, 0.02);
+                        }
                     }
                     R(-0.27, 0.70, -0.16, 0.54, 0.70, 0.32, shirt);             // torso (shirt)
+                    if (shirtGrid) {
+                        pushPixelPatch3D(shirtGrid, -0.27, 1.40,  0.152, 0.54, 0.70, 0.022); // custom shirt front
+                        pushPixelPatch3D(shirtGrid, -0.27, 1.40, -0.172, 0.54, 0.70, 0.022); // custom shirt back
+                    }
                     R(-0.48, 0.88, -0.11 - stride, 0.21, 0.48, 0.22, shirt);    // left sleeve
                     R(-0.48, 0.72, -0.11 - stride, 0.21, 0.16, 0.22, skin);     // left hand
                     R( 0.27, 0.88, -0.11 + stride, 0.21, 0.48, 0.22, shirt);    // right sleeve
                     R( 0.27, 0.72, -0.11 + stride, 0.21, 0.16, 0.22, skin);     // right hand
                     R(-0.25, 1.40, -0.25, 0.50, 0.50, 0.50, skin);              // head
                     R(-0.26, 1.78, -0.26, 0.52, 0.13, 0.51, hairRgb || [0.18, 0.12, 0.08]); // hair cap
-                    // Live 8x8 pixel face rendered on front of 3D head (run-length merged per row for crisp 60 FPS!)
-                    const fg = sanitizeFaceGrid(faceGrid);
-                    const px = 0.50 / 8;
-                    for (let r = 0; r < 8; r++) {
-                        let c0 = 0;
-                        while (c0 < 8) {
-                            const ch = fg[r * 8 + c0];
-                            let c1 = c0 + 1;
-                            while (c1 < 8 && fg[r * 8 + c1] === ch) c1++;
-                            const pCol = hexToRgb01(FACE_PALETTE_MAP[ch] || '#f2c7a3');
-                            R(-0.25 + c0 * px, 1.90 - (r + 1) * px, 0.244, (c1 - c0) * px, px, 0.025, pCol);
-                            c0 = c1;
-                        }
-                    }
+                    // Live ?x? pixel face rendered on front of 3D head (supports 4x4 through 32x32, run-length merged for crisp 60 FPS!)
+                    pushPixelPatch3D(faceGrid, -0.25, 1.90, 0.244, 0.50, 0.50, 0.025);
                     // Bright floating player marker beacon above friend's head so you can spot them immediately!
                     const bobY = rp.y + 2.24 + Math.sin(elapsed * 4.2) * 0.12;
                     pushBox(dynVerts, rp.x - 0.18, bobY, rp.z - 0.18, 0.36, 0.36, 0.36, shirt);
@@ -14719,6 +16237,42 @@
                 if (vaoEnabled) bindGpuVao(null);
             }
 
+            // Pass 3: Semi-Transparent Water pass (blended OVER underwater seabed + mobs/Krakens so you can slightly see things under water!)
+            if (visibleWaterChunks.length > 0) {
+                gl.useProgram(worldProg);
+                gl.uniform1f(wLoc.uAlpha, WATER_SURFACE_ALPHA);
+                gl.activeTexture(gl.TEXTURE0);
+                gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+                gl.uniform1i(wLoc.uAtlas, 0);
+                gl.enable(gl.BLEND);
+                gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+                gl.depthMask(false);
+                gl.disable(gl.CULL_FACE);
+                if (!vaoEnabled) {
+                    gl.enableVertexAttribArray(wLoc.aPos);
+                    gl.enableVertexAttribArray(wLoc.aUv);
+                    gl.enableVertexAttribArray(wLoc.aLight);
+                }
+                for (let wi = 0; wi < visibleWaterChunks.length; wi++) {
+                    const ch = visibleWaterChunks[wi];
+                    if (vaoEnabled && ch.waterVao) {
+                        bindGpuVao(ch.waterVao);
+                    } else {
+                        gl.bindBuffer(gl.ARRAY_BUFFER, ch.waterVbo);
+                        gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                        gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+                        gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+                    }
+                    gl.drawArrays(gl.TRIANGLES, 0, ch.waterVertCount);
+                }
+                if (vaoEnabled) bindGpuVao(null);
+                gl.depthMask(true);
+                gl.enable(gl.CULL_FACE);
+                gl.disable(gl.BLEND);
+                gl.uniform1f(wLoc.uAlpha, 1.0);
+                gl.useProgram(colorProg);
+            }
+
             // 3D Selection Wireframe + Growing 3D Block Mining Cracks (separate persistent wireBuf via bufferSubData!)
             if (active && (targetHit || (miningProgress > 0.03 && miningTargetBlock))) {
                 wireFloatLen = 0;
@@ -14884,6 +16438,15 @@
             if (!active) { H_API.drawOverlay(hctx, W, H, '⛏️ CUBECRAFT 3D MINECRAFT+', 'Infinite Biomes, Ambient Occlusion, Wolves, Creepers, Beds, Bows & Flying! Press START!', '#4ade80'); return; }
 
             const biome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+
+            // Gentle semi-transparent underwater tint when swimming beneath the surface (keeps underwater things slightly visible!)
+            const eyeInWaterHud = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+            if (eyeInWaterHud) {
+                hctx.save();
+                hctx.fillStyle = 'rgba(8, 86, 148, 0.22)';
+                hctx.fillRect(0, 0, W, H);
+                hctx.restore();
+            }
 
             // Dynamic Weather Streaks (Rain in Forest/Plains/Desert, Snowflakes in Snow Biome!)
             if (dimension === 'overworld' && weather === 'rain' && player.y >= WATER_Y - 8) {
@@ -15576,21 +17139,29 @@
             hctx.save();
             hctx.translate(W - 62 + bobHandX, handAnchorY + swingY + bobHandY);
             hctx.rotate(swingRot);
-            // First-person Minecraft arm & shirt sleeve showing your equipped Skins shirt color!
-            const myShirtDef = findWardrobeItem('shirts', wardrobe.shirt);
+            // First-person Minecraft arm & shirt sleeve showing your equipped or custom-designed Skins shirt!
+            const myShirtDef = getActiveOutfitPiece('shirt');
             hctx.fillStyle = '#f2c7a3';
             hctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
             hctx.lineWidth = 2.2;
             hctx.beginPath(); hctx.roundRect(-6, 14, 24, 24, 5); hctx.fill(); hctx.stroke();
-            if (myShirtDef.rainbow) {
-                const sg = hctx.createLinearGradient(-8, 30, 24, 62);
-                sg.addColorStop(0, '#ef4444'); sg.addColorStop(0.35, '#facc15');
-                sg.addColorStop(0.65, '#22c55e'); sg.addColorStop(1, '#38bdf8');
-                hctx.fillStyle = sg;
+            if (myShirtDef.grid) {
+                hctx.save();
+                hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.clip();
+                drawGridRect2D(hctx, -8, 32, 28, 34, myShirtDef.grid, false);
+                hctx.restore();
+                hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.stroke();
             } else {
-                hctx.fillStyle = myShirtDef.hex;
+                if (myShirtDef.rainbow) {
+                    const sg = hctx.createLinearGradient(-8, 30, 24, 62);
+                    sg.addColorStop(0, '#ef4444'); sg.addColorStop(0.35, '#facc15');
+                    sg.addColorStop(0.65, '#22c55e'); sg.addColorStop(1, '#38bdf8');
+                    hctx.fillStyle = sg;
+                } else {
+                    hctx.fillStyle = myShirtDef.hex;
+                }
+                hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.fill(); hctx.stroke();
             }
-            hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.fill(); hctx.stroke();
             if (held.blockId && BLOCKS[held.blockId]) {
                 const bDef = BLOCKS[held.blockId];
                 drawHeldBlock3D(bDef.top, bDef.side);
@@ -15693,6 +17264,7 @@
             setMode(m, fromHostSync = false) {
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Survival / Creative mode');
                 mode = (m === 'creative') ? 'creative' : 'survival';
+                invSelectedSlot = null;
                 if (mode === 'survival') { flyMode = false; flyDownBtnHeld = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
                 lastJumpBtnTap = 0; lastSpaceTap = 0;
                 syncNightZombies(false);
@@ -15829,8 +17401,21 @@
             },
             goHome: goHomeAction,
             shootBow: () => shootPlayerBow(),
-            openCraft: openCraftDialog,
-            openInventory: openCraftDialog,
+            openCraft: () => openCraftDialog('craft'),
+            openInventory: () => openCraftDialog('inventory'),
+            swapInventorySlots,
+            quickMoveInventorySlot,
+            clearCreativeSlot,
+            tidyInventoryBag,
+            getInventoryState: () => ({
+                mode,
+                selectedSlot,
+                hotbar: activeHotbarList().slice(),
+                bag: activeBagList().slice(),
+                bagUsed: countBagItems(activeBagList()),
+                bagCapacity: activeBagList().length,
+                inv: Object.assign({}, inv)
+            }),
             toggleGodMode: (v) => toggleGodMode(v),
             toggleOpMode: (v) => toggleOpMode(v),
             toggleMechFly: (v) => toggleMechFly(v),
@@ -15868,16 +17453,61 @@
             getRainbowStats: () => getRainbowOutfitStats(),
             unlockFaceDrawer: () => unlockFaceDrawer(),
             equipCustomFace: () => equipCustomFace(),
+            finishCustomFace: (name) => finishCustomFace(name),
+            deleteCustomFace: (id) => deleteCustomFace(id),
+            editCustomFace: (id) => editCustomFace(id),
+            undoCustomFace: () => undoCustomFace(),
+            setCustomFaceGridSize: (sz) => setCustomFaceGridSize(sz),
+            applyFaceGridSizeFromInput: () => applyFaceGridSizeFromInput(),
+            toggleFaceSizePanel: (open) => toggleFaceSizePanel(open),
             setCustomFacePixel: (col, row, idx) => setCustomFacePixel(col, row, idx),
             setCustomFaceGrid: (grid64) => setCustomFaceGrid(grid64),
             fillCustomFace: (idx) => fillCustomFace(idx),
             clearCustomFace: () => clearCustomFace(),
             copyPresetToCustomFace: () => copyPresetToCustomFace(),
+            setOutfitDesignerSlot: (slot) => setOutfitDesignerSlot(slot),
+            setCustomPantsStyle: (style) => setCustomPantsStyle(style),
+            setCustomOutfitGridSize: (slot, sz) => setCustomOutfitGridSize(slot, sz),
+            applyOutfitGridSizeFromInput: () => applyOutfitGridSizeFromInput(),
+            toggleOutfitSizePanel: (open) => toggleOutfitSizePanel(open),
+            undoCustomOutfit: (slot) => undoCustomOutfit(slot),
+            editCustomOutfit: (slot, id) => editCustomOutfit(slot, id),
+            setCustomOutfitPixel: (slot, col, row, idx) => setCustomOutfitPixel(slot, col, row, idx),
+            setCustomOutfitGrid: (slot, grid64) => setCustomOutfitGrid(slot, grid64),
+            fillCustomOutfit: (slot, idx) => fillCustomOutfit(slot, idx),
+            clearCustomOutfit: (slot) => clearCustomOutfit(slot),
+            copyCurrentToCustomOutfit: (slot) => copyCurrentToCustomOutfit(slot),
+            equipCustomOutfit: (slot) => equipCustomOutfit(slot),
+            finishCustomOutfit: (slot, name) => finishCustomOutfit(slot, name),
+            deleteCustomOutfit: (slot, id) => deleteCustomOutfit(slot, id),
             getWardrobeState: () => ({
                 face: wardrobe.face,
                 customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
-                customFace: sanitizeFaceGrid(wardrobe.customFace),
+                customFace: sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize),
+                customFaceSize: wardrobe.customFaceSize || 8,
+                customFaceMinSize: FACE_GRID_MIN,
+                customFaceMaxSize: FACE_GRID_MAX,
+                customFaces: Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.map(cf => Object.assign({}, cf)) : [],
+                customFaceCount: Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.length : 0,
                 customFaceCost: CUSTOM_FACE_COST,
+                outfitDesignSlot,
+                customDrafts: {
+                    shirt: sanitizeFaceGrid(wardrobe.customDrafts.shirt, wardrobe.customOutfitSizes.shirt),
+                    pants: sanitizeFaceGrid(wardrobe.customDrafts.pants, wardrobe.customOutfitSizes.pants),
+                    shoes: sanitizeFaceGrid(wardrobe.customDrafts.shoes, wardrobe.customOutfitSizes.shoes)
+                },
+                customOutfitSizes: Object.assign({}, wardrobe.customOutfitSizes),
+                customDraftPantsStyle: wardrobe.customDraftPantsStyle,
+                customOutfits: {
+                    shirts: (wardrobe.customOutfits.shirts || []).map(x => Object.assign({}, x)),
+                    pants: (wardrobe.customOutfits.pants || []).map(x => Object.assign({}, x)),
+                    shoes: (wardrobe.customOutfits.shoes || []).map(x => Object.assign({}, x))
+                },
+                activeOutfit: {
+                    shirt: getActiveOutfitPiece('shirt'),
+                    pants: getActiveOutfitPiece('pants'),
+                    shoes: getActiveOutfitPiece('shoes')
+                },
                 shirt: wardrobe.shirt,
                 pants: wardrobe.pants,
                 shoes: wardrobe.shoes,
@@ -15928,7 +17558,19 @@
         window.addEventListener('keydown', (e) => {
             if (!H_API.isPanelActive('cubecraft') || H_API.isTypingTarget(e)) return;
             if (craftDlgEl && craftDlgEl.open) {
-                if (e.code === 'KeyE') { e.preventDefault(); craftDlgEl.close(); }
+                if (e.code === 'KeyE' || e.code === 'KeyI') { e.preventDefault(); craftDlgEl.close(); return; }
+                if (invSelectedSlot && e.code.startsWith('Digit')) {
+                    const n = parseInt(e.code.slice(5), 10) - 1;
+                    if (n >= 0 && n < 9) {
+                        e.preventDefault();
+                        const src = invSelectedSlot;
+                        invSelectedSlot = null;
+                        swapInventorySlots(src.zone, src.idx, 'hotbar', n);
+                        selectedSlot = n;
+                        syncHUD();
+                        renderCraftDialog();
+                    }
+                }
                 return;
             }
             if (worldsDlgEl && worldsDlgEl.open) return;
@@ -15936,8 +17578,8 @@
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
-            if (e.code === 'KeyE' && !e.repeat) { openCraftDialog(); return; }
-            if (e.code === 'KeyI' && !e.repeat) { openCraftDialog(); return; }
+            if (e.code === 'KeyE' && !e.repeat) { openCraftDialog('craft'); return; }
+            if (e.code === 'KeyI' && !e.repeat) { openCraftDialog('inventory'); return; }
             if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
             if (e.code === 'KeyV' && !e.repeat && godMode) { toggleMechFly(); return; }
             if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC' || e.code === 'Escape') && !e.repeat) {
@@ -16411,10 +18053,27 @@
             },
             _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; foodHealPool = 0; regenTimer = 0; hungerDrainT = 0; syncHUD(); },
             _testGiveAndSelect(itemKey, count) {
-                addItem(itemKey, count || 1);
-                if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
-                else survivalHotbar[selectedSlot] = itemKey;
+                addItem(itemKey, count || 1, { silent: true });
+                if (mode === 'creative') placeItemInHotbarSlot(creativeHotbar, creativeBag, selectedSlot, itemKey);
+                else placeItemInHotbarSlot(survivalHotbar, survivalBag, selectedSlot, itemKey);
                 syncHUD();
+            },
+            _testResetInventory() {
+                resetSurvivalInventory();
+                creativeHotbar = CREATIVE_DEFAULT_HOTBAR.slice();
+                creativeBag = new Array(INV_BAG_SLOTS).fill(null);
+                selectedSlot = 0;
+                syncHUD();
+            },
+            _testAddItem(itemKey, count = 1) {
+                const res = addItem(itemKey, count);
+                syncHUD();
+                return res;
+            },
+            _testConsumeItem(itemKey, count = 1) {
+                const ok = consumeItem(itemKey, count);
+                syncHUD();
+                return ok;
             },
             _testKillAnimalType(type) {
                 const idx = mobs.findIndex(m => m.type === type);
@@ -16967,7 +18626,14 @@
                 wardrobe: {
                     face: wardrobe.face,
                     customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
-                    customFace: sanitizeFaceGrid(wardrobe.customFace),
+                    customFace: sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize),
+                    customFaceSize: wardrobe.customFaceSize || 8,
+                    customFaces: Array.isArray(wardrobe.customFaces) ? wardrobe.customFaces.map(cf => Object.assign({}, cf)) : [],
+                    customOutfits: {
+                        shirts: (wardrobe.customOutfits.shirts || []).map(x => Object.assign({}, x)),
+                        pants: (wardrobe.customOutfits.pants || []).map(x => Object.assign({}, x)),
+                        shoes: (wardrobe.customOutfits.shoes || []).map(x => Object.assign({}, x))
+                    },
                     shirt: wardrobe.shirt,
                     pants: wardrobe.pants,
                     shoes: wardrobe.shoes,
@@ -17014,7 +18680,7 @@
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
-                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
+                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, hungerDrainSeconds: HUNGER_DRAIN_SECONDS, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
                 weather, homePos: homePos ? Object.assign({}, homePos) : null,
                 tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
                 hostileCount: mobs.filter(isHostileMob).length,
@@ -17043,8 +18709,14 @@
                 dpadInput: { fwd: dpadInput.fwd, str: dpadInput.str },
                 crackStage: miningProgress > 0.03 ? Math.min(10, Math.ceil(miningProgress * 10)) : 0,
                 heldItem: getHeldItemKey(),
+                waterAlpha: WATER_SURFACE_ALPHA,
+                eyeInWater: world.get(Math.floor(player.x), Math.floor(player.y + 1.52), Math.floor(player.z)) === 8,
                 inv: Object.assign({}, inv),
                 hotbar: activeHotbarList().slice(),
+                bag: activeBagList().slice(),
+                bagUsed: countBagItems(activeBagList()),
+                survivalBag: survivalBag.slice(),
+                creativeBag: creativeBag.slice(),
                 targetHit,
                 hoveredMob: hoveredMob ? { type: hoveredMob.mob.type, hp: hoveredMob.mob.hp } : null,
                 player: { x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)), vy: Number(player.vy.toFixed(2)), grounded: player.grounded }
