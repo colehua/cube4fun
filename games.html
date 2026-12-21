@@ -29,6 +29,7 @@
     <link href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@600;700;800&family=Outfit:wght@500;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
     <script src="gangnam-music.js"></script>
     <script src="mobile-bridge.js?v=1"></script>
+    <script src="site-lang.js?v=1"></script>
     <script src="db-config.js"></script>
     <script src="arcade-accounts.js?v=sync18"></script>
     <script src="arcade-3d-fx.js?v=9"></script>
@@ -1631,9 +1632,140 @@
         body.switch-fullscreen-mode .game-panel.active > [id$="-status"]:not([id="2048-status"]),
         body.switch-fullscreen-mode .game-panel.active > .extra-game-status,
         body.switch-fullscreen-mode .game-panel.active > .loadout-pill-strip,
-        body.switch-fullscreen-mode .game-panel.active > .mobile-controls,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .game-panel.active > .mobile-controls,
         body.switch-fullscreen-mode .game-panel.active > div:last-child:not(.runner-arena):not(.nintendo-switch-console):not(.hopper-direct-stage):not(.cubetube-theater-wrap) {
             display: none !important;
+        }
+        /* CLEAN FULLSCREEN ("BIG") MODE: hide unneeded/blocking control bars & Joy-Cons by default for maximum play area; reveal everything instantly via the small top-right Controls switch! */
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .switch-bezel-bar,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .joycon,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .maze-diff-bar {
+            display: none !important;
+        }
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .nintendo-switch-console,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .nintendo-switch-console.no-switch-deck {
+            max-width: 100% !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .switch-screen-unit {
+            border-radius: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+        }
+        body.switch-fullscreen-mode.switch-fs-controls-shown .switch-bezel-bar {
+            padding-right: 146px !important;
+        }
+        /* Small unobtrusive corner Controls Switch + Mini Exit pill (shown ONLY in Big / Fullscreen mode) */
+        .fs-controls-dock {
+            position: fixed;
+            top: max(6px, env(safe-area-inset-top, 0px));
+            right: max(6px, env(safe-area-inset-right, 0px));
+            z-index: 9850;
+            display: none;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 4px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.42);
+            box-shadow: 0 4px 14px rgba(2, 6, 23, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            opacity: 0.52;
+            transition: opacity 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+            user-select: none;
+        }
+        body.switch-fullscreen-mode .fs-controls-dock {
+            display: inline-flex;
+        }
+        .fs-controls-dock:hover,
+        .fs-controls-dock:focus-within,
+        body.switch-fullscreen-mode.switch-fs-controls-shown .fs-controls-dock {
+            opacity: 0.96;
+            border-color: rgba(56, 189, 248, 0.72);
+            background: rgba(15, 23, 42, 0.92);
+        }
+        .fs-controls-switch {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 7px;
+            min-height: 24px;
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            background: rgba(30, 41, 59, 0.85);
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.68rem;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+            transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        .fs-controls-switch[aria-checked="true"] {
+            background: rgba(14, 116, 144, 0.92);
+            border-color: #7dd3fc;
+            color: #ffffff;
+        }
+        .fs-controls-switch .fs-sw-track {
+            width: 22px;
+            height: 12px;
+            border-radius: 999px;
+            background: rgba(100, 116, 139, 0.7);
+            padding: 1.5px;
+            display: inline-flex;
+            align-items: center;
+            box-sizing: border-box;
+            transition: background 0.16s ease;
+        }
+        .fs-controls-switch[aria-checked="true"] .fs-sw-track {
+            background: #22c55e;
+        }
+        .fs-controls-switch .fs-sw-thumb {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+            transform: translateX(0);
+            transition: transform 0.16s ease;
+        }
+        .fs-controls-switch[aria-checked="true"] .fs-sw-thumb {
+            transform: translateX(10px);
+        }
+        .fs-exit-mini {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 1px solid rgba(248, 113, 113, 0.65);
+            background: rgba(185, 28, 28, 0.85);
+            color: #ffffff;
+            font-size: 0.72rem;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .fs-exit-mini:hover { background: #dc2626; border-color: #fecaca; }
+        @media (pointer: coarse) {
+            .fs-controls-switch::after,
+            .fs-exit-mini::after {
+                content: "";
+                position: absolute;
+                inset: -6px -4px;
+            }
+        }
+        @media (max-width: 520px) {
+            .fs-controls-switch .fs-sw-label { display: none; }
         }
         body.switch-fullscreen-mode .runner-arena {
             width: 100% !important;
@@ -1943,7 +2075,7 @@
         .upgrade-tray-btn:active { transform: scale(0.96); }
         .upgrade-tray-btn:disabled { opacity: 0.5; cursor: wait; }
         .upgrade-tray-btn.has-rush { border-color: #facc15; color: #fde047; box-shadow: 0 0 12px rgba(250, 204, 21, 0.55); }
-        body.switch-fullscreen-mode .upgrade-tray { display: none !important; }
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .upgrade-tray { display: none !important; }
         #canvas-plinko { --fs-ar: calc(540 / 560); }
         #canvas-parking { --fs-ar: calc(540 / 540); }
         #canvas-rhythm { --fs-ar: calc(560 / 520); }
@@ -4340,6 +4472,95 @@
             outline: 3px solid #fde047;
             outline-offset: 2px;
         }
+        /* 👕 CubeCraft Skins Wardrobe Dialog */
+        .cc-skins-preview-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.85));
+            border: 1.5px solid rgba(244, 114, 182, 0.45);
+        }
+        #cc-skin-preview-canvas {
+            width: 156px;
+            height: 192px;
+            border-radius: 12px;
+            background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.25), rgba(2, 6, 23, 0.92));
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            flex-shrink: 0;
+        }
+        .cc-skins-preview-info {
+            flex: 1 1 200px;
+            min-width: 180px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .cc-skins-coins-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(250, 204, 21, 0.16);
+            border: 1.5px solid rgba(250, 204, 21, 0.65);
+            color: #fde047;
+            font-weight: 900;
+            font-size: 0.86rem;
+        }
+        .cc-skins-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+            gap: 8px;
+        }
+        .cc-skin-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px 6px;
+            border-radius: 12px;
+            border: 2px solid rgba(148, 163, 184, 0.32);
+            background: rgba(15, 23, 42, 0.86);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+            touch-action: manipulation;
+        }
+        .cc-skin-card:hover { transform: translateY(-2px); border-color: #38bdf8; }
+        .cc-skin-card.is-equipped {
+            border-color: #4ade80;
+            background: rgba(20, 83, 45, 0.55);
+            box-shadow: 0 0 12px rgba(74, 222, 128, 0.35);
+        }
+        .cc-skin-card.is-locked { border-color: rgba(250, 204, 21, 0.45); }
+        .cc-skin-swatch {
+            width: 38px;
+            height: 26px;
+            border-radius: 7px;
+            border: 2px solid rgba(255, 255, 255, 0.72);
+            box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+        }
+        .cc-skin-name {
+            font-size: 0.76rem;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.15;
+        }
+        .cc-skin-tag {
+            font-size: 0.66rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 999px;
+            background: rgba(51, 65, 85, 0.9);
+            color: #cbd5e1;
+        }
+        .cc-skin-card.is-equipped .cc-skin-tag { background: #16a34a; color: #ffffff; }
+        .cc-skin-card.is-locked .cc-skin-tag { background: rgba(234, 179, 8, 0.22); color: #fde047; }
         /* Minecraft-style Multiple Worlds Manager */
         .cc-worlds-list {
             display: flex;
@@ -4598,10 +4819,24 @@
         }
         body.switch-fullscreen-mode #panel-cubecraft .cc-hotbar-slot {
             flex: 0 0 auto !important;
-            min-block-size: 32px !important;
-            padding: 4px 8px !important;
-            font-size: 0.76rem !important;
+            min-block-size: 30px !important;
+            padding: 3px 8px !important;
+            font-size: 0.74rem !important;
             white-space: nowrap !important;
+        }
+        /* Clean Fullscreen ("Big") for CubeCraft 3D: hide multi-row toolbar & blocking on-canvas controls until user flips the tiny Controls switch ON! (Keep hotbar + emergency Get Off Spider button always usable.) */
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-toolbar,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-mine,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-bossbars,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-mech-fly,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-down,
+        body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-mech-cockpit-dock {
+            display: none !important;
+        }
+        body.switch-fullscreen-mode.switch-fs-controls-shown #panel-cubecraft .cc-toolbar {
+            padding-right: 146px !important;
         }
         /* ⚔️ Battle... Multiplayer Lobby Overlay CSS */
         .battle-stage-wrap {
@@ -12231,6 +12466,7 @@
                     <div role="group" aria-label="Crafting and World Options">
                         <button id="btn-cc-inventory" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openInventory()" title="Open Inventory &amp; Wearable Armor Slots (I)">🎒 Inventory (I)</button>
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Open Crafting Table / Creative Block Search (E)">⚒️ Craft (E)</button>
+                        <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch your Shirt, Shorts / Long Pants, and Shoes! Buy new colors with coins!">👕 Skins</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
                         <button id="btn-cc-weather" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleWeather()" title="Toggle Rain / Snow Weather">☀️ Clear</button>
@@ -12396,6 +12632,39 @@
                         <div>
                             <div class="cc-craft-sec-label">🗂️ All Worlds You Made (<span id="cc-worlds-count">0 worlds</span>) — Play, Rename, or Delete anytime!</div>
                             <div id="cc-worlds-list" class="cc-worlds-list"></div>
+                        </div>
+                    </div>
+                </dialog>
+                <dialog id="cubecraft-skins-dialog" class="cc-craft-dialog" closedby="any" aria-labelledby="cc-skins-title">
+                    <div class="cc-craft-header">
+                        <h1 id="cc-skins-title">👕 CubeCraft Skins Wardrobe</h1>
+                        <div style="display:inline-flex;align-items:center;gap:8px;">
+                            <span id="cc-skins-coins" class="cc-skins-coins-pill" title="Your unified Cube4Fun Coins">💰 0</span>
+                            <form method="dialog" style="margin:0;">
+                                <button type="submit" value="close" class="cc-craft-close" autofocus>✕ Close</button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="cc-craft-body">
+                        <div class="cc-skins-preview-row">
+                            <canvas id="cc-skin-preview-canvas" width="180" height="220" aria-label="Live CubeCraft character outfit preview"></canvas>
+                            <div class="cc-skins-preview-info">
+                                <div style="font-weight:900;font-size:1rem;color:#f8fafc;">🧑‍🎨 Your CubeCraft Outfit</div>
+                                <div id="cc-skin-summary" style="font-size:0.86rem;font-weight:800;color:#7dd3fc;">👕 Blue Shirt • 🩳 Orange Shorts • 👟 Black Shoes</div>
+                                <div id="cc-skins-msg" style="font-size:0.8rem;color:#fde047;min-height:18px;">Pick any free starter outfit or unlock new Shirts, Long Pants &amp; Shoes with coins!</div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="cc-craft-sec-label">👕 Shirts (Green, Blue &amp; Red are FREE — unlock more colors for ~400 💰!)</div>
+                            <div id="cc-skins-shirts-grid" class="cc-skins-grid"></div>
+                        </div>
+                        <div>
+                            <div class="cc-craft-sec-label">🩳 Shorts &amp; 👖 Long Pants (Orange, Brown &amp; Green Shorts are FREE — Long Pants in ALL colors ~400 💰!)</div>
+                            <div id="cc-skins-pants-grid" class="cc-skins-grid"></div>
+                        </div>
+                        <div>
+                            <div class="cc-craft-sec-label">👟 Shoes (Black, Brown &amp; White are FREE — unlock more colors for ~400 💰!)</div>
+                            <div id="cc-skins-shoes-grid" class="cc-skins-grid"></div>
                         </div>
                     </div>
                 </dialog>
@@ -20619,6 +20888,41 @@
             });
         })();
 
+        function syncFullscreenControlsDock() {
+            const isFs = document.body.classList.contains('switch-fullscreen-mode');
+            const shown = isFs && document.body.classList.contains('switch-fs-controls-shown');
+            const dock = document.getElementById('fs-controls-dock');
+            const sw = document.getElementById('btn-fs-controls-toggle');
+            if (dock) dock.hidden = !isFs;
+            if (sw) {
+                sw.setAttribute('aria-checked', shown ? 'true' : 'false');
+                sw.setAttribute('aria-label', shown ? 'Hide control buttons' : 'Show control buttons');
+                sw.title = shown ? 'Hide control buttons for maximum play area' : 'Show all control buttons in full screen';
+            }
+        }
+
+        function setFullscreenControlsVisible(show) {
+            if (!document.body.classList.contains('switch-fullscreen-mode')) return false;
+            const next = Boolean(show);
+            document.body.classList.toggle('switch-fs-controls-shown', next);
+            syncFullscreenControlsDock();
+            requestAnimationFrame(() => {
+                syncAllCanvasAspectRatios();
+                try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            });
+            return next;
+        }
+
+        function toggleFullscreenControls() {
+            if (!document.body.classList.contains('switch-fullscreen-mode')) return false;
+            const next = !document.body.classList.contains('switch-fs-controls-shown');
+            setFullscreenControlsVisible(next);
+            if (typeof playSfx === 'function') playSfx('tick');
+            return next;
+        }
+        window.setFullscreenControlsVisible = setFullscreenControlsVisible;
+        window.toggleFullscreenControls = toggleFullscreenControls;
+
         function syncSwitchFullscreenButtons() {
             const isFs = document.body.classList.contains('switch-fullscreen-mode');
             document.querySelectorAll('.switch-fullscreen-btn').forEach(btn => {
@@ -20629,6 +20933,7 @@
                 const txt = btn.querySelector('.fs-btn-text');
                 if (txt) txt.textContent = isFs ? 'Small' : 'Big';
             });
+            syncFullscreenControlsDock();
         }
 
         function syncAllCanvasAspectRatios() {
@@ -20642,9 +20947,13 @@
         async function enterSwitchFullscreen() {
             syncAllCanvasAspectRatios();
             _switchFsSavedScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+            document.body.classList.remove('switch-fs-controls-shown');
             document.body.classList.add('switch-fullscreen-mode');
             window.scrollTo(0, 0);
             syncSwitchFullscreenButtons();
+            requestAnimationFrame(() => {
+                try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            });
             const root = document.documentElement;
             try {
                 if (!document.fullscreenElement && !document.webkitFullscreenElement) {
@@ -20662,7 +20971,11 @@
 
         async function exitSwitchFullscreen() {
             document.body.classList.remove('switch-fullscreen-mode');
+            document.body.classList.remove('switch-fs-controls-shown');
             syncSwitchFullscreenButtons();
+            requestAnimationFrame(() => {
+                try { window.dispatchEvent(new Event('resize')); } catch (_) {}
+            });
             try {
                 if (document.fullscreenElement && document.exitFullscreen) {
                     await document.exitFullscreen();
@@ -20688,6 +21001,7 @@
             const nativeActive = !!(document.fullscreenElement || document.webkitFullscreenElement);
             if (!nativeActive && document.body.classList.contains('switch-fullscreen-mode')) {
                 document.body.classList.remove('switch-fullscreen-mode');
+                document.body.classList.remove('switch-fs-controls-shown');
                 syncSwitchFullscreenButtons();
             }
         }
@@ -22029,6 +22343,32 @@
             }
         }
 
+        function isCubeTubeAdmin() {
+            try {
+                if (localStorage.getItem('cube4fun_admin_logged_in') === 'true') return true;
+                if (window.CubeAdmin && typeof window.CubeAdmin.isUnlocked === 'function' && window.CubeAdmin.isUnlocked()) return true;
+            } catch (e) {}
+            return false;
+        }
+
+        async function deleteCinemaComment(comment) {
+            if (!isCubeTubeAdmin() || !comment || !comment.docId) return false;
+            const epList = cinemaCommentsByEp[comment.epId] || [];
+            const idsToDelete = new Set([comment.docId]);
+            epList.forEach(c => {
+                if (c && c.parentId === comment.docId && c.docId) idsToDelete.add(c.docId);
+            });
+            const proj = getCubeTubeProjectId();
+            for (const docId of idsToDelete) {
+                const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(proj)}/databases/(default)/documents/cubetube_comments/${encodeURIComponent(docId)}`;
+                try { await fetch(url, { method: 'DELETE' }); } catch (e) {}
+            }
+            cinemaCommentsByEp[comment.epId] = epList.filter(c => c && !idsToDelete.has(c.docId));
+            renderCinemaSocialBar();
+            renderCinemaCommentsList();
+            return true;
+        }
+
         function buildCommentRowNode(comment, replies) {
             const isCreator = comment.authorId === 'cole' || comment.authorName.toLowerCase() === 'cole';
             const item = document.createElement('div');
@@ -22126,6 +22466,33 @@
                     inp.focus();
                 });
                 footer.appendChild(replyBtn);
+            }
+            if (isCubeTubeAdmin() && comment.docId) {
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'ct-chip-btn';
+                delBtn.style.cssText = 'color:#fecaca;border-color:rgba(248,113,113,0.55);background:rgba(185,28,28,0.28);';
+                delBtn.textContent = '🗑️ Delete';
+                delBtn.addEventListener('click', async () => {
+                    if (delBtn.disabled) return;
+                    if (delBtn.dataset.armed !== 'true') {
+                        delBtn.dataset.armed = 'true';
+                        delBtn.textContent = '⚠️ Tap again';
+                        delBtn.style.background = 'rgba(220,38,38,0.85)';
+                        setTimeout(() => {
+                            if (delBtn.dataset) delBtn.dataset.armed = 'false';
+                            if (!delBtn.disabled) {
+                                delBtn.textContent = '🗑️ Delete';
+                                delBtn.style.background = 'rgba(185,28,28,0.28)';
+                            }
+                        }, 4500);
+                        return;
+                    }
+                    delBtn.disabled = true;
+                    delBtn.textContent = '⏳...';
+                    await deleteCinemaComment(comment);
+                });
+                footer.appendChild(delBtn);
             }
             body.appendChild(footer);
 
@@ -41932,7 +42299,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=51"></script>
+    <script src="arcade-extra-games-k.js?v=53"></script>
     <script src="arcade-extra-games-l.js?v=10"></script>
     <script src="arcade-extra-games-m.js?v=3"></script>
     <script src="arcade-extra-games-n.js?v=13"></script>
@@ -41956,6 +42323,16 @@
             window.CubeProgress.mountRestartButtons();
         }
     </script>
+
+    <!-- Compact Top-Right Full-Screen Controls Switch + Mini Exit (only visible in Big / Fullscreen mode) -->
+    <div id="fs-controls-dock" class="fs-controls-dock" role="region" aria-label="Full screen controls switch" hidden>
+        <button id="btn-fs-controls-toggle" type="button" class="fs-controls-switch" role="switch" aria-checked="false" onclick="toggleFullscreenControls()" aria-label="Show control buttons" title="Show all control buttons in full screen">
+            <span aria-hidden="true">🎛️</span>
+            <span class="fs-sw-label">Controls</span>
+            <span class="fs-sw-track" aria-hidden="true"><span class="fs-sw-thumb"></span></span>
+        </button>
+        <button id="btn-fs-exit-mini" type="button" class="fs-exit-mini" onclick="exitSwitchFullscreen()" aria-label="Exit full screen" title="Exit Big Screen (Esc)">✕</button>
+    </div>
 
     <!-- Bottom-Right Floating Freeze Button for Nintendo Switch Page -->
     <button id="btn-freeze-switch-page" type="button" class="btn-freeze-switch-page" onclick="toggleSwitchPageFreeze()" aria-pressed="false" title="Freeze Nintendo Switch page so it cannot scroll or move while playing">

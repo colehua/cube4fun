@@ -3478,12 +3478,41 @@
         if (SFX.enabled) SFX.chime(5, 0.09);
     });
 
-    fsBtn.addEventListener('click', () => {
-        const on = document.body.classList.toggle('gm2-fullscreen');
+    const fsDock = document.getElementById('gm2-fs-controls-dock');
+    const fsControlsBtn = document.getElementById('btn-gm2-fs-controls');
+    const fsExitBtn = document.getElementById('btn-gm2-fs-exit');
+
+    function syncGm2FsUI() {
+        const on = document.body.classList.contains('gm2-fullscreen');
+        const shown = on && document.body.classList.contains('gm2-fs-controls-shown');
         fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
         fsBtn.textContent = on ? '✕' : '⛶';
+        if (fsDock) fsDock.hidden = !on;
+        if (fsControlsBtn) {
+            fsControlsBtn.setAttribute('aria-checked', shown ? 'true' : 'false');
+            fsControlsBtn.setAttribute('aria-label', shown ? 'Hide control buttons' : 'Show control buttons');
+        }
+    }
+    function setGm2Fullscreen(on) {
+        document.body.classList.toggle('gm2-fullscreen', Boolean(on));
+        document.body.classList.remove('gm2-fs-controls-shown');
+        syncGm2FsUI();
         setTimeout(resizeCanvas, 60);
+    }
+    fsBtn.addEventListener('click', () => {
+        setGm2Fullscreen(!document.body.classList.contains('gm2-fullscreen'));
     });
+    if (fsControlsBtn) {
+        fsControlsBtn.addEventListener('click', () => {
+            if (!document.body.classList.contains('gm2-fullscreen')) return;
+            document.body.classList.toggle('gm2-fs-controls-shown');
+            syncGm2FsUI();
+            setTimeout(resizeCanvas, 60);
+        });
+    }
+    if (fsExitBtn) {
+        fsExitBtn.addEventListener('click', () => setGm2Fullscreen(false));
+    }
 
     const adminBtn = document.getElementById('gm2-admin-btn');
     if (adminBtn) {

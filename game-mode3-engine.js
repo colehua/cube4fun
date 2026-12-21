@@ -1905,11 +1905,38 @@
                 soundBtn.setAttribute('aria-pressed', SFX.enabled ? 'true' : 'false');
             });
         }
+        const fsDock = document.getElementById('gm3-fs-controls-dock');
+        const fsControlsBtn = document.getElementById('btn-gm3-fs-controls');
+        const fsExitBtn = document.getElementById('btn-gm3-fs-exit');
+        function syncGm3FsUI() {
+            const on = document.body.classList.contains('gm3-bigscreen');
+            const shown = on && document.body.classList.contains('gm3-fs-controls-shown');
+            if (fsBtn) fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+            if (fsDock) fsDock.hidden = !on;
+            if (fsControlsBtn) {
+                fsControlsBtn.setAttribute('aria-checked', shown ? 'true' : 'false');
+                fsControlsBtn.setAttribute('aria-label', shown ? 'Hide control buttons' : 'Show control buttons');
+            }
+        }
+        function setGm3Fullscreen(on) {
+            document.body.classList.toggle('gm3-bigscreen', Boolean(on));
+            document.body.classList.remove('gm3-fs-controls-shown');
+            syncGm3FsUI();
+        }
         if (fsBtn) {
             fsBtn.addEventListener('click', () => {
-                const on = document.body.classList.toggle('gm3-bigscreen');
-                fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                setGm3Fullscreen(!document.body.classList.contains('gm3-bigscreen'));
             });
+        }
+        if (fsControlsBtn) {
+            fsControlsBtn.addEventListener('click', () => {
+                if (!document.body.classList.contains('gm3-bigscreen')) return;
+                document.body.classList.toggle('gm3-fs-controls-shown');
+                syncGm3FsUI();
+            });
+        }
+        if (fsExitBtn) {
+            fsExitBtn.addEventListener('click', () => setGm3Fullscreen(false));
         }
         if (adminBtn) {
             adminBtn.addEventListener('click', () => {

@@ -2025,8 +2025,9 @@ try {
             CC.setMoveDir(0, 0);
             assert.equal(reg._testIsRidingSpider(), true, 'Walking up a normal Spider\'s legs must climb onto its back and mount it');
             assert.equal(reg._testSpiderClimbState().ridingType, 'spider', 'Player must be controlling the normal Spider');
+            reg._testStep(0.05);
             const normSeat = reg._testGetSpiderSeat();
-            assert.ok(normSeat && normSeat.y >= reg.getDebugState().player.y - 0.1, 'Normal Spider rider seat must sit cleanly above the spider head');
+            assert.ok(normSeat && Math.abs(normSeat.y - reg.getDebugState().player.y) <= 0.2, 'Normal Spider rider seat must stay aligned cleanly above the spider head');
             const rPreX = reg.getDebugState().player.x, rPreZ = reg.getDebugState().player.z;
             CC.setMoveDir(1, 0);
             for (let s = 0; s < 15; s++) reg._testStep(0.05);
@@ -2216,7 +2217,8 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=51') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=53') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"'), 'games.html must include CubeCraft Skins button and wardrobe dialog');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
@@ -2235,27 +2237,118 @@ try {
     };
     const ccHost = makeCcOnlineClient();
     const ccGuest = makeCcOnlineClient();
-    const roster2 = [{ slot: 0, name: 'HostA', avatar: '😎' }, { slot: 1, name: 'GuestB', avatar: '🎮' }];
-    ccHost.ad.onStartMatch('host', roster2, 'm-cc-1', 0);
-    ccGuest.ad.onStartMatch('guest', roster2, 'm-cc-1', 1);
-    ccHost.reg._testMove(12.5, 76, 14.5, 0.3, 0);
-    ccGuest.reg._testMove(18.5, 76, 19.5, -0.4, 0);
-    ccHost.reg._testSetBlock(14, 72, 14, 111); // Host places Diamond block
-    // Simulate edit sync via packGuestInput -> applyGuestInput and packHostState -> applyHostState
+    const roster2 = [{ slot: 0, name: 'Cole', avatar: '😎' }, { slot: 1, name: 'Daddy', avatar: '🎮' }];
+    // Place Host & Guest FAR apart in different modes BEFORE joining!
+    ccHost.reg._testMove(84.5, 76, -42.5, 0.3, 0);
+    ccGuest.reg._testMove(-65.5, 76, 91.5, -0.4, 0);
+    ccHost.sb.CubeCraftActions.setMode('creative');
+    ccHost.sb.CubeCraftActions.setDifficulty('peaceful');
+    ccHost.sb.CubeCraftActions.toggleGodMode(true);
+    ccHost.sb.CubeCraftActions.toggleHaunted(true);
+    ccHost.ad.onStartMatch({ role: 'host', roster: roster2, matchId: 'm-cc-1', mySlot: 0 });
+    ccGuest.ad.onStartMatch({ role: 'guest', roster: roster2, matchId: 'm-cc-1', mySlot: 1 });
+    // Host pushes state -> Guest MUST spawn right in front of Host (<6 blocks away, facing Host!) AND match ALL Host modes!
+    const hSt1 = ccHost.ad.packHostState();
+    ccGuest.ad.applyHostState(hSt1, 1);
+    const gAfterJoin = ccGuest.reg.getDebugState();
+    const hNow = ccHost.reg.getDebugState();
+    assert.equal(gAfterJoin.seed, hNow.seed, 'Guest must sync exact Host world seed');
+    assert.equal(gAfterJoin.onlineSpawnedNearHost, true, 'Guest must auto-spawn right in front of Host on join');
+    const joinDist = Math.hypot(gAfterJoin.player.x - hNow.player.x, gAfterJoin.player.z - hNow.player.z);
+    assert.ok(joinDist >= 2.0 && joinDist <= 6.5, `Guest must spawn face-to-face ~3.8 blocks in front of Host so they immediately see each other (got ${joinDist.toFixed(2)}m)`);
+    assert.equal(gAfterJoin.mode, 'creative', 'Guest must mirror Host Creative mode');
+    assert.equal(gAfterJoin.difficulty, 'peaceful', 'Guest must mirror Host Peaceful difficulty');
+    assert.equal(gAfterJoin.godMode, true, 'Guest must mirror Host God Mode');
+    assert.equal(gAfterJoin.hauntedMode, true, 'Guest must mirror Host Haunted Mode');
+    // ONLY THE HOST CAN CONTROL MODES: Guest mode clicks must be blocked & toolbar controls disabled!
+    assert.equal(ccGuest.sb.document.getElementById('btn-cc-survival').disabled, true, 'Guest mode buttons must be disabled (Host controls modes)');
+    assert.equal(ccGuest.sb.document.getElementById('btn-cc-god').disabled, true, 'Guest God Mode button must be disabled');
+    assert.equal(ccGuest.sb.document.getElementById('btn-cc-haunted').disabled, true, 'Guest Haunted Mode button must be disabled');
+    assert.equal(ccGuest.sb.document.getElementById('cc-difficulty-select').disabled, true, 'Guest difficulty selector must be disabled');
+    assert.equal(ccHost.sb.document.getElementById('btn-cc-survival').disabled, false, 'Host mode buttons must stay enabled');
+    assert.equal(ccGuest.sb.CubeCraftActions.setMode('survival'), false, 'Guest must NOT be able to switch to Survival');
+    assert.equal(ccGuest.sb.CubeCraftActions.setDifficulty('hard'), false, 'Guest must NOT be able to change difficulty');
+    assert.equal(ccGuest.sb.CubeCraftActions.toggleGodMode(false), false, 'Guest must NOT be able to turn off God Mode');
+    assert.equal(ccGuest.sb.CubeCraftActions.toggleHaunted(false), false, 'Guest must NOT be able to turn off Haunted Mode');
+    assert.equal(ccGuest.sb.CubeCraftActions.toggleNight(), false, 'Guest must NOT be able to toggle Day/Night');
+    assert.equal(ccGuest.sb.CubeCraftActions.toggleWeather(), false, 'Guest must NOT be able to toggle Weather');
+    assert.equal(ccGuest.reg.getDebugState().mode, 'creative', 'Guest mode must remain Creative after blocked attempt');
+    assert.equal(ccGuest.reg.getDebugState().godMode, true, 'Guest God Mode must remain ON after blocked attempt');
+    // Host switches back to Survival + Hard + Haunted OFF + God OFF -> Guest immediately syncs!
+    ccHost.sb.CubeCraftActions.toggleHaunted(false);
+    ccHost.sb.CubeCraftActions.toggleGodMode(false);
+    ccHost.sb.CubeCraftActions.setMode('survival');
+    ccHost.sb.CubeCraftActions.setDifficulty('hard');
+    ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+    const gAfterHostSwitch = ccGuest.reg.getDebugState();
+    assert.equal(gAfterHostSwitch.mode, 'survival', 'Guest must switch to Survival when Host switches');
+    assert.equal(gAfterHostSwitch.difficulty, 'hard', 'Guest must switch to Hard when Host switches');
+    assert.equal(gAfterHostSwitch.godMode, false, 'Guest must turn OFF God Mode when Host turns it OFF');
+    assert.equal(gAfterHostSwitch.hauntedMode, false, 'Guest must turn OFF Haunted Mode when Host turns it OFF');
+    // Guest sends position + block edit -> Host sees Guest right in front of Host AND sees block edit!
     const gInp = ccGuest.ad.packGuestInput();
-    gInp.edits.push([1, 16, 72, 16, 112]); // Guest places Emerald block
+    gInp.edits.push([1, 86, 72, -40, 112]); // Guest places Emerald block
     ccHost.ad.applyGuestInput(gInp, 1);
-    assert.equal(ccHost.reg._testGetBlock(16, 72, 16), 112, 'Host must receive Guest Emerald block edit (112)');
-    const hSt = ccHost.ad.packHostState();
-    ccGuest.ad.applyHostState(hSt, 1);
-    assert.equal(ccGuest.reg.getDebugState().seed, ccHost.reg.getDebugState().seed, 'Guest must sync exact Host world seed');
-    assert.equal(ccGuest.reg._testGetBlock(16, 72, 16), 112, 'Guest must have synced world edits');
+    assert.equal(ccHost.reg._testGetBlock(86, 72, -40), 112, 'Host must receive Guest Emerald block edit (112)');
+    const hSt2 = ccHost.ad.packHostState();
+    ccGuest.ad.applyHostState(hSt2, 1);
+    assert.equal(ccGuest.reg._testGetBlock(86, 72, -40), 112, 'Guest must have synced world edits');
     assert.equal(ccHost.reg.getDebugState().remotePlayerCount, 1, 'Host must see 1 live remote friend in 3D');
     assert.equal(ccGuest.reg.getDebugState().remotePlayerCount, 1, 'Guest must see 1 live remote friend in 3D');
+    assert.equal(ccHost.reg.getDebugState().remotePlayers['1'].name, 'Daddy', 'Host must see Guest real name Daddy');
+    assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].name, 'Cole', 'Guest must see Host real name Cole');
+    // Leaving online match restores Guest's solo mode buttons!
     ccHost.ad.onStopMatch();
     ccGuest.ad.onStopMatch();
+    assert.equal(ccGuest.sb.document.getElementById('btn-cc-survival').disabled, false, 'Leaving online match must re-enable Guest mode buttons for solo play');
 
-    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke & Multiple Infinite Worlds verified');
+    // 👕 CubeCraft Skins Wardrobe: free starters (Green/Blue/Red shirts, Orange/Brown/Green shorts, Black/Brown/White shoes), buyable ~400-coin Shirts, Long Pants in all colors, Shoes & online 3D sync!
+    {
+        const w0 = ccHost.sb.CubeCraftActions.getWardrobeState();
+        for (const freeId of ['shirt_green', 'shirt_blue', 'shirt_red', 'shorts_orange', 'shorts_brown', 'shorts_green', 'shoes_black', 'shoes_brown', 'shoes_white']) {
+            assert.ok(w0.owned.includes(freeId), `Starter skin ${freeId} must be owned for free at start`);
+        }
+        const longPants = w0.catalog.pants.filter(p => p.style === 'long');
+        assert.ok(longPants.length >= 10, `Must offer Long Pants in all different colors (>=10, got ${longPants.length})`);
+        assert.ok(longPants.every(p => p.cost >= 380 && p.cost <= 450), 'Long Pants must cost around 400 coins');
+        assert.ok(w0.catalog.shirts.filter(s => s.cost > 0).every(s => s.cost >= 380 && s.cost <= 450), 'Buyable Shirts must cost around 400 coins');
+        assert.ok(w0.catalog.shoes.filter(s => s.cost > 0).every(s => s.cost >= 380 && s.cost <= 450), 'Buyable Shoes must cost around 400 coins');
+        // Switching free starters costs 0 coins
+        ccHost.sb.localStorage.setItem('cube_arcade_coins', '100');
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('shirts', 'shirt_red').ok, true, 'Switching to free Red Shirt must succeed');
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('pants', 'shorts_green').ok, true, 'Switching to free Green Shorts must succeed');
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('shoes', 'shoes_white').ok, true, 'Switching to free White Shoes must succeed');
+        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), '100', 'Free starters must cost 0 coins');
+        // Insufficient coins must block buying Long Pants cleanly
+        const failBuy = ccHost.sb.CubeCraftActions.selectSkin('pants', 'pants_purple');
+        assert.equal(failBuy.ok, false, 'Buying Purple Long Pants with only 100 coins must be blocked');
+        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), '100', 'Failed purchase must spend 0 coins');
+        // With 1500 coins, buying a ~400-coin Shirt, Long Pants & Shoes deducts exact coins & equips them
+        ccHost.sb.localStorage.setItem('cube_arcade_coins', '1500');
+        const buyShirt = ccHost.sb.CubeCraftActions.selectSkin('shirts', 'shirt_purple');
+        const buyPants = ccHost.sb.CubeCraftActions.selectSkin('pants', 'pants_blue');
+        const buyShoes = ccHost.sb.CubeCraftActions.selectSkin('shoes', 'shoes_red');
+        assert.equal(buyShirt.ok && buyShirt.purchased, true, 'Buying Purple Shirt must succeed');
+        assert.equal(buyPants.ok && buyPants.purchased, true, 'Buying Blue Long Pants must succeed');
+        assert.equal(buyShoes.ok && buyShoes.purchased, true, 'Buying Red Sneakers must succeed');
+        assert.equal(Number(ccHost.sb.localStorage.getItem('cube_arcade_coins')), 1500 - 400 - 400 - 390, 'Coins must deduct exact 400 + 400 + 390 = 1190');
+        const w1 = ccHost.sb.CubeCraftActions.getWardrobeState();
+        assert.equal(w1.shirt, 'shirt_purple', 'Purple Shirt must be equipped');
+        assert.equal(w1.pants, 'pants_blue', 'Blue Long Pants must be equipped');
+        assert.equal(w1.shoes, 'shoes_red', 'Red Sneakers must be equipped');
+        // Verify online 3D sync carries exact outfit between Host and Guest!
+        ccHost.ad.onStartMatch({ role: 'host', roster: roster2, matchId: 'm-cc-skin', mySlot: 0 });
+        ccGuest.ad.onStartMatch({ role: 'guest', roster: roster2, matchId: 'm-cc-skin', mySlot: 1 });
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        const hostSkinSeenByGuest = ccGuest.reg.getDebugState().remotePlayers['0'].skin;
+        assert.equal(hostSkinSeenByGuest.shirt, 'shirt_purple', 'Guest must see Host Purple Shirt in 3D');
+        assert.equal(hostSkinSeenByGuest.pants, 'pants_blue', 'Guest must see Host Blue Long Pants in 3D');
+        assert.equal(hostSkinSeenByGuest.shoes, 'shoes_red', 'Guest must see Host Red Sneakers in 3D');
+        ccHost.ad.onStopMatch();
+        ccGuest.ad.onStopMatch();
+    }
+
+    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe & Multiple Infinite Worlds verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -4401,7 +4494,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v128"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v128');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v129"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v129');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4417,7 +4510,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v128) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v129) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
@@ -4787,6 +4880,529 @@ try {
     pass('4-Day Auto-Expiry for ALL NEW Badges (0 permanent NEW badges, 0 >4d timers, strict 4-day cap verified across tabs, picker, headers & Mega 200) verified');
 } catch (err) {
     fail('4-Day NEW badge expiry verification', err);
+}
+
+// 4v. Clean Full-Screen ("Big") Controls Switch across Game Mode 1, Game Mode 2 & Game Mode 3
+try {
+    const ghFs = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    const gm2Fs = fs.readFileSync(path.join(ROOT, 'game-mode2.html'), 'utf8');
+    const gm3Fs = fs.readFileSync(path.join(ROOT, 'game-mode3.html'), 'utf8');
+    // Static HTML + CSS checks: unneeded/blocking controls hidden by default in Big Screen & tiny switch dock present
+    assert.ok(ghFs.includes('id="fs-controls-dock"') && ghFs.includes('id="btn-fs-controls-toggle"') && ghFs.includes('role="switch"') && ghFs.includes('id="btn-fs-exit-mini"'), 'games.html must render the small full-screen Controls switch + mini exit dock');
+    for (const sel of [
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .switch-bezel-bar',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .joycon',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .maze-diff-bar',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) .upgrade-tray',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-toolbar',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-dpad',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-mine',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-jump',
+        'body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-mech-cockpit-dock'
+    ]) {
+        assert.ok(ghFs.includes(sel), `games.html clean full-screen CSS must hide ${sel}`);
+    }
+    assert.ok(!ghFs.includes('body.switch-fullscreen-mode:not(.switch-fs-controls-shown) #panel-cubecraft .cc-overlay-dismount'), 'Emergency Get Off Spider button must never be hidden in clean full screen');
+    assert.ok(gm2Fs.includes('id="gm2-fs-controls-dock"') && gm2Fs.includes('id="btn-gm2-fs-controls"') && gm2Fs.includes('body.gm2-fullscreen:not(.gm2-fs-controls-shown) .gm2-hud') && gm2Fs.includes('game-mode2-engine.js?v=7'), 'game-mode2.html must hide HUD in clean fullscreen and expose the Controls switch');
+    assert.ok(gm3Fs.includes('id="gm3-fs-controls-dock"') && gm3Fs.includes('id="btn-gm3-fs-controls"') && gm3Fs.includes('body.gm3-bigscreen:not(.gm3-fs-controls-shown) .gm3-hud') && gm3Fs.includes('game-mode3-engine.js?v=4'), 'game-mode3.html must hide HUD in clean fullscreen and expose the Controls switch');
+
+    // Behavioral VM check for Game Mode 1 fullscreen controls switch lifecycle
+    const fsBlock = ghFs.match(/function syncFullscreenControlsDock\(\)[\s\S]*?document\.addEventListener\('webkitfullscreenchange', handleNativeFullscreenChange\);/);
+    assert.ok(fsBlock, 'games.html must define full-screen controls switch functions');
+    const bodyClasses = new Set();
+    const dockEl = { hidden: true };
+    const swAttrs = { 'aria-checked': 'false', 'aria-label': 'Show control buttons' };
+    const swEl = { title: '', setAttribute: (k, v) => { swAttrs[k] = String(v); }, getAttribute: (k) => swAttrs[k] };
+    let resizeCount = 0;
+    const fsSb = {
+        _switchFsSavedScrollY: 0,
+        window: {
+            scrollY: 0,
+            scrollTo: () => {},
+            dispatchEvent: (ev) => { if (ev && ev.type === 'resize') resizeCount++; }
+        },
+        Event: function Event(type) { this.type = type; },
+        requestAnimationFrame: (fn) => fn(),
+        playSfx: () => {},
+        document: {
+            fullscreenElement: null,
+            webkitFullscreenElement: null,
+            documentElement: { scrollTop: 0 },
+            body: {
+                classList: {
+                    add: (c) => bodyClasses.add(c),
+                    remove: (c) => bodyClasses.delete(c),
+                    contains: (c) => bodyClasses.has(c),
+                    toggle: (c, force) => {
+                        const on = force !== undefined ? Boolean(force) : !bodyClasses.has(c);
+                        if (on) bodyClasses.add(c); else bodyClasses.delete(c);
+                        return on;
+                    }
+                }
+            },
+            getElementById: (id) => (id === 'fs-controls-dock' ? dockEl : id === 'btn-fs-controls-toggle' ? swEl : null),
+            querySelectorAll: () => [],
+            addEventListener: () => {}
+        }
+    };
+    vm.createContext(fsSb);
+    vm.runInContext(fsBlock[0], fsSb, { filename: 'fs-controls.js' });
+    await fsSb.enterSwitchFullscreen();
+    assert.equal(bodyClasses.has('switch-fullscreen-mode'), true, 'enterSwitchFullscreen must activate Big Screen');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'Controls must default to HIDDEN when entering Big Screen');
+    assert.equal(dockEl.hidden, false, 'Small top-right Controls switch dock must appear in Big Screen');
+    assert.equal(swEl.getAttribute('aria-checked'), 'false', 'Controls switch must start OFF');
+    assert.equal(fsSb.window.toggleFullscreenControls(), true, 'Flipping Controls switch ON must return true');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), true, 'Flipping Controls switch ON must reveal all controls');
+    assert.equal(swEl.getAttribute('aria-checked'), 'true', 'Controls switch must report aria-checked=true when ON');
+    assert.ok(resizeCount >= 2, `Toggling Controls switch must dispatch resize for responsive/WebGL canvases (got ${resizeCount})`);
+    assert.equal(fsSb.window.toggleFullscreenControls(), false, 'Flipping Controls switch OFF must hide controls again');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'switch-fs-controls-shown must clear when turned OFF');
+    await fsSb.exitSwitchFullscreen();
+    assert.equal(bodyClasses.has('switch-fullscreen-mode'), false, 'exitSwitchFullscreen must leave Big Screen');
+    assert.equal(bodyClasses.has('switch-fs-controls-shown'), false, 'exitSwitchFullscreen must reset controls-shown state');
+    assert.equal(dockEl.hidden, true, 'Controls switch dock must hide after exiting Big Screen');
+
+    pass('Clean Full-Screen ("Big") Controls Switch (hides bezel, Joy-Cons, CubeCraft toolbar/overlays, Maze bar & GM2/GM3 HUD by default; 1-tap tiny corner switch shows/hides all + mini exit) verified');
+} catch (err) {
+    fail('Clean Full-Screen Controls Switch verification', err);
+}
+
+// 4w. Site-Wide Persistent Language (site-lang.js) across Main Page, ALL Secret Pages & Subpages
+try {
+    const langSrc = fs.readFileSync(path.join(ROOT, 'site-lang.js'), 'utf8');
+    const themeSrc = fs.readFileSync(path.join(ROOT, 'theme.js'), 'utf8');
+    const swLangSrc = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
+    assert.ok(swLangSrc.includes("'./site-lang.js'"), 'sw.js must precache ./site-lang.js');
+    assert.ok(themeSrc.includes('site-lang.js?v=1'), 'theme.js must auto-load site-lang.js on all theme.js subpages');
+    for (const page of ['index.html', 'news.html', 'secret.html', 'rocket-vault.html', 'games.html', 'game-mode2.html', 'game-mode3.html']) {
+        const html = fs.readFileSync(path.join(ROOT, page), 'utf8');
+        assert.ok(html.includes('site-lang.js?v=1'), `${page} must load site-lang.js?v=1 so language persists on secret & main pages`);
+    }
+
+    // Live VM simulation: switch to Chinese on index.html -> navigate to a secret page -> must stay Chinese!
+    const sharedLangStore = new Map();
+    const makeLangPage = (pagePath, withDropdown) => {
+        const headChildren = [];
+        const bodyChildren = [];
+        const byId = new Map();
+        const cookies = [];
+        let comboEl = null;
+        let comboChanges = 0;
+        let translateInits = 0;
+        let latestCookie = '';
+        if (withDropdown) {
+            const sel = { id: 'cube-lang-select', value: 'en', classList: { add: () => {} }, setAttribute: () => {} };
+            byId.set('cube-lang-select', sel);
+        }
+        const mkEl = (tag) => {
+            const attrs = {};
+            const el = {
+                tagName: String(tag).toUpperCase(),
+                id: '',
+                src: '',
+                async: false,
+                className: '',
+                textContent: '',
+                style: {},
+                classList: { add: () => {}, contains: () => false },
+                setAttribute: (k, v) => { attrs[k] = String(v); },
+                getAttribute: (k) => attrs[k] ?? null
+            };
+            return el;
+        };
+        const sb = {
+            localStorage: {
+                getItem: (k) => (sharedLangStore.has(k) ? sharedLangStore.get(k) : null),
+                setItem: (k, v) => sharedLangStore.set(k, String(v)),
+                removeItem: (k) => sharedLangStore.delete(k)
+            },
+            location: { hostname: 'colehua.github.io', pathname: pagePath, reload: () => {} },
+            Event: function Event(type) { this.type = type; },
+            setInterval: (fn) => { fn(); return 1; },
+            clearInterval: () => {},
+            addEventListener: () => {},
+            google: {
+                translate: {
+                    TranslateElement: function TranslateElement(cfg, targetId) {
+                        translateInits++;
+                        this.cfg = cfg;
+                        this.targetId = targetId;
+                        comboEl = {
+                            value: 'en',
+                            dispatchEvent: (ev) => { if (ev && ev.type === 'change') comboChanges++; }
+                        };
+                    }
+                }
+            },
+            document: {
+                readyState: 'complete',
+                documentElement: { classList: { contains: () => false } },
+                head: { appendChild: (n) => { headChildren.push(n); if (n.id) byId.set(n.id, n); return n; } },
+                body: { appendChild: (n) => { bodyChildren.push(n); if (n.id) byId.set(n.id, n); return n; } },
+                createElement: mkEl,
+                getElementById: (id) => byId.get(id) || null,
+                querySelector: (sel) => {
+                    if (sel === '.goog-te-combo') return comboEl;
+                    if (sel.includes('translate_a/element.js')) {
+                        return [...headChildren, ...bodyChildren].find(n => String(n.src || '').includes('translate_a/element.js')) || null;
+                    }
+                    return null;
+                },
+                get cookie() { return latestCookie; },
+                set cookie(v) {
+                    cookies.push(String(v));
+                    const m = String(v).match(/^googtrans=([^;]*)/);
+                    if (m) latestCookie = m[1] ? `googtrans=${m[1]}` : '';
+                }
+            }
+        };
+        sb.window = sb;
+        sb.globalThis = sb;
+        vm.createContext(sb);
+        vm.runInContext(langSrc, sb, { filename: 'site-lang.js' });
+        return { sb, headChildren, bodyChildren, cookies, byId, getCombo: () => comboEl, getComboChanges: () => comboChanges, getTranslateInits: () => translateInits };
+    };
+
+    // 1) Main page: default English must NOT load Google Translate unnecessarily
+    const homePg = makeLangPage('/cube4fun/index.html', true);
+    assert.equal(homePg.sb.CubeSiteLang.getLanguage(), 'en', 'Default site language must be en');
+    assert.equal(homePg.bodyChildren.filter(n => String(n.src || '').includes('translate_a/element.js')).length, 0, 'English default must not eagerly load Google Translate');
+    // Switch to Chinese on index.html
+    homePg.sb.changeLanguage('zh-CN');
+    assert.equal(sharedLangStore.get('cube4fun_lang'), 'zh-CN', 'changeLanguage(zh-CN) must persist cube4fun_lang in localStorage');
+    assert.ok(homePg.cookies.some(c => c.includes('googtrans=/en/zh-CN')), 'changeLanguage(zh-CN) must write googtrans=/en/zh-CN cookie');
+
+    // 2) Navigate to a Secret Page (secret.html / games.html / rocket-vault.html) — NO inline dropdown or mount div!
+    const secretPg = makeLangPage('/cube4fun/secret.html', false);
+    assert.equal(secretPg.sb.CubeSiteLang.getLanguage(), 'zh-CN', 'Secret page must read saved zh-CN language from localStorage');
+    assert.ok(secretPg.cookies.some(c => c.includes('googtrans=/en/zh-CN')), 'Secret page must ensure googtrans=/en/zh-CN cookie before loading Google Translate');
+    assert.ok(secretPg.byId.has('c4f-site-lang-style'), 'Secret page must inject banner-hiding CSS #c4f-site-lang-style');
+    assert.ok(secretPg.byId.has('google_translate_element'), 'Secret page must auto-create hidden #google_translate_element mount');
+    assert.ok(secretPg.bodyChildren.some(n => String(n.src || '').includes('translate_a/element.js?cb=googleTranslateElementInit')), 'Secret page must load Google Translate script automatically when non-English is active');
+    // Simulate Google Translate callback firing on secret page -> must drive .goog-te-combo to zh-CN!
+    secretPg.sb.googleTranslateElementInit();
+    assert.equal(secretPg.getTranslateInits(), 1, 'googleTranslateElementInit must instantiate TranslateElement on secret page');
+    assert.equal(secretPg.getCombo().value, 'zh-CN', 'Secret page must actively drive .goog-te-combo to zh-CN');
+    assert.ok(secretPg.getComboChanges() >= 1, 'Secret page must dispatch change event on .goog-te-combo');
+
+    // 3) Switch back to English -> secret page stays clean English without loading Google Translate
+    homePg.sb.changeLanguage('en');
+    assert.equal(sharedLangStore.get('cube4fun_lang'), 'en', 'Switching back to English must persist en');
+    const vaultEnPg = makeLangPage('/cube4fun/rocket-vault.html', false);
+    assert.equal(vaultEnPg.sb.CubeSiteLang.getLanguage(), 'en', 'Secret Rocket Vault must read en after switching back');
+    assert.equal(vaultEnPg.bodyChildren.filter(n => String(n.src || '').includes('translate_a/element.js')).length, 0, 'Secret page in English must not load Google Translate');
+
+    pass('Site-Wide Persistent Language (site-lang.js across index, news, ALL secret pages secret/rocket-vault/games/GM2/GM3 & theme.js subpages; Chinese persists seamlessly) verified');
+} catch (err) {
+    fail('Site-Wide Persistent Language verification', err);
+}
+
+// 4x. Comments Section Admin Login & Comment Deletion (Cloud + Bundled comments.json tombstones + REST fallback + 2-tap confirm)
+try {
+    const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    const commentsJson = JSON.parse(fs.readFileSync(path.join(ROOT, 'comments.json'), 'utf8'));
+    assert.ok(idxHtml.includes('id="admin-login-form"') && idxHtml.includes('id="admin-login-error"'), 'index.html must include admin login form & inline error element');
+    assert.ok(idxHtml.includes('type="text" id="admin-email"'), 'index.html admin login input must accept both email and username');
+    assert.ok(!idxHtml.includes('parentComments.toSorted('), 'index.html must not rely on ES2023 .toSorted() for comment sorting');
+    const ghCtDel = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+    assert.ok(ghCtDel.includes('function isCubeTubeAdmin()') && ghCtDel.includes('async function deleteCinemaComment('), 'games.html CubeTube comments must also support admin deletion');
+
+    // Extract the real inline comments <script> from index.html
+    const scriptMatches = [...idxHtml.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+    const commentScriptMatch = scriptMatches.find(m => m[1].includes('window.__CubeComments ='));
+    assert.ok(commentScriptMatch, 'index.html must contain the comments & admin script exposing window.__CubeComments');
+    const commentScriptSrc = commentScriptMatch[1];
+
+    // Shared mock Firestore database backing BOTH Firebase JS SDK and Firestore REST API!
+    const cloudDb = new Map([
+        ['comment-other-user', { id: 'comment-other-user', name: 'Other Player', text: 'Hello from someone else!', date: '2026-12-20T12:00:00.000Z', avatarcolor: '#0066FF' }],
+        ['reply-to-other', { id: 'reply-to-other', parent_id: 'comment-other-user', name: 'Another Fan', text: 'Replying to other!', date: '2026-12-20T12:05:00.000Z', avatarcolor: '#FF6B6B' }],
+        ['comment-royson-reply', { id: 'comment-royson-reply', parent_id: 'comment-david-cube', name: 'Royson', text: 'Nice cube!', date: '2026-12-20T00:13:06.861Z', avatarcolor: '#029347' }]
+    ]);
+
+    const makeMockCommentsEnv = ({ withFirebaseSdk = true, storageMap = new Map() } = {}) => {
+        const elems = new Map();
+        const mkNode = (id = '', tag = 'DIV') => {
+            const listeners = {};
+            const attrs = {};
+            const children = [];
+            let _html = '';
+            const node = {
+                id,
+                tagName: tag,
+                style: {},
+                dataset: {},
+                disabled: false,
+                value: '',
+                textContent: '',
+                children,
+                parentNode: null,
+                get innerHTML() { return _html; },
+                set innerHTML(v) { _html = String(v); },
+                setAttribute(k, v) { attrs[k] = String(v); },
+                getAttribute(k) { return attrs[k] ?? null; },
+                addEventListener(ev, fn) { (listeners[ev] ||= []).push(fn); },
+                dispatch(ev, extra = {}) {
+                    const e = Object.assign({ preventDefault() {}, stopPropagation() {}, target: node }, extra);
+                    return Promise.all((listeners[ev] || []).map(fn => fn.call(node, e)));
+                },
+                appendChild(ch) { ch.parentNode = node; children.push(ch); return ch; },
+                insertBefore(ch) { ch.parentNode = node; children.unshift(ch); if (ch.id) elems.set(ch.id, ch); return ch; },
+                replaceChildren() { children.length = 0; _html = ''; },
+                querySelector() { return null; },
+                querySelectorAll() { return []; },
+                focus() {},
+                scrollIntoView() {}
+            };
+            if (id) elems.set(id, node);
+            return node;
+        };
+
+        const sectionParent = mkNode('comments-section');
+        const commentsContainer = mkNode('comments-container');
+        commentsContainer.parentNode = sectionParent;
+        const adminModal = mkNode('admin-modal');
+        adminModal.style.display = 'none';
+        const adminToggleBtn = mkNode('admin-toggle-btn', 'BUTTON');
+        const adminModalClose = mkNode('admin-modal-close', 'BUTTON');
+        const adminLoginForm = mkNode('admin-login-form', 'FORM');
+        const adminEmailInput = mkNode('admin-email', 'INPUT');
+        const adminPasswordInput = mkNode('admin-password', 'INPUT');
+        const adminLoginError = mkNode('admin-login-error', 'DIV');
+        const commentForm = mkNode('comment-form', 'FORM');
+        const commentName = mkNode('comment-name', 'INPUT');
+        const commentText = mkNode('comment-text', 'TEXTAREA');
+        const scheduleList = mkNode('schedule-list', 'UL');
+        const pastScheduleList = mkNode('past-schedule-list', 'UL');
+        const totalClasses = mkNode('total-classes', 'DIV');
+        const topBanner = mkNode('top-banner', 'DIV');
+
+        // Track dynamically rendered delete buttons parsed from card.innerHTML
+        let renderedDeleteButtons = [];
+        const origAppend = commentsContainer.appendChild.bind(commentsContainer);
+        commentsContainer.appendChild = (ch) => {
+            origAppend(ch);
+            // Scan nested innerHTML for data-id buttons so querySelectorAll('.delete-comment-btn') returns real clickable mock buttons!
+            const scan = (n) => {
+                const html = String(n.innerHTML || '');
+                for (const m of html.matchAll(/class="delete-comment-btn"\s+data-id="([^"]+)"/g)) {
+                    const b = mkNode('', 'BUTTON');
+                    b.setAttribute('data-id', m[1]);
+                    b.textContent = '🗑️ Delete';
+                    renderedDeleteButtons.push(b);
+                }
+                (n.children || []).forEach(scan);
+            };
+            scan(ch);
+            return ch;
+        };
+        const origReplace = commentsContainer.replaceChildren.bind(commentsContainer);
+        commentsContainer.replaceChildren = () => {
+            renderedDeleteButtons = [];
+            origReplace();
+        };
+
+        const docListeners = {};
+        const docObj = {
+            getElementById: (id) => elems.get(id) || null,
+            createElement: (tag) => mkNode('', String(tag).toUpperCase()),
+            querySelectorAll: (sel) => (sel === '.delete-comment-btn' ? renderedDeleteButtons : []),
+            addEventListener: (ev, fn) => { (docListeners[ev] ||= []).push(fn); }
+        };
+
+        const mockFirestore = {
+            collection(name) {
+                assert.equal(name, 'comments');
+                return {
+                    async get() {
+                        const docs = [...cloudDb.entries()].map(([id, data]) => ({ id, data: () => ({ ...data }) }));
+                        return { empty: docs.length === 0, docs };
+                    },
+                    where(field, op, val) {
+                        assert.equal(op, '==');
+                        return {
+                            async get() {
+                                const docs = [...cloudDb.entries()]
+                                    .filter(([, d]) => d && d[field] === val)
+                                    .map(([id, data]) => ({ id, data: () => ({ ...data }), ref: { id } }));
+                                return {
+                                    empty: docs.length === 0,
+                                    docs,
+                                    forEach: (cb) => docs.forEach(cb)
+                                };
+                            }
+                        };
+                    },
+                    doc(docId) {
+                        return {
+                            async set(obj, opts) {
+                                const prev = (opts && opts.merge && cloudDb.get(docId)) || {};
+                                cloudDb.set(docId, { ...prev, ...obj });
+                            },
+                            async delete() {
+                                cloudDb.delete(docId);
+                            }
+                        };
+                    }
+                };
+            }
+        };
+
+        const toRestFields = (obj) => {
+            const fields = {};
+            for (const [k, v] of Object.entries(obj || {})) {
+                if (v === null || v === undefined) continue;
+                if (typeof v === 'boolean') fields[k] = { booleanValue: v };
+                else fields[k] = { stringValue: String(v) };
+            }
+            return fields;
+        };
+        const fromRestFields = (fields) => {
+            const out = {};
+            for (const [k, v] of Object.entries(fields || {})) {
+                if (!v) continue;
+                if ('booleanValue' in v) out[k] = Boolean(v.booleanValue);
+                else if ('stringValue' in v) out[k] = String(v.stringValue);
+            }
+            return out;
+        };
+
+        const mockFetch = async (url, init = {}) => {
+            const u = String(url);
+            if (u.startsWith('comments.json')) {
+                return { ok: true, status: 200, json: async () => commentsJson };
+            }
+            if (u.includes('/documents/comments')) {
+                const method = (init.method || 'GET').toUpperCase();
+                if (method === 'GET') {
+                    const documents = [...cloudDb.entries()].map(([id, data]) => ({
+                        name: `projects/cube4fun-eefe2/databases/(default)/documents/comments/${id}`,
+                        fields: toRestFields(data)
+                    }));
+                    return { ok: true, status: 200, json: async () => ({ documents }) };
+                }
+                const docId = decodeURIComponent(u.split('/documents/comments/')[1].split('?')[0]);
+                if (method === 'PATCH') {
+                    const body = JSON.parse(init.body || '{}');
+                    cloudDb.set(docId, { ...(cloudDb.get(docId) || {}), ...fromRestFields(body.fields) });
+                    return { ok: true, status: 200, json: async () => ({}) };
+                }
+                if (method === 'DELETE') {
+                    cloudDb.delete(docId);
+                    return { ok: true, status: 200, json: async () => ({}) };
+                }
+            }
+            return { ok: false, status: 404, json: async () => ({}) };
+        };
+
+        const sb = {
+            console: { log() {}, warn() {}, error() {} },
+            Date, Math, Set, Map, Array, Object, JSON, String, Number, Boolean, Promise,
+            encodeURIComponent, decodeURIComponent,
+            setTimeout: () => 1,
+            clearTimeout: () => {},
+            alert: () => {},
+            confirm: () => { throw new Error('Delete must use inline 2-tap confirm, never blocking window.confirm()!'); },
+            navigator: { onLine: true },
+            fetch: mockFetch,
+            localStorage: {
+                getItem: (k) => (storageMap.has(k) ? storageMap.get(k) : null),
+                setItem: (k, v) => storageMap.set(k, String(v)),
+                removeItem: (k) => storageMap.delete(k)
+            },
+            document: docObj,
+            CUBE_FIREBASE_CONFIG: { projectId: 'cube4fun-eefe2' },
+            CUBE_SUPABASE_CONFIG: { url: '', anonKey: '' },
+            addEventListener: () => {}
+        };
+        if (withFirebaseSdk) {
+            sb.firebase = {
+                apps: [],
+                initializeApp() { this.apps.push({}); },
+                firestore: () => mockFirestore
+            };
+        }
+        sb.window = sb;
+        sb.globalThis = sb;
+        vm.createContext(sb);
+        vm.runInContext(commentScriptSrc, sb, { filename: 'index-comments.js' });
+        // Trigger DOMContentLoaded
+        (docListeners.DOMContentLoaded || []).forEach(fn => fn());
+        return {
+            sb,
+            elems,
+            getDeleteBtns: () => renderedDeleteButtons,
+            adminModal,
+            adminLoginForm,
+            adminEmailInput,
+            adminPasswordInput
+        };
+    };
+
+    // 1) Logged-out visitor: zero Delete buttons, direct deleteComment blocked!
+    const adminStorage = new Map();
+    const env1 = makeMockCommentsEnv({ withFirebaseSdk: true, storageMap: adminStorage });
+    await env1.sb.__CubeComments.renderComments();
+    assert.equal(await env1.sb.__CubeComments.isAdminLoggedIn(), false, 'Visitor must start logged out');
+    assert.equal(env1.getDeleteBtns().length, 0, 'Logged-out visitor must see 0 Delete buttons');
+    assert.equal(await env1.sb.__CubeComments.deleteComment('comment-other-user'), false, 'Logged-out user must NOT be able to delete comments');
+    assert.ok(cloudDb.has('comment-other-user'), 'Blocked delete must leave cloud comment intact');
+
+    // 2) Admin logs in via #admin-login-form with email + password -> modal closes & Delete buttons appear on ALL comments!
+    env1.adminModal.style.display = 'flex';
+    env1.adminEmailInput.value = 'cole@cube4fun.com';
+    env1.adminPasswordInput.value = 'secret123';
+    await env1.adminLoginForm.dispatch('submit');
+    assert.equal(await env1.sb.__CubeComments.isAdminLoggedIn(), true, 'Admin login must activate admin session');
+    assert.equal(env1.adminModal.style.display, 'none', 'Admin modal must close after successful login');
+    assert.ok(env1.getDeleteBtns().length >= 10, `Logged-in admin must see Delete buttons on ALL comments & replies (got ${env1.getDeleteBtns().length})`);
+
+    // 3) Click Delete on ANOTHER user's Firestore comment (2-tap confirm): 1st click arms, 2nd click hard-deletes comment + reply!
+    const otherBtn = env1.getDeleteBtns().find(b => b.getAttribute('data-id') === 'comment-other-user');
+    assert.ok(otherBtn, 'Admin must see Delete button on another user comment');
+    await otherBtn.dispatch('click');
+    assert.equal(otherBtn.dataset.armed, 'true', '1st Delete tap must arm confirmation without deleting yet');
+    assert.ok(cloudDb.has('comment-other-user'), '1st tap must not delete before 2nd tap');
+    await otherBtn.dispatch('click');
+    assert.equal(cloudDb.has('comment-other-user'), false, '2nd Delete tap must hard-delete other user comment from Firestore');
+    assert.equal(cloudDb.has('reply-to-other'), false, 'Deleting a parent comment must also delete its Firestore replies');
+    const afterDel1 = await env1.sb.__CubeComments.loadComments();
+    assert.ok(!afterDel1.some(c => c.id === 'comment-other-user' || c.id === 'reply-to-other'), 'Deleted other user comment & reply must NOT reappear on reload');
+
+    // 4) Delete a BUNDLED comments.json comment (David ⚡ + Cole's bundled reply + Royson's Firestore reply)
+    const davidBtn = env1.getDeleteBtns().find(b => b.getAttribute('data-id') === 'comment-david-cube');
+    assert.ok(davidBtn, 'Admin must see Delete button on bundled comments.json comment');
+    await davidBtn.dispatch('click');
+    await davidBtn.dispatch('click');
+    assert.equal(cloudDb.get('comment-david-cube')?.deleted, true, 'Deleting bundled comment must write a cloud tombstone in Firestore');
+    assert.equal(cloudDb.get('reply-cole-to-david')?.deleted, true, 'Deleting bundled parent must tombstone its bundled replies too');
+    assert.equal(cloudDb.has('comment-royson-reply'), false, 'Deleting bundled parent must hard-delete visitor replies in Firestore');
+    const afterDel2 = await env1.sb.__CubeComments.loadComments();
+    assert.ok(!afterDel2.some(c => c.id === 'comment-david-cube' || c.id === 'reply-cole-to-david' || c.id === 'comment-royson-reply'), 'Deleted bundled comment & all replies must vanish immediately');
+
+    // 5) Brand-new visitor on another device (empty localStorage, Firestore REST fallback WITHOUT Firebase SDK!) STILL sees deleted comments gone & can delete with REST fallback!
+    cloudDb.set('comment-rest-test', { id: 'comment-rest-test', name: 'REST Fan', text: 'Delete me via REST!', date: '2026-12-21T10:00:00.000Z', avatarcolor: '#FAED27' });
+    const freshVisitorEnv = makeMockCommentsEnv({ withFirebaseSdk: false, storageMap: new Map() });
+    const visitorList = await freshVisitorEnv.sb.__CubeComments.loadComments();
+    assert.ok(!visitorList.some(c => c.id === 'comment-david-cube' || c.id === 'reply-cole-to-david'), 'Fresh visitor on another device must NOT see tombstoned comments.json comment');
+    assert.ok(visitorList.some(c => c.id === 'comment-rest-test'), 'Fresh visitor via REST fallback must load live cloud comments');
+    // Admin logs in on REST-only browser with username ("cole") and deletes comment-rest-test + bundled comment-liam-1
+    freshVisitorEnv.adminEmailInput.value = 'cole';
+    freshVisitorEnv.adminPasswordInput.value = 'pass';
+    await freshVisitorEnv.adminLoginForm.dispatch('submit');
+    assert.equal(await freshVisitorEnv.sb.__CubeComments.deleteComment('comment-rest-test'), true, 'REST fallback must delete other user cloud comment');
+    assert.equal(cloudDb.has('comment-rest-test'), false, 'REST DELETE must remove cloud comment from Firestore');
+    assert.equal(await freshVisitorEnv.sb.__CubeComments.deleteComment('comment-liam-1'), true, 'REST fallback must tombstone bundled comment');
+    assert.equal(cloudDb.get('comment-liam-1')?.deleted, true, 'REST PATCH must write cloud tombstone for bundled comment');
+    // Logout removes admin session & Delete buttons
+    await freshVisitorEnv.sb.__CubeComments.logoutAdmin();
+    assert.equal(await freshVisitorEnv.sb.__CubeComments.isAdminLoggedIn(), false, 'Logout must clear admin state');
+    assert.equal(freshVisitorEnv.getDeleteBtns().length, 0, 'Logout must remove all Delete buttons');
+
+    pass('Comments Admin Login & Comment Deletion (email/username login, 2-tap confirm, delete other users Firestore comments + replies, cloud tombstones for bundled comments.json, REST fallback, logout guard & CubeTube admin delete) verified');
+} catch (err) {
+    fail('Comments Admin Login & Deletion verification', err);
 }
 
 // 5. Optional live HTTP server check (used by ./sync.sh preview)

@@ -76,6 +76,18 @@
     // 1. Synchronously apply theme and <meta name="color-scheme"> before first paint
     applyTheme(readStoredTheme());
 
+    // 1.5 Ensure site-wide persistent language engine loads on every theme.js page (tutorials, secret.html, tools, etc.)
+    (function ensureSiteLangScript() {
+        try {
+            if (window.CubeSiteLang) return;
+            if (typeof document === 'undefined') return;
+            if (document.querySelector && document.querySelector('script[src*="site-lang.js"]')) return;
+            const s = document.createElement('script');
+            s.src = 'site-lang.js?v=1';
+            (document.head || document.documentElement).appendChild(s);
+        } catch (_) {}
+    })();
+
     // 2. Update all theme toggle button labels & icons
     function updateThemeButtons() {
         const dark = isDarkMode();

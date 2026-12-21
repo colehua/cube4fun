@@ -3444,8 +3444,127 @@
         let mechMissiles = [];   // Active 3D 100,000x-TNT Titan Mech Omega-Nuke missiles!
         let mechExplosions = []; // Active 3D expanding nuclear fireballs & plasma shockwave rings!
         let cameraShake = 0;     // Dynamic screen shake on mega blasts & orbital strikes!
+        const WARDROBE_STORAGE_KEY = 'cube_cubecraft_wardrobe_v1';
+        const WARDROBE_CATALOG = {
+            shirts: [
+                { id: 'shirt_green',   name: 'Green Shirt',   hex: '#22c55e', cost: 0 },
+                { id: 'shirt_blue',    name: 'Blue Shirt',    hex: '#38bdf8', cost: 0 },
+                { id: 'shirt_red',     name: 'Red Shirt',     hex: '#ef4444', cost: 0 },
+                { id: 'shirt_yellow',  name: 'Yellow Shirt',  hex: '#facc15', cost: 380 },
+                { id: 'shirt_orange',  name: 'Orange Shirt',  hex: '#f97316', cost: 390 },
+                { id: 'shirt_purple',  name: 'Purple Shirt',  hex: '#a855f7', cost: 400 },
+                { id: 'shirt_pink',    name: 'Pink Shirt',    hex: '#ec4899', cost: 400 },
+                { id: 'shirt_cyan',    name: 'Cyan Shirt',    hex: '#06b6d4', cost: 400 },
+                { id: 'shirt_black',   name: 'Black Hoodie',  hex: '#1e293b', cost: 420 },
+                { id: 'shirt_white',   name: 'White Tee',     hex: '#f8fafc', cost: 380 },
+                { id: 'shirt_gold',    name: 'Gold Jacket',   hex: '#eab308', cost: 450 },
+                { id: 'shirt_rainbow', name: 'Rainbow Shirt', hex: '#ec4899', cost: 450, rainbow: true }
+            ],
+            pants: [
+                { id: 'shorts_orange', name: 'Orange Shorts',     hex: '#f97316', style: 'shorts', cost: 0 },
+                { id: 'shorts_brown',  name: 'Brown Shorts',      hex: '#92400e', style: 'shorts', cost: 0 },
+                { id: 'shorts_green',  name: 'Green Shorts',      hex: '#16a34a', style: 'shorts', cost: 0 },
+                { id: 'shorts_blue',   name: 'Blue Shorts',       hex: '#2563eb', style: 'shorts', cost: 380 },
+                { id: 'shorts_red',    name: 'Red Shorts',        hex: '#dc2626', style: 'shorts', cost: 390 },
+                { id: 'shorts_black',  name: 'Black Shorts',      hex: '#1e293b', style: 'shorts', cost: 400 },
+                { id: 'pants_blue',    name: 'Blue Long Pants',   hex: '#2563eb', style: 'long',   cost: 400 },
+                { id: 'pants_black',   name: 'Black Long Pants',  hex: '#1e293b', style: 'long',   cost: 400 },
+                { id: 'pants_green',   name: 'Green Long Pants',  hex: '#16a34a', style: 'long',   cost: 390 },
+                { id: 'pants_red',     name: 'Red Long Pants',    hex: '#dc2626', style: 'long',   cost: 400 },
+                { id: 'pants_orange',  name: 'Orange Long Pants', hex: '#ea580c', style: 'long',   cost: 390 },
+                { id: 'pants_brown',   name: 'Brown Long Pants',  hex: '#78350f', style: 'long',   cost: 390 },
+                { id: 'pants_purple',  name: 'Purple Long Pants', hex: '#7e22ce', style: 'long',   cost: 410 },
+                { id: 'pants_yellow',  name: 'Yellow Long Pants', hex: '#eab308', style: 'long',   cost: 400 },
+                { id: 'pants_pink',    name: 'Pink Long Pants',   hex: '#db2777', style: 'long',   cost: 410 },
+                { id: 'pants_cyan',    name: 'Cyan Long Pants',   hex: '#0891b2', style: 'long',   cost: 410 },
+                { id: 'pants_white',   name: 'White Long Pants',  hex: '#e2e8f0', style: 'long',   cost: 400 },
+                { id: 'pants_gold',    name: 'Gold Long Pants',   hex: '#ca8a04', style: 'long',   cost: 450 }
+            ],
+            shoes: [
+                { id: 'shoes_black',  name: 'Black Shoes',    hex: '#111827', cost: 0 },
+                { id: 'shoes_brown',  name: 'Brown Shoes',    hex: '#78350f', cost: 0 },
+                { id: 'shoes_white',  name: 'White Shoes',    hex: '#f8fafc', cost: 0 },
+                { id: 'shoes_red',    name: 'Red Sneakers',   hex: '#ef4444', cost: 390 },
+                { id: 'shoes_blue',   name: 'Blue Sneakers',  hex: '#3b82f6', cost: 390 },
+                { id: 'shoes_green',  name: 'Green Sneakers', hex: '#22c55e', cost: 390 },
+                { id: 'shoes_orange', name: 'Orange Kicks',   hex: '#f97316', cost: 400 },
+                { id: 'shoes_yellow', name: 'Yellow Kicks',   hex: '#facc15', cost: 400 },
+                { id: 'shoes_purple', name: 'Purple Boots',   hex: '#9333ea', cost: 410 },
+                { id: 'shoes_pink',   name: 'Pink Sneakers',  hex: '#ec4899', cost: 410 },
+                { id: 'shoes_cyan',   name: 'Cyan Runners',   hex: '#06b6d4', cost: 420 },
+                { id: 'shoes_gold',   name: 'Gold Boots',     hex: '#eab308', cost: 450 }
+            ]
+        };
+        const WARDROBE_FREE_STARTERS = [
+            'shirt_green', 'shirt_blue', 'shirt_red',
+            'shorts_orange', 'shorts_brown', 'shorts_green',
+            'shoes_black', 'shoes_brown', 'shoes_white'
+        ];
+        function findWardrobeItem(cat, id) {
+            const list = WARDROBE_CATALOG[cat] || [];
+            return list.find(it => it.id === id) || list[0];
+        }
+        function hexToRgb01(hex) {
+            const h = String(hex || '#38bdf8').replace('#', '');
+            if (h.length !== 6) return [0.22, 0.74, 0.97];
+            return [
+                parseInt(h.slice(0, 2), 16) / 255,
+                parseInt(h.slice(2, 4), 16) / 255,
+                parseInt(h.slice(4, 6), 16) / 255
+            ];
+        }
+        function loadWardrobeState() {
+            const owned = new Set(WARDROBE_FREE_STARTERS);
+            let shirt = 'shirt_blue', pants = 'shorts_orange', shoes = 'shoes_black';
+            try {
+                const raw = localStorage.getItem(WARDROBE_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed.owned)) parsed.owned.forEach(id => { if (typeof id === 'string') owned.add(id); });
+                    if (parsed.shirt && owned.has(parsed.shirt) && WARDROBE_CATALOG.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
+                    if (parsed.pants && owned.has(parsed.pants) && WARDROBE_CATALOG.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
+                    if (parsed.shoes && owned.has(parsed.shoes) && WARDROBE_CATALOG.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
+                }
+            } catch (_) {}
+            return { shirt, pants, shoes, owned };
+        }
+        const wardrobe = loadWardrobeState();
+        function saveWardrobeState() {
+            try {
+                const payload = JSON.stringify({
+                    shirt: wardrobe.shirt,
+                    pants: wardrobe.pants,
+                    shoes: wardrobe.shoes,
+                    owned: Array.from(wardrobe.owned)
+                });
+                localStorage.setItem(WARDROBE_STORAGE_KEY, payload);
+                if (global.CubePlatform && typeof global.CubePlatform.setStorage === 'function') {
+                    global.CubePlatform.setStorage(WARDROBE_STORAGE_KEY, payload);
+                }
+            } catch (_) {}
+        }
+        function getMyWardrobePayload() {
+            return { shirt: wardrobe.shirt, pants: wardrobe.pants, shoes: wardrobe.shoes };
+        }
+        function resolveSkinColors(skinObj, fallbackSlot = 0) {
+            const palCols = [[0.22, 0.74, 0.97], [0.98, 0.45, 0.14], [0.24, 0.86, 0.48], [0.76, 0.36, 0.98]];
+            const sh = skinObj && skinObj.shirt ? findWardrobeItem('shirts', skinObj.shirt) : null;
+            const pa = skinObj && skinObj.pants ? findWardrobeItem('pants', skinObj.pants) : null;
+            const so = skinObj && skinObj.shoes ? findWardrobeItem('shoes', skinObj.shoes) : null;
+            let shirtRgb = sh ? hexToRgb01(sh.hex) : palCols[Number(fallbackSlot) % palCols.length];
+            if (sh && sh.rainbow) {
+                const t = elapsed * 2.2;
+                shirtRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
+            }
+            const pantsRgb = pa ? hexToRgb01(pa.hex) : [0.16, 0.24, 0.44];
+            const isShorts = pa ? (pa.style === 'shorts') : false;
+            const shoesRgb = so ? hexToRgb01(so.hex) : [0.08, 0.10, 0.14];
+            return { shirtRgb, pantsRgb, isShorts, shoesRgb };
+        }
+
         // Online 2P-4P Shared World Multiplayer State (CubeJoin Battle-style Host / Join!)
         let onlineActive = false, onlineRole = 'none', onlineSlot = 0, onlineSeedApplied = null;
+        let onlineSpawnedNearHost = false;
         let onlineRoster = [];
         let remotePlayers = Object.create(null);
         let onlineEditLog = [];
@@ -3455,6 +3574,74 @@
         let pendingGuestEdits = [];
         let guestLocalSeq = 0;
         const hostAppliedGuestSeq = Object.create(null);
+
+        function isOnlineGuest() {
+            return Boolean(onlineActive && onlineRole === 'guest');
+        }
+        function blockGuestModeChange(what) {
+            playCraftSfx('hit');
+            addPopup('👑 HOST CONTROLS MODES!', '#facc15');
+            announceStatus(`👑 Only the Host can change ${what || 'modes'} in Online Multiplayer!`);
+            syncHUD();
+            return false;
+        }
+        function pushHostOnlineNow() {
+            if (onlineActive && onlineRole === 'host' && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+        }
+        function teleportGuestNearHost(hostP, hostState) {
+            if (!hostP || typeof hostP.x !== 'number' || typeof hostP.z !== 'number') return false;
+            const hx = Number(hostP.x) || 0.5;
+            const hy = Number(hostP.y) || (WATER_Y + 4);
+            const hz = Number(hostP.z) || 0.5;
+            const hyaw = Number(hostP.yaw) || 0;
+            const canFlyWithHost = Boolean(
+                mode === 'creative' || godMode || opMode ||
+                (hostState && (hostState.mode === 'creative' || hostState.godMode || hostState.opMode))
+            );
+            const slotOffset = Math.max(0, (Number(onlineSlot) || 1) - 1);
+            const sideShift = (slotOffset === 0 ? 0 : (slotOffset % 2 === 1 ? 1.7 : -1.7)) * Math.ceil(slotOffset / 2);
+            const angles = [0, 0.55, -0.55, Math.PI * 0.5, -Math.PI * 0.5, Math.PI];
+            const dists = [3.8, 2.2, 1.4];
+            let bestX = hx - Math.sin(hyaw) * 1.4;
+            let bestZ = hz - Math.cos(hyaw) * 1.4;
+            let bestY = hy;
+            let foundSpot = false;
+            world.ensureAround(hx, hz, gl, 16);
+            for (let di = 0; di < dists.length && !foundSpot; di++) {
+                const dist = dists[di];
+                for (let ai = 0; ai < angles.length; ai++) {
+                    const a = hyaw + angles[ai];
+                    const lat = (di === 0 && ai === 0) ? sideShift : 0;
+                    const candX = hx - Math.sin(a) * dist + Math.cos(a) * lat;
+                    const candZ = hz - Math.cos(a) * dist - Math.sin(a) * lat;
+                    world.ensureAround(candX, candZ, gl, 12);
+                    const gY = world.groundHeight(candX, candZ) + 0.001;
+                    const hostFlyingHigh = (hy > gY + 3.5) && canFlyWithHost;
+                    const candY = hostFlyingHigh ? Math.min(CH - 3, hy) : (di === 2 ? hy : gY);
+                    if (!playerCollides(candX, candY, candZ)) {
+                        bestX = candX; bestY = candY; bestZ = candZ;
+                        if (hostFlyingHigh) flyMode = true;
+                        foundSpot = true;
+                        break;
+                    }
+                }
+            }
+            player.x = bestX;
+            player.y = bestY;
+            player.z = bestZ;
+            player.vx = 0; player.vy = 0; player.vz = 0;
+            fallPeakY = bestY;
+            // Face straight toward the Host so BOTH players immediately see each other face-to-face!
+            player.yaw = Math.atan2(bestX - hx, bestZ - hz);
+            player.pitch = -0.04;
+            onlineSpawnedNearHost = true;
+            if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
 
         function opPow(base) { return opMode ? (base * OP_MULT) : base; }
         function getEffectiveMechMaxHp(isBabyStart = false) {
@@ -3495,24 +3682,29 @@
             try { localStorage.setItem('cube_arcade_coins', String(cur - amt)); } catch (_) {}
             return true;
         }
-        function toggleOpMode(forceState) {
-            refreshOpOwnershipFromAccount(); // account-bought OP on another device counts — no second purchase!
-            if (!opOwned) {
-                const cur = getGlobalCoins();
-                if (cur < OP_COST) {
-                    playCraftSfx('hit');
-                    const need = OP_COST - cur;
-                    addPopup(`👑 OP MODE costs 999,999 💰! You have ${cur.toLocaleString()} 💰 (need ${need.toLocaleString()} more)!`, '#fde047');
-                    announceStatus(`👑 OP Mode costs 999,999 coins! You currently have ${cur.toLocaleString()} coins.`);
-                    syncHUD();
-                    return false;
-                }
-                if (!spendGlobalCoins(OP_COST)) return false;
-                opOwned = true;
-                try { localStorage.setItem(OP_OWNED_KEY, '1'); } catch (_) {}
-                opMode = true;
+        function toggleOpMode(forceState, fromHostSync = false) {
+            if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('OP Mode');
+            if (fromHostSync) {
+                opMode = Boolean(forceState);
             } else {
-                opMode = typeof forceState === 'boolean' ? forceState : !opMode;
+                refreshOpOwnershipFromAccount(); // account-bought OP on another device counts — no second purchase!
+                if (!opOwned) {
+                    const cur = getGlobalCoins();
+                    if (cur < OP_COST) {
+                        playCraftSfx('hit');
+                        const need = OP_COST - cur;
+                        addPopup(`👑 OP MODE costs 999,999 💰! You have ${cur.toLocaleString()} 💰 (need ${need.toLocaleString()} more)!`, '#fde047');
+                        announceStatus(`👑 OP Mode costs 999,999 coins! You currently have ${cur.toLocaleString()} coins.`);
+                        syncHUD();
+                        return false;
+                    }
+                    if (!spendGlobalCoins(OP_COST)) return false;
+                    opOwned = true;
+                    try { localStorage.setItem(OP_OWNED_KEY, '1'); } catch (_) {}
+                    opMode = true;
+                } else {
+                    opMode = typeof forceState === 'boolean' ? forceState : !opMode;
+                }
             }
             // Scale existing Titan Mechs cleanly between normal 150,000 HP and OP 1.5e23 HP (EXACT same 70-block size!)
             for (const tm of getAllTitanMechs()) {
@@ -3547,6 +3739,7 @@
             }
             syncHUD();
             render3D(); renderHUD();
+            if (!fromHostSync) pushHostOnlineNow();
             return opMode;
         }
         function recordOnlineBlockEdit(bx, by, bz, id) {
@@ -3941,6 +4134,15 @@
         }
 
         function goHomeAction() {
+            if (isOnlineGuest() && remotePlayers['0']) {
+                teleportGuestNearHost(remotePlayers['0']);
+                playCraftSfx('portal');
+                spawnBreakParticles('#38bdf8', 16);
+                addPopup(`👥 WARPED TO ${remotePlayers['0'].name || 'HOST'}!`, '#38bdf8');
+                announceStatus(`👥 Warped right beside ${remotePlayers['0'].name || 'the Host'}!`);
+                syncHUD();
+                return;
+            }
             if (dimension !== 'overworld') {
                 overworldReturnPos = null;
                 travelToDimension('overworld');
@@ -4265,7 +4467,8 @@
         }
 
         // 👻🏰 Haunted Mode toggle: Colossal cloud-touching Haunted Castles (with basements & Horror Bosses), terrifying horror-movie monsters!
-        function toggleHauntedMode(forceState) {
+        function toggleHauntedMode(forceState, fromHostSync = false) {
+            if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Haunted Mode');
             const want = typeof forceState === 'boolean' ? forceState : !hauntedMode;
             hauntedMode = want;
             setHorrorAnimals(want);
@@ -4295,6 +4498,7 @@
             }
             syncHauntedGhosts();
             syncHUD();
+            if (!fromHostSync) pushHostOnlineNow();
             return hauntedMode;
         }
         function syncHauntedGhosts() {
@@ -5182,7 +5386,7 @@
                     recordOnlineBlockEdit(cx, cy, cz, 0);
                 }
                 const mid = cells[4];
-                if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
+                if (!godMode && !isOnlineGuest()) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
                 world.ensureAround(mid[0], mid[2], gl, 8);
                 summonTitanMech({ x: mid[0] + 0.5, z: mid[2] + 0.5 }, false);
                 const mgY = world.groundHeight(mid[0] + 0.5, mid[2] + 0.5);
@@ -5214,7 +5418,7 @@
 
             // Placing ANY God Ore block summons the Ultra Titan Mech on that exact spot
             // (preserving its HP/inLove/state if already alive instead of wiping it!).
-            if (!godMode) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
+            if (!godMode && !isOnlineGuest()) toggleGodMode(true); // the ritual wakes God Mode so the Mech can live!
             world.ensureAround(px, pz, gl, 8);
             if (!titanMech || mechDestroyed) {
                 summonTitanMech({ x: px + 0.5, z: pz + 0.5 }, false);
@@ -6453,7 +6657,8 @@
             return true;
         }
 
-        function toggleGodMode(forceState) {
+        function toggleGodMode(forceState, fromHostSync = false) {
+            if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('God Mode');
             const want = typeof forceState === 'boolean' ? forceState : !godMode;
             godMode = want;
             if (godMode) {
@@ -6511,6 +6716,7 @@
             }
             syncHUD();
             render3D(); renderHUD();
+            if (!fromHostSync) pushHostOnlineNow();
             return godMode;
         }
 
@@ -7324,9 +7530,33 @@
             const opBtn = document.getElementById('btn-cc-op');
             if (opBtn) {
                 opBtn.setAttribute('aria-pressed', opMode ? 'true' : 'false');
-                opBtn.textContent = opOwned
-                    ? (opMode ? '👑 OP: ON (10¹⁸×)' : '👑 OP: OFF')
-                    : '👑 OP (999,999 💰)';
+                opBtn.textContent = (isOnlineGuest() && opMode && !opOwned)
+                    ? '👑 OP: ON (Host)'
+                    : (opOwned
+                        ? (opMode ? '👑 OP: ON (10¹⁸×)' : '👑 OP: OFF')
+                        : '👑 OP (999,999 💰)');
+            }
+            // 👑 Online Multiplayer Host-Only Mode Lock: ONLY the Host can control modes/difficulty/time/weather/worlds!
+            const guestLocked = isOnlineGuest();
+            const hostOnlyIds = [
+                'btn-cc-survival', 'btn-cc-creative', 'btn-cc-god', 'btn-cc-op', 'btn-cc-haunted',
+                'cc-difficulty-select', 'btn-cc-night', 'btn-cc-weather', 'btn-cc-worlds', 'btn-cc-make-world'
+            ];
+            for (const hid of hostOnlyIds) {
+                const el = document.getElementById(hid);
+                if (!el) continue;
+                el.disabled = guestLocked;
+                if (el.style) {
+                    el.style.opacity = guestLocked ? '0.52' : '';
+                    el.style.cursor = guestLocked ? 'not-allowed' : '';
+                }
+                if (guestLocked) el.setAttribute('data-host-locked', '1');
+                else if (typeof el.removeAttribute === 'function') el.removeAttribute('data-host-locked');
+            }
+            const homeBtnEl = document.getElementById('btn-cc-home');
+            if (homeBtnEl) {
+                homeBtnEl.textContent = guestLocked ? '👥 To Host' : '🏠 Home';
+                homeBtnEl.title = guestLocked ? 'Warp right beside the Host so you can see each other! (H)' : 'Warp safely back to your Bed or Spawn Hills (H)';
             }
             const activeTm = getActiveMech();
             const strikeBtn = document.getElementById('btn-cc-mech-strike');
@@ -7886,6 +8116,10 @@
         }
 
         function saveWorldToStorage(silent = false) {
+            if (isOnlineGuest()) {
+                if (!silent) announceStatus('🌐 Playing in the Host\'s online world — the Host saves this shared world!');
+                return false;
+            }
             try {
                 const snap = snapshotCurrentWorld();
                 const store = readWorldsStore();
@@ -8269,6 +8503,7 @@
         }
 
         function openWorldsDialog(focusNewInput = false) {
+            if (isOnlineGuest()) return blockGuestModeChange('worlds');
             const dlg = document.getElementById('cubecraft-worlds-dialog');
             if (!dlg) return;
             if (active && currentWorldId) saveWorldToStorage(true);
@@ -8307,6 +8542,198 @@
             renderHUD();
             openWorldsDialog(false);
             return snap;
+        }
+
+        const skinsDlgEl = document.getElementById('cubecraft-skins-dialog');
+        function renderSkinsPreview() {
+            const cv = document.getElementById('cc-skin-preview-canvas');
+            const sumEl = document.getElementById('cc-skin-summary');
+            const sh = findWardrobeItem('shirts', wardrobe.shirt);
+            const pa = findWardrobeItem('pants', wardrobe.pants);
+            const so = findWardrobeItem('shoes', wardrobe.shoes);
+            if (sumEl) {
+                sumEl.textContent = `👕 ${sh.name} • ${pa.style === 'shorts' ? '🩳' : '👖'} ${pa.name} • 👟 ${so.name}`;
+            }
+            if (!cv || typeof cv.getContext !== 'function') return;
+            const c = cv.getContext('2d');
+            if (!c) return;
+            const cw = cv.width, ch = cv.height;
+            c.clearRect(0, 0, cw, ch);
+            // Ground shadow
+            c.fillStyle = 'rgba(2, 6, 23, 0.55)';
+            c.beginPath(); c.ellipse(cw / 2, ch - 18, 42, 9, 0, 0, Math.PI * 2); c.fill();
+            const skinCol = '#f2c7a3';
+            const fillShirt = () => {
+                if (sh.rainbow) {
+                    const g = c.createLinearGradient(56, 72, 124, 130);
+                    g.addColorStop(0, '#ef4444'); g.addColorStop(0.25, '#facc15');
+                    g.addColorStop(0.5, '#22c55e'); g.addColorStop(0.75, '#38bdf8'); g.addColorStop(1, '#c084fc');
+                    return g;
+                }
+                return sh.hex;
+            };
+            const box = (x, y, w, h, col) => {
+                c.fillStyle = col;
+                c.fillRect(x, y, w, h);
+                c.strokeStyle = 'rgba(2, 6, 23, 0.55)';
+                c.lineWidth = 2;
+                c.strokeRect(x, y, w, h);
+            };
+            // Head + hair + eyes + smile
+            box(68, 22, 44, 44, skinCol);
+            box(68, 22, 44, 12, '#2b1d12');
+            c.fillStyle = '#0f172a';
+            c.fillRect(77, 40, 7, 7); c.fillRect(96, 40, 7, 7);
+            c.fillStyle = '#ffffff';
+            c.fillRect(79, 41, 2.5, 2.5); c.fillRect(98, 41, 2.5, 2.5);
+            c.fillStyle = '#9a4c3b';
+            c.fillRect(84, 54, 12, 3);
+            // Torso + Arms (Shirt!)
+            const sFill = fillShirt();
+            box(66, 68, 48, 56, sFill);
+            box(46, 68, 18, 44, sFill);
+            box(116, 68, 18, 44, sFill);
+            box(46, 112, 18, 14, skinCol); // hands
+            box(116, 112, 18, 14, skinCol);
+            // Shorts OR Long Pants!
+            if (pa.style === 'shorts') {
+                box(66, 126, 22, 30, pa.hex);
+                box(92, 126, 22, 30, pa.hex);
+                // Bare lower legs below shorts!
+                box(67, 156, 20, 22, skinCol);
+                box(93, 156, 20, 22, skinCol);
+            } else {
+                box(66, 126, 22, 52, pa.hex);
+                box(92, 126, 22, 52, pa.hex);
+            }
+            // Shoes (distinct bottom footwear + sole + laces!)
+            box(64, 178, 25, 19, so.hex);
+            box(91, 178, 25, 19, so.hex);
+            c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+            c.fillRect(70, 183, 13, 3); c.fillRect(97, 183, 13, 3);
+            c.fillStyle = 'rgba(2, 6, 23, 0.65)';
+            c.fillRect(64, 193, 25, 4); c.fillRect(91, 193, 25, 4);
+        }
+        function setSkinsMessage(txt, color) {
+            const msgEl = document.getElementById('cc-skins-msg');
+            if (msgEl) {
+                msgEl.textContent = txt;
+                if (msgEl.style && color) msgEl.style.color = color;
+            }
+        }
+        function selectOrBuyWardrobeItem(category, itemId) {
+            const list = WARDROBE_CATALOG[category];
+            if (!list) return { ok: false, reason: 'invalid_category' };
+            const item = list.find(it => it.id === itemId);
+            if (!item) return { ok: false, reason: 'not_found' };
+            const slotKey = category === 'shirts' ? 'shirt' : (category === 'pants' ? 'pants' : 'shoes');
+            let purchased = false;
+            if (!wardrobe.owned.has(item.id)) {
+                const cost = item.cost || 0;
+                if (cost > 0) {
+                    const curCoins = getGlobalCoins();
+                    if (curCoins < cost) {
+                        playCraftSfx('hit');
+                        const need = cost - curCoins;
+                        const msg = `💰 Need ${need} more coins to buy ${item.name} (${cost} 💰)!`;
+                        setSkinsMessage(msg, '#fda4af');
+                        announceStatus(msg);
+                        return { ok: false, reason: 'coins', needed: need };
+                    }
+                    if (!spendGlobalCoins(cost)) return { ok: false, reason: 'coins' };
+                    purchased = true;
+                }
+                wardrobe.owned.add(item.id);
+            }
+            wardrobe[slotKey] = item.id;
+            saveWardrobeState();
+            if (purchased) {
+                playCraftSfx('levelup');
+                const msg = `🎉 Bought & equipped ${item.name} (-${item.cost} 💰)!`;
+                setSkinsMessage(msg, '#4ade80');
+                addPopup(`👕 NEW SKIN: ${item.name.toUpperCase()}!`, '#4ade80');
+                announceStatus(msg);
+            } else {
+                playCraftSfx('place');
+                const msg = `✅ Equipped ${item.name}!`;
+                setSkinsMessage(msg, '#7dd3fc');
+                announceStatus(msg);
+            }
+            if (typeof global.updateAllCoinDisplays === 'function') {
+                try { global.updateAllCoinDisplays(); } catch (_) {}
+            }
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, purchased, equipped: item.id, cost: purchased ? item.cost : 0 };
+        }
+        function renderSkinsDialog() {
+            const coinsEl = document.getElementById('cc-skins-coins');
+            if (coinsEl) coinsEl.textContent = `💰 ${getGlobalCoins().toLocaleString()}`;
+            renderSkinsPreview();
+            const grids = [
+                ['shirts', 'cc-skins-shirts-grid', 'shirt'],
+                ['pants', 'cc-skins-pants-grid', 'pants'],
+                ['shoes', 'cc-skins-shoes-grid', 'shoes']
+            ];
+            for (const [cat, gridId, slotKey] of grids) {
+                const grid = document.getElementById(gridId);
+                if (!grid || typeof document.createElement !== 'function') continue;
+                grid.innerHTML = '';
+                for (const item of WARDROBE_CATALOG[cat]) {
+                    const owned = wardrobe.owned.has(item.id);
+                    const equipped = wardrobe[slotKey] === item.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cc-skin-card' + (equipped ? ' is-equipped' : (owned ? '' : ' is-locked'));
+                    btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
+                    btn.setAttribute('data-skin-cat', cat);
+                    btn.setAttribute('data-skin-id', item.id);
+                    const sw = document.createElement('span');
+                    sw.className = 'cc-skin-swatch';
+                    sw.style.background = item.rainbow
+                        ? 'linear-gradient(135deg,#ef4444,#facc15,#22c55e,#38bdf8,#c084fc)'
+                        : item.hex;
+                    const nm = document.createElement('span');
+                    nm.className = 'cc-skin-name';
+                    nm.textContent = item.name;
+                    const tag = document.createElement('span');
+                    tag.className = 'cc-skin-tag';
+                    tag.textContent = equipped ? '✅ Equipped' : (owned ? 'Free / Owned' : `💰 ${item.cost}`);
+                    btn.appendChild(sw);
+                    btn.appendChild(nm);
+                    btn.appendChild(tag);
+                    btn.addEventListener('click', () => selectOrBuyWardrobeItem(cat, item.id));
+                    grid.appendChild(btn);
+                }
+            }
+        }
+        function openSkinsDialog() {
+            const dlg = document.getElementById('cubecraft-skins-dialog');
+            if (!dlg) return false;
+            if (document.pointerLockElement === glCanvas && document.exitPointerLock) {
+                document.exitPointerLock();
+            }
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false;
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            renderSkinsDialog();
+            if (typeof dlg.showModal === 'function') {
+                if (!dlg.open) dlg.showModal();
+            } else {
+                dlg.setAttribute('open', '');
+            }
+            return true;
+        }
+        if (skinsDlgEl && (typeof HTMLDialogElement === 'undefined' || !('closedBy' in HTMLDialogElement.prototype))) {
+            const outsideS = (e) => {
+                const r = skinsDlgEl.getBoundingClientRect();
+                return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+            };
+            let downOutS = false;
+            skinsDlgEl.addEventListener('pointerdown', (e) => { downOutS = outsideS(e); });
+            skinsDlgEl.addEventListener('pointerup', (e) => { if (downOutS && outsideS(e)) skinsDlgEl.close(); });
         }
 
         const worldsDlgEl = document.getElementById('cubecraft-worlds-dialog');
@@ -11405,6 +11832,7 @@
             if (paused) return;
             if (craftDlgEl && craftDlgEl.open) return;
             if (worldsDlgEl && worldsDlgEl.open) return;
+            if (skinsDlgEl && skinsDlgEl.open) return;
 
             // Continuous gradual Day -> Sunset -> Dusk -> Night -> Dawn -> Sunrise cycle!
             if (skyTargetPhase !== null) {
@@ -12340,28 +12768,45 @@
                 pushBox(dynVerts, ep.x - 0.17, ep.y - 0.17, ep.z - 0.17, 0.34, 0.34, 0.34, outer);
                 pushBox(dynVerts, ep.x - 0.09, ep.y - 0.09, ep.z - 0.09, 0.18, 0.18, 0.18, core);
             }
-            // 👥 3D ONLINE MULTIPLAYER FRIEND AVATARS (Host & 2P-4P Guests see each other live in 3D!)
+            // 👥 3D ONLINE MULTIPLAYER FRIEND AVATARS (Host & 2P-4P Guests see each other live in 3D with their equipped Shirt, Shorts/Long Pants & Shoes!)
             if (onlineActive) {
-                const palCols = [[0.22, 0.74, 0.97], [0.98, 0.45, 0.14], [0.24, 0.86, 0.48], [0.76, 0.36, 0.98]];
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
-                    const shirt = palCols[Number(sk) % palCols.length];
+                    const { shirtRgb: shirt, pantsRgb: pants, isShorts, shoesRgb: shoes } = resolveSkinColors(rp.skin, Number(sk));
                     const skin = [0.95, 0.78, 0.64];
-                    const pants = [0.16, 0.24, 0.44];
                     const R = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, lx, ly, lz, sx, sy, sz, col);
-                    const stride = Math.sin(elapsed * 7 + Number(sk) * 2) * 0.12;
-                    R(-0.22, 0.00, -0.10 + stride, 0.20, 0.68, 0.20, pants);  // left leg
-                    R( 0.02, 0.00, -0.10 - stride, 0.20, 0.68, 0.20, pants);  // right leg
-                    R(-0.26, 0.68, -0.15, 0.52, 0.68, 0.30, shirt);           // torso
-                    R(-0.46, 0.70, -0.10 - stride, 0.20, 0.62, 0.20, shirt);  // left arm
-                    R( 0.26, 0.70, -0.10 + stride, 0.20, 0.62, 0.20, shirt);  // right arm
-                    R(-0.24, 1.36, -0.24, 0.48, 0.48, 0.48, skin);            // head
-                    R(-0.25, 1.72, -0.25, 0.50, 0.14, 0.50, [0.18, 0.12, 0.08]); // hair cap
-                    R(-0.14, 1.54,  0.23, 0.08, 0.07, 0.04, [0.10, 0.12, 0.18]); // eyes
-                    R( 0.06, 1.54,  0.23, 0.08, 0.07, 0.04, [0.10, 0.12, 0.18]);
-                    // Bright floating player marker beacon above friend's head so you can spot them across biomes!
-                    pushBox(dynVerts, rp.x - 0.16, rp.y + 2.15 + Math.sin(elapsed * 4) * 0.12, rp.z - 0.16, 0.32, 0.32, 0.32, shirt);
+                    const stride = rp.moving ? Math.sin(elapsed * 8 + Number(sk) * 2) * 0.15 : 0;
+                    // Shoes (bottom footwear)
+                    R(-0.23, 0.00, -0.11 + stride, 0.21, 0.18, 0.25, shoes);    // left shoe
+                    R( 0.02, 0.00, -0.11 - stride, 0.21, 0.18, 0.25, shoes);    // right shoe
+                    // Shorts (upper leg shorts + bare lower shins) OR Full-Length Long Pants!
+                    if (isShorts) {
+                        R(-0.22, 0.18, -0.10 + stride, 0.19, 0.20, 0.20, skin); // left lower leg
+                        R( 0.03, 0.18, -0.10 - stride, 0.19, 0.20, 0.20, skin); // right lower leg
+                        R(-0.23, 0.38, -0.11 + stride, 0.21, 0.32, 0.22, pants); // left short
+                        R( 0.02, 0.38, -0.11 - stride, 0.21, 0.32, 0.22, pants); // right short
+                    } else {
+                        R(-0.23, 0.18, -0.11 + stride, 0.21, 0.52, 0.22, pants); // left long pant
+                        R( 0.02, 0.18, -0.11 - stride, 0.21, 0.52, 0.22, pants); // right long pant
+                    }
+                    R(-0.27, 0.70, -0.16, 0.54, 0.70, 0.32, shirt);             // torso (shirt)
+                    R(-0.48, 0.88, -0.11 - stride, 0.21, 0.48, 0.22, shirt);    // left sleeve
+                    R(-0.48, 0.72, -0.11 - stride, 0.21, 0.16, 0.22, skin);     // left hand
+                    R( 0.27, 0.88, -0.11 + stride, 0.21, 0.48, 0.22, shirt);    // right sleeve
+                    R( 0.27, 0.72, -0.11 + stride, 0.21, 0.16, 0.22, skin);     // right hand
+                    R(-0.25, 1.40, -0.25, 0.50, 0.50, 0.50, skin);              // head
+                    R(-0.26, 1.77, -0.26, 0.52, 0.15, 0.52, [0.18, 0.12, 0.08]); // hair cap
+                    R(-0.15, 1.59,  0.24, 0.09, 0.08, 0.04, [0.10, 0.12, 0.18]); // eyes
+                    R( 0.06, 1.59,  0.24, 0.09, 0.08, 0.04, [0.10, 0.12, 0.18]);
+                    // Bright floating player marker beacon above friend's head so you can spot them immediately!
+                    const bobY = rp.y + 2.24 + Math.sin(elapsed * 4.2) * 0.12;
+                    pushBox(dynVerts, rp.x - 0.18, bobY, rp.z - 0.18, 0.36, 0.36, 0.36, shirt);
+                    // Tall sky beacon beam when friend is >14 blocks away so you never lose sight of each other!
+                    const fDist = Math.hypot(rp.x - player.x, rp.z - player.z);
+                    if (fDist > 14) {
+                        pushBox(dynVerts, rp.x - 0.10, rp.y + 2.8, rp.z - 0.10, 0.20, 26.0, 0.20, shirt);
+                    }
                 }
             }
             // 🤖⚡ ULTRA-GIGANTIC CLOUD-REACHING GOD MODE TITAN MECH FAMILY (FOLLOWER + WILD/MATE + GROWING BABY MECH!)
@@ -14090,6 +14535,60 @@
                 hctx.restore();
             }
 
+            // 👥 Floating 3D Name Tags + Off-Screen Directional Pointers for Online Friends!
+            if (onlineActive) {
+                const tagCols = ['#38bdf8', '#fb923c', '#4ade80', '#c084fc'];
+                const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+                const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+                let offIdx = 0;
+                for (const sk of Object.keys(remotePlayers)) {
+                    const rp = remotePlayers[sk];
+                    if (!rp || Number(sk) === onlineSlot) continue;
+                    const col = tagCols[Number(sk) % tagCols.length];
+                    const distM = Math.max(0, Math.round(Math.hypot(rp.x - player.x, rp.y - player.y, rp.z - player.z)));
+                    const roleCrown = Number(sk) === 0 ? '👑 ' : '';
+                    const label = `${roleCrown}${rp.name || 'Friend'} • ${distM}m`;
+                    const wx = rp.x, wy = rp.y + 2.55, wz = rp.z;
+                    const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
+                    const cy = vpMat16[1] * wx + vpMat16[5] * wy + vpMat16[9] * wz + vpMat16[13];
+                    const cw = vpMat16[3] * wx + vpMat16[7] * wy + vpMat16[11] * wz + vpMat16[15];
+                    hctx.save();
+                    hctx.font = '900 12px Outfit, sans-serif';
+                    const tw = Math.ceil(hctx.measureText(label).width) + 18;
+                    if (cw > 0.15) {
+                        const ndcX = cx / cw, ndcY = cy / cw;
+                        if (Math.abs(ndcX) <= 0.98 && Math.abs(ndcY) <= 0.96) {
+                            const sx = Math.max(tw / 2 + 8, Math.min(W - tw / 2 - 8, (ndcX * 0.5 + 0.5) * W));
+                            const sy = Math.max(24, Math.min(H - 36, (0.5 - ndcY * 0.5) * H));
+                            hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+                            hctx.strokeStyle = col; hctx.lineWidth = 2;
+                            hctx.beginPath(); hctx.roundRect(sx - tw / 2, sy - 11, tw, 22, 11); hctx.fill(); hctx.stroke();
+                            hctx.fillStyle = '#ffffff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                            hctx.fillText(label, sx, sy);
+                            hctx.restore();
+                            continue;
+                        }
+                    }
+                    // Off-screen friend pointer on left/right edge so you always know which way to look!
+                    const dx = rp.x - player.x, dz = rp.z - player.z;
+                    const dotRight = dx * rightX + dz * rightZ;
+                    const dotFwd = dx * fwdX + dz * fwdZ;
+                    const onRight = dotRight >= 0;
+                    const dirArrow = dotFwd < -0.5 ? (onRight ? '↪️' : '↩️') : (onRight ? '➡️' : '⬅️');
+                    const edgeLbl = onRight ? `${label} ${dirArrow}` : `${dirArrow} ${label}`;
+                    const ew = Math.ceil(hctx.measureText(edgeLbl).width) + 16;
+                    const ex = onRight ? (W - ew - 10) : 10;
+                    const ey = Math.min(H - 64, 92 + offIdx * 28);
+                    offIdx++;
+                    hctx.fillStyle = 'rgba(2, 6, 23, 0.82)';
+                    hctx.strokeStyle = col; hctx.lineWidth = 1.8;
+                    hctx.beginPath(); hctx.roundRect(ex, ey, ew, 22, 11); hctx.fill(); hctx.stroke();
+                    hctx.fillStyle = '#ffffff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                    hctx.fillText(edgeLbl, ex + ew / 2, ey + 11);
+                    hctx.restore();
+                }
+            }
+
             // Center Crosshair
             hctx.save();
             hctx.strokeStyle = targetHit ? '#fde047' : 'rgba(255,255,255,0.92)';
@@ -14264,6 +14763,21 @@
             hctx.save();
             hctx.translate(W - 62 + bobHandX, handAnchorY + swingY + bobHandY);
             hctx.rotate(swingRot);
+            // First-person Minecraft arm & shirt sleeve showing your equipped Skins shirt color!
+            const myShirtDef = findWardrobeItem('shirts', wardrobe.shirt);
+            hctx.fillStyle = '#f2c7a3';
+            hctx.strokeStyle = 'rgba(15, 23, 42, 0.85)';
+            hctx.lineWidth = 2.2;
+            hctx.beginPath(); hctx.roundRect(-6, 14, 24, 24, 5); hctx.fill(); hctx.stroke();
+            if (myShirtDef.rainbow) {
+                const sg = hctx.createLinearGradient(-8, 30, 24, 62);
+                sg.addColorStop(0, '#ef4444'); sg.addColorStop(0.35, '#facc15');
+                sg.addColorStop(0.65, '#22c55e'); sg.addColorStop(1, '#38bdf8');
+                hctx.fillStyle = sg;
+            } else {
+                hctx.fillStyle = myShirtDef.hex;
+            }
+            hctx.beginPath(); hctx.roundRect(-8, 32, 28, 34, 6); hctx.fill(); hctx.stroke();
             if (held.blockId && BLOCKS[held.blockId]) {
                 const bDef = BLOCKS[held.blockId];
                 drawHeldBlock3D(bDef.top, bDef.side);
@@ -14363,7 +14877,8 @@
         }
 
         global.CubeCraftActions = {
-            setMode(m) {
+            setMode(m, fromHostSync = false) {
+                if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Survival / Creative mode');
                 mode = (m === 'creative') ? 'creative' : 'survival';
                 if (mode === 'survival') { flyMode = false; flyDownBtnHeld = false; hearts = Math.min(MAX_HEARTS, Math.max(1, hearts)); }
                 lastJumpBtnTap = 0; lastSpaceTap = 0;
@@ -14372,16 +14887,21 @@
                 announceStatus(mode === 'survival'
                     ? '⚔️ Survival Mode: 10 Hearts, Hunger, XP, Armor, Wolves, Beds & Night Creepers/Skeletons/Zombies!'
                     : '🎨 Creative Mode: Double-click ⬆️ JUMP (or Space / F) to Fly • Press E to search ALL 50+ blocks & items!');
+                if (!fromHostSync) pushHostOnlineNow();
+                return true;
             },
-            setDifficulty(d) {
-                if (!DIFFICULTIES[d]) return;
+            setDifficulty(d, fromHostSync = false) {
+                if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('difficulty');
+                if (!DIFFICULTIES[d]) return false;
                 difficulty = d;
-                try { localStorage.setItem(DIFF_KEY, difficulty); } catch (_) {}
+                if (!fromHostSync) { try { localStorage.setItem(DIFF_KEY, difficulty); } catch (_) {} }
                 const info = DIFFICULTIES[difficulty];
                 if (difficulty === 'peaceful') hearts = MAX_HEARTS;
                 syncNightZombies(false);
                 syncHUD();
                 announceStatus(`${info.icon} Difficulty set to ${info.label}! ${info.maxZombies === 0 ? '0 Zombies day & night + heart regen!' : `Up to ${info.maxZombies} Zombies at Night (${info.dmg} ❤️ dmg)!`}`);
+                if (!fromHostSync) pushHostOnlineNow();
+                return true;
             },
             toggleFly() {
                 if (ridingMech && godMode && riddenMech) { toggleMechFly(); return; }
@@ -14404,7 +14924,8 @@
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
-            toggleNight() {
+            toggleNight(fromHostSync = false) {
+                if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Day / Night');
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
                 skyTargetPhase = wantNight ? 0.68 : 0.18;
                 const diff = DIFFICULTIES[difficulty];
@@ -14412,6 +14933,8 @@
                     ? (diff.maxZombies > 0 ? `🌇 Sunset starting! Slowly turning to ${diff.label} Night...` : '🌇 Sunset starting! Slowly turning to Peaceful Night...')
                     : '🌅 Sunrise starting! Slowly turning to bright Daytime...');
                 addPopup(wantNight ? '🌇 SUNSET -> NIGHT...' : '🌅 SUNRISE -> DAY...', wantNight ? '#fb923c' : '#fde047');
+                if (!fromHostSync) pushHostOnlineNow();
+                return true;
             },
             selectSlot(i) { selectedSlot = Math.max(0, Math.min(8, i)); syncHUD(); },
             mine: singleTapMine,
@@ -14479,7 +15002,8 @@
                 dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
                 dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
             },
-            toggleWeather() {
+            toggleWeather(fromHostSync = false) {
+                if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('weather');
                 weather = (weather === 'clear') ? 'rain' : 'clear';
                 weatherTimer = 80;
                 syncHUD();
@@ -14487,6 +15011,8 @@
                 const wTxt = weather === 'rain' ? (bm === 'snow' ? '❄️ Snowfall Started!' : '🌧️ Rain Started!') : '☀️ Sky Cleared!';
                 addPopup(wTxt, '#38bdf8');
                 announceStatus(wTxt);
+                if (!fromHostSync) pushHostOnlineNow();
+                return true;
             },
             goHome: goHomeAction,
             shootBow: () => shootPlayerBow(),
@@ -14520,6 +15046,15 @@
             saveAndQuit: saveAndQuitToWorlds,
             openWorlds: () => openWorldsDialog(false),
             openMakeWorld: () => openWorldsDialog(true),
+            openSkins: () => openSkinsDialog(),
+            selectSkin: (cat, id) => selectOrBuyWardrobeItem(cat, id),
+            getWardrobeState: () => ({
+                shirt: wardrobe.shirt,
+                pants: wardrobe.pants,
+                shoes: wardrobe.shoes,
+                owned: Array.from(wardrobe.owned),
+                catalog: WARDROBE_CATALOG
+            }),
             makeWorld: (name, m, d) => createNamedWorld(name, m, d),
             loadWorld: (id) => loadWorldById(id),
             renameWorld: (id, name) => renameSavedWorld(id, name),
@@ -14560,6 +15095,7 @@
                 return;
             }
             if (worldsDlgEl && worldsDlgEl.open) return;
+            if (skinsDlgEl && skinsDlgEl.open) return;
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
             if (e.code === 'KeyP') { togglePause(); return; }
             if (!active && (e.code === 'Space' || e.code === 'Enter')) { start(); return; }
@@ -15328,7 +15864,13 @@
                 const tx = gz.x + Math.sin(gz.yaw) * 32;
                 const tz = gz.z + Math.cos(gz.yaw) * 32;
                 const ty = world.groundHeight(tx, tz);
-                return fireGodzillaAtomicLaser(gz, tx, ty, tz, Boolean(instant));
+                let blown = fireGodzillaAtomicLaser(gz, tx, ty, tz, Boolean(instant));
+                if (blown <= 1000) {
+                    const tx2 = gz.x - Math.sin(gz.yaw) * 32;
+                    const tz2 = gz.z - Math.cos(gz.yaw) * 32;
+                    blown = Math.max(blown, fireGodzillaAtomicLaser(gz, tx2, world.groundHeight(tx2, tz2), tz2, Boolean(instant)));
+                }
+                return blown;
             },
             _testKrakenWrapPlayer() {
                 let kr = mobs.find(m => m.type === 'kraken');
@@ -15562,7 +16104,24 @@
                 chunksCulled: lastChunksCulled,
                 onlineActive,
                 onlineRole,
+                onlineSlot,
+                onlineSpawnedNearHost,
                 remotePlayerCount: Object.keys(remotePlayers).filter(k => Number(k) !== onlineSlot).length,
+                remotePlayers: Object.fromEntries(Object.keys(remotePlayers).map(k => [k, { name: remotePlayers[k].name, x: Number(remotePlayers[k].x.toFixed(2)), y: Number(remotePlayers[k].y.toFixed(2)), z: Number(remotePlayers[k].z.toFixed(2)), skin: remotePlayers[k].skin || null }])),
+                wardrobe: {
+                    shirt: wardrobe.shirt,
+                    pants: wardrobe.pants,
+                    shoes: wardrobe.shoes,
+                    owned: Array.from(wardrobe.owned),
+                    catalogCounts: {
+                        shirts: WARDROBE_CATALOG.shirts.length,
+                        pants: WARDROBE_CATALOG.pants.length,
+                        shoes: WARDROBE_CATALOG.shoes.length
+                    }
+                },
+                difficulty,
+                isNight,
+                weather,
                 mechStompCount,
                 mechLaserExplodeMode,
                 lastLaserExploded,
@@ -15650,8 +16209,19 @@
                     onlineSlot = typeof mySlot === 'number' ? mySlot : (onlineRole === 'host' ? 0 : 1);
                     onlineRoster = Array.isArray(roster) ? roster.slice() : [];
                     remotePlayers = Object.create(null);
+                    onlineSpawnedNearHost = (onlineRole === 'host');
                     onlineEditLog = [];
                     onlineEditSeq = 0;
+                    if (onlineRole === 'host' && world && world.edits && world.edits.size > 0) {
+                        const existing = Array.from(world.edits.entries()).slice(-60);
+                        for (const [ek, bid] of existing) {
+                            const parts = ek.split(',');
+                            if (parts.length === 3) {
+                                onlineEditSeq++;
+                                onlineEditLog.push([onlineEditSeq, Number(parts[0]), Number(parts[1]), Number(parts[2]), bid]);
+                            }
+                        }
+                    }
                     guestAppliedSeq = 0;
                     guestAppliedCraters = 0;
                     pendingGuestEdits = [];
@@ -15666,27 +16236,42 @@
                         }
                     }
                     paused = false;
-                    addPopup(`🌐 CUBECRAFT ONLINE (${onlineRoster.length || 2}P) — PLAYING TOGETHER!`, '#4ade80');
-                    announceStatus(`🌐 Connected to CubeCraft 3D Online (${onlineRole.toUpperCase()})! Build, explore & battle together!`);
+                    addPopup(
+                        onlineRole === 'host'
+                            ? `🌐 CUBECRAFT ONLINE (${onlineRoster.length || 2}P) — YOU CONTROL THE MODES!`
+                            : `🌐 CUBECRAFT ONLINE (${onlineRoster.length || 2}P) — JOINING HOST!`,
+                        '#4ade80'
+                    );
+                    announceStatus(
+                        onlineRole === 'host'
+                            ? `🌐 Connected to CubeCraft 3D Online (👑 HOST)! Your friends spawn right in front of you and match your modes!`
+                            : `🌐 Connected to CubeCraft 3D Online (👥 GUEST)! Spawning right beside the Host in the exact same mode!`
+                    );
                     syncHUD();
                 },
                 onStopMatch() {
+                    const wasGuest = onlineRole === 'guest';
                     onlineActive = false;
                     onlineRole = 'none';
+                    onlineSpawnedNearHost = false;
                     remotePlayers = Object.create(null);
                     onlineEditLog = [];
                     pendingGuestEdits = [];
                     onlineSeedApplied = null;
+                    if (wasGuest && opMode && !opOwned) {
+                        opMode = false;
+                    }
                     syncHUD();
                 },
                 packHostState() {
                     if (!onlineActive || onlineRole !== 'host') return null;
                     const playersOut = {};
-                    const myEntry = onlineRoster[0] || { name: 'Host', avatar: '😎' };
+                    const myEntry = onlineRoster.find(r => r && r.slot === 0) || onlineRoster[0] || { name: 'Host', avatar: '😎' };
                     playersOut['0'] = {
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
-                        name: myEntry.name || 'Host', avatar: myEntry.avatar || '😎', ridingMech: Boolean(ridingMech)
+                        name: myEntry.name || 'Host', avatar: myEntry.avatar || '😎', ridingMech: Boolean(ridingMech),
+                        skin: getMyWardrobePayload()
                     };
                     for (const sk of Object.keys(remotePlayers)) {
                         const rp = remotePlayers[sk];
@@ -15694,16 +16279,22 @@
                         playersOut[sk] = {
                             x: Number(rp.tx.toFixed(2)), y: Number(rp.ty.toFixed(2)), z: Number(rp.tz.toFixed(2)),
                             yaw: Number((rp.yaw || 0).toFixed(2)), pitch: Number((rp.pitch || 0).toFixed(2)),
-                            name: rp.name || ('P' + (Number(sk) + 1)), avatar: rp.avatar || '🎮', ridingMech: Boolean(rp.ridingMech)
+                            name: rp.name || ('P' + (Number(sk) + 1)), avatar: rp.avatar || '🎮', ridingMech: Boolean(rp.ridingMech),
+                            skin: rp.skin || null
                         };
                     }
                     return {
                         seed: world.seed,
+                        mode,
+                        difficulty,
                         dimension,
                         isNight,
                         dayPhase: Number(dayPhase.toFixed(3)),
+                        skyTargetPhase: typeof skyTargetPhase === 'number' ? Number(skyTargetPhase.toFixed(3)) : null,
                         weather,
                         godMode,
+                        hauntedMode,
+                        opMode,
                         players: playersOut,
                         edits: onlineEditLog.slice(-60),
                         craters: Array.isArray(world.craters) ? world.craters.slice(-12) : []
@@ -15713,14 +16304,20 @@
                     if (!onlineActive || onlineRole !== 'host' || !inp) return;
                     const s = Number(slot) || 1;
                     const key = String(s);
-                    const entry = onlineRoster[s] || { name: 'Player ' + (s + 1), avatar: '🎮' };
+                    const entry = onlineRoster.find(r => r && r.slot === s) || onlineRoster[s] || { name: 'Player ' + (s + 1), avatar: '🎮' };
                     const prev = remotePlayers[key];
                     const tx = Number(inp.x) || 0.5, ty = Number(inp.y) || (WATER_Y + 4), tz = Number(inp.z) || 0.5;
                     if (!prev) {
-                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: Number(inp.yaw) || 0, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech) };
+                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: Number(inp.yaw) || 0, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech), skin: inp.skin || null, moving: false };
                     } else {
+                        const jumpDist = Math.hypot(tx - prev.x, tz - prev.z);
+                        prev.moving = Math.hypot(tx - prev.tx, tz - prev.tz) > 0.03;
                         prev.tx = tx; prev.ty = ty; prev.tz = tz;
+                        if (jumpDist > 12) { prev.x = tx; prev.y = ty; prev.z = tz; }
                         prev.yaw = Number(inp.yaw) || 0; prev.pitch = Number(inp.pitch) || 0;
+                        if (inp.name) prev.name = inp.name;
+                        if (inp.avatar) prev.avatar = inp.avatar;
+                        if (inp.skin) prev.skin = inp.skin;
                         prev.ridingMech = Boolean(inp.ridingMech);
                     }
                     if (Array.isArray(inp.edits)) {
@@ -15740,19 +16337,21 @@
                 },
                 packGuestInput() {
                     if (!onlineActive || onlineRole !== 'guest') return null;
-                    const me = onlineRoster[onlineSlot] || { name: 'Guest', avatar: '🎮' };
+                    const me = onlineRoster.find(r => r && r.slot === onlineSlot) || onlineRoster[onlineSlot] || { name: 'Guest', avatar: '🎮' };
                     const editsOut = pendingGuestEdits.slice(-30);
                     return {
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: me.name || 'Guest', avatar: me.avatar || '🎮', ridingMech: Boolean(ridingMech),
+                        skin: getMyWardrobePayload(),
                         edits: editsOut
                     };
                 },
                 applyHostState(st, mySlot) {
                     if (!onlineActive || onlineRole !== 'guest' || !st) return;
                     if (typeof mySlot === 'number') onlineSlot = mySlot;
-                    // Sync exact world seed on join so Host & all Guests share the same 3D terrain!
+                    let hudDirty = false;
+                    // 1) Sync exact world seed on join so Host & all Guests share the same 3D terrain!
                     if (typeof st.seed === 'number' && onlineSeedApplied !== st.seed) {
                         onlineSeedApplied = st.seed;
                         if (world.seed !== st.seed) {
@@ -15764,9 +16363,45 @@
                             const sy = world.groundHeight(player.x, player.z) + 0.001;
                             player.y = sy; player.vy = 0; fallPeakY = sy;
                         }
+                        onlineSpawnedNearHost = false;
+                        hudDirty = true;
+                    }
+                    // 2) Sync exact dimension (Overworld / Nether / End) so players are never split across dimensions!
+                    if (typeof st.dimension === 'string' && (st.dimension === 'overworld' || st.dimension === 'nether' || st.dimension === 'end') && st.dimension !== dimension) {
+                        travelToDimension(st.dimension);
+                        onlineSpawnedNearHost = false;
+                        hudDirty = true;
+                    }
+                    // 3) Sync Survival/Creative & Difficulty first, then spawn Guest right in front of Host before awakening God/Haunted worlds!
+                    if (typeof st.mode === 'string' && (st.mode === 'survival' || st.mode === 'creative') && st.mode !== mode) {
+                        global.CubeCraftActions.setMode(st.mode, true);
+                        hudDirty = true;
+                    }
+                    if (typeof st.difficulty === 'string' && DIFFICULTIES[st.difficulty] && st.difficulty !== difficulty) {
+                        global.CubeCraftActions.setDifficulty(st.difficulty, true);
+                        hudDirty = true;
+                    }
+                    if (!onlineSpawnedNearHost && st.players && st.players['0']) {
+                        teleportGuestNearHost(st.players['0'], st);
+                        hudDirty = true;
+                    }
+                    if (typeof st.godMode === 'boolean' && st.godMode !== godMode) {
+                        toggleGodMode(st.godMode, true);
+                        hudDirty = true;
+                    }
+                    if (typeof st.hauntedMode === 'boolean' && st.hauntedMode !== hauntedMode) {
+                        toggleHauntedMode(st.hauntedMode, true);
+                        hudDirty = true;
+                    }
+                    if (typeof st.opMode === 'boolean' && st.opMode !== opMode) {
+                        toggleOpMode(st.opMode, true);
+                        hudDirty = true;
                     }
                     if (typeof st.dayPhase === 'number') dayPhase = st.dayPhase;
-                    if (typeof st.weather === 'string') weather = st.weather;
+                    if (typeof st.isNight === 'boolean' && st.isNight !== isNight) { isNight = st.isNight; hudDirty = true; }
+                    if (st.skyTargetPhase === null || typeof st.skyTargetPhase === 'number') skyTargetPhase = st.skyTargetPhase;
+                    if (typeof st.weather === 'string' && st.weather !== weather) { weather = st.weather; hudDirty = true; }
+                    // 4) Sync remote players so Host & all Guests see each other live in 3D with floating name tags!
                     if (st.players && typeof st.players === 'object') {
                         for (const sk of Object.keys(st.players)) {
                             if (Number(sk) === onlineSlot) continue;
@@ -15774,10 +16409,16 @@
                             if (!p) continue;
                             const prev = remotePlayers[sk];
                             if (!prev) {
-                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech) };
+                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech), skin: p.skin || null, moving: false };
                             } else {
+                                const jumpDist = Math.hypot(p.x - prev.x, p.z - prev.z);
+                                prev.moving = Math.hypot(p.x - prev.tx, p.z - prev.tz) > 0.03;
                                 prev.tx = p.x; prev.ty = p.y; prev.tz = p.z;
+                                if (jumpDist > 12) { prev.x = p.x; prev.y = p.y; prev.z = p.z; }
                                 prev.yaw = p.yaw || 0; prev.pitch = p.pitch || 0;
+                                if (p.name) prev.name = p.name;
+                                if (p.avatar) prev.avatar = p.avatar;
+                                if (p.skin) prev.skin = p.skin;
                                 prev.ridingMech = Boolean(p.ridingMech);
                             }
                         }
@@ -15798,6 +16439,7 @@
                         }
                         guestAppliedCraters = st.craters.length;
                     }
+                    if (hudDirty) syncHUD();
                 }
             });
             if (typeof global.CubeJoin.mountAllGameButtons === 'function') {

@@ -31,6 +31,7 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <script src="db-config.js"></script>
     <link rel="stylesheet" href="theme.css">
+    <script src="site-lang.js?v=1"></script>
     <script src="theme.js"></script>
     <style>
         html {
@@ -2234,74 +2235,10 @@
             }
         });
 
-        // --- LANGUAGE SWITCHER LOGIC (ON-DEMAND GOOGLE TRANSLATE LOADER) ---
-        let googleTranslateScriptRequested = false;
-
-        function loadGoogleTranslateOnDemand() {
-            if (googleTranslateScriptRequested) return;
-            googleTranslateScriptRequested = true;
-            const s = document.createElement('script');
-            s.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
-            s.async = true;
-            document.body.appendChild(s);
-        }
-
-        window.changeLanguage = function(lang) {
-            if (!lang) return;
-            try { localStorage.setItem('cube4fun_lang', lang); } catch (e) {}
-
-            const select = document.getElementById('cube-lang-select');
-            if (select && select.value !== lang) {
-                select.value = lang;
-            }
-
-            const cookieVal = (lang === 'en') ? '' : `/en/${lang}`;
-            const host = window.location.hostname;
-
-            // Clear previous cookies
-            document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-            if (host) {
-                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=" + host + "; path=/;";
-                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + host + "; path=/;";
-            }
-
-            // Set new cookie if non-English
-            if (lang !== 'en') {
-                document.cookie = "googtrans=" + cookieVal + "; path=/;";
-                if (host) {
-                    document.cookie = "googtrans=" + cookieVal + "; domain=" + host + "; path=/;";
-                    document.cookie = "googtrans=" + cookieVal + "; domain=." + host + "; path=/;";
-                }
-            }
-
-            // Trigger Google Translate combo if already initialized in DOM
-            const googleCombo = document.querySelector('.goog-te-combo');
-            if (googleCombo) {
-                googleCombo.value = lang;
-                googleCombo.dispatchEvent(new Event('change'));
-            } else if (lang !== 'en') {
-                loadGoogleTranslateOnDemand();
-            } else {
-                window.location.reload();
-            }
-        };
-
+        // --- LANGUAGE SWITCHER LOGIC (SHARED ACROSS ALL PAGES VIA site-lang.js) ---
         function initLanguage() {
-            let savedLang = 'en';
-            try { savedLang = localStorage.getItem('cube4fun_lang') || 'en'; } catch (e) {}
-            const select = document.getElementById('cube-lang-select');
-            if (select) {
-                select.value = savedLang;
-            }
-            const cookieMatch = document.cookie.match(/(?:^|;\s*)googtrans=([^;]*)/);
-            if (savedLang !== 'en') {
-                const expectedCookie = `/en/${savedLang}`;
-                if (!cookieMatch || cookieMatch[1] !== expectedCookie) {
-                    document.cookie = "googtrans=" + expectedCookie + "; path=/;";
-                }
-                loadGoogleTranslateOnDemand();
-            } else if (cookieMatch && cookieMatch[1] && cookieMatch[1] !== '/en/en') {
-                loadGoogleTranslateOnDemand();
+            if (window.CubeSiteLang && typeof window.CubeSiteLang.init === 'function') {
+                window.CubeSiteLang.init();
             }
         }
 
@@ -2313,17 +2250,8 @@
         });
     </script>
 
-    <!-- Google Translate Element (Lazy-loaded on demand only when non-English is chosen) -->
-    <div id="google_translate_element" style="display: none;"></div>
-    <script>
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en',
-                includedLanguages: 'en,zh-CN,fr,es,ja,ko,de',
-                autoDisplay: false
-            }, 'google_translate_element');
-        }
-    </script>
+    <!-- Google Translate Element (Managed site-wide by site-lang.js) -->
+    <div id="google_translate_element" class="skiptranslate notranslate" translate="no" style="display: none;"></div>
 
     <!-- GLOBAL SITE FOOTER -->
     <footer class="site-footer">
