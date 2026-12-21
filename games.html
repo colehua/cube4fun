@@ -4561,6 +4561,201 @@
         }
         .cc-skin-card.is-equipped .cc-skin-tag { background: #16a34a; color: #ffffff; }
         .cc-skin-card.is-locked .cc-skin-tag { background: rgba(234, 179, 8, 0.22); color: #fde047; }
+        .cc-skin-face-thumb {
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.72);
+            image-rendering: pixelated;
+            background: #0f172a;
+        }
+        .cc-face-studio {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(88, 28, 135, 0.34), rgba(15, 23, 42, 0.92));
+            border: 1.5px solid rgba(192, 132, 252, 0.48);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cc-face-lock-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .cc-face-unlock-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 2px solid #fde047;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 0.92rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(168, 85, 247, 0.4);
+            touch-action: manipulation;
+        }
+        .cc-face-unlock-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        .cc-face-editor-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 14px;
+        }
+        #cc-face-draw-canvas {
+            width: 192px;
+            height: 192px;
+            border-radius: 10px;
+            border: 2.5px solid #c084fc;
+            background: #f2c7a3;
+            cursor: crosshair;
+            touch-action: none;
+            image-rendering: pixelated;
+            flex-shrink: 0;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+        }
+        .cc-face-editor-controls {
+            flex: 1 1 210px;
+            min-width: 190px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .cc-face-palette {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 5px;
+        }
+        .cc-face-swatch {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            min-width: 24px;
+            border-radius: 6px;
+            border: 2px solid rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            padding: 0;
+            touch-action: manipulation;
+        }
+        .cc-face-swatch.is-active {
+            border-color: #fde047;
+            box-shadow: 0 0 0 2px #0f172a, 0 0 10px #fde047;
+            transform: scale(1.1);
+        }
+        .cc-face-tools-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .cc-face-tool-btn {
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1.5px solid rgba(148, 163, 184, 0.45);
+            background: rgba(30, 41, 59, 0.9);
+            color: #f8fafc;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.78rem;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .cc-face-tool-btn.is-active {
+            border-color: #38bdf8;
+            background: rgba(14, 116, 144, 0.7);
+        }
+        .cc-face-tool-btn.is-primary {
+            border-color: #4ade80;
+            background: linear-gradient(135deg, #16a34a, #059669);
+            color: #ffffff;
+        }
+        .cc-rainbow-panel {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(250, 204, 21, 0.12), rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.22));
+            border: 1.5px solid rgba(244, 114, 182, 0.58);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .cc-rainbow-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 10px;
+        }
+        .cc-rainbow-card {
+            padding: 10px 11px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.9);
+            border: 1.5px solid rgba(244, 114, 182, 0.42);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .cc-rainbow-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            font-weight: 900;
+            font-size: 0.88rem;
+            color: #f8fafc;
+        }
+        .cc-rainbow-stat {
+            font-size: 0.76rem;
+            font-weight: 800;
+            color: #7dd3fc;
+        }
+        .cc-rainbow-up-btn {
+            padding: 7px 10px;
+            border-radius: 10px;
+            border: 1.5px solid #fde047;
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 900;
+            font-size: 0.78rem;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .cc-rainbow-up-btn:hover { filter: brightness(1.1); }
+        .cc-rainbow-up-btn:disabled {
+            opacity: 0.65;
+            cursor: default;
+            filter: none;
+            border-color: #4ade80;
+            background: rgba(20, 83, 45, 0.72);
+        }
+        .cc-rainbow-levels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+        .cc-rainbow-lvl-btn {
+            padding: 4px 8px;
+            min-height: 28px;
+            border-radius: 8px;
+            border: 1.5px solid rgba(148, 163, 184, 0.42);
+            background: rgba(30, 41, 59, 0.9);
+            color: #e2e8f0;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.72rem;
+            cursor: pointer;
+            touch-action: manipulation;
+        }
+        .cc-rainbow-lvl-btn.is-active {
+            border-color: #4ade80;
+            background: #16a34a;
+            color: #ffffff;
+            box-shadow: 0 0 8px rgba(74, 222, 128, 0.45);
+        }
+        .cc-rainbow-lvl-btn:disabled {
+            opacity: 0.42;
+            cursor: not-allowed;
+        }
         /* Minecraft-style Multiple Worlds Manager */
         .cc-worlds-list {
             display: flex;
@@ -12466,7 +12661,8 @@
                     <div role="group" aria-label="Crafting and World Options">
                         <button id="btn-cc-inventory" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openInventory()" title="Open Inventory &amp; Wearable Armor Slots (I)">🎒 Inventory (I)</button>
                         <button id="btn-cc-toolbar-craft" type="button" class="cc-tool-btn" onclick="CubeCraftActions.openCraft()" title="Open Crafting Table / Creative Block Search (E)">⚒️ Craft (E)</button>
-                        <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch your Shirt, Shorts / Long Pants, and Shoes! Buy new colors with coins!">👕 Skins</button>
+                        <button id="btn-cc-skins" type="button" class="cc-tool-btn" style="border-color:#f472b6;background:linear-gradient(135deg,rgba(190,24,93,0.42),rgba(30,41,59,0.92));color:#fdf2f8;" onclick="CubeCraftActions.openSkins()" title="Switch Faces, Draw Your Own Face (700 coins), Rainbow Outfits &amp; Upgrades!">👕 Skins</button>
+                        <button id="btn-cc-pvp" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.togglePvpConsent()" title="Choose whether online friends can punch &amp; hurt you (OFF = Safe, ON = Friends can punch you!)">🛡️ Allow Punch: OFF</button>
                         <button id="btn-cc-fly" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleFly()" title="Toggle Fly Mode in Creative (F or double-click Jump / Space)">🕊️ Fly</button>
                         <button id="btn-cc-night" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleNight()" title="Toggle Day / Night Sky (T — Hostiles only come out at Night!)">🌙 Night</button>
                         <button id="btn-cc-weather" type="button" class="cc-tool-btn" aria-pressed="false" onclick="CubeCraftActions.toggleWeather()" title="Toggle Rain / Snow Weather">☀️ Clear</button>
@@ -12650,20 +12846,53 @@
                             <canvas id="cc-skin-preview-canvas" width="180" height="220" aria-label="Live CubeCraft character outfit preview"></canvas>
                             <div class="cc-skins-preview-info">
                                 <div style="font-weight:900;font-size:1rem;color:#f8fafc;">🧑‍🎨 Your CubeCraft Outfit</div>
-                                <div id="cc-skin-summary" style="font-size:0.86rem;font-weight:800;color:#7dd3fc;">👕 Blue Shirt • 🩳 Orange Shorts • 👟 Black Shoes</div>
-                                <div id="cc-skins-msg" style="font-size:0.8rem;color:#fde047;min-height:18px;">Pick any free starter outfit or unlock new Shirts, Long Pants &amp; Shoes with coins!</div>
+                                <div id="cc-skin-summary" style="font-size:0.86rem;font-weight:800;color:#7dd3fc;">🙂 Classic Smile • 👕 Blue Shirt • 🩳 Orange Shorts • 👟 Black Shoes</div>
+                                <div id="cc-skins-msg" style="font-size:0.8rem;color:#fde047;min-height:18px;">Pick a Face, draw your own Custom Face (700 💰), or swap Shirts, Shorts, Long Pants &amp; Shoes!</div>
                             </div>
                         </div>
                         <div>
-                            <div class="cc-craft-sec-label">👕 Shirts (Green, Blue &amp; Red are FREE — unlock more colors for ~400 💰!)</div>
+                            <div class="cc-craft-sec-label">🙂 Select a Face (4 Starter Faces are FREE — unlock more faces or draw your own!)</div>
+                            <div id="cc-skins-faces-grid" class="cc-skins-grid"></div>
+                        </div>
+                        <div id="cc-face-studio" class="cc-face-studio">
+                            <div class="cc-craft-sec-label" style="margin:0;">🎨 Draw Your Own Custom Face (700 💰 — Unlock Once, Redraw Anytime!)</div>
+                            <div id="cc-face-draw-locked" class="cc-face-lock-row">
+                                <div style="font-size:0.82rem;color:#e2e8f0;max-width:340px;">
+                                    Paint your own 8×8 pixel face with 16 colors! Friends see your drawn face live in 3D online multiplayer!
+                                </div>
+                                <button id="btn-cc-unlock-face-draw" type="button" class="cc-face-unlock-btn" onclick="CubeCraftActions.unlockFaceDrawer()">🎨 Unlock Face Drawer • 700 💰</button>
+                            </div>
+                            <div id="cc-face-draw-editor" class="cc-face-editor-wrap" hidden>
+                                <canvas id="cc-face-draw-canvas" width="192" height="192" aria-label="8 by 8 custom face drawing canvas"></canvas>
+                                <div class="cc-face-editor-controls">
+                                    <div style="font-size:0.78rem;font-weight:800;color:#e9d5ff;">Tap or drag on the grid to draw your face!</div>
+                                    <div id="cc-face-palette" class="cc-face-palette" role="group" aria-label="Face drawing colors"></div>
+                                    <div class="cc-face-tools-row">
+                                        <button id="btn-cc-face-paint" type="button" class="cc-face-tool-btn is-active">🖌️ Paint</button>
+                                        <button id="btn-cc-face-erase" type="button" class="cc-face-tool-btn">🧽 Skin Eraser</button>
+                                        <button id="btn-cc-face-fill" type="button" class="cc-face-tool-btn">🪣 Fill</button>
+                                        <button id="btn-cc-face-copy" type="button" class="cc-face-tool-btn">📋 Copy Face</button>
+                                        <button id="btn-cc-face-clear" type="button" class="cc-face-tool-btn">↩️ Clear</button>
+                                    </div>
+                                    <button id="btn-cc-wear-custom-face" type="button" class="cc-face-tool-btn is-primary" onclick="CubeCraftActions.equipCustomFace()">✅ Wear My Drawn Face</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="cc-rainbow-upgrades-panel" class="cc-rainbow-panel">
+                            <div class="cc-craft-sec-label" style="margin:0;">🌈⚡ Rainbow Outfit Upgrades &amp; Level Selector (Rainbow Outfits ONLY — pick ANY exact level you bought!)</div>
+                            <div id="cc-rainbow-power-summary" style="font-size:0.8rem;font-weight:800;color:#fef08a;">🌈 Equip Rainbow Shirt &amp; Rainbow Pants for Attack + Defense, and Rainbow Shoes for 2× Walk Speed!</div>
+                            <div id="cc-rainbow-upgrades-grid" class="cc-rainbow-grid"></div>
+                        </div>
+                        <div>
+                            <div class="cc-craft-sec-label">👕 Shirts (Green, Blue &amp; Red are FREE — unlock more colors for ~400 💰 • 🌈 Rainbow Shirt boosts Power &amp; Defense!)</div>
                             <div id="cc-skins-shirts-grid" class="cc-skins-grid"></div>
                         </div>
                         <div>
-                            <div class="cc-craft-sec-label">🩳 Shorts &amp; 👖 Long Pants (Orange, Brown &amp; Green Shorts are FREE — Long Pants in ALL colors ~400 💰!)</div>
+                            <div class="cc-craft-sec-label">🩳 Shorts &amp; 👖 Long Pants (Orange, Brown &amp; Green Shorts are FREE — Long Pants in ALL colors ~400 💰 • 🌈 Rainbow Pants boosts Power &amp; Defense!)</div>
                             <div id="cc-skins-pants-grid" class="cc-skins-grid"></div>
                         </div>
                         <div>
-                            <div class="cc-craft-sec-label">👟 Shoes (Black, Brown &amp; White are FREE — unlock more colors for ~400 💰!)</div>
+                            <div class="cc-craft-sec-label">👟 Shoes (Black, Brown &amp; White are FREE — unlock more colors for ~400 💰 • 🌈 Rainbow Shoes = 2× Walk Speed!)</div>
                             <div id="cc-skins-shoes-grid" class="cc-skins-grid"></div>
                         </div>
                     </div>
@@ -42299,7 +42528,7 @@
     <script src="arcade-extra-games-h.js?v=18"></script>
     <script src="arcade-extra-games-i.js?v=21"></script>
     <script src="arcade-extra-games-j.js?v=4"></script>
-    <script src="arcade-extra-games-k.js?v=53"></script>
+    <script src="arcade-extra-games-k.js?v=56"></script>
     <script src="arcade-extra-games-l.js?v=10"></script>
     <script src="arcade-extra-games-m.js?v=3"></script>
     <script src="arcade-extra-games-n.js?v=13"></script>

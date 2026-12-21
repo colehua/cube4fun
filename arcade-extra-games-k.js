@@ -3445,7 +3445,50 @@
         let mechExplosions = []; // Active 3D expanding nuclear fireballs & plasma shockwave rings!
         let cameraShake = 0;     // Dynamic screen shake on mega blasts & orbital strikes!
         const WARDROBE_STORAGE_KEY = 'cube_cubecraft_wardrobe_v1';
+        const CUSTOM_FACE_COST = 700;
+        const FACE_PALETTE = [
+            { idx: '0', name: 'Light Skin', hex: '#f2c7a3' },
+            { idx: '1', name: 'Tan Skin',   hex: '#d69b6c' },
+            { idx: '2', name: 'Deep Skin',  hex: '#7c4a2d' },
+            { idx: '3', name: 'Brown Hair', hex: '#2b1d12' },
+            { idx: '4', name: 'Black',      hex: '#0f172a' },
+            { idx: '5', name: 'White',      hex: '#ffffff' },
+            { idx: '6', name: 'Red',        hex: '#ef4444' },
+            { idx: '7', name: 'Orange',     hex: '#f97316' },
+            { idx: '8', name: 'Yellow',     hex: '#facc15' },
+            { idx: '9', name: 'Green',      hex: '#22c55e' },
+            { idx: 'a', name: 'Cyan',       hex: '#38bdf8' },
+            { idx: 'b', name: 'Blue',       hex: '#2563eb' },
+            { idx: 'c', name: 'Purple',     hex: '#a855f7' },
+            { idx: 'd', name: 'Pink',       hex: '#ec4899' },
+            { idx: 'e', name: 'Silver',     hex: '#94a3b8' },
+            { idx: 'f', name: 'Gold',       hex: '#eab308' }
+        ];
+        const FACE_PALETTE_MAP = Object.fromEntries(FACE_PALETTE.map(p => [p.idx, p.hex]));
+        const DEFAULT_CUSTOM_FACE_GRID =
+            '33333333' +
+            '33333333' +
+            '30000003' +
+            '05400450' +
+            '00000000' +
+            '00011000' +
+            '00222200' +
+            '00000000';
         const WARDROBE_CATALOG = {
+            faces: [
+                { id: 'face_classic', name: 'Classic Smile', cost: 0,   headHex: '#f2c7a3', hairHex: '#2b1d12', grid: '3333333333333333300000030540045000000000000110000022220000000000' },
+                { id: 'face_cool',    name: 'Cool Shades',   cost: 0,   headHex: '#f2c7a3', hairHex: '#0f172a', grid: '44444444444444440000000044a444a404400440000000000002220000000000' },
+                { id: 'face_happy',   name: 'Big Grin',      cost: 0,   headHex: '#f2c7a3', hairHex: '#7c4a2d', grid: '22222222222002220000000004400440d000000d045555400046640000000000' },
+                { id: 'face_ninja',   name: 'Ninja Mask',    cost: 0,   headHex: '#0f172a', hairHex: '#0f172a', grid: '44444444666666664444444440a00a0440000004444444444444444444444444' },
+                { id: 'face_robot',   name: 'Cyber Robot',   cost: 300, headHex: '#94a3b8', hairHex: '#0f172a', grid: 'eeeeeeeee444444ee4aaaa4ee4a55a4ee444444eeeeeeeeeee4a4a4eeeeeeeee' },
+                { id: 'face_cat',     name: 'Cube Cat',      cost: 300, headHex: '#f97316', hairHex: '#f97316', grid: '77788777777887777777777774577547777dd777477447747755557777777777' },
+                { id: 'face_panda',   name: 'Panda Face',    cost: 300, headHex: '#ffffff', hairHex: '#0f172a', grid: '4455554455555555544554455455554554455445555445555545545555555555' },
+                { id: 'face_knight',  name: 'Knight Helm',   cost: 350, headHex: '#94a3b8', hairHex: '#eab308', grid: 'eeffffeeeeeeeeeee444444ee4a44a4eee4444eeeee44eeeee4ee4eeeeeeeeee' },
+                { id: 'face_alien',   name: 'Space Alien',   cost: 350, headHex: '#22c55e', hairHex: '#22c55e', grid: '9999999999999999944994499459954994499449999999999944449999999999' },
+                { id: 'face_zombie',  name: 'Zombie Face',   cost: 350, headHex: '#22c55e', hairHex: '#2b1d12', grid: '9999999999999999999999999449944999944999994444999999999999999999' },
+                { id: 'face_dragon',  name: 'Fire Dragon',   cost: 400, headHex: '#ef4444', hairHex: '#eab308', grid: '6f6666f666666666648668466886688666777766656666566644446666666666' },
+                { id: 'face_rainbow', name: 'Rainbow Hero',  cost: 400, headHex: '#f2c7a3', hairHex: '#ec4899', grid: '6789abcd6789abcd000000000c5005c0000000000d0000d00055550000000000' }
+            ],
             shirts: [
                 { id: 'shirt_green',   name: 'Green Shirt',   hex: '#22c55e', cost: 0 },
                 { id: 'shirt_blue',    name: 'Blue Shirt',    hex: '#38bdf8', cost: 0 },
@@ -3478,28 +3521,54 @@
                 { id: 'pants_pink',    name: 'Pink Long Pants',   hex: '#db2777', style: 'long',   cost: 410 },
                 { id: 'pants_cyan',    name: 'Cyan Long Pants',   hex: '#0891b2', style: 'long',   cost: 410 },
                 { id: 'pants_white',   name: 'White Long Pants',  hex: '#e2e8f0', style: 'long',   cost: 400 },
-                { id: 'pants_gold',    name: 'Gold Long Pants',   hex: '#ca8a04', style: 'long',   cost: 450 }
+                { id: 'pants_gold',    name: 'Gold Long Pants',   hex: '#ca8a04', style: 'long',   cost: 450 },
+                { id: 'pants_rainbow', name: 'Rainbow Pants',     hex: '#ec4899', style: 'long',   cost: 450, rainbow: true }
             ],
             shoes: [
-                { id: 'shoes_black',  name: 'Black Shoes',    hex: '#111827', cost: 0 },
-                { id: 'shoes_brown',  name: 'Brown Shoes',    hex: '#78350f', cost: 0 },
-                { id: 'shoes_white',  name: 'White Shoes',    hex: '#f8fafc', cost: 0 },
-                { id: 'shoes_red',    name: 'Red Sneakers',   hex: '#ef4444', cost: 390 },
-                { id: 'shoes_blue',   name: 'Blue Sneakers',  hex: '#3b82f6', cost: 390 },
-                { id: 'shoes_green',  name: 'Green Sneakers', hex: '#22c55e', cost: 390 },
-                { id: 'shoes_orange', name: 'Orange Kicks',   hex: '#f97316', cost: 400 },
-                { id: 'shoes_yellow', name: 'Yellow Kicks',   hex: '#facc15', cost: 400 },
-                { id: 'shoes_purple', name: 'Purple Boots',   hex: '#9333ea', cost: 410 },
-                { id: 'shoes_pink',   name: 'Pink Sneakers',  hex: '#ec4899', cost: 410 },
-                { id: 'shoes_cyan',   name: 'Cyan Runners',   hex: '#06b6d4', cost: 420 },
-                { id: 'shoes_gold',   name: 'Gold Boots',     hex: '#eab308', cost: 450 }
+                { id: 'shoes_black',   name: 'Black Shoes',    hex: '#111827', cost: 0 },
+                { id: 'shoes_brown',   name: 'Brown Shoes',    hex: '#78350f', cost: 0 },
+                { id: 'shoes_white',   name: 'White Shoes',    hex: '#f8fafc', cost: 0 },
+                { id: 'shoes_red',     name: 'Red Sneakers',   hex: '#ef4444', cost: 390 },
+                { id: 'shoes_blue',    name: 'Blue Sneakers',  hex: '#3b82f6', cost: 390 },
+                { id: 'shoes_green',   name: 'Green Sneakers', hex: '#22c55e', cost: 390 },
+                { id: 'shoes_orange',  name: 'Orange Kicks',   hex: '#f97316', cost: 400 },
+                { id: 'shoes_yellow',  name: 'Yellow Kicks',   hex: '#facc15', cost: 400 },
+                { id: 'shoes_purple',  name: 'Purple Boots',   hex: '#9333ea', cost: 410 },
+                { id: 'shoes_pink',    name: 'Pink Sneakers',  hex: '#ec4899', cost: 410 },
+                { id: 'shoes_cyan',    name: 'Cyan Runners',   hex: '#06b6d4', cost: 420 },
+                { id: 'shoes_gold',    name: 'Gold Boots',     hex: '#eab308', cost: 450 },
+                { id: 'shoes_rainbow', name: 'Rainbow Shoes',  hex: '#ec4899', cost: 450, rainbow: true }
             ]
         };
+        // 🌈⚡ RAINBOW-ONLY OUTFIT UPGRADES (Lv 1 base -> Lv 5 max, escalating costs, exact level selector for bought levels!)
+        const RAINBOW_MAX_LEVEL = 5;
+        const RAINBOW_UPGRADE_COSTS = { 2: 600, 3: 1200, 4: 2400, 5: 4800 };
+        const RAINBOW_SLOT_META = {
+            shirt: { itemId: 'shirt_rainbow', cat: 'shirts', icon: '🌈👕', label: 'Rainbow Shirt', role: 'Stronger + Tougher' },
+            pants: { itemId: 'pants_rainbow', cat: 'pants',  icon: '🌈👖', label: 'Rainbow Pants', role: 'Stronger + Tougher' },
+            shoes: { itemId: 'shoes_rainbow', cat: 'shoes',  icon: '🌈👟', label: 'Rainbow Shoes', role: '2×+ Walk Speed' }
+        };
+        const RAINBOW_POWER_CURVE = {
+            // Bonus attack multiplier added on top of 1.0 (e.g. Lv1 Shirt +0.5 => 1.5x; Lv1 Shirt+Pants => 2.0x; Lv5 both => 9.0x!)
+            attackBonus: [0, 0.50, 1.00, 1.75, 2.75, 4.00],
+            // Damage reduction per rainbow armor piece (Lv1 each 20% => 40% together; Lv5 each 45% => 90% together!)
+            defenseBonus: [0, 0.20, 0.30, 0.36, 0.41, 0.45],
+            // Walk speed multiplier for Rainbow Shoes (Lv1 = exact 2.0x walk speed -> up to 4.5x at Lv5!)
+            speedMult: [1.0, 2.0, 2.5, 3.0, 3.75, 4.5]
+        };
         const WARDROBE_FREE_STARTERS = [
+            'face_classic', 'face_cool', 'face_happy', 'face_ninja',
             'shirt_green', 'shirt_blue', 'shirt_red',
             'shorts_orange', 'shorts_brown', 'shorts_green',
             'shoes_black', 'shoes_brown', 'shoes_white'
         ];
+        function sanitizeFaceGrid(raw) {
+            if (typeof raw !== 'string') return DEFAULT_CUSTOM_FACE_GRID;
+            const clean = raw.toLowerCase().replace(/[^0-9a-f]/g, '');
+            if (clean.length === 64) return clean;
+            if (clean.length > 64) return clean.slice(0, 64);
+            return (clean + DEFAULT_CUSTOM_FACE_GRID).slice(0, 64);
+        }
         function findWardrobeItem(cat, id) {
             const list = WARDROBE_CATALOG[cat] || [];
             return list.find(it => it.id === id) || list[0];
@@ -3515,27 +3584,53 @@
         }
         function loadWardrobeState() {
             const owned = new Set(WARDROBE_FREE_STARTERS);
-            let shirt = 'shirt_blue', pants = 'shorts_orange', shoes = 'shoes_black';
+            let face = 'face_classic', shirt = 'shirt_blue', pants = 'shorts_orange', shoes = 'shoes_black';
+            let customFaceUnlocked = false;
+            let customFace = DEFAULT_CUSTOM_FACE_GRID;
+            const rainbowUpgrades = {
+                shirt: { maxLevel: 1, activeLevel: 1 },
+                pants: { maxLevel: 1, activeLevel: 1 },
+                shoes: { maxLevel: 1, activeLevel: 1 }
+            };
             try {
                 const raw = localStorage.getItem(WARDROBE_STORAGE_KEY);
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.owned)) parsed.owned.forEach(id => { if (typeof id === 'string') owned.add(id); });
+                    if (parsed.customFaceUnlocked === true) customFaceUnlocked = true;
+                    if (typeof parsed.customFace === 'string') customFace = sanitizeFaceGrid(parsed.customFace);
+                    if (parsed.face === 'face_custom' && customFaceUnlocked) face = 'face_custom';
+                    else if (parsed.face && owned.has(parsed.face) && WARDROBE_CATALOG.faces.some(f => f.id === parsed.face)) face = parsed.face;
                     if (parsed.shirt && owned.has(parsed.shirt) && WARDROBE_CATALOG.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
                     if (parsed.pants && owned.has(parsed.pants) && WARDROBE_CATALOG.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
                     if (parsed.shoes && owned.has(parsed.shoes) && WARDROBE_CATALOG.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
+                    if (parsed.rainbowUpgrades && typeof parsed.rainbowUpgrades === 'object') {
+                        for (const slot of ['shirt', 'pants', 'shoes']) {
+                            const rec = parsed.rainbowUpgrades[slot];
+                            if (rec && typeof rec === 'object') {
+                                const ml = Math.max(1, Math.min(RAINBOW_MAX_LEVEL, Math.floor(Number(rec.maxLevel) || 1)));
+                                const alRaw = Math.floor(Number(rec.activeLevel));
+                                const al = Number.isFinite(alRaw) ? Math.max(0, Math.min(ml, alRaw)) : ml;
+                                rainbowUpgrades[slot] = { maxLevel: ml, activeLevel: al };
+                            }
+                        }
+                    }
                 }
             } catch (_) {}
-            return { shirt, pants, shoes, owned };
+            return { face, customFaceUnlocked, customFace, shirt, pants, shoes, owned, rainbowUpgrades };
         }
         const wardrobe = loadWardrobeState();
         function saveWardrobeState() {
             try {
                 const payload = JSON.stringify({
+                    face: wardrobe.face,
+                    customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
+                    customFace: sanitizeFaceGrid(wardrobe.customFace),
                     shirt: wardrobe.shirt,
                     pants: wardrobe.pants,
                     shoes: wardrobe.shoes,
-                    owned: Array.from(wardrobe.owned)
+                    owned: Array.from(wardrobe.owned),
+                    rainbowUpgrades: wardrobe.rainbowUpgrades
                 });
                 localStorage.setItem(WARDROBE_STORAGE_KEY, payload);
                 if (global.CubePlatform && typeof global.CubePlatform.setStorage === 'function') {
@@ -3543,8 +3638,55 @@
                 }
             } catch (_) {}
         }
+        function getRainbowOutfitStats() {
+            const wearShirt = wardrobe.shirt === 'shirt_rainbow' && wardrobe.owned.has('shirt_rainbow');
+            const wearPants = wardrobe.pants === 'pants_rainbow' && wardrobe.owned.has('pants_rainbow');
+            const wearShoes = wardrobe.shoes === 'shoes_rainbow' && wardrobe.owned.has('shoes_rainbow');
+            const sLv = wearShirt ? Math.max(0, Math.min(wardrobe.rainbowUpgrades.shirt.maxLevel, wardrobe.rainbowUpgrades.shirt.activeLevel)) : 0;
+            const pLv = wearPants ? Math.max(0, Math.min(wardrobe.rainbowUpgrades.pants.maxLevel, wardrobe.rainbowUpgrades.pants.activeLevel)) : 0;
+            const shLv = wearShoes ? Math.max(0, Math.min(wardrobe.rainbowUpgrades.shoes.maxLevel, wardrobe.rainbowUpgrades.shoes.activeLevel)) : 0;
+            const attackMult = 1 + (RAINBOW_POWER_CURVE.attackBonus[sLv] || 0) + (RAINBOW_POWER_CURVE.attackBonus[pLv] || 0);
+            const defenseReduction = Math.min(0.92, (RAINBOW_POWER_CURVE.defenseBonus[sLv] || 0) + (RAINBOW_POWER_CURVE.defenseBonus[pLv] || 0));
+            const speedMult = RAINBOW_POWER_CURVE.speedMult[shLv] || 1.0;
+            return {
+                attackMult,
+                defenseReduction,
+                speedMult,
+                wearing: { shirt: wearShirt, pants: wearPants, shoes: wearShoes },
+                activeLevels: {
+                    shirt: wardrobe.rainbowUpgrades.shirt.activeLevel,
+                    pants: wardrobe.rainbowUpgrades.pants.activeLevel,
+                    shoes: wardrobe.rainbowUpgrades.shoes.activeLevel
+                },
+                effectiveLevels: { shirt: sLv, pants: pLv, shoes: shLv },
+                maxLevels: {
+                    shirt: wardrobe.rainbowUpgrades.shirt.maxLevel,
+                    pants: wardrobe.rainbowUpgrades.pants.maxLevel,
+                    shoes: wardrobe.rainbowUpgrades.shoes.maxLevel
+                },
+                nextCosts: {
+                    shirt: wardrobe.rainbowUpgrades.shirt.maxLevel < RAINBOW_MAX_LEVEL ? RAINBOW_UPGRADE_COSTS[wardrobe.rainbowUpgrades.shirt.maxLevel + 1] : null,
+                    pants: wardrobe.rainbowUpgrades.pants.maxLevel < RAINBOW_MAX_LEVEL ? RAINBOW_UPGRADE_COSTS[wardrobe.rainbowUpgrades.pants.maxLevel + 1] : null,
+                    shoes: wardrobe.rainbowUpgrades.shoes.maxLevel < RAINBOW_MAX_LEVEL ? RAINBOW_UPGRADE_COSTS[wardrobe.rainbowUpgrades.shoes.maxLevel + 1] : null
+                }
+            };
+        }
+        function getActiveFaceInfo() {
+            if (wardrobe.face === 'face_custom' && wardrobe.customFaceUnlocked) {
+                const g = sanitizeFaceGrid(wardrobe.customFace);
+                const headHex = FACE_PALETTE_MAP[g[35]] || '#f2c7a3';
+                const hairHex = FACE_PALETTE_MAP[g[3]] || '#2b1d12';
+                return { id: 'face_custom', name: 'My Drawn Face', grid: g, headHex, hairHex, isCustom: true };
+            }
+            const f = findWardrobeItem('faces', wardrobe.face);
+            return { id: f.id, name: f.name, grid: f.grid, headHex: f.headHex || '#f2c7a3', hairHex: f.hairHex || '#2b1d12', isCustom: false };
+        }
         function getMyWardrobePayload() {
-            return { shirt: wardrobe.shirt, pants: wardrobe.pants, shoes: wardrobe.shoes };
+            const payload = { face: wardrobe.face, shirt: wardrobe.shirt, pants: wardrobe.pants, shoes: wardrobe.shoes };
+            if (wardrobe.face === 'face_custom' && wardrobe.customFaceUnlocked) {
+                payload.customFace = sanitizeFaceGrid(wardrobe.customFace);
+            }
+            return payload;
         }
         function resolveSkinColors(skinObj, fallbackSlot = 0) {
             const palCols = [[0.22, 0.74, 0.97], [0.98, 0.45, 0.14], [0.24, 0.86, 0.48], [0.76, 0.36, 0.98]];
@@ -3556,10 +3698,33 @@
                 const t = elapsed * 2.2;
                 shirtRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
             }
-            const pantsRgb = pa ? hexToRgb01(pa.hex) : [0.16, 0.24, 0.44];
+            let pantsRgb = pa ? hexToRgb01(pa.hex) : [0.16, 0.24, 0.44];
+            if (pa && pa.rainbow) {
+                const t = elapsed * 2.2 + 1.4;
+                pantsRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
+            }
             const isShorts = pa ? (pa.style === 'shorts') : false;
-            const shoesRgb = so ? hexToRgb01(so.hex) : [0.08, 0.10, 0.14];
-            return { shirtRgb, pantsRgb, isShorts, shoesRgb };
+            let shoesRgb = so ? hexToRgb01(so.hex) : [0.08, 0.10, 0.14];
+            if (so && so.rainbow) {
+                const t = elapsed * 2.2 + 2.8;
+                shoesRgb = [0.55 + 0.42 * Math.sin(t), 0.55 + 0.42 * Math.sin(t + 2.09), 0.55 + 0.42 * Math.sin(t + 4.18)];
+            }
+            let faceGrid = WARDROBE_CATALOG.faces[0].grid;
+            let headRgb = [0.95, 0.78, 0.64];
+            let hairRgb = [0.18, 0.12, 0.08];
+            if (skinObj && skinObj.face === 'face_custom' && typeof skinObj.customFace === 'string' && skinObj.customFace.length >= 64) {
+                faceGrid = sanitizeFaceGrid(skinObj.customFace);
+                headRgb = hexToRgb01(FACE_PALETTE_MAP[faceGrid[35]] || '#f2c7a3');
+                hairRgb = hexToRgb01(FACE_PALETTE_MAP[faceGrid[3]] || '#2b1d12');
+            } else if (skinObj && skinObj.face) {
+                const fa = findWardrobeItem('faces', skinObj.face);
+                if (fa) {
+                    faceGrid = fa.grid;
+                    headRgb = hexToRgb01(fa.headHex || '#f2c7a3');
+                    hairRgb = hexToRgb01(fa.hairHex || '#2b1d12');
+                }
+            }
+            return { shirtRgb, pantsRgb, isShorts, shoesRgb, faceGrid, headRgb, hairRgb };
         }
 
         // Online 2P-4P Shared World Multiplayer State (CubeJoin Battle-style Host / Join!)
@@ -3573,6 +3738,15 @@
         let guestAppliedCraters = 0;
         let pendingGuestEdits = [];
         let guestLocalSeq = 0;
+        // 🥊 Consent-based Online PvP Punching: you can ONLY punch & hurt another player if THAT player turned Allow Punch ON!
+        let pvpConsent = false;
+        let onlinePvpHits = [];
+        let pendingGuestPvpHits = [];
+        let pvpHitSeq = 0;
+        let processedPvpHitIds = new Set();
+        let pvpHitsDealt = 0;
+        let pvpHitsTaken = 0;
+        let pvpPunchCd = 0;
         const hostAppliedGuestSeq = Object.create(null);
 
         function isOnlineGuest() {
@@ -3832,7 +4006,8 @@
         let xp = 0, xpLevel = 0, hungerDrainT = 0;
         let homePos = null; // { x, y, z } custom Bed spawn point!
         let weather = 'clear', weatherTimer = 95;
-        let hurtCd = 0, hurtFlash = 0, regenTimer = 0, handSwing = 0, elapsed = 0;
+        let hurtCd = 0, hurtFlash = 0, regenTimer = 0, foodHealPool = 0, handSwing = 0, elapsed = 0;
+        const FOOD_HEAL_INTERVAL = 2.5; // Slow food-only healing in Survival (+0.5 heart every 2.5s)
         let walkBob = 0, footstepCd = 0, fallPeakY = WATER_Y + 8, airDrainT = 0;
         let portalCooldown = 0, waterTickT = 0, lavaTickT = 0;
         const DOUBLE_JUMP_MS = 380;
@@ -4010,12 +4185,24 @@
             return { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5 };
         }
 
-        function damagePlayer(rawDmg, msg, ignoreArmor = false) {
-            if (godMode || opMode || mode !== 'survival' || rawDmg <= 0) return;
-            const reduction = ignoreArmor ? 0 : Math.min(0.80, armor * 0.04);
-            const eff = Math.max(0.5, Math.round(rawDmg * (1 - reduction) * 2) / 2);
+        function damagePlayer(rawDmg, msg, ignoreArmor = false, isPvp = false) {
+            if (rawDmg <= 0) return;
+            if (isPvp) {
+                if (!pvpConsent) return; // Double-checked receiver consent guard!
+            } else if (godMode || opMode || mode !== 'survival') {
+                return;
+            }
+            const rb = getRainbowOutfitStats();
+            const armorRed = ignoreArmor ? 0 : Math.min(0.80, armor * 0.04);
+            // Rainbow Shirt & Rainbow Pants make you genuinely harder to kill (stacking multiplicatively with armor!)
+            const totalReduction = Math.min(0.95, 1 - (1 - armorRed) * (1 - rb.defenseReduction));
+            const minFloor = totalReduction >= 0.85 ? 0.25 : 0.5;
+            const scaled = rawDmg * (1 - totalReduction);
+            const eff = totalReduction >= 0.85
+                ? Math.max(minFloor, Math.round(scaled * 4) / 4)
+                : Math.max(0.5, Math.round(scaled * 2) / 2);
             hurtFlash = 0.42;
-            hearts = Math.max(0, Math.round((hearts - eff) * 2) / 2);
+            hearts = Math.max(0, Math.round((hearts - eff) * 4) / 4);
             playCraftSfx('hurt');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('warning');
             const dmgStr = eff === 0.5 ? '½' : String(eff);
@@ -4024,6 +4211,9 @@
                 hearts = MAX_HEARTS;
                 hunger = MAX_HUNGER;
                 air = 10;
+                foodHealPool = 0;
+                regenTimer = 0;
+                hungerDrainT = 0;
                 clearKrakenWrap();
                 spiderWebbedBy = null;
                 clearSpiderClimb(0.5);
@@ -7558,6 +7748,16 @@
                 homeBtnEl.textContent = guestLocked ? '👥 To Host' : '🏠 Home';
                 homeBtnEl.title = guestLocked ? 'Warp right beside the Host so you can see each other! (H)' : 'Warp safely back to your Bed or Spawn Hills (H)';
             }
+            const pvpBtnEl = document.getElementById('btn-cc-pvp');
+            if (pvpBtnEl) {
+                pvpBtnEl.textContent = pvpConsent ? '🥊 Allow Punch: ON' : '🛡️ Allow Punch: OFF';
+                pvpBtnEl.setAttribute('aria-pressed', pvpConsent ? 'true' : 'false');
+                if (pvpBtnEl.style) {
+                    pvpBtnEl.style.borderColor = pvpConsent ? '#ef4444' : '';
+                    pvpBtnEl.style.background = pvpConsent ? 'linear-gradient(135deg,rgba(220,38,38,0.55),rgba(124,45,18,0.88))' : '';
+                    pvpBtnEl.style.color = pvpConsent ? '#fef2f2' : '';
+                }
+            }
             const activeTm = getActiveMech();
             const strikeBtn = document.getElementById('btn-cc-mech-strike');
             if (strikeBtn) strikeBtn.hidden = !godMode;
@@ -8350,7 +8550,7 @@
             scannerAlertTimer = 0; scannerTarget = null; scannerCooldown = 0; stompCd = 0;
             pistonState.clear(); spawnerConfig.clear();
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
-            hurtCd = 0; regenTimer = 0;
+            hurtCd = 0; regenTimer = 0; foodHealPool = 0; hungerDrainT = 0;
             primedTnts = []; arrows = []; enderProjs = [];
             clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
@@ -8545,14 +8745,207 @@
         }
 
         const skinsDlgEl = document.getElementById('cubecraft-skins-dialog');
+        let faceDrawColorIdx = '4'; // default Black brush for drawing eyes/mouths
+        let faceDrawTool = 'paint'; // 'paint' | 'erase'
+        let faceDrawPointerDown = false;
+        let faceDrawWired = false;
+
+        function drawFaceGrid2D(ctx2, x, y, size, grid64, withGridLines = false) {
+            if (!ctx2) return;
+            const g = sanitizeFaceGrid(grid64);
+            const cell = size / 8;
+            for (let r = 0; r < 8; r++) {
+                for (let col = 0; col < 8; col++) {
+                    const ch = g[r * 8 + col];
+                    ctx2.fillStyle = FACE_PALETTE_MAP[ch] || '#f2c7a3';
+                    ctx2.fillRect(x + col * cell, y + r * cell, Math.ceil(cell), Math.ceil(cell));
+                }
+            }
+            if (withGridLines) {
+                ctx2.strokeStyle = 'rgba(15, 23, 42, 0.28)';
+                ctx2.lineWidth = 1;
+                for (let i = 1; i < 8; i++) {
+                    ctx2.beginPath();
+                    ctx2.moveTo(x + i * cell, y); ctx2.lineTo(x + i * cell, y + size);
+                    ctx2.moveTo(x, y + i * cell); ctx2.lineTo(x + size, y + i * cell);
+                    ctx2.stroke();
+                }
+            }
+        }
+        function renderFaceDrawCanvas() {
+            const cv = document.getElementById('cc-face-draw-canvas');
+            if (!cv || typeof cv.getContext !== 'function') return;
+            const c = cv.getContext('2d');
+            if (!c) return;
+            c.clearRect(0, 0, cv.width, cv.height);
+            drawFaceGrid2D(c, 0, 0, cv.width, wardrobe.customFace, true);
+        }
+        function setCustomFacePixel(col, row, colorIdx = null) {
+            if (!wardrobe.customFaceUnlocked) return false;
+            const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
+            if (cx < 0 || cx > 7 || ry < 0 || ry > 7) return false;
+            const idx = String(colorIdx !== null ? colorIdx : (faceDrawTool === 'erase' ? '0' : faceDrawColorIdx)).toLowerCase();
+            if (!FACE_PALETTE_MAP[idx]) return false;
+            const cur = sanitizeFaceGrid(wardrobe.customFace);
+            const pos = ry * 8 + cx;
+            if (cur[pos] === idx) return true;
+            wardrobe.customFace = cur.slice(0, pos) + idx + cur.slice(pos + 1);
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            renderFaceDrawCanvas();
+            renderSkinsPreview();
+            const customThumb = document.querySelector('[data-skin-id="face_custom"] canvas');
+            if (customThumb && typeof customThumb.getContext === 'function') {
+                drawFaceGrid2D(customThumb.getContext('2d'), 0, 0, customThumb.width, wardrobe.customFace, false);
+            }
+            return true;
+        }
+        function setCustomFaceGrid(grid64) {
+            if (!wardrobe.customFaceUnlocked) return false;
+            wardrobe.customFace = sanitizeFaceGrid(grid64);
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            renderSkinsDialog();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+        function fillCustomFace(colorIdx = null) {
+            if (!wardrobe.customFaceUnlocked) return false;
+            const idx = String(colorIdx !== null ? colorIdx : faceDrawColorIdx).toLowerCase();
+            if (!FACE_PALETTE_MAP[idx]) return false;
+            return setCustomFaceGrid(idx.repeat(64));
+        }
+        function clearCustomFace() {
+            if (!wardrobe.customFaceUnlocked) return false;
+            setSkinsMessage('↩️ Reset your drawing canvas to blank skin!', '#7dd3fc');
+            return setCustomFaceGrid('0'.repeat(64));
+        }
+        function copyPresetToCustomFace() {
+            if (!wardrobe.customFaceUnlocked) return false;
+            const srcFace = wardrobe.face === 'face_custom'
+                ? WARDROBE_CATALOG.faces[0]
+                : findWardrobeItem('faces', wardrobe.face);
+            setSkinsMessage(`📋 Copied ${srcFace.name} to your drawing canvas!`, '#7dd3fc');
+            return setCustomFaceGrid(srcFace.grid);
+        }
+        function equipCustomFace() {
+            if (!wardrobe.customFaceUnlocked) {
+                return unlockFaceDrawer();
+            }
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            playCraftSfx('place');
+            const msg = '🎨 Equipped your Custom Drawn Face!';
+            setSkinsMessage(msg, '#4ade80');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, purchased: false, equipped: 'face_custom', cost: 0 };
+        }
+        function unlockFaceDrawer() {
+            if (wardrobe.customFaceUnlocked) {
+                return equipCustomFace();
+            }
+            const curCoins = getGlobalCoins();
+            if (curCoins < CUSTOM_FACE_COST) {
+                playCraftSfx('hit');
+                const need = CUSTOM_FACE_COST - curCoins;
+                const msg = `💰 Need ${need} more coins to unlock Custom Face Drawer (${CUSTOM_FACE_COST} 💰)!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'coins', needed: need };
+            }
+            if (!spendGlobalCoins(CUSTOM_FACE_COST)) return { ok: false, reason: 'coins' };
+            wardrobe.customFaceUnlocked = true;
+            const activePreset = findWardrobeItem('faces', wardrobe.face);
+            if (!wardrobe.customFace || wardrobe.customFace === DEFAULT_CUSTOM_FACE_GRID) {
+                wardrobe.customFace = sanitizeFaceGrid(activePreset ? activePreset.grid : DEFAULT_CUSTOM_FACE_GRID);
+            }
+            wardrobe.face = 'face_custom';
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            const msg = `🎨 Unlocked Custom Face Drawer (-${CUSTOM_FACE_COST} 💰)! Draw your face below!`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup('🎨 FACE DRAWER UNLOCKED!', '#c084fc');
+            announceStatus(msg);
+            if (typeof global.updateAllCoinDisplays === 'function') {
+                try { global.updateAllCoinDisplays(); } catch (_) {}
+            }
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, purchased: true, equipped: 'face_custom', cost: CUSTOM_FACE_COST };
+        }
+        function wireFaceDrawEditor() {
+            if (faceDrawWired) return;
+            const cv = document.getElementById('cc-face-draw-canvas');
+            if (!cv) return;
+            faceDrawWired = true;
+            const paintAtEvent = (e) => {
+                if (!wardrobe.customFaceUnlocked) return;
+                const r = cv.getBoundingClientRect();
+                if (!r || !r.width || !r.height) return;
+                const col = Math.floor(((e.clientX - r.left) / r.width) * 8);
+                const row = Math.floor(((e.clientY - r.top) / r.height) * 8);
+                if (col >= 0 && col < 8 && row >= 0 && row < 8) {
+                    setCustomFacePixel(col, row);
+                }
+            };
+            cv.addEventListener('pointerdown', (e) => {
+                e.preventDefault();
+                faceDrawPointerDown = true;
+                if (cv.setPointerCapture && e.pointerId !== undefined) {
+                    try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                paintAtEvent(e);
+            });
+            cv.addEventListener('pointermove', (e) => {
+                if (!faceDrawPointerDown) return;
+                e.preventDefault();
+                paintAtEvent(e);
+            });
+            const endPaint = () => {
+                if (!faceDrawPointerDown) return;
+                faceDrawPointerDown = false;
+                if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                    global.CubeJoin.pushNow('cubecraft');
+                }
+            };
+            cv.addEventListener('pointerup', endPaint);
+            cv.addEventListener('pointercancel', endPaint);
+
+            const btnPaint = document.getElementById('btn-cc-face-paint');
+            const btnErase = document.getElementById('btn-cc-face-erase');
+            const btnFill = document.getElementById('btn-cc-face-fill');
+            const btnCopy = document.getElementById('btn-cc-face-copy');
+            const btnClear = document.getElementById('btn-cc-face-clear');
+            const syncToolBtns = () => {
+                if (btnPaint) btnPaint.classList.toggle('is-active', faceDrawTool === 'paint');
+                if (btnErase) btnErase.classList.toggle('is-active', faceDrawTool === 'erase');
+            };
+            if (btnPaint) btnPaint.addEventListener('click', () => { faceDrawTool = 'paint'; syncToolBtns(); });
+            if (btnErase) btnErase.addEventListener('click', () => { faceDrawTool = 'erase'; syncToolBtns(); });
+            if (btnFill) btnFill.addEventListener('click', () => { fillCustomFace(); playCraftSfx('place'); });
+            if (btnCopy) btnCopy.addEventListener('click', () => { copyPresetToCustomFace(); playCraftSfx('place'); });
+            if (btnClear) btnClear.addEventListener('click', () => { clearCustomFace(); playCraftSfx('place'); });
+        }
+
         function renderSkinsPreview() {
             const cv = document.getElementById('cc-skin-preview-canvas');
             const sumEl = document.getElementById('cc-skin-summary');
+            const fa = getActiveFaceInfo();
             const sh = findWardrobeItem('shirts', wardrobe.shirt);
             const pa = findWardrobeItem('pants', wardrobe.pants);
             const so = findWardrobeItem('shoes', wardrobe.shoes);
             if (sumEl) {
-                sumEl.textContent = `👕 ${sh.name} • ${pa.style === 'shorts' ? '🩳' : '👖'} ${pa.name} • 👟 ${so.name}`;
+                sumEl.textContent = `${fa.isCustom ? '🎨' : '🙂'} ${fa.name} • 👕 ${sh.name} • ${pa.style === 'shorts' ? '🩳' : '👖'} ${pa.name} • 👟 ${so.name}`;
             }
             if (!cv || typeof cv.getContext !== 'function') return;
             const c = cv.getContext('2d');
@@ -8562,16 +8955,16 @@
             // Ground shadow
             c.fillStyle = 'rgba(2, 6, 23, 0.55)';
             c.beginPath(); c.ellipse(cw / 2, ch - 18, 42, 9, 0, 0, Math.PI * 2); c.fill();
-            const skinCol = '#f2c7a3';
-            const fillShirt = () => {
-                if (sh.rainbow) {
-                    const g = c.createLinearGradient(56, 72, 124, 130);
-                    g.addColorStop(0, '#ef4444'); g.addColorStop(0.25, '#facc15');
-                    g.addColorStop(0.5, '#22c55e'); g.addColorStop(0.75, '#38bdf8'); g.addColorStop(1, '#c084fc');
-                    return g;
-                }
-                return sh.hex;
+            const skinCol = fa.headHex || '#f2c7a3';
+            const fillRainbowGrad = (x0, y0, x1, y1) => {
+                const g = c.createLinearGradient(x0, y0, x1, y1);
+                g.addColorStop(0, '#ef4444'); g.addColorStop(0.25, '#facc15');
+                g.addColorStop(0.5, '#22c55e'); g.addColorStop(0.75, '#38bdf8'); g.addColorStop(1, '#c084fc');
+                return g;
             };
+            const fillShirt = () => (sh.rainbow ? fillRainbowGrad(56, 72, 124, 130) : sh.hex);
+            const fillPants = () => (pa.rainbow ? fillRainbowGrad(66, 126, 114, 178) : pa.hex);
+            const fillShoes = () => (so.rainbow ? fillRainbowGrad(64, 178, 116, 197) : so.hex);
             const box = (x, y, w, h, col) => {
                 c.fillStyle = col;
                 c.fillRect(x, y, w, h);
@@ -8579,15 +8972,11 @@
                 c.lineWidth = 2;
                 c.strokeRect(x, y, w, h);
             };
-            // Head + hair + eyes + smile
-            box(68, 22, 44, 44, skinCol);
-            box(68, 22, 44, 12, '#2b1d12');
-            c.fillStyle = '#0f172a';
-            c.fillRect(77, 40, 7, 7); c.fillRect(96, 40, 7, 7);
-            c.fillStyle = '#ffffff';
-            c.fillRect(79, 41, 2.5, 2.5); c.fillRect(98, 41, 2.5, 2.5);
-            c.fillStyle = '#9a4c3b';
-            c.fillRect(84, 54, 12, 3);
+            // Head with live 8x8 selected or custom drawn face!
+            drawFaceGrid2D(c, 68, 22, 44, fa.grid, false);
+            c.strokeStyle = 'rgba(2, 6, 23, 0.55)';
+            c.lineWidth = 2;
+            c.strokeRect(68, 22, 44, 44);
             // Torso + Arms (Shirt!)
             const sFill = fillShirt();
             box(66, 68, 48, 56, sFill);
@@ -8595,20 +8984,22 @@
             box(116, 68, 18, 44, sFill);
             box(46, 112, 18, 14, skinCol); // hands
             box(116, 112, 18, 14, skinCol);
-            // Shorts OR Long Pants!
+            // Shorts OR Long Pants (supports Rainbow Pants!)
+            const pFill = fillPants();
             if (pa.style === 'shorts') {
-                box(66, 126, 22, 30, pa.hex);
-                box(92, 126, 22, 30, pa.hex);
+                box(66, 126, 22, 30, pFill);
+                box(92, 126, 22, 30, pFill);
                 // Bare lower legs below shorts!
                 box(67, 156, 20, 22, skinCol);
                 box(93, 156, 20, 22, skinCol);
             } else {
-                box(66, 126, 22, 52, pa.hex);
-                box(92, 126, 22, 52, pa.hex);
+                box(66, 126, 22, 52, pFill);
+                box(92, 126, 22, 52, pFill);
             }
-            // Shoes (distinct bottom footwear + sole + laces!)
-            box(64, 178, 25, 19, so.hex);
-            box(91, 178, 25, 19, so.hex);
+            // Shoes (supports Rainbow Shoes + sole + laces!)
+            const soFill = fillShoes();
+            box(64, 178, 25, 19, soFill);
+            box(91, 178, 25, 19, soFill);
             c.fillStyle = 'rgba(255, 255, 255, 0.55)';
             c.fillRect(70, 183, 13, 3); c.fillRect(97, 183, 13, 3);
             c.fillStyle = 'rgba(2, 6, 23, 0.65)';
@@ -8622,11 +9013,14 @@
             }
         }
         function selectOrBuyWardrobeItem(category, itemId) {
+            if (category === 'faces' && itemId === 'face_custom') {
+                return wardrobe.customFaceUnlocked ? equipCustomFace() : unlockFaceDrawer();
+            }
             const list = WARDROBE_CATALOG[category];
             if (!list) return { ok: false, reason: 'invalid_category' };
             const item = list.find(it => it.id === itemId);
             if (!item) return { ok: false, reason: 'not_found' };
-            const slotKey = category === 'shirts' ? 'shirt' : (category === 'pants' ? 'pants' : 'shoes');
+            const slotKey = category === 'faces' ? 'face' : (category === 'shirts' ? 'shirt' : (category === 'pants' ? 'pants' : 'shoes'));
             let purchased = false;
             if (!wardrobe.owned.has(item.id)) {
                 const cost = item.cost || 0;
@@ -8669,10 +9063,271 @@
             }
             return { ok: true, purchased, equipped: item.id, cost: purchased ? item.cost : 0 };
         }
+        function upgradeRainbowOutfit(slot) {
+            const meta = RAINBOW_SLOT_META[slot];
+            if (!meta) return { ok: false, reason: 'rainbow_only' };
+            if (!wardrobe.owned.has(meta.itemId)) {
+                playCraftSfx('hit');
+                const msg = `🌈 Buy ${meta.label} first — upgrades are ONLY for Rainbow outfits!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'not_owned' };
+            }
+            const rec = wardrobe.rainbowUpgrades[slot];
+            if (rec.maxLevel >= RAINBOW_MAX_LEVEL) {
+                const msg = `👑 ${meta.label} is already MAX Lv ${RAINBOW_MAX_LEVEL}! Pick any exact level (Lv 0–${RAINBOW_MAX_LEVEL}) anytime!`;
+                setSkinsMessage(msg, '#fde047');
+                return { ok: false, reason: 'max_level', maxLevel: rec.maxLevel };
+            }
+            const nextLevel = rec.maxLevel + 1;
+            const cost = RAINBOW_UPGRADE_COSTS[nextLevel];
+            const curCoins = getGlobalCoins();
+            if (curCoins < cost) {
+                playCraftSfx('hit');
+                const need = cost - curCoins;
+                const msg = `💰 Need ${need.toLocaleString()} more coins to upgrade ${meta.label} to Lv ${nextLevel} (${cost.toLocaleString()} 💰)!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'coins', needed: need, cost };
+            }
+            if (!spendGlobalCoins(cost)) return { ok: false, reason: 'coins', cost };
+            rec.maxLevel = nextLevel;
+            rec.activeLevel = nextLevel;
+            // Equip the upgraded rainbow piece so you immediately feel your new power!
+            wardrobe[slot] = meta.itemId;
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            const msg = `🌈⚡ Upgraded ${meta.label} to Lv ${nextLevel} (-${cost.toLocaleString()} 💰)!`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup(`🌈 ${meta.label.toUpperCase()} LV ${nextLevel}!`, '#f472b6');
+            announceStatus(msg);
+            if (typeof global.updateAllCoinDisplays === 'function') {
+                try { global.updateAllCoinDisplays(); } catch (_) {}
+            }
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, slot, level: nextLevel, maxLevel: nextLevel, activeLevel: nextLevel, cost };
+        }
+        function setRainbowOutfitLevel(slot, targetLevel) {
+            const meta = RAINBOW_SLOT_META[slot];
+            if (!meta) return { ok: false, reason: 'rainbow_only' };
+            if (!wardrobe.owned.has(meta.itemId)) {
+                const msg = `🌈 Buy ${meta.label} first to choose its level!`;
+                setSkinsMessage(msg, '#fda4af');
+                return { ok: false, reason: 'not_owned' };
+            }
+            const lv = Math.floor(Number(targetLevel));
+            const rec = wardrobe.rainbowUpgrades[slot];
+            if (!Number.isFinite(lv) || lv < 0 || lv > RAINBOW_MAX_LEVEL) {
+                return { ok: false, reason: 'invalid_level' };
+            }
+            if (lv > rec.maxLevel) {
+                playCraftSfx('hit');
+                const msg = `🔒 You haven't bought Lv ${lv} for ${meta.label} yet (bought up to Lv ${rec.maxLevel})!`;
+                setSkinsMessage(msg, '#fda4af');
+                return { ok: false, reason: 'not_bought', maxLevel: rec.maxLevel };
+            }
+            rec.activeLevel = lv;
+            saveWardrobeState();
+            playCraftSfx('place');
+            const msg = lv === 0
+                ? `🎨 ${meta.label} set to Lv 0 (Cosmetic Only — normal strength/speed)!`
+                : `🎚️ ${meta.label} set to exact Lv ${lv} (bought up to Lv ${rec.maxLevel})!`;
+            setSkinsMessage(msg, '#7dd3fc');
+            announceStatus(msg);
+            renderSkinsDialog();
+            renderHUD();
+            return { ok: true, slot, activeLevel: lv, maxLevel: rec.maxLevel };
+        }
+        function renderRainbowUpgradesSection() {
+            const grid = document.getElementById('cc-rainbow-upgrades-grid');
+            const sumEl = document.getElementById('cc-rainbow-power-summary');
+            const st = getRainbowOutfitStats();
+            if (sumEl) {
+                const defPct = Math.round(st.defenseReduction * 100);
+                sumEl.textContent = `⚡ Active Rainbow Buffs: 💪 ${st.attackMult.toFixed(2).replace(/\.00$/, '')}× Attack • 🛡️ ${defPct}% Less Damage • 👟 ${st.speedMult.toFixed(2).replace(/\.00$/, '')}× Walk Speed`;
+            }
+            if (!grid || typeof document.createElement !== 'function') return;
+            grid.innerHTML = '';
+            for (const slot of ['shirt', 'pants', 'shoes']) {
+                const meta = RAINBOW_SLOT_META[slot];
+                const owned = wardrobe.owned.has(meta.itemId);
+                const equipped = wardrobe[slot] === meta.itemId;
+                const rec = wardrobe.rainbowUpgrades[slot];
+                const card = document.createElement('div');
+                card.className = 'cc-rainbow-card';
+                card.setAttribute('data-rainbow-slot', slot);
+
+                const head = document.createElement('div');
+                head.className = 'cc-rainbow-card-head';
+                const titleSpan = document.createElement('span');
+                titleSpan.textContent = `${meta.icon} ${meta.label}`;
+                const badgeSpan = document.createElement('span');
+                badgeSpan.style.cssText = 'font-size:0.72rem;padding:2px 7px;border-radius:999px;background:rgba(168,85,247,0.3);color:#f5d0fe;';
+                badgeSpan.textContent = owned ? `Bought Lv ${rec.maxLevel}/${RAINBOW_MAX_LEVEL}` : 'Locked (450 💰)';
+                head.appendChild(titleSpan);
+                head.appendChild(badgeSpan);
+                card.appendChild(head);
+
+                const stat = document.createElement('div');
+                stat.className = 'cc-rainbow-stat';
+                if (!owned) {
+                    stat.textContent = slot === 'shoes'
+                        ? 'Unlock Rainbow Shoes to walk 2× faster (up to 4.5× at Lv 5)!'
+                        : `Unlock ${meta.label} to get stronger attacks & take less damage!`;
+                    card.appendChild(stat);
+                    const buyBtn = document.createElement('button');
+                    buyBtn.type = 'button';
+                    buyBtn.className = 'cc-rainbow-up-btn';
+                    buyBtn.textContent = `🛒 Buy ${meta.label} • 450 💰`;
+                    buyBtn.addEventListener('click', () => selectOrBuyWardrobeItem(meta.cat, meta.itemId));
+                    card.appendChild(buyBtn);
+                } else {
+                    const lv = rec.activeLevel;
+                    if (slot === 'shoes') {
+                        const spd = RAINBOW_POWER_CURVE.speedMult[lv] || 1.0;
+                        stat.textContent = (equipped ? '✅ Equipped • ' : '⚠️ Not Equipped • ') + (lv === 0 ? 'Lv 0 (1× Normal Speed)' : `Lv ${lv}: ${spd}× Walk Speed`);
+                    } else {
+                        const atkPct = Math.round((RAINBOW_POWER_CURVE.attackBonus[lv] || 0) * 100);
+                        const defPct = Math.round((RAINBOW_POWER_CURVE.defenseBonus[lv] || 0) * 100);
+                        stat.textContent = (equipped ? '✅ Equipped • ' : '⚠️ Not Equipped • ') + (lv === 0 ? 'Lv 0 (Cosmetic Only)' : `Lv ${lv}: +${atkPct}% ATK • ${defPct}% Tougher`);
+                    }
+                    card.appendChild(stat);
+
+                    if (!equipped) {
+                        const eqBtn = document.createElement('button');
+                        eqBtn.type = 'button';
+                        eqBtn.className = 'cc-face-tool-btn';
+                        eqBtn.textContent = `🌈 Equip ${meta.label}`;
+                        eqBtn.addEventListener('click', () => selectOrBuyWardrobeItem(meta.cat, meta.itemId));
+                        card.appendChild(eqBtn);
+                    }
+
+                    const upBtn = document.createElement('button');
+                    upBtn.type = 'button';
+                    upBtn.className = 'cc-rainbow-up-btn';
+                    upBtn.setAttribute('data-rainbow-upgrade', slot);
+                    if (rec.maxLevel >= RAINBOW_MAX_LEVEL) {
+                        upBtn.disabled = true;
+                        upBtn.textContent = `👑 MAX UPGRADED (Lv ${RAINBOW_MAX_LEVEL}/${RAINBOW_MAX_LEVEL})`;
+                    } else {
+                        const nextLv = rec.maxLevel + 1;
+                        const nextCost = RAINBOW_UPGRADE_COSTS[nextLv];
+                        upBtn.textContent = `⬆️ Upgrade to Lv ${nextLv} • 💰 ${nextCost.toLocaleString()}`;
+                        upBtn.addEventListener('click', () => upgradeRainbowOutfit(slot));
+                    }
+                    card.appendChild(upBtn);
+
+                    // Exact Level Selector (pick ANY bought level Lv 1..maxLevel, or Lv 0 Cosmetic!)
+                    const lvlLabel = document.createElement('div');
+                    lvlLabel.style.cssText = 'font-size:0.7rem;font-weight:800;color:#cbd5e1;margin-top:2px;';
+                    lvlLabel.textContent = '🎚️ Select Exact Level (any bought level):';
+                    card.appendChild(lvlLabel);
+
+                    const lvlRow = document.createElement('div');
+                    lvlRow.className = 'cc-rainbow-levels';
+                    for (let l = 0; l <= RAINBOW_MAX_LEVEL; l++) {
+                        const lb = document.createElement('button');
+                        lb.type = 'button';
+                        const isBought = l <= rec.maxLevel;
+                        const isSel = l === rec.activeLevel;
+                        lb.className = 'cc-rainbow-lvl-btn' + (isSel ? ' is-active' : '');
+                        lb.disabled = !isBought;
+                        lb.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+                        lb.setAttribute('data-rainbow-lvl-slot', slot);
+                        lb.setAttribute('data-rainbow-lvl', String(l));
+                        lb.textContent = l === 0 ? 'OFF' : (isBought ? `Lv ${l}` : `🔒${l}`);
+                        lb.title = !isBought
+                            ? `Upgrade to Lv ${l} first to unlock this level`
+                            : (l === 0 ? 'Wear Rainbow look with 0 boost' : `Switch ${meta.label} to exact Level ${l}`);
+                        if (isBought) lb.addEventListener('click', () => setRainbowOutfitLevel(slot, l));
+                        lvlRow.appendChild(lb);
+                    }
+                    card.appendChild(lvlRow);
+                }
+                grid.appendChild(card);
+            }
+        }
         function renderSkinsDialog() {
             const coinsEl = document.getElementById('cc-skins-coins');
             if (coinsEl) coinsEl.textContent = `💰 ${getGlobalCoins().toLocaleString()}`;
             renderSkinsPreview();
+            renderRainbowUpgradesSection();
+
+            // 1. Render Selectable Faces Grid (including My Drawn Face card!)
+            const facesGrid = document.getElementById('cc-skins-faces-grid');
+            if (facesGrid && typeof document.createElement === 'function') {
+                facesGrid.innerHTML = '';
+                const faceEntries = WARDROBE_CATALOG.faces.slice();
+                if (wardrobe.customFaceUnlocked) {
+                    faceEntries.unshift({ id: 'face_custom', name: '🎨 My Drawn Face', cost: 0, grid: wardrobe.customFace, isCustom: true });
+                }
+                for (const item of faceEntries) {
+                    const owned = item.isCustom ? wardrobe.customFaceUnlocked : wardrobe.owned.has(item.id);
+                    const equipped = wardrobe.face === item.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'cc-skin-card' + (equipped ? ' is-equipped' : (owned ? '' : ' is-locked'));
+                    btn.setAttribute('aria-pressed', equipped ? 'true' : 'false');
+                    btn.setAttribute('data-skin-cat', 'faces');
+                    btn.setAttribute('data-skin-id', item.id);
+                    const thumb = document.createElement('canvas');
+                    thumb.width = 32; thumb.height = 32;
+                    thumb.className = 'cc-skin-face-thumb';
+                    if (typeof thumb.getContext === 'function') {
+                        drawFaceGrid2D(thumb.getContext('2d'), 0, 0, 32, item.grid, false);
+                    }
+                    const nm = document.createElement('span');
+                    nm.className = 'cc-skin-name';
+                    nm.textContent = item.name;
+                    const tag = document.createElement('span');
+                    tag.className = 'cc-skin-tag';
+                    tag.textContent = equipped ? '✅ Equipped' : (owned ? 'Free / Owned' : `💰 ${item.cost}`);
+                    btn.appendChild(thumb);
+                    btn.appendChild(nm);
+                    btn.appendChild(tag);
+                    btn.addEventListener('click', () => selectOrBuyWardrobeItem('faces', item.id));
+                    facesGrid.appendChild(btn);
+                }
+            }
+
+            // 2. Render Custom Face Drawer Studio (Locked 700 💰 vs Unlocked 8x8 Pixel Editor!)
+            const lockRow = document.getElementById('cc-face-draw-locked');
+            const editorWrap = document.getElementById('cc-face-draw-editor');
+            if (lockRow) lockRow.hidden = Boolean(wardrobe.customFaceUnlocked);
+            if (editorWrap) editorWrap.hidden = !wardrobe.customFaceUnlocked;
+            if (wardrobe.customFaceUnlocked) {
+                wireFaceDrawEditor();
+                const palEl = document.getElementById('cc-face-palette');
+                if (palEl && typeof document.createElement === 'function') {
+                    palEl.innerHTML = '';
+                    for (const col of FACE_PALETTE) {
+                        const sw = document.createElement('button');
+                        sw.type = 'button';
+                        sw.className = 'cc-face-swatch' + (faceDrawTool === 'paint' && faceDrawColorIdx === col.idx ? ' is-active' : '');
+                        sw.style.background = col.hex;
+                        sw.title = col.name;
+                        sw.setAttribute('aria-label', col.name);
+                        sw.setAttribute('data-face-color', col.idx);
+                        sw.addEventListener('click', () => {
+                            faceDrawColorIdx = col.idx;
+                            faceDrawTool = 'paint';
+                            const btnPaint = document.getElementById('btn-cc-face-paint');
+                            const btnErase = document.getElementById('btn-cc-face-erase');
+                            if (btnPaint) btnPaint.classList.add('is-active');
+                            if (btnErase) btnErase.classList.remove('is-active');
+                            renderSkinsDialog();
+                        });
+                        palEl.appendChild(sw);
+                    }
+                }
+                renderFaceDrawCanvas();
+            }
+
+            // 3. Render Shirts, Shorts/Long Pants & Shoes Grids
             const grids = [
                 ['shirts', 'cc-skins-shirts-grid', 'shirt'],
                 ['pants', 'cc-skins-pants-grid', 'pants'],
@@ -9433,9 +10088,131 @@
             return true;
         }
 
+        function togglePvpConsent(forceVal) {
+            const next = typeof forceVal === 'boolean' ? forceVal : !pvpConsent;
+            pvpConsent = next;
+            if (pvpConsent && hearts <= 0) hearts = MAX_HEARTS;
+            playCraftSfx(pvpConsent ? 'craft' : 'place');
+            if (pvpConsent) {
+                addPopup('🥊 ALLOW PUNCH: ON! Friends can punch & hurt you!', '#fb7185');
+                announceStatus('🥊 Allow Punch is ON! Online friends can now punch and hurt you until you turn it OFF.');
+            } else {
+                addPopup('🛡️ ALLOW PUNCH: OFF! You are safe from friend punches!', '#4ade80');
+                announceStatus('🛡️ Allow Punch is OFF! Online friends cannot hurt you.');
+            }
+            syncHUD();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return pvpConsent;
+        }
+
+        function findRemotePlayerOnRay(ray, maxDist = 5.4) {
+            if (!onlineActive || !ray) return null;
+            const ox = player.x, oy = player.y + 1.52, oz = player.z;
+            let best = null, bestD = maxDist;
+            for (const sk of Object.keys(remotePlayers)) {
+                const slotNum = Number(sk);
+                if (slotNum === onlineSlot) continue;
+                const rp = remotePlayers[sk];
+                if (!rp) continue;
+                const cx = rp.x, cy = rp.y + 0.96, cz = rp.z;
+                const rx = 0.62, ry = 1.02;
+                const vx = cx - ox, vy = cy - oy, vz = cz - oz;
+                const t = vx * ray.x + vy * ray.y + vz * ray.z;
+                if (t < 0.25 || t > bestD) continue;
+                const px = ox + ray.x * t - cx;
+                const py = oy + ray.y * t - cy;
+                const pz = oz + ray.z * t - cz;
+                if (Math.hypot(px, pz) <= rx && Math.abs(py) <= ry) {
+                    bestD = t;
+                    best = { slot: slotNum, key: sk, rp, dist: t };
+                }
+            }
+            return best;
+        }
+
+        function receivePvpPunch(hit) {
+            if (!onlineActive || !Array.isArray(hit) || hit.length < 5) return false;
+            const [hitId, fromSlot, targetSlot, dmg, fromName, kx, kz] = hit;
+            if (!hitId || processedPvpHitIds.has(hitId)) return false;
+            if (Number(targetSlot) !== onlineSlot) return false;
+            if (Number(fromSlot) === onlineSlot) return false;
+            processedPvpHitIds.add(hitId);
+            if (processedPvpHitIds.size > 250) {
+                const first = processedPvpHitIds.values().next().value;
+                processedPvpHitIds.delete(first);
+            }
+            // Receiver ALWAYS has final say: NEVER get hurt if pvpConsent is OFF!
+            if (!pvpConsent) return false;
+            const cleanDmg = Math.max(0.5, Math.min(10, Number(dmg) || 1.5));
+            pvpHitsTaken++;
+            damagePlayer(cleanDmg, `🥊 ${fromName || 'Friend'} punched you!`, false, true);
+            // Fun knockback hop away from the punch!
+            const nkx = Number(kx) || 0, nkz = Number(kz) || 0;
+            if (Math.hypot(nkx, nkz) > 0.05) {
+                const tx = player.x + nkx * 0.85, tz = player.z + nkz * 0.85;
+                if (!playerCollides(tx, player.y, player.z)) player.x = tx;
+                if (!playerCollides(player.x, player.y, tz)) player.z = tz;
+            }
+            if (player.grounded) { player.vy = 4.2; player.grounded = false; }
+            return true;
+        }
+
+        function punchRemotePlayerByRay(ray) {
+            if (!onlineActive) return false;
+            const hit = findRemotePlayerOnRay(ray, 5.4);
+            if (!hit) return false;
+            const rp = hit.rp;
+            const fname = rp.name || ('Player ' + (hit.slot + 1));
+            handSwing = 1.0;
+            if (!rp.pvpConsent) {
+                playCraftSfx('place');
+                addPopup(`🛡️ ${fname} has Allow Punch OFF!`, '#38bdf8');
+                announceStatus(`🛡️ ${fname} has Allow Punch OFF — you can only hurt them if they turn 🥊 Allow Punch ON!`);
+                return true;
+            }
+            if (pvpPunchCd > 0) return true;
+            pvpPunchCd = 0.25;
+            const tool = getHeldToolInfo();
+            const rbStats = getRainbowOutfitStats();
+            const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
+            const basePvp = tool.dmg > 2 ? Math.min(4.0, tool.dmg * 0.45) : 1.5;
+            const rawPvp = basePvp * (isCrit ? 1.35 : 1.0) * Math.min(3.5, rbStats.attackMult);
+            const dmg = Math.max(1.0, Math.min(8.0, Math.round(rawPvp * 2) / 2));
+            const dx = rp.x - player.x, dz = rp.z - player.z;
+            const dLen = Math.hypot(dx, dz) || 1;
+            const kx = Number((dx / dLen).toFixed(2)), kz = Number((dz / dLen).toFixed(2));
+            const myEntry = onlineRoster.find(r => r && r.slot === onlineSlot) || onlineRoster[onlineSlot] || { name: onlineRole === 'host' ? 'Host' : 'Guest' };
+            const myName = myEntry.name || (onlineRole === 'host' ? 'Host' : 'Guest');
+            pvpHitSeq++;
+            const hitId = `pvp_${onlineSlot}_${pvpHitSeq}_${Date.now()}`;
+            const hitEvt = [hitId, onlineSlot, hit.slot, dmg, myName, kx, kz];
+            rp.hurt = 0.45;
+            pvpHitsDealt++;
+            if (onlineRole === 'host') {
+                onlinePvpHits.push(hitEvt);
+                if (onlinePvpHits.length > 40) onlinePvpHits.shift();
+            } else {
+                pendingGuestPvpHits.push(hitEvt);
+                if (pendingGuestPvpHits.length > 30) pendingGuestPvpHits.shift();
+            }
+            playCraftSfx('mine');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic(isCrit ? 'medium' : 'light');
+            spawnBreakParticles(isCrit ? '#fde047' : '#fb7185', 10);
+            addPopup(`🥊 PUNCHED ${fname}! (-${dmg} ❤️)`, '#fb7185');
+            announceStatus(`🥊 You punched ${fname} for ${dmg} hearts!`);
+            if (global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return true;
+        }
+
         function attackMobByRay(ray) {
             if (isHoldingGodOre()) return false; // 🌈 God Ore CANNOT hit anything — ONLY used to breed Titan Mechs!
             if (krakenWrappedBy) struggleKrakenWrap(1);
+            if (onlineActive && punchRemotePlayerByRay(ray)) return true;
             const hit = findMobOnRay(ray, 6.2);
             if (!hit) return false;
             const m = hit.mob;
@@ -9513,9 +10290,11 @@
             }
             if (m.type === 'enderman') m.provoked = true;
             const tool = getHeldToolInfo();
-            // Authentic Minecraft Critical Hit when falling from a jump (plus 10^18x OP Mode power!)
+            // Authentic Minecraft Critical Hit when falling from a jump (+ Rainbow Shirt/Pants strength + 10^18x OP Mode power!)
             const isCrit = !player.grounded && !flyMode && player.vy < -0.5;
-            const baseDealt = isCrit ? Math.ceil(tool.dmg * 1.5) : tool.dmg;
+            const rbStats = getRainbowOutfitStats();
+            const rawHit = (isCrit ? Math.ceil(tool.dmg * 1.5) : tool.dmg) * rbStats.attackMult;
+            const baseDealt = Math.max(1, Math.round(rawHit));
             const dealt = opPow(baseDealt);
             handSwing = 1.0;
             m.hp -= dealt;
@@ -9716,8 +10495,11 @@
             const needFood = hearts < MAX_HEARTS || hunger < MAX_HUNGER;
             if (mode === 'survival' || mode === 'creative') {
                 if (consumeItem(heldK, 1)) {
-                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + heldIt.food) * 2) / 2);
-                    hunger = Math.min(MAX_HUNGER, hunger + (heldIt.hunger || 3));
+                    hunger = Math.min(MAX_HUNGER, Number((hunger + (heldIt.hunger || 3)).toFixed(2)));
+                    const queuedHeal = (mode === 'survival' && hearts < MAX_HEARTS && heldIt.food > 0) ? heldIt.food : 0;
+                    if (queuedHeal > 0) {
+                        foodHealPool = Math.min(MAX_HEARTS, Number((foodHealPool + queuedHeal).toFixed(2)));
+                    }
                     playCraftSfx('craft');
                     spawnBreakParticles(heldIt.color || '#fb923c', 10);
                     
@@ -9811,8 +10593,9 @@
                         addPopup(horrorMsg, '#ef4444');
                         announceStatus(horrorMsg);
                     } else {
-                        addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! ❤️ ${hearts}/${MAX_HEARTS} 🍗 ${Math.round(hunger)}/${MAX_HUNGER}`, '#4ade80');
-                        announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hearts: ${hearts}/${MAX_HEARTS}, Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.`);
+                        const healNote = queuedHeal > 0 ? ` • Healing slowly (+${queuedHeal} ❤️)` : '';
+                        addPopup(`${heldIt.icon} ATE ${heldIt.name.toUpperCase()}! 🍗 ${Math.round(hunger)}/${MAX_HUNGER}${healNote}`, '#4ade80');
+                        announceStatus(`${heldIt.icon} Ate ${heldIt.name}! Hunger: ${Math.round(hunger)}/${MAX_HUNGER}.${queuedHeal > 0 ? ` Healing slowly (+${queuedHeal} hearts over time).` : ''}`);
                     }
                     syncHUD();
                     return true;
@@ -10670,17 +11453,22 @@
 
         function updateMobs(dt) {
             const diff = DIFFICULTIES[difficulty] || DIFFICULTIES.normal;
-            // Authentic Minecraft natural health regen (Peaceful OR Survival when well-fed Hunger >= 8!)
-            const canRegen = active && !paused && mode === 'survival' && hearts < MAX_HEARTS && (diff.regenSec > 0 || hunger >= 8);
-            if (canRegen) {
+            // Survival healing: ONLY eating food heals you when hurt, and it heals SLOWLY (+0.5 heart every 2.5s)!
+            if (active && !paused && mode === 'survival' && hearts < MAX_HEARTS && foodHealPool > 0) {
                 regenTimer += dt;
-                const needSec = diff.regenSec > 0 ? diff.regenSec : 4.2;
-                if (regenTimer >= needSec) {
+                if (regenTimer >= FOOD_HEAL_INTERVAL) {
                     regenTimer = 0;
-                    hearts = Math.min(MAX_HEARTS, Math.round((hearts + 0.5) * 2) / 2);
-                    if (diff.regenSec <= 0) hunger = Math.max(0, Number((hunger - 0.35).toFixed(2)));
-                    syncHUD();
+                    const step = Math.min(0.5, foodHealPool, MAX_HEARTS - hearts);
+                    if (step > 0) {
+                        hearts = Math.min(MAX_HEARTS, Math.round((hearts + step) * 4) / 4);
+                        foodHealPool = Math.max(0, Number((foodHealPool - step).toFixed(2)));
+                        if (hearts >= MAX_HEARTS) foodHealPool = 0;
+                        syncHUD();
+                    }
                 }
+            } else {
+                regenTimer = 0;
+                if (hearts >= MAX_HEARTS) foodHealPool = 0;
             }
             // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
@@ -11878,6 +12666,7 @@
             const targetFov = wantSprint ? 76 : (sneaking ? 65 : 68);
             fovCur += (targetFov - fovCur) * Math.min(1, dt * 10);
 
+            if (pvpPunchCd > 0) pvpPunchCd = Math.max(0, pvpPunchCd - dt);
             // Smoothly interpolate online multiplayer friends' 3D avatars!
             if (onlineActive) {
                 for (const sk of Object.keys(remotePlayers)) {
@@ -11887,12 +12676,15 @@
                     rp.x += (rp.tx - rp.x) * lerp;
                     rp.y += (rp.ty - rp.y) * lerp;
                     rp.z += (rp.tz - rp.z) * lerp;
+                    if (rp.hurt > 0) rp.hurt = Math.max(0, rp.hurt - dt);
                 }
             }
 
             const sy = Math.sin(player.yaw), cy = Math.cos(player.yaw);
             const opSpdMult = opMode ? 1.65 : 1.0;
-            const moveSpd = (flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2))) * opSpdMult;
+            const rbSpdMult = getRainbowOutfitStats().speedMult;
+            const walkSpdMult = flyMode ? (1 + (rbSpdMult - 1) * 0.5) : rbSpdMult;
+            const moveSpd = (flyMode ? 9.5 : (sneaking ? 2.4 : (wantSprint ? 7.4 : 5.2))) * opSpdMult * walkSpdMult;
             let mx = (-sy * fwd + cy * str), mz = (-cy * fwd - sy * str);
             const mLen = Math.hypot(mx, mz);
             if (mLen > 0.01) { mx = (mx / mLen) * moveSpd; mz = (mz / mLen) * moveSpd; }
@@ -12140,12 +12932,17 @@
                 syncHUD();
             }
 
-            // Gentle Hunger drain when sprinting/active in Survival (not in Peaceful!)
-            if (mode === 'survival' && difficulty !== 'peaceful') {
-                hungerDrainT += dt * (wantSprint ? 1.8 : 0.45);
-                if (hungerDrainT >= 32) {
+            // Faster Survival Hunger drain (walking, sprinting, or staying active drains hunger cleanly down to 0!)
+            if (mode === 'survival') {
+                const movingNow = mLen > 0.05;
+                const drainRate = wantSprint ? 3.2 : (movingNow ? 1.6 : 0.9);
+                hungerDrainT += dt * drainRate;
+                if (hungerDrainT >= 8.0) {
                     hungerDrainT = 0;
-                    if (hunger > 1) { hunger = Math.max(1, Number((hunger - 0.5).toFixed(2))); syncHUD(); }
+                    if (hunger > 0) {
+                        hunger = Math.max(0, Number((hunger - 0.5).toFixed(2)));
+                        syncHUD();
+                    }
                 }
             }
 
@@ -12773,9 +13570,11 @@
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
-                    const { shirtRgb: shirt, pantsRgb: pants, isShorts, shoesRgb: shoes } = resolveSkinColors(rp.skin, Number(sk));
-                    const skin = [0.95, 0.78, 0.64];
-                    const R = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, lx, ly, lz, sx, sy, sz, col);
+                    const { shirtRgb: shirt, pantsRgb: pants, isShorts, shoesRgb: shoes, faceGrid, headRgb, hairRgb } = resolveSkinColors(rp.skin, Number(sk));
+                    const skin = headRgb || [0.95, 0.78, 0.64];
+                    const hurtP = (rp.hurt || 0) > 0;
+                    const tintP = (col) => hurtP ? [Math.min(1, col[0] * 0.42 + 0.58), col[1] * 0.30, col[2] * 0.30] : col;
+                    const R = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, lx, ly, lz, sx, sy, sz, tintP(col));
                     const stride = rp.moving ? Math.sin(elapsed * 8 + Number(sk) * 2) * 0.15 : 0;
                     // Shoes (bottom footwear)
                     R(-0.23, 0.00, -0.11 + stride, 0.21, 0.18, 0.25, shoes);    // left shoe
@@ -12796,9 +13595,21 @@
                     R( 0.27, 0.88, -0.11 + stride, 0.21, 0.48, 0.22, shirt);    // right sleeve
                     R( 0.27, 0.72, -0.11 + stride, 0.21, 0.16, 0.22, skin);     // right hand
                     R(-0.25, 1.40, -0.25, 0.50, 0.50, 0.50, skin);              // head
-                    R(-0.26, 1.77, -0.26, 0.52, 0.15, 0.52, [0.18, 0.12, 0.08]); // hair cap
-                    R(-0.15, 1.59,  0.24, 0.09, 0.08, 0.04, [0.10, 0.12, 0.18]); // eyes
-                    R( 0.06, 1.59,  0.24, 0.09, 0.08, 0.04, [0.10, 0.12, 0.18]);
+                    R(-0.26, 1.78, -0.26, 0.52, 0.13, 0.51, hairRgb || [0.18, 0.12, 0.08]); // hair cap
+                    // Live 8x8 pixel face rendered on front of 3D head (run-length merged per row for crisp 60 FPS!)
+                    const fg = sanitizeFaceGrid(faceGrid);
+                    const px = 0.50 / 8;
+                    for (let r = 0; r < 8; r++) {
+                        let c0 = 0;
+                        while (c0 < 8) {
+                            const ch = fg[r * 8 + c0];
+                            let c1 = c0 + 1;
+                            while (c1 < 8 && fg[r * 8 + c1] === ch) c1++;
+                            const pCol = hexToRgb01(FACE_PALETTE_MAP[ch] || '#f2c7a3');
+                            R(-0.25 + c0 * px, 1.90 - (r + 1) * px, 0.244, (c1 - c0) * px, px, 0.025, pCol);
+                            c0 = c1;
+                        }
+                    }
                     // Bright floating player marker beacon above friend's head so you can spot them immediately!
                     const bobY = rp.y + 2.24 + Math.sin(elapsed * 4.2) * 0.12;
                     pushBox(dynVerts, rp.x - 0.18, bobY, rp.z - 0.18, 0.36, 0.36, 0.36, shirt);
@@ -14120,7 +14931,8 @@
             hctx.restore();
 
             // Authentic Minecraft 10 Hearts + Hunger Drumsticks + Armor Shields + Underwater Oxygen Bubbles!
-            if (mode === 'survival') {
+            // Also show Hearts in online PvP when Allow Punch is ON so sparring works cleanly in Creative too!
+            if (mode === 'survival' || (onlineActive && pvpConsent)) {
                 hctx.save();
                 const hw = MAX_HEARTS * 16 + 14;
                 hctx.fillStyle = 'rgba(2, 6, 23, 0.72)';
@@ -14544,10 +15356,11 @@
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
-                    const col = tagCols[Number(sk) % tagCols.length];
+                    const col = rp.pvpConsent ? '#fb7185' : tagCols[Number(sk) % tagCols.length];
                     const distM = Math.max(0, Math.round(Math.hypot(rp.x - player.x, rp.y - player.y, rp.z - player.z)));
                     const roleCrown = Number(sk) === 0 ? '👑 ' : '';
-                    const label = `${roleCrown}${rp.name || 'Friend'} • ${distM}m`;
+                    const pvpTag = rp.pvpConsent ? ' 🥊' : ' 🛡️';
+                    const label = `${roleCrown}${rp.name || 'Friend'} • ${distM}m${pvpTag}`;
                     const wx = rp.x, wy = rp.y + 2.55, wz = rp.z;
                     const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
                     const cy = vpMat16[1] * wx + vpMat16[5] * wy + vpMat16[9] * wz + vpMat16[13];
@@ -15047,13 +15860,37 @@
             openWorlds: () => openWorldsDialog(false),
             openMakeWorld: () => openWorldsDialog(true),
             openSkins: () => openSkinsDialog(),
+            togglePvpConsent: (v) => togglePvpConsent(v),
+            getPvpConsent: () => Boolean(pvpConsent),
             selectSkin: (cat, id) => selectOrBuyWardrobeItem(cat, id),
+            upgradeRainbow: (slot) => upgradeRainbowOutfit(slot),
+            setRainbowLevel: (slot, lv) => setRainbowOutfitLevel(slot, lv),
+            getRainbowStats: () => getRainbowOutfitStats(),
+            unlockFaceDrawer: () => unlockFaceDrawer(),
+            equipCustomFace: () => equipCustomFace(),
+            setCustomFacePixel: (col, row, idx) => setCustomFacePixel(col, row, idx),
+            setCustomFaceGrid: (grid64) => setCustomFaceGrid(grid64),
+            fillCustomFace: (idx) => fillCustomFace(idx),
+            clearCustomFace: () => clearCustomFace(),
+            copyPresetToCustomFace: () => copyPresetToCustomFace(),
             getWardrobeState: () => ({
+                face: wardrobe.face,
+                customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
+                customFace: sanitizeFaceGrid(wardrobe.customFace),
+                customFaceCost: CUSTOM_FACE_COST,
                 shirt: wardrobe.shirt,
                 pants: wardrobe.pants,
                 shoes: wardrobe.shoes,
                 owned: Array.from(wardrobe.owned),
-                catalog: WARDROBE_CATALOG
+                rainbowUpgrades: {
+                    shirt: Object.assign({}, wardrobe.rainbowUpgrades.shirt),
+                    pants: Object.assign({}, wardrobe.rainbowUpgrades.pants),
+                    shoes: Object.assign({}, wardrobe.rainbowUpgrades.shoes)
+                },
+                rainbowStats: getRainbowOutfitStats(),
+                rainbowUpgradeCosts: Object.assign({}, RAINBOW_UPGRADE_COSTS),
+                catalog: WARDROBE_CATALOG,
+                palette: FACE_PALETTE
             }),
             makeWorld: (name, m, d) => createNamedWorld(name, m, d),
             loadWorld: (id) => loadWorldById(id),
@@ -15556,7 +16393,23 @@
                 return true;
             },
             _testStep(dt) { update(dt); },
-            _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; syncHUD(); },
+            _testPunchRemotePlayer(targetSlot = 1) {
+                const rp = remotePlayers[String(targetSlot)];
+                if (!rp) return false;
+                const dx = rp.x - player.x, dy = (rp.y + 0.96) - (player.y + 1.52), dz = rp.z - player.z;
+                const len = Math.hypot(dx, dy, dz) || 1;
+                pvpPunchCd = 0;
+                return attackMobByRay({ x: dx / len, y: dy / len, z: dz / len });
+            },
+            _testDamagePlayer(rawDmg, msg = 'Test Hit', ignoreArmor = false) {
+                const before = hearts;
+                damagePlayer(rawDmg, msg, ignoreArmor);
+                return { before, after: hearts, lost: Number((before - hearts).toFixed(2)) };
+            },
+            _testPlayerAttackDmg(baseDmg = 10) {
+                return Math.max(1, Math.round(baseDmg * getRainbowOutfitStats().attackMult));
+            },
+            _testSetHealthHunger(h, hu) { if (typeof h === 'number') hearts = h; if (typeof hu === 'number') hunger = hu; foodHealPool = 0; regenTimer = 0; hungerDrainT = 0; syncHUD(); },
             _testGiveAndSelect(itemKey, count) {
                 addItem(itemKey, count || 1);
                 if (mode === 'creative') creativeHotbar[selectedSlot] = itemKey;
@@ -16106,14 +16959,22 @@
                 onlineRole,
                 onlineSlot,
                 onlineSpawnedNearHost,
+                pvpConsent: Boolean(pvpConsent),
+                pvpHitsDealt,
+                pvpHitsTaken,
                 remotePlayerCount: Object.keys(remotePlayers).filter(k => Number(k) !== onlineSlot).length,
-                remotePlayers: Object.fromEntries(Object.keys(remotePlayers).map(k => [k, { name: remotePlayers[k].name, x: Number(remotePlayers[k].x.toFixed(2)), y: Number(remotePlayers[k].y.toFixed(2)), z: Number(remotePlayers[k].z.toFixed(2)), skin: remotePlayers[k].skin || null }])),
+                remotePlayers: Object.fromEntries(Object.keys(remotePlayers).map(k => [k, { name: remotePlayers[k].name, x: Number(remotePlayers[k].x.toFixed(2)), y: Number(remotePlayers[k].y.toFixed(2)), z: Number(remotePlayers[k].z.toFixed(2)), skin: remotePlayers[k].skin || null, pvpConsent: Boolean(remotePlayers[k].pvpConsent) }])),
                 wardrobe: {
+                    face: wardrobe.face,
+                    customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
+                    customFace: sanitizeFaceGrid(wardrobe.customFace),
                     shirt: wardrobe.shirt,
                     pants: wardrobe.pants,
                     shoes: wardrobe.shoes,
                     owned: Array.from(wardrobe.owned),
+                    rainbowStats: getRainbowOutfitStats(),
                     catalogCounts: {
+                        faces: WARDROBE_CATALOG.faces.length,
                         shirts: WARDROBE_CATALOG.shirts.length,
                         pants: WARDROBE_CATALOG.pants.length,
                         shoes: WARDROBE_CATALOG.shoes.length
@@ -16153,7 +17014,7 @@
                 loadedChunks: world.chunks.size,
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
-                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, armor, xp, xpLevel, air: Math.round(air),
+                hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
                 weather, homePos: homePos ? Object.assign({}, homePos) : null,
                 tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
                 hostileCount: mobs.filter(isHostileMob).length,
@@ -16257,6 +17118,9 @@
                     remotePlayers = Object.create(null);
                     onlineEditLog = [];
                     pendingGuestEdits = [];
+                    onlinePvpHits = [];
+                    pendingGuestPvpHits = [];
+                    processedPvpHitIds = new Set();
                     onlineSeedApplied = null;
                     if (wasGuest && opMode && !opOwned) {
                         opMode = false;
@@ -16271,7 +17135,8 @@
                         x: Number(player.x.toFixed(2)), y: Number(player.y.toFixed(2)), z: Number(player.z.toFixed(2)),
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: myEntry.name || 'Host', avatar: myEntry.avatar || '😎', ridingMech: Boolean(ridingMech),
-                        skin: getMyWardrobePayload()
+                        skin: getMyWardrobePayload(),
+                        pvpConsent: Boolean(pvpConsent)
                     };
                     for (const sk of Object.keys(remotePlayers)) {
                         const rp = remotePlayers[sk];
@@ -16280,7 +17145,8 @@
                             x: Number(rp.tx.toFixed(2)), y: Number(rp.ty.toFixed(2)), z: Number(rp.tz.toFixed(2)),
                             yaw: Number((rp.yaw || 0).toFixed(2)), pitch: Number((rp.pitch || 0).toFixed(2)),
                             name: rp.name || ('P' + (Number(sk) + 1)), avatar: rp.avatar || '🎮', ridingMech: Boolean(rp.ridingMech),
-                            skin: rp.skin || null
+                            skin: rp.skin || null,
+                            pvpConsent: Boolean(rp.pvpConsent)
                         };
                     }
                     return {
@@ -16296,6 +17162,7 @@
                         hauntedMode,
                         opMode,
                         players: playersOut,
+                        pvpHits: onlinePvpHits.slice(-24),
                         edits: onlineEditLog.slice(-60),
                         craters: Array.isArray(world.craters) ? world.craters.slice(-12) : []
                     };
@@ -16308,7 +17175,7 @@
                     const prev = remotePlayers[key];
                     const tx = Number(inp.x) || 0.5, ty = Number(inp.y) || (WATER_Y + 4), tz = Number(inp.z) || 0.5;
                     if (!prev) {
-                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: Number(inp.yaw) || 0, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech), skin: inp.skin || null, moving: false };
+                        remotePlayers[key] = { x: tx, y: ty, z: tz, tx, ty, tz, yaw: Number(inp.yaw) || 0, pitch: Number(inp.pitch) || 0, name: inp.name || entry.name, avatar: inp.avatar || entry.avatar, ridingMech: Boolean(inp.ridingMech), skin: inp.skin || null, pvpConsent: Boolean(inp.pvpConsent), hurt: 0, moving: false };
                     } else {
                         const jumpDist = Math.hypot(tx - prev.x, tz - prev.z);
                         prev.moving = Math.hypot(tx - prev.tx, tz - prev.tz) > 0.03;
@@ -16318,7 +17185,21 @@
                         if (inp.name) prev.name = inp.name;
                         if (inp.avatar) prev.avatar = inp.avatar;
                         if (inp.skin) prev.skin = inp.skin;
+                        prev.pvpConsent = Boolean(inp.pvpConsent);
                         prev.ridingMech = Boolean(inp.ridingMech);
+                    }
+                    if (Array.isArray(inp.pvpHits)) {
+                        for (const hit of inp.pvpHits) {
+                            if (!Array.isArray(hit) || hit.length < 5) continue;
+                            const [hitId, , targetSlot] = hit;
+                            if (Number(targetSlot) === 0) {
+                                receivePvpPunch(hit);
+                            } else if (hitId && !onlinePvpHits.some(h => h[0] === hitId)) {
+                                // Relay Guest-to-Guest punches in 3P/4P rooms!
+                                onlinePvpHits.push(hit);
+                                if (onlinePvpHits.length > 40) onlinePvpHits.shift();
+                            }
+                        }
                     }
                     if (Array.isArray(inp.edits)) {
                         let lastS = hostAppliedGuestSeq[key] || 0;
@@ -16344,6 +17225,8 @@
                         yaw: Number(player.yaw.toFixed(2)), pitch: Number(player.pitch.toFixed(2)),
                         name: me.name || 'Guest', avatar: me.avatar || '🎮', ridingMech: Boolean(ridingMech),
                         skin: getMyWardrobePayload(),
+                        pvpConsent: Boolean(pvpConsent),
+                        pvpHits: pendingGuestPvpHits.slice(-24),
                         edits: editsOut
                     };
                 },
@@ -16409,7 +17292,7 @@
                             if (!p) continue;
                             const prev = remotePlayers[sk];
                             if (!prev) {
-                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech), skin: p.skin || null, moving: false };
+                                remotePlayers[sk] = { x: p.x, y: p.y, z: p.z, tx: p.x, ty: p.y, tz: p.z, yaw: p.yaw || 0, pitch: p.pitch || 0, name: p.name || 'Friend', avatar: p.avatar || '😎', ridingMech: Boolean(p.ridingMech), skin: p.skin || null, pvpConsent: Boolean(p.pvpConsent), hurt: 0, moving: false };
                             } else {
                                 const jumpDist = Math.hypot(p.x - prev.x, p.z - prev.z);
                                 prev.moving = Math.hypot(p.x - prev.tx, p.z - prev.tz) > 0.03;
@@ -16419,8 +17302,14 @@
                                 if (p.name) prev.name = p.name;
                                 if (p.avatar) prev.avatar = p.avatar;
                                 if (p.skin) prev.skin = p.skin;
+                                prev.pvpConsent = Boolean(p.pvpConsent);
                                 prev.ridingMech = Boolean(p.ridingMech);
                             }
+                        }
+                    }
+                    if (Array.isArray(st.pvpHits)) {
+                        for (const hit of st.pvpHits) {
+                            receivePvpPunch(hit);
                         }
                     }
                     if (Array.isArray(st.edits)) {

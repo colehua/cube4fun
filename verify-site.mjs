@@ -1025,7 +1025,31 @@ try {
     reg._testMove(3.5, 41.2, 3.5, 0, -Math.PI / 2);
     CC.mine();
     assert.equal(reg._testGetBlock(3, 40, 3), 2, 'Pressing Mine while holding food must NOT break the block');
-    assert.ok(reg.getDebugState().hunger > 5 || reg.getDebugState().hearts > 6, 'Pressing Mine while holding food must eat it and restore hunger/hearts');
+    assert.ok(reg.getDebugState().hunger > 5, 'Pressing Mine while holding food must eat it and restore hunger immediately');
+    assert.equal(reg.getDebugState().hearts, 6, 'Eating food in Survival must NOT insta-heal — it heals slowly over time!');
+    assert.ok(reg.getDebugState().foodHealPool > 0, 'Eating food while hurt must queue slow food healing');
+    // Faster Survival hunger drain + ONLY eating food heals (slowly!) when hurt!
+    {
+        CC.setMode('survival');
+        reg._testSetHealthHunger(5, 10);
+        // Step 12 seconds WITHOUT eating food (even at full hunger 10!): NO auto-heal, AND hunger drains faster!
+        for (let s = 0; s < 120; s++) reg._testStep(0.1);
+        const stNoFood = reg.getDebugState();
+        assert.equal(stNoFood.hearts, 5, 'In Survival, hurt player must NOT auto-heal without eating food (even at full hunger)');
+        assert.ok(stNoFood.hunger <= 9.5, `Survival hunger bar must drain noticeably faster (10 -> ${stNoFood.hunger} in 12s)`);
+        // Now eat food -> hunger restores right away, hearts do NOT jump instantly, then heal slowly (+0.5 heart every 2.5s)!
+        const hPreEat = stNoFood.hearts;
+        reg._testGiveAndSelect('steak', 2);
+        CC.mine();
+        assert.equal(reg.getDebugState().hearts, hPreEat, 'Eating food must NOT heal instantly on the same frame');
+        assert.ok(reg.getDebugState().foodHealPool >= 4, 'Eating Cooked Steak must queue slow healing');
+        for (let s = 0; s < 26; s++) reg._testStep(0.1); // 2.6s -> +0.5 heart slow tick!
+        const stHeal1 = reg.getDebugState();
+        assert.equal(stHeal1.hearts, hPreEat + 0.5, `Food must heal slowly (+0.5 heart after ~2.5s; got ${hPreEat} -> ${stHeal1.hearts})`);
+        for (let s = 0; s < 26; s++) reg._testStep(0.1); // another 2.6s -> +0.5 more heart!
+        const stHeal2 = reg.getDebugState();
+        assert.equal(stHeal2.hearts, hPreEat + 1.0, `Food must continue healing slowly (+1.0 heart after ~5s; got ${stHeal2.hearts})`);
+    }
 
     // Hitting a wild Wolf turns it angry and makes it chase & bite the player!
     CC.setMode('survival');
@@ -1636,6 +1660,7 @@ try {
     {
         const chestPos = reg._testGetRainbowChestPos();
         assert.ok(chestPos && chestPos.y >= 12 && chestPos.y <= 28 && !chestPos.opened, `Rainbow chest must be buried underground y12..28 (got ${JSON.stringify(chestPos)})`);
+        reg._testRegenArea(chestPos.x, chestPos.z, 12); // restore chest chunk if earlier 100,000x TNT nuke crater overlapped it
         assert.equal(reg._testOpenRainbowChest(), true, 'Opening the buried chest must grant the Rainbow Sword');
         assert.ok((reg.getDebugState().inv.rainbow_sword || 0) >= 1, 'Player must receive exactly the Rainbow Sword from the chest');
         assert.equal(reg._testOpenRainbowChest(), false, 'The Rainbow Sword chest must open ONLY once (only one sword ever)');
@@ -2217,8 +2242,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=53') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"'), 'games.html must include CubeCraft Skins button and wardrobe dialog');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=56') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     const ccOnlineAdapters = [];
     const makeCcOnlineClient = () => {
@@ -2297,6 +2323,53 @@ try {
     assert.equal(ccGuest.reg.getDebugState().remotePlayerCount, 1, 'Guest must see 1 live remote friend in 3D');
     assert.equal(ccHost.reg.getDebugState().remotePlayers['1'].name, 'Daddy', 'Host must see Guest real name Daddy');
     assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].name, 'Cole', 'Guest must see Host real name Cole');
+    // 🥊 CONSENT-BASED ONLINE PVP PUNCHING: punch your friend to hurt them ONLY if THAT person turned Allow Punch ON!
+    {
+        // Both start SAFE (pvpConsent = false); Guest CAN toggle their own Allow Punch button (never host-locked!)
+        assert.equal(ccHost.sb.CubeCraftActions.getPvpConsent(), false, 'Host Allow Punch must start OFF (safe by default)');
+        assert.equal(ccGuest.sb.CubeCraftActions.getPvpConsent(), false, 'Guest Allow Punch must start OFF (safe by default)');
+        assert.equal(ccGuest.sb.document.getElementById('btn-cc-pvp').disabled, false, 'Guest must ALWAYS be allowed to toggle their own Allow Punch consent');
+        ccHost.reg._testSetHealthHunger(10, 10);
+        ccGuest.reg._testSetHealthHunger(10, 10);
+        // Host tries to punch Guest while Guest has Allow Punch OFF -> Guest must NOT get hurt!
+        assert.equal(ccHost.reg._testPunchRemotePlayer(1), true, 'Aiming at friend must hit friend raycast');
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        assert.equal(ccGuest.reg.getDebugState().hearts, 10, 'Guest with Allow Punch OFF must take 0 damage when punched');
+        assert.equal(ccGuest.reg.getDebugState().pvpHitsTaken, 0, 'Guest with Allow Punch OFF must record 0 PvP hits taken');
+        // Guest turns Allow Punch ON -> Host punches Guest -> Guest gets hurt (and repeated polls NEVER double-hurt!)
+        assert.equal(ccGuest.sb.CubeCraftActions.togglePvpConsent(true), true, 'Guest must turn Allow Punch ON');
+        ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+        assert.equal(ccHost.reg.getDebugState().remotePlayers['1'].pvpConsent, true, 'Host must sync Guest Allow Punch ON');
+        assert.equal(ccHost.reg._testPunchRemotePlayer(1), true, 'Host must punch willing Guest');
+        const hStateWithPunch = ccHost.ad.packHostState();
+        ccGuest.ad.applyHostState(hStateWithPunch, 1);
+        const guestHeartsAfter1 = ccGuest.reg.getDebugState().hearts;
+        assert.ok(guestHeartsAfter1 < 10, `Guest with Allow Punch ON must get hurt when punched (hearts=${guestHeartsAfter1})`);
+        assert.equal(ccGuest.reg.getDebugState().pvpHitsTaken, 1, 'Guest must record exactly 1 PvP hit');
+        ccGuest.ad.applyHostState(hStateWithPunch, 1); // duplicate poll must be deduplicated!
+        assert.equal(ccGuest.reg.getDebugState().hearts, guestHeartsAfter1, 'Repeated sync poll must NEVER apply the same punch twice');
+        // Meanwhile Host STILL has Allow Punch OFF -> Guest punching Host must NOT hurt Host!
+        assert.equal(ccGuest.reg._testPunchRemotePlayer(0), true, 'Guest aiming at Host hits Host raycast');
+        ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+        assert.equal(ccHost.reg.getDebugState().hearts, 10, 'Host with Allow Punch OFF must stay at full 10 hearts when punched by Guest');
+        assert.equal(ccHost.reg.getDebugState().pvpHitsTaken, 0, 'Host with Allow Punch OFF must record 0 PvP hits taken');
+        // Host turns Allow Punch ON -> Guest punches Host -> Host gets hurt!
+        assert.equal(ccHost.sb.CubeCraftActions.togglePvpConsent(true), true, 'Host must turn Allow Punch ON');
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        assert.equal(ccGuest.reg.getDebugState().remotePlayers['0'].pvpConsent, true, 'Guest must sync Host Allow Punch ON');
+        assert.equal(ccGuest.reg._testPunchRemotePlayer(0), true, 'Guest must punch willing Host');
+        ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+        assert.ok(ccHost.reg.getDebugState().hearts < 10, `Host with Allow Punch ON must get hurt when punched by Guest (hearts=${ccHost.reg.getDebugState().hearts})`);
+        assert.equal(ccHost.reg.getDebugState().pvpHitsTaken, 1, 'Host must record 1 PvP hit taken');
+        // Guest turns Allow Punch OFF again -> Host punches Guest -> Guest is immediately protected again!
+        assert.equal(ccGuest.sb.CubeCraftActions.togglePvpConsent(false), false, 'Guest must turn Allow Punch OFF');
+        ccHost.ad.applyGuestInput(ccGuest.ad.packGuestInput(), 1);
+        assert.equal(ccHost.reg._testPunchRemotePlayer(1), true, 'Host punch ray hits protected Guest');
+        ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
+        assert.equal(ccGuest.reg.getDebugState().hearts, guestHeartsAfter1, 'Turning Allow Punch OFF must immediately protect Guest from further punches');
+        assert.equal(ccGuest.reg.getDebugState().pvpHitsTaken, 1, 'Protected Guest pvpHitsTaken must not increment');
+        ccHost.sb.CubeCraftActions.togglePvpConsent(false);
+    }
     // Leaving online match restores Guest's solo mode buttons!
     ccHost.ad.onStopMatch();
     ccGuest.ad.onStopMatch();
@@ -2305,47 +2378,178 @@ try {
     // 👕 CubeCraft Skins Wardrobe: free starters (Green/Blue/Red shirts, Orange/Brown/Green shorts, Black/Brown/White shoes), buyable ~400-coin Shirts, Long Pants in all colors, Shoes & online 3D sync!
     {
         const w0 = ccHost.sb.CubeCraftActions.getWardrobeState();
-        for (const freeId of ['shirt_green', 'shirt_blue', 'shirt_red', 'shorts_orange', 'shorts_brown', 'shorts_green', 'shoes_black', 'shoes_brown', 'shoes_white']) {
+        for (const freeId of ['face_classic', 'face_cool', 'face_happy', 'face_ninja', 'shirt_green', 'shirt_blue', 'shirt_red', 'shorts_orange', 'shorts_brown', 'shorts_green', 'shoes_black', 'shoes_brown', 'shoes_white']) {
             assert.ok(w0.owned.includes(freeId), `Starter skin ${freeId} must be owned for free at start`);
         }
+        assert.ok(w0.catalog.faces.length >= 10, `Must offer rich selectable faces (>=10, got ${w0.catalog.faces.length})`);
+        assert.equal(w0.customFaceCost, 700, 'Custom Face Drawer must cost strictly 700 coins');
+        assert.equal(w0.customFaceUnlocked, false, 'Custom Face Drawer must start locked until unlocked for 700 coins');
         const longPants = w0.catalog.pants.filter(p => p.style === 'long');
         assert.ok(longPants.length >= 10, `Must offer Long Pants in all different colors (>=10, got ${longPants.length})`);
         assert.ok(longPants.every(p => p.cost >= 380 && p.cost <= 450), 'Long Pants must cost around 400 coins');
         assert.ok(w0.catalog.shirts.filter(s => s.cost > 0).every(s => s.cost >= 380 && s.cost <= 450), 'Buyable Shirts must cost around 400 coins');
         assert.ok(w0.catalog.shoes.filter(s => s.cost > 0).every(s => s.cost >= 380 && s.cost <= 450), 'Buyable Shoes must cost around 400 coins');
-        // Switching free starters costs 0 coins
+        // Switching free starters (including free faces!) costs 0 coins
         ccHost.sb.localStorage.setItem('cube_arcade_coins', '100');
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('faces', 'face_cool').ok, true, 'Switching to free Cool Shades face must succeed');
         assert.equal(ccHost.sb.CubeCraftActions.selectSkin('shirts', 'shirt_red').ok, true, 'Switching to free Red Shirt must succeed');
         assert.equal(ccHost.sb.CubeCraftActions.selectSkin('pants', 'shorts_green').ok, true, 'Switching to free Green Shorts must succeed');
         assert.equal(ccHost.sb.CubeCraftActions.selectSkin('shoes', 'shoes_white').ok, true, 'Switching to free White Shoes must succeed');
         assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), '100', 'Free starters must cost 0 coins');
-        // Insufficient coins must block buying Long Pants cleanly
+        // Insufficient coins must block buying Long Pants & unlocking 700-coin Face Drawer cleanly
         const failBuy = ccHost.sb.CubeCraftActions.selectSkin('pants', 'pants_purple');
         assert.equal(failBuy.ok, false, 'Buying Purple Long Pants with only 100 coins must be blocked');
-        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), '100', 'Failed purchase must spend 0 coins');
-        // With 1500 coins, buying a ~400-coin Shirt, Long Pants & Shoes deducts exact coins & equips them
-        ccHost.sb.localStorage.setItem('cube_arcade_coins', '1500');
+        const failFaceDraw = ccHost.sb.CubeCraftActions.unlockFaceDrawer();
+        assert.equal(failFaceDraw.ok, false, 'Unlocking 700-coin Custom Face Drawer with only 100 coins must be blocked');
+        assert.equal(ccHost.sb.CubeCraftActions.setCustomFacePixel(2, 2, '6'), false, 'Drawing pixels before unlocking Face Drawer must be blocked');
+        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), '100', 'Failed purchases must spend 0 coins');
+        // With 2600 coins, buying a preset Face (300), Shirt (400), Long Pants (400), Shoes (390) & unlocking Custom Face Drawer (700) deducts exact coins!
+        ccHost.sb.localStorage.setItem('cube_arcade_coins', '2600');
+        const buyFace = ccHost.sb.CubeCraftActions.selectSkin('faces', 'face_robot');
         const buyShirt = ccHost.sb.CubeCraftActions.selectSkin('shirts', 'shirt_purple');
         const buyPants = ccHost.sb.CubeCraftActions.selectSkin('pants', 'pants_blue');
         const buyShoes = ccHost.sb.CubeCraftActions.selectSkin('shoes', 'shoes_red');
+        assert.equal(buyFace.ok && buyFace.purchased, true, 'Buying Cyber Robot face must succeed');
         assert.equal(buyShirt.ok && buyShirt.purchased, true, 'Buying Purple Shirt must succeed');
         assert.equal(buyPants.ok && buyPants.purchased, true, 'Buying Blue Long Pants must succeed');
         assert.equal(buyShoes.ok && buyShoes.purchased, true, 'Buying Red Sneakers must succeed');
-        assert.equal(Number(ccHost.sb.localStorage.getItem('cube_arcade_coins')), 1500 - 400 - 400 - 390, 'Coins must deduct exact 400 + 400 + 390 = 1190');
+        const unlockDraw = ccHost.sb.CubeCraftActions.unlockFaceDrawer();
+        assert.equal(unlockDraw.ok && unlockDraw.purchased && unlockDraw.cost === 700, true, 'Unlocking Custom Face Drawer must succeed for exact 700 coins');
+        assert.equal(Number(ccHost.sb.localStorage.getItem('cube_arcade_coins')), 2600 - 300 - 400 - 400 - 390 - 700, 'Coins must deduct exact 300 + 400 + 400 + 390 + 700 = 2190');
+        // Draw custom pixels on the 8x8 face, switch to preset face & back to My Drawn Face for FREE!
+        assert.equal(ccHost.sb.CubeCraftActions.fillCustomFace('a'), true, 'Filling custom face with Cyan must work after unlock');
+        assert.equal(ccHost.sb.CubeCraftActions.setCustomFacePixel(2, 3, '6'), true, 'Painting red pixel at (2,3) must work');
+        assert.equal(ccHost.sb.CubeCraftActions.setCustomFacePixel(5, 3, '6'), true, 'Painting red pixel at (5,3) must work');
+        const drawnGrid = ccHost.sb.CubeCraftActions.getWardrobeState().customFace;
+        assert.equal(drawnGrid.length, 64, 'Custom drawn face must be an exact 8x8 (64-char) pixel grid');
+        assert.equal(drawnGrid[3 * 8 + 2], '6', 'Painted pixel (2,3) must be saved as Red (6)');
+        assert.equal(drawnGrid[3 * 8 + 5], '6', 'Painted pixel (5,3) must be saved as Red (6)');
+        // Switching to a preset face and back to Custom Drawn Face costs 0 extra coins!
+        const coinsAfterUnlock = ccHost.sb.localStorage.getItem('cube_arcade_coins');
+        assert.equal(ccHost.sb.CubeCraftActions.selectSkin('faces', 'face_robot').ok, true, 'Switching back to owned Cyber Robot face must work');
+        assert.equal(ccHost.sb.CubeCraftActions.equipCustomFace().ok, true, 'Re-equipping My Drawn Face must work for free');
+        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), coinsAfterUnlock, 'Re-equipping Custom Drawn Face must cost 0 extra coins');
         const w1 = ccHost.sb.CubeCraftActions.getWardrobeState();
+        assert.equal(w1.face, 'face_custom', 'My Drawn Face must be equipped');
+        assert.equal(w1.customFaceUnlocked, true, 'customFaceUnlocked must stay true');
         assert.equal(w1.shirt, 'shirt_purple', 'Purple Shirt must be equipped');
         assert.equal(w1.pants, 'pants_blue', 'Blue Long Pants must be equipped');
         assert.equal(w1.shoes, 'shoes_red', 'Red Sneakers must be equipped');
-        // Verify online 3D sync carries exact outfit between Host and Guest!
+        // Verify online 3D sync carries exact outfit AND custom drawn face between Host and Guest!
         ccHost.ad.onStartMatch({ role: 'host', roster: roster2, matchId: 'm-cc-skin', mySlot: 0 });
         ccGuest.ad.onStartMatch({ role: 'guest', roster: roster2, matchId: 'm-cc-skin', mySlot: 1 });
         ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
         const hostSkinSeenByGuest = ccGuest.reg.getDebugState().remotePlayers['0'].skin;
+        assert.equal(hostSkinSeenByGuest.face, 'face_custom', 'Guest must see Host custom drawn face in 3D');
+        assert.equal(hostSkinSeenByGuest.customFace, drawnGrid, 'Guest must receive exact 64-char drawn pixel face from Host');
         assert.equal(hostSkinSeenByGuest.shirt, 'shirt_purple', 'Guest must see Host Purple Shirt in 3D');
         assert.equal(hostSkinSeenByGuest.pants, 'pants_blue', 'Guest must see Host Blue Long Pants in 3D');
         assert.equal(hostSkinSeenByGuest.shoes, 'shoes_red', 'Guest must see Host Red Sneakers in 3D');
         ccHost.ad.onStopMatch();
         ccGuest.ad.onStopMatch();
+
+        // 🌈⚡ RAINBOW OUTFITS (Rainbow Shirt + Rainbow Pants = Stronger & Harder to Kill; Rainbow Shoes = 2x Walk Speed; Rainbow-Only Escalating Upgrades & Exact Level Selector!)
+        const rbCC = ccHost.sb.CubeCraftActions;
+        const rbReg = ccHost.reg;
+        assert.ok(w0.catalog.shirts.some(s => s.id === 'shirt_rainbow' && s.rainbow), 'Rainbow Shirt must exist');
+        assert.ok(w0.catalog.pants.some(p => p.id === 'pants_rainbow' && p.rainbow), 'Rainbow Pants must exist');
+        assert.ok(w0.catalog.shoes.some(s => s.id === 'shoes_rainbow' && s.rainbow), 'Rainbow Shoes must exist');
+        // Non-rainbow outfit gets 0 rainbow buffs and CANNOT be upgraded!
+        const nonRb = rbCC.getRainbowStats();
+        assert.equal(nonRb.attackMult, 1, 'Non-rainbow outfit must have 1x attack');
+        assert.equal(nonRb.defenseReduction, 0, 'Non-rainbow outfit must have 0% rainbow defense');
+        assert.equal(nonRb.speedMult, 1, 'Non-rainbow shoes must have 1x walk speed');
+        assert.equal(rbCC.upgradeRainbow('shirt').ok, false, 'Cannot upgrade Rainbow Shirt before buying it');
+        assert.equal(rbCC.upgradeRainbow('pants').ok, false, 'Cannot upgrade Rainbow Pants before buying it');
+        assert.equal(rbCC.upgradeRainbow('shoes').ok, false, 'Cannot upgrade Rainbow Shoes before buying it');
+        assert.equal(rbCC.upgradeRainbow('hat').ok, false, 'Non-rainbow/invalid slot must never upgrade');
+        // Measure baseline walk distance & baseline damage taken on flat ground in Survival (non-rainbow!)
+        rbCC.setMode('survival');
+        rbReg._testSetGodMode(false);
+        rbReg._testUnequipArmor('helmet'); rbReg._testUnequipArmor('chestplate'); rbReg._testUnequipArmor('leggings'); rbReg._testUnequipArmor('boots');
+        for (let dx = -3; dx <= 3; dx++) for (let dz = -25; dz <= 5; dz++) {
+            rbReg._testSetBlock(dx, 70, dz, 3);
+            for (let y = 71; y <= 75; y++) rbReg._testSetBlock(dx, y, dz, 0);
+        }
+        rbReg._testMove(0.5, 71.001, 0.5, 0, 0);
+        rbCC.setMoveDir(1, 0);
+        for (let s = 0; s < 10; s++) rbReg._testStep(0.05);
+        rbCC.setMoveDir(0, 0);
+        const normalWalkDist = Math.abs(rbReg.getDebugState().player.z - 0.5);
+        rbReg._testSetHealthHunger(10, 10);
+        const normalHit = rbReg._testDamagePlayer(4, 'Normal Test');
+        const normalAtk = rbReg._testPlayerAttackDmg(10);
+        assert.equal(normalHit.lost, 4, 'Baseline 4-heart hit without Rainbow outfit must deal 4 damage');
+        assert.equal(normalAtk, 10, 'Baseline attack without Rainbow outfit must deal 10');
+
+        // Buy all 3 Rainbow pieces (450 each = 1350 coins) -> Lv 1 active!
+        ccHost.sb.localStorage.setItem('cube_arcade_coins', '50000');
+        assert.equal(rbCC.selectSkin('shirts', 'shirt_rainbow').ok, true, 'Buying Rainbow Shirt must succeed');
+        assert.equal(rbCC.selectSkin('pants', 'pants_rainbow').ok, true, 'Buying Rainbow Pants must succeed');
+        assert.equal(rbCC.selectSkin('shoes', 'shoes_rainbow').ok, true, 'Buying Rainbow Shoes must succeed');
+        const rbLv1 = rbCC.getRainbowStats();
+        assert.equal(rbLv1.speedMult, 2.0, 'Rainbow Shoes Lv 1 must give EXACT 2x walk speed');
+        assert.equal(rbLv1.attackMult, 2.0, 'Rainbow Shirt Lv 1 + Rainbow Pants Lv 1 must double attack strength (2x)');
+        assert.equal(rbLv1.defenseReduction, 0.40, 'Rainbow Shirt Lv 1 + Rainbow Pants Lv 1 must grant 40% damage reduction');
+        // Verify REAL 2x walk speed in player physics!
+        rbReg._testMove(0.5, 71.001, 0.5, 0, 0);
+        rbCC.setMoveDir(1, 0);
+        for (let s = 0; s < 10; s++) rbReg._testStep(0.05);
+        rbCC.setMoveDir(0, 0);
+        const rbLv1WalkDist = Math.abs(rbReg.getDebugState().player.z - 0.5);
+        const walkRatio = rbLv1WalkDist / Math.max(0.01, normalWalkDist);
+        assert.ok(Math.abs(walkRatio - 2.0) < 0.08, `Rainbow Shoes Lv 1 must walk 2x faster in real physics (got ${walkRatio.toFixed(2)}x: ${normalWalkDist.toFixed(2)} -> ${rbLv1WalkDist.toFixed(2)})`);
+        // Verify REAL stronger attack + harder to kill at Lv 1!
+        rbReg._testSetHealthHunger(10, 10);
+        const rbLv1Hit = rbReg._testDamagePlayer(4, 'Rainbow Lv1 Test');
+        assert.ok(rbLv1Hit.lost < normalHit.lost, `Rainbow Shirt+Pants Lv 1 must reduce incoming damage (${normalHit.lost} -> ${rbLv1Hit.lost})`);
+        assert.equal(rbReg._testPlayerAttackDmg(10), 20, 'Rainbow Shirt+Pants Lv 1 must raise 10 dmg -> 20 dmg');
+
+        // Cannot select a level you haven't bought yet!
+        assert.equal(rbCC.setRainbowLevel('shoes', 2).ok, false, 'Cannot select Lv 2 Shoes before buying Lv 2');
+        assert.equal(rbCC.setRainbowLevel('shirt', 5).ok, false, 'Cannot select Lv 5 Shirt before buying Lv 5');
+
+        // Upgrades get strictly MORE AND MORE EXPENSIVE (600 < 1200 < 2400 < 4800) up to MAX Lv 5!
+        const expectedCosts = [600, 1200, 2400, 4800];
+        for (const slot of ['shirt', 'pants', 'shoes']) {
+            let prevCost = 0;
+            for (let i = 0; i < expectedCosts.length; i++) {
+                const up = rbCC.upgradeRainbow(slot);
+                assert.equal(up.ok, true, `Upgrading ${slot} to Lv ${i + 2} must succeed`);
+                assert.equal(up.cost, expectedCosts[i], `${slot} Lv ${i + 2} must cost ${expectedCosts[i]} coins`);
+                assert.ok(up.cost > prevCost, `${slot} upgrades must get more expensive each level`);
+                prevCost = up.cost;
+            }
+            assert.equal(rbCC.upgradeRainbow(slot).ok, false, `Cannot upgrade ${slot} past MAX Lv 5`);
+        }
+        const rbMax = rbCC.getRainbowStats();
+        assert.equal(rbMax.attackMult, 9.0, 'MAX Lv 5 Rainbow Shirt + Pants must grant 9x attack strength');
+        assert.equal(rbMax.defenseReduction, 0.90, 'MAX Lv 5 Rainbow Shirt + Pants must grant 90% damage reduction');
+        assert.equal(rbMax.speedMult, 4.5, 'MAX Lv 5 Rainbow Shoes must grant 4.5x walk speed');
+        rbReg._testSetHealthHunger(10, 10);
+        const rbLv5Hit = rbReg._testDamagePlayer(4, 'Rainbow Lv5 Test');
+        assert.ok(rbLv5Hit.lost < rbLv1Hit.lost, `MAX Lv 5 Rainbow Shirt+Pants must be way harder to kill than Lv 1 (${rbLv1Hit.lost} -> ${rbLv5Hit.lost})`);
+        assert.equal(rbReg._testPlayerAttackDmg(10), 90, 'MAX Lv 5 Rainbow Shirt+Pants must deal 90 dmg (9x)');
+
+        // Exact Level Selector: if MAX Lv 5 feels too strong/fast/boring, dial back to ANY exact bought level (e.g. Lv 2 Shirt, Lv 1 Pants, Lv 1 Shoes, or OFF Lv 0)!
+        assert.equal(rbCC.setRainbowLevel('shirt', 2).ok, true, 'Must select exact bought Lv 2 for Rainbow Shirt');
+        assert.equal(rbCC.setRainbowLevel('pants', 1).ok, true, 'Must select exact bought Lv 1 for Rainbow Pants');
+        assert.equal(rbCC.setRainbowLevel('shoes', 1).ok, true, 'Must select exact bought Lv 1 for Rainbow Shoes');
+        const rbDialed = rbCC.getRainbowStats();
+        assert.equal(rbDialed.attackMult, 2.5, 'Dialed Lv 2 Shirt (+1.0) + Lv 1 Pants (+0.5) must give exact 2.5x attack');
+        assert.equal(rbDialed.defenseReduction, 0.50, 'Dialed Lv 2 Shirt (30%) + Lv 1 Pants (20%) must give exact 50% defense');
+        assert.equal(rbDialed.speedMult, 2.0, 'Dialed Lv 1 Rainbow Shoes must drop back to exact 2.0x walk speed');
+        assert.equal(rbDialed.maxLevels.shoes, 5, 'Dialing active level down must NEVER lose your bought Lv 5 unlock');
+        // Can dial back UP to Lv 4 or Lv 5 anytime for 0 coins, or OFF (Lv 0) for pure cosmetic look!
+        const coinsPreDial = ccHost.sb.localStorage.getItem('cube_arcade_coins');
+        assert.equal(rbCC.setRainbowLevel('shoes', 0).ok, true, 'Must allow Lv 0 (cosmetic only) for Rainbow Shoes');
+        assert.equal(rbCC.getRainbowStats().speedMult, 1.0, 'Lv 0 Rainbow Shoes must walk at normal 1x speed');
+        assert.equal(rbCC.setRainbowLevel('shoes', 4).ok, true, 'Must allow switching back up to bought Lv 4 anytime');
+        assert.equal(rbCC.getRainbowStats().speedMult, 3.75, 'Lv 4 Rainbow Shoes must give exact 3.75x walk speed');
+        assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), coinsPreDial, 'Switching between already-bought levels must cost 0 coins');
+        // Switching back to non-rainbow shoes immediately removes Rainbow speed boost!
+        assert.equal(rbCC.selectSkin('shoes', 'shoes_black').ok, true, 'Switching back to normal Black Shoes must succeed');
+        assert.equal(rbCC.getRainbowStats().speedMult, 1.0, 'Non-rainbow shoes must never get Rainbow Shoes speed boost');
     }
 
     pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe & Multiple Infinite Worlds verified');
@@ -4494,7 +4698,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v129"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v129');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v132"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v132');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
@@ -4510,7 +4714,7 @@ try {
     assert.equal(rSandbox.window.CubeRealism.version, 2, 'CubeRealism exposes version 2');
     assert.ok(rootClasses.includes('cube-realism-on'), 'Realism layer marks html.cube-realism-on');
     assert.ok(injectedStyles.length === 1 && injectedStyles[0].id === 'cube-realism-fx-style' && injectedStyles[0].textContent.includes('saturate(1.16)'), 'Realism layer injects the filmic tone stylesheet');
-    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v129) verified');
+    pass('Visual Realism Polish (photo-tone, lighting and depth on all game canvases + cards, CubeCraft shader-grade anti-blink exemption, wired across GM1/GM2/GM3/Vault & sw.js v132) verified');
 } catch (err) {
     fail('Visual Realism Polish verification', err);
 }
