@@ -5285,6 +5285,7 @@
         document.addEventListener('webkitfullscreenchange', scheduleViewportSync);
 
         let worldProg = null, colorProg = null, dynBuf = null, wireBuf = null, atlasTex = null;
+        let worldProgIsFallback = false; // true when the strict-driver simple terrain shader had to take over (diagnostics)
         let dynVao = null, wireVao = null, vaoExt = null, vaoEnabled = false;
         let dynBufCap = 0, wireBufCap = 0;
         let wLoc = null, cLoc = null;
@@ -5293,6 +5294,7 @@
         const sunDirVec3 = new Float32Array([0.35, 0.78, -0.52]);
         const sunColVec3 = new Float32Array([1.0, 0.96, 0.88]);
         const camPosVec3 = new Float32Array(3);
+        const heldGlowVec4 = new Float32Array(4); // Dynamic Realistic Mode held Torch/Glowstone/God Ore/Rainbow Sword point-light!
         const lastSunScreen = { visible: false, x: 0.5, y: 0.25, glow: 0, warm: 0 };
         const vpMat16 = new Float32Array(16);
         const frustumPlanes24 = new Float32Array(24);
@@ -5370,12 +5372,40 @@
                 gl.__cubeVaoExt = vaoExt;
             }
             vaoEnabled = Boolean(isWebGL2 || (vaoExt && typeof vaoExt.createVertexArrayOES === 'function'));
-            const makeS = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
-            const makeP = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, makeS(gl.VERTEX_SHADER, vs)); gl.attachShader(p, makeS(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
+            const makeS = (t, s) => {
+                const sh = gl.createShader(t);
+                gl.shaderSource(sh, s);
+                gl.compileShader(sh);
+                if (typeof gl.getShaderParameter === 'function' && gl.getShaderParameter(sh, gl.COMPILE_STATUS) === false) {
+                    const log = typeof gl.getShaderInfoLog === 'function' ? gl.getShaderInfoLog(sh) : 'compile failed';
+                    if (typeof console !== 'undefined' && console.error) console.error('[CubeCraft GLSL]', log);
+                    return null;
+                }
+                return sh;
+            };
+            const makeP = (vs, fs) => {
+                const vSh = makeS(gl.VERTEX_SHADER, vs);
+                const fSh = makeS(gl.FRAGMENT_SHADER, fs);
+                if (vSh === null || fSh === null) return null;
+                const p = gl.createProgram();
+                gl.attachShader(p, vSh);
+                gl.attachShader(p, fSh);
+                gl.linkProgram(p);
+                if (typeof gl.getProgramParameter === 'function' && gl.getProgramParameter(p, gl.LINK_STATUS) === false) {
+                    const log = typeof gl.getProgramInfoLog === 'function' ? gl.getProgramInfoLog(p) : 'link failed';
+                    if (typeof console !== 'undefined' && console.error) console.error('[CubeCraft GLSL Link]', log);
+                    return null;
+                }
+                return p;
+            };
+            // IMPORTANT: Shared uniforms (uRealistic, uTime, uIsWater) MUST declare identical explicit `mediump` precision
+            // in BOTH Vertex & Fragment shaders (GLSL ES 1.00 rejects linking highp-VS vs mediump-FS uniforms)!
             worldProg = makeP(
-                `attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
-                 uniform mat4 uProj; uniform mat4 uView; uniform float uRealistic; uniform float uTime; uniform float uIsWater;
-                 varying vec2 vUv; varying float vLight; varying float vDist; varying vec3 vWorldPos;
+                `precision highp float;
+                 attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
+                 uniform mat4 uProj; uniform mat4 uView;
+                 uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;
+                 varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
                  void main() {
                    vec3 pos = aPos;
                    if (uRealistic > 0.5 && uIsWater > 0.5) {
@@ -5393,21 +5423,26 @@
                    vLight = aLight;
                    gl_Position = uProj * mv;
                  }`,
-                `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
-                 uniform float uRealistic; uniform float uTime; uniform float uIsWater; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uCamPos;
-                 varying vec2 vUv; varying float vLight; varying float vDist; varying vec3 vWorldPos;
+                `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+                 uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
+                 uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;
+                 uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uCamPos; uniform vec4 uHeldGlow;
+                 varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
-                   if (tex.a < 0.5) discard; // 🪟 transparent glass & torch cutout centers: see straight through (no depth written)
+                   if (tex.a < 0.5) discard;
                    float isEmissive = step(1.10, vLight);
                    float fFar = max(14.0, uFogFar);
                    if (uRealistic < 0.5) {
                      float shade = min(1.24, vLight * (isEmissive > 0.5 ? 1.0 : uSkyLight));
                      vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.42, fFar, vDist));
-                     // Subtle in-shader filmic realism grade (replaces CSS filter over WebGL2 to prevent Windows laptop MPO blinking!)
                      float luma = dot(col, vec3(0.299, 0.587, 0.114));
                      col = mix(vec3(luma), col, 1.12);
-                     col = clamp((col - 0.5) * 1.06 + 0.51, 0.0, 1.0);
+                     col = clamp((col - vec3(0.5)) * 1.06 + vec3(0.51), 0.0, 1.0);
                      gl_FragColor = vec4(col, uAlpha);
                      return;
                    }
@@ -5429,7 +5464,8 @@
                      vec3 halfV = hSum / max(0.001, length(hSum));
                      float spec = pow(max(0.001, dot(wNorm, halfV)), 40.0) * max(0.0, uSunDir.y + 0.14);
                      float sparkle = smoothstep(0.66, 0.96, r1 * r2) * 0.24 * max(0.22, uSkyLight);
-                     baseRgb = mix(deepWater, skyRefl, fresnel) + uSunCol * (spec * 1.35 + sparkle) + vec3(0.04, 0.09, 0.11) * ripple * 0.20;
+                     float crestFoam = smoothstep(0.72, 0.98, ripple) * 0.12 * max(0.30, uSkyLight);
+                     baseRgb = mix(deepWater, skyRefl, fresnel) + uSunCol * (spec * 1.35 + sparkle) + vec3(0.78, 0.92, 1.0) * crestFoam + vec3(0.04, 0.09, 0.11) * ripple * 0.20;
                      outAlpha = clamp(uAlpha + fresnel * 0.18, 0.58, 0.94);
                    } else {
                      float g1 = sin(pMod.x * 19.0 + pMod.z * 17.0) * cos(pMod.y * 21.0 + pMod.x * 13.0);
@@ -5446,20 +5482,37 @@
                      float rim = pow(max(0.001, 1.0 - abs(viewDir.y)), 3.0) * 0.065 * uSkyLight * (1.0 - isEmissive);
                      baseRgb = lit + uSunCol * rim;
                    }
+                   if (uHeldGlow.w > 0.01) {
+                     float hlAtten = 1.0 / (1.0 + vDist * vDist * 0.055);
+                     baseRgb += tex.rgb * uHeldGlow.rgb * (hlAtten * uHeldGlow.w * 1.28);
+                   }
                    float fogAmt = smoothstep(fFar * 0.30, fFar * 1.05, vDist);
                    float sunGlow = pow(max(0.001, dot(viewDir, uSunDir)), 6.0) * max(0.0, uSunDir.y + 0.28);
                    vec3 atmoFog = mix(uFog, uSunCol * 1.06, clamp(sunGlow * 0.55, 0.0, 0.55));
                    vec3 col = mix(baseRgb, atmoFog, clamp(fogAmt, 0.0, 0.96));
                    col = max(col, vec3(0.0)) * 1.08;
-                   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+                   col = (col * (2.51 * col + vec3(0.03))) / (col * (2.43 * col + vec3(0.59)) + vec3(0.14));
                    float lumaR = dot(col, vec3(0.299, 0.587, 0.114));
                    col = clamp(mix(vec3(lumaR), col, 1.14), 0.0, 1.0);
                    gl_FragColor = vec4(col, outAlpha);
                  }`
             );
+            // Failsafe fallback so terrain/trees can NEVER disappear even on ultra-strict legacy WebGL drivers!
+            if (worldProg === null) {
+                worldProgIsFallback = true;
+                worldProg = makeP(
+                    `precision highp float; attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
+                     uniform mat4 uProj; uniform mat4 uView; varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist;
+                     void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; gl_Position = uProj * mv; }`,
+                    `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
+                     varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist;
+                     void main() { vec4 tex = texture2D(uAtlas, vUv); if (tex.a < 0.5) discard; float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight)); gl_FragColor = vec4(mix(tex.rgb * shade, uFog, smoothstep(max(14.0, uFogFar) * 0.42, max(14.0, uFogFar), vDist)), uAlpha); }`
+                );
+            }
             colorProg = makeP(
-                `attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView;
-                 varying vec3 vCol; varying float vDist; varying vec3 vWorldPos;
+                `precision highp float;
+                 attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView;
+                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos;
                  void main() {
                    vWorldPos = aPos;
                    vec4 mv = uView * vec4(aPos, 1.0);
@@ -5467,9 +5520,13 @@
                    vCol = aCol;
                    gl_Position = uProj * mv;
                  }`,
-                `precision mediump float;
-                 uniform float uRealistic; uniform float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol;
-                 varying vec3 vCol; varying float vDist; varying vec3 vWorldPos;
+                `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+                 uniform mediump float uRealistic; uniform mediump float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol; uniform vec4 uHeldGlow;
+                 varying mediump vec3 vCol; varying mediump float vDist; varying mediump vec3 vWorldPos;
                  void main() {
                    if (uRealistic < 0.5) {
                      gl_FragColor = vec4(vCol, 1.0);
@@ -5482,17 +5539,28 @@
                      float lightF = mix(0.46, 1.08, clamp(uSkyLight, 0.25, 1.0));
                      vec3 ambTint = mix(vec3(0.76, 0.84, 1.0), uSunCol, clamp(uSkyLight, 0.0, 1.0));
                      col = clamp(col * (1.0 + texM) * lightF * ambTint, 0.0, 1.45);
+                     if (uHeldGlow.w > 0.01) {
+                       float hlAttenC = 1.0 / (1.0 + vDist * vDist * 0.060);
+                       col += vCol * uHeldGlow.rgb * (hlAttenC * uHeldGlow.w * 0.95);
+                     }
                      float fFar = max(14.0, uFogFar);
                      float fogAmt = smoothstep(fFar * 0.34, fFar * 1.08, vDist);
                      col = mix(col, uFog, clamp(fogAmt, 0.0, 0.94));
                    }
                    col = max(col, vec3(0.0)) * 1.04;
-                   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+                   col = (col * (2.51 * col + vec3(0.03))) / (col * (2.43 * col + vec3(0.59)) + vec3(0.14));
                    float luma = dot(col, vec3(0.299, 0.587, 0.114));
                    col = clamp(mix(vec3(luma), col, 1.12), 0.0, 1.0);
                    gl_FragColor = vec4(col, 1.0);
                  }`
             );
+            if (colorProg === null) {
+                colorProg = makeP(
+                    `precision highp float; attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView; varying mediump vec3 vCol;
+                     void main() { vCol = aCol; gl_Position = uProj * uView * vec4(aPos, 1.0); }`,
+                    `precision mediump float; varying mediump vec3 vCol; void main() { gl_FragColor = vec4(vCol, 1.0); }`
+                );
+            }
             // Cache ALL WebGL uniform & attribute locations ONCE (zero driver string lookups in render3D!)
             wLoc = {
                 uProj: gl.getUniformLocation(worldProg, 'uProj'),
@@ -5508,6 +5576,7 @@
                 uSunDir: gl.getUniformLocation(worldProg, 'uSunDir'),
                 uSunCol: gl.getUniformLocation(worldProg, 'uSunCol'),
                 uCamPos: gl.getUniformLocation(worldProg, 'uCamPos'),
+                uHeldGlow: gl.getUniformLocation(worldProg, 'uHeldGlow'),
                 aPos: gl.getAttribLocation(worldProg, 'aPos'),
                 aUv: gl.getAttribLocation(worldProg, 'aUv'),
                 aLight: gl.getAttribLocation(worldProg, 'aLight')
@@ -5521,6 +5590,7 @@
                 uFogFar: gl.getUniformLocation(colorProg, 'uFogFar'),
                 uSkyLight: gl.getUniformLocation(colorProg, 'uSkyLight'),
                 uSunCol: gl.getUniformLocation(colorProg, 'uSunCol'),
+                uHeldGlow: gl.getUniformLocation(colorProg, 'uHeldGlow'),
                 aPos: gl.getAttribLocation(colorProg, 'aPos'),
                 aCol: gl.getAttribLocation(colorProg, 'aCol')
             };
@@ -5669,9 +5739,23 @@
         let mechBreedReadyAt = 0;      // 📅 Real timestamp when Titan Mechs can breed again (1 real day after a Baby Mech!)
         let rainbowChestOpened = false; // 🌈 One buried Rainbow Sword chest per world — opened only once ever!
         let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
+        const REALISTIC_COST = 300; // ✨ Realistic Mode costs 300 💰 coins ONCE (synced to your account!)
         const REALISTIC_KEY = 'cube_cc_realistic_mode';
-        let realisticMode = false; // ✨ Realistic Mode: dynamic sunlight shaders, rippling reflective water, volumetric clouds, ground shadows, sunbeams, fireflies & lifelike animals!
-        try { realisticMode = localStorage.getItem(REALISTIC_KEY) === '1'; } catch (_) {}
+        const REALISTIC_OWNED_KEY = 'cube_cubecraft_realistic_owned';
+        let realisticOwned = false;
+        try { realisticOwned = localStorage.getItem(REALISTIC_OWNED_KEY) === '1'; } catch (_) {}
+        function refreshRealisticOwnershipFromAccount() {
+            if (realisticOwned) return true;
+            try {
+                if (localStorage.getItem(REALISTIC_OWNED_KEY) === '1') {
+                    realisticOwned = true;
+                    return true;
+                }
+            } catch (_) {}
+            return realisticOwned;
+        }
+        let realisticMode = false; // ✨ Realistic Mode: dynamic sunlight shaders, rippling reflective water, volumetric clouds, ground shadows, sunbeams, fireflies & lifelike animals + realistic Zombies, Skeletons & Creepers!
+        try { realisticMode = realisticOwned && localStorage.getItem(REALISTIC_KEY) === '1'; } catch (_) {}
         let hauntedSyncT = 0;
         let hauntedMsgT = 0;
         // 🚪👻 DOOR KNOCK EVENT: knock -> open to nothing -> knock again -> scary dude stares 2s -> chases!
@@ -6780,6 +6864,17 @@
         let xp = 0, xpLevel = 0, hungerDrainT = 0;
         let homePos = null; // { x, y, z } custom Bed spawn point!
         let weather = 'clear', weatherTimer = 95;
+        // 🌧️ MINECRAFT PRECIPITATION (but better): 3D rain/snow drops around the player that stop at real block ceilings — no rain falls on you under a roof, tree canopy, or cave ceiling, while open-sky rain stays visible in the distance through windows/openings!
+        let weatherIntensity = 0; // 0 = clear .. 1 = full rain/snow (Minecraft-style smooth fade in/out over a few seconds)
+        let precipExposure = 1; // smoothed 0 (fully sheltered) .. 1 (fully open sky at the player)
+        let precipTargetExposure = 1;
+        let precipSheltered = false; // true when a solid block/leaves canopy is directly overhead the player column
+        let precipCacheT = 0;
+        let thunderFlashAmt = 0, thunderTimer = 20;
+        let precipDrops = []; // persistent 3D drops { ox, oz, h (height above feet), speed, seed, frac }
+        let precipSplashes = []; // ground splash ripples { x, y, z, t, seed } — only on exposed ground!
+        const precipCeilCache = new Map(); // "ix,iz" -> { ceil, ground } recomputed every 0.3s
+        let rainAudioNodes = null, rainAudioT = 0; // muffled-loops-with-shelter filtered-noise rain hum
         let hurtCd = 0, hurtFlash = 0, regenTimer = 0, foodHealPool = 0, handSwing = 0, elapsed = 0;
         const FOOD_HEAL_INTERVAL = 2.5; // Slow food-only healing in Survival (+0.5 heart every 2.5s)
         const HUNGER_DRAIN_SECONDS = 300; // Exact Survival hunger drain: -0.5 (half a hunger nugget) every 5 minutes (300 seconds)
@@ -7285,6 +7380,17 @@
                     ko.start(t); ko.stop(t + 0.55);
                     return;
                 }
+                if (kind === 'thunder') {
+                    // ⛈️ Distant Minecraft thunder: sharp crack rolling into a deep low rumble (noise through a sweeping lowpass)!
+                    const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 1.5), ac.sampleRate);
+                    const ch = buf.getChannelData(0);
+                    for (let i = 0; i < ch.length; i++) { const u = i / ch.length; ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - u, 1.35) * (0.75 + 0.25 * Math.sin(i * 0.011)); }
+                    const src = ac.createBufferSource(); src.buffer = buf;
+                    const filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.setValueAtTime(520, t); filt.frequency.exponentialRampToValueAtTime(65, t + 1.35);
+                    const g = ac.createGain(); g.gain.setValueAtTime(0.30, t); g.gain.exponentialRampToValueAtTime(0.10, t + 0.07); g.gain.exponentialRampToValueAtTime(0.001, t + 1.45);
+                    src.connect(filt); filt.connect(g); g.connect(ac.destination); src.start(t);
+                    return;
+                }
                 if (kind === 'boom') {
                     const buf = ac.createBuffer(1, Math.floor(ac.sampleRate * 0.55), ac.sampleRate);
                     const ch = buf.getChannelData(0);
@@ -7419,10 +7525,13 @@
             portalAnimalsByDim.end.length = 0;
         }
         function packPortalAnimal(m, fromDim) {
+            const mv = ensureMobVariant(m);
             return {
                 type: m.type,
                 face: m.face || 'normal',
+                colorVariant: mv,
                 coat: m.coat,
+                profession: m.profession,
                 saddled: Boolean(m.saddled),
                 tamed: Boolean(m.tamed),
                 angry: Boolean(m.angry),
@@ -7640,7 +7749,8 @@
                 }
                 mobs.push({
                     type: aRec.type, face: aRec.face || 'normal',
-                    coat: aRec.coat, saddled: Boolean(aRec.saddled),
+                    colorVariant: typeof aRec.colorVariant === 'number' ? aRec.colorVariant : nextMobVariantCounter++,
+                    coat: aRec.coat, profession: aRec.profession, saddled: Boolean(aRec.saddled),
                     tamed: Boolean(aRec.tamed), angry: Boolean(aRec.angry),
                     isBaby: Boolean(aRec.isBaby), bornAt: aRec.bornAt, growth: aRec.growth,
                     x: ax, y: ay, z: az,
@@ -8007,15 +8117,51 @@
             return first;
         }
 
-        // ✨🌅 Realistic Mode toggle: dynamic sunlight shaders, animated glistening water waves, volumetric clouds, ground shadows, sunbeams, fireflies & ultra-realistic animals!
+        // ✨🌅 Realistic Mode toggle (Costs 300 💰 ONCE per account, then toggles freely ON/OFF!): dynamic sunlight shaders, rippling water, volumetric clouds, shadows, sunbeams, fireflies & lifelike animals + realistic Zombies, Skeletons & Creepers!
         function toggleRealisticMode(forceState) {
-            const want = typeof forceState === 'boolean' ? forceState : !realisticMode;
-            realisticMode = want;
+            refreshRealisticOwnershipFromAccount();
+            if (forceState === false) {
+                realisticMode = false;
+                try { localStorage.setItem(REALISTIC_KEY, '0'); } catch (_) {}
+                playCraftSfx('hit');
+                addPopup('🧱 CLASSIC MODE ON', '#cbd5e1');
+                announceStatus(realisticOwned
+                    ? '🧱 Classic CubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!'
+                    : '🧱 Classic CubeCraft graphics active.');
+                syncHUD();
+                if (active && gl && worldProg) { render3D(); renderHUD(); }
+                return false;
+            }
+            let justBought = false;
+            if (!realisticOwned) {
+                const cur = getGlobalCoins();
+                if (cur < REALISTIC_COST) {
+                    playCraftSfx('hit');
+                    const need = REALISTIC_COST - cur;
+                    addPopup(`✨ REALISTIC MODE costs ${REALISTIC_COST} 💰! You have ${cur.toLocaleString()} 💰 (need ${need.toLocaleString()} more)!`, '#fde047');
+                    announceStatus(`✨ Realistic Mode costs ${REALISTIC_COST} coins to buy! You currently have ${cur.toLocaleString()} coins (need ${need.toLocaleString()} more).`);
+                    syncHUD();
+                    return false;
+                }
+                if (!spendGlobalCoins(REALISTIC_COST)) return false;
+                realisticOwned = true;
+                justBought = true;
+                try { localStorage.setItem(REALISTIC_OWNED_KEY, '1'); } catch (_) {}
+                realisticMode = true;
+            } else {
+                const want = typeof forceState === 'boolean' ? forceState : !realisticMode;
+                realisticMode = want;
+            }
             try { localStorage.setItem(REALISTIC_KEY, realisticMode ? '1' : '0'); } catch (_) {}
-            playCraftSfx(want ? 'place' : 'hit');
-            if (want) {
-                addPopup('✨🌅 REALISTIC MODE ON! Shaders, Rippling Water, Sunbeams, Shadows & Lifelike Animals!', '#38bdf8');
-                announceStatus('✨ Realistic Mode ON! Enjoy rippling sunlight water, volumetric clouds, glowing fireflies, golden sunbeams, soft ground shadows, and realistic wildlife!');
+            playCraftSfx(justBought ? 'levelup' : (realisticMode ? 'place' : 'hit'));
+            if (justBought) {
+                spawnBreakParticles('#38bdf8', 24);
+                spawnBreakParticles('#fde047', 18);
+                addPopup(`✨🌅 BOUGHT REALISTIC MODE (-${REALISTIC_COST} 💰)! Shaders, Water & Lifelike Mobs ON!`, '#38bdf8');
+                announceStatus(`✨ Realistic Mode unlocked for ${REALISTIC_COST} coins! Enjoy rippling water, sunlight shaders, sunbeams, glowing torches, and lifelike animals, Zombies, Skeletons & Creepers!`);
+            } else if (realisticMode) {
+                addPopup('✨🌅 REALISTIC MODE ON! Shaders, Rippling Water, Sunbeams, Shadows & Lifelike Mobs!', '#38bdf8');
+                announceStatus('✨ Realistic Mode ON! Enjoy rippling sunlight water, volumetric clouds, glowing fireflies, golden sunbeams, soft ground shadows, and realistic wildlife & monsters!');
             } else {
                 addPopup('🧱 CLASSIC MODE ON', '#cbd5e1');
                 announceStatus('🧱 Classic CubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!');
@@ -8494,6 +8640,120 @@
                 if (bDef && ((!bDef.transparent && !bDef.nonSolid) || bid === 8)) return false;
             }
             return true;
+        }
+
+        // 🌧️ PRECIPITATION SHELTER (Minecraft heightmap-style): for any world column, find the first rain-blocking ceiling above a reference height
+        // (solid opaque blocks + tree LEAVES count as shelter; Glass/Torches/Fences/Iron Bars/air/water do NOT — rain falls past them, just like Minecraft!)
+        // and the ground top below it. Results are cached per column and flushed every 0.3s so 100+ falling 3D drops stay cheap.
+        function precipColumnInfo(ix, iz, refY) {
+            const key = ix + ',' + iz;
+            const cached = precipCeilCache.get(key);
+            if (cached) return cached;
+            const fromY = Math.max(0, Math.floor(refY) + 2);
+            let ceil = CH; // CH = open sky (no shelter in this column)
+            for (let y = fromY; y < CH; y++) {
+                const bid = world.get(ix, y, iz);
+                if (!bid || bid === 8) continue;
+                const bDef = BLOCKS[bid];
+                if (bDef && !bDef.transparent && !bDef.nonSolid) { ceil = y + 1; break; }
+            }
+            let ground = Math.floor(refY);
+            for (let y = Math.min(ceil, CH) - 1; y >= 0; y--) {
+                if (isSolidAt(ix + 0.5, y + 0.5, iz + 0.5)) { ground = y + 1; break; }
+            }
+            const info = { ceil, ground };
+            if (precipCeilCache.size > 900) precipCeilCache.clear();
+            precipCeilCache.set(key, info);
+            return info;
+        }
+
+        function isColumnOpenToSky(x, z, refY) {
+            return precipColumnInfo(Math.floor(x), Math.floor(z), refY).ceil >= CH;
+        }
+
+        // Player shelter state: centre column decides "sheltered" (☔), a weighted 3×3 neighbourhood decides the smooth exposure used for rain sound/mist!
+        function refreshPrecipExposure() {
+            if (dimension !== 'overworld') { precipSheltered = dimension !== 'overworld'; precipTargetExposure = 0; return; }
+            const px = Math.floor(player.x), pz = Math.floor(player.z);
+            precipSheltered = precipColumnInfo(px, pz, player.y).ceil < CH;
+            let sum = 0, wsum = 0;
+            for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+                const wgt = (dx === 0 && dz === 0) ? 3 : 1;
+                if (precipColumnInfo(px + dx, pz + dz, player.y).ceil >= CH) sum += wgt;
+                wsum += wgt;
+            }
+            precipTargetExposure = wsum ? sum / wsum : 1;
+        }
+
+        function respawnPrecipDrop(d, randomHeight) {
+            const ang = Math.random() * Math.PI * 2, rad = 2.5 + Math.random() * 13.5;
+            d.ox = Math.cos(ang) * rad; d.oz = Math.sin(ang) * rad;
+            const info = precipColumnInfo(Math.floor(player.x + d.ox), Math.floor(player.z + d.oz), player.y);
+            const groundRel = info.ground - player.y;
+            const ceilRel = info.ceil - player.y;
+            const spawnH = Math.max(groundRel + 0.8, Math.min(11 + Math.random() * 4, ceilRel - 0.15));
+            d.h = randomHeight ? groundRel + Math.random() * Math.max(0.5, spawnH - groundRel) : spawnH;
+            d.speed = 19 + Math.random() * 7;
+            if (d.seed === undefined) d.seed = Math.random() * 100;
+        }
+
+        function updatePrecipDrops(dt) {
+            const maxDrops = realisticMode ? 170 : 120;
+            while (precipDrops.length < maxDrops) precipDrops.push({ ox: 0, oz: 0, h: 0, speed: 22, seed: Math.random() * 100, frac: precipDrops.length / maxDrops });
+            const isSnowNow = dimension === 'overworld' && world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)) === 'snow';
+            const gust = Math.sin(elapsed * 0.23) + Math.sin(elapsed * 0.71 + 1.7) * 0.5;
+            for (const d of precipDrops) {
+                if (!d.h && d.h !== 0) respawnPrecipDrop(d, true);
+                if (isSnowNow) {
+                    d.h -= dt * (2.3 + (d.seed % 1.6));
+                    d.ox += (Math.sin(elapsed * 1.6 + d.seed) * 0.75 + gust * 0.8) * dt;
+                    d.oz += Math.cos(elapsed * 1.25 + d.seed * 1.3) * 0.45 * dt;
+                } else {
+                    d.h -= dt * d.speed;
+                    d.ox += gust * 0.32 * dt; // gentle wind slant, like Minecraft rain in a breeze (but gustier!)
+                }
+                if (Math.abs(d.ox) > 17 || Math.abs(d.oz) > 17) { respawnPrecipDrop(d, false); continue; }
+                const wx = player.x + d.ox, wz = player.z + d.oz;
+                const info = precipColumnInfo(Math.floor(wx), Math.floor(wz), player.y);
+                if (d.h <= (info.ground - player.y) + 0.03) {
+                    // Landed! Splash ripple ONLY on open-sky ground (never indoors/under a canopy) — sheltered drops just vanish silently.
+                    if (!isSnowNow && info.ceil >= CH && Math.random() < 0.4 && precipSplashes.length < 42) {
+                        precipSplashes.push({ x: wx, y: info.ground, z: wz, t: 0, seed: d.seed });
+                    }
+                    respawnPrecipDrop(d, false);
+                }
+            }
+        }
+
+        // 🌧️🔊 Rain sound like Minecraft: filtered-noise loop that gets LOUD outdoors and muffled/quieter under shelter (lowpass drops + gain falls)!
+        function updateRainAudio(dt) {
+            rainAudioT -= dt;
+            if (rainAudioT > 0) return;
+            rainAudioT = 0.25;
+            try {
+                const ac = (typeof global.getAudioContext === 'function' ? global.getAudioContext() : null) || localAc;
+                if (!ac || ac.state !== 'running') return;
+                const headWater = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
+                const audible = Boolean(active && !paused && dimension === 'overworld' && weatherIntensity > 0.04 && !headWater);
+                const target = audible ? 0.15 * weatherIntensity * (0.20 + 0.80 * precipExposure) : 0;
+                if (!rainAudioNodes) {
+                    if (target <= 0.001) return;
+                    const len = Math.floor(ac.sampleRate * 2);
+                    const buf = ac.createBuffer(1, len, ac.sampleRate);
+                    const ch = buf.getChannelData(0);
+                    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+                    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+                    const low = ac.createBiquadFilter(); low.type = 'lowpass'; low.frequency.setValueAtTime(850, ac.currentTime);
+                    const patter = ac.createBiquadFilter(); patter.type = 'bandpass'; patter.frequency.setValueAtTime(2300, ac.currentTime); patter.Q.setValueAtTime(0.55, ac.currentTime);
+                    const gain = ac.createGain(); gain.gain.setValueAtTime(0, ac.currentTime);
+                    src.connect(low); low.connect(gain); src.connect(patter); patter.connect(gain); gain.connect(ac.destination);
+                    src.start();
+                    rainAudioNodes = { gain, low, patter, src };
+                }
+                rainAudioNodes.gain.gain.setTargetAtTime(target, ac.currentTime, 0.18);
+                rainAudioNodes.low.frequency.setTargetAtTime(300 + 560 * precipExposure, ac.currentTime, 0.2);
+                rainAudioNodes.patter.frequency.setTargetAtTime(1500 + 900 * precipExposure, ac.currentTime, 0.2);
+            } catch (_) {}
         }
 
         // Mobs: Passive animals + Tameable Wolves in Day & Night; HOSTILES (Skeletons, Creepers & Zombies at Overworld Night; Endermen ONLY in The End!)
@@ -9387,6 +9647,13 @@
             ensureChestSlots(x, y, z);
             playCraftSfx('place');
             const dlg = document.getElementById('cubecraft-chest-dialog');
+            const titleEl = dlg ? dlg.querySelector('#cc-chest-title') : null;
+            if (titleEl) {
+                if (isHorseCageChest(x, y, z)) titleEl.textContent = '🐴📦 Horse Rescue Chest';
+                else if (isInHauntedCastle(x, y, z)) titleEl.textContent = '🏰📦 Haunted Castle Chest';
+                else if (dimension === 'nether') titleEl.textContent = '🔥📦 Nether Fortress Chest';
+                else titleEl.textContent = '📦 Storage Chest';
+            }
             mineBtnHeld = false;
             jumpBtnHeld = false;
             tapPending = null;
@@ -10672,10 +10939,12 @@
             const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, horse: 15, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
+            const eggVar = (nextMobVariantCounter++) % 12;
             const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
-                coat: mType === 'horse' ? HORSE_COATS[Math.floor(Math.random() * HORSE_COATS.length)] : undefined,
-                profession: mType === 'villager' ? VILLAGER_PROFS[Math.floor(Math.random() * VILLAGER_PROFS.length)] : undefined,
+                colorVariant: eggVar,
+                coat: mType === 'horse' ? HORSE_COATS[eggVar % HORSE_COATS.length] : undefined,
+                profession: mType === 'villager' ? VILLAGER_PROFS[eggVar % VILLAGER_PROFS.length] : undefined,
                 trappedInCage: false, saddled: false,
                 x: sx, y: spawnY, z: sz,
                 hoverBaseY: spawnY,
@@ -11973,12 +12242,28 @@
         const FACE_STYLES = ['normal']; // Crisp, expressive authentic Minecraft faces on all animals!
         const HORSE_COATS = ['chestnut', 'buckskin', 'white', 'black', 'dappled'];
         const VILLAGER_PROFS = ['farmer', 'librarian', 'blacksmith', 'cleric'];
+        let nextMobVariantCounter = 0;
+        function ensureMobVariant(m) {
+            if (!m) return 0;
+            if (typeof m.colorVariant !== 'number' || !Number.isFinite(m.colorVariant) || m.colorVariant < 0) {
+                // Assign a permanent breed/coat color ONCE per animal/mob (NEVER derived from moving x/z coordinates!)
+                m.colorVariant = (nextMobVariantCounter++) % 12;
+            }
+            if (m.type === 'horse' && !m.coat) {
+                m.coat = HORSE_COATS[m.colorVariant % HORSE_COATS.length];
+            }
+            if (m.type === 'villager' && !m.profession) {
+                m.profession = VILLAGER_PROFS[m.colorVariant % VILLAGER_PROFS.length];
+            }
+            return m.colorVariant;
+        }
 
         function spawnMobsAround(px, pz) {
             if (isOnlineGuest()) return;
             mobs = [];
             // Lively Minecraft ecosystem: Pigs, Cows, Sheep, Chickens & Tameable Wolves — strictly on open ground!
-            const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'sheep', 'chicken', 'wolf'];
+            // 🐾 Slightly smaller herd (8 instead of 10 — a little less crowded, world still feels alive!): 2 Pigs, 2 Cows, 1 Sheep, 2 Chickens, 1 Wolf.
+            const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'chicken'];
             for (let i = 0; i < animalTypes.length; i++) {
                 const a = (i / animalTypes.length) * Math.PI * 2 + 0.35;
                 const minD = i < 5 ? 4.5 : 8.5;
@@ -11986,7 +12271,7 @@
                 const spot = world.findSafeMobSpot(px, pz, minD, maxD, a);
                 const face = animalTypes[i] === 'wolf' ? 'normal' : FACE_STYLES[(i + Math.floor(Math.random() * 2)) % FACE_STYLES.length];
                 const lookSpawn = Math.atan2(px - spot.x, pz - spot.z);
-                mobs.push({ type: animalTypes[i], face, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: animalTypes[i] === 'wolf' ? 6 : 3, timer: 2.2 + (i % 3), hurt: 0, biteCd: 0 });
+                mobs.push({ type: animalTypes[i], face, colorVariant: (nextMobVariantCounter++) % 12, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: lookSpawn, hp: animalTypes[i] === 'wolf' ? 6 : 3, timer: 2.2 + (i % 3), hurt: 0, biteCd: 0 });
             }
             syncNightZombies(false);
         }
@@ -12273,8 +12558,9 @@
             }
             const realisticBtn = document.getElementById('btn-cc-realistic');
             if (realisticBtn) {
+                refreshRealisticOwnershipFromAccount();
                 realisticBtn.setAttribute('aria-pressed', realisticMode ? 'true' : 'false');
-                realisticBtn.textContent = realisticMode ? '✨ Realistic: ON' : '✨ Realistic Mode';
+                realisticBtn.textContent = realisticMode ? '✨ Realistic: ON' : (realisticOwned ? '✨ Realistic Mode' : `✨ Realistic (${REALISTIC_COST} 💰)`);
             }
             const hauntedOverlay = document.getElementById('cc-haunted-overlay');
             if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
@@ -16201,7 +16487,7 @@
                 if (liveAnimals < 7) {
                     const spot = world.findSafeMobSpot(player.x, player.z, 12, 20, Math.random() * Math.PI * 2);
                     const face = m.type === 'wolf' ? 'normal' : FACE_STYLES[Math.floor(Math.random() * FACE_STYLES.length)];
-                    mobs.push({ type: m.type, face, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hp: m.type === 'wolf' ? 6 : 3, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0 });
+                    mobs.push({ type: m.type, face, colorVariant: (nextMobVariantCounter++) % 12, tamed: false, x: spot.x, y: spot.y, z: spot.z, yaw: Math.random() * Math.PI * 2, hp: m.type === 'wolf' ? 6 : 3, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0 });
                 }
             }
             syncHUD();
@@ -16273,6 +16559,7 @@
             const meta = ANIMAL_META[a.type] || ANIMAL_META.cow;
             mobs.push({
                 type: a.type, face: 'normal', tamed: false,
+                colorVariant: ensureMobVariant(Math.random() < 0.5 ? a : b),
                 x: bx, y: babyY, z: bz,
                 yaw: Math.random() * Math.PI * 2,
                 hp: 3, maxHp: 3, timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0,
@@ -16408,6 +16695,7 @@
             if (by === null || by === undefined) by = Math.max(a.y, b.y);
             const baby = {
                 type: 'wolf', face: 'normal', tamed: true, angry: false,
+                colorVariant: ensureMobVariant(Math.random() < 0.5 ? a : b),
                 x: bx, y: by, z: bz, yaw: Math.random() * Math.PI * 2,
                 hp: 10, maxHp: 10, timer: 1.5, hurt: 0, hopY: 0, hopVy: 3.8, fleeTimer: 0, biteCd: 0, stuckTimer: 0,
                 isBaby: true, bornAt: Date.now(), growth: 0
@@ -16623,8 +16911,11 @@
             if (heldK === 'rainbow_apple' && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryCureWithRainbowApple(m);
             }
-            // 🐴🪑 HORSE SADDLING & RIDING: holding Saddle equips it on a freed/wild Horse; tapping a Horse with hand/non-weapon mounts or hints!
+            // 🐴🍎 HORSE TREATS & HEALING + SADDLING & RIDING: holding Apple/Golden Apple heals Horse; holding Saddle saddles it; bare hand mounts it!
             if (m.type === 'horse') {
+                if (heldK === 'apple' || heldK === 'golden_apple') {
+                    return tryFeedHorseApple(m, heldK);
+                }
                 if (heldIt && heldIt.saddleItem) {
                     return saddleHorse(m);
                 }
@@ -17586,6 +17877,24 @@
         function getHorseRiderSeat(horse) {
             return { x: horse.x, y: horse.y + 1.05 + (horse.hopY || 0), z: horse.z };
         }
+        function tryFeedHorseApple(horse, itemKey = 'apple') {
+            if (!horse || horse.type !== 'horse' || !mobs.includes(horse)) return false;
+            const maxH = horse.maxHp || 15;
+            const isGold = (itemKey === 'golden_apple');
+            if (mode === 'survival' && !opMode && !consumeItem(itemKey, 1)) {
+                playCraftSfx('hit');
+                return false;
+            }
+            horse.hp = isGold ? maxH : Math.min(maxH, (horse.hp || maxH) + 5);
+            horse.tamed = true;
+            horse.hopVy = 4.2;
+            playCraftSfx('tame');
+            spawnBreakParticles(isGold ? '#fde047' : '#fb7185', 14);
+            addPopup(`🐴${isGold ? '✨🍎' : '🍎'} FED HORSE! HP ${Math.ceil(horse.hp)}/${maxH} ❤️`, isGold ? '#fde047' : '#4ade80');
+            announceStatus(`🐴 Fed your Horse ${isGold ? 'a Golden Apple (Full Health!)' : 'an Apple (+5 HP!)'} — Horse HP: ${Math.ceil(horse.hp)}/${maxH} ❤️`);
+            syncHUD();
+            return true;
+        }
         function saddleHorse(horse) {
             if (!horse || horse.type !== 'horse' || !mobs.includes(horse)) return false;
             if (horse.trappedInCage) {
@@ -17756,7 +18065,11 @@
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
             }
-            // 0aab. 🐴🪑 Holding a Saddle & tapping/using on a Horse equips the Saddle (or mounts!); tapping a Horse without weapon/food/egg mounts it!
+            // 0aab. 🐴🍎🪑 Holding Apple/Golden Apple feeds & heals Horse; holding Saddle equips it; bare hand mounts it!
+            if (heldK === 'apple' || heldK === 'golden_apple') {
+                const hFeed = findMobOnRay(aimRay, 6.2, mm => mm.type === 'horse');
+                if (hFeed) return tryFeedHorseApple(hFeed.mob, heldK);
+            }
             if (heldIt && heldIt.saddleItem) {
                 const hHit = findMobOnRay(aimRay, 6.2, mm => mm.type === 'horse');
                 if (hHit) return saddleHorse(hHit.mob);
@@ -19935,12 +20248,35 @@
                 }
             }
 
-            // Gentle dynamic Weather cycle (Clear <-> Rain/Snow!)
+            // Gentle dynamic Weather cycle (Clear <-> Rain/Snow!) + Minecraft-style smooth intensity fade, shelter exposure, 3D drops & rare thunder!
             weatherTimer -= dt;
             if (weatherTimer <= 0) {
                 weather = (weather === 'clear') ? 'rain' : 'clear';
                 weatherTimer = weather === 'rain' ? (35 + Math.random() * 25) : (85 + Math.random() * 50);
                 syncHUD();
+            }
+            {
+                const precipTargetIntensity = (dimension === 'overworld' && weather === 'rain') ? 1 : 0;
+                weatherIntensity += (precipTargetIntensity - weatherIntensity) * Math.min(1, dt * 0.45);
+                if (Math.abs(precipTargetIntensity - weatherIntensity) < 0.002) weatherIntensity = precipTargetIntensity;
+                precipCacheT -= dt;
+                if (precipCacheT <= 0) { precipCacheT = 0.3; precipCeilCache.clear(); refreshPrecipExposure(); }
+                precipExposure += (precipTargetExposure - precipExposure) * Math.min(1, dt * 5);
+                if (weatherIntensity > 0.02 && dimension === 'overworld') updatePrecipDrops(dt);
+                for (let si = precipSplashes.length - 1; si >= 0; si--) {
+                    precipSplashes[si].t += dt;
+                    if (precipSplashes[si].t >= 0.42) precipSplashes.splice(si, 1);
+                }
+                thunderFlashAmt = Math.max(0, thunderFlashAmt - dt * 1.35);
+                if (weather === 'rain' && weatherIntensity > 0.55 && dimension === 'overworld') {
+                    thunderTimer -= dt;
+                    if (thunderTimer <= 0) {
+                        thunderFlashAmt = 1;
+                        thunderTimer = 16 + Math.random() * 26;
+                        playCraftSfx('thunder');
+                    }
+                } else thunderTimer = Math.max(thunderTimer, 8);
+                updateRainAudio(dt);
             }
 
             // Survival Hunger drain: exact -0.5 (half a hunger nugget) every 5 minutes (300 seconds)!
@@ -20492,12 +20828,15 @@
                     ];
                     skyLight = Math.min(skyState.light, 0.44 + flashH * 0.5);
                 } else {
+                    // 🌧️ Rain/snow overcast: sky greys out + dims smoothly with weatherIntensity (Minecraft storm sky, but never pitch black!)
+                    const lumSky = 0.299 * baseSky[0] + 0.587 * baseSky[1] + 0.114 * baseSky[2];
+                    const greyMix = 0.42 * weatherIntensity;
                     sky = [
-                        baseSky[0] * (1 - undergroundDark * 0.85),
-                        baseSky[1] * (1 - undergroundDark * 0.85),
-                        baseSky[2] * (1 - undergroundDark * 0.85)
+                        (baseSky[0] * (1 - greyMix) + lumSky * greyMix * 0.92) * (1 - undergroundDark * 0.85) * (1 - 0.30 * weatherIntensity * (1 - undergroundDark)),
+                        (baseSky[1] * (1 - greyMix) + lumSky * greyMix * 0.97) * (1 - undergroundDark * 0.85) * (1 - 0.30 * weatherIntensity * (1 - undergroundDark)),
+                        (baseSky[2] * (1 - greyMix) + lumSky * greyMix * 1.04) * (1 - undergroundDark * 0.85) * (1 - 0.27 * weatherIntensity * (1 - undergroundDark))
                     ];
-                    skyLight = skyState.light;
+                    skyLight = skyState.light * (1 - 0.32 * weatherIntensity);
                 }
             }
 
@@ -20523,7 +20862,13 @@
             extractFrustumPlanes(proj, view, vpMat16, frustumPlanes24);
 
             fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
-            const fogFarVal = eyeInWater ? 24.0 : (godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : (realisticMode ? Math.max(66.0, player.y + 50.0) : Math.max(54.0, player.y + 42.0))));
+            let fogFarVal = eyeInWater ? 24.0 : ((godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : (realisticMode ? Math.max(66.0, player.y + 50.0) : Math.max(54.0, player.y + 42.0)))) * (dimension === 'overworld' ? (1 - 0.28 * weatherIntensity) : 1));
+            // 🛡️ NaN failsafes: a single non-finite uniform can make strict GPU drivers shade EVERY terrain fragment as fog/sky (invisible world, visible mobs!) — sanitize before upload!
+            if (!Number.isFinite(fogFarVal) || fogFarVal < 14) fogFarVal = 90;
+            if (!Number.isFinite(skyLight)) skyLight = 1;
+            if (!Number.isFinite(elapsed)) elapsed = 0;
+            for (let fi2 = 0; fi2 < 3; fi2++) if (!Number.isFinite(sky[fi2])) sky[fi2] = 0.5;
+            fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
             // Compute real-time 3D Sun Direction, Sunlight Color & Projected Screen Coordinates for Realistic Mode shaders + God-Rays!
             const orbitAng0 = (dayPhase - 0.22) * Math.PI * 2;
             const sunH0 = Math.cos(orbitAng0);
@@ -20569,6 +20914,28 @@
                 lastSunScreen.visible = false; lastSunScreen.glow = 0;
             }
             camPosVec3[0] = player.x + shX; camPosVec3[1] = eyeY; camPosVec3[2] = player.z;
+            // Compute Dynamic Hand-Held Real-Time Point Light (uHeldGlow) in Realistic Mode!
+            heldGlowVec4[0] = 0; heldGlowVec4[1] = 0; heldGlowVec4[2] = 0; heldGlowVec4[3] = 0;
+            if (realisticMode) {
+                const hk = getHeldItemKey();
+                if (hk === 'b_30' || hk === 'flint_steel') {
+                    const flkG = 0.92 + 0.08 * Math.sin(elapsed * 16.5 + Math.cos(elapsed * 9.3));
+                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.68; heldGlowVec4[2] = 0.28; heldGlowVec4[3] = 0.92 * flkG;
+                } else if (hk === 'b_11' || hk === 'blaze_rod') {
+                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.84; heldGlowVec4[2] = 0.44; heldGlowVec4[3] = 0.98;
+                } else if (hk === 'b_136') {
+                    heldGlowVec4[0] = 0.56; heldGlowVec4[1] = 0.94; heldGlowVec4[2] = 1.0; heldGlowVec4[3] = 0.94;
+                } else if (hk === 'b_25') {
+                    heldGlowVec4[0] = 1.0; heldGlowVec4[1] = 0.36; heldGlowVec4[2] = 0.08; heldGlowVec4[3] = 0.90;
+                } else if (hk === 'god_ore' || hk === 'b_163' || hk === 'rainbow_sword') {
+                    heldGlowVec4[0] = 0.65 + 0.35 * Math.sin(elapsed * 3.6);
+                    heldGlowVec4[1] = 0.65 + 0.35 * Math.sin(elapsed * 3.6 + 2.1);
+                    heldGlowVec4[2] = 0.65 + 0.35 * Math.sin(elapsed * 3.6 + 4.2);
+                    heldGlowVec4[3] = 0.96;
+                } else if (hk && (hk.includes('diamond') || hk === 'eye_ender' || hk === 'ender_pearl')) {
+                    heldGlowVec4[0] = 0.38; heldGlowVec4[1] = 0.88; heldGlowVec4[2] = 1.0; heldGlowVec4[3] = 0.42;
+                }
+            }
             const realFlag = realisticMode ? 1.0 : 0.0;
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(wLoc.uProj, false, proj);
@@ -20583,6 +20950,7 @@
             if (wLoc.uSunDir) gl.uniform3fv(wLoc.uSunDir, sunDirVec3);
             if (wLoc.uSunCol) gl.uniform3fv(wLoc.uSunCol, sunColVec3);
             if (wLoc.uCamPos) gl.uniform3fv(wLoc.uCamPos, camPosVec3);
+            if (wLoc.uHeldGlow) gl.uniform4fv(wLoc.uHeldGlow, heldGlowVec4);
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(wLoc.uAtlas, 0);
@@ -20612,6 +20980,7 @@
             }
             // Pass 1: Draw ONLY visible opaque chunks inside the 6-plane camera frustum (skips ~70% off-screen GPU work!)
             let drawn = 0, culled = 0;
+            const culledChunks = []; // 🛡️ failsafe scratch: if culling ever draws ZERO chunks while geometry exists, we redraw unculled below (terrain can NEVER vanish!)
             const visibleWaterChunks = [];
             for (const ch of world.chunks.values()) {
                 const hasOpaque = Boolean(ch.vbo && ch.vertCount > 0);
@@ -20622,6 +20991,7 @@
                 const by1 = (typeof ch.maxY === 'number') ? ch.maxY : CH;
                 if (!isChunkInFrustum(frustumPlanes24, bx0, by0, bz0, bx0 + CS, by1, bz0 + CS)) {
                     culled++;
+                    if (hasOpaque) culledChunks.push(ch);
                     continue;
                 }
                 if (hasWater) visibleWaterChunks.push(ch);
@@ -20636,6 +21006,21 @@
                 }
                 gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
                 drawn++;
+            }
+            // 🛡️ SELF-HEAL: frustum planes wrong on some driver must NEVER hide the whole world (mobs stayed visible because they skip chunk culling!)
+            if (drawn === 0 && culledChunks.length > 0) {
+                for (const ch of culledChunks) {
+                    if (vaoEnabled && ch.vao) {
+                        bindGpuVao(ch.vao);
+                    } else {
+                        gl.bindBuffer(gl.ARRAY_BUFFER, ch.vbo);
+                        gl.vertexAttribPointer(wLoc.aPos, 3, gl.FLOAT, false, 24, 0);
+                        gl.vertexAttribPointer(wLoc.aUv, 2, gl.FLOAT, false, 24, 12);
+                        gl.vertexAttribPointer(wLoc.aLight, 1, gl.FLOAT, false, 24, 20);
+                    }
+                    gl.drawArrays(gl.TRIANGLES, 0, ch.vertCount);
+                    drawn++;
+                }
             }
             if (vaoEnabled) bindGpuVao(null);
             lastChunksDrawn = drawn;
@@ -20790,12 +21175,18 @@
                     }
                 }
             }
-            // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM!
+            // Primed TNT blocks pulsing white/crimson & swelling right before KABOOM (+ sizzling fuse & rising spark in Realistic Mode!)
             for (const t of primedTnts) {
                 const flash = Math.floor(t.fuse * 10) % 2 === 0;
                 const swell = 1.0 + Math.max(0, 0.4 - t.fuse) * 0.45;
                 const col = flash ? [1.0, 1.0, 1.0] : [0.92, 0.18, 0.18];
                 pushBox(dynVerts, t.x - 0.5 * swell, t.y - 0.5 * swell, t.z - 0.5 * swell, swell, swell, swell, col);
+                if (realisticMode) {
+                    if (!flash) pushBox(dynVerts, t.x - 0.52 * swell, t.y - 0.16 * swell, t.z - 0.52 * swell, 1.04 * swell, 0.32 * swell, 1.04 * swell, [0.95, 0.94, 0.92]);
+                    const spT = ((elapsed * 5.2 + t.x) % 1);
+                    pushBox(dynVerts, t.x - 0.05, t.y + 0.5 * swell, t.z - 0.05, 0.10, 0.22, 0.10, [0.24, 0.20, 0.18]);
+                    pushBox(dynVerts, t.x - 0.07 + Math.sin(elapsed * 22) * 0.08, t.y + 0.68 * swell + spT * 0.45, t.z - 0.07 + Math.cos(elapsed * 18) * 0.08, 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), 0.14 * (1 - spT * 0.5), spT < 0.5 ? [1.0, 0.92, 0.28] : [0.55, 0.55, 0.58]);
+                }
             }
             // 3D Flying Arrows, Blaze Fireballs, Wither Skulls & Warden Sonic Booms!
             for (const ar of arrows) {
@@ -20813,7 +21204,15 @@
                     pushBox(dynVerts, ar.x - 0.16, ar.y - 0.16, ar.z - 0.16, 0.32, 0.32, 0.32, [0.90, 1.0, 1.0]);
                 } else {
                     const aCol = ar.owner === 'player' ? [0.98, 0.88, 0.32] : [0.95, 0.96, 1.0];
-                    pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+                    if (realisticMode) {
+                        const spdA = Math.hypot(ar.vx || 0, ar.vy || 0, ar.vz || 1) || 1;
+                        const dxA = (ar.vx || 0) / spdA, dyA = (ar.vy || 0) / spdA, dzA = (ar.vz || 1) / spdA;
+                        pushBox(dynVerts, ar.x - 0.05, ar.y - 0.05, ar.z - 0.05, 0.10, 0.10, 0.10, [0.58, 0.38, 0.18]); // wooden shaft
+                        pushBox(dynVerts, ar.x + dxA * 0.18 - 0.055, ar.y + dyA * 0.18 - 0.055, ar.z + dzA * 0.18 - 0.055, 0.11, 0.11, 0.11, [0.82, 0.86, 0.92]); // steel arrowhead
+                        pushBox(dynVerts, ar.x - dxA * 0.22 - 0.06, ar.y - dyA * 0.22 - 0.06, ar.z - dzA * 0.22 - 0.06, 0.12, 0.12, 0.12, aCol); // feathered fletching tail
+                    } else {
+                        pushBox(dynVerts, ar.x - 0.07, ar.y - 0.07, ar.z - 0.07, 0.14, 0.14, 0.14, aCol);
+                    }
                 }
             }
             // 3D Flying Ender Pearls & Glowing Eyes of Ender!
@@ -21200,6 +21599,7 @@
                 }
             }
             for (const m of mobs) {
+                const mobVar = ensureMobVariant(m);
                 const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * (realisticMode ? 0.048 : 0.062) + (m.hopY || 0);
                 const breath = Math.sin(elapsed * 2.6 + (m.x || 0) * 1.7 + (m.z || 0) * 1.1) * 0.015;
                 const earFlick = Math.sin(elapsed * 3.1 + (m.x || 0) * 5.3 + (m.z || 0) * 2.7) > 0.92 ? 0.04 : 0;
@@ -21214,12 +21614,19 @@
                     pushGroundShadow(m.x, m.y, m.z, m.yaw, shR[0] * mScale, shR[1] * mScale);
                 }
                 if (m.type === 'pig') {
-                    // 🐷 LIFELIKE REALISTIC PIG: contoured shoulders & ham hindquarters, rosy shaded hide, soft belly, neck collar, sculpted oval snout, twitching folded ears, jointed legs + cloven trotters & 3-segment curly tail!
-                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : [0.93, 0.64, 0.70]);
-                    const pBack = hurtTint ? [0.95, 0.30, 0.30] : (m.horrorAnimal ? [0.22, 0.10, 0.14] : [0.85, 0.54, 0.61]);
-                    const pBelly = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.38, 0.20, 0.24] : [0.98, 0.78, 0.82]);
-                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : [0.96, 0.70, 0.76]);
-                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : [0.90, 0.50, 0.60];
+                    // 🐷 LIFELIKE REALISTIC PIG: permanent breed coat locked via mobVar (Classic Pink, Warm Rosy, Soft Saddleback), contoured shoulders & ham hindquarters, soft belly, sculpted oval snout, twitching folded ears, jointed legs + cloven trotters & 3-segment curly tail!
+                    const pigVar = mobVar % 3;
+                    const pigPals = [
+                        { body: [0.93, 0.64, 0.70], back: [0.85, 0.54, 0.61], belly: [0.98, 0.78, 0.82], head: [0.96, 0.70, 0.76], snout: [0.90, 0.50, 0.60] },
+                        { body: [0.96, 0.70, 0.74], back: [0.88, 0.60, 0.65], belly: [0.99, 0.83, 0.86], head: [0.98, 0.75, 0.79], snout: [0.92, 0.56, 0.64] },
+                        { body: [0.88, 0.58, 0.63], back: [0.76, 0.46, 0.52], belly: [0.95, 0.74, 0.78], head: [0.92, 0.64, 0.69], snout: [0.86, 0.46, 0.55] }
+                    ];
+                    const pp = pigPals[pigVar];
+                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : pp.body);
+                    const pBack = hurtTint ? [0.95, 0.30, 0.30] : (m.horrorAnimal ? [0.22, 0.10, 0.14] : pp.back);
+                    const pBelly = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.38, 0.20, 0.24] : pp.belly);
+                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : pp.head);
+                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : pp.snout;
                     const pHoof = m.horrorAnimal ? [0.16, 0.08, 0.10] : [0.44, 0.26, 0.28];
                     B(-0.33, 0.34, -0.46, 0.66, 0.54 + breath, 0.90, pBody); // anatomical barrel torso
                     B(-0.36, 0.38, -0.40, 0.72, 0.40 + breath, 0.34, pBody); // rounded ham hindquarters
@@ -21265,8 +21672,8 @@
                     B( 0.205, 0.00,  0.18 + legSwing, 0.06, 0.08, 0.15, pHoof);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false, 'dark');
                 } else if (m.type === 'sheep') {
-                    // 🐑 LIFELIKE REALISTIC SHEEP: 4 natural fleece breeds (Cream, Oatmeal, Dark-Faced Suffolk, Silver), sculpted billowy wool tufts, tapered ovine muzzle, soft drooping ears, woolly cuffs & cloven hooves!
-                    const sheepVar = Math.abs(Math.floor((m.x || 0) * 5 + (m.z || 0) * 11)) % 4;
+                    // 🐑 LIFELIKE REALISTIC SHEEP: 4 permanent fleece breeds locked via mobVar (Cream, Oatmeal, Dark-Faced Suffolk, Silver — NEVER changes color while walking!), sculpted billowy wool tufts, tapered ovine muzzle, soft drooping ears, woolly cuffs & cloven hooves!
+                    const sheepVar = mobVar % 4;
                     const sheepPals = [
                         { wool: [0.96, 0.95, 0.91], shade: [0.87, 0.85, 0.80], skin: [0.86, 0.74, 0.64], nose: [0.68, 0.52, 0.46] }, // warm cream
                         { wool: [0.92, 0.88, 0.80], shade: [0.81, 0.76, 0.67], skin: [0.76, 0.64, 0.54], nose: [0.54, 0.42, 0.36] }, // natural oatmeal
@@ -21315,8 +21722,8 @@
                     B( 0.14, 0.00,  0.18 + legSwing, 0.13, 0.08, 0.14, hoof);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.73 * mScale, 0.52 * mScale, 0.38 * mScale, m.face, false, 'amber');
                 } else if (m.type === 'cow') {
-                    // 🐮 LIFELIKE REALISTIC COW: 3 natural pasture breeds (Holstein Dairy, Jersey Fawn, Hereford Chestnut), withers shoulder ridge, swaying dewlap, broad wet-sheen muzzle, curving ivory-to-dark-tip horns, twitching ears, pink udder w/ 4 teats, jointed legs + cloven hooves & tufted swishing tail!
-                    const cowVar = Math.abs(Math.floor((m.x || 0) * 7 + (m.z || 0) * 13)) % 3;
+                    // 🐮 LIFELIKE REALISTIC COW: 3 permanent pasture breeds locked via mobVar (Holstein Dairy, Jersey Fawn, Hereford Chestnut — NEVER changes color while walking!), withers shoulder ridge, swaying dewlap, broad wet-sheen muzzle, curving ivory-to-dark-tip horns, twitching ears, pink udder w/ 4 teats, jointed legs + cloven hooves & tufted swishing tail!
+                    const cowVar = mobVar % 3;
                     const cowPals = [
                         { base: [0.95, 0.95, 0.94], dark: [0.14, 0.14, 0.16], patch: [0.14, 0.14, 0.16], muzzle: [0.84, 0.68, 0.68], belly: [0.92, 0.92, 0.90] }, // Classic Black & White Holstein!
                         { base: [0.46, 0.25, 0.14], dark: [0.32, 0.17, 0.10], patch: [0.96, 0.95, 0.92], muzzle: [0.88, 0.74, 0.70], belly: [0.94, 0.92, 0.88] }, // Hereford Auburn & White!
@@ -21392,24 +21799,34 @@
                     B( 0.235, 0.00,  0.23 + legSwing, 0.065, 0.09, 0.16, hoof);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false, 'brown');
                 } else if (m.type === 'chicken_jockey') {
-                    // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
+                    // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back (+ Realistic Mode plumage & tattered undead details!)
                     const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
+                    const jWing = hurtTint ? [0.95, 0.38, 0.38] : [0.90, 0.92, 0.95];
                     const jBeak = [0.98, 0.76, 0.16];
                     const jRed = [0.90, 0.16, 0.20];
-                    const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (m.hurt > 0 ? [0.5, 0.9, 0.55] : [0.25, 0.78, 0.35]);
+                    const zSkin = hurtTint ? [1.0, 0.35, 0.35] : (realisticMode ? [0.34, 0.52, 0.32] : (m.hurt > 0 ? [0.5, 0.9, 0.55] : [0.25, 0.78, 0.35]));
                     B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, jWhite);           // chicken body (the ride!)
-                    B(-0.27 - wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // flapping wings!
-                    B( 0.21 + wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
+                    B(-0.27 - wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, jWing); // flapping wings!
+                    B( 0.21 + wingFlap * 0.5, 0.30 + wingFlap, -0.16, 0.06, 0.22, 0.32, jWing);
                     B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, jWhite);           // chicken head
+                    if (realisticMode) {
+                        B(-0.03, 0.81, 0.18, 0.06, 0.09, 0.18, jRed);          // crimson comb on chicken mount
+                        B(-0.10, 0.42, -0.38, 0.20, 0.18, 0.14, jWing);        // feathered tail fan
+                    }
                     B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, jBeak);            // beak
                     B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, jRed);             // wattle
                     B(-0.12, 0.00, -0.02 + legSwing, 0.07, 0.25, 0.07, jBeak); // racing animated legs
                     B( 0.05, 0.00, -0.02 - legSwing, 0.07, 0.25, 0.07, jBeak);
                     // 🧟 Baby Zombie rider (tiny, sitting astride the chicken, arms reaching forward!)
                     B(-0.15, 0.92, -0.14, 0.30, 0.28, 0.28, zSkin);            // baby zombie head
+                    if (realisticMode) {
+                        B(-0.16, 1.16, -0.15, 0.32, 0.06, 0.30, [0.14, 0.18, 0.12]); // matted zombie hair
+                        B(-0.13, 0.95,  0.135, 0.26, 0.04, 0.025, [0.10, 0.06, 0.06]); // grim mouth
+                    }
                     B(-0.11, 1.02,  0.13, 0.06, 0.06, 0.03, [0.08, 0.08, 0.10]); // baby zombie eyes!
                     B( 0.05, 1.02,  0.13, 0.06, 0.06, 0.03, [0.08, 0.08, 0.10]);
-                    B(-0.17, 0.62, -0.13, 0.34, 0.30, 0.26, [0.12, 0.52, 0.85]); // teal shirt torso
+                    B(-0.17, 0.62, -0.13, 0.34, 0.30, 0.26, realisticMode ? [0.14, 0.42, 0.58] : [0.12, 0.52, 0.85]); // tattered teal shirt torso
+                    if (realisticMode) B(-0.18, 0.64, -0.14, 0.36, 0.05, 0.28, [0.24, 0.16, 0.10]); // survivor belt
                     B(-0.30, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching left arm!
                     B( 0.21, 0.72,  0.08, 0.09, 0.09, 0.34, zSkin);            // reaching right arm!
                     B(-0.24, 0.48,  0.02, 0.11, 0.24, 0.13, [0.25, 0.22, 0.55]); // dangling purple legs on chicken sides!
@@ -21418,8 +21835,8 @@
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.12 * mScale, 0.92 * mScale, 0.28 * mScale, 'normal', true);
                 } else if (m.type === 'chicken') {
-                    // 🐔 LIFELIKE REALISTIC CHICKEN: 3 natural plumage breeds (White Leghorn, Rhode Island Red, Speckled Barred), rounded breast keel, overlapping folded wing primaries, arched feathered neck, tiered tail fan, multi-lobed crimson comb, side-set glossy obsidian eyes w/ catchlight, curved 2-tone beak & 3-toed feet!
-                    const chkVar = Math.abs(Math.floor((m.x || 0) * 9 + (m.z || 0) * 5)) % 3;
+                    // 🐔 LIFELIKE REALISTIC CHICKEN: 3 permanent plumage breeds locked via mobVar (White Leghorn, Rhode Island Red, Barred Plymouth — NEVER changes color while walking!), rounded breast keel, overlapping folded wing primaries, arched feathered neck, tiered tail fan, multi-lobed crimson comb, side-set glossy obsidian eyes w/ catchlight, curved 2-tone beak & 3-toed feet!
+                    const chkVar = mobVar % 3;
                     const chkPals = [
                         { body: [0.98, 0.98, 0.96], wing: [0.90, 0.90, 0.88], tip: [0.80, 0.81, 0.83], neck: [0.99, 0.99, 0.97] }, // White Leghorn
                         { body: [0.68, 0.30, 0.14], wing: [0.54, 0.22, 0.10], tip: [0.22, 0.12, 0.08], neck: [0.78, 0.38, 0.16] }, // Rhode Island Red!
@@ -21481,10 +21898,17 @@
                     B( 0.020, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
                     B( 0.100, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
                 } else if (m.type === 'wolf') {
-                    // 🐺 LIFELIKE REALISTIC TIMBER WOLF: grizzled slate saddle over warm silver-cream flanks, deep muscular chest ruff, tapered athletic waist, narrow sculpted canine muzzle w/ wet glossy nose, fierce amber-gold eyes w/ catchlight, fur-tufted twitching ears, jointed hock legs + padded paws, lush bushy plume tail & stitched leather collar + brass tag!
-                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.58, 0.54, 0.56] : [0.76, 0.77, 0.80]));
-                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.30, 0.26, 0.30] : [0.40, 0.42, 0.47]);
-                    const lightFur = m.horrorAnimal ? [0.22, 0.18, 0.20] : [0.93, 0.92, 0.90];
+                    // 🐺 LIFELIKE REALISTIC TIMBER WOLF: 3 permanent wolf coats locked via mobVar (Timber Gray, Arctic Snow, Woodland Tawny — NEVER changes color while walking!), grizzled saddle, deep muscular chest ruff, tapered athletic waist, narrow sculpted canine muzzle w/ wet glossy nose, fierce amber-gold eyes w/ catchlight, fur-tufted twitching ears, jointed hock legs + padded paws, lush bushy plume tail & stitched leather collar + brass tag!
+                    const wolfVar = mobVar % 3;
+                    const wolfPals = [
+                        { fur: [0.76, 0.77, 0.80], dark: [0.40, 0.42, 0.47], light: [0.93, 0.92, 0.90] }, // Timber Silver-Gray
+                        { fur: [0.89, 0.90, 0.92], dark: [0.64, 0.67, 0.72], light: [0.98, 0.98, 0.99] }, // Arctic White-Silver
+                        { fur: [0.68, 0.58, 0.46], dark: [0.36, 0.28, 0.22], light: [0.88, 0.82, 0.72] }  // Woodland Tawny Timber
+                    ];
+                    const wp = wolfPals[wolfVar];
+                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.58, 0.54, 0.56] : wp.fur));
+                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.30, 0.26, 0.30] : wp.dark);
+                    const lightFur = m.horrorAnimal ? [0.22, 0.18, 0.20] : wp.light;
                     const nose = [0.08, 0.08, 0.10];
                     const paw = [0.28, 0.30, 0.34];
                     const tailWag = (m.tamed && !m.horrorAnimal) ? Math.sin(elapsed * 14.0 + m.x) * 0.14 : Math.sin(elapsed * 4.2 + m.x) * 0.05;
@@ -21540,8 +21964,8 @@
                         pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.68 * mScale, 0.48 * mScale, 0.36 * mScale, 'normal', false, 'amber');
                     }
                 } else if (m.type === 'horse') {
-                    // 🐴 MAJESTIC 3D VOXEL HORSE: 5 lifelike coats, muscular brisket & withers, arched neck, multi-strand flowing mane, sculpted jaw & velvety muzzle, white blaze & socks, jointed legs/knees/fetlocks/hooves, multi-segment swishing tail + stitched Saddle, Blanket, Brass Buckles & Bridle!
-                    const coatId = m.coat || HORSE_COATS[Math.abs(Math.floor((m.x || 0) * 3 + (m.z || 0) * 7)) % HORSE_COATS.length];
+                    // 🐴 MAJESTIC 3D VOXEL HORSE: 5 permanent coats locked via m.coat/ensureMobVariant (NEVER changes color while walking!), muscular brisket & withers, arched neck, multi-strand flowing mane, sculpted jaw & velvety muzzle, white blaze & socks, jointed legs/knees/fetlocks/hooves, multi-segment swishing tail + stitched Saddle, Blanket, Brass Buckles & Bridle!
+                    const coatId = m.coat || HORSE_COATS[mobVar % HORSE_COATS.length];
                     const palettes = {
                         chestnut: { body: [0.56, 0.28, 0.13], shade: [0.40, 0.19, 0.08], mane: [0.15, 0.08, 0.05], sock: [0.95, 0.94, 0.91], muzzle: [0.34, 0.19, 0.12] },
                         buckskin: { body: [0.83, 0.65, 0.38], shade: [0.68, 0.50, 0.26], mane: [0.18, 0.11, 0.07], sock: [0.96, 0.95, 0.92], muzzle: [0.46, 0.34, 0.22] },
@@ -21652,53 +22076,178 @@
                     const sw = 1 + Math.min(0.32, (m.fuse || 0) * 0.22);
                     const isHorror = Boolean(hauntedMode || m.hauntedMob);
                     const tw = isHorror && Math.sin(elapsed * 19 + m.x) > 0.78 ? 0.05 : 0;
-                    const cCol = swellFlash ? [0.98, 0.99, 1.0] : (hurtTint ? [1.0, 0.35, 0.35] : (isHorror ? [0.10, 0.14, 0.11] : [0.22, 0.74, 0.26]));
-                    const cDark = swellFlash ? [0.92, 0.94, 0.96] : (isHorror ? [0.38, 0.04, 0.06] : [0.14, 0.52, 0.18]);
-                    B(-0.26 * sw + tw, 1.26, -0.26 * sw, 0.52 * sw, 0.52 * sw, 0.52 * sw, cCol);
-                    B(-0.24 * sw, 0.42, -0.18 * sw, 0.48 * sw, 0.84, 0.36 * sw, cCol);
-                    B(-0.25 * sw, 0.72, -0.19 * sw, 0.50 * sw, 0.22, 0.38 * sw, cDark);
-                    B(-0.26, 0.00, -0.24 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
-                    B( 0.06, 0.00, -0.24 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
-                    B(-0.26, 0.00,  0.04 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
-                    B( 0.06, 0.00,  0.04 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
-                    const fz = 0.26 * sw;
-                    const eyeCol = isHorror ? [1.0, 0.06, 0.08] : [0.05, 0.07, 0.05];
-                    B(-0.18 + tw, 1.54, fz, 0.12, 0.12, 0.03, eyeCol);
-                    B( 0.06 + tw, 1.54, fz, 0.12, 0.12, 0.03, eyeCol);
-                    B(-0.07 + tw, 1.42, fz, 0.14, 0.14, 0.03, [0.05, 0.07, 0.05]);
-                    B(-0.14 + tw, 1.30, fz, 0.09, isHorror ? 0.18 : 0.14, 0.03, [0.05, 0.07, 0.05]);
-                    B( 0.05 + tw, 1.30, fz, 0.09, isHorror ? 0.18 : 0.14, 0.03, [0.05, 0.07, 0.05]);
-                    if (isHorror) {
-                        B(-0.13 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]); // jagged fangs!
-                        B( 0.00 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]);
-                        B( 0.08 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]);
+                    if (realisticMode && !isHorror) {
+                        // 💣🌿 REALISTIC MODE CREEPER: organic mottled moss-and-lichen camo hide, sculpted overhanging brow & deeply recessed hollow face, dorsal leaf-ridge spine, glowing gunpowder fuse fissures, jointed stalking thighs + 3 dark clawed root-toes per foot!
+                        const fuseGlow = Math.min(1, (m.fuse || 0) * 0.85);
+                        const cBase = swellFlash ? [0.99, 0.99, 0.94] : (hurtTint ? [1.0, 0.35, 0.35] : [0.22, 0.56, 0.22]);
+                        const cMoss = swellFlash ? [0.92, 0.96, 0.84] : (hurtTint ? [0.92, 0.28, 0.28] : [0.14, 0.39, 0.14]);
+                        const cLeaf = swellFlash ? [1.0, 0.98, 0.88] : [0.34, 0.68, 0.26];
+                        const cBark = swellFlash ? [0.85, 0.88, 0.80] : [0.10, 0.26, 0.11];
+                        const cClaw = [0.10, 0.12, 0.09];
+                        const cHollow = [0.03, 0.05, 0.03];
+                        const fCore = [1.0, 0.82 - fuseGlow * 0.25, 0.22];
+                        // Tapered sculpted organic head + overhanging mossy brow & dappled leaf patches
+                        B(-0.26 * sw, 1.28, -0.26 * sw, 0.52 * sw, 0.52 * sw, 0.52 * sw, cBase);
+                        B(-0.27 * sw, 1.74, -0.25 * sw, 0.54 * sw, 0.08 * sw, 0.52 * sw, cMoss); // leafy mossy crown
+                        B(-0.28 * sw, 1.66,  0.14 * sw, 0.56 * sw, 0.07 * sw, 0.16 * sw, cBark); // fierce overhanging brow ridge!
+                        B(-0.28 * sw, 1.44, -0.18 * sw, 0.10 * sw, 0.22 * sw, 0.28 * sw, cLeaf); // left cheek lichen camo
+                        B( 0.18 * sw, 1.38, -0.06 * sw, 0.10 * sw, 0.20 * sw, 0.24 * sw, cMoss); // right cheek moss camo
+                        B(-0.18 * sw, 1.24, -0.16 * sw, 0.36 * sw, 0.08,      0.32 * sw, cBark); // tapered organic neck collar
+                        // Sculpted contoured torso + dappled foliage camouflage + dorsal leaf-spine ridge
+                        B(-0.23 * sw, 0.44, -0.17 * sw, 0.46 * sw, 0.82 + breath, 0.34 * sw, cBase);
+                        B(-0.25 * sw, 0.88, -0.19 * sw, 0.50 * sw, 0.22, 0.38 * sw, cMoss); // upper mossy chest band
+                        B(-0.25 * sw, 0.56, -0.18 * sw, 0.18 * sw, 0.28, 0.36 * sw, cLeaf); // organic camo patch L
+                        B( 0.08 * sw, 0.66, -0.18 * sw, 0.17 * sw, 0.26, 0.36 * sw, cBark); // organic camo patch R
+                        B(-0.06 * sw, 0.56, -0.21 * sw, 0.12 * sw, 0.66, 0.07 * sw, cBark); // dorsal mossy spine ridge
+                        B(-0.21 * sw, 0.44, -0.19 * sw, 0.42 * sw, 0.14, 0.38 * sw, cBark); // shaded lower waist belt
+                        // Glowing crackling gunpowder chest fissures when hissing!
+                        if (fuseGlow > 0.05) {
+                            B(-0.16 * sw, 0.94, 0.17 * sw, 0.32 * sw, 0.06, 0.04, fCore);
+                            B(-0.04 * sw, 0.72, 0.17 * sw, 0.08 * sw, 0.26, 0.04, fCore);
+                            B(-0.14 * sw, 0.68, 0.17 * sw, 0.28 * sw, 0.05, 0.04, fCore);
+                            // Crackling white-gold fuse sparks orbiting torso
+                            const spC = elapsed * 14 + m.x;
+                            B(Math.cos(spC) * 0.42, 1.0 + Math.sin(spC * 2) * 0.35, Math.sin(spC) * 0.42, 0.09, 0.09, 0.09, [1.0, 0.95, 0.45]);
+                        }
+                        // 4 jointed stalking legs (mossy upper haunches + shaded lower shins + 3 dark clawed root-toes!)
+                        const legsC = [[-0.27, -0.25, legSwing * 0.8], [0.07, -0.25, -legSwing * 0.8], [-0.27, 0.05, -legSwing * 0.8], [0.07, 0.05, legSwing * 0.8]];
+                        for (let lc = 0; lc < 4; lc++) {
+                            const [lx, lz, swg] = legsC[lc];
+                            B(lx,        0.24, lz + swg * 0.65, 0.20, 0.24, 0.20, cMoss);
+                            B(lx + 0.02, 0.06, lz + 0.01 + swg, 0.16, 0.20, 0.17, cBark);
+                            B(lx + 0.01, 0.00, lz - 0.01 + swg, 0.05, 0.07, 0.22, cClaw);
+                            B(lx + 0.075,0.00, lz - 0.01 + swg, 0.05, 0.07, 0.23, cClaw);
+                            B(lx + 0.14, 0.00, lz - 0.01 + swg, 0.05, 0.07, 0.22, cClaw);
+                        }
+                        // Deeply recessed realistic Creeper face (shadowed eye wells, eerie inner glint while hissing, sculpted nasal bridge & grim mouth!)
+                        const fz = 0.26 * sw;
+                        B(-0.19, 1.53, fz - 0.01, 0.13, 0.13, 0.04, cHollow);
+                        B( 0.06, 1.53, fz - 0.01, 0.13, 0.13, 0.04, cHollow);
+                        if (fuseGlow > 0.05) {
+                            B(-0.15, 1.57, fz + 0.02, 0.05, 0.05, 0.02, fCore);
+                            B( 0.10, 1.57, fz + 0.02, 0.05, 0.05, 0.02, fCore);
+                        }
+                        B(-0.07, 1.42, fz - 0.01, 0.14, 0.14, 0.04, cHollow);
+                        B(-0.15, 1.30, fz - 0.01, 0.09, 0.15, 0.04, cHollow);
+                        B( 0.06, 1.30, fz - 0.01, 0.09, 0.15, 0.04, cHollow);
+                        B(-0.05, 1.34, fz + 0.005, 0.10, 0.05, 0.03, cBark); // grim lower jaw cleft
+                    } else {
+                        const cCol = swellFlash ? [0.98, 0.99, 1.0] : (hurtTint ? [1.0, 0.35, 0.35] : (isHorror ? [0.10, 0.14, 0.11] : [0.22, 0.74, 0.26]));
+                        const cDark = swellFlash ? [0.92, 0.94, 0.96] : (isHorror ? [0.38, 0.04, 0.06] : [0.14, 0.52, 0.18]);
+                        B(-0.26 * sw + tw, 1.26, -0.26 * sw, 0.52 * sw, 0.52 * sw, 0.52 * sw, cCol);
+                        B(-0.24 * sw, 0.42, -0.18 * sw, 0.48 * sw, 0.84, 0.36 * sw, cCol);
+                        B(-0.25 * sw, 0.72, -0.19 * sw, 0.50 * sw, 0.22, 0.38 * sw, cDark);
+                        B(-0.26, 0.00, -0.24 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                        B( 0.06, 0.00, -0.24 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                        B(-0.26, 0.00,  0.04 - legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                        B( 0.06, 0.00,  0.04 + legSwing * 0.8, 0.20, 0.44, 0.20, cDark);
+                        const fz = 0.26 * sw;
+                        const eyeCol = isHorror ? [1.0, 0.06, 0.08] : [0.05, 0.07, 0.05];
+                        B(-0.18 + tw, 1.54, fz, 0.12, 0.12, 0.03, eyeCol);
+                        B( 0.06 + tw, 1.54, fz, 0.12, 0.12, 0.03, eyeCol);
+                        B(-0.07 + tw, 1.42, fz, 0.14, 0.14, 0.03, [0.05, 0.07, 0.05]);
+                        B(-0.14 + tw, 1.30, fz, 0.09, isHorror ? 0.18 : 0.14, 0.03, [0.05, 0.07, 0.05]);
+                        B( 0.05 + tw, 1.30, fz, 0.09, isHorror ? 0.18 : 0.14, 0.03, [0.05, 0.07, 0.05]);
+                        if (isHorror) {
+                            B(-0.13 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]); // jagged fangs!
+                            B( 0.00 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]);
+                            B( 0.08 + tw, 1.38, fz + 0.02, 0.05, 0.06, 0.02, [0.98, 0.96, 0.92]);
+                        }
                     }
                 } else if (m.type === 'skeleton') {
                     const isHorror = Boolean(hauntedMode || m.hauntedMob);
-                    const bone = hurtTint ? [1.0, 0.42, 0.42] : (isHorror ? [0.76, 0.72, 0.68] : [0.90, 0.91, 0.93]);
-                    const rib = isHorror ? [0.36, 0.05, 0.07] : [0.68, 0.70, 0.75];
-                    const bowCol = isHorror ? [0.22, 0.05, 0.06] : [0.58, 0.35, 0.16];
-                    const tw = isHorror && Math.sin(elapsed * 21 + m.z) > 0.75 ? -0.05 : 0;
-                    B(-0.25 + tw, 1.28, -0.25, 0.50, 0.50, 0.50, bone);
-                    B(-0.22, 0.58, -0.14, 0.44, 0.70, 0.28, rib);
-                    B(-0.36, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
-                    B( 0.24, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
-                    B( 0.24, 0.80,  0.50, 0.09, 0.48, 0.09, bowCol);
-                    B(-0.18, 0.00, -0.08 + legSwing, 0.13, 0.60, 0.14, bone);
-                    B( 0.05, 0.00, -0.08 - legSwing, 0.13, 0.60, 0.14, bone);
-                    B(-0.17 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
-                    B( 0.05 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
-                    B(-0.12 + tw, 1.33 - (isHorror ? Math.abs(Math.sin(elapsed * 14)) * 0.05 : 0), 0.25, 0.24, isHorror ? 0.10 : 0.06, 0.03, [0.12, 0.04, 0.05]);
-                    if (isHorror) {
-                        B(-0.14 + tw, 1.53, 0.28, 0.06, 0.06, 0.02, [1.0, 0.08, 0.08]); // blazing crimson ember eyes!
-                        B( 0.08 + tw, 1.53, 0.28, 0.06, 0.06, 0.02, [1.0, 0.08, 0.08]);
-                        B(-0.26 + tw, 1.76, -0.04, 0.08, 0.26, 0.08, [0.35, 0.04, 0.06]); // jagged bone horns!
-                        B( 0.18 + tw, 1.76, -0.04, 0.08, 0.26, 0.08, [0.35, 0.04, 0.06]);
-                        B(-0.37, 0.96, 0.66, 0.14, 0.12, 0.12, [0.75, 0.06, 0.08]); // crimson claws!
-                        B( 0.23, 0.96, 0.66, 0.14, 0.12, 0.12, [0.75, 0.06, 0.08]);
+                    if (realisticMode && !isHorror) {
+                        // 💀🏹 REALISTIC MODE SKELETON: anatomically weathered ivory skull w/ brow ridge, cheekbones, nasal cavity & toothed jaw, true curved ribcage + spine vertebrae + pelvis + clavicles, leather quiver w/ arrows, jointed limbs & curved recurve bow w/ taut bowstring + nocked iron arrow!
+                        const bone = hurtTint ? [1.0, 0.42, 0.42] : [0.91, 0.89, 0.83];
+                        const boneSh = hurtTint ? [0.90, 0.32, 0.32] : [0.74, 0.71, 0.65];
+                        const voidC = [0.05, 0.04, 0.05];
+                        const wood = [0.54, 0.32, 0.15];
+                        const leather = [0.34, 0.20, 0.10];
+                        // Sculpted anatomical cranium + brow ridge + cheekbones + toothed mandible
+                        B(-0.24, 1.40, -0.24, 0.48, 0.38, 0.46, bone);           // upper cranium
+                        B(-0.21, 1.76, -0.20, 0.42, 0.05, 0.38, boneSh);         // rounded skull dome
+                        B(-0.25, 1.62,  0.14, 0.50, 0.06, 0.11, boneSh);         // prominent supraorbital brow ridge
+                        B(-0.22, 1.44,  0.10, 0.44, 0.09, 0.15, boneSh);         // sculpted zygomatic cheekbones
+                        B(-0.18, 1.29, -0.14, 0.36, 0.13, 0.36, bone);           // narrow articulated lower jawbone
+                        B(-0.18, 1.50,  0.22, 0.13, 0.12, 0.04, voidC);          // hollow deep left eye socket
+                        B( 0.05, 1.50,  0.22, 0.13, 0.12, 0.04, voidC);          // hollow deep right eye socket
+                        B(-0.13, 1.54,  0.25, 0.035, 0.035, 0.02, [0.72, 0.88, 0.98]); // eerie spectral eye glint
+                        B( 0.095,1.54,  0.25, 0.035, 0.035, 0.02, [0.72, 0.88, 0.98]);
+                        B(-0.04, 1.42,  0.22, 0.08, 0.08, 0.03, voidC);          // triangular nasal cavity
+                        B(-0.13, 1.33,  0.22, 0.26, 0.06, 0.03, voidC);          // open jaw gap
+                        for (let ti = -2; ti <= 2; ti++) {
+                            B(ti * 0.05 - 0.015, 1.35, 0.24, 0.032, 0.045, 0.02, [0.97, 0.96, 0.90]); // individual teeth!
+                        }
+                        // True hollow ribcage: cervical neck + spinal vertebrae + 4 individual curved ribs + sternum + clavicles + pelvic hip bone!
+                        B(-0.06, 1.18, -0.08, 0.12, 0.14, 0.12, boneSh);         // cervical neck spine
+                        B(-0.07, 0.62, -0.13, 0.14, 0.62, 0.12, boneSh);         // thoracic + lumbar spinal column
+                        B(-0.25, 1.18, -0.06, 0.50, 0.06, 0.14, bone);           // clavicles (collarbones)
+                        B(-0.05, 0.84,  0.09, 0.10, 0.36, 0.06, bone);           // breastbone sternum
+                        for (let rb = 0; rb < 4; rb++) {
+                            const ry = 1.10 - rb * 0.105;
+                            const rw = 0.44 - rb * 0.03;
+                            B(-rw * 0.5, ry, -0.11, rw, 0.055, 0.23, rb % 2 === 0 ? bone : boneSh); // 4 individual curved ribs!
+                        }
+                        B(-0.22, 0.56, -0.11, 0.44, 0.12, 0.22, bone);           // sculpted pelvic hip girdle
+                        // Leather arrow quiver + fletched arrows strapped diagonally across its back!
+                        B(-0.12, 0.78, -0.24, 0.18, 0.44, 0.11, leather);
+                        B(-0.09, 1.22, -0.22, 0.035, 0.14, 0.035, wood);
+                        B(-0.02, 1.22, -0.22, 0.035, 0.14, 0.035, wood);
+                        B(-0.10, 1.34, -0.23, 0.055, 0.06, 0.055, [0.96, 0.96, 0.98]); // white arrow fletching feathers
+                        B(-0.03, 1.34, -0.23, 0.055, 0.06, 0.055, [0.92, 0.22, 0.22]); // crimson fletching
+                        // Jointed skeletal arms (humerus + elbow joint + forearm + skeletal hands)
+                        B(-0.35, 1.12, -0.05, 0.11, 0.11, 0.11, boneSh);         // L shoulder ball
+                        B( 0.24, 1.12, -0.05, 0.11, 0.11, 0.11, boneSh);         // R shoulder ball
+                        B(-0.34, 0.98, -0.02, 0.09, 0.10, 0.30, bone);           // L humerus
+                        B(-0.35, 0.96,  0.26, 0.10, 0.10, 0.10, boneSh);         // L elbow joint
+                        B(-0.33, 0.96,  0.34, 0.08, 0.09, 0.24, bone);           // L forearm pulling bowstring
+                        B( 0.25, 0.98, -0.02, 0.09, 0.10, 0.30, bone);           // R humerus
+                        B( 0.24, 0.96,  0.26, 0.10, 0.10, 0.10, boneSh);         // R elbow joint
+                        B( 0.25, 0.96,  0.34, 0.08, 0.09, 0.24, bone);           // R forearm gripping bow
+                        // Curved multi-segment recurve wooden bow + taut pale bowstring + nocked iron-tipped arrow!
+                        B( 0.25, 0.92,  0.54, 0.08, 0.22, 0.09, leather);        // leather bow handle grip
+                        B( 0.25, 1.14,  0.48, 0.07, 0.18, 0.08, wood);           // upper curved bow limb
+                        B( 0.25, 1.30,  0.39, 0.06, 0.13, 0.08, wood);           // upper recurve tip
+                        B( 0.25, 0.74,  0.48, 0.07, 0.18, 0.08, wood);           // lower curved bow limb
+                        B( 0.25, 0.62,  0.39, 0.06, 0.13, 0.08, wood);           // lower recurve tip
+                        B( 0.275,0.65,  0.37, 0.02, 0.74, 0.02, [0.92, 0.90, 0.86]); // taut pale bowstring
+                        B( 0.24, 1.00,  0.34, 0.035, 0.035, 0.42, wood);         // nocked arrow shaft
+                        B( 0.225,0.985, 0.74, 0.065, 0.065, 0.09, [0.76, 0.80, 0.86]); // steel arrowhead!
+                        // Jointed femur -> kneecap (patella) -> shin tibia -> bony feet!
+                        B(-0.17, 0.30, -0.07 + legSwing * 0.7, 0.10, 0.28, 0.10, bone);
+                        B( 0.07, 0.30, -0.07 - legSwing * 0.7, 0.10, 0.28, 0.10, bone);
+                        B(-0.18, 0.26, -0.05 + legSwing * 0.8, 0.11, 0.09, 0.11, boneSh); // patella kneecaps
+                        B( 0.07, 0.26, -0.05 - legSwing * 0.8, 0.11, 0.09, 0.11, boneSh);
+                        B(-0.16, 0.05, -0.06 + legSwing, 0.09, 0.23, 0.09, bone);
+                        B( 0.07, 0.05, -0.06 - legSwing, 0.09, 0.23, 0.09, bone);
+                        B(-0.17, 0.00, -0.04 + legSwing, 0.11, 0.06, 0.18, boneSh);       // bony skeletal feet
+                        B( 0.06, 0.00, -0.04 - legSwing, 0.11, 0.06, 0.18, boneSh);
+                    } else {
+                        const bone = hurtTint ? [1.0, 0.42, 0.42] : (isHorror ? [0.76, 0.72, 0.68] : [0.90, 0.91, 0.93]);
+                        const rib = isHorror ? [0.36, 0.05, 0.07] : [0.68, 0.70, 0.75];
+                        const bowCol = isHorror ? [0.22, 0.05, 0.06] : [0.58, 0.35, 0.16];
+                        const tw = isHorror && Math.sin(elapsed * 21 + m.z) > 0.75 ? -0.05 : 0;
+                        B(-0.25 + tw, 1.28, -0.25, 0.50, 0.50, 0.50, bone);
+                        B(-0.22, 0.58, -0.14, 0.44, 0.70, 0.28, rib);
+                        B(-0.36, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
+                        B( 0.24, 0.96,  0.02, 0.12, 0.13, isHorror ? 0.68 : 0.54, bone);
+                        B( 0.24, 0.80,  0.50, 0.09, 0.48, 0.09, bowCol);
+                        B(-0.18, 0.00, -0.08 + legSwing, 0.13, 0.60, 0.14, bone);
+                        B( 0.05, 0.00, -0.08 - legSwing, 0.13, 0.60, 0.14, bone);
+                        B(-0.17 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
+                        B( 0.05 + tw, 1.50,  0.25, 0.12, 0.11, 0.03, [0.05, 0.03, 0.04]);
+                        B(-0.12 + tw, 1.33 - (isHorror ? Math.abs(Math.sin(elapsed * 14)) * 0.05 : 0), 0.25, 0.24, isHorror ? 0.10 : 0.06, 0.03, [0.12, 0.04, 0.05]);
+                        if (isHorror) {
+                            B(-0.14 + tw, 1.53, 0.28, 0.06, 0.06, 0.02, [1.0, 0.08, 0.08]); // blazing crimson ember eyes!
+                            B( 0.08 + tw, 1.53, 0.28, 0.06, 0.06, 0.02, [1.0, 0.08, 0.08]);
+                            B(-0.26 + tw, 1.76, -0.04, 0.08, 0.26, 0.08, [0.35, 0.04, 0.06]); // jagged bone horns!
+                            B( 0.18 + tw, 1.76, -0.04, 0.08, 0.26, 0.08, [0.35, 0.04, 0.06]);
+                            B(-0.37, 0.96, 0.66, 0.14, 0.12, 0.12, [0.75, 0.06, 0.08]); // crimson claws!
+                            B( 0.23, 0.96, 0.66, 0.14, 0.12, 0.12, [0.75, 0.06, 0.08]);
+                        }
                     }
                 } else if (m.type === 'wither_skeleton') {
-                    // Tall Charred-Black Nether Wither Skeleton with Dark Stone Sword!
+                    // Tall Charred-Black Nether Wither Skeleton with Dark Stone Sword (+ Realistic Mode sculpted charred ribcage, spine, pelvis & cross-guarded Stone Greatsword!)
                     const wBone = hurtTint ? [1.0, 0.35, 0.35] : [0.18, 0.18, 0.22];
                     const wRib = [0.28, 0.28, 0.33];
                     const wSword = [0.54, 0.56, 0.62];
@@ -21706,7 +22255,19 @@
                     B(-0.18, 1.96,  0.27, 0.13, 0.10, 0.03, [0.04, 0.04, 0.05]); // hollow eyes
                     B( 0.05, 1.96,  0.27, 0.13, 0.10, 0.03, [0.04, 0.04, 0.05]);
                     B(-0.14, 1.80,  0.27, 0.28, 0.07, 0.03, [0.08, 0.08, 0.10]); // dark jaw
-                    B(-0.25, 0.84, -0.15, 0.50, 0.88, 0.30, wRib);           // tall charred ribcage
+                    if (realisticMode) {
+                        B(-0.28, 2.08,  0.14, 0.56, 0.07, 0.15, wRib);       // charred brow ridge
+                        B(-0.14, 1.99,  0.29, 0.04, 0.04, 0.02, [0.95, 0.42, 0.18]); // smoldering ember socket eyes!
+                        B( 0.09, 1.99,  0.29, 0.04, 0.04, 0.02, [0.95, 0.42, 0.18]);
+                        B(-0.08, 0.88, -0.14, 0.16, 0.84, 0.14, wBone);      // charred spine
+                        for (let wr = 0; wr < 4; wr++) B(-0.26, 1.54 - wr * 0.15, -0.12, 0.52, 0.07, 0.26, wr % 2 === 0 ? wRib : wBone); // individual charred ribs
+                        B(-0.24, 0.80, -0.13, 0.48, 0.14, 0.26, wRib);       // dark pelvis
+                        B(-0.42, 1.62, -0.09, 0.20, 0.14, 0.20, wRib);       // shoulder pauldrons
+                        B( 0.22, 1.62, -0.09, 0.20, 0.14, 0.20, wRib);
+                        B( 0.21, 1.24,  0.28, 0.24, 0.22, 0.07, [0.32, 0.34, 0.38]); // greatsword crossguard!
+                    } else {
+                        B(-0.25, 0.84, -0.15, 0.50, 0.88, 0.30, wRib);       // tall charred ribcage
+                    }
                     B(-0.40, 1.18, -0.04, 0.14, 0.62, 0.16, wBone);          // left arm
                     B( 0.26, 1.24,  0.04, 0.14, 0.56, 0.24, wBone);          // right sword arm
                     B( 0.28, 1.32,  0.24, 0.09, 0.11, 0.82, wSword);         // dark Stone Sword!
@@ -21751,8 +22312,15 @@
                     B( 0.74, 0.54, -0.30, 0.54, 0.26, 0.60, wdBone);
                     B(-0.56, 0.00, -0.28, 0.42, 0.94, 0.56, wdDark);         // sturdy pillar legs
                     B( 0.14, 0.00, -0.28, 0.42, 0.94, 0.56, wdDark);
+                    if (realisticMode) {
+                        B(-0.54, 1.18,  0.46, 1.08, 0.12, 0.10, wdBone);     // extra lower bone rib arch
+                        B(-1.12, 2.98, -0.08, 0.22, 0.26, 0.16, wdCyan);     // glowing sonic antler tips
+                        B( 0.90, 2.98, -0.08, 0.22, 0.26, 0.16, wdCyan);
+                        B(-1.26, 1.48,  0.14, 0.52, 0.14, 0.18, wdCyan);     // pulsing Sculk arm veins
+                        B( 0.74, 1.48,  0.14, 0.52, 0.14, 0.18, wdCyan);
+                    }
                 } else if (m.type === 'piglin') {
-                    // Authentic Nether Piglin: snout, white tusks, floppy ears, gold shoulder guard & Golden Sword!
+                    // Authentic Nether Piglin: snout, white tusks, floppy ears, gold shoulder guard & Golden Sword (+ Realistic Mode nostrils, gold ear rings, pauldrons & hilted sword!)
                     const pSkin = hurtTint ? [1.0, 0.35, 0.35] : [0.94, 0.66, 0.56];
                     const pTunic = [0.46, 0.26, 0.14];
                     const pGold = [0.98, 0.82, 0.18];
@@ -21771,8 +22339,18 @@
                     B( 0.32, 0.94,  0.24, 0.08, 0.10, 0.72, pGold);          // gleaming Golden Sword!
                     B(-0.26, 0.00, -0.14, 0.22, 0.58, 0.26, pTunic);         // legs
                     B( 0.04, 0.00, -0.14, 0.22, 0.58, 0.26, pTunic);
+                    if (realisticMode) {
+                        B(-0.08, 1.38,  0.35, 0.045, 0.055, 0.025, [0.24, 0.10, 0.10]); // snout nostrils
+                        B( 0.035,1.38,  0.35, 0.045, 0.055, 0.025, [0.24, 0.10, 0.10]);
+                        B(-0.39, 1.44, -0.02, 0.05, 0.07, 0.07, pGold);      // gleaming gold ear hoop
+                        B( 0.34, 1.44, -0.02, 0.05, 0.07, 0.07, pGold);
+                        B(-0.48, 1.14, -0.13, 0.20, 0.16, 0.26, pGold);      // forged gold shoulder pauldron
+                        B( 0.26, 0.87,  0.26, 0.20, 0.22, 0.06, [0.68, 0.48, 0.10]); // sword crossguard
+                        B(-0.27, 0.00, -0.15, 0.24, 0.14, 0.28, [0.24, 0.14, 0.08]); // leather boots
+                        B( 0.03, 0.00, -0.15, 0.24, 0.14, 0.28, [0.24, 0.14, 0.08]);
+                    }
                 } else if (m.type === 'enderman') {
-                    // Iconic Tall 2.9-block Jet-Black Enderman with Glowing Purple Eyes!
+                    // Iconic Tall 2.9-block Jet-Black Enderman with Glowing Purple Eyes (+ Realistic Mode sculpted void ribcage, jointed limbs, clawed fingers & 3 swirling Ender aura motes!)
                     const eBlk = hurtTint ? [1.0, 0.35, 0.65] : [0.06, 0.06, 0.09];
                     const eDark = [0.11, 0.10, 0.15];
                     const eEye = [0.92, 0.26, 0.98];
@@ -21787,9 +22365,31 @@
                     B( 0.26, 0.92, -0.06, 0.11, 1.38, 0.12, eBlk);
                     B(-0.18, 0.00, -0.06, 0.11, 1.44, 0.12, eBlk);           // super long legs!
                     B( 0.07, 0.00, -0.06, 0.11, 1.44, 0.12, eBlk);
-                    // Orbiting purple Ender sparkle (plus screaming jaw & red shadow eyes in Haunted Mode!)
-                    const spA = elapsed * 3.5 + m.x;
-                    B(Math.cos(spA) * 0.55 - 0.06, 1.6 + Math.sin(spA * 2) * 0.35, Math.sin(spA) * 0.55 - 0.06, 0.12, 0.12, 0.12, eEye);
+                    if (realisticMode) {
+                        B(-0.26, 2.62,  0.14, 0.52, 0.06, 0.12, eDark);      // angular obsidian brow ridge
+                        B(-0.10, 2.28, -0.10, 0.20, 0.10, 0.20, eDark);      // slender neck column
+                        B(-0.27, 2.02, -0.16, 0.54, 0.12, 0.32, eBlk);       // broad sculpted void shoulders
+                        B(-0.20, 1.80,  0.13, 0.40, 0.06, 0.04, [0.22, 0.14, 0.30]); // armored void rib plates
+                        B(-0.18, 1.66,  0.13, 0.36, 0.06, 0.04, [0.22, 0.14, 0.30]);
+                        B(-0.04, 1.56,  0.14, 0.08, 0.42, 0.03, [0.46, 0.14, 0.62]); // faint glowing void sternum seam!
+                        B(-0.39, 1.52, -0.07, 0.14, 0.10, 0.14, eDark);      // elbow & knee joints
+                        B( 0.25, 1.52, -0.07, 0.14, 0.10, 0.14, eDark);
+                        B(-0.19, 0.72, -0.07, 0.13, 0.10, 0.14, eDark);
+                        B( 0.06, 0.72, -0.07, 0.13, 0.10, 0.14, eDark);
+                        // Long void claws at fingertips
+                        B(-0.38, 0.78, -0.04, 0.04, 0.16, 0.04, eDark);
+                        B(-0.32, 0.76,  0.00, 0.04, 0.18, 0.04, eDark);
+                        B( 0.27, 0.78, -0.04, 0.04, 0.16, 0.04, eDark);
+                        B( 0.33, 0.76,  0.00, 0.04, 0.18, 0.04, eDark);
+                    }
+                    // Orbiting purple Ender sparkles (3 staggered glowing motes in Realistic Mode!)
+                    const spCnt = realisticMode ? 3 : 1;
+                    for (let si = 0; si < spCnt; si++) {
+                        const spA = elapsed * (3.2 + si * 0.7) + m.x + si * 2.1;
+                        const radE = 0.52 + si * 0.16;
+                        const szE = si === 0 ? 0.12 : 0.08;
+                        B(Math.cos(spA) * radE - szE * 0.5, 1.2 + si * 0.48 + Math.sin(spA * 2) * 0.32, Math.sin(spA) * radE - szE * 0.5, szE, szE, szE, si % 2 === 0 ? eEye : eCore);
+                    }
                     if (hauntedMode) {
                         B(-0.18, 2.36, 0.25, 0.36, 0.12, 0.05, [0.02, 0.01, 0.02]); // unhinged screaming mouth (below the eyes at 2.52, never covering them!)
                         B(-0.12, 2.38, 0.28, 0.24, 0.08, 0.03, [1.0, 0.08, 0.14]);
@@ -21798,7 +22398,7 @@
                         }
                     }
                 } else if (m.type === 'blaze') {
-                    // Hovering Nether Blaze with Glowing Eyes & 4 Orbiting Spinning Golden Blaze Rods!
+                    // Hovering Nether Blaze with Glowing Eyes & Spinning Golden Blaze Rods (+ Realistic Mode armored ember helm, molten core & 8 two-tier fiery rods!)
                     const bHead = hurtTint ? [1.0, 0.35, 0.35] : [0.98, 0.72, 0.14];
                     const bRod = [1.0, 0.86, 0.20];
                     const bCore = [0.24, 0.12, 0.06];
@@ -21806,38 +22406,64 @@
                     B(-0.18, 1.32,  0.26, 0.12, 0.10, 0.03, [1.0, 1.0, 0.82]); // blazing bright eyes!
                     B( 0.06, 1.32,  0.26, 0.12, 0.10, 0.03, [1.0, 1.0, 0.82]);
                     B(-0.14, 0.35, -0.14, 0.28, 0.76, 0.28, bCore);          // smoky core pillar
-                    for (let r = 0; r < 4; r++) {
-                        const ra = elapsed * 4.2 + r * (Math.PI / 2);
-                        const rx = Math.cos(ra) * 0.52 - 0.06;
-                        const rz = Math.sin(ra) * 0.52 - 0.06;
-                        const ry = 0.28 + (r % 2) * 0.34 + Math.sin(elapsed * 5 + r) * 0.08;
-                        B(rx, ry, rz, 0.12, 0.58, 0.12, bRod);               // spinning Blaze Rods!
+                    if (realisticMode) {
+                        B(-0.29, 1.56, -0.29, 0.58, 0.10, 0.58, [0.44, 0.18, 0.06]); // charred iron-bronze ember crown
+                        B(-0.27, 1.30,  0.25, 0.54, 0.14, 0.025, [0.16, 0.07, 0.04]); // dark visor band framing glowing eyes
+                        B(-0.18, 1.32,  0.28, 0.12, 0.10, 0.03, [1.0, 1.0, 0.88]);
+                        B( 0.06, 1.32,  0.28, 0.12, 0.10, 0.03, [1.0, 1.0, 0.88]);
+                        B(-0.10, 0.48, -0.10, 0.20, 0.52, 0.20, [1.0, 0.48, 0.08]); // incandescent molten inner furnace core!
+                        // Rising dark ash smoke puffs
+                        for (let sm = 0; sm < 3; sm++) {
+                            const smY = 1.65 + ((elapsed * 0.9 + sm * 0.33) % 0.85);
+                            B(Math.sin(elapsed * 2 + sm * 2.1) * 0.18 - 0.08, smY, Math.cos(elapsed * 2 + sm) * 0.18 - 0.08, 0.16, 0.16, 0.16, [0.18, 0.14, 0.14]);
+                        }
+                    }
+                    const rodCount = realisticMode ? 8 : 4;
+                    for (let r = 0; r < rodCount; r++) {
+                        const isOuter = r >= 4;
+                        const ra = elapsed * (isOuter ? -3.1 : 4.2) + (r % 4) * (Math.PI / 2) + (isOuter ? 0.4 : 0);
+                        const radB = isOuter ? 0.72 : 0.48;
+                        const rx = Math.cos(ra) * radB - 0.06;
+                        const rz = Math.sin(ra) * radB - 0.06;
+                        const ry = (isOuter ? 0.16 : 0.34) + (r % 2) * 0.32 + Math.sin(elapsed * 5 + r) * 0.08;
+                        B(rx, ry, rz, 0.11, isOuter ? 0.48 : 0.58, 0.11, isOuter ? [1.0, 0.54, 0.10] : bRod); // spinning Blaze Rods!
+                        if (realisticMode) B(rx - 0.01, ry + (isOuter ? 0.46 : 0.56), rz - 0.01, 0.13, 0.07, 0.13, [1.0, 0.96, 0.65]); // blazing molten rod caps!
                     }
                 } else if (m.type === 'ghast') {
-                    // 👻 Authentic Giant 4x4x4 Minecraft Nether Ghast with weeping face & 9 swaying tentacles!
+                    // 👻 Authentic Giant 4x4x4 Minecraft Nether Ghast with weeping face & 9 swaying tentacles (+ Realistic Mode furrowed brows, glistening tears & multi-segment articulated tentacles!)
                     const gWhite = hurtTint ? [1.0, 0.42, 0.42] : [0.94, 0.94, 0.96];
                     const gShade = hurtTint ? [0.85, 0.32, 0.32] : [0.82, 0.82, 0.86];
                     const firing = (m.firingT || 0) > 0;
                     B(-1.85, 0.90, -1.85, 3.70, 3.70, 3.70, gWhite);         // giant boxy floating Ghast cube!
                     B(-1.87, 0.90, -1.87, 3.74, 0.28, 3.74, gShade);         // subtle lower rim shading
+                    if (realisticMode) {
+                        B(-1.88, 4.38, -1.88, 3.76, 0.24, 3.76, gShade);     // sculpted top contour bevel
+                        B(-1.25, 3.16,  1.84, 0.88, 0.14, 0.10, gShade);     // furrowed mourning brow folds
+                        B( 0.37, 3.16,  1.84, 0.88, 0.14, 0.10, gShade);
+                    }
                     // Sad tear-streaked eyes (open bright fiery red when shooting a Ghast Fireball!)
                     B(-1.15, 2.75, 1.86, 0.72, firing ? 0.34 : 0.14, 0.06, firing ? [0.98, 0.18, 0.10] : [0.22, 0.22, 0.26]);
                     B( 0.43, 2.75, 1.86, 0.72, firing ? 0.34 : 0.14, 0.06, firing ? [0.98, 0.18, 0.10] : [0.22, 0.22, 0.26]);
-                    B(-1.05, 1.95, 1.85, 0.16, 0.80, 0.04, [0.72, 0.74, 0.80]); // weeping tear streaks
-                    B( 0.89, 1.95, 1.85, 0.16, 0.80, 0.04, [0.72, 0.74, 0.80]);
+                    B(-1.05, 1.95, 1.85, 0.16, 0.80, 0.04, realisticMode ? [0.66, 0.82, 0.94] : [0.72, 0.74, 0.80]); // glistening weeping tear streaks
+                    B( 0.89, 1.95, 1.85, 0.16, 0.80, 0.04, realisticMode ? [0.66, 0.82, 0.94] : [0.72, 0.74, 0.80]);
                     // Ghast mouth (opens wide glowing orange-red when firing!)
                     B(-0.46, firing ? 1.55 : 1.72, 1.86, 0.92, firing ? 0.82 : 0.46, 0.06, firing ? [0.98, 0.36, 0.10] : [0.28, 0.14, 0.16]);
-                    // 9 animated swaying Ghast tentacles hanging below!
+                    // 9 animated swaying Ghast tentacles hanging below (2-segment tapering in Realistic Mode!)
                     for (let tx = -1; tx <= 1; tx++) {
                         for (let tz = -1; tz <= 1; tz++) {
                             const idx = (tx + 1) * 3 + (tz + 1);
                             const tLen = 1.65 + (idx % 3) * 0.45;
                             const sway = Math.sin(elapsed * 3.2 + idx * 0.9) * 0.24;
-                            B(tx * 1.15 - 0.18 + sway * 0.35, 0.92 - tLen, tz * 1.15 - 0.18 + sway, 0.36, tLen, 0.36, gShade);
+                            if (realisticMode) {
+                                B(tx * 1.15 - 0.19 + sway * 0.3, 0.92 - tLen * 0.55, tz * 1.15 - 0.19 + sway * 0.5, 0.38, tLen * 0.58, 0.38, gWhite);
+                                B(tx * 1.15 - 0.14 + sway * 0.8, 0.92 - tLen,        tz * 1.15 - 0.14 + sway * 1.25, 0.28, tLen * 0.52, 0.28, gShade);
+                            } else {
+                                B(tx * 1.15 - 0.18 + sway * 0.35, 0.92 - tLen, tz * 1.15 - 0.18 + sway, 0.36, tLen, 0.36, gShade);
+                            }
                         }
                     }
                 } else if (m.type === 'zombified_piglin') {
-                    // 🧟🐷 Authentic Minecraft Zombified Piglin: half pink snout / half zombie green rot + Golden Sword!
+                    // 🧟🐷 Authentic Minecraft Zombified Piglin: half pink snout / half zombie green rot + Golden Sword (+ Realistic Mode exposed ribs, tusk & cross-guarded blade!)
                     const zPink = hurtTint ? [1.0, 0.35, 0.35] : [0.92, 0.62, 0.62];
                     const zRot = hurtTint ? [0.85, 0.32, 0.32] : [0.34, 0.56, 0.24];
                     const zBone = [0.92, 0.92, 0.88];
@@ -21850,13 +22476,19 @@
                     B( 0.08, 1.54,  0.26, 0.10, 0.09, 0.03, [0.98, 0.98, 0.96]);
                     B(-0.30, 0.58, -0.18, 0.60, 0.72, 0.36, zRot);
                     B(-0.31, 0.58, -0.19, 0.62, 0.24, 0.38, [0.42, 0.28, 0.14]); // loincloth
+                    if (realisticMode) {
+                        B(-0.18, 1.06,  0.18, 0.36, 0.055, 0.04, zBone);     // exposed weathered ribs!
+                        B(-0.16, 0.94,  0.18, 0.32, 0.055, 0.04, zBone);
+                        B(-0.16, 1.25,  0.30, 0.055, 0.14, 0.10, zBone);     // jagged tusk
+                        B( 0.26, 0.85,  0.46, 0.20, 0.22, 0.06, [0.68, 0.48, 0.10]); // golden sword guard
+                    }
                     B(-0.46, 0.84,  0.04, 0.16, 0.22, 0.52, zPink);          // zombie-raised left arm
                     B( 0.30, 0.84,  0.04, 0.16, 0.22, 0.52, zRot);           // raised sword arm
                     B( 0.32, 0.92,  0.48, 0.08, 0.10, 0.68, zGold);          // Golden Sword!
                     B(-0.26, 0.00, -0.14 + legSwing * 0.5, 0.22, 0.58, 0.26, zPink);
                     B( 0.04, 0.00, -0.14 - legSwing * 0.5, 0.22, 0.58, 0.26, zRot);
                 } else if (m.type === 'piglin_brute') {
-                    // 🪓🐷 Dark-Armored Nether Fortress Piglin Brute with Gold Bracer & Golden Axe!
+                    // 🪓🐷 Dark-Armored Nether Fortress Piglin Brute with Gold Bracer & Golden Axe (+ Realistic Mode facial scar, tusks, armored pauldrons & horned battleaxe!)
                     const bSkin = hurtTint ? [1.0, 0.35, 0.35] : [0.92, 0.62, 0.52];
                     const bArmor = [0.18, 0.14, 0.14];
                     const bGold = [0.98, 0.82, 0.18];
@@ -21866,6 +22498,13 @@
                     B( 0.08, 1.56,  0.28, 0.12, 0.10, 0.03, [0.98, 0.98, 1.0]);
                     B(-0.34, 0.58, -0.22, 0.68, 0.76, 0.44, bArmor);         // dark Nether tunic
                     B(-0.36, 0.84, -0.24, 0.72, 0.14, 0.48, bGold);          // gold belt & shoulder trim
+                    if (realisticMode) {
+                        B(-0.18, 1.28,  0.32, 0.06, 0.16, 0.10, [0.98, 0.97, 0.93]); // ivory tusks
+                        B( 0.12, 1.28,  0.32, 0.06, 0.16, 0.10, [0.98, 0.97, 0.93]);
+                        B(-0.16, 1.48,  0.29, 0.04, 0.26, 0.025, [0.58, 0.20, 0.20]); // battle scar across eye!
+                        B(-0.52, 1.18, -0.15, 0.24, 0.18, 0.30, bGold);      // heavy gold brute pauldron
+                        B( 0.28, 1.18, -0.15, 0.24, 0.18, 0.30, bGold);
+                    }
                     B(-0.50, 0.70, -0.12, 0.18, 0.60, 0.24, bSkin);
                     B( 0.32, 0.82,  0.04, 0.18, 0.48, 0.26, bArmor);
                     B( 0.35, 0.90,  0.24, 0.07, 0.10, 0.62, [0.46, 0.28, 0.12]); // axe handle
@@ -21873,7 +22512,7 @@
                     B(-0.28, 0.00, -0.15 + legSwing * 0.5, 0.24, 0.58, 0.28, bArmor);
                     B( 0.04, 0.00, -0.15 - legSwing * 0.5, 0.24, 0.58, 0.28, bArmor);
                 } else if (m.type === 'magma_cube') {
-                    // 🟧🔥 Authentic Minecraft Magma Cube: dark basalt slices that spring open revealing molten orange core when hopping!
+                    // 🟧🔥 Authentic Minecraft Magma Cube: dark basalt slices that spring open revealing molten orange core when hopping (+ Realistic Mode cracked lava veins & rising sparks!)
                     const mDark = hurtTint ? [1.0, 0.35, 0.35] : [0.22, 0.07, 0.05];
                     const mLava = [1.0, 0.58, 0.08];
                     const mHot = [1.0, 0.92, 0.28];
@@ -21884,8 +22523,14 @@
                     B(-0.46, 0.66 + split * 1.7, -0.46, 0.92, 0.26, 0.92, mDark); // top cap slice
                     B(-0.28, 0.50 + split * 1.2,  0.46, 0.18, 0.12, 0.04, mHot); // blazing glowing eyes!
                     B( 0.10, 0.50 + split * 1.2,  0.46, 0.18, 0.12, 0.04, mHot);
+                    if (realisticMode) {
+                        B(-0.34, 0.58 + split * 1.35, -0.34, 0.68, 0.14, 0.68, mHot); // incandescent upper magma core
+                        B(-0.47, 0.48 + split, -0.12, 0.94, 0.06, 0.24, mLava); // glowing crust fissure vein
+                        const emY = 0.96 + ((elapsed * 1.4 + m.x) % 0.65);
+                        B(Math.sin(elapsed * 5 + m.x) * 0.28, emY, Math.cos(elapsed * 5 + m.z) * 0.28, 0.08, 0.08, 0.08, mHot);
+                    }
                 } else if (m.type === 'hoglin') {
-                    // 🐗 Authentic Minecraft Nether Hoglin: bulky boar, angled flat head, huge curving ivory tusks & mane!
+                    // 🐗 Authentic Minecraft Nether Hoglin: bulky boar, angled flat head, huge curving ivory tusks & mane (+ Realistic Mode 2-segment curved tusks, cloven hooves, nostrils & tufted tail!)
                     const hBody = hurtTint ? [1.0, 0.38, 0.38] : [0.76, 0.44, 0.36];
                     const hMane = [0.95, 0.88, 0.78];
                     const hTusk = [0.98, 0.96, 0.90];
@@ -21900,6 +22545,17 @@
                     B( 0.20, 0.00,  0.28 - legSwing, 0.28, 0.48, 0.28, hBody);
                     B(-0.48, 0.00, -0.70 - legSwing, 0.28, 0.48, 0.28, hBody);
                     B( 0.20, 0.00, -0.70 + legSwing, 0.28, 0.48, 0.28, hBody);
+                    if (realisticMode) {
+                        B(-0.65, 1.00,  1.00, 0.10, 0.22, 0.10, [0.46, 0.40, 0.34]); // dark curved tusk tips
+                        B( 0.55, 1.00,  1.00, 0.10, 0.22, 0.10, [0.46, 0.40, 0.34]);
+                        B(-0.22, 0.78,  1.24, 0.10, 0.10, 0.04, [0.20, 0.10, 0.10]); // broad boar nostrils
+                        B( 0.12, 0.78,  1.24, 0.10, 0.10, 0.04, [0.20, 0.10, 0.10]);
+                        B(-0.07, 0.76, -0.94, 0.14, 0.34, 0.12, hMane);      // tufted boar tail
+                        B(-0.49, 0.00,  0.27 + legSwing, 0.30, 0.12, 0.30, [0.18, 0.13, 0.12]); // cloven dark hooves
+                        B( 0.19, 0.00,  0.27 - legSwing, 0.30, 0.12, 0.30, [0.18, 0.13, 0.12]);
+                        B(-0.49, 0.00, -0.71 - legSwing, 0.30, 0.12, 0.30, [0.18, 0.13, 0.12]);
+                        B( 0.19, 0.00, -0.71 + legSwing, 0.30, 0.12, 0.30, [0.18, 0.13, 0.12]);
+                    }
                 } else if (m.type === 'strider') {
                     // 🟥🌋 Cute Authentic Minecraft Lava-Walking Strider: warm crimson cube (shivers purple off lava!) & white bristles!
                     const sCol = hurtTint ? [1.0, 0.4, 0.4] : (m.onLava ? [0.84, 0.24, 0.24] : [0.58, 0.42, 0.62]);
@@ -21910,10 +22566,15 @@
                     B( 0.16 + shiv, 0.86,  0.44, 0.16, 0.14, 0.04, [0.10, 0.08, 0.10]);
                     B(-0.68 + shiv, 1.04, -0.26, 0.24, 0.08, 0.52, sBristle);// wispy left bristles
                     B( 0.44 + shiv, 1.04, -0.26, 0.24, 0.08, 0.52, sBristle);// wispy right bristles
+                    if (realisticMode) {
+                        B(-0.64 + shiv, 0.82, -0.22, 0.20, 0.06, 0.44, sBristle); // lower heat-bristle tufts
+                        B( 0.44 + shiv, 0.82, -0.22, 0.20, 0.06, 0.44, sBristle);
+                        B(-0.46 + shiv, 1.24, -0.46, 0.92, 0.08, 0.92, m.onLava ? [0.68, 0.16, 0.16] : [0.46, 0.34, 0.52]); // ridged volcanic crown
+                    }
                     B(-0.30, 0.00, -0.12 + legSwing * 0.6, 0.22, 0.60, 0.24, [0.34, 0.24, 0.28]); // skinny lava-striding legs!
                     B( 0.08, 0.00, -0.12 - legSwing * 0.6, 0.22, 0.60, 0.24, [0.34, 0.24, 0.28]);
                 } else if (m.type === 'dragon') {
-                    // Iconic Voxel Ender Dragon circling over The End!
+                    // Iconic Voxel Ender Dragon circling over The End (+ Realistic Mode horned brow crest, ribbed wing bone spars & glowing dorsal fins!)
                     const dBody = hurtTint ? [1.0, 0.35, 0.55] : [0.10, 0.09, 0.13];
                     const dWing = [0.22, 0.14, 0.28];
                     const dSpine = [0.58, 0.54, 0.62];
@@ -21928,9 +22589,16 @@
                     B(-3.55, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // left flapping wing!
                     B( 0.70, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // right flapping wing!
                     B(-0.32, 0.75, -3.40, 0.64, 0.52, 1.85, dBody);          // segmented dragon tail
+                    if (realisticMode) {
+                        B(-0.54, 1.70,  1.72, 0.22, 0.42, 0.22, dSpine);     // twin sweeping obsidian dragon horns
+                        B( 0.32, 1.70,  1.72, 0.22, 0.42, 0.22, dSpine);
+                        B(-3.60, 1.30 + flap,  1.05, 2.90, 0.22, 0.22, dSpine); // leading wing bone spars
+                        B( 0.70, 1.30 + flap,  1.05, 2.90, 0.22, 0.22, dSpine);
+                        B(-0.14, 1.28, -3.10, 0.28, 0.26, 1.40, dSpine);     // spiked tail crest
+                    }
                 } else if (m.type === 'villager') {
-                    // 🧑‍🌾 UPGRADED AUTHENTIC MINECRAFT VILLAGER: crisp sculpted head, emerald eyes w/ white sclera, iconic nose, profession robes & hats (Farmer/Librarian/Blacksmith/Cleric), proper crossed sleeves & continuous full robe!
-                    const prof = m.profession || VILLAGER_PROFS[Math.abs(Math.floor((m.x || 0) * 7 + (m.z || 0) * 13)) % VILLAGER_PROFS.length];
+                    // 🧑‍🌾 UPGRADED AUTHENTIC MINECRAFT VILLAGER: permanent profession locked via m.profession/ensureMobVariant (NEVER changes while walking!), crisp sculpted head, emerald eyes w/ white sclera, iconic nose, profession robes & hats (Farmer/Librarian/Blacksmith/Cleric), proper crossed sleeves & continuous full robe!
+                    const prof = m.profession || VILLAGER_PROFS[mobVar % VILLAGER_PROFS.length];
                     const vSkin = hurtTint ? [1.0, 0.42, 0.42] : [0.82, 0.62, 0.48];
                     const vSkinShade = hurtTint ? [0.92, 0.32, 0.32] : [0.72, 0.51, 0.38];
                     const profStyle = {
@@ -21993,6 +22661,11 @@
                     // Animated striding lower legs & sturdy boots!
                     B(-0.22, 0.00, -0.10 + legSwing * 0.7, 0.18, 0.28, 0.22, vBoot);
                     B( 0.04, 0.00, -0.10 - legSwing * 0.7, 0.18, 0.28, 0.22, vBoot);
+                    if (realisticMode) {
+                        // Profession hip satchel / tool accent in Realistic Mode!
+                        B( 0.26, 0.54, -0.04, 0.09, 0.22, 0.20, prof === 'cleric' ? [0.22, 0.86, 0.62] : (prof === 'librarian' ? [0.76, 0.18, 0.18] : [0.36, 0.22, 0.10]));
+                        B(-0.24, 0.26, -0.21, 0.48, 0.06, 0.42, vAcc);       // woven hem trim
+                    }
                 } else if (m.type === 'door_watcher') {
                     // 🕴️ THE WATCHER: impossibly tall pale dude in a black suit — huge hollow eyes, tiny red pupils, endless arms.
                     // Absolutely motionless while it stares at you through your doorway (then it walks... fast).
@@ -22215,7 +22888,7 @@
                         }
                     }
                 } else if (m.type === 'spider') {
-                    // 🕷️ Normal Rideable Spider: dark charcoal Minecraft spider with 8 animated legs, glowing red eyes & purple saddle when tamed/ridden!
+                    // 🕷️ Normal Rideable Spider (+ Realistic Mode glossy dark-velvet abdomen w/ crimson chevron markings, spinnerets, pedipalps, venomous fangs, 8 gleaming eyes w/ catchlights & 3-jointed articulated legs!)
                     const ridingThisSpider = (m === player.ridingSpider);
                     const spBlk = hurtTint ? [1.0, 0.32, 0.32] : [0.13, 0.12, 0.16];
                     const spChit = hurtTint ? [0.85, 0.25, 0.25] : [0.22, 0.20, 0.26];
@@ -22223,6 +22896,13 @@
                     const legS = Math.sin(elapsed * (m.moving ? 14 : 3.5) + m.x) * (m.moving ? 0.18 : 0.04);
                     B(-0.34, 0.34, -0.78, 0.68, 0.44, 0.68, spBlk);   // rounded abdomen
                     B(-0.26, 0.38, -0.10, 0.52, 0.34, 0.46, spChit);  // thorax
+                    if (realisticMode) {
+                        B(-0.28, 0.76, -0.70, 0.56, 0.07, 0.52, spChit); // sculpted dorsal carapace dome
+                        B(-0.14, 0.80, -0.58, 0.28, 0.04, 0.12, [0.76, 0.10, 0.14]); // crimson arachnid hourglass chevron!
+                        B(-0.10, 0.80, -0.42, 0.20, 0.04, 0.09, [0.76, 0.10, 0.14]);
+                        B(-0.10, 0.38, -0.86, 0.07, 0.08, 0.10, spChit); // twin rear silk spinnerets
+                        B( 0.03, 0.38, -0.86, 0.07, 0.08, 0.10, spChit);
+                    }
                     if (!ridingThisSpider) {
                         // Hide head & eyes while mounted so the spider's head NEVER blocks the rider's view!
                         B(-0.24, 0.36,  0.34, 0.48, 0.36, 0.40, spBlk);   // head
@@ -22231,19 +22911,44 @@
                         B( 0.08, 0.54,  0.74, 0.11, 0.09, 0.04, spEye);
                         B(-0.14, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
                         B( 0.06, 0.44,  0.74, 0.08, 0.06, 0.04, spEye);
+                        if (realisticMode) {
+                            // Extra outer 4 eyes (8 total!) + specular catchlights + furry pedipalps + venomous chelicerae fangs!
+                            B(-0.23, 0.62,  0.73, 0.06, 0.055, 0.03, spEye);
+                            B( 0.17, 0.62,  0.73, 0.06, 0.055, 0.03, spEye);
+                            B(-0.06, 0.62,  0.73, 0.05, 0.05,  0.03, spEye);
+                            B( 0.01, 0.62,  0.73, 0.05, 0.05,  0.03, spEye);
+                            B(-0.15, 0.59,  0.77, 0.03, 0.03,  0.02, [1.0, 0.96, 0.96]); // glossy catchlights
+                            B( 0.12, 0.59,  0.77, 0.03, 0.03,  0.02, [1.0, 0.96, 0.96]);
+                            B(-0.14, 0.30,  0.74, 0.07, 0.14,  0.09, [0.34, 0.30, 0.36]); // chelicerae fangs
+                            B( 0.07, 0.30,  0.74, 0.07, 0.14,  0.09, [0.34, 0.30, 0.36]);
+                            B(-0.13, 0.24,  0.78, 0.04, 0.07,  0.05, [0.88, 0.84, 0.78]); // sharp fang tips
+                            B( 0.09, 0.24,  0.78, 0.04, 0.07,  0.05, [0.88, 0.84, 0.78]);
+                            B(-0.28, 0.36,  0.66, 0.07, 0.09,  0.22, spChit); // curved pedipalps
+                            B( 0.21, 0.36,  0.66, 0.07, 0.09,  0.22, spChit);
+                        }
                     }
                     if (m.tamed || m.mountedBy === 'player') {
                         B(-0.24, 0.72, -0.58, 0.48, 0.09, 0.46, [0.55, 0.30, 0.88]); // cozy rider saddle!
                     }
-                    // 8 jointed spider legs (4 left, 4 right)
+                    // 8 jointed spider legs (3-jointed articulated femur -> raised knee -> banded tibia -> tarsus claw in Realistic Mode!)
                     for (let side = -1; side <= 1; side += 2) {
                         for (let li = 0; li < 4; li++) {
                             const lz = 0.28 - li * 0.24;
                             const sw = (li % 2 === 0 ? legS : -legS) * side;
-                            const x1 = side > 0 ? 0.26 : -0.70;
-                            const x2 = side > 0 ? 0.62 : -0.82;
-                            B(x1, 0.42, lz + sw * 0.5, 0.44, 0.10, 0.10, spChit);
-                            B(x2, 0.02, lz + sw,       0.14, 0.44, 0.10, spBlk);
+                            if (realisticMode) {
+                                const xHip = side > 0 ? 0.24 : -0.54;
+                                const xKnee = side > 0 ? 0.54 : -0.66;
+                                const xFoot = side > 0 ? 0.72 : -0.82;
+                                B(xHip,  0.48, lz + sw * 0.4, 0.34, 0.09, 0.09, spChit); // rising femur
+                                B(xKnee, 0.52, lz + sw * 0.7, 0.12, 0.11, 0.11, [0.34, 0.26, 0.34]); // knee joint knob
+                                B(xFoot - (side > 0 ? 0.10 : -0.02), 0.10, lz + sw, 0.10, 0.46, 0.09, spBlk); // tapering tibia
+                                B(xFoot, 0.00, lz + sw, 0.11, 0.10, 0.14, spChit); // tarsus claw foot
+                            } else {
+                                const x1 = side > 0 ? 0.26 : -0.70;
+                                const x2 = side > 0 ? 0.62 : -0.82;
+                                B(x1, 0.42, lz + sw * 0.5, 0.44, 0.10, 0.10, spChit);
+                                B(x2, 0.02, lz + sw,       0.14, 0.44, 0.10, spBlk);
+                            }
                         }
                     }
                 } else if (m.type === 'godzilla') {
@@ -22417,31 +23122,90 @@
                 } else {
                     const isHorror = Boolean(hauntedMode || m.hauntedMob);
                     const tw = isHorror && Math.sin(elapsed * 22 + m.x) > 0.74 ? 0.06 : 0;
-                    const skin = hurtTint ? [1.0, 0.35, 0.35] : (isHorror ? [0.42, 0.48, 0.44] : [0.25, 0.78, 0.35]);
-                    const shirt = isHorror ? [0.10, 0.08, 0.12] : [0.12, 0.52, 0.85];
-                    const pants = isHorror ? [0.06, 0.05, 0.08] : [0.25, 0.22, 0.55];
-                    B(-0.26 + tw, 1.28, -0.26, 0.52, 0.52, 0.52, skin);
-                    B(-0.30, 0.56, -0.18, 0.60, 0.72, 0.36, shirt);
-                    B(-0.46, 0.98 + legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
-                    B( 0.30, 0.98 - legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
-                    B(-0.26, 0.00, -0.14 + legSwing, 0.22, 0.58, 0.28, pants);
-                    B( 0.04, 0.00, -0.14 - legSwing, 0.22, 0.58, 0.28, pants);
-                    if (isHorror) {
-                        // Exposed blood-stained ribs, glowing red eyes & gaping fanged jaw!
-                        B(-0.20, 0.96, 0.18, 0.40, 0.07, 0.05, [0.90, 0.86, 0.80]);
-                        B(-0.18, 0.80, 0.18, 0.36, 0.07, 0.05, [0.90, 0.86, 0.80]);
-                        B(-0.12, 0.86, 0.19, 0.24, 0.18, 0.04, [0.78, 0.04, 0.07]);
-                        B(-0.20 + tw, 1.54, 0.26, 0.14, 0.14, 0.04, [0.03, 0.01, 0.02]);
-                        B( 0.06 + tw, 1.54, 0.26, 0.14, 0.14, 0.04, [0.03, 0.01, 0.02]);
-                        B(-0.16 + tw, 1.58, 0.29, 0.06, 0.06, 0.03, [1.0, 0.06, 0.08]);
-                        B( 0.10 + tw, 1.58, 0.29, 0.06, 0.06, 0.03, [1.0, 0.06, 0.08]);
-                        B(-0.16 + tw, 1.30, 0.26, 0.32, 0.18, 0.05, [0.04, 0.01, 0.02]);
-                        B(-0.12 + tw, 1.42, 0.29, 0.05, 0.07, 0.02, [0.98, 0.96, 0.92]);
-                        B( 0.07 + tw, 1.42, 0.29, 0.05, 0.07, 0.02, [0.98, 0.96, 0.92]);
-                        B(-0.48, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
-                        B( 0.28, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
+                    if (realisticMode && !isHorror) {
+                        // 🧟 REALISTIC MODE ZOMBIE: weathered mottled moss-olive undead skin (permanent per-mob tone via mobVar), matted hair tufts, deep sunken eye sockets w/ eerie pale-green glowing irises, scarred cheeks & parted toothed jaw, tattered weathered teal tunic w/ torn hem & bruised collarbone tear, stitched leather belt + brass buckle, jointed reaching arms w/ decayed fingers, torn trousers & scuffed leather boots!
+                        const zVar = mobVar % 3;
+                        const zPals = [
+                            { skin: [0.34, 0.50, 0.32], rot: [0.23, 0.36, 0.22], shirt: [0.14, 0.44, 0.58], shirtSh: [0.09, 0.30, 0.42], pants: [0.22, 0.22, 0.42] },
+                            { skin: [0.38, 0.54, 0.34], rot: [0.26, 0.40, 0.23], shirt: [0.18, 0.48, 0.52], shirtSh: [0.11, 0.33, 0.38], pants: [0.26, 0.24, 0.36] },
+                            { skin: [0.30, 0.46, 0.31], rot: [0.20, 0.33, 0.20], shirt: [0.16, 0.38, 0.56], shirtSh: [0.10, 0.26, 0.40], pants: [0.19, 0.20, 0.38] }
+                        ];
+                        const zp = zPals[zVar];
+                        const zSkin = hurtTint ? [1.0, 0.35, 0.35] : zp.skin;
+                        const zRot = hurtTint ? [0.90, 0.28, 0.28] : zp.rot;
+                        const zShirt = hurtTint ? [0.85, 0.28, 0.30] : zp.shirt;
+                        const zShirtSh = hurtTint ? [0.75, 0.22, 0.25] : zp.shirtSh;
+                        const zPants = zp.pants;
+                        const zBoot = [0.16, 0.13, 0.11];
+                        const zHair = [0.14, 0.18, 0.12];
+                        // Sculpted decayed undead head + matted hair tufts + brow ridge + sunken sockets + parted toothed mouth!
+                        B(-0.25, 1.29, -0.24, 0.50, 0.50, 0.48, zSkin);
+                        B(-0.26, 1.72, -0.25, 0.52, 0.09, 0.50, zHair);           // matted dark tousled hair crown
+                        B(-0.27, 1.54, -0.24, 0.06, 0.20, 0.34, zHair);           // left matted temple tuft
+                        B( 0.21, 1.56, -0.24, 0.06, 0.18, 0.32, zHair);           // right matted temple tuft
+                        B(-0.26, 1.60,  0.14, 0.52, 0.06, 0.12, zRot);            // heavy furrowed undead brow ridge
+                        B(-0.26, 1.38, -0.06, 0.08, 0.16, 0.22, zRot);            // bruised decaying cheek patch
+                        B(-0.18, 1.50,  0.23, 0.13, 0.10, 0.035, [0.05, 0.07, 0.05]); // deep hollow eye sockets
+                        B( 0.05, 1.50,  0.23, 0.13, 0.10, 0.035, [0.05, 0.07, 0.05]);
+                        B(-0.14, 1.52,  0.255, 0.06, 0.06, 0.02, [0.74, 0.94, 0.54]); // eerie pale-green undead irises!
+                        B( 0.08, 1.52,  0.255, 0.06, 0.06, 0.02, [0.74, 0.94, 0.54]);
+                        B(-0.125,1.535, 0.268, 0.028, 0.03, 0.015, [0.06, 0.10, 0.06]); // dark pupils
+                        B( 0.095,1.535, 0.268, 0.028, 0.03, 0.015, [0.06, 0.10, 0.06]);
+                        B(-0.04, 1.44,  0.24, 0.08, 0.07, 0.035, zRot);           // scarred nose bridge
+                        B(-0.13, 1.33,  0.23, 0.26, 0.08, 0.035, [0.12, 0.06, 0.06]); // parted weathered mouth
+                        B(-0.09, 1.37,  0.255, 0.045, 0.035, 0.02, [0.88, 0.85, 0.72]); // uneven yellowing teeth
+                        B(-0.01, 1.37,  0.255, 0.045, 0.035, 0.02, [0.88, 0.85, 0.72]);
+                        B( 0.06, 1.37,  0.255, 0.045, 0.035, 0.02, [0.88, 0.85, 0.72]);
+                        // Neck + tattered weathered teal tunic + collarbone tear + grime stains + stitched belt & brass buckle!
+                        B(-0.10, 1.22, -0.10, 0.20, 0.09, 0.20, zRot);
+                        B(-0.29, 0.58, -0.17, 0.58, 0.68, 0.34, zShirt);
+                        B(-0.12, 1.16,  0.15, 0.24, 0.10, 0.04, zSkin);           // torn shirt collar showing bruised skin
+                        B(-0.28, 0.82, -0.18, 0.22, 0.24, 0.36, zShirtSh);        // grime/wear shading patch
+                        B( 0.08, 0.68, -0.18, 0.21, 0.22, 0.36, zShirtSh);
+                        B(-0.30, 0.60, -0.18, 0.60, 0.09, 0.36, [0.22, 0.14, 0.08]); // worn dark-leather waist belt
+                        B(-0.06, 0.61,  0.18, 0.12, 0.07, 0.03, [0.84, 0.68, 0.22]); // tarnished brass buckle!
+                        B(-0.26, 0.52,  0.16, 0.16, 0.09, 0.03, zShirt);          // frayed hanging shirt tail L
+                        B( 0.06, 0.54,  0.16, 0.18, 0.07, 0.03, zShirtSh);        // frayed hanging shirt tail R
+                        // Jointed outstretched reaching arms (torn upper sleeves + decayed forearms + gnarled fingers!)
+                        B(-0.46, 0.99 + legSwing * 0.18, -0.06, 0.17, 0.19, 0.26, zShirt); // L tattered sleeve
+                        B(-0.45, 0.99 + legSwing * 0.18,  0.20, 0.15, 0.16, 0.28, zSkin);  // L decayed forearm
+                        B(-0.45, 0.98 + legSwing * 0.18,  0.48, 0.14, 0.14, 0.10, zRot);   // L reaching clawed hand
+                        B( 0.29, 0.99 - legSwing * 0.18, -0.06, 0.17, 0.19, 0.24, zShirtSh); // R torn short sleeve
+                        B( 0.30, 0.99 - legSwing * 0.18,  0.18, 0.15, 0.16, 0.30, zSkin);  // R decayed forearm
+                        B( 0.30, 0.98 - legSwing * 0.18,  0.48, 0.14, 0.14, 0.10, zRot);   // R reaching clawed hand
+                        // Torn indigo trousers + knee tear patch + sturdy scuffed muddy leather work boots!
+                        B(-0.25, 0.14, -0.13 + legSwing, 0.21, 0.46, 0.26, zPants);
+                        B( 0.04, 0.14, -0.13 - legSwing, 0.21, 0.46, 0.26, zPants);
+                        B(-0.24, 0.28,  0.11 + legSwing, 0.14, 0.10, 0.03, zRot); // torn knee exposing skin!
+                        B(-0.26, 0.00, -0.14 + legSwing, 0.23, 0.15, 0.30, zBoot); // scuffed muddy leather boots
+                        B( 0.03, 0.00, -0.14 - legSwing, 0.23, 0.15, 0.30, zBoot);
                     } else {
-                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
+                        const skin = hurtTint ? [1.0, 0.35, 0.35] : (isHorror ? [0.42, 0.48, 0.44] : [0.25, 0.78, 0.35]);
+                        const shirt = isHorror ? [0.10, 0.08, 0.12] : [0.12, 0.52, 0.85];
+                        const pants = isHorror ? [0.06, 0.05, 0.08] : [0.25, 0.22, 0.55];
+                        B(-0.26 + tw, 1.28, -0.26, 0.52, 0.52, 0.52, skin);
+                        B(-0.30, 0.56, -0.18, 0.60, 0.72, 0.36, shirt);
+                        B(-0.46, 0.98 + legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
+                        B( 0.30, 0.98 - legSwing * 0.18,  0.02, 0.16, 0.18, isHorror ? 0.74 : 0.52, skin);
+                        B(-0.26, 0.00, -0.14 + legSwing, 0.22, 0.58, 0.28, pants);
+                        B( 0.04, 0.00, -0.14 - legSwing, 0.22, 0.58, 0.28, pants);
+                        if (isHorror) {
+                            // Exposed blood-stained ribs, glowing red eyes & gaping fanged jaw!
+                            B(-0.20, 0.96, 0.18, 0.40, 0.07, 0.05, [0.90, 0.86, 0.80]);
+                            B(-0.18, 0.80, 0.18, 0.36, 0.07, 0.05, [0.90, 0.86, 0.80]);
+                            B(-0.12, 0.86, 0.19, 0.24, 0.18, 0.04, [0.78, 0.04, 0.07]);
+                            B(-0.20 + tw, 1.54, 0.26, 0.14, 0.14, 0.04, [0.03, 0.01, 0.02]);
+                            B( 0.06 + tw, 1.54, 0.26, 0.14, 0.14, 0.04, [0.03, 0.01, 0.02]);
+                            B(-0.16 + tw, 1.58, 0.29, 0.06, 0.06, 0.03, [1.0, 0.06, 0.08]);
+                            B( 0.10 + tw, 1.58, 0.29, 0.06, 0.06, 0.03, [1.0, 0.06, 0.08]);
+                            B(-0.16 + tw, 1.30, 0.26, 0.32, 0.18, 0.05, [0.04, 0.01, 0.02]);
+                            B(-0.12 + tw, 1.42, 0.29, 0.05, 0.07, 0.02, [0.98, 0.96, 0.92]);
+                            B( 0.07 + tw, 1.42, 0.29, 0.05, 0.07, 0.02, [0.98, 0.96, 0.92]);
+                            B(-0.48, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
+                            B( 0.28, 0.96, 0.72, 0.20, 0.18, 0.14, [0.80, 0.05, 0.08]);
+                        } else {
+                            pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.26, 1.28, 0.52, 'normal', true);
+                        }
                     }
                 }
                 // ☀️🔥 Flickering 3D SUNLIGHT FLAMES around burning Zombies!
@@ -22473,6 +23237,7 @@
             if (cLoc.uFogFar) gl.uniform1f(cLoc.uFogFar, fogFarVal);
             if (cLoc.uSkyLight) gl.uniform1f(cLoc.uSkyLight, skyLight);
             if (cLoc.uSunCol) gl.uniform3fv(cLoc.uSunCol, sunColVec3);
+            if (cLoc.uHeldGlow) gl.uniform4fv(cLoc.uHeldGlow, heldGlowVec4);
             if (dynFloatLen > 0) {
                 if (vaoEnabled && dynVao) {
                     bindGpuVao(dynVao);
@@ -22778,7 +23543,25 @@
                         hctx.fill();
                     }
                 }
-                // 4) Gentle photographic depth vignette (keeps center 100% bright & crystal-clear!)
+                // 4) Dynamic pitch-aligned Horizon Atmospheric Glow Band (warm sunrise/sunset horizon shimmer!)
+                if (dimension === 'overworld' && undergroundAmt < 0.75 && !hauntedMode) {
+                    const hSky = getSkyState(dayPhase);
+                    const horY = Math.max(-H * 0.25, Math.min(H * 1.15, H * (0.50 + Math.tan(Math.max(-0.9, Math.min(0.9, player.pitch))) * 0.44)));
+                    const bandH = H * 0.26;
+                    const hg = hctx.createLinearGradient(0, horY - bandH, 0, horY + bandH * 0.65);
+                    const isGoldHr = (dayPhase >= 0.36 && dayPhase <= 0.56) || (dayPhase >= 0.86 && dayPhase <= 0.99);
+                    const hCol = isGoldHr
+                        ? `rgba(255, 178, 108, ${(0.15 * (1 - undergroundAmt)).toFixed(3)})`
+                        : (hSky.nightFactor > 0.55
+                            ? `rgba(56, 86, 168, ${(0.11 * (1 - undergroundAmt)).toFixed(3)})`
+                            : `rgba(186, 230, 253, ${(0.09 * (1 - undergroundAmt)).toFixed(3)})`);
+                    hg.addColorStop(0, 'rgba(0,0,0,0)');
+                    hg.addColorStop(0.55, hCol);
+                    hg.addColorStop(1, 'rgba(0,0,0,0)');
+                    hctx.fillStyle = hg;
+                    hctx.fillRect(0, horY - bandH, W, bandH * 1.65);
+                }
+                // 5) Gentle photographic depth vignette (keeps center 100% bright & crystal-clear!)
                 const vig = hctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.76);
                 vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
                 vig.addColorStop(1, dimension === 'nether' ? 'rgba(32, 6, 4, 0.24)' : 'rgba(2, 6, 18, 0.16)');
@@ -22787,27 +23570,74 @@
                 hctx.restore();
             }
 
-            // Dynamic Weather Streaks (Rain in Forest/Plains/Desert, Snowflakes in Snow Biome!)
-            if (dimension === 'overworld' && weather === 'rain' && player.y >= WATER_Y - 8) {
+            // 🌧️🌨️ MINECRAFT PRECIPITATION (but BETTER): true 3D-projected drops around the player (vpMat16), filtered per world column —
+            // rain/snow NEVER falls on you under a roof, tree canopy, or cave ceiling; it lands on the roof instead, splashes only on exposed ground,
+            // and stays visible falling outside openings/windows in the distance. Sheltered players get gentle roof-edge drips + muffled rain sound!
+            if (dimension === 'overworld' && weatherIntensity > 0.03 && !eyeInWaterHud) {
                 hctx.save();
                 const isSnow = biome === 'snow';
-                const dropCnt = realisticMode ? 72 : 36;
-                if (realisticMode) {
-                    // Atmospheric rain/snow mist veil
-                    hctx.fillStyle = isSnow ? 'rgba(226, 232, 240, 0.08)' : 'rgba(15, 23, 42, 0.10)';
+                const gustR = Math.sin(elapsed * 0.23) + Math.sin(elapsed * 0.71 + 1.7) * 0.5;
+                // Overcast veil (seen through windows too — just no drops on YOU indoors!) + lightning flash
+                hctx.fillStyle = isSnow ? `rgba(226, 232, 240, ${(0.07 * weatherIntensity).toFixed(3)})` : `rgba(15, 23, 42, ${(0.13 * weatherIntensity).toFixed(3)})`;
+                hctx.fillRect(0, 0, W, H);
+                if (thunderFlashAmt > 0.01) {
+                    hctx.fillStyle = `rgba(219, 232, 255, ${(0.30 * thunderFlashAmt).toFixed(3)})`;
                     hctx.fillRect(0, 0, W, H);
                 }
-                hctx.strokeStyle = isSnow ? 'rgba(241, 245, 249, 0.85)' : (realisticMode ? 'rgba(186, 230, 253, 0.44)' : 'rgba(147, 197, 253, 0.42)');
-                hctx.fillStyle = 'rgba(248, 250, 252, 0.86)';
-                hctx.lineWidth = realisticMode ? 1.35 : 1.6;
-                for (let i = 0; i < dropCnt; i++) {
-                    const depth = realisticMode ? (0.65 + (i % 3) * 0.35) : 1.0;
-                    const rx = ((i * 97 + elapsed * (isSnow ? 24 * depth : 96 * depth)) % (W + 40)) - 20;
-                    const ry = ((i * 61 + elapsed * (isSnow ? 88 * depth : 510 * depth)) % (H + 40)) - 20;
+                const projectWx = (wx, wy, wz) => {
+                    const cx = vpMat16[0] * wx + vpMat16[4] * wy + vpMat16[8] * wz + vpMat16[12];
+                    const cy = vpMat16[1] * wx + vpMat16[5] * wy + vpMat16[9] * wz + vpMat16[13];
+                    const cw = vpMat16[3] * wx + vpMat16[7] * wy + vpMat16[11] * wz + vpMat16[15];
+                    if (cw <= 0.25) return null;
+                    const ndcX = cx / cw, ndcY = cy / cw;
+                    if (Math.abs(ndcX) > 1.06 || Math.abs(ndcY) > 1.06) return null;
+                    return { sx: (ndcX * 0.5 + 0.5) * W, sy: (0.5 - ndcY * 0.5) * H, cw };
+                };
+                // 💦 Ground splash ripples (exposed columns only — spawned in updatePrecipDrops on landing)
+                if (!isSnow) {
+                    for (const sp of precipSplashes) {
+                        const pr = projectWx(sp.x, sp.y + 0.06, sp.z);
+                        if (!pr) continue;
+                        const u = Math.max(0, Math.min(1, sp.t / 0.42));
+                        const sc = Math.max(0.45, Math.min(2.1, 7 / Math.max(1.6, pr.cw)));
+                        const rr = (1.5 + u * 6.5) * sc;
+                        hctx.beginPath();
+                        hctx.ellipse(pr.sx, pr.sy, rr, rr * 0.36, 0, 0, Math.PI * 2);
+                        hctx.strokeStyle = `rgba(186, 230, 253, ${((1 - u) * 0.55 * weatherIntensity).toFixed(3)})`;
+                        hctx.lineWidth = Math.max(0.7, sc);
+                        hctx.stroke();
+                    }
+                }
+                // ❄️🌧️ The 3D drops themselves, depth-scaled, wind-slanted, intensity-faded per drop (Minecraft rain fades in/out smoothly!)
+                hctx.lineWidth = realisticMode ? 1.3 : 1.15;
+                for (const d of precipDrops) {
+                    if (d.frac > weatherIntensity) continue;
+                    const wx = player.x + d.ox, wz = player.z + d.oz, wy = player.y + d.h;
+                    const info = precipColumnInfo(Math.floor(wx), Math.floor(wz), player.y);
+                    if (wy >= info.ceil - 0.02) continue; // ⛔ above this column's roof/canopy/ceiling — rain lands on the roof, never leaks through!
+                    if (wy <= info.ground + 0.02) continue;
+                    const pr = projectWx(wx, wy, wz);
+                    if (!pr) continue;
+                    const sc = Math.max(0.45, Math.min(1.7, 7 / Math.max(2, pr.cw)));
                     if (isSnow) {
-                        hctx.beginPath(); hctx.arc(rx, ry, 2.2 * depth, 0, Math.PI * 2); hctx.fill();
+                        hctx.fillStyle = `rgba(248, 250, 252, ${(0.9 * weatherIntensity).toFixed(3)})`;
+                        hctx.beginPath(); hctx.arc(pr.sx, pr.sy, (1.1 + d.frac * 1.7) * sc, 0, Math.PI * 2); hctx.fill();
                     } else {
-                        hctx.beginPath(); hctx.moveTo(rx, ry); hctx.lineTo(rx - 3.5 * depth, ry + 18 * depth); hctx.stroke();
+                        const len = (9 + d.frac * 9) * sc;
+                        const slant = (2 + gustR * 1.6) * sc;
+                        hctx.strokeStyle = `rgba(186, 230, 253, ${((realisticMode ? 0.52 : 0.44) * weatherIntensity * (0.55 + 0.45 * sc)).toFixed(3)})`;
+                        hctx.beginPath(); hctx.moveTo(pr.sx, pr.sy); hctx.lineTo(pr.sx - slant, pr.sy + len); hctx.stroke();
+                    }
+                }
+                // 🏠☔ Sheltered bonus (better than Minecraft): gentle drips slip off the roof/canopy edge above you while the storm rages outside!
+                if (!isSnow && precipSheltered && weatherIntensity > 0.35) {
+                    for (let di = 0; di < 7; di++) {
+                        const phase = (elapsed * 0.5 + di * 0.618) % 1;
+                        const dxs = W * 0.5 + (((di * 149) % 280) - 140);
+                        const dys = phase * H * 0.5;
+                        hctx.strokeStyle = `rgba(186, 230, 253, ${((1 - phase) * 0.5 * weatherIntensity).toFixed(3)})`;
+                        hctx.lineWidth = 1.1;
+                        hctx.beginPath(); hctx.moveTo(dxs, dys); hctx.lineTo(dxs - 1, dys + 6 + phase * 6); hctx.stroke();
                     }
                 }
                 hctx.restore();
@@ -22826,7 +23656,9 @@
                 ? (inCityNow ? ' • 🌌 Ancient City' : (player.y < 32 ? ' • 💎 Deepslate' : (player.y < 54 ? ' • ⛏️ Cave' : '')))
                 : '';
             const skyHud = getSkyState(dayPhase);
-            const weatherTag = dimension === 'overworld' && weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
+            const weatherTag = dimension === 'overworld' && weather === 'rain'
+                ? (precipSheltered ? ' • ☔ Dry (sheltered)' : (biome === 'snow' ? ' • ❄️' : ' • 🌧️'))
+                : '';
             const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : skyHud.label);
             const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
             const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
@@ -23081,7 +23913,9 @@
                 hctx.restore();
             } else if (player.ridingHorse && mobs.includes(player.ridingHorse)) {
                 hctx.save();
-                const hTxt = '🐴💨 GALLOPING ON HORSE • WASD / D-Pad Steer • Space High Jump • Shift / X Dismount';
+                const rHorse = player.ridingHorse;
+                const coatLbl = String(rHorse.coat || 'chestnut').toUpperCase();
+                const hTxt = `🐴💨 ${coatLbl} HORSE • ❤️ ${Math.ceil(rHorse.hp || 15)}/${rHorse.maxHp || 15} • WASD/D-Pad Gallop • Space High Jump • X/Shift Dismount`;
                 hctx.font = '800 10.5px Outfit, sans-serif';
                 const hwR = Math.min(W - 20, Math.ceil(hctx.measureText(hTxt).width) + 22);
                 const hxR = Math.max(10, Math.round(W / 2 - hwR / 2));
@@ -23925,6 +24759,8 @@
             toggleBossBars() { return toggleBossBarsVisibility(); },
             toggleRealisticMode(forceState) { return toggleRealisticMode(forceState); },
             isRealisticMode() { return Boolean(realisticMode); },
+            isRealisticOwned() { return Boolean(refreshRealisticOwnershipFromAccount()); },
+            getRealisticCost() { return REALISTIC_COST; },
             toggleNight(fromHostSync = false) {
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Day / Night');
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
@@ -24970,6 +25806,11 @@
             _testGetRedstonePower(x, y, z) { return getRedstonePowerAt(x, y, z); },
             _testPropagateRedstone(x, y, z) { propagateRedstoneFrom(x, y, z, 0); return true; },
             _testIsSolid(x, y, z) { return isSolidAt(x, y, z); },
+            _testColumnOpenToSky(x, z, refY) { precipCeilCache.clear(); return isColumnOpenToSky(x, z, refY === undefined ? player.y : refY); },
+            _testRefreshPrecipExposure() { precipCeilCache.clear(); refreshPrecipExposure(); precipExposure = precipTargetExposure; return { sheltered: precipSheltered, exposure: precipExposure }; },
+            _testSetWeatherIntensity(v) { weatherIntensity = Math.max(0, Math.min(1, Number(v) || 0)); return weatherIntensity; },
+            _testStrikeThunder() { thunderFlashAmt = 1; playCraftSfx('thunder'); return thunderFlashAmt; },
+            _testPrecipCeiling(x, y, z) { precipCeilCache.clear(); return precipColumnInfo(Math.floor(x), Math.floor(z), y).ceil; },
             _testIgniteFire(x, y, z) { return igniteGroundFireAt(x, y, z); },
             _testGetActiveFireCount() { return activeFires.size; },
             _testCycleSpawner(x, y, z, mobType) { return cycleSpawnerAt(x, y, z, mobType); },
@@ -25237,6 +26078,23 @@
                 if (!h) return false;
                 return mountHorse(h);
             },
+            _testFeedHorseApple(cageIdx = 0, itemKey = 'apple') {
+                const h = mobs.find(m => m.type === 'horse' && (cageIdx === null ? true : m.cageId === cageIdx)) || mobs.find(m => m.type === 'horse');
+                if (!h) return false;
+                h.hp = Math.max(1, (h.maxHp || 15) - 6);
+                return tryFeedHorseApple(h, itemKey);
+            },
+            _testMoveAllAnimals(dx = 7.3, dz = 5.7) {
+                for (const m of mobs) {
+                    if (!m) continue;
+                    ensureMobVariant(m);
+                    if (!isHostileMob(m)) { m.x += dx; m.z += dz; }
+                }
+                render3D();
+                return mobs.filter(m => m && !isHostileMob(m)).map(m => ({
+                    type: m.type, colorVariant: ensureMobVariant(m), coat: m.coat || null, profession: m.profession || null
+                }));
+            },
             _testDismountHorse() { return dismountHorse(false); },
             _testIsRidingHorse() { return Boolean(player.ridingHorse && mobs.includes(player.ridingHorse)); },
             _testApplyBoneMealAt(x, y, z) { return applyBoneMealAt(x, y, z); },
@@ -25477,7 +26335,10 @@
                 rainbowSwordCount: inv.rainbow_sword || 0,
                 hauntedMode,
                 realisticMode,
-                realisticShaders: Boolean(gl && wLoc && Object.prototype.hasOwnProperty.call(wLoc, 'uRealistic') && cLoc && Object.prototype.hasOwnProperty.call(cLoc, 'uRealistic')),
+                realisticOwned: Boolean(refreshRealisticOwnershipFromAccount()),
+                realisticCost: REALISTIC_COST,
+                realisticShaders: Boolean(gl && wLoc && Object.prototype.hasOwnProperty.call(wLoc, 'uRealistic') && Object.prototype.hasOwnProperty.call(wLoc, 'uHeldGlow') && cLoc && Object.prototype.hasOwnProperty.call(cLoc, 'uRealistic')),
+                heldGlowActive: Boolean(realisticMode && heldGlowVec4[3] > 0.01),
                 sunScreen: Object.assign({}, lastSunScreen),
                 hauntedCastleCount: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0,
                 hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z, size: c.size || 61, radius: c.radius || 30, topY: c.topY || (c.y + 64), basementY: c.basementY !== undefined ? c.basementY : (c.y - 14), bossDefeated: Boolean(c.bossDefeated) })) : [],
@@ -25544,6 +26405,7 @@
                 lastFootprintBlocks,
                 mechEyeStyle: opMode ? 'rainbow_op' : 'original_visor',
                 gpuBackend: gl ? (isWebGL2 ? 'webgl2' : 'webgl') : 'none',
+                worldShaderFallback: Boolean(worldProgIsFallback), worldProgLinked: Boolean(worldProg), colorProgLinked: Boolean(colorProg),
                 vaoEnabled,
                 preserveDrawingBuffer: false,
                 desynchronized: false,
@@ -25624,7 +26486,7 @@
                 biome: world.getBiomeAt(Math.floor(player.x), Math.floor(player.z)),
                 blocksMined, blocksPlaced, diamondsFound, craftedCount, hearts, maxHearts: MAX_HEARTS,
                 hunger: Number(hunger.toFixed(1)), maxHunger: MAX_HUNGER, hungerDrainSeconds: HUNGER_DRAIN_SECONDS, hungerDrainAmount: HUNGER_DRAIN_AMOUNT, foodHealPool, armor, xp, xpLevel, air: Math.round(air),
-                weather, homePos: homePos ? Object.assign({}, homePos) : null,
+                weather, weatherIntensity: Number(weatherIntensity.toFixed(3)), precipExposure: Number(precipExposure.toFixed(3)), precipSheltered: Boolean(precipSheltered), thunderFlash: Number(thunderFlashAmt.toFixed(3)), precipDropCount: precipDrops.length, precipSplashCount: precipSplashes.length, homePos: homePos ? Object.assign({}, homePos) : null,
                 tamedWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed).length,
                 tamedBabyWolfCount: mobs.filter(m => m.type === 'wolf' && m.tamed && m.isBaby).length,
                 hostileCount: mobs.filter(isHostileMob).length,
@@ -25641,7 +26503,7 @@
                 chestCount: Object.keys(chestStore).length,
                 openChest: openChestPos ? Object.assign({}, openChestPos) : null,
                 animals: mobs.filter(m => !isHostileMob(m)).map(m => ({
-                    type: m.type, face: m.face, horror: Boolean(m.horrorAnimal), cured: Boolean(m._curedHorror), tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, maxHp: m.maxHp, hurt: Number((m.hurt || 0).toFixed(2)),
+                    type: m.type, face: m.face, colorVariant: ensureMobVariant(m), coat: m.coat || null, profession: m.profession || null, horror: Boolean(m.horrorAnimal), cured: Boolean(m._curedHorror), tamed: Boolean(m.tamed), angry: Boolean(m.angry), hp: m.hp, maxHp: m.maxHp, hurt: Number((m.hurt || 0).toFixed(2)),
                     isBaby: Boolean(m.isBaby), growth: Number(getMobGrowth(m).toFixed(3)), inLove: Number((m.inLove || 0).toFixed(1)), scale: Number(getMobScale(m).toFixed(2)),
                     hopY: Number((m.hopY || 0).toFixed(2)), fleeTimer: Number((m.fleeTimer || 0).toFixed(2)),
                     x: Number(m.x.toFixed(1)), y: Number(m.y.toFixed(1)), z: Number(m.z.toFixed(1)),

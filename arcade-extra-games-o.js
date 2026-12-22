@@ -58,50 +58,55 @@
             { id: 'obsidian', name: 'Obsidian',   kg: 10, base: '#2e1065', hi: '#581c87', lo: '#170733', accent: '#7c3aed' }
         ];
 
-        // 40 Fun Minecraft riddles across all 5 blocks (25 Easy/Medium + 15 Hard!)
+        // 🧩 30 DEVIOUS Minecraft riddles (6 per block) — NO direct names, NO weight giveaways: solve by lore + elimination, or the log tips!
         const BLOCK_RIDDLES = {
             wool: [
-                'Soft & fluffy from a sheep — the lightest block of all!',
-                'Shear a sheep and craft a cozy bed with this white block!',
-                'Light as a cloud and weighs only a single kilogram!',
-                'Dye me any color for banners & carpets — super light!',
-                'Soft fluffy cubes you collect in grassy plains with shears!'
+                'A sheep parts with it without losing a heart — three of these and some lumber stand between you and a sleepless night.',
+                'Eight sticks in a square with one of these in the middle hangs a picture on the wall of a king.',
+                'Dunk it in dye and it takes sixteen colors; roll it thin and footsteps go quiet on the library floor.',
+                'Spiders spin its stringy cousin — this soft white version is sheared off a grazing mob.',
+                'Shear it, dye it, weave it — beds, banners and carpets all begin as this quiet cube.',
+                'A wandering trader sometimes swaps emeralds for it — soft as fresh snow, silent as a whisper.'
             ],
             planks: [
-                'Chop down a forest tree and build a wooden cabin with me!',
-                'Craft sticks & crafting tables from this brown block!',
-                'Twice as heavy as fluff, chopped straight from an oak!',
-                'First house most players ever build — warm & wooden!',
-                'Used to make doors, chests, boats & wooden fences!'
+                'One log becomes four of these, and four of these become the table that unlocks every recipe in the game.',
+                'It remembers the shape of a tree — dropped in water it bobs back up, smelling of cabins.',
+                'Doors, boats, chests, ladders and fences all begin their lives as squares of this.',
+                'The first roof, the first floor, the first bridge over lava — warm brown boards, chopped from the forest.',
+                'Sticks are born from it in pairs, and a crafting table is its crowning glory.',
+                'A village lectern, a sailor\'s boat, a farmer\'s fence — the carpenter\'s humble starting point.'
             ],
             cobble: [
-                'Mine underground stone — every furnace is built from me!',
-                'Cracked gray rock sitting right in the middle of the weights!',
-                'Water meets lava to make this bumpy gray stone!',
-                'Upgrade from wooden tools using this trusty gray rock!',
-                'Caves are packed with it — stronger than wood, lighter than metal!'
+                'Water kisses flowing lava and this bumpy gray skin forms — punch it out of a cave wall with your bare fist.',
+                'Every beginner\'s furnace and first tool upgrade stands on this cracked gray rubble.',
+                'It is what the mountain is made of — not the shiny veins, just the honest stone between them.',
+                'A silverfish sometimes sleeps inside its smooth cousin; this rough version just dreams of being a furnace.',
+                'Break stone underground and this is what crumbles into your hands — humbler than metal, tougher than wood.',
+                'Mossy patches creep over the dungeon version of this — ancient stronghold walls are sewn from it.'
             ],
             iron: [
-                'Smelt shiny ore to forge strong armor, swords & buckets!',
-                'Silver metal that builds minecart rails & village golems!',
-                'Heavier than gray stone, but lighter than dark purple rock!',
-                'Craft shears, shields & anvils from this bright metal!',
-                'Found deep in caves as raw ore — smelts into silver ingots!'
+                'Pale veins hide in deep stone; smelt them and a golem rises to guard the village square.',
+                'It begins as raw nuggets in a cave ravine, ends as rails, buckets and the shears that free a sheep.',
+                'An anvil\'s heartbeat, a shield\'s bright face, a piston\'s strong arm — all forged from this silver metal.',
+                'Compasses point true thanks to its dust, and minecart rails sing because of its ingots.',
+                'Raw, it clinks deep underground; smelted, it rings on an anvil and locks a rich player\'s vault.',
+                'Villagers trade their finest gear for its blocky heft — a bright metal with a hammer-song.'
             ],
             obsidian: [
-                'Dark purple rock needed to light a Nether Portal!',
-                'Needs a diamond pickaxe & weighs the MOST of all!',
-                'Even TNT cannot blast this heaviest purple-black block!',
-                'Water poured on lava source blocks creates this ultra-heavy rock!',
-                'Used to build Enchanting Tables & End Crystal pillars!'
+                'Purple-black glass born when water meets a lava source — it shatters anything weaker than diamond\'s touch.',
+                'Ten of these frame a doorway to another dimension; four ring a book to awaken a librarian\'s finest magic.',
+                'A creeper\'s explosion only scars it, and an End Crystal sometimes wears its crown on a tall pillar.',
+                'Mine it with anything less than diamond and it sulks, dropping nothing, daring you to upgrade.',
+                'It drank the lava lake and never gave the heat back — the heaviest shadow hiding in your bag.',
+                'Its crying cousin weeps purple tears in ruined portals; the dry original guards the End\'s black towers.'
             ]
         };
         const HARD_RIDDLES = {
-            wool:     ['Sheared from a friendly mob...', 'A bed needs three of these...', 'Softest & lightest block...'],
-            planks:   ['Born from a tree trunk...', 'Makes chests and doors...', 'Forest cabin material...'],
-            cobble:   ['Built into a furnace...', 'Water + flowing lava...', 'Middle weight cave rock...'],
-            iron:     ['Protects a village as a golem...', 'Forged into shiny buckets...', 'Smelted into silver ingots...'],
-            obsidian: ['Frame for a glowing portal...', 'Diamond pickaxe required...', 'Blast-proof purple stone...']
+            wool:     ['A painting\'s secret center.', 'The bed\'s softest ingredient — sheared, never slain.', 'Spider\'s stringy cousin, sheep\'s warm coat.'],
+            planks:   ['One log, multiplied by four.', 'The table that makes all tables begins here.', 'Cabin walls that bob on water.'],
+            cobble:   ['Lava and water\'s rough handshake.', 'First furnace food, straight from the cave floor.', 'The mountain\'s honest gray bones.'],
+            iron:     ['The golem\'s heart, smelted from cave veins.', 'Shears, rails and buckets sing its name.', 'Silver dust that points you home.'],
+            obsidian: ['Ten frame a hell-gate; four ring a spell-book.', 'Diamond-only rock that laughs at explosions.', 'Lava\'s black-glass scar.']
         };
         const SECRET_LINES = [
             'No hint this time — trust your instincts!',
@@ -1346,6 +1351,8 @@
             phase, countdown, roundCountdownMax,
             countdownSecs: COUNTDOWN_SECS,
             riddleCountdownSecs: RIDDLE_COUNTDOWN_SECS,
+            riddlePoolSize: Object.values(BLOCK_RIDDLES).reduce((n, a) => n + a.length, 0),
+            hardRiddlePoolSize: Object.values(HARD_RIDDLES).reduce((n, a) => n + a.length, 0),
             playMode, botDiff, onlineRole,
             blockTypes: BLOCKS.length,
             p1Bag: p1Bag.slice(), p2Bag: p2Bag.slice(),

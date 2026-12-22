@@ -545,6 +545,10 @@ try {
         assert.equal(ms.roundCountdownMax, 8, 'Medium Bot riddle must use 8-second countdown');
         assert.ok(ms.countdown > 7.5 && ms.countdown <= 8, 'Riddle turn must start at 8s');
         assert.ok(!ms.botHintText.includes('kg)'), 'Medium riddle must not spoil exact kg answer directly');
+        assert.ok(!ms.botHintText.toLowerCase().includes('kg'), 'Devious riddles must never mention weights at all');
+        assert.ok(ms.botHintText.length >= 45, `Medium riddles must be long/devious now (got ${ms.botHintText.length} chars: "${ms.botHintText}")`);
+        assert.equal(ms.riddlePoolSize, 30, 'Log Balance must ship 30 devious riddles (6 per block)');
+        assert.equal(ms.hardRiddlePoolSize, 15, 'Log Balance Hard Bot must ship 15 cryptic short riddles (3 per block)');
     }
     sandbox.startLogBalanceBot('medium');
     st = sandbox.__getLogBalanceState();
@@ -1058,6 +1062,38 @@ try {
     assert.ok(reg.getDebugState().arrowCount >= 1, 'Arrow must enter active 3D projectiles');
     CC.toggleWeather();
     assert.equal(reg.getDebugState().weather, 'rain', 'Weather toggle must switch clear -> rain');
+
+    // 🌧️ MINECRAFT RAIN SHELTER (but better): open sky = exposed; solid roof AND tree leaves overhead = sheltered (☔, exposure 0); Glass does NOT shelter!
+    reg._testMove(20.5, 80, 20.5, 0, 0);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) for (let dy = 82; dy <= 120; dy++) reg._testSetBlock(20 + dx, dy, 20 + dz, 0);
+    let precipOpen = reg._testRefreshPrecipExposure();
+    assert.equal(precipOpen.sheltered, false, 'Open-sky player must NOT be sheltered from rain');
+    assert.ok(precipOpen.exposure > 0.9, `Open-sky rain exposure must be ~1 (got ${precipOpen.exposure})`);
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) reg._testSetBlock(20 + dx, 83, 20 + dz, 10); // Glass (10, transparent)
+    precipOpen = reg._testRefreshPrecipExposure();
+    assert.equal(precipOpen.sheltered, false, 'Glass overhead must NOT shelter from rain (transparent blocks let rain fall past, like Minecraft)');
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) reg._testSetBlock(20 + dx, 83, 20 + dz, 5); // Oak Leaves (5)
+    precipOpen = reg._testRefreshPrecipExposure();
+    assert.equal(precipOpen.sheltered, true, 'Tree leaf canopy overhead MUST shelter the player from rain');
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) reg._testSetBlock(20 + dx, 83, 20 + dz, 21); // Bedrock roof (21)
+    precipOpen = reg._testRefreshPrecipExposure();
+    assert.equal(precipOpen.sheltered, true, 'Solid roof overhead MUST shelter the player (no rain indoors!)');
+    assert.ok(precipOpen.exposure < 0.1, `Fully roofed rain exposure must be ~0 (got ${precipOpen.exposure})`);
+    assert.equal(reg._testPrecipCeiling(20.5, 80, 20.5), 84, 'Precipitation ceiling under a y=83 roof must be 84');
+    assert.equal(reg.getDebugState().precipSheltered, true, 'Debug state must report the player as sheltered under a roof');
+    for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) reg._testSetBlock(20 + dx, 83, 20 + dz, 0);
+    precipOpen = reg._testRefreshPrecipExposure();
+    assert.equal(precipOpen.sheltered, false, 'Removing the roof must expose the player to rain again');
+    // 3D drops initialize + fall while raining; intensity fades in smoothly (never snaps 0->1 instantly)
+    reg._testSetWeatherIntensity(0);
+    for (let s = 0; s < 12; s++) reg._testStep(0.1);
+    const dbgRain = reg.getDebugState();
+    assert.ok(dbgRain.weatherIntensity > 0.05 && dbgRain.weatherIntensity < 1, `Rain intensity must fade in gradually (got ${dbgRain.weatherIntensity})`);
+    assert.ok(dbgRain.precipDropCount >= 100, `3D rain drops must initialize around the player (got ${dbgRain.precipDropCount})`);
+    assert.equal(reg._testStrikeThunder(), 1, 'Thunder strike must set the lightning flash to full');
+    assert.ok(reg.getDebugState().thunderFlash > 0, 'Debug state must report active thunder flash');
+    reg._testSetWeatherIntensity(1);
+    reg._testMove(0.5, 88, 0.5, 0, 0); // restore a sane test position for the flight tests below
 
     // Bedrock: Survival cannot break it at any depth; Creative CAN mine it, incl. y=0.
     reg._testSetBlock(0, 3, 0, 0);
@@ -2564,9 +2600,9 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=63') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=65') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync19') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
     for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
-        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync18'), `${accPage} must stay synced on arcade-accounts.js?v=sync18`);
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync19'), `${accPage} must stay synced on arcade-accounts.js?v=sync19`);
     }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
@@ -3862,20 +3898,71 @@ try {
         // ✨🌅 REALISTIC MODE & ULTRA-REALISTIC ANIMALS: WebGL shaders (water waves, Fresnel reflection, ACES tone map, Mie fog), volumetric clouds, sunbeams, fireflies, ground shadows & lifelike breed coats!
         const gamesHtmlRealistic = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
         assert.ok(gamesHtmlRealistic.includes('id="btn-cc-realistic"') && gamesHtmlRealistic.includes('CubeCraftActions.toggleRealisticMode()'), 'games.html must include the Realistic Mode toolbar toggle button');
-        assert.ok(ccSrcCheck.includes('uniform float uRealistic') && ccSrcCheck.includes('uniform float uIsWater') && ccSrcCheck.includes('uniform vec3 uSunDir') && ccSrcCheck.includes('uniform float uUnlit'), 'CubeCraft WebGL shaders must wire uRealistic, uIsWater, uSunDir & uUnlit uniforms');
+        assert.ok(ccSrcCheck.includes('uniform mediump float uRealistic') && ccSrcCheck.includes('uniform mediump float uIsWater') && ccSrcCheck.includes('uniform vec3 uSunDir') && ccSrcCheck.includes('uniform mediump float uUnlit') && ccSrcCheck.includes('uniform vec4 uHeldGlow'), 'CubeCraft WebGL shaders must wire matching-precision uRealistic, uIsWater, uSunDir, uUnlit & uHeldGlow uniforms');
+        // Static GLSL ES 1.00 link-safety audit: verify shared VS/FS uniforms declare identical explicit precision so ANGLE/Chrome NEVER drops worldProg!
+        assert.equal((ccSrcCheck.match(/uniform mediump float uRealistic; uniform mediump float uTime; uniform mediump float uIsWater;/g) || []).length, 2, 'worldProg VS and FS must BOTH declare identical mediump precision on shared uniforms (uRealistic, uTime, uIsWater) so WebGL linking always succeeds');
+        assert.ok(ccSrcCheck.includes('gl.LINK_STATUS') && ccSrcCheck.includes('gl.COMPILE_STATUS'), 'CubeCraft WebGL shader compiler must verify COMPILE_STATUS & LINK_STATUS with automatic failsafe fallback');
+        assert.ok((ccSrcCheck.match(/varying mediump vec2 vUv; varying mediump float vLight; varying mediump float vDist; varying mediump vec3 vWorldPos;/g) || []).length >= 2, 'World terrain VS+FS must declare identical mediump varyings (strict drivers reject differing varying precision at link time, which hides ALL terrain while mobs stay visible)');
+        assert.ok(ccSrcCheck.includes('culledChunks') && ccSrcCheck.includes('SELF-HEAL') && ccSrcCheck.includes('Number.isFinite(fogFarVal)'), 'Terrain must self-heal: zero-drawn-chunks redraws unculled, and fog/sky uniforms are NaN-sanitized before upload');
         assert.ok(ccSrcCheck.includes('function pushGroundShadow') && ccSrcCheck.includes('LIFELIKE REALISTIC PIG') && ccSrcCheck.includes('LIFELIKE REALISTIC SHEEP') && ccSrcCheck.includes('LIFELIKE REALISTIC COW') && ccSrcCheck.includes('LIFELIKE REALISTIC CHICKEN') && ccSrcCheck.includes('LIFELIKE REALISTIC TIMBER WOLF'), 'All CubeCraft animals must ship upgraded lifelike anatomy, breed coats & ground contact shadows');
+        assert.ok(ccSrcCheck.includes('REALISTIC MODE CREEPER') && ccSrcCheck.includes('REALISTIC MODE SKELETON') && ccSrcCheck.includes('REALISTIC MODE ZOMBIE') && ccSrcCheck.includes('function ensureMobVariant'), 'Realistic Mode must upgrade Zombies, Skeletons, Creepers & other mobs and lock every animal color permanently via ensureMobVariant');
+        assert.ok(ccSrcCheck.includes('function precipColumnInfo') && ccSrcCheck.includes('function updatePrecipDrops') && ccSrcCheck.includes('precipSheltered') && ccSrcCheck.includes('Dry (sheltered)') && ccSrcCheck.includes("kind === 'thunder'") && ccSrcCheck.includes('function updateRainAudio'), 'CubeCraft rain must be Minecraft-style 3D precipitation: per-column shelter ceilings (no rain under roofs/canopies), splash ripples, thunder, and shelter-muffled rain audio');
+        assert.ok(ccSrcCheck.includes("const animalTypes = ['pig', 'cow', 'sheep', 'chicken', 'wolf', 'pig', 'cow', 'chicken'];"), 'CubeCraft initial herd must be a little smaller (8 animals, down from 10) while keeping every species present');
+        assert.ok(!/const\s+(?:sheepVar|cowVar|chkVar)\s*=\s*Math\.abs\(Math\.floor\(\(m\.x/.test(ccSrcCheck), 'Animal breed/coat colors must NEVER be derived from moving m.x/m.z coordinates (prevents color flickering while walking!)');
         // Ensure zero accidental duplicate Horse branch inside render3D()
         const horseBranches = ccSrcCheck.match(/\} else if \(m\.type === 'horse'\) \{/g) || [];
         assert.equal(horseBranches.length, 2, `Expected exactly 2 horse branches (1 AI in update + 1 model in render3D), got ${horseBranches.length}`);
+        // 💰 300-Coin Realistic Mode Purchase Guard!
+        assert.equal(CC.getRealisticCost(), 300, 'Realistic Mode must cost 300 coins');
+        assert.equal(CC.isRealisticOwned(), false, 'Realistic Mode must start unowned in a fresh session');
         assert.equal(CC.isRealisticMode(), false, 'Realistic Mode must start OFF by default in a fresh session');
-        assert.equal(CC.toggleRealisticMode(true), true, 'toggleRealisticMode(true) must enable Realistic Mode');
+        const realBtn = sandbox.document.getElementById('btn-cc-realistic');
+        // With < 300 coins (150 coins), buying Realistic Mode MUST be refused with 0 coins deducted!
+        sandbox.localStorage.setItem('cube_arcade_coins', '150');
+        assert.equal(CC.toggleRealisticMode(true), false, 'Realistic Mode must be blocked when player has fewer than 300 coins');
+        assert.ok(realBtn.textContent.includes('300'), `Before purchase, Realistic Mode button must show 300 coins (got "${realBtn.textContent}")`);
+        assert.equal(CC.isRealisticOwned(), false, 'Realistic Mode must remain unowned after insufficient-coin attempt');
+        assert.equal(CC.isRealisticMode(), false, 'Realistic Mode must stay OFF after insufficient-coin attempt');
+        assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '150', 'Failed Realistic Mode purchase must deduct 0 coins');
+        // With 500 coins, buying Realistic Mode deducts exactly 300 coins (500 -> 200), unlocks permanently & enables Realistic Mode!
+        sandbox.localStorage.setItem('cube_arcade_coins', '500');
+        assert.equal(CC.toggleRealisticMode(true), true, 'toggleRealisticMode(true) with 500 coins must purchase & enable Realistic Mode');
+        assert.equal(CC.isRealisticOwned(), true, 'Realistic Mode must be permanently owned after 300-coin purchase');
+        assert.equal(sandbox.localStorage.getItem('cube_cubecraft_realistic_owned'), '1', 'Realistic Mode ownership must persist to cube_cubecraft_realistic_owned');
+        assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '200', 'Buying Realistic Mode must spend exactly 300 coins (500 -> 200)');
         assert.equal(CC.isRealisticMode(), true, 'isRealisticMode() must report true when ON');
         assert.equal(sandbox.localStorage.getItem('cube_cc_realistic_mode'), '1', 'Realistic Mode preference must persist to localStorage');
-        const realBtn = sandbox.document.getElementById('btn-cc-realistic');
         assert.equal(realBtn.getAttribute('aria-pressed'), 'true', 'Realistic Mode toolbar button must reflect aria-pressed="true"');
+        // Turning OFF then back ON again must be FREE once owned (coins stay at 200)!
+        assert.equal(CC.toggleRealisticMode(false), false, 'Owned Realistic Mode must toggle OFF cleanly');
+        assert.equal(CC.toggleRealisticMode(true), true, 'Owned Realistic Mode must toggle back ON for free');
+        assert.equal(sandbox.localStorage.getItem('cube_arcade_coins'), '200', 'Re-enabling owned Realistic Mode must spend 0 extra coins');
         const dbgReal = reg.getDebugState();
         assert.equal(dbgReal.realisticMode, true, 'getDebugState().realisticMode must be true when enabled');
-        assert.equal(dbgReal.realisticShaders, true, 'Realistic Mode shader uniforms must be compiled & wired');
+        assert.equal(dbgReal.realisticOwned, true, 'getDebugState().realisticOwned must be true after purchase');
+        assert.equal(dbgReal.realisticCost, 300, 'getDebugState().realisticCost must equal 300');
+        assert.equal(dbgReal.realisticShaders, true, 'Realistic Mode shader uniforms (incl. uHeldGlow) must be compiled & wired');
+        assert.equal(typeof dbgReal.worldShaderFallback, 'boolean', 'Debug state must expose whether the terrain-shader fallback program had to take over');
+        assert.ok(dbgReal.chunksDrawn >= 0, 'Debug state must report terrain chunks drawn');
+        // Permanent Animal Color Lock Test: moving Chickens/Cows/Sheep/Pigs/Wolves/Horses/Villagers across the world must NEVER change their colorVariant/coat/profession!
+        const colorsBeforeMove = reg.getDebugState().animals.map(a => `${a.type}:${a.colorVariant}:${a.coat}:${a.profession}`);
+        assert.ok(colorsBeforeMove.length >= 4, 'Must have live animals to test permanent color stability');
+        const movedSnap1 = reg._testMoveAllAnimals(7.3, 5.7).map(a => `${a.type}:${a.colorVariant}:${a.coat}:${a.profession}`);
+        const movedSnap2 = reg._testMoveAllAnimals(-4.9, 8.1).map(a => `${a.type}:${a.colorVariant}:${a.coat}:${a.profession}`);
+        assert.deepEqual(movedSnap1, colorsBeforeMove, 'Animals must NEVER change colorVariant/coat/profession after walking (+7.3, +5.7)');
+        assert.deepEqual(movedSnap2, colorsBeforeMove, 'Animals must NEVER change colorVariant/coat/profession after walking again (-4.9, +8.1)');
+        // Dynamic Hand-Held Torch Lighting in Realistic Mode!
+        reg._testGiveAndSelect('b_30', 1);
+        reg._testSetDayPhase(0.72);
+        assert.equal(reg.getDebugState().heldGlowActive, true, 'Holding a Torch in Realistic Mode must activate dynamic hand-held point lighting (uHeldGlow)');
+        // Horse Apple Healing!
+        reg._testGiveItem('apple', 2);
+        assert.equal(reg._testFeedHorseApple(0, 'apple'), true, 'Feeding an Apple to a Horse must heal it');
+        // Spawn Realistic Mode hostile mobs (Zombie, Skeleton, Creeper, Spider, Enderman, Blaze, Wither Skeleton, Piglin, Ghast, Hoglin, Magma Cube, Strider, Chicken Jockey) and render cleanly!
+        CC.setMode('creative');
+        for (const rEgg of ['egg_zombie', 'egg_skeleton', 'egg_creeper', 'egg_spider', 'egg_enderman', 'egg_blaze', 'egg_wither_skeleton', 'egg_piglin', 'egg_ghast', 'egg_hoglin', 'egg_magma_cube', 'egg_strider', 'egg_chicken_jockey']) {
+            assert.equal(reg._testUseSpawnEgg(rEgg), true, `Must spawn ${rEgg} in Realistic Mode render test`);
+        }
         // Render Realistic Mode cleanly across Daytime, Golden Sunset, Starry Night (fireflies), and Rain!
         for (const pDay of [0.16, 0.45, 0.72]) {
             reg._testSetDayPhase(pDay);
@@ -6114,7 +6201,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v140"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v140');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v143"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v143');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
