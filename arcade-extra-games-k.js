@@ -36,7 +36,8 @@
         4, 26, 51, 54, 57, 60, 63, 67,           // All Wood Logs & Bamboo Block
         6, 49, 52, 55, 58, 61, 64, 66, 68,       // All Wood Planks (Oak, Birch, Spruce, Jungle, Acacia, Dark Oak, Cherry, Mangrove, Bamboo)
         17, 29, 127, 145, 149,                   // Wood-made blocks: Crafting Table, Oak Chest, Bookshelf, Note Block, Barrel
-        166, 167, 172, 173, 174, 175, 177, 178   // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder, Oak Fence
+        166, 167, 172, 173, 174, 175, 177, 178,  // Oak Door, Oak Pressure Plate, Oak Trapdoor, Ladder, Oak Fence
+        179, 180, 181, 182                       // Oak, Birch, Spruce & Cherry Saplings
     ]);
     const MAX_HEARTS = 10;  // Authentic Minecraft 10 Hearts (20 HP with crisp half-hearts!)
     const MAX_HUNGER = 10;  // Authentic Minecraft 10 Hunger Drumsticks!
@@ -47,7 +48,7 @@
     const BEST_KEY = 'cube_cubecraft_best';
     const ATLAS_COLS = 16;  // 16x16 2D power-of-two texture atlas (256x256 px, mobile WebGL safe!)
     const ATLAS_ROWS = 16;
-    const ATLAS_TILES = 198; // 0..197 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
+    const ATLAS_TILES = 203; // 0..202 unique handcrafted 16x16 Minecraft-authentic pixel-art tiles!
     const MAX_GOD_ORE_PER_WORLD = 10; // Super-duper rare rainbow God Ore: strictly ONLY 10 in one world!
     const BABY_GROW_SECONDS = 600; // 🍼 Babies (Mech + Animals) take 10 REAL minutes to grow up!
     const BREED_COOLDOWN_MS = 86400000; // 📅 After breeding a baby, the next baby is 1 REAL day later!
@@ -253,7 +254,12 @@
         { id: 175, item: 'b_174', name: 'Open Oak Trapdoor',          icon: '🪟', top: 194, side: 193, bot: 194, minTier: 0, toolType: 'axe',  breakTime: 0.90, hardness: 'Easy', color: '#966332', transparent: true, nonSolid: true, trapdoor: true, noCatalogItem: true, tags: 'trapdoor open hatch floor door pit redstone' },
         { id: 176, item: null,    name: 'Fire',                       icon: '🔥', top: 195, side: 195, bot: 195, minTier: 0, toolType: 'none', breakTime: 0.15, hardness: 'Instant', color: '#f97316', transparent: true, emissive: true, nonSolid: true, fire: true, noCatalogItem: true, tags: 'fire flame burn flint steel blaze' },
         { id: 177, item: 'b_177', name: 'Ladder',                     icon: '🪜', top: 196, side: 196, bot: 196, minTier: 0, toolType: 'axe',  breakTime: 0.55, hardness: 'Easy', color: '#a16207', transparent: true, nonSolid: true, ladder: true, tags: 'ladder climb wall wood stairs vertical up down shaft mine house' },
-        { id: 178, item: 'b_178', name: 'Oak Fence',                  icon: '🪵', top: 197, side: 197, bot: 197, minTier: 0, toolType: 'axe',  breakTime: 1.15, hardness: 'Medium', color: '#a16207', transparent: true, fence: true, tags: 'fence oak wood pen farm animal barrier post yard wall' }
+        { id: 178, item: 'b_178', name: 'Oak Fence',                  icon: '🪵', top: 197, side: 197, bot: 197, minTier: 0, toolType: 'axe',  breakTime: 1.15, hardness: 'Medium', color: '#a16207', transparent: true, fence: true, tags: 'fence oak wood pen farm animal barrier post yard wall' },
+        { id: 179, item: 'b_179', name: 'Oak Sapling',                icon: '🌱', top: 198, side: 198, bot: 198, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#22c55e', transparent: true, nonSolid: true, sapling: 'oak',    tags: 'sapling oak tree plant grow bone meal seed sprout nature' },
+        { id: 180, item: 'b_180', name: 'Birch Sapling',              icon: '🌿', top: 199, side: 199, bot: 199, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#86efac', transparent: true, nonSolid: true, sapling: 'birch',  tags: 'sapling birch tree plant grow bone meal seed sprout nature' },
+        { id: 181, item: 'b_181', name: 'Spruce Sapling',             icon: '🌲', top: 200, side: 200, bot: 200, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#15803d', transparent: true, nonSolid: true, sapling: 'spruce', tags: 'sapling spruce pine tree plant grow bone meal seed sprout nature' },
+        { id: 182, item: 'b_182', name: 'Cherry Sapling',             icon: '🌸', top: 201, side: 201, bot: 201, minTier: 0, toolType: 'none', breakTime: 0.25, hardness: 'Instant', color: '#f472b6', transparent: true, nonSolid: true, sapling: 'cherry', tags: 'sapling cherry blossom pink tree plant grow bone meal seed sprout nature' },
+        { id: 183, item: 'b_183', name: 'Iron Bars',                  icon: '⛓️', top: 202, side: 202, bot: 202, minTier: 0, toolType: 'pick', breakTime: 1.45, hardness: 'Medium', color: '#94a3b8', transparent: true, ironBars: true, tags: 'iron bars cage prison jail horse rescue fence metal grate' }
     ];
 
     const TIER_NAMES = ['Any Hand', 'Wood Pickaxe', 'Stone Pickaxe', 'Iron Pickaxe', 'Diamond Pickaxe'];
@@ -350,6 +356,8 @@
         ender_pearl:  { name: 'Ender Pearl',     icon: '🟣', throwable: 'ender_pearl', color: '#10b981', tags: 'ender pearl teleport throw warp end item' },
         eye_ender:    { name: 'Eye of Ender',    icon: '👁️', throwable: 'eye_ender', color: '#22c55e', tags: 'eye ender stronghold end portal locate throw find dragon item' },
         bone:         { name: 'Bone',            icon: '🦴', tameWolf: true, color: '#f8fafc', tags: 'bone skeleton tame wolf dog pet item' },
+        bone_meal:    { name: 'Bone Meal',       icon: '✨', boneMeal: true, color: '#f1f5f9', tags: 'bone meal fertilizer grow plant sapling tree wheat crop fast nature farm' },
+        saddle:       { name: 'Saddle',          icon: '🪑', saddleItem: true, color: '#92400e', tags: 'saddle horse ride mount leather cage rescue gear item' },
         spider_potion: { name: 'Spider Potion',   icon: '🟣', food: 1.0, hunger: 1, curesHorror: true, color: '#8b5cf6', tags: 'potion transform horror spider normal spider cure ride eat' },
         horror_potion: { name: 'Horror Potion',   icon: '🧪', food: 1.0, hunger: 1, infectsHorror: true, color: '#dc2626', tags: 'potion horror transform giant spider horror animal monster dark evil brew drink' },
         gunpowder:    { name: 'Gunpowder',       icon: '💥', color: '#64748b', tags: 'gunpowder creeper tnt bomb craft item' },
@@ -362,6 +370,7 @@
         egg_sheep:           { name: 'Sheep Spawn Egg',           icon: '🥚', spawnMob: 'sheep',           color: '#f1f5f9', tags: 'spawn egg sheep animal mob fluffy' },
         egg_chicken:         { name: 'Chicken Spawn Egg',         icon: '🥚', spawnMob: 'chicken',         color: '#fde047', tags: 'spawn egg chicken animal mob' },
         egg_wolf:            { name: 'Wolf Spawn Egg',            icon: '🥚', spawnMob: 'wolf',            color: '#cbd5e1', tags: 'spawn egg wolf dog pet mob' },
+        egg_horse:           { name: 'Horse Spawn Egg',           icon: '🐴', spawnMob: 'horse',           color: '#b45309', tags: 'spawn egg horse mount ride saddle steed animal mob' },
         egg_zombie:          { name: 'Zombie Spawn Egg',          icon: '🥚', spawnMob: 'zombie',          color: '#22c55e', tags: 'spawn egg zombie monster hostile mob' },
         egg_skeleton:        { name: 'Skeleton Spawn Egg',        icon: '🥚', spawnMob: 'skeleton',        color: '#e2e8f0', tags: 'spawn egg skeleton bone arrow mob' },
         egg_creeper:         { name: 'Creeper Spawn Egg',         icon: '🥚', spawnMob: 'creeper',         color: '#16a34a', tags: 'spawn egg creeper boom monster mob' },
@@ -398,12 +407,23 @@
         }
     }
 
-    // 30 Authentic Minecraft+ Recipes (Tools, Armor, Bow, Bed, Furnace, Chest, Torches, Portal & TNT!)
+    // Overworld Wood Logs that can hand-craft a 🧰 Crafting Table (1 Log = 4 Planks wood value)
+    const HAND_CRAFT_LOG_KEYS = ['b_4', 'b_26', 'b_51', 'b_54', 'b_60', 'b_63'];
+    function isHandCraftableRecipe(r) {
+        return Boolean(r && r.out === 'b_17');
+    }
+
+    // Authentic Minecraft+ Recipes (Tools, Armor, Bow, Bed, Furnace, Chest, Torches, Portal & TNT!)
+    // In Survival Mode WITHOUT a Crafting Table, ONLY the 🧰 Crafting Table ('table') can be crafted!
     const RECIPES = [
-        { id: 'planks',      out: 'b_6',           qty: 4, cost: { b_4: 1 },                grid: ['🪵','','','','','','','',''], tip: 'Basic wood building block for your house' },
-        { id: 'birch_planks',out: 'b_6',           qty: 4, cost: { b_26: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Birch Logs into 4 Oak Planks!' },
-        { id: 'sticks',      out: 'stick',         qty: 4, cost: { b_6: 2 },                grid: ['','🧱','','','🧱','','','',''], tip: 'Used for Pickaxes, Axes, Swords & Torches' },
-        { id: 'table',       out: 'b_17',          qty: 1, cost: { b_6: 4 },                grid: ['🧱','🧱','','🧱','🧱','','','',''], tip: 'Tap placed Crafting Table to craft!' },
+        { id: 'table',          out: 'b_17',          qty: 1, cost: { b_6: 4 }, handCraft: true, altAnyLog: true, grid: ['🧱','🧱','','🧱','🧱','','','',''], tip: 'ONLY block craftable without a Crafting Table in Survival (4 Oak Planks or 1 Wood Log)! Place & tap it to craft everything else!' },
+        { id: 'planks',         out: 'b_6',           qty: 4, cost: { b_4: 1 },                grid: ['🪵','','','','','','','',''], tip: 'Basic wood building block for your house' },
+        { id: 'birch_planks',   out: 'b_6',           qty: 4, cost: { b_26: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Birch Logs into 4 Oak Planks!' },
+        { id: 'spruce_planks',  out: 'b_6',           qty: 4, cost: { b_51: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Spruce Logs into 4 Oak Planks!' },
+        { id: 'jungle_planks',  out: 'b_6',           qty: 4, cost: { b_54: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Jungle Logs into 4 Oak Planks!' },
+        { id: 'dark_oak_planks',out: 'b_6',           qty: 4, cost: { b_60: 1 },               grid: ['🪵','','','','','','','',''], tip: 'Turn Dark Oak Logs into 4 Oak Planks!' },
+        { id: 'cherry_planks',  out: 'b_6',           qty: 4, cost: { b_63: 1 },               grid: ['🌸','','','','','','','',''], tip: 'Turn Cherry Logs into 4 Oak Planks!' },
+        { id: 'sticks',         out: 'stick',         qty: 4, cost: { b_6: 2 },                grid: ['','🧱','','','🧱','','','',''], tip: 'Used for Pickaxes, Axes, Swords & Torches' },
         { id: 'torch',       out: 'b_30',          qty: 4, cost: { coal: 1, stick: 1 },     grid: ['','⚫','','','🥢','','','',''], tip: 'Glowing Torch Lanterns for dark caves!' },
         { id: 'furnace',     out: 'b_28',          qty: 1, cost: { b_14: 6 },               grid: ['🪨','🪨','🪨','🪨','','🪨','🪨','🪨','🪨'], tip: 'Place & tap to cook Steak & smelt blocks!' },
         { id: 'chest',       out: 'b_29',          qty: 1, cost: { b_6: 6 },                grid: ['🧱','🧱','🧱','🧱','','🧱','🧱','🧱','🧱'], tip: 'Classic wooden storage chest for bases!' },
@@ -468,6 +488,9 @@
         { id: 'neth_legs',   out: 'netherite_leggings', qty: 1, cost: { b_113: 2, diamond: 3 }, grid: ['⬛','💎','⬛','💎','','💎','⬛','','⬛'], tip: 'Ultra-Strong Netherite Leggings (+5 🛡️!)' },
         { id: 'neth_boots',  out: 'netherite_boots', qty: 1, cost: { b_113: 2, diamond: 1 }, grid: ['','','','⬛','','⬛','💎','','💎'], tip: 'Ultra-Strong Netherite Boots (+4 🛡️!)' },
         { id: 'bone_block',  out: 'b_137',         qty: 1, cost: { bone: 3 },               grid: ['🦴','🦴','🦴','','','','','',''], tip: 'Craft Bone Blocks from Skeleton bones!' },
+        { id: 'bone_meal',   out: 'bone_meal',     qty: 3, cost: { bone: 1 },               grid: ['','','','','🦴','','','',''], tip: 'Grow ANY Sapling, Wheat Crop, Cactus, Bamboo or Grass WAY faster!' },
+        { id: 'saddle',      out: 'saddle',        qty: 1, cost: { wool: 2, iron: 1 },      grid: ['','','','⬜','⬜','⬜','','⚙️',''], tip: 'Equip on any freed or wild 🐴 Horse to RIDE & GALLOP fast!' },
+        { id: 'iron_bars',   out: 'b_183',         qty: 8, cost: { iron: 6 },               grid: ['','','','⚙️','⚙️','⚙️','⚙️','⚙️','⚙️'], tip: 'See-through forged Iron Cage Bars!' },
         { id: 'wheat_hay',   out: 'wheat',         qty: 3, cost: { b_132: 1 },            grid: ['🌾','🌾','🌾','','','','','',''], tip: 'Hay Bale unravels into 3 Wheat — feed Wheat to Cows & Sheep to breed babies (no hitting!)' },
         { id: 'glass',       out: 'b_10',          qty: 4, cost: { b_7: 2, coal: 1 },       grid: ['🟨','🟨','','','⚫','','','',''], tip: 'Clear glass windows for your house!' },
         { id: 'glow',        out: 'b_11',          qty: 4, cost: { coal: 2, b_7: 2 },       grid: ['','⚫','','🟨','🟨','','','⚫',''], tip: 'Bright glowing night lantern block!' },
@@ -1286,6 +1309,36 @@
                         if (y % 4 === 0) return '#784418';
                         return ((x + y * 3) % 5 === 0) ? '#ca8a42' : '#a86f34';
                     }
+                    case 198: { // 🌱 Authentic Minecraft Oak Sapling!
+                        if (y >= 9 && (x === 7 || x === 8)) return x === 7 ? '#784418' : '#5c3415';
+                        if (y === 12 && (x === 6 || x === 9)) return '#5c3415';
+                        const dx = x - 7.5, dy = y - 5.2;
+                        if (dx * dx * 0.8 + dy * dy <= 20) return ((x + y) % 3 === 0) ? '#4ade80' : ((x * 3 + y) % 4 === 0 ? '#15803d' : '#22c55e');
+                        return '#166534';
+                    }
+                    case 199: { // 🌿 Authentic Minecraft Birch Sapling (pale bark trunk + bright lime leaves)!
+                        if (y >= 9 && (x === 7 || x === 8)) return (y % 3 === 0 && x === 7) ? '#334155' : '#e2e8f0';
+                        const dx = x - 7.5, dy = y - 5.0;
+                        if (dx * dx * 0.9 + dy * dy <= 19) return ((x + y) % 2 === 0) ? '#a3e635' : ((x + y * 2) % 3 === 0 ? '#65a30d' : '#bef264');
+                        return '#4d7c0f';
+                    }
+                    case 200: { // 🌲 Authentic Minecraft Spruce Sapling (tiered triangular evergreen pine)!
+                        if (y >= 11 && (x === 7 || x === 8)) return x === 7 ? '#5c3415' : '#3b2009';
+                        return ((x + y) % 3 === 0) ? '#15803d' : ((x + y * 2) % 4 === 0 ? '#064e3b' : '#166534');
+                    }
+                    case 201: { // 🌸 Authentic Minecraft Cherry Blossom Sapling (dark cherry stem + vibrant pink petals)!
+                        if (y >= 9 && (x === 7 || x === 8)) return x === 7 ? '#4a1d28' : '#2e1018';
+                        if (y === 11 && (x === 6 || x === 9)) return '#3b1520';
+                        return ((x + y) % 3 === 0) ? '#fbcfe8' : ((x * 2 + y) % 4 === 0 ? '#db2777' : '#f472b6');
+                    }
+                    case 202: { // ⛓️ Authentic Minecraft Iron Bars (forged steel prison grate with dark rivets)!
+                        const vBar = (x === 2 || x === 3 || x === 7 || x === 8 || x === 12 || x === 13);
+                        const hBar = (y === 2 || y === 3 || y === 12 || y === 13);
+                        if (vBar && hBar) return '#334155';
+                        if (vBar) return (x === 2 || x === 7 || x === 12) ? '#cbd5e1' : '#64748b';
+                        if (hBar) return (y === 2 || y === 12) ? '#94a3b8' : '#475569';
+                        return '#1e293b';
+                    }
                     default: return '#ff00ff';
                 }
             }
@@ -1307,6 +1360,26 @@
             const isRail = (x === 2 || x === 3 || x === 12 || x === 13);
             const isRung = (y === 2 || y === 3 || y === 6 || y === 7 || y === 10 || y === 11 || y === 14 || y === 15) && x >= 1 && x <= 14;
             if (!isRail && !isRung) return true;
+        }
+        // 🌱🌿🌸 Oak, Birch & Cherry Sapling tiles (198, 199, 201): crisp alpha-cutout silhouette!
+        if (idx === 198 || idx === 199 || idx === 201) {
+            const isStem = y >= 9 && y <= 14 && (x === 7 || x === 8 || (y === 12 && (x === 6 || x === 9)));
+            const dx = x - 7.5, dy = y - 5.2;
+            const inLeaf = (dx * dx * 0.85 + dy * dy <= 21) && y >= 1 && y <= 10;
+            if (!isStem && !inLeaf) return true;
+        }
+        // 🌲 Spruce Sapling tile (200): crisp tiered evergreen silhouette!
+        if (idx === 200) {
+            const isStem = y >= 11 && y <= 14 && (x === 7 || x === 8);
+            const halfW = y < 2 ? -1 : (y <= 5 ? Math.floor((y - 1) * 0.85) : (y <= 8 ? Math.floor((y - 3) * 0.95) : (y <= 11 ? Math.floor((y - 5) * 0.95) : -1)));
+            const inPine = halfW >= 0 && Math.abs(x - 7.5) <= halfW + 0.6;
+            if (!isStem && !inPine) return true;
+        }
+        // ⛓️ Iron Bars tile (202): alpha-cutout between steel bars so you can see trapped Horses clearly inside cages!
+        if (idx === 202) {
+            const vBar = (x === 2 || x === 3 || x === 7 || x === 8 || x === 12 || x === 13);
+            const hBar = (y === 2 || y === 3 || y === 12 || y === 13);
+            if (!vBar && !hBar) return true;
         }
         return false;
     }
@@ -2298,6 +2371,96 @@
             '..oWwo....oWwo..',
             '..oooo....oooo..',
             '................'
+        ],
+        sapling: [
+            '................',
+            '.....oooooo.....',
+            '....oGhhGGGo....',
+            '...oGhhGGGGGo...',
+            '..oGGhGGGGdGGo..',
+            '..oGGGGGGddGGo..',
+            '...oGGGGGddGo...',
+            '....oGGdddGo....',
+            '.....ooWboo.....',
+            '......oWbo......',
+            '......oWbo......',
+            '.....ooWboo.....',
+            '....oWboWbo.....',
+            '.....ooWboo.....',
+            '......oooo......',
+            '................'
+        ],
+        spruce_sapling: [
+            '................',
+            '.......oo.......',
+            '......oGho......',
+            '.....oGGhGo.....',
+            '....oGGGGGdo....',
+            '.....ooGdoo.....',
+            '....oGGhGGdo....',
+            '...oGGGGGGddo...',
+            '....ooGdddoo....',
+            '...oGGhGGGGdo...',
+            '..oGGGGGGGGddo..',
+            '...ooooWboooo...',
+            '......oWbo......',
+            '......oWbo......',
+            '......oooo......',
+            '................'
+        ],
+        iron_bars: [
+            '................',
+            '.ooo..oooo..ooo.',
+            '.olooooMMoooolo.',
+            '.oMMMMMllMMMMMo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olMo.oMMo.oMlo.',
+            '.olooooMMoooolo.',
+            '.oMMMMMllMMMMMo.',
+            '.olMo.oMMo.oMlo.',
+            '.ooo..oooo..ooo.',
+            '................'
+        ],
+        bone_meal: [
+            '................',
+            '......oooo......',
+            '....oowwwwoo....',
+            '...owwwhhwwwo...',
+            '..owwhhwwllwwo..',
+            '..owwwwwwllwwo..',
+            '.owwllwwwwddwwo.',
+            '.owwwwwwllwwwwo.',
+            '.owllwwddwwwlwo.',
+            '..owwwwwllwwwo..',
+            '..oowllwwwwwoo..',
+            '...oowddddwoo...',
+            '..oo.oooooo.oo..',
+            '.owo...oo...owo.',
+            '..oo..owwo..oo..',
+            '.......oo.......'
+        ],
+        saddle: [
+            '................',
+            '................',
+            '....oooooooo....',
+            '...oLLBBBBLLo...',
+            '..oLBBBBBBBBBo..',
+            '..oLBBddddBBBo..',
+            '.oLBBBddddBBBBo.',
+            '.oLBBBBBBBBBBBo.',
+            '.oLBBByyyBBBBo..',
+            '..ooBBygyBBoo...',
+            '...oLBBBBBLo....',
+            '...oLo.oo.oLo...',
+            '..oMMo....oMMo..',
+            '..oMlo....olMo..',
+            '..oooo....oooo..',
+            '................'
         ]
     };
 
@@ -2307,6 +2470,7 @@
         egg_sheep:           { b: '#f1f5f9', h: '#ffffff', s: '#fde68a', d: '#cbd5e1' },
         egg_chicken:         { b: '#f8fafc', h: '#ffffff', s: '#ef4444', d: '#cbd5e1' },
         egg_wolf:            { b: '#cbd5e1', h: '#f1f5f9', s: '#a16207', d: '#64748b' },
+        egg_horse:           { b: '#92400e', h: '#d97706', s: '#fef3c7', d: '#451a03' },
         egg_zombie:          { b: '#0d9488', h: '#2dd4bf', s: '#4ade80', d: '#115e59' },
         egg_skeleton:        { b: '#e2e8f0', h: '#ffffff', s: '#64748b', d: '#94a3b8' },
         egg_creeper:         { b: '#22c55e', h: '#86efac', s: '#0f172a', d: '#15803d' },
@@ -2346,6 +2510,13 @@
         if (itemKey === 'b_176') return { grid: PIXEL_GRIDS.fire, pal: { o: '#7c2d12', r: '#dc2626', f: '#f97316', y: '#facc15', h: '#fef08a', w: '#ffffff' } };
         if (itemKey === 'b_177') return { grid: PIXEL_GRIDS.ladder, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
         if (itemKey === 'b_178') return { grid: PIXEL_GRIDS.fence, pal: Object.assign({ o: '#2e1606' }, HANDLE_PAL) };
+        if (itemKey === 'b_179') return { grid: PIXEL_GRIDS.sapling, pal: Object.assign({ o: '#14532d', G: '#22c55e', h: '#86efac', d: '#15803d' }, HANDLE_PAL) };
+        if (itemKey === 'b_180') return { grid: PIXEL_GRIDS.sapling, pal: { o: '#365314', G: '#a3e635', h: '#ecfccb', d: '#65a30d', W: '#e2e8f0', b: '#94a3b8' } };
+        if (itemKey === 'b_181') return { grid: PIXEL_GRIDS.spruce_sapling, pal: Object.assign({ o: '#052e16', G: '#166534', h: '#4ade80', d: '#064e3b' }, HANDLE_PAL) };
+        if (itemKey === 'b_182') return { grid: PIXEL_GRIDS.sapling, pal: { o: '#500724', G: '#f472b6', h: '#fce7f3', d: '#db2777', W: '#5c2432', b: '#3b1520' } };
+        if (itemKey === 'b_183') return { grid: PIXEL_GRIDS.iron_bars, pal: { o: '#0f172a', M: '#64748b', l: '#cbd5e1' } };
+        if (itemKey === 'bone_meal') return { grid: PIXEL_GRIDS.bone_meal, pal: { o: '#64748b', w: '#f8fafc', h: '#ffffff', l: '#e2e8f0', d: '#cbd5e1' } };
+        if (itemKey === 'saddle') return { grid: PIXEL_GRIDS.saddle, pal: { o: '#2e1204', L: '#d97706', B: '#92400e', d: '#5c260a', y: '#facc15', g: '#fef08a', M: '#64748b', l: '#cbd5e1' } };
         // Tools & Weapons
         if (itemKey === 'wood_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.wood) };
         if (itemKey === 'stone_pick') return { grid: PIXEL_GRIDS.pickaxe, pal: Object.assign({}, HANDLE_PAL, TOOL_PALS.stone) };
@@ -2769,6 +2940,25 @@
             const hN = fbm(vx, vz, seed);
             const vy = Math.max(WATER_Y + 2, Math.min(CH - 14, Math.round(WATER_Y + 1 + hN * 14)));
             return { id: vi, x: vx, y: vy, z: vz };
+        }) : [];
+
+        // 🐴⛓️ HORSE RESCUE CAGES: 3 seeded Iron-Bar Cages per Overworld trapping wild Horses — break the cage bars to free them & grab a Saddle from the Rescue Chest!
+        const horseCages = (dimension === 'overworld') ? [0, 1, 2].map((ci) => {
+            let ang = (ci * 2.15) - 0.55 + hash2(ci * 29, 13, seed + 911) * 0.65;
+            const rad = ci === 0 ? (28 + Math.floor(hash2(ci * 11, 23, seed + 912) * 10)) : (56 + ci * 24 + Math.floor(hash2(ci * 19, 37, seed + 913) * 18));
+            let hx = Math.round(Math.cos(ang) * rad);
+            let hz = Math.round(Math.sin(ang) * rad);
+            for (let tries = 0; tries < 8; tries++) {
+                const nearOcean = Math.hypot(hx - OCEAN_BAY.x, hz - OCEAN_BAY.z) < OCEAN_BAY.r + 14;
+                const nearVillage = villages.some(v => Math.hypot(hx - v.x, hz - v.z) < 22);
+                if (!nearOcean && !nearVillage) break;
+                ang += 0.62;
+                hx = Math.round(Math.cos(ang) * rad);
+                hz = Math.round(Math.sin(ang) * rad);
+            }
+            const hN = fbm(hx, hz, seed);
+            const hy = Math.max(WATER_Y + 2, Math.min(CH - 14, Math.round(WATER_Y + 1 + hN * 14)));
+            return { id: ci, x: hx, y: hy, z: hz, chestX: hx + 3, chestY: hy + 1, chestZ: hz, freed: false };
         }) : [];
 
         // 🌊 OCEAN ZONES: guaranteed Deep Ocean Bay + open sea regions where powerful Krakens hunt!
@@ -4015,6 +4205,45 @@
                 }
             }
 
+            // 🐴⛓️ Stamp Overworld Horse Rescue Cages (5x5 Stone Brick + see-through Iron Bars 183 prison cage + Rescue Chest with Saddle & Bone Meal!)
+            if (dimension === 'overworld' && horseCages.length > 0) {
+                for (const cage of horseCages) {
+                    if (baseX + CS - 1 < cage.x - 5 || baseX > cage.x + 5 || baseZ + CS - 1 < cage.z - 5 || baseZ > cage.z + 5) continue;
+                    const cy = cage.y;
+                    const setC = (wx, wy, wz, bid) => {
+                        if (wx < baseX || wx >= baseX + CS || wz < baseZ || wz >= baseZ + CS || wy <= 0 || wy >= CH - 1) return;
+                        setL(wx - baseX, wy, wz - baseZ, bid);
+                    };
+                    for (let dx = -4; dx <= 4; dx++) {
+                        for (let dz = -4; dz <= 4; dz++) {
+                            const wx = cage.x + dx, wz = cage.z + dz;
+                            setC(wx, cy - 3, wz, 3);
+                            setC(wx, cy - 2, wz, 2);
+                            setC(wx, cy - 1, wz, 2);
+                            const inFloor = Math.abs(dx) <= 2 && Math.abs(dz) <= 2;
+                            setC(wx, cy, wz, inFloor ? 31 : 1);
+                            for (let wy = cy + 1; wy <= cy + 7; wy++) setC(wx, wy, wz, 0);
+                        }
+                    }
+                    // 4 Stone Brick corner pillars + Iron Bars (183) walls enclosing the trapped Horse!
+                    for (let dx = -2; dx <= 2; dx++) {
+                        for (let dz = -2; dz <= 2; dz++) {
+                            const onWall = Math.abs(dx) === 2 || Math.abs(dz) === 2;
+                            const isCorner = Math.abs(dx) === 2 && Math.abs(dz) === 2;
+                            setC(cage.x + dx, cy + 4, cage.z + dz, 31); // solid stone brick roof
+                            if (onWall) {
+                                for (let dy = 1; dy <= 3; dy++) {
+                                    setC(cage.x + dx, cy + dy, cage.z + dz, isCorner ? 31 : 183);
+                                }
+                            }
+                            if (isCorner) setC(cage.x + dx, cy + 5, cage.z + dz, 30); // corner torches!
+                        }
+                    }
+                    // 🐴📦 Rescue Chest right beside the cage stocked with a Saddle, Bone Meal, Saplings & Apples!
+                    setC(cage.chestX, cage.chestY, cage.chestZ, 29);
+                }
+            }
+
             // Re-apply lightweight mega-nuke craters overlapping this chunk
             if (craters.length > 0) {
                 for (let ci = 0; ci < craters.length; ci++) {
@@ -4318,8 +4547,8 @@
         }
 
         function isMobFloorBlock(id) {
-            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), or Oak Fence(178)!
-            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178;
+            // Never allow animals or hostiles to stand on Air(0), Logs(4,26), Leaves(5), Water(8), Cactus(19), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone/Lever/Plates(168..173), Open Trapdoor(175), Fire(176), Ladder(177), Oak Fence(178), Saplings(179..182), or Iron Bars(183)!
+            return id !== 0 && id !== 4 && id !== 5 && id !== 8 && id !== 19 && id !== 25 && id !== 26 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && id !== 178 && (id < 179 || id > 183);
         }
 
         function hasTreeDirectlyUnder(ix, floorY, iz) {
@@ -4330,12 +4559,16 @@
             return false;
         }
 
+        function isMobWalkThroughCell(id) {
+            return id === 0 || id === 167 || id === 153 || id === 156;
+        }
+
         function isMobFootprintClear(wx, footY, wz, r = 0.26) {
             const c0 = get(Math.floor(wx - r), footY, Math.floor(wz - r));
             const c1 = get(Math.floor(wx + r), footY, Math.floor(wz - r));
             const c2 = get(Math.floor(wx - r), footY, Math.floor(wz + r));
             const c3 = get(Math.floor(wx + r), footY, Math.floor(wz + r));
-            return c0 === 0 && c1 === 0 && c2 === 0 && c3 === 0;
+            return isMobWalkThroughCell(c0) && isMobWalkThroughCell(c1) && isMobWalkThroughCell(c2) && isMobWalkThroughCell(c3);
         }
 
         function mobColumnGround(wx, wz, requireOpenSky = false) {
@@ -4366,10 +4599,11 @@
                 const y = baseY + dy;
                 if (y < 2 || y >= CH - 2) continue;
                 const below = get(ix, y - 1, iz);
-                if (!isMobFloorBlock(below)) continue;
+                const steppingOnEndPortal = (below === 156);
+                if (!isMobFloorBlock(below) && !steppingOnEndPortal) continue;
                 const footCell = get(ix, y, iz), headCell = get(ix, y + 1, iz);
-                if ((footCell !== 0 && footCell !== 167) || (headCell !== 0 && headCell !== 167)) continue; // open doorway (167) is walk-through air
-                if (hasTreeDirectlyUnder(ix, y - 1, iz)) continue;
+                if (!isMobWalkThroughCell(footCell) || !isMobWalkThroughCell(headCell)) continue; // open doorway (167) + Nether/End Portals (153, 156) are walk-through!
+                if (!steppingOnEndPortal && hasTreeDirectlyUnder(ix, y - 1, iz)) continue;
                 if (!isMobFootprintClear(wx, y, wz, 0.26)) continue;
                 return y;
             }
@@ -4455,7 +4689,7 @@
 
         return {
             seed, dimension, chunks, edits, blockDirs, craters, fluidLevels, fluidQueue,
-            godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages,
+            godOreSpots, enableGodOre, markGodOreMined, getRemainingGodOre, rainbowChestSpot, villages, horseCages,
             oceanZones, hauntedCastles, enableHauntedCastles, disableHauntedCastles,
             isHauntedCastlesEnabled: () => hauntedCastlesEnabled,
             getWildMechTrail: () => wildMechTrail,
@@ -4560,10 +4794,41 @@
                     const isFireBlk = (id === 176);
                     const isLadderBlk = (id === 177);
                     const isFenceBlk = (id === 178);
+                    const isSaplingBlk = (id >= 179 && id <= 182);
+                    const isIronBarsBlk = (id === 183);
+                    if (isSaplingBlk) {
+                        // 🌱🌿🌲🌸 Authentic Minecraft 3D Cross-Plane X-Foliage Sapling!
+                        if (y < minY) minY = y;
+                        if (y + 1 > maxY) maxY = y + 1;
+                        const sTile = def.side;
+                        const su0 = ((sTile % ATLAS_COLS) + 0.015) / ATLAS_COLS;
+                        const su1 = ((sTile % ATLAS_COLS) + 0.985) / ATLAS_COLS;
+                        const sv0 = (Math.floor(sTile / ATLAS_COLS) + 0.015) / ATLAS_ROWS;
+                        const sv1 = (Math.floor(sTile / ATLAS_COLS) + 0.985) / ATLAS_ROWS;
+                        const emitCrossQuad = (ax, az, bx, bz) => {
+                            ensureChunkScratch(outLen + 72);
+                            const bufS = chunkMeshScratch;
+                            const y0 = y, y1 = y + 0.92;
+                            const pts = [
+                                [ax, y0, az, su0, sv1], [bx, y0, bz, su1, sv1], [bx, y1, bz, su1, sv0],
+                                [ax, y0, az, su0, sv1], [bx, y1, bz, su1, sv0], [ax, y1, az, su0, sv0],
+                                [bx, y0, bz, su1, sv1], [ax, y0, az, su0, sv1], [ax, y1, az, su0, sv0],
+                                [bx, y0, bz, su1, sv1], [ax, y1, az, su0, sv0], [bx, y1, bz, su1, sv0]
+                            ];
+                            for (let pi = 0; pi < 12; pi++) {
+                                const pt = pts[pi];
+                                bufS[outLen++] = pt[0]; bufS[outLen++] = pt[1]; bufS[outLen++] = pt[2];
+                                bufS[outLen++] = pt[3]; bufS[outLen++] = pt[4]; bufS[outLen++] = 0.94;
+                            }
+                        };
+                        emitCrossQuad(wx + 0.14, wz + 0.14, wx + 0.86, wz + 0.86);
+                        emitCrossQuad(wx + 0.86, wz + 0.14, wx + 0.14, wz + 0.86);
+                        continue;
+                    }
                     const ladderDir = isLadderBlk
                         ? ((typeof world.getBlockDir === 'function' && world.getBlockDir(wx, y, wz)) || { dx: 0, dy: 0, dz: -1 })
                         : null;
-                    const isCustomSubBox = openDoor || closedDoor || isTorchBlk || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk || isFenceBlk;
+                    const isCustomSubBox = openDoor || closedDoor || isTorchBlk || isRedstoneDust || isLeverBlk || isPlateBlk || isClosedTrap || isOpenTrap || isPistonHead || isFireBlk || isLadderBlk || isFenceBlk || isIronBarsBlk;
                     for (let fi = 0; fi < 6; fi++) {
                         const f = FACES[fi];
                         const nxDir = f.dir[0], nyDir = f.dir[1], nzDir = f.dir[2];
@@ -4729,6 +4994,11 @@
                                 xx = wx + (p[0] ? 0.63 : 0.37);
                                 yy = y + p[1];
                                 zz = wz + (p[2] ? 0.63 : 0.37);
+                            } else if (isIronBarsBlk) {
+                                // ⛓️ Thin centered forged Iron Bar post (auto-connecting prison grate panes emitted right below!)
+                                xx = wx + (p[0] ? 0.56 : 0.44);
+                                yy = y + p[1];
+                                zz = wz + (p[2] ? 0.56 : 0.44);
                             } else if (isPistonHead && pDir) {
                                 xx = wx + (pDir.dx === 0 ? (p[0] ? 0.94 : 0.06) : p[0]);
                                 yy = y + (pDir.dy === 0 ? (p[1] ? 0.94 : 0.06) : p[1]);
@@ -4805,6 +5075,41 @@
                             if (connectsFence(wx, y, wz + 1)) emitRailBox(wx + 0.43, ry0, wz + 0.56, wx + 0.57, ry1, wz + 1.0);
                             if (connectsFence(wx, y, wz - 1)) emitRailBox(wx + 0.43, ry0, wz, wx + 0.57, ry1, wz + 0.44);
                         }
+                    }
+                    // ⛓️ Auto-connecting see-through Iron Bar panes toward adjacent Iron Bars or solid blocks!
+                    if (isIronBarsBlk) {
+                        const bTile = def.side;
+                        const bu0 = ((bTile % ATLAS_COLS) + 0.015) / ATLAS_COLS;
+                        const bv0 = (Math.floor(bTile / ATLAS_COLS) + 0.015) / ATLAS_ROWS;
+                        const bu1 = ((bTile % ATLAS_COLS) + 0.985) / ATLAS_COLS;
+                        const bv1 = (Math.floor(bTile / ATLAS_COLS) + 0.985) / ATLAS_ROWS;
+                        const emitBarBox = (rx0, ry0, rz0, rx1, ry1, rz1) => {
+                            ensureChunkScratch(outLen + 216);
+                            const bufB = chunkMeshScratch;
+                            for (let rfi = 0; rfi < 6; rfi++) {
+                                const rf = FACES[rfi];
+                                const rl = rf.light;
+                                for (let qi = 0; qi < 6; qi++) {
+                                    const vi = QUAD_IDX[qi];
+                                    const vp = rf.v[vi];
+                                    const uv = QUAD_UV[vi];
+                                    bufB[outLen++] = vp[0] ? rx1 : rx0;
+                                    bufB[outLen++] = vp[1] ? ry1 : ry0;
+                                    bufB[outLen++] = vp[2] ? rz1 : rz0;
+                                    bufB[outLen++] = uv[0] ? bu1 : bu0;
+                                    bufB[outLen++] = uv[1] ? bv1 : bv0;
+                                    bufB[outLen++] = rl;
+                                }
+                            }
+                        };
+                        const connectsBar = (cx, cy, cz) => {
+                            const nb = world.get(cx, cy, cz);
+                            return nb === 183 || (nb > 0 && !(BLOCKS[nb] && BLOCKS[nb].nonSolid) && nb !== 8 && nb !== 25);
+                        };
+                        if (connectsBar(wx + 1, y, wz)) emitBarBox(wx + 0.54, y, wz + 0.45, wx + 1.0, y + 1.0, wz + 0.55);
+                        if (connectsBar(wx - 1, y, wz)) emitBarBox(wx, y, wz + 0.45, wx + 0.46, y + 1.0, wz + 0.55);
+                        if (connectsBar(wx, y, wz + 1)) emitBarBox(wx + 0.45, y, wz + 0.54, wx + 0.55, y + 1.0, wz + 1.0);
+                        if (connectsBar(wx, y, wz - 1)) emitBarBox(wx + 0.45, y, wz, wx + 0.55, y + 1.0, wz + 0.46);
                     }
                 }
             }
@@ -4896,7 +5201,7 @@
 
     // Export Core for automated unit tests!
     global.CubeCraftCore = {
-        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, WOOD_BURNABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, TIER_NAMES, CREATIVE_DEFAULT_HOTBAR,
+        CS, CH, WATER_Y, WATER_SURFACE_ALPHA, CLOUD_Y, STRONGHOLD, ANCIENT_CITY, OVERWORLD_BIOMES, FLAMMABLE_BLOCKS, WOOD_BURNABLE_BLOCKS, MAX_HEARTS, MAX_HUNGER, MAX_GOD_ORE_PER_WORLD, ATLAS_COLS, ATLAS_ROWS, ATLAS_TILES, DIFFICULTIES, BLOCKS, ITEMS, RECIPES, HAND_CRAFT_LOG_KEYS, isHandCraftableRecipe, TIER_NAMES, CREATIVE_DEFAULT_HOTBAR,
         createInfiniteWorld, buildChunkMesh, raycastVoxel, searchCreativeItems, getSkyState, getAtlasPixelColor, isAtlasPixelTransparent, getBiomeAt,
         getItemPictureDataURL, getItemSpriteInfo, resolveRecipeGridKey
     };
@@ -4985,6 +5290,10 @@
         let wLoc = null, cLoc = null;
         let lastChunksDrawn = 0, lastChunksCulled = 0;
         const fogVec3 = new Float32Array(3);
+        const sunDirVec3 = new Float32Array([0.35, 0.78, -0.52]);
+        const sunColVec3 = new Float32Array([1.0, 0.96, 0.88]);
+        const camPosVec3 = new Float32Array(3);
+        const lastSunScreen = { visible: false, x: 0.5, y: 0.25, glow: 0, warm: 0 };
         const vpMat16 = new Float32Array(16);
         const frustumPlanes24 = new Float32Array(24);
         let dynArr = new Float32Array(32768 * 6);
@@ -5065,28 +5374,124 @@
             const makeP = (vs, fs) => { const p = gl.createProgram(); gl.attachShader(p, makeS(gl.VERTEX_SHADER, vs)); gl.attachShader(p, makeS(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(p); return p; };
             worldProg = makeP(
                 `attribute vec3 aPos; attribute vec2 aUv; attribute float aLight;
-                 uniform mat4 uProj; uniform mat4 uView;
-                 varying vec2 vUv; varying float vLight; varying float vDist;
-                 void main() { vec4 mv = uView * vec4(aPos, 1.0); vDist = length(mv.xyz); vUv = aUv; vLight = aLight; gl_Position = uProj * mv; }`,
+                 uniform mat4 uProj; uniform mat4 uView; uniform float uRealistic; uniform float uTime; uniform float uIsWater;
+                 varying vec2 vUv; varying float vLight; varying float vDist; varying vec3 vWorldPos;
+                 void main() {
+                   vec3 pos = aPos;
+                   if (uRealistic > 0.5 && uIsWater > 0.5) {
+                     float wx = mod(pos.x, 64.0);
+                     float wz = mod(pos.z, 64.0);
+                     float w1 = sin(wx * 2.15 + uTime * 2.55) * 0.042;
+                     float w2 = cos(wz * 1.85 + uTime * 2.10) * 0.036;
+                     float w3 = sin((wx + wz) * 1.40 - uTime * 3.10) * 0.022;
+                     pos.y += w1 + w2 + w3 - 0.04;
+                   }
+                   vWorldPos = pos;
+                   vec4 mv = uView * vec4(pos, 1.0);
+                   vDist = length(mv.xyz);
+                   vUv = aUv;
+                   vLight = aLight;
+                   gl_Position = uProj * mv;
+                 }`,
                 `precision mediump float; uniform sampler2D uAtlas; uniform vec3 uFog; uniform float uSkyLight; uniform float uFogFar; uniform float uAlpha;
-                 varying vec2 vUv; varying float vLight; varying float vDist;
+                 uniform float uRealistic; uniform float uTime; uniform float uIsWater; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform vec3 uCamPos;
+                 varying vec2 vUv; varying float vLight; varying float vDist; varying vec3 vWorldPos;
                  void main() {
                    vec4 tex = texture2D(uAtlas, vUv);
                    if (tex.a < 0.5) discard; // 🪟 transparent glass & torch cutout centers: see straight through (no depth written)
-                   float shade = min(1.24, vLight * (vLight > 1.1 ? 1.0 : uSkyLight));
+                   float isEmissive = step(1.10, vLight);
                    float fFar = max(14.0, uFogFar);
-                   vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.42, fFar, vDist));
-                   // Subtle in-shader filmic realism grade (replaces CSS filter over WebGL2 to prevent Windows laptop MPO blinking!)
-                   float luma = dot(col, vec3(0.299, 0.587, 0.114));
-                   col = mix(vec3(luma), col, 1.12);
-                   col = clamp((col - 0.5) * 1.06 + 0.51, 0.0, 1.0);
-                   gl_FragColor = vec4(col, uAlpha);
+                   if (uRealistic < 0.5) {
+                     float shade = min(1.24, vLight * (isEmissive > 0.5 ? 1.0 : uSkyLight));
+                     vec3 col = mix(tex.rgb * shade, uFog, smoothstep(fFar * 0.42, fFar, vDist));
+                     // Subtle in-shader filmic realism grade (replaces CSS filter over WebGL2 to prevent Windows laptop MPO blinking!)
+                     float luma = dot(col, vec3(0.299, 0.587, 0.114));
+                     col = mix(vec3(luma), col, 1.12);
+                     col = clamp((col - 0.5) * 1.06 + 0.51, 0.0, 1.0);
+                     gl_FragColor = vec4(col, uAlpha);
+                     return;
+                   }
+                   vec3 baseRgb = tex.rgb;
+                   vec3 pMod = mod(vWorldPos, 64.0);
+                   vec3 dCam = vWorldPos - uCamPos;
+                   vec3 viewDir = dCam / max(0.001, length(dCam));
+                   float outAlpha = uAlpha;
+                   if (uIsWater > 0.5) {
+                     float r1 = sin(pMod.x * 4.2 + uTime * 3.1 + sin(pMod.z * 2.4 + uTime * 1.7));
+                     float r2 = cos(pMod.z * 3.8 - uTime * 2.6 + cos(pMod.x * 2.8 - uTime * 1.4));
+                     float ripple = (r1 + r2) * 0.5;
+                     vec3 wNorm = normalize(vec3(r1 * 0.13, 1.0, r2 * 0.13));
+                     float ndv = clamp(dot(wNorm, -viewDir), 0.0, 1.0);
+                     float fresnel = pow(max(0.001, 1.0 - ndv), 3.0) * 0.68 + 0.12;
+                     vec3 deepWater = mix(vec3(0.03, 0.22, 0.38), baseRgb * vec3(0.46, 0.85, 0.98), 0.56) * max(0.32, uSkyLight);
+                     vec3 skyRefl = mix(uFog, uSunCol * 0.94 + vec3(0.16, 0.26, 0.38), 0.36);
+                     vec3 hSum = uSunDir - viewDir;
+                     vec3 halfV = hSum / max(0.001, length(hSum));
+                     float spec = pow(max(0.001, dot(wNorm, halfV)), 40.0) * max(0.0, uSunDir.y + 0.14);
+                     float sparkle = smoothstep(0.66, 0.96, r1 * r2) * 0.24 * max(0.22, uSkyLight);
+                     baseRgb = mix(deepWater, skyRefl, fresnel) + uSunCol * (spec * 1.35 + sparkle) + vec3(0.04, 0.09, 0.11) * ripple * 0.20;
+                     outAlpha = clamp(uAlpha + fresnel * 0.18, 0.58, 0.94);
+                   } else {
+                     float g1 = sin(pMod.x * 19.0 + pMod.z * 17.0) * cos(pMod.y * 21.0 + pMod.x * 13.0);
+                     float g2 = sin(pMod.x * 43.0 - pMod.z * 37.0 + pMod.y * 29.0);
+                     float micro = (g1 * 0.65 + g2 * 0.35) * (1.0 - smoothstep(6.0, 34.0, vDist));
+                     baseRgb = clamp(baseRgb * (1.0 + micro * 0.075), 0.0, 1.0);
+                     float aoDepth = pow(clamp(vLight, 0.26, 1.25), 1.24);
+                     float topLit = smoothstep(0.75, 0.98, vLight);
+                     vec3 shadowTint = mix(vec3(0.72, 0.82, 0.98), vec3(0.92, 0.91, 0.95), clamp(uSkyLight, 0.0, 1.0));
+                     vec3 sunTint = mix(shadowTint, uSunCol, topLit * clamp(uSkyLight * 1.15, 0.25, 1.0));
+                     vec3 lit = (isEmissive > 0.5)
+                       ? (baseRgb * vec3(1.18, 1.10, 0.96) * min(1.34, vLight))
+                       : (baseRgb * aoDepth * uSkyLight * sunTint * 1.16);
+                     float rim = pow(max(0.001, 1.0 - abs(viewDir.y)), 3.0) * 0.065 * uSkyLight * (1.0 - isEmissive);
+                     baseRgb = lit + uSunCol * rim;
+                   }
+                   float fogAmt = smoothstep(fFar * 0.30, fFar * 1.05, vDist);
+                   float sunGlow = pow(max(0.001, dot(viewDir, uSunDir)), 6.0) * max(0.0, uSunDir.y + 0.28);
+                   vec3 atmoFog = mix(uFog, uSunCol * 1.06, clamp(sunGlow * 0.55, 0.0, 0.55));
+                   vec3 col = mix(baseRgb, atmoFog, clamp(fogAmt, 0.0, 0.96));
+                   col = max(col, vec3(0.0)) * 1.08;
+                   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+                   float lumaR = dot(col, vec3(0.299, 0.587, 0.114));
+                   col = clamp(mix(vec3(lumaR), col, 1.14), 0.0, 1.0);
+                   gl_FragColor = vec4(col, outAlpha);
                  }`
             );
             colorProg = makeP(
-                `attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView; varying vec3 vCol;
-                 void main() { vCol = aCol; gl_Position = uProj * uView * vec4(aPos, 1.0); }`,
-                `precision mediump float; varying vec3 vCol; void main() { gl_FragColor = vec4(vCol, 1.0); }`
+                `attribute vec3 aPos; attribute vec3 aCol; uniform mat4 uProj; uniform mat4 uView;
+                 varying vec3 vCol; varying float vDist; varying vec3 vWorldPos;
+                 void main() {
+                   vWorldPos = aPos;
+                   vec4 mv = uView * vec4(aPos, 1.0);
+                   vDist = length(mv.xyz);
+                   vCol = aCol;
+                   gl_Position = uProj * mv;
+                 }`,
+                `precision mediump float;
+                 uniform float uRealistic; uniform float uUnlit; uniform vec3 uFog; uniform float uFogFar; uniform float uSkyLight; uniform vec3 uSunCol;
+                 varying vec3 vCol; varying float vDist; varying vec3 vWorldPos;
+                 void main() {
+                   if (uRealistic < 0.5) {
+                     gl_FragColor = vec4(vCol, 1.0);
+                     return;
+                   }
+                   vec3 col = vCol;
+                   if (uUnlit < 0.5) {
+                     vec3 pModC = mod(vWorldPos, 64.0);
+                     float texM = sin(pModC.x * 23.0 + pModC.z * 19.0) * cos(pModC.y * 27.0) * 0.032;
+                     float lightF = mix(0.46, 1.08, clamp(uSkyLight, 0.25, 1.0));
+                     vec3 ambTint = mix(vec3(0.76, 0.84, 1.0), uSunCol, clamp(uSkyLight, 0.0, 1.0));
+                     col = clamp(col * (1.0 + texM) * lightF * ambTint, 0.0, 1.45);
+                     float fFar = max(14.0, uFogFar);
+                     float fogAmt = smoothstep(fFar * 0.34, fFar * 1.08, vDist);
+                     col = mix(col, uFog, clamp(fogAmt, 0.0, 0.94));
+                   }
+                   col = max(col, vec3(0.0)) * 1.04;
+                   col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+                   float luma = dot(col, vec3(0.299, 0.587, 0.114));
+                   col = clamp(mix(vec3(luma), col, 1.12), 0.0, 1.0);
+                   gl_FragColor = vec4(col, 1.0);
+                 }`
             );
             // Cache ALL WebGL uniform & attribute locations ONCE (zero driver string lookups in render3D!)
             wLoc = {
@@ -5097,6 +5502,12 @@
                 uFogFar: gl.getUniformLocation(worldProg, 'uFogFar'),
                 uAlpha: gl.getUniformLocation(worldProg, 'uAlpha'),
                 uAtlas: gl.getUniformLocation(worldProg, 'uAtlas'),
+                uRealistic: gl.getUniformLocation(worldProg, 'uRealistic'),
+                uTime: gl.getUniformLocation(worldProg, 'uTime'),
+                uIsWater: gl.getUniformLocation(worldProg, 'uIsWater'),
+                uSunDir: gl.getUniformLocation(worldProg, 'uSunDir'),
+                uSunCol: gl.getUniformLocation(worldProg, 'uSunCol'),
+                uCamPos: gl.getUniformLocation(worldProg, 'uCamPos'),
                 aPos: gl.getAttribLocation(worldProg, 'aPos'),
                 aUv: gl.getAttribLocation(worldProg, 'aUv'),
                 aLight: gl.getAttribLocation(worldProg, 'aLight')
@@ -5104,6 +5515,12 @@
             cLoc = {
                 uProj: gl.getUniformLocation(colorProg, 'uProj'),
                 uView: gl.getUniformLocation(colorProg, 'uView'),
+                uRealistic: gl.getUniformLocation(colorProg, 'uRealistic'),
+                uUnlit: gl.getUniformLocation(colorProg, 'uUnlit'),
+                uFog: gl.getUniformLocation(colorProg, 'uFog'),
+                uFogFar: gl.getUniformLocation(colorProg, 'uFogFar'),
+                uSkyLight: gl.getUniformLocation(colorProg, 'uSkyLight'),
+                uSunCol: gl.getUniformLocation(colorProg, 'uSunCol'),
                 aPos: gl.getAttribLocation(colorProg, 'aPos'),
                 aCol: gl.getAttribLocation(colorProg, 'aCol')
             };
@@ -5252,6 +5669,9 @@
         let mechBreedReadyAt = 0;      // 📅 Real timestamp when Titan Mechs can breed again (1 real day after a Baby Mech!)
         let rainbowChestOpened = false; // 🌈 One buried Rainbow Sword chest per world — opened only once ever!
         let hauntedMode = false; // 👻 Haunted Mode: scary ghosts, dark tricks & disgusting gooey surprises!
+        const REALISTIC_KEY = 'cube_cc_realistic_mode';
+        let realisticMode = false; // ✨ Realistic Mode: dynamic sunlight shaders, rippling reflective water, volumetric clouds, ground shadows, sunbeams, fireflies & lifelike animals!
+        try { realisticMode = localStorage.getItem(REALISTIC_KEY) === '1'; } catch (_) {}
         let hauntedSyncT = 0;
         let hauntedMsgT = 0;
         // 🚪👻 DOOR KNOCK EVENT: knock -> open to nothing -> knock again -> scary dude stares 2s -> chases!
@@ -5289,6 +5709,7 @@
         let cameraShake = 0;     // Dynamic screen shake on mega blasts & orbital strikes!
         const WARDROBE_STORAGE_KEY = 'cube_cubecraft_wardrobe_v1';
         const CUSTOM_FACE_COST = 700;
+        const CUSTOM_OUTFIT_COST = 100000; // 100,000 coins unlocks Custom Shirt, Pants & Shoes Designer ALL AT ONCE!
         const FACE_PALETTE = [
             { idx: '0', name: 'Light Skin', hex: '#f2c7a3' },
             { idx: '1', name: 'Tan Skin',   hex: '#d69b6c' },
@@ -5571,6 +5992,7 @@
             const owned = new Set(WARDROBE_FREE_STARTERS);
             let face = 'face_classic', shirt = 'shirt_blue', pants = 'shorts_orange', shoes = 'shoes_black';
             let customFaceUnlocked = false;
+            let customOutfitUnlocked = false;
             let customFace = DEFAULT_CUSTOM_FACE_GRID;
             let customFaceSize = 8;
             let customFaces = [];
@@ -5600,6 +6022,7 @@
                     const parsed = JSON.parse(raw);
                     if (Array.isArray(parsed.owned)) parsed.owned.forEach(id => { if (typeof id === 'string') owned.add(id); });
                     if (parsed.customFaceUnlocked === true) customFaceUnlocked = true;
+                    if (parsed.customOutfitUnlocked === true) customOutfitUnlocked = true;
                     if (typeof parsed.customFace === 'string') customFace = sanitizeFaceGrid(parsed.customFace);
                     const pSize = parseSquareFrameSize(parsed.customFaceSize);
                     customFaceSize = pSize || detectGridSize(customFace);
@@ -5654,11 +6077,14 @@
                     if (parsed.face === 'face_custom' && customFaceUnlocked) face = 'face_custom';
                     else if (typeof parsed.face === 'string' && customFaceUnlocked && customFaces.some(cf => cf.id === parsed.face)) face = parsed.face;
                     else if (parsed.face && owned.has(parsed.face) && WARDROBE_CATALOG.faces.some(f => f.id === parsed.face)) face = parsed.face;
-                    if (parsed.shirt === 'shirt_custom' || (typeof parsed.shirt === 'string' && customOutfits.shirts.some(s => s.id === parsed.shirt))) shirt = parsed.shirt;
+                    if (parsed.shirt === 'shirt_custom' && customOutfitUnlocked) shirt = parsed.shirt;
+                    else if (typeof parsed.shirt === 'string' && customOutfitUnlocked && customOutfits.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
                     else if (parsed.shirt && owned.has(parsed.shirt) && WARDROBE_CATALOG.shirts.some(s => s.id === parsed.shirt)) shirt = parsed.shirt;
-                    if (parsed.pants === 'pants_custom' || (typeof parsed.pants === 'string' && customOutfits.pants.some(p => p.id === parsed.pants))) pants = parsed.pants;
+                    if (parsed.pants === 'pants_custom' && customOutfitUnlocked) pants = parsed.pants;
+                    else if (typeof parsed.pants === 'string' && customOutfitUnlocked && customOutfits.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
                     else if (parsed.pants && owned.has(parsed.pants) && WARDROBE_CATALOG.pants.some(p => p.id === parsed.pants)) pants = parsed.pants;
-                    if (parsed.shoes === 'shoes_custom' || (typeof parsed.shoes === 'string' && customOutfits.shoes.some(s => s.id === parsed.shoes))) shoes = parsed.shoes;
+                    if (parsed.shoes === 'shoes_custom' && customOutfitUnlocked) shoes = parsed.shoes;
+                    else if (typeof parsed.shoes === 'string' && customOutfitUnlocked && customOutfits.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
                     else if (parsed.shoes && owned.has(parsed.shoes) && WARDROBE_CATALOG.shoes.some(s => s.id === parsed.shoes)) shoes = parsed.shoes;
                     if (parsed.rainbowUpgrades && typeof parsed.rainbowUpgrades === 'object') {
                         for (const slot of ['shirt', 'pants', 'shoes']) {
@@ -5673,7 +6099,7 @@
                     }
                 }
             } catch (_) {}
-            return { face, customFaceUnlocked, customFace, customFaceSize, customFaces, nextCustomFaceNum, customDrafts, customOutfitSizes, customDraftPantsStyle, customOutfits, nextCustomOutfitNum, shirt, pants, shoes, owned, rainbowUpgrades };
+            return { face, customFaceUnlocked, customOutfitUnlocked, customFace, customFaceSize, customFaces, nextCustomFaceNum, customDrafts, customOutfitSizes, customDraftPantsStyle, customOutfits, nextCustomOutfitNum, shirt, pants, shoes, owned, rainbowUpgrades };
         }
         function dominantGridHex(gridStr, fallback = '#2563eb') {
             const g = sanitizeFaceGrid(gridStr);
@@ -5741,6 +6167,7 @@
                 const payload = JSON.stringify({
                     face: wardrobe.face,
                     customFaceUnlocked: Boolean(wardrobe.customFaceUnlocked),
+                    customOutfitUnlocked: Boolean(wardrobe.customOutfitUnlocked),
                     customFace: sanitizeFaceGrid(wardrobe.customFace, wardrobe.customFaceSize),
                     customFaceSize: wardrobe.customFaceSize || 8,
                     customFaces: Array.isArray(wardrobe.customFaces)
@@ -6818,7 +7245,7 @@
         let worlds = { overworld: createInfiniteWorld(2026, 'overworld'), nether: null, end: null };
         let world = worlds.overworld;
         let overworldReturnPos = null;
-        let player = { x: 0.5, y: WATER_Y + 6 + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true, ridingSpider: null };
+        let player = { x: 0.5, y: WATER_Y + 6 + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.14, grounded: true, ridingSpider: null, ridingHorse: null };
         let targetHit = null;
         let mobs = [];
         let arrows = [];     // 3D flying arrows { x, y, z, vx, vy, vz, owner: 'player'|'skeleton', dmg, life }
@@ -6831,6 +7258,7 @@
         let moveJoy = { active: false, id: null, sx: 0, sy: 0, cx: 0, cy: 0, dx: 0, dy: 0 };
         let dpadInput = { fwd: 0, str: 0 };
         let tapPending = null; // { id, pt, hit, holdTime, armedMine }
+        let directMinePending = null; // { id, pt, hit, blockKey, holdTime } — press directly on a block & hold to mine!
 
         // Web Audio SFX (including sizzling fuse & booming TNT explosion!)
         let localAc = null;
@@ -6961,6 +7389,7 @@
                 spiderWebbedBy = null;
                 clearSpiderClimb(0.5);
                 if (player.ridingSpider) dismountSpider(true);
+                if (player.ridingHorse) dismountHorse(true);
                 const sp = getRespawnPoint();
                 player.x = sp.x; player.y = sp.y; player.z = sp.z;
                 player.vy = 0; fallPeakY = sp.y;
@@ -6982,11 +7411,91 @@
             }
         }
 
+        const EARTH_ANIMAL_TYPES = new Set(['pig', 'cow', 'sheep', 'chicken', 'wolf', 'horse']);
+        const portalAnimalsByDim = { overworld: [], nether: [], end: [] };
+        function resetPortalAnimals() {
+            portalAnimalsByDim.overworld.length = 0;
+            portalAnimalsByDim.nether.length = 0;
+            portalAnimalsByDim.end.length = 0;
+        }
+        function packPortalAnimal(m, fromDim) {
+            return {
+                type: m.type,
+                face: m.face || 'normal',
+                coat: m.coat,
+                saddled: Boolean(m.saddled),
+                tamed: Boolean(m.tamed),
+                angry: Boolean(m.angry),
+                isBaby: Boolean(m.isBaby),
+                bornAt: m.bornAt,
+                growth: m.growth,
+                hp: m.hp,
+                maxHp: m.maxHp || m.hp,
+                viaPortal: true,
+                portalFrom: fromDim,
+                portalCd: 4.5
+            };
+        }
+        function checkAnimalPortalTeleport(m, mobIdx) {
+            if (!m || !EARTH_ANIMAL_TYPES.has(m.type)) return false;
+            if ((m.portalCd || 0) > 0) return false;
+            const ix = Math.floor(m.x), iz = Math.floor(m.z);
+            const footBlk = world.get(ix, Math.floor(m.y + 0.08), iz);
+            const bodyBlk = world.get(ix, Math.floor(m.y + 0.55), iz);
+            const underBlk = world.get(ix, Math.floor(m.y - 0.15), iz);
+            const hitNether = (footBlk === 153 || bodyBlk === 153);
+            const hitEnd = (footBlk === 156 || bodyBlk === 156 || underBlk === 156);
+            if (!hitNether && !hitEnd) return false;
+            const destDim = hitNether
+                ? (dimension === 'nether' ? 'overworld' : 'nether')
+                : (dimension === 'end' ? 'overworld' : 'end');
+            const carried = packPortalAnimal(m, dimension);
+            portalAnimalsByDim[destDim].push(carried);
+            const ridingThis = (player.ridingHorse === m);
+            if (ridingThis) player.ridingHorse = null;
+            if (typeof mobIdx === 'number' && mobIdx >= 0 && mobs[mobIdx] === m) {
+                mobs.splice(mobIdx, 1);
+            } else {
+                const idx = mobs.indexOf(m);
+                if (idx >= 0) mobs.splice(idx, 1);
+            }
+            const meta = ANIMAL_META[m.type] || { icon: '🐾', name: m.type };
+            const nearPlayer = Math.hypot(m.x - player.x, m.z - player.z) < 28;
+            if (nearPlayer) {
+                playCraftSfx('portal');
+                spawnBreakParticles(hitNether ? '#c084fc' : '#22c55e', 14);
+                const destLabel = destDim === 'nether' ? 'The Nether' : (destDim === 'end' ? 'The End' : 'the Overworld');
+                const portalLabel = hitNether ? 'Nether Portal' : 'End Portal';
+                addPopup(`${hitNether ? '🟣' : '🌌'} ${meta.icon} ${meta.name} teleported to ${destLabel}!`, hitNether ? '#c084fc' : '#4ade80');
+                announceStatus(`${hitNether ? '🟣' : '🌌'} ${meta.icon} ${meta.name} walked into a ${portalLabel} and teleported to ${destLabel}!`);
+            }
+            if (ridingThis) {
+                travelToDimension(destDim);
+            }
+            return true;
+        }
+
         function travelToDimension(targetDim) {
             const dest = (targetDim === 'nether' || targetDim === 'end') ? targetDim : 'overworld';
             if (dest === dimension) return false;
-            if (dimension === 'overworld') {
+            const prevDim = dimension;
+            if (prevDim === 'overworld') {
                 overworldReturnPos = { x: player.x, y: player.y, z: player.z };
+            }
+            // If riding a Horse through a portal, bring your Horse with you into the destination dimension!
+            if (player.ridingHorse && mobs.includes(player.ridingHorse)) {
+                portalAnimalsByDim[dest].push(packPortalAnimal(player.ridingHorse, prevDim));
+                const rhIdx = mobs.indexOf(player.ridingHorse);
+                if (rhIdx >= 0) mobs.splice(rhIdx, 1);
+                player.ridingHorse = null;
+            }
+            // Keep any Earth animals that previously teleported into The Nether or The End waiting in that dimension!
+            if (prevDim === 'nether' || prevDim === 'end') {
+                for (const m of mobs) {
+                    if (m && EARTH_ANIMAL_TYPES.has(m.type)) {
+                        portalAnimalsByDim[prevDim].push(packPortalAnimal(m, prevDim));
+                    }
+                }
             }
             releaseWorldVBOs(world);
             const baseSeed = worlds.overworld ? worlds.overworld.seed : world.seed;
@@ -7112,16 +7621,49 @@
             }
             if (godMode) summonTitanMech();
 
+            // 🟣🌌 Deliver any Earth animals that walked through a Nether Portal or End Portal into this dimension!
+            const arrivedAnimals = portalAnimalsByDim[dest].splice(0);
+            for (let ai = 0; ai < arrivedAnimals.length; ai++) {
+                const aRec = arrivedAnimals[ai];
+                const angA = ai * 1.45 + 0.6;
+                const distA = 2.4 + (ai % 3) * 0.85;
+                let ax = tx + Math.cos(angA) * distA;
+                let az = tz + Math.sin(angA) * distA;
+                const gyA = world.mobStepY(ax, az, ty);
+                let ay = (gyA !== null && gyA !== undefined) ? gyA : ty;
+                // Make sure arrived animals never spawn directly inside a portal block (prevents instant bounce-back!)
+                const chkBlk = world.get(Math.floor(ax), Math.floor(ay), Math.floor(az));
+                if (chkBlk === 153 || chkBlk === 156) {
+                    ax = tx + 2.6; az = tz + 1.8;
+                    const gySafe = world.mobStepY(ax, az, ty);
+                    ay = (gySafe !== null && gySafe !== undefined) ? gySafe : ty;
+                }
+                mobs.push({
+                    type: aRec.type, face: aRec.face || 'normal',
+                    coat: aRec.coat, saddled: Boolean(aRec.saddled),
+                    tamed: Boolean(aRec.tamed), angry: Boolean(aRec.angry),
+                    isBaby: Boolean(aRec.isBaby), bornAt: aRec.bornAt, growth: aRec.growth,
+                    x: ax, y: ay, z: az,
+                    yaw: Math.atan2(tx - ax, tz - az),
+                    hp: aRec.hp || (aRec.type === 'horse' ? 15 : (aRec.type === 'wolf' ? 6 : 3)),
+                    maxHp: aRec.maxHp || (aRec.type === 'horse' ? 15 : (aRec.type === 'wolf' ? 6 : 3)),
+                    timer: 2.2, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0,
+                    viaPortal: true, portalFrom: aRec.portalFrom || prevDim, portalCd: 5.0
+                });
+            }
+
             playCraftSfx('portal');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
             if (dest === 'nether') {
                 spawnBreakParticles('#c084fc', 24);
                 addPopup('🔥 ENTERED THE NETHER!', '#f97316');
-                announceStatus('🔥 Welcome to The Nether! Explore the Nether Fortress ahead with Blaze Spawners, Ghasts, Blazes, Wither Skeletons, Piglins, Hoglins, Magma Cubes & Striders!');
+                const aNote = arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} Earth animal${arrivedAnimals.length === 1 ? '' : 's'} came through the Nether Portal!` : '';
+                announceStatus(`🔥 Welcome to The Nether! Explore the Nether Fortress ahead with Blaze Spawners, Ghasts, Blazes, Wither Skeletons, Piglins, Hoglins, Magma Cubes & Striders!${aNote}`);
             } else if (dest === 'end') {
                 spawnBreakParticles('#22c55e', 24);
                 addPopup('🌌 ENTERED THE END! ENDER DRAGON AWAITS!', '#c084fc');
-                announceStatus('🌌 You entered The End! Defeat the Ender Dragon or step in the central Exit Portal to return!');
+                const aNote = arrivedAnimals.length > 0 ? ` 🐾 ${arrivedAnimals.length} Earth animal${arrivedAnimals.length === 1 ? '' : 's'} came through the End Portal!` : '';
+                announceStatus(`🌌 You entered The End! Defeat the Ender Dragon or step in the central Exit Portal to return!${aNote}`);
             } else {
                 spawnBreakParticles('#38bdf8', 22);
                 addPopup('🌍 RETURNED TO THE OVERWORLD!', '#4ade80');
@@ -7465,6 +8007,27 @@
             return first;
         }
 
+        // ✨🌅 Realistic Mode toggle: dynamic sunlight shaders, animated glistening water waves, volumetric clouds, ground shadows, sunbeams, fireflies & ultra-realistic animals!
+        function toggleRealisticMode(forceState) {
+            const want = typeof forceState === 'boolean' ? forceState : !realisticMode;
+            realisticMode = want;
+            try { localStorage.setItem(REALISTIC_KEY, realisticMode ? '1' : '0'); } catch (_) {}
+            playCraftSfx(want ? 'place' : 'hit');
+            if (want) {
+                addPopup('✨🌅 REALISTIC MODE ON! Shaders, Rippling Water, Sunbeams, Shadows & Lifelike Animals!', '#38bdf8');
+                announceStatus('✨ Realistic Mode ON! Enjoy rippling sunlight water, volumetric clouds, glowing fireflies, golden sunbeams, soft ground shadows, and realistic wildlife!');
+            } else {
+                addPopup('🧱 CLASSIC MODE ON', '#cbd5e1');
+                announceStatus('🧱 Classic CubeCraft graphics restored. Press O or ✨ Realistic Mode anytime to turn Realistic Mode back ON!');
+            }
+            syncHUD();
+            if (active && gl && worldProg) {
+                render3D();
+                renderHUD();
+            }
+            return realisticMode;
+        }
+
         // 👻🏰 Haunted Mode toggle: Colossal cloud-touching Haunted Castles (with basements & Horror Bosses), terrifying horror-movie monsters!
         function toggleHauntedMode(forceState, fromHostSync = false) {
             if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Haunted Mode');
@@ -7569,6 +8132,7 @@
                         for (let i = 0; i < 3; i++) {
                             mobs.push({
                                 type: 'villager', face: 'normal', villageId: vill.id,
+                                profession: VILLAGER_PROFS[(vill.id * 3 + i) % VILLAGER_PROFS.length],
                                 homeX: vill.x + 0.5, homeZ: vill.z + 0.5,
                                 x: vill.x + spots[i][0], y: vill.y + 1, z: vill.z + spots[i][1],
                                 yaw: Math.random() * Math.PI * 2,
@@ -7583,6 +8147,253 @@
                 }
             }
             return mobs.filter(m => m.type === 'villager').length;
+        }
+
+        // 🐴⛓️ HORSE RESCUE CAGES + WILD HORSES: spawns trapped Horses inside Overworld Iron-Bar cages & free wild Horses in meadows!
+        function isHorseCageChest(x, y, z) {
+            if (dimension !== 'overworld' || !worlds.overworld || !Array.isArray(worlds.overworld.horseCages)) return false;
+            return worlds.overworld.horseCages.some(c => c.chestX === x && c.chestY === y && c.chestZ === z);
+        }
+        function isBlockPartOfHorseCage(x, y, z) {
+            if (dimension !== 'overworld' || !worlds.overworld || !Array.isArray(worlds.overworld.horseCages)) return null;
+            for (const c of worlds.overworld.horseCages) {
+                const dx = Math.abs(x - c.x), dz = Math.abs(z - c.z);
+                if ((dx === 2 && dz <= 2) || (dz === 2 && dx <= 2)) {
+                    if (y >= c.y + 1 && y <= c.y + 4) return c;
+                }
+            }
+            return null;
+        }
+        function freeHorseCage(cage, brokenX = null, brokenY = null, brokenZ = null) {
+            if (!cage || cage.freed) return false;
+            cage.freed = true;
+            // Open a clean 2-block-tall walkout gap where the player broke the cage bars so the Horse trots straight out!
+            if (typeof brokenX === 'number' && typeof brokenZ === 'number') {
+                for (let wy = cage.y + 1; wy <= cage.y + 2; wy++) {
+                    const b = world.get(brokenX, wy, brokenZ);
+                    if (b === 183 || b === 31) {
+                        world.set(brokenX, wy, brokenZ, 0);
+                        recordOnlineBlockEdit(brokenX, wy, brokenZ, 0);
+                    }
+                }
+            }
+            for (const m of mobs) {
+                if (m.type === 'horse' && m.cageId === cage.id) {
+                    m.trappedInCage = false;
+                    m.hopVy = 5.4;
+                }
+            }
+            awardXP(15);
+            H_API.safeCoins(20, 'Rescued Caged Horse!', 'cubecraft', true);
+            playCraftSfx('levelup');
+            playCraftSfx('tame');
+            spawnBreakParticles('#4ade80', 22);
+            spawnBreakParticles('#fde047', 16);
+            addPopup('🐴🎉 HORSE FREED FROM CAGE! (+20 💰) Use a 🪑 Saddle to RIDE it!', '#4ade80');
+            announceStatus('🐴🎉 You broke the cage and freed the Horse! Grab the 🪑 Saddle from the Rescue Chest beside the cage (or craft one) and tap the Horse to saddle & ride!');
+            return true;
+        }
+        function syncHorseCages() {
+            if (dimension !== 'overworld' || !world.horseCages) return mobs.filter(m => m.type === 'horse').length;
+            for (const cage of world.horseCages) {
+                const d = Math.hypot(player.x - cage.x, player.z - cage.z);
+                const existing = mobs.find(m => m.type === 'horse' && m.cageId === cage.id);
+                if (d < 56 && Math.abs(player.y - cage.y) < 36) {
+                    if (!existing) {
+                        world.ensureAround(cage.x, cage.z, gl, 6);
+                        // Check if any iron bar was already broken earlier
+                        if (!cage.freed) {
+                            let intact = true;
+                            for (let d2 = -1; d2 <= 1 && intact; d2++) {
+                                for (const [wx, wz] of [[cage.x + 2, cage.z + d2], [cage.x - 2, cage.z + d2], [cage.x + d2, cage.z + 2], [cage.x + d2, cage.z - 2]]) {
+                                    if (world.get(wx, cage.y + 1, wz) !== 183 || world.get(wx, cage.y + 2, wz) !== 183) { intact = false; break; }
+                                }
+                            }
+                            if (!intact) cage.freed = true;
+                        }
+                        mobs.push({
+                            type: 'horse', face: 'normal', coat: HORSE_COATS[cage.id % HORSE_COATS.length],
+                            cageId: cage.id, trappedInCage: !cage.freed, saddled: false, tamed: false,
+                            homeX: cage.x + 0.5, homeZ: cage.z + 0.5,
+                            x: cage.x + 0.5, y: cage.y + 1, z: cage.z + 0.5,
+                            yaw: Math.atan2(player.x - (cage.x + 0.5), player.z - (cage.z + 0.5)),
+                            hp: 15, maxHp: 15, timer: 2.0, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0
+                        });
+                        if (!cage.freed && !cage.announced) {
+                            cage.announced = true;
+                            addPopup('🐴⛓️ TRAPPED HORSE IN CAGE NEARBY! Break the Iron Bars to free it!', '#fbbf24');
+                        }
+                    }
+                }
+            }
+            // Keep 2 free wild Horses grazing in Overworld meadows too!
+            if (!isOnlineGuest()) {
+                const wildHorses = mobs.filter(m => m.type === 'horse' && m.cageId === undefined && !m.spawnedByEgg);
+                for (let i = wildHorses.length; i < 2; i++) {
+                    const a = (i * 2.7 + 1.1) + Math.random() * 0.8;
+                    const spot = world.findSafeMobSpot(player.x, player.z, 14, 28, a);
+                    mobs.push({
+                        type: 'horse', face: 'normal', coat: HORSE_COATS[(i + 2) % HORSE_COATS.length],
+                        trappedInCage: false, saddled: false, tamed: false,
+                        x: spot.x, y: spot.y, z: spot.z,
+                        yaw: Math.random() * Math.PI * 2,
+                        hp: 15, maxHp: 15, timer: 2.5, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0
+                    });
+                }
+            }
+            return mobs.filter(m => m.type === 'horse').length;
+        }
+
+        // 🌱✨ SAPLINGS & BONE MEAL ENGINE: natural sapling growth + instant Bone Meal super-growth on ANY plant!
+        const plantedPlants = new Map(); // "x,y,z" -> { x, y, z, id, age }
+        function growTreeFromSapling(x, y, z, saplingId) {
+            const sx = Math.floor(x), sy = Math.floor(y), sz = Math.floor(z);
+            const cur = world.get(sx, sy, sz);
+            const sid = saplingId || cur;
+            if (sid < 179 || sid > 182) return false;
+            const cfg = sid === 180
+                ? { log: 26, leaf: 5, h: 5, name: 'Birch Tree', col: '#a3e635' }
+                : (sid === 181
+                    ? { log: 51, leaf: 53, h: 6, name: 'Spruce Pine Tree', col: '#16a34a', pine: true }
+                    : (sid === 182
+                        ? { log: 63, leaf: 65, h: 5, name: 'Cherry Blossom Tree', col: '#f472b6' }
+                        : { log: 4, leaf: 5, h: 5, name: 'Oak Tree', col: '#22c55e' }));
+            plantedPlants.delete(`${sx},${sy},${sz}`);
+            const safeSet = (bx, by, bz, bid) => {
+                if (by <= 1 || by >= CH - 2) return;
+                const ex = world.get(bx, by, bz);
+                if (ex === 21 || ex === 16 || ex === 29 || ex === 163 || ex === 153 || ex === 154 || ex === 155 || ex === 156) return;
+                world.set(bx, by, bz, bid);
+                recordOnlineBlockEdit(bx, by, bz, bid);
+            };
+            // Grow trunk cleanly
+            for (let dy = 0; dy < cfg.h; dy++) {
+                safeSet(sx, sy + dy, sz, cfg.log);
+            }
+            // Grow lush canopy!
+            if (cfg.pine) {
+                for (let dy = 2; dy <= cfg.h + 1; dy++) {
+                    const rad = dy >= cfg.h ? 1 : (dy >= cfg.h - 1 ? 1 : 2);
+                    for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) {
+                        if (Math.abs(dx) + Math.abs(dz) <= rad + 1 && !(dx === 0 && dz === 0 && dy < cfg.h)) {
+                            if (world.get(sx + dx, sy + dy, sz + dz) === 0) safeSet(sx + dx, sy + dy, sz + dz, cfg.leaf);
+                        }
+                    }
+                }
+            } else {
+                for (let dy = cfg.h - 2; dy <= cfg.h + 1; dy++) {
+                    const rad = dy >= cfg.h + 1 ? 1 : 2;
+                    for (let dx = -rad; dx <= rad; dx++) for (let dz = -rad; dz <= rad; dz++) {
+                        if (Math.abs(dx) + Math.abs(dz) <= rad + 1 && !(dx === 0 && dz === 0 && dy < cfg.h)) {
+                            if (world.get(sx + dx, sy + dy, sz + dz) === 0) safeSet(sx + dx, sy + dy, sz + dz, cfg.leaf);
+                        }
+                    }
+                }
+            }
+            // Gently nudge player out if standing right inside the growing trunk!
+            if (Math.hypot(player.x - (sx + 0.5), player.z - (sz + 0.5)) < 0.85 && player.y >= sy - 0.5 && player.y <= sy + cfg.h) {
+                player.x = sx + 1.85;
+            }
+            playCraftSfx('levelup');
+            spawnBreakParticles(cfg.col, 22);
+            spawnBreakParticles('#bbf7d0', 14);
+            return cfg.name;
+        }
+        function applyBoneMealAt(x, y, z) {
+            const bx = Math.floor(x), by = Math.floor(y), bz = Math.floor(z);
+            const id = world.get(bx, by, bz);
+            let grewMsg = null;
+            if (id >= 179 && id <= 182) {
+                // 🌱 Sapling -> INSTANT full towering 3D Tree!
+                const tName = growTreeFromSapling(bx, by, bz, id);
+                if (tName) grewMsg = `✨🌱 BONE MEAL! ${tName.toUpperCase()} GREW INSTANTLY!`;
+            } else if (id === 164) {
+                // 🌾 Wheat Crop -> super-grows surrounding golden Wheat Crops + bonus Wheat!
+                let sprouted = 0;
+                for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+                    if (sprouted >= 3) break;
+                    const nx = bx + dx, nz = bz + dz;
+                    const ground = world.get(nx, by - 1, nz);
+                    if (world.get(nx, by, nz) === 0 && (ground === 1 || ground === 2 || ground === 76)) {
+                        world.set(nx, by, nz, 164);
+                        recordOnlineBlockEdit(nx, by, nz, 164);
+                        sprouted++;
+                    }
+                }
+                addItem('wheat', 2);
+                grewMsg = `✨🌾 BONE MEAL! WHEAT SUPER-GREW (+2 Wheat${sprouted > 0 ? ` & +${sprouted} Crops` : ''})!`;
+            } else if (id === 19 || id === 67) {
+                // 🌵 Cactus or 🎋 Bamboo -> shoots +2 blocks taller!
+                let topY = by;
+                while (topY < CH - 3 && world.get(bx, topY + 1, bz) === id) topY++;
+                let grown = 0;
+                for (let step = 1; step <= 2; step++) {
+                    if (topY + step < CH - 2 && world.get(bx, topY + step, bz) === 0 && (topY + step - by) < 7) {
+                        world.set(bx, topY + step, bz, id);
+                        recordOnlineBlockEdit(bx, topY + step, bz, id);
+                        grown++;
+                    }
+                }
+                if (grown > 0) grewMsg = `✨${id === 19 ? '🌵 CACTUS' : '🎋 BAMBOO'} SHOT UP +${grown} BLOCKS!`;
+            } else if (id === 1 || id === 76) {
+                // 🟩 Grass / Moss -> sprouts lush Wheat Crops & Saplings on top!
+                let sprouted = 0;
+                const sapIds = [179, 180, 182];
+                for (const [dx, dz] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1]]) {
+                    if (sprouted >= 4) break;
+                    const nx = bx + dx, nz = bz + dz;
+                    const gId = world.get(nx, by, nz);
+                    if ((gId === 1 || gId === 76 || gId === 2) && world.get(nx, by + 1, nz) === 0) {
+                        const plantId = (sprouted === 0) ? 164 : (sprouted === 1 ? sapIds[Math.abs(nx + nz) % sapIds.length] : 164);
+                        world.set(nx, by + 1, nz, plantId);
+                        recordOnlineBlockEdit(nx, by + 1, nz, plantId);
+                        if (plantId >= 179 && plantId <= 182) plantedPlants.set(`${nx},${by + 1},${nz}`, { x: nx, y: by + 1, z: nz, id: plantId, age: 0 });
+                        sprouted++;
+                    }
+                }
+                if (sprouted > 0) grewMsg = `✨🌿 BONE MEAL BLOOM! Sprouted ${sprouted} Plants & Saplings!`;
+            } else if (id === 128 || id === 131) {
+                // 🎃 Pumpkin or 🍉 Melon -> grows a ripe neighbor right beside it!
+                for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+                    const nx = bx + dx, nz = bz + dz;
+                    if (world.get(nx, by, nz) === 0 && world.get(nx, by - 1, nz) !== 0) {
+                        world.set(nx, by, nz, id);
+                        recordOnlineBlockEdit(nx, by, nz, id);
+                        grewMsg = `✨${id === 131 ? '🍉 MELON' : '🎃 PUMPKIN'} GREW A BONUS CROP!`;
+                        break;
+                    }
+                }
+            } else if (id === 5 || id === 53 || id === 56 || id === 62 || id === 65) {
+                // 🌿 Tree Leaves -> drops a matching Sapling right away!
+                const dropSap = id === 53 ? 'b_181' : (id === 65 ? 'b_182' : 'b_179');
+                addItem(dropSap, 1);
+                grewMsg = `✨🌱 BONE MEAL! +1 ${ITEMS[dropSap].name}!`;
+            }
+            if (!grewMsg) {
+                playCraftSfx('hit');
+                addPopup('✨ Tap Bone Meal on any Sapling, Wheat, Grass, Cactus, Bamboo or Crop!', '#fde047');
+                return false;
+            }
+            if (mode === 'survival' && !opMode) consumeItem('bone_meal', 1);
+            handSwing = 1.0;
+            playCraftSfx('craft');
+            spawnBreakParticles('#4ade80', 18);
+            spawnBreakParticles('#fef08a', 10);
+            addPopup(grewMsg, '#4ade80');
+            announceStatus(grewMsg);
+            syncHUD();
+            return true;
+        }
+        function stepPlantedPlants(dt) {
+            if (plantedPlants.size === 0 || dimension !== 'overworld') return;
+            for (const [pk, entry] of plantedPlants.entries()) {
+                const cur = world.get(entry.x, entry.y, entry.z);
+                if (cur !== entry.id) { plantedPlants.delete(pk); continue; }
+                entry.age += dt;
+                if (entry.age >= 45.0) {
+                    growTreeFromSapling(entry.x, entry.y, entry.z, entry.id);
+                }
+            }
         }
 
         let jockeySyncT = 4.0;
@@ -8251,6 +9062,8 @@
         // a 🌈🍎 Rainbow Apple in EVERY castle chest (throne hall, towers & crypt)!
         let chestStore = {}; // "dim:x,y,z" -> Array(27) of {id, qty}|null
         let openChestPos = null;
+        let chestSelectedSlot = null; // 0..26 when user tapped a Chest square to move it into one of their 9 bottom Hotbar squares!
+        let chestOpenedAtMs = 0;      // guards against synthetic trailing tap/click events accidentally closing the chest modal!
         const CHEST_SLOTS = 27, CHEST_STACK_MAX = 64;
         function chestKeyAt(x, y, z) { return dimension + ':' + x + ',' + y + ',' + z; }
         function isInHauntedCastle(x, y, z) {
@@ -8283,6 +9096,14 @@
                 if (rnd() < 0.5) put('diamond', 1);
                 if (rnd() < 0.4) put('golden_apple', 1);
                 if (rnd() < 0.4) put('emerald', 2);
+            } else if (isHorseCageChest(x, y, z)) {
+                // 🐴📦 Horse Cage Rescue Chest: guaranteed Saddle, Bone Meal, Saplings & Horse treats!
+                slots[0] = { id: 'saddle', qty: 1 };
+                slots[1] = { id: 'bone_meal', qty: 6 };
+                slots[2] = { id: 'b_179', qty: 3 };
+                slots[3] = { id: 'b_182', qty: 2 };
+                slots[4] = { id: 'apple', qty: 4 };
+                slots[5] = { id: 'wheat', qty: 4 };
             } else if (dimension === 'nether') {
                 // 🔥 Authentic Minecraft Nether Fortress Treasure Chest loot!
                 slots[0] = { id: 'blaze_rod', qty: 6 };
@@ -8313,14 +9134,27 @@
             if (moved > 0 && mode !== 'creative' && !opMode) consumeItem(id, moved);
             return moved;
         }
-        function takeFromChest(x, y, z, slotIdx, n = 1) {
+        function takeFromChest(x, y, z, slotIdx, n = 1, targetHotbarSlot = null) {
             const slots = ensureChestSlots(x, y, z);
             const s = slots[slotIdx];
             if (!s || s.qty <= 0) return 0;
+            const itemId = s.id;
             const taken = Math.min(n, s.qty);
             s.qty -= taken;
             if (s.qty <= 0) slots[slotIdx] = null;
-            addItem(s.id, taken);
+            addItem(itemId, taken);
+            // Put taken chest items right into the chosen bottom Hotbar square (works in BOTH Survival & Creative!)
+            const hotbar = activeHotbarList();
+            const bag = activeBagList();
+            if (typeof targetHotbarSlot === 'number' && targetHotbarSlot >= 0 && targetHotbarSlot < 9) {
+                placeItemInHotbarSlot(hotbar, bag, targetHotbarSlot, itemId, true);
+                selectedSlot = targetHotbarSlot;
+            } else if (hotbar.indexOf(itemId) < 0) {
+                const emptyHb = hotbar.findIndex(k => !k || !ITEMS[k]);
+                if (emptyHb >= 0) {
+                    placeItemInHotbarSlot(hotbar, bag, emptyHb, itemId, true);
+                }
+            }
             return taken;
         }
         function takeAllFromChest(x, y, z) {
@@ -8329,70 +9163,234 @@
             for (let i = 0; i < CHEST_SLOTS; i++) if (slots[i]) total += takeFromChest(x, y, z, i, slots[i].qty);
             return total;
         }
+        function moveChestSlotToHotbar(chestSlotIdx, hotbarIdx, qty = null) {
+            if (!openChestPos) return 0;
+            const slots = ensureChestSlots(openChestPos.x, openChestPos.y, openChestPos.z);
+            const s = slots[chestSlotIdx];
+            if (!s || s.qty <= 0) return 0;
+            const want = (typeof qty === 'number' && qty > 0) ? Math.min(qty, s.qty) : s.qty;
+            const moved = takeFromChest(openChestPos.x, openChestPos.y, openChestPos.z, chestSlotIdx, want, hotbarIdx);
+            if (moved > 0) {
+                if (!slots[chestSlotIdx]) chestSelectedSlot = null;
+                playCraftSfx('place');
+                const it = ITEMS[s.id];
+                addPopup(`📦➡️ ${it ? it.icon + ' ' + it.name : s.id} ×${moved} → Square #${hotbarIdx + 1}!`, '#4ade80');
+                renderChestDialog();
+                syncHUD();
+            }
+            return moved;
+        }
         function renderChestDialog() {
             const dlg = document.getElementById('cubecraft-chest-dialog');
             if (!dlg || !openChestPos) return;
             const body = dlg.querySelector('#cc-chest-body');
             if (!body) return;
             const slots = ensureChestSlots(openChestPos.x, openChestPos.y, openChestPos.z);
-            const heldK = getHeldItemKey();
+            if (chestSelectedSlot !== null && (!slots[chestSelectedSlot] || slots[chestSelectedSlot].qty <= 0)) {
+                chestSelectedSlot = null;
+            }
+            if (mode === 'creative') reconcileCreativeInventory();
+            else reconcileSurvivalInventory();
+            const hotbar = activeHotbarList();
+            const heldK = hotbar[selectedSlot] || getHeldItemKey();
             const heldIt = heldK ? ITEMS[heldK] : null;
+            const selChestItem = (chestSelectedSlot !== null) ? slots[chestSelectedSlot] : null;
+            const selChestDef = (selChestItem && ITEMS[selChestItem.id]) ? ITEMS[selChestItem.id] : null;
+
             const square = (i) => {
                 const s = slots[i];
                 const it = s ? ITEMS[s.id] : null;
+                const isSel = (chestSelectedSlot === i);
                 const inner = it
                     ? `${itemIconImgHtml(s.id, 'cc-chest-pic', it.name, atlasCanvas)}${s.qty > 1 ? `<b style="position:absolute;right:3px;bottom:2px;font-size:12px;color:#fff;text-shadow:0 1px 2px #000;">${s.qty}</b>` : ''}`
                     : '<span style="opacity:.22;font-size:18px;">·</span>';
-                const title = it ? `${it.name} ×${s.qty} — click to take 1` : 'Empty square — click to store 1 of your held item';
-                return `<button type="button" data-chest-slot="${i}" title="${title}" aria-label="${title}" style="position:relative;aspect-ratio:1;background:#2b1d0e;border:2px solid #000;border-radius:6px;box-shadow:inset 2px 2px 0 #6b4423,inset -2px -2px 0 #120a02;cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;">${inner}</button>`;
+                const title = it
+                    ? `${it.name} ×${s.qty} — tap to select, then tap any little square (1-9) below to put it there!`
+                    : 'Empty chest square — tap to store 1 of your held item here';
+                const borderCol = isSel ? '#fde047' : '#000';
+                const shadowCol = isSel ? '0 0 12px rgba(250,204,21,0.9),inset 0 0 0 2px #fde047' : 'inset 2px 2px 0 #6b4423,inset -2px -2px 0 #120a02';
+                return `<button type="button" data-chest-slot="${i}" draggable="${it ? 'true' : 'false'}" title="${title}" aria-label="${title}" aria-pressed="${isSel ? 'true' : 'false'}" style="position:relative;aspect-ratio:1;background:${isSel ? '#451a03' : '#2b1d0e'};border:2px solid ${borderCol};border-radius:6px;box-shadow:${shadowCol};cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;">${inner}</button>`;
             };
             let squares = '';
             for (let i = 0; i < CHEST_SLOTS; i++) squares += square(i);
+
+            const hotbarSquare = (hi) => {
+                const k = hotbar[hi] || null;
+                const it = k ? ITEMS[k] : null;
+                const isHeld = (hi === selectedSlot);
+                const cnt = it ? (mode === 'creative' ? '∞' : (inv[k] || 0)) : 0;
+                const showCnt = Boolean(it && (mode === 'creative' || !it.toolType || cnt > 1));
+                const inner = it
+                    ? `${itemIconImgHtml(k, 'cc-chest-pic', it.name, atlasCanvas)}${showCnt ? `<b style="position:absolute;right:3px;bottom:2px;font-size:11px;color:#fde047;text-shadow:0 1px 2px #000;">${cnt}</b>` : ''}`
+                    : '<span style="opacity:.35;font-size:16px;">+</span>';
+                const title = selChestDef
+                    ? `Bottom Square #${hi + 1}: tap to put ${selChestDef.name} (×${selChestItem.qty}) here!`
+                    : (it ? `Bottom Square #${hi + 1}: ${it.name} — tap to select or store in Chest` : `Bottom Square #${hi + 1}: Empty`);
+                const borderCol = selChestDef ? '#4ade80' : (isHeld ? '#38bdf8' : '#475569');
+                const bgCol = selChestDef ? '#0f2922' : (isHeld ? '#1e3a5f' : '#0f172a');
+                return `<button type="button" data-chest-hotbar-slot="${hi}" draggable="${it ? 'true' : 'false'}" title="${title}" aria-label="${title}" aria-pressed="${isHeld ? 'true' : 'false'}" style="position:relative;aspect-ratio:1;background:${bgCol};border:2px solid ${borderCol};border-radius:7px;box-shadow:${selChestDef ? '0 0 8px rgba(74,222,128,0.45)' : 'inset 0 1px 0 rgba(255,255,255,0.16)'};cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;padding:0;"><span style="position:absolute;left:3px;top:1px;font-size:10px;font-weight:900;color:#94a3b8;">${hi + 1}</span>${inner}</button>`;
+            };
+            let hbSquares = '';
+            for (let hi = 0; hi < 9; hi++) hbSquares += hotbarSquare(hi);
+
+            const actionBanner = selChestDef
+                ? `<div style="margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(20,83,45,0.55);border:1px solid #4ade80;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">` +
+                  `<span style="font-size:.88em;color:#dcfce7;">✨ Picked <strong>${selChestDef.icon} ${selChestDef.name} (×${selChestItem.qty})</strong> — tap <strong>ANY little square (1–9)</strong> below to put it right there!</span>` +
+                  `<span style="display:flex;gap:6px;flex-wrap:wrap;">` +
+                  `<button type="button" data-chest-take-selected="all" class="cc-craft-btn">⬇️ Put in Square #${selectedSlot + 1}</button>` +
+                  `${selChestItem.qty > 1 ? `<button type="button" data-chest-take-selected="1" class="cc-craft-btn">⬇️ Take 1</button>` : ''}` +
+                  `<button type="button" data-chest-clear-sel class="cc-craft-btn">✕ Cancel</button></span></div>`
+                : `<p style="margin:0 0 8px;color:#e7c9a9;font-size:.90em;">📦 <strong>Chest (27 Squares)</strong> — tap any item inside the Chest, then tap one of your <strong>9 little squares on the bottom (1–9)</strong> to put it straight there! Or tap a bottom square and tap an empty Chest square to store it.</p>`;
+
             body.innerHTML =
-                `<p style="margin:0 0 8px;color:#e7c9a9;font-size:.92em;">📦 <strong>Chest</strong> — click a little square to <strong>take 1</strong> out, or click an empty/matching square to <strong>store 1</strong> of your held item. In your hands: <strong>${heldIt ? heldIt.icon + ' ' + heldIt.name : '(nothing — pick an item with 1-9 / tap the hotbar)'}</strong></p>` +
-                `<div style="display:grid;grid-template-columns:repeat(9,minmax(38px,48px));gap:5px;justify-content:center;">${squares}</div>` +
+                actionBanner +
+                `<div style="display:grid;grid-template-columns:repeat(9,minmax(36px,48px));gap:5px;justify-content:center;">${squares}</div>` +
+                `<div style="margin:12px 0 6px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">` +
+                `<span style="font-size:.84em;font-weight:900;color:#7dd3fc;">🟦 YOUR LITTLE SQUARES ON THE BOTTOM (HOTBAR 1–9) ${heldIt ? `• Holding: ${heldIt.icon} ${heldIt.name}` : '• Holding: Bare Hand'}</span></div>` +
+                `<div style="display:grid;grid-template-columns:repeat(9,minmax(36px,48px));gap:5px;justify-content:center;">${hbSquares}</div>` +
                 `<div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">` +
-                `<button type="button" data-chest-store-all class="cc-craft-btn">💾 Store ALL held item</button>` +
+                `<button type="button" data-chest-store-all class="cc-craft-btn">💾 Store ALL in Square #${selectedSlot + 1}</button>` +
                 `<button type="button" data-chest-take-all class="cc-craft-btn">⬆️ Take EVERYTHING</button></div>`;
+
+            // Wire Chest squares (tap to pick/select, double-tap to quick-take, drag onto bottom squares!)
             body.querySelectorAll('[data-chest-slot]').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const i = Number(btn.getAttribute('data-chest-slot'));
                     const s = slots[i];
-                    const held = getHeldItemKey();
-                    if (s && (!held || s.id !== held)) {
-                        takeFromChest(openChestPos.x, openChestPos.y, openChestPos.z, i, 1);
-                        playCraftSfx('place');
+                    const held = hotbar[selectedSlot] || getHeldItemKey();
+                    if (s && s.qty > 0) {
+                        if (chestSelectedSlot === i) {
+                            // Tapping the same selected Chest item a 2nd time immediately puts it in an empty bottom square (or active square)!
+                            const emptyHb = hotbar.findIndex(k => !k || !ITEMS[k]);
+                            moveChestSlotToHotbar(i, emptyHb >= 0 ? emptyHb : selectedSlot, s.qty);
+                            return;
+                        }
+                        chestSelectedSlot = i;
+                        playCraftSfx('hit');
                     } else if (held) {
                         const moved = depositToChest(openChestPos.x, openChestPos.y, openChestPos.z, held, 1);
                         if (moved > 0) playCraftSfx('place');
-                        else { addPopup('📦 CHEST IS FULL!', '#facc15'); }
+                        else addPopup('📦 CHEST IS FULL!', '#facc15');
+                        chestSelectedSlot = null;
+                    } else {
+                        chestSelectedSlot = null;
                     }
                     renderChestDialog();
                     syncHUD();
                 });
+                btn.addEventListener('dragstart', (ev) => {
+                    const i = Number(btn.getAttribute('data-chest-slot'));
+                    if (slots[i] && ev.dataTransfer) {
+                        ev.dataTransfer.setData('text/plain', 'chest:' + i);
+                    }
+                });
+                btn.addEventListener('dragover', (ev) => { ev.preventDefault(); });
+                btn.addEventListener('drop', (ev) => {
+                    ev.preventDefault();
+                    const payload = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
+                    if (payload && payload.startsWith('hb:')) {
+                        const hi = Number(payload.slice(3));
+                        const k = hotbar[hi];
+                        if (k) {
+                            const qty = (mode === 'creative' || opMode) ? 1 : Math.max(1, inv[k] || 1);
+                            depositToChest(openChestPos.x, openChestPos.y, openChestPos.z, k, qty);
+                            playCraftSfx('place');
+                            chestSelectedSlot = null;
+                            renderChestDialog();
+                            syncHUD();
+                        }
+                    }
+                });
             });
+
+            // Wire Your 9 Little Bottom Squares (Hotbar 1-9)!
+            body.querySelectorAll('[data-chest-hotbar-slot]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const hi = Number(btn.getAttribute('data-chest-hotbar-slot'));
+                    if (chestSelectedSlot !== null && slots[chestSelectedSlot] && slots[chestSelectedSlot].qty > 0) {
+                        moveChestSlotToHotbar(chestSelectedSlot, hi, slots[chestSelectedSlot].qty);
+                        return;
+                    }
+                    selectedSlot = Math.max(0, Math.min(8, hi));
+                    playCraftSfx('hit');
+                    renderChestDialog();
+                    syncHUD();
+                });
+                btn.addEventListener('dragover', (ev) => { ev.preventDefault(); });
+                btn.addEventListener('dragstart', (ev) => {
+                    const hi = Number(btn.getAttribute('data-chest-hotbar-slot'));
+                    if (hotbar[hi] && ev.dataTransfer) {
+                        ev.dataTransfer.setData('text/plain', 'hb:' + hi);
+                    }
+                });
+                btn.addEventListener('drop', (ev) => {
+                    ev.preventDefault();
+                    const hi = Number(btn.getAttribute('data-chest-hotbar-slot'));
+                    const payload = ev.dataTransfer ? ev.dataTransfer.getData('text/plain') : '';
+                    if (payload && payload.startsWith('chest:')) {
+                        const ci = Number(payload.slice(6));
+                        moveChestSlotToHotbar(ci, hi);
+                    }
+                });
+            });
+
+            body.querySelectorAll('[data-chest-take-selected]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (chestSelectedSlot === null || !slots[chestSelectedSlot]) return;
+                    const modeAmt = btn.getAttribute('data-chest-take-selected');
+                    const qty = modeAmt === '1' ? 1 : slots[chestSelectedSlot].qty;
+                    moveChestSlotToHotbar(chestSelectedSlot, selectedSlot, qty);
+                });
+            });
+            const clrBtn = body.querySelector('[data-chest-clear-sel]');
+            if (clrBtn) clrBtn.addEventListener('click', () => { chestSelectedSlot = null; renderChestDialog(); });
+
             const storeAllBtn = body.querySelector('[data-chest-store-all]');
             if (storeAllBtn) storeAllBtn.addEventListener('click', () => {
-                const held = getHeldItemKey();
+                const held = hotbar[selectedSlot] || getHeldItemKey();
                 if (held) depositToChest(openChestPos.x, openChestPos.y, openChestPos.z, held, (mode === 'creative' || opMode) ? CHEST_STACK_MAX : (inv[held] || 0));
+                chestSelectedSlot = null;
                 renderChestDialog();
                 syncHUD();
             });
             const takeAllBtn = body.querySelector('[data-chest-take-all]');
             if (takeAllBtn) takeAllBtn.addEventListener('click', () => {
                 takeAllFromChest(openChestPos.x, openChestPos.y, openChestPos.z);
+                chestSelectedSlot = null;
                 playCraftSfx('levelup');
                 renderChestDialog();
                 syncHUD();
             });
         }
+        const chestDlgEl = document.getElementById('cubecraft-chest-dialog');
+        if (chestDlgEl) {
+            chestDlgEl.addEventListener('close', () => {
+                chestDlgEl.returnValue = '';
+                chestSelectedSlot = null;
+                openChestPos = null;
+            });
+            // Guard against synthetic trailing click on Close button right after tapping a Chest in the 3D world!
+            const closeBtn = chestDlgEl.querySelector('.cc-craft-close');
+            if (closeBtn) {
+                closeBtn.addEventListener('click', (ev) => {
+                    if ((performance.now() - chestOpenedAtMs) < 260) {
+                        ev.preventDefault();
+                        ev.stopPropagation();
+                    }
+                });
+            }
+        }
         function openChestAt(x, y, z) {
             openChestPos = { x, y, z };
+            chestSelectedSlot = null;
+            chestOpenedAtMs = performance.now();
             ensureChestSlots(x, y, z);
             playCraftSfx('place');
             const dlg = document.getElementById('cubecraft-chest-dialog');
             mineBtnHeld = false;
             jumpBtnHeld = false;
+            tapPending = null;
+            directMinePending = null;
             Object.keys(keys).forEach(k => { keys[k] = false; });
             if (document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
             renderChestDialog();
@@ -9646,6 +10644,12 @@
                 syncHUD();
                 return true;
             }
+            if (dimension === 'nether' && EARTH_ANIMAL_TYPES.has(mType)) {
+                playCraftSfx('hit');
+                addPopup('🔥 No Earth animals in The Nether — send them through a 🟣 Nether Portal!', '#fb923c');
+                announceStatus('🔥 Earth animals cannot spawn directly in The Nether! The only way to bring an animal to The Nether is to let it walk through a 🟣 Nether Portal from the Overworld.');
+                return false;
+            }
             if (mode === 'survival' && !godMode && !consumeItem(itemKey, 1)) return false;
             const useHit = hit || raycastVoxel(world, player.x, eyeY, player.z, ray.x, ray.y, ray.z, 24);
             let sx, sy, sz;
@@ -9665,11 +10669,14 @@
                 world.ensureAround(sx, sz, gl, 2);
                 sy = world.groundHeight(sx, sz);
             }
-            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
+            const hpMap = { pig: 3, cow: 3, sheep: 3, chicken: 3, wolf: 6, horse: 15, spider: 8, villager: 10, ghost: 12, chicken_jockey: 10, zombie: 6, skeleton: 6, creeper: 6, piglin: 7, piglin_brute: 16, zombified_piglin: 9, blaze: 8, ghast: 10, magma_cube: 7, hoglin: 12, strider: 6, wither_skeleton: 10, enderman: 12, dragon: 40, wither: 60, warden: 100 };
             const mHp = hpMap[mType] || 6;
             const spawnY = (mType === 'dragon') ? Math.max(sy + 12, player.y + 4) : (mType === 'ghast' ? Math.min(dimension === 'nether' ? 46 : CH - 6, sy + 5.5) : ((mType === 'wither' || mType === 'blaze' || mType === 'ghost') ? sy + 2.2 : sy));
             const eggMob = {
                 type: mType, face: 'normal', tamed: false, angry: false, spawnedByEgg: true,
+                coat: mType === 'horse' ? HORSE_COATS[Math.floor(Math.random() * HORSE_COATS.length)] : undefined,
+                profession: mType === 'villager' ? VILLAGER_PROFS[Math.floor(Math.random() * VILLAGER_PROFS.length)] : undefined,
+                trappedInCage: false, saddled: false,
                 x: sx, y: spawnY, z: sz,
                 hoverBaseY: spawnY,
                 orbitAng: Math.random() * Math.PI * 2,
@@ -10903,11 +11910,12 @@
         function cycleSpawnerAt(x, y, z, explicitType = null) {
             if (world.get(x, y, z) !== 161) return false;
             const cfg = getSpawnerEntry(x, y, z);
-            if (explicitType && SPAWNER_MOBS.includes(explicitType)) {
+            const allowedPool = (dimension === 'nether') ? SPAWNER_MOBS.filter(t => !EARTH_ANIMAL_TYPES.has(t)) : SPAWNER_MOBS;
+            if (explicitType && allowedPool.includes(explicitType)) {
                 cfg.mobType = explicitType;
             } else {
-                const idx = SPAWNER_MOBS.indexOf(cfg.mobType);
-                cfg.mobType = SPAWNER_MOBS[(idx + 1) % SPAWNER_MOBS.length];
+                const idx = allowedPool.indexOf(cfg.mobType);
+                cfg.mobType = allowedPool[(idx + 1) % allowedPool.length];
             }
             cfg.timer = 1.0;
             const meta = ANIMAL_META[cfg.mobType] || { icon: '👾', name: cfg.mobType };
@@ -10919,6 +11927,7 @@
         }
 
         function spawnMobFromSpawner(sx, sy, sz, mobType) {
+            if (dimension === 'nether' && EARTH_ANIMAL_TYPES.has(mobType)) return false;
             if (mobs.length >= 36) return false;
             if (mobType === 'blaze' && mobs.filter(m => m.type === 'blaze').length >= 9) return false;
             const offsets = [[2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [-1, -1]];
@@ -10961,7 +11970,9 @@
             }
         }
 
-        const FACE_STYLES = ['derp_cross', 'derp_wide', 'normal', 'derp_shock', 'derp_blep', 'normal'];
+        const FACE_STYLES = ['normal']; // Crisp, expressive authentic Minecraft faces on all animals!
+        const HORSE_COATS = ['chestnut', 'buckskin', 'white', 'black', 'dappled'];
+        const VILLAGER_PROFS = ['farmer', 'librarian', 'blacksmith', 'cleric'];
 
         function spawnMobsAround(px, pz) {
             if (isOnlineGuest()) return;
@@ -11260,23 +12271,34 @@
                 hauntedBtn.setAttribute('aria-pressed', hauntedMode ? 'true' : 'false');
                 hauntedBtn.textContent = hauntedMode ? '👻 HAUNTED: ON!' : '👻 Haunted Mode';
             }
+            const realisticBtn = document.getElementById('btn-cc-realistic');
+            if (realisticBtn) {
+                realisticBtn.setAttribute('aria-pressed', realisticMode ? 'true' : 'false');
+                realisticBtn.textContent = realisticMode ? '✨ Realistic: ON' : '✨ Realistic Mode';
+            }
             const hauntedOverlay = document.getElementById('cc-haunted-overlay');
             if (hauntedOverlay) hauntedOverlay.hidden = !hauntedMode;
 
-            // 🕷️🚪 Always show an unmissable on-screen + toolbar Get Off Spider button while riding or climbing a spider!
+            // 🕷️🐴🚪 Always show an unmissable on-screen + toolbar Get Off Mount button while riding a Spider or Horse!
+            const onHorseNow = Boolean(player.ridingHorse && mobs.includes(player.ridingHorse));
             const onSpiderNow = Boolean((player.ridingSpider && mobs.includes(player.ridingSpider)) || (climbingSpider && mobs.includes(climbingSpider)));
+            const onMountNow = onHorseNow || onSpiderNow;
             const ovDismountBtn = document.getElementById('btn-cc-overlay-dismount');
             if (ovDismountBtn) {
-                ovDismountBtn.hidden = !onSpiderNow;
-                if (onSpiderNow) {
-                    ovDismountBtn.textContent = player.ridingSpider ? '🕷️🚪 GET OFF SPIDER (X)' : '🕷️🚪 DROP OFF LEG (X)';
+                ovDismountBtn.hidden = !onMountNow;
+                if (onMountNow) {
+                    ovDismountBtn.textContent = onHorseNow
+                        ? '🐴🚪 GET OFF HORSE (X)'
+                        : (player.ridingSpider ? '🕷️🚪 GET OFF SPIDER (X)' : '🕷️🚪 DROP OFF LEG (X)');
                 }
             }
             const barDismountBtn = document.getElementById('btn-cc-spider-dismount');
             if (barDismountBtn) {
-                barDismountBtn.hidden = !onSpiderNow;
-                if (onSpiderNow) {
-                    barDismountBtn.textContent = player.ridingSpider ? '🕷️🚪 Get Off Spider (X / Shift)' : '🕷️🚪 Drop Off Leg (X / Shift)';
+                barDismountBtn.hidden = !onMountNow;
+                if (onMountNow) {
+                    barDismountBtn.textContent = onHorseNow
+                        ? '🐴🚪 Get Off Horse (X / Shift)'
+                        : (player.ridingSpider ? '🕷️🚪 Get Off Spider (X / Shift)' : '🕷️🚪 Drop Off Leg (X / Shift)');
                 }
             }
 
@@ -11289,13 +12311,16 @@
             }
             const craftToolBtn = document.getElementById('btn-cc-toolbar-craft');
             if (craftToolBtn) {
-                craftToolBtn.hidden = (mode !== 'creative');
-                craftToolBtn.textContent = '🔍 Blocks (E)';
+                craftToolBtn.hidden = false;
+                craftToolBtn.textContent = mode === 'creative' ? '🔍 Blocks (E)' : '🧰 Craft Table (E)';
+                craftToolBtn.title = mode === 'creative'
+                    ? 'Open Creative Block Search (E)'
+                    : 'Hand-craft a 🧰 Crafting Table (E) — place & tap a Crafting Table to craft all other items!';
             }
             const craftActBtn = document.getElementById('btn-cc-craft');
             if (craftActBtn) {
-                craftActBtn.hidden = (mode !== 'creative');
-                craftActBtn.textContent = '🔍 SEARCH BLOCKS (E)';
+                craftActBtn.hidden = false;
+                craftActBtn.textContent = mode === 'creative' ? '🔍 SEARCH BLOCKS (E)' : '🧰 CRAFT TABLE (E)';
             }
             const ovJumpBtn = document.getElementById('btn-cc-overlay-jump');
             if (ovJumpBtn) {
@@ -11378,28 +12403,55 @@
             return true;
         }
 
-        function canCraftRecipe(r) {
-            if (mode === 'creative') return true;
-            if (!isUsingValidCraftingTable()) return false;
-            for (const [k, need] of Object.entries(r.cost)) {
-                if ((inv[k] || 0) < need) return false;
+        function findAvailableWoodLogKey() {
+            for (const lk of HAND_CRAFT_LOG_KEYS) {
+                if ((inv[lk] || 0) >= 1) return lk;
             }
-            return true;
+            return null;
+        }
+
+        function totalWoodLogsOwned() {
+            let sum = 0;
+            for (const lk of HAND_CRAFT_LOG_KEYS) sum += (inv[lk] || 0);
+            return sum;
+        }
+
+        function resolveRecipePayment(r) {
+            if (!r) return null;
+            let primaryOk = true;
+            for (const [k, need] of Object.entries(r.cost)) {
+                if ((inv[k] || 0) < need) { primaryOk = false; break; }
+            }
+            if (primaryOk) return r.cost;
+            if (r.altAnyLog) {
+                const lk = findAvailableWoodLogKey();
+                if (lk) return { [lk]: 1 };
+            }
+            return null;
+        }
+
+        function canCraftRecipe(r) {
+            if (!r) return false;
+            if (mode === 'creative') return true;
+            if (!isUsingValidCraftingTable() && !isHandCraftableRecipe(r)) return false;
+            return Boolean(resolveRecipePayment(r));
         }
 
         function craftRecipe(recipeId) {
             const r = RECIPES.find(x => x.id === recipeId);
             if (!r) return false;
-            if (mode === 'survival' && !isUsingValidCraftingTable()) {
+            if (mode === 'survival' && !isUsingValidCraftingTable() && !isHandCraftableRecipe(r)) {
                 playCraftSfx('hit');
-                const msg = '🧰 In Survival Mode, the ONLY way to craft is to tap or right-click a placed 🧰 Crafting Table block!';
-                addPopup('🧰 USE A CRAFTING TABLE TO CRAFT!', '#fbbf24');
+                const msg = '🧰 Without a Crafting Table in Survival, you can ONLY craft a 🧰 Crafting Table! Place & tap a 🧰 Crafting Table to craft all other items!';
+                addPopup('🧰 NEED A CRAFTING TABLE FOR THAT!', '#fbbf24');
                 announceStatus(msg);
                 return false;
             }
             if (!canCraftRecipe(r)) return false;
             if (mode === 'survival') {
-                for (const [k, need] of Object.entries(r.cost)) consumeItem(k, need);
+                const pay = resolveRecipePayment(r);
+                if (!pay) return false;
+                for (const [k, need] of Object.entries(pay)) consumeItem(k, need);
             }
             const outIt = ITEMS[r.out];
             if (outIt && outIt.armor) {
@@ -11416,7 +12468,10 @@
             playCraftSfx('craft');
             if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
             const bagSuffix = (mode === 'survival' && addRes && addRes.zone === 'bag') ? ' → 🎒 Inventory (Hotbar full!)' : '';
-            announceStatus(`⚒️ Crafted ${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}${bagSuffix}!`);
+            const tableHint = (mode === 'survival' && isHandCraftableRecipe(r) && !isUsingValidCraftingTable())
+                ? ' Place & tap it to craft all other items!'
+                : '';
+            announceStatus(`⚒️ Crafted ${outIt.icon} ${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}${bagSuffix}!${tableHint}`);
             addPopup(`⚒️ +${r.qty} ${outIt.icon} ${outIt.name}${bagSuffix}!`, '#4ade80');
             syncHUD();
             renderCraftDialog();
@@ -11586,14 +12641,16 @@
             const armorSummary = dlg.querySelector('#cc-armor-summary');
             const invBox = dlg.querySelector('#cc-craft-inv');
             const recBox = dlg.querySelector('#cc-craft-recipes');
+            const recLabelEl = dlg.querySelector('#cc-craft-recipes-label');
             const recLockedEl = dlg.querySelector('#cc-craft-table-locked');
             const atTable = isUsingValidCraftingTable();
-            const canCraftHere = (mode === 'creative') || atTable;
+            const fullCraftUnlocked = (mode === 'creative') || atTable;
+            const visibleRecipes = fullCraftUnlocked ? RECIPES : RECIPES.filter(isHandCraftableRecipe);
 
             if (titleEl) {
                 titleEl.textContent = mode === 'creative'
                     ? '🎒 Inventory, Wearable Armor & Creative Catalog'
-                    : (atTable ? '🧰 Crafting Table (3×3), Inventory & Armor' : '🎒 Inventory & Wearable Armor');
+                    : (atTable ? '🧰 Crafting Table (3×3), Inventory & Armor' : '🎒 Inventory, Armor & Hand Crafting (Crafting Table Only)');
             }
             if (creativeSec) creativeSec.hidden = (mode !== 'creative');
             if (survivalInvSec) survivalInvSec.hidden = false;
@@ -11864,54 +12921,62 @@
                 const tidyEl = invBox.querySelector('[data-inv-tidy]');
                 if (tidyEl) tidyEl.addEventListener('click', () => tidyInventoryBag());
             }
+            if (recLabelEl) {
+                recLabelEl.textContent = fullCraftUnlocked
+                    ? `🧰 Crafting Table (3×3 Grid • All ${RECIPES.length} Recipes Unlocked!)`
+                    : '🧰 Hand Crafting (Crafting Table Only — Place & Tap a Crafting Table for All Other Items!)';
+            }
             if (recLockedEl) {
-                recLockedEl.hidden = canCraftHere;
-                if (!canCraftHere) {
+                recLockedEl.hidden = fullCraftUnlocked;
+                if (!fullCraftUnlocked) {
                     const ownedTables = inv.b_17 || 0;
+                    const otherCount = Math.max(0, RECIPES.length - visibleRecipes.length);
                     recLockedEl.innerHTML = ownedTables > 0
-                        ? `🧰 <strong>Crafting Table Required!</strong> You have <strong>${ownedTables} 🧰 Crafting Table</strong> in your inventory — place it on the ground and tap or right-click it to craft!`
-                        : `🧰 <strong>Crafting Table Required!</strong> In Survival Mode, the ONLY way to craft is to tap or right-click a placed <strong>🧰 Crafting Table</strong> block! (Find one right by Spawn or inside Villages — mine it with your hand to carry it anywhere!)`;
+                        ? `🧰 <strong>Need a Crafting Table for All ${otherCount} Other Items!</strong> Without a Crafting Table in Survival, the <strong>ONLY</strong> block you can craft is a <strong>🧰 Crafting Table</strong>. You already have <strong>${ownedTables} 🧰 Crafting Table</strong> — place it on the ground and tap or right-click it to unlock all other recipes!`
+                        : `🧰 <strong>Need a Crafting Table for All ${otherCount} Other Items!</strong> Without a Crafting Table in Survival, the <strong>ONLY</strong> block you can craft is a <strong>🧰 Crafting Table</strong> (4 Oak Planks or 1 Wood Log). Craft one below, place it on the ground, and tap or right-click it to unlock all ${otherCount} other recipes!`;
                 }
             }
             if (recBox) {
-                recBox.hidden = !canCraftHere;
-                if (!canCraftHere) {
-                    recBox.innerHTML = '';
-                } else {
-                    recBox.innerHTML = RECIPES.map(r => {
-                        const ok = canCraftRecipe(r);
-                        const outIt = ITEMS[r.out];
-                        const costHtml = Object.entries(r.cost).map(([ck, need]) => {
-                            const have = mode === 'creative' ? need : (inv[ck] || 0);
-                            const cls = have >= need ? 'ok' : 'low';
-                            return `<span class="cc-cost ${cls}">${itemIconImgHtml(ck, 'cc-cost-pic', ITEMS[ck].name, atlasCanvas)} ${ITEMS[ck].name} ${have}/${need}</span>`;
-                        }).join(' ');
-                        const gridHtml = r.grid.map(cell => {
-                            const gKey = resolveRecipeGridKey(r, cell);
-                            if (gKey && ITEMS[gKey]) {
-                                return `<span class="cc-gcell" title="${ITEMS[gKey].name}">${itemIconImgHtml(gKey, 'cc-gcell-pic', ITEMS[gKey].name, atlasCanvas)}</span>`;
-                            }
-                            return `<span class="cc-gcell">${cell}</span>`;
-                        }).join('');
-                        return `
-                            <div class="cc-rec-card ${ok ? 'can' : ''}">
-                                <div class="cc-g3">${gridHtml}</div>
-                                <div class="cc-rec-info">
-                                    <div class="cc-rec-name">${itemIconImgHtml(r.out, 'cc-rec-out-pic', outIt.name, atlasCanvas)}<span>${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</span></div>
-                                    <div class="cc-rec-tip">${r.tip}</div>
-                                    <div class="cc-rec-costs">${costHtml}</div>
-                                </div>
-                                <button type="button" class="cc-craft-btn" data-craft="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>⚒️ Craft</button>
-                            </div>
-                        `;
+                recBox.hidden = false;
+                recBox.innerHTML = visibleRecipes.map(r => {
+                    const ok = canCraftRecipe(r);
+                    const outIt = ITEMS[r.out];
+                    let costHtml = Object.entries(r.cost).map(([ck, need]) => {
+                        const have = mode === 'creative' ? need : (inv[ck] || 0);
+                        const cls = have >= need ? 'ok' : 'low';
+                        return `<span class="cc-cost ${cls}">${itemIconImgHtml(ck, 'cc-cost-pic', ITEMS[ck].name, atlasCanvas)} ${ITEMS[ck].name} ${have}/${need}</span>`;
+                    }).join(' ');
+                    if (r.altAnyLog) {
+                        const logHave = mode === 'creative' ? 1 : totalWoodLogsOwned();
+                        const logCls = logHave >= 1 ? 'ok' : 'low';
+                        const logIconKey = findAvailableWoodLogKey() || 'b_4';
+                        costHtml += ` <span class="cc-cost-or">OR</span> <span class="cc-cost ${logCls}">${itemIconImgHtml(logIconKey, 'cc-cost-pic', 'Wood Log', atlasCanvas)} Any Wood Log ${logHave}/1</span>`;
+                    }
+                    const gridHtml = r.grid.map(cell => {
+                        const gKey = resolveRecipeGridKey(r, cell);
+                        if (gKey && ITEMS[gKey]) {
+                            return `<span class="cc-gcell" title="${ITEMS[gKey].name}">${itemIconImgHtml(gKey, 'cc-gcell-pic', ITEMS[gKey].name, atlasCanvas)}</span>`;
+                        }
+                        return `<span class="cc-gcell">${cell}</span>`;
                     }).join('');
-                    recBox.querySelectorAll('[data-craft]').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            if (btn.getAttribute('aria-disabled') === 'true') return;
-                            craftRecipe(btn.getAttribute('data-craft'));
-                        });
+                    return `
+                        <div class="cc-rec-card ${ok ? 'can' : ''}">
+                            <div class="cc-g3">${gridHtml}</div>
+                            <div class="cc-rec-info">
+                                <div class="cc-rec-name">${itemIconImgHtml(r.out, 'cc-rec-out-pic', outIt.name, atlasCanvas)}<span>${outIt.name}${r.qty > 1 ? ' ×' + r.qty : ''}</span></div>
+                                <div class="cc-rec-tip">${r.tip}</div>
+                                <div class="cc-rec-costs">${costHtml}</div>
+                            </div>
+                            <button type="button" class="cc-craft-btn" data-craft="${r.id}" ${ok ? '' : 'aria-disabled="true"'}>⚒️ Craft</button>
+                        </div>
+                    `;
+                }).join('');
+                recBox.querySelectorAll('[data-craft]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        if (btn.getAttribute('aria-disabled') === 'true') return;
+                        craftRecipe(btn.getAttribute('data-craft'));
                     });
-                }
+                });
             }
         }
 
@@ -11943,13 +13008,9 @@
                         usingCraftingTable = true;
                         activeCraftingTablePos = { x: targetHit.hit.x, y: targetHit.hit.y, z: targetHit.hit.z };
                     } else {
+                        // In Survival without a Crafting Table, open Hand Crafting (Crafting Table ONLY)!
                         usingCraftingTable = false;
                         activeCraftingTablePos = null;
-                        playCraftSfx('hit');
-                        const msg = '🧰 In Survival Mode, the ONLY way to craft is to tap or right-click a placed 🧰 Crafting Table block!';
-                        addPopup('🧰 USE A CRAFTING TABLE TO CRAFT!', '#fbbf24');
-                        announceStatus(msg);
-                        return false;
                     }
                 } else {
                     usingCraftingTable = false;
@@ -11974,7 +13035,7 @@
             if (mode === 'creative' && focusTarget === 'craft') {
                 const inp = dlg.querySelector('#cc-creative-search');
                 if (inp) { inp.focus(); inp.select(); }
-            } else if (focusTarget === 'table') {
+            } else if (focusTarget === 'table' || (mode === 'survival' && focusTarget === 'craft')) {
                 const recSec = dlg.querySelector('#cc-craft-recipes-section');
                 if (recSec && typeof recSec.scrollIntoView === 'function') {
                     try { recSec.scrollIntoView({ block: 'start' }); } catch (_) {}
@@ -12242,6 +13303,7 @@
                 }
             }
             openChestPos = null;
+            resetPortalAnimals();
             if (world.rainbowChestSpot) world.rainbowChestSpot.opened = rainbowChestOpened;
             animalBreedReadyAt = typeof d.animalBreedReadyAt === 'number' ? d.animalBreedReadyAt : 0;
             mechBreedReadyAt = typeof d.mechBreedReadyAt === 'number' ? d.mechBreedReadyAt : 0;
@@ -12273,7 +13335,9 @@
                 player.vx = 0; player.vy = 0; player.vz = 0; player.ridingSpider = null;
             } else {
                 const sy = world.groundHeight(0.5, 0.5) + 0.001;
-                player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
+                player = { x: 0.5, y: sy, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
+                plantedPlants.clear();
+            resetPortalAnimals();
             }
             inv = Object.create(null);
             if (d.inv && typeof d.inv === 'object') Object.assign(inv, d.inv);
@@ -12330,7 +13394,7 @@
             fallPeakY = player.y;
             blocksMined = d.mined || 0; blocksPlaced = d.placed || 0;
             diamondsFound = d.diamonds || 0; craftedCount = d.crafted || 0;
-            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
+            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null; directMinePending = null;
             usingCraftingTable = false; activeCraftingTablePos = null;
             if (gl) {
                 for (const ch of world.chunks.values()) {
@@ -12412,7 +13476,9 @@
             }
 
             const spawnY = world.groundHeight(0.5, 0.5) + 0.001;
-            player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
+            player = { x: 0.5, y: spawnY, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
+            plantedPlants.clear();
+            resetPortalAnimals();
             active = true; paused = false; flyMode = false;
             usingCraftingTable = false; activeCraftingTablePos = null;
             isNight = false; dayPhase = 0.16; skyTargetPhase = null;
@@ -12425,7 +13491,7 @@
             homePos = null; weather = 'clear'; weatherTimer = 95; fallPeakY = spawnY;
             hurtCd = 0; regenTimer = 0; foodHealPool = 0; hungerDrainT = 0;
             primedTnts = []; arrows = []; enderProjs = [];
-            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null;
+            clearMiningCracks(); mineBtnHeld = false; mineAimPt = null; directMinePending = null;
             blocksMined = 0; blocksPlaced = 0; diamondsFound = 0; craftedCount = 0;
             resetSurvivalInventory();
             spawnMobsAround(player.x, player.z);
@@ -12602,7 +13668,7 @@
                 document.exitPointerLock();
             }
             paused = true;
-            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null;
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; directMinePending = null;
             Object.keys(keys).forEach(k => { keys[k] = false; });
             clearDpadVisuals();
             playCraftSfx('craft');
@@ -12685,6 +13751,7 @@
             if (st.length > STUDIO_UNDO_MAX) st.shift();
         }
         function undoCustomOutfit(slotArg) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const st = outfitUndoStacks[slot];
             if (!st || st.length === 0) return false;
@@ -12703,6 +13770,7 @@
             return true;
         }
         function editCustomOutfit(slotArg, itemId) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const saved = findSavedCustomOutfit(slot, itemId);
             if (!saved) return false;
@@ -13243,7 +14311,40 @@
             }
         }
 
-        // 🎨 Custom Shirt, Pants & Shoes Designer Studio (FREE — design & click Done to save unlimited pieces!)
+        // ✂️🎨 Custom Shirt, Pants & Shoes Designer Studio (100,000 💰 unlocks Shirt, Pants & Shoes ALL AT ONCE — then design & save unlimited pieces!)
+        function unlockOutfitDesigner() {
+            if (wardrobe.customOutfitUnlocked) {
+                renderSkinsDialog();
+                return { ok: true, purchased: false, unlocked: true, cost: 0 };
+            }
+            const curCoins = getGlobalCoins();
+            if (curCoins < CUSTOM_OUTFIT_COST) {
+                playCraftSfx('hit');
+                const need = CUSTOM_OUTFIT_COST - curCoins;
+                const msg = `💰 Need ${need.toLocaleString()} more coins to unlock Clothes Designer (Shirt, Pants & Shoes — ${CUSTOM_OUTFIT_COST.toLocaleString()} 💰)!`;
+                setSkinsMessage(msg, '#fda4af');
+                announceStatus(msg);
+                return { ok: false, reason: 'coins', needed: need, cost: CUSTOM_OUTFIT_COST };
+            }
+            if (!spendGlobalCoins(CUSTOM_OUTFIT_COST)) return { ok: false, reason: 'coins', cost: CUSTOM_OUTFIT_COST };
+            wardrobe.customOutfitUnlocked = true;
+            saveWardrobeState();
+            playCraftSfx('levelup');
+            if (global.CubePlatform && global.CubePlatform.haptic) global.CubePlatform.haptic('success');
+            const msg = `✂️🎨 Unlocked Custom Clothes Designer — Shirt, Pants & Shoes ALL unlocked! (-${CUSTOM_OUTFIT_COST.toLocaleString()} 💰)`;
+            setSkinsMessage(msg, '#4ade80');
+            addPopup('✂️ CLOTHES DESIGNER UNLOCKED!', '#38bdf8');
+            announceStatus(msg);
+            if (typeof global.updateAllCoinDisplays === 'function') {
+                try { global.updateAllCoinDisplays(); } catch (_) {}
+            }
+            renderSkinsDialog();
+            renderHUD();
+            if (onlineActive && global.CubeJoin && typeof global.CubeJoin.pushNow === 'function') {
+                global.CubeJoin.pushNow('cubecraft');
+            }
+            return { ok: true, purchased: true, unlocked: true, cost: CUSTOM_OUTFIT_COST };
+        }
         function normalizeOutfitSlot(slot) {
             if (slot === 'shirt' || slot === 'pants' || slot === 'shoes') return slot;
             return outfitDesignSlot;
@@ -13257,12 +14358,14 @@
             drawGridRect2D(c, 0, 0, cv.width, cv.height, wardrobe.customDrafts[outfitDesignSlot], true);
         }
         function setOutfitDesignerSlot(slot) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             if (slot !== 'shirt' && slot !== 'pants' && slot !== 'shoes') return false;
             outfitDesignSlot = slot;
             renderSkinsDialog();
             return true;
         }
         function setCustomPantsStyle(style) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             wardrobe.customDraftPantsStyle = (style === 'shorts') ? 'shorts' : 'long';
             saveWardrobeState();
             renderSkinsPreview();
@@ -13273,6 +14376,11 @@
             return wardrobe.customDraftPantsStyle;
         }
         function setCustomOutfitGridSize(slotArg, sizeInput) {
+            if (!wardrobe.customOutfitUnlocked) {
+                const msg = `🔒 Unlock Clothes Designer (Shirt, Pants & Shoes) for ${CUSTOM_OUTFIT_COST.toLocaleString()} 💰 first!`;
+                setSkinsMessage(msg, '#fde047');
+                return { ok: false, reason: 'locked', cost: CUSTOM_OUTFIT_COST };
+            }
             const slot = normalizeOutfitSlot(slotArg);
             const nextSize = parseSquareFrameSize(sizeInput);
             if (!nextSize) {
@@ -13325,6 +14433,7 @@
             return nextOpen;
         }
         function setCustomOutfitPixel(slotArg, col, row, colorIdx = null) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const S = wardrobe.customOutfitSizes[slot] || detectGridSize(wardrobe.customDrafts[slot]);
             const cx = Math.floor(Number(col)), ry = Math.floor(Number(row));
@@ -13348,6 +14457,7 @@
             return true;
         }
         function setCustomOutfitGrid(slotArg, gridStr) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             pushOutfitUndo(slot);
             const cleaned = sanitizeFaceGrid(gridStr);
@@ -13363,6 +14473,7 @@
             return true;
         }
         function fillCustomOutfit(slotArg, colorIdx = null) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const idx = normalizePaletteToken(colorIdx !== null ? colorIdx : outfitDrawColorIdx);
             if (!idx || !FACE_PALETTE_MAP[idx]) return false;
@@ -13370,6 +14481,7 @@
             return setCustomOutfitGrid(slot, idx.repeat(S * S));
         }
         function clearCustomOutfit(slotArg) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const S = wardrobe.customOutfitSizes[slot] || 8;
             const baseIdx = OUTFIT_BASE_COLOR[slot] || 'b';
@@ -13378,6 +14490,7 @@
             return setCustomOutfitGrid(slot, baseIdx.repeat(S * S));
         }
         function copyCurrentToCustomOutfit(slotArg) {
+            if (!wardrobe.customOutfitUnlocked) return false;
             const slot = normalizeOutfitSlot(slotArg);
             const S = wardrobe.customOutfitSizes[slot] || 8;
             const activePiece = getActiveOutfitPiece(slot);
@@ -13387,6 +14500,9 @@
             return setCustomOutfitGrid(slot, grid);
         }
         function equipCustomOutfit(slotArg) {
+            if (!wardrobe.customOutfitUnlocked) {
+                return unlockOutfitDesigner();
+            }
             const slot = normalizeOutfitSlot(slotArg);
             wardrobe[slot] = `${slot}_custom`;
             saveWardrobeState();
@@ -13403,6 +14519,11 @@
             return { ok: true, equipped: `${slot}_custom`, cost: 0 };
         }
         function finishCustomOutfit(slotArg = null, optionalName = '') {
+            if (!wardrobe.customOutfitUnlocked) {
+                const msg = `🔒 Pay ${CUSTOM_OUTFIT_COST.toLocaleString()} 💰 to unlock Custom Clothes Designer (Shirt, Pants & Shoes) first!`;
+                setSkinsMessage(msg, '#fde047');
+                return { ok: false, reason: 'locked', cost: CUSTOM_OUTFIT_COST };
+            }
             const slot = normalizeOutfitSlot(slotArg);
             const cat = outfitCatForSlot(slot);
             const nameInp = document.getElementById('cc-outfit-name-input');
@@ -13465,6 +14586,7 @@
             if (!cv) return;
             outfitDrawWired = true;
             const paintAtEvent = (e) => {
+                if (!wardrobe.customOutfitUnlocked) return;
                 const r = cv.getBoundingClientRect();
                 if (!r || !r.width || !r.height) return;
                 const S = wardrobe.customOutfitSizes[outfitDesignSlot] || detectGridSize(wardrobe.customDrafts[outfitDesignSlot]);
@@ -13476,6 +14598,7 @@
             };
             cv.addEventListener('pointerdown', (e) => {
                 e.preventDefault();
+                if (!wardrobe.customOutfitUnlocked) return;
                 pushOutfitUndo(outfitDesignSlot);
                 outfitDrawPointerDown = true;
                 if (cv.setPointerCapture && e.pointerId !== undefined) {
@@ -13626,8 +14749,9 @@
             }
             if ((category === 'shirts' || category === 'pants' || category === 'shoes') && typeof itemId === 'string') {
                 const oSlot = category === 'shirts' ? 'shirt' : (category === 'pants' ? 'pants' : 'shoes');
-                if (itemId === `${oSlot}_custom`) return equipCustomOutfit(oSlot);
+                if (itemId === `${oSlot}_custom`) return wardrobe.customOutfitUnlocked ? equipCustomOutfit(oSlot) : unlockOutfitDesigner();
                 if (itemId.startsWith(`${oSlot}_custom_`)) {
+                    if (!wardrobe.customOutfitUnlocked) return unlockOutfitDesigner();
                     const savedO = findSavedCustomOutfit(oSlot, itemId);
                     if (!savedO) return { ok: false, reason: 'not_found' };
                     wardrobe[oSlot] = savedO.id;
@@ -14047,54 +15171,60 @@
                 renderFaceDrawCanvas();
             }
 
-            // 2b. Render Custom Shirt, Pants & Shoes Designer Studio (FREE!)
-            wireOutfitDrawEditor();
-            const curOutfitSz = wardrobe.customOutfitSizes[outfitDesignSlot] || detectGridSize(wardrobe.customDrafts[outfitDesignSlot]);
-            const oSzToggleBtn = document.getElementById('btn-cc-outfit-size-toggle');
-            if (oSzToggleBtn) oSzToggleBtn.textContent = `📐 ?×? Frame (${curOutfitSz}×${curOutfitSz})`;
-            const oSzCurLabel = document.getElementById('cc-outfit-size-current');
-            if (oSzCurLabel) oSzCurLabel.textContent = `Current: ${curOutfitSz}×${curOutfitSz} (${curOutfitSz * curOutfitSz} squares)`;
-            document.querySelectorAll('[data-outfit-size]').forEach((chip) => {
-                const chipSz = Number(chip.getAttribute('data-outfit-size'));
-                if (chip.classList) chip.classList.toggle('is-active', chipSz === curOutfitSz);
-            });
-            for (const [btnId, slotKey] of [['btn-cc-design-shirt', 'shirt'], ['btn-cc-design-pants', 'pants'], ['btn-cc-design-shoes', 'shoes']]) {
-                const tb = document.getElementById(btnId);
-                if (tb) {
-                    const act = outfitDesignSlot === slotKey;
-                    tb.classList.toggle('is-active', act);
-                    tb.setAttribute('aria-pressed', act ? 'true' : 'false');
+            // 2b. Render Custom Shirt, Pants & Shoes Designer Studio (Locked 100,000 💰 unlocks ALL 3 at once vs Unlocked Pixel Editor!)
+            const outfitLockRow = document.getElementById('cc-outfit-draw-locked');
+            const outfitEditorWrap = document.getElementById('cc-outfit-draw-editor');
+            if (outfitLockRow) outfitLockRow.hidden = Boolean(wardrobe.customOutfitUnlocked);
+            if (outfitEditorWrap) outfitEditorWrap.hidden = !wardrobe.customOutfitUnlocked;
+            if (wardrobe.customOutfitUnlocked) {
+                wireOutfitDrawEditor();
+                const curOutfitSz = wardrobe.customOutfitSizes[outfitDesignSlot] || detectGridSize(wardrobe.customDrafts[outfitDesignSlot]);
+                const oSzToggleBtn = document.getElementById('btn-cc-outfit-size-toggle');
+                if (oSzToggleBtn) oSzToggleBtn.textContent = `📐 ?×? Frame (${curOutfitSz}×${curOutfitSz})`;
+                const oSzCurLabel = document.getElementById('cc-outfit-size-current');
+                if (oSzCurLabel) oSzCurLabel.textContent = `Current: ${curOutfitSz}×${curOutfitSz} (${curOutfitSz * curOutfitSz} squares)`;
+                document.querySelectorAll('[data-outfit-size]').forEach((chip) => {
+                    const chipSz = Number(chip.getAttribute('data-outfit-size'));
+                    if (chip.classList) chip.classList.toggle('is-active', chipSz === curOutfitSz);
+                });
+                for (const [btnId, slotKey] of [['btn-cc-design-shirt', 'shirt'], ['btn-cc-design-pants', 'pants'], ['btn-cc-design-shoes', 'shoes']]) {
+                    const tb = document.getElementById(btnId);
+                    if (tb) {
+                        const act = outfitDesignSlot === slotKey;
+                        tb.classList.toggle('is-active', act);
+                        tb.setAttribute('aria-pressed', act ? 'true' : 'false');
+                    }
                 }
-            }
-            const pantsStyleRow = document.getElementById('cc-outfit-pants-style-row');
-            if (pantsStyleRow) pantsStyleRow.hidden = (outfitDesignSlot !== 'pants');
-            const pLongBtn = document.getElementById('btn-cc-design-pants-long');
-            const pShortBtn = document.getElementById('btn-cc-design-pants-shorts');
-            if (pLongBtn) pLongBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle !== 'shorts');
-            if (pShortBtn) pShortBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle === 'shorts');
-            const outfitPalEl = document.getElementById('cc-outfit-palette');
-            const activeOutfitFam = (FACE_PALETTE_META[outfitDrawColorIdx] || {}).baseIdx || outfitDrawColorIdx;
-            if (outfitPalEl && typeof document.createElement === 'function') {
-                outfitPalEl.innerHTML = '';
-                for (const col of FACE_PALETTE) {
-                    const sw = document.createElement('button');
-                    sw.type = 'button';
-                    sw.className = 'cc-face-swatch' + (outfitDrawTool === 'paint' && activeOutfitFam === col.idx ? ' is-active' : '');
-                    sw.style.background = col.hex;
-                    sw.title = `${col.name} — tap to open Mega Light to Mega Dark shades!`;
-                    sw.setAttribute('aria-label', col.name);
-                    sw.setAttribute('data-outfit-color', col.idx);
-                    sw.addEventListener('click', () => selectOutfitColorFamily(col.idx));
-                    outfitPalEl.appendChild(sw);
+                const pantsStyleRow = document.getElementById('cc-outfit-pants-style-row');
+                if (pantsStyleRow) pantsStyleRow.hidden = (outfitDesignSlot !== 'pants');
+                const pLongBtn = document.getElementById('btn-cc-design-pants-long');
+                const pShortBtn = document.getElementById('btn-cc-design-pants-shorts');
+                if (pLongBtn) pLongBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle !== 'shorts');
+                if (pShortBtn) pShortBtn.classList.toggle('is-active', wardrobe.customDraftPantsStyle === 'shorts');
+                const outfitPalEl = document.getElementById('cc-outfit-palette');
+                const activeOutfitFam = (FACE_PALETTE_META[outfitDrawColorIdx] || {}).baseIdx || outfitDrawColorIdx;
+                if (outfitPalEl && typeof document.createElement === 'function') {
+                    outfitPalEl.innerHTML = '';
+                    for (const col of FACE_PALETTE) {
+                        const sw = document.createElement('button');
+                        sw.type = 'button';
+                        sw.className = 'cc-face-swatch' + (outfitDrawTool === 'paint' && activeOutfitFam === col.idx ? ' is-active' : '');
+                        sw.style.background = col.hex;
+                        sw.title = `${col.name} — tap to open Mega Light to Mega Dark shades!`;
+                        sw.setAttribute('aria-label', col.name);
+                        sw.setAttribute('data-outfit-color', col.idx);
+                        sw.addEventListener('click', () => selectOutfitColorFamily(col.idx));
+                        outfitPalEl.appendChild(sw);
+                    }
                 }
+                renderShadePicker('cc-outfit-shades', outfitShadeFamilyIdx, outfitDrawColorIdx, outfitDrawTool === 'paint', selectOutfitShade);
+                const outfitHintEl = document.getElementById('cc-outfit-designer-hint');
+                if (outfitHintEl) {
+                    const lbl = outfitDesignSlot === 'shirt' ? 'Shirt' : (outfitDesignSlot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'Shorts' : 'Long Pants') : 'Shoes');
+                    outfitHintEl.innerHTML = `Drawing your custom <strong>${lbl}</strong> — tap or drag on the grid, then click <strong>✅ Done</strong> to save &amp; design another!`;
+                }
+                renderOutfitDrawCanvas();
             }
-            renderShadePicker('cc-outfit-shades', outfitShadeFamilyIdx, outfitDrawColorIdx, outfitDrawTool === 'paint', selectOutfitShade);
-            const outfitHintEl = document.getElementById('cc-outfit-designer-hint');
-            if (outfitHintEl) {
-                const lbl = outfitDesignSlot === 'shirt' ? 'Shirt' : (outfitDesignSlot === 'pants' ? (wardrobe.customDraftPantsStyle === 'shorts' ? 'Shorts' : 'Long Pants') : 'Shoes');
-                outfitHintEl.innerHTML = `Drawing your custom <strong>${lbl}</strong> — tap or drag on the grid, then click <strong>✅ Done</strong> to save &amp; design another!`;
-            }
-            renderOutfitDrawCanvas();
 
             // 3. Render Shirts, Shorts/Long Pants & Shoes Grids (Saved Custom Designs first + Preset Catalog!)
             const grids = [
@@ -14108,21 +15238,23 @@
                 grid.innerHTML = '';
                 const savedList = (wardrobe.customOutfits && Array.isArray(wardrobe.customOutfits[cat])) ? wardrobe.customOutfits[cat] : [];
                 const combined = [];
-                for (const cu of savedList) {
-                    combined.push({ id: cu.id, name: `🎨 ${cu.name}`, grid: cu.grid, style: cu.style, hex: cu.hex, cost: 0, isCustom: true, isSavedCustom: true });
+                if (wardrobe.customOutfitUnlocked) {
+                    for (const cu of savedList) {
+                        combined.push({ id: cu.id, name: `🎨 ${cu.name}`, grid: cu.grid, style: cu.style, hex: cu.hex, cost: 0, isCustom: true, isSavedCustom: true });
+                    }
                 }
                 combined.push({
                     id: `${slotKey}_custom`,
-                    name: slotKey === 'shirt' ? '🖌️ Shirt Draft' : (slotKey === 'pants' ? '🖌️ Pants Draft' : '🖌️ Shoes Draft'),
+                    name: slotKey === 'shirt' ? '🖌️ Custom Shirt' : (slotKey === 'pants' ? '🖌️ Custom Pants' : '🖌️ Custom Shoes'),
                     grid: wardrobe.customDrafts[slotKey],
                     style: slotKey === 'pants' ? wardrobe.customDraftPantsStyle : undefined,
-                    cost: 0,
+                    cost: wardrobe.customOutfitUnlocked ? 0 : CUSTOM_OUTFIT_COST,
                     isCustom: true,
                     isSavedCustom: false
                 });
                 for (const preset of WARDROBE_CATALOG[cat]) combined.push(preset);
                 for (const item of combined) {
-                    const owned = item.isCustom ? true : wardrobe.owned.has(item.id);
+                    const owned = item.isCustom ? Boolean(wardrobe.customOutfitUnlocked) : wardrobe.owned.has(item.id);
                     const equipped = wardrobe[slotKey] === item.id;
                     const btn = document.createElement('button');
                     btn.type = 'button';
@@ -14764,7 +15896,7 @@
                         const bx = cx + dx, by = cy + dy, bz = cz + dz;
                         if (by <= 0 || by >= CH - 1) continue;
                         const id = world.get(bx, by, bz);
-                        if (id === 0 || id === 8 || id === 21) continue; // Bedrock is 100% Blast-Proof!
+                        if (id === 0 || id === 8 || id === 16 || id === 21 || id === 120 || id === 153 || id === 154 || id === 155 || id === 156 || id === 163) continue; // Bedrock, Obsidian, Crying Obsidian, Portals & God Ore are 100% Blast-Proof!
                         if (id === 22) {
                             igniteTNT(bx, by, bz, 0.38); // Chain-reaction TNT!
                             continue;
@@ -14814,6 +15946,7 @@
             sheep:    { icon: '🐑', name: 'Sheep',    cry: 'BAA!',   col: '#f8fafc', rad: 0.88, cy: 0.64 },
             chicken:  { icon: '🐔', name: 'Chicken',  cry: 'BAWK!',  col: '#facc15', rad: 0.72, cy: 0.45 },
             wolf:     { icon: '🐺', name: 'Wolf',     cry: 'WOOF!',  col: '#cbd5e1', rad: 0.82, cy: 0.52 },
+            horse:    { icon: '🐴', name: 'Horse',    cry: 'NEIGH!', col: '#b45309', rad: 1.05, cy: 1.05 },
             spider:   { icon: '🕷️', name: 'Spider',   cry: 'HISS!',  col: '#334155', rad: 0.95, cy: 0.55 },
             horror_spider: { icon: '🕷️', name: 'Horror Spider Mother', cry: 'SKREEE!!', col: '#7c3aed', rad: 22.0, cy: 24.0 },
             villager: { icon: '🧑‍🌾', name: 'Villager', cry: 'HMMMM!', col: '#92400e', rad: 0.82, cy: 1.05 },
@@ -14879,6 +16012,10 @@
             if (player.ridingSpider === m) {
                 m.mountedBy = null;
                 player.ridingSpider = null;
+            }
+            if (player.ridingHorse === m) {
+                m.mountedBy = null;
+                player.ridingHorse = null;
             }
             if (climbingSpider === m) clearSpiderClimb(0.4);
             mobs.splice(idx, 1);
@@ -15114,7 +16251,7 @@
         }
 
         // 🐮🌾 MINECRAFT-STYLE WHEAT BREEDING: feed Wheat (tap = feed, NEVER a hit!), two in-love adults make a baby!
-        const BREEDABLE_ANIMALS = new Set(['cow', 'sheep', 'pig', 'chicken']);
+        const BREEDABLE_ANIMALS = new Set(['cow', 'sheep', 'pig', 'chicken', 'horse']);
         function getMobScale(m) {
             if (!m) return 1;
             let sc = 1;
@@ -15486,6 +16623,15 @@
             if (heldK === 'rainbow_apple' && BREEDABLE_ANIMALS.has(m.type)) {
                 return tryCureWithRainbowApple(m);
             }
+            // 🐴🪑 HORSE SADDLING & RIDING: holding Saddle equips it on a freed/wild Horse; tapping a Horse with hand/non-weapon mounts or hints!
+            if (m.type === 'horse') {
+                if (heldIt && heldIt.saddleItem) {
+                    return saddleHorse(m);
+                }
+                if (!heldIt || (!heldIt.toolType && !heldIt.spawnMob && !heldIt.food)) {
+                    return mountHorse(m);
+                }
+            }
             // 🧑‍🌾 Villagers are friends: tap = talk/trade, never a hit! Emerald trades for Bread + Wheat!
             if (m.type === 'villager') {
                 m.hopVy = 3.4;
@@ -15670,6 +16816,14 @@
             if (id === 176) {
                 activeFires.delete(`${x},${y},${z}`);
             }
+            if (id >= 179 && id <= 182) {
+                plantedPlants.delete(`${x},${y},${z}`);
+            }
+            // 🐴⛓️ Breaking ANY Iron Bar or wall block of a Horse Cage FREES the trapped Horse inside!
+            if (id === 183 || id === 31) {
+                const hitCage = isBlockPartOfHorseCage(x, y, z);
+                if (hitCage && !hitCage.freed) freeHorseCage(hitCage, x, y, z);
+            }
             if ((id === 177 || id === 30) && typeof world.deleteBlockDir === 'function') {
                 world.deleteBlockDir(x, y, z);
             }
@@ -15772,6 +16926,14 @@
                     if (def.appleDrop && Math.random() < def.appleDrop) {
                         addItem('apple', 1);
                         addPopup('🍎 Bonus Apple!', '#fb7185');
+                    }
+                    // 🌱 Breaking Tree Leaves drops matching Saplings so players can plant & Bone Meal new trees!
+                    if (id === 5 || id === 53 || id === 56 || id === 62 || id === 65) {
+                        if (Math.random() < 0.55) {
+                            const sapKey = id === 53 ? 'b_181' : (id === 65 ? 'b_182' : (Math.random() < 0.28 ? 'b_180' : 'b_179'));
+                            addItem(sapKey, 1);
+                            addPopup(`${ITEMS[sapKey].icon} +1 ${ITEMS[sapKey].name}!`, '#4ade80');
+                        }
                     }
                     if (id === 132) { // 🌾 Hay Bale unravels into Wheat for breeding cows & sheep!
                         addItem('wheat', 3);
@@ -16421,7 +17583,107 @@
             syncHUD();
             return true;
         }
+        function getHorseRiderSeat(horse) {
+            return { x: horse.x, y: horse.y + 1.05 + (horse.hopY || 0), z: horse.z };
+        }
+        function saddleHorse(horse) {
+            if (!horse || horse.type !== 'horse' || !mobs.includes(horse)) return false;
+            if (horse.trappedInCage) {
+                playCraftSfx('hit');
+                addPopup('⛓️ Break the Iron Bars cage first to free this Horse!', '#fbbf24');
+                announceStatus('⛓️ This Horse is trapped in an Iron-Bar cage! Break the cage bars first to free it, then saddle & ride!');
+                return false;
+            }
+            if (horse.saddled) return mountHorse(horse);
+            if (mode === 'survival' && !opMode && !consumeItem('saddle', 1)) {
+                playCraftSfx('hit');
+                addPopup('🪑 Need a Saddle! Grab one from the Rescue Chest or Craft one!', '#fbbf24');
+                return false;
+            }
+            horse.saddled = true;
+            horse.tamed = true;
+            horse.hopVy = 4.6;
+            playCraftSfx('craft');
+            playCraftSfx('tame');
+            spawnBreakParticles('#d97706', 16);
+            spawnBreakParticles('#fde047', 12);
+            addPopup('🐴🪑 HORSE SADDLED! Tap the Horse (or press X) to RIDE & GALLOP!', '#4ade80');
+            announceStatus('🐴🪑 You put a Saddle on the Horse! Tap the Horse (or press X) to mount and gallop fast!');
+            syncHUD();
+            return true;
+        }
+        function mountHorse(horse) {
+            if (!horse || horse.type !== 'horse' || !mobs.includes(horse)) return false;
+            if (horse.trappedInCage) {
+                playCraftSfx('hit');
+                addPopup('⛓️ Break the Iron Bars cage first to free this Horse!', '#fbbf24');
+                announceStatus('⛓️ Break the Iron Bars cage first to free this Horse!');
+                return false;
+            }
+            if (!horse.saddled) {
+                playCraftSfx('hit');
+                addPopup('🐴 Hold a 🪑 Saddle & tap the Horse to saddle and ride it!', '#fbbf24');
+                announceStatus('🐴 This Horse needs a 🪑 Saddle before you can ride it! Check the Rescue Chest beside a Horse Cage or craft a Saddle at a Crafting Table!');
+                return false;
+            }
+            if (ridingMech) toggleRideMech(false);
+            if (player.ridingSpider) dismountSpider(true);
+            clearSpiderClimb(0);
+            player.ridingHorse = horse;
+            horse.mountedBy = 'player';
+            horse.tamed = true;
+            horse.vx = 0; horse.vz = 0;
+            if (typeof horse.hopY !== 'number') horse.hopY = 0;
+            if (typeof horse.hopVy !== 'number') horse.hopVy = 0;
+            horse.yaw = player.yaw + Math.PI;
+            const seat = getHorseRiderSeat(horse);
+            player.x = seat.x; player.y = seat.y; player.z = seat.z;
+            fallPeakY = player.y;
+            playCraftSfx('mount');
+            spawnBreakParticles('#f59e0b', 14);
+            addPopup('🐴💨 RIDING HORSE! WASD / D-Pad to Gallop • Space High Jump • X / Shift to Get Off!', '#fde047');
+            announceStatus('🐴💨 Mounted your saddled Horse! Use WASD / D-Pad to gallop fast, Space for high jumps, and X or Shift to dismount!');
+            syncHUD();
+            return true;
+        }
+        function dismountHorse(silent = false) {
+            const horse = player.ridingHorse;
+            if (!horse) return false;
+            player.ridingHorse = null;
+            horse.mountedBy = null;
+            horse.moving = false;
+            const dirs = [
+                [Math.cos(player.yaw), -Math.sin(player.yaw)],
+                [-Math.cos(player.yaw), Math.sin(player.yaw)],
+                [Math.sin(player.yaw), Math.cos(player.yaw)],
+                [-Math.sin(player.yaw), -Math.cos(player.yaw)]
+            ];
+            let placed = false;
+            for (const [ux, uz] of dirs) {
+                const tx = horse.x + ux * 1.9, tz = horse.z + uz * 1.9;
+                const gy = world.isChunkLoadedAt(tx, tz) ? world.groundHeight(tx, tz) : horse.y;
+                const ty = Number.isFinite(gy) ? Math.max(gy, horse.y) + 0.05 : horse.y + 0.05;
+                if (!playerCollides(tx, ty + 0.05, tz)) {
+                    player.x = tx; player.z = tz; player.y = ty;
+                    placed = true;
+                    break;
+                }
+            }
+            if (!placed) {
+                player.x = horse.x; player.z = horse.z; player.y = horse.y + 1.25;
+            }
+            player.vx = 0; player.vy = 0; player.vz = 0;
+            fallPeakY = player.y;
+            if (!silent) {
+                playCraftSfx('dismount');
+                addPopup('🐴 Got off Horse!', '#cbd5e1');
+                announceStatus('🐴 You dismounted your Horse.');
+            }
+            syncHUD();
+            return true;
+        }
         function exitSpiderAction() {
+            if (player.ridingHorse) return dismountHorse(false);
             if (player.ridingSpider) return dismountSpider(false);
             if (climbingSpider) {
                 const spC = climbingSpider;
@@ -16493,6 +17755,19 @@
             if (isHoldingWheat()) {
                 const wHit = findMobOnRay(aimRay, 6.2);
                 if (wHit && BREEDABLE_ANIMALS.has(wHit.mob.type)) return tryFeedWheatToMob(wHit.mob);
+            }
+            // 0aab. 🐴🪑 Holding a Saddle & tapping/using on a Horse equips the Saddle (or mounts!); tapping a Horse without weapon/food/egg mounts it!
+            if (heldIt && heldIt.saddleItem) {
+                const hHit = findMobOnRay(aimRay, 6.2, mm => mm.type === 'horse');
+                if (hHit) return saddleHorse(hHit.mob);
+            }
+            if (!player.ridingHorse && !player.ridingSpider && (!heldIt || (!heldIt.spawnMob && !heldIt.food && !heldIt.toolType && !heldIt.boneMeal && !heldIt.blockId))) {
+                const hHit2 = findMobOnRay(aimRay, 6.0, mm => mm.type === 'horse');
+                if (hHit2) return mountHorse(hHit2.mob);
+            }
+            // 0aac. ✨🌱 Holding Bone Meal & tapping ANY Plant (Sapling, Wheat Crop, Cactus, Bamboo, Grass, Moss, Melon, Pumpkin, Leaves) grows it WAY faster!
+            if (heldIt && heldIt.boneMeal && hit) {
+                return applyBoneMealAt(hit.hit.x, hit.hit.y, hit.hit.z);
             }
             // 0aab. 🕷️ Tapping / Right-clicking a normal Spider (or giant Horror Spider) climbs onto its back to ride & control it!
             if (!player.ridingSpider && (!heldIt || (!heldIt.spawnMob && !heldIt.food && !heldIt.toolType))) {
@@ -16693,6 +17968,14 @@
                     return false;
                 }
             }
+            // 🌱 Saplings (179..182) must be planted on Grass, Dirt, Podzol, Mycelium or Moss!
+            if (heldIt.blockId >= 179 && heldIt.blockId <= 182) {
+                const soil = world.get(x, y - 1, z);
+                if (soil !== 1 && soil !== 2 && soil !== 72 && soil !== 73 && soil !== 76) {
+                    addPopup('🌱 Plant Saplings on Grass or Dirt! (Tap with ✨ Bone Meal to grow instantly!)', '#4ade80');
+                    return false;
+                }
+            }
             if (!consumeItem(heldK, 1)) return false;
             handSwing = 1.0;
             if (heldIt.blockId === 27) placeBedPair(x, y, z);
@@ -16700,6 +17983,10 @@
             else {
                 world.set(x, y, z, heldIt.blockId);
                 recordOnlineBlockEdit(x, y, z, heldIt.blockId);
+            }
+            if (heldIt.blockId >= 179 && heldIt.blockId <= 182) {
+                plantedPlants.set(`${x},${y},${z}`, { x, y, z, id: heldIt.blockId, age: 0 });
+                addPopup(`🌱 Planted ${ITEMS[heldK].name}! Tap with ✨ Bone Meal to grow WAY faster!`, '#4ade80');
             }
             if (heldIt.blockId === 157 || heldIt.blockId === 158) {
                 const pst = recordPlacedPiston(x, y, z, heldIt.blockId === 158);
@@ -16769,9 +18056,9 @@
             const id = world.get(ix, iy, iz);
             // Authentic Minecraft 1.5-block-tall Oak Fence barrier: blocks jumping over a single fence post!
             if (id === 0 && (y - iy) < 0.52 && iy > 0 && world.get(ix, iy - 1, iz) === 178) return true;
-            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177)!
-            // Closed Oak Door (166), Closed Oak Trapdoor (174) & Oak Fence (178) ARE solid!
-            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177;
+            // Walk-through / fall-through: Air(0), Water(8), Lava(25), Torch(30), Portals(153,156), Open Door(167), Redstone Dust(168,169), Lever(170,171), Pressure Plate(172,173), Open Trapdoor(175), Fire(176), Ladder(177), Saplings(179..182)!
+            // Closed Oak Door (166), Closed Oak Trapdoor (174), Oak Fence (178) & Iron Bars (183) ARE solid!
+            return id !== 0 && id !== 8 && id !== 25 && id !== 30 && id !== 153 && id !== 156 && id !== 167 && (id < 168 || id > 173) && id !== 175 && id !== 176 && id !== 177 && (id < 179 || id > 182);
         }
 
         function isPlayerOnLadder(px = player.x, py = player.y, pz = player.z) {
@@ -16898,6 +18185,7 @@
             // Enforce Night-Only Hostiles & Difficulty cap continuously!
             syncNightZombies(false);
             syncVillagers();
+            syncHorseCages();
             if (krakenGrabImmunity > 0) krakenGrabImmunity = Math.max(0, krakenGrabImmunity - dt);
             krakenSyncT -= dt;
             if (krakenSyncT <= 0) {
@@ -16941,6 +18229,11 @@
                 currentUpdatingMob = m;
                 if (m.hurt > 0) m.hurt = Math.max(0, m.hurt - dt);
                 if ((m.inLove || 0) > 0) m.inLove = Math.max(0, m.inLove - dt);
+                if ((m.portalCd || 0) > 0) m.portalCd = Math.max(0, m.portalCd - dt);
+                // 🟣🌌 Animals that walk into a Nether Portal (153) or End Portal (156) teleport to that dimension!
+                if (EARTH_ANIMAL_TYPES.has(m.type) && checkAnimalPortalTeleport(m, mi)) {
+                    continue;
+                }
                 // ☀️🔥 ALL ZOMBIES BURN IN THE SUN (Overworld daytime, clear sky, not in water, no solid roof above — in ALL modes)!
                 if (m.type === 'zombie' || m.type === 'chicken_jockey') {
                     if (isExposedToSun(m.x, m.y, m.z)) {
@@ -17581,7 +18874,7 @@
                 }
                 m.wrappedByKraken = null;
                 const maxMobDist = m.spawnedByEgg ? 68 : 36;
-                if (m.type !== 'villager' && !(m.type === 'wolf' && m.tamed) && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
+                if (m.type !== 'villager' && !(m.type === 'wolf' && m.tamed) && !(m.type === 'horse' && (m.trappedInCage || m.saddled || m.cageId !== undefined || m === player.ridingHorse)) && Math.hypot(m.x - player.x, m.z - player.z) > maxMobDist) {
                     const a = Math.random() * Math.PI * 2;
                     const spot = world.findSafeMobSpot(player.x, player.z, 11, 20, a);
                     m.x = spot.x; m.y = spot.y; m.z = spot.z;
@@ -17721,6 +19014,21 @@
                         const ny = world.mobStepY(nx, nz, m.y);
                         if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; } else m.yaw += Math.PI * 0.7;
                     }
+                } else if (m.type === 'horse') {
+                    // 🐴 Horse AI: controlled by player while ridden, gently pacing inside cage while trapped, or trotting freely across meadows!
+                    if (m === player.ridingHorse) continue;
+                    if (m.trappedInCage) {
+                        m.moving = false;
+                        const pdx = player.x - m.x, pdz = player.z - m.z;
+                        if (Math.hypot(pdx, pdz) < 18) m.yaw = Math.atan2(pdx, pdz);
+                        continue;
+                    }
+                    if (m.timer <= 0 && !(m.fleeTimer > 0)) { m.timer = 2.4 + Math.random() * 3.4; m.yaw += (Math.random() - 0.5) * 1.9; }
+                    const hSpd = (m.fleeTimer > 0) ? 3.2 : 1.15;
+                    const nx = m.x + Math.sin(m.yaw) * hSpd * dt, nz = m.z + Math.cos(m.yaw) * hSpd * dt;
+                    const ny = world.mobStepY(nx, nz, m.y);
+                    if (ny !== null) { m.x = nx; m.z = nz; m.y = ny; m.moving = true; }
+                    else { m.yaw += Math.PI * 0.72 + (Math.random() - 0.5) * 0.5; m.moving = false; }
                 } else if (m.type === 'villager') {
                     // 🏘️ Villager: peaceful wander around its village home (paths & well), never chases anyone!
                     const hx2 = (typeof m.homeX === 'number') ? m.homeX : m.x;
@@ -17858,7 +19166,7 @@
                                 const bx = crX + dx, by = crY + dy, bz = crZ + dz;
                                 if (by <= 1 || by >= CH - 1) continue;
                                 const bid = world.get(bx, by, bz);
-                                if (bid !== 0 && bid !== 8 && bid !== 21 && bid !== 16 && bid !== 154 && bid !== 155 && bid !== 156) {
+                                if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
                                     world.set(bx, by, bz, 0);
                                 }
                             }
@@ -18420,6 +19728,58 @@
 
             if (spiderClimbCooldown > 0) spiderClimbCooldown = Math.max(0, spiderClimbCooldown - dt);
 
+            // 🐴💨 HORSE RIDING: fast smooth galloping + high jump + Shift/X dismount!
+            if (player.ridingHorse) {
+                const horse = player.ridingHorse;
+                if (!mobs.includes(horse) || horse.type !== 'horse' || !horse.saddled) {
+                    dismountHorse(true);
+                } else if (keys.ShiftLeft || keys.ShiftRight) {
+                    dismountHorse(false);
+                } else {
+                    horse.yaw = player.yaw + Math.PI;
+                    const horseSpd = 11.2 * opSpdMult;
+                    if (mLen > 0.01) {
+                        const dirX = (-sy * fwd + cy * str) / mLen;
+                        const dirZ = (-cy * fwd - sy * str) / mLen;
+                        const hnx = horse.x + dirX * horseSpd * dt;
+                        const hnz = horse.z + dirZ * horseSpd * dt;
+                        let hny = world.mobStepY(hnx, hnz, horse.y);
+                        if (hny === null || hny === undefined) hny = world.mobStepY(hnx, hnz, horse.y + 1);
+                        if (hny !== null && hny !== undefined) {
+                            horse.x = hnx; horse.z = hnz; horse.y = hny;
+                        } else {
+                            const hnyX = world.mobStepY(hnx, horse.z, horse.y);
+                            if (hnyX !== null && hnyX !== undefined) { horse.x = hnx; horse.y = hnyX; }
+                            const hnyZ = world.mobStepY(horse.x, hnz, horse.y);
+                            if (hnyZ !== null && hnyZ !== undefined) { horse.z = hnz; horse.y = hnyZ; }
+                        }
+                        horse.moving = true;
+                        walkBob += dt * 13.5;
+                    } else {
+                        horse.moving = false;
+                    }
+                    const holdingJumpH = Boolean(keys.Space || jumpBtnHeld);
+                    if (holdingJumpH && (horse.hopY || 0) <= 0.01) {
+                        horse.hopVy = 10.4;
+                        playCraftSfx('jump');
+                    }
+                    world.ensureAround(horse.x, horse.z, gl, 2);
+                    const seatH = getHorseRiderSeat(horse);
+                    player.x = seatH.x; player.y = seatH.y; player.z = seatH.z;
+                    player.vx = 0; player.vy = 0; player.vz = 0;
+                    player.grounded = (horse.hopY || 0) <= 0.01;
+                    fallPeakY = player.y;
+                    targetHit = raycastVoxel(world, player.x, player.y + 1.52, player.z, lookDir().x, lookDir().y, lookDir().z, 7.5);
+                    hoveredMob = findMobOnRay(lookDir(), 5.5);
+                    stepPlantedPlants(dt);
+                    updateArrows(dt);
+                    updateEnderProjs(dt);
+                    stepMobSpawners(dt);
+                    updateMobs(dt);
+                    return;
+                }
+            }
+
             // 🕷️ SPIDER RIDING: steer your mounted Spider (normal OR giant Horror Spider!) in look direction (WASD / Arrows / D-Pad / Joystick + Space jump + Shift/X dismount!)
             if (player.ridingSpider) {
                 const spider = player.ridingSpider;
@@ -18729,10 +20089,36 @@
             }
 
             const eyeY = player.y + (sneaking ? 1.32 : 1.52);
+            // Smooth Direct Press-on-Block Hold-to-Mine (NEVER mines via accidental center '+' fallback!)
+            if (directMinePending) {
+                directMinePending.holdTime += dt;
+                if (directMinePending.holdTime >= 0.35) {
+                    const dp = directMinePending;
+                    directMinePending = null;
+                    if (isHoldingGodOre() || isHoldingFood()) {
+                        clearMiningCracks();
+                    } else {
+                        const holdRay = screenRayDir(dp.pt.x, dp.pt.y);
+                        const holdHit = raycastVoxel(world, player.x, eyeY, player.z, holdRay.x, holdRay.y, holdRay.z, 7.5);
+                        if (holdHit && `${holdHit.hit.x},${holdHit.hit.y},${holdHit.hit.z}` === dp.blockKey) {
+                            targetHit = holdHit;
+                            mineAimPt = { x: dp.pt.x, y: dp.pt.y };
+                            mineBtnHeld = true;
+                            handSwing = 1.0;
+                            playCraftSfx('hit');
+                            stepProgressiveMining(0.18);
+                        } else {
+                            mineBtnHeld = false;
+                            mineAimPt = null;
+                            clearMiningCracks();
+                        }
+                    }
+                }
+            }
             // Smooth Tap-to-Place vs Hold-to-Mine promotion (NEVER mines when holding food — eats it!)
             if (tapPending && !tapPending.armedMine) {
                 tapPending.holdTime += dt;
-                if (tapPending.holdTime >= 0.28) {
+                if (tapPending.holdTime >= 0.35) {
                     if (isHoldingGodOre()) {
                         tapPending = null;
                         clearMiningCracks();
@@ -18749,7 +20135,7 @@
                             mineBtnHeld = true;
                             handSwing = 1.0;
                             playCraftSfx('hit');
-                            stepProgressiveMining(0.24);
+                            stepProgressiveMining(0.18);
                         }
                     }
                 }
@@ -18758,9 +20144,9 @@
                 ? screenRayDir(mineAimPt.x, mineAimPt.y)
                 : lookDir();
             targetHit = raycastVoxel(world, player.x, eyeY, player.z, activeRay.x, activeRay.y, activeRay.z, 7.5);
-            if (!targetHit && mineBtnHeld && mineAimPt) {
-                const centerRay = lookDir();
-                targetHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
+            // Strictly NEVER fall back from a direct touch/press point to the center '+' crosshair!
+            if (!targetHit && mineBtnHeld && mineAimPt && document.pointerLockElement !== glCanvas) {
+                clearMiningCracks();
             }
             hoveredMob = findMobOnRay(lookDir(), 5.5);
             const mechLookHit = (godMode && !ridingMech && getAllTitanMechs().length > 0) ? raycastTitanMech(lookDir(), 84) : null;
@@ -18781,7 +20167,8 @@
                 }
             }
 
-            // Authentic Minecraft Water & Lava fluid leaking/flowing simulation!
+            // Authentic Minecraft Water & Lava fluid leaking/flowing simulation + Sapling natural growth!
+            stepPlantedPlants(dt);
             waterTickT += dt;
             lavaTickT += dt;
             const doWater = waterTickT >= 0.22;
@@ -18944,12 +20331,21 @@
             return true;
         }
 
-        // Draw expressive normal OR hilarious goofy/dumb 3D faces onto the +Z front of any mob head!
-        function pushAnimalFace(arr, cx, cy, cz, yaw, faceZ, headY, headH, faceType, isZombie) {
+        // Soft multi-layer 3D ground contact shadow beneath animals, villagers, players & mobs so creatures feel physically grounded!
+        function pushGroundShadow(cx, cy, cz, yaw, rx, rz) {
+            const shY = 0.014;
+            const outerCol = realisticMode ? [0.06, 0.09, 0.07] : [0.10, 0.14, 0.11];
+            const innerCol = realisticMode ? [0.02, 0.03, 0.03] : [0.05, 0.07, 0.06];
+            pushLocalBox(null, cx, cy, cz, yaw, -rx * 0.92, shY, -rz * 0.92, rx * 1.84, 0.012, rz * 1.84, outerCol);
+            pushLocalBox(null, cx, cy, cz, yaw, -rx * 0.62, shY + 0.008, -rz * 0.62, rx * 1.24, 0.010, rz * 1.24, innerCol);
+        }
+
+        // Draw lifelike realistic OR horror 3D eyes/faces onto the +Z front of any mob head!
+        function pushAnimalFace(arr, cx, cy, cz, yaw, faceZ, headY, headH, faceType, isZombie, eyeStyle = 'brown') {
             const fs = Math.max(0.6, headH / 0.44); // scale features with the head (horror animals are 2-2.6x!)
             const midY0 = headY + headH * 0.56;
             const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(arr, cx, cy, cz, yaw, lx * fs, midY0 + (ly - midY0) * fs, faceZ + (lz - faceZ) * fs, sx * fs, sy * fs, sz * fs, col);
-            const WHT = [0.98, 0.99, 1.0], BLK = [0.06, 0.06, 0.09], PNK = [0.98, 0.35, 0.56], RED = [0.92, 0.14, 0.18];
+            const WHT = [0.97, 0.98, 0.99], BLK = [0.05, 0.05, 0.07], PNK = [0.98, 0.35, 0.56], RED = [0.92, 0.14, 0.18];
             const midY = headY + headH * 0.56;
             if (isZombie) {
                 B(-0.18, midY, faceZ, 0.12, 0.09, 0.03, BLK);
@@ -19001,11 +20397,24 @@
                 B( 0.08, midY + 0.03, faceZ, 0.10, 0.05, 0.03, BLK);         // squinty right eye
                 B(-0.05, headY + 0.02, faceZ + 0.02, 0.11, 0.08, 0.05, PNK); // cheeky blep tongue!
             } else {
-                // Cute classic Minecraft wide-set eyes!
-                B(-0.19, midY, faceZ, 0.13, 0.10, 0.03, WHT);
-                B( 0.06, midY, faceZ, 0.13, 0.10, 0.03, WHT);
-                B(-0.19, midY, faceZ + 0.02, 0.06, 0.09, 0.02, BLK);
-                B( 0.13, midY, faceZ + 0.02, 0.06, 0.09, 0.02, BLK);
+                // Lifelike realistic animal eyes: upper brow lid, warm sclera, natural colored iris, dark pupil & bright specular catchlight!
+                const iris = eyeStyle === 'amber' ? [0.84, 0.58, 0.14] : (eyeStyle === 'dark' ? [0.16, 0.12, 0.10] : [0.32, 0.20, 0.12]);
+                const lid = [0.22, 0.16, 0.14];
+                // Subtle orbital shadow & upper eyelid
+                B(-0.19, midY + 0.082, faceZ, 0.11, 0.022, 0.025, lid);
+                B( 0.08, midY + 0.082, faceZ, 0.11, 0.022, 0.025, lid);
+                // Sclera whites
+                B(-0.185, midY + 0.005, faceZ, 0.105, 0.078, 0.025, WHT);
+                B( 0.080, midY + 0.005, faceZ, 0.105, 0.078, 0.025, WHT);
+                // Colored iris
+                B(-0.165, midY + 0.008, faceZ + 0.012, 0.072, 0.072, 0.020, iris);
+                B( 0.093, midY + 0.008, faceZ + 0.012, 0.072, 0.072, 0.020, iris);
+                // Deep dark pupil
+                B(-0.148, midY + 0.022, faceZ + 0.020, 0.042, 0.046, 0.018, BLK);
+                B( 0.106, midY + 0.022, faceZ + 0.020, 0.042, 0.046, 0.018, BLK);
+                // Glossy white specular catchlight!
+                B(-0.132, midY + 0.052, faceZ + 0.028, 0.022, 0.022, 0.014, WHT);
+                B( 0.122, midY + 0.052, faceZ + 0.028, 0.022, 0.022, 0.014, WHT);
             }
         }
 
@@ -19114,13 +20523,66 @@
             extractFrustumPlanes(proj, view, vpMat16, frustumPlanes24);
 
             fogVec3[0] = sky[0]; fogVec3[1] = sky[1]; fogVec3[2] = sky[2];
+            const fogFarVal = eyeInWater ? 24.0 : (godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : (realisticMode ? Math.max(66.0, player.y + 50.0) : Math.max(54.0, player.y + 42.0))));
+            // Compute real-time 3D Sun Direction, Sunlight Color & Projected Screen Coordinates for Realistic Mode shaders + God-Rays!
+            const orbitAng0 = (dayPhase - 0.22) * Math.PI * 2;
+            const sunH0 = Math.cos(orbitAng0);
+            const sunSide0 = Math.sin(orbitAng0);
+            if (dimension === 'overworld') {
+                const sdx = sunSide0 * 44, sdy = 8 + sunH0 * 42, sdz = -34;
+                const sLen = Math.hypot(sdx, sdy, sdz) || 1;
+                sunDirVec3[0] = sdx / sLen; sunDirVec3[1] = sdy / sLen; sunDirVec3[2] = sdz / sLen;
+                const warm0 = Math.max(0, Math.min(1, (0.45 - sunH0) / 0.55));
+                if (hauntedMode) {
+                    sunColVec3[0] = 0.78; sunColVec3[1] = 0.62; sunColVec3[2] = 0.86;
+                } else if (skyState.nightFactor > 0.65) {
+                    sunColVec3[0] = 0.68; sunColVec3[1] = 0.78; sunColVec3[2] = 1.00;
+                } else {
+                    sunColVec3[0] = 1.00;
+                    sunColVec3[1] = 0.96 - warm0 * 0.30;
+                    sunColVec3[2] = 0.88 - warm0 * 0.48;
+                }
+                const swx = player.x + sdx + 3.1, swy = player.y + sdy + 3.1, swz = player.z + sdz + 3.1;
+                const clipX = vpMat16[0] * swx + vpMat16[4] * swy + vpMat16[8] * swz + vpMat16[12];
+                const clipY = vpMat16[1] * swx + vpMat16[5] * swy + vpMat16[9] * swz + vpMat16[13];
+                const clipW = vpMat16[3] * swx + vpMat16[7] * swy + vpMat16[11] * swz + vpMat16[15];
+                if (sunH0 > -0.08 && clipW > 0.2) {
+                    const ndcX = clipX / clipW, ndcY = clipY / clipW;
+                    const onScreen = Math.abs(ndcX) < 1.75 && Math.abs(ndcY) < 1.75;
+                    const centerFade = Math.max(0, 1 - Math.hypot(ndcX, ndcY) * 0.48);
+                    lastSunScreen.visible = onScreen;
+                    lastSunScreen.x = ndcX * 0.5 + 0.5;
+                    lastSunScreen.y = 0.5 - ndcY * 0.5;
+                    lastSunScreen.glow = onScreen ? Math.min(1, Math.max(0, (sunH0 + 0.08) * 1.65) * (0.45 + 0.55 * centerFade)) : 0;
+                    lastSunScreen.warm = warm0;
+                } else {
+                    lastSunScreen.visible = false;
+                    lastSunScreen.glow = 0;
+                }
+            } else if (dimension === 'nether') {
+                sunDirVec3[0] = 0.0; sunDirVec3[1] = -0.6; sunDirVec3[2] = -0.8;
+                sunColVec3[0] = 1.00; sunColVec3[1] = 0.62; sunColVec3[2] = 0.42;
+                lastSunScreen.visible = false; lastSunScreen.glow = 0;
+            } else {
+                sunDirVec3[0] = 0.2; sunDirVec3[1] = 0.85; sunDirVec3[2] = -0.45;
+                sunColVec3[0] = 0.86; sunColVec3[1] = 0.72; sunColVec3[2] = 1.00;
+                lastSunScreen.visible = false; lastSunScreen.glow = 0;
+            }
+            camPosVec3[0] = player.x + shX; camPosVec3[1] = eyeY; camPosVec3[2] = player.z;
+            const realFlag = realisticMode ? 1.0 : 0.0;
             gl.useProgram(worldProg);
             gl.uniformMatrix4fv(wLoc.uProj, false, proj);
             gl.uniformMatrix4fv(wLoc.uView, false, view);
             gl.uniform3fv(wLoc.uFog, fogVec3);
             gl.uniform1f(wLoc.uSkyLight, skyLight);
-            gl.uniform1f(wLoc.uFogFar, eyeInWater ? 24.0 : (godMode ? Math.max(140.0, player.y + 90.0) : (hauntedMode ? Math.max(115.0, player.y + 68.0) : Math.max(54.0, player.y + 42.0))));
+            gl.uniform1f(wLoc.uFogFar, fogFarVal);
             gl.uniform1f(wLoc.uAlpha, 1.0);
+            if (wLoc.uRealistic) gl.uniform1f(wLoc.uRealistic, realFlag);
+            if (wLoc.uTime) gl.uniform1f(wLoc.uTime, elapsed % 628.3185);
+            if (wLoc.uIsWater) gl.uniform1f(wLoc.uIsWater, 0.0);
+            if (wLoc.uSunDir) gl.uniform3fv(wLoc.uSunDir, sunDirVec3);
+            if (wLoc.uSunCol) gl.uniform3fv(wLoc.uSunCol, sunColVec3);
+            if (wLoc.uCamPos) gl.uniform3fv(wLoc.uCamPos, camPosVec3);
             gl.activeTexture(gl.TEXTURE0);
             gl.bindTexture(gl.TEXTURE_2D, atlasTex);
             gl.uniform1i(wLoc.uAtlas, 0);
@@ -19189,14 +20651,21 @@
                 if (sunH > -0.25) {
                     const warm = Math.max(0, Math.min(1, (0.45 - sunH) / 0.55));
                     const sunX = player.x + sunSide * 44, sunY = player.y + 8 + sunH * 42, sunZ = player.z - 34;
-                    // Multi-layered Radiant Minecraft Sun (outer warm halo + blazing bright white-gold core!)
+                    // Multi-layered Radiant Sun (+ expansive glowing solar corona in Realistic Mode!)
+                    if (realisticMode) {
+                        pushBox(dynVerts, sunX - 3.6, sunY - 3.6, sunZ - 1.2, 13.4, 13.4, 4.2, [1.0, 0.72 - warm * 0.36, 0.28 - warm * 0.22]);
+                        pushBox(dynVerts, sunX - 2.1, sunY - 2.1, sunZ - 0.6, 10.4, 10.4, 5.0, [1.0, 0.86 - warm * 0.32, 0.48 - warm * 0.30]);
+                    }
                     pushBox(dynVerts, sunX - 1.1, sunY - 1.1, sunZ - 0.3, 8.4, 8.4, 5.6, [1.0, 0.84 - warm * 0.44, 0.36 - warm * 0.30]);
-                    pushBox(dynVerts, sunX, sunY, sunZ, 6.2, 6.2, 6.2, [1.0, 0.98 - warm * 0.24, 0.80 - warm * 0.42]);
+                    pushBox(dynVerts, sunX, sunY, sunZ, 6.2, 6.2, 6.2, [1.0, 0.99 - warm * 0.18, 0.88 - warm * 0.36]);
                 }
                 const moonH = -sunH;
                 if (moonH > -0.25) {
                     const moonX = player.x - sunSide * 44, moonY = player.y + 8 + moonH * 42, moonZ = player.z - 34;
-                    // Cratered Silver Minecraft Moon with soft moonlight halo!
+                    // Cratered Silver Moon (+ soft lunar halo in Realistic Mode!)
+                    if (realisticMode) {
+                        pushBox(dynVerts, moonX - 2.2, moonY - 2.2, moonZ - 0.9, 9.8, 9.8, 3.8, [0.44, 0.56, 0.78]);
+                    }
                     pushBox(dynVerts, moonX - 0.7, moonY - 0.7, moonZ - 0.3, 6.8, 6.8, 4.8, [0.70, 0.78, 0.94]);
                     pushBox(dynVerts, moonX, moonY, moonZ, 5.4, 5.4, 5.4, [0.94, 0.97, 1.0]);
                     pushBox(dynVerts, moonX + 1.1, moonY + 2.8, moonZ + 0.15, 1.4, 1.4, 5.3, [0.76, 0.80, 0.88]);
@@ -19204,17 +20673,18 @@
                 }
                 if (skyState.nightFactor > 0.30) {
                     const starB = Math.min(1, (skyState.nightFactor - 0.30) / 0.45);
-                    // 40 Twinkling Multi-Size Night Stars across the sky dome!
-                    for (let s = 0; s < 40; s++) {
-                        const tw = 0.62 + 0.38 * Math.sin(elapsed * (2.1 + (s % 5) * 0.4) + s * 1.9);
-                        const tint = s % 5 === 0 ? [1.0, 0.94, 0.78] : (s % 7 === 0 ? [0.78, 0.90, 1.0] : [0.94, 0.97, 1.0]);
+                    // Twinkling Multi-Size Night Stars (+ denser Milky Way starfield in Realistic Mode!)
+                    const starCount = realisticMode ? 76 : 40;
+                    for (let s = 0; s < starCount; s++) {
+                        const tw = 0.60 + 0.40 * Math.sin(elapsed * (2.1 + (s % 5) * 0.45) + s * 1.9);
+                        const tint = s % 5 === 0 ? [1.0, 0.94, 0.78] : (s % 7 === 0 ? [0.76, 0.90, 1.0] : (s % 11 === 0 ? [0.88, 0.80, 1.0] : [0.95, 0.97, 1.0]));
                         const sc = [tint[0] * starB * tw, tint[1] * starB * tw, tint[2] * starB * tw];
                         const angS = s * 2.3999632;
-                        const radS = 22 + (s % 7) * 5.2;
+                        const radS = 22 + (s % 9) * 4.8;
                         const sx = player.x + Math.cos(angS) * radS;
                         const sz = player.z + Math.sin(angS) * radS;
-                        const sy = player.y + 30 + (s % 6) * 4.5;
-                        const sSz = (s % 4 === 0) ? 0.85 : 0.55;
+                        const sy = player.y + 30 + (s % 7) * 4.2;
+                        const sSz = (s % 4 === 0) ? 0.85 : (s >= 40 ? 0.42 : 0.55);
                         pushBox(dynVerts, sx, sy, sz, sSz, sSz, sSz, sc);
                     }
                 }
@@ -19222,12 +20692,53 @@
                 if (!ridingMech) {
                     const cCol = skyState.cloud;
                     const cHi = [Math.min(1, cCol[0] * 1.08), Math.min(1, cCol[1] * 1.06), Math.min(1, cCol[2] * 1.04)];
-                    for (let c = 0; c < 10; c++) {
-                        const cx = player.x - 42 + (((c * 13 + elapsed * 0.55) % 84) + 84) % 84;
-                        const cz = player.z - 42 + ((c * 17) % 84);
-                        const cy = CLOUD_Y + (c % 3) * 2.2;
-                        pushBox(dynVerts, cx, cy, cz, 7.2, 1.0, 4.2, cCol);
-                        pushBox(dynVerts, cx + 1.2, cy + 0.9, cz + 0.6, 4.8, 0.8, 3.0, cHi);
+                    if (realisticMode) {
+                        // ✨ Volumetric 3-tier sculpted realistic clouds with shaded undersides, warm sunlit rims & fluffy cumulus crowns!
+                        const cUnder = [cCol[0] * 0.72, cCol[1] * 0.76, Math.min(1, cCol[2] * 0.86)];
+                        const cSunRim = [Math.min(1, cCol[0] * 0.75 + sunColVec3[0] * 0.34), Math.min(1, cCol[1] * 0.75 + sunColVec3[1] * 0.30), Math.min(1, cCol[2] * 0.75 + sunColVec3[2] * 0.24)];
+                        for (let c = 0; c < 18; c++) {
+                            const cx = player.x - 58 + (((c * 17 + elapsed * (0.42 + (c % 3) * 0.14)) % 116) + 116) % 116;
+                            const cz = player.z - 58 + ((c * 23) % 116);
+                            const cy = CLOUD_Y + (c % 4) * 2.4;
+                            const cw = 7.4 + (c % 3) * 2.4;
+                            const cd = 4.4 + (c % 2) * 1.8;
+                            pushBox(dynVerts, cx + 0.4, cy - 0.55, cz + 0.3, cw - 0.8, 0.7, cd - 0.6, cUnder);
+                            pushBox(dynVerts, cx, cy, cz, cw, 1.25, cd, cCol);
+                            pushBox(dynVerts, cx + cw * 0.16, cy + 1.15, cz + cd * 0.14, cw * 0.66, 1.15, cd * 0.70, cSunRim);
+                            pushBox(dynVerts, cx + cw * 0.30, cy + 2.15, cz + cd * 0.24, cw * 0.38, 0.85, cd * 0.48, cHi);
+                        }
+                    } else {
+                        for (let c = 0; c < 10; c++) {
+                            const cx = player.x - 42 + (((c * 13 + elapsed * 0.55) % 84) + 84) % 84;
+                            const cz = player.z - 42 + ((c * 17) % 84);
+                            const cy = CLOUD_Y + (c % 3) * 2.2;
+                            pushBox(dynVerts, cx, cy, cz, 7.2, 1.0, 4.2, cCol);
+                            pushBox(dynVerts, cx + 1.2, cy + 0.9, cz + 0.6, 4.8, 0.8, 3.0, cHi);
+                        }
+                    }
+                }
+                // ✨ Realistic Mode Ambient 3D Nature Particles: glowing fireflies at night, sunlit pollen motes by day, drifting cherry petals & snow flurries!
+                if (realisticMode && player.y >= WATER_Y - 6 && !eyeInWater) {
+                    const pBiome = world.getBiomeAt(Math.floor(player.x), Math.floor(player.z));
+                    const isNightBio = skyState.nightFactor > 0.38;
+                    const pCount = 24;
+                    for (let pi = 0; pi < pCount; pi++) {
+                        const seedA = pi * 2.39996 + Math.sin(elapsed * 0.22 + pi) * 0.45;
+                        const distR = 3.2 + ((pi * 3.7) % 13.5);
+                        const px3 = player.x + Math.cos(seedA) * distR + Math.sin(elapsed * (0.7 + (pi % 3) * 0.2) + pi) * 0.9;
+                        const pz3 = player.z + Math.sin(seedA) * distR + Math.cos(elapsed * (0.65 + (pi % 4) * 0.18) + pi) * 0.9;
+                        const py3 = player.y + 0.4 + (((pi * 1.37 + (pBiome === 'cherry' || pBiome === 'snow' ? -elapsed * 0.55 : Math.sin(elapsed * 0.9 + pi) * 0.55)) % 4.4) + 4.4) % 4.4;
+                        if (pBiome === 'cherry') {
+                            pushBox(dynVerts, px3, py3, pz3, 0.10, 0.04, 0.10, pi % 2 === 0 ? [1.0, 0.72, 0.86] : [1.0, 0.84, 0.92]);
+                        } else if (pBiome === 'snow') {
+                            pushBox(dynVerts, px3, py3, pz3, 0.08, 0.08, 0.08, [0.96, 0.98, 1.0]);
+                        } else if (isNightBio) {
+                            const pulseF = 0.55 + 0.45 * Math.sin(elapsed * (3.6 + (pi % 5) * 0.6) + pi * 2.1);
+                            pushBox(dynVerts, px3, py3, pz3, 0.09, 0.09, 0.09, [0.85 * pulseF, 1.0 * pulseF, 0.32 * pulseF]);
+                        } else {
+                            const mote = 0.72 + 0.28 * Math.sin(elapsed * 2.2 + pi * 1.7);
+                            pushBox(dynVerts, px3, py3, pz3, 0.06, 0.06, 0.06, [1.0 * mote, 0.95 * mote, 0.72 * mote]);
+                        }
                     }
                 }
             } else if (dimension === 'end') {
@@ -19312,11 +20823,14 @@
                 pushBox(dynVerts, ep.x - 0.17, ep.y - 0.17, ep.z - 0.17, 0.34, 0.34, 0.34, outer);
                 pushBox(dynVerts, ep.x - 0.09, ep.y - 0.09, ep.z - 0.09, 0.18, 0.18, 0.18, core);
             }
+            // Split unlit sky/flames/fireflies/projectiles (0..unlitFloatEnd) from realistically lit 3D entities (unlitFloatEnd..dynFloatLen)!
+            const unlitFloatEnd = dynFloatLen;
             // 👥 3D ONLINE MULTIPLAYER FRIEND AVATARS (Host & 2P-4P Guests see each other live in 3D with their equipped Shirt, Shorts/Long Pants & Shoes!)
             if (onlineActive) {
                 for (const sk of Object.keys(remotePlayers)) {
                     const rp = remotePlayers[sk];
                     if (!rp || Number(sk) === onlineSlot) continue;
+                    pushGroundShadow(rp.x, rp.y, rp.z, (rp.yaw || 0) + Math.PI, 0.42, 0.34);
                     const { shirtRgb: shirt, shirtGrid, pantsRgb: pants, pantsGrid, isShorts, shoesRgb: shoes, shoesGrid, faceGrid, headRgb, hairRgb } = resolveSkinColors(rp.skin, Number(sk));
                     const skin = headRgb || [0.95, 0.78, 0.64];
                     const hurtP = (rp.hurt || 0) > 0;
@@ -19686,59 +21200,197 @@
                 }
             }
             for (const m of mobs) {
-                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * 0.07 + (m.hopY || 0);
+                const bob = Math.abs(Math.sin(elapsed * 5 + m.x)) * (realisticMode ? 0.048 : 0.062) + (m.hopY || 0);
+                const breath = Math.sin(elapsed * 2.6 + (m.x || 0) * 1.7 + (m.z || 0) * 1.1) * 0.015;
+                const earFlick = Math.sin(elapsed * 3.1 + (m.x || 0) * 5.3 + (m.z || 0) * 2.7) > 0.92 ? 0.04 : 0;
                 const legSwing = Math.sin(elapsed * 8.5 + m.x * 1.9 + m.z * 1.4) * 0.12;
                 const wingFlap = Math.abs(Math.sin(elapsed * 12.5 + m.x * 1.7)) * 0.14;
                 const mScale = getMobScale(m); // 🍼 baby animals render at half size, growing over 10 real minutes!
                 const B = (lx, ly, lz, sx, sy, sz, col) => pushLocalBox(dynVerts, m.x, m.y + bob, m.z, m.yaw, lx * mScale, ly * mScale, lz * mScale, sx * mScale, sy * mScale, sz * mScale, col);
                 const hurtTint = m.hurt > 0;
+                // Soft Ground Contact Shadow beneath grounded creatures (makes every animal feel physically planted on grass & dirt!)
+                if (m !== player.ridingHorse && m.type !== 'dragon' && m.type !== 'wither' && m.type !== 'ghast' && m.type !== 'ghost' && m.type !== 'blaze' && m.type !== 'godzilla' && m.type !== 'kraken' && m.type !== 'horror_spider') {
+                    const shR = m.type === 'horse' ? [0.46, 0.80] : (m.type === 'cow' ? [0.44, 0.62] : (m.type === 'sheep' || m.type === 'pig' ? [0.40, 0.52] : (m.type === 'chicken' ? [0.24, 0.30] : (m.type === 'wolf' ? [0.30, 0.52] : [0.34, 0.34]))));
+                    pushGroundShadow(m.x, m.y, m.z, m.yaw, shR[0] * mScale, shR[1] * mScale);
+                }
                 if (m.type === 'pig') {
-                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : [0.96, 0.64, 0.72]);
-                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : [0.98, 0.72, 0.79]);
-                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : [0.94, 0.54, 0.64];
-                    B(-0.34, 0.34, -0.44, 0.68, 0.56, 0.88, pBody);          // chubby pink body
-                    B(-0.23, 0.52,  0.34, 0.46, 0.44, 0.42, pHead);          // head
-                    B(-0.12, 0.56,  0.74, 0.24, 0.14, 0.09, pSnout);         // pig snout!
-                    B(-0.08, 0.61,  0.82, 0.04, 0.05, 0.02, [0.35, 0.14, 0.20]); // nostrils
-                    B( 0.04, 0.61,  0.82, 0.04, 0.05, 0.02, [0.35, 0.14, 0.20]);
-                    B(-0.27, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);         // ears
-                    B( 0.20, 0.82,  0.46, 0.07, 0.12, 0.12, pSnout);
-                    B(-0.28, 0.00, -0.32 + legSwing, 0.16, 0.36, 0.16, pBody); // animated 4-leg trot
-                    B( 0.12, 0.00, -0.32 - legSwing, 0.16, 0.36, 0.16, pBody);
-                    B(-0.28, 0.00,  0.18 - legSwing, 0.16, 0.36, 0.16, pBody);
-                    B( 0.12, 0.00,  0.18 + legSwing, 0.16, 0.36, 0.16, pBody);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false); // face plane just inside head front (0.76) so features protrude, never buried
+                    // 🐷 LIFELIKE REALISTIC PIG: contoured shoulders & ham hindquarters, rosy shaded hide, soft belly, neck collar, sculpted oval snout, twitching folded ears, jointed legs + cloven trotters & 3-segment curly tail!
+                    const pBody = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.30, 0.15, 0.19] : [0.93, 0.64, 0.70]);
+                    const pBack = hurtTint ? [0.95, 0.30, 0.30] : (m.horrorAnimal ? [0.22, 0.10, 0.14] : [0.85, 0.54, 0.61]);
+                    const pBelly = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.38, 0.20, 0.24] : [0.98, 0.78, 0.82]);
+                    const pHead = hurtTint ? [1.0, 0.42, 0.42] : (m.horrorAnimal ? [0.36, 0.19, 0.23] : [0.96, 0.70, 0.76]);
+                    const pSnout = m.horrorAnimal ? [0.28, 0.11, 0.15] : [0.90, 0.50, 0.60];
+                    const pHoof = m.horrorAnimal ? [0.16, 0.08, 0.10] : [0.44, 0.26, 0.28];
+                    B(-0.33, 0.34, -0.46, 0.66, 0.54 + breath, 0.90, pBody); // anatomical barrel torso
+                    B(-0.36, 0.38, -0.40, 0.72, 0.40 + breath, 0.34, pBody); // rounded ham hindquarters
+                    B(-0.35, 0.40,  0.04, 0.70, 0.42 + breath, 0.36, pHead); // muscular front shoulders
+                    B(-0.27, 0.86 + breath, -0.38, 0.54, 0.07, 0.76, pBack); // arched dorsal spine shading
+                    B(-0.26, 0.29, -0.36, 0.52, 0.08, 0.70, pBelly);         // soft rosy underbelly
+                    B(-0.22, 0.48,  0.30, 0.44, 0.36, 0.14, pBack);          // sturdy neck collar
+                    // 3-segment curly pink tail!
+                    const tailWig = Math.sin(elapsed * 7 + m.x) * 0.025;
+                    B(-0.04 + tailWig, 0.64, -0.53, 0.08, 0.08, 0.09, pSnout);
+                    B( 0.01 + tailWig, 0.70, -0.57, 0.07, 0.07, 0.06, pBelly);
+                    B(-0.03 + tailWig, 0.75, -0.54, 0.05, 0.05, 0.05, pSnout);
+                    // Sculpted tapered pig head + cheek jowls + oval protruding snout!
+                    B(-0.22, 0.52,  0.34, 0.44, 0.44, 0.40, pHead);          // cranium (front face at z = 0.74!)
+                    B(-0.24, 0.52,  0.38, 0.48, 0.20, 0.26, pBelly);         // plump cheek jowls
+                    B(-0.18, 0.94,  0.39, 0.36, 0.04, 0.30, pBack);          // forehead slope
+                    B(-0.13, 0.54,  0.72, 0.26, 0.17, 0.12, pSnout);         // sculpted 3D oval pig snout
+                    B(-0.10, 0.68,  0.74, 0.20, 0.04, 0.09, pBelly);         // snout bridge highlight
+                    B(-0.11, 0.51,  0.72, 0.22, 0.04, 0.08, pBack);          // lower jaw chin
+                    B(-0.085, 0.59, 0.83, 0.048, 0.065, 0.024, [0.30, 0.12, 0.18]); // deep nostrils
+                    B( 0.037, 0.59, 0.83, 0.048, 0.065, 0.024, [0.30, 0.12, 0.18]);
+                    // Forward-sloping twitching pig ears + inner fold
+                    B(-0.27, 0.82 + earFlick, 0.42, 0.08, 0.14, 0.15, pSnout);
+                    B( 0.19, 0.82,            0.42, 0.08, 0.14, 0.15, pSnout);
+                    B(-0.25, 0.80 + earFlick, 0.53, 0.07, 0.09, 0.09, pBelly);
+                    B( 0.18, 0.80,            0.53, 0.07, 0.09, 0.09, pBelly);
+                    // Jointed upper thighs/shoulders + slender ankles + dark cloven two-toed trotters!
+                    B(-0.29, 0.17, -0.34 + legSwing * 0.7, 0.17, 0.20, 0.18, pBack);
+                    B( 0.12, 0.17, -0.34 - legSwing * 0.7, 0.17, 0.20, 0.18, pBack);
+                    B(-0.29, 0.17,  0.17 - legSwing * 0.7, 0.17, 0.20, 0.18, pBody);
+                    B( 0.12, 0.17,  0.17 + legSwing * 0.7, 0.17, 0.20, 0.18, pBody);
+                    B(-0.27, 0.07, -0.32 + legSwing, 0.13, 0.12, 0.14, pBody);
+                    B( 0.14, 0.07, -0.32 - legSwing, 0.13, 0.12, 0.14, pBody);
+                    B(-0.27, 0.07,  0.19 - legSwing, 0.13, 0.12, 0.14, pBody);
+                    B( 0.14, 0.07,  0.19 + legSwing, 0.13, 0.12, 0.14, pBody);
+                    B(-0.275, 0.00, -0.33 + legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B(-0.205, 0.00, -0.33 + legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B( 0.135, 0.00, -0.33 - legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B( 0.205, 0.00, -0.33 - legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B(-0.275, 0.00,  0.18 - legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B(-0.205, 0.00,  0.18 - legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B( 0.135, 0.00,  0.18 + legSwing, 0.06, 0.08, 0.15, pHoof);
+                    B( 0.205, 0.00,  0.18 + legSwing, 0.06, 0.08, 0.15, pHoof);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.44 * mScale, m.face, false, 'dark');
                 } else if (m.type === 'sheep') {
-                    const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : [0.96, 0.97, 0.99]);
-                    const skin = m.horrorAnimal ? [0.33, 0.21, 0.17] : [0.88, 0.74, 0.64];
-                    const hoof = [0.26, 0.22, 0.20];
-                    B(-0.38, 0.36, -0.46, 0.76, 0.64, 0.92, wool);           // fluffy wool body
-                    B(-0.24, 0.86,  0.34, 0.48, 0.14, 0.44, wool);           // fluffy wool hair tuft!
-                    B(-0.22, 0.52,  0.36, 0.44, 0.40, 0.40, skin);           // beige face
-                    B(-0.28, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);           // floppy ears
-                    B( 0.21, 0.72,  0.44, 0.07, 0.14, 0.12, hoof);
-                    B(-0.28, 0.00, -0.32 + legSwing, 0.16, 0.38, 0.16, hoof); // animated 4-leg trot
-                    B( 0.12, 0.00, -0.32 - legSwing, 0.16, 0.38, 0.16, hoof);
-                    B(-0.28, 0.00,  0.18 - legSwing, 0.16, 0.38, 0.16, hoof);
-                    B( 0.12, 0.00,  0.18 + legSwing, 0.16, 0.38, 0.16, hoof);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.74 * mScale, 0.52 * mScale, 0.40 * mScale, m.face, false); // head front is 0.76 — plane sits just inside it
+                    // 🐑 LIFELIKE REALISTIC SHEEP: 4 natural fleece breeds (Cream, Oatmeal, Dark-Faced Suffolk, Silver), sculpted billowy wool tufts, tapered ovine muzzle, soft drooping ears, woolly cuffs & cloven hooves!
+                    const sheepVar = Math.abs(Math.floor((m.x || 0) * 5 + (m.z || 0) * 11)) % 4;
+                    const sheepPals = [
+                        { wool: [0.96, 0.95, 0.91], shade: [0.87, 0.85, 0.80], skin: [0.86, 0.74, 0.64], nose: [0.68, 0.52, 0.46] }, // warm cream
+                        { wool: [0.92, 0.88, 0.80], shade: [0.81, 0.76, 0.67], skin: [0.76, 0.64, 0.54], nose: [0.54, 0.42, 0.36] }, // natural oatmeal
+                        { wool: [0.95, 0.95, 0.93], shade: [0.85, 0.85, 0.83], skin: [0.22, 0.20, 0.21], nose: [0.14, 0.13, 0.14] }, // Suffolk black-faced!
+                        { wool: [0.82, 0.83, 0.86], shade: [0.70, 0.72, 0.76], skin: [0.38, 0.36, 0.38], nose: [0.24, 0.22, 0.24] }  // silver heather
+                    ];
+                    const sp = sheepPals[sheepVar];
+                    const wool = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.28, 0.24, 0.29] : sp.wool);
+                    const woolShade = hurtTint ? [0.92, 0.36, 0.36] : (m.horrorAnimal ? [0.20, 0.16, 0.22] : sp.shade);
+                    const skin = m.horrorAnimal ? [0.33, 0.21, 0.17] : sp.skin;
+                    const nose = m.horrorAnimal ? [0.22, 0.12, 0.10] : sp.nose;
+                    const hoof = [0.20, 0.18, 0.17];
+                    B(-0.37, 0.36, -0.46, 0.74, 0.60 + breath, 0.90, wool);    // core lush fleece coat
+                    B(-0.42, 0.44, -0.38, 0.84, 0.44 + breath, 0.74, woolShade); // billowy side wool tufts
+                    B(-0.39, 0.54, -0.10, 0.78, 0.34 + breath, 0.38, wool);    // layered mid-flank fleece puffs
+                    B(-0.31, 0.93 + breath, -0.38, 0.62, 0.10, 0.76, wool);    // fluffy dorsal ridge
+                    B(-0.28, 0.31, -0.34, 0.56, 0.08, 0.68, woolShade);        // woolly belly
+                    B(-0.27, 0.42,  0.34, 0.54, 0.46, 0.18, wool);             // plush chest collar
+                    B(-0.11, 0.52, -0.56, 0.22, 0.22, 0.14, wool);             // woolly bobtail
+                    B(-0.08, 0.44, -0.58, 0.16, 0.12, 0.10, woolShade);
+                    // Sculpted tapered sheep head + woolly crown tuft + cleft muzzle + nostrils!
+                    B(-0.24, 0.85,  0.31, 0.48, 0.15, 0.44, wool);             // thick woolly forehead curl
+                    B(-0.18, 0.97,  0.36, 0.36, 0.06, 0.30, woolShade);
+                    B(-0.20, 0.52,  0.35, 0.40, 0.36, 0.38, skin);             // narrow lifelike ovine head (front at z = 0.73!)
+                    B(-0.14, 0.51,  0.70, 0.28, 0.19, 0.12, skin);             // tapered snout bridge (below eyes!)
+                    B(-0.10, 0.52,  0.80, 0.20, 0.11, 0.04, nose);             // soft sheep muzzle & cleft lip
+                    B(-0.07, 0.57,  0.83, 0.035, 0.035, 0.02, [0.10, 0.08, 0.08]); // nostrils
+                    B( 0.035,0.57,  0.83, 0.035, 0.035, 0.02, [0.10, 0.08, 0.08]);
+                    // Soft drooping ovine ears
+                    B(-0.30, 0.70 + earFlick * 0.6, 0.43, 0.10, 0.13, 0.12, skin);
+                    B( 0.20, 0.70,                  0.43, 0.10, 0.13, 0.12, skin);
+                    B(-0.30, 0.79 + earFlick * 0.6, 0.43, 0.10, 0.06, 0.13, wool);
+                    B( 0.20, 0.79,                  0.43, 0.10, 0.06, 0.13, wool);
+                    // Woolly upper leg cuffs + slender jointed shins + dark cloven hooves!
+                    B(-0.30, 0.22, -0.34 + legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
+                    B( 0.11, 0.22, -0.34 - legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
+                    B(-0.30, 0.22,  0.16 - legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
+                    B( 0.11, 0.22,  0.16 + legSwing * 0.7, 0.19, 0.18, 0.19, woolShade);
+                    B(-0.27, 0.07, -0.32 + legSwing, 0.13, 0.17, 0.13, skin);
+                    B( 0.14, 0.07, -0.32 - legSwing, 0.13, 0.17, 0.13, skin);
+                    B(-0.27, 0.07,  0.18 - legSwing, 0.13, 0.17, 0.13, skin);
+                    B( 0.14, 0.07,  0.18 + legSwing, 0.13, 0.17, 0.13, skin);
+                    B(-0.27, 0.00, -0.32 + legSwing, 0.13, 0.08, 0.14, hoof);
+                    B( 0.14, 0.00, -0.32 - legSwing, 0.13, 0.08, 0.14, hoof);
+                    B(-0.27, 0.00,  0.18 - legSwing, 0.13, 0.08, 0.14, hoof);
+                    B( 0.14, 0.00,  0.18 + legSwing, 0.13, 0.08, 0.14, hoof);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.73 * mScale, 0.52 * mScale, 0.38 * mScale, m.face, false, 'amber');
                 } else if (m.type === 'cow') {
-                    const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : [0.38, 0.24, 0.16]);
-                    const patch = m.horrorAnimal ? [0.42, 0.35, 0.33] : [0.95, 0.95, 0.96];
-                    const horn = [0.85, 0.82, 0.74];
-                    const muzzle = [0.82, 0.72, 0.70];
-                    B(-0.38, 0.42, -0.52, 0.76, 0.68, 1.04, brown);          // cow body
-                    B(-0.39, 0.62, -0.18, 0.78, 0.32, 0.36, patch);          // classic white cow spots!
-                    B(-0.16, 0.34, -0.22, 0.32, 0.10, 0.26, [0.96, 0.68, 0.74]); // pink udder
-                    B(-0.24, 0.64,  0.44, 0.48, 0.46, 0.40, brown);          // head
-                    B(-0.16, 0.64,  0.82, 0.32, 0.16, 0.06, muzzle);         // cow muzzle
-                    B(-0.28, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // left horn
-                    B( 0.21, 1.04,  0.54, 0.07, 0.16, 0.07, horn);           // right horn
-                    B(-0.32, 0.00, -0.38 + legSwing, 0.17, 0.44, 0.17, brown); // animated 4-leg stride
-                    B( 0.15, 0.00, -0.38 - legSwing, 0.17, 0.44, 0.17, brown);
-                    B(-0.32, 0.00,  0.22 - legSwing, 0.17, 0.44, 0.17, patch);
-                    B( 0.15, 0.00,  0.22 + legSwing, 0.17, 0.44, 0.17, brown);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false); // head front is 0.84 — plane sits just inside it
+                    // 🐮 LIFELIKE REALISTIC COW: 3 natural pasture breeds (Holstein Dairy, Jersey Fawn, Hereford Chestnut), withers shoulder ridge, swaying dewlap, broad wet-sheen muzzle, curving ivory-to-dark-tip horns, twitching ears, pink udder w/ 4 teats, jointed legs + cloven hooves & tufted swishing tail!
+                    const cowVar = Math.abs(Math.floor((m.x || 0) * 7 + (m.z || 0) * 13)) % 3;
+                    const cowPals = [
+                        { base: [0.95, 0.95, 0.94], dark: [0.14, 0.14, 0.16], patch: [0.14, 0.14, 0.16], muzzle: [0.84, 0.68, 0.68], belly: [0.92, 0.92, 0.90] }, // Classic Black & White Holstein!
+                        { base: [0.46, 0.25, 0.14], dark: [0.32, 0.17, 0.10], patch: [0.96, 0.95, 0.92], muzzle: [0.88, 0.74, 0.70], belly: [0.94, 0.92, 0.88] }, // Hereford Auburn & White!
+                        { base: [0.76, 0.54, 0.30], dark: [0.56, 0.38, 0.20], patch: [0.88, 0.74, 0.52], muzzle: [0.24, 0.20, 0.19], belly: [0.88, 0.76, 0.56] }  // Golden Jersey Fawn!
+                    ];
+                    const cp = cowPals[cowVar];
+                    const brown = hurtTint ? [1.0, 0.35, 0.35] : (m.horrorAnimal ? [0.13, 0.08, 0.07] : cp.base);
+                    const darkBr = m.horrorAnimal ? [0.08, 0.04, 0.04] : cp.dark;
+                    const patch = m.horrorAnimal ? [0.42, 0.35, 0.33] : cp.patch;
+                    const hornBase = [0.88, 0.85, 0.76];
+                    const hornTip = [0.34, 0.30, 0.26];
+                    const muzzle = m.horrorAnimal ? [0.35, 0.22, 0.22] : cp.muzzle;
+                    const hoof = [0.14, 0.12, 0.11];
+                    const tailSway = Math.sin(elapsed * 3.8 + m.x) * 0.07;
+                    // Contoured muscular torso + withers shoulder ridge + hip haunches + rib shading
+                    B(-0.37, 0.44, -0.54, 0.74, 0.64 + breath, 1.08, brown);
+                    B(-0.30, 1.05 + breath, 0.04, 0.60, 0.10, 0.44, darkBr); // natural shoulder withers hump
+                    B(-0.39, 0.50, -0.48, 0.78, 0.52 + breath, 0.34, brown); // sculpted hip haunches
+                    B(-0.30, 0.39, -0.40, 0.60, 0.08, 0.82, cp.belly);       // rounded belly line
+                    // Natural organic breed coat markings
+                    B(-0.40, 0.62, -0.24, 0.80, 0.34, 0.38, patch);
+                    B(-0.40, 0.54,  0.18, 0.24, 0.28, 0.28, patch);
+                    B( 0.16, 0.70, -0.48, 0.24, 0.28, 0.32, patch);
+                    // Thick bovine neck + hanging dewlap throat fold!
+                    B(-0.22, 0.58,  0.42, 0.44, 0.46, 0.22, brown);
+                    B(-0.08, 0.46,  0.48, 0.16, 0.20, 0.18, cp.belly);       // swaying throat dewlap
+                    // Realistic pink dairy udder with 4 teats
+                    B(-0.18, 0.34, -0.28, 0.36, 0.12, 0.30, [0.95, 0.68, 0.73]);
+                    B(-0.12, 0.28, -0.22, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
+                    B( 0.075,0.28, -0.22, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
+                    B(-0.12, 0.28, -0.10, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
+                    B( 0.075,0.28, -0.10, 0.045, 0.065, 0.045, [0.88, 0.54, 0.62]);
+                    // Multi-segment swishing tail + fluffy brush tuft!
+                    B(-0.035 + tailSway * 0.5, 0.72, -0.60, 0.07, 0.30, 0.07, darkBr);
+                    B(-0.035 + tailSway,       0.46, -0.62, 0.065, 0.28, 0.065, darkBr);
+                    B(-0.06 + tailSway * 1.35, 0.34, -0.64, 0.12, 0.15, 0.11, patch);
+                    // Sculpted bovine head + cheek taper + forehead blaze + broad velvety muzzle!
+                    B(-0.23, 0.64,  0.44, 0.46, 0.46, 0.38, brown);          // cranium (front face at z = 0.82!)
+                    B(-0.19, 1.07,  0.48, 0.38, 0.06, 0.28, darkBr);         // crown poll
+                    B(-0.08, 0.90,  0.81, 0.16, 0.17, 0.025, [0.96, 0.96, 0.95]); // white forehead star/blaze
+                    B(-0.18, 0.63,  0.81, 0.36, 0.19, 0.12, muzzle);         // broad wet-sheen muzzle
+                    B(-0.14, 0.60,  0.81, 0.28, 0.05, 0.10, darkBr);         // lower jaw chin
+                    B(-0.12, 0.71,  0.92, 0.05, 0.055, 0.024, [0.16, 0.11, 0.11]); // nostrils
+                    B( 0.07, 0.71,  0.92, 0.05, 0.055, 0.024, [0.16, 0.11, 0.11]);
+                    // Expressive side-flared twitching ears + pink inner ear!
+                    B(-0.36, 0.91 + earFlick, 0.53, 0.14, 0.10, 0.09, brown);
+                    B( 0.22, 0.91,            0.53, 0.14, 0.10, 0.09, brown);
+                    B(-0.34, 0.92 + earFlick, 0.60, 0.09, 0.06, 0.03, [0.92, 0.68, 0.72]);
+                    B( 0.25, 0.92,            0.60, 0.09, 0.06, 0.03, [0.92, 0.68, 0.72]);
+                    // Curved multi-segment ivory horns tapering to dark tips!
+                    B(-0.28, 1.05, 0.52, 0.07, 0.11, 0.07, hornBase);
+                    B(-0.33, 1.13, 0.56, 0.06, 0.09, 0.06, hornBase);
+                    B(-0.31, 1.20, 0.59, 0.045, 0.07, 0.045, hornTip);
+                    B( 0.21, 1.05, 0.52, 0.07, 0.11, 0.07, hornBase);
+                    B( 0.27, 1.13, 0.56, 0.06, 0.09, 0.06, hornBase);
+                    B( 0.265,1.20, 0.59, 0.045, 0.07, 0.045, hornTip);
+                    // Jointed muscular legs (upper forearm/thigh -> hock/knee -> lower shin -> cloven hooves!)
+                    B(-0.33, 0.24, -0.40 + legSwing * 0.7, 0.19, 0.24, 0.20, brown);
+                    B( 0.14, 0.24, -0.40 - legSwing * 0.7, 0.19, 0.24, 0.20, patch);
+                    B(-0.33, 0.24,  0.22 - legSwing * 0.7, 0.19, 0.24, 0.20, patch);
+                    B( 0.14, 0.24,  0.22 + legSwing * 0.7, 0.19, 0.24, 0.20, brown);
+                    B(-0.30, 0.08, -0.38 + legSwing, 0.14, 0.18, 0.15, darkBr);
+                    B( 0.16, 0.08, -0.38 - legSwing, 0.14, 0.18, 0.15, brown);
+                    B(-0.30, 0.08,  0.24 - legSwing, 0.14, 0.18, 0.15, brown);
+                    B( 0.16, 0.08,  0.24 + legSwing, 0.14, 0.18, 0.15, darkBr);
+                    B(-0.305, 0.00, -0.39 + legSwing, 0.065, 0.09, 0.16, hoof);
+                    B(-0.225, 0.00, -0.39 + legSwing, 0.065, 0.09, 0.16, hoof);
+                    B( 0.155, 0.00, -0.39 - legSwing, 0.065, 0.09, 0.16, hoof);
+                    B( 0.235, 0.00, -0.39 - legSwing, 0.065, 0.09, 0.16, hoof);
+                    B(-0.305, 0.00,  0.23 - legSwing, 0.065, 0.09, 0.16, hoof);
+                    B(-0.225, 0.00,  0.23 - legSwing, 0.065, 0.09, 0.16, hoof);
+                    B( 0.155, 0.00,  0.23 + legSwing, 0.065, 0.09, 0.16, hoof);
+                    B( 0.235, 0.00,  0.23 + legSwing, 0.065, 0.09, 0.16, hoof);
+                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.82 * mScale, 0.64 * mScale, 0.46 * mScale, m.face, false, 'brown');
                 } else if (m.type === 'chicken_jockey') {
                     // 🐔🧟 CHICKEN JOCKEY: speedy Chicken mount + tiny Baby Zombie rider on its back!
                     const jWhite = hurtTint ? [1.0, 0.45, 0.45] : [0.98, 0.98, 1.0];
@@ -19766,45 +21418,234 @@
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false);
                     pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.12 * mScale, 0.92 * mScale, 0.28 * mScale, 'normal', true);
                 } else if (m.type === 'chicken') {
-                    const white = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : [0.98, 0.98, 1.0]);
-                    const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.98, 0.76, 0.16];
-                    const red = [0.90, 0.16, 0.20];
-                    B(-0.22, 0.24, -0.26, 0.44, 0.36, 0.52, white);          // plump chicken body
-                    B(-0.27 - wingFlap * 0.35, 0.30 + wingFlap * 0.55, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]); // animated wings
-                    B( 0.21 + wingFlap * 0.35, 0.30 + wingFlap * 0.55, -0.16, 0.06, 0.22, 0.32, [0.90, 0.92, 0.95]);
-                    B(-0.16, 0.48,  0.14, 0.32, 0.34, 0.28, white);          // head
-                    B(-0.08, 0.54,  0.40, 0.16, 0.08, 0.12, beak);           // orange beak!
-                    B(-0.04, 0.45,  0.41, 0.08, 0.10, 0.06, red);            // red wattle!
-                    B(-0.12, 0.00, -0.02 + legSwing, 0.07, 0.25, 0.07, beak); // animated legs
-                    B( 0.05, 0.00, -0.02 - legSwing, 0.07, 0.25, 0.07, beak);
-                    pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.40 * mScale, 0.48 * mScale, 0.34 * mScale, m.face, false); // head front is 0.42 — plane sits just inside it
-                } else if (m.type === 'wolf') {
-                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.64, 0.60, 0.64] : [0.84, 0.86, 0.90]));
-                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.34, 0.30, 0.34] : [0.55, 0.58, 0.64]);
-                    const nose = [0.12, 0.12, 0.15];
-                    const tailWag = (m.tamed && !m.horrorAnimal) ? Math.sin(elapsed * 14.0 + m.x) * 0.13 : Math.sin(elapsed * 4.5 + m.x) * 0.03;
-                    const tailLift = (m.tamed && !m.horrorAnimal) ? (0.50 + Math.min(1, (m.hp || 10) / (m.maxHp || 10)) * 0.14) : ((m.angry || m.horrorAnimal) ? 0.62 : 0.56);
-                    B(-0.24, 0.34, -0.42, 0.48, 0.40, 0.82, fur);           // sleek wolf body
-                    B(-0.26, 0.38,  0.08, 0.52, 0.42, 0.28, darkFur);       // fluffy chest mane
-                    if (m.tamed && !m.horrorAnimal) B(-0.27, 0.40, 0.30, 0.54, 0.38, 0.09, [0.92, 0.16, 0.22]); // iconic RED tamed collar!
-                    B(-0.20, 0.46,  0.34, 0.40, 0.38, 0.36, fur);           // head
-                    B(-0.11, 0.48,  0.68, 0.22, 0.16, 0.18, (m.angry || m.horrorAnimal) ? darkFur : fur); // muzzle
-                    B(-0.06, 0.56,  0.84, 0.12, 0.08, 0.04, nose);          // black nose
-                    B(-0.19, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);       // pointed ears!
-                    B( 0.08, 0.82,  0.44, 0.11, 0.15, 0.08, darkFur);
-                    B(-0.07 + tailWag, tailLift, -0.72, 0.14, 0.14, 0.34, darkFur); // happy wagging / health-angle tail!
-                    B(-0.20, 0.00, -0.34 + legSwing, 0.13, 0.36, 0.13, fur); // animated 4-leg run
-                    B( 0.07, 0.00, -0.34 - legSwing, 0.13, 0.36, 0.13, fur);
-                    B(-0.20, 0.00,  0.18 - legSwing, 0.13, 0.36, 0.13, fur);
-                    B( 0.07, 0.00,  0.18 + legSwing, 0.13, 0.36, 0.13, fur);
-                    if (m.angry || m.horrorAnimal) {
-                        // Iconic Minecraft Angry / Horror Wolf glowing red eyes + furrowed brow!
-                        B(-0.16, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
-                        B( 0.06, 0.64, 0.70, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
-                        B(-0.17, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
-                        B( 0.05, 0.72, 0.70, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
+                    // 🐔 LIFELIKE REALISTIC CHICKEN: 3 natural plumage breeds (White Leghorn, Rhode Island Red, Speckled Barred), rounded breast keel, overlapping folded wing primaries, arched feathered neck, tiered tail fan, multi-lobed crimson comb, side-set glossy obsidian eyes w/ catchlight, curved 2-tone beak & 3-toed feet!
+                    const chkVar = Math.abs(Math.floor((m.x || 0) * 9 + (m.z || 0) * 5)) % 3;
+                    const chkPals = [
+                        { body: [0.98, 0.98, 0.96], wing: [0.90, 0.90, 0.88], tip: [0.80, 0.81, 0.83], neck: [0.99, 0.99, 0.97] }, // White Leghorn
+                        { body: [0.68, 0.30, 0.14], wing: [0.54, 0.22, 0.10], tip: [0.22, 0.12, 0.08], neck: [0.78, 0.38, 0.16] }, // Rhode Island Red!
+                        { body: [0.76, 0.76, 0.78], wing: [0.46, 0.47, 0.50], tip: [0.26, 0.27, 0.30], neck: [0.86, 0.86, 0.88] }  // Barred Plymouth!
+                    ];
+                    const kp = chkPals[chkVar];
+                    const white = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : kp.body);
+                    const wingCol = hurtTint ? [0.95, 0.38, 0.38] : (m.horrorAnimal ? [0.40, 0.34, 0.32] : kp.wing);
+                    const tipCol = m.horrorAnimal ? [0.24, 0.20, 0.18] : kp.tip;
+                    const neckCol = hurtTint ? [1.0, 0.48, 0.48] : (m.horrorAnimal ? [0.52, 0.46, 0.43] : kp.neck);
+                    const beak = m.horrorAnimal ? [0.45, 0.12, 0.08] : [0.92, 0.66, 0.12];
+                    const beakTop = m.horrorAnimal ? [0.55, 0.16, 0.10] : [1.0, 0.80, 0.22];
+                    const red = [0.90, 0.12, 0.18];
+                    const headPeck = Math.sin(elapsed * 4.5 + m.x * 2) * 0.025;
+                    // Contoured plump feathered body + rounded breast keel + underside plumage
+                    B(-0.21, 0.25, -0.26, 0.42, 0.34 + breath * 0.8, 0.50, white);
+                    B(-0.17, 0.22, -0.14, 0.34, 0.10, 0.38, wingCol);         // rounded breast keel
+                    B(-0.16, 0.32,  0.14, 0.32, 0.24, 0.14, neckCol);         // plump chest hackles
+                    // Tiered fanned tail plumage!
+                    B(-0.12, 0.44, -0.38, 0.24, 0.18, 0.16, white);
+                    B(-0.09, 0.56, -0.45, 0.18, 0.16, 0.11, wingCol);
+                    B(-0.05, 0.66, -0.49, 0.10, 0.11, 0.08, tipCol);
+                    // Layered folded wings + dark flight primary tips!
+                    B(-0.27 - wingFlap * 0.35, 0.31 + wingFlap * 0.55, -0.18, 0.07, 0.21, 0.34, wingCol);
+                    B( 0.20 + wingFlap * 0.35, 0.31 + wingFlap * 0.55, -0.18, 0.07, 0.21, 0.34, wingCol);
+                    B(-0.28 - wingFlap * 0.35, 0.29 + wingFlap * 0.55, -0.24, 0.05, 0.14, 0.16, tipCol);
+                    B( 0.23 + wingFlap * 0.35, 0.29 + wingFlap * 0.55, -0.24, 0.05, 0.14, 0.16, tipCol);
+                    // Arched feathered neck + sculpted chicken head
+                    B(-0.11, 0.46,  0.14, 0.22, 0.18, 0.18, neckCol);
+                    B(-0.13, 0.58 + headPeck, 0.16, 0.26, 0.24, 0.26, neckCol);
+                    // Multi-lobed serrated crimson comb!
+                    B(-0.03, 0.81 + headPeck, 0.19, 0.06, 0.08, 0.18, red);
+                    B(-0.025,0.88 + headPeck, 0.20, 0.05, 0.06, 0.06, red);
+                    B(-0.025,0.89 + headPeck, 0.28, 0.05, 0.07, 0.06, red);
+                    // Curved 2-tone golden beak + twin hanging crimson wattles!
+                    B(-0.07, 0.64 + headPeck, 0.41, 0.14, 0.055, 0.12, beakTop);
+                    B(-0.045,0.625+ headPeck, 0.51, 0.09, 0.04,  0.05, beakTop); // curved beak tip
+                    B(-0.055,0.595+ headPeck, 0.41, 0.11, 0.045, 0.10, beak);
+                    B(-0.05, 0.50 + headPeck, 0.40, 0.04, 0.10, 0.05, red);   // twin hanging wattles
+                    B( 0.01, 0.50 + headPeck, 0.40, 0.04, 0.10, 0.05, red);
+                    // Side-set glossy obsidian avian eyes + bright specular catchlight (or horror red eyes!)
+                    if (m.face === 'horror') {
+                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.41 * mScale, (0.56 + headPeck) * mScale, 0.26 * mScale, 'horror', false);
                     } else {
-                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.70 * mScale, 0.46 * mScale, 0.38 * mScale, 'normal', false);
+                        B(-0.145, 0.67 + headPeck, 0.30, 0.03, 0.065, 0.065, [0.05, 0.04, 0.05]);
+                        B( 0.115, 0.67 + headPeck, 0.30, 0.03, 0.065, 0.065, [0.05, 0.04, 0.05]);
+                        B(-0.152, 0.70 + headPeck, 0.32, 0.018, 0.024, 0.024, [0.98, 0.99, 1.0]);
+                        B( 0.134, 0.70 + headPeck, 0.32, 0.018, 0.024, 0.024, [0.98, 0.99, 1.0]);
+                    }
+                    // Feathered drumsticks + scaly orange shanks + 3 splayed forward toes + rear spur!
+                    B(-0.12, 0.18, -0.04 + legSwing * 0.6, 0.09, 0.09, 0.10, wingCol);
+                    B( 0.03, 0.18, -0.04 - legSwing * 0.6, 0.09, 0.09, 0.10, wingCol);
+                    B(-0.10, 0.03, -0.02 + legSwing, 0.045, 0.17, 0.045, beak);
+                    B( 0.055,0.03, -0.02 - legSwing, 0.045, 0.17, 0.045, beak);
+                    B(-0.105, 0.00, -0.01 + legSwing, 0.035, 0.035, 0.13, beak); // middle toe
+                    B(-0.145, 0.00,  0.00 + legSwing, 0.035, 0.035, 0.10, beak); // outer toe
+                    B(-0.065, 0.00,  0.00 + legSwing, 0.035, 0.035, 0.10, beak); // inner toe
+                    B( 0.060, 0.00, -0.01 - legSwing, 0.035, 0.035, 0.13, beak);
+                    B( 0.020, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
+                    B( 0.100, 0.00,  0.00 - legSwing, 0.035, 0.035, 0.10, beak);
+                } else if (m.type === 'wolf') {
+                    // 🐺 LIFELIKE REALISTIC TIMBER WOLF: grizzled slate saddle over warm silver-cream flanks, deep muscular chest ruff, tapered athletic waist, narrow sculpted canine muzzle w/ wet glossy nose, fierce amber-gold eyes w/ catchlight, fur-tufted twitching ears, jointed hock legs + padded paws, lush bushy plume tail & stitched leather collar + brass tag!
+                    const fur = hurtTint ? [1.0, 0.45, 0.45] : (m.horrorAnimal ? [0.16, 0.12, 0.15] : (m.angry ? [0.58, 0.54, 0.56] : [0.76, 0.77, 0.80]));
+                    const darkFur = m.horrorAnimal ? [0.09, 0.05, 0.08] : (m.angry ? [0.30, 0.26, 0.30] : [0.40, 0.42, 0.47]);
+                    const lightFur = m.horrorAnimal ? [0.22, 0.18, 0.20] : [0.93, 0.92, 0.90];
+                    const nose = [0.08, 0.08, 0.10];
+                    const paw = [0.28, 0.30, 0.34];
+                    const tailWag = (m.tamed && !m.horrorAnimal) ? Math.sin(elapsed * 14.0 + m.x) * 0.14 : Math.sin(elapsed * 4.2 + m.x) * 0.05;
+                    const tailLift = (m.tamed && !m.horrorAnimal) ? (0.50 + Math.min(1, (m.hp || 10) / (m.maxHp || 10)) * 0.14) : ((m.angry || m.horrorAnimal) ? 0.62 : 0.54);
+                    // Tapered athletic torso + grizzled dorsal saddle + creamy belly + deep chest ruff
+                    B(-0.22, 0.36, -0.44, 0.44, 0.36 + breath, 0.54, fur);
+                    B(-0.18, 0.33, -0.36, 0.36, 0.07, 0.44, lightFur);      // cream underbelly
+                    B(-0.17, 0.70 + breath, -0.40, 0.34, 0.07, 0.70, darkFur); // grizzled dorsal saddle stripe
+                    B(-0.27, 0.38,  0.06, 0.54, 0.44 + breath, 0.32, lightFur); // deep muscular chest ruff!
+                    B(-0.26, 0.68 + breath, 0.06, 0.52, 0.16, 0.30, darkFur);   // thick shoulder scruff mantle
+                    if (m.tamed && !m.horrorAnimal) {
+                        B(-0.28, 0.41, 0.32, 0.56, 0.37, 0.09, [0.84, 0.14, 0.18]); // stitched crimson leather collar
+                        B(-0.045, 0.35, 0.40, 0.09, 0.09, 0.04, [0.98, 0.80, 0.18]); // gleaming engraved brass tag!
+                    }
+                    // Sculpted wolf head + cheek ruffs + narrow canine muzzle + lip line + wet glossy nose!
+                    B(-0.19, 0.48,  0.34, 0.38, 0.36, 0.34, fur);
+                    B(-0.23, 0.49,  0.38, 0.46, 0.16, 0.20, lightFur);      // fluffy wolf cheek ruffs
+                    B(-0.15, 0.80,  0.37, 0.30, 0.06, 0.28, darkFur);       // dark brow mask
+                    B(-0.10, 0.51,  0.66, 0.20, 0.13, 0.22, (m.angry || m.horrorAnimal) ? darkFur : lightFur); // tapered upper snout
+                    B(-0.08, 0.47,  0.66, 0.16, 0.05, 0.19, lightFur);      // lower canine jaw
+                    B(-0.09, 0.51,  0.68, 0.18, 0.02, 0.18, nose);          // dark lip seam
+                    B(-0.055, 0.59, 0.86, 0.11, 0.075, 0.045, nose);        // wet glossy black nose leather
+                    // Tall pointed fur-tufted ears + pink inner canal + subtle ear-flick
+                    B(-0.18, 0.82 + earFlick, 0.43, 0.10, 0.17, 0.09, darkFur);
+                    B( 0.08, 0.82,            0.43, 0.10, 0.17, 0.09, darkFur);
+                    B(-0.16, 0.96 + earFlick, 0.45, 0.06, 0.05, 0.05, darkFur); // pointed ear tips
+                    B( 0.10, 0.96,            0.45, 0.06, 0.05, 0.05, darkFur);
+                    B(-0.155, 0.85 + earFlick, 0.50, 0.05, 0.10, 0.03, [0.90, 0.64, 0.68]);
+                    B( 0.105, 0.85,            0.50, 0.05, 0.10, 0.03, [0.90, 0.64, 0.68]);
+                    // Lush multi-segment bushy plume tail with dark guard hairs & cream tip!
+                    B(-0.07 + tailWag * 0.7,  tailLift,        -0.64, 0.14, 0.15, 0.24, darkFur);
+                    B(-0.06 + tailWag * 1.15, tailLift + 0.02, -0.82, 0.12, 0.14, 0.22, fur);
+                    B(-0.045+ tailWag * 1.5,  tailLift + 0.04, -0.94, 0.09, 0.10, 0.14, lightFur);
+                    // Articulated athletic legs + rear hocks + dark padded paws!
+                    B(-0.20, 0.19, -0.35 + legSwing * 0.7, 0.14, 0.20, 0.16, darkFur);
+                    B( 0.06, 0.19, -0.35 - legSwing * 0.7, 0.14, 0.20, 0.16, darkFur);
+                    B(-0.20, 0.19,  0.18 - legSwing * 0.7, 0.14, 0.20, 0.15, fur);
+                    B( 0.06, 0.19,  0.18 + legSwing * 0.7, 0.14, 0.20, 0.15, fur);
+                    B(-0.18, 0.06, -0.34 + legSwing, 0.10, 0.15, 0.11, lightFur);
+                    B( 0.08, 0.06, -0.34 - legSwing, 0.10, 0.15, 0.11, lightFur);
+                    B(-0.18, 0.06,  0.19 - legSwing, 0.10, 0.15, 0.11, lightFur);
+                    B( 0.08, 0.06,  0.19 + legSwing, 0.10, 0.15, 0.11, lightFur);
+                    B(-0.19, 0.00, -0.35 + legSwing, 0.12, 0.07, 0.15, paw);
+                    B( 0.07, 0.00, -0.35 - legSwing, 0.12, 0.07, 0.15, paw);
+                    B(-0.19, 0.00,  0.18 - legSwing, 0.12, 0.07, 0.15, paw);
+                    B( 0.07, 0.00,  0.18 + legSwing, 0.12, 0.07, 0.15, paw);
+                    if (m.angry || m.horrorAnimal) {
+                        B(-0.16, 0.64, 0.68, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
+                        B( 0.06, 0.64, 0.68, 0.10, 0.08, 0.03, [0.98, 0.10, 0.12]);
+                        B(-0.17, 0.72, 0.68, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
+                        B( 0.05, 0.72, 0.68, 0.12, 0.04, 0.03, [0.12, 0.10, 0.12]);
+                    } else {
+                        pushAnimalFace(dynVerts, m.x, m.y + bob, m.z, m.yaw, 0.68 * mScale, 0.48 * mScale, 0.36 * mScale, 'normal', false, 'amber');
+                    }
+                } else if (m.type === 'horse') {
+                    // 🐴 MAJESTIC 3D VOXEL HORSE: 5 lifelike coats, muscular brisket & withers, arched neck, multi-strand flowing mane, sculpted jaw & velvety muzzle, white blaze & socks, jointed legs/knees/fetlocks/hooves, multi-segment swishing tail + stitched Saddle, Blanket, Brass Buckles & Bridle!
+                    const coatId = m.coat || HORSE_COATS[Math.abs(Math.floor((m.x || 0) * 3 + (m.z || 0) * 7)) % HORSE_COATS.length];
+                    const palettes = {
+                        chestnut: { body: [0.56, 0.28, 0.13], shade: [0.40, 0.19, 0.08], mane: [0.15, 0.08, 0.05], sock: [0.95, 0.94, 0.91], muzzle: [0.34, 0.19, 0.12] },
+                        buckskin: { body: [0.83, 0.65, 0.38], shade: [0.68, 0.50, 0.26], mane: [0.18, 0.11, 0.07], sock: [0.96, 0.95, 0.92], muzzle: [0.46, 0.34, 0.22] },
+                        white:    { body: [0.96, 0.96, 0.97], shade: [0.84, 0.86, 0.90], mane: [0.78, 0.80, 0.85], sock: [0.98, 0.98, 0.99], muzzle: [0.82, 0.76, 0.76] },
+                        black:    { body: [0.15, 0.15, 0.19], shade: [0.09, 0.09, 0.12], mane: [0.05, 0.05, 0.07], sock: [0.92, 0.92, 0.94], muzzle: [0.22, 0.22, 0.26] },
+                        dappled:  { body: [0.68, 0.70, 0.74], shade: [0.50, 0.53, 0.58], mane: [0.22, 0.23, 0.28], sock: [0.95, 0.95, 0.96], muzzle: [0.44, 0.46, 0.50] }
+                    };
+                    const pal = palettes[coatId] || palettes.chestnut;
+                    const hBody = hurtTint ? [1.0, 0.38, 0.38] : pal.body;
+                    const hShade = hurtTint ? [0.92, 0.28, 0.28] : pal.shade;
+                    const hMane = pal.mane;
+                    const hSock = pal.sock;
+                    const hMuz = pal.muzzle;
+                    const hHoof = [0.13, 0.11, 0.11];
+                    const ridingThisHorse = (m === player.ridingHorse);
+                    const gallop = ridingThisHorse && m.moving ? Math.sin(elapsed * 14.5) * 0.26 : (m.moving ? Math.sin(elapsed * 9.5 + m.x) * 0.18 : legSwing * 0.45);
+                    const hTailSway = Math.sin(elapsed * (m.moving ? 8.5 : 3.5) + m.x) * 0.08;
+                    if (!ridingThisHorse) {
+                        B(-0.33, 0.74, -0.68, 0.66, 0.60 + breath, 1.38, hBody); // strong equine barrel torso
+                        B(-0.35, 0.78,  0.34, 0.70, 0.52 + breath, 0.38, hBody); // muscular chest brisket & shoulders
+                        B(-0.28, 1.32 + breath, 0.16, 0.56, 0.09, 0.40, hShade); // sculpted withers ridge
+                        B(-0.35, 0.96 + breath, -0.64, 0.70, 0.36, 0.48, hShade); // rounded powerful hindquarters/croup
+                        B(-0.26, 0.70, -0.44, 0.52, 0.07, 0.88, hShade);         // shaded underside barrel
+                        if (coatId === 'dappled') {
+                            B(-0.36, 0.98, -0.32, 0.72, 0.16, 0.22, hSock);      // silver dapple patches
+                            B(-0.36, 0.84,  0.10, 0.72, 0.18, 0.24, hSock);
+                        }
+                        // Flowing multi-segment swishing horsetail
+                        B(-0.08 + hTailSway * 0.6, 0.96, -0.82, 0.16, 0.34, 0.17, hMane);
+                        B(-0.075+ hTailSway,       0.68, -0.92, 0.15, 0.32, 0.16, hMane);
+                        B(-0.06 + hTailSway * 1.45,0.42, -0.98, 0.12, 0.28, 0.14, hMane);
+                        // 4 tall articulated athletic legs (upper thigh/forearm -> knee/hock -> lower cannon -> feathered white socks -> contoured hooves!)
+                        B(-0.30, 0.46, -0.58 + gallop * 0.65, 0.19, 0.32, 0.22, hShade);
+                        B( 0.11, 0.46, -0.58 - gallop * 0.65, 0.19, 0.32, 0.22, hShade);
+                        B(-0.30, 0.46,  0.40 - gallop * 0.65, 0.19, 0.32, 0.20, hBody);
+                        B( 0.11, 0.46,  0.40 + gallop * 0.65, 0.19, 0.32, 0.20, hBody);
+                        B(-0.28, 0.20, -0.56 + gallop, 0.14, 0.28, 0.15, hBody);
+                        B( 0.14, 0.20, -0.56 - gallop, 0.14, 0.28, 0.15, hBody);
+                        B(-0.28, 0.20,  0.42 - gallop, 0.14, 0.28, 0.15, hBody);
+                        B( 0.14, 0.20,  0.42 + gallop, 0.14, 0.28, 0.15, hBody);
+                        B(-0.285,0.09, -0.56 + gallop, 0.15, 0.13, 0.16, hSock);
+                        B( 0.135,0.09, -0.56 - gallop, 0.15, 0.13, 0.16, hSock);
+                        B(-0.285,0.09,  0.42 - gallop, 0.15, 0.13, 0.16, hSock);
+                        B( 0.135,0.09,  0.42 + gallop, 0.15, 0.13, 0.16, hSock);
+                        B(-0.29, 0.00, -0.57 + gallop, 0.16, 0.10, 0.18, hHoof);
+                        B( 0.13, 0.00, -0.57 - gallop, 0.16, 0.10, 0.18, hHoof);
+                        B(-0.29, 0.00,  0.41 - gallop, 0.16, 0.10, 0.18, hHoof);
+                        B( 0.13, 0.00,  0.41 + gallop, 0.16, 0.10, 0.18, hHoof);
+                    }
+                    // Graceful arched horse neck + multi-strand flowing mane & windswept forelock!
+                    B(-0.18, 1.06,  0.46, 0.36, 0.66, 0.38, hBody);
+                    B(-0.15, 1.04,  0.68, 0.30, 0.56, 0.14, hShade);             // muscular throat crest
+                    B(-0.07, 1.14,  0.35, 0.14, 0.62, 0.14, hMane);              // cascading mane crest
+                    B(-0.11, 1.32,  0.40, 0.05, 0.34, 0.12, hMane);              // side-draping mane strand
+                    B(-0.06, 1.72,  0.44, 0.12, 0.13, 0.26, hMane);              // forelock tuft
+                    // Sculpted equine cranium + cheekbone jaw + velvety tapered muzzle + white forehead blaze + flared nostrils!
+                    B(-0.18, 1.54,  0.54, 0.36, 0.34, 0.42, hBody);
+                    B(-0.19, 1.52,  0.58, 0.38, 0.16, 0.24, hShade);             // sculpted equine jawbone
+                    B(-0.14, 1.51,  0.94, 0.28, 0.22, 0.32, hMuz);               // tapered velvety muzzle
+                    B(-0.11, 1.47,  0.95, 0.22, 0.06, 0.26, hShade);             // lower chin & lip groove
+                    B(-0.055,1.65,  0.95, 0.11, 0.22, 0.04, hSock);              // white forehead blaze
+                    B(-0.105,1.57,  1.25, 0.05, 0.065, 0.03, [0.09, 0.07, 0.07]); // flared nostrils
+                    B( 0.055,1.57,  1.25, 0.05, 0.065, 0.03, [0.09, 0.07, 0.07]);
+                    // Expressive glossy side-set equine eyes (brow ridge + sclera + deep dark iris + bright white specular catchlight!)
+                    B(-0.195, 1.79, 0.72, 0.035, 0.03, 0.14, hShade);
+                    B( 0.160, 1.79, 0.72, 0.035, 0.03, 0.14, hShade);
+                    B(-0.195, 1.69, 0.74, 0.03, 0.095, 0.12, [0.95, 0.96, 0.98]);
+                    B( 0.165, 1.69, 0.74, 0.03, 0.095, 0.12, [0.95, 0.96, 0.98]);
+                    B(-0.205, 1.70, 0.76, 0.025, 0.075, 0.085, [0.16, 0.10, 0.07]);
+                    B( 0.180, 1.70, 0.76, 0.025, 0.075, 0.085, [0.16, 0.10, 0.07]);
+                    B(-0.212, 1.74, 0.79, 0.016, 0.028, 0.028, [0.99, 0.99, 1.0]); // specular catchlight!
+                    B( 0.196, 1.74, 0.79, 0.016, 0.028, 0.028, [0.99, 0.99, 1.0]);
+                    // Tall alert twitching pointed horse ears + pink inner ear
+                    B(-0.17, 1.86 + earFlick, 0.60, 0.09, 0.20, 0.09, hBody);
+                    B( 0.08, 1.86,            0.60, 0.09, 0.20, 0.09, hBody);
+                    B(-0.15, 1.89 + earFlick, 0.67, 0.05, 0.12, 0.03, [0.90, 0.65, 0.70]);
+                    B( 0.10, 1.89,            0.67, 0.05, 0.12, 0.03, [0.90, 0.65, 0.70]);
+                    // 🪑 3D LEATHER SADDLE, WOVEN BLANKET, BRASS BUCKLES, STIRRUPS & BRIDLE when saddled!
+                    if (m.saddled) {
+                        const sad = [0.54, 0.25, 0.08];
+                        const sadDark = [0.32, 0.14, 0.05];
+                        const blanket = [0.68, 0.14, 0.18];
+                        const brass = [0.94, 0.76, 0.22];
+                        const steel = [0.78, 0.82, 0.88];
+                        if (!ridingThisHorse) {
+                            B(-0.37, 1.26, -0.34, 0.74, 0.10, 0.72, blanket);    // crimson woven saddle blanket
+                            B(-0.36, 1.34, -0.26, 0.72, 0.09, 0.56, sad);        // stitched leather seat
+                            B(-0.31, 1.40,  0.18, 0.62, 0.10, 0.12, sadDark);    // saddle pommel
+                            B(-0.31, 1.40, -0.30, 0.62, 0.11, 0.12, sadDark);    // saddle cantle
+                            B(-0.38, 0.70, -0.08, 0.76, 0.62, 0.12, sadDark);    // cinch girth strap
+                            B(-0.39, 1.02, -0.06, 0.04, 0.08, 0.08, brass);      // brass girth buckle
+                            B( 0.35, 1.02, -0.06, 0.04, 0.08, 0.08, brass);
+                            B(-0.40, 0.78, -0.04, 0.05, 0.42, 0.06, sadDark);    // stirrup leathers
+                            B( 0.35, 0.78, -0.04, 0.05, 0.42, 0.06, sadDark);
+                            B(-0.41, 0.70, -0.08, 0.07, 0.11, 0.14, steel);      // gleaming iron stirrups!
+                            B( 0.34, 0.70, -0.08, 0.07, 0.11, 0.14, steel);
+                        }
+                        // Bridle & leather reins around muzzle and neck!
+                        B(-0.19, 1.56,  0.96, 0.38, 0.06, 0.08, sadDark);
+                        B(-0.19, 1.64,  0.70, 0.38, 0.05, 0.28, sadDark);
+                        B(-0.21, 1.56,  0.98, 0.04, 0.07, 0.07, brass);          // brass bridle bit rings
+                        B( 0.17, 1.56,  0.98, 0.04, 0.07, 0.07, brass);
+                        B(-0.20, 1.38,  0.22, 0.03, 0.04, 0.74, sad);            // reins!
+                        B( 0.17, 1.38,  0.22, 0.03, 0.04, 0.74, sad);
                     }
                 } else if (m.type === 'creeper') {
                     const swellFlash = (m.fuse || 0) > 0 && Math.floor(elapsed * 16) % 2 === 0;
@@ -20088,22 +21929,70 @@
                     B( 0.70, 1.15 + flap, -0.75, 2.85, 0.18, 1.95, dWing);   // right flapping wing!
                     B(-0.32, 0.75, -3.40, 0.64, 0.52, 1.85, dBody);          // segmented dragon tail
                 } else if (m.type === 'villager') {
-                    // 🧑‍🌾 Villager: long nose, unibrow, brown robe & crossed arms (friendly trader!)
-                    const vSkin = hurtTint ? [1.0, 0.4, 0.4] : [0.76, 0.58, 0.44];
-                    const vRobe = [0.42, 0.27, 0.14];
-                    const vRobe2 = [0.55, 0.36, 0.20];
-                    B(-0.26, 1.30, -0.24, 0.52, 0.52, 0.48, vSkin);              // head
-                    B(-0.09, 1.44,  0.24, 0.18, 0.26, 0.22, vSkin);              // BIG long villager nose!
-                    B(-0.18, 1.62,  0.24, 0.36, 0.07, 0.03, [0.16, 0.12, 0.10]); // unibrow!
-                    B(-0.19, 1.52,  0.24, 0.09, 0.07, 0.03, [0.10, 0.20, 0.16]); // green eyes
-                    B( 0.10, 1.52,  0.24, 0.09, 0.07, 0.03, [0.10, 0.20, 0.16]);
-                    B(-0.30, 0.62, -0.20, 0.60, 0.70, 0.40, vRobe);              // brown robe body
-                    B(-0.26, 0.96,  0.18, 0.52, 0.20, 0.06, vRobe2);             // crossed arms!
-                    B(-0.32, 0.10, -0.16, 0.64, 0.30, 0.32, vRobe2);             // robe skirt
-                    B(-0.44, 0.92, -0.06, 0.14, 0.44, 0.18, vSkin);              // arms
-                    B( 0.30, 0.92, -0.06, 0.14, 0.44, 0.18, vSkin);
-                    B(-0.22, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]); // shoes
-                    B( 0.04, 0.00, -0.10, 0.18, 0.14, 0.22, [0.30, 0.20, 0.12]);
+                    // 🧑‍🌾 UPGRADED AUTHENTIC MINECRAFT VILLAGER: crisp sculpted head, emerald eyes w/ white sclera, iconic nose, profession robes & hats (Farmer/Librarian/Blacksmith/Cleric), proper crossed sleeves & continuous full robe!
+                    const prof = m.profession || VILLAGER_PROFS[Math.abs(Math.floor((m.x || 0) * 7 + (m.z || 0) * 13)) % VILLAGER_PROFS.length];
+                    const vSkin = hurtTint ? [1.0, 0.42, 0.42] : [0.82, 0.62, 0.48];
+                    const vSkinShade = hurtTint ? [0.92, 0.32, 0.32] : [0.72, 0.51, 0.38];
+                    const profStyle = {
+                        farmer:     { robe: [0.46, 0.30, 0.16], trim: [0.62, 0.42, 0.22], accent: [0.18, 0.56, 0.24], belt: [0.30, 0.18, 0.09], gem: [0.96, 0.80, 0.20] },
+                        librarian:  { robe: [0.58, 0.16, 0.18], trim: [0.88, 0.84, 0.76], accent: [0.86, 0.68, 0.20], belt: [0.34, 0.12, 0.12], gem: [0.98, 0.84, 0.22] },
+                        blacksmith: { robe: [0.38, 0.26, 0.18], trim: [0.22, 0.23, 0.27], accent: [0.56, 0.60, 0.66], belt: [0.18, 0.18, 0.21], gem: [0.78, 0.82, 0.88] },
+                        cleric:     { robe: [0.38, 0.16, 0.52], trim: [0.52, 0.24, 0.68], accent: [0.92, 0.74, 0.20], belt: [0.24, 0.10, 0.34], gem: [0.16, 0.86, 0.48] }
+                    }[prof] || { robe: [0.46, 0.30, 0.16], trim: [0.62, 0.42, 0.22], accent: [0.18, 0.56, 0.24], belt: [0.30, 0.18, 0.09], gem: [0.96, 0.80, 0.20] };
+                    const vRobe = hurtTint ? [0.85, 0.28, 0.28] : profStyle.robe;
+                    const vTrim = hurtTint ? [0.92, 0.36, 0.36] : profStyle.trim;
+                    const vAcc = profStyle.accent;
+                    const vBelt = profStyle.belt;
+                    const vGem = profStyle.gem;
+                    const vBoot = [0.24, 0.16, 0.10];
+                    // Tall iconic Minecraft Villager head (0.50 x 0.60 x 0.50)
+                    B(-0.25, 1.36, -0.25, 0.50, 0.60, 0.50, vSkin);
+                    B(-0.25, 1.88, -0.25, 0.50, 0.09, 0.50, vSkinShade);         // warm brow shading
+                    B(-0.18, 1.71,  0.25, 0.36, 0.06, 0.03, [0.24, 0.16, 0.11]); // neat dark brow ridge
+                    // Crisp white sclera + vivid emerald-green irises + dark pupils!
+                    B(-0.19, 1.61,  0.25, 0.13, 0.09, 0.025, [0.97, 0.98, 0.99]);
+                    B( 0.06, 1.61,  0.25, 0.13, 0.09, 0.025, [0.97, 0.98, 0.99]);
+                    B(-0.14, 1.62,  0.265, 0.07, 0.075, 0.02, [0.12, 0.64, 0.34]);
+                    B( 0.07, 1.62,  0.265, 0.07, 0.075, 0.02, [0.12, 0.64, 0.34]);
+                    B(-0.12, 1.635, 0.275, 0.035, 0.04, 0.015, [0.05, 0.16, 0.10]);
+                    B( 0.085,1.635, 0.275, 0.035, 0.04, 0.015, [0.05, 0.16, 0.10]);
+                    B(-0.105,1.662, 0.284, 0.018, 0.018, 0.012, [0.99, 0.99, 1.0]); // lifelike eye catchlight
+                    B( 0.100,1.662, 0.284, 0.018, 0.018, 0.012, [0.99, 0.99, 1.0]);
+                    // Classic sculpted protruding Minecraft Villager nose + subtle mouth!
+                    B(-0.07, 1.44,  0.24, 0.14, 0.23, 0.14, vSkinShade);
+                    B(-0.055,1.47,  0.34, 0.11, 0.16, 0.05, vSkin);
+                    B(-0.09, 1.39,  0.25, 0.18, 0.035, 0.025, [0.46, 0.29, 0.21]);
+                    // Profession Hat!
+                    if (prof === 'farmer') {
+                        B(-0.42, 1.91, -0.42, 0.84, 0.06, 0.84, [0.88, 0.74, 0.34]); // wide woven straw hat brim!
+                        B(-0.27, 1.97, -0.27, 0.54, 0.13, 0.54, [0.93, 0.80, 0.40]); // straw crown
+                        B(-0.28, 1.97, -0.28, 0.56, 0.05, 0.56, [0.68, 0.24, 0.16]); // red hatband
+                    } else if (prof === 'librarian') {
+                        B(-0.28, 1.92, -0.28, 0.56, 0.15, 0.56, [0.76, 0.18, 0.18]); // iconic red book-hat!
+                        B(-0.22, 2.02, -0.22, 0.44, 0.07, 0.44, [0.96, 0.92, 0.80]); // open book pages
+                        B(-0.04, 1.98,  0.26, 0.08, 0.12, 0.04, [0.96, 0.80, 0.20]); // gold bookmark
+                    } else if (prof === 'blacksmith') {
+                        B(-0.27, 1.88, -0.27, 0.54, 0.11, 0.54, [0.22, 0.23, 0.27]); // smithy headband
+                        B(-0.10, 1.90,  0.26, 0.20, 0.08, 0.04, [0.76, 0.80, 0.86]); // forged steel clasp
+                    } else {
+                        B(-0.27, 1.90, -0.27, 0.54, 0.14, 0.54, vRobe);              // royal cleric hood crown
+                        B(-0.08, 1.92,  0.25, 0.16, 0.09, 0.04, vGem);               // emerald crest
+                    }
+                    // Continuous full-length seamless robe torso + lower tunic (ZERO waist gap!)
+                    B(-0.29, 0.26, -0.20, 0.58, 1.10, 0.40, vRobe);
+                    B(-0.31, 1.22, -0.22, 0.62, 0.15, 0.44, vTrim);              // tailored shoulder shawl/collar
+                    B(-0.24, 0.30,  0.19, 0.48, 0.92, 0.04, vTrim);              // front tunic panel / apron
+                    B(-0.30, 0.72, -0.21, 0.60, 0.11, 0.42, vBelt);              // leather waist belt
+                    B(-0.07, 0.73,  0.21, 0.14, 0.09, 0.04, vGem);               // gold/emerald belt buckle!
+                    B(-0.22, 1.21,  0.20, 0.44, 0.10, 0.04, vAcc);               // profession collar sash
+                    // Iconic Minecraft Villager Crossed Sleeves (connected cleanly to shoulders — ZERO floating stick arms!)
+                    B(-0.42, 0.88, -0.06, 0.15, 0.40, 0.24, vRobe);              // left upper sleeve
+                    B( 0.27, 0.88, -0.06, 0.15, 0.40, 0.24, vRobe);              // right upper sleeve
+                    B(-0.34, 0.86,  0.14, 0.68, 0.22, 0.18, vRobe);              // folded crossed forearms in front
+                    B(-0.16, 0.87,  0.15, 0.32, 0.20, 0.19, vTrim);              // sleeve cuffs tucked together
+                    // Animated striding lower legs & sturdy boots!
+                    B(-0.22, 0.00, -0.10 + legSwing * 0.7, 0.18, 0.28, 0.22, vBoot);
+                    B( 0.04, 0.00, -0.10 - legSwing * 0.7, 0.18, 0.28, 0.22, vBoot);
                 } else if (m.type === 'door_watcher') {
                     // 🕴️ THE WATCHER: impossibly tall pale dude in a black suit — huge hollow eyes, tiny red pupils, endless arms.
                     // Absolutely motionless while it stares at you through your doorway (then it walks... fast).
@@ -20579,6 +22468,11 @@
             gl.useProgram(colorProg);
             gl.uniformMatrix4fv(cLoc.uProj, false, proj);
             gl.uniformMatrix4fv(cLoc.uView, false, view);
+            if (cLoc.uRealistic) gl.uniform1f(cLoc.uRealistic, realFlag);
+            if (cLoc.uFog) gl.uniform3fv(cLoc.uFog, fogVec3);
+            if (cLoc.uFogFar) gl.uniform1f(cLoc.uFogFar, fogFarVal);
+            if (cLoc.uSkyLight) gl.uniform1f(cLoc.uSkyLight, skyLight);
+            if (cLoc.uSunCol) gl.uniform3fv(cLoc.uSunCol, sunColVec3);
             if (dynFloatLen > 0) {
                 if (vaoEnabled && dynVao) {
                     bindGpuVao(dynVao);
@@ -20595,14 +22489,24 @@
                     gl.vertexAttribPointer(cLoc.aPos, 3, gl.FLOAT, false, 24, 0);
                     gl.vertexAttribPointer(cLoc.aCol, 3, gl.FLOAT, false, 24, 12);
                 }
-                gl.drawArrays(gl.TRIANGLES, 0, dynFloatLen / 6);
+                const unlitVerts = Math.min(dynFloatLen, unlitFloatEnd) / 6;
+                const totalVerts = dynFloatLen / 6;
+                if (unlitVerts > 0) {
+                    if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 1.0);
+                    gl.drawArrays(gl.TRIANGLES, 0, unlitVerts);
+                }
+                if (totalVerts > unlitVerts) {
+                    if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 0.0);
+                    gl.drawArrays(gl.TRIANGLES, unlitVerts, totalVerts - unlitVerts);
+                }
                 if (vaoEnabled) bindGpuVao(null);
             }
 
-            // Pass 3: Semi-Transparent Water pass (blended OVER underwater seabed + mobs/Krakens so you can slightly see things under water!)
+            // Pass 3: Semi-Transparent Water pass (blended OVER underwater seabed + mobs/Krakens — animated waves, Fresnel reflections & sun sparkles in Realistic Mode!)
             if (visibleWaterChunks.length > 0) {
                 gl.useProgram(worldProg);
                 gl.uniform1f(wLoc.uAlpha, WATER_SURFACE_ALPHA);
+                if (wLoc.uIsWater) gl.uniform1f(wLoc.uIsWater, 1.0);
                 gl.activeTexture(gl.TEXTURE0);
                 gl.bindTexture(gl.TEXTURE_2D, atlasTex);
                 gl.uniform1i(wLoc.uAtlas, 0);
@@ -20631,12 +22535,14 @@
                 gl.depthMask(true);
                 gl.enable(gl.CULL_FACE);
                 gl.disable(gl.BLEND);
+                if (wLoc.uIsWater) gl.uniform1f(wLoc.uIsWater, 0.0);
                 gl.uniform1f(wLoc.uAlpha, 1.0);
                 gl.useProgram(colorProg);
             }
 
             // 3D Selection Wireframe + Growing 3D Block Mining Cracks (separate persistent wireBuf via bufferSubData!)
             if (active && (targetHit || (miningProgress > 0.03 && miningTargetBlock))) {
+                if (cLoc.uUnlit) gl.uniform1f(cLoc.uUnlit, 1.0);
                 wireFloatLen = 0;
                 if (targetHit) {
                     const b = targetHit.hit, e = 0.008;
@@ -20805,7 +22711,78 @@
             const eyeInWaterHud = world.get(Math.floor(player.x), Math.floor(player.y + 1.48), Math.floor(player.z)) === 8;
             if (eyeInWaterHud) {
                 hctx.save();
-                hctx.fillStyle = 'rgba(8, 86, 148, 0.22)';
+                hctx.fillStyle = realisticMode ? 'rgba(6, 76, 138, 0.26)' : 'rgba(8, 86, 148, 0.22)';
+                hctx.fillRect(0, 0, W, H);
+                if (realisticMode) {
+                    // Shimmering realistic underwater caustic rays!
+                    for (let ci = 0; ci < 5; ci++) {
+                        const cx = ((ci * 0.22 + Math.sin(elapsed * 0.7 + ci) * 0.05) * W);
+                        const cg = hctx.createLinearGradient(cx, 0, cx + 60, H * 0.85);
+                        cg.addColorStop(0, 'rgba(186, 230, 253, 0.16)');
+                        cg.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+                        hctx.fillStyle = cg;
+                        hctx.beginPath();
+                        hctx.moveTo(cx - 18, 0); hctx.lineTo(cx + 32, 0);
+                        hctx.lineTo(cx + 95, H * 0.85); hctx.lineTo(cx + 15, H * 0.85);
+                        hctx.closePath();
+                        hctx.fill();
+                    }
+                }
+                hctx.restore();
+            }
+
+            // ✨🌅 REALISTIC MODE ATMOSPHERIC POST-FX (real-time projected Sun God-Rays, Optical Lens Bloom, Golden Horizon Haze & Subtle Cinematic Vignette!)
+            if (realisticMode && !eyeInWaterHud) {
+                hctx.save();
+                const undergroundAmt = dimension === 'overworld' ? Math.max(0, Math.min(1, (48 - player.y) / 22)) : 1;
+                if (dimension === 'overworld' && lastSunScreen.visible && lastSunScreen.glow > 0.04 && undergroundAmt < 0.85 && !hauntedMode) {
+                    const sx = lastSunScreen.x * W;
+                    const sy = lastSunScreen.y * H;
+                    const gStr = lastSunScreen.glow * (1 - undergroundAmt) * (weather === 'rain' ? 0.35 : 1.0);
+                    const warm = lastSunScreen.warm;
+                    // 1) Radiant radial solar bloom halo
+                    const rHalo = Math.max(W, H) * (0.42 + warm * 0.16);
+                    const halo = hctx.createRadialGradient(sx, sy, 6, sx, sy, rHalo);
+                    halo.addColorStop(0, `rgba(255, ${Math.round(248 - warm * 52)}, ${Math.round(215 - warm * 115)}, ${(0.34 * gStr).toFixed(3)})`);
+                    halo.addColorStop(0.32, `rgba(255, ${Math.round(220 - warm * 75)}, ${Math.round(145 - warm * 95)}, ${(0.16 * gStr).toFixed(3)})`);
+                    halo.addColorStop(1, 'rgba(255, 200, 120, 0)');
+                    hctx.fillStyle = halo;
+                    hctx.fillRect(0, 0, W, H);
+                    // 2) Soft volumetric rotating sun god-ray shafts
+                    for (let ri = 0; ri < 7; ri++) {
+                        const ang = (ri / 7) * Math.PI * 2 + elapsed * 0.055;
+                        const len = Math.max(W, H) * 0.62;
+                        const spread = 0.095 + (ri % 2) * 0.035;
+                        const rg = hctx.createLinearGradient(sx, sy, sx + Math.cos(ang) * len, sy + Math.sin(ang) * len);
+                        rg.addColorStop(0, `rgba(255, ${Math.round(244 - warm * 46)}, ${Math.round(198 - warm * 96)}, ${(0.14 * gStr).toFixed(3)})`);
+                        rg.addColorStop(1, 'rgba(255, 230, 160, 0)');
+                        hctx.fillStyle = rg;
+                        hctx.beginPath();
+                        hctx.moveTo(sx, sy);
+                        hctx.lineTo(sx + Math.cos(ang - spread) * len, sy + Math.sin(ang - spread) * len);
+                        hctx.lineTo(sx + Math.cos(ang + spread) * len, sy + Math.sin(ang + spread) * len);
+                        hctx.closePath();
+                        hctx.fill();
+                    }
+                    // 3) Subtle natural optical lens-flare orbs along sun-to-center axis
+                    const dxF = W * 0.5 - sx, dyF = H * 0.5 - sy;
+                    const flareStops = [
+                        { t: 0.35, r: 22, col: `rgba(255, 232, 170, ${(0.11 * gStr).toFixed(3)})` },
+                        { t: 0.72, r: 12, col: `rgba(186, 230, 253, ${(0.10 * gStr).toFixed(3)})` },
+                        { t: 1.28, r: 28, col: `rgba(253, 186, 116, ${(0.08 * gStr).toFixed(3)})` }
+                    ];
+                    for (const fl of flareStops) {
+                        hctx.beginPath();
+                        hctx.arc(sx + dxF * fl.t, sy + dyF * fl.t, fl.r, 0, Math.PI * 2);
+                        hctx.fillStyle = fl.col;
+                        hctx.fill();
+                    }
+                }
+                // 4) Gentle photographic depth vignette (keeps center 100% bright & crystal-clear!)
+                const vig = hctx.createRadialGradient(W * 0.5, H * 0.5, Math.min(W, H) * 0.36, W * 0.5, H * 0.5, Math.max(W, H) * 0.76);
+                vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                vig.addColorStop(1, dimension === 'nether' ? 'rgba(32, 6, 4, 0.24)' : 'rgba(2, 6, 18, 0.16)');
+                hctx.fillStyle = vig;
                 hctx.fillRect(0, 0, W, H);
                 hctx.restore();
             }
@@ -20814,16 +22791,23 @@
             if (dimension === 'overworld' && weather === 'rain' && player.y >= WATER_Y - 8) {
                 hctx.save();
                 const isSnow = biome === 'snow';
-                hctx.strokeStyle = isSnow ? 'rgba(241, 245, 249, 0.82)' : 'rgba(147, 197, 253, 0.42)';
-                hctx.fillStyle = 'rgba(248, 250, 252, 0.85)';
-                hctx.lineWidth = 1.6;
-                for (let i = 0; i < 36; i++) {
-                    const rx = ((i * 97 + elapsed * (isSnow ? 24 : 90)) % (W + 40)) - 20;
-                    const ry = ((i * 61 + elapsed * (isSnow ? 85 : 460)) % (H + 40)) - 20;
+                const dropCnt = realisticMode ? 72 : 36;
+                if (realisticMode) {
+                    // Atmospheric rain/snow mist veil
+                    hctx.fillStyle = isSnow ? 'rgba(226, 232, 240, 0.08)' : 'rgba(15, 23, 42, 0.10)';
+                    hctx.fillRect(0, 0, W, H);
+                }
+                hctx.strokeStyle = isSnow ? 'rgba(241, 245, 249, 0.85)' : (realisticMode ? 'rgba(186, 230, 253, 0.44)' : 'rgba(147, 197, 253, 0.42)');
+                hctx.fillStyle = 'rgba(248, 250, 252, 0.86)';
+                hctx.lineWidth = realisticMode ? 1.35 : 1.6;
+                for (let i = 0; i < dropCnt; i++) {
+                    const depth = realisticMode ? (0.65 + (i % 3) * 0.35) : 1.0;
+                    const rx = ((i * 97 + elapsed * (isSnow ? 24 * depth : 96 * depth)) % (W + 40)) - 20;
+                    const ry = ((i * 61 + elapsed * (isSnow ? 88 * depth : 510 * depth)) % (H + 40)) - 20;
                     if (isSnow) {
-                        hctx.beginPath(); hctx.arc(rx, ry, 2.4, 0, Math.PI * 2); hctx.fill();
+                        hctx.beginPath(); hctx.arc(rx, ry, 2.2 * depth, 0, Math.PI * 2); hctx.fill();
                     } else {
-                        hctx.beginPath(); hctx.moveTo(rx, ry); hctx.lineTo(rx - 3, ry + 16); hctx.stroke();
+                        hctx.beginPath(); hctx.moveTo(rx, ry); hctx.lineTo(rx - 3.5 * depth, ry + 18 * depth); hctx.stroke();
                     }
                 }
                 hctx.restore();
@@ -20844,7 +22828,8 @@
             const skyHud = getSkyState(dayPhase);
             const weatherTag = dimension === 'overworld' && weather === 'rain' ? (biome === 'snow' ? ' • ❄️' : ' • 🌧️') : '';
             const timeTxt = dimension === 'nether' ? '🌋 Molten' : (dimension === 'end' ? '🐉 Boss Realm' : skyHud.label);
-            const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag} • ${diff.icon} ${diff.label}`;
+            const realisticTag = realisticMode ? ' • ✨ Realistic' : '';
+            const coordTxt = `🌍 ${currentWorldName} • X:${Math.floor(player.x)} Y:${Math.floor(player.y)} Z:${Math.floor(player.z)} • ${bLabels[biome] || bLabels.forest}${depthTag} • ${timeTxt}${weatherTag}${realisticTag} • ${diff.icon} ${diff.label}`;
             hctx.save();
             hctx.font = '800 11px Outfit, monospace';
             const coordW = Math.ceil(hctx.measureText(coordTxt).width) + 18;
@@ -21094,6 +23079,20 @@
                 hctx.fillStyle = '#f3e8ff'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
                 hctx.fillText(spTxtC, spxC + spwC / 2, spyC + 11, spwC - 12);
                 hctx.restore();
+            } else if (player.ridingHorse && mobs.includes(player.ridingHorse)) {
+                hctx.save();
+                const hTxt = '🐴💨 GALLOPING ON HORSE • WASD / D-Pad Steer • Space High Jump • Shift / X Dismount';
+                hctx.font = '800 10.5px Outfit, sans-serif';
+                const hwR = Math.min(W - 20, Math.ceil(hctx.measureText(hTxt).width) + 22);
+                const hxR = Math.max(10, Math.round(W / 2 - hwR / 2));
+                const hyR = H - 30;
+                hctx.fillStyle = 'rgba(2, 6, 23, 0.86)';
+                hctx.strokeStyle = '#f59e0b';
+                hctx.lineWidth = 1.6;
+                hctx.beginPath(); hctx.roundRect(hxR, hyR, hwR, 22, 9); hctx.fill(); hctx.stroke();
+                hctx.fillStyle = '#fef3c7'; hctx.textAlign = 'center'; hctx.textBaseline = 'middle';
+                hctx.fillText(hTxt, hxR + hwR / 2, hyR + 11, hwR - 12);
+                hctx.restore();
             } else if (player.ridingSpider && mobs.includes(player.ridingSpider)) {
                 hctx.save();
                 const isGiantR = player.ridingSpider.type === 'horror_spider';
@@ -21265,6 +23264,16 @@
                     hctx.beginPath();
                     hctx.arc(mx0 + 5 + (mdx + rad) * cell, my0 + 5 + (mdz + rad) * cell, (isHostileMob(m) || m.angry) ? 2.6 : 1.9, 0, Math.PI * 2);
                     hctx.fill();
+                }
+                // 🐴⛓️ Trapped Horse Cages on Mini-Map Radar (amber marker while still locked so players spot & rescue them!)
+                if (dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.horseCages)) {
+                    for (const cage of worlds.overworld.horseCages) {
+                        if (cage.freed) continue;
+                        const cdx = Math.max(-rad, Math.min(rad, cage.x - player.x));
+                        const cdz = Math.max(-rad, Math.min(rad, cage.z - player.z));
+                        hctx.fillStyle = '#f59e0b';
+                        hctx.fillRect(mx0 + 5 + (cdx + rad) * cell - 2.5, my0 + 5 + (cdz + rad) * cell - 2.5, 5, 5);
+                    }
                 }
                 // 🏰👻 Haunted Castles on Mini-Map while Haunted Mode is ON!
                 if (hauntedMode && dimension === 'overworld' && worlds.overworld && Array.isArray(worlds.overworld.hauntedCastles)) {
@@ -21468,15 +23477,41 @@
                 }
             }
 
-            // Center Crosshair
-            hctx.save();
-            hctx.strokeStyle = targetHit ? '#fde047' : 'rgba(255,255,255,0.92)';
-            hctx.lineWidth = 2.5;
-            hctx.beginPath();
-            hctx.moveTo(W / 2 - 9, H / 2); hctx.lineTo(W / 2 + 9, H / 2);
-            hctx.moveTo(W / 2, H / 2 - 9); hctx.lineTo(W / 2, H / 2 + 9);
-            hctx.stroke();
-            hctx.restore();
+            // Center Crosshair (only shown in FPS Pointer-Lock, Mech cockpit, or aiming Bow/Ender projectiles — hidden in touch/hand mode so you press directly on blocks to mine!)
+            const heldNowCross = getHeldItemKey();
+            const heldItCross = heldNowCross ? ITEMS[heldNowCross] : null;
+            const showCenterPlus = Boolean(
+                document.pointerLockElement === glCanvas
+                || (ridingMech && godMode)
+                || (heldItCross && (heldItCross.toolType === 'bow' || heldItCross.throwable))
+            );
+            if (showCenterPlus) {
+                hctx.save();
+                hctx.strokeStyle = targetHit ? '#fde047' : 'rgba(255,255,255,0.92)';
+                hctx.lineWidth = 2.5;
+                hctx.beginPath();
+                hctx.moveTo(W / 2 - 9, H / 2); hctx.lineTo(W / 2 + 9, H / 2);
+                hctx.moveTo(W / 2, H / 2 - 9); hctx.lineTo(W / 2, H / 2 + 9);
+                hctx.stroke();
+                hctx.restore();
+            }
+            // Direct Press-on-Block Hold Ring right under your finger/cursor while pressing a block!
+            const holdRingPt = (mineBtnHeld && mineAimPt) ? mineAimPt : (directMinePending ? directMinePending.pt : null);
+            if (holdRingPt && document.pointerLockElement !== glCanvas && glCanvas.width > 0 && glCanvas.height > 0) {
+                const rx = (holdRingPt.x / glCanvas.width) * W;
+                const ry = (holdRingPt.y / glCanvas.height) * H;
+                const prog = directMinePending ? Math.min(1, directMinePending.holdTime / 0.35) * 0.25 : Math.min(1, miningProgress);
+                hctx.save();
+                hctx.strokeStyle = 'rgba(255,255,255,0.55)';
+                hctx.lineWidth = 2.5;
+                hctx.beginPath(); hctx.arc(rx, ry, 15, 0, Math.PI * 2); hctx.stroke();
+                if (prog > 0.01) {
+                    hctx.strokeStyle = prog > 0.7 ? '#facc15' : '#4ade80';
+                    hctx.lineWidth = 3.5;
+                    hctx.beginPath(); hctx.arc(rx, ry, 15, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog); hctx.stroke();
+                }
+                hctx.restore();
+            }
 
             // 🦑🚨 KRAKEN TENTACLE WRAP SCREEN VIGNETTE + FLASHING BREAK-FREE BANNER!
             if (krakenWrappedBy && mobs.includes(krakenWrappedBy) && krakenWrappedBy.wrappedPrey === 'player') {
@@ -21593,6 +23628,19 @@
                 } else if (hm.type === 'wolf' && heldIt0 && heldIt0.breedWolf) {
                     txt = `🐺 Wild Wolf  •  Use a 🦴 Bone to TAME first!`;
                     bg = 'rgba(180, 83, 9, 0.88)';
+                } else if (hm.type === 'horse' && !player.ridingHorse) {
+                    if (hm.trappedInCage) {
+                        txt = '🐴⛓️ Trapped Horse in Cage • Break the Iron Bars to FREE it!';
+                        bg = 'rgba(180, 83, 9, 0.90)';
+                    } else if (!hm.saddled) {
+                        txt = (heldIt0 && heldIt0.saddleItem)
+                            ? '🐴 Free Horse • Tap with 🪑 Saddle to SADDLE & RIDE!'
+                            : '🐴 Free Horse • Hold 🪑 Saddle (Rescue Chest / Craft) & tap to ride!';
+                        bg = 'rgba(14, 116, 144, 0.88)';
+                    } else {
+                        txt = '🐴🪑 Saddled Horse • Tap or press X to RIDE & GALLOP!';
+                        bg = 'rgba(22, 101, 52, 0.90)';
+                    }
                 } else if ((hm.type === 'spider' || hm.type === 'horror_spider') && !player.ridingSpider) {
                     txt = hm.type === 'horror_spider'
                         ? `🕷️ Horror Spider Mother • Walk up its LEGS to climb & control, or drink 🟣 Spider Potion!`
@@ -21760,7 +23808,9 @@
                 world.ensureAround(0.5, 0.5, gl, 25);
                 ensureSpawnCraftingTable();
                 usingCraftingTable = false; activeCraftingTablePos = null;
-                player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null };
+                player = { x: 0.5, y: world.groundHeight(0.5, 0.5) + 0.001, z: 0.5, vx: 0, vy: 0, vz: 0, yaw: -0.78, pitch: -0.12, grounded: true, ridingSpider: null, ridingHorse: null };
+                plantedPlants.clear();
+            resetPortalAnimals();
                 hearts = MAX_HEARTS; hunger = MAX_HUNGER; air = 10; armor = 0; xp = 0; xpLevel = 0;
             equippedArmor = { helmet: null, chestplate: null, leggings: null, boots: null };
             godMode = false; titanMech = null; wildMech = null; babyMech = null; summonedMech = null; ridingMech = false; riddenMech = null; mechBeams = []; mechMissiles = []; mechExplosions = []; pendingCraterJobs = []; bedrockMissileHits = 0; cameraShake = 0;
@@ -21806,7 +23856,7 @@
         function togglePause() {
             if (!active) return;
             paused = !paused;
-            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; cancelEatingHold();
+            mineBtnHeld = false; jumpBtnHeld = false; flyDownBtnHeld = false; tapPending = null; directMinePending = null; cancelEatingHold();
             lastJumpBtnTap = 0; lastSpaceTap = 0;
             clearDpadVisuals();
             if (paused && document.pointerLockElement === glCanvas && document.exitPointerLock) document.exitPointerLock();
@@ -21873,6 +23923,8 @@
                 announceStatus(flyMode ? '🕊️ Fly Mode ON — Hold 🕊️ FLY UP / Space to rise, ⬇️ DOWN / Shift to descend, double-click Jump to land!' : '🥾 Fly Mode OFF!');
             },
             toggleBossBars() { return toggleBossBarsVisibility(); },
+            toggleRealisticMode(forceState) { return toggleRealisticMode(forceState); },
+            isRealisticMode() { return Boolean(realisticMode); },
             toggleNight(fromHostSync = false) {
                 if (isOnlineGuest() && !fromHostSync) return blockGuestModeChange('Day / Night');
                 const wantNight = getSkyState(dayPhase).nightFactor < 0.5;
@@ -21956,9 +24008,10 @@
             },
             setFlyDownHold(on) {
                 flyDownBtnHeld = Boolean(on);
-                if (flyDownBtnHeld && (player.ridingSpider || climbingSpider)) exitSpiderAction();
+                if (flyDownBtnHeld && (player.ridingHorse || player.ridingSpider || climbingSpider)) exitSpiderAction();
             },
             dismountSpider: () => exitSpiderAction(),
+            dismountHorse: () => dismountHorse(false),
             setMoveDir(fwd, str) {
                 dpadInput.fwd = Math.max(-1, Math.min(1, Number(fwd) || 0));
                 dpadInput.str = Math.max(-1, Math.min(1, Number(str) || 0));
@@ -22037,6 +24090,7 @@
             openWorlds: () => openWorldsDialog(false),
             openMakeWorld: () => openWorldsDialog(true),
             openSkins: () => openSkinsDialog(),
+            moveChestSlotToHotbar: (chestSlotIdx, hotbarIdx, qty) => moveChestSlotToHotbar(chestSlotIdx, hotbarIdx, qty),
             openGive: () => openGiveDialog(),
             giveItem: (targetSlot, itemKey, qty) => giveItemToPlayer(targetSlot, itemKey, qty),
             getGiveTargets: () => getGiveTargets(),
@@ -22048,6 +24102,7 @@
             setRainbowLevel: (slot, lv) => setRainbowOutfitLevel(slot, lv),
             getRainbowStats: () => getRainbowOutfitStats(),
             unlockFaceDrawer: () => unlockFaceDrawer(),
+            unlockOutfitDesigner: () => unlockOutfitDesigner(),
             equipCustomFace: () => equipCustomFace(),
             finishCustomFace: (name) => finishCustomFace(name),
             renameCustomFace: (id, name) => renameCustomFace(id, name),
@@ -22101,6 +24156,8 @@
                 activeFace: getActiveFaceInfo(),
                 renamingFaceId,
                 customFaceCost: CUSTOM_FACE_COST,
+                customOutfitUnlocked: Boolean(wardrobe.customOutfitUnlocked),
+                customOutfitCost: CUSTOM_OUTFIT_COST,
                 outfitDesignSlot,
                 customDrafts: {
                     shirt: sanitizeFaceGrid(wardrobe.customDrafts.shirt, wardrobe.customOutfitSizes.shirt),
@@ -22199,16 +24256,19 @@
             if (e.code === 'KeyE' && !e.repeat) { openCraftDialog('craft'); return; }
             if (e.code === 'KeyI' && !e.repeat) { openCraftDialog('inventory'); return; }
             if (e.code === 'KeyG' && !e.repeat) { toggleGodMode(); return; }
+            if (e.code === 'KeyO' && !e.repeat) { toggleRealisticMode(); return; }
             if (e.code === 'KeyV' && !e.repeat && godMode) { toggleMechFly(); return; }
             if ((e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyC' || e.code === 'Escape') && !e.repeat) {
-                if (player.ridingSpider || climbingSpider) {
+                if (player.ridingHorse || player.ridingSpider || climbingSpider) {
                     if (e.code === 'Escape') e.preventDefault();
                     exitSpiderAction();
                     return;
                 }
             }
             if (e.code === 'KeyX' && !e.repeat) {
-                if (player.ridingSpider || climbingSpider) { exitSpiderAction(); return; }
+                if (player.ridingHorse || player.ridingSpider || climbingSpider) { exitSpiderAction(); return; }
+                const horseLook = findMobOnRay(lookDir(), 6.0, mm => mm.type === 'horse');
+                if (horseLook) { mountHorse(horseLook.mob); return; }
                 const spLook = findMobOnRay(lookDir(), 6.0);
                 if (spLook && (spLook.mob.type === 'spider' || spLook.mob.type === 'horror_spider')) { mountSpider(spLook.mob); return; }
                 if (godMode) { toggleRideMech(); return; }
@@ -22339,7 +24399,7 @@
             dpadEl.addEventListener('click', (e) => { e.stopPropagation(); });
         }
 
-        glCanvas.addEventListener('pointerdown', (e) => {
+        const onCanvasPointerDown = (e) => {
             e.preventDefault();
             if (!active) { start(); return; }
             if (paused) { togglePause(); return; }
@@ -22499,33 +24559,26 @@
                 return;
             }
             const canTapPlaceOrUse = !locked && Boolean(
-                (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154 || ptrHit.hit.id === 157 || ptrHit.hit.id === 158 || ptrHit.hit.id === 161))
+                (ptrHit && (ptrHit.hit.id === 16 || ptrHit.hit.id === 22 || ptrHit.hit.id === 17 || ptrHit.hit.id === 27 || ptrHit.hit.id === 28 || ptrHit.hit.id === 29 || ptrHit.hit.id === 32 || ptrHit.hit.id === 154 || ptrHit.hit.id === 157 || ptrHit.hit.id === 158 || ptrHit.hit.id === 161 || ptrHit.hit.id === 166 || ptrHit.hit.id === 167 || ptrHit.hit.id === 170 || ptrHit.hit.id === 171 || ptrHit.hit.id === 174 || ptrHit.hit.id === 175))
                 || (heldIt && heldIt.blockId && ptrHit)
-                || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.armor || heldIt.throwable || heldIt.tameWolf || heldIt.spawnMob))
+                || (heldIt && (heldIt.toolType === 'bow' || heldIt.toolType === 'flint' || heldIt.armor || heldIt.throwable || heldIt.tameWolf || heldIt.spawnMob || heldIt.boneMeal || heldIt.saddleItem))
             );
 
             if (canTapPlaceOrUse) {
-                // Tap-to-Place / Ignite TNT / Open Crafting Table / Eat Apple!
-                // Quick tap (< 0.28s) places right where you tapped; holding (>= 0.28s) transitions smoothly into Hold-to-Mine!
+                // Tap-to-Place / Bone Meal / Saddle / Ignite TNT / Open Crafting Table!
+                // Quick tap (< 0.35s) places/uses right where you tapped; holding directly on a block (>= 0.35s) transitions smoothly into Hold-to-Mine!
                 tapPending = { id: e.pointerId, pt, hit: ptrHit, holdTime: 0, armedMine: false };
+                directMinePending = null;
                 mineBtnHeld = false;
                 mineAimPt = null;
             } else {
-                // Bare hand / pickaxe / axe / shovel (or Pointer-Lock mode): immediate chip + Hold-to-Mine!
+                // Direct Press-on-Block ONLY: you MUST press directly ON a block & hold steadily to mine (NEVER breaks center '+' block when pressing air/sky!)
                 tapPending = null;
-                if (ptrHit) {
-                    targetHit = ptrHit;
-                    mineAimPt = locked ? null : { x: pt.x, y: pt.y };
-                    mineBtnHeld = true;
-                    handSwing = 1.0;
-                    playCraftSfx('hit');
-                    stepProgressiveMining(0.18);
-                } else {
-                    const centerRay = lookDir();
-                    const centerHit = raycastVoxel(world, player.x, eyeY, player.z, centerRay.x, centerRay.y, centerRay.z, 7.5);
-                    mineAimPt = null;
-                    if (centerHit) {
-                        targetHit = centerHit;
+                if (locked) {
+                    directMinePending = null;
+                    if (ptrHit) {
+                        targetHit = ptrHit;
+                        mineAimPt = null;
                         mineBtnHeld = true;
                         handSwing = 1.0;
                         playCraftSfx('hit');
@@ -22533,6 +24586,22 @@
                     } else {
                         mineBtnHeld = false;
                     }
+                } else if (ptrHit) {
+                    directMinePending = {
+                        id: e.pointerId,
+                        pt: { x: pt.x, y: pt.y },
+                        hit: ptrHit,
+                        blockKey: `${ptrHit.hit.x},${ptrHit.hit.y},${ptrHit.hit.z}`,
+                        holdTime: 0
+                    };
+                    mineBtnHeld = false;
+                    mineAimPt = null;
+                } else {
+                    // Pressed sky / empty air — DO NOT mine any block behind the center of the screen!
+                    directMinePending = null;
+                    mineBtnHeld = false;
+                    mineAimPt = null;
+                    clearMiningCracks();
                 }
             }
 
@@ -22540,7 +24609,8 @@
                 lookDrag = { active: true, id: e.pointerId, startX: e.clientX, startY: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
                 try { glCanvas.setPointerCapture(e.pointerId); } catch (_) {}
             }
-        });
+        };
+        glCanvas.addEventListener('pointerdown', onCanvasPointerDown);
 
         window.addEventListener('pointermove', (e) => {
             if (!active || paused) return;
@@ -22551,7 +24621,7 @@
             }
             if (lookDrag.active && e.pointerId === lookDrag.id) {
                 const totalDist = Math.hypot(e.clientX - lookDrag.startX, e.clientY - lookDrag.startY);
-                const dragThreshold = (mineBtnHeld || eatBtnHeld) ? 30 : 16;
+                const dragThreshold = (mineBtnHeld || eatBtnHeld || directMinePending) ? 30 : 16;
                 // Ignore small finger/trackpad tremor so tapping to place, holding to mine, or holding to eat never gets canceled!
                 if (!lookDrag.moved) {
                     if (totalDist <= dragThreshold) return;
@@ -22559,6 +24629,7 @@
                     mineBtnHeld = false;
                     mineAimPt = null;
                     tapPending = null;
+                    directMinePending = null;
                     clearMiningCracks();
                     cancelEatingHold();
                     lookDrag.lx = e.clientX;
@@ -22575,6 +24646,9 @@
         const endPtr = (e) => {
             if (moveJoy.active && e.pointerId === moveJoy.id) { moveJoy.active = false; moveJoy.dx = 0; moveJoy.dy = 0; }
             const isCancel = e.type === 'pointercancel';
+            if (directMinePending && e.pointerId === directMinePending.id) {
+                directMinePending = null;
+            }
             if (tapPending && e.pointerId === tapPending.id) {
                 const tp = tapPending;
                 tapPending = null;
@@ -22703,6 +24777,23 @@
                 resetSurvivalInventory();
                 selectedSlot = 0;
                 syncHUD();
+            },
+            _testDetonateTNTAt(x, y, z) {
+                detonateTNT({ x: Math.floor(x) + 0.5, y: Math.floor(y) + 0.5, z: Math.floor(z) + 0.5, fuse: 0 });
+                return true;
+            },
+            _testCreeperExplodeAt(x, y, z) {
+                const crX = Math.floor(x), crY = Math.floor(y), crZ = Math.floor(z);
+                for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) for (let dx = -2; dx <= 2; dx++) {
+                    if (Math.hypot(dx, dy, dz) > 2.2) continue;
+                    const bx = crX + dx, by = crY + dy, bz = crZ + dz;
+                    if (by <= 1 || by >= CH - 1) continue;
+                    const bid = world.get(bx, by, bz);
+                    if (bid !== 0 && bid !== 8 && bid !== 16 && bid !== 21 && bid !== 120 && bid !== 153 && bid !== 154 && bid !== 155 && bid !== 156 && bid !== 163) {
+                        world.set(bx, by, bz, 0);
+                    }
+                }
+                return true;
             },
             _testAddItem(itemKey, count = 1) {
                 const res = addItem(itemKey, count);
@@ -23124,6 +25215,93 @@
             _testDepositToChest(x, y, z, id, n) { return depositToChest(x, y, z, id, n); },
             _testTakeFromChest(x, y, z, slotIdx, n) { return takeFromChest(x, y, z, slotIdx, n); },
             _testSyncVillagers() { return syncVillagers(); },
+            _testSyncHorseCages() { return syncHorseCages(); },
+            _testGetHorseCages() { return (worlds.overworld && worlds.overworld.horseCages || []).map(c => Object.assign({}, c)); },
+            _testGetHorses() { return mobs.filter(m => m.type === 'horse').map(m => ({ x: m.x, y: m.y, z: m.z, coat: m.coat, cageId: m.cageId, trappedInCage: Boolean(m.trappedInCage), saddled: Boolean(m.saddled), riding: m === player.ridingHorse })); },
+            _testBreakCageBar(cageIdx = 0) {
+                const c = (worlds.overworld && worlds.overworld.horseCages || [])[cageIdx];
+                if (!c) return false;
+                world.ensureAround(c.x, c.z, gl, 4);
+                const bx = c.x + 2, by = c.y + 1, bz = c.z;
+                const bid = world.get(bx, by, bz);
+                finishBreakingBlock({ x: bx, y: by, z: bz, id: bid || 183 });
+                return Boolean(c.freed);
+            },
+            _testSaddleHorse(cageIdx = 0) {
+                const h = mobs.find(m => m.type === 'horse' && (cageIdx === null ? true : m.cageId === cageIdx)) || mobs.find(m => m.type === 'horse');
+                if (!h) return false;
+                return saddleHorse(h);
+            },
+            _testMountHorse(cageIdx = 0) {
+                const h = mobs.find(m => m.type === 'horse' && (cageIdx === null ? true : m.cageId === cageIdx)) || mobs.find(m => m.type === 'horse');
+                if (!h) return false;
+                return mountHorse(h);
+            },
+            _testDismountHorse() { return dismountHorse(false); },
+            _testIsRidingHorse() { return Boolean(player.ridingHorse && mobs.includes(player.ridingHorse)); },
+            _testApplyBoneMealAt(x, y, z) { return applyBoneMealAt(x, y, z); },
+            _testOpenChestAt(x, y, z) { return openChestAt(x, y, z); },
+            _testGetPlantedCount() { return plantedPlants.size; },
+            _testTravelTo(dim) { return travelToDimension(dim); },
+            _testGetEarthAnimals() {
+                return mobs.filter(m => m && EARTH_ANIMAL_TYPES.has(m.type)).map(m => ({
+                    type: m.type, x: m.x, y: m.y, z: m.z, viaPortal: Boolean(m.viaPortal), portalFrom: m.portalFrom || null, portalCd: m.portalCd || 0
+                }));
+            },
+            _testGetPortalAnimals() {
+                return {
+                    overworld: portalAnimalsByDim.overworld.map(a => ({ type: a.type, portalFrom: a.portalFrom })),
+                    nether: portalAnimalsByDim.nether.map(a => ({ type: a.type, portalFrom: a.portalFrom })),
+                    end: portalAnimalsByDim.end.map(a => ({ type: a.type, portalFrom: a.portalFrom }))
+                };
+            },
+            _testWalkAnimalIntoPortal(animalType, portalBlockId, bx, by, bz) {
+                const isEndP = (portalBlockId === 156);
+                // Build a clean flat floor + portal block, place animal 1 block beside it facing directly into the portal, and let its own AI step into the portal!
+                for (let dx = -2; dx <= 2; dx++) for (let dz = -2; dz <= 2; dz++) {
+                    world.set(bx + dx, by - 1, bz + dz, 3);
+                    world.set(bx + dx, by, bz + dz, 0);
+                    world.set(bx + dx, by + 1, bz + dz, 0);
+                    world.set(bx + dx, by + 2, bz + dz, 0);
+                }
+                if (isEndP) {
+                    world.set(bx, by - 1, bz, 156);
+                } else {
+                    world.set(bx, by - 1, bz, 16);
+                    world.set(bx, by, bz, 153);
+                    world.set(bx, by + 1, bz, 153);
+                }
+                const aMob = {
+                    type: animalType, face: 'normal', coat: animalType === 'horse' ? 'chestnut' : undefined,
+                    saddled: false, tamed: false, trappedInCage: false,
+                    x: bx + 0.5, y: by, z: bz - 1.0,
+                    yaw: 0, // facing +Z directly into (bx, by, bz)!
+                    hp: animalType === 'horse' ? 15 : 3, maxHp: animalType === 'horse' ? 15 : 3,
+                    timer: 10, hurt: 0, hopY: 0, hopVy: 0, fleeTimer: 0, biteCd: 0, portalCd: 0
+                };
+                mobs.push(aMob);
+                for (let s = 0; s < 45; s++) {
+                    if (!mobs.includes(aMob)) return true;
+                    aMob.yaw = 0;
+                    aMob.timer = 10;
+                    updateMobs(0.05);
+                }
+                return !mobs.includes(aMob);
+            },
+            _testCanvasPressAt(nx, ny, holdSec = 0) {
+                if (!active) start();
+                const rect = glCanvas.getBoundingClientRect ? glCanvas.getBoundingClientRect() : { left: 0, top: 0, width: glCanvas.width || 640, height: glCanvas.height || 360 };
+                const cx = rect.left + nx * (rect.width || 640);
+                const cy = rect.top + ny * (rect.height || 360);
+                const px = nx * W, py = ny * H;
+                const evDown = { pointerId: 77, button: 0, clientX: cx, clientY: cy, x: px, y: py, preventDefault() {} };
+                onCanvasPointerDown(evDown);
+                const steps = Math.max(0, Math.round(holdSec / 0.05));
+                for (let i = 0; i < steps; i++) update(0.05);
+                const midState = { mineBtnHeld, miningProgress, hasDirectPending: Boolean(directMinePending) };
+                endPtr({ type: 'pointerup', pointerId: 77, button: 0, clientX: cx, clientY: cy, x: px, y: py });
+                return midState;
+            },
             _testSyncOceanKrakens() { return syncOceanKrakens(); },
             _testFireGodzillaLaser(instant = true) {
                 const gz = mobs.find(m => m.type === 'godzilla');
@@ -23298,6 +25476,9 @@
                 rainbowChest: (() => { const sp = worlds.overworld ? worlds.overworld.rainbowChestSpot : null; return sp ? { x: sp.x, y: sp.y, z: sp.z, opened: Boolean(sp.opened) } : null; })(),
                 rainbowSwordCount: inv.rainbow_sword || 0,
                 hauntedMode,
+                realisticMode,
+                realisticShaders: Boolean(gl && wLoc && Object.prototype.hasOwnProperty.call(wLoc, 'uRealistic') && cLoc && Object.prototype.hasOwnProperty.call(cLoc, 'uRealistic')),
+                sunScreen: Object.assign({}, lastSunScreen),
                 hauntedCastleCount: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.length : 0,
                 hauntedCastles: (worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.map(c => ({ id: c.id, x: c.x, y: c.y, z: c.z, size: c.size || 61, radius: c.radius || 30, topY: c.topY || (c.y + 64), basementY: c.basementY !== undefined ? c.basementY : (c.y - 14), bossDefeated: Boolean(c.bossDefeated) })) : [],
                 hauntedSkulls: (hauntedMode && worlds.overworld && worlds.overworld.hauntedCastles) ? worlds.overworld.hauntedCastles.flatMap(c => { const rr = c.radius || 30; return [{ castleId: c.id, side: -1, x: c.x - 15, y: c.y + 7, z: c.z + rr + 4 }, { castleId: c.id, side: 1, x: c.x + 15, y: c.y + 7, z: c.z + rr + 4 }]; }) : [],

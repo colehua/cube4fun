@@ -938,8 +938,9 @@ try {
     assert.ok(Core && CC && reg, 'CubeCraftCore, CubeCraftActions and registry must exist');
     assert.equal(Core.MAX_HEARTS, 10, 'CubeCraft must have authentic 10 Hearts');
     assert.equal(Core.MAX_HUNGER, 10, 'CubeCraft must have authentic 10 Hunger');
-    assert.equal(Core.ATLAS_TILES, 198, 'CubeCraft must have 198 unique 16x16 pixel-art tiles (incl. Oak Door, Redstone/Lever/Plate/Trapdoor, Fire, Ladder & Oak Fence)');
-    assert.equal(Core.BLOCKS.filter(Boolean).length, 178, 'CubeCraft must have 178 Minecraft-style blocks (incl. Oak Door 166/167, Redstone 168..175, Fire 176, Ladder 177 & Oak Fence 178)');
+    assert.equal(Core.ATLAS_TILES, 203, 'CubeCraft must have 203 unique 16x16 pixel-art tiles (incl. Oak Door, Redstone/Lever/Plate/Trapdoor, Fire, Ladder, Oak Fence, 4 Saplings & Iron Bars)');
+    assert.equal(Core.BLOCKS.filter(Boolean).length, 183, 'CubeCraft must have 183 Minecraft-style blocks (incl. 4 Saplings 179..182 & Iron Bars 183)');
+    assert.ok(Core.ITEMS.b_179 && Core.ITEMS.b_180 && Core.ITEMS.b_181 && Core.ITEMS.b_182 && Core.ITEMS.b_183 && Core.ITEMS.bone_meal && Core.ITEMS.saddle && Core.ITEMS.egg_horse, 'CubeCraft must include 4 Saplings (179..182), Iron Bars (183), Bone Meal, Saddle & Horse Spawn Egg');
     assert.ok(Core.WOOD_BURNABLE_BLOCKS.has(4) && Core.WOOD_BURNABLE_BLOCKS.has(6) && Core.WOOD_BURNABLE_BLOCKS.has(17) && Core.WOOD_BURNABLE_BLOCKS.has(166) && Core.WOOD_BURNABLE_BLOCKS.has(174) && Core.WOOD_BURNABLE_BLOCKS.has(177) && Core.WOOD_BURNABLE_BLOCKS.has(178), 'WOOD_BURNABLE_BLOCKS must include wood logs, planks, Ladder, Oak Fence & wood-made blocks');
     assert.ok(!Core.WOOD_BURNABLE_BLOCKS.has(1) && !Core.WOOD_BURNABLE_BLOCKS.has(2) && !Core.WOOD_BURNABLE_BLOCKS.has(3) && !Core.WOOD_BURNABLE_BLOCKS.has(9) && !Core.WOOD_BURNABLE_BLOCKS.has(14) && !Core.WOOD_BURNABLE_BLOCKS.has(33), 'WOOD_BURNABLE_BLOCKS must NEVER burn non-wood blocks (grass, dirt, stone, bricks, cobble, wool)');
     assert.equal(Core.MAX_GOD_ORE_PER_WORLD, 10, 'Rainbow God Ore must be limited to strictly 10 per world');
@@ -2563,7 +2564,10 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-mech-sit"') && gamesHtmlSrc.includes('id="btn-cc-cockpit-sit"'), 'games.html must include Sit buttons (toolbar + cockpit dock) for sitting Mechs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-haunted"') && gamesHtmlSrc.includes('id="cc-haunted-overlay"'), 'games.html must include Haunted Mode button + scary overlay');
     assert.ok(gamesHtmlSrc.includes('cc-mech-dock-left') && gamesHtmlSrc.includes('cc-mech-dock-right'), 'games.html must split Mech phone controls into Left & Right rails so center viewport stays unobstructed');
-    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=62') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    assert.ok(gamesHtmlSrc.includes('arcade-extra-games-k.js?v=63') && gamesHtmlSrc.includes('arcade-multiplayer.js?v=9') && gamesHtmlSrc.includes('arcade-accounts.js?v=sync18') && gamesHtmlSrc.includes('arcade-3d-fx.js?v=9'), 'games.html must load bumped CubeCraft/Multiplayer/Accounts/3D cache-busters');
+    for (const accPage of ['games.html', 'game-mode2.html', 'game-mode3.html', 'rocket-vault.html']) {
+        assert.ok(fs.readFileSync(path.join(ROOT, accPage), 'utf8').includes('arcade-accounts.js?v=sync18'), `${accPage} must stay synced on arcade-accounts.js?v=sync18`);
+    }
     const mpSlotSrc = fs.readFileSync(path.join(ROOT, 'arcade-multiplayer.js'), 'utf8');
     assert.ok(mpSlotSrc.includes("slotSuffix ? ('__' + slotSuffix) : ''") && mpSlotSrc.includes('liveSlotDoc: true'), 'arcade-multiplayer.js must write Guest live updates to dedicated zero-contention per-slot Firestore docs');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-pvp"') && gamesHtmlSrc.includes('CubeCraftActions.togglePvpConsent()'), 'games.html must include Allow Punch PvP consent toggle button (#btn-cc-pvp)');
@@ -2572,7 +2576,7 @@ try {
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-hotbar-inv"') && gamesHtmlSrc.includes('CubeCraftActions.openInventory()'), 'games.html must include Bag Inventory button (#btn-cc-hotbar-inv) on the bottom hotbar');
     assert.ok(gamesHtmlSrc.includes('id="cc-craft-table-locked"') && gamesHtmlSrc.includes('id="cc-craft-recipes-section"'), 'games.html must include the Survival Crafting Table Required notice inside #cubecraft-craft-dialog');
     assert.ok(gamesHtmlSrc.indexOf('id="cc-survival-inv-section"') < gamesHtmlSrc.indexOf('id="cc-armor-section"'), 'Inventory & Hotbar switcher section must appear at the top of the CubeCraft Inventory dialog');
-    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
+    assert.ok(gamesHtmlSrc.includes('id="btn-cc-skins"') && gamesHtmlSrc.includes('👕 Skins') && gamesHtmlSrc.includes('id="cubecraft-skins-dialog"') && gamesHtmlSrc.includes('id="cc-skin-preview-canvas"') && gamesHtmlSrc.includes('id="cc-skins-faces-grid"') && gamesHtmlSrc.includes('id="cc-face-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-unlock-face-draw"') && gamesHtmlSrc.includes('id="btn-cc-face-done"') && gamesHtmlSrc.includes('id="cc-face-name-input"') && gamesHtmlSrc.includes('id="cc-face-rename-bar"') && gamesHtmlSrc.includes('id="cc-face-rename-input"') && gamesHtmlSrc.includes('id="btn-cc-face-rename-save"') && gamesHtmlSrc.includes('id="btn-cc-rename-active-face"') && gamesHtmlSrc.includes('CubeCraftActions.openRenameCustomFace()') && gamesHtmlSrc.includes('id="btn-cc-face-size-toggle"') && gamesHtmlSrc.includes('id="cc-face-size-input"') && gamesHtmlSrc.includes('id="btn-cc-face-size-apply"') && gamesHtmlSrc.includes('CubeCraftActions.finishCustomFace()') && gamesHtmlSrc.includes('id="cc-outfit-studio"') && gamesHtmlSrc.includes('id="cc-outfit-draw-locked"') && gamesHtmlSrc.includes('id="btn-cc-unlock-outfit-draw"') && gamesHtmlSrc.includes('id="cc-outfit-draw-editor"') && gamesHtmlSrc.includes('CubeCraftActions.unlockOutfitDesigner()') && gamesHtmlSrc.includes('100,000 💰') && gamesHtmlSrc.includes('id="cc-outfit-draw-canvas"') && gamesHtmlSrc.includes('id="btn-cc-design-shirt"') && gamesHtmlSrc.includes('id="btn-cc-design-pants"') && gamesHtmlSrc.includes('id="btn-cc-design-shoes"') && gamesHtmlSrc.includes('id="btn-cc-outfit-done"') && gamesHtmlSrc.includes('700 💰') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-panel"') && gamesHtmlSrc.includes('id="cc-rainbow-upgrades-grid"'), 'games.html must include CubeCraft Skins button, faces grid, 700-coin Face Drawer with Name/Rename UI, Done & ?x? Frame buttons, Custom Shirt/Pants/Shoes Designer Studio, and Rainbow Outfit Upgrades + Level Selector');
     assert.ok(gamesHtmlSrc.includes('id="btn-cc-overlay-dismount"') && gamesHtmlSrc.includes('id="btn-cc-spider-dismount"') && gamesHtmlSrc.includes('CubeCraftActions.dismountSpider()'), 'games.html must expose on-screen and toolbar Get Off Spider buttons');
     assert.ok(gamesHtmlSrc.includes('id="cc-face-shades"') && gamesHtmlSrc.includes('id="cc-outfit-shades"') && gamesHtmlSrc.includes('.cc-shade-picker'), 'games.html must render the 7-level Color Shade Picker below both Face and Outfit palettes');
     const ccOnlineAdapters = [];
@@ -2814,6 +2818,8 @@ try {
         assert.ok(w0.catalog.faces.length >= 10, `Must offer rich selectable faces (>=10, got ${w0.catalog.faces.length})`);
         assert.equal(w0.customFaceCost, 700, 'Custom Face Drawer must cost strictly 700 coins');
         assert.equal(w0.customFaceUnlocked, false, 'Custom Face Drawer must start locked until unlocked for 700 coins');
+        assert.equal(w0.customOutfitCost, 100000, 'Custom Clothes Designer (Shirt, Pants & Shoes) must cost strictly 100,000 coins');
+        assert.equal(w0.customOutfitUnlocked, false, 'Custom Clothes Designer must start locked until unlocked for 100,000 coins');
         const longPants = w0.catalog.pants.filter(p => p.style === 'long');
         assert.ok(longPants.length >= 10, `Must offer Long Pants in all different colors (>=10, got ${longPants.length})`);
         assert.ok(longPants.every(p => p.cost >= 380 && p.cost <= 450), 'Long Pants must cost around 400 coins');
@@ -2963,12 +2969,33 @@ try {
             assert.equal(fCC.setCustomFaceGridSize(8).size, 8, 'Restoring classic 8x8 square frame must work');
         }
 
-        // ✂️🎨 CUSTOM OUTFIT DESIGNER: Design your own Shirt, Pants (Long Pants or Shorts!) & Shoes + click Done to save unlimited designs + 3D Online sync!
+        // ✂️🎨 CUSTOM OUTFIT DESIGNER (100,000 💰 unlocks Shirt, Pants & Shoes ALL AT ONCE): locked until paid, then unlimited custom Shirts, Pants/Shorts & Shoes + 3D Online sync!
         {
             const hostCC = ccHost.sb.CubeCraftActions;
+            // 0) Must start locked & block designing Shirt, Pants or Shoes when coins < 100,000!
+            assert.equal(hostCC.getWardrobeState().customOutfitUnlocked, false, 'Clothes Designer must start locked before paying 100,000 coins');
+            ccHost.sb.localStorage.setItem('cube_arcade_coins', '50000');
+            const failOutfitUnlock = hostCC.unlockOutfitDesigner();
+            assert.equal(failOutfitUnlock.ok, false, 'Unlocking Clothes Designer with only 50,000 coins must be blocked');
+            assert.equal(failOutfitUnlock.reason, 'coins', 'Failed Clothes Designer unlock must report coins');
+            assert.equal(hostCC.getWardrobeState().customOutfitUnlocked, false, 'Clothes Designer must remain locked after failed unlock');
+            assert.equal(hostCC.setOutfitDesignerSlot('shirt'), false, 'Locked Clothes Designer must block switching to Shirt designer');
+            assert.equal(hostCC.fillCustomOutfit('shirt', '6'), false, 'Locked Clothes Designer must block painting Shirt');
+            assert.equal(hostCC.fillCustomOutfit('pants', '9'), false, 'Locked Clothes Designer must block painting Pants');
+            assert.equal(hostCC.fillCustomOutfit('shoes', 'a'), false, 'Locked Clothes Designer must block painting Shoes');
+            assert.equal(hostCC.finishCustomOutfit('shirt', 'Blocked Tee').ok, false, 'Locked Clothes Designer must block saving custom clothes');
+            assert.equal(Number(ccHost.sb.localStorage.getItem('cube_arcade_coins')), 50000, 'Blocked Clothes Designer attempts must deduct 0 coins');
+            // Pay 100,000 coins ONCE -> unlocks Shirt, Pants & Shoes ALL AT ONCE!
+            ccHost.sb.localStorage.setItem('cube_arcade_coins', '100410');
+            const unlockOutfitRes = hostCC.unlockOutfitDesigner();
+            assert.equal(unlockOutfitRes.ok && unlockOutfitRes.purchased && unlockOutfitRes.cost === 100000, true, 'Paying 100,000 coins must unlock Clothes Designer (Shirt, Pants & Shoes all at once)');
+            assert.equal(hostCC.getWardrobeState().customOutfitUnlocked, true, 'customOutfitUnlocked must now be true');
+            assert.equal(Number(ccHost.sb.localStorage.getItem('cube_arcade_coins')), 410, 'Unlocking Clothes Designer must deduct exact 100,000 coins');
+            const savedAfterOutfitUnlock = JSON.parse(ccHost.sb.localStorage.getItem('cube_cubecraft_wardrobe_v1'));
+            assert.equal(savedAfterOutfitUnlock.customOutfitUnlocked, true, 'customOutfitUnlocked must persist in localStorage');
             const coinsBeforeDesign = ccHost.sb.localStorage.getItem('cube_arcade_coins');
             // 1) Design Custom Shirt -> click Done
-            assert.equal(hostCC.setOutfitDesignerSlot('shirt'), true, 'Must switch outfit designer to Shirt');
+            assert.equal(hostCC.setOutfitDesignerSlot('shirt'), true, 'Must switch outfit designer to Shirt once unlocked');
             assert.equal(hostCC.fillCustomOutfit('shirt', '6'), true, 'Must fill custom shirt canvas with Red');
             assert.equal(hostCC.setCustomOutfitPixel('shirt', 3, 3, '8'), true, 'Must paint gold star center on custom shirt');
             assert.equal(hostCC.setCustomOutfitPixel('shirt', 4, 3, '8'), true, 'Must paint gold star pixel on custom shirt');
@@ -2978,7 +3005,7 @@ try {
             assert.equal(hostCC.getWardrobeState().shirt, doneSh1.id, 'Saved custom Shirt must auto-equip');
             assert.equal(doneSh1.grid, shirtGrid1, 'Saved custom Shirt must preserve exact 64-char pixel design');
             // 2) Design Custom Pants (Shorts style!) -> click Done, then design a 2nd Long Pants -> click Done
-            assert.equal(hostCC.setOutfitDesignerSlot('pants'), true, 'Must switch outfit designer to Pants');
+            assert.equal(hostCC.setOutfitDesignerSlot('pants'), true, 'Must switch outfit designer to Pants (unlocked together with Shirt & Shoes)');
             assert.equal(hostCC.setCustomPantsStyle('shorts'), 'shorts', 'Must select Shorts style for custom Pants');
             assert.equal(hostCC.fillCustomOutfit('pants', '9'), true, 'Must fill custom shorts with Green');
             assert.equal(hostCC.setCustomOutfitPixel('pants', 2, 2, '3'), true, 'Must paint white stripe on custom shorts');
@@ -2990,13 +3017,13 @@ try {
             const donePa2 = hostCC.finishCustomOutfit('pants', 'Galaxy Jeans');
             assert.equal(donePa2.ok && donePa2.count === 2 && donePa2.style === 'long', true, 'Saving 2nd custom Long Pants must add to collection');
             // 3) Design Custom Shoes -> click Done
-            assert.equal(hostCC.setOutfitDesignerSlot('shoes'), true, 'Must switch outfit designer to Shoes');
+            assert.equal(hostCC.setOutfitDesignerSlot('shoes'), true, 'Must switch outfit designer to Shoes (unlocked together with Shirt & Pants)');
             assert.equal(hostCC.fillCustomOutfit('shoes', 'a'), true, 'Must fill custom shoes with Cyan');
             assert.equal(hostCC.setCustomOutfitPixel('shoes', 4, 5, '8'), true, 'Must paint gold lightning bolt on custom shoes');
             const shoesGrid1 = hostCC.getWardrobeState().customDrafts.shoes;
             const doneSo1 = hostCC.finishCustomOutfit('shoes', 'Turbo Kicks');
             assert.equal(doneSo1.ok && doneSo1.count === 1 && doneSo1.name === 'Turbo Kicks', true, 'Saving custom Shoes via Done must succeed');
-            assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), coinsBeforeDesign, 'Designing custom Shirt, Pants & Shoes must be FREE (0 coins)');
+            assert.equal(ccHost.sb.localStorage.getItem('cube_arcade_coins'), coinsBeforeDesign, 'Once unlocked for 100,000 coins, designing unlimited Shirt, Pants & Shoes must cost 0 extra coins');
             // Switch back to Jungle Shorts and verify live 3D online sync carries exact customShirt, customPants, customPantsStyle & customShoes!
             assert.equal(hostCC.selectSkin('pants', donePa1.id).ok, true, 'Must switch back to saved Jungle Shorts anytime');
             ccGuest.ad.applyHostState(ccHost.ad.packHostState(), 1);
@@ -3331,21 +3358,57 @@ try {
         reg._testDeleteWorld(freshCreativeW.id);
     }
 
-    // 🧰 SURVIVAL CRAFTING TABLE ONLY: In Survival, the ONLY way to craft is by using a placed 🧰 Crafting Table block!
+    // 🧰 SURVIVAL CRAFTING TABLE RULE: Without a Crafting Table in Survival, the ONLY block you can craft is a 🧰 Crafting Table (b_17); ALL other items REQUIRE a placed Crafting Table!
     {
+        const handOnlyRecipes = Core.RECIPES.filter(Core.isHandCraftableRecipe);
+        assert.equal(handOnlyRecipes.length, 1, 'Strictly ONLY 1 recipe (Crafting Table) may be hand-craftable without a Crafting Table');
+        assert.equal(handOnlyRecipes[0].id, 'table', 'The sole hand-craftable recipe must be id="table"');
+        assert.equal(handOnlyRecipes[0].out, 'b_17', 'The sole hand-craftable recipe must output Crafting Table (b_17)');
+
         CC.setMode('survival');
         reg._testResetSurvivalInventory();
-        reg._testGiveItem('b_4', 4); // 4 Oak Logs (enough to craft Oak Planks)
         assert.equal(CC.isUsingCraftingTable(), false, 'Survival must NOT start at a Crafting Table');
-        assert.equal(CC.openCraft(), false, 'Pressing Craft without looking at a Crafting Table in Survival must be blocked');
-        assert.equal(CC.craftRecipe('planks'), false, 'Survival must BLOCK crafting without using a placed Crafting Table');
-        assert.equal(CC.getInventoryState().inv.b_4, 4, 'Blocked craft attempt must NOT consume Oak Logs');
-        assert.equal(CC.getInventoryState().inv.b_6 || 0, 0, 'Blocked craft attempt must NOT produce Oak Planks');
-        // Opening Inventory in Survival must still NOT allow crafting!
+        assert.equal(CC.craftRecipe('table'), false, 'Hand-crafting a Crafting Table with 0 wood/planks must fail');
+
+        // 1) Hand-craft Crafting Table from 1 Oak Log (no Crafting Table needed!)
+        reg._testGiveItem('b_4', 4);
+        assert.equal(CC.openCraft(), true, 'Pressing Craft without a Crafting Table in Survival opens Hand Crafting (Crafting Table only)');
+        assert.equal(CC.isUsingCraftingTable(), false, 'Opening Craft without a placed Crafting Table must NOT unlock full table crafting');
+        assert.equal(CC.craftRecipe('planks'), false, 'Survival must BLOCK crafting Oak Planks without a placed Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_4, 4, 'Blocked planks craft must NOT consume Oak Logs');
+        assert.equal(CC.getInventoryState().inv.b_6 || 0, 0, 'Blocked planks craft must NOT produce Oak Planks');
+        assert.equal(CC.craftRecipe('table'), true, 'Survival MUST allow crafting a Crafting Table without a Crafting Table (from 1 Oak Log)');
+        assert.equal(CC.getInventoryState().inv.b_17, 1, 'Hand-crafting a Crafting Table from 1 Oak Log must yield 1 Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_4, 3, 'Hand-crafting a Crafting Table from Oak Log must consume exactly 1 Oak Log');
+
+        // 2) Hand-craft Crafting Table from any other biome log (e.g. Cherry Log) AND from 4 Oak Planks!
+        reg._testResetSurvivalInventory();
+        reg._testGiveItem('b_63', 1);
+        assert.equal(CC.craftRecipe('table'), true, 'Survival MUST allow crafting a Crafting Table from 1 Cherry Log without a Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_17, 1, 'Hand-crafting from Cherry Log must yield 1 Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_63 || 0, 0, 'Hand-crafting from Cherry Log must consume 1 Cherry Log');
+        reg._testGiveItem('b_6', 4);
+        assert.equal(CC.craftRecipe('table'), true, 'Survival MUST allow crafting a Crafting Table from 4 Oak Planks without a Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_17, 2, 'Hand-crafting from 4 Oak Planks must yield a 2nd Crafting Table');
+        assert.equal(CC.getInventoryState().inv.b_6 || 0, 0, 'Hand-crafting from Oak Planks must consume 4 Oak Planks');
+
+        // 3) Opening Inventory without a Crafting Table must STILL block EVERY non-Crafting-Table recipe in Core.RECIPES!
         assert.equal(CC.openInventory(), true, 'Opening Inventory in Survival must still succeed');
         assert.equal(CC.isUsingCraftingTable(), false, 'Opening Inventory alone must NOT unlock Crafting Table in Survival');
-        assert.equal(CC.craftRecipe('planks'), false, 'Crafting from Inventory without a Crafting Table must stay blocked in Survival');
-        // Place a real Crafting Table block (17) next to the player and tap/use it -> crafting works!
+        for (const r of Core.RECIPES) {
+            if (r.out === 'b_17') continue;
+            for (const [ck, need] of Object.entries(r.cost)) reg._testGiveItem(ck, need);
+        }
+        for (const r of Core.RECIPES) {
+            if (r.out === 'b_17') continue;
+            assert.equal(CC.craftRecipe(r.id), false, `Recipe "${r.id}" MUST be blocked in Survival without a placed Crafting Table`);
+        }
+
+        // 4) Place a real Crafting Table block (17) next to the player and tap/use it -> ALL other items unlock!
+        reg._testResetSurvivalInventory();
+        reg._testGiveItem('b_4', 4);
+        reg._testGiveItem('b_51', 1);
+        reg._testGiveItem('b_63', 1);
         reg._testMove(10.5, undefined, 10.5, 0, 0);
         const stAt = reg.getDebugState();
         const tx = Math.floor(stAt.player.x) + 1, ty = Math.floor(stAt.player.y), tz = Math.floor(stAt.player.z);
@@ -3353,22 +3416,43 @@ try {
         // Too far away -> rejected
         reg._testMove(tx + 20, undefined, tz + 20, 0, 0);
         assert.equal(CC.openCraftingTableAt(tx, ty, tz), false, 'Cannot open a Crafting Table from 20+ blocks away');
-        // Walk next to Crafting Table -> openCraftingTableAt succeeds & crafting succeeds!
+        // Walk next to Crafting Table -> openCraftingTableAt succeeds & other recipes succeed!
         reg._testMove(tx - 1.5, ty, tz + 0.5, 0, 0);
         assert.equal(CC.openCraftingTableAt(tx, ty, tz), true, 'Tapping/opening a nearby placed Crafting Table in Survival must succeed');
         assert.equal(CC.isUsingCraftingTable(), true, 'Using placed Crafting Table must unlock Survival crafting');
         assert.equal(CC.craftRecipe('planks'), true, 'Crafting Oak Planks at a placed Crafting Table must succeed in Survival');
         assert.equal(CC.getInventoryState().inv.b_6, 4, 'Crafting at the Crafting Table must produce 4 Oak Planks');
-        // Breaking the Crafting Table immediately revokes Survival crafting!
+        assert.equal(CC.craftRecipe('spruce_planks'), true, 'Crafting Spruce Planks at a placed Crafting Table must succeed');
+        assert.equal(CC.craftRecipe('cherry_planks'), true, 'Crafting Cherry Planks at a placed Crafting Table must succeed');
+        assert.equal(CC.craftRecipe('sticks'), true, 'Crafting Sticks at a placed Crafting Table must succeed');
+        assert.equal(CC.getInventoryState().inv.stick, 4, 'Crafting Sticks at the Crafting Table must produce 4 Sticks');
+        // Breaking the Crafting Table immediately revokes crafting for all other items (but Crafting Table itself stays hand-craftable)!
         reg._testSetBlock(tx, ty, tz, 0);
-        assert.equal(CC.isUsingCraftingTable(), false, 'Removing the Crafting Table block must immediately revoke Survival crafting');
-        assert.equal(CC.craftRecipe('planks'), false, 'Survival crafting must fail again once the Crafting Table block is gone');
-        // Re-place table, open, then close -> crafting is blocked again once closed!
+        assert.equal(CC.isUsingCraftingTable(), false, 'Removing the Crafting Table block must immediately revoke Survival table crafting');
+        assert.equal(CC.craftRecipe('planks'), false, 'Survival planks crafting must fail again once the Crafting Table block is gone');
+        assert.equal(CC.craftRecipe('table'), true, 'Hand-crafting a replacement Crafting Table must still work once the table is gone');
+        // Re-place table, open, then close -> crafting other items is blocked again once closed!
         reg._testSetBlock(tx, ty, tz, 17);
         assert.equal(CC.openCraftingTableAt(tx, ty, tz), true, 'Re-opening replaced Crafting Table must succeed');
         assert.equal(CC.closeCraft(), true, 'Closing Crafting Table dialog must succeed');
         assert.equal(CC.isUsingCraftingTable(), false, 'Closing dialog must exit Crafting Table state');
-        assert.equal(CC.craftRecipe('planks'), false, 'Cannot craft after closing the Crafting Table dialog in Survival');
+        assert.equal(CC.craftRecipe('planks'), false, 'Cannot craft other items after closing the Crafting Table dialog in Survival');
+        // Blast-proof Obsidian (16), Crying Obsidian (120) & Rainbow God Ore (163) against TNT and Creepers!
+        reg._testSetBlock(tx + 4, ty, tz + 4, 16);  // Obsidian
+        reg._testSetBlock(tx + 5, ty, tz + 4, 120); // Crying Obsidian
+        reg._testSetBlock(tx + 6, ty, tz + 4, 163); // Rainbow God Ore
+        reg._testSetBlock(tx + 5, ty, tz + 3, 2);   // Dirt (should blow up)
+        reg._testDetonateTNTAt(tx + 5, ty, tz + 3);
+        assert.equal(reg._testGetBlock(tx + 4, ty, tz + 4), 16, 'Obsidian (16) MUST NOT blow up from TNT');
+        assert.equal(reg._testGetBlock(tx + 5, ty, tz + 4), 120, 'Crying Obsidian (120) MUST NOT blow up from TNT');
+        assert.equal(reg._testGetBlock(tx + 6, ty, tz + 4), 163, 'Rainbow God Ore (163) MUST NOT blow up from TNT');
+        assert.equal(reg._testGetBlock(tx + 5, ty, tz + 3), 0, 'Normal Dirt next to TNT must still blow up');
+        reg._testSetBlock(tx + 5, ty, tz + 3, 2);
+        reg._testCreeperExplodeAt(tx + 5, ty, tz + 3);
+        assert.equal(reg._testGetBlock(tx + 4, ty, tz + 4), 16, 'Obsidian (16) MUST NOT blow up from a Creeper');
+        assert.equal(reg._testGetBlock(tx + 5, ty, tz + 4), 120, 'Crying Obsidian (120) MUST NOT blow up from a Creeper');
+        assert.equal(reg._testGetBlock(tx + 6, ty, tz + 4), 163, 'Rainbow God Ore (163) MUST NOT blow up from a Creeper');
+        assert.equal(reg._testGetBlock(tx + 5, ty, tz + 3), 0, 'Normal Dirt next to Creeper must still blow up');
         // Spawn camp Crafting Table must exist near (0.5, 0.5) so new Survival worlds always have a reachable Crafting Table!
         const newW = CC.makeWorld('CraftTableTest', 'survival', 'normal');
         assert.ok(newW && newW.id, 'Fresh Survival world must create cleanly');
@@ -3691,9 +3775,185 @@ try {
         const ccSrcCheck = fs.readFileSync(path.join(ROOT, 'arcade-extra-games-k.js'), 'utf8');
         assert.ok(ccSrcCheck.includes('tailWag') && ccSrcCheck.includes('legSwing') && ccSrcCheck.includes('wingFlap'), 'CubeCraft 3D mobs must include animated leg swings, chicken wing flaps & wagging tamed wolf tails');
         assert.ok(ccSrcCheck.includes("hctx.fillText('N'") && ccSrcCheck.includes("hctx.fillText('E'") && ccSrcCheck.includes("hctx.fillText('S'") && ccSrcCheck.includes("hctx.fillText('W'") && ccSrcCheck.includes('1.5-Block Animal Pen Barrier!'), 'CubeCraft HUD must render N/E/S/W radar compass & Oak Fence crosshair callout');
+
+        // 👆⛏️ DIRECT PRESS-ON-BLOCK-ONLY MINING: pressing sky/empty air NEVER breaks the block behind the center '+' sign!
+        CC.setMode('survival');
+        reg._testResetSurvivalInventory();
+        for (let y = 100; y <= 108; y++) for (let dx = -3; dx <= 3; dx++) for (let dz = -5; dz <= 3; dz++) reg._testSetBlock(40 + dx, y, 40 + dz, y === 100 ? 3 : 0);
+        reg._testSetBlock(40, 102, 37, 2); // Single Dirt block dead-center 3 blocks straight ahead at eye level!
+        reg._testMove(40.5, 101.001, 40.5, 0, 0); // Looking straight -Z at (40, 102, 37)!
+        // 1) Hold top-left open sky (0.08, 0.08) for 1.6s -> MUST NOT mine or break the center Dirt block!
+        const skyHold = reg._testCanvasPressAt(0.08, 0.08, 1.6);
+        assert.equal(skyHold.mineBtnHeld, false, 'Pressing empty sky must NOT engage mining');
+        assert.equal(reg._testGetBlock(40, 102, 37), 2, 'Pressing empty sky for 1.6s must NEVER accidentally break the block in the center of the screen!');
+        // 2) Brief accidental tap directly on the Dirt block (0.15s < 0.35s hold threshold) -> MUST NOT break it!
+        reg._testCanvasPressAt(0.5, 0.5, 0.15);
+        assert.equal(reg._testGetBlock(40, 102, 37), 2, 'Quick accidental press (<0.35s) on a block must NOT immediately break it');
+        // 3) Deliberately press & hold directly ON the Dirt block (0.5, 0.5) for 1.6s -> breaks THAT block cleanly!
+        reg._testCanvasPressAt(0.5, 0.5, 1.6);
+        assert.equal(reg._testGetBlock(40, 102, 37), 0, 'Holding directly on the Dirt block for >1s must mine and break it cleanly');
+
+        // 🧑‍🌾🐾 UPGRADED VILLAGERS & ANIMALS: clean normal faces, Villager professions/hats/emerald eyes/continuous robe!
+        assert.ok(ccSrcCheck.includes("const FACE_STYLES = ['normal']") && ccSrcCheck.includes('VILLAGER_PROFS') && ccSrcCheck.includes('wide woven straw hat brim') && ccSrcCheck.includes('MAJESTIC 3D VOXEL HORSE'), 'CubeCraft must ship upgraded Villagers, clean animal faces & 3D voxel Horses');
+
+        // 🐴⛓️🪑 HORSES IN CAGES + BREAK CAGE + RESCUE CHEST SADDLE + RIDE HORSE!
+        const cages = reg._testGetHorseCages();
+        assert.ok(cages.length >= 3, `Overworld must generate at least 3 Horse Rescue Cages (got ${cages.length})`);
+        const cg0 = cages[0];
+        reg._testMove(cg0.x + 5.5, cg0.y + 1.001, cg0.z + 0.5, 0, 0);
+        reg._testSyncHorseCages();
+        assert.equal(reg._testGetBlock(cg0.x + 2, cg0.y + 1, cg0.z), 183, 'Horse Cage walls must be see-through Iron Bars (183)');
+        assert.equal(reg._testGetBlock(cg0.chestX, cg0.chestY, cg0.chestZ), 29, 'Horse Cage must include a Rescue Chest (29) right beside it');
+        const rescueSlots = reg._testChestSlots(cg0.chestX, cg0.chestY, cg0.chestZ);
+        assert.ok(rescueSlots.some(s => s && s.id === 'saddle' && s.qty >= 1), 'Horse Cage Rescue Chest must contain a Saddle');
+        assert.ok(rescueSlots.some(s => s && s.id === 'bone_meal' && s.qty >= 1), 'Horse Cage Rescue Chest must contain Bone Meal');
+        const hPre = reg._testGetHorses().find(h => h.cageId === 0);
+        assert.ok(hPre && hPre.trappedInCage === true && hPre.saddled === false, 'Caged Horse #0 must start trapped inside its Iron Bars cage');
+        assert.equal(reg._testSaddleHorse(0), false, 'Cannot saddle a Horse while it is still trapped inside an intact cage');
+        assert.equal(reg._testMountHorse(0), false, 'Cannot mount a Horse while it is still trapped inside an intact cage');
+        assert.equal(reg._testBreakCageBar(0), true, 'Breaking an Iron Bar on the Horse Cage must FREE the Horse');
+        const hFreed = reg._testGetHorses().find(h => h.cageId === 0);
+        assert.ok(hFreed && hFreed.trappedInCage === false, 'Horse #0 must be free after its cage bar is broken');
+        assert.equal(reg._testMountHorse(0), false, 'Cannot ride a freed Horse until you equip a Saddle on it');
+        reg._testGiveItem('saddle', 1);
+        assert.equal(reg._testSaddleHorse(0), true, 'Using a Saddle on the freed Horse must saddle it');
+        assert.equal(reg._testMountHorse(0), true, 'Mounting the saddled Horse must succeed');
+        assert.equal(reg._testIsRidingHorse(), true, 'Player must now be riding the saddled Horse');
+        assert.equal(reg._testDismountHorse(), true, 'Dismounting the Horse must succeed');
+        assert.equal(reg._testIsRidingHorse(), false, 'Player must no longer be riding the Horse after dismounting');
+
+        // 🌱✨ SAPLINGS (179..182) + BONE MEAL (bone_meal) GROW ANY PLANT WAY FASTER!
+        for (const sk of ['b_179', 'b_180', 'b_181', 'b_182', 'b_183', 'bone_meal', 'saddle', 'egg_horse']) {
+            assert.equal(Core.getItemSpriteInfo(sk).hasArt, true, `${sk} must render a crisp pixel-art sprite`);
+        }
+        reg._testGiveItem('bone_meal', 10);
+        // 1) Oak Sapling (179) + Bone Meal -> instant full Oak Tree (Logs 4 + Leaves 5)!
+        for (let y = 100; y <= 112; y++) for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) reg._testSetBlock(80 + dx, y, 80 + dz, y === 100 ? 1 : 0);
+        reg._testMove(84.5, 101.001, 80.5, 0, 0);
+        reg._testSetBlock(80, 101, 80, 179);
+        assert.equal(reg._testApplyBoneMealAt(80, 101, 80), true, 'Bone Meal on Oak Sapling (179) must succeed');
+        assert.equal(reg._testGetBlock(80, 101, 80), 4, 'Bone Meal on Oak Sapling must grow an Oak Log trunk (4)');
+        assert.equal(reg._testGetBlock(80, 104, 80), 4, 'Grown Oak Tree trunk must reach at least 4 blocks tall');
+        assert.equal(reg._testGetBlock(81, 105, 80), 5, 'Grown Oak Tree must sprout Oak Leaves canopy (5)');
+        // 2) Cherry Sapling (182) + Bone Meal -> instant Cherry Blossom Tree (Cherry Logs 63 + Cherry Leaves 65)!
+        for (let y = 100; y <= 112; y++) for (let dx = -3; dx <= 3; dx++) for (let dz = -3; dz <= 3; dz++) reg._testSetBlock(92 + dx, y, 80 + dz, y === 100 ? 1 : 0);
+        reg._testSetBlock(92, 101, 80, 182);
+        assert.equal(reg._testApplyBoneMealAt(92, 101, 80), true, 'Bone Meal on Cherry Sapling (182) must succeed');
+        assert.equal(reg._testGetBlock(92, 101, 80), 63, 'Bone Meal on Cherry Sapling must grow a Cherry Log trunk (63)');
+        assert.equal(reg._testGetBlock(93, 105, 80), 65, 'Grown Cherry Tree must sprout pink Cherry Leaves (65)');
+        // 3) Cactus (19) + Bone Meal -> shoots +2 blocks taller!
+        reg._testSetBlock(74, 100, 80, 7);
+        reg._testSetBlock(74, 101, 80, 19);
+        reg._testSetBlock(74, 102, 80, 0); reg._testSetBlock(74, 103, 80, 0);
+        assert.equal(reg._testApplyBoneMealAt(74, 101, 80), true, 'Bone Meal on Cactus (19) must succeed');
+        assert.equal(reg._testGetBlock(74, 103, 80), 19, 'Bone Meal on Cactus must grow it +2 blocks taller');
+        // 4) Wheat Crop (164) + Bone Meal -> spreads surrounding crops & awards bonus Wheat!
+        reg._testSetBlock(70, 100, 80, 1); reg._testSetBlock(71, 100, 80, 1); reg._testSetBlock(69, 100, 80, 1);
+        reg._testSetBlock(70, 101, 80, 164); reg._testSetBlock(71, 101, 80, 0); reg._testSetBlock(69, 101, 80, 0);
+        const wPre = CC.getInventoryState().inv.wheat || 0;
+        assert.equal(reg._testApplyBoneMealAt(70, 101, 80), true, 'Bone Meal on Wheat Crop (164) must succeed');
+        assert.ok((CC.getInventoryState().inv.wheat || 0) >= wPre + 2, 'Bone Meal on Wheat Crop must grant bonus Wheat');
+        assert.equal(reg._testGetBlock(71, 101, 80), 164, 'Bone Meal on Wheat Crop must spread lush Wheat Crops nearby');
+        // 5) Grass Block (1) + Bone Meal -> blooms plants/saplings on top!
+        for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { reg._testSetBlock(64 + dx, 100, 80 + dz, 1); reg._testSetBlock(64 + dx, 101, 80 + dz, 0); }
+        assert.equal(reg._testApplyBoneMealAt(64, 100, 80), true, 'Bone Meal on Grass Block (1) must bloom plants');
+        assert.ok(reg._testGetBlock(64, 101, 80) === 164 || (reg._testGetBlock(64, 101, 80) >= 179 && reg._testGetBlock(64, 101, 80) <= 182), 'Bone Meal on Grass Block must sprout a Wheat Crop or Sapling on top');
+
+        // ✨🌅 REALISTIC MODE & ULTRA-REALISTIC ANIMALS: WebGL shaders (water waves, Fresnel reflection, ACES tone map, Mie fog), volumetric clouds, sunbeams, fireflies, ground shadows & lifelike breed coats!
+        const gamesHtmlRealistic = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+        assert.ok(gamesHtmlRealistic.includes('id="btn-cc-realistic"') && gamesHtmlRealistic.includes('CubeCraftActions.toggleRealisticMode()'), 'games.html must include the Realistic Mode toolbar toggle button');
+        assert.ok(ccSrcCheck.includes('uniform float uRealistic') && ccSrcCheck.includes('uniform float uIsWater') && ccSrcCheck.includes('uniform vec3 uSunDir') && ccSrcCheck.includes('uniform float uUnlit'), 'CubeCraft WebGL shaders must wire uRealistic, uIsWater, uSunDir & uUnlit uniforms');
+        assert.ok(ccSrcCheck.includes('function pushGroundShadow') && ccSrcCheck.includes('LIFELIKE REALISTIC PIG') && ccSrcCheck.includes('LIFELIKE REALISTIC SHEEP') && ccSrcCheck.includes('LIFELIKE REALISTIC COW') && ccSrcCheck.includes('LIFELIKE REALISTIC CHICKEN') && ccSrcCheck.includes('LIFELIKE REALISTIC TIMBER WOLF'), 'All CubeCraft animals must ship upgraded lifelike anatomy, breed coats & ground contact shadows');
+        // Ensure zero accidental duplicate Horse branch inside render3D()
+        const horseBranches = ccSrcCheck.match(/\} else if \(m\.type === 'horse'\) \{/g) || [];
+        assert.equal(horseBranches.length, 2, `Expected exactly 2 horse branches (1 AI in update + 1 model in render3D), got ${horseBranches.length}`);
+        assert.equal(CC.isRealisticMode(), false, 'Realistic Mode must start OFF by default in a fresh session');
+        assert.equal(CC.toggleRealisticMode(true), true, 'toggleRealisticMode(true) must enable Realistic Mode');
+        assert.equal(CC.isRealisticMode(), true, 'isRealisticMode() must report true when ON');
+        assert.equal(sandbox.localStorage.getItem('cube_cc_realistic_mode'), '1', 'Realistic Mode preference must persist to localStorage');
+        const realBtn = sandbox.document.getElementById('btn-cc-realistic');
+        assert.equal(realBtn.getAttribute('aria-pressed'), 'true', 'Realistic Mode toolbar button must reflect aria-pressed="true"');
+        const dbgReal = reg.getDebugState();
+        assert.equal(dbgReal.realisticMode, true, 'getDebugState().realisticMode must be true when enabled');
+        assert.equal(dbgReal.realisticShaders, true, 'Realistic Mode shader uniforms must be compiled & wired');
+        // Render Realistic Mode cleanly across Daytime, Golden Sunset, Starry Night (fireflies), and Rain!
+        for (const pDay of [0.16, 0.45, 0.72]) {
+            reg._testSetDayPhase(pDay);
+            reg._testStep(0.05);
+        }
+        CC.toggleWeather();
+        reg._testStep(0.05);
+        CC.toggleWeather();
+        assert.equal(CC.toggleRealisticMode(false), false, 'toggleRealisticMode(false) must cleanly disable Realistic Mode');
+        assert.equal(sandbox.localStorage.getItem('cube_cc_realistic_mode'), '0', 'Disabling Realistic Mode must persist "0" to localStorage');
+        reg._testSetDayPhase(0.16);
+
+        // 🔥🟣🌌 NO EARTH ANIMALS IN NETHER + ANIMALS WALKING INTO NETHER OR END PORTALS TELEPORT THERE!
+        {
+            reg._testTravelTo('nether');
+            assert.equal(reg.getDebugState().dimension, 'nether', 'Must enter The Nether');
+            assert.equal(reg._testGetEarthAnimals().length, 0, 'The Nether must NEVER naturally have any Earth animals (pig/cow/sheep/chicken/wolf/horse)');
+            // Spawn eggs for Earth animals must ALSO be blocked in The Nether (only portal entry allowed!)
+            CC.setMode('creative');
+            for (const eggK of ['egg_pig', 'egg_cow', 'egg_sheep', 'egg_chicken', 'egg_wolf', 'egg_horse']) {
+                reg._testClickHeldSpawnEgg(eggK);
+            }
+            assert.equal(reg._testGetEarthAnimals().length, 0, 'Earth animal Spawn Eggs must NOT spawn Earth animals directly inside The Nether');
+            // Return to Overworld -> let a Pig naturally walk into a 🟣 Nether Portal (153) AND a Cow walk into a 🌌 End Portal (156)!
+            reg._testTravelTo('overworld');
+            assert.equal(reg.getDebugState().dimension, 'overworld', 'Must return to Overworld');
+            reg._testMove(52.5, 101.001, 52.5, 0, 0);
+            assert.equal(reg._testWalkAnimalIntoPortal('pig', 153, 50, 101, 50), true, 'A Pig walking into a Nether Portal (153) must teleport out of the Overworld');
+            assert.ok(reg._testGetPortalAnimals().nether.some(a => a.type === 'pig'), 'Teleported Pig must be queued for The Nether');
+            assert.equal(reg._testWalkAnimalIntoPortal('cow', 156, 56, 101, 50), true, 'A Cow stepping onto an End Portal (156) must teleport out of the Overworld');
+            assert.ok(reg._testGetPortalAnimals().end.some(a => a.type === 'cow'), 'Teleported Cow must be queued for The End');
+            // Travel to The Nether -> the Pig that walked through the Nether Portal MUST now be there (and ONLY that Pig — not the Cow!)
+            reg._testTravelTo('nether');
+            const netherEarth = reg._testGetEarthAnimals();
+            assert.equal(netherEarth.length, 1, 'Exactly 1 Earth animal (the portal Pig) must be in The Nether');
+            assert.equal(netherEarth[0].type, 'pig', 'The Earth animal in The Nether must be the Pig that went through the Nether Portal');
+            assert.equal(netherEarth[0].viaPortal, true, 'The Pig in The Nether must be marked viaPortal=true');
+            // Travel to The End -> the Cow that walked into the End Portal MUST now be there!
+            reg._testTravelTo('end');
+            const endEarth = reg._testGetEarthAnimals();
+            assert.equal(endEarth.length, 1, 'Exactly 1 Earth animal (the portal Cow) must be in The End');
+            assert.equal(endEarth[0].type, 'cow', 'The Earth animal in The End must be the Cow that went through the End Portal');
+            assert.equal(endEarth[0].viaPortal, true, 'The Cow in The End must be marked viaPortal=true');
+            // Travel back to The Nether -> the Pig must STILL be waiting there!
+            reg._testTravelTo('nether');
+            assert.equal(reg._testGetEarthAnimals().some(a => a.type === 'pig' && a.viaPortal), true, 'The Pig that teleported to The Nether must persist when revisiting The Nether');
+            // Return cleanly to Overworld!
+            reg._testTravelTo('overworld');
+        }
+
+        // 📦 CHEST DIALOG STAYS OPEN (closedby="closerequest" — NEVER flashes closed on tap!) + PUT CHEST ITEMS INTO ANY OF YOUR 9 BOTTOM HOTBAR SQUARES!
+        {
+            const htmlChest = fs.readFileSync(path.join(ROOT, 'games.html'), 'utf8');
+            assert.ok(htmlChest.includes('id="cubecraft-chest-dialog" class="cc-craft-dialog" closedby="closerequest"'), 'Chest dialog must use closedby="closerequest" so tapping a Chest NEVER auto-dismisses it in <1s');
+            assert.ok(htmlChest.includes('id="cubecraft-craft-dialog" class="cc-craft-dialog" closedby="closerequest"'), 'Crafting Table dialog must also use closedby="closerequest" so tapping a Crafting Table NEVER auto-dismisses it');
+            assert.ok(ccSrcCheck.includes('data-chest-hotbar-slot') && ccSrcCheck.includes('YOUR LITTLE SQUARES ON THE BOTTOM'), 'Chest dialog must display all 9 bottom Hotbar squares so players can put chest items straight into any bottom square');
+            CC.setMode('survival');
+            reg._testResetSurvivalInventory();
+            const cgChest = reg._testGetHorseCages()[0];
+            reg._testMove(cgChest.chestX + 1.5, cgChest.chestY + 1.001, cgChest.chestZ + 1.5, 0, 0);
+            assert.equal(reg._testOpenChestAt(cgChest.chestX, cgChest.chestY, cgChest.chestZ), true, 'Opening the Horse Rescue Chest must succeed');
+            const rSlotsNow = reg._testChestSlots(cgChest.chestX, cgChest.chestY, cgChest.chestZ);
+            const saddleIdx = rSlotsNow.findIndex(s => s && s.id === 'saddle');
+            assert.ok(saddleIdx >= 0, 'Rescue Chest must contain a Saddle to move into a bottom square');
+            const movedSaddle = CC.moveChestSlotToHotbar(saddleIdx, 4);
+            assert.equal(movedSaddle, 1, 'Moving Saddle from Chest into Bottom Square #5 must move 1 Saddle');
+            assert.equal(CC.getInventoryState().hotbar[4], 'saddle', 'Saddle moved from Chest must appear right inside Bottom Square #5 (index 4)');
+            assert.equal(reg._testChestSlots(cgChest.chestX, cgChest.chestY, cgChest.chestZ)[saddleIdx], null, 'Taken Saddle must be removed from its Chest square');
+            // Also works in Creative Mode: moving Bone Meal from Chest straight into Bottom Square #2!
+            CC.setMode('creative');
+            const bmIdx = reg._testChestSlots(cgChest.chestX, cgChest.chestY, cgChest.chestZ).findIndex(s => s && s.id === 'bone_meal');
+            assert.ok(bmIdx >= 0, 'Rescue Chest must contain Bone Meal');
+            assert.ok(CC.moveChestSlotToHotbar(bmIdx, 1) >= 1, 'Moving Bone Meal from Chest into Bottom Square #2 must work in Creative too');
+            assert.equal(CC.getInventoryState().hotbar[1], 'bone_meal', 'Bone Meal moved from Chest must appear right inside Bottom Square #2 in Creative mode');
+        }
     }
 
-    pass('CubeCraft 3D Minecraft+ (#123): Host/Join 2P-4P Online, OP 999,999-coin 10^18x Mode, Touch-Breed Mechs, 1,000,000x TNT Mech Death, In-Mech Fly, 100,000x Nuke, Skins Wardrobe, Inventory Overflow & Hotbar Switching, Translucent Water, Survival Crafting Table, Redstone/Pistons, Fire, Zombie Sunburn, Wolf AI & Multiple Infinite Worlds verified');
+    pass('CubeCraft 3D Minecraft+ (#123): Realistic Mode Shaders/Water/Sunbeams/Shadows, Lifelike Animals & Villagers, Caged Horses + Saddle Riding, Saplings + Bone Meal, Direct Press Mining, Survival Crafting Table, Host/Join Online, God/OP/Haunted Modes & Multiple Infinite Worlds verified');
 } catch (err) {
     fail('CubeCraft 3D Minecraft+ VM smoke test', err);
 }
@@ -5854,7 +6114,7 @@ try {
     }
     assert.ok(realismSrc.includes('#panel-cubecraft canvas') && realismSrc.includes('filter: none !important'), 'arcade-realism-fx.js must exempt CubeCraft WebGL2/HUD canvases from CSS filter to prevent Windows laptop blinking');
     const swRealism = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v139"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v139');
+    assert.ok(swRealism.includes("'./arcade-realism-fx.js'") && swRealism.includes("cube4fun-app-v140"), 'sw.js must precache arcade-realism-fx.js in cube4fun-app-v140');
     const injectedStyles = [];
     const rootClasses = [];
     const rDoc = {
